@@ -1,0 +1,17 @@
+10 Forest
+10 Island
+10 Mountain
+10 Plains
+10 Swamp
+1 Black Knight
+1 Davriel's Withering
+1 Dryad of the Ilysian Grove
+1 Eon Hub
+1 Grizzly Bears
+1 Hill Giant
+1 Hunt Down
+1 Mind Bend
+1 Opt
+1 Reliquary Tower
+1 Streaking Oilgorger
+1 Wind Drake

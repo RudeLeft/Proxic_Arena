@@ -69,15 +69,18 @@ UNKNOWN_KEYS = {
 # `known` false): each is announced or seen as it happens to a permanent on
 # the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
 # a chosen colour, creature type or card name (spec 0196), a Case solved,
-# harnessed, a battle's protector or a used exhaust / power-up (spec 0197)
-# (sent only to who may look at the card, HID-003), and any new state until someone decides it is public.
+# harnessed, a battle's protector or a used exhaust / power-up (spec 0197),
+# a perpetual change or a text change (spec 0213) (sent only to who may look
+# at the card, HID-003), and any new state until someone decides it is public.
+# Spec 0213: must block (Hunt Down's targets, announced) is public.
 UNKNOWN_STATES = {
     "cantAttack", "cantBlock", "mustAttack", "lure", "goadedBy", "detained",
     "exerted", "noUntap", "borrowed", "monstrous", "renowned", "suspected",
-    "saddled", "leaves",
+    "saddled", "leaves", "mustBlock",
 }
 # The parts of the two states that are objects (States.borrowed, States.leaves).
-STATE_PARTS = {"borrowed": {"until", "from"}, "leaves": {"at", "to"}}
+STATE_PARTS = {"borrowed": {"until", "from"}, "leaves": {"at", "to"},
+               "mustBlock": {"attackers", "from", "each"}}
 # A keyword that turns a face-down card face up names the real card's own cost
 # (CR 702.37, 702.168): never a public keyword of the face-down 2/2.
 TURN_UP_KEYWORDS = ("Morph", "Megamorph", "Disguise")
@@ -262,6 +265,15 @@ def self_test():
         "a face-down card's chosen name in the public view fails": fails(0, battlefield=[
             dict(disguised, states=dict(disguised["states"], chosenNames=["Counterspell"]))]),
         "a face-down card's Class level fails": fails(1, battlefield=[dict(morph, states={"classLevel": 2})]),
+        # Spec 0213: must block is public; a perpetual or a text change is not.
+        "a face-down card's must block passes": not board_problems(1, dict(clean, battlefield=[
+            dict(morph, states={"mustBlock": {"attackers": ["card:7"], "from": "Hunt Down"}})])),
+        "a face-down card's perpetual change fails": fails(1, battlefield=[dict(morph, states={
+            "perpetual": [{"kind": "pt", "power": -1, "toughness": -2}]})]),
+        "a face-down card's changed text fails": fails(0, battlefield=[dict(morph, states={
+            "changed": {"words": [{"was": "White", "now": "Green"}]}})]),
+        "a must block with more than its attackers fails": fails(1, battlefield=[
+            dict(morph, states={"mustBlock": {"attackers": ["card:7"], "card": "Serra Angel"}})]),
         "a state nobody called public fails": fails(1, battlefield=[dict(morph, states={"realName": "Serra Angel"})]),
         "states that are not an object fail": fails(1, battlefield=[dict(morph, states=["cantAttack"])]),
         "a borrowed state with more than how long and from what fails": fails(1, battlefield=[

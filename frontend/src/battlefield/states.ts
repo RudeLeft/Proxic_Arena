@@ -16,12 +16,15 @@
 //   - spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, an exhaust
 //     or power-up ability used (one sigil per card, its note naming which),
 //     a battle's protector (a helm; the name in their colour): group 5, bone.
+//   - spec 0213 (Decision 87, Canvas 36 Q4): must block (whom, and the card
+//     that did it): group 3, violet; perpetual (each change, and its card):
+//     group 5, bone.
 
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
-import type { CardStates, StatePeople } from "../cardStates";
+import type { CardStates, PerpetualChange, StatePeople } from "../cardStates";
 
-export type { CardStates, StatePeople };
+export type { CardStates, PerpetualChange, StatePeople };
 
 const name = (people: StatePeople | undefined, seat: number): string =>
   people?.names[seat] ?? "the other player";
@@ -72,6 +75,97 @@ export function borrowedFor(
   return parts.join(" and ");
 }
 
+/**
+ * Spec 0213 -- "Must block Grizzly Bears this turn if able. From Hunt Down.";
+ * "It blocks each combat if able." The attacker as this viewer sees it
+ * ([people].cards); the card only when the game named it.
+ */
+export function mustBlockWords(
+  must: NonNullable<CardStates["mustBlock"]>,
+  people: StatePeople | undefined,
+): string {
+  const parts: string[] = [];
+  const whom = (must.attackers ?? []).map((id) => people?.cards?.[id] ?? "an attacker");
+  if (whom.length > 0) {
+    const list = whom.length > 1 ? `${whom.slice(0, -1).join(", ")} and ${whom.at(-1)}` : whom[0]!;
+    parts.push(`Must block ${list} this turn if able.`);
+    if (must.from) parts.push(`From ${must.from}.`);
+  }
+  if (must.each) parts.push("It blocks each combat if able.");
+  return parts.join(" ");
+}
+
+const signed = (n: number) => (n >= 0 ? `+${n}` : `-${Math.abs(n)}`);
+const lowerList = (words: readonly string[]) => {
+  const w = words.map((k) => k.toLowerCase());
+  return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w.at(-1)}` : (w[0] ?? "");
+};
+
+/** Spec 0213 -- one perpetual change in words: "Perpetually -1/-2". */
+export function perpetualChange(p: PerpetualChange): string {
+  switch (p.kind) {
+    case "pt":
+      return `Perpetually ${signed(p.power ?? 0)}/${signed(p.toughness ?? 0)}`;
+    case "basePt":
+      return `Perpetually has base power and toughness ${p.power ?? "?"}/${p.toughness ?? "?"}`;
+    case "keywords": {
+      const out: string[] = [];
+      if (p.removeAll) out.push("loses all abilities");
+      if (p.remove?.length) out.push(`loses ${lowerList(p.remove)}`);
+      if (p.add?.length) out.push(`gains ${lowerList(p.add)}`);
+      return out.length > 0
+        ? `Perpetually ${out.join(" and ")}`
+        : "Perpetually changes its abilities";
+    }
+    case "colors":
+      return p.colors?.length
+        ? `Perpetually ${p.also ? "is also" : "is"} ${lowerList(p.colors)}`
+        : "Perpetually changes color";
+    case "types": {
+      const out: string[] = [];
+      if (p.add?.length) out.push(`is also ${p.add.join(" ")}`);
+      if (p.remove?.length) out.push(`is no longer ${p.remove.join(" ")}`);
+      return out.length > 0 ? `Perpetually ${out.join(" and ")}` : "Perpetually changes its types";
+    }
+    case "cost":
+      return p.cost ? `Perpetually costs ${p.cost}` : "Its cost perpetually changed";
+    case "incorporate":
+      return p.cost ? `Its cost perpetually includes ${p.cost}` : "Its cost perpetually changed";
+    case "abilities":
+      return "Perpetually gains an ability";
+    default:
+      return "Perpetually changed";
+  }
+}
+
+/**
+ * Spec 0213 -- the perpetual sigil's line: each change and, when the game
+ * named it, the card that made it; then that it stays with the card.
+ */
+export function perpetualWords(changes: readonly PerpetualChange[]): string {
+  const parts = changes.map((p) => `${perpetualChange(p)}.${p.from ? ` From ${p.from}.` : ""}`);
+  return [...parts, "It stays with the card wherever it goes."].join(" ");
+}
+
+/**
+ * Spec 0213 -- the names of the battlefield cards [card]'s states point at
+ * (the attackers it must block), as this viewer's board names them; a card
+ * the viewer may not identify is "a face-down creature". Undefined for none.
+ */
+export function stateCards(
+  card: { states?: CardStates | undefined },
+  battlefield: readonly { id: string; name: string }[],
+): Record<string, string> | undefined {
+  const ids = card.states?.mustBlock?.attackers ?? [];
+  if (ids.length === 0) return undefined;
+  const out: Record<string, string> = {};
+  for (const id of ids) {
+    const c = battlefield.find((b) => b.id === id);
+    if (c) out[id] = c.name && c.name !== "Face-down" ? c.name : "a face-down creature";
+  }
+  return out;
+}
+
 /** Every state sigil [states] gives, keyed so each keeps its key from board to board. */
 export function stateMarks(states: CardStates | undefined, people?: StatePeople): CardMark[] {
   if (!states) return [];
@@ -84,6 +178,9 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
   else if (states.cantBlock) plain("noblock");
   if (states.mustAttack) plain("mustattack");
   if (states.lure) add("lure", SIGILS.lure.name, LURE[states.lure] ?? LURE["by"]!);
+  // Spec 0213 (Decision 87): must block -- whom, and the card that did it, when the game says.
+  if (states.mustBlock)
+    add("mustblock", SIGILS.mustblock.name, mustBlockWords(states.mustBlock, people));
   if (states.goadedBy?.length) {
     const by = states.goadedBy.map((s) => who(people, s));
     const list = by.length > 1 ? `${by.slice(0, -1).join(", ")} and ${by.at(-1)}` : by[0]!;
@@ -185,6 +282,9 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
       used.length > 1 ? { n: used.length } : {},
     );
   }
+  // Spec 0213 (Decision 87): perpetual -- what changed and from where, one sigil per card.
+  if (states.perpetual?.length)
+    add("perpetual", SIGILS.perpetual.name, perpetualWords(states.perpetual));
   if (states.protector !== undefined) {
     const by = who(people, states.protector);
     add(

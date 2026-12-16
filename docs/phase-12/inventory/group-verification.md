@@ -2,16 +2,16 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 345 verified, 1 defects, 0 with an owner's disposition, 43 open. Machine PASS 366 (FAIL 1); seen on screen 355 (321 live, 34 replay).
+**389 groups:** 351 verified, 1 defects, 0 with an owner's disposition, 37 open. Machine PASS 367 (FAIL 1); seen on screen 356 (324 live, 32 replay).
 
-**Cards** (accounted, from the card-to-group register): 27940 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 28565 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
-| 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 61 |
+| 3 | EF | D (8083) | 76 | 76 | 74 | 74 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 64 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 83 | 83 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
@@ -21,14 +21,14 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | CH | 28 | 28 | 28 | 28 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
-| DUR | 5 | 5 | 5 | 4 |
-| EF | 76 | 75 | 73 | 71 |
+| DUR | 5 | 5 | 5 | 5 |
+| EF | 76 | 76 | 74 | 74 |
 | FACE | 11 | 11 | 11 | 10 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
 | MECH | 36 | 27 | 23 | 23 |
-| RP | 14 | 13 | 13 | 12 |
-| SA | 25 | 25 | 25 | 24 |
+| RP | 14 | 13 | 13 | 13 |
+| SA | 25 | 25 | 25 | 25 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 12 | 11 |
 | TGT | 10 | 10 | 10 | 10 |
@@ -187,7 +187,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-145 | EF-DEBUFF | A permanent loses keywords for a time | 3 | PASS | groups-3 | SEEN (live) | Canopy Claws | verified |  |
 | BG-146 | EF-ANIMATE | A permanent becomes something else for a time (types, colours, base stats, new abilities) | 3 | PASS | groups-3 | SEEN (live) | Mutavault | verified |  |
 | BG-147 | EF-TEXT | Words on a card change (colour words, land types, text boxes swapped) | 3 | PASS | groups-3 | SEEN (live) | Mind Bend | verified |  |
-| BG-148 | EF-PERPETUAL | Perpetual change (digital): follows the card between zones | 3 | PASS | groups-3 | SEEN (live) | Davriel's Withering | open | partial-backlog |
+| BG-148 | EF-PERPETUAL | Perpetual change (digital): follows the card between zones | 3 | PASS | groups-3 | SEEN (live) | Davriel's Withering | verified |  |
 | BG-149 | EF-TRANSFORM | Transform a two-faced permanent | 3 | PASS | groups-3 | SEEN (live) | Delver of Secrets | verified |  |
 | BG-150 | EF-FLIP | Flip a flip card | 3 | PASS | groups-3 | SEEN (live) | Akki Lavarunner | verified |  |
 | BG-151 | EF-FACE-UP | Turn a face-down permanent face up | 3 | PASS | groups-3 | SEEN (live) | Skirk Alarmist | verified |  |
@@ -198,7 +198,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-156 | EF-ATTACH | Attach or unattach an Aura or Equipment by an effect | 3 | PASS | groups-3 | SEEN (live) | Brass Squire | verified |  |
 | BG-157 | EF-TURNS | Extra or skipped turns, phases and steps; end the turn | 3 | PASS | groups-3 | SEEN (live) | Time Warp | verified |  |
 | BG-158 | EF-COMBAT-CHANGE | Change combat after it is declared (remove from combat, new blocker, becomes blocked) | 3 | PASS | groups-3 | NOT_RUN | Reconnaissance | open |  |
-| BG-159 | EF-MUST-BLOCK | A creature must block or be blocked this turn | 3 | PASS | groups-3 | SEEN (live) | Hunt Down | open | partial-backlog |
+| BG-159 | EF-MUST-BLOCK | A creature must block or be blocked this turn | 3 | PASS | groups-3 | SEEN (live) | Hunt Down | verified |  |
 | BG-160 | EF-MANA-FIXED | Add a fixed kind of mana | 3 | PASS | groups-3 | SEEN (live) | Dark Ritual | verified |  |
 | BG-161 | EF-MANA-CHOICE | Add mana of a chosen colour or combination | 3 | PASS | groups-3 | SEEN (live) | Manamorphose | verified |  |
 | BG-162 | EF-MANA-OTHER | Mana effects on a pool (drain, reflected colours) | 3 | PASS | groups-3 | SEEN (live) | Exotic Orchard | verified |  |
@@ -208,7 +208,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-166 | EF-INITIATIVE | Take the initiative | 3 | PASS | groups-3 | SEEN (live) | White Plume Adventurer | verified |  |
 | BG-167 | EF-RING | The Ring tempts you: choose a Ring-bearer | 3 | PASS | groups-3 | SEEN (live) | Call of the Ring | verified |  |
 | BG-168 | EF-DAYNIGHT | Day and night | 3 | PASS | groups-3 | SEEN (live) | Brimstone Vandal | verified |  |
-| BG-169 | EF-SPEED | Player speed (Start your engines) | 3 | NOT_RUN |  | NOT_RUN | Streaking Oilgorger | open | partial-backlog |
+| BG-169 | EF-SPEED | Player speed (Start your engines) | 3 | PASS | groups-3 | SEEN (live) | Streaking Oilgorger | verified |  |
 | BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | groups-3 | SEEN (live) | Nadaar, Selfless Paladin | verified |  |
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | SEEN (replay) | Disrupt Decorum | verified |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
@@ -252,7 +252,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-210 | SA-TYPE | Static change of types, colours or name | 4 | PASS | groups-4 | SEEN (live) | Blood Moon | verified |  |
 | BG-211 | SA-LOSE-ALL | Static 'loses all abilities' | 4 | PASS | groups-4 | SEEN (replay) | Humility | verified |  |
 | BG-212 | SA-MAYPLAY | Permission to play, cast or look at cards from another zone | 4 | PASS | groups-4 | SEEN (live) | Future Sight | verified |  |
-| BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | SEEN (replay) | Leyline of Sanctity | open | partial-backlog |
+| BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | SEEN (live) | Leyline of Sanctity | verified |  |
 | BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | SEEN (replay) | Control Magic | verified |  |
 | BG-215 | SA-CDA | Characteristic-defining ability (power/toughness or colour set by a count) | 4 | PASS | groups-4 | SEEN (replay) | Tarmogoyf | verified |  |
 | BG-216 | SA-BLOCK-EXTRA | Can block an additional creature, or any number | 4 | PASS | groups-4 | SEEN (live) | Brave the Sands | verified |  |
@@ -281,7 +281,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-239 | RP-TOKEN | Tokens created are changed (doubling, different tokens) | 4 | PASS | groups-4 | SEEN (live) | Parallel Lives | verified |  |
 | BG-240 | RP-GAME-END | A player can't lose or can't win the game | 4 | PASS | groups-4 | SEEN (replay) | Platinum Angel | verified |  |
 | BG-241 | RP-LIFE | Life gain, life loss or life payment is replaced | 4 | PASS | groups-4 | SEEN (live) | Rain of Gore | verified |  |
-| BG-242 | RP-TURN | A step, phase or turn is skipped or replaced | 4 | PASS | groups-4 | SEEN (replay) | Eon Hub | open | partial-backlog |
+| BG-242 | RP-TURN | A step, phase or turn is skipped or replaced | 4 | PASS | groups-4 | SEEN (live) | Eon Hub | verified |  |
 | BG-243 | RP-MANA | Mana produced or lost is changed | 4 | PASS | groups-4 | SEEN (live) | Mana Reflection | verified |  |
 | BG-244 | RP-ACTION | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 4 | PASS | groups-4 | SEEN (live) | Bruvac the Grandiloquent | verified |  |
 | BG-245 | RP-UNSET-PLANAR | Replacements for contraptions, the planar die and schemes | 4 | NOT_RUN |  | NOT_RUN | Ichor Elixir | open | excluded-unreachable |
@@ -317,7 +317,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-275 | DUR-NEXT-TURN | Effect that lasts into a later turn (until your next turn, your next end step...) | 4 | PASS | groups-4 | SEEN (live) | Light Up the Stage | verified |  |
 | BG-276 | DUR-COMBAT | Effect that lasts until end of combat | 4 | PASS | groups-4 | SEEN (replay) | Legion Warboss | verified |  |
 | BG-277 | DUR-WHILE | Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached) | 4 | PASS | groups-4 | SEEN (live) | Temporary Lockdown | verified |  |
-| BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | SEEN (live) | Mind Bend | open | indirect-showable |
+| BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | SEEN (live) | Mind Bend | verified |  |
 | BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (replay) | Jump | verified |  |
 | BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Brave the Sands | verified |  |
 | BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |

@@ -3,15 +3,15 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 345,
+  "verified": 351,
   "defect": 1,
   "dispositions": 0,
-  "open": 43,
-  "machinePass": 366,
+  "open": 37,
+  "machinePass": 367,
   "machineFail": 1,
-  "seen": 355,
-  "seenLive": 321,
-  "seenReplay": 34
+  "seen": 356,
+  "seenLive": 324,
+  "seenReplay": 32
  },
  "byBatch": {
   "1": {
@@ -47,9 +47,9 @@
    ],
    "stack": "D (8083)",
    "groups": 76,
-   "machinePass": 75,
-   "seen": 73,
-   "verified": 71
+   "machinePass": 76,
+   "seen": 74,
+   "verified": 74
   },
   "4": {
    "families": [
@@ -64,7 +64,7 @@
    "groups": 67,
    "machinePass": 65,
    "seen": 65,
-   "verified": 61
+   "verified": 64
   },
   "5": {
    "families": [
@@ -114,13 +114,13 @@
    "groups": 5,
    "machinePass": 5,
    "seen": 5,
-   "verified": 4
+   "verified": 5
   },
   "EF": {
    "groups": 76,
-   "machinePass": 75,
-   "seen": 73,
-   "verified": 71
+   "machinePass": 76,
+   "seen": 74,
+   "verified": 74
   },
   "FACE": {
    "groups": 11,
@@ -150,13 +150,13 @@
    "groups": 14,
    "machinePass": 13,
    "seen": 13,
-   "verified": 12
+   "verified": 13
   },
   "SA": {
    "groups": 25,
    "machinePass": 25,
    "seen": 25,
-   "verified": 24
+   "verified": 25
   },
   "SPELL": {
    "groups": 1,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "53a6ce01837345e8fe3fdf5ab51049b5766504728eac018f6017e0fb48c24aa4",
+  "evidenceDigest": "a2087775a6095cd02c44d348be5155ee6bd5aee85314c1fa283d4829f8d57274",
   "accounted": 33942,
-  "verified": 27940,
+  "verified": 28565,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -2866,11 +2866,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 5,
    "representative": "Davriel's Withering",
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "EF-TRANSFORM",
@@ -3064,11 +3064,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 5,
    "representative": "Hunt Down",
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "EF-MANA-FIXED",
@@ -3239,16 +3239,16 @@
    "batch": 3,
    "family": "EF",
    "noChoice": true,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Streaking Oilgorger",
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "EF-VENTURE",
@@ -4035,12 +4035,12 @@
    "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
-   "kind": "replay",
-   "shots": 1,
+   "kind": "live",
+   "shots": 5,
    "representative": "Leyline of Sanctity",
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "SA-CONTROL",
@@ -4557,12 +4557,12 @@
    "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
-   "kind": "replay",
-   "shots": 1,
+   "kind": "live",
+   "shots": 5,
    "representative": "Eon Hub",
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "RP-MANA",
@@ -5206,11 +5206,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 1,
+   "shots": 3,
    "representative": "Mind Bend",
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "GRANT-KW-TEMP",

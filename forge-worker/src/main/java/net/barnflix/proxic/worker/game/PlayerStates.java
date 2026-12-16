@@ -37,9 +37,18 @@ import java.util.Map;
  * Angel's Grace).</li>
  * <li>{@code lifeCantChange} -- a {@code CantChangeLife} static applies to
  * this player (Teferi's Protection, Platinum Emperion).</li>
+ * <li>Spec 0213 (Decision 87, Canvas 36 Q5): {@code speed} with its number
+ * {@code n} (Forge's {@code Player#getSpeed}, 1 to 4, once a player has
+ * speed); {@code extraLand}, the extra lands {@code n} this player may play
+ * each turn ({@code Player#getMaxLandPlays} past one, or {@code any} for no
+ * limit, {@code Player#getMaxLandPlaysInfinite}), its card the continuous
+ * effect that adjusts land plays for this player (Dryad of the Ilysian
+ * Grove); {@code noMaxHand}, no maximum hand size
+ * ({@code Player#isUnlimitedHandSize}), its card the effect that sets it
+ * (Reliquary Tower).</li>
  * </ul>
  *
- * Each entry: {@code {kind, what?, from?, how?, until?}}. {@code from} is the
+ * Each entry: {@code {kind, what?, from?, how?, until?, n?}}. {@code from} is the
  * name of the card the game links to the state -- the static's or
  * replacement's own card, or, for an effect Forge made, the card that made it
  * (Card#getEffectSource) -- and only when that card is face up in a public
@@ -60,10 +69,15 @@ final class PlayerStates {
     }
 
     /** The plate's kinds, in the order the plate draws them. */
-    static final List<String> KINDS = List.of("hexproof", "shroud", "protection", "cantLose", "lifeCantChange");
+    static final List<String> KINDS = List.of("hexproof", "shroud", "protection", "cantLose", "lifeCantChange",
+            "speed", "extraLand", "noMaxHand");
 
-    /** One state with what the game links to it. */
-    record State(String kind, String what, String from, String how, Integer until) {}
+    /** One state with what the game links to it; [n] a number it carries (speed, extra lands). */
+    record State(String kind, String what, String from, String how, Integer until, Integer n) {
+        State(String kind, String what, String from, String how, Integer until) {
+            this(kind, what, from, how, until, null);
+        }
+    }
 
     /** Forge's Duration param to the page's "how long", or null when the game does not say. */
     static String how(String duration) {
@@ -134,6 +148,9 @@ final class PlayerStates {
         for (State s : kept) {
             JsonObject entry = new JsonObject();
             entry.addProperty("kind", s.kind());
+            if (s.n() != null) {
+                entry.addProperty("n", s.n());
+            }
             if (s.what() != null) {
                 entry.addProperty("what", s.what());
             }
@@ -179,7 +196,42 @@ final class PlayerStates {
                 }
             }
         }
+        // Spec 0213 (Decision 87) -- speed, extra land plays, no maximum hand size.
+        if (player.getSpeed() > 0) {
+            out.add(new State("speed", null, null, null, null, player.getSpeed()));
+        }
+        // (Forge asks the controller first, for its dev mode; a player with none has none.)
+        boolean anyLands = player.getController() != null && player.getMaxLandPlaysInfinite();
+        int extraLands = player.getMaxLandPlays() - 1;
+        if (anyLands || extraLands > 0) {
+            Card host = effectHost(game, player, "AdjustLandPlays", anyLands ? "Unlimited" : null);
+            State s = state("extraLand", anyLands ? "any" : null, host, host == null ? null : sourceDuration(host),
+                    seatOf);
+            out.add(new State(s.kind(), s.what(), s.from(), s.how(), s.until(), anyLands ? null : extraLands));
+        }
+        if (player.isUnlimitedHandSize()) {
+            Card host = effectHost(game, player, "SetMaxHandSize", "Unlimited");
+            out.add(state("noMaxHand", null, host, host == null ? null : sourceDuration(host), seatOf));
+        }
         return json(out);
+    }
+
+    /**
+     * Spec 0213 -- the card whose continuous effect on [player] carries
+     * [param] now (with the value [value], when given) (Forge's StaticEffect:
+     * its source, its affected players), or null when none does (a one-shot
+     * effect, which Forge links to no card). One card only: with two, the
+     * first Forge lists.
+     */
+    static Card effectHost(Game game, Player player, String param, String value) {
+        for (StaticEffect se : game.getStaticEffects().getEffects()) {
+            List<Player> affected = se.getAffectedPlayers();
+            if (affected != null && affected.contains(player) && se.hasParam(param)
+                    && (value == null || value.equals(se.getParam(param)))) {
+                return se.getSource();
+            }
+        }
+        return null;
     }
 
     /**

@@ -16,6 +16,7 @@ import {
   stripSigils,
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
+import { stateCards } from "./states";
 import { capital, someWords } from "../words";
 
 /** One line of the "Power and toughness" table. */
@@ -181,6 +182,41 @@ export function givenAbilities(
 }
 
 /** Spec 0187 -- its counters, one line each, with the rewritten source sentence. */
+const COLOUR_WORDS = new Set(["white", "blue", "black", "red", "green"]);
+/** A changed word as the card says it: colour words in lower case, land types as they are. */
+const said = (word: string) => (COLOUR_WORDS.has(word.toLowerCase()) ? word.toLowerCase() : word);
+
+/**
+ * Spec 0213 (Decision 87, Canvas 36 Q4 3 A) -- the close-up's "Changed"
+ * lines: for each word a text change replaced, the ability that now says it
+ * ("Protection from green (was white)"), else the word itself; then the card
+ * that did it and how long, when the game named them ("From Mind Bend, for
+ * the rest of the game."). Read from the game's own current words (the
+ * card's keywords now, UI-005), never its printed text.
+ */
+export function changedLines(card: Pick<SnapshotCard, "keywords" | "states">): string[] {
+  const changed = card.states?.changed;
+  if (!changed) return [];
+  const long =
+    changed.how === "game"
+      ? "for the rest of the game"
+      : changed.how === "eot"
+        ? "until end of turn"
+        : changed.how === "while"
+          ? "while its source stays"
+          : null;
+  const source = changed.from ? ` From ${changed.from}${long ? `, ${long}` : ""}.` : "";
+  return changed.words.map(({ was, now }) => {
+    const word = new RegExp(`\\b${now.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    const abilities = card.keywords.filter((k) => word.test(k)).map(abilityWords);
+    const what =
+      abilities.length > 0
+        ? `${abilities.join(", ")} (was ${said(was)})`
+        : `${capital(said(now))} (was ${said(was)}) in its text`;
+    return `${what}.${source}`;
+  });
+}
+
 export function counterLines(card: SnapshotCard): string[] {
   return counterWords(card).map(capital);
 }
@@ -292,6 +328,10 @@ export function cardSigils(
           owner: card.owner ?? card.seat,
           controller: card.seat,
           names: Object.fromEntries((board.players ?? []).map((p) => [p.seat, p.name])),
+          // Spec 0213 -- the attackers it must block, by name.
+          ...(stateCards(card, board.battlefield)
+            ? { cards: stateCards(card, board.battlefield) }
+            : {}),
         }
       : undefined,
   };

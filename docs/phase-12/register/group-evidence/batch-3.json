@@ -2592,14 +2592,32 @@
       "sha256": "607dda2284c47526bb59d9ddc3f271f4a57cbee74c7db7a3466f3e9df8bfc20d",
       "seat": 1,
       "line": "After Davriel's Withering: Pat's Hill Giant reads 2/1, but nothing marks the change as perpetual (no badge or note) - looks like an ordinary until-end-of-turn shrink."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-PERPETUAL--after--seat1.png",
+      "sha256": "6cd30bb4ff1e56fe6316365cf40325e6f8d39e06be86bdbbd6f7c3aa15573dde",
+      "seat": 1,
+      "line": "After Davriel's Withering: Hill Giant 2/1 with the bone perpetual sigil (a card inside a circling arrow) in its column."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-PERPETUAL--perpetual-note--seat1.png",
+      "sha256": "7cea1b38ee640a8454771b7a83f0d4912c45a9dc207d6ef39312a4767517633b",
+      "seat": 1,
+      "line": "Pointing at it: 'Perpetual' / 'Perpetually -1/-2. From Davriel's Withering. It stays with the card wherever it goes.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-PERPETUAL--perpetual-closeup--seat1.png",
+      "sha256": "9c90d17924d6b69358584338086ff66483e5806f3e3a72ff1db558d94a2585ac",
+      "seat": 1,
+      "line": "Close-up: Printed 3/3, Davriel's Withering -1/-2, Total 2/1; Sigils on this card: Perpetual with the same line."
      }
     ]
    },
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial."
+   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "EF-TRANSFORM": {
    "bg": "BG-149",
@@ -3069,14 +3087,32 @@
       "sha256": "57b3a6568aaf16a630ca37d74132ccfb8ae93743a1d96d7f01d0a94990c15dc1",
       "seat": 1,
       "line": "After Hunt Down: Wind Drake and Grizzly Bears unchanged - nothing marks that the Drake must block the Bears this turn (no badge or status)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-MUST-BLOCK--after--seat1.png",
+      "sha256": "b9c42536138ac1f5e10741b12d457ed1b1f097d25fd3475dcdead7141ad038fb",
+      "seat": 1,
+      "line": "After Hunt Down (targets picked Wind Drake, then Grizzly Bears, as the game's prompts ask): Grizzly Bears wears the violet must-block sigil (a shield with '!') in its left column; nothing else on it."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-MUST-BLOCK--must-block-note--seat1.png",
+      "sha256": "3d4a9cf7481397ad0653099d99424296d56be18e72a69434bbdecfc0a6e93a53",
+      "seat": 1,
+      "line": "Pointing at it: note 'Must block' / 'Must block Wind Drake this turn if able. From Hunt Down.' beside the card."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-MUST-BLOCK--must-block-note--seat2.png",
+      "sha256": "bb78c900a34bb32a16017e6e86519a6a42b3290792080d274327d7750dc608e0",
+      "seat": 2,
+      "line": "The other player sees the same sigil and note on the same card."
      }
     ]
    },
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show."
+   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "EF-MANA-FIXED": {
    "bg": "BG-160",
@@ -3502,24 +3538,47 @@
     "Nesting Bot"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SPEED",
+    "witness": {
+     "type": "P",
+     "key": "state:speed",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-SPEED--speed--seat1.png",
+      "sha256": "14b2e188a6cd321157eea871170ea1584f11f0d4126de0a2694cbca5aa95e967",
+      "seat": 1,
+      "line": "After Streaking Oilgorger's attack (opponent 20 to 17): the gauge sigil on the attacker's plate top edge with '2' in its corner."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-SPEED--speed-note--seat1.png",
+      "sha256": "81ccdb8cd4c45e6eeaf728922b642f6ca03aec98489c00cd26497bd46833609e",
+      "seat": 1,
+      "line": "Pointing at it: 'Speed 2' / 'Goes up once each of your turns when an opponent loses life. Max speed is 4.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/EF-SPEED--speed-note--seat2.png",
+      "sha256": "7a878c247ca5de60f6c492e416ec643edf6a6ebf57a102e6354b5563c521f7d3",
+      "seat": 2,
+      "line": "The opponent's view: the sigil on the other plate, note 'Speed 2' / '...each of their turns...'."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet."
+   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "EF-VENTURE": {
    "bg": "BG-170",

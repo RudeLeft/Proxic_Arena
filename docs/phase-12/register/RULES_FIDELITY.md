@@ -94,6 +94,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0210 | No numbered gem on a card tapped to pay mana (spec 0183's call kept while the answer travels and after the payment) | Presentation only | Faithful |
 | 0211 | One tap mark, top-left, never over another mark (the tapped sigil moved from the middle; no TAP pay sign on table cards) | Presentation only | Faithful |
 | 0212 | The stack's plaque beside the stack's foot, the target pointer inside its table card, the game screen grown by height / 1080 | Presentation only | Faithful |
+| 0213 | Six more things shown: must block, perpetual, a changed text in the close-up, speed, extra land plays and no maximum hand size, a skipped step | 509.1c (a must-block requirement); 612.1 and 612.2 (a text-changing effect changes only words used as such: only words the card's text says are shown); 702.179 a-f (speed, max speed 4); 305.2 (extra land plays); 402.2 (no maximum hand size); 614.10 (skipping a step is a replacement). Perpetual is Alchemy, outside the CR: shown as Forge records it | **Faithful** (presentation only: each mark is read from Forge's own state -- `Card#getMustBlockCards`, `Card#getPerpetual`, the changed-text word maps, `Player#getSpeed`, `getMaxLandPlays`, `isUnlimitedHandSize`, the BeginPhase replacement chosen -- and no choice, timing, legality, zone or hidden-information outcome changes; perpetual and changed are sent only for a card the viewer may identify) |
 
 ## Summary
 

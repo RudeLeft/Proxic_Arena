@@ -13,6 +13,7 @@
 
 import type { LifeChanges, Snapshot, SnapshotCard, SurviveHow } from "../match";
 import type { StatePeople } from "../cardStates";
+import { stateCards } from "./states";
 import { sameContent } from "./sameProps";
 import { sizeChanges, type SizeChanges } from "./sizeTicks";
 import type {
@@ -515,7 +516,14 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
   const peopleOf = (card: SnapshotCard): StatePeople | undefined => {
     if (!card.states) return undefined;
     names ??= Object.fromEntries(snapshot.players.map((p) => [p.seat, p.name]));
-    return { viewer: snapshot.seat, owner: card.owner ?? card.seat, controller: card.seat, names };
+    const cards = stateCards(card, snapshot.battlefield);
+    return {
+      viewer: snapshot.seat,
+      owner: card.owner ?? card.seat,
+      controller: card.seat,
+      names,
+      ...(cards ? { cards } : {}),
+    };
   };
   return snapshot.battlefield.map((card) => {
     const prep = prepared.get(card.id);

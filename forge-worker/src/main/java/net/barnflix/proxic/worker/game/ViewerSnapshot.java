@@ -110,6 +110,13 @@ final class ViewerSnapshot {
         // the board now renders during the mulligans.
         forge.game.phase.PhaseType phase = game.getPhaseHandler().getPhase();
         snapshot.addProperty("phase", phase == null ? "" : phase.toString());
+        // Spec 0213 (Decision 87) -- the steps a replacement skipped this
+        // turn (Eon Hub), with the card when it can be said; public, absent
+        // when none, so a delta sends it only when it changes.
+        JsonArray skipped = Lasting.skipped(game);
+        if (skipped != null) {
+            snapshot.add("skipped", skipped);
+        }
         Player active = game.getPhaseHandler().getPlayerTurn();
         snapshot.addProperty("activeSeat", active == null ? 0 : seatOf.getOrDefault(active, 0));
         // §7.61 B1 -- who may act now: the priority holder, Forge's own.

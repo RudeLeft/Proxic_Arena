@@ -1192,21 +1192,45 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-PLAYER--hexproof--seat1.png",
       "sha256": "1b2aa5e70cd212c123040ca9e9598c322a08966a081b168db70e98b1ba2a2bab",
       "seat": 1,
       "line": "Replay: the player hexproof shield sigil on RudeLeft's plate (Leyline of Sanctity)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/SA-PLAYER--plate--seat1.png",
+      "sha256": "e3e4ae77f3dd680f45a9c5ad1b0b031a7bbaa75d98f8c2b448898059a7e10dec",
+      "seat": 1,
+      "line": "Dryad of the Ilysian Grove and Reliquary Tower on the battlefield: two bone plate sigils, a hand of cards and a mountain with '+1' in its corner, clear of the life shield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/SA-PLAYER--extra-land-note--seat1.png",
+      "sha256": "4b5d4542e8af9fa69c4b042db5eae38a7bc278e6f8a0ea9536476229cfff6ccc",
+      "seat": 1,
+      "line": "Pointing at the mountain: 'One more land each turn' / 'You may play an extra land on each of your turns.' / 'From Dryad of the Ilysian Grove, while it stays.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/SA-PLAYER--no-max-hand-note--seat1.png",
+      "sha256": "0168c36466a108b603114e1c9a543478b84eca0a0f23f8502d5d77330b6681bf",
+      "seat": 1,
+      "line": "Pointing at the hand: 'No maximum hand size' / 'You have no maximum hand size.' / 'From Reliquary Tower, while it stays.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/SA-PLAYER--extra-land-note--seat2.png",
+      "sha256": "1cb6cd67fa4dd9b3a1a736b94cbe8698fadbc26e7291e30ef6897bebacc8aa7e",
+      "seat": 2,
+      "line": "The opponent's view: the same two sigils on the other plate; 'RudeLeft may play an extra land on each of their turns.'"
      }
     ]
    },
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands."
+   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "SA-CONTROL": {
    "bg": "BG-214",
@@ -2444,21 +2468,45 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/RP-TURN--skipped--seat1.png",
       "sha256": "7f40d57a2467a59d41f0149d936b73334d16c2df333bc354f32aca1dbb9edc11",
       "seat": 1,
       "line": "Replay: turn 3 at the draw step with Eon Hub out; nothing on screen says the upkeep was skipped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/RP-TURN--skipped--seat1.png",
+      "sha256": "30f69c09a7d92dfc4bf551aafcec1c58264cf2b25f7b95ffff0d166eaab67ee8",
+      "seat": 1,
+      "line": "Eon Hub on the battlefield, turn 1: UPKEEP greyed and struck through on the turn bar with a 'Skipped' tag in its row."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/RP-TURN--skipped-note--seat1.png",
+      "sha256": "5cc78ffd25d811a47e83e52b450611ad0323ab8a87d17794d456391d04cbea9c",
+      "seat": 1,
+      "line": "Pointing at the step: 'Upkeep skipped' / 'From Eon Hub: players skip their upkeep steps.' left of the turn bar."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/RP-TURN--skipped-next-turn--seat1.png",
+      "sha256": "02f68be3830cd65b95d7fcaeb12c88ea2cce86d3c9de92d65066949e5bd88e0b",
+      "seat": 1,
+      "line": "Turn 2 (the opponent's): Upkeep skipped again, struck through with 'Skipped'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/RP-TURN--skipped-note-next-turn--seat2.png",
+      "sha256": "e49c1c529efc0c97bb5928209c1dca3c034718bdbfc3127fcf51a4b640194bc4",
+      "seat": 2,
+      "line": "The other player's page, turn 2: the same strike, tag and note."
      }
     ]
    },
-   "disposition": null,
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped."
+   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "RP-MANA": {
    "bg": "BG-243",
@@ -2767,14 +2815,26 @@
       "sha256": "3d4b71f3eeaddbc30f1eaf6cc875bfae6bd740a75c3abb88ce1b0ba6b35b1d43",
       "seat": 1,
       "line": "Mind Bend resolved on Craw Wurm; the Wurm has no colour or land words, so nothing on the board shows a change or its permanent duration."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/DUR-PERMANENT--after--seat1.png",
+      "sha256": "d13657984ac8b1e588cdf2d96df1df22a488d296816c2baeaf059415041a3623",
+      "seat": 1,
+      "line": "After Mind Bend (white to blue) on Black Knight: no new sigil (as decided); its column shows first strike and protection."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0213/DUR-PERMANENT--changed-closeup--seat1.png",
+      "sha256": "860a3140445a4ed3ec3f1d0d724db35ba59a3cbe73e665078aec971beb825722",
+      "seat": 1,
+      "line": "Close-up: a 'Changed' section: 'Protection from blue (was white). From Mind Bend, for the rest of the game.'"
      }
     ]
    },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts."
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",

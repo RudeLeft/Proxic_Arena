@@ -9,6 +9,9 @@
 //     on the plate for as long as it lasts (item 10);
 //   - the crown and the initiative stay where they are, on the face picture
 //     (spec 0086), and now explain themselves the same way.
+//   - spec 0213 (Decision 87, Canvas 36 Q5): speed, the sheet's gauge with
+//     its number in the corner; one more land each turn, a mountain with
+//     "+1"; no maximum hand size, a hand of cards -- bone, left of the rest.
 //
 // Pointing at any of them opens its note beside it (the card sigils' note,
 // spec 0178): its name, what it means, and -- when the game says -- the card
@@ -35,12 +38,21 @@ import { NOTE_GAP, notePlace } from "./SigilParts";
 import { SHIELD, type SigilRim } from "./sigils";
 import { andList } from "../words";
 
-/** The plate's player sigils, in the order they stand (right to left from the shield). */
-export type PlateSigilId = "target" | "cantLose" | "lifeCantChange";
+/** The plate's player sigils (left to right; the row stands right-aligned over the shield). */
+export type PlateSigilId =
+  "noMaxHand" | "extraLand" | "speed" | "target" | "cantLose" | "lifeCantChange";
 /** Every player sigil: the plate's and the face picture's. */
 export type PlayerSigilId = PlateSigilId | "monarch" | "initiative";
 
-export const PLATE_ORDER: readonly PlateSigilId[] = ["target", "cantLose", "lifeCantChange"];
+// Spec 0213 (Canvas 36 Q5): the three new ones stand left of the others.
+export const PLATE_ORDER: readonly PlateSigilId[] = [
+  "noMaxHand",
+  "extraLand",
+  "speed",
+  "target",
+  "cantLose",
+  "lifeCantChange",
+];
 
 interface PlayerSigilKind {
   rim: SigilRim;
@@ -81,6 +93,37 @@ export const PLAYER_SIGILS: Record<PlayerSigilId, PlayerSigilKind> = {
       </>
     ),
   },
+  // Spec 0213: the sheet's gauge (sigil-catalog "Speed (1 to 4)").
+  speed: {
+    rim: "bone",
+    name: "Speed",
+    picture: (
+      <>
+        <path d="M3.5 17.5a8.5 8.5 0 1 1 17 0" />
+        <path d="M12 17.5l4.5-5.5" />
+      </>
+    ),
+  },
+  extraLand: {
+    rim: "bone",
+    name: "More land plays",
+    picture: (
+      <>
+        <path d="M2.5 19.5l7-12 4.5 7 2.5-3.5 5 8.5z" />
+        <path d="M7.5 10.9l2-1.6 2 1.6" />
+      </>
+    ),
+  },
+  noMaxHand: {
+    rim: "bone",
+    name: "No maximum hand size",
+    picture: (
+      <>
+        <rect x="3.5" y="6.5" width="9" height="13" rx="1.5" transform="rotate(-12 8 13)" />
+        <rect x="11.5" y="5" width="9" height="13" rx="1.5" transform="rotate(10 16 11.5)" />
+      </>
+    ),
+  },
   monarch: {
     rim: "bone",
     name: "The monarch",
@@ -102,8 +145,38 @@ export const PLAYER_SIGILS: Record<PlayerSigilId, PlayerSigilKind> = {
 export function sigilOf(state: PlayerState): PlateSigilId {
   if (state.kind === "cantLose") return "cantLose";
   if (state.kind === "lifeCantChange") return "lifeCantChange";
+  if (state.kind === "speed" || state.kind === "extraLand" || state.kind === "noMaxHand")
+    return state.kind;
   return "target";
 }
+
+/**
+ * Spec 0213 -- the number in a plate sigil's corner: speed's ("2"), the
+ * extra lands' ("+1"; "∞" for any number); none for the rest.
+ */
+export function cornerNumber(states: readonly PlayerState[]): string | null {
+  const s = states[0];
+  if (!s) return null;
+  if (s.kind === "speed" && s.n) return String(s.n);
+  if (s.kind === "extraLand") return s.what === "any" ? "∞" : `+${s.n ?? 1}`;
+  return null;
+}
+
+/** Spec 0213 -- a sigil's title in its note: "Speed 2", "One more land each turn". */
+export function sigilTitle(id: PlayerSigilId, states: readonly PlayerState[]): string {
+  const s = states[0];
+  if (id === "speed" && s?.n) return `Speed ${s.n}`;
+  if (id === "extraLand" && s) {
+    if (s.what === "any") return "Any number of lands each turn";
+    return (s.n ?? 1) === 1
+      ? "One more land each turn"
+      : `${numberWord(s.n ?? 1)} more lands each turn`;
+  }
+  return PLAYER_SIGILS[id].name;
+}
+
+const numberWord = (n: number) =>
+  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] ?? String(n);
 
 /** The plate's sigils for [states], each with its states, in the plate's order. */
 export function plateSigils(
@@ -181,6 +254,22 @@ export function meaning(state: PlayerState, who: Who): string {
       return `${who.you ? "You" : who.name} can't lose the game.`;
     case "lifeCantChange":
       return `${their} life total can't change.`;
+    // Spec 0213 (Decision 87, Canvas 36 Q5).
+    case "speed":
+      return (state.n ?? 0) >= 4
+        ? `${who.you ? "You are" : `${who.name} is`} at max speed: abilities that say "Max speed" work.`
+        : `Goes up once each of ${who.you ? "your" : "their"} turns when an opponent loses life. Max speed is 4.`;
+    case "extraLand": {
+      const may = who.you ? "You may" : `${who.name} may`;
+      const turns = `on each of ${who.you ? "your" : "their"} turns`;
+      if (state.what === "any") return `${may} play any number of lands ${turns}.`;
+      const n = state.n ?? 1;
+      return n === 1
+        ? `${may} play an extra land ${turns}.`
+        : `${may} play ${n} extra lands ${turns}.`;
+    }
+    case "noMaxHand":
+      return `${who.you ? "You have" : `${who.name} has`} no maximum hand size.`;
   }
 }
 
@@ -196,7 +285,7 @@ export function plateNote(
       if (line && !lines.includes(line)) lines.push(line);
     }
   }
-  return { id, title: PLAYER_SIGILS[id].name, lines };
+  return { id, title: sigilTitle(id, states), lines };
 }
 
 /** The monarch's and the initiative's notes (rules words: they never change). */
@@ -341,6 +430,7 @@ export function PlateSigils({
     <span className="gs-plate-sigils" data-seat={player.seat}>
       {sigils.map(({ id, states }) => {
         const note = plateNote(id, states, who);
+        const corner = cornerNumber(states);
         return (
           <button
             type="button"
@@ -352,6 +442,12 @@ export function PlateSigils({
             {...on(note)}
           >
             <PlayerSigilFace id={id} />
+            {/* Spec 0213 -- speed's number, the extra lands' "+1", in the sigil's corner. */}
+            {corner && (
+              <span className="gs-psigil-n" aria-hidden="true">
+                {corner}
+              </span>
+            )}
           </button>
         );
       })}
@@ -367,7 +463,7 @@ export function PlateSigils({
  * until combat damage takes them.
  */
 export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) {
-  const rows: { id: PlayerSigilId; key: string; words: string }[] = [];
+  const rows: { id: PlayerSigilId; key: string; words: string; title?: string }[] = [];
   for (const { id, states } of plateSigils(player.states)) {
     for (const s of states) {
       const long = howLong(s, who);
@@ -375,7 +471,12 @@ export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) 
       const what = meaning(s, who);
       const key = `${id}:${s.kind}:${s.from ?? ""}:${s.how ?? ""}`;
       if (rows.some((r) => r.key === key)) continue;
-      rows.push({ id, key, words: where ? `${what} ${capital(where)}.` : what });
+      rows.push({
+        id,
+        key,
+        words: where ? `${what} ${capital(where)}.` : what,
+        title: sigilTitle(id, [s]),
+      });
     }
   }
   const held = (["monarch", "initiative"] as const).filter((d) => player.designations.includes(d));
@@ -396,7 +497,7 @@ export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) 
             <PlayerSigilFace id={r.id} />
           </span>
           <p>
-            <b>{PLAYER_SIGILS[r.id].name}</b> {r.words}
+            <b>{r.title ?? PLAYER_SIGILS[r.id].name}</b> {r.words}
           </p>
         </div>
       ))}

@@ -1220,6 +1220,32 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-md);
   letter-spacing: 0.08em;
 }
+/* Spec 0213 (Decision 87, Canvas 36 Q5 3 A): a step a card skipped this
+   turn -- its name greyed and struck through, "Skipped" beside it in the same
+   row (never over the next step or the gem). */
+.gs-step-skipped .gs-step-name {
+  color: var(--c-slate-42);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.gs-step-skip {
+  flex: none;
+  height: 16px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--c-slate-42);
+  border-radius: 4px;
+  font: 700 var(--pa-size-xs) var(--pa-display);
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  color: var(--c-slate-72);
+}
+/* Its note, in the pop-out holder beside the ladder (the sigil note's look). */
+.gs-skip-note {
+  position: static;
+  width: max-content;
+  max-width: 260px;
+}
 .gs-step-part {
   font-size: var(--pa-size-xs);
   font-weight: 700;
@@ -2369,6 +2395,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-cu-list li + li {
   margin-top: 4px;
+}
+/* Spec 0213 (Decision 87, Canvas 36 Q4 3 A): a text change's line, set off by
+   a bone bar (what it is; never gold, which means "you can choose"). */
+.gs-cu-changed {
+  border-left: 2px solid var(--c-bone);
+  padding-left: 8px;
 }
 .gs-cu-pt {
   border-collapse: collapse;
@@ -5914,6 +5946,29 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-psigil-big {
   width: 28px;
   height: 28px;
+}
+/* Spec 0213 (Decision 87, Canvas 36 Q5): speed's number and the extra lands'
+   "+1" in the sigil's upper-right corner -- above the plate's edge (never on
+   the life shield below the row) and inside the row's 4px gap, so it never
+   reaches the next sigil (fixes0213 F-0213-G). */
+.gs-psigil-n {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  min-width: 1.4em;
+  height: 1.4em;
+  padding: 0 0.25em;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--c-sigil);
+  border: 1px solid var(--rim);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: 0.6em;
+  line-height: 1.15em;
+  color: var(--c-sigil-ink);
+  text-align: center;
+  pointer-events: none;
 }
 /* The tray list's key: each sigil, its name, and where from and how long. */
 .gs-sigil-key-row {

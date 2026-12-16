@@ -116,6 +116,8 @@ export const SIGILS = Object.freeze({
   noboth: k(3, "violet", "Can't attack or block", "It can't attack or block.", "state"),
   mustattack: k(3, "violet", "Must attack", "It attacks each combat if able.", "state"),
   lure: k(3, "violet", "Must be blocked", "All creatures able to block it do so.", "state"),
+  // Spec 0213 (Decision 87, Canvas 36 Q4 1 A): the can't / must group, like "must attack".
+  mustblock: k(3, "violet", "Must block", "It blocks this turn if able.", "state"),
   decayed: k(
     3,
     "violet",
@@ -315,6 +317,14 @@ export const SIGILS = Object.freeze({
     "state",
   ),
   protector: k(5, "bone", "Protector", "The player who defends this battle.", "state"),
+  // Spec 0213 (Decision 87, Canvas 36 Q4 2 A): bone, what it is -- a card in a circling arrow.
+  perpetual: k(
+    5,
+    "bone",
+    "Perpetual",
+    "Changed for good: the change stays with the card wherever it goes.",
+    "state",
+  ),
   sector: k(5, "bone", "Sector", "The sector it's in.", "state"),
   sprocket: k(5, "bone", "Sprocket", "The sprocket the Contraption is on.", "state"),
   // 6 -- more abilities (bone)

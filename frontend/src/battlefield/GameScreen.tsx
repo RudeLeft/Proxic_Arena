@@ -29,6 +29,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { useShownPlate } from "./lifeTicks";
@@ -4071,6 +4072,40 @@ interface LadderBoard {
   /** A spectator's ladder names whose turn it is. */
   activeName: string | null;
   dayTime: Snapshot["dayTime"];
+  /** Spec 0213 -- the steps skipped this turn, by their ladder label, with the note's words. */
+  skipped: readonly SkippedRow[];
+}
+
+/** Spec 0213 (Decision 87, Canvas 36 Q5 3 A) -- a step skipped this turn, on the ladder. */
+export interface SkippedRow {
+  label: string;
+  title: string;
+  line: string;
+}
+
+/**
+ * Spec 0213 -- the board's skipped steps as the ladder's rows: each step's
+ * label (Forge's phase names fold into the eight, as STEPS says), "Upkeep
+ * skipped" and, when the game named the card, "From Eon Hub: players skip
+ * their upkeep steps." Never a step the board did not send.
+ */
+export function skippedRows(board: Pick<Snapshot, "skipped">): SkippedRow[] {
+  const rows: SkippedRow[] = [];
+  for (const s of board.skipped ?? []) {
+    const label = STEPS.find((step) => step.phases.includes(s.step))?.label;
+    if (!label || rows.some((r) => r.label === label)) continue;
+    const says = s.says ? `${s.says.charAt(0).toLowerCase()}${s.says.slice(1)}` : null;
+    rows.push({
+      label,
+      title: `${label} skipped`,
+      line: s.from
+        ? says
+          ? `From ${s.from}: ${says}`
+          : `From ${s.from}.`
+        : "An effect skipped it this turn.",
+    });
+  }
+  return rows;
 }
 
 function ladderOf(board: Snapshot): LadderBoard {
@@ -4082,6 +4117,7 @@ function ladderOf(board: Snapshot): LadderBoard {
     spectator: board.spectator === true,
     activeName: board.players.find((p) => p.seat === board.activeSeat)?.name ?? null,
     dayTime: board.dayTime,
+    skipped: skippedRows(board),
   };
 }
 
@@ -4109,6 +4145,8 @@ function StepLadderView({
   // ladder's rectangle, opened by pointing at (or focusing) the pill.
   const [watchingOpen, setWatchingOpen] = useState(false);
   const pill = useRef<HTMLSpanElement | null>(null);
+  // Spec 0213 -- the skipped step pointed at (mouse or pen), for its note.
+  const [skipNote, setSkipNote] = useState<{ el: HTMLElement; row: SkippedRow } | null>(null);
   // Owner 2026-10-22: steps nobody stops at went by in one jump, and the
   // game felt fast-forwarded. The gem sweeps over every step passed, the
   // passed gems filling as it goes. It only shows; the game is never held
@@ -4276,24 +4314,58 @@ function StepLadderView({
           }}
         />
         <ol className="gs-steps" aria-label="Steps of the turn" data-step={STEPS[target]?.label}>
-          {STEPS.map((step, i) => (
-            <li
-              key={step.label}
-              className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}`}
-              aria-current={i === now ? "step" : undefined}
-              style={{ transitionDelay: delayOf(i) }}
-            >
-              <span
-                className="gs-step-dot"
-                aria-hidden="true"
+          {STEPS.map((step, i) => {
+            const skip = board.skipped.find((r) => r.label === step.label);
+            return (
+              <li
+                key={step.label}
+                className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
+                aria-current={i === now ? "step" : undefined}
+                aria-label={skip ? `${skip.title}. ${skip.line}` : undefined}
+                data-skipped={skip ? "" : undefined}
                 style={{ transitionDelay: delayOf(i) }}
-              />
-              <span className="gs-step-name">{step.label}</span>
-              {i === now && i === target && part && <span className="gs-step-part">{part}</span>}
-            </li>
-          ))}
+                {...(skip
+                  ? {
+                      onPointerEnter: (event: ReactPointerEvent<HTMLLIElement>) => {
+                        if (event.pointerType === "touch") return;
+                        setSkipNote({ el: event.currentTarget, row: skip });
+                      },
+                      onPointerLeave: () => setSkipNote(null),
+                    }
+                  : {})}
+              >
+                <span
+                  className="gs-step-dot"
+                  aria-hidden="true"
+                  style={{ transitionDelay: delayOf(i) }}
+                />
+                <span className="gs-step-name">{step.label}</span>
+                {/* Spec 0213 (Decision 87, Canvas 36 Q5 3 A) -- struck, with "Skipped". */}
+                {skip && (
+                  <span className="gs-step-skip" aria-hidden="true">
+                    Skipped
+                  </span>
+                )}
+                {i === now && i === target && part && !skip && (
+                  <span className="gs-step-part">{part}</span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </div>
+      {skipNote && board.skipped.some((r) => r.label === skipNote.row.label) && (
+        // Beside the ladder over the table's edge (the rail is the screen's right edge), as
+        // the watchers' list opens.
+        <PopOut anchor={skipNote.el} corner="top-right" dx={-(7.4 + 14)} dy={-8}>
+          <div className="bf-sigil-note gs-skip-note" role="tooltip" data-skip-note="">
+            <span className="bf-sigil-note-words">
+              <b>{skipNote.row.title}</b>
+              <span>{skipNote.row.line}</span>
+            </span>
+          </div>
+        </PopOut>
+      )}
     </div>
   );
 }

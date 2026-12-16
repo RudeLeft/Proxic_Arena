@@ -535,7 +535,8 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
 // id: "sigil-hexproof" id: "sigil-shroud" id: "sigil-protection" id: "sigil-ward"
 // id: "sigil-indestructible" id: "sigil-umbra" id: "sigil-absorb" id: "sigil-regen"
 // id: "sigil-prevent" id: "sigil-phased" id: "sigil-noattack" id: "sigil-noblock"
-// id: "sigil-noboth" id: "sigil-mustattack" id: "sigil-lure" id: "sigil-decayed"
+// id: "sigil-noboth" id: "sigil-mustattack" id: "sigil-lure" id: "sigil-mustblock"
+// id: "sigil-decayed" id: "sigil-perpetual"
 // id: "sigil-goaded" id: "sigil-detained" id: "sigil-nountap" id: "sigil-exerted"
 // id: "sigil-lost" id: "sigil-borrowed" id: "sigil-flying" id: "sigil-menace" id: "sigil-fear"
 // id: "sigil-intimidate" id: "sigil-shadow" id: "sigil-horsemanship" id: "sigil-skulk"
@@ -1536,6 +1537,33 @@ const WINDOWS: EntryDef[] = [
         />
       </ScreenStage>
     ),
+    states: [
+      // Spec 0213 (Decision 87, Canvas 36 Q4 3 A): Mind Bend's "Changed" line.
+      {
+        label: "a text change: Changed",
+        draw: () => {
+          const knight = snapCard("card:102", "Black Knight", {
+            keywords: ["First Strike", "Protection from green"],
+            states: {
+              changed: { words: [{ was: "White", now: "Green" }], from: "Mind Bend", how: "game" },
+            },
+          });
+          return (
+            <ScreenStage height={560}>
+              <Inspect
+                card={knight}
+                name="Black Knight"
+                costNow={null}
+                artUrl={asIs}
+                board={snapshot({ battlefield: [knight] })}
+                mySeat={1}
+                onClose={() => {}}
+              />
+            </ScreenStage>
+          );
+        },
+      },
+    ],
   },
   {
     id: "win-stack-inspect",
@@ -1829,6 +1857,26 @@ function PlateTable({
   );
 }
 
+/** Spec 0213 -- the rail with Eon Hub's upkeep skipped this turn. */
+function SkippedLadder() {
+  const ctx = useCtx();
+  const board = {
+    ...snapshot({ seat: ctx.viewer, players: [player(1), player(2)] }),
+    phase: "DRAW",
+    skipped: [{ step: "UPKEEP", from: "Eon Hub", says: "Players skip their upkeep steps." }],
+  };
+  return (
+    <NoLobby>
+      <BoardStage
+        focus=".gs-steps"
+        height={420}
+        battlefield={lands()}
+        rail={<RailOf board={board} />}
+      />
+    </NoLobby>
+  );
+}
+
 function RailOf({
   board,
   question = null,
@@ -1906,7 +1954,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-sigils",
     name: "Player sigils",
-    what: "Along the plate's top edge: can't be targeted (ice shield), can't lose (lock), life can't change (ice heart).",
+    what: "Along the plate's top edge: no maximum hand size (a hand of cards), more land plays (a mountain, \"+1\"), speed (a gauge, its number in the corner), can't be targeted (ice shield), can't lose (lock), life can't change (ice heart).",
     file: "battlefield/PlayerSigils.tsx",
     component: "<PlateSigils>",
     example: "hexproof, can't lose, life can't change",
@@ -1922,18 +1970,57 @@ const PLATE: EntryDef[] = [
         }}
       />
     ),
-    states: (
-      ["target", "cantLose", "lifeCantChange", "monarch", "initiative"] as PlayerSigilId[]
-    ).map((id) => ({
-      label: PLAYER_SIGILS[id].name,
-      draw: () => (
-        <Felt>
-          <span className={`gs-psigil bf-rim-${PLAYER_SIGILS[id].rim}`}>
-            <PlayerSigilFace id={id} />
-          </span>
-        </Felt>
-      ),
-    })),
+    states: [
+      ...(
+        [
+          "noMaxHand",
+          "extraLand",
+          "speed",
+          "target",
+          "cantLose",
+          "lifeCantChange",
+          "monarch",
+          "initiative",
+        ] as PlayerSigilId[]
+      ).map((id) => ({
+        label: PLAYER_SIGILS[id].name,
+        draw: () => (
+          <Felt>
+            <span className={`gs-psigil bf-rim-${PLAYER_SIGILS[id].rim}`}>
+              <PlayerSigilFace id={id} />
+            </span>
+          </Felt>
+        ),
+      })),
+      // Spec 0213 (Decision 87, Canvas 36 Q5): all six on one plate, no overlap.
+      {
+        label: "all six: speed 2, one more land, no maximum hand size, and the three before",
+        draw: () => (
+          <PlateTable
+            focus=".gs-plate-sigils"
+            me={{
+              states: [
+                { kind: "speed", n: 2 },
+                { kind: "extraLand", n: 1, from: "Dryad of the Ilysian Grove", how: "while" },
+                { kind: "noMaxHand", from: "Reliquary Tower", how: "while" },
+                { kind: "hexproof", from: "Leyline of Sanctity", how: "while" },
+                { kind: "cantLose", from: "Platinum Angel", how: "while" },
+                { kind: "lifeCantChange", from: "Platinum Emperion", how: "while" },
+              ] as never,
+            }}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "ladder-skipped",
+    name: "A skipped step",
+    what: 'Spec 0213 (Decision 87): a step a card skipped this turn, greyed and struck through on the turn bar with "Skipped"; pointing at it names the card.',
+    file: "battlefield/GameScreen.tsx",
+    component: "<StepLadder> (skippedRows)",
+    example: "Eon Hub: Upkeep skipped",
+    draw: () => <SkippedLadder />,
   },
   {
     id: "plate-holder-marks",

@@ -1,0 +1,340 @@
+{
+ "batch": "0213",
+ "recipes": [
+  {
+   "group": "EF-MUST-BLOCK",
+   "card": "Hunt Down",
+   "seat1": {
+    "hand": [
+     "Hunt Down"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Wind Drake",
+     "Island"
+    ],
+    "hand": [
+     "Opt"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Hunt Down"
+    },
+    {
+     "target": "Wind Drake"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Hunt Down"
+      }
+     ]
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": "[data-sigil=\"mustblock\"]",
+     "moment": "must-block-note"
+    },
+    {
+     "custom": "point",
+     "seat": 2,
+     "selector": "[data-sigil=\"mustblock\"]",
+     "moment": "must-block-note"
+    }
+   ],
+   "witness": {
+    "card": "Wind Drake",
+    "field": "states:mustBlock"
+   },
+   "notes": "Spec 0213 (Decision 87, 1): the violet must-block sigil on Wind Drake, its note naming Grizzly Bears and Hunt Down."
+  },
+  {
+   "group": "EF-PERPETUAL",
+   "card": "Davriel's Withering",
+   "seat1": {
+    "hand": [
+     "Davriel's Withering"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant",
+     "Island"
+    ],
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Davriel's Withering"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Davriel's Withering"
+      }
+     ]
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": "[data-sigil=\"perpetual\"]",
+     "moment": "perpetual-note"
+    },
+    {
+     "custom": "inspect",
+     "seat": 1,
+     "name": "Hill Giant",
+     "moment": "perpetual-closeup"
+    }
+   ],
+   "witness": {
+    "card": "Hill Giant",
+    "field": "states:perpetual"
+   },
+   "notes": "Spec 0213 (Decision 87, 2): the bone perpetual sigil on Hill Giant (now 2/1), its note and close-up line naming -1/-2 and Davriel's Withering."
+  },
+  {
+   "group": "DUR-PERMANENT",
+   "also": [
+    "EF-TEXT"
+   ],
+   "card": "Mind Bend",
+   "seat1": {
+    "hand": [
+     "Mind Bend"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Black Knight",
+     "Swamp"
+    ],
+    "fill": "Swamp",
+    "hand": [
+     "Opt"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Mind Bend"
+    },
+    {
+     "target": "Black Knight"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "custom": "inspect",
+     "seat": 1,
+     "name": "Black Knight",
+     "moment": "changed-closeup"
+    }
+   ],
+   "witness": {
+    "card": "Black Knight",
+    "field": "states:changed"
+   },
+   "notes": "Spec 0213 (Decision 87, 3): Mind Bend on Black Knight -- no sigil; the close-up's Changed line says what its protection is now and what it was."
+  },
+  {
+   "group": "EF-SPEED",
+   "card": "Streaking Oilgorger",
+   "seat1": {
+    "battlefield": [
+     "Streaking Oilgorger",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "attack": [
+      "Streaking Oilgorger"
+     ]
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "speed"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": "[data-player-sigil=\"speed\"]",
+     "moment": "speed-note"
+    },
+    {
+     "custom": "point",
+     "seat": 2,
+     "selector": "[data-player-sigil=\"speed\"]",
+     "moment": "speed-note"
+    }
+   ],
+   "witness": {
+    "player": "state:speed"
+   },
+   "notes": "Spec 0213 (Decision 87, 4): Start your engines -- Oilgorger's attack makes Pat lose life on its controller's turn, speed 1: the gauge sigil on the plate's top edge with its number."
+  },
+  {
+   "group": "SA-PLAYER",
+   "card": "Dryad of the Ilysian Grove",
+   "seat1": {
+    "battlefield": [
+     "Dryad of the Ilysian Grove",
+     "Reliquary Tower",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "shoot": "plate"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": "[data-player-sigil=\"extraLand\"]",
+     "moment": "extra-land-note"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": "[data-player-sigil=\"noMaxHand\"]",
+     "moment": "no-max-hand-note"
+    },
+    {
+     "custom": "point",
+     "seat": 2,
+     "selector": "[data-player-sigil=\"extraLand\"]",
+     "moment": "extra-land-note"
+    }
+   ],
+   "witness": {
+    "player": "state:extraLand"
+   },
+   "notes": "Spec 0213 (Decision 87, 5): one more land each turn (+1) and no maximum hand size on the plate, their notes naming Dryad of the Ilysian Grove and Reliquary Tower."
+  },
+  {
+   "group": "RP-TURN",
+   "card": "Eon Hub",
+   "seat1": {
+    "battlefield": [
+     "Eon Hub",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "shoot": "skipped"
+    },
+    {
+     "custom": "point",
+     "seat": 1,
+     "selector": ".gs-step[data-skipped]",
+     "moment": "skipped-note"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "skipped-next-turn"
+    },
+    {
+     "custom": "point",
+     "seat": 2,
+     "selector": ".gs-step[data-skipped]",
+     "moment": "skipped-note-next-turn"
+    }
+   ],
+   "witness": {
+    "card": "Eon Hub",
+    "field": "skipped"
+   },
+   "notes": "Spec 0213 (Decision 87, 6): Eon Hub -- Upkeep greyed and struck through with 'Skipped' each turn, its note naming Eon Hub."
+  }
+ ]
+}

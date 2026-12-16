@@ -213,7 +213,15 @@ const s = (x: Record<string, unknown>) => x as unknown as PlayerState;
 
 describe("F-0185-A · the plate's sigils come from what the game sent", () => {
   it("each kind to its sigil, in the plate's order, one sigil for all the 'can't be targeted' kinds", () => {
-    expect(PLATE_ORDER).toEqual(["target", "cantLose", "lifeCantChange"]);
+    // Spec 0213 put speed, more land plays and no maximum hand size left of these.
+    expect(PLATE_ORDER).toEqual([
+      "noMaxHand",
+      "extraLand",
+      "speed",
+      "target",
+      "cantLose",
+      "lifeCantChange",
+    ]);
     expect(plateSigils(undefined)).toEqual([]);
     const all = plateSigils([TEFERI_LIFE, GRACE, TEFERI_PRO, LEYLINE, { kind: "shroud" }].map(s));
     expect(all.map((x) => x.id)).toEqual(["target", "cantLose", "lifeCantChange"]);

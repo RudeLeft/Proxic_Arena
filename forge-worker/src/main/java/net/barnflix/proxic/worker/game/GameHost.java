@@ -1435,6 +1435,9 @@ public final class GameHost {
         if (current == null) {
             return;
         }
+        // Spec 0213 (Decision 87) -- a step's beginning replaced (Eon Hub):
+        // that step is skipped this turn, for the turn bar.
+        Lasting.replaced(current, chosen);
         // Spec 0089 (Q4 B) -- umbra armor: the Aura is destroyed instead of
         // its creature. Told as a survivor only (the page's shield); no
         // report window (spec 0101's rule for every survive look, owner

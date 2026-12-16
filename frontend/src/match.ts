@@ -863,7 +863,16 @@ export interface SnapshotPlayer {
 }
 
 /** Spec 0185 -- the kinds of player state the plate shows. */
-export type PlayerStateKind = "hexproof" | "shroud" | "protection" | "cantLose" | "lifeCantChange";
+export type PlayerStateKind =
+  | "hexproof"
+  | "shroud"
+  | "protection"
+  | "cantLose"
+  | "lifeCantChange"
+  // Spec 0213 (Decision 87): speed, extra land plays, no maximum hand size.
+  | "speed"
+  | "extraLand"
+  | "noMaxHand";
 
 /** Spec 0185 -- one player state, as the worker sends it. */
 export interface PlayerState {
@@ -876,6 +885,8 @@ export interface PlayerState {
   how?: "while" | "eot" | "nextTurn" | "game" | undefined;
   /** For "nextTurn": whose next turn (a seat). */
   until?: number | undefined;
+  /** Spec 0213: speed's number; the extra lands each turn (none with `what: "any"`). */
+  n?: number | undefined;
 }
 
 const STATE_KINDS: readonly PlayerStateKind[] = [
@@ -884,6 +895,9 @@ const STATE_KINDS: readonly PlayerStateKind[] = [
   "protection",
   "cantLose",
   "lifeCantChange",
+  "speed",
+  "extraLand",
+  "noMaxHand",
 ];
 const STATE_HOWS = ["while", "eot", "nextTurn", "game"] as const;
 
@@ -898,9 +912,13 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
     const from = asString(e["from"]) ?? undefined;
     const how = from ? STATE_HOWS.find((h) => h === e["how"]) : undefined;
     const until = how === "nextTurn" ? (asNumber(e["until"]) ?? undefined) : undefined;
+    const n = asNumber(e["n"]) ?? undefined;
+    // Spec 0213: speed is nothing without its number (1 to 4).
+    if (kind === "speed" && (n === undefined || n < 1)) return [];
     return [
       {
         kind,
+        ...(n !== undefined ? { n } : {}),
         ...(what ? { what } : {}),
         ...(from ? { from } : {}),
         ...(how ? { how } : {}),
@@ -1160,6 +1178,12 @@ export interface Snapshot {
   dayTime: string | null;
   turn: number;
   phase: string;
+  /**
+   * Spec 0213 (Decision 87) -- the steps a replacement skipped this turn
+   * (Eon Hub): Forge's phase name, the card when it can be said and its own
+   * words. Absent when none.
+   */
+  skipped?: SkippedStep[] | undefined;
   activeSeat: number;
   /** §7.61 B1 — who holds priority now; not always the active seat. Null if not sent. */
   prioritySeat: number | null;
@@ -2093,6 +2117,28 @@ function refusalText(reason: string | null): string {
   }
 }
 
+/** Spec 0213 -- a step skipped this turn: Forge's phase name ("UPKEEP"), and the card and its words when said. */
+export interface SkippedStep {
+  step: string;
+  from?: string | undefined;
+  says?: string | undefined;
+}
+
+/** Spec 0213 -- the wire's `skipped`, kept to its shape; undefined for none. */
+export function asSkipped(value: unknown): SkippedStep[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out = value.flatMap((entry): SkippedStep[] => {
+    const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
+    const step = asString(e["step"]);
+    if (!step) return [];
+    const from = asString(e["from"]) ?? undefined;
+    // Its words only with its card (never a card's words with no card).
+    const says = from ? (asString(e["says"]) ?? undefined) : undefined;
+    return [{ step, ...(from ? { from } : {}), ...(says ? { says } : {}) }];
+  });
+  return out.length > 0 ? out : undefined;
+}
+
 function asNotices(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((entry): entry is string => typeof entry === "string");
@@ -2115,6 +2161,7 @@ function asSnapshot(value: unknown): Snapshot | null {
     dayTime: asString(row["dayTime"]),
     turn: asNumber(row["turn"]) ?? 0,
     phase: asString(row["phase"]) ?? "",
+    ...(asSkipped(row["skipped"]) ? { skipped: asSkipped(row["skipped"]) } : {}),
     activeSeat: asNumber(row["activeSeat"]) ?? 0,
     prioritySeat: asNumber(row["prioritySeat"]),
     players: asPlayers(row["players"]),

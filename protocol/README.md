@@ -123,6 +123,14 @@ player.designations  "monarch", "initiative", "city's blessing"
 player.command       emblems, dungeons and cards in the command zone --
                      not Forge's internal effect pieces
 dayTime      "day" or "night" once a daybound card has made it one
+skipped      spec 0213: the steps a replacement skipped this turn (Eon
+             Hub's "skip their upkeep steps"), absent when none:
+             [{step, from?, says?}]; step: Forge's phase name ("UPKEEP"),
+             recorded when the game's BeginPhase replacement is chosen and
+             taken back if that step begins after all; from: the
+             replacement's card, only when face up in a public zone; says:
+             its own words, only with from. Cleared at the next turn.
+             Public; about 70 bytes
 card.printing  "SET/NUMBER" Forge built the card from, e.g. "M10/242"
              (P6-BD). Only for a card this viewer may identify. A
              token has no real printing: Forge's token answers its
@@ -934,11 +942,17 @@ card.hasty                spec 0178: on a creature on the battlefield, true
                           controller's control this turn and is not sick
                           because of haste); absent otherwise. Public
 player.states             spec 0185: the plate's player states, absent when
-                          none: [{kind, what?, from?, how?, until?}]; kind is
-                          hexproof|shroud|protection (the keyword is on the
+                          none: [{kind, n?, what?, from?, how?, until?}]; kind
+                          is hexproof|shroud|protection (the keyword is on the
                           player now), cantLose (a "can't happen" replacement
-                          stops the loss) or lifeCantChange (a CantChangeLife
-                          static applies); what: protection's "from ..."
+                          stops the loss), lifeCantChange (a CantChangeLife
+                          static applies), and (spec 0213) speed (n: the
+                          player's speed, 1-4, sent only once above 0; no
+                          from), extraLand (n: the extra land plays each turn,
+                          Player#getMaxLandPlays - 1; what "any" with no n for
+                          unlimited; from: the AdjustLandPlays static's card)
+                          or noMaxHand (an unlimited SetMaxHandSize; from its
+                          card); what: protection's "from ..."
                           ("everything"); from: the name of the card the game
                           links to it (the static's or replacement's card, or
                           the card that made Forge's effect), only when that
@@ -963,7 +977,27 @@ card.states               spec 0186: on the battlefield (not phased out), the
                           (rules-visible states); a face-down card the viewer
                           may not identify sends only the public ones. A card
                           field, so the per-card update sends it only on
-                          change; 16-54 bytes measured
+                          change; 16-54 bytes measured.
+                          Spec 0213 adds: mustBlock {attackers?: ["card:N"],
+                          from?, each?: true} -- the attackers it must block
+                          this turn if able (Card#getMustBlockCards, Hunt
+                          Down; cleared at cleanup), from only when an effect
+                          was seen resolving with a MustBlock part, each when a
+                          static makes it block each combat (Spirespine).
+                          Public: sent for a face-down card too (under 64
+                          bytes). For a card the viewer may identify, also
+                          perpetual [{kind, ...}] -- Card#getPerpetual, oldest
+                          first, kind pt|basePt (power, toughness) |keywords
+                          (add, remove, removeAll) |colors (colors, also)
+                          |types (add, remove) |cost|incorporate (cost)
+                          |abilities|other, each with from when its effect was
+                          seen resolving (Davriel's Withering); it stays with
+                          the card in every zone, drawn on the battlefield --
+                          and changed {words: [{was, now}], from?, how?} -- a
+                          text change's replaced words its text says (Mind
+                          Bend; none on a card with no such word), from/how
+                          only when the effect was seen resolving and the
+                          words are still those
 card.lostAbilities        spec 0085: on a creature, true while Forge has
                           removed all its abilities (Humility, Turn to Frog:
                           a "remove all" keyword change). Public

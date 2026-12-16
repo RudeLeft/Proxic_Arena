@@ -4127,6 +4127,45 @@
    "witness": {
     "question": "chooseSingleCardFace"
    }
+  },
+  {
+   "group": "EF-SPEED",
+   "card": "Streaking Oilgorger",
+   "fixture": "groups-0213",
+   "seat1": {
+    "battlefield": [
+     "Streaking Oilgorger",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "attack": [
+      "Streaking Oilgorger"
+     ]
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "speed"
+    }
+   ],
+   "witness": {
+    "player": "state:speed"
+   },
+   "notes": "Spec 0213 (Decision 87, 4): Start your engines -- the Oilgorger's attack makes seat 2 lose life on seat 1's turn, so seat 1's speed goes up (1 to 2): player.states speed. Its deck in the browser is protocol/fixtures/groups-0213 (the spec 0213 shots deck)."
   }
  ]
 }

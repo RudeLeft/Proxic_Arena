@@ -1,11 +1,12 @@
 // Spec 0187 (Phase 12 Standard 6 item 6, Decision 50 D5, Decision 49 D7/D8)
 // -- the close-up's fixed sections, one item per line: Power and toughness,
-// Printed abilities, Given abilities, Counters, Attached, Paired, Sigils on
-// this card, and Owner. The words are closeUpLines'; this only draws them.
+// Printed abilities, Given abilities, Changed (spec 0213), Counters,
+// Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
 import type { Snapshot, SnapshotCard } from "../match";
 import {
   cardSigils,
+  changedLines,
   counterLines,
   givenAbilities,
   linkLines,
@@ -59,6 +60,8 @@ export function CloseUpSections({
   const printed = printedAbilities(card);
   const given = onTable ? givenAbilities(card, board) : [];
   const counters = counterLines(card);
+  // Spec 0213 (Decision 87): a text change, what it says now and how long.
+  const changed = onTable ? changedLines(card) : [];
   const links = onTable ? linkLines(card, board) : { attached: [], on: null, paired: null };
   const sigils = onTable ? cardSigils(card, board, mySeat) : [];
   return (
@@ -93,6 +96,17 @@ export function CloseUpSections({
             {given.map((g) => (
               <li key={g.words} data-given-line="">
                 <b>{g.words}</b> {g.from}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {changed.length > 0 && (
+        <Section title="Changed">
+          <ul className="gs-cu-list">
+            {changed.map((words) => (
+              <li key={words} className="gs-cu-changed" data-changed-line="">
+                {words}
               </li>
             ))}
           </ul>

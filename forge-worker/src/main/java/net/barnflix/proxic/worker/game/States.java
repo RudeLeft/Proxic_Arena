@@ -48,6 +48,9 @@ import java.util.Set;
  * name (spec 0196) (known cards only);</li>
  * <li>leaves at a set time: unearthed, cast for dash, blitz or warp, or its
  * own end-step trigger that sacrifices or exiles it with no condition.</li>
+ * <li>spec 0213 (Decision 87, {@link Lasting}): must block (the attackers and
+ * the card that did it, public); perpetual changes and a changed text (known
+ * cards only).</li>
  * </ul>
  *
  * All of it is public (Standard 6 item 11): each state is announced or seen
@@ -87,6 +90,14 @@ final class States {
                 }
             });
         }
+        // Spec 0213 (Decision 87) -- must block: public, as the requirement
+        // was announced (Hunt Down's targets) or is on the battlefield.
+        read("mustBlock", card, () -> {
+            JsonObject mustBlock = Lasting.mustBlock(card);
+            if (mustBlock != null) {
+                out.add("mustBlock", mustBlock);
+            }
+        });
         read("detained", card, () -> {
             if (card.isDetained()) {
                 out.addProperty("detained", true);
@@ -192,6 +203,21 @@ final class States {
                 JsonArray once = onceOnly(card);
                 if (once != null) {
                     out.add("onceOnly", once);
+                }
+            });
+            // Spec 0213 (Decision 87): its perpetual changes, and the words a
+            // text change replaced -- known cards only (what they change says
+            // what the card is).
+            read("perpetual", card, () -> {
+                JsonArray perpetual = Lasting.perpetual(card);
+                if (perpetual != null) {
+                    out.add("perpetual", perpetual);
+                }
+            });
+            read("changed", card, () -> {
+                JsonObject changed = Lasting.changed(card);
+                if (changed != null) {
+                    out.add("changed", changed);
                 }
             });
         }
@@ -523,11 +549,19 @@ final class States {
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEvent event) {
             if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
-                recordControl(game, Copies.resolved(game, resolved));
+                SpellAbility sa = Copies.resolved(game, resolved);
+                recordControl(game, sa);
+                // Spec 0213 -- must block, a text change, a perpetual change: their card.
+                read("lasting", null, () -> Lasting.resolved(game, sa));
             } else if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null) {
                 Lends.of(game).forget(moved.card().getId());
+                Lasting.moved(game, moved.card().getId());
+            } else if (event instanceof forge.game.event.GameEventTurnPhase began) {
+                // Spec 0213 -- a step that begins after all was not skipped.
+                Lasting.began(game, began.phase(), game.getPhaseHandler().getTurn());
             } else if (event instanceof forge.game.event.GameEventGameRestarted) {
                 Lends.of(game).clear();
+                Lasting.restarted(game);
             }
         }
     }

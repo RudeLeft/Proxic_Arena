@@ -156,6 +156,17 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <circle className="d" cx="12" cy="4" r="1.6" />
     </>
   ),
+  // Spec 0213 (Canvas 36 Q4 1 A): a shield with an exclamation mark -- it must block.
+  mustblock: (
+    <>
+      <path
+        className="f"
+        d="M12 2.5l7.5 3v5.5c0 5.2-3.3 8.8-7.5 10.5-4.2-1.7-7.5-5.3-7.5-10.5V5.5z"
+      />
+      <path className="k" d="M12 7v6" strokeWidth="2.6" />
+      <circle className="kd" cx="12" cy="16.6" r="1.5" />
+    </>
+  ),
   decayed: (
     <>
       <path
@@ -527,6 +538,15 @@ export const EMBLEMS: Record<string, ReactNode> = {
       />
       <path className="k" d="M10.5 9.95L13.5 14.05" strokeWidth="5.4" strokeLinecap="butt" />
       <path className="s" strokeWidth="3" strokeLinecap="butt" d="M10.1 9.4L13.9 14.6" />
+    </>
+  ),
+  // Spec 0213 (Canvas 36 Q4 2 A): a card inside a circling arrow -- changed for good.
+  perpetual: (
+    <>
+      <path className="s" d="M19.6 8.4A8.4 8.4 0 1 0 20.4 13" strokeWidth="1.8" />
+      <path className="d" d="M17.2 4.6l4.6.6-1.6 4.4z" />
+      <rect className="f" x="8.6" y="7.4" width="6.8" height="9.2" rx="1" />
+      <path className="k" d="M10.4 10h3.2M10.4 12.4h3.2M10.4 14.8h2" strokeWidth="1" />
     </>
   ),
   protector: (
