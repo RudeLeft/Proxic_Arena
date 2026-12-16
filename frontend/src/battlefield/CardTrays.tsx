@@ -464,14 +464,24 @@ export function HiddenZoneTray(props: TrayProps) {
     zone === "hand" && decision.arrange?.owner != null
       ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
       : null;
-  const title =
-    zone === "hand"
-      ? ownerName
-        ? `Look at ${ownerName}'s hand`
-        : "Choose a card from their hand"
-      : few
-        ? "Choose from these"
-        : "Search your library";
+  // Spec 0215 (Phase 12 Decision 90) -- the engine's companion question
+  // before the opening hands (S2), and a wish reaching into your sideboard (S1 A).
+  const companion = zone === "sideboard" && decision.arrange?.companion === true;
+  const lone = companion && offered.length === 1 ? offered[0] : null;
+  const loneOption = lone ? decision.options.find((o) => o.objectId === lone.id) : undefined;
+  const title = companion
+    ? lone
+      ? `${lone.name} can be your companion`
+      : "Choose your companion"
+    : zone === "sideboard"
+      ? "Choose a card from your sideboard"
+      : zone === "hand"
+        ? ownerName
+          ? `Look at ${ownerName}'s hand`
+          : "Choose a card from their hand"
+        : few
+          ? "Choose from these"
+          : "Search your library";
   // Search and filters for a library; Spells / Lands only when there are both.
   const mixed =
     groups.some((g) => /\bLand\b/.test(g.card.types)) &&
@@ -482,20 +492,57 @@ export function HiddenZoneTray(props: TrayProps) {
   const passWord =
     several && chosenAny
       ? "Done"
-      : zone === "library" && !few && !several
-        ? "Find nothing"
-        : "Pass";
+      : companion
+        ? "Not this game"
+        : zone === "sideboard"
+          ? "Don't take a card"
+          : zone === "library" && !few && !several
+            ? "Find nothing"
+            : "Pass";
+  // Spec 0215 (S2) -- the companion's rule, in plain words (CR 702.139).
+  const companionWords = companion
+    ? `Your deck meets ${lone ? `${lone.name}'s` : "a companion's"} condition. It starts outside the game, shown to both players; once per game, pay {3} any time you could cast a sorcery to put it into your hand.`
+    : null;
   return (
     <Tray
       geometry={props.geometry}
       label={title}
-      from={name ? `${name}: only you can see these` : "Only you can see these"}
+      from={
+        companion
+          ? "Before the opening hands"
+          : name
+            ? `${name}: only you can see these`
+            : "Only you can see these"
+      }
       title={title}
       kind={decision.kind}
-      prompt={plainPrompt(decision.prompt, name)}
+      prompt={companionWords ?? plainPrompt(decision.prompt, name)}
       wide={zone === "hand"}
       actions={
-        // Spec 0176 (Standard 4 item 3) -- once something is picked, the gold
+        // Spec 0215 (S2) -- one companion: "Not this game" and "Use Lurrus".
+        loneOption && lone ? (
+          <>
+            {!decision.mandatory && (
+              <button
+                type="button"
+                className="gs-win-btn gs-win-btn-quiet"
+                disabled={busy}
+                onClick={() => props.onAnswer(null)}
+              >
+                {passWord}
+              </button>
+            )}
+            <button
+              type="button"
+              className="gs-win-btn gs-win-btn-main"
+              data-companion-use={lone.id}
+              disabled={busy}
+              onClick={() => props.onAnswer(loneOption.actionId)}
+            >
+              {`Use ${lone.name}`}
+            </button>
+          </>
+        ) : // Spec 0176 (Standard 4 item 3) -- once something is picked, the gold
         // Done with the count, as every question needing several picks.
         done ? (
           <button

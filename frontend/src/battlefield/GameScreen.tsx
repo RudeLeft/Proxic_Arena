@@ -920,6 +920,9 @@ export function GameScreen({
     for (const card of fanCards(board)) ids.add(card.id);
     for (const entry of board.stack) ids.add(entry.id);
     for (const player of board.players) ids.add(`player:${player.seat}`);
+    // Spec 0215 (Decision 90, S2 B) -- a companion beside its plate is clicked as
+    // a card: paying {3} for it opens no "Your move" window.
+    for (const card of board.companions ?? []) ids.add(card.id);
     return keptSet(visibleBefore, ids);
   }, [board]);
 
@@ -1011,9 +1014,11 @@ export function GameScreen({
     return () => window.clearTimeout(timer);
   }, [wrong]);
   const [inspecting, setInspecting] = useState<string | null>(null);
+  // Spec 0215 -- a companion beside a plate draws its picture and opens its close-up.
+  const companionTools = useMemo(() => ({ artUrl: pictureUrl, onInspect: setInspecting }), []);
   const [viewer, setViewer] = useState<{
     seat: number;
-    zone: "graveyard" | "exile" | "hand";
+    zone: ZoneName;
   } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   // The chat icon flashes when somebody ELSE says something while the
@@ -3307,83 +3312,87 @@ export function GameScreen({
               </>
             }
             rail={
-              <Rail
-                catchingUp={catching ? { progress: catchUp.progress, onSkip: catchUp.skip } : null}
-                stackFocus={stackFocusId}
-                stackHidden={hiddenStack}
-                link={plateLink}
-                pauseAct={pauseActNode}
-                end={end}
-                board={board}
-                question={question}
-                refused={question?.context === "priority" ? (decision?.refused ?? null) : null}
-                aim={aimAt}
-                dealGems={dealing ? (dealGems ?? null) : null}
-                dealable={dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null}
-                actingSeat={actingSeat}
-                mySeat={board.seat}
-                asking={
-                  // Spec 0173 -- their spell still shown as its back (cast from
-                  // the hand, being paid for) is not named in the waiting line.
-                  game.asking?.subject === "casting" && castingHiddenBy !== null
-                    ? { ...game.asking, subject: null }
-                    : game.asking
-                }
-                busy={busy}
-                onPick={pickLatest}
-                onPass={() => answer(null)}
-                combat={
-                  decision && question && COMBAT_KINDS.has(decision.kind) && !listOpen
-                    ? {
-                        kind: decision.kind,
-                        heading:
-                          decision.actedForSeat === mine?.seatNumber
-                            ? (headingOf(decision) ?? headingFor(decision.kind))
-                            : playingFor(board, decision.actedForSeat),
-                        ...combatWords(decision.kind, board, board.seat),
-                        // W-14: "All attack" selects; you then point.
-                        onAll:
-                          decision.options.some((o) => o.actionId === ALL_ATTACK) &&
-                          joinable(decision).some((id) => !marked.includes(id))
-                            ? selectAll
-                            : null,
-                        marked: marked.length,
-                        canPass: question.canPass,
-                        // Spec 0097, item 5 -- an attack or a block the rules
-                        // refused: said here, where the player acted.
-                        notice: game.notice ?? combatNote ?? decision.refused ?? null,
-                      }
-                    : null
-                }
-                cancel={
-                  decision &&
-                  question &&
-                  // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
-                  actCancel(decision, cancelKind(decision) && question.canPass) &&
-                  !listOpen
-                    ? { ...cancelWords(decision.about), answer: question.cancel }
-                    : null
-                }
-                onAnswer={answer}
-                countdown={countdown}
-                windowPaused={windowPaused}
-                onPauseWindow={pauseWindow}
-                onResolveAll={() => {
-                  setResolveAll(new Set(board.stack.map((entry) => entry.id)));
-                  answer(null);
-                }}
-                resting={restingNow}
-                onView={setViewer}
-                over={over}
-                onLeave={onLeave}
-                watching={game.watching}
-                watchers={game.watchers ?? []}
-                placing={
-                  placingTriggers(decision) ? (answeredForYou ? "answering" : "asking") : null
-                }
-                discard={discardButton}
-                onDiscard={confirmDiscard}
-              />
+              <CompanionContext.Provider value={companionTools}>
+                <Rail
+                  catchingUp={
+                    catching ? { progress: catchUp.progress, onSkip: catchUp.skip } : null
+                  }
+                  stackFocus={stackFocusId}
+                  stackHidden={hiddenStack}
+                  link={plateLink}
+                  pauseAct={pauseActNode}
+                  end={end}
+                  board={board}
+                  question={question}
+                  refused={question?.context === "priority" ? (decision?.refused ?? null) : null}
+                  aim={aimAt}
+                  dealGems={dealing ? (dealGems ?? null) : null}
+                  dealable={dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null}
+                  actingSeat={actingSeat}
+                  mySeat={board.seat}
+                  asking={
+                    // Spec 0173 -- their spell still shown as its back (cast from
+                    // the hand, being paid for) is not named in the waiting line.
+                    game.asking?.subject === "casting" && castingHiddenBy !== null
+                      ? { ...game.asking, subject: null }
+                      : game.asking
+                  }
+                  busy={busy}
+                  onPick={pickLatest}
+                  onPass={() => answer(null)}
+                  combat={
+                    decision && question && COMBAT_KINDS.has(decision.kind) && !listOpen
+                      ? {
+                          kind: decision.kind,
+                          heading:
+                            decision.actedForSeat === mine?.seatNumber
+                              ? (headingOf(decision) ?? headingFor(decision.kind))
+                              : playingFor(board, decision.actedForSeat),
+                          ...combatWords(decision.kind, board, board.seat),
+                          // W-14: "All attack" selects; you then point.
+                          onAll:
+                            decision.options.some((o) => o.actionId === ALL_ATTACK) &&
+                            joinable(decision).some((id) => !marked.includes(id))
+                              ? selectAll
+                              : null,
+                          marked: marked.length,
+                          canPass: question.canPass,
+                          // Spec 0097, item 5 -- an attack or a block the rules
+                          // refused: said here, where the player acted.
+                          notice: game.notice ?? combatNote ?? decision.refused ?? null,
+                        }
+                      : null
+                  }
+                  cancel={
+                    decision &&
+                    question &&
+                    // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
+                    actCancel(decision, cancelKind(decision) && question.canPass) &&
+                    !listOpen
+                      ? { ...cancelWords(decision.about), answer: question.cancel }
+                      : null
+                  }
+                  onAnswer={answer}
+                  countdown={countdown}
+                  windowPaused={windowPaused}
+                  onPauseWindow={pauseWindow}
+                  onResolveAll={() => {
+                    setResolveAll(new Set(board.stack.map((entry) => entry.id)));
+                    answer(null);
+                  }}
+                  resting={restingNow}
+                  onView={setViewer}
+                  over={over}
+                  onLeave={onLeave}
+                  watching={game.watching}
+                  watchers={game.watchers ?? []}
+                  placing={
+                    placingTriggers(decision) ? (answeredForYou ? "answering" : "asking") : null
+                  }
+                  discard={discardButton}
+                  onDiscard={confirmDiscard}
+                />
+              </CompanionContext.Provider>
             }
             overlay={(at, geometry) => {
               atRef.current = at;
@@ -4043,6 +4052,9 @@ function cardOf(board: Snapshot, id: string): SnapshotCard | null {
       ...board.otherHands,
       ...board.graveyard,
       ...board.exile,
+      // Spec 0215 -- a companion beside a plate, and your own sideboard.
+      ...(board.companions ?? []),
+      ...(board.sideboard ?? []),
     ].find((card) => card.id === id) ?? null
   );
 }
@@ -4782,6 +4794,14 @@ interface PlateFacts {
   preventSoaked: { key: string; prevented: number } | null;
   /** Spec 0185 -- who the plate's sigil notes are about, and to whom. */
   who: Who;
+  /**
+   * Spec 0215 (Decision 90, S3 A) -- this viewer's own sideboard, for the
+   * Sideboard tile on its own plate; null on every other plate (the other
+   * player's is never sent).
+   */
+  sideboard: readonly SnapshotCard[] | null;
+  /** Spec 0215 (S2 B) -- this player's companion waiting beside the plate, seen by both. */
+  companion: SnapshotCard | null;
 }
 
 function plateFacts(
@@ -4848,6 +4868,8 @@ function plateFacts(
     turn: { gameEpoch: board.gameEpoch, turn: board.turn, activeSeat: board.activeSeat },
     preventSoaked: soakedOn(board, seat),
     who: plateWho(board, player, mine),
+    sideboard: mine && !board.spectator && board.sideboard ? board.sideboard : null,
+    companion: (board.companions ?? []).find((c) => (c.owner ?? c.seat) === seat) ?? null,
   };
 }
 
@@ -4874,9 +4896,11 @@ function plateChoice(
   chosenTarget: boolean;
   chosenGem: number | null;
   libTopChoosable: boolean;
+  companionChoosable: boolean;
 } {
   const id = `player:${seat}`;
   const libTop = (board.libraryTop ?? []).find((c) => c.seat === seat);
+  const companion = (board.companions ?? []).find((c) => (c.owner ?? c.seat) === seat);
   const at = question?.chosen.indexOf(id) ?? -1;
   return {
     choosable: Boolean(question?.onBoard.has(id) || aim?.has(id) || dealable?.has(id)),
@@ -4885,6 +4909,8 @@ function plateChoice(
     // first, choosing.ts); spec 0177 -- while dealing, the damage it takes.
     chosenGem: dealGems ? (dealGems.get(id) ?? null) : at >= 0 ? at + 1 : null,
     libTopChoosable: !!libTop && Boolean(question?.onBoard.has(libTop.id)),
+    // Spec 0215 (S2 B) -- the companion's {3} is an option on its card.
+    companionChoosable: !!companion && Boolean(question?.onBoard.has(companion.id)),
   };
 }
 
@@ -4899,6 +4925,7 @@ function SeatBlockView({
   chosenTarget,
   chosenGem = null,
   libTopChoosable,
+  companionChoosable = false,
   busy,
   onPick,
   onView,
@@ -4920,9 +4947,11 @@ function SeatBlockView({
   chosenGem?: number | null;
   /** The library's top card on view can be chosen. */
   libTopChoosable: boolean;
+  /** Spec 0215 -- the companion beside the plate can be paid for now. */
+  companionChoosable?: boolean;
   busy: boolean;
   onPick: (id: string) => void;
-  onView: (view: { seat: number; zone: "graveyard" | "exile" | "hand" }) => void;
+  onView: (view: { seat: number; zone: ZoneName }) => void;
 }) {
   const id = `player:${player.seat}`;
   const { active, priority, targeted, exiled, glows, libTop, known, spectator } = facts;
@@ -4941,6 +4970,15 @@ function SeatBlockView({
     priority,
   });
   const [pointingLibrary, setPointingLibrary] = useState(false);
+  // Spec 0215 (S3 A) -- once this game has shown your sideboard, its tile
+  // stays (a wish can empty it; "0" then, not a plate that shrinks).
+  const hadSideboard = useRef(false);
+  if (facts.sideboard && facts.sideboard.length > 0) hadSideboard.current = true;
+  const sideboardTile = mine && !spectator && hadSideboard.current;
+  // Spec 0215 -- before the game (turn 0) a library may not be dealt yet: the
+  // companion question comes before the opening hands, so "Empty: Pat loses if
+  // they have to draw" would be untrue. No warning until the first turn.
+  const libWarn = facts.turn.turn === 0 ? null : libraryWarning(player.libraryCount);
   const firstBoard = useRef(true);
   useEffect(() => {
     firstBoard.current = false;
@@ -4988,6 +5026,17 @@ function SeatBlockView({
       <PlateSigils player={player} who={facts.who} onOpenKey={() => openStatusList(player.seat)} />
       {/* Spec 0102, item 2 (owner, missed Q7 A) -- another player plays this turn. */}
       {facts.control && <ControlChain control={facts.control} />}
+      {/* Spec 0215 (Decision 90, S2 B) -- the companion waiting beside the plate. */}
+      {facts.companion && (
+        <CompanionCard
+          card={facts.companion}
+          mine={mine && !spectator}
+          owner={player.name}
+          choosable={companionChoosable}
+          busy={busy}
+          onPick={onPick}
+        />
+      )}
       {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" aria-hidden="true" />}
       <span className="pa-visually-hidden">
         {said} {life} life
@@ -5133,12 +5182,14 @@ function SeatBlockView({
         {/* Spec 0045 -- gold when nearly empty, red when empty: a draw
             from an empty library loses the game (CR 704.5b). */}
         <div
-          className={`gs-zone${libraryWarning(player.libraryCount) ? ` gs-zone-${libraryWarning(player.libraryCount)}` : ""}`}
+          className={`gs-zone${libWarn ? ` gs-zone-${libWarn}` : ""}`}
           title={
-            libraryWords(player.libraryCount, mine && !spectator ? null : player.name) ?? "Library"
+            (libWarn &&
+              libraryWords(player.libraryCount, mine && !spectator ? null : player.name)) ||
+            "Library"
           }
-          aria-label={`${player.name}'s library, ${pileWords(player.libraryCount)}${libraryWarning(player.libraryCount) ? `. ${libraryWords(player.libraryCount, mine && !spectator ? null : player.name)}` : ""}`}
-          data-warning={libraryWarning(player.libraryCount) ?? undefined}
+          aria-label={`${player.name}'s library, ${pileWords(player.libraryCount)}${libWarn ? `. ${libraryWords(player.libraryCount, mine && !spectator ? null : player.name)}` : ""}`}
+          data-warning={libWarn ?? undefined}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:library`}
           onMouseEnter={mine && !spectator ? () => setPointingLibrary(true) : undefined}
           onMouseLeave={mine && !spectator ? () => setPointingLibrary(false) : undefined}
@@ -5146,7 +5197,7 @@ function SeatBlockView({
           <ZoneIcon zone="library" />
           <span className="gs-zone-n">{player.libraryCount}</span>
           <span className="gs-zone-key">
-            {libraryWarning(player.libraryCount) === "empty"
+            {libWarn === "empty"
               ? libraryWords(0, mine && !spectator ? null : player.name)
               : "Library"}
           </span>
@@ -5188,6 +5239,24 @@ function SeatBlockView({
           <span className="gs-zone-n">{exiled}</span>
           <span className="gs-zone-key">Exile</span>
         </button>
+        {/* Spec 0215 (Decision 90, S3 A) -- your own sideboard's count, on your
+            plate only; a click looks at it (nothing to choose). */}
+        {sideboardTile && (
+          <button
+            type="button"
+            className="gs-zone gs-zone-sideboard"
+            title="Sideboard"
+            aria-label={`Your sideboard, ${pileWords(facts.sideboard?.length ?? 0)}`}
+            onClick={() => onView({ seat: player.seat, zone: "sideboard" })}
+            data-zone-tile="viewer:sideboard"
+          >
+            <span className="gs-zone-n">{facts.sideboard?.length ?? 0}</span>
+            <span className="gs-zone-key">Sideboard</span>
+            <span className="gs-zone-look" aria-hidden="true">
+              look at them
+            </span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -5195,6 +5264,68 @@ function SeatBlockView({
 
 /** P11-C4 -- a plate, drawn again only when what it shows changed. */
 const SeatBlock = memo(SeatBlockView, sameProps);
+
+/**
+ * Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion waits face up
+ * in its owner's command zone (CR 702.139a), drawn as a small card beside the
+ * plate, seen by both players. While its owner may pay {3} to put it into
+ * their hand (sorcery speed, the game's own option on its id), it glows gold
+ * and a click pays; otherwise a click opens its close-up.
+ */
+function CompanionCard({
+  card,
+  mine,
+  owner,
+  choosable,
+  busy,
+  onPick,
+}: {
+  card: SnapshotCard;
+  mine: boolean;
+  owner: string;
+  choosable: boolean;
+  busy: boolean;
+  onPick: (id: string) => void;
+}) {
+  const { artUrl, onInspect } = useContext(CompanionContext);
+  const whose = mine ? "Your" : `${owner}'s`;
+  return (
+    <div className="gs-companion" data-companion={card.id}>
+      <button
+        type="button"
+        className={`gs-companion-card${choosable ? " gs-castable" : ""}`}
+        data-object-id={card.id}
+        data-choosable={choosable ? "true" : undefined}
+        disabled={busy && choosable}
+        aria-label={`${whose} companion, ${card.name}${choosable ? ": pay three to put it into your hand" : ""}`}
+        onClick={() => (choosable ? onPick(card.id) : onInspect(card.id))}
+      >
+        {card.art ? (
+          <img src={artUrl(card.art)} alt="" draggable={false} />
+        ) : (
+          <span className="gs-ztray-plain">
+            <b>{card.name}</b>
+          </span>
+        )}
+      </button>
+      {/* Two short lines under a 64 px card: what it is, and (yours) its price. */}
+      <span className="gs-companion-key" aria-hidden="true">
+        Companion
+        {mine && (
+          <span className="gs-companion-pay">
+            <ManaText text="Pay {3}" />
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}
+
+/** Spec 0215 -- how a companion beside a plate draws its picture and opens its close-up. */
+const CompanionContext = createContext<{
+  artUrl: (art: string) => string;
+  onInspect: (id: string) => void;
+}>({ artUrl: (art) => art, onInspect: () => undefined });
 
 /**
  * Spec 0100, item 6 (round 2 Q5 A) -- an Aura on a player (a Curse) stays
@@ -5662,7 +5793,7 @@ export function Rail({
   onPauseWindow?: () => void;
   /** Spec 0043 — "Let it all resolve": pass until the stack empties or grows. */
   onResolveAll: () => void;
-  onView: (view: { seat: number; zone: "graveyard" | "exile" | "hand" }) => void;
+  onView: (view: { seat: number; zone: ZoneName }) => void;
   /**
    * The game is over (W-24): who won and why, for the column; `aside`
    * once the banner is put away, when the button here leaves instead.
@@ -7178,8 +7309,13 @@ export function ZoneViewer({
       ? board.graveyard
       : z === "exile"
         ? exilePile(board)
-        : board.otherHands
-    ).filter((c) => c.seat === s);
+        : z === "sideboard"
+          ? // Spec 0215 -- your own sideboard (the other player's is never sent).
+            s === mySeat
+            ? (board.sideboard ?? [])
+            : []
+          : board.otherHands
+    ).filter((c) => (z === "sideboard" ? true : c.seat === s));
   const cards = groupCopies(
     pile(seat, zone)
       .slice()
@@ -7190,6 +7326,8 @@ export function ZoneViewer({
   const count = pile(seat, zone).length;
   const title =
     zone === "hand" ? `${whose(seat)} hand: the cards you can see` : `${whose(seat)} ${zone}`;
+  // Spec 0215 -- the sideboard has no "newest": cards wait there from the start.
+  const sorted = zone === "sideboard" ? "kept outside the game" : "newest first";
   // Your piles first, then theirs; a hand only when it is the one open.
   const seats = [...board.players]
     .sort((a, b) => Number(b.seat === mySeat) - Number(a.seat === mySeat))
@@ -7198,6 +7336,10 @@ export function ZoneViewer({
     (["graveyard", "exile"] as ZoneName[]).map((z) => ({ seat: s, zone: z })),
   );
   if (zone === "hand") tabs.push({ seat, zone });
+  // Spec 0215 -- your sideboard's tab, while you have one.
+  if (mySeat >= 0 && (board.sideboard ?? []).length > 0)
+    tabs.push({ seat: mySeat, zone: "sideboard" });
+  else if (zone === "sideboard") tabs.push({ seat, zone });
   return (
     <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
       <div
@@ -7210,7 +7352,7 @@ export function ZoneViewer({
         <div className="gs-ztray-head">
           <h2 className="gs-viewer-title">{title}</h2>
           <span className="gs-ztray-count">
-            {count === 0 ? "Empty" : `${capital(countWords(count, "card"))}, newest first`}
+            {count === 0 ? "Empty" : `${capital(countWords(count, "card"))}, ${sorted}`}
           </span>
           <button
             ref={close}

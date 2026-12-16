@@ -253,8 +253,17 @@ export interface DecisionArrange {
   first: string | null;
   /** Ponder: "you may shuffle" is asked after the order. */
   shuffle: boolean;
-  /** The hidden zone the cards are in: "library", or another player's "hand". */
+  /**
+   * The hidden zone the cards are in: "library", another player's "hand",
+   * or (spec 0215) the chooser's own "sideboard".
+   */
   zone: string | null;
+  /**
+   * Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
+   * before the opening hands: the page asks "Lurrus can be your companion"
+   * (Use Lurrus / Not this game). Sent to the chooser only.
+   */
+  companion?: boolean;
   /** Spec 0104 -- another player's hand: whose (their seat). */
   owner?: number | null;
   /**
@@ -1298,6 +1307,18 @@ export interface Snapshot {
    */
   knownTop?: SnapshotCard[];
   /**
+   * Spec 0215 (Phase 12 Decision 90, S3 A) -- THIS viewer's own sideboard,
+   * sent to its owner alone (the other player's is never on the wire, not
+   * even its count). Absent when the viewer has none.
+   */
+  sideboard?: SnapshotCard[];
+  /**
+   * Spec 0215 (S2 B) -- each chosen companion waiting in its owner's command
+   * zone (public; `owner` says whose), drawn as a small face-up card beside
+   * that player's plate. Its {3} ability is an ordinary action on its id.
+   */
+  companions?: SnapshotCard[];
+  /**
    * Spec 0047 -- the PUBLIC view, sent to spectators: no hand, nothing
    * face down. `seat` is then the side it is drawn from, not the viewer's.
    */
@@ -2196,6 +2217,8 @@ function asSnapshot(value: unknown): Snapshot | null {
     emblems: asEmblems(row["emblems"]),
     libraryTop: asCards(row["libraryTop"]),
     knownTop: asCards(row["knownTop"]),
+    sideboard: asCards(row["sideboard"]),
+    companions: asCards(row["companions"]),
   };
 }
 
@@ -3220,6 +3243,7 @@ function asArrange(value: unknown): DecisionArrange | null {
     sources: asSources(v["sources"]),
     discard: asNumber(v["discard"]),
     clash: v["clash"] === true,
+    companion: v["companion"] === true,
   };
 }
 

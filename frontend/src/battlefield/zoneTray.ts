@@ -5,7 +5,8 @@ import type { SnapshotCard } from "../match";
 import { counterName } from "./Board";
 import { capital, someWords } from "../words";
 
-export type ZoneName = "graveyard" | "exile" | "hand";
+/** Spec 0215 -- "sideboard": your own, from the Sideboard tile (nothing to choose). */
+export type ZoneName = "graveyard" | "exile" | "hand" | "sideboard";
 
 /** Phase 9 W-18 -- identical cards (same name and picture, nothing on them) as one. */
 export function groupCopies(

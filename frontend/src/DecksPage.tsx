@@ -18,6 +18,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { Link } from "react-router";
 import {
   bandsOf,
+  SIDEBOARD_BAND,
   deleteDeck,
   getDeck,
   listDecks,
@@ -815,6 +816,8 @@ const SHOWN_ORDER = ["Creatures", "Spells", "Lands"];
 /** The sections in the order the page shows them; any other band (not sorted yet) last. */
 export function shownBands(entries: DeckEntryView[]): CardBand[] {
   const rank = (band: CardBand) => {
+    // Spec 0215 -- the sideboard last, after anything not sorted yet.
+    if (band.label === SIDEBOARD_BAND) return SHOWN_ORDER.length + 1;
     const at = SHOWN_ORDER.indexOf(band.label);
     return at === -1 ? SHOWN_ORDER.length : at;
   };
@@ -880,6 +883,12 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
             <span className="pa-band-title">{band.label}</span>
             <span className="pa-band-count">{band.count}</span>
           </div>
+          {band.label === SIDEBOARD_BAND && (
+            <p className="pa-band-note">
+              Cards outside the game, for the cards in this deck that use them. Not part of the
+              deck&apos;s count.
+            </p>
+          )}
           <div className="pa-card-grid" data-size={size}>
             {band.entries.map((entry) => {
               const index = order.indexOf(entry);

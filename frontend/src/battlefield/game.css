@@ -1700,6 +1700,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .bf-tag.bf-choosable.bf-breathes,
   .gs-libtop.gs-breathes,
   .gs-ztray-card.gs-castable,
+  .gs-companion-card.gs-castable,
   .gs-ztray-card.gs-nameable {
     box-shadow: 0 4px 10px rgb(var(--c-black-rgb) / 45%);
   }
@@ -1734,8 +1735,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .bf-breath::after,
 .gs-ztray-card.gs-nameable::before,
 .gs-ztray-card.gs-castable::before,
+.gs-companion-card.gs-castable::before,
 .gs-ztray-card.gs-nameable::after,
-.gs-ztray-card.gs-castable::after {
+.gs-ztray-card.gs-castable::after,
+.gs-companion-card.gs-castable::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1745,7 +1748,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-breath::before,
 .gs-ztray-card.gs-nameable::before,
-.gs-ztray-card.gs-castable::before {
+.gs-ztray-card.gs-castable::before,
+.gs-companion-card.gs-castable::before {
   box-shadow:
     0 0 0 1.5px rgb(var(--c-gold-80b-rgb) / 85%),
     0 0 6px 1px rgb(var(--c-gold-85b-rgb) / 35%);
@@ -1753,7 +1757,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-breath::after,
 .gs-ztray-card.gs-nameable::after,
-.gs-ztray-card.gs-castable::after {
+.gs-ztray-card.gs-castable::after,
+.gs-companion-card.gs-castable::after {
   box-shadow:
     0 0 0 1.5px var(--c-gold-88c),
     0 0 18px 5px rgb(var(--c-gold-85b-rgb) / 75%);
@@ -7235,4 +7240,82 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 }
 .gs-cost-next {
   margin-top: 6px;
+}
+
+/* Spec 0215 (Phase 12 Decision 90, S3 A) -- your own sideboard's count, a
+   short row across your plate only (the other player's plate is unchanged:
+   its sideboard is hidden, not even counted). A click looks at it. */
+.gs-zone.gs-zone-sideboard {
+  grid-column: 1 / -1;
+  height: 30px;
+}
+.gs-zone-sideboard .gs-zone-n {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--pa-size-lg);
+}
+.gs-zone-sideboard .gs-zone-key {
+  left: 38px;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.gs-zone-look {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--pa-size-xs);
+  color: var(--c-slate-63);
+}
+
+/* Spec 0215 (S2 B) -- a chosen companion waits face up beside its owner's
+   plate, a small card seen by both players; gold while it can be paid for. */
+.gs-companion {
+  position: absolute;
+  /* On the board side of the plate (the rail is the screen's right edge). */
+  right: calc(100% + 8px);
+  top: 8px;
+  z-index: var(--inside-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+}
+/* Clear of the Curse tabs on the same edge (22px wide, from 64px down). */
+.gs-curse-tabs ~ .gs-companion {
+  right: calc(100% + 30px);
+}
+.gs-companion-card {
+  position: relative;
+  --card-h: 88px;
+  width: 64px;
+  height: var(--card-h);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--c-slate-35);
+  border-radius: 4px;
+  background: var(--c-slate-12);
+  cursor: pointer;
+}
+.gs-companion-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.gs-companion-key {
+  font-size: var(--pa-size-xs);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--c-slate-81);
+  text-shadow: 0 1px 2px var(--c-black);
+}
+.gs-companion-pay {
+  display: block;
+  white-space: nowrap;
 }

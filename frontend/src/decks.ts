@@ -57,6 +57,8 @@ export interface DeckEntryView {
   /** Spec 0008 — the face it turns over to, when the deck has its picture. */
   backFaceName?: string;
   backArtUrl?: string;
+  /** Spec 0215 -- a card of the deck's sideboard (Phase 12 Decision 90), not of the deck. */
+  sideboard?: boolean;
 }
 
 export type CardCategory = "LAND" | "CREATURE" | "SPELL";
@@ -91,22 +93,33 @@ const BANDS: { category: CardCategory; label: string }[] = [
  * rather than being guessed into one. Empty bands are left out, and
  * each band keeps decklist order.
  */
+/** Spec 0215 -- the deck page's band for the sideboard, shown last. */
+export const SIDEBOARD_BAND = "Sideboard";
+
 export function bandsOf(entries: DeckEntryView[]): CardBand[] {
   const band = (label: string, of: DeckEntryView[]): CardBand => ({
     label,
     count: of.reduce((sum, entry) => sum + entry.quantity, 0),
     entries: of,
   });
+  // Spec 0215 -- the sideboard's cards are a band of their own, never the deck's.
+  const deck = entries.filter((entry) => !entry.sideboard);
   const bands = BANDS.map(({ category, label }) =>
     band(
       label,
-      entries.filter((entry) => entry.category === category),
+      deck.filter((entry) => entry.category === category),
     ),
   );
   bands.push(
     band(
       "Not sorted yet",
-      entries.filter((entry) => !BANDS.some(({ category }) => category === entry.category)),
+      deck.filter((entry) => !BANDS.some(({ category }) => category === entry.category)),
+    ),
+  );
+  bands.push(
+    band(
+      SIDEBOARD_BAND,
+      entries.filter((entry) => entry.sideboard),
     ),
   );
   return bands.filter((b) => b.entries.length > 0);
