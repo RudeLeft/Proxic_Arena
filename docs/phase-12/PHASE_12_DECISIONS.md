@@ -981,8 +981,8 @@ the gem, to its right. Spec 0211.
 ## Decision 87 — Six states get a mark (Canvas 36 Q4-Q5)
 
 **Owner, by prompt, 2026-12-16: "All six, as drawn".** States that happen in real games but did not show:
-- **Must block** (Hunt Down; BG-148): a "must block" state sigil on the creature (Standard 6 item 2).
-- **Perpetual** (Davriel's Withering, 265 cards; BG-159): a "perpetual" sigil on a card changed for the rest of
+- **Must block** (Hunt Down; BG-159): a "must block" state sigil on the creature (Standard 6 item 2).
+- **Perpetual** (Davriel's Withering, 265 cards; BG-148): a "perpetual" sigil on a card changed for the rest of
   the game, the change named in its close-up.
 - **Lasting text change** (Mind Bend; BG-278): a "Changed ... for the rest of the game" line in the close-up.
 - **Speed** (BG-169): a gauge sigil on the player plate with the number.
