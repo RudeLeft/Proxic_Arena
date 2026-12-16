@@ -4473,6 +4473,8 @@ public final class MatchController extends GeneratedControllerBase {
     public forge.game.card.CardCollectionView chooseCardsForEffect(
             forge.game.card.CardCollectionView sourceList, SpellAbility sa, String title,
             int min, int max, boolean isOptional, java.util.Map<String, Object> params) {
+        // Spec 0214 -- Wizened Arbiter: a white card from outside the game, and there is no sideboard.
+        foundNothingOutside(sa, choiceZones(sa), sourceList);
         if (min == 1 && max == 1) {
             forge.game.card.Card one = chooseSingleEntityForEffect(sourceList, sa, title, isOptional, params);
             return one == null ? forge.game.card.CardCollection.EMPTY : new forge.game.card.CardCollection(one);
@@ -5183,6 +5185,8 @@ public final class MatchController extends GeneratedControllerBase {
             forge.game.player.DelayedReveal delayedReveal,
             String selectPrompt,
             Player decider) {
+        // Spec 0214 -- Research: up to four from outside the game, and there is no sideboard.
+        foundNothingOutside(sa, origin, fetchList);
         // Phase 9 W-07 -- Brainstorm's two from the hand go on top: the
         // page numbers them as they are clicked, in the order they will
         // be drawn, and answers the order question that follows from it.
@@ -6310,8 +6314,45 @@ public final class MatchController extends GeneratedControllerBase {
             String selectPrompt,
             boolean isOptional,
             Player decider) {
+        foundNothingOutside(sa, origin, fetchList);
         return chooseSingleEntityForEffect(
                 fetchList, delayedReveal, sa, selectPrompt, isOptional, decider, null);
+    }
+
+    /**
+     * Spec 0214 (Phase 12 Decision 88) -- a card of this player's reached
+     * outside the game (CR 400.11a: the sideboard) and the engine offers
+     * nothing to choose, because an Open Format deck has no sideboard
+     * (FMT-002): Burning Wish and Cunning Wish, Research (a search from
+     * [zones] Sideboard), Mountain Mover's trigger, Wizened Arbiter's
+     * "reveal a white card you own from outside the game" (a choice from
+     * ChoiceZone Sideboard). The player is told why, in the standard report
+     * window, about their own card (Decision 59, "say why"; spec 0124's
+     * ante report is the same kind of report). Nothing in the game changes:
+     * the engine resolves the card exactly as before. Only when the offer is
+     * empty AND this player's sideboard is empty -- a learn (Lesson or
+     * discard, Player#learnLesson) that offers hand cards is not this.
+     */
+    private void foundNothingOutside(
+            SpellAbility sa, java.util.Collection<forge.game.zone.ZoneType> zones, java.util.Collection<?> offered) {
+        if (sa == null || offered == null || !offered.isEmpty() || zones == null
+                || !zones.contains(forge.game.zone.ZoneType.Sideboard)
+                || !player.getCardsIn(forge.game.zone.ZoneType.Sideboard).isEmpty()) {
+            return;
+        }
+        host.foundNothing(player, sa.getHostCard());
+    }
+
+    /** Spec 0214 -- the zones an effect's ChoiceZone names (ChooseCardEffect: Wizened Arbiter's Sideboard). */
+    private static java.util.List<forge.game.zone.ZoneType> choiceZones(SpellAbility sa) {
+        if (sa == null || !sa.hasParam("ChoiceZone")) {
+            return java.util.List.of();
+        }
+        try {
+            return forge.game.zone.ZoneType.listValueOf(sa.getParam("ChoiceZone"));
+        } catch (RuntimeException e) {
+            return java.util.List.of();
+        }
     }
 
     /**

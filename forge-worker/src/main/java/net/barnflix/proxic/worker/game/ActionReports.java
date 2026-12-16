@@ -106,7 +106,7 @@ final class ActionReports {
          * could not pay for: the mana it cost ("{1}"); null for a fizzled spell.
          */
         String unpaid;
-        /** Spec 0208 -- the whole sentence of a CANT_PAY_YET report. */
+        /** Spec 0208 -- the whole sentence of a CANT_PAY_YET report (spec 0214: and of a FOUND_NOTHING one). */
         String cantPay;
         /**
          * Spec 0100, item 8 -- the spell whose target changed, and its new
@@ -247,7 +247,21 @@ final class ActionReports {
          * your library. Nothing happened, and your {R} is back.", with the
          * card, told to that player alone (the other player is told nothing).
          */
-        CANT_PAY_YET }
+        CANT_PAY_YET,
+        /**
+         * Spec 0214 (Phase 12 Decision 88) -- a player's own card reached
+         * outside the game and found nothing (Burning Wish, Research,
+         * Mountain Mover, Wizened Arbiter): "Burning Wish found nothing: this
+         * deck has no sideboard.", with the card, told to that player alone.
+         */
+        FOUND_NOTHING,
+        /**
+         * Spec 0214 (Phase 12 Decision 88) -- a companion card in a deck with
+         * no sideboard: "Lurrus of the Dream-Den can't be your companion: this
+         * deck has no sideboard.", the game's own report as ANTE is, told to
+         * that deck's owner alone once the opening hands are kept.
+         */
+        NO_COMPANION }
 
     /**
      * Spec 0074, Amendment 1 -- the kinds that hide nothing Forge shows (a
@@ -1558,6 +1572,10 @@ final class ActionReports {
      * for its deck's owner alone (ReportBook's onlyFor). Cheap when none wait.
      */
     void releaseAnte() {
+        if (!companionsChecked) {
+            companionsChecked = true;
+            tellCompanions();
+        }
         if (anteWaiting.isEmpty()) {
             return;
         }
@@ -1572,6 +1590,81 @@ final class ActionReports {
             report.ante = List.copyOf(cards);
             book.add(report.key, owner, report);
         }
+    }
+
+    /** Spec 0214 -- the companion check is made once a game, at its first turn (a restart does not repeat it). */
+    private volatile boolean companionsChecked;
+
+    /**
+     * Spec 0214 (Phase 12 Decision 88) -- a companion starts outside the game
+     * (CR 702.139a, 103.2b), and an Open Format deck has no sideboard (FMT-002), so
+     * the engine never offers one (it looks for companions in the sideboard
+     * alone: Match#prepareAllZones, Player#assignCompanion). Each player whose
+     * own cards hold one with the companion keyword is told, once, with its
+     * picture: "Lurrus of the Dream-Den can't be your companion: this deck
+     * has no sideboard." It plays as the card it is. Never told to the other
+     * player (it is in the owner's library or hand: HID-001).
+     */
+    void tellCompanions() {
+        for (Player owner : game.getRegisteredPlayers()) {
+            if (!owner.getCardsIn(ZoneType.Sideboard).isEmpty()) {
+                continue;
+            }
+            Map<String, forge.item.PaperCard> one = new java.util.TreeMap<>();
+            for (Card card : game.getCardsInGame()) {
+                if (card.getOwner() == owner && !card.isToken()
+                        && card.getPaperCard() instanceof forge.item.PaperCard paper
+                        && card.hasKeyword(forge.game.keyword.Keyword.COMPANION)) {
+                    one.putIfAbsent(card.getName(), paper);
+                }
+            }
+            if (one.isEmpty()) {
+                continue;
+            }
+            List<forge.item.PaperCard> cards = new ArrayList<>(one.values());
+            Report report = new Report(keys.incrementAndGet(), owner, PlainWords.and(names(cards)),
+                    Kind.NO_COMPANION, owner, cards.size(), List.of(), new java.util.HashMap<>(), false, -1, 0);
+            report.chooser = owner;
+            report.ante = List.copyOf(cards);
+            book.add(report.key, owner, report);
+        }
+    }
+
+    /** Spec 0214 -- "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard." */
+    static String noCompanionWords(List<String> names) {
+        return PlainWords.and(names) + " can't be your companion: this deck has no sideboard.";
+    }
+
+    /** Spec 0214 (Decision 88's words) -- "Burning Wish found nothing: this deck has no sideboard." */
+    static String foundNothingWords(String card) {
+        return (card == null || card.isBlank() ? "Your card" : card) + " found nothing: this deck has no sideboard.";
+    }
+
+    /**
+     * Spec 0214 (Phase 12 Decision 88) -- [reader]'s own [source] reached
+     * outside the game and found nothing there: a report for that reader
+     * alone (ReportBook's onlyFor, as spec 0208's take-back), the card where
+     * it is now, its sentence [said]. The other player is told nothing.
+     */
+    void foundNothing(Player reader, Card source, String said) {
+        if (reader == null || said == null) {
+            return;
+        }
+        List<Move> shown = new ArrayList<>();
+        String name = "";
+        if (source != null) {
+            ZoneType zone = source.getZone() == null ? ZoneType.Stack : source.getZone().getZoneType();
+            shown.add(new Move(source.getId(), source.getOwner(), zone, zone, source.isFaceDown()));
+            name = source.isFaceDown() ? "a face-down card" : source.getName();
+        }
+        Report report = new Report(keys.incrementAndGet(), reader, name, Kind.FOUND_NOTHING, reader, 0, shown,
+                new java.util.HashMap<>(), false, -1, 0);
+        report.chooser = reader;
+        report.cantPay = said;
+        if (source != null) {
+            report.cards.put(source.getId(), source);
+        }
+        book.add(report.key, reader, report);
     }
 
     private static List<String> names(List<forge.item.PaperCard> cards) {
@@ -1993,7 +2086,8 @@ final class ActionReports {
         }
         // Spec 0124 -- the game's own report: no player did it ("by" 0, the
         // page's shield medallion), the deck it is about in the by-line.
-        if (report.kind == Kind.ANTE) {
+        // Spec 0214 -- the companion check is the same kind of report: the deck's, by printing.
+        if (report.kind == Kind.ANTE || report.kind == Kind.NO_COMPANION) {
             if (reader != report.subject) {
                 return null; // its owner's alone (HID-001)
             }
@@ -2006,10 +2100,15 @@ final class ActionReports {
             JsonArray cards = new JsonArray();
             int n = 0;
             for (forge.item.PaperCard paper : report.ante) {
-                cards.add(anteCard(paper, seatOf.applyAsInt(report.subject), "action:" + report.key + ":" + n++));
+                JsonObject card = anteCard(paper, seatOf.applyAsInt(report.subject), "action:" + report.key + ":" + n++);
+                if (report.kind == Kind.NO_COMPANION) {
+                    card.remove("to"); // spec 0214: still in the deck, never "out of the game"
+                }
+                cards.add(card);
             }
             out.add("cards", cards);
-            out.addProperty("said", MatchController.anteWords(names(report.ante)));
+            out.addProperty("said", report.kind == Kind.NO_COMPANION ? noCompanionWords(names(report.ante))
+                    : MatchController.anteWords(names(report.ante)));
             return out;
         }
         Words w = new Words(reader, report.actor);
@@ -2278,6 +2377,10 @@ final class ActionReports {
             case EMPTY_LOOK -> who + " looked at " + its + " " + r.zone + ". It has no cards.";
             // Spec 0208, Canvas 32 v2 (A, the backstop of C), its own reader only.
             case CANT_PAY_YET -> r.cantPay;
+            // Spec 0214 (Decision 88's words), its own reader only.
+            case FOUND_NOTHING -> r.cantPay;
+            // Spec 0214 -- rendered on its own (render), never through here.
+            case NO_COMPANION -> noCompanionWords(names(r.ante));
             // Spec 0086 (10 B), the canvas's words.
             case EXTRA_TURN -> extraTurnWords(r.actor == w.reader ? null : r.actor.getName());
             case DUNGEON -> who + " completed " + r.source + ".";
@@ -2430,7 +2533,7 @@ final class ActionReports {
             case BOUNCE -> reader == subject && reader != actor;
             // Spec 0075: choices are told by their values (each reader the other player's); the
             // empty look only to the one who looked (ActionReports#emptyLook).
-            case CHOICE, EMPTY_LOOK, CANT_PAY_YET -> false;
+            case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING -> false;
             // Spec 0079 (owner, Q4 A): a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
             // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.
@@ -2454,7 +2557,7 @@ final class ActionReports {
             // Spec 0107 (owner Q5c A): the defending player only, never the one who chose.
             case TRAMPLE_KEPT -> reader == subject && reader != actor;
             // Spec 0124 (owner Q3): the deck's owner only (made for them alone: releaseAnte).
-            case ANTE -> reader == subject;
+            case ANTE, NO_COMPANION -> reader == subject;
             // Spec 0097, item 7 (owner): never a window for the one who did it.
             case MILL, COUNTER, RETURN, PHASE -> reader != actor;
             default -> reader != chooser;

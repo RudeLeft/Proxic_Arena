@@ -652,6 +652,35 @@ public final class GameHost {
         }
     }
 
+    /** Spec 0214 -- who was last told their card found nothing outside the game, and the words; for tests. */
+    record FoundNothing(Player player, forge.game.card.Card source, String said) {
+    }
+
+    private volatile FoundNothing lastFoundNothing;
+
+    /** Spec 0214 -- the last "found nothing" report of this match, or null. */
+    FoundNothing lastFoundNothing() {
+        return lastFoundNothing;
+    }
+
+    /**
+     * Spec 0214 (Phase 12 Decision 88) -- [player]'s own [source] reached
+     * outside the game and found nothing: the report window for that player
+     * alone, "Burning Wish found nothing: this deck has no sideboard."
+     */
+    void foundNothing(Player player, forge.game.card.Card source) {
+        if (player == null) {
+            return;
+        }
+        String said = ActionReports.foundNothingWords(
+                source == null ? null : source.isFaceDown() ? "Your face-down card" : source.getName());
+        lastFoundNothing = new FoundNothing(player, source, said);
+        ActionReports reports = actions();
+        if (reports != null) {
+            reports.foundNothing(player, source, said);
+        }
+    }
+
     /** Spec 0075 -- who did what (ActionReports), once a game has begun; null before. */
     ActionReports actions() {
         Causes now = causes;
