@@ -2773,7 +2773,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Lab PASS (groups-2 TR-UNSET: Wrench-Rigger with a 15-card Goblin Slingshot contraption deck, the crank trigger seen on the stack). No browser shot: the recipe needs its own seat-1 deck with a Contraption sideboard, which no group deck package can carry. Machine only; open for the owner (a disposition or a browser path for Un-set decks)."
+   "notes": "Lab PASS (groups-2 TR-UNSET: Wrench-Rigger with a 15-card Goblin Slingshot contraption deck, the crank trigger seen on the stack). No browser shot: the recipe needs its own seat-1 deck with a Contraption sideboard, which no group deck package can carry. Machine only; open for the owner (a disposition or a browser path for Un-set decks). Tool gap still open (2026-12-16, spec 0214's builder): groups-5d now gives the browser a legal Contraption deck, but the recipe waits for Goblin Slingshot's crank trigger by name and a legal deck holds one of each, so which Contraption is assembled is the shuffle's; the onStack step (both halves) would have to accept any Contraption's trigger."
   },
   "TR-PLANAR": {
    "bg": "BG-206",

@@ -98,15 +98,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_AdvanceCrank--crank--seat1.png",
+      "sha256": "1d24505d5f8cd2b5969e83a58aa9c9a00ef37888674492ccd2f524cf99f58d6e",
+      "seat": 1,
+      "line": "Clock of DOOOOOOOOOOOOM!'s ability on the stack ('advances their CRANK! counter to the next sprocket and cranks...'); the crank window 'SPROCKET 1 CRANKS / Crank Arms Depot?' with Crank / Don't crank; Arms Depot (assembled by Wrench-Rigger) on its sprocket beside the tapped Clock."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, turn 1 main 1 after the crank ability resolved: Clock of DOOOOOOOOOOOOM! (colour tile, seat 1's battlefield right) is tapped; no Contraption is on the board, so nothing visible was cranked (the deck has no Contraptions)."
+   "notes": "Browser shots read but none shows the effect: Live, turn 1 main 1 after the crank ability resolved: Clock of DOOOOOOOOOOOOM! (colour tile, seat 1's battlefield right) is tapped; no Contraption is on the board, so nothing visible was cranked (the deck has no Contraptions). Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe brings groups-5d (a 15-Contraption deck) and first casts Wrench-Rigger to assemble a Contraption on the sprocket that cranks next, so the Clock's advance cranks it on screen."
   },
   "MECH:Airbend": {
    "bg": "BG-283",
@@ -221,15 +228,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_AssembleContraption--after--seat1.png",
+      "sha256": "166893ebe5ad9b1a157271c0ed4ab97b382c78fce29d281b9ed64659ba4f317c",
+      "seat": 1,
+      "line": "Wrench-Rigger on the battlefield (zZz) and the Contraption it assembled, Accessories to Murder (Artifact - Contraption, sprocket mark 1), in RudeLeft's artifact place."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "The recipe plays Wrench-Rigger (picked: Incite Insight). Machine-only: the browser package has no Contraption deck, so the assemble moment cannot be shown (stuck at the question shot on stack E)."
+   "notes": "The recipe plays Wrench-Rigger (picked: Incite Insight). Machine-only: the browser package has no Contraption deck, so the assemble moment cannot be shown (stuck at the question shot on stack E). Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe brings groups-5d, a deck with a Contraption deck (15 one of each)."
   },
   "MECH:Assimilate": {
    "bg": "BG-286",
@@ -467,7 +481,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, turn 8: no attraction is on the board - the browser package has no attraction deck, so Claim the Prize cannot be shown (machine-only)."
+   "notes": "Browser shots read but none shows the effect: Live, turn 8: no attraction is on the board - the browser package has no attraction deck, so Claim the Prize cannot be shown (machine-only). Tool gap still open (2026-12-16): groups-5d now gives the browser a legal Attraction deck, but the prize needs Pick-a-Beeble (one in ten) opened and then visited on enough die rolls for six luck counters; the deal cannot order an Attraction deck nor set a die, so a real game reaches it only by chance."
   },
   "MECH:Connive": {
    "bg": "BG-292",
@@ -1166,15 +1180,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_OpenAttraction--after--seat1.png",
+      "sha256": "2f39918876c3401d912e797f4721bcf68f724f4536667005f5d91f44665e7a33",
+      "seat": 1,
+      "line": "After Step Right Up: two Attractions opened onto RudeLeft's battlefield, Concession Stand and Bounce Chamber (Artifact - Attraction); Step Right Up in the graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, after Step Right Up: Step Right Up is in seat 1's graveyard (1) but no Attraction is shown anywhere - the browser deck has no Attraction deck, so nothing was opened (the Lab's deck had one)."
+   "notes": "Browser shots read but none shows the effect: Live, after Step Right Up: Step Right Up is in seat 1's graveyard (1) but no Attraction is shown anywhere - the browser deck has no Attraction deck, so nothing was opened (the Lab's deck had one). Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe brings groups-5d, a deck with an Attraction deck (10 one of each; Costume Shop left out: it uses stickers)."
   },
   "MECH:Planeswalk": {
    "bg": "BG-308",
@@ -2383,15 +2404,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Command--after--seat1.png",
+      "sha256": "2debfba049d842e39aa3cf9c614ea5b321b2be0c164ca7bae892a08d26833c96",
+      "seat": 1,
+      "line": "After Join the Group: Raffine, Scheming Seer in RudeLeft's command zone (the chip above the plate) and offered from there ('Your move: Raffine, Scheming Seer ... not enough mana right now'); Champions of Archery on its adventure in exile (Exile 1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "run-first",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Machine-only here: the browser run of this recipe was not reached (held while the Join the Group deal was reworked); the hand-to-command move is visible indirectly in ZMALL:Battlefield>Command's shots (Raffine in the command zone after Join the Group)."
+   "notes": "Machine-only here: the browser run of this recipe was not reached (held while the Join the Group deal was reworked); the hand-to-command move is visible indirectly in ZMALL:Battlefield>Command's shots (Raffine in the command zone after Join the Group). Gate 9 tool gap closed (Canvas 36, Decision 88): the held browser recipe run on stack B."
   },
   "ZM:Hand>Exile": {
    "bg": "BG-339",
@@ -4201,15 +4229,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Battlefield--after--seat1.png",
+      "sha256": "32b86a10ad514c1994c51c26a7de6e1161891006f2632468f9801f96edcf1acd",
+      "seat": 1,
+      "line": "Turn 3, RudeLeft's Main 1 after Game Preserve's upkeep trigger: both revealed Grizzly Bears put onto the battlefield, one on each side (summoning sick)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, turn 2 cleanup: Game Preserve is on the battlefield but no creature put onto the battlefield from a library is shown."
+   "notes": "Browser shots read but none shows the effect: Live, turn 2 cleanup: Game Preserve is on the battlefield but no creature put onto the battlefield from a library is shown. Gate 9 tool gap closed (Canvas 36, Decision 88): a rerun with a freshly built groups-5b package shows the move (the earlier shot was taken at turn 2's cleanup)."
   },
   "ZMALL:Library>Exile": {
    "bg": "BG-381",
@@ -4414,15 +4449,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Several_Battlefield--after--seat1.png",
+      "sha256": "27c78087b9f0497132bd241356423f5d768bf53452f471b9a6f987d3d6fee543",
+      "seat": 1,
+      "line": "After Random Encounter: Runeclaw Bear, Llanowar Elves and Gray Ogre milled onto RudeLeft's battlefield, each with the haste sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, after Random Encounter: no creature shown entering the battlefield; RudeLeft's graveyard 5."
+   "notes": "Browser shots read but none shows the effect: Live, after Random Encounter: no creature shown entering the battlefield; RudeLeft's graveyard 5. Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe brings groups-5e, a deck mostly of creatures, so the shuffled mill puts creatures onto the battlefield."
   },
   "ZMALL:Several>Exile": {
    "bg": "BG-386",
@@ -4489,15 +4531,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Several_Hand--after--seat1.png",
+      "sha256": "28c4929a48d59c91e41780b1d39ddd9c2d2ded79f6d5572f5088b5fcffb137c7",
+      "seat": 1,
+      "line": "After Cantankerous Keepers entered: the four milled Llanowar Elves now in RudeLeft's hand (right of the fan), graveyard 0; Keepers 4/3 on the battlefield."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, turn 2: Cantankerous Keepers on the battlefield and RudeLeft's graveyard 4, but which cards went to a hand is not shown."
+   "notes": "Browser shots read but none shows the effect: Live, turn 2: Cantankerous Keepers on the battlefield and RudeLeft's graveyard 4, but which cards went to a hand is not shown. Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe deals four Llanowar Elves on top and brings groups-5e, so the four milled are Elves and go to the hand."
   },
   "ZMALL:Several>Library": {
    "bg": "BG-388",

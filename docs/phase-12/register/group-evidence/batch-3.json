@@ -3053,15 +3053,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COMBAT-CHANGE--stack--seat1.png",
+      "sha256": "e09d4326a60cc9ea9dcdc0ecf8428b2e0f6698e4f35e85f4a5b20cfc7e175c25",
+      "seat": 1,
+      "line": "Turn 1 combat, attackers declared: Grizzly Bears attacking Pat (attack beam, 'Attacking' note); Reconnaissance's ability on the stack aimed at it, 'Remove Grizzly Bears from combat. Untap Grizzly Bears.', yours -> Grizzly Bears."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COMBAT-CHANGE--after--seat1.png",
+      "sha256": "141224b4d9f1c3525f98f2912a99cd99c54c091db3528bc51edc783d4b558f0d",
+      "seat": 1,
+      "line": "After it resolved: Main 2, Grizzly Bears untapped and not attacking, Pat still at 20."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "The recipe plays Reconnaissance (picked: Fog Patch).  Screen half open: the real client passes the declare-attackers priority by itself, so the live driver never gets to activate Reconnaissance with Grizzly Bears attacking (stuck at that step twice); needs a driver way to hold priority in combat."
+   "notes": "The recipe plays Reconnaissance (picked: Fog Patch).  Screen half open: the real client passes the declare-attackers priority by itself, so the live driver never gets to activate Reconnaissance with Grizzly Bears attacking (stuck at that step twice); needs a driver way to hold priority in combat. Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe now brings groups-3b, the deck that holds Reconnaissance (groups-3 does not, so the deal was refused at startup), and the driver's hold on the declare-attackers priority lets Reconnaissance be activated on the attacker."
   },
   "EF-MUST-BLOCK": {
    "bg": "BG-159",

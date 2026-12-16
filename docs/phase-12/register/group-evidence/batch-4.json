@@ -2591,30 +2591,41 @@
   "RP-UNSET-PLANAR": {
    "bg": "BG-245",
    "name": "Replacements for contraptions, the planar die and schemes",
-   "representative": "Ichor Elixir",
-   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "representative": "Steamflogger Boss",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Steamflogger Boss"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-UNSET-PLANAR",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSprocket",
+     "card": "Wrench-Rigger"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-UNSET-PLANAR--after--seat1.png",
+      "sha256": "524bafa9ed4911f728645e9e8554ad5471adb5c1a95e141853cbe5369a4f04ff",
+      "seat": 1,
+      "line": "Wrench-Rigger entered under Steamflogger Boss and assembled two Contraptions instead of one: Boomflinger and Deadly Poison Sampler (Artifact - Contraption, each with its sprocket mark) in RudeLeft's artifact place; Wrench-Rigger 2/1 with haste from the Boss."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Proposed excluded-unreachable: its two members replace a planar-die roll (Ichor Elixir; no planar die in a two-player Open Format game) and a Contraption assembly by a Rigger (Steamflogger Boss; needs a Contraption deck). Not run."
+   "notes": "Proposed excluded-unreachable: its two members replace a planar-die roll (Ichor Elixir; no planar die in a two-player Open Format game) and a Contraption assembly by a Rigger (Steamflogger Boss; needs a Contraption deck). Not run. The recipe plays Steamflogger Boss (picked: Ichor Elixir). Gate 9 tool gap closed (Canvas 36, Decision 88): the planar-die half (Ichor Elixir) can't happen in Open Format (Decision 88); the Steamflogger Boss half now has a recipe (groups-4, deck groups-5d with a Contraption deck), machine PASS (two chooseSprocket questions) and its shot."
   },
   "DUR-TURN": {
    "bg": "BG-274",
