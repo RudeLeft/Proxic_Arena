@@ -23,6 +23,7 @@
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
 import type { CardStates, PerpetualChange, StatePeople } from "../cardStates";
+export { stateCards } from "./stateCards";
 
 export type { CardStates, PerpetualChange, StatePeople };
 
@@ -145,25 +146,6 @@ export function perpetualChange(p: PerpetualChange): string {
 export function perpetualWords(changes: readonly PerpetualChange[]): string {
   const parts = changes.map((p) => `${perpetualChange(p)}.${p.from ? ` From ${p.from}.` : ""}`);
   return [...parts, "It stays with the card wherever it goes."].join(" ");
-}
-
-/**
- * Spec 0213 -- the names of the battlefield cards [card]'s states point at
- * (the attackers it must block), as this viewer's board names them; a card
- * the viewer may not identify is "a face-down creature". Undefined for none.
- */
-export function stateCards(
-  card: { states?: CardStates | undefined },
-  battlefield: readonly { id: string; name: string }[],
-): Record<string, string> | undefined {
-  const ids = card.states?.mustBlock?.attackers ?? [];
-  if (ids.length === 0) return undefined;
-  const out: Record<string, string> = {};
-  for (const id of ids) {
-    const c = battlefield.find((b) => b.id === id);
-    if (c) out[id] = c.name && c.name !== "Face-down" ? c.name : "a face-down creature";
-  }
-  return out;
 }
 
 /** Every state sigil [states] gives, keyed so each keeps its key from board to board. */

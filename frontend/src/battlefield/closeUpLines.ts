@@ -16,7 +16,7 @@ import {
   stripSigils,
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
-import { stateCards } from "./states";
+import { stateCards } from "./stateCards";
 import { capital, someWords } from "../words";
 
 /** One line of the "Power and toughness" table. */
