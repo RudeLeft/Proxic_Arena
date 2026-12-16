@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.104.0 — 2026-12-16
+
+One tap mark, and nothing on the table covered by the stack's panel or the target arrow.
+
+- **One tap mark.** Every tapped card shows one grey tap mark in its top-left corner, however it was tapped: lands you pay with, attackers, creatures tapped for Convoke, cards tapped by an effect. The sign in the middle of the card and the gold corner badge are gone. While you pay, the card's gold edge shows it's in the payment, and clicking it still takes it back.
+- **Nothing covered.** The tap mark never sits on another mark. On a tapped card you also pick (a spell aimed at a tapped attacker), the numbered diamond and the tap mark sit side by side.
+- **The stack's "Next:" panel moved.** It now sits to the left of the stack, so it no longer hides your bottom-right card.
+- **The target arrow moved.** It now sits inside the card you're aiming at, just under its name, instead of on the card above.
+- **4K screens.** On a 4K screen at 100% Windows scaling, the whole game screen now grows as one: windows, words and buttons are twice their 1920 size, like the board.
+
 ## 1.103.0 — 2026-12-15
 
 Seventeen cards that used to end the game now work, cleaner trigger text, and no more numbers on lands you tap to pay.
