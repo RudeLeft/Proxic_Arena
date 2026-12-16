@@ -164,6 +164,12 @@ public final class WorkerMain {
                         if (resolution.printingMatters) {
                             item.addProperty("printingMatters", true);
                         }
+                        // Spec 0215: how the card uses a sideboard (USES or
+                        // COMPANION), so the server keeps a sideboard only when
+                        // something in the deck can use it.
+                        if (resolution.sideboard != null) {
+                            item.addProperty("sideboard", resolution.sideboard);
+                        }
                         out.add(item);
                     }
                     response.add("cards", out);
@@ -195,13 +201,7 @@ public final class WorkerMain {
                     java.util.List<ForgeRuntime.DeckRequest> entries = new java.util.ArrayList<>();
                     for (int i = 0; i < requested.size(); i++) {
                         JsonObject one = requested.get(i).getAsJsonObject();
-                        entries.add(new ForgeRuntime.DeckRequest(
-                                one.get("name").getAsString(),
-                                one.has("set") && !one.get("set").isJsonNull()
-                                        ? one.get("set").getAsString() : null,
-                                one.has("number") && !one.get("number").isJsonNull()
-                                        ? one.get("number").getAsString() : null,
-                                one.get("quantity").getAsInt()));
+                        entries.add(deckRequest(one));
                     }
 
                     ForgeRuntime.DeckBuild built = runtime.buildDeck(entries);
@@ -248,13 +248,7 @@ public final class WorkerMain {
                         JsonArray cards = seat.getAsJsonArray("cards");
                         for (int c = 0; c < cards.size(); c++) {
                             JsonObject one = cards.get(c).getAsJsonObject();
-                            entries.add(new ForgeRuntime.DeckRequest(
-                                    one.get("name").getAsString(),
-                                    one.has("set") && !one.get("set").isJsonNull()
-                                            ? one.get("set").getAsString() : null,
-                                    one.has("number") && !one.get("number").isJsonNull()
-                                            ? one.get("number").getAsString() : null,
-                                    one.get("quantity").getAsInt()));
+                            entries.add(deckRequest(one));
                         }
                         String name = seat.get("displayName").getAsString();
                         // §6.36 — the SERVER's seat number travels
@@ -279,7 +273,9 @@ public final class WorkerMain {
                                         + net.barnflix.proxic.worker.game.LabDeal.FLAG;
                             } else {
                                 java.util.Map<String, Integer> counts = new java.util.HashMap<>();
-                                entries.forEach(e -> counts.merge(e.name, e.quantity, Integer::sum));
+                                // Spec 0215: dealt from the deck, never the sideboard.
+                                entries.stream().filter(e -> !e.sideboard())
+                                        .forEach(e -> counts.merge(e.name, e.quantity, Integer::sum));
                                 String problem = deal.problem(counts, 7);
                                 if (problem != null) {
                                     dealRefused = problem;
@@ -821,6 +817,23 @@ public final class WorkerMain {
 
     /** Spec 0120 -- the server's last word was HOLD (the game is paused), not GO. */
     private static volatile boolean HELD;
+
+    /**
+     * One deck line of BUILD_DECK or START_GAME: name, printing, quantity and
+     * (spec 0215) its section, "SIDEBOARD" for a sideboard card. Any other
+     * section word, or none, is the deck.
+     */
+    static ForgeRuntime.DeckRequest deckRequest(JsonObject one) {
+        String section = one.has("section") && !one.get("section").isJsonNull()
+                && ForgeRuntime.DeckRequest.SIDEBOARD.equals(one.get("section").getAsString())
+                ? ForgeRuntime.DeckRequest.SIDEBOARD : null;
+        return new ForgeRuntime.DeckRequest(
+                one.get("name").getAsString(),
+                one.has("set") && !one.get("set").isJsonNull() ? one.get("set").getAsString() : null,
+                one.has("number") && !one.get("number").isJsonNull() ? one.get("number").getAsString() : null,
+                one.get("quantity").getAsInt(),
+                section);
+    }
 
     private static JsonObject frame(String type, String correlatesTo) {
         JsonObject frame = new JsonObject();

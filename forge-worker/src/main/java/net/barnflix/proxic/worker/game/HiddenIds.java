@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * public); its id goes.
  *
  * Hidden here means what the board cannot show this viewer: every library,
- * and every hand but the viewer's own -- less any card the snapshot's own
+ * every sideboard but the viewer's own (spec 0215), and every hand but the viewer's own -- less any card the snapshot's own
  * lists do show it (`otherHands`: Forge's own permission, Mindslaver or a
  * revealed hand). A card that no longer exists (a token gone from the
  * battlefield) is in no hidden zone, and keeps its id: the page still flies
@@ -59,7 +59,10 @@ final class HiddenIds {
     private static final List<String> BOARD = List.of(
             "battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command",
             // Spec 0088 (Q4 C) -- a library's top card, sent only to a viewer Forge lets see it.
-            "libraryTop");
+            "libraryTop",
+            // Spec 0215 -- the viewer's own sideboard (sent to its owner alone) and
+            // the chosen companions (public, in the command zone).
+            "sideboard", "companions");
 
     /** A move's fields that travel only with its card (Moves.forViewer). */
     private static final List<String> WITH_CARD = List.of("why", "into", "spent");
@@ -73,8 +76,10 @@ final class HiddenIds {
         Set<String> out = new HashSet<>();
         for (Map.Entry<Integer, Map<String, List<Integer>>> player : players.entrySet()) {
             for (Map.Entry<String, List<Integer>> zone : player.getValue().entrySet()) {
+                // Spec 0215 -- a sideboard is hidden as a hand is: from all but its owner.
                 boolean hidden = "library".equals(zone.getKey())
-                        || ("hand".equals(zone.getKey()) && !player.getKey().equals(viewer));
+                        || (("hand".equals(zone.getKey()) || "sideboard".equals(zone.getKey()))
+                                && !player.getKey().equals(viewer));
                 if (hidden) {
                     zone.getValue().forEach(id -> out.add("card:" + id));
                 }
@@ -92,6 +97,7 @@ final class HiddenIds {
             Map<String, List<Integer>> zones = new java.util.LinkedHashMap<>();
             zones.put("hand", ids(player.getCardsIn(forge.game.zone.ZoneType.Hand)));
             zones.put("library", ids(player.getCardsIn(forge.game.zone.ZoneType.Library)));
+            zones.put("sideboard", ids(player.getCardsIn(forge.game.zone.ZoneType.Sideboard)));
             // A player with no seat (none today) is nobody's own hand: hidden from all.
             out.put(seat == null ? -1 - out.size() : seat, zones);
         }

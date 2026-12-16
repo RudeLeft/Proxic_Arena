@@ -176,9 +176,8 @@ class FoundNothing0214Test {
 
     /**
      * F-0214-D -- not every empty offer: a search of the library that finds
-     * nothing (it has its own SEARCH report), a sideboard search with
-     * something offered, and a deck that does have a sideboard say nothing
-     * new.
+     * nothing (it has its own SEARCH report) says nothing new; a deck that
+     * does have a sideboard is told in other words (spec 0215).
      */
     @Test
     void onlyAnEmptyReachOutsideAGameWithNoSideboard() {
@@ -191,7 +190,9 @@ class FoundNothing0214Test {
         put(alice, "Opt", ZoneType.Sideboard);
         controller.chooseSingleCardForZoneChange(ZoneType.Hand, List.of(ZoneType.Sideboard), spell(wish),
                 new CardCollection(), null, "x", true, alice);
-        assertNull(host.lastFoundNothing(), "a deck with a sideboard (a subgame's, say) is not told this");
+        // Spec 0215 (Decision 90): a deck with a sideboard is told in its own words.
+        assertEquals("Burning Wish found nothing: your sideboard has no card it can take.",
+                host.lastFoundNothing().said(), "a deck with a sideboard is not told it has none");
         assertNotNull(shock);
     }
 

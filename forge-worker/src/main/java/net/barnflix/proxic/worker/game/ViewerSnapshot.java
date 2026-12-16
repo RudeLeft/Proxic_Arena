@@ -235,6 +235,12 @@ final class ViewerSnapshot {
                         && card != player.getTheRing()) {
                     continue;
                 }
+                // Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion
+                // waits as a small face-up card beside the plate (`companions`
+                // below), never as a chip too.
+                if (isCompanion(card)) {
+                    continue;
+                }
                 // A dungeon with the room its venture marker is in:
                 // "Undercity" alone does not say what the next venture
                 // does (found by the White Plume Adventurer scenario,
@@ -352,6 +358,41 @@ final class ViewerSnapshot {
             seen.markOwnHand(hand, viewerSeat);
         }
         snapshot.add("hand", hand);
+
+        // Spec 0215 (Phase 12 Decision 90, R4 and S3 A) -- the viewer's OWN
+        // sideboard, for the Sideboard tile on their plate and its look
+        // window. Forge decides who may see it (CardView#canBeShownTo: the
+        // Sideboard zone is hidden from opponents, HID-002); another player's
+        // sideboard, its count included, is never put on the wire (HID-001),
+        // and a spectator sees none. Absent when the viewer has none.
+        JsonArray sideboard = new JsonArray();
+        for (Card card : viewer == null ? java.util.List.<Card>of() : viewer.getCardsIn(ZoneType.Sideboard)) {
+            CardView view = card.getView();
+            if (view.canBeShownTo(viewing) && view.canFaceDownBeShownTo(viewing)) {
+                sideboard.add(describe(card, viewing, seatOf));
+            }
+        }
+        if (sideboard.size() > 0) {
+            snapshot.add("sideboard", sideboard);
+        }
+
+        // Spec 0215 (Phase 12 Decision 90, S2 B) -- each chosen companion,
+        // waiting in its owner's command zone (the engine put it there,
+        // Player#assignCompanion): public, as the rules have it (CR 702.139a,
+        // it is revealed), so every viewer gets it, named as describe() names
+        // any card; its {3} ability is in its owner's own options. Absent
+        // when there is none.
+        JsonArray companions = new JsonArray();
+        for (Player player : game.getRegisteredPlayers()) {
+            for (Card card : player.getCardsIn(ZoneType.Command)) {
+                if (isCompanion(card)) {
+                    companions.add(describe(card, viewing, seatOf));
+                }
+            }
+        }
+        if (companions.size() > 0) {
+            snapshot.add("companions", companions);
+        }
 
         // §6.37, §6.38 — OTHER players' hand cards, only those Forge
         // says this viewer may see. Under Mindslaver the controller
@@ -1421,6 +1462,16 @@ final class ViewerSnapshot {
             return "land";
         }
         return "other";
+    }
+
+    /**
+     * Spec 0215 -- a real card in the command zone with the companion keyword:
+     * the companion the engine moved there at the game's start (it puts no
+     * other companion there). Never one of the engine's own effect pieces.
+     */
+    static boolean isCompanion(Card card) {
+        return card != null && !card.isImmutable()
+                && !card.getKeywords(forge.game.keyword.Keyword.COMPANION).isEmpty();
     }
 
     /**

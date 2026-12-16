@@ -179,7 +179,9 @@ class MovesTest {
     void zoneNames() {
         assertEquals("nowhere", Moves.zoneName(null));
         assertEquals("graveyard", Moves.zoneName(forge.game.zone.ZoneType.Graveyard));
-        assertEquals("other", Moves.zoneName(forge.game.zone.ZoneType.Sideboard));
+        // Spec 0215: the sideboard is named (a wish's card out of it, Wizened Arbiter's into it).
+        assertEquals("sideboard", Moves.zoneName(forge.game.zone.ZoneType.Sideboard));
+        assertEquals("other", Moves.zoneName(forge.game.zone.ZoneType.Ante));
     }
 
     // --- spec 0079: copies and fizzles ----------------------------------------------------

@@ -315,8 +315,8 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public List<forge.item.PaperCard> sideboard(
             forge.deck.Deck deck, forge.game.GameType gameType, String message) {
-        // Open Format has no sideboard (FMT-002), so there is
-        // nothing to choose even when Forge offers.
+        // Sideboarding between games: a match is one game, and a
+        // sideboard is never swapped (spec 0215, Decision 90 R5).
         return null;
     }
 
@@ -4726,6 +4726,10 @@ public final class MatchController extends GeneratedControllerBase {
             String here = switch (card.getZone().getZoneType()) {
                 case Library -> "library";
                 case Hand -> player.equals(card.getOwner()) ? null : "hand";
+                // Spec 0215 (Phase 12 Decision 90, S1 A) -- a wish, Learn's
+                // Lesson or the companion choice: the player's own sideboard,
+                // shown as pictures to them alone (the same window as a search).
+                case Sideboard -> player.equals(card.getOwner()) ? "sideboard" : null;
                 default -> null;
             };
             if (here == null || (zone != null && !zone.equals(here))) {
@@ -6322,22 +6326,24 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * Spec 0214 (Phase 12 Decision 88) -- a card of this player's reached
      * outside the game (CR 400.11a: the sideboard) and the engine offers
-     * nothing to choose, because an Open Format deck has no sideboard
-     * (FMT-002): Burning Wish and Cunning Wish, Research (a search from
+     * nothing to choose, because this deck has no sideboard or none it may take
+     * (spec 0215: a sideboard is optional): Burning Wish and Cunning Wish, Research (a search from
      * [zones] Sideboard), Mountain Mover's trigger, Wizened Arbiter's
      * "reveal a white card you own from outside the game" (a choice from
      * ChoiceZone Sideboard). The player is told why, in the standard report
      * window, about their own card (Decision 59, "say why"; spec 0124's
      * ante report is the same kind of report). Nothing in the game changes:
      * the engine resolves the card exactly as before. Only when the offer is
-     * empty AND this player's sideboard is empty -- a learn (Lesson or
+     * empty -- a learn (Lesson or
      * discard, Player#learnLesson) that offers hand cards is not this.
      */
     private void foundNothingOutside(
             SpellAbility sa, java.util.Collection<forge.game.zone.ZoneType> zones, java.util.Collection<?> offered) {
+        // Spec 0215 (Phase 12 Decision 90) -- a deck may have a sideboard now:
+        // an empty offer from one says no card in it fits (GameHost#foundNothing
+        // picks the words); a deck with none keeps spec 0214's sentence.
         if (sa == null || offered == null || !offered.isEmpty() || zones == null
-                || !zones.contains(forge.game.zone.ZoneType.Sideboard)
-                || !player.getCardsIn(forge.game.zone.ZoneType.Sideboard).isEmpty()) {
+                || !zones.contains(forge.game.zone.ZoneType.Sideboard)) {
             return;
         }
         host.foundNothing(player, sa.getHostCard());
@@ -6479,6 +6485,12 @@ public final class MatchController extends GeneratedControllerBase {
         String zone = hiddenZone(candidates);
         java.util.List<forge.game.card.Card> showing = cardsAmong(candidates);
         com.google.gson.JsonObject how = zone == null ? null : layout("zone", zone);
+        // Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
+        // before the opening hands (Player#assignCompanion: CompanionChoose):
+        // the page asks "Lurrus can be your companion" (Use / Not this game).
+        if (how != null && sa != null && sa.getApi() == forge.game.ability.ApiType.CompanionChoose) {
+            how.addProperty("companion", true);
+        }
         if ("hand".equals(zone)) {
             alsoShown(showing, delayedReveal, sa, how);
         }

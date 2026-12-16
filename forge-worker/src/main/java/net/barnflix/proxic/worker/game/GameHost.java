@@ -672,8 +672,10 @@ public final class GameHost {
         if (player == null) {
             return;
         }
+        // Spec 0215 -- with a sideboard, the words say none of it fits.
         String said = ActionReports.foundNothingWords(
-                source == null ? null : source.isFaceDown() ? "Your face-down card" : source.getName());
+                source == null ? null : source.isFaceDown() ? "Your face-down card" : source.getName(),
+                !player.getCardsIn(forge.game.zone.ZoneType.Sideboard).isEmpty());
         lastFoundNothing = new FoundNothing(player, source, said);
         ActionReports reports = actions();
         if (reports != null) {

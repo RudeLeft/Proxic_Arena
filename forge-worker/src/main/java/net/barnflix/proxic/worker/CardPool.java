@@ -53,6 +53,10 @@ import java.util.TreeSet;
  * <p>Spec 0129: a card that uses stickers is left out, as import refuses it
  * ({@code ForgeRuntime.Resolution.usesStickers}), so the Deck Builder warns
  * about it as about any card Arena cannot play.
+ *
+ * <p>Spec 0215: {@code sideboard} on a card that uses one -- USES (it reaches
+ * outside the game, or puts a card there) or COMPANION -- so the Deck Builder
+ * sends a deck's sideboard only when something in the deck can use it.
  */
 final class CardPool {
 
@@ -172,6 +176,8 @@ final class CardPool {
         final TreeSet<String> faces = new TreeSet<>();
         final String section;
         final boolean printingMatters;
+        /** Spec 0215 -- USES or COMPANION ({@code Resolution.sideboardUse}), else null. */
+        final String sideboard;
         final TreeSet<String> seen = new TreeSet<>();
         final List<Printing> printings = new ArrayList<>();
 
@@ -179,6 +185,7 @@ final class CardPool {
             CardRules rules = card.getRules();
             this.name = card.getName();
             this.printingMatters = ForgeRuntime.Resolution.printingMatters(rules);
+            this.sideboard = ForgeRuntime.Resolution.sideboardUse(rules);
             faces.add(rules.getMainPart().getName());
             if (rules.getOtherPart() != null) {
                 faces.add(rules.getOtherPart().getName());
@@ -200,6 +207,11 @@ final class CardPool {
             // whose printing changes what it does; that one must be listed.
             if (printingMatters) {
                 one.addProperty("printingMatters", true);
+            }
+            // Spec 0215: how the card uses a sideboard, so the Deck Builder
+            // sends one only when something in the deck can use it.
+            if (sideboard != null) {
+                one.addProperty("sideboard", sideboard);
             }
             JsonArray printingList = new JsonArray();
             printings.stream().sorted(preferred).map(Printing::text).forEach(printingList::add);

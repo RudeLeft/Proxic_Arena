@@ -246,6 +246,8 @@ final class Moves {
             case Stack -> "stack";
             case Command -> "command";
             case Merged -> "merged";
+            // Spec 0215 -- a wish's card out of the sideboard, Wizened Arbiter's into it.
+            case Sideboard -> "sideboard";
             default -> "other";
         };
     }

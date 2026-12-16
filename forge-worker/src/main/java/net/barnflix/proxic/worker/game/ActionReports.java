@@ -261,7 +261,15 @@ final class ActionReports {
          * deck has no sideboard.", the game's own report as ANTE is, told to
          * that deck's owner alone once the opening hands are kept.
          */
-        NO_COMPANION }
+        NO_COMPANION,
+        /**
+         * Spec 0215 (Phase 12 Decision 90, S2) -- a player chose a companion
+         * before the opening hands: "Pat's companion is Lurrus of the
+         * Dream-Den.", with the card (public in the command zone), told to
+         * every other player once the opening hands are kept; the owner chose
+         * it and is told nothing (no window for the one who did it).
+         */
+        COMPANION }
 
     /**
      * Spec 0074, Amendment 1 -- the kinds that hide nothing Forge shows (a
@@ -1597,17 +1605,21 @@ final class ActionReports {
 
     /**
      * Spec 0214 (Phase 12 Decision 88) -- a companion starts outside the game
-     * (CR 702.139a, 103.2b), and an Open Format deck has no sideboard (FMT-002), so
-     * the engine never offers one (it looks for companions in the sideboard
-     * alone: Match#prepareAllZones, Player#assignCompanion). Each player whose
-     * own cards hold one with the companion keyword is told, once, with its
-     * picture: "Lurrus of the Dream-Den can't be your companion: this deck
-     * has no sideboard." It plays as the card it is. Never told to the other
-     * player (it is in the owner's library or hand: HID-001).
+     * (CR 702.139a, 103.2b), and the engine looks for companions in the sideboard
+     * alone (Match#prepareAllZones, Player#assignCompanion). A deck with no
+     * sideboard (spec 0215: optional, FMT-002 as amended) whose own cards hold one
+     * with the companion keyword is told, once, with its picture: "Lurrus of the
+     * Dream-Den can't be your companion: this deck has no sideboard." It plays as
+     * the card it is. Never told to the other player (it is in the owner's library
+     * or hand: HID-001). A companion chosen from a sideboard is told to the other
+     * player instead (chosenCompanions).
      */
     void tellCompanions() {
         for (Player owner : game.getRegisteredPlayers()) {
-            if (!owner.getCardsIn(ZoneType.Sideboard).isEmpty()) {
+            chosenCompanions(owner);
+            // Spec 0215: a deck with a sideboard, or a companion chosen from it
+            // (its sideboard may now be empty), is never told this.
+            if (!owner.getCardsIn(ZoneType.Sideboard).isEmpty() || hasCompanion(owner)) {
                 continue;
             }
             Map<String, forge.item.PaperCard> one = new java.util.TreeMap<>();
@@ -1630,6 +1642,49 @@ final class ActionReports {
         }
     }
 
+    /** Spec 0215 -- the owner has a chosen companion waiting in the command zone. */
+    private static boolean hasCompanion(Player owner) {
+        for (Card card : owner.getCardsIn(ZoneType.Command)) {
+            if (ViewerSnapshot.isCompanion(card)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Spec 0215 (Phase 12 Decision 90, S2 B) -- [owner] chose a companion
+     * before the opening hands (the engine moved it to the command zone,
+     * Player#assignCompanion): every other player is told, once, "Pat's
+     * companion is Lurrus of the Dream-Den.", with the card itself (public:
+     * CR 702.139a reveals it). The owner chose it and gets no window.
+     */
+    private void chosenCompanions(Player owner) {
+        for (Card card : owner.getCardsIn(ZoneType.Command)) {
+            if (!ViewerSnapshot.isCompanion(card)) {
+                continue;
+            }
+            for (Player reader : game.getRegisteredPlayers()) {
+                if (reader == owner) {
+                    continue;
+                }
+                List<Move> shown = new ArrayList<>();
+                shown.add(new Move(card.getId(), owner, ZoneType.Command, ZoneType.Command, false));
+                Report report = new Report(keys.incrementAndGet(), owner, card.getName(), Kind.COMPANION, owner, 0,
+                        shown, new java.util.HashMap<>(), false, -1, 0);
+                report.chooser = owner;
+                report.cantPay = companionWords(owner.getName(), card.getName());
+                report.cards.put(card.getId(), card);
+                book.add(report.key, reader, report);
+            }
+        }
+    }
+
+    /** Spec 0215 (Canvas 37 S2) -- "Pat's companion is Lurrus of the Dream-Den." */
+    static String companionWords(String owner, String card) {
+        return owner + "'s companion is " + card + ".";
+    }
+
     /** Spec 0214 -- "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard." */
     static String noCompanionWords(List<String> names) {
         return PlainWords.and(names) + " can't be your companion: this deck has no sideboard.";
@@ -1637,7 +1692,17 @@ final class ActionReports {
 
     /** Spec 0214 (Decision 88's words) -- "Burning Wish found nothing: this deck has no sideboard." */
     static String foundNothingWords(String card) {
-        return (card == null || card.isBlank() ? "Your card" : card) + " found nothing: this deck has no sideboard.";
+        return foundNothingWords(card, false);
+    }
+
+    /**
+     * Spec 0214, and spec 0215 for a deck that has a sideboard with no card
+     * the effect can take: "Burning Wish found nothing: your sideboard has no
+     * card it can take."
+     */
+    static String foundNothingWords(String card, boolean hasSideboard) {
+        return (card == null || card.isBlank() ? "Your card" : card) + " found nothing: "
+                + (hasSideboard ? "your sideboard has no card it can take." : "this deck has no sideboard.");
     }
 
     /**
@@ -2212,7 +2277,9 @@ final class ActionReports {
             // Spec 0097, item 4 and spec 0102, item 2: the card that restarted
             // the game, or made a player controlled, was on the table as it
             // did -- shown as it was, never where it is now.
-            if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL) {
+            // Spec 0215: a chosen companion is revealed (CR 702.139a) and waits
+            // face up in the command zone -- shown as it was.
+            if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL || report.kind == Kind.COMPANION) {
                 card = report.cards.get(move.cardId());
                 wasPublic = card != null;
                 to = null;
@@ -2379,6 +2446,8 @@ final class ActionReports {
             case CANT_PAY_YET -> r.cantPay;
             // Spec 0214 (Decision 88's words), its own reader only.
             case FOUND_NOTHING -> r.cantPay;
+            // Spec 0215 (Canvas 37 S2), the other players only.
+            case COMPANION -> r.cantPay;
             // Spec 0214 -- rendered on its own (render), never through here.
             case NO_COMPANION -> noCompanionWords(names(r.ante));
             // Spec 0086 (10 B), the canvas's words.
@@ -2533,7 +2602,7 @@ final class ActionReports {
             case BOUNCE -> reader == subject && reader != actor;
             // Spec 0075: choices are told by their values (each reader the other player's); the
             // empty look only to the one who looked (ActionReports#emptyLook).
-            case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING -> false;
+            case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING, COMPANION -> false;
             // Spec 0079 (owner, Q4 A): a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
             // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.

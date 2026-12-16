@@ -221,7 +221,12 @@ public final class ForgeRuntime {
             // Attraction goes to its own deck, by Forge's own test of the
             // card, and Forge deals those decks from these sections.
             String section = Resolution.sectionOf(card);
-            if (section == null) {
+            if (entry.sideboard()) {
+                // Spec 0215 (Phase 12 Decision 90): the optional sideboard. The
+                // engine deals it to the player's Sideboard zone and offers a
+                // companion from it (Match#prepareAllZones, Player#assignCompanion).
+                deck.getOrCreate(forge.deck.DeckSection.Sideboard).add(card, entry.quantity);
+            } else if (section == null) {
                 main.add(card, entry.quantity);
             } else {
                 deck.getOrCreate(forge.deck.DeckSection.valueOf(section)).add(card, entry.quantity);
@@ -248,13 +253,28 @@ public final class ForgeRuntime {
         public final String setCode;
         public final String collectorNumber;
         public final int quantity;
+        /** Spec 0215 -- "SIDEBOARD" for a sideboard card; null for the deck. */
+        public final String section;
 
         public DeckRequest(String name, String setCode, String collectorNumber, int quantity) {
+            this(name, setCode, collectorNumber, quantity, null);
+        }
+
+        public DeckRequest(String name, String setCode, String collectorNumber, int quantity, String section) {
             this.name = name;
             this.setCode = setCode;
             this.collectorNumber = collectorNumber;
             this.quantity = quantity;
+            this.section = section;
         }
+
+        /** Spec 0215 -- a sideboard card (Phase 12 Decision 90). */
+        public boolean sideboard() {
+            return SIDEBOARD.equals(section);
+        }
+
+        /** Spec 0215 -- the request's section word for a sideboard card. */
+        public static final String SIDEBOARD = "SIDEBOARD";
     }
 
     /** What Forge's own deck contains. */
@@ -320,9 +340,23 @@ public final class ForgeRuntime {
          * abilities). False when Forge found no card.
          */
         public final boolean printingMatters;
+        /**
+         * Spec 0215 (Phase 12 Decision 90): how the card uses a sideboard, read
+         * from Forge's own card script ({@link #sideboardUse}): USES for a card
+         * that reaches outside the game or puts a card there (Burning Wish,
+         * Learn, Wizened Arbiter), COMPANION for a companion, else null.
+         */
+        public final String sideboard;
 
         private Resolution(String status, String detail, String actualSet, String actualNumber,
                 String category, String section, String backFace, String colors, boolean printingMatters) {
+            this(status, detail, actualSet, actualNumber, category, section, backFace, colors, printingMatters,
+                    null);
+        }
+
+        private Resolution(String status, String detail, String actualSet, String actualNumber,
+                String category, String section, String backFace, String colors, boolean printingMatters,
+                String sideboard) {
             this.status = status;
             this.detail = detail;
             this.actualSet = actualSet;
@@ -332,6 +366,7 @@ public final class ForgeRuntime {
             this.backFace = backFace;
             this.colors = colors;
             this.printingMatters = printingMatters;
+            this.sideboard = sideboard;
         }
 
         static Resolution resolved(PaperCard card) {
@@ -340,7 +375,7 @@ public final class ForgeRuntime {
             }
             return new Resolution("RESOLVED", null, card.getEdition(),
                     card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
-                    colorsOf(card), printingMatters(card.getRules()));
+                    colorsOf(card), printingMatters(card.getRules()), sideboardUse(card.getRules()));
         }
 
         static Resolution notFound(String name) {
@@ -360,7 +395,7 @@ public final class ForgeRuntime {
                     "Arena doesn't have this printing of this card (asked for " + requested
                             + ", found " + got.getEdition() + " " + got.getCollectorNumber() + ").",
                     got.getEdition(), got.getCollectorNumber(), categoryOf(got), sectionOf(got),
-                    backFaceOf(got), colorsOf(got), printingMatters(got.getRules()));
+                    backFaceOf(got), colorsOf(got), printingMatters(got.getRules()), sideboardUse(got.getRules()));
         }
 
         /**
@@ -434,6 +469,58 @@ public final class ForgeRuntime {
                 }
             }
             return false;
+        }
+
+        /** Spec 0215 -- a script part naming the sideboard as a zone: "Origin$ Sideboard", "ChoiceZone$ Sideboard". */
+        private static final java.util.regex.Pattern NAMES_THE_SIDEBOARD =
+                java.util.regex.Pattern.compile("\\$\\s*[A-Za-z,]*" + forge.game.zone.ZoneType.Sideboard.name());
+        /** Spec 0215 -- Forge's learn ability kind: "DB$ Learn" (a Lesson from outside the game). */
+        private static final java.util.regex.Pattern LEARNS = java.util.regex.Pattern.compile(
+                "\\$\\s*" + forge.game.ability.ApiType.Learn.name() + "\\b");
+        /** Spec 0215 -- the companion keyword, "Companion:..." in Forge's script. */
+        private static final String COMPANION = forge.game.keyword.Keyword.COMPANION.toString();
+
+        /**
+         * Spec 0215 (Phase 12 Decision 90, "Leave them out") -- how this card
+         * uses a sideboard, read from Forge's own card script, in Forge's own
+         * words for it, never from a list of names (as {@link #usesStickers}):
+         * "COMPANION" for a card with the companion keyword (it waits in the
+         * sideboard, CR 702.139a); "USES" for a card whose script names the
+         * Sideboard zone (a wish's Origin, Wizened Arbiter's ChoiceZone and
+         * Destination, Spawnsire's ValidZone, Karn's Origin) or learns (Forge's
+         * Learn ability: a Lesson from outside the game); else null. A deck
+         * keeps its sideboard only when a main-deck card USES it or a sideboard
+         * card is a COMPANION; otherwise the server leaves it out.
+         */
+        static String sideboardUse(forge.card.CardRules rules) {
+            java.util.List<forge.card.ICardFace> faces = new java.util.ArrayList<>();
+            if (rules.getAllFaces() != null) {
+                faces.addAll(rules.getAllFaces());
+            }
+            faces.add(rules.getMainPart());
+            boolean uses = false;
+            for (forge.card.ICardFace face : faces) {
+                if (face == null) {
+                    continue;
+                }
+                for (String keyword : face.getKeywords()) {
+                    if (keyword != null && keyword.startsWith(COMPANION)) {
+                        return "COMPANION";
+                    }
+                }
+                java.util.List<String> lines = new java.util.ArrayList<>();
+                face.getAbilities().forEach(lines::add);
+                face.getTriggers().forEach(lines::add);
+                face.getStaticAbilities().forEach(lines::add);
+                face.getReplacements().forEach(lines::add);
+                face.getVariables().forEach(v -> lines.add(v.getValue()));
+                for (String line : lines) {
+                    if (line != null && (NAMES_THE_SIDEBOARD.matcher(line).find() || LEARNS.matcher(line).find())) {
+                        uses = true;
+                    }
+                }
+            }
+            return uses ? "USES" : null;
         }
 
         /**
