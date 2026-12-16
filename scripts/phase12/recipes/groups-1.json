@@ -370,13 +370,18 @@
      "shoot": "chapter-1"
     },
     {
+     "custom": "close-up",
+     "what": "Knight",
+     "moment": "knight-token"
+    },
+    {
      "custom": "turn-over"
     }
    ],
    "witness": {
     "field": "counters:LORE"
    },
-   "notes": "The Saga enters with a lore counter and chapter I makes a Knight token (BASE-TOKEN on the same board)."
+   "notes": "The Saga enters with a lore counter and chapter I makes a Knight token (BASE-TOKEN on the same board). Then the Knight Token's own close-up on both seats (BASE-TOKEN's own shot, Phase 12 Decision 88 Q6)."
   },
   {
    "group": "BASE-CLASS",

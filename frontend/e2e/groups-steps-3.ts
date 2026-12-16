@@ -20,6 +20,8 @@
 //               seats are Alice and Bob, the real ones the test accounts).
 //   playFirst   the Lab's: seat 1 plays first. Here settlePregame has already answered the
 //               roll, so a game may begin on seat 2's turn; every step waits for its seat.
+//   pointSigil  point at the seat's own plate sigil [sigil] (Angel's Grace's "cantLose" lock),
+//               so the shot that follows shows its note; the Lab has no pointer: done there.
 
 import type { Page } from "@playwright/test";
 import { type Step, type StepHandler } from "./groups-driver";
@@ -33,6 +35,7 @@ type BatchStep = Step & {
   contains?: string;
   phase?: string;
   who?: "opponent" | "you";
+  sigil?: string;
 };
 
 // A spell reads "<name>, on the stack"; a trigger "<name>'s trigger, on
@@ -171,6 +174,23 @@ const answerPlayer: StepHandler = async (ctx, step) => {
   return i >= 0 && answer(options.nth(i));
 };
 
+// Gate 9 (BG-109): the pointer rests on the sigil, and its note opens beside the plate.
+const pointSigil: StepHandler = async (ctx, step) => {
+  const s = step as BatchStep;
+  const page = ctx.pages[s.seat ?? 1];
+  const sigil = page
+    .locator(`.gs-seat-viewer .gs-plate-sigils [data-player-sigil="${s.sigil ?? ""}"]`)
+    .first();
+  if ((await sigil.count()) === 0) return false;
+  // The mouse itself, as a player's: hover() waits for the sigil to stand still, which a
+  // plate that glows on its turn edge may never do.
+  const box = await sigil.boundingBox();
+  if (!box) return false;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+  await page.waitForTimeout(600);
+  return (await page.locator(".gs-player-note").count()) > 0;
+};
+
 export const STEPS: Record<string, StepHandler> = {
   answerButton,
   answerPlayer,
@@ -178,4 +198,5 @@ export const STEPS: Record<string, StepHandler> = {
   castWith,
   controlled,
   playFirst,
+  pointSigil,
 };

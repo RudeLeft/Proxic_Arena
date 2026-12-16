@@ -216,7 +216,13 @@ def answer_player(runner, game, frame, step):
     return o
 
 
-STEPS = {"answerButton": answer_button, "answerPlayer": answer_player, "expect": expect, "castWith": cast_with, "controlled": controlled, "playFirst": play_first}
+def point_sigil(runner, game, frame, step):
+    """Gate 9 (BG-109): the browser points at a plate sigil for its note; the Lab has no pointer."""
+    runner.done(step)
+    return NOT_MINE
+
+
+STEPS = {"pointSigil": point_sigil, "answerButton": answer_button, "answerPlayer": answer_player, "expect": expect, "castWith": cast_with, "controlled": controlled, "playFirst": play_first}
 
 
 def self_test():

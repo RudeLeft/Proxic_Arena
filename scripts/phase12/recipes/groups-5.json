@@ -4068,6 +4068,42 @@
     "hidden": "seat2"
    },
    "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report from its enters trigger (a white card from outside the game, so nothing is exchanged with the hand): \"Wizened Arbiter found nothing: this deck has no sideboard.\""
+  },
+  {
+   "group": "MECH-PLUMBING",
+   "card": "Doubling Season",
+   "fixture": "groups-4",
+   "seat1": {
+    "hand": [
+     "Raise the Alarm"
+    ],
+    "battlefield": [
+     "Doubling Season",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Raise the Alarm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "doubled"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "token",
+    "card": "Soldier Token"
+   },
+   "notes": "Phase 12 Decision 88 Q6: script plumbing's own shot. Doubling Season's replacement runs Forge's script steps that remember and repeat a token count with no piece of their own; what they do is seen: Raise the Alarm makes four Soldier Tokens, not two."
   }
  ]
 }

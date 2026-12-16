@@ -1172,12 +1172,19 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "custom": "pointSigil",
+     "sigil": "cantLose"
+    },
+    {
+     "shoot": "note"
     }
    ],
    "witness": {
     "player": "state:cantLose"
    },
-   "notes": "The lasting effect sits in seat 1's command words on both boards (expect)."
+   "notes": "The lasting effect sits in seat 1's command words on both boards (expect). Then the pointer rests on the plate's lock sigil and its note is shot (Gate 9 BG-109)."
   },
   {
    "group": "EF-DELAYED",
