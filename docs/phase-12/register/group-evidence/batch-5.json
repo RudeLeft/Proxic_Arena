@@ -2605,9 +2605,10 @@
     "lab": "groups-5",
     "recipe": "ZM:Hand>Sideboard",
     "witness": {
-     "type": "R",
-     "key": "FOUND_NOTHING",
-     "card": "Wizened Arbiter"
+     "type": "M",
+     "key": "Hand>Sideboard",
+     "card": "Wizened Arbiter",
+     "note": "spec 0215: the move the recipe made with a real sideboard"
     },
     "ciRun": null,
     "e2e": null
@@ -2617,24 +2618,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Sideboard--after--seat1.png",
-      "sha256": "2f1be62078de3fd1839b1762617e58cb5a616c72bd298c9b7acd8ecaad1ed59e",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Hand_Sideboard--after--seat1.png",
+      "sha256": "a925dce6d0d8eaddaef252f02c76ebfa24c9ab17558d300b59fc7a5bc2b5d48c",
       "seat": 1,
-      "line": "RudeLeft's report window 'YOU · WIZENED ARBITER': \"Wizened Arbiter found nothing: this deck has no sideboard.\"; Wizened Arbiter 2/1 on the battlefield, summoning sick (zZz), nothing exchanged with the hand (spec 0214)."
+      "line": "RudeLeft's view: Wizened Arbiter on the battlefield (zZz); Swords to Plowshares revealed from the sideboard into the hand, Grizzly Bears from the hand into the sideboard (the Sideboard tile still 5)."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Sideboard--after--seat2.png",
-      "sha256": "bd5bfbc3e366677fa6e971d4b4478b08a5688e8b8a5fc0ef7de1a06f4c83a6b9",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Hand_Sideboard--after--seat2.png",
+      "sha256": "3846b21c403a084139d75df7242d6caef811c405543b6bfe14ff95ea76d66a99",
       "seat": 2,
-      "line": "Pat's view: Wizened Arbiter on RudeLeft's side (zZz), no report window, RudeLeft's library 51."
+      "line": "Pat's view: 'Revealed by Wizened Arbiter' with Swords to Plowshares -> hand; the Grizzly Bears that went to the sideboard is never named to Pat."
      }
     ]
    },
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
-   "decisionRef": "Decision 88",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 90",
    "defectRef": null,
-   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
+   "notes": "Decision 90 (owner 2026-12-16, the optional sideboard; supersedes Decision 88's 'found nothing' for a deck that has a sideboard): spec 0215 deals the deck's sideboard to the engine's outside-the-game zone, so the move itself now happens. Proven by the groups-5 recipe (witness move Hand>Sideboard, seat 2 hidden; deck groups-5c with its five-card sideboard), the sideboard Lab scenario (check-sideboard.py), check-hidden-information over the traces, and the live game's shots from both seats. Decision 88's report still fires for a deck with no sideboard (check-found-nothing.py)."
   },
   "ZM:Library>Ante": {
    "bg": "BG-344",
@@ -3156,9 +3157,10 @@
     "lab": "groups-5",
     "recipe": "ZM:Sideboard>Exile",
     "witness": {
-     "type": "R",
-     "key": "FOUND_NOTHING",
-     "card": "Mountain Mover"
+     "type": "M",
+     "key": "Sideboard>Exile",
+     "card": "Mountain Mover",
+     "note": "spec 0215: the move the recipe made with a real sideboard"
     },
     "ciRun": null,
     "e2e": null
@@ -3168,24 +3170,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Exile--after--seat1.png",
-      "sha256": "697830577679384e0bfd4da9b68702b4848dd5f40e3a5a8d8aff83403e5db01f",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Exile--after--seat1.png",
+      "sha256": "168c1478c63d88e46f190962ee80f45259e6fc3cfda3edf8656aaaa907797450",
       "seat": 1,
-      "line": "RudeLeft's report window 'YOU · MOUNTAIN MOVER': \"Mountain Mover found nothing: this deck has no sideboard.\" with the card; Mountain Mover on the battlefield (spec 0214)."
+      "line": "RudeLeft's view: Mountain Mover on the battlefield with a Mountain from the sideboard underneath it (its exile tab), Exile 1, the Sideboard tile 4 of 5."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Exile--after--seat2.png",
-      "sha256": "2a3e5ac2db7c2e96fa9be3bcbc70c7639ada42fb854157ce66273132391c1f66",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Exile--after--seat2.png",
+      "sha256": "0c2a3aa388b10b359fe6732db802af71754c32f42763e5fc582572bb3ef381ee",
       "seat": 2,
-      "line": "Pat's view: Mountain Mover on RudeLeft's side, no report window, RudeLeft's move."
+      "line": "Pat's view: 'Revealed by Mountain Mover' with Mountain -> exile (the card reveals), Mountain Mover on RudeLeft's side; no sideboard tile for RudeLeft."
      }
     ]
    },
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
-   "decisionRef": "Decision 88",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 90",
    "defectRef": null,
-   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
+   "notes": "Decision 90 (owner 2026-12-16, the optional sideboard; supersedes Decision 88's 'found nothing' for a deck that has a sideboard): spec 0215 deals the deck's sideboard to the engine's outside-the-game zone, so the move itself now happens. Proven by the groups-5 recipe (witness move Sideboard>Exile, seat 2 hidden; deck groups-5c with its five-card sideboard), the sideboard Lab scenario (check-sideboard.py), check-hidden-information over the traces, and the live game's shots from both seats. Decision 88's report still fires for a deck with no sideboard (check-found-nothing.py)."
   },
   "ZM:Sideboard>Hand": {
    "bg": "BG-356",
@@ -3202,9 +3204,10 @@
     "lab": "groups-5",
     "recipe": "ZM:Sideboard>Hand",
     "witness": {
-     "type": "R",
-     "key": "FOUND_NOTHING",
-     "card": "Burning Wish"
+     "type": "M",
+     "key": "Sideboard>Hand",
+     "card": "Burning Wish",
+     "note": "spec 0215: the move the recipe made with a real sideboard"
     },
     "ciRun": null,
     "e2e": null
@@ -3214,24 +3217,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Hand--after--seat1.png",
-      "sha256": "8086665600a5b5553c1435f2efcd6ae9507ec3245c2d6443071e00cdc12b2ca6",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Hand--after--seat1.png",
+      "sha256": "f09f20bbe0cb63339f968f8bbfab400e20e7ff819805c1f08ff401209404f2a3",
       "seat": 1,
-      "line": "RudeLeft's report window 'YOU · BURNING WISH': \"Burning Wish found nothing: this deck has no sideboard.\" with Burning Wish's card; Burning Wish in exile (Exile 1), turn 1 Main 1 (spec 0214)."
+      "line": "RudeLeft's view after Burning Wish: Lava Axe taken from the sideboard into the hand, Burning Wish in exile (Exile 1), the Sideboard tile 4 of 5."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Hand--after--seat2.png",
-      "sha256": "76f324b948f8d0bd1bf4e6a9370de9344ed0934659f3b12657ba9881c2e7bda6",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Hand--after--seat2.png",
+      "sha256": "d506063e37d175363561c14996c25b2f7e13c447c692d0c8398de5205815f44e",
       "seat": 2,
-      "line": "Pat's view of the same moment: no report window (RudeLeft's own card), RudeLeft's Exile 1."
+      "line": "Pat's view: the report window 'Revealed by Burning Wish' with Lava Axe -> hand (the card says reveal), Lava Axe face up in RudeLeft's hand; no sideboard tile or count for RudeLeft, Pat's own Sideboard 5."
      }
     ]
    },
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
-   "decisionRef": "Decision 88",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 90",
    "defectRef": null,
-   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
+   "notes": "Decision 90 (owner 2026-12-16, the optional sideboard; supersedes Decision 88's 'found nothing' for a deck that has a sideboard): spec 0215 deals the deck's sideboard to the engine's outside-the-game zone, so the move itself now happens. Proven by the groups-5 recipe (witness move Sideboard>Hand, seat 2 hidden; deck groups-5c with its five-card sideboard), the sideboard Lab scenario (check-sideboard.py), check-hidden-information over the traces, and the live game's shots from both seats. Decision 88's report still fires for a deck with no sideboard (check-found-nothing.py)."
   },
   "ZM:Sideboard>Library": {
    "bg": "BG-357",
@@ -3247,9 +3250,10 @@
     "lab": "groups-5",
     "recipe": "ZM:Sideboard>Library",
     "witness": {
-     "type": "R",
-     "key": "FOUND_NOTHING",
-     "card": "Research"
+     "type": "M",
+     "key": "Sideboard>Library",
+     "card": "Research",
+     "note": "spec 0215: the move the recipe made with a real sideboard"
     },
     "ciRun": null,
     "e2e": null
@@ -3259,24 +3263,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Library--after--seat1.png",
-      "sha256": "efa4dac19b38444e637e7570a4e269616b3931c4cc308a4fe5483f1049e9bcae",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Library--after--seat1.png",
+      "sha256": "ace79b508ecfab9ff4e747ed8138fa953f2ce16de7abe14a469d312885097954",
       "seat": 1,
-      "line": "RudeLeft's report window 'YOU · RESEARCH': \"Research found nothing: this deck has no sideboard.\" with the Research // Development card; Island and Forest tapped, Research in the graveyard (Graveyard 1), turn 1 Main 1 (spec 0214)."
+      "line": "RudeLeft's view after Research: Lava Axe shuffled from the sideboard into the library (Library 52), Research in the graveyard, the Sideboard tile 4 of 5."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Library--after--seat2.png",
-      "sha256": "ceeb41f12da5ae058758bc0e78c7ea966b1ad4c7fcb3aa59ae7b0ab3bc4dbe64",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0215/ZM_Sideboard_Library--after--seat2.png",
+      "sha256": "a8d028d3e23adaef7a3d484d409f91fbc51efa3e0394e76bc48da71a6e2ac3db",
       "seat": 2,
-      "line": "Pat's view: no report window; RudeLeft's Island and Forest and graveyard 1."
+      "line": "Pat's view: 'Revealed by Research' with Lava Axe -> library (the engine reveals a card brought in from outside the game, though Research's text doesn't say reveal); no sideboard tile or count for RudeLeft."
      }
     ]
    },
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
-   "decisionRef": "Decision 88",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 90",
    "defectRef": null,
-   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
+   "notes": "Decision 90 (owner 2026-12-16, the optional sideboard; supersedes Decision 88's 'found nothing' for a deck that has a sideboard): spec 0215 deals the deck's sideboard to the engine's outside-the-game zone, so the move itself now happens. Proven by the groups-5 recipe (witness move Sideboard>Library, seat 2 hidden; deck groups-5c with its five-card sideboard), the sideboard Lab scenario (check-sideboard.py), check-hidden-information over the traces, and the live game's shots from both seats. Decision 88's report still fires for a deck with no sideboard (check-found-nothing.py)."
   },
   "ZM:Stack>Exile": {
    "bg": "BG-358",

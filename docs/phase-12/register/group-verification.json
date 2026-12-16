@@ -6379,7 +6379,7 @@
    "shots": 2,
    "representative": "Wizened Arbiter",
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
+   "proposedDisposition": null,
    "state": "verified"
   },
   {
@@ -6595,7 +6595,7 @@
    "shots": 2,
    "representative": "Mountain Mover",
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
+   "proposedDisposition": null,
    "state": "verified"
   },
   {
@@ -6613,7 +6613,7 @@
    "shots": 2,
    "representative": "Burning Wish",
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
+   "proposedDisposition": null,
    "state": "verified"
   },
   {
@@ -6631,7 +6631,7 @@
    "shots": 2,
    "representative": "Research",
    "disposition": "verified",
-   "proposedDisposition": "excluded-unreachable",
+   "proposedDisposition": null,
    "state": "verified"
   },
   {

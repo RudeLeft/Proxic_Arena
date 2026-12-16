@@ -382,7 +382,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-340 | ZM:Hand>Graveyard | Move chosen cards: hand to graveyard | 5 | PASS | groups-5 | SEEN (live) | Song of Seasons | verified |  |
 | BG-341 | ZM:Hand>Hand | Move chosen cards: hand to hand | 5 | FAIL | groups-5 | NOT_RUN | Aether Searcher | excluded-unreachable | excluded-unreachable |
 | BG-342 | ZM:Hand>Library | Move chosen cards: hand to library | 5 | PASS | groups-5 | SEEN (live) | Brainstorm | verified |  |
-| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | PASS | groups-5 | SEEN (live) | Wizened Arbiter | verified | excluded-unreachable |
+| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | PASS | groups-5 | SEEN (live) | Wizened Arbiter | verified |  |
 | BG-344 | ZM:Library>Ante | Move chosen cards: library to ante | 5 | NOT_RUN |  | NOT_RUN | Contract from Below | excluded-unreachable | excluded-unreachable |
 | BG-345 | ZM:Library>Battlefield | Move chosen cards: library to battlefield | 5 | PASS | groups-5 | SEEN (live) | Evolving Wilds | verified |  |
 | BG-346 | ZM:Library>Exile | Move chosen cards: library to exile | 5 | PASS | groups-5 | SEEN (live) | Bitter Ordeal | verified |  |
@@ -394,9 +394,9 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-352 | ZM:Several>Graveyard | Move chosen cards: several zones to graveyard | 5 | PASS | groups-5 | SEEN (live) | Mox Diamond | verified |  |
 | BG-353 | ZM:Several>Hand | Move chosen cards: several zones to hand | 5 | PASS | groups-5 | SEEN (live) | Unsubstantiate | verified |  |
 | BG-354 | ZM:Several>Library | Move chosen cards: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Commit | verified |  |
-| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | PASS | groups-5 | SEEN (live) | Mountain Mover | verified | excluded-unreachable |
-| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | PASS | groups-5 | SEEN (live) | Burning Wish | verified | excluded-unreachable |
-| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | PASS | groups-5 | SEEN (live) | Research | verified | excluded-unreachable |
+| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | PASS | groups-5 | SEEN (live) | Mountain Mover | verified |  |
+| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | PASS | groups-5 | SEEN (live) | Burning Wish | verified |  |
+| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | PASS | groups-5 | SEEN (live) | Research | verified |  |
 | BG-358 | ZM:Stack>Exile | Move chosen cards: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Teferi's Protection | verified |  |
 | BG-359 | ZM:Stack>Hand | Move chosen cards: stack to hand | 5 | PASS | groups-5 | SEEN (live) | Petals of Insight | verified |  |
 | BG-360 | ZM:Stack>Library | Move chosen cards: stack to library | 5 | PASS | groups-5 | SEEN (live) | Green Sun's Zenith | verified |  |

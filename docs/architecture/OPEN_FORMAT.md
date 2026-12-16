@@ -15,7 +15,8 @@ deck size        60-100 cards (inclusive; 60-65 until 2026-11-01)
 copy limit       no more than 4 copies of a specific card
                  EXCEPT basic lands, which are unlimited
 card pool        unrestricted -- any real Magic card is allowed
-sideboard        not allowed
+sideboard        optional, up to 15, kept only when something uses it
+                 (2026-12-16, spec 0215; was "not allowed")
 players          2
 ```
 
@@ -103,7 +104,7 @@ Card art and the deck package are covered separately in
 
 Matches Magic and Forge. A deck may contain any number of basic lands.
 
-### 4.2 Sideboards are NOT allowed — CONFIRMED
+### 4.2 Sideboards are NOT allowed — CONFIRMED (SUPERSEDED 2026-12-16 by §4.2a)
 
 ```text
 [USER] 2026-10-15: "Sideboards are not allowed"
@@ -124,6 +125,34 @@ counts as main deck and the whole deck must be legal (60-100 cards,
 four copies). Nothing is dropped. The one section the parser knows is
 `// Tokens` (spec 0022): card lines after it are the deck's tokens, not
 deck cards.
+
+### 4.2a An optional sideboard, kept only when something uses it — CONFIRMED
+
+```text
+[USER] 2026-12-16 (Phase 12 Decision 90, Canvas 37): R1-R6, S1 A, S2 B, S3 A,
+       S4 B and "Leave them out"
+```
+
+Supersedes §4.2 (spec 0215, `docs/features/0215-optional-sideboard.md`).
+
+- A deck may carry a sideboard after a `// Sideboard` line: up to **15
+  cards** (R1), a companion one of them (R3). `// Sideboard` and
+  `// Tokens` each end the other's section.
+- **Four copies in all** (R2): at most four of a card in the deck and
+  sideboard together; basic lands still unlimited.
+- The sideboard is **not** part of the 60-100: deck size counts the main
+  deck only, as Forge's Constructed does.
+- **Kept only when something uses it** (S4 B, "Leave them out"): a card in
+  the main deck that reaches outside the game or puts cards there (CR
+  400.11a; Burning Wish, Research // Development, Mountain Mover, Wizened
+  Arbiter), or a companion in the sideboard (CR 702.139). Otherwise import
+  keeps no sideboard and no picture of its cards, and says so: "Sideboard
+  left out: nothing in this deck uses it." Nothing is silently dropped --
+  the send is told -- which keeps §4.2's reason.
+- In a game: hidden from the other player (R4), never swapped between
+  games (R5: a match is one game), a wish offers only what it can take
+  (R6). Who checks what: import (`OpenFormat`, `DeckImporter`) the size,
+  copies and use; the Forge worker the game.
 
 ### 4.3 Do NOT use Forge's `canHaveAnyNumberOf()` as the exemption test
 

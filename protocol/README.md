@@ -811,7 +811,8 @@ action.cards[i].table     spec 0103, items 1-2 (owner option A, 2026-11-18):
                           pointing at a row lights it -- sent ONLY while this
                           reader's own snapshot shows that card in a board
                           list (battlefield, hand, otherHands, casting,
-                          graveyard, exile, command, libraryTop): never a
+                          graveyard, exile, command, libraryTop; spec 0215:
+                          sideboard, companions): never a
                           card only on the stack, never one in a hidden zone,
                           never on a card hidden from the reader, and
                           only on a card this reader may identify
@@ -1708,3 +1709,55 @@ options. A field there would sit in the production request body, switch or
 not; an unmounted route is no surface at all. Hidden information is
 unchanged: the deal orders a library before the opening hand; what each
 seat is sent is still Forge's per-viewer answer.
+
+## The optional sideboard (spec 0215, Phase 12 Decision 90, 2026-12-16)
+
+A deck may carry up to 15 sideboard cards (`docs/features/0215-optional-sideboard.md`,
+OPEN_FORMAT.md 4.2a). Fixtures: `protocol/fixtures/sideboard-deck` (a wish and a
+companion, kept) and `protocol/fixtures/sideboard-unused-deck` (nothing uses it, left
+out); `groups-5c` carries one for the four sideboard groups.
+
+```text
+decklist                  a `// Sideboard` line, then card lines: the sideboard.
+                          `// Sideboard` and `// Tokens` each end the other's
+                          section (DeckListParser)
+GET /api/deck-rules       format.sideboard was false; now {maxCards 15,
+                          copiesCountWithMain true, companionCounts true,
+                          marker "// Sideboard", onlyWhenUsed true, leftOutNote
+                          "Sideboard left out: nothing in this deck uses it."};
+                          pool revision 4: a card that uses a sideboard carries
+                          sideboard "USES" (it reaches outside the game or puts
+                          a card there) or "COMPANION" (worker CardPool,
+                          ForgeRuntime.Resolution.sideboardUse)
+import answer             (POST /api/decks/import, POST /api/deck-builder/decks)
+                          gains sideboardCards (kept, 0 when left out) and notes
+                          (today only leftOutNote)
+GET /api/decks/{id}       entries[i].sideboard true on a sideboard line
+worker RESOLVE_CARDS      each card may carry section "SIDEBOARD"; each answer
+                          carries sideboard "USES" | "COMPANION" when it uses one
+worker START_GAME         a deck card with section "SIDEBOARD" is dealt to Forge's
+                          Sideboard (ForgeRuntime.buildDeckObject)
+snapshot.sideboard        this viewer's OWN sideboard cards, as any card; never
+                          another seat's (CardView#canBeShownTo; a spectator and
+                          the public view get none). HiddenIds counts it as part
+                          of the board, hidden like a hand
+snapshot.companions       each player's chosen companion waiting in the command
+                          zone, face up, to every viewer (left out of
+                          `command`); a move from there names it
+decision.arrange.companion true on Forge's companion question before the opening
+                          hands (zone "sideboard"): "Lurrus of the Dream-Den
+                          can be your companion", Use / Not this game
+decision zone "sideboard" a wish's choice from the chooser's own sideboard, only
+                          the cards it may take (R6); the other seat's waiting
+                          line reads "Choosing a card from outside the game"
+                          (AskingWords)
+moves[i].from / to        "sideboard" (Moves.zoneName): a wish's card out of it
+                          (named only to whoever may see it), Wizened Arbiter's
+                          into it (a back to the other seat)
+action key COMPANION      "<owner>'s companion is <card>.", the card face up, to
+                          the OTHER player once the companion is chosen
+action key FOUND_NOTHING  with a sideboard: "<card> found nothing: your sideboard
+                          has no card it can take."; without one, spec 0214's
+                          sentence. NO_COMPANION only for a deck with no
+                          sideboard and no chosen companion
+```
