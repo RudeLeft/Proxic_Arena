@@ -989,3 +989,19 @@ the gem, to its right. Spec 0211.
 - **Extra land plays and no maximum hand size** (BG-213): two plate sigils.
 - **A skipped step** (Eon Hub; BG-242): the step struck through on the turn bar, marked "Skipped".
 Spec 0213. Canvas 36 Q1-Q3 and Q6 went back to the owner with more information.
+
+## Decision 88 — Cards Open Format can't reach (Canvas 36 Q1, Q2, Q6)
+
+**Owner, by prompt, 2026-12-16**, after the counts were shown:
+- **Wishes and companions (Q2, ~62 + 10 cards): "Sideboard later + report now".** Now: a card that reaches
+  outside the game and finds nothing says so in the standard report window (e.g. "Burning Wish found nothing:
+  this deck has no sideboard"). An optional sideboard goes on the ROADMAP as its own feature after Phase 12, with
+  its own canvas. Groups BG-343, 355, 356, 357 are ruled by this.
+- **Planes, schemes, ante, draft-only parts and Conspiracy (Q1 and the rest of Q2): "Record; Planechase on
+  ROADMAP".** Recorded as can't happen in Open Format (173 planes/phenomena, 102 schemes, 9 ante cards, 63
+  draft-only parts, 25 Conspiracy cards); Planechase goes on the ROADMAP as a possible later mode. Groups BG-206,
+  281, 289, 308, 311, 312, 314, 367, 316, 344, 361, 299, 319, 341 are ruled by this; BG-179 (commander) waits for
+  Commander on the ROADMAP.
+- **Stickers (Q3):** unchanged; ROADMAP's Phase 12 sticker row and Decision 2 stand.
+- **Q6: "B: own screenshot each".** Tokens (BG-018), printing variants (BG-029), before-the-game keywords
+  (BG-264) and script plumbing (BG-184) each get a real-game screenshot of their own before Gate 9 closes.
