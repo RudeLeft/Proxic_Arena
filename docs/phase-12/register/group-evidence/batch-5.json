@@ -18,24 +18,39 @@
     "Undying Flames"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH-PLUMBING",
+    "witness": {
+     "type": "F",
+     "key": "token",
+     "card": "Soldier Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLUMBING--doubled--seat1.png",
+      "sha256": "6c37b37612571bfc8dedfc6366416b8cc4d9795208ef428df6372f09aff997cf",
+      "seat": 1,
+      "line": "Raise the Alarm under Doubling Season: one Soldier Token pile with a x4 badge (two made, doubled to four), summoning sick (zZz); Raise the Alarm in the graveyard, Doubling Season in the enchantment place. What the script's remember/repeat steps did is seen, not the steps themselves."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "no-screen-piece",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: engine plumbing with no piece on the screen (the plan's proposal kept)."
+   "notes": "Phase 12 Decision 88 Q6 (owner 2026-12-16, 'B: own screenshot each'): the groups-5 MECH-PLUMBING recipe (deck groups-4) casts Raise the Alarm under Doubling Season; the shot proves the plumbing's result (four Soldier Tokens, not two), not the internal steps, which have no piece of their own."
   },
   "MECH:Abandon": {
    "bg": "BG-281",
@@ -57,11 +72,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no schemes (Archenemy); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:AdvanceCrank": {
    "bg": "BG-282",
@@ -374,11 +389,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no planes (Planechase); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:ChooseSector": {
    "bg": "BG-290",
@@ -799,11 +814,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: Darkpact swaps a card with the top of the library only through ante; Open Format takes ante cards out at game start (spec 0124)."
+   "notes": "Not run: Darkpact swaps a card with the top of the library only through ante; Open Format takes ante cards out at game start (spec 0124). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no ante; Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:Explore": {
    "bg": "BG-300",
@@ -1181,11 +1196,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no planes (Planechase); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:PutSticker": {
    "bg": "BG-309",
@@ -1207,11 +1222,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "unsupported-pending-stickers",
    "proposedDisposition": "unsupported-pending-stickers",
-   "decisionRef": null,
+   "decisionRef": "Decision 88; Decision 2",
    "defectRef": null,
-   "notes": "Not run: stickers are not supported yet (the plan's proposal kept)."
+   "notes": "Not run: stickers are not supported yet (the plan's proposal kept). Owner (Decision 88, Q3, 2026-12-16): stickers unchanged; waits for the Phase 12 sticker windows (Decision 2, ROADMAP's sticker row)."
   },
   "MECH:Recruit": {
    "bg": "BG-310",
@@ -1279,11 +1294,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no the planar die (Planechase); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:RunChaos": {
    "bg": "BG-312",
@@ -1305,11 +1320,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no planes (Planechase); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:Seek": {
    "bg": "BG-313",
@@ -1389,11 +1404,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no schemes (Archenemy); Planechase is on the ROADMAP as a possible later mode."
   },
   "MECH:UnlockDoor": {
    "bg": "BG-315",
@@ -1473,11 +1488,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no ante; Planechase is on the ROADMAP as a possible later mode."
   },
   "ZM:Battlefield>Command": {
    "bg": "BG-317",
@@ -1590,11 +1605,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: the group's only card, Timmerian Fiends, moves a card to the graveyard only from ante; Open Format takes ante cards out at game start (spec 0124) and the Lab deal ends GAME_START_FAILED."
+   "notes": "Not run: the group's only card, Timmerian Fiends, moves a card to the graveyard only from ante; Open Format takes ante cards out at game start (spec 0124) and the Lab deal ends GAME_START_FAILED. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no ante; Planechase is on the ROADMAP as a possible later mode."
   },
   "ZM:Battlefield>Hand": {
    "bg": "BG-320",
@@ -2492,11 +2507,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Lab FAIL, not a defect: Aether Searcher reveals and takes cards noted during a Conspiracy draft; with no draft nothing is noted, so the Lab game moves nothing (trace local/notes/phase-12/gate-9/b5-repro/groups-5-ZM_Hand_Hand.jsonl). No other card in the group can be played in Open Format."
+   "notes": "Lab FAIL, not a defect: Aether Searcher reveals and takes cards noted during a Conspiracy draft; with no draft nothing is noted, so the Lab game moves nothing (trace local/notes/phase-12/gate-9/b5-repro/groups-5-ZM_Hand_Hand.jsonl). No other card in the group can be played in Open Format. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no draft-only parts (Conspiracy); Planechase is on the ROADMAP as a possible later mode."
   },
   "ZM:Hand>Library": {
    "bg": "BG-342",
@@ -2557,24 +2572,41 @@
    "reason": "no Lab corpus card; 6 groups; mana value 2",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Sideboard",
+    "witness": {
+     "type": "R",
+     "key": "FOUND_NOTHING",
+     "card": "Wizened Arbiter"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Sideboard--after--seat1.png",
+      "sha256": "2f1be62078de3fd1839b1762617e58cb5a616c72bd298c9b7acd8ecaad1ed59e",
+      "seat": 1,
+      "line": "RudeLeft's report window 'YOU · WIZENED ARBITER': \"Wizened Arbiter found nothing: this deck has no sideboard.\"; Wizened Arbiter 2/1 on the battlefield, summoning sick (zZz), nothing exchanged with the hand (spec 0214)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Sideboard--after--seat2.png",
+      "sha256": "bd5bfbc3e366677fa6e971d4b4478b08a5688e8b8a5fc0ef7de1a06f4c83a6b9",
+      "seat": 2,
+      "line": "Pat's view: Wizened Arbiter on RudeLeft's side (zZz), no report window, RudeLeft's library 51."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
+   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
   },
   "ZM:Library>Ante": {
    "bg": "BG-344",
@@ -2596,11 +2628,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no ante; Planechase is on the ROADMAP as a possible later mode."
   },
   "ZM:Library>Battlefield": {
    "bg": "BG-345",
@@ -3091,24 +3123,41 @@
     "Volatile Chimera"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Sideboard>Exile",
+    "witness": {
+     "type": "R",
+     "key": "FOUND_NOTHING",
+     "card": "Mountain Mover"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Exile--after--seat1.png",
+      "sha256": "697830577679384e0bfd4da9b68702b4848dd5f40e3a5a8d8aff83403e5db01f",
+      "seat": 1,
+      "line": "RudeLeft's report window 'YOU · MOUNTAIN MOVER': \"Mountain Mover found nothing: this deck has no sideboard.\" with the card; Mountain Mover on the battlefield (spec 0214)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Exile--after--seat2.png",
+      "sha256": "2a3e5ac2db7c2e96fa9be3bcbc70c7639ada42fb854157ce66273132391c1f66",
+      "seat": 2,
+      "line": "Pat's view: Mountain Mover on RudeLeft's side, no report window, RudeLeft's move."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
+   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
   },
   "ZM:Sideboard>Hand": {
    "bg": "BG-356",
@@ -3120,24 +3169,41 @@
     "Wizened Arbiter"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Sideboard>Hand",
+    "witness": {
+     "type": "R",
+     "key": "FOUND_NOTHING",
+     "card": "Burning Wish"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Hand--after--seat1.png",
+      "sha256": "8086665600a5b5553c1435f2efcd6ae9507ec3245c2d6443071e00cdc12b2ca6",
+      "seat": 1,
+      "line": "RudeLeft's report window 'YOU · BURNING WISH': \"Burning Wish found nothing: this deck has no sideboard.\" with Burning Wish's card; Burning Wish in exile (Exile 1), turn 1 Main 1 (spec 0214)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Hand--after--seat2.png",
+      "sha256": "76f324b948f8d0bd1bf4e6a9370de9344ed0934659f3b12657ba9881c2e7bda6",
+      "seat": 2,
+      "line": "Pat's view of the same moment: no report window (RudeLeft's own card), RudeLeft's Exile 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
+   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
   },
   "ZM:Sideboard>Library": {
    "bg": "BG-357",
@@ -3148,24 +3214,41 @@
     "The Raven's Warning"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Sideboard>Library",
+    "witness": {
+     "type": "R",
+     "key": "FOUND_NOTHING",
+     "card": "Research"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Library--after--seat1.png",
+      "sha256": "efa4dac19b38444e637e7570a4e269616b3931c4cc308a4fe5483f1049e9bcae",
+      "seat": 1,
+      "line": "RudeLeft's report window 'YOU · RESEARCH': \"Research found nothing: this deck has no sideboard.\" with the Research // Development card; Island and Forest tapped, Research in the graveyard (Graveyard 1), turn 1 Main 1 (spec 0214)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Sideboard_Library--after--seat2.png",
+      "sha256": "ceeb41f12da5ae058758bc0e78c7ea966b1ad4c7fcb3aa59ae7b0ab3bc4dbe64",
+      "seat": 2,
+      "line": "Pat's view: no report window; RudeLeft's Island and Forest and graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
+   "notes": "Decision 88 (owner 2026-12-16, 'Sideboard later + report now'): Open Format has no sideboard, so the move itself can't happen; what the group shows now is spec 0214's report to the card's own player, \"<card> found nothing: this deck has no sideboard.\", proven by the groups-5 recipe (witness FOUND_NOTHING, seat 2 hidden; deck groups-5c), the found-nothing Lab scenario and the shots. The move itself waits for the optional sideboard on the ROADMAP."
   },
   "ZM:Stack>Exile": {
    "bg": "BG-358",
@@ -3334,11 +3417,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no ante; Planechase is on the ROADMAP as a possible later mode."
   },
   "ZMALL:Battlefield>Command": {
    "bg": "BG-362",
@@ -3564,11 +3647,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept). Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no the command zone of planes, schemes or Conspiracy; Planechase is on the ROADMAP as a possible later mode."
   },
   "ZMALL:Exile>Battlefield": {
    "bg": "BG-368",

@@ -2795,11 +2795,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Planechase / Archenemy triggers need planes or schemes; Open Format (two players, a 60-100 card deck) has neither, and no accounted card has a printing. Proposed excluded-unreachable; decisionRef stays empty until the owner decides."
+   "notes": "Planechase / Archenemy triggers need planes or schemes; Open Format (two players, a 60-100 card deck) has neither, and no accounted card has a printing. Proposed excluded-unreachable; decisionRef stays empty until the owner decides. Owner ruled (Decision 88, 2026-12-16, 'Record; Planechase on ROADMAP'): can't happen in Open Format, which has no planes and schemes (Planechase / Archenemy); Planechase is on the ROADMAP as a possible later mode."
   }
  }
 }

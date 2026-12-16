@@ -1175,15 +1175,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-EFFECT--note--seat1.png",
+      "sha256": "f4f7f2815f62b0840c941dab94d0df365d6f1a1cb1a5eec5eaba5802be7f6e99",
+      "seat": 1,
+      "line": "After Angel's Grace resolved: the pointer on the lock sigil on RudeLeft's plate opens its note, 'Can't lose the game / You can't lose the game. From Angel's Grace, until end of turn.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-EFFECT--after--seat1.png",
+      "sha256": "eb978d590987e921f1fc469fdc6e0588592ca2b03f546b2891c00898c06a1779",
+      "seat": 1,
+      "line": "Angel's Grace resolved (graveyard 1, Plains tapped); the lock sigil on the top edge of RudeLeft's plate."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Witness card set by hand to the state's source (Angel's Grace): lab_groups.witness_of writes '-' for a player fact, but check-group-witness.py files a player STATE under the card that gave it (a counter under '-').  Proposed partial-backlog: the Lab sees Angel's Grace's 'you can't lose this turn' effect, but nothing on the screen shows it (no badge, status or report); the player cannot tell it is in force. Owner to choose partial-backlog or a defect."
+   "notes": "Witness card set by hand to the state's source (Angel's Grace): lab_groups.witness_of writes '-' for a player fact, but check-group-witness.py files a player STATE under the card that gave it (a counter under '-').  Proposed partial-backlog: the Lab sees Angel's Grace's 'you can't lose this turn' effect, but nothing on the screen shows it (no badge, status or report); the player cannot tell it is in force. Owner to choose partial-backlog or a defect. Gate 9 tool gap closed (Canvas 36, Decision 88): the recipe's new pointSigil step rests the pointer on the plate's lock sigil, and the shot shows its note."
   },
   "EF-DELAYED": {
    "bg": "BG-110",

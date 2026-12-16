@@ -433,7 +433,7 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--chapter-1--seat1.png",
-      "sha256": "7ba1c61f1649af9aa3d568da91e3df3bd0cfbc76f7c9b598962bf1613fbc581c",
+      "sha256": "ff8552a2888b5bc41d07ae242413aa73098091b96e97563fe6ff13e5419b9390",
       "seat": 1,
       "line": "History of Benalia in RudeLeft's enchantment place with a lore sigil reading 1; chapter I made the 2/2 Knight Token (vigilance eye) now in the creature row (BASE-TOKEN)."
      }
@@ -774,18 +774,30 @@
     "kind": "live",
     "shots": [
      {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--knight-token--seat1.png",
+      "sha256": "bc01274c48047f882ceac735a3e84be3feada9ff6d87acbd1d976946b6f7ca0a",
+      "seat": 1,
+      "line": "The Knight Token's own close-up (right-click), RudeLeft's: 'Knight Token', Creature - Knight, printed 2/2, Vigilance with its eye sigil, owner Yours, 'Token' and 'New this turn' tags; History of Benalia behind it with lore 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--knight-token--seat2.png",
+      "sha256": "4cd434ccd915fb3c621ba0321267d77b3bc3c0b77554d45548988bd30fa41312",
+      "seat": 2,
+      "line": "Pat's close-up of the same Knight Token (the other player sees the token too)."
+     },
+     {
       "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--chapter-1--seat1.png",
-      "sha256": "7ba1c61f1649af9aa3d568da91e3df3bd0cfbc76f7c9b598962bf1613fbc581c",
+      "sha256": "ff8552a2888b5bc41d07ae242413aa73098091b96e97563fe6ff13e5419b9390",
       "seat": 1,
       "line": "History of Benalia in RudeLeft's enchantment place with a lore sigil reading 1; chapter I made the 2/2 Knight Token (vigilance eye) now in the creature row (BASE-TOKEN)."
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": ""
+   "notes": "Phase 12 Decision 88 Q6 (owner 2026-12-16, 'B: own screenshot each'): its own shot is the Knight Token's close-up from the BASE-SAGA recipe's close-up step; machine PASS from the board data (a token on both boards)."
   },
   "FACE-TRANSFORM": {
    "bg": "BG-019",
@@ -1288,11 +1300,11 @@
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": ""
+   "notes": "Phase 12 Decision 88 Q6 (owner 2026-12-16, 'B: own screenshot each'): its own shot (FACE-VARIANT--on-board) shows Spider-Man, Web-Slinger on the battlefield as the 3/3 Legendary Creature its printing makes it."
   },
   "COST-TAP": {
    "bg": "BG-068",
@@ -3014,11 +3026,11 @@
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "no-screen-piece",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": " The recipe plays Leyline of the Void (picked: Krark, the Thumbless)."
+   "notes": " The recipe plays Leyline of the Void (picked: Krark, the Thumbless). Phase 12 Decision 88 Q6 (owner 2026-12-16, 'B: own screenshot each'): its own shot (KW-DECK--leyline) shows Leyline of the Void begun on the battlefield from the opening hand. Partner and commander need Commander (ROADMAP); a companion is now told to its owner by spec 0214's report (NO_COMPANION, Lab found-nothing)."
   },
   "KW-DAYNIGHT": {
    "bg": "BG-265",
@@ -3282,11 +3294,11 @@
      }
     ]
    },
-   "disposition": null,
+   "disposition": "unsupported-pending-stickers",
    "proposedDisposition": "unsupported-pending-stickers",
-   "decisionRef": null,
+   "decisionRef": "Decision 88; Decision 2",
    "defectRef": null,
-   "notes": ""
+   "notes": " Owner (Decision 88, Q3, 2026-12-16): the sticker-sheet part waits for the Phase 12 sticker windows (Decision 2); the rest (Xenosquirrels' counter) is machine PASS and seen above, so the group is not counted verified until stickers come."
   },
   "KW-DIGITAL": {
    "bg": "BG-271",

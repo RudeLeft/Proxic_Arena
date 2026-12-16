@@ -730,11 +730,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "no-screen-piece",
-   "decisionRef": null,
+   "decisionRef": "Decision 88",
    "defectRef": null,
-   "notes": "Not run: no commander in Open Format (plan's no-screen-piece proposal kept)."
+   "notes": "Not run: no commander in Open Format (plan's no-screen-piece proposal kept). Owner ruled (Decision 88, 2026-12-16): can't happen in Open Format (no commander); waits for Commander on the ROADMAP."
   },
   "ST-MONSTROUS": {
    "bg": "BG-180",
