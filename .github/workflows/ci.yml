@@ -567,7 +567,7 @@ jobs:
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
               take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal fixes-0205 cost-forms \
-              groups-1 groups-2 groups-3 groups-4 groups-5 \
+              groups-1 groups-2 groups-3 groups-4 groups-5 found-nothing \
             | python3 -I ci/lab-shard.py "$shard" 4 \
             | xargs -n 1 -P 3 sh -c \
               'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices) limit=900;; groups-*) limit=1200;; esac;
@@ -1113,6 +1113,7 @@ jobs:
           node scripts/make-ci-deck.mjs "Test Deck/groups-4-deck.zip" protocol/fixtures/groups-4
           node scripts/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5
           node scripts/make-ci-deck.mjs "Test Deck/groups-5b-deck.zip" protocol/fixtures/groups-5b
+          node scripts/make-ci-deck.mjs "Test Deck/groups-5c-deck.zip" protocol/fixtures/groups-5c
 
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).

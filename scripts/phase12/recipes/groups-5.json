@@ -3940,6 +3940,134 @@
     "move": "Stack>Exile",
     "moved": "Shock"
    }
+  },
+  {
+   "group": "ZM:Sideboard>Hand",
+   "card": "Burning Wish",
+   "fixture": "groups-5c",
+   "seat1": {
+    "hand": [
+     "Burning Wish"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Burning Wish"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "report": "FOUND_NOTHING",
+    "hidden": "seat2"
+   },
+   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report \"Burning Wish found nothing: this deck has no sideboard.\"; the game goes on (the pass to the next turn)."
+  },
+  {
+   "group": "ZM:Sideboard>Library",
+   "card": "Research",
+   "fixture": "groups-5c",
+   "seat1": {
+    "hand": [
+     "Research // Development"
+    ],
+    "battlefield": [
+     "Forest",
+     "Island"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Research"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "FOUND_NOTHING",
+    "hidden": "seat2"
+   },
+   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report \"Research found nothing: this deck has no sideboard.\" (the card is Research on the stack). Cast by its half's name (the choice reads \"Research · {G}{U} · ...\")."
+  },
+  {
+   "group": "ZM:Sideboard>Exile",
+   "card": "Mountain Mover",
+   "fixture": "groups-5c",
+   "seat1": {
+    "hand": [
+     "Mountain Mover"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Mountain Mover"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "FOUND_NOTHING",
+    "hidden": "seat2"
+   },
+   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report from its enters trigger: \"Mountain Mover found nothing: this deck has no sideboard.\""
+  },
+  {
+   "group": "ZM:Hand>Sideboard",
+   "card": "Wizened Arbiter",
+   "fixture": "groups-5c",
+   "seat1": {
+    "hand": [
+     "Wizened Arbiter"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Wizened Arbiter"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "FOUND_NOTHING",
+    "hidden": "seat2"
+   },
+   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report from its enters trigger (a white card from outside the game, so nothing is exchanged with the hand): \"Wizened Arbiter found nothing: this deck has no sideboard.\""
   }
  ]
 }

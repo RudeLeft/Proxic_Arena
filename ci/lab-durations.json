@@ -90,6 +90,7 @@
     "groups-2": 10,
     "groups-3": 10,
     "groups-4": 10,
-    "groups-5": 480
+    "groups-5": 500,
+    "found-nothing": 15
   }
 }

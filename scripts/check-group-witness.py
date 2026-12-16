@@ -50,6 +50,8 @@ GROUPS = ROOT / "docs" / "phase-12" / "register" / "behaviour-groups.json"
 REPORT_VERBS = [
     # Specs 0100 and 0097: "Bob changed your Lightning Bolt's target to Spellskite.", "Bob restarted the game."
     ("RETARGET", r"\bchanged your .*'s target to\b"), ("RESTART", r"\brestarted the game\b"),
+    # Spec 0214: "Burning Wish found nothing: this deck has no sideboard.", "Lurrus ... can't be your companion: ..."
+    ("FOUND_NOTHING", r"\bfound nothing: this deck has no sideboard\b"), ("NO_COMPANION", r"\bcan't be your companion\b"),
     ("SCRY", r"\bscried\b"), ("SURVEIL", r"\bsurveilled\b"), ("MILL", r"\bmilled\b"),
     ("SEARCH", r"\bsearched\b"), ("LOOK_HAND", r"\blooked at (?:your|their|\w+'s) hand\b"),
     ("CHOOSE_DISCARD", r"\bchose .* to discard\b"), ("DISCARD", r"\bdiscarded\b"),

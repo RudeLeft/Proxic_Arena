@@ -1,0 +1,10 @@
+12 Forest
+12 Island
+14 Mountain
+14 Plains
+1 Burning Wish
+2 Grizzly Bears
+1 Mountain Mover
+2 Opt
+1 Research // Development
+1 Wizened Arbiter
