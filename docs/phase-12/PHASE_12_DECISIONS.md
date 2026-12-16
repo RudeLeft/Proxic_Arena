@@ -964,3 +964,16 @@ paying, the card's gold edge says it is in the payment, and clicking it takes it
 pick gem stays only where order or count matters. The tap mark never covers another sigil, gem, counter, badge,
 mana symbol or the name strip; where the corner is shared (a tapped card that is also picked) it sits beside
 the gem, to its right. Spec 0211.
+
+## Decision 86 — Layout fixes from the Gate 9 closure shots (Canvas 35)
+
+**Owner, by prompt, 2026-12-15, Canvas 35.**
+- **F-A, option A:** the stack's "Next: ... / ... may respond" plaque moves to the left of the stack's foot,
+  level with the bottom stack card, so it never covers the player's own bottom-right permanent.
+- **F-B, option A:** the target pointer sits inside its target, just under the name, within its outline, so it
+  never covers the card in the row above.
+- **F-C, kept as it is:** "It can stay the way it is. It should only be open long enough for the player to read
+  it then close it." A report window may cover the other player's land row while it is open; Peek (or holding
+  Space) shows the table under it, and Close or the next turn ends it.
+- **F-D, option A:** windows, plaques, words and the corner buttons grow with the screen by screen height / 1080,
+  as the board and side rail already do; 3840x2160 at 100% looks like 1920x1080 twice as big.
