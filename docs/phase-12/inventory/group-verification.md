@@ -2,39 +2,39 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 351 verified, 1 defects, 0 with an owner's disposition, 37 open. Machine PASS 367 (FAIL 1); seen on screen 356 (324 live, 32 replay).
+**389 groups:** 369 verified, 1 defects, 17 with an owner's disposition, 2 open. Machine PASS 373 (FAIL 1); seen on screen 371 (339 live, 32 replay).
 
-**Cards** (accounted, from the card-to-group register): 28565 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 33504 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 75 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
-| 3 | EF | D (8083) | 76 | 76 | 74 | 74 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 64 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 83 | 83 |
+| 3 | EF | D (8083) | 76 | 76 | 76 | 76 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 66 | 66 | 65 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 96 | 95 | 95 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
-| BASE | 18 | 18 | 18 | 17 |
+| BASE | 18 | 18 | 18 | 18 |
 | CH | 28 | 28 | 28 | 28 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 5 |
-| EF | 76 | 76 | 74 | 74 |
-| FACE | 11 | 11 | 11 | 10 |
+| EF | 76 | 76 | 76 | 76 |
+| FACE | 11 | 11 | 11 | 11 |
 | GRANT | 2 | 2 | 2 | 2 |
-| KW | 28 | 28 | 28 | 26 |
-| MECH | 36 | 27 | 23 | 23 |
-| RP | 14 | 13 | 13 | 13 |
+| KW | 28 | 28 | 28 | 27 |
+| MECH | 36 | 28 | 27 | 27 |
+| RP | 14 | 14 | 14 | 14 |
 | SA | 25 | 25 | 25 | 25 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 12 | 11 |
 | TGT | 10 | 10 | 10 | 10 |
 | TR | 22 | 21 | 20 | 20 |
-| ZM | 45 | 37 | 36 | 36 |
-| ZMALL | 29 | 27 | 24 | 24 |
+| ZM | 45 | 41 | 41 | 41 |
+| ZMALL | 29 | 27 | 27 | 27 |
 
 ## Every group
 
@@ -57,7 +57,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-015 | BASE-ATTRACTION | Attraction: its own deck, opened and visited by die roll | 1 | PASS | groups-1 | SEEN (live) | Clown Extruder | verified |  |
 | BG-016 | BASE-CONTRAPTION | Contraption: its own deck, assembled onto sprockets and cranked | 1 | PASS | groups-1 | SEEN (live) | Dispatch Dispensary | verified |  |
 | BG-017 | BASE-SPACECRAFT | Spacecraft or Planet: station it with creatures, abilities switch on at charge levels | 1 | PASS | groups-1 | SEEN (live) | Atmospheric Greenhouse | verified |  |
-| BG-018 | BASE-TOKEN | Token script: an object another card creates | 1 | PASS | board-data | SEEN (live) |  | open | indirect-showable |
+| BG-018 | BASE-TOKEN | Token script: an object another card creates | 1 | PASS | board-data | SEEN (live) |  | verified | indirect-showable |
 | BG-019 | FACE-TRANSFORM | Two-faced card that transforms (front and back on one card) | 1 | PASS | groups-1 | SEEN (live) | Delver of Secrets | verified |  |
 | BG-020 | FACE-MODAL | Modal two-faced card: choose which face to cast or play | 1 | PASS | groups-1 | SEEN (live) | Bala Ged Recovery | verified |  |
 | BG-021 | FACE-SPLIT | Split card: choose a half (or both, with fuse) | 1 | PASS | groups-1 | SEEN (live) | Wear | verified |  |
@@ -68,7 +68,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-026 | FACE-SPECIALIZE | Specialize (digital): becomes one of five colour versions | 1 | PASS | groups-1 | SEEN (live) | Skanos, Dragon Vassal | verified |  |
 | BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | groups-1 | SEEN (live) | Studious First-Year | verified |  |
 | BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | PASS | groups-1 | SEEN (live) | Hela, Mistress of Darkness | verified |  |
-| BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | PASS | groups-1 | SEEN (live) | Spider-Man, Web-Slinger | open | indirect-showable |
+| BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | PASS | groups-1 | SEEN (live) | Spider-Man, Web-Slinger | verified | indirect-showable |
 | BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | SEEN (live) | Giant Growth | verified |  |
 | BG-031 | TGT-PERM-N | Choose a fixed number (2+) of target permanents | 2 | PASS | groups-2 | SEEN (live) | Curtains' Call | verified |  |
 | BG-032 | TGT-UPTO | Choose 'up to' N targets (zero allowed) | 2 | PASS | groups-2 | SEEN (live) | Amphin Mutineer | verified |  |
@@ -148,7 +148,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-106 | EF-COUNTERSPELL | Counter a spell or ability | 3 | PASS | groups-3 | SEEN (live) | Counterspell | verified |  |
 | BG-107 | EF-RETARGET | Change the targets of a spell or ability | 3 | PASS | groups-3 | SEEN (live) | Spellskite | verified |  |
 | BG-108 | EF-PLAY | Cast or play a card from an effect (often free, often from another zone) | 3 | PASS | groups-3 | SEEN (live) | Invoke Calamity | verified |  |
-| BG-109 | EF-EFFECT | A lasting effect with no permanent behind it (lives in the command zone) | 3 | PASS | groups-3 | NOT_RUN | Angel's Grace | open | partial-backlog |
+| BG-109 | EF-EFFECT | A lasting effect with no permanent behind it (lives in the command zone) | 3 | PASS | groups-3 | SEEN (live) | Angel's Grace | verified | partial-backlog |
 | BG-110 | EF-DELAYED | Sets up a delayed trigger ('at the beginning of the next end step...') | 3 | PASS | groups-3 | SEEN (live) | Blessed Wine | verified | indirect-showable |
 | BG-111 | EF-REFLEXIVE | 'When you do' follow-up trigger | 3 | PASS | groups-3 | SEEN (live) | Hypothesizzle | verified |  |
 | BG-112 | EF-COUNTERS-PUT | Put counters on a permanent or player | 3 | PASS | groups-3 | SEEN (live) | Harnessed Lightning | verified |  |
@@ -197,7 +197,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-155 | EF-CONTROL-PLAYER | Control another player's turn | 3 | PASS | groups-3 | SEEN (live) | Mindslaver | verified |  |
 | BG-156 | EF-ATTACH | Attach or unattach an Aura or Equipment by an effect | 3 | PASS | groups-3 | SEEN (live) | Brass Squire | verified |  |
 | BG-157 | EF-TURNS | Extra or skipped turns, phases and steps; end the turn | 3 | PASS | groups-3 | SEEN (live) | Time Warp | verified |  |
-| BG-158 | EF-COMBAT-CHANGE | Change combat after it is declared (remove from combat, new blocker, becomes blocked) | 3 | PASS | groups-3 | NOT_RUN | Reconnaissance | open |  |
+| BG-158 | EF-COMBAT-CHANGE | Change combat after it is declared (remove from combat, new blocker, becomes blocked) | 3 | PASS | groups-3 | SEEN (live) | Reconnaissance | verified |  |
 | BG-159 | EF-MUST-BLOCK | A creature must block or be blocked this turn | 3 | PASS | groups-3 | SEEN (live) | Hunt Down | verified |  |
 | BG-160 | EF-MANA-FIXED | Add a fixed kind of mana | 3 | PASS | groups-3 | SEEN (live) | Dark Ritual | verified |  |
 | BG-161 | EF-MANA-CHOICE | Add mana of a chosen colour or combination | 3 | PASS | groups-3 | SEEN (live) | Manamorphose | verified |  |
@@ -218,12 +218,12 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (replay) | Gilded Ghoda | verified |  |
 | BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (replay) | The Mind Stone | verified |  |
 | BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | PASS | groups-4 | SEEN (replay) | Studious First-Year | verified |  |
-| BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | open | no-screen-piece |
+| BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | excluded-unreachable | no-screen-piece |
 | BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | SEEN (replay) | Fleecemane Lion | verified |  |
 | BG-181 | ST-EXERT | Exert: tapped now, won't untap next untap step | 4 | PASS | groups-4 | SEEN (live) | Watchful Naga | verified |  |
 | BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (replay) | Frost Breath | verified |  |
 | BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | defect | partial-backlog |
-| BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | NOT_RUN |  | NOT_RUN | Doubling Season | open | no-screen-piece |
+| BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | PASS | groups-5 | SEEN (live) | Doubling Season | verified | no-screen-piece |
 | BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | PASS | groups-2 | SEEN (live) | Anafenza, Kin-Tree Spirit | verified |  |
 | BG-186 | TR-LEAVES | Triggers when something dies or leaves the battlefield | 2 | PASS | groups-2 | SEEN (live) | Blood Artist | verified |  |
 | BG-187 | TR-ZONE-OTHER | Triggers on a card moving between other zones | 2 | PASS | groups-2 | SEEN (live) | Planar Void | verified |  |
@@ -245,7 +245,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-203 | TR-TOKEN | Triggers on a token being created | 2 | PASS | groups-2 | SEEN (live) | Mirkwood Bats | verified |  |
 | BG-204 | TR-MECHANIC | Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...) | 2 | PASS | groups-2 | SEEN (live) | Scrabbling Skullcrab | verified |  |
 | BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | PASS | groups-2 | NOT_RUN | Goblin Slingshot | open |  |
-| BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
+| BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Glorious Anthem | verified |  |
 | BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | SEEN (replay) | Levitation | verified |  |
 | BG-209 | SA-ABILITY | Static grant of an ability, trigger or other text | 4 | PASS | groups-4 | SEEN (live) | Cryptolith Rite | verified |  |
@@ -284,7 +284,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-242 | RP-TURN | A step, phase or turn is skipped or replaced | 4 | PASS | groups-4 | SEEN (live) | Eon Hub | verified |  |
 | BG-243 | RP-MANA | Mana produced or lost is changed | 4 | PASS | groups-4 | SEEN (live) | Mana Reflection | verified |  |
 | BG-244 | RP-ACTION | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 4 | PASS | groups-4 | SEEN (live) | Bruvac the Grandiloquent | verified |  |
-| BG-245 | RP-UNSET-PLANAR | Replacements for contraptions, the planar die and schemes | 4 | NOT_RUN |  | NOT_RUN | Ichor Elixir | open | excluded-unreachable |
+| BG-245 | RP-UNSET-PLANAR | Replacements for contraptions, the planar die and schemes | 4 | PASS | groups-4 | SEEN (live) | Steamflogger Boss | verified | excluded-unreachable |
 | BG-246 | KW-COMBAT | Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...) | 1 | PASS | groups-1 | SEEN (live) | Vampire Nighthawk | verified |  |
 | BG-247 | KW-PROTECT | Hexproof, shroud, protection: limits what can target, block, damage or attach | 1 | PASS | groups-1 | SEEN (live) | Hand of Honor | verified |  |
 | BG-248 | KW-WARD | Ward: the opponent pays or the spell is countered | 1 | PASS | groups-1 | SEEN (live) | Sire of Seven Deaths | verified |  |
@@ -303,13 +303,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-261 | KW-FACE-DOWN | Face-down keywords (morph, megamorph, disguise) | 1 | PASS | groups-1 | SEEN (live) | Willbender | verified |  |
 | BG-262 | KW-COPIES | Keyword that copies the spell or casts more for free (storm, cascade, replicate, rebound, cipher...) | 1 | PASS | groups-1 | SEEN (live) | Bloodbraid Elf | verified |  |
 | BG-263 | KW-UPKEEP-COST | Keyword with a recurring payment or a countdown (cumulative upkeep, echo, fading, vanishing, suspend) | 1 | PASS | groups-1 | SEEN (live) | Blastoderm | verified |  |
-| BG-264 | KW-DECK | Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards) | 1 | PASS | groups-1 | SEEN (live) | Leyline of the Void | open | no-screen-piece |
+| BG-264 | KW-DECK | Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards) | 1 | PASS | groups-1 | SEEN (live) | Leyline of the Void | verified | no-screen-piece |
 | BG-265 | KW-DAYNIGHT | Daybound / nightbound | 1 | PASS | groups-1 | SEEN (live) | Reckless Stormseeker | verified |  |
 | BG-266 | KW-COMBAT-RULE | Printed attack or block rule (can't attack alone, must be blocked, all able must block) | 1 | PASS | groups-1 | SEEN (live) | Jackal Familiar | verified |  |
 | BG-267 | KW-PREVENT | Printed 'prevent all damage that would be dealt to it' | 1 | PASS | groups-1 | SEEN (live) | Everdawn Champion | verified |  |
 | BG-268 | KW-UNTAP-CHOICE | May choose not to untap during the untap step | 1 | PASS | groups-1 | SEEN (live) | Old Man of the Sea | verified |  |
 | BG-269 | KW-PAIR | Pairing keywords (soulbond, partner-style in play) | 1 | PASS | groups-1 | SEEN (live) | Trusted Forcemage | verified |  |
-| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | PASS | groups-1 | SEEN (live) | Xenosquirrels | open | unsupported-pending-stickers |
+| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | PASS | groups-1 | SEEN (live) | Xenosquirrels | unsupported-pending-stickers | unsupported-pending-stickers |
 | BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | PASS | groups-1 | SEEN (live) | Soldiers of the Watch | verified |  |
 | BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | PASS | groups-1 | SEEN (live) | Snubhorn Sentry | verified |  |
 | BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | PASS | groups-1 | SEEN (live) | Panglacial Wurm | verified |  |
@@ -320,15 +320,15 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | SEEN (live) | Mind Bend | verified |  |
 | BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (replay) | Jump | verified |  |
 | BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Brave the Sands | verified |  |
-| BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | PASS | groups-5 | NOT_RUN | Clock of DOOOOOOOOOOOOM! | open |  |
+| BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
+| BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | PASS | groups-5 | SEEN (live) | Clock of DOOOOOOOOOOOOM! | verified |  |
 | BG-283 | MECH:Airbend | Named mechanic: Airbend (exile; its owner may recast for {2}) | 5 | PASS | groups-5 | SEEN (live) | Airbending Lesson | verified |  |
 | BG-284 | MECH:Amass | Named mechanic: Amass (grow or create an Army token) | 5 | PASS | groups-5 | SEEN (live) | Lazotep Reaver | verified |  |
-| BG-285 | MECH:AssembleContraption | Named mechanic: Assemble a Contraption | 5 | PASS | groups-5 | NOT_RUN | Wrench-Rigger | open |  |
+| BG-285 | MECH:AssembleContraption | Named mechanic: Assemble a Contraption | 5 | PASS | groups-5 | SEEN (live) | Wrench-Rigger | verified |  |
 | BG-286 | MECH:Assimilate | Named mechanic: Assimilate | 5 | PASS | groups-5 | SEEN (live) | Assimilate the Wounded | verified |  |
 | BG-287 | MECH:Balance | Named mechanic: Balance (each player evens out lands, hands, creatures) | 5 | PASS | groups-5 | SEEN (live) | Balance | verified |  |
 | BG-288 | MECH:Blight | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 5 | PASS | groups-5 | SEEN (live) | Sinister Gnarlbark | verified |  |
-| BG-289 | MECH:ChaosEnsues | Named mechanic: Chaos ensues (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
+| BG-289 | MECH:ChaosEnsues | Named mechanic: Chaos ensues (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-290 | MECH:ChooseSector | Named mechanic: Choose a sector (Space sculptor) | 5 | PASS | groups-5 | SEEN (live) | Space Beleren | verified |  |
 | BG-291 | MECH:ClaimThePrize | Named mechanic: Claim the prize (Attraction) | 5 | PASS | groups-5 | NOT_RUN | Pick-a-Beeble | open |  |
 | BG-292 | MECH:Connive | Named mechanic: Connive (draw, discard, maybe a counter) | 5 | PASS | groups-5 | SEEN (live) | Raffine, Scheming Seer | verified |  |
@@ -338,7 +338,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-296 | MECH:Empower | Named mechanic: Empower | 5 | PASS | groups-5 | SEEN (live) | Protege's Awakening | verified |  |
 | BG-297 | MECH:Endure | Named mechanic: Endure (counters or a Spirit token) | 5 | PASS | groups-5 | SEEN (live) | Dusyut Earthcarver | verified |  |
 | BG-298 | MECH:ExchangePower | Named mechanic: Exchange power between creatures | 5 | PASS | groups-5 | SEEN (live) | Serene Master | verified |  |
-| BG-299 | MECH:ExchangeZone | Named mechanic: Exchange two zones (hand and graveyard) | 5 | NOT_RUN |  | NOT_RUN | Darkpact | open | excluded-unreachable |
+| BG-299 | MECH:ExchangeZone | Named mechanic: Exchange two zones (hand and graveyard) | 5 | NOT_RUN |  | NOT_RUN | Darkpact | excluded-unreachable | excluded-unreachable |
 | BG-300 | MECH:Explore | Named mechanic: Explore (reveal the top card; land to hand or a counter and a choice) | 5 | PASS | groups-5 | SEEN (live) | Merfolk Branchwalker | verified |  |
 | BG-301 | MECH:FlipOntoBattlefield | Named mechanic: Flip a card onto the battlefield (dexterity) | 5 | PASS | groups-5 | SEEN (live) | Falling Star | verified |  |
 | BG-302 | MECH:Heist | Named mechanic: Heist (digital: look at an opponent's library cards, take one) | 5 | PASS | groups-5 | SEEN (live) | Polterheist | verified |  |
@@ -346,19 +346,19 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-304 | MECH:Investigate | Named mechanic: Investigate (create a Clue) | 5 | PASS | groups-5 | SEEN (live) | Thraben Inspector | verified |  |
 | BG-305 | MECH:Learn | Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game) | 5 | PASS | groups-5 | SEEN (live) | Professor of Symbology | verified |  |
 | BG-306 | MECH:MakeCard | Named mechanic: Conjure (digital: make a card) | 5 | PASS | groups-5 | SEEN (live) | Booster Tutor | verified |  |
-| BG-307 | MECH:OpenAttraction | Named mechanic: Open an Attraction | 5 | PASS | groups-5 | NOT_RUN | Step Right Up | open |  |
-| BG-308 | MECH:Planeswalk | Named mechanic: Planeswalk (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-309 | MECH:PutSticker | Named mechanic: Put a sticker on a permanent | 5 | NOT_RUN |  | NOT_RUN |  | open | unsupported-pending-stickers |
+| BG-307 | MECH:OpenAttraction | Named mechanic: Open an Attraction | 5 | PASS | groups-5 | SEEN (live) | Step Right Up | verified |  |
+| BG-308 | MECH:Planeswalk | Named mechanic: Planeswalk (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
+| BG-309 | MECH:PutSticker | Named mechanic: Put a sticker on a permanent | 5 | NOT_RUN |  | NOT_RUN |  | unsupported-pending-stickers | unsupported-pending-stickers |
 | BG-310 | MECH:Recruit | Named mechanic: Recruit | 5 | PASS | groups-5 | SEEN (live) | Lake-town Lookout | verified |  |
-| BG-311 | MECH:RollPlanarDice | Named mechanic: Roll the planar die (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-312 | MECH:RunChaos | Named mechanic: Run chaos (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
+| BG-311 | MECH:RollPlanarDice | Named mechanic: Roll the planar die (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
+| BG-312 | MECH:RunChaos | Named mechanic: Run chaos (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-313 | MECH:Seek | Named mechanic: Seek (digital: a random card from the library) | 5 | PASS | groups-5 | SEEN (live) | Seek New Knowledge | verified |  |
-| BG-314 | MECH:SetInMotion | Named mechanic: Set a scheme in motion (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
+| BG-314 | MECH:SetInMotion | Named mechanic: Set a scheme in motion (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-315 | MECH:UnlockDoor | Named mechanic: Unlock or lock a Room door | 5 | PASS | groups-5 | SEEN (live) | Ghostly Keybearer | verified |  |
-| BG-316 | ZM:Battlefield>Ante | Move chosen cards: battlefield to ante | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | excluded-unreachable |
+| BG-316 | ZM:Battlefield>Ante | Move chosen cards: battlefield to ante | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | excluded-unreachable | excluded-unreachable |
 | BG-317 | ZM:Battlefield>Command | Move chosen cards: battlefield to command | 5 | PASS | groups-5 | SEEN (live) | Hellkite Courser | verified |  |
 | BG-318 | ZM:Battlefield>Exile | Move chosen cards: battlefield to exile | 5 | PASS | groups-5 | SEEN (live) | Council's Judgment | verified |  |
-| BG-319 | ZM:Battlefield>Graveyard | Move chosen cards: battlefield to graveyard | 5 | NOT_RUN |  | NOT_RUN | Timmerian Fiends | open | excluded-unreachable |
+| BG-319 | ZM:Battlefield>Graveyard | Move chosen cards: battlefield to graveyard | 5 | NOT_RUN |  | NOT_RUN | Timmerian Fiends | excluded-unreachable | excluded-unreachable |
 | BG-320 | ZM:Battlefield>Hand | Move chosen cards: battlefield to hand | 5 | PASS | groups-5 | SEEN (live) | Capsize | verified |  |
 | BG-321 | ZM:Battlefield>Library | Move chosen cards: battlefield to library | 5 | PASS | groups-5 | SEEN (live) | Mystic Repeal | verified |  |
 | BG-322 | ZM:Chosen>Battlefield | Move chosen cards: a card the effect names to battlefield | 5 | PASS | groups-5 | SEEN (live) | Kaya's Ghostform | verified |  |
@@ -377,13 +377,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-335 | ZM:Graveyard>Hand | Move chosen cards: graveyard to hand | 5 | PASS | groups-5 | SEEN (live) | Gravedigger | verified |  |
 | BG-336 | ZM:Graveyard>Library | Move chosen cards: graveyard to library | 5 | PASS | groups-5 | SEEN (live) | False Mourning | verified |  |
 | BG-337 | ZM:Hand>Battlefield | Move chosen cards: hand to battlefield | 5 | PASS | groups-5 | SEEN (live) | Elvish Pioneer | verified |  |
-| BG-338 | ZM:Hand>Command | Move chosen cards: hand to command | 5 | PASS | groups-5 | NOT_RUN | Champions of Archery | open | run-first |
+| BG-338 | ZM:Hand>Command | Move chosen cards: hand to command | 5 | PASS | groups-5 | SEEN (live) | Champions of Archery | verified | run-first |
 | BG-339 | ZM:Hand>Exile | Move chosen cards: hand to exile | 5 | PASS | groups-5 | SEEN (live) | Chrome Mox | verified |  |
 | BG-340 | ZM:Hand>Graveyard | Move chosen cards: hand to graveyard | 5 | PASS | groups-5 | SEEN (live) | Song of Seasons | verified |  |
-| BG-341 | ZM:Hand>Hand | Move chosen cards: hand to hand | 5 | FAIL | groups-5 | NOT_RUN | Aether Searcher | open | excluded-unreachable |
+| BG-341 | ZM:Hand>Hand | Move chosen cards: hand to hand | 5 | FAIL | groups-5 | NOT_RUN | Aether Searcher | excluded-unreachable | excluded-unreachable |
 | BG-342 | ZM:Hand>Library | Move chosen cards: hand to library | 5 | PASS | groups-5 | SEEN (live) | Brainstorm | verified |  |
-| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | NOT_RUN |  | NOT_RUN | Wizened Arbiter | open | excluded-unreachable |
-| BG-344 | ZM:Library>Ante | Move chosen cards: library to ante | 5 | NOT_RUN |  | NOT_RUN | Contract from Below | open | excluded-unreachable |
+| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | PASS | groups-5 | SEEN (live) | Wizened Arbiter | verified | excluded-unreachable |
+| BG-344 | ZM:Library>Ante | Move chosen cards: library to ante | 5 | NOT_RUN |  | NOT_RUN | Contract from Below | excluded-unreachable | excluded-unreachable |
 | BG-345 | ZM:Library>Battlefield | Move chosen cards: library to battlefield | 5 | PASS | groups-5 | SEEN (live) | Evolving Wilds | verified |  |
 | BG-346 | ZM:Library>Exile | Move chosen cards: library to exile | 5 | PASS | groups-5 | SEEN (live) | Bitter Ordeal | verified |  |
 | BG-347 | ZM:Library>Graveyard | Move chosen cards: library to graveyard | 5 | PASS | groups-5 | SEEN (live) | Entomb | verified |  |
@@ -394,19 +394,19 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-352 | ZM:Several>Graveyard | Move chosen cards: several zones to graveyard | 5 | PASS | groups-5 | SEEN (live) | Mox Diamond | verified |  |
 | BG-353 | ZM:Several>Hand | Move chosen cards: several zones to hand | 5 | PASS | groups-5 | SEEN (live) | Unsubstantiate | verified |  |
 | BG-354 | ZM:Several>Library | Move chosen cards: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Commit | verified |  |
-| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | NOT_RUN |  | NOT_RUN | Mountain Mover | open | excluded-unreachable |
-| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | NOT_RUN |  | NOT_RUN | Burning Wish | open | excluded-unreachable |
-| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | NOT_RUN |  | NOT_RUN | Research | open | excluded-unreachable |
+| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | PASS | groups-5 | SEEN (live) | Mountain Mover | verified | excluded-unreachable |
+| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | PASS | groups-5 | SEEN (live) | Burning Wish | verified | excluded-unreachable |
+| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | PASS | groups-5 | SEEN (live) | Research | verified | excluded-unreachable |
 | BG-358 | ZM:Stack>Exile | Move chosen cards: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Teferi's Protection | verified |  |
 | BG-359 | ZM:Stack>Hand | Move chosen cards: stack to hand | 5 | PASS | groups-5 | SEEN (live) | Petals of Insight | verified |  |
 | BG-360 | ZM:Stack>Library | Move chosen cards: stack to library | 5 | PASS | groups-5 | SEEN (live) | Green Sun's Zenith | verified |  |
-| BG-361 | ZMALL:Ante>Graveyard | Move every card of a kind: ante to graveyard | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | excluded-unreachable |
+| BG-361 | ZMALL:Ante>Graveyard | Move every card of a kind: ante to graveyard | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | excluded-unreachable | excluded-unreachable |
 | BG-362 | ZMALL:Battlefield>Command | Move every card of a kind: battlefield to command | 5 | PASS | groups-5 | SEEN (live) | Leadership Vacuum | verified |  |
 | BG-363 | ZMALL:Battlefield>Exile | Move every card of a kind: battlefield to exile | 5 | PASS | groups-5 | SEEN (live) | Ravnica at War | verified |  |
 | BG-364 | ZMALL:Battlefield>Hand | Move every card of a kind: battlefield to hand | 5 | PASS | groups-5 | SEEN (live) | Crush of Tentacles | verified |  |
 | BG-365 | ZMALL:Battlefield>Library | Move every card of a kind: battlefield to library | 5 | PASS | groups-5 | SEEN (live) | Harmonic Convergence | verified |  |
 | BG-366 | ZMALL:Command>Battlefield | Move every card of a kind: command to battlefield | 5 | PASS | groups-5 | SEEN (live) | Tevesh Szat, Doom of Fools | verified |  |
-| BG-367 | ZMALL:Command>Exile | Move every card of a kind: command to exile | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
+| BG-367 | ZMALL:Command>Exile | Move every card of a kind: command to exile | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-368 | ZMALL:Exile>Battlefield | Move every card of a kind: exile to battlefield | 5 | PASS | groups-5 | SEEN (live) | Faceless Butcher | verified |  |
 | BG-369 | ZMALL:Exile>Graveyard | Move every card of a kind: exile to graveyard | 5 | PASS | groups-5 | SEEN (live) | Epic Experiment | verified |  |
 | BG-370 | ZMALL:Exile>Hand | Move every card of a kind: exile to hand | 5 | PASS | groups-5 | SEEN (live) | Bottled Cloister | verified |  |
@@ -419,13 +419,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-377 | ZMALL:Hand>Exile | Move every card of a kind: hand to exile | 5 | PASS | groups-5 | SEEN (live) | Memory Jar | verified |  |
 | BG-378 | ZMALL:Hand>Graveyard | Move every card of a kind: hand to graveyard | 5 | PASS | groups-5 | SEEN (live) | Harness Infinity | verified |  |
 | BG-379 | ZMALL:Hand>Library | Move every card of a kind: hand to library | 5 | PASS | groups-5 | SEEN (live) | Winds of Change | verified |  |
-| BG-380 | ZMALL:Library>Battlefield | Move every card of a kind: library to battlefield | 5 | PASS | groups-5 | NOT_RUN | Game Preserve | open |  |
+| BG-380 | ZMALL:Library>Battlefield | Move every card of a kind: library to battlefield | 5 | PASS | groups-5 | SEEN (live) | Game Preserve | verified |  |
 | BG-381 | ZMALL:Library>Exile | Move every card of a kind: library to exile | 5 | PASS | groups-5 | SEEN (live) | Paradigm Shift | verified |  |
 | BG-382 | ZMALL:Library>Graveyard | Move every card of a kind: library to graveyard | 5 | PASS | groups-5 | SEEN (live) | Intuition | verified |  |
 | BG-383 | ZMALL:Library>Hand | Move every card of a kind: library to hand | 5 | PASS | groups-5 | SEEN (live) | Moonlight Bargain | verified |  |
 | BG-384 | ZMALL:Library>Library | Move every card of a kind: library to library | 5 | PASS | groups-5 | SEEN (live) | Manifold Insights | verified |  |
-| BG-385 | ZMALL:Several>Battlefield | Move every card of a kind: several zones to battlefield | 5 | PASS | groups-5 | NOT_RUN | Random Encounter | open |  |
+| BG-385 | ZMALL:Several>Battlefield | Move every card of a kind: several zones to battlefield | 5 | PASS | groups-5 | SEEN (live) | Random Encounter | verified |  |
 | BG-386 | ZMALL:Several>Exile | Move every card of a kind: several zones to exile | 5 | PASS | groups-5 | SEEN (live) | Identity Crisis | verified |  |
-| BG-387 | ZMALL:Several>Hand | Move every card of a kind: several zones to hand | 5 | PASS | groups-5 | NOT_RUN | Cantankerous Keepers | open |  |
+| BG-387 | ZMALL:Several>Hand | Move every card of a kind: several zones to hand | 5 | PASS | groups-5 | SEEN (live) | Cantankerous Keepers | verified |  |
 | BG-388 | ZMALL:Several>Library | Move every card of a kind: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Day's Undoing | verified |  |
 | BG-389 | ZMALL:Stack>Exile | Move every card of a kind: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Summary Dismissal | verified |  |

@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 351,
+  "verified": 369,
   "defect": 1,
-  "dispositions": 0,
-  "open": 37,
-  "machinePass": 367,
+  "dispositions": 17,
+  "open": 2,
+  "machinePass": 373,
   "machineFail": 1,
-  "seen": 356,
-  "seenLive": 324,
+  "seen": 371,
+  "seenLive": 339,
   "seenReplay": 32
  },
  "byBatch": {
@@ -27,7 +27,7 @@
    "groups": 76,
    "machinePass": 76,
    "seen": 76,
-   "verified": 72
+   "verified": 75
   },
   "2": {
    "families": [
@@ -48,8 +48,8 @@
    "stack": "D (8083)",
    "groups": 76,
    "machinePass": 76,
-   "seen": 74,
-   "verified": 74
+   "seen": 76,
+   "verified": 76
   },
   "4": {
    "families": [
@@ -62,9 +62,9 @@
    ],
    "stack": "E (8084)",
    "groups": 67,
-   "machinePass": 65,
-   "seen": 65,
-   "verified": 64
+   "machinePass": 66,
+   "seen": 66,
+   "verified": 65
   },
   "5": {
    "families": [
@@ -74,9 +74,9 @@
    ],
    "stack": "B (8081), in turns with batch 1",
    "groups": 110,
-   "machinePass": 91,
-   "seen": 83,
-   "verified": 83
+   "machinePass": 96,
+   "seen": 95,
+   "verified": 95
   }
  },
  "byFamily": {
@@ -90,7 +90,7 @@
    "groups": 18,
    "machinePass": 18,
    "seen": 18,
-   "verified": 17
+   "verified": 18
   },
   "CH": {
    "groups": 28,
@@ -119,14 +119,14 @@
   "EF": {
    "groups": 76,
    "machinePass": 76,
-   "seen": 74,
-   "verified": 74
+   "seen": 76,
+   "verified": 76
   },
   "FACE": {
    "groups": 11,
    "machinePass": 11,
    "seen": 11,
-   "verified": 10
+   "verified": 11
   },
   "GRANT": {
    "groups": 2,
@@ -138,19 +138,19 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 26
+   "verified": 27
   },
   "MECH": {
    "groups": 36,
-   "machinePass": 27,
-   "seen": 23,
-   "verified": 23
+   "machinePass": 28,
+   "seen": 27,
+   "verified": 27
   },
   "RP": {
    "groups": 14,
-   "machinePass": 13,
-   "seen": 13,
-   "verified": 13
+   "machinePass": 14,
+   "seen": 14,
+   "verified": 14
   },
   "SA": {
    "groups": 25,
@@ -184,22 +184,22 @@
   },
   "ZM": {
    "groups": 45,
-   "machinePass": 37,
-   "seen": 36,
-   "verified": 36
+   "machinePass": 41,
+   "seen": 41,
+   "verified": 41
   },
   "ZMALL": {
    "groups": 29,
    "machinePass": 27,
-   "seen": 24,
-   "verified": 24
+   "seen": 27,
+   "verified": 27
   }
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "a2087775a6095cd02c44d348be5155ee6bd5aee85314c1fa283d4829f8d57274",
+  "evidenceDigest": "2bc5394bf2bd0ab73fe74347514632c435ddeb263b5520e16f815309394b5536",
   "accounted": 33942,
-  "verified": 28565,
+  "verified": 33504,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -526,11 +526,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 1,
+   "shots": 3,
    "representative": null,
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "FACE-TRANSFORM",
@@ -726,9 +726,9 @@
    "kind": "live",
    "shots": 1,
    "representative": "Spider-Man, Web-Slinger",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "TGT-PERM-1",
@@ -2162,13 +2162,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Angel's Grace",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "partial-backlog",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DELAYED",
@@ -3044,13 +3044,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Reconnaissance",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MUST-BLOCK",
@@ -3426,9 +3426,9 @@
    "kind": null,
    "shots": 0,
    "representative": "You're in Command",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "no-screen-piece",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ST-MONSTROUS",
@@ -3509,16 +3509,16 @@
    "batch": 5,
    "family": "MECH",
    "noChoice": true,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Doubling Season",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "no-screen-piece",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "TR-ETB",
@@ -3912,9 +3912,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "SA-PT",
@@ -4607,16 +4607,16 @@
    "batch": 4,
    "family": "RP",
    "noChoice": true,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
-   "representative": "Ichor Elixir",
-   "disposition": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
+   "representative": "Steamflogger Boss",
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "KW-COMBAT",
@@ -4956,9 +4956,9 @@
    "kind": "live",
    "shots": 1,
    "representative": "Leyline of the Void",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "no-screen-piece",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "KW-DAYNIGHT",
@@ -5064,9 +5064,9 @@
    "kind": "live",
    "shots": 1,
    "representative": "Xenosquirrels",
-   "disposition": null,
+   "disposition": "unsupported-pending-stickers",
    "proposedDisposition": "unsupported-pending-stickers",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "KW-DIGITAL",
@@ -5262,9 +5262,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:AdvanceCrank",
@@ -5276,13 +5276,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Clock of DOOOOOOOOOOOOM!",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Airbend",
@@ -5330,13 +5330,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Wrench-Rigger",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Assimilate",
@@ -5406,9 +5406,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:ChooseSector",
@@ -5586,9 +5586,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Darkpact",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:Explore",
@@ -5726,13 +5726,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Step Right Up",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Planeswalk",
@@ -5748,9 +5748,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:PutSticker",
@@ -5766,9 +5766,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "unsupported-pending-stickers",
    "proposedDisposition": "unsupported-pending-stickers",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:Recruit",
@@ -5802,9 +5802,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:RunChaos",
@@ -5820,9 +5820,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:Seek",
@@ -5856,9 +5856,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "MECH:UnlockDoor",
@@ -5892,9 +5892,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Jeweled Bird",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZM:Battlefield>Command",
@@ -5946,9 +5946,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Timmerian Fiends",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZM:Battlefield>Hand",
@@ -6284,13 +6284,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Champions of Archery",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "run-first",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZM:Hand>Exile",
@@ -6342,9 +6342,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Aether Searcher",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZM:Hand>Library",
@@ -6371,16 +6371,16 @@
    "batch": 5,
    "family": "ZM",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Wizened Arbiter",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZM:Library>Ante",
@@ -6396,9 +6396,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Contract from Below",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZM:Library>Battlefield",
@@ -6587,16 +6587,16 @@
    "batch": 5,
    "family": "ZM",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Mountain Mover",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZM:Sideboard>Hand",
@@ -6605,16 +6605,16 @@
    "batch": 5,
    "family": "ZM",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Burning Wish",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZM:Sideboard>Library",
@@ -6623,16 +6623,16 @@
    "batch": 5,
    "family": "ZM",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Research",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZM:Stack>Exile",
@@ -6702,9 +6702,9 @@
    "kind": null,
    "shots": 0,
    "representative": "Jeweled Bird",
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZMALL:Battlefield>Command",
@@ -6810,9 +6810,9 @@
    "kind": null,
    "shots": 0,
    "representative": null,
-   "disposition": null,
+   "disposition": "excluded-unreachable",
    "proposedDisposition": "excluded-unreachable",
-   "state": "open"
+   "state": "disposition"
   },
   {
    "code": "ZMALL:Exile>Battlefield",
@@ -7040,13 +7040,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Game Preserve",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZMALL:Library>Exile",
@@ -7130,13 +7130,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Random Encounter",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZMALL:Several>Exile",
@@ -7166,13 +7166,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Cantankerous Keepers",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ZMALL:Several>Library",
