@@ -1034,3 +1034,18 @@ reach outside the game and the 10 companions work. Planechase and Commander stay
 - Supersedes the owner's 2026-10-15 "Sideboards are not allowed" (AGENTS FMT-002, OPEN_FORMAT.md 4.2), to be
   amended rule-and-gate with the build. The Deck Builder's half goes to its own session as a brief
   (`local/notes/phase-12/deck-builder-brief-sideboard.md`); Arena never writes there.
+
+## Decision 91 — Four small looks (Canvas 38)
+
+**Owner, by prompt, 2026-12-17, all four as recommended.**
+- **Q1, the six pending fades (spec 0209's list):** no card goes see-through. F1 a stack card with nothing flying
+  it in slides in solid; F2 a stack card under its own flying copy switches at once; F3 a casting card not cast from
+  the hand rises solid from its graveyard or exile tile; F4 a card leaving the hand rises solid; F5 and F6 a spell
+  that resolved before it was shown glides to its owner's graveyard. The PENDING list in `ci/check-stack-fades.mjs`
+  empties.
+- **Q2 A:** a nearly empty library (3 or fewer) gets a light violet edge and number, then today's full violet when
+  empty; no gold (Decision 26: gold is "you can click this").
+- **Q3 A:** the attack button is attack orange, the choose-blockers button block blue; no red (Decision 64: dark
+  red is "the other player's").
+- **Q4 A:** the "seen" eye sits on the cut-corner mark tile like every other card mark, no ring (Decision 65).
+Spec 0216.
