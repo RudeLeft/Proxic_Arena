@@ -977,3 +977,15 @@ the gem, to its right. Spec 0211.
   Space) shows the table under it, and Close or the next turn ends it.
 - **F-D, option A:** windows, plaques, words and the corner buttons grow with the screen by screen height / 1080,
   as the board and side rail already do; 3840x2160 at 100% looks like 1920x1080 twice as big.
+
+## Decision 87 — Six states get a mark (Canvas 36 Q4-Q5)
+
+**Owner, by prompt, 2026-12-16: "All six, as drawn".** States that happen in real games but did not show:
+- **Must block** (Hunt Down; BG-148): a "must block" state sigil on the creature (Standard 6 item 2).
+- **Perpetual** (Davriel's Withering, 265 cards; BG-159): a "perpetual" sigil on a card changed for the rest of
+  the game, the change named in its close-up.
+- **Lasting text change** (Mind Bend; BG-278): a "Changed ... for the rest of the game" line in the close-up.
+- **Speed** (BG-169): a gauge sigil on the player plate with the number.
+- **Extra land plays and no maximum hand size** (BG-213): two plate sigils.
+- **A skipped step** (Eon Hub; BG-242): the step struck through on the turn bar, marked "Skipped".
+Spec 0213. Canvas 36 Q1-Q3 and Q6 went back to the owner with more information.
