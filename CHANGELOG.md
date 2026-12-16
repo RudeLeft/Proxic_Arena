@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.105.0 — 2026-12-17
+
+Six more things the table now shows, and wishes that say when they find nothing.
+
+- **Must block.** A creature that must block shows a violet shield. Point at it: "Must block Wind Drake this turn if able. From Hunt Down."
+- **Perpetual changes.** A card changed for the rest of the game (Davriel's Withering and about 265 others) shows a mark, and its close-up names the change and where it came from.
+- **Lasting text changes.** After Mind Bend, the card's close-up says what changed, for example "Protection from blue (was white). From Mind Bend, for the rest of the game."
+- **Speed.** Your speed shows as a gauge on your player plate, with the number.
+- **Extra land plays and no maximum hand size.** Two plate marks, each naming the card that gives it (Dryad of the Ilysian Grove, Reliquary Tower).
+- **Skipped steps.** A step being skipped is struck through on the turn bar and marked "Skipped", with the card that skips it (Eon Hub).
+- **Wishes that find nothing say so.** Burning Wish, Cunning Wish, Research, Mountain Mover and Wizened Arbiter reach outside the game. Decks have no sideboard yet, so they find nothing, and now you're told: "Burning Wish found nothing: this deck has no sideboard." A deck with a companion gets a one-time note too. Sideboards are coming in a later release.
+
 ## 1.104.0 — 2026-12-16
 
 One tap mark, and nothing on the table covered by the stack's panel or the target arrow.
