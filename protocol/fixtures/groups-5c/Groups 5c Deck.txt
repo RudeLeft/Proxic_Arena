@@ -8,3 +8,9 @@
 2 Opt
 1 Research // Development
 1 Wizened Arbiter
+// Sideboard
+1 Flame Slash
+1 Lava Axe
+1 Lightning Bolt
+1 Mountain
+1 Swords to Plowshares

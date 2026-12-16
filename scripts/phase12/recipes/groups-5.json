@@ -3993,11 +3993,21 @@
      "Mountain",
      "Mountain"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "sideboard": [
+     "Lava Axe",
+     "Flame Slash",
+     "Lightning Bolt",
+     "Mountain",
+     "Swords to Plowshares"
+    ]
    },
    "steps": [
     {
      "cast": "Burning Wish"
+    },
+    {
+     "answer": "Lava Axe"
     },
     {
      "pass": "resolved"
@@ -4010,10 +4020,11 @@
     }
    ],
    "witness": {
-    "report": "FOUND_NOTHING",
+    "move": "Sideboard>Hand",
+    "moved": "Lava Axe",
     "hidden": "seat2"
    },
-   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report \"Burning Wish found nothing: this deck has no sideboard.\"; the game goes on (the pass to the next turn)."
+   "notes": "Spec 0215 (Phase 12 Decision 90): the optional sideboard. Burning Wish offers only the sorceries of seat 1's sideboard (Lava Axe, Flame Slash; never Lightning Bolt, an instant, nor the Mountain or Swords to Plowshares) in the choosing window; Lava Axe moves from the sideboard to the hand, revealed to seat 2, which is never told the rest. With no sideboard the card says it found nothing (spec 0214, check-found-nothing.py)."
   },
   {
    "group": "ZM:Sideboard>Library",
@@ -4027,11 +4038,21 @@
      "Forest",
      "Island"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "sideboard": [
+     "Lava Axe",
+     "Flame Slash",
+     "Lightning Bolt",
+     "Mountain",
+     "Swords to Plowshares"
+    ]
    },
    "steps": [
     {
      "cast": "Research"
+    },
+    {
+     "answer": "Lava Axe"
     },
     {
      "pass": "resolved"
@@ -4041,10 +4062,11 @@
     }
    ],
    "witness": {
-    "report": "FOUND_NOTHING",
+    "move": "Sideboard>Library",
+    "moved": "*",
     "hidden": "seat2"
    },
-   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report \"Research found nothing: this deck has no sideboard.\" (the card is Research on the stack). Cast by its half's name (the choice reads \"Research · {G}{U} · ...\")."
+   "notes": "Spec 0215 (Phase 12 Decision 90): Research shuffles up to four cards from seat 1's sideboard into its library; Lava Axe is chosen and a card moves from the sideboard into the library, which is hidden: the move names no card (\"*\"), and seat 2 is never told which. Cast by its half's name (the choice reads \"Research · {G}{U} · ...\")."
   },
   {
    "group": "ZM:Sideboard>Exile",
@@ -4059,11 +4081,21 @@
      "Mountain",
      "Mountain"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "sideboard": [
+     "Lava Axe",
+     "Flame Slash",
+     "Lightning Bolt",
+     "Mountain",
+     "Swords to Plowshares"
+    ]
    },
    "steps": [
     {
      "cast": "Mountain Mover"
+    },
+    {
+     "answer": "Mountain"
     },
     {
      "pass": "resolved"
@@ -4073,10 +4105,11 @@
     }
    ],
    "witness": {
-    "report": "FOUND_NOTHING",
+    "move": "Sideboard>Exile",
+    "moved": "Mountain",
     "hidden": "seat2"
    },
-   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report from its enters trigger: \"Mountain Mover found nothing: this deck has no sideboard.\""
+   "notes": "Spec 0215 (Phase 12 Decision 90): Mountain Mover's enters trigger puts the Mountain from seat 1's sideboard underneath it (into exile), revealed (the only Mountain card there)."
   },
   {
    "group": "ZM:Hand>Sideboard",
@@ -4084,17 +4117,31 @@
    "fixture": "groups-5c",
    "seat1": {
     "hand": [
-     "Wizened Arbiter"
+     "Wizened Arbiter",
+     "Grizzly Bears"
     ],
     "battlefield": [
      "Plains",
      "Plains"
     ],
-    "fill": "Plains"
+    "fill": "Plains",
+    "sideboard": [
+     "Lava Axe",
+     "Flame Slash",
+     "Lightning Bolt",
+     "Mountain",
+     "Swords to Plowshares"
+    ]
    },
    "steps": [
     {
      "cast": "Wizened Arbiter"
+    },
+    {
+     "answer": "Swords to Plowshares"
+    },
+    {
+     "answer": "Grizzly Bears"
     },
     {
      "pass": "resolved"
@@ -4104,10 +4151,11 @@
     }
    ],
    "witness": {
-    "report": "FOUND_NOTHING",
+    "move": "Hand>Sideboard",
+    "moved": "Grizzly Bears",
     "hidden": "seat2"
    },
-   "notes": "Spec 0214 (Phase 12 Decision 88): Open Format has no sideboard, so the card finds nothing and its player alone gets the report from its enters trigger (a white card from outside the game, so nothing is exchanged with the hand): \"Wizened Arbiter found nothing: this deck has no sideboard.\""
+   "notes": "Spec 0215 (Phase 12 Decision 90): Wizened Arbiter's enters trigger reveals Swords to Plowshares, the only white card in seat 1's sideboard, and exchanges it with Grizzly Bears from the hand: the Bears move from the hand to the sideboard."
   },
   {
    "group": "MECH-PLUMBING",

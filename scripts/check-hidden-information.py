@@ -11,7 +11,9 @@ rules that need no other seat's board to check:
 
   own hand    `hand` is the viewer's own: every card in it is the viewer's
               (`seat` and `owner`), and the public view has no hand, no
-              otherHands and no knownTop at all
+              otherHands and no knownTop at all; spec 0215: `sideboard` is
+              the viewer's own too (every card the viewer's), and the public
+              view has none
   no lists    no board carries a library, and no player entry carries a
               hand, a library or a card list: only counts travel
               (`handCount`, `libraryCount`, `life`, each one present)
@@ -85,7 +87,7 @@ STATE_PARTS = {"borrowed": {"until", "from"}, "leaves": {"at", "to"},
 # (CR 702.37, 702.168): never a public keyword of the face-down 2/2.
 TURN_UP_KEYWORDS = ("Morph", "Megamorph", "Disguise")
 ID_PREFIX = {"stack": "stack:", "knownTop": "known:", "copying": "copying:"}
-PRIVATE_LISTS = ("hand", "otherHands", "knownTop")
+PRIVATE_LISTS = ("hand", "otherHands", "knownTop", "sideboard")
 
 
 def card_lists(state):
@@ -141,6 +143,13 @@ def board_problems(seat, state):
             break
         if card.get("seat") != seat or card.get("owner") != seat:
             problems.append(f"seat {seat}'s hand holds a card of seat {card.get('seat')}/owner "
+                            f"{card.get('owner')}: {card.get('id')}")
+    # Spec 0215 (R4) -- a sideboard is sent to its owner alone.
+    for card in state.get("sideboard") or []:
+        if seat == 0:
+            break
+        if card.get("seat") != seat or card.get("owner") != seat:
+            problems.append(f"seat {seat}'s sideboard holds a card of seat {card.get('seat')}/owner "
                             f"{card.get('owner')}: {card.get('id')}")
     if seat == 0:
         for key in PRIVATE_LISTS:
@@ -229,6 +238,10 @@ def self_test():
         "a stolen card in my hand (owner theirs) fails": fails(1, hand=[dict(me, owner=2)]),
         "a hand in the public view fails": fails(0, hand=[me]),
         "otherHands in the public view fails": fails(0, otherHands=[theirs()]),
+        # Spec 0215: your own sideboard passes; another seat's card in it, or any in the public view, fails.
+        "my own sideboard passes": not board_problems(1, dict(clean, sideboard=[dict(me, id="card:4")])),
+        "the other seat's card in my sideboard fails": fails(1, sideboard=[theirs()]),
+        "a sideboard in the public view fails": fails(0, sideboard=[me]),
         "a library list fails": fails(1, library=[me]),
         "a player's hand list fails": fails(1, players=[dict(players[0], hand=[me]), players[1]]),
         "a player without libraryCount fails": fails(1, players=[{"seat": 1, "life": 20, "handCount": 1}]),

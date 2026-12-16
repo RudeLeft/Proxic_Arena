@@ -1,0 +1,6 @@
+28 Mountain
+28 Plains
+4 Shock
+// Sideboard
+1 Lava Axe
+1 Flame Slash

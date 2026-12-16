@@ -6,7 +6,8 @@
 Plays, against the real worker, each a game of its own (its trace beside the one named:
 found-nothing.jsonl -> found-nothing-wish.jsonl ...):
 
-  wish       Gate 9's ZM:Sideboard>Hand recipe: seat 1 casts Burning Wish with no sideboard.
+  wish       seat 1 casts Burning Wish with no sideboard (Gate 9's ZM:Sideboard>Hand recipe
+             before spec 0215 gave that group a real sideboard).
              Seat 1's report reads "Burning Wish found nothing: this deck has no sideboard."
              with the card; seat 2 is never told; the game goes on to the next turn
              (TEST-009: a later turn, not just another snapshot).
@@ -14,8 +15,8 @@ found-nothing.jsonl -> found-nothing-wish.jsonl ...):
              "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard.",
              once, its picture by printing (never the card's own id).
 
-Research, Mountain Mover and Wizened Arbiter are held by groups-5 (their recipes' witness is
-the same report). Exit 0 when every game holds, 1 when one is WRONG, 2 when one never
+Research, Mountain Mover and Wizened Arbiter took the same report until spec 0215; groups-5
+now plays them with a sideboard (check-sideboard.py the wish, the companion and the Arbiter). Exit 0 when every game holds, 1 when one is WRONG, 2 when one never
 reached its moment (INCONCLUSIVE).
 """
 import json
@@ -25,17 +26,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-RECIPES = os.path.join(HERE, "phase12", "recipes")
 WISH = "Burning Wish found nothing: this deck has no sideboard."
 LURRUS = "Lurrus of the Dream-Den can't be your companion: this deck has no sideboard."
 
 
-def recipe_of(batch, group):
-    with open(os.path.join(RECIPES, f"groups-{batch}.json"), encoding="utf-8") as fh:
-        for r in json.load(fh)["recipes"]:
-            if r["group"] == group:
-                return r
-    raise SystemExit(f"no recipe {group} in groups-{batch}.json")
+def wish():
+    """Spec 0214's game: Burning Wish with no sideboard (deck groups-5c's cards)."""
+    return {"group": "SPEC-0214-WISH", "card": "Burning Wish",
+            "seat1": {"hand": ["Burning Wish"], "battlefield": ["Mountain", "Mountain"], "fill": "Mountain"},
+            "steps": [{"cast": "Burning Wish"}, {"pass": "resolved"}, {"shoot": "after"}, {"pass": "turn"}],
+            "witness": {"report": "FOUND_NOTHING", "hidden": "seat2"}, "maxTurn": 4}
 
 
 def companion():
@@ -114,7 +114,7 @@ def check_companion(trace):
 
 
 GAMES = [
-    ("wish", lambda: recipe_of(5, "ZM:Sideboard>Hand"), check_wish),
+    ("wish", wish, check_wish),
     ("companion", companion, check_companion),
 ]
 

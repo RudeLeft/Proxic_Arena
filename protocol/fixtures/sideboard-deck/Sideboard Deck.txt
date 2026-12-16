@@ -1,0 +1,9 @@
+20 Mountain
+20 Plains
+16 Swamp
+4 Burning Wish
+// Sideboard
+1 Lurrus of the Dream-Den
+1 Lava Axe
+1 Flame Slash
+1 Lightning Bolt

@@ -102,7 +102,8 @@ def validate(recipe, custom=()):
         out.append(f"fixture {recipe['fixture']!r} is not groups-N or groups-Nb")
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
-        out += [f"seat{n}: unknown field {k}" for k in seat if k not in ("deck", "fill", "hand", "top", "battlefield")]
+        out += [f"seat{n}: unknown field {k}" for k in seat
+                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard")]
         if len(seat.get("hand") or []) > 7:
             out.append(f"seat{n}: more than seven cards for the hand")
     if recipe.get("screen", "live") not in ("live", "replay"):
@@ -477,7 +478,17 @@ def play(recipe, jar, res, trace=None, custom=None):
         if d:
             deal[n] = d
     seat2 = recipe.get("seat2") or {"fill": "Plains"}
-    game = Game(deck_of(recipe.get("seat1") or {}), deck_of(seat2), jar=jar, res=res, trace=trace, deal=deal)
+    # Spec 0215 -- a seat's optional sideboard: [names], one copy each per mention.
+    sideboards = {}
+    for n in (1, 2):
+        names = (recipe.get(f"seat{n}") or {}).get("sideboard") or []
+        if names:
+            counts = {}
+            for name in names:
+                counts[name] = counts.get(name, 0) + 1
+            sideboards[n] = list(counts.items())
+    game = Game(deck_of(recipe.get("seat1") or {}), deck_of(seat2), jar=jar, res=res, trace=trace, deal=deal,
+                sideboards=sideboards)
     game.run(runner.policy, until=runner.on_board, max_turn=recipe.get("maxTurn", 8))
     result = {"group": recipe["group"], "card": recipe["card"], "trace": trace, "stepsDone": runner.i,
               "steps": len(runner.steps), "asked": len(game.asked)}

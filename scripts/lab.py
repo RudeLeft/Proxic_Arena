@@ -62,7 +62,8 @@ def card_of(action_id):
 
 
 class Game:
-    def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None):
+    def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
+                 sideboards=None):
         self.jar = jar or sys.argv[1]
         self.res = res or sys.argv[2]
         trace = trace if trace is not None else (sys.argv[3] if len(sys.argv) > 3 else None)
@@ -83,6 +84,10 @@ class Game:
         # Spec 0195: "battlefield": [names] puts those cards onto the seat's
         # battlefield before turn 1 (untapped, no sickness, no enters triggers).
         self.deal = deal or {}
+        # Spec 0215 -- {seat: [(name, quantity)]}: the seat's optional
+        # sideboard, sent with section SIDEBOARD (the engine deals it to the
+        # Sideboard zone and offers a companion from it).
+        self.sideboards = sideboards or {}
         self.state = {}            # seat -> latest snapshot, that seat's view
         self.ended = None          # the GAME_ENDED frame
         self.error = None          # an ERROR frame that stopped the game
@@ -296,6 +301,8 @@ class Game:
                     return out
                 def seat(n, name):
                     out = {"displayName": name, "seatNumber": n, "cards": cards(self.decks[n])}
+                    for card in cards(self.sideboards.get(n) or []):
+                        out["cards"].append(dict(card, section="SIDEBOARD"))
                     if n in self.stops:
                         out["stops"] = self.stops[n]
                     if n in self.deal:

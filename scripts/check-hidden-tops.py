@@ -108,7 +108,10 @@ def ids_in(node, skip=("libraryTop",)):
     return found
 
 
-BOARD = ("battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command", "libraryTop")
+# Spec 0215: the viewer's own sideboard and the companions beside the plates are board lists too
+# (HiddenIds.BOARD): a companion's report card may link it while it waits there.
+BOARD = ("battlefield", "hand", "otherHands", "casting", "graveyard", "exile", "command", "libraryTop",
+         "sideboard", "companions")
 
 
 def board_ids(state):
