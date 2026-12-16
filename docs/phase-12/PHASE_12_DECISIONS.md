@@ -1013,3 +1013,24 @@ Phase 12" into Phase 12, before Gate 10: a canvas first, the owner's pick, then 
 for the Deck Builder session (Arena never writes to Proxic_Deck_Builder, ISO-002). It makes the ~62 cards that
 reach outside the game and the 10 companions work. Planechase and Commander stay unscheduled on the ROADMAP
 ("Leave unscheduled").
+
+## Decision 90 — The optional sideboard's rules and screens (Canvas 37)
+
+**Owner, by prompt, 2026-12-16.**
+- **Rules, "the official set":** R1 up to 15 cards; R2 at most four copies of a card across deck and sideboard
+  together; R3 a companion counts as one of the 15; R4 the sideboard is hidden from the other player (only what a
+  card reveals is shown); R5 no swapping between games (Arena plays single games); R6 a wish shows only the cards it
+  can take.
+- **S1 A:** a wish asks in today's choosing window (the library-search window), showing only the sideboard cards
+  it can take.
+- **S2 B:** a chosen companion waits as a small face-up card beside its player's plate, seen by both; clicking it
+  pays {3} to put it into the hand. At game start: "Lurrus can be your companion" (Use Lurrus / Not this game);
+  the other player gets a report.
+- **S3 A:** a Sideboard count tile on the player's own plate only.
+- **S4 B, and the owner's follow-up "Leave them out":** a sideboard is sent only when something in the deck can
+  use it (a card that reaches outside the game, a companion, or a card that puts cards into the sideboard). When
+  nothing can, it is not sent (no cards, no pictures) and the send says "Sideboard left out: nothing in this deck
+  uses it." Decision 88's "found nothing" report still fires for decks without a sideboard.
+- Supersedes the owner's 2026-10-15 "Sideboards are not allowed" (AGENTS FMT-002, OPEN_FORMAT.md 4.2), to be
+  amended rule-and-gate with the build. The Deck Builder's half goes to its own session as a brief
+  (`local/notes/phase-12/deck-builder-brief-sideboard.md`); Arena never writes there.
