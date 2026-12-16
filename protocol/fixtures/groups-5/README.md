@@ -15,6 +15,8 @@ Each card appears as many times as one seat's deal in one recipe names it (both 
 deck, and a deal takes its cards from the seat's own copy).
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land. Batch 5's cards do not fit
 one deck: the recipes marked `"fixture": "groups-5b"` (every ZMALL group, and the command-zone
-moves) bring `protocol/fixtures/groups-5b` instead.
+moves) bring `protocol/fixtures/groups-5b` instead; the wish groups (spec 0214) bring `groups-5c`, the
+Contraption and Attraction groups `groups-5d`, and the Random Encounter and Cantankerous Keepers
+groups `groups-5e` (MECH-PLUMBING brings batch 4's `groups-4`).
 
 CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5`.

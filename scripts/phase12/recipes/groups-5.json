@@ -4,9 +4,14 @@
   {
    "group": "MECH:AdvanceCrank",
    "card": "Clock of DOOOOOOOOOOOOM!",
+   "fixture": "groups-5d",
    "seat1": {
+    "hand": [
+     "Wrench-Rigger"
+    ],
     "battlefield": [
      "Clock of DOOOOOOOOOOOOM!",
+     "Mountain",
      "Mountain",
      "Mountain",
      "Mountain",
@@ -18,8 +23,12 @@
       1
      ],
      [
+      "Wrench-Rigger",
+      1
+     ],
+     [
       "Mountain",
-      59
+      58
      ],
      [
       "Goblin Slingshot",
@@ -29,7 +38,25 @@
    },
    "steps": [
     {
+     "cast": "Wrench-Rigger"
+    },
+    {
+     "answer": "next turn"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "assembled"
+    },
+    {
      "activate": "Clock of DOOOOOOOOOOOOM!"
+    },
+    {
+     "shoot": "crank"
+    },
+    {
+     "answer": "first"
     },
     {
      "pass": "resolved"
@@ -40,7 +67,8 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "notes": "The browser brings groups-5d (15 Contraptions, 10 Attractions, one of each); the Lab keeps its own deck. Wrench-Rigger first assembles a Contraption on the sprocket that cranks next, so the Clock's advance lands on it and cranks it: the CRANK! counter's move is seen on a Contraption, not on an empty table (Gate 9 tool gap, Decision 88)."
   },
   {
    "group": "MECH:Airbend",
@@ -116,6 +144,7 @@
   {
    "group": "MECH:AssembleContraption",
    "card": "Wrench-Rigger",
+   "fixture": "groups-5d",
    "seat1": {
     "hand": [
      "Wrench-Rigger"
@@ -157,7 +186,8 @@
    ],
    "witness": {
     "question": "chooseSprocket"
-   }
+   },
+   "notes": "The browser brings groups-5d (15 Contraptions, 10 Attractions, one of each); the Lab keeps its own deck."
   },
   {
    "group": "MECH:Assimilate",
@@ -945,6 +975,7 @@
   {
    "group": "MECH:OpenAttraction",
    "card": "Step Right Up",
+   "fixture": "groups-5d",
    "seat1": {
     "hand": [
      "Step Right Up"
@@ -983,7 +1014,8 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "notes": "The browser brings groups-5d (15 Contraptions, 10 Attractions, one of each); the Lab keeps its own deck."
   },
   {
    "group": "MECH:Recruit",
@@ -3664,7 +3696,7 @@
   {
    "group": "ZMALL:Several>Battlefield",
    "card": "Random Encounter",
-   "fixture": "groups-5b",
+   "fixture": "groups-5e",
    "seat1": {
     "hand": [
      "Random Encounter"
@@ -3706,7 +3738,8 @@
    "witness": {
     "move": "Several>Battlefield",
     "moved": "Grizzly Bears"
-   }
+   },
+   "notes": "The browser brings groups-5e (mostly creatures), so the shuffled mill puts creatures onto the battlefield."
   },
   {
    "group": "ZMALL:Several>Exile",
@@ -3817,7 +3850,7 @@
   {
    "group": "ZMALL:Several>Hand",
    "card": "Cantankerous Keepers",
-   "fixture": "groups-5b",
+   "fixture": "groups-5e",
    "seat1": {
     "hand": [
      "Cantankerous Keepers"
@@ -3843,6 +3876,12 @@
       "Llanowar Elves",
       53
      ]
+    ],
+    "top": [
+     "Llanowar Elves",
+     "Llanowar Elves",
+     "Llanowar Elves",
+     "Llanowar Elves"
     ]
    },
    "steps": [
@@ -3859,7 +3898,8 @@
    "witness": {
     "move": "Several>Hand",
     "moved": "Llanowar Elves"
-   }
+   },
+   "notes": "Four Llanowar Elves dealt on top, so the four milled are Elves (groups-5e in the browser)."
   },
   {
    "group": "ZMALL:Several>Library",

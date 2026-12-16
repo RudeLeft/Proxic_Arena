@@ -2451,6 +2451,63 @@
    "witness": {
     "question": "chooseSpellAbilityToPlay"
    }
+  },
+  {
+   "group": "RP-UNSET-PLANAR",
+   "card": "Steamflogger Boss",
+   "fixture": "groups-5d",
+   "seat1": {
+    "hand": [
+     "Wrench-Rigger"
+    ],
+    "battlefield": [
+     "Steamflogger Boss",
+     "Mountain"
+    ],
+    "deck": [
+     [
+      "Wrench-Rigger",
+      1
+     ],
+     [
+      "Steamflogger Boss",
+      1
+     ],
+     [
+      "Mountain",
+      58
+     ],
+     [
+      "Goblin Slingshot",
+      15
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Wrench-Rigger"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "second"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSprocket",
+    "card": "Wrench-Rigger"
+   },
+   "notes": "Steamflogger Boss's half (Phase 12 Decision 88; the planar-die half, Ichor Elixir, can't happen in Open Format): Wrench-Rigger assembles two Contraptions instead of one. The browser brings groups-5d (a Contraption deck); the Lab keeps its own."
   }
  ]
 }

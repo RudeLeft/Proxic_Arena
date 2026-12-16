@@ -3465,6 +3465,7 @@
   {
    "group": "EF-COMBAT-CHANGE",
    "card": "Reconnaissance",
+   "fixture": "groups-3b",
    "seat1": {
     "battlefield": [
      "Reconnaissance",

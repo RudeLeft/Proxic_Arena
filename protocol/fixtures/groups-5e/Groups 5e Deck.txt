@@ -1,0 +1,16 @@
+8 Mountain
+8 Forest
+1 Random Encounter
+1 Cantankerous Keepers
+1 Game Preserve
+4 Llanowar Elves
+4 Elvish Mystic
+4 Fyndhorn Elves
+4 Elvish Visionary
+4 Elvish Warrior
+4 Grizzly Bears
+4 Runeclaw Bear
+4 Hill Giant
+4 Gray Ogre
+4 Raging Goblin
+4 Goblin Piker
