@@ -25,6 +25,7 @@ import { placeWindow, tableFor, windowWidth, type Placed, type PointAsk } from "
 import { useKeyOwner } from "./keys";
 import { SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
+import { screenZoom, unzoomRect } from "./uiScale";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
@@ -390,7 +391,9 @@ export function Tray({
     const frame = (self.current?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
     const dock = document.querySelector(".gs-dock-anchor")?.getBoundingClientRect();
     if (!tray || !frame || !dock || dock.width === 0) return;
-    const to = trayLift(tray, frame, dock);
+    // Spec 0212 -- in the screen's own units (its zoom undone).
+    const z = screenZoom(self.current);
+    const to = trayLift(unzoomRect(tray, z), unzoomRect(frame, z), unzoomRect(dock, z));
     setLift((now) => (now === to ? now : to));
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.

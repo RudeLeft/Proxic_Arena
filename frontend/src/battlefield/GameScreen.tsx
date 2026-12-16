@@ -307,6 +307,7 @@ import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
 import { abilityParts } from "./abilities";
 import { useBiggerText } from "./biggerText";
+import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
 import { ThisTurnCounts } from "./thisTurn";
 import { KnownTop } from "./knownTop";
 import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
@@ -410,6 +411,8 @@ export function GameScreen({
   const [resultAside, setResultAside] = useState(false);
   // Spec 0103, item 6 (Q7 A) -- "Bigger text", from this browser (proxic.biggerText).
   const [bigger, setBigger] = useBiggerText();
+  // Spec 0212 (Decision 86 F-D) -- the screen's one scale: height / 1080, never under 1.
+  const uiScale = useUiScale();
   // Spec 0171 -- the keyboard ring on a typing box waits for the Tab key.
   useFocusBy();
   // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
@@ -3090,7 +3093,12 @@ export function GameScreen({
         className={`gs-screen${bigger ? " gs-bigger" : ""}`}
         // Spec 0106 -- the style sheets' movements read the table's pace from here.
         // P11-D6 (spec 0119) -- three times as fast while catching up.
-        style={{ ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE) }}
+        // Spec 0212 (Decision 86 F-D) -- the whole screen at height / 1080 (uiScale.ts).
+        style={{
+          ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE),
+          ...uiScaleStyle(uiScale),
+        }}
+        data-ui-scale={uiScale === 1 ? undefined : String(uiScale)}
         data-catching-up={catching ? "true" : undefined}
         // P11-D6 -- the board drawn now, by revision (tests read what a replay has reached).
         data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
@@ -5806,7 +5814,8 @@ export function Rail({
     const now = new Map<string, number>();
     for (const plate of rail.querySelectorAll<HTMLElement>(".gs-seat[data-seat]")) {
       const seat = plate.dataset["seat"] ?? "";
-      const top = plate.getBoundingClientRect().top;
+      // Spec 0212 -- in the screen's own units (its zoom undone).
+      const top = plate.getBoundingClientRect().top / screenZoom(plate);
       now.set(seat, top);
       const was = before.get(seat);
       if (was !== undefined && Math.abs(was - top) > 1 && typeof plate.animate === "function") {
@@ -6623,10 +6632,13 @@ export function WrongNote({ box, text }: { box: Box; text: string }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const note = self.current;
-    const frame = (note?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+    // Spec 0212 -- in the screen's own units (its zoom undone).
+    const z = screenZoom(note);
+    const parent = (note?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+    const frame = parent ? unzoomRect(parent, z) : undefined;
     if (!note || !frame || frame.width === 0) return;
     const gems = [...document.querySelectorAll(".bf-gem")].map((g) => {
-      const r = g.getBoundingClientRect();
+      const r = unzoomRect(g.getBoundingClientRect(), z);
       return { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
     });
     setAt(

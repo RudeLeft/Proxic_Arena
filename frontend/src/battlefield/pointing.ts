@@ -432,10 +432,9 @@ export function stackKeep(spots: readonly Box[], geometry: Geometry): Rect[] {
   const front = spots[0];
   if (!front) return [];
   const out: Rect[] = spots.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
-  // The plaque: wider than the card, its right edge on the card's (Board.tsx).
+  // The plaque: beside the stack's foot since spec 0212 (Board.tsx draws it here).
   const plaque = stackPlaqueBox(front, geometry);
-  const top = front.y + front.h;
-  out.push({ x: plaque.x0, y: top, w: plaque.x1 - plaque.x0, h: plaque.y1 - top });
+  out.push({ x: plaque.x0, y: plaque.y0, w: plaque.x1 - plaque.x0, h: plaque.y1 - plaque.y0 });
   for (const r of stackBadgeRects(spots, geometry.cardH)) {
     out.push({ x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 });
   }

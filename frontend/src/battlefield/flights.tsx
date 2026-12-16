@@ -30,6 +30,7 @@ import { symbolUrl } from "./ManaCost";
 import { pillFrames, COUNT_PILL_MS, reducedMotion } from "./playerMarks";
 import { holdPool, poolKey, releaseAllPools, releasePool } from "./poolHeld";
 import { COLOUR } from "./colours";
+import { screenZoom, unzoomRect } from "./uiScale";
 
 interface Point {
   x: number;
@@ -161,7 +162,9 @@ export function ringBearers(board: Snapshot | null): Map<number, string> {
 
 function rectOf(el: Element | null | undefined): Rect | null {
   if (!el) return null;
-  const r = el.getBoundingClientRect();
+  // Spec 0212 -- in the game screen's own units (its zoom undone); the
+  // flights' layer is drawn at the same zoom (PlayerFlights).
+  const r = unzoomRect(el.getBoundingClientRect(), screenZoom(el));
   if (r.width === 0 && r.height === 0) {
     // Growing in from nothing (scale 0): its centre, at its layout size.
     const own = el as HTMLElement;
@@ -259,6 +262,11 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     seen.current = empty();
     if (before !== board) {
       was.current = board;
+      // Spec 0212 -- the layer at the game screen's zoom (rectOf's units).
+      if (layer.current) {
+        const z = screenZoom(null);
+        layer.current.style.setProperty("zoom", z === 1 ? "" : String(z));
+      }
       const sameGame = before && before.gameEpoch === board.gameEpoch;
       if (
         sameGame &&

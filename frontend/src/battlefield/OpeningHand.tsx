@@ -27,6 +27,7 @@ import {
 import { reducedMotion, useHurry } from "./playerMarks";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
+import { screenZoom } from "./uiScale";
 
 /** The questions this window answers. */
 export const OPENING_KINDS = new Set([
@@ -355,7 +356,9 @@ export function OpeningHand({
 /** Where an element stands, relative to the window. */
 function within(el: Element, win: DOMRect): { x: number; y: number; w: number; h: number } {
   const r = el.getBoundingClientRect();
-  return { x: r.left - win.left, y: r.top - win.top, w: r.width, h: r.height };
+  // Spec 0212 -- in the screen's own units (its zoom undone).
+  const z = screenZoom(el);
+  return { x: (r.left - win.left) / z, y: (r.top - win.top) / z, w: r.width / z, h: r.height / z };
 }
 
 /**

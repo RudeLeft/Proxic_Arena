@@ -33,6 +33,7 @@ import { Board, type BoardCard } from "./Board";
 import { BADGE_ROOF_PILE, badgeRoof, CardBadges, tapRoof } from "./CardBadges";
 import { geometry, SIZE_STEPS, TAPPED_ORIGIN, TAPPED_TILT } from "./layout";
 import { GemTone } from "./PickGem";
+import { pointerBoxes } from "./TargetPointer";
 import type { PayMark } from "./payPicks";
 import {
   CARD_W,
@@ -157,7 +158,6 @@ function boxes(H: number, c: Combo): Box[] {
   const S = sigilH(H);
   const W = CARD_W * H;
   const at = tapPlace(S, Boolean(c.gem));
-  const tp = Math.min(H, 160);
   const out: Box[] = [{ name: "tap mark", x: at.left * H, y: at.top * H, w: S * H, h: S * H }];
   const inside = (name: string, x: number, y: number, w: number, h: number) =>
     out.push({ name, x: BORDER + x * H, y: BORDER + y * H, w: w * H, h: h * H });
@@ -185,22 +185,11 @@ function boxes(H: number, c: Combo): Box[] {
   }
   if (c.gem)
     out.push({ name: "pick gem", x: GEM_AT * H, y: GEM_AT * H, w: GEM_SIZE * H, h: GEM_SIZE * H });
+  // Spec 0212 (Decision 86 F-B) -- a table card's pointer stands inside it,
+  // under the name bar (TargetPointer.pointerBoxes, its bob included).
   if (c.pointer)
-    out.push({
-      name: "target pointer",
-      x: W / 2 - POINTER.half * tp,
-      y: -(POINTER.foot + POINTER.h) * tp,
-      w: POINTER.w * tp,
-      h: POINTER.h * tp,
-    });
-  if (c.share)
-    out.push({
-      name: "divided damage share",
-      x: W / 2 + SHARE.left * tp,
-      y: -SHARE.foot * tp - SHARE.px,
-      w: 0.3 * H,
-      h: SHARE.px,
-    });
+    for (const p of pointerBoxes(H, Boolean(c.share)))
+      out.push({ name: p.name, x: p.x * H, y: p.y * H, w: p.w * H, h: p.h * H });
   if (c.pay)
     out.push({
       name: "another cost's corner sign",

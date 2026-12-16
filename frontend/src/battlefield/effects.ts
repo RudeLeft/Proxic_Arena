@@ -1042,20 +1042,47 @@ export const PLAQUE_FONT = 16;
 export const PLAQUE_H = PLAQUE_FONT * (3 * 1.25 + 1.15) + 4;
 
 /**
- * Spec 0066 / 0181b -- the stack's plaque under its front card: its right
- * edge on the card's, a little below it, wide enough for its words. Board
- * draws it here; arrows and windows keep clear of all of it.
+ * Spec 0174 / 0110 -- the casting card's size: 2.5 table cards, at most half
+ * the screen tall (stepAside.ts castingStackBox reads it from here).
+ */
+export const CAST_GROW = 2.5;
+/** The casting card's height on this table (spec 0068's casting size). */
+export function castCardH(g: Geometry): number {
+  return Math.min(g.cardH * CAST_GROW, g.height * 0.5);
+}
+/** Spec 0212 -- the room between the plaque and the stack (or the casting card's place). */
+export const PLAQUE_GAP = 12;
+
+/**
+ * Spec 0212 (Phase 12 Decision 86 F-A, Canvas 35 A) -- the stack's plaque
+ * beside the stack's foot: its bottom level with the front (bottom) stack
+ * card's foot, its right edge one gap left of the stack column. It was
+ * under the front card (specs 0066, 0181b), where it hid the name of your
+ * own bottom-right permanent. It never meets the stack cards, their number
+ * badges (left of the front card it stands below them, else left of them),
+ * the place the casting card lands on while you pay (the stack's next slot,
+ * right-aligned on the column: its pay row under it) or the rail. Wide
+ * enough for its words, as before. Board draws it here; arrows and windows
+ * keep clear of all of it.
  */
 export function stackPlaqueBox(front: Box, g: Geometry): Rect {
   const w = Math.max(front.w, g.cardW * 2.6);
-  const y0 = front.y + front.h + g.cardH * 0.05;
-  return { x0: front.x + front.w - w, x1: front.x + front.w, y0, y1: y0 + PLAQUE_H };
+  const y1 = front.y + front.h;
+  const y0 = y1 - PLAQUE_H;
+  // The stack column's right edge (stackSpotBoxes) and the casting card's
+  // width there (stepAside.ts castingStackBox, its paying place).
+  const right = g.play.x + g.play.w - g.inset * 2;
+  const castW = (castCardH(g) * g.cardW) / g.cardH;
+  let x1 = Math.min(front.x, right - castW) - PLAQUE_GAP;
+  const badge = stackBadgeRects([front], g.cardH)[0]!;
+  if (y0 < badge.y1 + PLAQUE_GAP) x1 = Math.min(x1, badge.x0 - PLAQUE_GAP);
+  return { x0: x1 - w, x1, y0, y1 };
 }
 
 /**
- * Spec 0066 -- the bottom of the stack's caption ("Next: ..."), under its
- * front card: an arrow to a life circle beyond the stack passes below it.
- * Spec 0181b: the whole plaque's frame.
+ * Spec 0066 -- the bottom of the stack's caption ("Next: ..."): an arrow to
+ * a life circle beyond the stack passes below it. Spec 0181b: the whole
+ * plaque's frame; spec 0212: level with the front card's foot.
  */
 export function stackCaptionBottom(front: Box, g: Geometry): number {
   return stackPlaqueBox(front, g).y1;

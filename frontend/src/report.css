@@ -40,7 +40,7 @@
 }
 .pa-report {
   width: min(712px, 100%);
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh / var(--ui-scale, 1) - 32px);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

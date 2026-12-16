@@ -2226,7 +2226,7 @@ function PeekCard({
       }}
       aria-hidden="true"
     >
-      <TargetPointer theirs={theirs} />
+      <TargetPointer theirs={theirs} drawnH={box.h} />
       <div className="bf-peek-card">
         <CardFace
           name={card.name}
@@ -2545,8 +2545,11 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           />
         )}
         <Flight flies={flies(lead)} className={flyClass} style={hoverDelay(lead.id, k.inStep)}>
-          {/* Spec 0190 (Decision 62) -- targeted: the pointer above it, an outline round it. */}
-          {k.act.targeted && <TargetPointer theirs={k.act.theirs} share={k.act.share} />}
+          {/* Spec 0190 (Decision 62) -- targeted: the pointer, an outline round it.
+              Spec 0212 (Decision 86 F-B): inside it, under its name bar. */}
+          {k.act.targeted && (
+            <TargetPointer theirs={k.act.theirs} share={k.act.share} drawnH={k.drawnH} />
+          )}
           <button
             type="button"
             className={`bf-card bf-look-${look}${lead.tapped ? " bf-dim" : ""}${lead.attacking ? " bf-attacking" : ""}${lead.blocking ? " bf-blocking" : ""}${k.act.className}${breathes ? " bf-breathes" : ""}${flyClass}`}
@@ -2619,6 +2622,8 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 stripN: strip.length,
                 zzz: sick(lead) || hasty(lead),
                 tapped: tapMarked,
+                // Spec 0212 -- the target pointer inside it: the column stays below.
+                pointer: k.act.targeted ? { share: k.act.share !== undefined } : undefined,
               }}
             />
             {/* Spec 0178 (Decision 51 D8a) -- attacking or blocking as a state
@@ -10439,8 +10444,11 @@ export function Board({
                   : {}),
               }}
             >
-              {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it. */}
-              {a.targeted && <TargetPointer theirs={a.theirs} share={a.share} scale={box.scale} />}
+              {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it
+                  (spec 0212 left the pile's case as it was, Decision 66). */}
+              {a.targeted && (
+                <TargetPointer theirs={a.theirs} share={a.share} scale={box.scale} inside={false} />
+              )}
               {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
               {a.gem !== undefined && <PickGem n={a.gem} />}
               <button
@@ -10613,8 +10621,9 @@ export function Board({
             </div>
           );
         })}
-        {/* The stack's words, under its front card (owner 2026-10-22: the
-            cards ARE the stack; the column's Stack box is gone). */}
+        {/* The stack's words, beside its front card's foot since spec 0212
+            (owner 2026-10-22: the cards ARE the stack; the column's Stack
+            box is gone). */}
         {/* Spec 0066: not before its only card has landed. Spec 0086,
             Amendment 3: not before ANY card it tells has landed. */}
         {landed.length > 0 && spot[0] && (
@@ -10624,11 +10633,12 @@ export function Board({
             // Spec 0181b -- where arrows keep clear to: the plaque's frame stays above it.
             data-keep-bottom={stackPlaqueBox(spot[0], g).y1}
             style={{
-              // Wider than the card, its right edge on the card's: the
-              // words stay on one line without running off the table.
+              // Spec 0212 (Decision 86 F-A) -- beside the stack's foot, its
+              // lines at the bottom of its box: level with the front card's foot.
               left: stackPlaqueBox(spot[0], g).x0,
               top: stackPlaqueBox(spot[0], g).y0,
               width: stackPlaqueBox(spot[0], g).x1 - stackPlaqueBox(spot[0], g).x0,
+              height: stackPlaqueBox(spot[0], g).y1 - stackPlaqueBox(spot[0], g).y0,
               zIndex: LEVEL.stackCaption,
             }}
           >

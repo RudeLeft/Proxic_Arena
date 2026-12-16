@@ -15,6 +15,7 @@
 // The tab preview is an HTML piece beside the SVG, at the same layer.
 import { createContext, useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { screenZoom, unzoomRect } from "./uiScale";
 import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "./effects";
 import { LAYER } from "./layers";
@@ -71,13 +72,15 @@ export function AimPointer({
       const here: Element | null = own.current ?? tab.current;
       const board = here?.closest<HTMLElement>(".bf-board") ?? here?.parentElement;
       if (!board) return;
-      const frame = board.getBoundingClientRect();
-      const at = { x: e.clientX - frame.left, y: e.clientY - frame.top };
+      // Spec 0212 -- window pixels to the board's own (the screen's zoom).
+      const z = screenZoom(board);
+      const frame = unzoomRect(board.getBoundingClientRect(), z);
+      const at = { x: e.clientX / z - frame.left, y: e.clientY / z - frame.top };
       const hit =
         e.target instanceof Element
           ? e.target.closest<HTMLElement>('[data-choosable="true"][data-object-id]')
           : null;
-      const box = hit?.getBoundingClientRect();
+      const box = hit ? unzoomRect(hit.getBoundingClientRect(), z) : undefined;
       const player = hit?.dataset.objectId?.startsWith("player:") ?? false;
       if (attach !== null) {
         // Item 7: the tab the card will sit in, on the creature pointed at.

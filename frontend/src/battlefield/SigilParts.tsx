@@ -35,6 +35,7 @@ import { type CardMark } from "./marks";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
+import { screenZoom, unzoomRect } from "./uiScale";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;
@@ -317,7 +318,12 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return;
-    const next = notePlace(anchor.getBoundingClientRect(), holder.getBoundingClientRect());
+    // Spec 0212 -- in the screen's own units (its zoom undone).
+    const z = screenZoom(holder);
+    const next = notePlace(
+      unzoomRect(anchor.getBoundingClientRect(), z),
+      unzoomRect(holder.getBoundingClientRect(), z),
+    );
     setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, note]);
   if (!holder || !style) return null;

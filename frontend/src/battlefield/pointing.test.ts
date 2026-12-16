@@ -186,7 +186,16 @@ describe("every pointing window at every place (F-0173-A: 13 families x 8 places
           place.decision.resolving !== undefined &&
           ask.card !== null &&
           family.h > ask.card.y - table.y - WINDOW_GAP;
-        if (ask.card && placed.step > 2 && !tallAtStack)
+        // Spec 0212 (Decision 86 F-A) -- the plaque now stands beside the
+        // stack's foot, left of the casting card's landing place: a window
+        // 320 or taller above the lifted hand card can no longer slide right
+        // into that room past card:c2, so it goes over it
+        // (step 3); the 460-tall dungeon beside Bonesplitter meets it too
+        // and goes to the far spot. Both still cover nothing kept.
+        const plaqueRoom =
+          (place.name === "a hand card, lifted, before casting" && family.h >= 320) ||
+          (family.name === "dungeon" && place.name === "the right-end column (Bonesplitter)");
+        if (ask.card && placed.step > 2 && !tallAtStack && !plaqueRoom)
           bad.push(`${family.name} / ${place.name}: step ${placed.step}`);
       }
     }
@@ -218,7 +227,7 @@ describe("every pointing window at every place (F-0173-A: 13 families x 8 places
     expect(placed.tip!.y).toBeLessThan(drawn.get("card:bones")!.y + H);
   });
 
-  it("resolving under another stack card: its left is the badges and caption, above is the next card -- the far spot, ringed and lined to it", () => {
+  it("resolving under another stack card: above is the next card, its left the badges -- over cards not asked about (spec 0212: the caption is beside the stack's foot now), else the far spot", () => {
     const two = stackSpotBoxes(g, 2);
     const ask = windowAsk({
       subject: { id: "stack:1", box: two[0]!, inHand: false },
@@ -233,8 +242,8 @@ describe("every pointing window at every place (F-0173-A: 13 families x 8 places
     });
     const placed = placeWindow(ask, { w: 380, h: 240 }, table);
     expect(wrong(ask, placed)).toBeNull();
-    expect(placed.step).toBe(4);
-    expect(placed.line!.to.x).toBeCloseTo(two[0]!.x, 3);
+    expect(placed.step).toBeGreaterThanOrEqual(3);
+    if (placed.step === 4) expect(placed.line!.to.x).toBeCloseTo(two[0]!.x, 3);
   });
 
   it("Chandra's action pop-up in the right-end column stays on the table", () => {

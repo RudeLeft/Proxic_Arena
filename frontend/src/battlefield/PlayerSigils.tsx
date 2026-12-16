@@ -28,6 +28,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { screenZoom, unzoomRect } from "./uiScale";
 import type { PlayerState, Snapshot, SnapshotPlayer } from "../match";
 import { popOutHolder } from "./PopOut";
 import { NOTE_GAP, notePlace } from "./SigilParts";
@@ -284,10 +285,12 @@ export function PlateNote({ anchor, note }: { anchor: HTMLElement; note: PlateNo
   useLayoutEffect(() => {
     if (!holder) return;
     const plate = anchor.closest(".gs-seat");
+    // Spec 0212 -- in the screen's own units (its zoom undone).
+    const z = screenZoom(holder);
     const next = plateNotePlace(
-      anchor.getBoundingClientRect(),
-      plate ? plate.getBoundingClientRect() : null,
-      holder.getBoundingClientRect(),
+      unzoomRect(anchor.getBoundingClientRect(), z),
+      plate ? unzoomRect(plate.getBoundingClientRect(), z) : null,
+      unzoomRect(holder.getBoundingClientRect(), z),
       self.current?.offsetHeight ?? 0,
     );
     setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));

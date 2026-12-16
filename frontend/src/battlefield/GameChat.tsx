@@ -39,6 +39,7 @@ import {
   type Rect,
 } from "./chatPlace";
 import { CloseMark } from "./CloseMark";
+import { screenZoom } from "./uiScale";
 
 type Tab = "chat" | "log";
 type Mode = "docked" | "floating" | "popped";
@@ -54,7 +55,14 @@ export const POPUP_BLOCKED =
 /** The places on the table the floating window keeps clear of, now. */
 function keepClearNow(): Rect[] {
   const out: Rect[] = [];
-  const box = (r: DOMRect): Rect => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+  // Spec 0212 -- in the game screen's own units (its zoom undone).
+  const z = screenZoom(null);
+  const box = (r: DOMRect): Rect => ({
+    x: r.left / z,
+    y: r.top / z,
+    w: r.width / z,
+    h: r.height / z,
+  });
   const rail = document.querySelector(".bf-rail");
   if (rail) {
     const r = rail.getBoundingClientRect();
@@ -68,12 +76,16 @@ function keepClearNow(): Rect[] {
     const top = Math.min(...hand.map((r) => r.top));
     const right = Math.max(...hand.map((r) => r.right));
     const bottom = Math.max(...hand.map((r) => r.bottom));
-    out.push({ x: left, y: top, w: right - left, h: bottom - top });
+    out.push({ x: left / z, y: top / z, w: (right - left) / z, h: (bottom - top) / z });
   }
   return out;
 }
 
-const screenNow = (): Rect => ({ x: 0, y: 0, w: window.innerWidth, h: window.innerHeight });
+// Spec 0212 -- the window in the game screen's own units (its zoom undone).
+const screenNow = (): Rect => {
+  const z = screenZoom(null);
+  return { x: 0, y: 0, w: window.innerWidth / z, h: window.innerHeight / z };
+};
 
 /** A phone or tablet: no second window (the canvas: hidden there). */
 function onPhone(): boolean {
@@ -251,8 +263,9 @@ export function GameChat({
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== event.pointerId) return;
-    const dx = event.clientX - d.x;
-    const dy = event.clientY - d.y;
+    const z = screenZoom(event.currentTarget);
+    const dx = (event.clientX - d.x) / z;
+    const dy = (event.clientY - d.y) / z;
     const screen = screenNow();
     setRect(
       d.kind === "move"
@@ -747,7 +760,9 @@ export function PlayLogView({
     const left =
       r.right + 12 + width < view.innerWidth ? r.right + 12 : Math.max(8, r.left - width - 12);
     const top = Math.max(8, Math.min(view.innerHeight - height - 8, r.top - height / 2));
-    setPeek({ card, left, top });
+    // Spec 0212 -- in the game screen's own units (1 in the chat's own window).
+    const z = screenZoom(el);
+    setPeek({ card, left: left / z, top: top / z });
   };
 
   const part = (p: PlayLogLine["parts"][number], i: number) => {

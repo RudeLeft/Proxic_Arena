@@ -1518,6 +1518,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  /* Spec 0212 (Decision 86 F-A) -- beside the stack's foot: its lines sit
+     at the bottom of its box, level with the front card's foot. */
+  justify-content: flex-end;
   pointer-events: none;
   text-align: left;
   white-space: nowrap;
@@ -1722,6 +1725,25 @@
   color: var(--c-white);
   font: 700 var(--pa-size-sm) / 1.3 var(--pa-card);
   text-align: center;
+}
+/* Spec 0212 (Phase 12 Decision 86 F-B, Canvas 35 A) -- on a table card the
+   arrow stands inside its target, just under its name bar (or the tap mark's
+   foot), within its outline: never over the card in the row above. Its top
+   (--tp-top, card heights) and these numbers are TargetPointer.tsx's
+   pointerTop / POINTER_LEFT / SHARE_*; the share stands right of it. */
+.bf-tpointer-inside .bf-tpointer-arrow {
+  left: calc(var(--card-h) * 0.31);
+  top: calc(var(--card-h) * var(--tp-top, 0.186));
+  bottom: auto;
+  margin-left: 0;
+}
+.bf-tpointer-inside .bf-tpointer-share {
+  left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.1819);
+  top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.18));
+  bottom: auto;
+  min-width: 1.4em;
+  padding: 0 calc(var(--card-h) * 0.02);
+  font: 700 calc(var(--card-h) * 0.1) / 1.3 var(--pa-card);
 }
 @media (prefers-reduced-motion: reduce) {
   /* Spec 0190 (Decision 62) -- with reduced motion the arrow does not bob. */

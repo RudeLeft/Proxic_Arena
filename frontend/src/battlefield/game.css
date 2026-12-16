@@ -1296,8 +1296,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 42%;
   top: 50%;
   z-index: var(--layer-prompts);
-  width: min(560px, 60vw);
-  max-height: 46vh;
+  width: min(560px, calc(60vw / var(--ui-scale, 1)));
+  max-height: calc(46vh / var(--ui-scale, 1));
   overflow-y: auto;
   box-sizing: border-box;
   padding: 14px 16px;
@@ -1309,7 +1309,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-question-slim {
   top: calc(12px * var(--gs-scale, 1));
   width: auto;
-  max-width: min(64vw, 960px);
+  max-width: min(calc(64vw / var(--ui-scale, 1)), 960px);
   padding: 8px 16px;
   display: flex;
   flex-wrap: wrap;
@@ -1330,8 +1330,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
  * cards, in a row inside the question. */
 .gs-question-looking {
   width: auto;
-  max-width: min(760px, 64vw);
-  max-height: 70vh;
+  max-width: min(760px, calc(64vw / var(--ui-scale, 1)));
+  max-height: calc(70vh / var(--ui-scale, 1));
 }
 .gs-looking {
   --card-h: 168px;
@@ -2276,7 +2276,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-inspect {
   display: flex;
   gap: 20px;
-  max-width: min(720px, 92vw);
+  max-width: min(720px, calc(92vw / var(--ui-scale, 1)));
   padding: 20px;
 }
 .gs-inspect-art {
@@ -2286,7 +2286,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
      taller than a card and object-fit cut its sides off. It keeps its
      own card shape. */
   align-self: flex-start;
-  width: min(300px, 40vw);
+  width: min(300px, calc(40vw / var(--ui-scale, 1)));
   aspect-ratio: 5 / 7;
   object-fit: cover;
   border-radius: 12px;
@@ -2348,7 +2348,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Spec 0187 (Decision 50 D5) -- the close-up's fixed sections, one item per
    line; it scrolls inside itself when a card has a great deal on it. */
 .gs-inspect-text {
-  max-height: min(84vh, 900px);
+  max-height: min(calc(84vh / var(--ui-scale, 1)), 900px);
   overflow-y: auto;
 }
 .gs-cu-section {
@@ -2427,8 +2427,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin-top: 16px;
 }
 .gs-viewer {
-  width: min(520px, 92vw);
-  max-height: 80vh;
+  width: min(520px, calc(92vw / var(--ui-scale, 1)));
+  max-height: calc(80vh / var(--ui-scale, 1));
   overflow-y: auto;
   padding: 18px 20px;
 }
@@ -2436,8 +2436,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    card tray: pictures, newest first, tabs for each pile, why a card is in
    exile under it. */
 .gs-ztray {
-  width: min(1180px, 94vw);
-  max-height: 86vh;
+  width: min(1180px, calc(94vw / var(--ui-scale, 1)));
+  max-height: calc(86vh / var(--ui-scale, 1));
   padding: 18px 22px 22px;
 }
 .gs-ztray-head {
@@ -2622,7 +2622,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   top: 0;
   bottom: 0;
   z-index: var(--layer-chat);
-  width: min(360px, 86vw);
+  width: min(360px, calc(86vw / var(--ui-scale, 1)));
   transform: translateX(-100%);
   transition: transform 0.2s ease;
 }
@@ -3269,7 +3269,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  max-width: min(380px, calc(100vw - 40px));
+  max-width: min(380px, calc(100vw / var(--ui-scale, 1) - 40px));
 }
 .gs-dock-pop {
   display: flex;
@@ -4609,7 +4609,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: 8px;
 }
 .gs-win-tiles-scroll {
-  max-height: min(470px, 46vh);
+  max-height: min(470px, calc(46vh / var(--ui-scale, 1)));
   overflow-y: auto;
   /* Amendment 13 (item 6) -- room for a chosen card's outline and
      number bubble, as .gs-tray-body. */

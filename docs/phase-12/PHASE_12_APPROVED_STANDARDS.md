@@ -194,12 +194,16 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192).
      above it and a thin outline, in the item's owner's colour (gold yours, dark red theirs): always
      the front item's targets, a lower item's instead while it is pointed at; above a player's life
      shield; above a stack card a counterspell aims at; the targets you choose for your own spell
-     wear it gold. With reduced motion the arrow does not bob.
+     wear it gold. With reduced motion the arrow does not bob. **On a table card the arrow stands
+     inside the target (Decision 86 F-B, Canvas 35 A, spec 0212):** just under its name bar, within
+     its outline, never over the card in the row above nor over the target's own sigils or gems.
    - **No source thread (Decision 61, spec 0189):** no dotted thread from a stack item to the card
      it came from; pointing at the stack item lights its source in the item's owner's colour (gold
      yours, dark red theirs).
-6. **The plaque** (Decision 47 E4): under the stack, "Next: <item>, at <target>" and whose move it is,
-   in the window style, names in their owner's colour, a white countdown ring.
+6. **The plaque** (Decision 47 E4): beside the stack's foot since Decision 86 F-A (Canvas 35 A, spec
+   0212; was under the stack), level with the front card's foot, never over your permanents, the
+   stack, the casting card's place and its pay row or the rail: "Next: <item>, at <target>" and
+   whose move it is, in the window style, names in their owner's colour, a white countdown ring.
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),

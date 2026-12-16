@@ -14,6 +14,7 @@
 // rail's units by scaling as the rail does (Phase 10: nothing moves).
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { screenZoom, unzoomRect } from "./uiScale";
 
 export type PopOutCorner = "top-right" | "bottom-right" | "top-left";
 
@@ -89,11 +90,14 @@ export function PopOut({
     if (found !== holder) setHolder(found);
     const place = () => {
       if (!anchor || !found) return;
-      const a = anchor.getBoundingClientRect();
+      // Spec 0212 -- in the screen's own units (its zoom undone): the
+      // holder is inside the zoomed screen.
+      const z = screenZoom(found);
+      const a = unzoomRect(anchor.getBoundingClientRect(), z);
       const next = popOutPlace(
         a,
         drawnScale(anchor, a),
-        found.getBoundingClientRect(),
+        unzoomRect(found.getBoundingClientRect(), z),
         corner,
         dx,
         dy,

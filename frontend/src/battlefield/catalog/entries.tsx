@@ -941,7 +941,7 @@ const ARROWS: EntryDef[] = [
   {
     id: "target-pointer",
     name: "Target pointer",
-    what: "A small glowing arrow above what a stack item targets, in the item owner's colour (Decision 62).",
+    what: "A small glowing arrow inside what a stack item targets, just under its name, in the item owner's colour (Decisions 62 and 86; above a stack card).",
     file: "battlefield/TargetPointer.tsx",
     component: "<TargetPointer>",
     example: "Lightning Bolt at Grizzly Bears",
@@ -962,7 +962,7 @@ const ARROWS: EntryDef[] = [
         draw: () => (
           <Felt>
             <span className="ct-pointer">
-              <TargetPointer />
+              <TargetPointer drawnH={84} />
             </span>
           </Felt>
         ),
@@ -972,7 +972,7 @@ const ARROWS: EntryDef[] = [
         draw: () => (
           <Felt>
             <span className="ct-pointer">
-              <TargetPointer theirs />
+              <TargetPointer theirs drawnH={84} />
             </span>
           </Felt>
         ),
@@ -982,7 +982,7 @@ const ARROWS: EntryDef[] = [
         draw: () => (
           <Felt>
             <span className="ct-pointer">
-              <TargetPointer share={2} />
+              <TargetPointer share={2} drawnH={84} />
             </span>
           </Felt>
         ),
@@ -1712,7 +1712,7 @@ const STACK: EntryDef[] = [
   {
     id: "stack-plaque",
     name: "The plaque",
-    what: "Under the stack: what resolves next and at what; then whose move it is (Decision 47).",
+    what: "Beside the stack's foot: what resolves next and at what; then whose move it is (Decisions 47 and 86).",
     file: "battlefield/Board.tsx",
     component: "<Board stack stackMove> (bf-stack-caption)",
     example: "Next: Lightning Bolt, at Grizzly Bears",

@@ -16,18 +16,24 @@
 // moment of a step. The board (Board.tsx), the balls (manaBalls.tsx) and
 // the card (CastingCard.tsx) all read the same answers.
 
-import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
+import {
+  castCardH,
+  PLAQUE_GAP,
+  STACK_READ_SCALE,
+  STACK_SCALE,
+  stackBadgeRects,
+  stackPlaqueBox,
+  stackSpotBoxes,
+} from "./effects";
 import type { Box, Geometry } from "./layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
 import { PEEL_MS } from "./piles";
 
-/** How much bigger than a card on the table. */
-const GROW = 2.5;
 /** Spec 0110 -- the turn track's band at the top of the play area (effects.ts stackSpotBoxes keeps under it too). */
 const TRACK = 0.1;
 /** The line under the card -- the cost pips (yours; theirs has no caption since spec 0097 item 8). */
-const UNDER = 66;
+export const UNDER = 66;
 
 /**
  * Spec 0110 (owner 2026-11-20, "the card sits at its stack spot, big,
@@ -42,7 +48,7 @@ const UNDER = 66;
  * and the stack's count (UI-003).
  */
 export function castingStackBox(g: Geometry, stack: number, seen: number = STACK_SCALE): Box {
-  const h = Math.min(g.cardH * GROW, g.height * 0.5);
+  const h = castCardH(g);
   const w = (h * g.cardW) / g.cardH;
   const top = g.height * TRACK;
   const bottom = Math.max(top + h, g.handTop - g.inset - UNDER);
@@ -55,8 +61,13 @@ export function castingStackBox(g: Geometry, stack: number, seen: number = STACK
     const spots = stackSpotBoxes(g, n, seen);
     const front = spots[0]!;
     const left = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
-    const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h);
     const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
+    // Spec 0212 (Decision 86 F-A) -- the plaque now stands beside the
+    // stack's foot: the card and its pay row (the cost pips under it) wait
+    // just above it, never over it (UI-013).
+    const plaque = stackPlaqueBox(front, g);
+    const under = x < plaque.x1 && x + w > plaque.x0 ? plaque.y0 - PLAQUE_GAP - UNDER : bottom;
+    const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h, under - h);
     return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
   }
   const slot = stackSpotBoxes(g, n + 1, STACK_SCALE)[0]!;

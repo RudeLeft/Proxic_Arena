@@ -25,6 +25,7 @@ import {
   type NoteText,
 } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
+import { pointerFoot } from "./TargetPointer";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,
@@ -337,6 +338,16 @@ export function tapRoof(drawnH: number | undefined): number {
   // card's box is drawnH - 1 - roof * drawnH.
   return 1 - 1 / drawnH - (at.top + h);
 }
+/**
+ * Spec 0212 (Decision 86 F-B) -- the roof on a card wearing the target
+ * pointer inside it, drawn [drawnH] px tall: below the pointer's foot
+ * (TargetPointer.pointerFoot, the share included), by the column's own gap.
+ * The column stands in the padding box (1 px border), as tapRoof's.
+ */
+export function pointerRoof(drawnH: number | undefined, share = false): number {
+  if (drawnH === undefined || !(drawnH > 0)) return 1;
+  return 1 - 1 / drawnH - pointerFoot(drawnH, share) - BADGE_GAP;
+}
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
 /** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
@@ -373,6 +384,12 @@ export interface BadgeRoom {
   zone?: boolean;
   /** Spec 0211 -- tapped: the column's top keeps below the tap mark (tapRoof). */
   tapped?: boolean;
+  /**
+   * Spec 0212 -- the target pointer stands inside the card, under its name
+   * (with the divided-damage share): the column's top keeps below it
+   * (pointerRoof).
+   */
+  pointer?: { share: boolean } | undefined;
   /** The sigils' share of the card's height (sigilH), for the middle strip's band. */
   sigilH?: number;
   /** The column's top on this card (badgeRoof); BADGE_ROOF when not known. */
@@ -570,7 +587,11 @@ function CardBadgesView({
   const place: BadgeRoom = {
     ...room,
     sigilH: h,
-    roof: Math.min(badgeRoof(drawnH), room.tapped ? tapRoof(drawnH) : 1),
+    roof: Math.min(
+      badgeRoof(drawnH),
+      room.tapped ? tapRoof(drawnH) : 1,
+      room.pointer ? pointerRoof(drawnH, room.pointer.share) : 1,
+    ),
   };
   const counterWordsOf = (c: Counter) =>
     counterWords({ name: card.name, counters: [c], counterFrom: card.counterFrom }, pile).join(
