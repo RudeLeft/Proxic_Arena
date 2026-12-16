@@ -6,7 +6,8 @@
 //  - a crowded side goes Compact and its sigils stay at least 20 px;
 //  - too many fold into a "+N" at the column's top, and pointing at it (a
 //    real mouse move) lists what folded; pointing at a sigil shows its note;
-//  - attacking, blocking and tapped as state sigils in the middle strip,
+//  - attacking and blocking as state sigils in the middle strip, tapped as
+//    one top-left mark (spec 0211),
 //    side by side, and no word tag left on any card;
 //  - haste where the zZz would be, on the turn it matters (`hasty`).
 //
@@ -15,7 +16,7 @@
 // real game is started, and the board is said to both pages as the worker
 // says it (routeWebSocket), with the guest's own cards put on the table.
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
@@ -225,8 +226,15 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
             Math.max(0, ...els.map((e) => e.querySelectorAll(".bf-badge-col").length)),
           ),
       ).toBe(1);
-    await expect(attacker.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking tapped");
-    await expect(card(guest, TAPPED).locator(".bf-strip")).toHaveAttribute("data-strip", "tapped");
+    // The tap mark is drawn beside the card button (the card clips its edge),
+    // in the same place wrapper.
+    const tapOf = (c: Locator) => c.locator("xpath=../*[contains(@class,'bf-tap')]");
+    // Spec 0211 (Decision 85): tapped is one mark on the top-left corner; the
+    // strip holds attacking and blocking only.
+    await expect(attacker.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking");
+    await expect(tapOf(attacker)).toHaveCount(1);
+    await expect(card(guest, TAPPED).locator(".bf-strip")).toHaveCount(0);
+    await expect(tapOf(card(guest, TAPPED))).toHaveAttribute("data-tap-at", "corner");
     await expect(card(host, BLOCKER).locator(".bf-strip")).toHaveAttribute(
       "data-strip",
       "blocking",
@@ -341,7 +349,8 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     // Compact side's attacker, in the combat lane at its side's size, seen
     // by the guest.
     const ca = card(guest, COMPACT_ATTACKER);
-    await expect(ca.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking tapped");
+    await expect(ca.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking");
+    await expect(tapOf(ca)).toHaveCount(1);
     const held = await ca
       .locator(".bf-badge-at")
       .evaluateAll((els) =>
