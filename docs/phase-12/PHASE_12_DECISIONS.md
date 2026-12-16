@@ -1005,3 +1005,11 @@ Spec 0213. Canvas 36 Q1-Q3 and Q6 went back to the owner with more information.
 - **Stickers (Q3):** unchanged; ROADMAP's Phase 12 sticker row and Decision 2 stand.
 - **Q6: "B: own screenshot each".** Tokens (BG-018), printing variants (BG-029), before-the-game keywords
   (BG-264) and script plumbing (BG-184) each get a real-game screenshot of their own before Gate 9 closes.
+
+## Decision 89 — The optional sideboard is built inside Phase 12
+
+**Owner, by prompt, 2026-12-16: "Inside Phase 12".** The optional sideboard (Decision 88) moves from "after
+Phase 12" into Phase 12, before Gate 10: a canvas first, the owner's pick, then the build in Arena, with a brief
+for the Deck Builder session (Arena never writes to Proxic_Deck_Builder, ISO-002). It makes the ~62 cards that
+reach outside the game and the 10 companions work. Planechase and Commander stay unscheduled on the ROADMAP
+("Leave unscheduled").

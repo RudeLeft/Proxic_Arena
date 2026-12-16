@@ -259,7 +259,7 @@ Phase 12 (Battlefield Standardization) is active since 2026-12-08
 | Phase 8 | **Every Forge question, answered and proven** — a record of all 170 questions and cost kinds Forge can put to a player, generated from Forge itself; a CI gate so none can be skipped; a real-game proof for each; the 31 missing questions (Un-set ones included) and 31 missing costs built, in order of how many cards need them. 0001 is its Part 1 | **Done** — accepted 2026-10-24, in 1.1.0 | `docs/history/phases/phase-08/` |
 | — | Commander | Planned (owner decision 2026-10-17; not scoped) | — |
 | — | Two-Headed Giant | Planned (owner decision 2026-10-17; not scoped) | — |
-| — | Optional sideboard — a deck may carry up to 15 sideboard cards, sent by the Deck Builder, so the ~62 cards that reach "outside the game" (Burning Wish, Research, Cunning Wish) and the 10 companions (Lurrus) work; its own canvas. Owner 2026-12-16 (Phase 12 Decision 88) | Planned after Phase 12 (not scoped) | — |
+| — | Optional sideboard — a deck may carry up to 15 sideboard cards, sent by the Deck Builder, so the ~62 cards that reach "outside the game" (Burning Wish, Research, Cunning Wish) and the 10 companions (Lurrus) work; its own canvas. Owner 2026-12-16 (Phase 12 Decisions 88-89) | Planned for Phase 12 (owner 2026-12-16, Decision 89; canvas first) | — |
 | — | Planechase — a planar deck (173 planes and phenomena) beside the library and the planar die. Owner 2026-12-16 (Phase 12 Decision 88) | Planned (possible later mode; not scoped) | — |
 | — | A match that survives a server restart (today it ends with no winner; P6-AZ) | Dropped (owner, 2026-11-19) | — |
 | — | A computer opponent | **Never** (owner 2026-10-23: "we will never implement an AI opponent") | — |
