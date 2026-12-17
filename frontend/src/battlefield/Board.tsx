@@ -1144,8 +1144,14 @@ function CardFaceView({
   costFirst,
   figure,
   fit = false,
+  nameStickers,
 }: {
   name: string;
+  /**
+   * Spec 0218 (Decision 92, Q5 A) -- the words name stickers put in its
+   * name, each drawn as a little sticker on the name bar.
+   */
+  nameStickers?: readonly string[] | undefined;
   look: Look;
   type: string;
   pt: string;
@@ -1185,7 +1191,13 @@ function CardFaceView({
     <>
       <span className={`bf-bar bf-bar-top${cost && costFirst ? " bf-cost-first" : ""}`}>
         {cost && costFirst && <ManaCost cost={cost} change={costChange ?? null} />}
-        {fit ? <BarName name={name} /> : <span className="bf-name">{name}</span>}
+        {fit ? (
+          <BarName name={name} stickers={nameStickers} />
+        ) : (
+          <span className="bf-name">
+            <NameWords name={name} stickers={nameStickers} />
+          </span>
+        )}
         {cost && !costFirst && <ManaCost cost={cost} change={costChange ?? null} />}
       </span>
       <span className="bf-window" aria-hidden="true">
@@ -1334,13 +1346,49 @@ const ReadingCard = memo(ReadingCardView, sameProps);
  * until it fits, never below 60% (spec 0041's FitName rule), and only then
  * cut with "…" by the bar's own CSS.
  */
-function BarName({ name }: { name: string }) {
+function BarName({ name, stickers }: { name: string; stickers?: readonly string[] | undefined }) {
   const ref = useRef<HTMLSpanElement>(null);
   useFit(ref, name);
   return (
     <span ref={ref} className="bf-name" data-fit="true">
-      {name}
+      <NameWords name={name} stickers={stickers} />
     </span>
+  );
+}
+
+/**
+ * Spec 0218 (Decision 92, Q5 A) -- a name with each word a name sticker put
+ * there drawn as a little sticker ("[Minotaur] Goblin"). The words are the
+ * game's (the card's stickers); each marks one whole word of the name, left
+ * to right, once. With none, the name as it is.
+ */
+export function NameWords({
+  name,
+  stickers,
+}: {
+  name: string;
+  stickers?: readonly string[] | undefined;
+}) {
+  if (!stickers?.length) return <>{name}</>;
+  const words = name.split(" ");
+  const left = [...stickers];
+  return (
+    <>
+      {words.map((word, i) => {
+        const at = left.indexOf(word);
+        const gap = i < words.length - 1 ? " " : "";
+        if (at < 0) return word + gap;
+        left.splice(at, 1);
+        return (
+          <span key={i}>
+            <span className="bf-name-sticker" data-name-sticker="">
+              {word}
+            </span>
+            {gap}
+          </span>
+        );
+      })}
+    </>
   );
 }
 
@@ -1414,6 +1462,8 @@ export const SLOT_CARD = ":scope > .bf-card, :scope > .bf-flight > .bf-card";
 /** Enough of a card to draw it on its way out, after it has left. */
 interface Drawn {
   name: string;
+  /** Spec 0218 (Q5 A) -- the words name stickers put in its name. */
+  nameStickers?: readonly string[] | undefined;
   look: Look;
   type: string;
   pt: string;
@@ -2549,8 +2599,13 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   // card keeps `bf-fly` only as the mark that it flies (it does not bob).
   const breathes = k.act.breathing && !k.act.pay && (flies(lead) || !k.act.still);
   const flyClass = flies(lead) ? (k.crowded ? " bf-fly bf-fly-bob" : " bf-fly") : "";
+  // Spec 0218 (Q5 A): the words its name stickers put in its name.
+  const nameStickers = (lead.states?.stickers ?? [])
+    .filter((st) => st.kind === "name" && st.word)
+    .map((st) => st.word!);
   const drawn: Drawn = {
     name: lead.name,
+    ...(nameStickers.length ? { nameStickers } : {}),
     look,
     type: shortType(lead.types),
     pt,

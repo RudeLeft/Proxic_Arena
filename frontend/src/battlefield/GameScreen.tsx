@@ -252,6 +252,7 @@ import {
   SprocketWindow,
   binaryTitle,
 } from "./DiceWindows";
+import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import {
   askOf,
   FarMarks,
@@ -2918,6 +2919,13 @@ export function GameScreen({
     }
     if (decision.kind === "chooseSprocket") {
       return <SprocketWindow key={decision.decisionId} {...common} onLight={lightCards} />;
+    }
+    // Spec 0218 (Decision 92, Q1 A / Q2 A) -- the sticker sheets; a name's new place.
+    if (decision.kind === "chooseSticker" && decision.arrange?.stickers) {
+      return <StickerWindow key={decision.decisionId} {...common} />;
+    }
+    if (decision.kind === "chooseStickerNamePosition") {
+      return <StickerNameWindow key={decision.decisionId} {...common} />;
     }
     // Amendment 21 -- several modes: tick them, then Done.
     // "Choose one" stays one click (the general window).

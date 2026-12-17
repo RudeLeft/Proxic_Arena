@@ -26,7 +26,7 @@ import { countWords } from "./words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";
-import { asStates, type CardStates } from "./cardStates";
+import { asStates, asSticker, type CardStates, type StickerFacts } from "./cardStates";
 
 export interface DecisionOption {
   actionId: string;
@@ -323,6 +323,39 @@ export interface DecisionArrange {
    * cards were revealed to both), not a scry of one card.
    */
   clash?: boolean;
+  /** Spec 0218 (Q1 A) -- the sticker window's sheets. */
+  stickers?: StickerLayout | null;
+  /** Spec 0218 (Q2 A) -- a name sticker's word and the card it goes on. */
+  stickerName?: { word: string; target: string | null } | null;
+}
+
+/** Spec 0218 -- a sticker sheet: its name and its ten stickers. */
+export interface StickerSheet {
+  name: string;
+  stickers: StickerFacts[];
+}
+
+/** Spec 0218 -- one sticker in the sticker window: an answer, used, or not offered and why. */
+export interface WindowSticker extends StickerFacts {
+  /** The answer's option id ("chooseSticker:N"), when the game offers it. */
+  option?: string;
+  /** The game's reason it is not offered ("Needs 5 tickets. You have 3."). */
+  why?: string;
+}
+
+/**
+ * Spec 0218 (Phase 12 Decision 92, Q1 A) -- the sticker window's facts:
+ * the card it goes on, the chooser's tickets, the card's own limits, and the
+ * three sheets with each sticker an answer, used, or dimmed with a reason.
+ * Sent to the chooser only, with the question.
+ */
+export interface StickerLayout {
+  target: string | null;
+  targetName: string | null;
+  tickets: number;
+  free: boolean;
+  only: StickerFacts["kind"] | null;
+  sheets: { name: string; stickers: WindowSticker[] }[];
 }
 
 /** Spec 0058, item 8 -- the card of a mutated creature a trigger came from. */
@@ -649,6 +682,12 @@ export interface SnapshotCard {
   crop?: string | null;
   seat: number;
   name: string;
+  /**
+   * Spec 0218 (Decision 92, Q5 A) -- the name it was printed with, when a
+   * name sticker changed `name` ("_____ Goblin" under "Minotaur Goblin").
+   * Known cards only.
+   */
+  printedName?: string | undefined;
   tapped: boolean;
   faceDown: boolean;
   known: boolean;
@@ -863,6 +902,12 @@ export interface SnapshotPlayer {
   manaFrom?: ManaRun[] | undefined;
   /** Spec 0086 -- each command-zone piece's id ("card:N"), one per `command` entry. */
   commandIds?: string[] | undefined;
+  /**
+   * Spec 0218 (Phase 12 Decision 92) -- the three sticker sheets the game
+   * dealt this player, each sticker with whether it is used. Public (CR
+   * 123.2c). Shown only in the sticker window (Q4 C); absent when none.
+   */
+  stickerSheets?: StickerSheet[] | undefined;
   /**
    * Spec 0185 (Decision 50 D6) -- the plate's player states, each with the
    * card the game links to it and how long, when the game says; empty when
@@ -2450,6 +2495,7 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
       manaPool: asManaPool(row["manaPool"]),
       manaFrom: asManaFrom(row["manaFrom"]),
       commandIds: Array.isArray(row["commandIds"]) ? onlyStrings(row["commandIds"]) : undefined,
+      stickerSheets: asStickerSheets(row["stickerSheets"]),
       states: asPlayerStates(row["states"]),
     });
   }
@@ -2569,6 +2615,9 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     seat,
     owner: asNumber(row["owner"]) ?? undefined,
     name: asString(row["name"]) ?? "Face-down",
+    ...(row["known"] === true && asString(row["printedName"])
+      ? { printedName: asString(row["printedName"])! }
+      : {}),
     tapped: row["tapped"] === true,
     faceDown: row["faceDown"] === true,
     // Only an explicit true counts. Anything else is treated
@@ -3244,7 +3293,65 @@ function asArrange(value: unknown): DecisionArrange | null {
     discard: asNumber(v["discard"]),
     clash: v["clash"] === true,
     companion: v["companion"] === true,
+    stickers: asStickerLayout(v["stickers"]),
+    stickerName: asStickerName(v["stickerName"]),
   };
+}
+
+/** Spec 0218 -- the player's sheets, kept to their shape. */
+function asStickerSheets(value: unknown): StickerSheet[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out = value.flatMap((sheet): StickerSheet[] => {
+    if (!sheet || typeof sheet !== "object") return [];
+    const r = sheet as Record<string, unknown>;
+    const name = asString(r["name"]);
+    if (!name || !Array.isArray(r["stickers"])) return [];
+    const stickers = (r["stickers"] as unknown[]).flatMap((x) => {
+      const one = asSticker(x);
+      return one ? [one] : [];
+    });
+    return [{ name, stickers }];
+  });
+  return out.length > 0 ? out : undefined;
+}
+
+function asStickerLayout(value: unknown): StickerLayout | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const sheets = Array.isArray(v["sheets"])
+    ? (v["sheets"] as unknown[]).flatMap((sheet) => {
+        if (!sheet || typeof sheet !== "object") return [];
+        const r = sheet as Record<string, unknown>;
+        const name = asString(r["name"]);
+        if (!name || !Array.isArray(r["stickers"])) return [];
+        const stickers = (r["stickers"] as unknown[]).flatMap((x): WindowSticker[] => {
+          const one = asSticker(x);
+          if (!one) return [];
+          const row = x as Record<string, unknown>;
+          const option = asString(row["option"]);
+          const why = asString(row["why"]);
+          return [{ ...one, ...(option ? { option } : {}), ...(why ? { why } : {}) }];
+        });
+        return [{ name, stickers }];
+      })
+    : [];
+  if (sheets.length === 0) return null;
+  const only = asSticker({ kind: v["only"] })?.kind ?? null;
+  return {
+    target: asString(v["target"]),
+    targetName: asString(v["targetName"]),
+    tickets: asNumber(v["tickets"]) ?? 0,
+    free: v["free"] === true,
+    only,
+    sheets,
+  };
+}
+
+function asStickerName(value: unknown): { word: string; target: string | null } | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const word = asString(v["word"]);
+  return word ? { word, target: asString(v["target"]) } : null;
 }
 
 function asModes(value: unknown): NonNullable<DecisionArrange["modes"]> | null {

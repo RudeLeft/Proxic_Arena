@@ -47,6 +47,7 @@ import {
   TableQuestionWindow,
 } from "../QuestionWindows";
 import { DiceWindow, ModesWindow } from "../DiceWindows";
+import { StickerNameWindow, StickerWindow } from "../StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
 import { Bubble, PeekButton } from "../GameWindow";
 import { RevealTray } from "../RevealTray";
@@ -536,7 +537,7 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
 // id: "sigil-indestructible" id: "sigil-umbra" id: "sigil-absorb" id: "sigil-regen"
 // id: "sigil-prevent" id: "sigil-phased" id: "sigil-noattack" id: "sigil-noblock"
 // id: "sigil-noboth" id: "sigil-mustattack" id: "sigil-lure" id: "sigil-mustblock"
-// id: "sigil-decayed" id: "sigil-perpetual"
+// id: "sigil-decayed" id: "sigil-perpetual" id: "sigil-sticker"
 // id: "sigil-goaded" id: "sigil-detained" id: "sigil-nountap" id: "sigil-exerted"
 // id: "sigil-lost" id: "sigil-borrowed" id: "sigil-flying" id: "sigil-menace" id: "sigil-fear"
 // id: "sigil-intimidate" id: "sigil-shadow" id: "sigil-horsemanship" id: "sigil-skulk"
@@ -1462,6 +1463,121 @@ const WINDOWS: EntryDef[] = [
       />
     ),
   },
+  // Spec 0218 (Phase 12 Decision 92, Canvas 39 Q1 A / Q2 A).
+  {
+    id: "win-sticker",
+    name: "Stickers",
+    what: 'The sticker window: the three sheets as on paper; a sticker the game offers glows, a used one says "used", the rest are dimmed with the reason on pointing.',
+    file: "battlefield/StickerWindows.tsx",
+    component: "<StickerWindow>",
+    example: "Aerialephant: any kind, 3 tickets",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <StickerWindow
+            {...common(
+              decision({
+                kind: "chooseSticker",
+                mandatory: false,
+                options: [
+                  { actionId: "chooseSticker:0", label: "Ancestral (name)" },
+                  { actionId: "chooseSticker:1", label: "Flying (ability), 3 tickets" },
+                ],
+                arrange: {
+                  stickers: {
+                    target: "card:7",
+                    targetName: "Aerialephant",
+                    tickets: 3,
+                    free: false,
+                    only: null,
+                    sheets: [
+                      {
+                        name: "Ancestral Hot Dog Minotaur",
+                        stickers: [
+                          { kind: "name", word: "Ancestral", option: "chooseSticker:0" },
+                          { kind: "name", word: "Hot Dog", why: "Not offered now." },
+                          { kind: "name", word: "Minotaur", used: true },
+                          { kind: "art", why: "Not offered now." },
+                          {
+                            kind: "ability",
+                            text: "Flying",
+                            tickets: 3,
+                            option: "chooseSticker:1",
+                          },
+                          {
+                            kind: "pt",
+                            power: 8,
+                            toughness: 6,
+                            tickets: 5,
+                            why: "Needs 5 tickets. You have 3.",
+                          },
+                        ],
+                      },
+                      {
+                        name: "Spooky Clown Mox",
+                        stickers: [
+                          { kind: "name", word: "Spooky", why: "Not offered now." },
+                          {
+                            kind: "pt",
+                            power: 5,
+                            toughness: 4,
+                            tickets: 3,
+                            why: "Not offered now.",
+                          },
+                        ],
+                      },
+                      {
+                        name: "Weird Angel Flame",
+                        stickers: [
+                          { kind: "name", word: "Weird", why: "Not offered now." },
+                          { kind: "ability", text: "Heroic", tickets: 2, why: "Not offered now." },
+                        ],
+                      },
+                    ],
+                  },
+                },
+              }),
+              snapshot(),
+              ctx.g,
+              a,
+              "Choose a sticker",
+            )}
+          />
+        )}
+      />
+    ),
+    states: [
+      {
+        label: "where the word goes (Q2 A)",
+        draw: () => (
+          <WindowTable
+            focus=".gs-win"
+            win={(a, ctx) => (
+              <StickerNameWindow
+                {...common(
+                  decision({
+                    kind: "chooseStickerNamePosition",
+                    mandatory: true,
+                    options: [
+                      { actionId: "chooseStickerNamePosition:0", label: "Hot Dog Aerialephant" },
+                      { actionId: "chooseStickerNamePosition:1", label: "Aerialephant Hot Dog" },
+                    ],
+                    arrange: { stickerName: { word: "Hot Dog", target: "card:7" } },
+                  }),
+                  snapshot(),
+                  ctx.g,
+                  a,
+                  "Choose the new name",
+                )}
+              />
+            )}
+          />
+        ),
+      },
+    ],
+  },
   {
     id: "win-pop-up",
     name: "The action pop-up (a pointing window)",
@@ -1557,6 +1673,50 @@ const WINDOWS: EntryDef[] = [
       </ScreenStage>
     ),
     states: [
+      // Spec 0218 (Decision 92, Canvas 39 Q5): a stickered card's close-up.
+      {
+        label: "a stickered card: Stickers and the printed name",
+        draw: () => {
+          const goblin = snapCard("card:103", "Minotaur Goblin", {
+            printedName: "_____ Goblin",
+            keywords: ["Flying"],
+            gained: ["Flying"],
+            power: 5,
+            toughness: 4,
+            basePower: 2,
+            baseToughness: 2,
+            pt: {
+              set: { power: 5, toughness: 4, from: "a sticker (Spooky Clown Mox)" },
+              pumps: [{ from: "a sticker (Ancestral Hot Dog Minotaur)", keywords: ["Flying"] }],
+            },
+            states: {
+              stickers: [
+                { kind: "name", word: "Minotaur", sheet: "Ancestral Hot Dog Minotaur" },
+                { kind: "pt", power: 5, toughness: 4, tickets: 3, sheet: "Spooky Clown Mox" },
+                {
+                  kind: "ability",
+                  text: "Flying",
+                  tickets: 3,
+                  sheet: "Ancestral Hot Dog Minotaur",
+                },
+              ],
+            },
+          });
+          return (
+            <ScreenStage height={620}>
+              <Inspect
+                card={goblin}
+                name="Minotaur Goblin"
+                costNow={null}
+                artUrl={asIs}
+                board={snapshot({ battlefield: [goblin] })}
+                mySeat={1}
+                onClose={() => {}}
+              />
+            </ScreenStage>
+          );
+        },
+      },
       // Spec 0213 (Decision 87, Canvas 36 Q4 3 A): Mind Bend's "Changed" line.
       {
         label: "a text change: Changed",

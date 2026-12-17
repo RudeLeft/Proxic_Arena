@@ -22,7 +22,7 @@
 
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
-import type { CardStates, PerpetualChange, StatePeople } from "../cardStates";
+import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cardStates";
 export { stateCards } from "./stateCards";
 
 export type { CardStates, PerpetualChange, StatePeople };
@@ -148,6 +148,30 @@ export function perpetualWords(changes: readonly PerpetualChange[]): string {
   return [...parts, "It stays with the card wherever it goes."].join(" ");
 }
 
+/**
+ * Spec 0218 (Decision 92, Q5 A) -- one sticker in words, as the game sent
+ * it: "Minotaur (name)", "5/4 (size)", "Flying (ability)", "an art sticker".
+ */
+export function stickerWords(st: StickerFacts): string {
+  switch (st.kind) {
+    case "name":
+      return `${st.word ?? "a word"} (name)`;
+    case "pt":
+      return `${st.power ?? "?"}/${st.toughness ?? "?"} (size)`;
+    case "ability":
+      return `${(st.text ?? "an ability").replace(/[.\s]+$/, "")} (ability)`;
+    case "art":
+      return "an art sticker";
+  }
+}
+
+/** Spec 0218 -- the sticker sigil's line: each sticker, then the sheets they came from. */
+export function stickerList(stickers: readonly StickerFacts[]): string {
+  const each = stickers.map(stickerWords);
+  const list = each.length > 1 ? `${each.slice(0, -1).join(", ")} and ${each.at(-1)}` : each[0]!;
+  return `${capital(list)}.`;
+}
+
 /** Every state sigil [states] gives, keyed so each keeps its key from board to board. */
 export function stateMarks(states: CardStates | undefined, people?: StatePeople): CardMark[] {
   if (!states) return [];
@@ -264,6 +288,14 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
       used.length > 1 ? { n: used.length } : {},
     );
   }
+  // Spec 0218 (Decision 92, Q5 A): one sticker sigil with the count, naming each sticker.
+  if (states.stickers?.length)
+    add(
+      "sticker",
+      states.stickers.length === 1 ? "1 sticker" : `${states.stickers.length} stickers`,
+      stickerList(states.stickers),
+      states.stickers.length > 1 ? { n: states.stickers.length } : {},
+    );
   // Spec 0213 (Decision 87): perpetual -- what changed and from where, one sigil per card.
   if (states.perpetual?.length)
     add("perpetual", SIGILS.perpetual.name, perpetualWords(states.perpetual));

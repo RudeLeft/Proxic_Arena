@@ -325,6 +325,15 @@ export const SIGILS = Object.freeze({
     "Changed for good: the change stays with the card wherever it goes.",
     "state",
   ),
+  // Spec 0218 (Decision 92, Canvas 39 Q5 A): bone, what it is -- one sticker
+  // sigil with the count; the close-up lists each sticker.
+  sticker: k(
+    5,
+    "bone",
+    "Stickers",
+    "Stickers are on it: they change it while it stays on the battlefield.",
+    "state",
+  ),
   sector: k(5, "bone", "Sector", "The sector it's in.", "state"),
   sprocket: k(5, "bone", "Sprocket", "The sprocket the Contraption is on.", "state"),
   // 6 -- more abilities (bone)

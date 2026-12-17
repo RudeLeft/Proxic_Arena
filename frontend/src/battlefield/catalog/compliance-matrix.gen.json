@@ -1946,6 +1946,19 @@
    "spec": "spec 0213"
   },
   {
+   "id": "sigil-sticker",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-16",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0218.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 92",
+   "spec": "spec 0218"
+  },
+  {
    "id": "sigil-sector",
    "family": "sigils",
    "meets": "yes",
@@ -2509,6 +2522,18 @@
    "standard": "Standard 3",
    "decisions": "Decisions 30, 35, 40, 59, 63",
    "spec": "spec 0172"
+  },
+  {
+   "id": "win-sticker",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-16",
+   "tests": [
+    "frontend/src/battlefield/fixes0218.test.tsx"
+   ],
+   "standard": "Standard 4",
+   "decisions": "Decision 92",
+   "spec": "spec 0218"
   },
   {
    "id": "win-pop-up",

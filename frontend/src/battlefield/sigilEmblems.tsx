@@ -549,6 +549,14 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="k" d="M10.4 10h3.2M10.4 12.4h3.2M10.4 14.8h2" strokeWidth="1" />
     </>
   ),
+  // Spec 0218 (Canvas 39 Q5 A): a sticker with its corner peeling up.
+  sticker: (
+    <>
+      <path className="f" d="M4 4h16v10.5L14.5 20H4z" />
+      <path className="d" d="M14.5 20v-5.5H20z" />
+      <path className="k" d="M7.5 9h9M7.5 12.5h5" strokeWidth="1.6" />
+    </>
+  ),
   protector: (
     <>
       <path className="f" d="M4.5 10.5C4.5 5.8 7.8 3 12 3s7.5 2.8 7.5 7.5V18l-3.2 3H7.7l-3.2-3z" />

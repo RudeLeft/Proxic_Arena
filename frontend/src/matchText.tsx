@@ -365,6 +365,11 @@ export function headingFor(kind: string): string {
       return "Choose a sector";
     case "chooseSprocket":
       return "Choose a sprocket";
+    // Spec 0218 (Decision 92).
+    case "chooseSticker":
+      return "Choose a sticker";
+    case "chooseStickerNamePosition":
+      return "Choose the new name";
     case "chooseContraptionsToCrank":
       return "Crank Contraptions";
     case "divideShield":
@@ -557,6 +562,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseSpellAbilitiesForEffect":
     case "chooseSpellAbilityToPlay":
     case "chooseSprocket":
+    case "chooseSticker":
+    case "chooseStickerNamePosition":
     case "chooseTarget":
     case "confirmAction":
     case "confirmBidAction":

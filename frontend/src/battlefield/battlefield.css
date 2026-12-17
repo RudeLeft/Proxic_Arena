@@ -4161,3 +4161,16 @@ img.bf-makes-pip {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Spec 0218 (Phase 12 Decision 92, Q5 A) -- a word a name sticker put in a
+   card's name: a little white sticker on the name bar (Canvas 39 Q5 A),
+   the same size of text, never covering the art or the sigils. */
+.bf-name-sticker {
+  display: inline-block;
+  padding: 0 0.22em;
+  border-radius: 0.18em;
+  background: var(--c-white);
+  color: var(--c-black);
+  box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 45%);
+  line-height: 1.15;
+}

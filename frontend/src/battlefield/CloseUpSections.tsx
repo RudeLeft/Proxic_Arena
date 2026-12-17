@@ -3,6 +3,7 @@
 // Printed abilities, Given abilities, Changed (spec 0213), Counters,
 // Attached, Paired, Sigils on this card, and Owner. The words are closeUpLines'; this only draws them.
 
+import type { StickerFacts } from "../cardStates";
 import type { Snapshot, SnapshotCard } from "../match";
 import {
   cardSigils,
@@ -44,6 +45,30 @@ function Link({ line, artUrl }: { line: LinkLine; artUrl: (art: string) => strin
   );
 }
 
+/**
+ * Spec 0218 (Canvas 39 Q5, all) -- one sticker's close-up line: the sticker
+ * itself (its word, size or ability, drawn as a little sticker), its kind,
+ * its ticket cost, and the sheet it came from.
+ */
+function stickerLine(st: StickerFacts) {
+  const face =
+    st.kind === "name"
+      ? (st.word ?? "")
+      : st.kind === "pt"
+        ? `${st.power ?? "?"}/${st.toughness ?? "?"}`
+        : st.kind === "ability"
+          ? (st.text ?? "").replace(/[.\s]+$/, "")
+          : "art";
+  const kind = st.kind === "pt" ? "size" : st.kind;
+  const cost = st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
+  return (
+    <>
+      <span className="bf-name-sticker gs-cu-sticker">{face}</span> {kind} sticker{cost}
+      {st.sheet ? <span className="gs-cu-sheet"> · {st.sheet}</span> : null}
+    </>
+  );
+}
+
 export function CloseUpSections({
   card,
   board,
@@ -64,8 +89,15 @@ export function CloseUpSections({
   const changed = onTable ? changedLines(card) : [];
   const links = onTable ? linkLines(card, board) : { attached: [], on: null, paired: null };
   const sigils = onTable ? cardSigils(card, board, mySeat) : [];
+  // Spec 0218 (Decision 92, Q5 A): its stickers, and the name it was printed with.
+  const stickers = card.states?.stickers ?? [];
   return (
     <div className="gs-cu" data-closeup-sections="">
+      {card.printedName && card.printedName !== card.name && (
+        <p className="gs-cu-printed" data-printed-name="">
+          Printed name: {card.printedName}
+        </p>
+      )}
       {rows && (
         <Section title="Power and toughness">
           <table className="gs-cu-pt">
@@ -107,6 +139,17 @@ export function CloseUpSections({
             {changed.map((words) => (
               <li key={words} className="gs-cu-changed" data-changed-line="">
                 {words}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {stickers.length > 0 && (
+        <Section title="Stickers">
+          <ul className="gs-cu-list">
+            {stickers.map((st, i) => (
+              <li key={i} data-sticker-line="">
+                {stickerLine(st)}
               </li>
             ))}
           </ul>

@@ -50,6 +50,52 @@ export interface CardStates {
     from?: string;
     how?: "while" | "eot" | "nextTurn" | "game";
   };
+  /**
+   * Spec 0218 (Decision 92, Q5 A): its stickers, oldest first, each with its
+   * sheet. Known cards only (a face-down card says nothing).
+   */
+  stickers?: StickerFacts[];
+}
+
+/**
+ * Spec 0218 (Phase 12 Decision 92) -- one sticker on a card, or on a sheet:
+ * its kind ("pt" is a size sticker), the name word, the ability's words, or
+ * the size; its ticket cost; the sheet it came from (on a card); on a sheet,
+ * its slot and whether it is used.
+ */
+export interface StickerFacts {
+  kind: "name" | "art" | "ability" | "pt";
+  word?: string;
+  text?: string;
+  power?: number;
+  toughness?: number;
+  tickets?: number;
+  sheet?: string;
+  slot?: string;
+  used?: true;
+}
+
+const STICKER_KINDS = ["name", "art", "ability", "pt"] as const;
+
+/** Spec 0218 -- one sticker off the wire, kept to StickerFacts; null when it is not one. */
+export function asSticker(value: unknown): StickerFacts | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const r = value as Record<string, unknown>;
+  const kind = STICKER_KINDS.find((k) => k === r["kind"]);
+  if (!kind) return null;
+  const str = (key: string) => (typeof r[key] === "string" && r[key] ? { [key]: r[key] } : {});
+  const num = (key: string) => (typeof r[key] === "number" ? { [key]: r[key] } : {});
+  return {
+    kind,
+    ...str("word"),
+    ...str("text"),
+    ...num("power"),
+    ...num("toughness"),
+    ...num("tickets"),
+    ...str("sheet"),
+    ...str("slot"),
+    ...(r["used"] === true ? { used: true as const } : {}),
+  };
 }
 
 /** Spec 0213 -- one perpetual change, as the worker describes it (Lasting.perpetualOne). */
@@ -224,6 +270,14 @@ export function asStates(value: unknown): CardStates | undefined {
       const how = from ? HOWS.find((h) => h === c["how"]) : undefined;
       out.changed = { words, ...(from ? { from } : {}), ...(how ? { how } : {}) };
     }
+  }
+  // Spec 0218 (Decision 92): its stickers.
+  if (Array.isArray(v["stickers"])) {
+    const list = (v["stickers"] as unknown[]).flatMap((x) => {
+      const one = asSticker(x);
+      return one ? [one] : [];
+    });
+    if (list.length > 0) out.stickers = list;
   }
   const l = v["leaves"];
   if (l && typeof l === "object" && !Array.isArray(l)) {

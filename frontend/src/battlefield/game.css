@@ -2424,6 +2424,20 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-left: 2px solid var(--c-bone);
   padding-left: 8px;
 }
+/* Spec 0218 (Decision 92, Canvas 39 Q5): the name a name sticker changed,
+   under the card's title; each sticker drawn small as it is on the card. */
+.gs-cu-printed {
+  margin: 0 0 4px;
+  color: var(--c-window-muted);
+  font-size: var(--pa-size-sm);
+}
+.gs-cu-sticker {
+  font-family: var(--pa-card);
+  font-weight: 600;
+}
+.gs-cu-sheet {
+  color: var(--c-window-muted);
+}
 .gs-cu-pt {
   border-collapse: collapse;
   min-width: 240px;
@@ -7328,4 +7342,121 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 .gs-companion-pay {
   display: block;
   white-space: nowrap;
+}
+
+/* Spec 0218 (Phase 12 Decision 92, Canvas 39 Q1 A) -- the sticker window:
+   the three sheets side by side as on paper (names, art, abilities, sizes).
+   A sticker the game offers glows gold (you can choose it); a used one says
+   "used"; the rest are dimmed, their reason under the sheets on pointing. */
+.gs-sticker-sheets {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.gs-sticker-sheet {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--c-sand-85);
+  color: var(--c-black);
+}
+.gs-sticker-sheet-name {
+  margin: 0 0 2px;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.gs-sticker-row {
+  display: flex;
+  gap: 4px;
+}
+.gs-sticker {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px;
+  border: 2px solid var(--c-gold-66);
+  border-radius: 4px;
+  background: var(--c-white);
+  color: var(--c-black);
+  font: inherit;
+  font-size: var(--pa-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.gs-sticker-art {
+  background: var(--c-violet-84);
+}
+.gs-sticker[data-sticker="offered"] {
+  box-shadow:
+    0 0 0 1px var(--c-gold),
+    0 0 10px rgb(var(--c-gold-rgb) / 55%);
+}
+.gs-sticker[data-sticker="offered"]:hover:not(:disabled) {
+  border-color: var(--c-hover);
+}
+.gs-sticker[data-sticker="dimmed"],
+.gs-sticker[data-sticker="used"] {
+  border-color: var(--c-grey-82);
+  opacity: 0.45;
+  cursor: default;
+}
+.gs-sticker:disabled {
+  cursor: default;
+}
+.gs-sticker-face {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-sticker-tickets {
+  display: flex;
+  gap: 1px;
+}
+.gs-sticker-ticket {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.gs-sticker-used {
+  position: absolute;
+  top: -7px;
+  right: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--c-violet-57);
+  color: var(--c-white);
+  font-size: var(--pa-size-xs);
+}
+.gs-sticker-why {
+  min-height: 1.3em;
+  margin: 6px 0 0;
+  color: var(--c-window-muted);
+  font-size: var(--pa-size-sm);
+}
+.gs-sticker-names {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-sticker-name {
+  width: 100%;
+  font-family: var(--pa-card);
+  font-weight: 600;
 }
