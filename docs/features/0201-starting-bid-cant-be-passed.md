@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** (Phase 12 Decision 71, by prompt, Canvas 26
 section A: "I'm fine with this release"; released together with specs 0199 and 0200). **Built (on
-main), not released.**
+main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** Phase 12 Gate 9, batch 2's defect G9-B2-D03
 (`local/notes/phase-12/gate-9/defects-batch2.md`), researched in
 `local/notes/phase-12/gate-9/fix-research-rules.md` §3 (G9-B2-D03); the look is Canvas 26 section A

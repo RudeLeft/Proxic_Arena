@@ -6,7 +6,7 @@ Gate 7a, Decision 47 E4 a, "a framed plaque"; Standard 5 items 5 and 6). It answ
 `match-stack-hand-off.spec.ts` was not rerun after its ring selector changed. Added the same day
 (from spec 0184's frames): the plaque said "Pat may respond" while the act button said "One
 moment / Resolving. Nobody can respond.", and the resting ring ran over the stack card's corner.
-**Built:** on branch `p12-stackread2` (from main at 7211a386); not pushed, not released.
+**Built:** on branch `p12-stackread2` (from main at 7211a386); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0181 (the plaque, the readable pile), 0066 (arrows round the stack and its
 caption), 0088 (the sight corners on a target), 0168 (the caster's picture), 0173 (windows keep
 clear of the stack and its caption).

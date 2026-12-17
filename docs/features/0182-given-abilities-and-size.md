@@ -7,7 +7,7 @@ release), Decision 50 D3 (given abilities) and D4 (power and toughness). The app
 rules); the research is `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (D3, D4, E1-E3, F).
 Where a Decision differs from the proposal, the Decision wins. This is step (b) of the split in
 spec 0178.
-**Built:** on branch `p12-given` (from main 959b85d2); not pushed, not released.
+**Built:** on branch `p12-given` (from main 959b85d2); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0178 (sigils on cards), 0076 (counters as pictures; its fourth-counter rule is
 kept as it is), 0078 (the number in the bottom bar: its green and red at rest are replaced here),
 0085 (given-ability marks), PROTO-002 (new data only on change, measured).

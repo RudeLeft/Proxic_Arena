@@ -25,16 +25,17 @@ reading today's code (named by file and symbol).
 **Counts (94).** Updated 2026-12-17 by specs 0222 and 0220 (built, not yet released); spec 0220:
 F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95). Spec 0221: ten F-WIN findings fixed (below).
 Spec 0223 (Decision 95 S8 B, built, not yet released): L-16 fixed, L-11 and L-14 kept, L-15's shadows
-fixed (its paddings still open).
+fixed (its paddings still open). Spec 0224 (the second analysis, Decision 95 S8): F-SCR-11 fixed
+(spec 0183 fix b) and F-SCR-09 clean, as Decision 95 records; nothing is Open now.
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
 |---|---|---|---|---|---|---|
-| Fixed | 21 | 13 | 14 | 8 | 24 | **80** |
+| Fixed | 21 | 13 | 14 | 9 | 24 | **81** |
 | Partly fixed | 0 | 0 | 1 | 0 | 0 | **1** |
 | Kept | 3 | 2 | 2 | 1 | 2 | **10** |
 | Deferred | 0 | 0 | 0 | 0 | 0 | **0** |
-| Open | 0 | 0 | 0 | 2 | 0 | **2** |
-| Clean | 0 | 0 | 0 | 0 | 1 | **1** |
+| Open | 0 | 0 | 0 | 0 | 0 | **0** |
+| Clean | 0 | 0 | 0 | 1 | 1 | **2** |
 | Total | 24 | 15 | 17 | 11 | 27 | **94** |
 
 The 36 findings the Gate 9 audit found cited nowhere were checked first; 21 of them turned out to be
@@ -127,9 +128,9 @@ and 10 open.
 | F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |
 | F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (built on main, not released): the tray's floating mana is a button that opens the status list |
 | F-SCR-08 | One trigger showed three different "no" words at once | **Fixed** by spec 0172 (Decision 29: one word per idea) and spec 0175 (the duplicate "no" removed; Decision 53) |
-| F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Open** (dev page only). No spec or decision |
+| F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Clean.** Decision 95 (Canvas 40 research): "F-SCR-09 does not reproduce" on today's `/dev/board?script=combat`; nothing to fix (updated 2026-12-17, spec 0224) |
 | F-SCR-10 | "Your choice is above the board" was false for the bubbles beside the stack | **Fixed** by spec 0172 (the words retired, `ci/check-words.mjs`) and spec 0173 (Decision 41 D7) |
-| F-SCR-11 | Act-button sub-lines cut with an ellipsis ("It goes back to your han...") | **Open.** The sub-lines are still written in `matchText.tsx`; no spec measured or changed their fit |
+| F-SCR-11 | Act-button sub-lines cut with an ellipsis ("It goes back to your han...") | **Fixed by spec 0183 (fix b)**, as Decision 95 records ("F-SCR-11 is fixed (spec 0183 fix b)"): Cancel's sub-line wraps up to five lines (`game.css` rule `.gs-act-cancel .gs-act-sub`, `-webkit-line-clamp: 5`), proved by F-0183-E in `fixes0183screen.test.tsx` (updated 2026-12-17, spec 0224) |
 
 ## Windows and messages (F-WIN, Gate 5 / Standard 3)
 
@@ -172,11 +173,12 @@ and 10 open.
 - **Deferred without the owner: none.** The "later words spec" named inside spec 0172 (engine-text
   mapping, the play log in active voice, the attack refusal's words, missed moves into the play log)
   was built as spec 0221 (Decision 95 S7 A: now, inside Phase 12).
-- **Open (2, plus the open part of the 1 partly fixed):** most are small (the dev-page fault
-  F-SCR-09; the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, built on
+- **Open (0, plus the open part of the 1 partly fixed):** the last two were closed by Decision 95's
+  research (F-SCR-11 fixed by spec 0183 fix b, F-SCR-09 does not reproduce; spec 0224); the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, built on
   main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
   F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
   mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and
   built or kept by spec 0220 (built on main, not released). Mana colours, shadows,
   timings and icons (L-11, L-14, L-15, L-16) were answered by Decision 95 S8 B and built by spec
-  0223 (built on main, not released); L-15's paddings stay open for the second analysis S8 asks for.
+  0223 (built on main, not released); L-15's paddings stay open: the second analysis (finding 5) puts
+  them to the owner, so L-15 stays Partly fixed until the owner decides.

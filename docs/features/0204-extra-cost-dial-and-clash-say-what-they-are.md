@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** (Phase 12 Decision 73, bullets 2 and 3, by prompt,
 Canvases 28 and 29, section A of each, v1: "Approve v1 A"; bullet 1 is spec 0203). **Built (on
-main), not released.**
+main), not released.** *(2026-12-17, a documentation check: released in 1.102.0.)*
 **Follows:** Phase 12 Gate 9, batch 2's defects G9-B2-D01 and G9-B2-D05
 (`local/notes/phase-12/gate-9/defects-batch2.md`), researched in
 `local/notes/phase-12/gate-9/fix-research-rules.md` §4 (G9-B2-D01) and §6 (G9-B2-D05); the look is

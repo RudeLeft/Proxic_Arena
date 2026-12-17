@@ -7,7 +7,7 @@ ship them in one release). The approved standard is `docs/phase-12/PHASE_12_APPR
 Standard 6 (items 1, 2, 3 and 8, and item 11's safety rules); the research is
 `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`. Where a Decision differs from the
 proposal, the Decision wins.
-**Built:** on branch `p12-sigils` (from main 43fd425b); not pushed, not released.
+**Built:** on branch `p12-sigils` (from main 43fd425b); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0076 (counters as pictures), 0080 (phased, shields, indestructible), 0082
 (prepared), 0085 (protection and given-ability marks, their rise and shrink), 0101 item 3 (printed
 combat marks in combat), 0111 (the soulbond link), 0175 (the gold gem), 0170-0173 (Standards 1-4,

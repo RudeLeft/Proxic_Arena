@@ -1,7 +1,7 @@
 # 0202 — The stack plaque says who is choosing
 
 **Status:** **Approved by the owner 2026-12-14 (by prompt)**, Canvas 24 "A: \"is choosing\""
-(Phase 12 Decision 70). **Built (on main), not released.**
+(Phase 12 Decision 70). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** Phase 12 Gate 9, batch 3's defect G9-B3-D01
 (`local/notes/phase-12/gate-9/defects-batch3.md`), researched in
 `local/notes/phase-12/gate-9/fix-research-screen.md` item 1; spec 0181 (the plaque, Decision 47

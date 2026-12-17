@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-15 (by prompt, Canvas 34 option A: "Option A works but
 let's make sure it doesn't cover other sigils or icons"; Phase 12 Decision 85).** **Built (on
-main), not released.**
+main), not released.** *(2026-12-17, a documentation check: released in 1.104.0.)*
 **Follows:** the owner's tap-mark question, researched in
 `local/notes/phase-12/gate-9/tap-mark-research.md` and asked on Canvas 34
 (`local/notes/phase-12/canvases/canvas-34-tap-mark/`); spec 0178 (the tapped state sigil in the

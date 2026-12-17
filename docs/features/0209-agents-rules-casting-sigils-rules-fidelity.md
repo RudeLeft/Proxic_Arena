@@ -1,7 +1,7 @@
 # 0209 — AGENTS rules for casting and the stack, the sigils, and rules fidelity
 
 **Status:** **Approved by the owner 2026-12-15** (by prompt, "Add all three"; Phase 12 Decision 80).
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.103.0.)*
 **Follows:** the Gate 9 draft `local/notes/phase-12/gate-9/agents-rules-draft.md`; Phase 12
 Standards 5 and 6 (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`, Decisions 45-52, 56-65, 69, 70)
 and the master prompt's §1A Rule 2 (rules fidelity).

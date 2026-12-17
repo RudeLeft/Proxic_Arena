@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** (the fix proposed in the Gate 9 research; worker
 only, invisible except that the leak stops, released together with spec 0199). **Built (on main),
-not released.**
+not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** Phase 12 Gate 9, batch 5's defect B5-D1 (`local/notes/phase-12/gate-9/defects-batch5.md`),
 researched in `local/notes/phase-12/gate-9/fix-research-rules.md` §1 (B5-D1).
 

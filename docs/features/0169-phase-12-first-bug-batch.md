@@ -4,7 +4,7 @@
 (`local/notes/phase-12/canvases/canvas-3-first-bugs.html`), Decision 17: "B1, B2, B3, B4, B5, B6 and
 B7, all chosen." Part of Phase 12 (Battlefield Standardization; Decision 13: bugs first). The scope
 is exactly these seven, as drawn on the canvas; nothing else changes.
-**Built:** 2026-12-09, on branch `p12-bugs` (from main 1db9d90c, 1.91.1); not pushed, not released.
+**Built:** 2026-12-09, on branch `p12-bugs` (from main 1db9d90c, 1.91.1); not pushed, not released. *(2026-12-17, a documentation check: released in 1.92.0.)*
 **Follows:** Phase 12 Gate 2 (`docs/phase-12/PHASE_12_GATE_2.md` section 6, the findings F-SCR-02,
 F-SCR-04, F-SCR-05, F-SCR-06 in `docs/phase-12/inventory/on-screen.md`, Finding 3 in
 `docs/phase-12/PHASE_12_DISCOVERY.md`); specs 0030 and 0034 (the turn head's words), 0113 (W1-351,

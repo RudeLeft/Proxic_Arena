@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** (by prompt: "Wrong words (4)" and "Windows & marks
 (2)"; six plain fixes, no new look -- each makes the game do what is already approved).
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.102.0.)*
 **Follows:** Phase 12 Gate 9 defects **B4-D2**, **B5-D3**, **B5-D2**, **G9-B2-D04** and **B4-D1**
 and the Petals of Insight observation (`local/notes/phase-12/gate-9/defects-batch4.md`,
 `defects-batch5.md`), researched in `local/notes/phase-12/gate-9/fix-research-screen.md` items

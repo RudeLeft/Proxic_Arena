@@ -1,7 +1,7 @@
 # 0216 — Four small looks: no see-through cards, a violet library warning, combat colours, the seen eye on its tile
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 38, all four as recommended;
-Phase 12 Decision 91).** **Built (on main), not released.**
+Phase 12 Decision 91).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.106.0.)*
 **Follows:** the Gate 9 close's four small look questions, researched in
 `local/notes/phase-12/gate-9/look-questions-research.md` and asked on Canvas 38
 (`local/notes/phase-12/canvases/canvas-38-looks/`); spec 0209 (the six fades its

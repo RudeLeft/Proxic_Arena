@@ -1,7 +1,7 @@
 # 0219 — The Lab's test dice
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, "Build test dice (Recommended)"; Phase 12
-Decision 93).** **Built (on main), not released.**
+Decision 93).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.107.0.)*
 **Follows:** the Gate 9 open-groups round (BG-205 and BG-291 were the last two open groups); spec
 0098 (the test-deal switch); spec 0195 (the deal's battlefield); Phase 8 Amendment 3 (Contraption
 and Attraction decks).

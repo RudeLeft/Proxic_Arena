@@ -1,7 +1,7 @@
 # 0218 — Unfinity's stickers
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 39: Q1 A, Q2 A, Q3 A, Q4 C, Q5 A,
-Q6 A, Q7 A; Phase 12 Decision 92).** **Built (on main), not released.**
+Q6 A, Q7 A; Phase 12 Decision 92).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.107.0.)*
 **Follows:** spec 0129 (Forge 2.0.16, whose sticker refusal this undoes), Decision 2 (the sticker
 windows in Phase 12 scope), Decision 88 (BG-309 and BG-270 waiting for them), spec 0215 (the model:
 the whole game end to end).

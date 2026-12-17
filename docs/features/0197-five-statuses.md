@@ -6,7 +6,7 @@
 (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`, items 3, 6, 8 and 11); the research is
 `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (B5, G7-10). Decision 69 resolves the Gate 7 /
 Standard 6 item 8 disagreement for these five, found by spec 0196 and the Gate 9 audit (Decision 66).
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.100.0.)*
 **Follows:** spec 0186 (card states from the game), 0187 (the close-up), 0193 (the sigil tiles),
 0196 (a chosen name; the close-up lists every state sigil), 0192 (their words' colour).
 

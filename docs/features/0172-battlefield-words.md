@@ -8,7 +8,7 @@ came from is `docs/phase-12/standards/GATE_5_WORDS_PROPOSAL.md` (sections 2, 3a-
 Decision differs from the proposal the Decision wins: the proposal's report direction B was not
 chosen, every report keeps its window, Decision 30). Part of Phase 12 (Battlefield
 Standardization; Decision 13: standard by standard).
-**Built:** on branch `p12-words` (from main 3b3fc149, after spec 0171); not pushed, not released.
+**Built:** on branch `p12-words` (from main 3b3fc149, after spec 0171); not pushed, not released. *(2026-12-17, a documentation check: released in 1.95.0.)*
 **Follows:** specs 0055 (a target window says what the card does; narrowed here, Decision 31),
 0088 (reports stay and gather; the window becomes the column), 0103 and 0109 item 13 (a picture
 click lights where the card is; the medallion replays), 0109 item 5 (the short target window;
@@ -198,7 +198,7 @@ mapping (proposal 3d rules 1 and 3: a later spec).
 
 ## As built
 
-Built on branch `p12-words` (from main 3b3fc149), 2026-12-10. Not released.
+Built on branch `p12-words` (from main 3b3fc149), 2026-12-10. Not released. *(2026-12-17, a documentation check: released in 1.95.0.)*
 
 - **Reports.** `ReportBook.earlier`, `ActionReports.reportFor` adds `action.earlier`; `reports.ts`
   (`openReports(action, closedUpTo, closedOne)`, `ROWS = 2`, `COLUMN_W = 340`,

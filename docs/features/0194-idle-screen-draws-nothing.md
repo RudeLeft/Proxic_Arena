@@ -2,7 +2,7 @@
 
 **Status:** A fix for a regression reported by Phase 12 Gate 9's speed comparison (1.99.0 against
 1.91.1), under Phase 11's binding efficiency rules and Decision 66's Gate 9 evidence. No new look.
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.100.0.)*
 **Follows:** Phase 11 P11-C5 (the repaint measure) and P11-B2 (the busy board), spec 0119 (P11-D6,
 the beat and the silence check), Phase 9 W-25 and spec 0095 (the waiting player's plate glow).
 

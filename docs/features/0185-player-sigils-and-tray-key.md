@@ -8,7 +8,7 @@ approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 6, 
 can't change stays on the plate) and 11 (safety); the research is
 `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (finding G7-09, item 10 of its summary).
 Step (d) of the table in `docs/features/0178-sigils-on-cards.md`.
-**Built:** on branch `p12-players` (from main ac41e541); not pushed, not released.
+**Built:** on branch `p12-players` (from main ac41e541); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0086 (the crown and the initiative on the face picture, the tray's list), 0125
 (prevent on a player), 0170 (the pop-out layer), 0178 (sigils, their note).
 

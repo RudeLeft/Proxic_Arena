@@ -1,7 +1,7 @@
 # 0206 — Must-target and choose-a-source follow the rules
 
 **Status:** **Approved by the owner 2026-12-14** (by prompt, "Rules & choices (2)": two plain
-fixes, no new look). **Built (on main), not released.**
+fixes, no new look). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.102.0.)*
 **Follows:** Phase 12 Gate 9 defects B4-D4 (`local/notes/phase-12/gate-9/defects-batch4.md`) and
 G9-B2-D02 (`local/notes/phase-12/gate-9/defects-batch2.md`), researched in
 `local/notes/phase-12/gate-9/fix-research-rules.md` §8 (B4-D4) and §5 (G9-B2-D02).

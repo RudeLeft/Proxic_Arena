@@ -1,7 +1,7 @@
 # 0199 — Specialize no longer ends the game
 
 **Status:** **Approved by the owner 2026-12-14** (the fix proposed in the Gate 9 research; worker
-only, no new look, released on its own). **Built (on main), not released.**
+only, no new look, released on its own). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** Phase 12 Gate 9, batch 1's defect B1-D1 (`local/notes/phase-12/gate-9/defects-batch1.md`),
 researched in `local/notes/phase-12/gate-9/specialize-research.md`; Phase 8's question record
 (`forge-worker/src/test/resources/forge-questions.tsv`).

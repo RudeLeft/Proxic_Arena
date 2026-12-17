@@ -778,6 +778,22 @@ public final class PlainWords {
         return before + " specialized into " + now + ".";
     }
 
+    private static final Pattern PICKED_VALUE = Pattern.compile("^(.+?) picked (.+)$");
+
+    /**
+     * Spec 0224 (Phase 12 Decision 29's word list, AGENTS UI-011) -- Forge's
+     * own sentence for a choice it tells the players ("Alice picked Goblin",
+     * its MessageUtil's lblPlayerPickedChosen, for a creature type chosen
+     * and the like) with our verb: "Alice chose Goblin". Anything else as it is.
+     */
+    static String chose(String forgeWords) {
+        if (forgeWords == null) {
+            return null;
+        }
+        Matcher m = PICKED_VALUE.matcher(forgeWords);
+        return m.matches() ? m.group(1) + " chose " + m.group(2) : forgeWords;
+    }
+
     /** Spec 0207 (Decision 76) -- "Bushi Tenderfoot flipped into Kenzo the Hardhearted." */
     static String flippedInto(String before, String now) {
         return before + " flipped into " + now + ".";
@@ -797,8 +813,9 @@ public final class PlainWords {
      * cards", "A face-down card left Alice's battlefield for their
      * graveyard", "Ancestral Vision is suspended in Alice's exile with four
      * time counters", "Goblin Ringleader revealed cards from your library",
-     * "Alice picked cards from Bob's library"; anything else: Forge's words
-     * (and where), tidied.
+     * "Alice chose cards from Bob's library" (Forge's "picked": spec 0224, the
+     * word list's "Choose", Decision 29); anything else: Forge's words (and
+     * where), tidied.
      */
     static String revealTitle(String message, boolean addSuffix, String whose, String zone) {
         String where = whose + " " + zone;
@@ -816,7 +833,7 @@ public final class PlainWords {
         }
         Matcher picked = PICKED.matcher(full);
         if (picked.matches()) {
-            return picked.group(1).trim() + " picked cards from " + picked.group(2).trim();
+            return picked.group(1).trim() + " chose cards from " + picked.group(2).trim();
         }
         Matcher leaves = LEAVES.matcher(full);
         if (leaves.matches()) {

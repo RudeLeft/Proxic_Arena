@@ -50,9 +50,11 @@
     },
     {
       "id": "card-marks",
-      "meets": "yes",
-      "checked": "2026-12-14",
+      "meets": "not yet",
+      "checked": "2026-12-17",
       "tests": [
+        "ci/check-sigils.mjs",
+        "frontend/e2e/match-card-words.spec.ts",
         "frontend/e2e/match-choosing.spec.ts",
         "frontend/e2e/match-clicks-0177.spec.ts",
         "frontend/e2e/match-given.spec.ts",
@@ -64,17 +66,22 @@
         "frontend/src/battlefield/fixes0070.test.tsx",
         "frontend/src/battlefield/fixes0071.test.tsx",
         "frontend/src/battlefield/fixes0076.test.tsx",
+        "frontend/src/battlefield/fixes0087.test.tsx",
+        "frontend/src/battlefield/fixes0087screen.test.tsx",
         "frontend/src/battlefield/fixes0090.test.tsx",
         "frontend/src/battlefield/fixes0125.test.tsx",
         "frontend/src/battlefield/fixes0175screen.test.tsx",
         "frontend/src/battlefield/fixes0178.test.tsx",
         "frontend/src/battlefield/fixes0182.test.tsx",
+        "frontend/src/battlefield/fixes0211.test.tsx",
+        "frontend/src/battlefield/fixes0216.test.tsx",
+        "frontend/src/battlefield/fixes0220.test.tsx",
         "frontend/src/battlefield/look.test.ts"
       ],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
       "decisions": "Decisions 36, 38, 50",
       "spec": "specs 0175, 0177, 0182",
-      "note": "16 of 16 entries meet their standard."
+      "note": "17 of 18 entries meet their standard. Not yet: the pile fan's marks (marks-pile-fan), an owner question."
     },
     {
       "id": "arrows",
@@ -98,7 +105,7 @@
     {
       "id": "windows",
       "meets": "yes",
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/e2e/match-clicks.spec.ts",
         "frontend/e2e/match-closeup.spec.ts",
@@ -118,15 +125,20 @@
         "frontend/src/battlefield/fixes0189screen.test.tsx",
         "frontend/src/battlefield/fixes0191.test.tsx",
         "frontend/src/battlefield/fixes0193.test.tsx",
+        "frontend/src/battlefield/fixes0213.test.tsx",
+        "frontend/src/battlefield/fixes0218.test.tsx",
+        "frontend/src/battlefield/fixes0220.test.tsx",
+        "frontend/src/battlefield/fixes0222screen.test.tsx",
         "frontend/src/battlefield/layers.test.tsx",
         "frontend/src/battlefield/pointing.test.ts",
+        "frontend/src/battlefield/sideboard0215.test.tsx",
         "frontend/src/battlefield/wording0113a.test.tsx",
         "frontend/src/battlefield/wording0113b.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "specs 0172, 0173, 0176, 0189, 0191",
-      "note": "18 of 18 entries meet their standard."
+      "note": "21 of 21 entries meet their standard."
     },
     {
       "id": "stack",
@@ -151,10 +163,12 @@
     {
       "id": "player-plate",
       "meets": "yes",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/e2e/match-player-sigils.spec.ts",
         "frontend/src/battlefield/SeeingWhatHappened.test.ts",
+        "frontend/src/battlefield/StatusTray.test.tsx",
+        "frontend/src/battlefield/companion0215.test.ts",
         "frontend/src/battlefield/fixes0077.test.tsx",
         "frontend/src/battlefield/fixes0086.test.tsx",
         "frontend/src/battlefield/fixes0089screen.test.tsx",
@@ -162,13 +176,17 @@
         "frontend/src/battlefield/fixes0175screen.test.tsx",
         "frontend/src/battlefield/fixes0185.test.tsx",
         "frontend/src/battlefield/fixes0189screen.test.tsx",
+        "frontend/src/battlefield/fixes0213.test.tsx",
         "frontend/src/battlefield/fixes0216.test.tsx",
-        "frontend/src/battlefield/look.test.ts"
+        "frontend/src/battlefield/fixes0220.test.tsx",
+        "frontend/src/battlefield/fixes0222.test.tsx",
+        "frontend/src/battlefield/look.test.ts",
+        "frontend/src/battlefield/sideboard0215.test.tsx"
       ],
       "standard": "Standard 4 item 2; Standard 6 item 7",
       "decisions": "Decisions 50, 60",
       "spec": "specs 0185, 0189",
-      "note": "8 of 8 entries meet their standard."
+      "note": "11 of 11 entries meet their standard."
     },
     {
       "id": "buttons",
@@ -2362,6 +2380,20 @@
       "spec": "specs 0175, 0177, 0182"
     },
     {
+      "id": "marks-pile-fan",
+      "family": "card-marks",
+      "meets": "not yet",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/fixes0087.test.tsx",
+        "frontend/src/battlefield/fixes0087screen.test.tsx"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 items 1-3",
+      "decisions": "Decisions 26, 49-51, 65",
+      "spec": "spec 0087",
+      "note": "Spec 0224 (second analysis, finding 9): the foretold, plotted and ability squares are still spec 0087's gold-rimmed squares, and the suspend badge a round teal one; they never moved to the sigil tile (Decision 65), and gold means \"you can click or choose it\" (Decision 26). Which look they take is the owner's question."
+    },
+    {
       "id": "attack-blade",
       "family": "arrows",
       "meets": "yes",
@@ -2662,6 +2694,31 @@
       "spec": "spec 0189"
     },
     {
+      "id": "win-looking",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/fixes0222screen.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 2-3",
+      "decisions": "Decisions 24, 29, 36-37, 95",
+      "spec": "spec 0222"
+    },
+    {
+      "id": "win-companion",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/sideboard0215.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 3; Standard 4 item 3",
+      "decisions": "Decision 90",
+      "spec": "spec 0215",
+      "note": "Its title is a statement (\"Lurrus of the Dream-Den can be your companion\"), where Decision 95 S6 makes titles questions or commands: an owner question (second analysis, finding 11)."
+    },
+    {
       "id": "stack-card",
       "family": "stack",
       "meets": "yes",
@@ -2845,6 +2902,43 @@
       "standard": "Standard 4 item 2; Standard 6 item 7",
       "decisions": "Decisions 26, 50, 60, 64, 91",
       "spec": "specs 0185, 0189, 0216"
+    },
+    {
+      "id": "plate-sideboard",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/sideboard0215.test.tsx"
+      ],
+      "standard": "Standard 6 item 7",
+      "decisions": "Decision 90",
+      "spec": "spec 0215"
+    },
+    {
+      "id": "plate-companion",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/companion0215.test.ts"
+      ],
+      "standard": "Standard 2 item 4; Standard 6 item 7",
+      "decisions": "Decisions 26, 90",
+      "spec": "spec 0215"
+    },
+    {
+      "id": "plate-mana-button",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/fixes0222.test.tsx",
+        "frontend/src/battlefield/StatusTray.test.tsx"
+      ],
+      "standard": "Standard 2 items 3, 7; Standard 6 item 7",
+      "decisions": "Decision 95",
+      "spec": "spec 0222"
     },
     {
       "id": "act-pass",

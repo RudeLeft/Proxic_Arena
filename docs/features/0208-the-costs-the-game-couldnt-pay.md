@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-15** (Phase 12 Decision 81, "make all 17 work + A",
 Canvas 32 v2 section C; and Decision 79, "Prove it, then decide", for RD-001). Worker, server test
-switch and one line of the page; no new look, no engine patch. **Built (on main), not released.**
+switch and one line of the page; no new look, no engine patch. **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.103.0.)*
 **Follows:** spec 0199 (Specialize, the same kind of fix), the Gate 9 research
 `local/notes/phase-12/gate-9/specialize-research.md` (§2's table of cost forms, §6 option A) and
 `local/notes/phase-12/gate-9/item2-research.md` (decision 3).

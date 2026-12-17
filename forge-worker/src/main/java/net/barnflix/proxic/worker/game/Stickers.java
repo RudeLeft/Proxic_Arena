@@ -233,7 +233,9 @@ final class Stickers {
         };
         String cost = !free && s.getTickets() > 0
                 ? ", " + s.getTickets() + " " + (s.getTickets() == 1 ? "ticket" : "tickets") : "";
-        return what + " (" + kindWords(s.getKind()) + ")" + cost + " · " + s.getSheet().getName();
+        // Spec 0224 -- the sheet after a comma: a middle dot is only WHO · CARD
+        // (Decision 29), and "List choices" shows this label whole.
+        return what + " (" + kindWords(s.getKind()) + ")" + cost + ", from " + s.getSheet().getName();
     }
 
     /**

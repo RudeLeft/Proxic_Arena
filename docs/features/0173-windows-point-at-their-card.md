@@ -10,7 +10,7 @@ Standard 4 (items 1, 5 and 7, in part); the research is `docs/phase-12/standards
 Decision wins: the proposal's "short gold tether" for a crowded table became the notch on any edge
 with one fixed gap (Decision 35, Canvas 10 v3 "a"), and the dashed line is only for the far spot.
 **Built:** on branch `p12-clicks` (from main at 1.95.0 plus the Gate 6 papers); not pushed, not
-released.
+released. *(2026-12-17, a documentation check: released in 1.96.0.)*
 **Follows:** specs 0042 and 0068 (the window by the casting card), 0057 item 6 (a window by the card
 asking; replaced here), 0110 (the casting card at the stack's next slot), 0163/0164 (the front
 line's right-end column), Phase 9 W-16 (the action pop-up; its place replaced here), spec 0002 and
@@ -147,7 +147,7 @@ opening hand and the old question bar do not point and are unchanged.
 
 ## As built
 
-Built on `p12-clicks` 2026-12-10 (not pushed, not released).
+Built on `p12-clicks` 2026-12-10 (not pushed, not released). *(2026-12-17, a documentation check: released in 1.96.0.)*
 
 - **One rule** -- `frontend/src/battlefield/pointing.ts`: `placeWindow` (steps 1-4 and the middle
   spot), `windowAsk` (keep lists and step-3 lists), `subjectOf` (resolving entry, `about.card` in the

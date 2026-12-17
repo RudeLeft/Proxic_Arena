@@ -6,7 +6,7 @@ sheet (`local/notes/phase-12/canvases/sigil-catalog.html`, approved with spec 01
 "Chosen colour, type or name", and the Gate 7 proposal (`docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`,
 B5 and D2 group 5) lists "chosen colour/type/name" together. Spec 0186 built the colour and the type;
 this spec adds the name. Found open by the Gate 9 audit (Decision 66, all behaviour groups checked).
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.100.0.)*
 **Follows:** spec 0186 (card states from the game: the chosen sigil), 0187 (the close-up and its
 "Sigils on this card"), 0193 (the sigil tiles).
 

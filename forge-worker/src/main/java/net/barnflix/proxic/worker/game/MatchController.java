@@ -7832,7 +7832,8 @@ public final class MatchController extends GeneratedControllerBase {
         if (ours != null) {
             return new ActionReports.Value(who, ours, null, null);
         }
-        String words = PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim());
+        // Spec 0224 -- Forge's "Alice picked Goblin" says our verb, "chose".
+        String words = PlainWords.chose(PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim()));
         if (words.isEmpty() || words.contains(" effect's value for ")) {
             words = name + " chose " + PlainWords.tidy(said.split("\\R", 2)[0]);
         } else {

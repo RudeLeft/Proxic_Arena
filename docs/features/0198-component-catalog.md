@@ -2,7 +2,7 @@
 
 **Status:** **Approved with Phase 12 Decisions 66 and 68** (owner, by prompt), design Canvas 22
 (`local/notes/phase-12/canvases/canvas-22-catalog.html`, link in `docs/phase-12/CANVAS_INDEX.md`).
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** every Phase 12 standard (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`); the page draws
 what specs 0170-0197 built.
 

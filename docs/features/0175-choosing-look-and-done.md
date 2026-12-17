@@ -6,7 +6,7 @@
 `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 4 (items 2 and 3, and item 6 in part); the
 research is `docs/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`. Where a Decision differs from the
 proposal, the Decision wins.
-**Built:** on branch `p12-choose` (from main 3b0566d4); not pushed, not released.
+**Built:** on branch `p12-choose` (from main 3b0566d4); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0173 (step 1: windows point at their card, the ring for the waiting player),
 spec 0070 (picked to pay: the sign on the card, the take-back), Phase 9 Amendment 17 (chosen
 targets), 0113 (the target window's words), 0170-0172 (Standards 1-3, which still bind).

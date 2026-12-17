@@ -1,7 +1,7 @@
 # 0195 — The test-only battlefield deal
 
 **Status:** Approved by the owner 2026-12-13 (by prompt, "Yes, test-only"), Phase 12 Decision 67.
-**Built (on main), not released.** Test-only: nothing a player sees or does changes, so no canvas.
+**Built (on main), not released.** Test-only: nothing a player sees or does changes, so no canvas. *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** spec 0098 (exact test games: the Lab's deal and the server's test switch), Phase 12
 Decision 66 (Gate 9 checks all 389 behaviour groups). Plan:
 `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`, Batch 0.

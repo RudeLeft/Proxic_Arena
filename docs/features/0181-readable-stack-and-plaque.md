@@ -10,7 +10,7 @@ target look), Decisions 45-48 (`docs/phase-12/PHASE_12_DECISIONS.md`):
 The approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5, items 5 and 6.
 The research is `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` sections B1, B2, E3, E4
 and G1 row 3.
-**Built:** on branch `p12-stackread` (from main at 2fc13a06); not pushed, not released.
+**Built:** on branch `p12-stackread` (from main at 2fc13a06); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0028 (the cascade), 0066 (the stud, the caption's place), 0069 and 0100 (the
 beams), 0043 (×N), 0086 Amendment 3 (the line tells only landed items), 0113 (W1-100 wording),
 0174 and 0179 (steps 1 and 2: all kept).

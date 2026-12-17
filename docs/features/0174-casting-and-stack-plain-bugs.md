@@ -9,7 +9,7 @@ approved Standard 5 "built in steps (the plain bugs first, ...)". The approved s
 `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5, item 10 ("Plain bugs fixed regardless");
 the research is `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` section E0 (with A2, A3
 and C 7). Each bug has one fix (the proposal's Decision 4).
-**Built:** on branch `p12-stack-bugs` (from main at 1.96.0); not pushed, not released.
+**Built:** on branch `p12-stack-bugs` (from main at 1.96.0); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** specs 0068 (the big card by the stack; its see-through, narrowed here), 0091 and 0105
 (the flight to the stack), 0110 (the casting card at the stack's next slot; its two open findings
 closed here), 0044 (an optional cost floats its hand card as the casting card), 0173 (windows point

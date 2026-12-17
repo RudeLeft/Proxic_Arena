@@ -1,7 +1,7 @@
 # 0213 — Six more things shown: must block, perpetual, a changed text, speed, land plays and hand size, a skipped step
 
 **Status:** **Approved by the owner 2026-12-16 (by prompt, Canvas 36 Q4 and Q5: "All six, as
-drawn"; Phase 12 Decision 87).** **Built (on main), not released.**
+drawn"; Phase 12 Decision 87).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.105.0.)*
 **Follows:** the Gate 9 open-groups round (`local/notes/phase-12/gate-9/open-groups-round.md`),
 asked on Canvas 36 (`local/notes/phase-12/canvases/canvas-36-open-groups/`); Standard 6 and its
 sigils (specs 0178, 0186, 0193; Decisions 49-52 and 65), the six statuses (specs 0196 and 0197,

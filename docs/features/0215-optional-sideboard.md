@@ -1,7 +1,7 @@
 # 0215 — The optional sideboard
 
 **Status:** **Approved by the owner 2026-12-16 (by prompt, Canvas 37: R1-R6, S1 A, S2 B, S3 A,
-S4 B and "Leave them out"; Phase 12 Decision 90).** **Built (on main), not released.**
+S4 B and "Leave them out"; Phase 12 Decision 90).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.106.0.)*
 **Follows:** spec 0214 (Decision 88: a wish that finds nothing says so; the optional sideboard
 put on the ROADMAP), Decision 89 (the sideboard brought into Phase 12, canvas first).
 **Supersedes:** the owner's 2026-10-15 "Sideboards are not allowed": AGENTS FMT-002 and

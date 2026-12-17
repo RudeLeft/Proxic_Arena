@@ -178,8 +178,18 @@ class Words0113Test {
                         "exile"));
         assertEquals("Goblin Ringleader revealed cards from your library",
                 PlainWords.revealTitle("Goblin Ringleader - Revealing cards from ", true, "your", "library"));
-        assertEquals("Alice picked cards from Bob's library",
+        // Spec 0224 -- our verb, "chose" (Decision 29: never "pick").
+        assertEquals("Alice chose cards from Bob's library",
                 PlainWords.revealTitle("Alice picked card(s) from ", true, "Bob's", "library"));
+    }
+
+    /** Spec 0224 -- Forge's "Alice picked Goblin" (a type chosen) is told with "chose". */
+    @Test
+    void forgesPickedIsChose() {
+        assertEquals("Alice chose Goblin", PlainWords.chose("Alice picked Goblin"));
+        assertEquals("You chose Elf Warrior", PlainWords.chose("You picked Elf Warrior"));
+        assertEquals("Alice flipped a coin", PlainWords.chose("Alice flipped a coin"));
+        assertNull(PlainWords.chose(null));
     }
 
     @Test

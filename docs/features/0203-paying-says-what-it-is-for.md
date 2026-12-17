@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** as Phase 12 **Decision 72** (attack and block taxes,
 Canvas 25 v2 "A: under the Bears") and **Decision 73, first bullet** (paying for an opponent's
-"unless you pay", Canvas 27 v1 section A). **Built (on main), not released.**
+"unless you pay", Canvas 27 v1 section A). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
 **Follows:** Phase 12 Gate 9 defects **B4-D3** (Propaganda's tax read "Pay {2} for Grizzly Bears's
 ability", `local/notes/phase-12/gate-9/fix-research-screen.md` item 2) and **G9-B2-D06** (paying for
 Make Disappear read "Cancel Make Disappear -- it goes back to your hand",

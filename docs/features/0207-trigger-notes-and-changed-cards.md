@@ -1,7 +1,7 @@
 # 0207 — Trigger notes gone, and a card that changed in place is reported
 
 **Status:** **Approved by the owner 2026-12-15** (by prompt; Phase 12 Decisions 74, 75 (Arena
-half) and 76, `docs/phase-12/PHASE_12_DECISIONS.md`). **Built (on main), not released.**
+half) and 76, `docs/phase-12/PHASE_12_DECISIONS.md`). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.103.0.)*
 **Follows:** Phase 12 Gate 9 item 2, researched in `local/notes/phase-12/gate-9/item2-research.md`;
 Canvas 30 (`local/notes/phase-12/canvases/canvas-30-trigger-cause-words/`, option A) and Canvas 31
 (`canvas-31-specialize-face/`: c31-pic A, c31-window A, c31-sigil B = no sigil).

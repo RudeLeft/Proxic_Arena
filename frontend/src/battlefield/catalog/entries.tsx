@@ -41,12 +41,15 @@ import { AimPointer } from "../AimPointer";
 import {
   ChoiceWindow,
   ListTray,
+  LookingWindow,
   NameWindow,
   NumberWindow,
   PassButton,
   TableQuestionWindow,
 } from "../QuestionWindows";
 import { DiceWindow, ModesWindow } from "../DiceWindows";
+import { HiddenZoneTray } from "../CardTrays";
+import type { FanCard } from "../pileFan";
 import { StickerNameWindow, StickerWindow } from "../StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
 import { Bubble, PeekButton } from "../GameWindow";
@@ -65,6 +68,7 @@ import { CloseMark } from "../CloseMark";
 import {
   ATTACK_ALL_WORDS,
   CAST_PLACE,
+  companionSides,
   Coin,
   DiscardAct,
   Inspect,
@@ -968,7 +972,70 @@ const MARKS: EntryDef[] = [
     example: "tapped",
     draw: () => oneCard({ tapped: true }),
   },
+  {
+    id: "marks-pile-fan",
+    name: "Cards in the pile fan, and their marks",
+    what: "Spec 0087: a card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, the gold-rimmed square (foretold an eye, plotted a clock-hand, an ability from there a bolt) or a suspended card's round time badge.",
+    file: "battlefield/FanCards.tsx",
+    component: "<FanCardView> (Board fans)",
+    example: "Think Twice (flashback), a foretold, a plotted, an unearth and a suspended card",
+    draw: (ctx) => <FanTable seat={ctx.viewer} />,
+  },
 ];
+
+/** Spec 0087 -- one fan card, made up from a snapshot card (pileFan.ts fanCards' fields). */
+function fanCard(
+  id: string,
+  name: string,
+  seat: number,
+  over: Partial<FanCard> & { zone: FanCard["zone"] },
+): FanCard {
+  const card = snapCard(id, name);
+  return {
+    id,
+    side: seat === 1 ? "viewer" : "opponent",
+    how: "cast",
+    mine: seat === 1,
+    name,
+    kind: card.kind,
+    types: card.types,
+    power: card.power,
+    toughness: card.toughness,
+    manaCost: card.manaCost,
+    art: card.art,
+    crop: null,
+    faceDown: false,
+    known: true,
+    time: null,
+    square: null,
+    at: 0,
+    ...over,
+  };
+}
+
+/** Spec 0087 -- the viewer's fan: every kind of card it stands, each with its marks. */
+function FanTable({ seat }: { seat: number }) {
+  // The seat switch: the same fan as the other player's, beside their plate.
+  const side = seat === 1 ? 1 : 2;
+  const fans: FanCard[] = [
+    fanCard("card:301", "Think Twice", side, { zone: "graveyard", at: 1 }),
+    fanCard("card:302", "Saw It Coming", side, { zone: "exile", square: "foretold", at: 2 }),
+    fanCard("card:303", "Fell the Profane", side, { zone: "exile", square: "plotted", at: 3 }),
+    fanCard("card:304", "Dregscape Zombie", side, { zone: "graveyard", how: "ability", at: 4 }),
+    fanCard("card:305", "Ancestral Vision", side, {
+      zone: "exile",
+      how: "suspended",
+      mine: false,
+      time: 3,
+      at: 5,
+    }),
+  ];
+  return (
+    <NoLobby>
+      <BoardStage focus=".bf-fan-card" height={360} battlefield={lands()} fans={fans} />
+    </NoLobby>
+  );
+}
 
 // --------------------------------------------------------- 5. arrows and pointers
 
@@ -1949,6 +2016,85 @@ const WINDOWS: EntryDef[] = [
       </ScreenStage>
     ),
   },
+  {
+    id: "win-looking",
+    name: "Cards you are looking at",
+    what: "Spec 0222 (F-WIN-05): cards a question shows with no tray of their own, in the standard tray -- a card you can choose glows and a click chooses it, one only shown stays at full strength -- the question's other answers as buttons below.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<LookingWindow>",
+    example:
+      "look at four cards, choose two: three can be chosen, the Forest already chosen (its gem)",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-tray"
+        win={(a, ctx) => (
+          <LookingWindow
+            {...common(
+              decision({
+                kind: "chooseSingleEntityForEffect",
+                about: { name: "Gonti, Lord of Luxury", kind: "trigger" },
+                prompt: "Choose two cards to exile face down.",
+                looking: [
+                  snapCard("card:401", "Lightning Bolt"),
+                  snapCard("card:402", "Grizzly Bears"),
+                  snapCard("card:403", "Counterspell"),
+                  snapCard("card:404", "Forest", { kind: "land", types: "Basic Land - Forest" }),
+                ],
+                options: [
+                  option("look:1", { objectId: "card:401", label: "Lightning Bolt" }),
+                  option("look:2", { objectId: "card:402", label: "Grizzly Bears" }),
+                  option("look:3", { objectId: "card:403", label: "Counterspell" }),
+                ],
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose two cards to exile",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-companion",
+    name: "Your companion, before the opening hands",
+    what: 'Spec 0215 (Decision 90, S2 B): a deck that meets a companion\'s condition is offered it before the opening hands, in the choosing tray -- "Use Lurrus of the Dream-Den" or "Not this game" -- with the rule in plain words.',
+    file: "battlefield/CardTrays.tsx",
+    component: "<HiddenZoneTray> (companion)",
+    example: "Lurrus of the Dream-Den",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-tray"
+        win={(_, ctx) => (
+          <HiddenZoneTray
+            decision={decision({
+              kind: "chooseSingleEntityForEffect",
+              arrange: { zone: "sideboard", companion: true },
+              looking: [
+                snapCard("card:61", "Lurrus of the Dream-Den", {
+                  kind: "creature",
+                  types: "Legendary Creature - Cat Nightmare",
+                  manaCost: "{1}{W/B}{W/B}",
+                  power: 3,
+                  toughness: 2,
+                }),
+              ],
+              options: [option("pick:card:61", { objectId: "card:61" })],
+            })}
+            board={TABLE}
+            geometry={ctx.g}
+            busy={false}
+            artUrl={asIs}
+            onAnswer={() => {}}
+            onPlan={() => {}}
+          />
+        )}
+      />
+    ),
+  },
 ];
 
 // ------------------------------------------------------------------ 7. stack
@@ -2120,15 +2266,22 @@ function PlateTable({
   them = {},
   combat = null,
   battlefield = [],
+  extra = {},
 }: {
   focus: string;
   me?: Partial<SnapshotPlayer>;
   them?: Partial<SnapshotPlayer>;
   combat?: CombatView | null;
   battlefield?: BoardCard[];
+  /** Spec 0224 -- more of the board the plate reads (a companion, your sideboard). */
+  extra?: Partial<Snapshot>;
 }) {
   const ctx = useCtx();
-  const board = snapshot({ seat: ctx.viewer, players: [player(1, me), player(2, them)] });
+  const board = snapshot({
+    seat: ctx.viewer,
+    players: [player(1, me), player(2, them)],
+    ...extra,
+  });
   return (
     <NoLobby>
       <BoardStage
@@ -2136,6 +2289,7 @@ function PlateTable({
         height={420}
         battlefield={[...lands(), ...battlefield]}
         combat={combat}
+        companions={companionSides(board)}
         rail={<RailOf board={board} />}
       />
     </NoLobby>
@@ -2371,6 +2525,53 @@ const PLATE: EntryDef[] = [
         draw: () => <PlateTable focus=".gs-seat-viewer .gs-zones" me={{ libraryCount: 0 }} />,
       },
     ],
+  },
+  {
+    id: "plate-sideboard",
+    name: "Your Sideboard tile",
+    what: "Spec 0215 (Decision 90, S3 A): your own sideboard's count, a tile beside your Library, Graveyard and Exile, on your plate only (the other player never sees it); a click opens it to look.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (SeatBlock, gs-zone-sideboard)",
+    example: "a sideboard of three",
+    draw: () => (
+      <PlateTable
+        focus=".gs-seat-viewer .gs-zones"
+        extra={{
+          sideboard: [
+            snapCard("card:71", "Lava Axe"),
+            snapCard("card:72", "Flame Slash"),
+            snapCard("card:73", "Lurrus of the Dream-Den"),
+          ],
+        }}
+      />
+    ),
+  },
+  {
+    id: "plate-companion",
+    name: "A companion waiting beside its plate",
+    what: 'Spec 0215 (Decision 90, S2 B): a chosen companion waits face up beside its owner\'s plate, seen by both players; on your own, "Pay {3}" under it, and it glows gold while you can pay to put it into your hand.',
+    file: "battlefield/GameScreen.tsx",
+    component: "<CompanionCard> (SeatBlock)",
+    example: "Lurrus of the Dream-Den, yours",
+    draw: () => (
+      <PlateTable
+        focus=".gs-companion"
+        extra={{
+          companions: [
+            snapCard("card:61", "Lurrus of the Dream-Den", { kind: "creature", owner: 1 }),
+          ],
+        }}
+      />
+    ),
+  },
+  {
+    id: "plate-mana-button",
+    name: "Floating mana in the status tray",
+    what: "Spec 0222 (F-SCR-07): mana left in a player's pool, each colour a button in the plate's status tray with its symbol and count; a click opens the status list.",
+    file: "battlefield/StatusTray.tsx",
+    component: "<StatusTray> (gs-mana-button)",
+    example: "two red and one green floating",
+    draw: () => <PlateTable focus=".gs-mana-button" me={{ manaPool: { R: 2, G: 1 } }} />,
   },
 ];
 

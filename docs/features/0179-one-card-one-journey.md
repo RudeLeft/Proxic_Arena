@@ -7,7 +7,7 @@ place"), Decision 47 (E1 A+, "the glide with the answer case") and Decision 48 (
 "built in steps (the plain bugs first, then the glide and no fades, ...)"). The approved standard is
 `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5, items 2, 3, 4 and 8. The research is
 `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` sections E1, E2 and E6.
-**Built:** on branch `p12-glide` (from main at 8558dd7e); not pushed, not released.
+**Built:** on branch `p12-glide` (from main at 8558dd7e); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0174 (step 1, the five plain bugs: all kept), 0068 (the big card by the stack),
 0091 and 0105 (the flight to the stack), 0110 (the casting card at the stack's next slot), 0044 (the
 other player's card back and its turn), 0028 and 0100 (pointing at a stack strip), W-20 / 0066 item 5

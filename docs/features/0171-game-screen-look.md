@@ -8,7 +8,7 @@
 `docs/phase-12/inventory/look.md`. Part of Phase 12 (Battlefield Standardization; Decision 13:
 standard by standard).
 **Built:** 2026-12-10, on branch `p12-look` (from main 7da2dea2, after spec 0170); not pushed, not
-released.
+released. *(2026-12-17, a documentation check: released in 1.94.0.)*
 **Follows:** spec 0170 (the layer list, whose `ci/check-layers.mjs` this check copies), 0168 (the
 picture sizes, UI-008, kept), 0069 and 0070 (the arrows' looks), 0100 item 7 (their aim's own
 colour, now magenta), 0078 (the size numbers), 0090 and 0095 (the soft glows), 0132 (the pages'

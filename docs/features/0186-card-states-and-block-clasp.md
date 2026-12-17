@@ -1,7 +1,7 @@
 # 0186 — Card states from the game, and the blue block clasp
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7, Decisions 49-52
-(Standard 6 step (e) of spec 0178). **Built (on main), not released.**
+(Standard 6 step (e) of spec 0178). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0178 (sigils on cards: the pictures, the column, the notes), spec 0109 (a
 borrowed card crosses to its controller's side), spec 0069 (the shield-and-steel block marks it
 replaces), Phase 10 A-12 (a blocker stands in line with its attacker).

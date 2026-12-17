@@ -8,7 +8,7 @@ approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 1; 
 came from is `docs/phase-12/standards/GATE_4_LAYERS_PROPOSAL.md` (direction A only). Part of
 Phase 12 (Battlefield Standardization; Decision 13: standard by standard).
 **Built:** 2026-12-09, on branch `p12-layers` (from main fbf13069, after spec 0169); not pushed,
-not released.
+not released. *(2026-12-17, a documentation check: released in 1.93.0.)*
 **Follows:** the Gate 2 inventory `docs/phase-12/inventory/layers-and-input.md` (findings
 F-LAY-01 to F-LAY-15, arrow cases AC-01 to AC-08), the real-screen check
 `docs/phase-12/inventory/on-screen.md` (F-SCR-01, F-SCR-02), `docs/architecture/BATTLEFIELD_RENDERING.md`

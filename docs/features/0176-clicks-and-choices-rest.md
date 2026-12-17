@@ -6,7 +6,7 @@
 standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 4; the research is
 `docs/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`. Where a Decision differs from the proposal,
 the Decision wins.
-**Built:** on branch `p12-clicks2` (from main 43fd425b); not pushed, not released.
+**Built:** on branch `p12-clicks2` (from main 43fd425b); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0175 (step 2: the gem, "1 of 2", Done at the count, one "no"), whose "Later
 steps" list this spec takes up; spec 0173 (windows point at their card); 0170-0172 (Standards 1-3,
 which still bind; the one-key-one-owner rule of 0170 is extended here, not replaced).

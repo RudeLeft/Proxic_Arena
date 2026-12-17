@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Decision 54 (the owner's
 "Both", `docs/phase-12/PHASE_12_DECISIONS.md`). It finishes the part of spec 0176 that 0176 could
 not build ("Not built", item 2). Two small fixes the owner found in 0180's pictures come with it.
-**Built:** on branch `p12-untap` (from main c4bb1767); not pushed, not released.
+**Built:** on branch `p12-untap` (from main c4bb1767); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0176 (a wrong click says why; Cancel says what comes back), spec 0070 (cards
 picked for a cost wear a sign, and a click takes one back), spec 0062 (each mana flies to the
 symbol it paid).

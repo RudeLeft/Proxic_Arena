@@ -28,8 +28,13 @@
 //     are never read). A JSX attribute that no player reads (className,
 //     data-*, href, key ...), an import, a type, a compared or indexed
 //     string, a case label, a console call or an Error are not player text;
-//   - worker sentence templates: the string literals in the worker's
-//     player-text files (WORKER below), comments left out.
+//   - worker sentence templates: the string literals in every worker file
+//     (workerFiles below, by rule: the whole worker source except the Lab's
+//     test-only Lab*.java; spec 0224, the second analysis found six player-text
+//     files the old list of three never read), comments left out. A string
+//     that is one code word ("picked", "PICK", "picks:done"), an exception's
+//     or a log line's text, or a string only measured (`"Select".length()`)
+//     is not player text.
 //
 // Not counted: test files, the dev-only pages and their made-up cards, the
 // worker's log lines (System.err), and card rules text, which reaches the
@@ -62,14 +67,38 @@ const WORKER_DIR = join(
     "barnflix",
     "proxic",
     "worker",
-    "game",
 );
-/** The worker's files whose strings are player sentences (reports, prompts, refusals). */
-const WORKER = [
-    "ActionReports.java",
-    "CombatChoices.java",
-    "MatchCostDecision.java",
-].map((f) => join(WORKER_DIR, f));
+
+/**
+ * The worker's files read for player sentences, by rule, not by list (spec
+ * 0224): every Java file under the worker's source (reports, prompts,
+ * refusals, labels, the play log and the rest are all built there), the
+ * Lab's test-only files (`Lab*.java`, behind spec 0098's switch, never in a
+ * real game) excepted. A new file is read without being named here.
+ */
+export function workerFiles(dir = WORKER_DIR) {
+    const out = [];
+    for (const name of readdirSync(dir).sort()) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) out.push(...workerFiles(full));
+        else if (isWorkerTextFile(name)) out.push(full);
+    }
+    return out;
+}
+
+/** Spec 0224 -- the rule: a Java source that is not the Lab's test-only tooling. */
+export function isWorkerTextFile(name) {
+    return /\.java$/.test(name) && !/^Lab[A-Z]\w*\.java$/.test(name);
+}
+
+/** Spec 0224 -- a Java string that is one code word: a key, a constant's name or an id. */
+export function javaCodeWord(text) {
+    return (
+        /^[a-z][\w-]*$/.test(text) ||
+        /^[A-Z][A-Z0-9_]*$/.test(text) ||
+        /^[a-z][\w-]*(?::[\w$-]*)+$/.test(text)
+    );
+}
 
 /** The retired words and patterns: [name, pattern, what to write instead]. */
 export const RULES = [
@@ -148,6 +177,25 @@ export const ALLOW = [
         "middle dot",
         /^·$/,
         'reads the worker\'s "Name · words" label apart; never shown',
+    ],
+    // Spec 0224 -- the worker's own files, read since the second analysis.
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ManaPayment.java",
+        "middle dot",
+        /^·$/,
+        'the worker\'s "Name · words" option label (spec 0113 W1-027, PLAYER_WORDS.md): the card and its option, two facts on one button, which the page splits (QuestionWindows optionWords)',
+    ],
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/MatchController.java",
+        "middle dot",
+        /^·$/,
+        'the worker\'s "Name · {cost} · words" option label (spec 0113 W1-027, PLAYER_WORDS.md), which the page splits (QuestionWindows optionWords)',
+    ],
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/WhyNot.java",
+        "select",
+        /^Select target$/,
+        'Forge\'s own target prompt, matched to be read ("Select target creature"), never shown',
     ],
     [
         "frontend/src/battlefield/GameScreen.tsx",
@@ -257,9 +305,11 @@ export function javaStrings(text) {
                 }
             }
             const statement = text.slice(statementStart, i);
-            // A log line, a regular expression or a key is not player text.
+            // A log line, an exception's text, a regular expression, a key or
+            // a string only measured (`"Select".length()`) is not player text.
             if (
-                !/System\.(?:err|out)|Pattern\.compile|\.matches\(|replaceAll\(|replaceFirst\(|\.equals\(|addProperty\(\s*$|\.has\(|\.get\(\s*$|startsWith\(|endsWith\(|contains\(|indexOf\(|split\(|case\s*$/.test(
+                !text.startsWith(".length()", j + 1) &&
+                !/new \w*(?:Exception|Error)\(|System\.(?:err|out)|Pattern\.compile|\.matches\(|replaceAll\(|replaceFirst\(|\.equals\(|addProperty\(\s*$|\.has\(|\.get\(\s*$|startsWith\(|endsWith\(|contains\(|indexOf\(|split\(|case\s*$/.test(
                     statement.slice(-80),
                 )
             ) {
@@ -274,11 +324,13 @@ export function javaStrings(text) {
 }
 
 function workerStrings() {
-    return WORKER.flatMap((file) =>
-        javaStrings(readFileSync(file, "utf8")).map((s) => ({
-            file: relative(root, file).split("\\").join("/"),
-            ...s,
-        })),
+    return workerFiles().flatMap((file) =>
+        javaStrings(readFileSync(file, "utf8"))
+            .filter((s) => !javaCodeWord(s.text))
+            .map((s) => ({
+                file: relative(root, file).split("\\").join("/"),
+                ...s,
+            })),
     );
 }
 
@@ -391,6 +443,55 @@ function selfTest() {
         );
         process.exit(1);
     }
+    // Spec 0224 -- every worker file by rule, the Lab's test-only files left out.
+    const fail = (what) => {
+        process.stderr.write(`self-test: ${what}\n`);
+        process.exit(1);
+    };
+    cases += 1;
+    const read = workerFiles().map((f) => f.split(/[\\/]/).pop());
+    for (const name of [
+        "PlainWords.java",
+        "PlayLog.java",
+        "YesNoWords.java",
+        "Stickers.java",
+        "ReportBook.java",
+        "WhyNot.java",
+        "ActionReports.java",
+        "CombatChoices.java",
+        "MatchCostDecision.java",
+        "MatchController.java",
+        "WorkerMain.java",
+    ]) {
+        if (!read.includes(name)) fail(`the worker file ${name} is not read`);
+    }
+    if (read.some((name) => /^Lab/.test(name))) fail("a Lab test-only file is read");
+    cases += 1;
+    if (!isWorkerTextFile("NewWindowWords.java") || isWorkerTextFile("LabDice.java"))
+        fail("the worker file rule is wrong");
+    cases += 1;
+    for (const word of ["picked", "PICK", "picks:done", "mana:ability:"])
+        if (!javaCodeWord(word)) fail(`"${word}" should be a code word`);
+    for (const said of ["Pick a card", "Select", "Alice picked cards from "])
+        if (javaCodeWord(said)) fail(`"${said}" should be read as words`);
+    cases += 1;
+    const skipped = javaStrings(
+        'failure.set(new UnsupportedOperationException("Forge asked for " + m));\n' +
+            't = "Choose" + t.substring("Select".length());\n' +
+            'return who + " picked cards from " + where;\n' +
+            'return what + " · " + sheet;',
+    ).map((x) => x.text);
+    if (JSON.stringify(skipped) !== JSON.stringify(["Choose", " picked cards from ", " · "]))
+        fail(`java strings read wrong: ${JSON.stringify(skipped)}`);
+    cases += 1;
+    const planted = faults(
+        skipped.slice(1).map((text) => ({
+            file: "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Stickers.java",
+            line: 1,
+            text,
+        })),
+    );
+    if (planted.length !== 2) fail(`a planted worker "picked" and middle dot: ${planted.length} fault(s)`);
     const live = run();
     if (live.length > 0) {
         process.stderr.write(

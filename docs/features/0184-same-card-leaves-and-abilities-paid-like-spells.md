@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7a, Standard 5 step 4
 (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5 items 7 and 9; Decisions 46 E5 A and
 47 E7 b in `docs/phase-12/PHASE_12_DECISIONS.md`; Canvas 11 v2's E5 and E7 drawings).
-**Built:** on branch `p12-leave` (from main 7ea8af93); not pushed, not released.
+**Built:** on branch `p12-leave` (from main 7ea8af93); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0174 (the casting card and the stack's five plain bugs), spec 0179 (one card, one
 journey; no fades), spec 0181 (the readable stack and its plaque), spec 0074 (a countered spell's
 beam and ash), spec 0062 (each mana ball flies to the symbol it paid).
