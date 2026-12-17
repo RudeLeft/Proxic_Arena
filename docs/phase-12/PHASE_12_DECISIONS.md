@@ -1124,3 +1124,12 @@ reproduce; one new leftover (N-1, "The line above says why") joins section 5.
 - Phase 12's remaining work is the Canvas 41 questions (the second analysis's owner choices), building what
   they choose, the 1.108.0 release, the jump-check row, and Gate 9's close.
 - Whether Phase 12 is then accepted and moved to `docs/history/` stays the owner's call when Gate 9 closes.
+
+## Decision 97 — Phase 12 stays open; the jump check moves to the later phase
+
+**Owner, by prompt, 2026-12-17.**
+
+- **Phase 12 stays open** after Gate 9 closes ("Keep it open"): it closes only when the owner's later phase has
+  done the play-through (Gate 10, Decision 96). Its papers stay in `docs/phase-12/` until then.
+- **The jump-check hand check moves to that later phase** ("Move it to the later phase"), beside the play-through.
+  The automatic jump tests keep running on every change (Decision 10).
