@@ -1114,3 +1114,13 @@ reproduce; one new leftover (N-1, "The line above says why") joins section 5.
   painted tiles stay), **then a second analysis to make sure nothing was missed** (owner: "then do another analysis
   to make sure we got everything").
 - **S9 A:** the seven behind-the-scenes problems are fixed in one small spec.
+
+## Decision 96 — Gate 10 is skipped for now
+
+**Owner, in chat, 2026-12-17:** "Gate 10 we will skip for now. I have a phase that deals with that."
+
+- Gate 10 (the owner's play-through and acceptance) is not done inside Phase 12. The owner's own later phase
+  covers the play-through.
+- Phase 12's remaining work is the Canvas 41 questions (the second analysis's owner choices), building what
+  they choose, the 1.108.0 release, the jump-check row, and Gate 9's close.
+- Whether Phase 12 is then accepted and moved to `docs/history/` stays the owner's call when Gate 9 closes.
