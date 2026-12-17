@@ -282,6 +282,18 @@ public final class WorkerMain {
                                 }
                             }
                         }
+                        // Spec 0218 (Phase 12 Decision 92, Q7 A) -- a deck with a
+                        // card that uses stickers is given ten of the game's sticker
+                        // sheets at random, no copies; the engine deals three of them
+                        // as the game begins (CR 123.2a). The Lab's deal may name the
+                        // sheets instead (TEST ONLY, behind --lab-deal as the rest).
+                        java.util.List<String> namedSheets = deal != null && LAB_DEAL
+                                ? deal.stickerSheets : java.util.List.of();
+                        try {
+                            runtime.giveStickerSheets(built.deck, namedSheets, new java.security.SecureRandom());
+                        } catch (IllegalArgumentException e) {
+                            dealRefused = e.getMessage();
+                        }
                         seats.add(new net.barnflix.proxic.worker.game.GameHost.Seat(
                                 name, seatNumber, built.deck, deal));
                         // Spec 0035 — present (whatever its value): this seat

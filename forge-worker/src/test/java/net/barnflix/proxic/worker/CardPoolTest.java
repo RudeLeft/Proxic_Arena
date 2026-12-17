@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -215,9 +216,8 @@ class CardPoolTest {
      * printing that only shows another name (Adeline's Godzilla-style
      * flavour name) plays the same and is not marked.
      *
-     * Spec 0129: forge-2.0.16 marks 25 -- Costume Shop is new -- but Costume
-     * Shop uses stickers, so it is refused and not in the pool: the pool
-     * still lists 24, and Forge's own count is 25.
+     * Spec 0129: forge-2.0.16 marks 25 -- Costume Shop is new. Spec 0218:
+     * Costume Shop uses stickers, which play now, so it is in the pool too.
      */
     @Test
     void cardsWhosePrintingMattersAreMarked() {
@@ -228,7 +228,7 @@ class CardPoolTest {
                 marked.add(card.get("name").getAsString());
             }
         }
-        assertEquals(24, marked.size(), "marked: " + marked);
+        assertEquals(25, marked.size(), "marked: " + marked);
         java.util.Set<String> forgeMarks = new java.util.TreeSet<>();
         for (forge.item.PaperCard card : allPlayableKinds()) {
             if (ForgeRuntime.Resolution.printingMatters(card.getRules())) {
@@ -237,7 +237,7 @@ class CardPoolTest {
         }
         assertEquals(25, forgeMarks.size(), "Forge marks: " + forgeMarks);
         assertTrue(forgeMarks.contains("Costume Shop"), "new at forge-2.0.16");
-        assertNull(BY_NAME.get("Costume Shop"), "Costume Shop uses stickers: not in the pool");
+        assertNotNull(BY_NAME.get("Costume Shop"), "Costume Shop uses stickers, playable since spec 0218");
         assertTrue(marked.contains("Everythingamajig"));
         assertTrue(marked.contains("Balloon Stand"), "an Attraction's lights differ by printing");
         assertFalse(marked.contains("Lightning Bolt"));
@@ -264,14 +264,14 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0129, F-0129-A -- a card that uses stickers is found from Forge's
-     * own card script (its PutSticker abilities, StickerPlaced triggers and
-     * "stickered" tests), refused by the deck check in any printing with its
-     * own status, and left out of the pool the Deck Builder reads. A card
-     * that only has stickers in its name plays; a plain card plays.
+     * Spec 0218, F-0218-A (Phase 12 Decision 92; was spec 0129's refusal) --
+     * a card that uses stickers is found from Forge's own card script (its
+     * PutSticker abilities, StickerPlaced triggers and "stickered" tests),
+     * and is now RESOLVED like any card and in the pool the Deck Builder
+     * reads. A card that only has stickers in its name is not one.
      */
     @Test
-    void cardsThatUseStickersAreRefusedAndLeftOut() {
+    void cardsThatUseStickersPlay() {
         java.util.Set<String> sticker = new java.util.TreeSet<>();
         for (forge.item.PaperCard card : allPlayableKinds()) {
             if (ForgeRuntime.Resolution.usesStickers(card.getRules())) {
@@ -281,12 +281,12 @@ class CardPoolTest {
         assertEquals(45, sticker.size(), "the cards that use stickers at forge-2.0.16: " + sticker);
         for (String name : List.of("_____ Goblin", "Costume Shop", "Aerialephant", "Wee Champion", "Big Winner")) {
             assertTrue(sticker.contains(name), name + " uses stickers");
-            assertNull(BY_NAME.get(name), name + " is not in the pool");
+            assertNotNull(BY_NAME.get(name), name + " is in the pool");
             ForgeRuntime.Resolution answer = runtime.resolve(name, null, null);
-            assertEquals("USES_STICKERS", answer.status, name);
-            assertEquals("Uses stickers, which aren't playable yet.", answer.detail);
+            assertEquals("RESOLVED", answer.status, name);
         }
-        assertEquals("USES_STICKERS", runtime.resolve("_____ Goblin", "ZZZ", "1").status, "in any printing");
+        assertEquals("PRINTING_MISMATCH", runtime.resolve("_____ Goblin", "ZZZ", "1").status,
+                "a wrong printing is only a wrong printing");
         assertFalse(sticker.contains("\"Name Sticker\" Goblin"), "a name, not a sticker: it rolls a die");
         assertEquals("RESOLVED", runtime.resolve("\"Name Sticker\" Goblin", null, null).status);
         assertNotNull(BY_NAME.get("\"Name Sticker\" Goblin"));
@@ -294,23 +294,50 @@ class CardPoolTest {
     }
 
     /**
-     * Spec 0129, F-0129-B -- the deck a match is played with never holds a
-     * card that uses stickers, nor a sticker sheet: buildDeckObject (import's
-     * and the match's one path) leaves both out and says so, and the deck
-     * it builds has no sticker-sheet section -- the only place a player's
-     * sheets come from (RegisteredPlayer#getStickerSheets) -- so Forge's
-     * three sticker questions cannot be asked (UnreachableQuestionsTest).
+     * Spec 0218, F-0218-B (Phase 12 Decision 92, Q7 A; was spec 0129's
+     * F-0129-B) -- a sticker card goes in the deck, a sticker sheet is still
+     * never a deck line, and a deck with a sticker card is given ten of the
+     * game's sheets at random, no copies, in Forge's Stickers section (the
+     * only place a player's sheets come from, RegisteredPlayer
+     * #getStickerSheets), outside the deck's count. A deck with no sticker
+     * card gets none; the Lab's deal may name the exact sheets.
      */
     @Test
-    void aMatchDeckNeverHoldsStickers() {
+    void aStickerDeckIsGivenTenSheets() {
         ForgeRuntime.BuiltDeck built = runtime.buildDeckObject(List.of(
                 new ForgeRuntime.DeckRequest("Mountain", null, null, 58),
                 new ForgeRuntime.DeckRequest("_____ Goblin", null, null, 1),
                 new ForgeRuntime.DeckRequest("Ancestral Hot Dog Minotaur", null, null, 1)), "stickers");
-        assertEquals(List.of("_____ Goblin (USES_STICKERS)", "Ancestral Hot Dog Minotaur (NOT_FOUND)"),
-                built.unresolved);
-        assertFalse(built.deck.has(forge.deck.DeckSection.Stickers), "no sticker sheets in a Proxic deck");
-        assertEquals(58, built.deck.getMain().countAll());
+        assertEquals(List.of("Ancestral Hot Dog Minotaur (NOT_FOUND)"), built.unresolved);
+        assertEquals(59, built.deck.getMain().countAll());
+        assertFalse(built.deck.has(forge.deck.DeckSection.Stickers), "import alone gives no sheets");
+        List<String> given = runtime.giveStickerSheets(built.deck, null, new java.util.Random(7));
+        assertEquals(ForgeRuntime.STICKER_SHEETS, given.size());
+        assertEquals(given.size(), new java.util.HashSet<>(given).size(), "no copies");
+        forge.deck.CardPool sheets = built.deck.get(forge.deck.DeckSection.Stickers);
+        assertEquals(10, sheets.countAll());
+        for (java.util.Map.Entry<forge.item.PaperCard, Integer> sheet : sheets) {
+            assertTrue(sheet.getKey().getRules().getType().isStickers(), sheet.getKey().getName());
+            assertEquals(1, sheet.getValue());
+        }
+        assertEquals(59, built.deck.getMain().countAll(), "sheets are not in the deck's count");
+        List<String> other = runtime.giveStickerSheets(runtime.buildDeckObject(List.of(
+                new ForgeRuntime.DeckRequest("Mountain", null, null, 59),
+                new ForgeRuntime.DeckRequest("_____ Goblin", null, null, 1)), "again").deck,
+                null, new java.util.Random(8));
+        assertNotEquals(given, other, "at random");
+
+        ForgeRuntime.BuiltDeck plain = runtime.buildDeckObject(List.of(
+                new ForgeRuntime.DeckRequest("Mountain", null, null, 60)), "plain");
+        assertEquals(List.of(), runtime.giveStickerSheets(plain.deck, null, new java.util.Random(7)));
+        assertFalse(plain.deck.has(forge.deck.DeckSection.Stickers), "no sticker card, no sheets");
+
+        ForgeRuntime.BuiltDeck lab = runtime.buildDeckObject(List.of(
+                new ForgeRuntime.DeckRequest("Mountain", null, null, 59),
+                new ForgeRuntime.DeckRequest("_____ Goblin", null, null, 1)), "lab");
+        List<String> named = List.of("Ancestral Hot Dog Minotaur", "Spooky Clown Mox", "Weird Angel Flame");
+        assertEquals(named, runtime.giveStickerSheets(lab.deck, named, new java.util.Random(7)));
+        assertEquals(3, lab.deck.get(forge.deck.DeckSection.Stickers).countAll());
     }
 
     /**

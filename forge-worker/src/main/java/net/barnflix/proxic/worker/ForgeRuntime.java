@@ -236,6 +236,66 @@ public final class ForgeRuntime {
         return new BuiltDeck(deck, unresolved);
     }
 
+    /** Spec 0218 (Phase 12 Decision 92, Q7 A) -- how many sheets Arena brings for a sticker deck. */
+    public static final int STICKER_SHEETS = 10;
+
+    /**
+     * Spec 0218 (Phase 12 Decision 92, Q7 A) -- a deck with a card that uses
+     * stickers ({@link Resolution#usesStickers}, in the deck, the sideboard or
+     * a Contraption or Attraction deck) gets {@link #STICKER_SHEETS} of the
+     * game's sticker sheets at random, no copies, in Forge's own Stickers
+     * section; the engine then deals three of them at random as the game
+     * begins (CR 123.2a; RegisteredPlayer#assignStickerSheets, the Player's
+     * StickerSheets zone). Without sheets every sticker card would silently
+     * do nothing (PutStickerEffect skips an empty list), so a sticker deck
+     * never goes without them. A deck with no sticker card gets none. Sheets
+     * are not cards of the deck: not in its count, not in its sideboard.
+     *
+     * <p>[chosen]: TEST ONLY, the Lab's deal ({@code labDeal.stickerSheets},
+     * accepted only from a worker started with --lab-deal): exactly these
+     * sheets, by name, so a scenario knows its three. Returns the names given.
+     */
+    public java.util.List<String> giveStickerSheets(forge.deck.Deck deck, java.util.List<String> chosen,
+            java.util.Random random) {
+        ensureLoaded();
+        boolean uses = false;
+        for (java.util.Map.Entry<forge.deck.DeckSection, forge.deck.CardPool> part : deck) {
+            for (java.util.Map.Entry<PaperCard, Integer> card : part.getValue()) {
+                uses |= Resolution.usesStickers(card.getKey().getRules());
+            }
+        }
+        if (!uses && (chosen == null || chosen.isEmpty())) {
+            return java.util.List.of();
+        }
+        java.util.Map<String, PaperCard> sheets = new java.util.TreeMap<>();
+        for (forge.card.CardDb db : java.util.List.of(
+                StaticData.instance().getVariantCards(), StaticData.instance().getCommonCards())) {
+            for (PaperCard card : db.getAllCards()) {
+                if (forge.deck.DeckSection.Stickers.validate(card)) {
+                    sheets.putIfAbsent(card.getName(), card);
+                }
+            }
+        }
+        java.util.List<String> names = new java.util.ArrayList<>();
+        if (chosen != null && !chosen.isEmpty()) {
+            for (String name : chosen) {
+                if (!sheets.containsKey(name)) {
+                    throw new IllegalArgumentException("no sticker sheet named " + name);
+                }
+                names.add(name);
+            }
+        } else {
+            java.util.List<String> all = new java.util.ArrayList<>(sheets.keySet());
+            java.util.Collections.shuffle(all, random);
+            names.addAll(all.subList(0, Math.min(STICKER_SHEETS, all.size())));
+        }
+        forge.deck.CardPool section = deck.getOrCreate(forge.deck.DeckSection.Stickers);
+        for (String name : names) {
+            section.add(sheets.get(name), 1);
+        }
+        return names;
+    }
+
     /** A real Forge deck, and what could not be put in it. */
     public static final class BuiltDeck {
         public final forge.deck.Deck deck;
@@ -298,13 +358,6 @@ public final class ForgeRuntime {
     public static final class Resolution {
         /** Spec 0114 (W2-001): an unknown card's words, as a player reads them. */
         public static final String NOT_FOUND_WORDS = "Arena doesn't know this card yet.";
-        /**
-         * Spec 0129: a card that uses stickers, as a player reads it after
-         * "Line 12, _____ Goblin". The server words it again by status.
-         */
-        public static final String STICKERS_WORDS = "Uses stickers, which aren't playable yet.";
-        /** Spec 0129: the status of a card Forge has that uses stickers -- refused, never played. */
-        public static final String USES_STICKERS = "USES_STICKERS";
         public final String status;
         public final String detail;
         public final String actualSet;
@@ -370,9 +423,6 @@ public final class ForgeRuntime {
         }
 
         static Resolution resolved(PaperCard card) {
-            if (usesStickers(card.getRules())) {
-                return stickers(card);
-            }
             return new Resolution("RESOLVED", null, card.getEdition(),
                     card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
                     colorsOf(card), printingMatters(card.getRules()), sideboardUse(card.getRules()));
@@ -387,30 +437,12 @@ public final class ForgeRuntime {
         }
 
         static Resolution printingMismatch(String requested, PaperCard got) {
-            if (usesStickers(got.getRules())) {
-                return stickers(got);
-            }
             return new Resolution(
                     "PRINTING_MISMATCH",
                     "Arena doesn't have this printing of this card (asked for " + requested
                             + ", found " + got.getEdition() + " " + got.getCollectorNumber() + ").",
                     got.getEdition(), got.getCollectorNumber(), categoryOf(got), sectionOf(got),
                     backFaceOf(got), colorsOf(got), printingMatters(got.getRules()), sideboardUse(got.getRules()));
-        }
-
-        /**
-         * Spec 0129 (owner, 2026-11-29: "keep refusing sticker decks for
-         * now") -- a card Forge has that uses stickers is refused, in any
-         * printing, as the deck check's own answer: import and the room's
-         * deck check refuse the deck, and the match's own deck build
-         * (buildDeckObject) leaves it out and fails the match, so it never
-         * reaches a game. Forge's own card, its printing: what the server
-         * shows next to the line.
-         */
-        static Resolution stickers(PaperCard card) {
-            return new Resolution(USES_STICKERS, STICKERS_WORDS, card.getEdition(),
-                    card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
-                    colorsOf(card), printingMatters(card.getRules()));
         }
 
         /** Forge's ability kind that puts a sticker on a card: "DB$ PutSticker". */
@@ -432,8 +464,10 @@ public final class ForgeRuntime {
          * test for a stickered permanent (Forge's "stickered" property --
          * Big Winner). Measured on forge-2.0.16: 45 cards. A card named for
          * stickers that does not use them ("Name Sticker" Goblin rolls a
-         * die) is not one; the sticker sheets themselves are Forge's variant
-         * cards, never in a Proxic deck (lookup).
+         * die) is not one; the sticker sheets themselves are never a deck
+         * line (lookup). Spec 0218 (Phase 12 Decision 92): no longer refused;
+         * a deck with one is given sticker sheets ({@link
+         * ForgeRuntime#giveStickerSheets}).
          */
         static boolean usesStickers(forge.card.CardRules rules) {
             java.util.List<forge.card.ICardFace> faces = new java.util.ArrayList<>();
@@ -531,8 +565,8 @@ public final class ForgeRuntime {
          * on the variant's face; that one plays the same, so it does not
          * count. Measured on forge-2.0.15: 24 cards -- 21 Attractions,
          * Everythingamajig, Garbage Elemental, Sly Spy; forge-2.0.16 adds
-         * Costume Shop (25), an Attraction that uses stickers, so refused
-         * anyway (spec 0129).
+         * Costume Shop (25), an Attraction that uses stickers (playable since
+         * spec 0218).
          */
         static boolean printingMatters(forge.card.CardRules rules) {
             if (!rules.hasFunctionalVariants()) {

@@ -50,9 +50,9 @@ import java.util.TreeSet;
  * they are included, as {@code ForgeRuntime.lookup} includes them, and
  * no other variant card is (a plane or a scheme stays unplayable).
  *
- * <p>Spec 0129: a card that uses stickers is left out, as import refuses it
- * ({@code ForgeRuntime.Resolution.usesStickers}), so the Deck Builder warns
- * about it as about any card Arena cannot play.
+ * <p>Spec 0129 left a card that uses stickers out; spec 0218 (Phase 12
+ * Decision 92) puts them back: Arena gives a sticker deck its sheets, so the
+ * 45 cards are playable and the Deck Builder learns it from the pool.
  *
  * <p>Spec 0215: {@code sideboard} on a card that uses one -- USES (it reaches
  * outside the game, or puts a card there) or COMPANION -- so the Deck Builder
@@ -154,9 +154,6 @@ final class CardPool {
     }
 
     private static void add(Map<String, Entry> cards, PaperCard card) {
-        if (ForgeRuntime.Resolution.usesStickers(card.getRules())) {
-            return;
-        }
         Entry entry = cards.computeIfAbsent(card.getName(), name -> new Entry(card));
         String number = card.getCollectorNumber();
         // A printing with no collector number cannot be asked for by

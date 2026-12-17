@@ -270,6 +270,14 @@ final class ViewerSnapshot {
             if (completed.size() > 0) {
                 entry.add("dungeonsCompleted", completed);
             }
+            // Spec 0218 (Phase 12 Decision 92) -- the three sticker sheets the
+            // game dealt this player, each sticker with whether it is used.
+            // Public to every viewer (CR 123.2c; CardView#canBeShownTo shows
+            // the StickerSheets zone to all). Absent for a deck with none.
+            JsonArray stickerSheets = Stickers.sheets(player);
+            if (stickerSheets != null) {
+                entry.add("stickerSheets", stickerSheets);
+            }
             players.add(entry);
         }
         snapshot.add("players", players);
@@ -1224,6 +1232,13 @@ final class ViewerSnapshot {
             }
         }
         entry.addProperty("name", name == null || name.isEmpty() ? "Face-down" : name);
+        // Spec 0218 (Phase 12 Decision 92, Q5 A) -- the name a name sticker
+        // changed: the close-up's "Printed name", and the server finds the
+        // card's picture by it. Only for a card this viewer may identify.
+        String printedName = view.isFaceDown() ? null : Stickers.printedName(card);
+        if (printedName != null) {
+            entry.addProperty("printedName", printedName);
+        }
 
         // P6-BD, §6.33 — the PRINTING Forge built this card from: the
         // set and collector number the import resolved, carried as

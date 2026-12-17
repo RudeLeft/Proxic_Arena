@@ -269,7 +269,15 @@ final class ActionReports {
          * every other player once the opening hands are kept; the owner chose
          * it and is told nothing (no window for the one who did it).
          */
-        COMPANION }
+        COMPANION,
+        /**
+         * Spec 0218 (Phase 12 Decision 92, Q6 A) -- a player put a sticker on
+         * a permanent they own (name, size, ability or art): "Pat put a size
+         * sticker on Aerialephant. It's now 5/4.", with the card (public on
+         * the battlefield), told to every other player; the one who put it
+         * gets none.
+         */
+        STICKER }
 
     /**
      * Spec 0074, Amendment 1 -- the kinds that hide nothing Forge shows (a
@@ -1680,6 +1688,31 @@ final class ActionReports {
         }
     }
 
+    /**
+     * Spec 0218 (Phase 12 Decision 92, Q6 A) -- [owner] put a sticker on
+     * [target]: a report for each other player alone (ReportBook's onlyFor,
+     * as the companion's), the card as it is on the table, the sentence
+     * [said]. Art stickers too: they change nothing but count as stickers.
+     */
+    void stickerPut(Player owner, Card target, String said) {
+        for (Player reader : game.getRegisteredPlayers()) {
+            if (reader == owner) {
+                continue;
+            }
+            List<Move> shown = new ArrayList<>();
+            ZoneType zone = target.getZone() == null ? ZoneType.Battlefield : target.getZone().getZoneType();
+            shown.add(new Move(target.getId(), target.getOwner(), zone, zone, target.isFaceDown()));
+            // A face-down permanent is never named (HID-001): its back is shown.
+            Report report = new Report(keys.incrementAndGet(), owner,
+                    target.isFaceDown() ? "A face-down permanent" : target.getName(), Kind.STICKER, owner, 0,
+                    shown, new java.util.HashMap<>(), false, -1, 0);
+            report.chooser = owner;
+            report.cantPay = said;
+            report.cards.put(target.getId(), target);
+            book.add(report.key, reader, report);
+        }
+    }
+
     /** Spec 0215 (Canvas 37 S2) -- "Pat's companion is Lurrus of the Dream-Den." */
     static String companionWords(String owner, String card) {
         return owner + "'s companion is " + card + ".";
@@ -2279,7 +2312,9 @@ final class ActionReports {
             // did -- shown as it was, never where it is now.
             // Spec 0215: a chosen companion is revealed (CR 702.139a) and waits
             // face up in the command zone -- shown as it was.
-            if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL || report.kind == Kind.COMPANION) {
+            // Spec 0218: the stickered permanent, on the table as it is now.
+            if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL || report.kind == Kind.COMPANION
+                    || report.kind == Kind.STICKER) {
                 card = report.cards.get(move.cardId());
                 wasPublic = card != null;
                 to = null;
@@ -2448,6 +2483,8 @@ final class ActionReports {
             case FOUND_NOTHING -> r.cantPay;
             // Spec 0215 (Canvas 37 S2), the other players only.
             case COMPANION -> r.cantPay;
+            // Spec 0218 (Canvas 39 Q6 A), the other players only.
+            case STICKER -> r.cantPay;
             // Spec 0214 -- rendered on its own (render), never through here.
             case NO_COMPANION -> noCompanionWords(names(r.ante));
             // Spec 0086 (10 B), the canvas's words.
@@ -2602,7 +2639,7 @@ final class ActionReports {
             case BOUNCE -> reader == subject && reader != actor;
             // Spec 0075: choices are told by their values (each reader the other player's); the
             // empty look only to the one who looked (ActionReports#emptyLook).
-            case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING, COMPANION -> false;
+            case CHOICE, EMPTY_LOOK, CANT_PAY_YET, FOUND_NOTHING, COMPANION, STICKER -> false;
             // Spec 0079 (owner, Q4 A): a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
             // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.

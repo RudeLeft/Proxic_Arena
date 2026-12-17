@@ -4327,6 +4327,99 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
+     * Spec 0218 (Phase 12 Decision 92, Q1 A) -- which sticker goes on
+     * [target]: a port of Forge's human controller, one answer per sticker
+     * the engine offers (PutStickerEffect#availableStickers: free, affordable,
+     * of the card's kind), a pass only when the card says "may"
+     * ([isOptional]). The window draws the player's three sheets as on paper
+     * from `arrange.stickers` (Stickers#window): each sticker an answer, used,
+     * or dimmed with the engine's own reason. A name sticker's report waits
+     * for its place in the name (chooseStickerNamePosition); every other
+     * kind is reported to the other player here (Q6 A). Was a loud stub.
+     */
+    @Override
+    public forge.game.card.sticker.Sticker chooseSticker(java.util.List<forge.game.card.sticker.Sticker> options,
+            forge.game.card.Card target, SpellAbility sa, boolean isOptional) {
+        if (options == null || options.isEmpty()) {
+            return null;
+        }
+        boolean free = sa != null && sa.hasParam("NoTicketCost");
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        options.forEach(s -> labels.add(Stickers.label(s, free)));
+        com.google.gson.JsonObject how = new com.google.gson.JsonObject();
+        how.add("stickers", Stickers.window(player, options, target, sa));
+        String on = target == null ? "it" : ViewerSnapshot.nameFor(target, player.getView());
+        if (sa != null) {
+            host.offerSubject(sa, player.getView());
+        }
+        int picked = arranged(how, () -> askIndex("chooseSticker", labels, !isOptional,
+                "Choose a sticker. It goes on " + on + "."));
+        forge.game.card.sticker.Sticker chosen = picked < 0
+                ? (isOptional ? null : options.get(0)) : options.get(picked);
+        if (chosen != null && target != null && chosen.getKind() != forge.game.card.sticker.StickerKind.NAME) {
+            // A face-down permanent is not named to the other player (HID-001).
+            host.stickerPut(player, target, Stickers.reportWords(player.getName(),
+                    target.isFaceDown() ? "a face-down permanent" : target.getName(),
+                    chosen.getKind(), chosen.getWord(), chosen.getText(), chosen.getPower(), chosen.getToughness(),
+                    null));
+        }
+        return chosen;
+    }
+
+    /**
+     * Spec 0218 (Phase 12 Decision 92, Q2 A) -- where a name sticker's word
+     * goes: a port of Forge's human controller. A name with a blank
+     * ("_____ Goblin") fills its blank with no question (CR 123.6a); any
+     * other name is asked, each answer the finished name ("Hot Dog
+     * Aerialephant", "Aerialephant Hot Dog"), never skipped (CR 123.6b).
+     * The other player's report goes from here, with the new name (Q6 A).
+     */
+    @Override
+    public int chooseStickerNamePosition(forge.game.card.sticker.Sticker sticker, forge.game.card.Card target) {
+        String name = target == null ? "" : target.getName();
+        int position = 0;
+        if (target != null && !(name == null || name.isBlank() || target.stickerWouldFillBlank())) {
+            int words = name.split(" ").length;
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (int at = 0; at <= words; at++) {
+                names.add(forge.game.card.Card.addStickerWord(name, sticker.getWord(), at));
+            }
+            com.google.gson.JsonObject how = new com.google.gson.JsonObject();
+            com.google.gson.JsonObject facts = new com.google.gson.JsonObject();
+            facts.addProperty("word", sticker.getWord());
+            facts.addProperty("target", "card:" + target.getId());
+            how.add("stickerName", facts);
+            position = Math.max(0, arranged(how, () -> askIndex("chooseStickerNamePosition", names, true,
+                    "Where does \"" + sticker.getWord() + "\" go? Choose the card's new name.")));
+        }
+        if (target != null) {
+            String after = name == null || name.isBlank() ? sticker.getWord()
+                    : forge.game.card.Card.addStickerWord(name, sticker.getWord(), position);
+            boolean hidden = target.isFaceDown();
+            host.stickerPut(player, target, Stickers.reportWords(player.getName(),
+                    hidden ? "a face-down permanent" : name, sticker.getKind(), sticker.getWord(), null, 0, 0,
+                    hidden ? null : after));
+        }
+        return position;
+    }
+
+    /**
+     * Spec 0218 (Phase 12 Decision 92, Q3 A) -- which card of a merged
+     * (mutated) or melded permanent keeps its stickers as it leaves the
+     * battlefield (CR 123.5c): a port of Forge's human controller, asked of
+     * the owner in today's choosing window, one card, no pass. Was a loud stub.
+     */
+    @Override
+    public forge.game.card.Card chooseCardToKeepStickers(forge.game.card.CardCollectionView options) {
+        if (options == null || options.isEmpty()) {
+            return null;
+        }
+        forge.game.card.Card chosen = chooseOne(options, null, null, "Choose the card that keeps the stickers.",
+                false, false);
+        return chosen == null ? options.get(0) : chosen;
+    }
+
+    /**
      * Which floating mana pays, when Forge's own automatic payment from
      * the pool finds several equally good. Forge's human controller asks
      * only in its full-control mode and otherwise takes the first; the

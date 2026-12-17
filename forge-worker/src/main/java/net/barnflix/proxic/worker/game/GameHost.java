@@ -683,6 +683,19 @@ public final class GameHost {
         }
     }
 
+    /**
+     * Spec 0218 (Phase 12 Decision 92, Q6 A) -- [owner] put a sticker on
+     * [target]: the standard report window for every other player, with the
+     * card, in [said] ("Pat put a size sticker on Aerialephant. It's now
+     * 5/4."); the player who did it gets none (no window for the caster).
+     */
+    void stickerPut(Player owner, forge.game.card.Card target, String said) {
+        ActionReports reports = actions();
+        if (reports != null && owner != null && target != null) {
+            reports.stickerPut(owner, target, said);
+        }
+    }
+
     /** Spec 0075 -- who did what (ActionReports), once a game has begun; null before. */
     ActionReports actions() {
         Causes now = causes;

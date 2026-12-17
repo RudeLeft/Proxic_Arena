@@ -220,6 +220,15 @@ final class States {
                     out.add("changed", changed);
                 }
             });
+            // Spec 0218 (Phase 12 Decision 92, Q5 A): its stickers, oldest
+            // first, with their sheets -- the name bar's word, the sticker
+            // sigil and the close-up's Stickers section. Known cards only.
+            read("stickers", card, () -> {
+                JsonArray stickers = Stickers.onCard(card);
+                if (stickers != null) {
+                    out.add("stickers", stickers);
+                }
+            });
         }
         return out.size() == 0 ? null : out;
     }

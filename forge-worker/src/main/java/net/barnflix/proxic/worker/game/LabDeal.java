@@ -72,11 +72,24 @@ public final class LabDeal {
         this(hand, top, battlefield, List.of());
     }
 
+    /**
+     * Spec 0218 -- the sticker sheets, by name, this seat's deck brings
+     * instead of ten at random (ForgeRuntime#giveStickerSheets), so a Lab
+     * scenario knows its sheets; three named are the three dealt.
+     */
+    public final List<String> stickerSheets;
+
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet) {
+        this(hand, top, battlefield, cantPayYet, List.of());
+    }
+
+    public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
+            List<String> stickerSheets) {
         this.hand = List.copyOf(hand);
         this.top = List.copyOf(top);
         this.battlefield = List.copyOf(battlefield);
         this.cantPayYet = List.copyOf(cantPayYet);
+        this.stickerSheets = List.copyOf(stickerSheets);
     }
 
     /** Whether the worker's arguments switch the Lab's deal on. */
@@ -96,7 +109,7 @@ public final class LabDeal {
         }
         JsonObject deal = seat.getAsJsonObject(FIELD);
         return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"),
-                names(deal, "cantPayYet"));
+                names(deal, "cantPayYet"), names(deal, "stickerSheets"));
     }
 
     private static List<String> names(JsonObject deal, String key) {

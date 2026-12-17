@@ -461,8 +461,13 @@ final class Marks {
                     p.keywords.forEach(kw::add);
                     one.add("keywords", kw);
                 }
-                Causes.Made by = causes == null ? null : causes.madeOf(card, each.getKey());
-                if (by != null && by.from() != null) {
+                // Spec 0218 (Q5 A) -- an ability sticker's keyword names the sticker.
+                String sticker = Stickers.fromStamp(card, each.getKey());
+                Causes.Made by = sticker != null || causes == null ? null : causes.madeOf(card, each.getKey());
+                if (sticker != null) {
+                    one.addProperty("from", sticker);
+                    one.addProperty("sticker", true);
+                } else if (by != null && by.from() != null) {
                     one.addProperty("from", by.from());
                 }
                 if (by != null && by.until() != null) {
@@ -496,6 +501,7 @@ final class Marks {
         Integer toughness = null;
         boolean own = false;
         String from = null;
+        boolean sticker = false;
         Map<Long, StaticAbility> statics = null;
         List<Map.Entry<Boolean, com.google.common.collect.Table.Cell<Long, Long,
                 org.apache.commons.lang3.tuple.Pair<Integer, Integer>>>> cells = new ArrayList<>();
@@ -514,8 +520,13 @@ final class Marks {
             }
             own = false;
             from = null;
+            sticker = false;
             if (each.getKey()) {
                 own = true;
+            } else if (cell.getColumnKey() == 0 && Stickers.fromStamp(card, cell.getRowKey()) != null) {
+                // Spec 0218 (Q5 A) -- a size sticker sets the base power and toughness.
+                from = Stickers.fromStamp(card, cell.getRowKey());
+                sticker = true;
             } else if (cell.getColumnKey() == 0) {
                 Causes.Made by = causes == null ? null : causes.madeOf(card, cell.getRowKey());
                 from = by == null ? null : by.from();
@@ -549,6 +560,9 @@ final class Marks {
             out.addProperty("own", true);
         } else if (from != null) {
             out.addProperty("from", from);
+        }
+        if (sticker) {
+            out.addProperty("sticker", true);
         }
         return out;
     }
