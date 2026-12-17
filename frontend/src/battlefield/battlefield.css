@@ -3,12 +3,8 @@
  * set by Board from layout()'s geometry), so a card reads the same at
  * every window size. */
 
-/* Spec 0171 -- the window family's shadow (Standard 2 item 1): the drop and
-   the thin gold inner line of today's question window. */
-:root {
-  --gs-window-shadow:
-    0 16px 44px rgb(var(--c-black-rgb) / 70%), inset 0 0 0 1px rgb(var(--c-gold-line-rgb) / 20%);
-}
+/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css. */
+@import "./look-tokens.css";
 
 .bf-page {
   position: fixed;
@@ -42,10 +38,7 @@
   left: 0;
   height: 100%;
   pointer-events: none;
-  box-shadow:
-    inset 0 0 140px rgb(var(--c-black-rgb) / 55%),
-    inset 0 0 2px 1px rgb(var(--c-gold-72-rgb) / 35%),
-    inset 0 0 40px rgb(var(--c-green-76-rgb) / 7%);
+  box-shadow: var(--shadow-felt-edge);
 }
 
 .bf-divider {
@@ -136,9 +129,7 @@
 @media (prefers-reduced-motion: reduce) {
   /* No breath: the steady glow, as a playable card has it (game.css). */
   .bf-read.bf-choosable {
-    box-shadow:
-      0 0 0 1.5px var(--c-gold-88c),
-      0 0 12px 3px rgb(var(--c-gold-85b-rgb) / 60%);
+    box-shadow: var(--shadow-read-choosable);
   }
 }
 .bf-read-scan {
@@ -199,7 +190,7 @@
   pointer-events: none;
   background: var(--c-red-57);
   opacity: 0;
-  animation: bf-fate-flash calc(380ms * var(--pa-pace, 1)) ease-out var(--fx-delay, 0ms) both;
+  animation: bf-fate-flash calc(var(--t-380) * var(--pa-pace, 1)) ease-out var(--fx-delay, 0ms) both;
 }
 @keyframes bf-fate-flash {
   25% {
@@ -223,20 +214,20 @@
 .bf-fate-cracks path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: bf-fate-crack calc(220ms * var(--pa-pace, 1)) ease-out
-    calc(var(--fx-delay, 0ms) + calc(220ms * var(--pa-pace, 1))) both;
+  animation: bf-fate-crack calc(var(--t-220) * var(--pa-pace, 1)) ease-out
+    calc(var(--fx-delay, 0ms) + calc(var(--t-220) * var(--pa-pace, 1))) both;
 }
 .bf-fate-cracks path:nth-child(2) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(250ms * var(--pa-pace, 1)));
+  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-250) * var(--pa-pace, 1)));
 }
 .bf-fate-cracks path:nth-child(3) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(280ms * var(--pa-pace, 1)));
+  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-280) * var(--pa-pace, 1)));
 }
 .bf-fate-cracks path:nth-child(4) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(310ms * var(--pa-pace, 1)));
+  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-310) * var(--pa-pace, 1)));
 }
 .bf-fate-cracks path:nth-child(5) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(340ms * var(--pa-pace, 1)));
+  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-340) * var(--pa-pace, 1)));
 }
 @keyframes bf-fate-crack {
   to {
@@ -256,9 +247,9 @@
   height: calc(var(--card-h) * 0.035);
   border-radius: 50%;
   background: var(--c-blue-90b);
-  box-shadow: 0 0 6px var(--c-ice);
+  box-shadow: var(--shadow-mote);
   opacity: 0;
-  animation: bf-mote calc(800ms * var(--pa-pace, 1)) ease-out
+  animation: bf-mote calc(var(--t-800) * var(--pa-pace, 1)) ease-out
     calc(var(--fx-delay, 0ms) + var(--late, 0ms)) both;
 }
 @keyframes bf-mote {
@@ -288,10 +279,10 @@
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
+  filter: var(--drop-tethers-path);
   animation:
-    bf-tether-draw var(--tether-ms, 260ms) ease-out both,
-    bf-tether-fade var(--pull-ms, 560ms) ease-in var(--tether-ms, 260ms) both;
+    bf-tether-draw var(--tether-ms, var(--t-260)) ease-out both,
+    bf-tether-fade var(--pull-ms, var(--t-560)) ease-in var(--tether-ms, var(--t-260)) both;
 }
 @keyframes bf-tether-draw {
   to {
@@ -309,25 +300,21 @@
   }
 }
 .bf-pulled .bf-card {
-  animation: bf-pulled calc(1240ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-pulled calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-pulled {
   0% {
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-pulled-0);
   }
   20%,
   66% {
-    box-shadow:
-      0 0 0 2px rgb(var(--c-gold-rgb) / 95%),
-      0 0 10px 1px rgb(var(--c-gold-rgb) / 80%);
+    box-shadow: var(--shadow-pulled-20);
   }
   80% {
-    box-shadow:
-      0 0 0 2px rgb(var(--c-gold-rgb) / 95%),
-      0 0 22px 6px rgb(var(--c-gold-rgb) / 85%);
+    box-shadow: var(--shadow-pulled-80);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-pulled-0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -351,7 +338,7 @@
     rgb(var(--c-gold-98-rgb) / 55%) 50%,
     transparent 70%
   );
-  animation: bf-sweep var(--sweep-ms, 220ms) ease-in-out both;
+  animation: bf-sweep var(--sweep-ms, var(--t-220)) ease-in-out both;
 }
 @keyframes bf-sweep {
   from {
@@ -455,8 +442,7 @@
     inset 0 0 12px rgb(var(--merge-colour) / 60%);
   opacity: 0;
   /* forwards, not both: unseen (opacity 0) until the slam. */
-  animation: bf-merge-ring var(--merge-ring-ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--merge-slam)
-    forwards;
+  animation: bf-merge-ring var(--merge-ring-ms) var(--ease-merge-ring) var(--merge-slam) forwards;
 }
 @keyframes bf-merge-ring {
   0% {
@@ -478,8 +464,7 @@
   background: rgb(var(--merge-colour));
   box-shadow: 0 0 8px 2px rgb(var(--merge-colour) / 90%);
   opacity: 0;
-  animation: bf-merge-spark var(--spark-ms) cubic-bezier(0.1, 0.7, 0.3, 1) var(--merge-slam)
-    forwards;
+  animation: bf-merge-spark var(--spark-ms) var(--ease-merge-spark) var(--merge-slam) forwards;
 }
 .bf-merge-spark-white {
   background: var(--c-white);
@@ -606,9 +591,7 @@
   left: calc(var(--card-h) * 0.02);
   font: 800 calc(var(--card-h) * 0.13) / 1 var(--pa-card);
   white-space: nowrap;
-  text-shadow:
-    0 2px 0 var(--c-black),
-    0 0 10px var(--c-black);
+  text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   z-index: var(--inside-float);
@@ -704,9 +687,7 @@
   pointer-events: none;
 }
 .bf-opp-hand-shown {
-  box-shadow:
-    0 0 0 2px var(--c-gold-edge),
-    0 4px 12px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-opp-hand-shown);
 }
 
 /* Face down: the same back for both seats (§7.18); the controller knows
@@ -870,11 +851,9 @@
   inset: 0;
   border-radius: 50%;
   border: 2px solid var(--c-orange-66);
-  box-shadow:
-    0 0 12px 2px rgb(var(--c-attack-glow-rgb) / 60%),
-    inset 0 0 8px rgb(var(--c-attack-glow-rgb) / 35%);
+  box-shadow: var(--shadow-attacked-life-before);
   opacity: 0.6;
-  transition: opacity calc(200ms * var(--pa-pace, 1)) ease-out;
+  transition: opacity calc(var(--t-200) * var(--pa-pace, 1)) ease-out;
 }
 .bf-attacked-hot::before {
   opacity: 1;
@@ -894,7 +873,7 @@
   background: var(--c-attack);
   border-radius: 999px;
   padding: 2px 7px;
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-attacked-count);
   font-family: var(--pa-display);
   font-size: var(--pa-size-xs);
   font-weight: 700;
@@ -938,44 +917,42 @@
   overflow: hidden;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 1px 0 3px rgb(var(--c-black-rgb) / 50%);
+  box-shadow: var(--shadow-tag);
 }
 /* Phase 10 A-17 -- Chained on: the tab shows as its card lands on it (after
    the chain, 260 ms, and the pull, 560 ms), with a glow; the host pulses. */
 .bf-tag.bf-tab-arrive {
-  animation: bf-tab-arrive calc(1240ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-tab-arrive calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-tab-arrive {
   0%,
   66% {
     opacity: 0;
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-pulled-0);
   }
   75% {
     opacity: 1;
-    box-shadow: 0 0 12px 4px rgb(var(--c-gold-rgb) / 90%);
+    box-shadow: var(--shadow-tab-arrive-75);
   }
   100% {
     opacity: 1;
-    box-shadow: 1px 0 3px rgb(var(--c-black-rgb) / 50%);
+    box-shadow: var(--shadow-tag);
   }
 }
 .bf-clink > .bf-card,
 .bf-clink > .bf-flight > .bf-card {
-  animation: bf-clink calc(1240ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-clink calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-clink {
   0%,
   66% {
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-pulled-0);
   }
   76% {
-    box-shadow:
-      0 0 0 2px rgb(var(--c-gold-rgb) / 95%),
-      0 0 18px 4px rgb(var(--c-gold-rgb) / 85%);
+    box-shadow: var(--shadow-clink-76);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-pulled-0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1023,11 +1000,11 @@
  * (bf-line-out); spec 0069: only opacity, transforms and dash offsets move. */
 .bf-line-chip {
   opacity: 0;
-  animation: bf-line-in calc(120ms * var(--pa-pace, 1)) ease-out calc(160ms * var(--pa-pace, 1))
-    forwards;
+  animation: bf-line-in calc(var(--t-120) * var(--pa-pace, 1)) ease-out
+    calc(var(--t-160) * var(--pa-pace, 1)) forwards;
 }
 .bf-line-out {
-  animation: bf-line-out calc(160ms * var(--pa-pace, 1)) ease-in forwards;
+  animation: bf-line-out calc(var(--t-160) * var(--pa-pace, 1)) ease-in forwards;
 }
 .bf-line-out .bf-blade,
 .bf-line-out .bf-beam,
@@ -1071,11 +1048,11 @@
   opacity: 0.42;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: bf-line-draw calc(300ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation: bf-line-draw calc(var(--t-300) * var(--pa-pace, 1)) var(--ease-settle) forwards;
 }
 .bf-line-thread {
   opacity: 0;
-  animation: bf-line-thread calc(300ms * var(--pa-pace, 1)) ease-out forwards;
+  animation: bf-line-thread calc(var(--t-300) * var(--pa-pace, 1)) ease-out forwards;
 }
 .bf-line-thread-aura {
   opacity: 0.25;
@@ -1092,7 +1069,7 @@
    haze flickers and its glow breathes; embers drift up off it. */
 .bf-blade,
 .bf-beam {
-  animation: bf-arrow-in calc(220ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-arrow-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-arrow-in {
   from {
@@ -1101,11 +1078,11 @@
 }
 .bf-blade-haze {
   opacity: 0.26;
-  animation: bf-blade-heat 1.3s ease-in-out infinite;
+  animation: bf-blade-heat var(--t-1300) ease-in-out infinite;
 }
 .bf-blade-glow {
   opacity: 0.4;
-  animation: bf-line-breathe 1.8s ease-in-out infinite;
+  animation: bf-line-breathe var(--t-1800) ease-in-out infinite;
 }
 @keyframes bf-blade-heat {
   0%,
@@ -1123,7 +1100,7 @@
   }
 }
 .bf-blade-ember {
-  animation: bf-blade-ember 1.6s ease-out infinite;
+  animation: bf-blade-ember var(--t-1600) ease-out infinite;
 }
 @keyframes bf-blade-ember {
   0% {
@@ -1145,7 +1122,7 @@
 }
 .bf-beam-flow {
   stroke-dasharray: 0.015 0.035;
-  animation: bf-beam-flow 0.8s linear infinite;
+  animation: bf-beam-flow var(--t-800) linear infinite;
 }
 @keyframes bf-beam-flow {
   from {
@@ -1161,7 +1138,7 @@
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: bf-ripple 1.2s ease-out infinite;
+  animation: bf-ripple var(--t-1200) ease-out infinite;
 }
 @keyframes bf-ripple {
   0% {
@@ -1174,7 +1151,7 @@
   }
 }
 .bf-ripple-spark {
-  animation: bf-ripple-spark 1.2s ease-out infinite;
+  animation: bf-ripple-spark var(--t-1200) ease-out infinite;
 }
 @keyframes bf-ripple-spark {
   0% {
@@ -1220,8 +1197,8 @@
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
-  box-shadow: 0 0 10px 2px rgb(var(--c-gold-rgb) / 55%);
-  animation: bf-arrow-in calc(140ms * var(--pa-pace, 1)) ease-out both;
+  box-shadow: var(--shadow-tab-preview);
+  animation: bf-arrow-in calc(var(--t-140) * var(--pa-pace, 1)) ease-out both;
 }
 .bf-tab-preview[data-off="true"] {
   display: none;
@@ -1236,12 +1213,12 @@
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: opacity calc(160ms * var(--pa-pace, 1)) ease-out;
+  transition: opacity calc(var(--t-160) * var(--pa-pace, 1)) ease-out;
 }
 .bf-block-tether-in {
   opacity: 0;
-  animation: bf-line-in calc(160ms * var(--pa-pace, 1)) ease-out
-    calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) forwards;
+  animation: bf-line-in calc(var(--t-160) * var(--pa-pace, 1)) ease-out
+    calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1)) forwards;
 }
 .bf-line-out .bf-block-tether-in {
   animation: none;
@@ -1266,18 +1243,13 @@
  * Spec 0216 (Decision 91 Q1 F1) -- a stack card with nothing flying it in
  * slides in solid (bf-stack-in moves it, never fades it). */
 .bf-stack-slot {
-  animation: bf-stack-in calc(260ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: bf-stack-in calc(var(--t-260) * var(--pa-pace, 1)) var(--ease-settle);
 }
 .bf-stack-card {
-  box-shadow:
-    0 14px 34px rgb(var(--c-black-rgb) / 65%),
-    0 0 0 1px rgb(var(--c-white-rgb) / 6%);
+  box-shadow: var(--shadow-stack-card);
 }
 .bf-stack-top {
-  box-shadow:
-    0 18px 40px rgb(var(--c-black-rgb) / 70%),
-    0 0 0 1px rgb(var(--c-gold-81b-rgb) / 55%),
-    0 0 22px rgb(var(--c-gold-74-rgb) / 25%);
+  box-shadow: var(--shadow-stack-top);
 }
 /* Phase 9 W-20 (owner 2026-11-02, option A) -- the stack readable: the
    card's whole picture, as the close-up shows it. A trigger or ability
@@ -1304,7 +1276,7 @@
   padding: 4% 5%;
   border-radius: 4px;
   background: rgb(var(--c-orange-96-rgb) / 97%);
-  box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 35%);
+  box-shadow: var(--shadow-stack-words);
   color: var(--c-sand-9);
   font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
   font-size: calc(var(--card-h) * 0.046);
@@ -1425,7 +1397,7 @@
   opacity: 1;
   filter: none;
   transform: scale(1.12);
-  box-shadow: 0 0 12px 2px rgb(var(--c-gold-91-rgb) / 75%);
+  box-shadow: var(--shadow-owe-pip-paid);
 }
 /* The number and caster stay their usual size beside a readable card. */
 .bf-stack-tag {
@@ -1439,7 +1411,8 @@
    Spec 0216 (Decision 91 Q1 F2) -- a stack card hidden under its own flying
    copy switches at once (no 160 ms opacity ease): only its place glides. */
 .bf-stack-slot {
-  transition: transform calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) var(--move-easing, ease);
+  transition: transform calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1))
+    var(--move-easing, ease);
 }
 .bf-stack-mine {
   outline: 2px solid var(--c-gold-edge);
@@ -1471,7 +1444,7 @@
 .bf-stack-by {
   flex: none;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgb(var(--c-black-rgb) / 70%);
+  box-shadow: var(--shadow-stack-n);
 }
 .bf-stack-n {
   display: grid;
@@ -1521,9 +1494,7 @@
 }
 /* A resolving stack card glows while its spark runs, then leaves. */
 .bf-ghost[data-ghost-of^="stack:"] .bf-card {
-  box-shadow:
-    0 0 0 2px var(--c-gold-81b),
-    0 0 26px 8px rgb(var(--c-gold-74-rgb) / 60%);
+  box-shadow: var(--shadow-ghost-stack-card);
 }
 .bf-spark {
   position: absolute;
@@ -1536,8 +1507,8 @@
     var(--c-gold-81b) 55%,
     rgb(var(--c-gold-74-rgb) / 0%) 72%
   );
-  box-shadow: 0 0 18px 6px rgb(var(--c-gold-74-rgb) / 70%);
-  animation: bf-spark var(--spark-ms, 380ms) cubic-bezier(0.45, 0, 0.25, 1) forwards;
+  box-shadow: var(--shadow-spark);
+  animation: bf-spark var(--spark-ms, var(--t-380)) var(--ease-spark) forwards;
 }
 @keyframes bf-spark {
   to {
@@ -1593,11 +1564,7 @@
   padding-block: 0.4em 0.15em;
   border-top: 2px solid var(--c-window-edge);
   border-radius: 12px 12px 0 0;
-  box-shadow:
-    0 8px 20px rgb(var(--c-black-rgb) / 60%),
-    inset 0 1px 0 0 rgb(var(--c-gold-line-rgb) / 30%),
-    inset 1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%),
-    inset -1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%);
+  box-shadow: var(--shadow-stack-next);
   color: var(--c-window-title);
   font-family: var(--pa-card);
 }
@@ -1619,11 +1586,7 @@
   padding-block: 0.15em 0.45em;
   border-bottom: 2px solid var(--c-window-edge);
   border-radius: 0 0 12px 12px;
-  box-shadow:
-    0 8px 20px rgb(var(--c-black-rgb) / 60%),
-    inset 0 -1px 0 0 rgb(var(--c-gold-line-rgb) / 30%),
-    inset 1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%),
-    inset -1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%);
+  box-shadow: var(--shadow-stack-move);
   color: var(--c-window-ink);
   font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
 }
@@ -1691,7 +1654,7 @@
   padding: 0 calc(var(--card-h) * 0.04);
   border-radius: calc(var(--card-h) * 0.075);
   background: var(--c-window);
-  box-shadow: 0 0 0 1px var(--c-window-edge);
+  box-shadow: var(--shadow-stack-more);
   color: var(--c-window-title);
   font-weight: 700;
   font-size: calc(var(--card-h) * 0.1);
@@ -1741,7 +1704,7 @@
   /* Over every mark on the card's own top edge. */
   z-index: var(--inside-high);
   will-change: transform;
-  animation: bf-tpointer-bob calc(1400ms * var(--pa-pace, 1)) ease-in-out infinite;
+  animation: bf-tpointer-bob calc(var(--t-1400) * var(--pa-pace, 1)) ease-in-out infinite;
 }
 .bf-tpointer-arrow svg {
   display: block;
@@ -1820,11 +1783,9 @@
   line-height: 1;
   white-space: nowrap;
   color: var(--c-gold-86d);
-  text-shadow:
-    0 0 3px var(--c-black),
-    0 2px 8px var(--c-black);
+  text-shadow: var(--text-shadow-number);
   font-variant-numeric: tabular-nums;
-  animation: bf-number 1000ms ease-out both;
+  animation: bf-number var(--t-1000) ease-out both;
 }
 @keyframes bf-number {
   0% {
@@ -1945,7 +1906,7 @@
     var(--c-red-58) 60%,
     transparent
   );
-  box-shadow: 0 0 10px var(--c-red-58);
+  box-shadow: var(--shadow-fight-slash);
 }
 /* Deathtouch's marks: darker, with a sickly green edge. */
 .bf-fight-slash.bf-fight-deathtouch {
@@ -1956,7 +1917,7 @@
     var(--c-green-52) 60%,
     transparent
   );
-  box-shadow: 0 0 10px var(--c-green-39);
+  box-shadow: var(--shadow-fight-slash-fight-deathtouch);
 }
 .bf-fight-number,
 .bf-fight-gain {
@@ -1966,9 +1927,7 @@
   line-height: 1;
   white-space: nowrap;
   color: var(--c-attack);
-  text-shadow:
-    0 2px 0 var(--c-black),
-    0 0 10px var(--c-black);
+  text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -1987,7 +1946,7 @@
   border-radius: 999px;
   background: var(--c-moss-8);
   border: 1.5px solid var(--c-green-83b);
-  box-shadow: 0 0 8px rgb(var(--c-green-83b-rgb) / 55%);
+  box-shadow: var(--shadow-fight-poison);
   font-family: var(--pa-card);
   font-weight: 800;
   line-height: 1;
@@ -2010,7 +1969,7 @@
     var(--c-green-75) 60%,
     transparent
   );
-  box-shadow: 0 0 10px var(--c-green-46);
+  box-shadow: var(--shadow-fight-slash-fight-poisoned);
 }
 /* Spec 0077 (A · Impact) -- a crack flashes across a struck shield. */
 .bf-fight-crack {
@@ -2041,9 +2000,7 @@
   pointer-events: none;
   border: 2px solid var(--c-gold-81);
   border-radius: 8px;
-  box-shadow:
-    0 0 12px rgb(var(--c-gold-rgb) / 53.3%),
-    inset 0 0 10px rgb(var(--c-gold-rgb) / 26.7%);
+  box-shadow: var(--shadow-fight-splitring);
 }
 /* Spec 0077 -- a gain's soft green glow behind the shield. */
 .bf-fight-glow {
@@ -2058,16 +2015,14 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 90px 20px var(--c-red-45);
+  box-shadow: var(--shadow-fight-edge);
 }
 /* They were hit: a red glow on their plate. */
 .bf-fight-plate {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  box-shadow:
-    0 0 0 3px rgb(var(--c-red-45-rgb) / 80%),
-    0 0 30px 10px rgb(var(--c-red-45-rgb) / 70%);
+  box-shadow: var(--shadow-fight-plate);
 }
 
 /* --- the development page ---------------------------------------------- */
@@ -2178,7 +2133,7 @@ img.bf-makes-pip {
   border-radius: 999px;
   background: rgb(var(--c-moss-3-rgb) / 90%);
   border: 1.5px solid var(--k);
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-badge);
   box-sizing: border-box;
 }
 .bf-badge-g {
@@ -2406,7 +2361,7 @@ img.bf-makes-pip {
 }
 .bf-pt[data-lit] {
   color: var(--c-bone);
-  text-shadow: 0 0 0.4em var(--c-bone);
+  text-shadow: var(--text-shadow-pt-data-lit);
   /* The same ring as a lit sigil or tab: the bone glow alone barely shows on the bar. */
   outline: 2px solid var(--c-bone);
   outline-offset: 1px;
@@ -2499,7 +2454,7 @@ img.bf-makes-pip {
   width: 1.15em;
   height: 1.15em;
   border-radius: 50%;
-  box-shadow: 0 1px 1px rgb(var(--c-black-rgb) / 55%);
+  box-shadow: var(--shadow-pip);
 }
 /* Mana named in game words: the symbols in the line of text. */
 .bf-mana-inline .bf-cost {
@@ -2517,9 +2472,7 @@ img.bf-makes-pip {
 /* Spec 0058, item 2: a lower cost has no ring -- the lower cost itself is
  * the news, and the close-up says why. A higher one keeps its red edge. */
 .bf-cost-up {
-  box-shadow:
-    0 0 0 2px var(--c-red-64b),
-    0 0 8px rgb(var(--c-red-64b-rgb) / 70%);
+  box-shadow: var(--shadow-cost-up);
 }
 /* In the hand the next card covers each card's right side: the cost goes
  * first, where it is always seen. */
@@ -2539,7 +2492,7 @@ img.bf-makes-pip {
   inset: 0;
 }
 .bf-flight.bf-fly {
-  animation: bf-fly 5s ease-in-out infinite;
+  animation: bf-fly var(--t-5000) ease-in-out infinite;
 }
 .bf-flight.bf-fly.bf-fly-bob {
   animation-name: bf-fly-bob;
@@ -2576,7 +2529,7 @@ img.bf-makes-pip {
   filter: blur(calc(var(--card-h) * 0.035));
   opacity: 0.45;
   pointer-events: none;
-  animation: bf-fly-shadow 5s ease-in-out infinite;
+  animation: bf-fly-shadow var(--t-5000) ease-in-out infinite;
 }
 @keyframes bf-fly-shadow {
   0%,
@@ -2625,7 +2578,7 @@ img.bf-makes-pip {
     calc(var(--card-h) * -0.006) calc(var(--card-h) * -0.006) 0 var(--c-black),
     0 0 calc(var(--card-h) * 0.03) var(--c-blue-41);
   /* Linear: the three keep the same distance all the way. */
-  animation: bf-zz 2.8s linear infinite;
+  animation: bf-zz var(--t-2800) linear infinite;
 }
 /* The floor: the smallest z is still 0.09 of the card's height (was 0.08). */
 .bf-zz i:nth-child(2) {
@@ -2691,7 +2644,7 @@ img.bf-makes-pip {
   position: absolute;
   border-radius: calc(var(--card-h) * 0.03);
   pointer-events: none;
-  box-shadow: 1px 1px 3px rgb(var(--c-black-rgb) / 50%);
+  box-shadow: var(--shadow-return-riffle);
 }
 
 /* Spec 0073 (owner 2026-11-12, canvas "piles-1112"): cards and tokens join
@@ -2722,7 +2675,7 @@ img.bf-makes-pip {
   height: 14px;
   border-radius: 2px;
   background: var(--c-gold-96);
-  box-shadow: 0 0 6px var(--c-gold);
+  box-shadow: var(--shadow-token-ray);
   transform-origin: 50% 50%;
 }
 .bf-pile {
@@ -2743,7 +2696,7 @@ img.bf-makes-pip {
   width: calc(var(--card-h) * 0.04);
   height: calc(var(--card-h) * 0.04);
   background: var(--c-grey-71);
-  box-shadow: 0 0 4px rgb(var(--c-black-rgb) / 53.3%);
+  box-shadow: var(--shadow-mote-ash);
 }
 .bf-strike {
   position: absolute;
@@ -2759,7 +2712,7 @@ img.bf-makes-pip {
   overflow: visible;
 }
 .bf-strike path {
-  filter: drop-shadow(0 0 4px var(--c-gold));
+  filter: var(--drop-strike-path);
 }
 .bf-strike-pulse {
   position: absolute;
@@ -2785,7 +2738,7 @@ img.bf-makes-pip {
 /* Spec 0100 item 7 (owner 2026-11-18): the other player's strike flares in
  * their beam's red (Arrows.tsx THEIRS; spec 0171, Decision 25), not gold. */
 .bf-strike[data-tone="theirs"] path {
-  filter: drop-shadow(0 0 4px var(--c-theirs));
+  filter: var(--drop-strike-theirs-path);
 }
 .bf-strike[data-tone="theirs"] .bf-strike-pulse {
   background: radial-gradient(
@@ -2846,7 +2799,7 @@ img.bf-makes-pip {
 /* A copy of a spell, done: it breaks into gold motes where it is. */
 .bf-mote-gold {
   background: radial-gradient(circle, var(--c-white) 0 25%, var(--c-gold) 50%, transparent 72%);
-  box-shadow: 0 0 8px var(--c-gold);
+  box-shadow: var(--shadow-mote-gold);
 }
 /* A spell that fizzled: smoke rises off it (not a countered spell's grey ash). */
 .bf-mote-smoke {
@@ -2855,7 +2808,7 @@ img.bf-makes-pip {
   margin: calc(var(--card-h) * -0.08) 0 0 calc(var(--card-h) * -0.08);
   background: radial-gradient(circle, rgb(var(--c-slate-74-rgb) / 55%), transparent 70%);
   box-shadow: none;
-  animation-duration: calc(1100ms * var(--pa-pace, 1));
+  animation-duration: calc(var(--t-1100) * var(--pa-pace, 1));
 }
 /* No resolve glow on a spell that did nothing. */
 .bf-ghost[data-fizzled] .bf-card {
@@ -2909,15 +2862,15 @@ img.bf-makes-pip {
   cursor: default;
   box-shadow: 0 0 calc(var(--card-h) * 0.12) rgb(var(--c-blue-90b-rgb) / 40%);
   transition:
-    background-color calc(450ms * var(--pa-pace, 1)) ease-in-out,
-    box-shadow calc(450ms * var(--pa-pace, 1)) ease-in-out;
+    background-color calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out,
+    box-shadow calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out;
 }
 .bf-card[data-phased="true"] > :not(.bf-badges) {
   opacity: 0.34;
   filter: grayscale(0.7) brightness(1.15);
   transition:
-    opacity calc(450ms * var(--pa-pace, 1)) ease-in-out,
-    filter calc(450ms * var(--pa-pace, 1)) ease-in-out;
+    opacity calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out,
+    filter calc(var(--t-450) * var(--pa-pace, 1)) ease-in-out;
 }
 .bf-card[data-phased="true"]::after {
   content: "";
@@ -2931,7 +2884,7 @@ img.bf-makes-pip {
     transparent 70%
   );
   background-size: 250% 100%;
-  animation: bf-phase-shimmer 2.6s linear infinite;
+  animation: bf-phase-shimmer var(--t-2600) linear infinite;
 }
 @keyframes bf-phase-shimmer {
   from {
@@ -2982,7 +2935,7 @@ img.bf-makes-pip {
     rgb(var(--c-blue-90b-rgb) / 55%) 72%,
     transparent 74%
   );
-  box-shadow: 0 0 18px rgb(var(--c-blue-90b-rgb) / 45%);
+  box-shadow: var(--shadow-fight-ward);
 }
 .bf-fight-number.bf-fight-grey {
   color: var(--c-grey-82);
@@ -2996,7 +2949,7 @@ img.bf-makes-pip {
 .bf-fight-dome {
   position: absolute;
   pointer-events: none;
-  filter: drop-shadow(0 0 8px var(--c-gold-87));
+  filter: var(--drop-fight-dome);
 }
 .bf-fight-dome svg {
   position: absolute;
@@ -3013,11 +2966,11 @@ img.bf-makes-pip {
   border-radius: 50%;
   pointer-events: none;
   background: var(--c-gold-96);
-  box-shadow: 0 0 8px var(--c-gold-86d);
+  box-shadow: var(--shadow-fight-spark);
 }
 .bf-fight-spark.bf-fight-green {
   background: var(--c-green-90);
-  box-shadow: 0 0 8px var(--c-gain);
+  box-shadow: var(--shadow-fight-spark-fight-green);
 }
 /* Q3 B -- the shield mark breaking: it bursts in green. */
 .bf-fight-shieldbreak {
@@ -3044,8 +2997,8 @@ img.bf-makes-pip {
   bottom: calc(var(--card-h) * 0.15);
   z-index: var(--inside-mid);
   pointer-events: none;
-  animation: bf-spell-mark-in calc(380ms * var(--pa-pace, 1)) cubic-bezier(0.34, 1.9, 0.5, 1)
-    calc(100ms * var(--pa-pace, 1)) both;
+  animation: bf-spell-mark-in calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-spell-mark)
+    calc(var(--t-100) * var(--pa-pace, 1)) both;
 }
 .bf-spell-mark-above {
   bottom: calc(var(--card-h) * 0.34);
@@ -3067,12 +3020,10 @@ img.bf-makes-pip {
   position: absolute;
   border-radius: 50%;
   background: var(--c-gold-6);
-  box-shadow:
-    0 0 0 3px var(--c-blue-12),
-    0 2px 6px rgb(var(--c-black-rgb) / 80%);
+  box-shadow: var(--shadow-stack-rest);
   pointer-events: none;
   z-index: var(--inside-higher);
-  animation: bf-stack-rest-in calc(150ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-stack-rest-in calc(var(--t-150) * var(--pa-pace, 1)) ease-out both;
 }
 .bf-stack-rest .gs-coin-dial {
   position: absolute;
@@ -3126,12 +3077,10 @@ img.bf-makes-pip {
   border-radius: 8px;
   pointer-events: none;
   z-index: var(--inside-high);
-  box-shadow:
-    0 0 12px rgb(var(--c-gold-rgb) / 53.3%),
-    inset 0 0 10px rgb(var(--c-gold-rgb) / 26.7%);
+  box-shadow: var(--shadow-fight-splitring);
   animation:
-    bf-split-ring-in calc(300ms * var(--pa-pace, 1)) cubic-bezier(0.22, 1, 0.36, 1) both,
-    bf-split-ring-breathe 1050ms ease-in-out 300ms infinite alternate;
+    bf-split-ring-in calc(var(--t-300) * var(--pa-pace, 1)) var(--ease-quint-out) both,
+    bf-split-ring-breathe var(--t-1050) ease-in-out var(--t-300) infinite alternate;
 }
 @keyframes bf-split-ring-in {
   from {
@@ -3145,21 +3094,17 @@ img.bf-makes-pip {
 }
 @keyframes bf-split-ring-breathe {
   from {
-    box-shadow:
-      0 0 10px rgb(var(--c-gold-rgb) / 46.7%),
-      inset 0 0 8px rgb(var(--c-gold-rgb) / 20%);
+    box-shadow: var(--shadow-split-ring-breathe-from);
   }
   to {
-    box-shadow:
-      0 0 20px rgb(var(--c-gold-rgb) / 80%),
-      inset 0 0 14px rgb(var(--c-gold-rgb) / 40%);
+    box-shadow: var(--shadow-split-ring-breathe-to);
   }
 }
 /* 18 B -- the other player's hand dims while a split-second spell is on the
    stack, and brightens as it resolves. */
 .bf-card[data-zone="viewer:hand"],
 .bf-card[data-zone="opponent:hand"] {
-  transition: filter calc(300ms * var(--pa-pace, 1)) ease-out;
+  transition: filter calc(var(--t-300) * var(--pa-pace, 1)) ease-out;
 }
 .bf-board[data-split-second="viewer"] .bf-card[data-zone="viewer:hand"],
 .bf-board[data-split-second="opponent"] .bf-card[data-zone="opponent:hand"] {
@@ -3268,15 +3213,15 @@ img.bf-makes-pip {
 /* Opening (the canvas's: the square 0.2 s; the door 0.6 s from 0.15 s; the
    light rising and falling over 0.9 s from 0.15 s). */
 [data-door-state="opening"] > .bf-room-key {
-  animation: bf-room-key-out calc(200ms * var(--pa-pace, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bf-room-key-out calc(var(--t-200) * var(--pa-pace, 1)) var(--ease-quint-out) both;
 }
 [data-door-state="opening"] > .bf-room-door {
-  animation: bf-room-swing calc(600ms * var(--pa-pace, 1)) cubic-bezier(0.65, 0, 0.35, 1)
-    calc(150ms * var(--pa-pace, 1)) both;
+  animation: bf-room-swing calc(var(--t-600) * var(--pa-pace, 1)) var(--ease-cubic-in-out)
+    calc(var(--t-150) * var(--pa-pace, 1)) both;
 }
 [data-door-state="opening"] > .bf-room-light {
-  animation: bf-room-light calc(900ms * var(--pa-pace, 1)) linear calc(150ms * var(--pa-pace, 1))
-    both;
+  animation: bf-room-light calc(var(--t-900) * var(--pa-pace, 1)) linear
+    calc(var(--t-150) * var(--pa-pace, 1)) both;
 }
 @keyframes bf-room-key-out {
   from {
@@ -3316,13 +3261,13 @@ img.bf-makes-pip {
   border-radius: inherit;
   pointer-events: none;
   z-index: var(--inside-top);
-  animation: bf-room-glow calc(500ms * var(--pa-pace, 1)) linear calc(600ms * var(--pa-pace, 1))
-    both;
+  animation: bf-room-glow calc(var(--t-500) * var(--pa-pace, 1)) linear
+    calc(var(--t-600) * var(--pa-pace, 1)) both;
 }
 @keyframes bf-room-glow {
   0%,
   100% {
-    box-shadow: inset 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
+    box-shadow: var(--shadow-room-glow-0);
   }
   50% {
     box-shadow:
@@ -3347,7 +3292,7 @@ img.bf-makes-pip {
 }
 .bf-wash-tint {
   mix-blend-mode: screen;
-  animation: bf-wash-tint calc(1250ms * var(--pa-pace, 1)) linear both;
+  animation: bf-wash-tint calc(var(--t-1250) * var(--pa-pace, 1)) linear both;
 }
 .bf-wash-night .bf-wash-tint {
   background: linear-gradient(
@@ -3367,19 +3312,19 @@ img.bf-makes-pip {
 }
 .bf-wash-dark {
   background: var(--c-navy-2);
-  animation: bf-wash-dark calc(1250ms * var(--pa-pace, 1)) linear both;
+  animation: bf-wash-dark calc(var(--t-1250) * var(--pa-pace, 1)) linear both;
 }
 @keyframes bf-wash-tint {
   0% {
     opacity: 0;
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    animation-timing-function: var(--ease-cubic-out);
   }
   36% {
     opacity: 0.6;
   }
   56% {
     opacity: 0.6;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-timing-function: var(--ease-cubic-in-out);
   }
   100% {
     opacity: 0;
@@ -3388,14 +3333,14 @@ img.bf-makes-pip {
 @keyframes bf-wash-dark {
   0% {
     opacity: 0;
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    animation-timing-function: var(--ease-cubic-out);
   }
   36% {
     opacity: 0.21;
   }
   56% {
     opacity: 0.21;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-timing-function: var(--ease-cubic-in-out);
   }
   100% {
     opacity: 0;
@@ -3433,9 +3378,7 @@ img.bf-makes-pip {
     var(--c-gold-83) 45%,
     var(--c-gold-53) 100%
   );
-  box-shadow:
-    0 0 8px var(--c-gold),
-    0 0 22px rgb(var(--c-gold-rgb) / 70%);
+  box-shadow: var(--shadow-fight-coin);
 }
 /* Spec 0084 (6 B) -- coming alive: the gold ring breathing out, the grey
    ring closing in at the turn's end. */
@@ -3444,15 +3387,11 @@ img.bf-makes-pip {
   pointer-events: none;
   border-radius: 50%;
   border: 2.5px solid var(--c-gold);
-  box-shadow:
-    0 0 12px rgb(var(--c-gold-rgb) / 80%),
-    inset 0 0 10px rgb(var(--c-gold-rgb) / 60%);
+  box-shadow: var(--shadow-fight-alivering);
 }
 .bf-fight-alivering.bf-fight-grey {
   border-color: var(--c-grey-72);
-  box-shadow:
-    0 0 12px rgb(var(--c-grey-72-rgb) / 80%),
-    inset 0 0 10px rgb(var(--c-grey-72-rgb) / 60%);
+  box-shadow: var(--shadow-fight-alivering-fight-grey);
 }
 /* The gold motes running from what made it alive (the crew, its ability). */
 .bf-fight-mote {
@@ -3460,7 +3399,7 @@ img.bf-makes-pip {
   pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(circle, var(--c-white) 0 25%, var(--c-gold) 50%, transparent 72%);
-  box-shadow: 0 0 8px var(--c-gold);
+  box-shadow: var(--shadow-mote-gold);
 }
 /* Its power/toughness rising in (green) or off (grey), 0078's float. */
 .bf-fight-ptfloat {
@@ -3470,9 +3409,7 @@ img.bf-makes-pip {
   line-height: 1;
   white-space: nowrap;
   color: var(--c-gain);
-  text-shadow:
-    0 2px 0 var(--c-black),
-    0 0 10px var(--c-black);
+  text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -3491,9 +3428,7 @@ img.bf-makes-pip {
   border-radius: 23%;
   background: radial-gradient(circle at 40% 35%, var(--c-gold-19), var(--c-gold-6));
   border: 1.5px solid var(--c-gold-81);
-  box-shadow:
-    0 0 10px rgb(var(--c-gold-81-rgb) / 60%),
-    0 2px 4px rgb(var(--c-black-rgb) / 80%);
+  box-shadow: var(--shadow-fight-riser);
   pointer-events: none;
   transform-origin: 50% 50%;
 }
@@ -3504,9 +3439,7 @@ img.bf-makes-pip {
 .bf-fight-riser.bf-fight-riser-lost {
   border-color: var(--c-grey-62);
   background: radial-gradient(circle at 40% 35%, var(--c-moss-20b), var(--c-moss-8b));
-  box-shadow:
-    0 0 8px rgb(var(--c-grey-62-rgb) / 53.3%),
-    0 2px 4px rgb(var(--c-black-rgb) / 80%);
+  box-shadow: var(--shadow-fight-riser-fight-riser-lost);
 }
 /* 4 A -- a held card: a picture tab on the holder's edge, in A-17's tab look
    (the canvas's), its picture in a small gold-rimmed square, then its name. */
@@ -3565,7 +3498,7 @@ img.bf-makes-pip {
   overflow: hidden;
   pointer-events: none;
   transform-origin: 50% 50%;
-  box-shadow: 0 0 12px 3px rgb(var(--c-gold-rgb) / 80%);
+  box-shadow: var(--shadow-fight-heldtab);
 }
 .bf-fight-heldtab .bf-tag-name {
   overflow: hidden;
@@ -3595,7 +3528,7 @@ img.bf-makes-pip {
   overflow: hidden;
   pointer-events: none;
   transform-origin: 0 50%;
-  box-shadow: 0 0 10px 2px rgb(var(--c-gold-rgb) / 70%);
+  box-shadow: var(--shadow-fight-umbratab);
 }
 .bf-fight-umbratab .bf-tag-glyph {
   flex: none;
@@ -3614,7 +3547,7 @@ img.bf-makes-pip {
   position: absolute;
   pointer-events: none;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 14px rgb(var(--c-gold-86b-rgb) / 60%));
+  filter: var(--drop-fight-umbrashield);
 }
 .bf-fight-umbrashield svg {
   display: block;
@@ -3624,7 +3557,7 @@ img.bf-makes-pip {
 }
 .bf-umbra-crack {
   opacity: 0;
-  animation: bf-umbra-crack 1ms linear var(--crack-at, 0ms) forwards;
+  animation: bf-umbra-crack var(--t-1) linear var(--crack-at, 0ms) forwards;
 }
 @keyframes bf-umbra-crack {
   to {
@@ -3654,7 +3587,7 @@ img.bf-makes-pip {
   position: absolute;
   pointer-events: none;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 14px var(--c-gain));
+  filter: var(--drop-fight-regenshield);
 }
 .bf-fight-regenshield svg {
   display: block;
@@ -3666,7 +3599,7 @@ img.bf-makes-pip {
   position: absolute;
   pointer-events: none;
   transform-origin: 50% 50%;
-  filter: drop-shadow(0 0 14px rgb(var(--c-slate-78-rgb) / 67%));
+  filter: var(--drop-fight-silvershield);
 }
 .bf-fight-silvershield svg {
   display: block;
@@ -3683,7 +3616,7 @@ img.bf-makes-pip {
   pointer-events: none;
   border-radius: 50%;
   border: 6px solid var(--c-blue-79);
-  box-shadow: 0 0 8px var(--c-blue-79);
+  box-shadow: var(--shadow-fight-wardring);
 }
 /* Row 7 -- "prevent the next N": a pale round shield square with N; used,
    the number ticks down (each digit in its turn) and the square goes. */
@@ -3701,13 +3634,14 @@ img.bf-makes-pip {
   display: grid;
   place-items: center;
   opacity: 0;
-  animation: bf-prevent-step var(--step-ms, 100ms) linear var(--step-at, 0ms);
+  animation: bf-prevent-step var(--step-ms, var(--t-100)) linear var(--step-at, 0ms);
 }
 .bf-mark-prevent[data-used] .bf-prevent-step:last-child {
-  animation: bf-prevent-last 1ms linear var(--step-at, 0ms) forwards;
+  animation: bf-prevent-last var(--t-1) linear var(--step-at, 0ms) forwards;
 }
 .bf-mark-prevent[data-used] {
-  animation: bf-prevent-gone calc(150ms * var(--pa-pace, 1)) ease-in var(--gone-at, 0ms) forwards;
+  animation: bf-prevent-gone calc(var(--t-150) * var(--pa-pace, 1)) ease-in var(--gone-at, 0ms)
+    forwards;
 }
 @keyframes bf-prevent-step {
   0%,
@@ -3772,9 +3706,7 @@ img.bf-makes-pip {
   display: grid;
   place-items: center;
   z-index: var(--inside-high);
-  box-shadow:
-    0 0 0 2px var(--c-moss-8b),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-fan-sign);
   pointer-events: none;
 }
 /* Spec 0106 -- the "+N" in a fan's last place: a card back with the count. */
@@ -3791,9 +3723,7 @@ img.bf-makes-pip {
   text-align: center;
   font: 700 calc(var(--card-h) * 0.26) / 1 var(--pa-card);
   color: var(--c-gold-96b);
-  text-shadow:
-    0 2px 0 var(--c-black),
-    0 0 10px var(--c-black);
+  text-shadow: var(--text-shadow-size-float);
 }
 .bf-fan-opponent .bf-fan-more-n {
   top: auto;
@@ -3845,7 +3775,7 @@ img.bf-makes-pip {
   border-radius: 999px;
   background: rgb(var(--c-moss-3-rgb) / 92%);
   border: 2px solid var(--c-teal-58);
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-badge);
   z-index: var(--inside-higher);
   pointer-events: none;
   transform-origin: 30% 50%;
@@ -3888,9 +3818,7 @@ img.bf-makes-pip {
   font-family: var(--pa-card, inherit);
   white-space: nowrap;
   pointer-events: none;
-  text-shadow:
-    0 2px 0 var(--c-black),
-    0 0 10px var(--c-black);
+  text-shadow: var(--text-shadow-size-float);
   font-variant-numeric: tabular-nums;
   transform: translate(-50%, -50%);
 }
@@ -3917,7 +3845,7 @@ img.bf-makes-pip {
    drifting along it. Only opacity animates in CSS; the travel is the SVG's. */
 .bf-beam-glint-dot {
   opacity: 0;
-  animation: bf-beam-glint 2.2s ease-in-out infinite;
+  animation: bf-beam-glint var(--t-2200) ease-in-out infinite;
 }
 @keyframes bf-beam-glint {
   0%,
@@ -3930,7 +3858,7 @@ img.bf-makes-pip {
 }
 .bf-beam-mote {
   opacity: 0;
-  animation: bf-beam-mote 3.6s linear infinite;
+  animation: bf-beam-mote var(--t-3600) linear infinite;
 }
 @keyframes bf-beam-mote {
   0%,
@@ -3951,9 +3879,9 @@ img.bf-makes-pip {
     0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-gold-74-rgb) / 70%);
   z-index: var(--inside-mid);
   transition:
-    translate calc(180ms * var(--pa-pace, 1)) ease-out,
-    scale calc(180ms * var(--pa-pace, 1)) ease-out,
-    box-shadow calc(180ms * var(--pa-pace, 1)) ease-out;
+    translate calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
+    scale calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
+    box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
 /* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
    colour, red, as their stack edge (spec 0181); yours stays gold. */
@@ -3966,8 +3894,8 @@ img.bf-makes-pip {
    partner lifts (bf-lifted, above) and both link marks glow. Nothing dims. */
 .bf-mark-pair .bf-tile-glow {
   transition:
-    stroke-width calc(180ms * var(--pa-pace, 1)) ease-out,
-    opacity calc(180ms * var(--pa-pace, 1)) ease-out;
+    stroke-width calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
+    opacity calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
 .bf-card.bf-lifted .bf-mark-pair .bf-tile-glow,
 .bf-card[data-pair-pointed="true"] .bf-mark-pair .bf-tile-glow {
@@ -4020,13 +3948,9 @@ img.bf-makes-pip {
   color: var(--c-gold-6);
   white-space: nowrap;
   background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-64));
-  box-shadow:
-    0 0 0 3px var(--c-moss-8b),
-    0 0 0 5px var(--c-gold-81),
-    0 0 18px rgb(var(--c-gold-rgb) / 66.7%),
-    0 4px 10px rgb(var(--c-black-rgb) / 80%);
+  box-shadow: var(--shadow-cast-xmed);
   pointer-events: none;
-  animation: bf-xmed-pop calc(350ms * var(--pa-pace, 1)) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: bf-xmed-pop calc(var(--t-350) * var(--pa-pace, 1)) var(--ease-back-out) both;
 }
 @keyframes bf-xmed-pop {
   from {
@@ -4054,7 +3978,7 @@ img.bf-makes-pip {
   border-radius: calc(var(--card-h) * 0.03);
   background: rgb(var(--c-slate-7b-rgb) / 92%);
   pointer-events: none;
-  animation: bf-modes-in calc(300ms * var(--pa-pace, 1)) ease-out both;
+  animation: bf-modes-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-modes-in {
   from {
@@ -4067,7 +3991,7 @@ img.bf-makes-pip {
   gap: calc(var(--card-h) * 0.022);
   font: 700 calc(var(--card-h) * 0.052) / 1.1 var(--pa-card);
   color: var(--c-slate-96);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
 }
 .bf-mode-text {
   display: -webkit-box;
@@ -4105,7 +4029,7 @@ img.bf-makes-pip {
   inset: 0;
   border-radius: calc(var(--card-h) * 0.045);
   overflow: hidden;
-  box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 70%);
+  box-shadow: var(--shadow-peek-card);
 }
 /* Item 6 (round 2 Q5 A) and item 8: see game.css (the plate's tabs). */
 @media (prefers-reduced-motion: reduce) {
@@ -4148,12 +4072,12 @@ img.bf-makes-pip {
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-split);
   cursor: pointer;
 }
 .bf-split:hover {
   background: var(--c-moss-13b);
-  box-shadow: 0 0 0 3px var(--c-hover);
+  box-shadow: var(--shadow-split-hover);
 }
 
 /* Spec 0171 (Phase 12 Standard 2 items 4 and 6) -- ONE number bubble for every
@@ -4174,9 +4098,7 @@ img.bf-makes-pip {
   border-radius: 999px;
   background: var(--c-bubble);
   color: var(--c-bubble-ink);
-  box-shadow:
-    0 0 0 2px var(--c-bubble-ring),
-    0 2px 5px rgb(var(--c-black-rgb) / 50%);
+  box-shadow: var(--shadow-pile);
   font-family: var(--pa-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4191,6 +4113,6 @@ img.bf-makes-pip {
   border-radius: 0.18em;
   background: var(--c-white);
   color: var(--c-black);
-  box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 45%);
+  box-shadow: var(--shadow-name-sticker);
   line-height: 1.15;
 }

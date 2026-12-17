@@ -78,6 +78,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+// Spec 0223: the sheets name their shadows from look-tokens.css; a sigil rule is read
+// with the values put back, so a gold shadow behind a name is still seen.
+import { withLookTokens } from "./check-look-tokens.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
@@ -705,7 +708,7 @@ export function checkRepo() {
     );
     for (const p of files(BATTLEFIELD)) {
         const text = readFileSync(p, "utf8");
-        if (p.endsWith(".css")) faults.push(...checkSheet(rel(p), text));
+        if (p.endsWith(".css")) faults.push(...checkSheet(rel(p), withLookTokens(text)));
         // The rule that sizes every card sigil must be there to be held.
         if (
             p.endsWith("battlefield.css") &&
@@ -744,6 +747,15 @@ function selfTest() {
     expect(checkTile("t", tile), 0, "SigilTile.tsx as it is");
     expect(checkEmblems("e", emblems, sigils), 0, "sigilEmblems.tsx as it is");
     // ... and each planted fault is caught.
+    // Spec 0223: a gold shadow named from look-tokens.css is still seen (read with its value).
+    expect(
+        checkSheet(
+            "a.css",
+            withLookTokens(".bf-sigil-x {\n  box-shadow: var(--shadow-mote-gold);\n}\n"),
+        ).filter((f) => /never gold/.test(f.why)),
+        1,
+        "a gold shadow behind a look token on a sigil rule",
+    );
     expect(
         checkSigilsSource(
             "s",

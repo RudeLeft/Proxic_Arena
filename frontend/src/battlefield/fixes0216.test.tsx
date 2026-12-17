@@ -23,6 +23,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,8 +49,8 @@ import {
 } from "./SigilParts";
 
 const here = join(process.cwd(), "src", "battlefield");
-const BOARD_CSS = readFileSync(join(here, "battlefield.css"), "utf-8");
-const GAME_CSS = readFileSync(join(here, "game.css"), "utf-8");
+const BOARD_CSS = withLookTokens(readFileSync(join(here, "battlefield.css"), "utf-8"));
+const GAME_CSS = withLookTokens(readFileSync(join(here, "game.css"), "utf-8"));
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The body of the first rule whose selector is exactly [selector]. */

@@ -9,6 +9,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { endLifeSteps, startLifeSteps, useLifeLanded, useShownPlate } from "./lifeTicks";
 import { PlayerFlights, flyingFrom } from "./flights";
 import { followStarted } from "./breathMotion";
@@ -262,7 +263,7 @@ describe("4 · the glow follower looks only at cards that started moving", () =>
 });
 
 describe("5 · the waiting plate's glow is two still shadows whose opacity breathes", () => {
-  const css = readFileSync(join(__dirname, "game.css"), "utf8");
+  const css = withLookTokens(readFileSync(join(__dirname, "game.css"), "utf8"));
   it("no box-shadow keyframes; two layers on the plate's border box", () => {
     expect(css).not.toMatch(/@keyframes gs-deciding \{/);
     expect(css).toMatch(

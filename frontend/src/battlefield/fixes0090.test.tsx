@@ -9,6 +9,7 @@
 import { act, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { BUDGETS, SCENES } from "./benchBudgets";
@@ -181,7 +182,9 @@ describe("F-0090-A · the speed test's Phase 10 moments", () => {
 // --- F-0090-B: the glow, a soft layer ---------------------------------------------------------------
 
 describe("F-0090-B · the glow is a soft layer whose opacity alone animates", () => {
-  const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8");
+  const css = withLookTokens(
+    readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8"),
+  );
   const keyframes = (name: string) =>
     new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1] ?? null;
 

@@ -325,6 +325,7 @@ import { useVoiceClick } from "../voiceClick";
 import "./game.css";
 import { COLOUR, tint } from "./colours";
 import { CLOSE_PATH, CloseMark } from "./CloseMark";
+import { EYE_PATH } from "./iconPaths";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = 5000; // not paced: a wait (spec 0106)
@@ -7585,7 +7586,7 @@ const EYE = (
     strokeLinecap="round"
     aria-hidden="true"
   >
-    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <path d={EYE_PATH} />
     <circle cx="12" cy="12" r="3" />
   </svg>
 );

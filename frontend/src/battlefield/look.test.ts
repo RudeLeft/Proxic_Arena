@@ -13,10 +13,13 @@ import { THEIRS_BEAM } from "./Arrows";
 import { SIGN_COLOUR } from "./PaySign";
 import { SIZE_COLOUR } from "./sizeTicks";
 import { CLOSE_PATH } from "./CloseMark";
+import { withLookTokens } from "./lookTokens";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-const GAME = read("./game.css");
-const BOARD = read("./battlefield.css");
+// Spec 0223: the sheets name their shadows and times from look-tokens.css; read with the values in place.
+const GAME = withLookTokens(read("./game.css"));
+const BOARD = withLookTokens(read("./battlefield.css"));
+const TOKENS = read("./look-tokens.css");
 const REPORT = read("../report.css");
 const SHEETS = { "game.css": GAME, "battlefield.css": BOARD };
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n");
@@ -143,7 +146,7 @@ describe("F-0171-C one window family (Decision 24)", () => {
     expect(family).toContain("border: 1px solid var(--c-window-edge);");
     expect(family).toContain("border-radius: 12px;");
     expect(family).toContain("box-shadow: var(--gs-window-shadow);");
-    expect(BOARD).toMatch(
+    expect(TOKENS).toMatch(
       /--gs-window-shadow:\s*0 16px 44px rgb\(var\(--c-black-rgb\) \/ 70%\),\s*inset 0 0 0 1px rgb\(var\(--c-gold-line-rgb\) \/ 20%\);/,
     );
     // No member draws its own frame any more.

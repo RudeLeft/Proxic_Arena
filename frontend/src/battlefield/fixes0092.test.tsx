@@ -11,6 +11,7 @@
 import { act, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
@@ -219,7 +220,7 @@ const phase = (ms: number) => (((-ms % ZZ_LOOP_MS) + ZZ_LOOP_MS) % ZZ_LOOP_MS) /
 
 /** The z's CSS, read from battlefield.css: box, sizes, path. */
 function zCss() {
-  const css = readFileSync(join(__dirname, "battlefield.css"), "utf8");
+  const css = withLookTokens(readFileSync(join(__dirname, "battlefield.css"), "utf8"));
   const rule = (selector: string) => {
     const at = css.indexOf(`${selector} {`);
     expect(at, selector).toBeGreaterThanOrEqual(0);
@@ -244,7 +245,7 @@ function zCss() {
     top: h(box, "top"),
     height: h(box, "height"),
     size: h(letter, "font-size"),
-    linear: /animation: bf-zz 2\.8s linear infinite/.test(letter),
+    linear: /animation: bf-zz 2800ms linear infinite/.test(letter),
     dx: parseFloat(end![1] ?? "NaN"),
     dy: parseFloat(end![2] ?? "NaN"),
   };

@@ -20,6 +20,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
@@ -411,7 +412,9 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     expect(shield(2).className).not.toContain("gs-targeted-theirs");
     expect(shield(1).querySelector("[data-pointer]")).toBeNull();
     // The shield's outline and the pointer's look: no pulsing glow any more.
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8");
+    const css = withLookTokens(
+      readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8"),
+    );
     expect(css).not.toMatch(/gs-life-targeted/);
     expect(css).toMatch(
       /\.gs-life\.gs-targeted-theirs \.gs-life-shield \{\s*filter: drop-shadow\(0 0 0\.5px var\(--c-theirs\)\)/,

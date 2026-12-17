@@ -27,6 +27,7 @@ import { useHoldsFocus } from "./focusHold";
 import { SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { EYE_PATH } from "./iconPaths";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
@@ -126,7 +127,7 @@ export function PeekButton({ className = "" }: { className?: string }) {
       onClick={(event) => event.preventDefault()}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" className="gs-peek-eye">
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+        <path d={EYE_PATH} />
         <circle cx="12" cy="12" r="3" />
       </svg>
       Peek

@@ -12,6 +12,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
@@ -126,7 +127,9 @@ function frame(f: Rec) {
 const open = (me: string) =>
   render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 const ring = (c: ParentNode) => c.querySelector<HTMLElement>(".gs-their-ring");
-const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "game.css"), "utf8");
+const css = withLookTokens(
+  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "game.css"), "utf8"),
+);
 const rule = (selector: string) =>
   new RegExp(`\\n${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
@@ -318,7 +321,7 @@ describe("F-0189-F · Decision 60: the life shield glows in its own shape and br
 
   it("A's pace and B's breathing: 1.8 s, the shield swells 8% round its centre; only opacity and transform move", () => {
     const shield = rulesFor(".gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield");
-    expect(shield).toMatch(/animation: gs-shield-swell 1\.8s ease-in-out infinite;/);
+    expect(shield).toMatch(/animation: gs-shield-swell 1800ms ease-in-out infinite;/);
     expect(shield).toContain("transform-origin: 50% 50%;");
     for (const name of ["gs-shield-swell", "gs-shield-dim", "gs-shield-bright"]) {
       const body = keyframes(name);
@@ -328,7 +331,7 @@ describe("F-0189-F · Decision 60: the life shield glows in its own shape and br
     }
     // Longhands: the minifier turns a shorthand without a name into "animation: none".
     expect(glow("before")).not.toMatch(/animation:/);
-    expect(glow("before")).toContain("animation-duration: 1.8s;");
+    expect(glow("before")).toContain("animation-duration: 1800ms;");
     expect(glow("before")).toContain("animation-iteration-count: infinite;");
     expect(glow("before")).toContain("animation-name: gs-shield-dim;");
     expect(glow("after")).toContain("animation-name: gs-shield-bright;");

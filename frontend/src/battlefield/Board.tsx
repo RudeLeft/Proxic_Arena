@@ -418,6 +418,7 @@ import {
   waitingBoxes,
   type HeldMemory,
 } from "./copies";
+import { POISON_DROP_PATH } from "./iconPaths";
 import { SizeFigure, shakeFrames, type Figure } from "./SizeFigure";
 import {
   countSpan,
@@ -1922,7 +1923,7 @@ const POISON_R = 19;
 /** Spec 0077 -- the poison drop (PoisonBadge's), the poison mark's picture. */
 const POISON_DROP = (
   <svg viewBox="-8 -11 16 18" aria-hidden="true" data-drop="poison">
-    <path d="M0 -10.2 C6 -1.8 7.8 2.4 6 6 A6.3 6.3 0 0 1 -6 6 C-7.8 2.4 -6 -1.8 0 -10.2Z" />
+    <path d={POISON_DROP_PATH} />
   </svg>
 );
 

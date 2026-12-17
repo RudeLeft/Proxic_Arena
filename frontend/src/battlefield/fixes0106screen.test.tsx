@@ -12,6 +12,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { withLookTokens } from "./lookTokens";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
@@ -181,7 +182,7 @@ const forest = {
 
 // --- the style sheets, as text ---------------------------------------------------------------
 
-const sheet = (name: string) => readFileSync(resolve(__dirname, name), "utf8");
+const sheet = (name: string) => withLookTokens(readFileSync(resolve(__dirname, name), "utf8"));
 /** The declaration `prop: ...;` in the first rule whose selector is exactly `selector` that has one. */
 function declared(css: string, selector: string, prop: string): string {
   let at = css.indexOf(`\n${selector} {`);
@@ -242,7 +243,7 @@ describe("F-0106-B · the style sheets read the table's pace from the game scree
     const base = parseFloat(cards.style.getPropertyValue("--move-ms"));
     expect(base).toBe(250);
     expect(paced(base)).toBe(SETTLE_MS);
-    expect(sheet("battlefield.css")).toContain(
+    expect(sheet("battlefield.css").replace(/\s+/g, " ")).toContain(
       "transform calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) var(--move-easing, ease)",
     );
   });

@@ -20,6 +20,7 @@ import type { Snapshot } from "../match";
 import { paced, hurry } from "./motion";
 import { countWords } from "../words";
 import { COLOUR, tint } from "./colours";
+import { POISON_DROP_PATH } from "./iconPaths";
 
 type Player = Snapshot["players"][number];
 
@@ -200,7 +201,7 @@ function PoisonBadgeView({
         // The same dark pill as poison given (Board's), now "-N".
         <span className="bf-fight-poison gs-unpoison" aria-hidden="true">
           <svg viewBox="-8 -11 16 18" aria-hidden="true">
-            <path d="M0 -10.2 C6 -1.8 7.8 2.4 6 6 A6.3 6.3 0 0 1 -6 6 C-7.8 2.4 -6 -1.8 0 -10.2Z" />
+            <path d={POISON_DROP_PATH} />
           </svg>
           <span>−{removed.from - removed.to}</span>
         </span>
@@ -216,10 +217,7 @@ function PoisonBadgeView({
         ))}
         {count >= POISON_NOTCHES && <circle r="19.4" className="gs-poison-ring" />}
         <circle r="13.5" className="gs-poison-face" />
-        <path
-          d="M0 -10.2 C6 -1.8 7.8 2.4 6 6 A6.3 6.3 0 0 1 -6 6 C-7.8 2.4 -6 -1.8 0 -10.2Z"
-          className="gs-poison-drop"
-        />
+        <path d={POISON_DROP_PATH} className="gs-poison-drop" />
       </svg>
       <b className="gs-poison-n">{count}</b>
     </span>

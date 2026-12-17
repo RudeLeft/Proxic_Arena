@@ -264,6 +264,9 @@ jobs:
       # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
       # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
       - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
+      # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
+      # curve in the battlefield sheets is a name from look-tokens.css, one name per value.
+      - run: node ci/check-look-tokens.mjs --self-test && node ci/check-look-tokens.mjs
       # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
       # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
       - run: node ci/check-sigils.mjs --self-test && node ci/check-sigils.mjs

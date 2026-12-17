@@ -3,6 +3,9 @@
  * canvas's own sizes on a 900-pixel-high board and scaled with the real
  * board (--rail-scale), so the zones cards fly to are where they show. */
 
+/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css. */
+@import "./look-tokens.css";
+
 .gs-screen {
   position: fixed;
   inset: 0;
@@ -59,8 +62,8 @@
   font-size: var(--pa-size-lg);
   letter-spacing: var(--pa-track-button);
   color: var(--c-slate-88);
-  text-shadow: 0 0 12px var(--c-black);
-  transition: opacity 250ms ease;
+  text-shadow: var(--text-shadow-ring-words);
+  transition: opacity var(--t-250) ease;
 }
 .gs-loading-ready .gs-ring-words {
   opacity: 0;
@@ -70,7 +73,7 @@
    and the table simply fades in. */
 .gs-loading-still {
   background: var(--c-black);
-  transition: opacity 250ms ease;
+  transition: opacity var(--t-250) ease;
 }
 .gs-loading-still.gs-loading-ready {
   opacity: 0;
@@ -88,7 +91,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  filter: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
+  filter: var(--drop-vortex-pip-img);
 }
 .gs-loading-still .gs-vortex::before {
   content: "";
@@ -130,7 +133,7 @@
   border-top: 2px solid var(--c-slate-42);
   border-radius: 12px;
   background: linear-gradient(180deg, var(--c-slate-12), var(--c-slate-7));
-  box-shadow: inset 0 1px 0 rgb(var(--c-white-rgb) / 6%);
+  box-shadow: var(--shadow-seat);
 }
 /* Spec 0038 (R1) — the rail evenly spaced over its 900: plate 26, tray
    233, steps 288, "All attack" 506, act 554, tray 633, plate 675. motion.ts
@@ -169,20 +172,16 @@
   /* Longhands, not a shorthand without a name: Vite 8's CSS minifier
      (Lightning CSS) turned "animation: 2.4s ease-in-out infinite" into
      "animation: none", and the glow stood still (spec 0130 step 8a). */
-  animation-duration: 2.4s;
+  animation-duration: var(--t-2400);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 .gs-seat-deciding::before {
-  box-shadow:
-    0 0 0 2px rgb(var(--c-gold-line-rgb) / 85%),
-    0 0 22px rgb(var(--c-gold-line-rgb) / 45%);
+  box-shadow: var(--shadow-seat-deciding-before);
   animation-name: gs-deciding-strong;
 }
 .gs-seat-deciding::after {
-  box-shadow:
-    0 0 0 2px rgb(var(--c-gold-line-rgb) / 40%),
-    0 0 8px rgb(var(--c-gold-line-rgb) / 15%);
+  box-shadow: var(--shadow-seat-deciding-after);
   opacity: 0;
   animation-name: gs-deciding-soft;
 }
@@ -211,7 +210,7 @@
     display: none;
   }
   .gs-seat-deciding {
-    box-shadow: 0 0 0 2px rgb(var(--c-gold-line-rgb) / 70%);
+    box-shadow: var(--shadow-seat-deciding);
   }
 }
 .gs-seat-head {
@@ -273,9 +272,7 @@
   /* Spec 0103, item 6 -- "Bigger text": --bf-text-scale (1.25 when on). */
   font-size: calc(var(--pa-size-xl) * var(--bf-text-scale, 1));
   font-variant-numeric: tabular-nums;
-  text-shadow:
-    0 1px 2px rgb(var(--c-black-rgb) / 90%),
-    0 0 6px rgb(var(--c-black-rgb) / 60%);
+  text-shadow: var(--text-shadow-life);
   cursor: default;
 }
 /* The shield's picture (an element since spec 0089, so it can dim, glow
@@ -288,7 +285,7 @@
   pointer-events: none;
 }
 .gs-life-active .gs-life-shield {
-  filter: drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
+  filter: var(--drop-life-shield);
 }
 
 /* ---- Spec 0089 (Q1 A): the end of the game, on the plates ---- */
@@ -329,13 +326,10 @@
 .gs-seat-won {
   border-color: var(--c-gold-69);
   border-top-color: var(--c-gold-86c);
-  box-shadow:
-    inset 0 1px 0 rgb(var(--c-white-rgb) / 6%),
-    0 0 0 1.6px rgb(var(--c-gold-rgb) / 68%),
-    0 0 27px rgb(var(--c-gold-rgb) / 44%);
+  box-shadow: var(--shadow-seat-won);
 }
 .gs-seat-won .gs-life-shield {
-  filter: drop-shadow(0 0 10px var(--c-gold-87));
+  filter: var(--drop-life-shield-2);
 }
 .gs-seat-flare {
   position: absolute;
@@ -351,13 +345,13 @@
     var(--c-gold),
     rgb(var(--c-gold-91-rgb) / 0%)
   );
-  box-shadow: 0 0 14px 4px rgb(var(--c-gold-81b-rgb) / 70%);
+  box-shadow: var(--shadow-seat-flare);
   opacity: 0;
   pointer-events: none;
 }
 /* Poison: the ring closes and glows (the tenth notch lit is the badge's own). */
 .gs-poison-closed {
-  filter: drop-shadow(0 0 14px rgb(var(--c-green-83-rgb) / 90%));
+  filter: var(--drop-poison-closed);
 }
 /* The banner, held until the plates have played the end, then faded in. */
 .gs-over-enter {
@@ -428,7 +422,7 @@
   fill: none;
   stroke: var(--c-green-83b);
   stroke-width: 2;
-  animation: gs-poison-full 0.95s ease-in-out infinite;
+  animation: gs-poison-full var(--t-950) ease-in-out infinite;
 }
 @keyframes gs-poison-full {
   50% {
@@ -440,7 +434,7 @@
   margin-top: 2px;
   font: 700 var(--pa-size-md) / 1 var(--pa-card);
   color: var(--c-green-98);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -484,7 +478,7 @@
   grid-area: 1 / 1;
   font: 800 var(--pa-size-sm) / 1 var(--pa-display);
   color: var(--c-white);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -528,7 +522,7 @@
   border: 1px solid rgb(var(--c-gold-69-rgb) / 55%);
   border-radius: 4px;
   background: linear-gradient(var(--c-moss-13b), var(--c-moss-8b));
-  box-shadow: 0 2px 6px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-libtop);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -565,10 +559,7 @@
 }
 .gs-libtop-playable {
   border-color: var(--c-gold-81);
-  box-shadow:
-    0 0 0 1.5px var(--c-gold),
-    0 0 10px rgb(var(--c-gold-rgb) / 60%),
-    0 2px 6px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-libtop-playable);
 }
 .gs-libtop-leaving {
   pointer-events: none;
@@ -617,7 +608,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--c-slate-96);
-  text-shadow: 0 1px 3px var(--c-black);
+  text-shadow: var(--text-shadow-zone-n);
 }
 .gs-zone-key {
   position: absolute;
@@ -633,7 +624,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   /* Not capitals: "GRAVEYARD" is wider than its tile, "Graveyard" is not. */
   letter-spacing: 0.03em;
   color: var(--c-slate-81);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
 }
 /* Spec 0045 -- a library nearly empty is marked; empty, violet (spec 0171, 0192: something you
    lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
@@ -642,7 +633,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    "playable from here" gold (gs-zone-playable) is right and stays. */
 .gs-zone-low {
   border-color: var(--c-lose-text);
-  box-shadow: inset 0 0 10px rgb(var(--c-lose-rgb) / 30%);
+  box-shadow: var(--shadow-zone-low);
 }
 .gs-zone-low .gs-zone-n {
   color: var(--c-lose-text);
@@ -650,7 +641,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-zone-empty {
   border-color: var(--c-lose);
   background: linear-gradient(var(--c-violet-12), var(--c-mauve-3));
-  box-shadow: inset 0 0 14px rgb(var(--c-lose-rgb) / 55%);
+  box-shadow: var(--shadow-zone-empty);
 }
 .gs-zone-empty .gs-zone-n {
   color: var(--c-lose-text);
@@ -685,9 +676,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 999px;
   text-align: left;
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
-  box-shadow:
-    0 3px 8px rgb(var(--c-black-rgb) / 60%),
-    inset 0 1px 0 rgb(var(--c-white-rgb) / 6%);
+  box-shadow: var(--shadow-act);
 }
 .gs-act {
   margin: 0;
@@ -698,10 +687,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-act:hover:not(:disabled) {
   border-color: var(--c-gold);
-  box-shadow:
-    0 3px 8px rgb(var(--c-black-rgb) / 60%),
-    0 0 10px rgb(var(--c-gold-edge-rgb) / 35%),
-    inset 0 1px 0 rgb(var(--c-white-rgb) / 6%);
+  box-shadow: var(--shadow-act-hover);
 }
 .gs-act:disabled {
   opacity: 0.6;
@@ -723,9 +709,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   justify-content: center;
   background: linear-gradient(180deg, var(--c-gold-85), var(--c-gold-60));
-  box-shadow:
-    inset 0 1px 0 rgb(var(--c-white-rgb) / 45%),
-    inset 0 -2px 0 rgb(var(--c-black-rgb) / 30%);
+  box-shadow: var(--shadow-coin);
 }
 .gs-coin svg path {
   fill: none;
@@ -862,7 +846,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   cursor: pointer;
 }
 .gs-act-pause:hover {
-  box-shadow: 0 0 0 2px var(--c-hover);
+  box-shadow: var(--shadow-act-pause-hover);
 }
 .gs-coin-n {
   font-family: var(--pa-card);
@@ -1151,7 +1135,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
  * steps dim while it goes back to the top. */
 .gs-ladder-head,
 .gs-steps-rail {
-  transition: opacity 200ms ease;
+  transition: opacity var(--t-200) ease;
 }
 .gs-ladder-dim .gs-ladder-head,
 .gs-ladder-dim .gs-steps-rail {
@@ -1180,9 +1164,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-sizing: border-box;
   border: 1.5px solid var(--c-gold-91);
   background: linear-gradient(135deg, var(--c-gold-91), var(--c-gold-edge) 55%, var(--c-orange-49));
-  box-shadow: 0 0 10px rgb(var(--c-gold-edge-rgb) / 80%);
+  box-shadow: var(--shadow-gem);
   pointer-events: none;
-  transition: transform calc(450ms * var(--pa-pace, 1)) cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition: transform calc(var(--t-450) * var(--pa-pace, 1)) var(--ease-gem);
 }
 .gs-steps {
   display: flex;
@@ -1203,7 +1187,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--c-slate-72);
-  transition: color 220ms ease;
+  transition: color var(--t-220) ease;
 }
 .gs-step-dot {
   flex: none;
@@ -1215,8 +1199,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-slate-4);
   transform: rotate(45deg);
   transition:
-    background 220ms ease,
-    border-color 220ms ease;
+    background var(--t-220) ease,
+    border-color var(--t-220) ease;
 }
 .gs-step-name {
   flex: 1;
@@ -1607,7 +1591,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .gs-ztray-card.gs-castable,
   .gs-companion-card.gs-castable,
   .gs-ztray-card.gs-nameable {
-    box-shadow: 0 4px 10px rgb(var(--c-black-rgb) / 45%);
+    box-shadow: var(--shadow-card-choosable-breathes);
   }
 }
 .bf-breath {
@@ -1649,24 +1633,20 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  animation: 1.8s ease-in-out var(--breath-delay, 0s) infinite;
+  animation: var(--t-1800) ease-in-out var(--breath-delay, 0s) infinite;
 }
 .bf-breath::before,
 .gs-ztray-card.gs-nameable::before,
 .gs-ztray-card.gs-castable::before,
 .gs-companion-card.gs-castable::before {
-  box-shadow:
-    0 0 0 1.5px rgb(var(--c-gold-80b-rgb) / 85%),
-    0 0 6px 1px rgb(var(--c-gold-85b-rgb) / 35%);
+  box-shadow: var(--shadow-breath-before);
   animation-name: gs-breathe-dim;
 }
 .bf-breath::after,
 .gs-ztray-card.gs-nameable::after,
 .gs-ztray-card.gs-castable::after,
 .gs-companion-card.gs-castable::after {
-  box-shadow:
-    0 0 0 1.5px var(--c-gold-88c),
-    0 0 18px 5px rgb(var(--c-gold-85b-rgb) / 75%);
+  box-shadow: var(--shadow-breath-after);
   opacity: 0;
   animation-name: gs-breathe-bright;
 }
@@ -1707,24 +1687,23 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: none;
   /* Longhands, not a shorthand without a name: the CSS minifier turns that
      into "animation: none" (spec 0130 step 8a). */
-  animation-duration: 1.8s;
+  animation-duration: var(--t-1800);
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 .gs-life.gs-choosable:not(.gs-targeted)::before {
-  filter: drop-shadow(0 0 2px rgb(var(--c-gold-80b-rgb) / 85%))
-    drop-shadow(0 0 5px rgb(var(--c-gold-85b-rgb) / 45%));
+  filter: var(--drop-life-choosable-before) var(--drop-life-choosable-before-2);
   animation-name: gs-shield-dim;
 }
 .gs-life.gs-choosable:not(.gs-targeted)::after {
-  filter: drop-shadow(0 0 3px var(--c-gold-88c)) drop-shadow(0 0 10px var(--c-gold-85b))
-    drop-shadow(0 0 20px rgb(var(--c-gold-85b-rgb) / 90%));
+  filter: var(--drop-life-choosable-after) var(--drop-life-choosable-after-2)
+    var(--drop-life-choosable-after-3);
   opacity: 0;
   animation-name: gs-shield-bright;
 }
 .gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield {
   transform-origin: 50% 50%;
-  animation: gs-shield-swell 1.8s ease-in-out infinite;
+  animation: gs-shield-swell var(--t-1800) ease-in-out infinite;
 }
 @keyframes gs-shield-dim {
   0%,
@@ -1785,9 +1764,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .bf-tag.bf-choosable,
   .gs-choosable {
     animation: none;
-    box-shadow:
-      0 0 0 1.5px var(--c-gold-88c),
-      0 0 12px 3px rgb(var(--c-gold-85b-rgb) / 60%);
+    box-shadow: var(--shadow-read-choosable);
   }
 }
 .bf-card.bf-selected,
@@ -1819,7 +1796,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   white-space: nowrap;
   pointer-events: none;
-  animation: gs-nothing-note 2.7s ease forwards;
+  animation: gs-nothing-note var(--t-2700) ease forwards;
 }
 @keyframes gs-nothing-note {
   0% {
@@ -1837,7 +1814,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-nothing-note {
-    animation-timing-function: steps(1, end);
+    animation-timing-function: var(--ease-steps-1-end);
   }
 }
 /* Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
@@ -1846,10 +1823,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    Two names for one shake, so a second click shakes again. Reduced motion:
    no shake, the note at once. */
 .bf-card.bf-shake-0 {
-  animation: bf-shake-0 0.32s ease-in-out;
+  animation: bf-shake-0 var(--t-320) ease-in-out;
 }
 .bf-card.bf-shake-1 {
-  animation: bf-shake-1 0.32s ease-in-out;
+  animation: bf-shake-1 var(--t-320) ease-in-out;
 }
 @keyframes bf-shake-0 {
   0%,
@@ -1882,7 +1859,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-wrong-note {
   white-space: normal;
   width: max-content;
-  animation: gs-nothing-note 3.2s ease 0.32s both;
+  animation: gs-nothing-note var(--t-3200) ease var(--t-320) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .bf-card.bf-shake-0,
@@ -1929,13 +1906,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     var(--c-gold-edge) 60%,
     var(--c-orange-45)
   );
-  box-shadow:
-    0 3px 8px rgb(var(--c-black-rgb) / 55%),
-    0 0 12px 2px rgb(var(--c-gold-84-rgb) / 45%);
+  box-shadow: var(--shadow-marked-n);
   pointer-events: none;
   /* Lifted with its selected card (.bf-marked). */
   translate: 0 calc(var(--card-h) * -0.06);
-  animation: bf-seal-in calc(0.3s * var(--pa-pace, 1)) ease-out both;
+  animation: bf-seal-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out both;
 }
 .bf-marked-n svg {
   width: 55%;
@@ -2006,9 +1981,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 50%;
   border: 2px solid currentColor;
   background: var(--c-slate-4);
-  box-shadow: 0 2px 6px rgb(var(--c-black-rgb) / 67%);
+  box-shadow: var(--shadow-pay-sign);
   pointer-events: none;
-  animation: bf-sign-in calc(0.32s * var(--pa-pace, 1)) linear both;
+  animation: bf-sign-in calc(var(--t-320) * var(--pa-pace, 1)) linear both;
 }
 /* In a hand each card hides the right of the one before it: the sign goes
    on the left -- and in the other player's hand, whose top is off the
@@ -2051,8 +2026,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: grid;
   place-items: center;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgb(var(--c-black-rgb) / 60%));
-  animation: bf-gem-in calc(0.36s * var(--pa-pace, 1)) ease-out both;
+  filter: var(--drop-gem);
+  animation: bf-gem-in calc(var(--t-360) * var(--pa-pace, 1)) ease-out both;
 }
 .bf-gem svg {
   position: absolute;
@@ -2067,7 +2042,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: calc(var(--card-h) * 0.17);
   line-height: 1;
   color: var(--c-main-ink);
-  text-shadow: 0 1px 0 rgb(var(--c-gold-96-rgb) / 70%);
+  text-shadow: var(--text-shadow-gem-b);
 }
 /* The burst: a ring of golden light that grows out of the gem and fades. */
 .bf-gem::after {
@@ -2075,9 +2050,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   inset: -20%;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px rgb(var(--c-gold-87-rgb) / 80%);
+  box-shadow: var(--shadow-gem-after);
   opacity: 0;
-  animation: bf-gem-burst calc(0.5s * var(--pa-pace, 1)) ease-out both;
+  animation: bf-gem-burst calc(var(--t-500) * var(--pa-pace, 1)) ease-out both;
 }
 .bf-gem-top {
   left: 50%;
@@ -2115,7 +2090,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-shadow: none;
 }
 .bf-gem-damage::after {
-  box-shadow: 0 0 0 2px rgb(var(--c-attack-glow-rgb) / 80%);
+  box-shadow: var(--shadow-gem-damage-after);
   /* The burst ring lies over the −: it must not take its click (stack B). */
   pointer-events: none;
 }
@@ -2135,11 +2110,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: 1;
   color: var(--c-attack-ink);
   background: var(--c-attack);
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-attacked-count);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity calc(0.12s * var(--pa-pace, 1)) ease-out;
+  transition: opacity calc(var(--t-120) * var(--pa-pace, 1)) ease-out;
 }
 .bf-gem-damage:hover .bf-gem-minus {
   opacity: 1;
@@ -2518,8 +2493,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: none;
   border-radius: 8px;
   background: var(--c-slate-12);
-  box-shadow: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
-  transition: transform 0.15s ease;
+  box-shadow: var(--shadow-viewer-card-ztray-card);
+  transition: transform var(--t-150) ease;
 }
 .gs-ztray-card:hover,
 .gs-ztray-card:focus-visible {
@@ -2627,7 +2602,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: var(--layer-chat);
   width: min(360px, calc(86vw / var(--ui-scale, 1)));
   transform: translateX(-100%);
-  transition: transform 0.2s ease;
+  transition: transform var(--t-200) ease;
 }
 .gs-chat-open {
   transform: none;
@@ -2734,7 +2709,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: calc(var(--layer-chat) + 1);
   border: 1px solid var(--c-slate-35);
   border-radius: 12px;
-  box-shadow: 0 12px 36px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-cw-floating);
 }
 .gs-cw-popped {
   position: fixed;
@@ -2999,10 +2974,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* A gold ring: only you were told this much. */
 .gs-log-private .gs-log-ic {
-  box-shadow: 0 0 0 2px rgb(var(--c-gold-edge-rgb) / 40%);
+  box-shadow: var(--shadow-log-ic);
 }
 .gs-log-fresh {
-  animation: gs-log-fresh 1.6s ease-out;
+  animation: gs-log-fresh var(--t-1600) ease-out;
 }
 @keyframes gs-log-fresh {
   from {
@@ -3061,7 +3036,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-log-jump);
   cursor: pointer;
 }
 .gs-log-peek {
@@ -3171,7 +3146,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
       )
       center / 100% 300px no-repeat,
     rgb(var(--c-moss-3-rgb) / 55%);
-  animation: gs-over-in calc(0.45s * var(--pa-pace, 1)) ease-out;
+  animation: gs-over-in calc(var(--t-450) * var(--pa-pace, 1)) ease-out;
 }
 .gs-over::before,
 .gs-over::after {
@@ -3217,7 +3192,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-over-won .gs-over-title {
   color: var(--c-gold-79);
-  text-shadow: 0 0 30px rgb(var(--c-gold-line-rgb) / 35%);
+  text-shadow: var(--text-shadow-over-title);
 }
 .gs-over-why {
   margin: 0;
@@ -3303,16 +3278,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-chat-tab-unread {
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
-  animation: gs-chat-flash 1.1s ease-in-out infinite;
+  animation: gs-chat-flash var(--t-1100) ease-in-out infinite;
 }
 @keyframes gs-chat-flash {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(var(--c-gold-edge-rgb) / 0%);
+    box-shadow: var(--shadow-chat-flash-0);
     background: rgb(var(--c-slate-7-rgb) / 90%);
   }
   50% {
-    box-shadow: 0 0 0 6px rgb(var(--c-gold-edge-rgb) / 45%);
+    box-shadow: var(--shadow-chat-flash-50);
     background: rgb(var(--c-gold-29-rgb) / 95%);
   }
 }
@@ -3377,22 +3352,18 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-life.gs-targeted .gs-life-shield,
 .gs-life.gs-chosen-target .gs-life-shield {
-  filter: drop-shadow(0 0 0.5px var(--c-gold-edge)) drop-shadow(0 0 0.5px var(--c-gold-edge))
-    drop-shadow(0 0 0.5px var(--c-gold-edge));
+  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield-3);
 }
 .gs-life.gs-targeted-theirs .gs-life-shield {
-  filter: drop-shadow(0 0 0.5px var(--c-theirs)) drop-shadow(0 0 0.5px var(--c-theirs))
-    drop-shadow(0 0 0.5px var(--c-theirs));
+  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield-4);
 }
 /* The player whose turn it is keeps their shield's light under the outline. */
 .gs-life-active.gs-targeted .gs-life-shield,
 .gs-life-active.gs-chosen-target .gs-life-shield {
-  filter: drop-shadow(0 0 0.5px var(--c-gold-edge)) drop-shadow(0 0 0.5px var(--c-gold-edge))
-    drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
+  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield);
 }
 .gs-life-active.gs-targeted-theirs .gs-life-shield {
-  filter: drop-shadow(0 0 0.5px var(--c-theirs)) drop-shadow(0 0 0.5px var(--c-theirs))
-    drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
+  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield);
 }
 /* Phase 9 Amendment 17: this player is already a chosen target. */
 .gs-life.gs-chosen-target {
@@ -3529,7 +3500,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   line-height: 1.4;
   text-align: left;
-  transition: opacity 120ms ease;
+  transition: opacity var(--t-120) ease;
 }
 .gs-status-pointer {
   position: absolute;
@@ -3655,7 +3626,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   padding: 16px;
   font-family: var(--pa-text);
   pointer-events: auto;
-  transition: opacity 120ms ease;
+  transition: opacity var(--t-120) ease;
 }
 /* Spec 0170 (Standard 1, item 6) -- a window faded by Peek takes no clicks
    while faded; its own Peek button keeps the pointer that holds it. */
@@ -3724,9 +3695,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   padding: 2px;
   border: 3px solid var(--c-gold);
   border-radius: 12px;
-  box-shadow: 0 0 14px rgb(var(--c-gold-rgb) / 55%);
+  box-shadow: var(--shadow-asking-ring);
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transition: opacity var(--t-120) ease;
 }
 .gs-far-ring {
   z-index: var(--layer-decision);
@@ -3739,11 +3710,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-their-ring {
   z-index: var(--layer-light);
   border-color: var(--c-theirs);
-  box-shadow: 0 0 14px rgb(var(--c-theirs-rgb) / 55%);
+  box-shadow: var(--shadow-their-ring);
 }
 .gs-their-ring-mine {
   border-color: var(--c-gold);
-  box-shadow: 0 0 14px rgb(var(--c-gold-rgb) / 55%);
+  box-shadow: var(--shadow-asking-ring);
 }
 /* Step 4's thin dashed gold line (Standard 2's arrow line, dashed), from the
    window to its card. */
@@ -3755,7 +3726,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   overflow: visible;
   z-index: var(--layer-decision);
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transition: opacity var(--t-120) ease;
 }
 .gs-far-line path {
   fill: none;
@@ -4001,7 +3972,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 220px;
   height: 307px;
   border-radius: 12px;
-  box-shadow: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
+  box-shadow: var(--shadow-viewer-card-ztray-card);
 }
 .gs-win-tile:hover:not(:disabled) .gs-win-bigcard {
   outline: 2px solid var(--c-hover);
@@ -4022,29 +3993,21 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    breathes gold among the dimmed ones, as a choosable card on the table does
    (gs-breathe's colours and clock); nothing happens until it is clicked. */
 .gs-win-tile-lit .gs-win-bigcard {
-  animation: gs-tile-breathe 1.8s ease-in-out infinite;
+  animation: gs-tile-breathe var(--t-1800) ease-in-out infinite;
 }
 @keyframes gs-tile-breathe {
   0%,
   100% {
-    box-shadow:
-      0 6px 18px rgb(var(--c-black-rgb) / 55%),
-      0 0 0 1.5px rgb(var(--c-gold-80b-rgb) / 85%),
-      0 0 6px 1px rgb(var(--c-gold-85b-rgb) / 35%);
+    box-shadow: var(--shadow-tile-breathe-0);
   }
   50% {
-    box-shadow:
-      0 6px 18px rgb(var(--c-black-rgb) / 55%),
-      0 0 0 1.5px var(--c-gold-88c),
-      0 0 18px 5px rgb(var(--c-gold-85b-rgb) / 75%);
+    box-shadow: var(--shadow-tile-breathe-50);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-win-tile-lit .gs-win-bigcard {
     animation: none;
-    box-shadow:
-      0 6px 18px rgb(var(--c-black-rgb) / 55%),
-      0 0 0 1.5px var(--c-gold-88c);
+    box-shadow: var(--shadow-win-bigcard);
   }
 }
 /* Spec 0071, item 3 -- a card picked so far in a window: it stays, dimmed,
@@ -4059,7 +4022,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 0.5;
   outline: 2px solid var(--bf-pay);
   outline-offset: 2px;
-  box-shadow: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
+  box-shadow: var(--shadow-viewer-card-ztray-card);
 }
 .gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:hover:not(:disabled) .gs-win-bigcard {
   opacity: 0.7;
@@ -4129,7 +4092,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: block;
   border-radius: 8px;
   background: url("../assets/card-back.webp") center / 100% 100% no-repeat;
-  box-shadow: inset 0 0 0 1px rgb(var(--c-gold-69-rgb) / 50%);
+  box-shadow: var(--shadow-win-bigcard-back);
 }
 .gs-reveal-cards {
   display: flex;
@@ -4167,7 +4130,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-reveal-mark svg {
   width: 104px;
   height: 104px;
-  filter: drop-shadow(0 6px 10px rgb(var(--c-black-rgb) / 55%));
+  filter: var(--drop-reveal-mark-img);
 }
 .gs-reveal-mark-color img {
   border-radius: 50%;
@@ -4177,22 +4140,22 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-sand-91);
 }
 .gs-reveal-mark-white {
-  box-shadow: inset 0 0 40px rgb(var(--c-gold-92-rgb) / 22%);
+  box-shadow: var(--shadow-reveal-mark-white);
 }
 .gs-reveal-mark-blue {
-  box-shadow: inset 0 0 40px rgb(var(--c-blue-43-rgb) / 30%);
+  box-shadow: var(--shadow-reveal-mark-blue);
 }
 .gs-reveal-mark-black {
-  box-shadow: inset 0 0 40px rgb(var(--c-grey-66b-rgb) / 18%);
+  box-shadow: var(--shadow-reveal-mark-black);
 }
 .gs-reveal-mark-red {
-  box-shadow: inset 0 0 40px rgb(var(--c-red-46-rgb) / 28%);
+  box-shadow: var(--shadow-reveal-mark-red);
 }
 .gs-reveal-mark-green {
-  box-shadow: inset 0 0 40px rgb(var(--c-green-42-rgb) / 32%);
+  box-shadow: var(--shadow-reveal-mark-green);
 }
 .gs-reveal-mark-won {
-  box-shadow: inset 0 0 40px rgb(var(--c-gold-rgb) / 25%);
+  box-shadow: var(--shadow-reveal-mark-won);
 }
 .gs-reveal-name {
   max-width: 100%;
@@ -4347,9 +4310,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-tile[aria-pressed="true"] .gs-win-bigcard {
   outline: 3px solid var(--c-gold-line);
   outline-offset: 2px;
-  box-shadow:
-    0 0 18px rgb(var(--c-gold-line-rgb) / 55%),
-    0 6px 18px rgb(var(--c-black-rgb) / 55%);
+  box-shadow: var(--shadow-win-bigcard-2);
 }
 .gs-win-tile-small {
   width: 150px;
@@ -4543,7 +4504,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .gs-ztray-card.gs-nameable,
   .gs-ztray-card.gs-castable {
     animation: none;
-    box-shadow: 0 0 0 1.5px var(--c-gold-88c);
+    box-shadow: var(--shadow-ztray-card-nameable);
   }
 }
 /* Combat damage (item 5): each blocker, what it needs, + and -. */
@@ -4764,7 +4725,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   z-index: var(--layer-casting);
   pointer-events: none;
-  animation: gs-cast-in calc(0.3s * var(--pa-pace, 1)) ease-out;
+  animation: gs-cast-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out;
 }
 @keyframes gs-cast-in {
   from {
@@ -4783,7 +4744,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cast-sway {
   position: absolute;
   inset: 0;
-  animation: gs-cast-sway 3.4s ease-in-out infinite;
+  animation: gs-cast-sway var(--t-3400) ease-in-out infinite;
 }
 @keyframes gs-cast-sway {
   0%,
@@ -4859,10 +4820,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 0.5;
   filter: grayscale(0.25);
   transition:
-    opacity calc(0.25s * var(--pa-pace, 1)),
-    filter calc(0.25s * var(--pa-pace, 1)),
-    transform calc(0.25s * var(--pa-pace, 1)),
-    box-shadow calc(0.25s * var(--pa-pace, 1));
+    opacity calc(var(--t-250) * var(--pa-pace, 1)),
+    filter calc(var(--t-250) * var(--pa-pace, 1)),
+    transform calc(var(--t-250) * var(--pa-pace, 1)),
+    box-shadow calc(var(--t-250) * var(--pa-pace, 1));
 }
 .gs-cast-pip-text {
   display: grid;
@@ -4907,7 +4868,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 1;
   filter: none;
   transform: scale(1.12);
-  box-shadow: 0 0 12px 2px rgb(var(--c-gold-91-rgb) / 75%);
+  box-shadow: var(--shadow-owe-pip-paid);
 }
 .gs-cast-leaving {
   animation: none;
@@ -4917,11 +4878,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    it covers is pointed at, it fades almost away (A · see-through). */
 .gs-cast {
   transition:
-    left calc(0.38s * var(--pa-pace, 1)) cubic-bezier(0.2, 0.8, 0.2, 1),
-    top calc(0.38s * var(--pa-pace, 1)) cubic-bezier(0.2, 0.8, 0.2, 1),
-    width calc(0.38s * var(--pa-pace, 1)) cubic-bezier(0.2, 0.8, 0.2, 1),
-    height calc(0.38s * var(--pa-pace, 1)) cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity calc(0.12s * var(--pa-pace, 1)) ease-out;
+    left calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    top calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    width calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    height calc(var(--t-380) * var(--pa-pace, 1)) var(--ease-cast),
+    opacity calc(var(--t-120) * var(--pa-pace, 1)) ease-out;
 }
 .gs-cast.gs-cast-see {
   opacity: 0.14;
@@ -5163,7 +5124,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: none;
   background: var(--c-moss-8b);
   opacity: 0;
-  animation: gs-turning calc(0.7s * var(--pa-pace, 1)) ease-in-out;
+  animation: gs-turning calc(var(--t-700) * var(--pa-pace, 1)) ease-in-out;
 }
 @keyframes gs-turning {
   45%,
@@ -5236,10 +5197,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: none;
   border-radius: 12px;
   background: var(--c-slate-12);
-  box-shadow: 0 8px 22px rgb(var(--c-black-rgb) / 65%);
+  box-shadow: var(--shadow-opening-card);
   transition:
-    transform calc(0.18s * var(--pa-pace, 1)) ease,
-    filter calc(0.18s * var(--pa-pace, 1)) ease;
+    transform calc(var(--t-180) * var(--pa-pace, 1)) ease,
+    filter calc(var(--t-180) * var(--pa-pace, 1)) ease;
 }
 .gs-opening-card:disabled {
   /* Only to read (keeping, or a card not to put back): not greyed. */
@@ -5303,9 +5264,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   filter: grayscale(0.6) brightness(0.55);
 }
 .gs-opening-on:not(.gs-opening-back) {
-  box-shadow:
-    0 0 0 3px var(--c-gold-edge),
-    0 8px 22px rgb(var(--c-black-rgb) / 65%);
+  box-shadow: var(--shadow-opening-on);
 }
 .gs-opening-tag {
   position: absolute;
@@ -5391,7 +5350,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 1.1s cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: transform var(--t-1100) var(--ease-die-cube);
 }
 .gs-die-face {
   position: absolute;
@@ -5432,7 +5391,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   fill: var(--c-slate-15);
 }
 .gs-die-spinning svg {
-  animation: gs-die-spin 1.1s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: gs-die-spin var(--t-1100) var(--ease-die-cube) both;
 }
 @keyframes gs-die-spin {
   from {
@@ -5447,10 +5406,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   z-index: calc(var(--layer-light) + 100);
   pointer-events: none;
-  filter: drop-shadow(0 6px 6px rgb(var(--c-black-rgb) / 50%));
+  filter: var(--drop-roll);
 }
 .gs-roll-toss {
-  animation: gs-roll-toss 1.15s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+  animation: gs-roll-toss var(--t-1150) var(--ease-roll-toss) both;
 }
 @keyframes gs-roll-toss {
   0% {
@@ -5475,14 +5434,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-roll-fading {
   opacity: 0;
-  transition: opacity 600ms ease 2400ms;
+  transition: opacity var(--t-600) ease var(--t-2400);
 }
 /* Spec 0075 -- a die whose card was never on the stack with it (rolled and
    resolved at once): it tosses in, lingers, and fades by itself. */
 .gs-roll-toss.gs-roll-brief {
   animation:
-    gs-roll-toss 1.15s cubic-bezier(0.25, 0.7, 0.35, 1) both,
-    gs-roll-brief-out 600ms ease 2400ms forwards;
+    gs-roll-toss var(--t-1150) var(--ease-roll-toss) both,
+    gs-roll-brief-out var(--t-600) ease var(--t-2400) forwards;
 }
 @keyframes gs-roll-brief-out {
   from {
@@ -5532,9 +5491,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* W-17: cards lit while a sector or sprocket choice is pointed at. */
 .bf-lit {
-  box-shadow:
-    0 0 0 2px var(--c-gold-86b),
-    0 0 18px rgb(var(--c-gold-86b-rgb) / 60%);
+  box-shadow: var(--shadow-lit);
 }
 .gs-roll-dice {
   display: flex;
@@ -5680,9 +5637,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 0 0 2px var(--c-moss-8b),
-    0 0 0 3px var(--c-gold-69);
+  box-shadow: var(--shadow-medal-face);
 }
 .gs-medal-face svg {
   width: 70%;
@@ -5764,7 +5719,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font: 700 var(--pa-size-xs) / 1 var(--pa-card);
   font-variant-numeric: tabular-nums;
   color: var(--c-white);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
   pointer-events: none;
 }
 /* The +N / -N rising off a badge, in the badge's colours with its picture. */
@@ -5784,7 +5739,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font: 800 var(--pa-size-md) / 1 var(--pa-card);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgb(var(--c-black-rgb) / 80%);
+  box-shadow: var(--shadow-count-pill);
   pointer-events: none;
   opacity: 0;
 }
@@ -5806,7 +5761,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: 1.2px solid var(--c-violet-57);
   border-radius: 4px;
   background: var(--c-mauve-7);
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 65%);
+  box-shadow: var(--shadow-map);
   cursor: pointer;
   transform-origin: 50% 50%;
 }
@@ -5843,7 +5798,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin: -3px 0 0 -3px;
   border-radius: 50%;
   background: var(--c-gold-83);
-  box-shadow: 0 0 0 0.8px var(--c-gold-28);
+  box-shadow: var(--shadow-map-marker);
   pointer-events: none;
 }
 .gs-map-card {
@@ -5867,7 +5822,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: 1.5px solid var(--c-violet-72);
   border-radius: 4px;
   background: linear-gradient(160deg, var(--c-violet-22), var(--c-mauve-7));
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 65%);
+  box-shadow: var(--shadow-map);
   cursor: pointer;
   transform-origin: 50% 50%;
 }
@@ -5920,7 +5875,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: var(--shadow-badge);
   cursor: help;
 }
 .gs-psigil svg {
@@ -5972,7 +5927,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   z-index: var(--inside-mid);
   pointer-events: auto;
-  filter: drop-shadow(0 1px 2px rgb(var(--c-black-rgb) / 80%));
+  filter: var(--drop-holder);
   transform-origin: 50% 50%;
 }
 .gs-holder svg {
@@ -5996,7 +5951,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Its own trigger waits on the stack (the monarch's draw): it glows. */
 .gs-holder-glow {
-  animation: gs-holder-glow 1.1s ease-in-out infinite;
+  animation: gs-holder-glow var(--t-1100) ease-in-out infinite;
 }
 .gs-holder-initiative.gs-holder-glow {
   --holder-glow: var(--c-violet-72);
@@ -6018,7 +5973,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* 10 B -- a turn begins: a light runs along the plate's top edge. */
 .gs-seat {
-  transition: border-top-color calc(0.25s * var(--pa-pace, 1)) ease-out;
+  transition: border-top-color calc(var(--t-250) * var(--pa-pace, 1)) ease-out;
 }
 .gs-seat-run {
   position: absolute;
@@ -6034,7 +5989,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     var(--c-gold) 60%,
     transparent 80%
   );
-  box-shadow: 0 0 14px 3px rgb(var(--c-gold-rgb) / 70%);
+  box-shadow: var(--shadow-seat-run);
   opacity: 0;
   pointer-events: none;
 }
@@ -6093,7 +6048,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
   font: 800 var(--pa-size-xs) / 1 var(--pa-card);
   color: var(--c-white);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
 }
 .gs-flight-copy {
   pointer-events: none;
@@ -6115,10 +6070,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    play from there glows gold (the canvas's tileGlow at 0.7). */
 .gs-zone.gs-zone-playable {
   border-color: var(--c-gold-81);
-  box-shadow:
-    0 0 0 1.75px var(--c-gold),
-    0 0 16.8px rgb(var(--c-gold-rgb) / 56%),
-    inset 0 0 11.2px rgb(var(--c-gold-81b-rgb) / 25%);
+  box-shadow: var(--shadow-zone-zone-playable);
 }
 
 /* Spec 0100, item 6 (round 2 Q5 A) -- the Curses on a player: small mirror
@@ -6156,7 +6108,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   white-space: nowrap;
   overflow: hidden;
   transform-origin: 100% 50%;
-  box-shadow: -1px 0 3px rgb(var(--c-black-rgb) / 50%);
+  box-shadow: var(--shadow-curse-tab);
 }
 .gs-curse-pic {
   flex: none;
@@ -6179,7 +6131,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 1px;
   overflow: visible;
   pointer-events: none;
-  animation: gs-curse-thread calc(1.2s * var(--pa-pace, 1)) ease-out forwards;
+  animation: gs-curse-thread calc(var(--t-1200) * var(--pa-pace, 1)) ease-out forwards;
 }
 .gs-curse-thread path {
   fill: none;
@@ -6195,7 +6147,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   stroke-width: 2.4;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: gs-curse-draw calc(0.4s * var(--pa-pace, 1)) ease-out forwards;
+  animation: gs-curse-draw calc(var(--t-400) * var(--pa-pace, 1)) ease-out forwards;
 }
 @keyframes gs-curse-draw {
   to {
@@ -6238,7 +6190,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: gs-control-in calc(0.6s * var(--pa-pace, 1)) ease-out both;
+  animation: gs-control-in calc(var(--t-600) * var(--pa-pace, 1)) ease-out both;
 }
 .gs-control-chain rect {
   fill: none;
@@ -6270,11 +6222,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: 2.5px solid var(--c-gold-81);
   border-radius: 8px;
   background: var(--c-gold-19);
-  box-shadow:
-    0 0 12px rgb(var(--c-gold-81-rgb) / 60%),
-    0 2px 5px rgb(var(--c-black-rgb) / 80%);
-  animation: gs-control-sign calc(0.35s * var(--pa-pace, 1)) cubic-bezier(0.34, 1.56, 0.64, 1)
-    calc(0.4s * var(--pa-pace, 1)) both;
+  box-shadow: var(--shadow-control-sign);
+  animation: gs-control-sign calc(var(--t-350) * var(--pa-pace, 1)) var(--ease-back-out)
+    calc(var(--t-400) * var(--pa-pace, 1)) both;
 }
 .gs-control-sign img {
   position: absolute;
@@ -6288,7 +6238,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   inset: 14%;
   width: 72%;
   height: 72%;
-  filter: drop-shadow(0 1px 2px var(--c-black));
+  filter: var(--drop-control-sign-svg);
 }
 @keyframes gs-control-in {
   from {
@@ -6356,7 +6306,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin-left: auto;
   border-radius: 999px;
   background: var(--c-slate-28);
-  transition: background 0.2s;
+  transition: background var(--t-200);
 }
 .gs-dock-switch::after {
   content: "";
@@ -6367,7 +6317,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 16px;
   border-radius: 50%;
   background: var(--c-slate-92);
-  transition: left 0.2s;
+  transition: left var(--t-200);
 }
 .gs-dock-switch-on {
   background: var(--c-gold-69);
@@ -6412,7 +6362,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-sizing: border-box;
   font-family: var(--pa-text);
   pointer-events: none;
-  animation: gs-thisturn-in 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation: gs-thisturn-in var(--t-220) var(--ease-thisturn-list);
 }
 @keyframes gs-thisturn-in {
   from {
@@ -6475,7 +6425,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: 13px;
   transform: translateY(calc(-50% - 18px));
   pointer-events: none;
-  animation: gs-known-in 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation: gs-known-in var(--t-280) var(--ease-thisturn-list);
 }
 @keyframes gs-known-in {
   from {
@@ -6499,9 +6449,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   inset: 0;
   border-radius: 4px;
   background: var(--c-slate-12) center / cover no-repeat;
-  box-shadow:
-    0 0 0 1px var(--c-black),
-    0 6px 16px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-known-face);
 }
 .gs-known-words {
   display: grid;
@@ -6541,16 +6489,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   cursor: pointer;
 }
 .gs-reveal-replay .pa-avatar {
-  transition: box-shadow 0.15s;
+  transition: box-shadow var(--t-150);
   border-radius: 50%;
 }
 .gs-reveal-replay:hover .pa-avatar {
-  box-shadow: 0 0 0 2px var(--c-hover);
+  box-shadow: var(--shadow-act-pause-hover);
 }
 .gs-reveal-replaying .pa-avatar {
-  box-shadow:
-    0 0 0 2px var(--c-gold-86),
-    0 0 14px var(--c-gold);
+  box-shadow: var(--shadow-reveal-replaying-pa-avatar);
 }
 .gs-reveal-ring {
   position: absolute;
@@ -6577,11 +6523,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 20px;
   border-radius: 50%;
   background: var(--c-moss-8b);
-  box-shadow: 0 0 0 1.5px var(--c-gold-69);
+  box-shadow: var(--shadow-reveal-replay-sign);
   display: grid;
   place-items: center;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--t-150);
 }
 .gs-reveal-replay[data-replay-offered]:hover .gs-reveal-replay-sign,
 .gs-reveal-replay[data-replay-offered]:focus-visible .gs-reveal-replay-sign {
@@ -6637,8 +6583,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: grid;
   place-items: center;
   transition:
-    box-shadow 0.15s,
-    transform 0.15s;
+    box-shadow var(--t-150),
+    transform var(--t-150);
   font-size: var(--pa-size-md);
   line-height: 1;
 }
@@ -6665,11 +6611,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: inherit;
   font: inherit;
   cursor: pointer;
-  box-shadow:
-    0 0 0 1px rgb(var(--c-gold-69-rgb) / 30%),
-    0 0 18px rgb(var(--c-gold-81b-rgb) / 18%),
-    0 3px 8px rgb(var(--c-black-rgb) / 60%),
-    inset 0 1px 0 rgb(var(--c-white-rgb) / 6%);
+  box-shadow: var(--shadow-waiting-catchup);
 }
 .gs-catchup .gs-coin svg.gs-catchup-ff path {
   fill: var(--c-gold-edge);
@@ -6681,7 +6623,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 54px;
   height: 54px;
   pointer-events: none;
-  animation: gs-catchup-turn 1.2s linear infinite;
+  animation: gs-catchup-turn var(--t-1200) linear infinite;
 }
 .gs-catchup-ring circle {
   fill: none;
@@ -6721,8 +6663,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--c-gold-66), var(--c-gold-83));
-  box-shadow: 0 0 6px var(--c-gold-83);
-  transition: width 120ms linear;
+  box-shadow: var(--shadow-catchup-bar-i);
+  transition: width var(--t-120) linear;
 }
 
 /* Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away, in the
@@ -6767,7 +6709,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-black);
   opacity: 0.42;
   pointer-events: none;
-  animation: gs-pause-dim-in 300ms ease-out;
+  animation: gs-pause-dim-in var(--t-300) ease-out;
 }
 @keyframes gs-pause-dim-in {
   from {
@@ -6778,9 +6720,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-waiting.gs-paused {
   border-color: var(--c-gold-47b);
   background: linear-gradient(var(--c-sand-9), var(--c-sand-5));
-  box-shadow:
-    0 0 0 1px rgb(var(--c-gold-69-rgb) / 25%),
-    0 3px 8px rgb(var(--c-black-rgb) / 60%);
+  box-shadow: var(--shadow-waiting-paused);
 }
 .gs-paused .gs-waiting-name {
   color: var(--c-gold-90);
@@ -6810,9 +6750,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   cursor: pointer;
   border-color: var(--c-green-57);
   background: linear-gradient(var(--c-moss-12), var(--c-moss-8b));
-  box-shadow:
-    0 0 0 1px rgb(var(--c-green-69-rgb) / 40%),
-    0 0 22px rgb(var(--c-green-69-rgb) / 28%);
+  box-shadow: var(--shadow-waiting-paused-back);
 }
 .gs-paused-back .gs-waiting-name {
   color: var(--c-green-94);
@@ -6841,7 +6779,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* A move tried while paused: the act button nudges (canvas "Q1", 5.2 s). */
 .gs-paused-nudge {
-  animation: gs-paused-nudge 420ms ease-out;
+  animation: gs-paused-nudge var(--t-420) ease-out;
 }
 @keyframes gs-paused-nudge {
   30% {
@@ -6865,7 +6803,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 50%;
   background: var(--c-slate-12);
   border: 1.5px solid var(--c-gold-edge);
-  box-shadow: 0 0 0 2px var(--c-slate-7);
+  box-shadow: var(--shadow-seat-dropsign);
   display: grid;
   place-items: center;
 }
@@ -6886,10 +6824,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Back: a green glow round the plate for its second. */
 .gs-seat.gs-seat-back {
-  box-shadow:
-    0 0 0 3px rgb(var(--c-green-69-rgb) / 90%),
-    0 0 30px rgb(var(--c-green-69-rgb) / 55%);
-  transition: box-shadow 300ms ease-out;
+  box-shadow: var(--shadow-seat-seat-back);
+  transition: box-shadow var(--t-300) ease-out;
 }
 /* Spec 0120 (Q5) -- the away and pause windows wide enough that "Peek · or
    hold Space" never goes under Peek. */
@@ -6939,7 +6875,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-screen :focus-visible {
   outline: 2px solid var(--c-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);
+  box-shadow: var(--shadow-focus-visible);
 }
 .gs-screen :is(input, textarea, [contenteditable="true"]):focus-visible {
   outline: none;
@@ -6948,7 +6884,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true"]):focus-visible {
   outline: 2px solid var(--c-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);
+  box-shadow: var(--shadow-focus-visible);
 }
 
 /* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
@@ -7088,7 +7024,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 }
 @media (prefers-reduced-motion: no-preference) {
   .gs-report-read {
-    animation: bf-read-in 160ms ease-out;
+    animation: bf-read-in var(--t-160) ease-out;
   }
 }
 /* Spec 0172 (Decision 31) -- a window's small picture opens the close-up. */
@@ -7184,7 +7120,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   white-space: nowrap;
   text-align: center;
   color: var(--c-slate-81);
-  text-shadow: 0 1px 2px var(--c-black);
+  text-shadow: var(--text-shadow-mode);
 }
 .gs-companion-pay {
   display: block;
@@ -7261,9 +7197,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   white-space: nowrap;
 }
 .gs-sticker[data-sticker="offered"] {
-  box-shadow:
-    0 0 0 1px var(--c-gold),
-    0 0 10px rgb(var(--c-gold-rgb) / 55%);
+  box-shadow: var(--shadow-sticker-offered);
 }
 .gs-sticker[data-sticker="offered"]:hover:not(:disabled) {
   border-color: var(--c-hover);
