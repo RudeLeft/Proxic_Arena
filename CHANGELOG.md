@@ -4,6 +4,20 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.106.0 — 2026-12-17
+
+Sideboards and companions, a fairer attack tax, and four small looks.
+
+- **Sideboards.** A deck can now bring a sideboard of up to 15 cards, kept only when something in the deck uses it (a wish or a companion). Otherwise it's left out, and the sender is told: "Sideboard left out: nothing in this deck uses it." Four copies at most counts deck and sideboard together. Sending sideboards needs the next Deck Builder update.
+- **Wishes.** Burning Wish, Cunning Wish and the others offer what's in your sideboard. Only you see the choosing window; the other player sees only the card the wish reveals.
+- **Companions.** At the start of the game you're asked whether to use your companion (Lurrus of the Dream-Den and the others). It waits face up beside your plate, in its own space that nothing on the table covers. Click it to pay {3} and put it in your hand. The other player is told which companion you chose.
+- **Your sideboard tile.** "Sideboard" on your own plate shows how many cards it holds; click it to look at them. The other player never sees your sideboard.
+- **Attack and block taxes give the mana back.** With Propaganda or Ghostly Prison, if you pay for one attacker and then decline another, the attack starts over and the mana you paid now comes back. The same goes for blocking taxes (Archangel of Tithes). Life or sacrifices paid this way still stay paid.
+- **No more see-through cards.** A spell you cast rises from your hand, library or graveyard fully solid, and a spell that resolves before it's shown glides to its graveyard instead of fading.
+- **Library warning.** When your library has 3 or fewer cards it gets a light violet edge, then full violet when empty, instead of gold.
+- **Combat buttons.** The attack button is orange and the block button blue.
+- **The "seen" eye.** A hand card the other player has seen wears its eye on the same small tile as every other card mark.
+
 ## 1.105.0 — 2026-12-17
 
 Six more things the table now shows, and wishes that say when they find nothing.
