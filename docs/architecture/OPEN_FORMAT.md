@@ -35,10 +35,10 @@ sorted by card type into their own small decks, outside the 60-100 and
 the copy limit; each follows Forge's Constructed rule -- at least 15
 Contraptions or 10 Attractions, one copy of each.
 *(2026-12-06, a documentation check:)* one exception since spec 0129
-(owner 2026-11-29): a card that uses Unfinity's stickers is refused at
-import and at the deck check, and left out of the deck rules' card pool,
-until the sticker windows are built (Phase 12 list; `USES_STICKERS`,
-`DECK_IMPORT_PIPELINE.md`).
+(owner 2026-11-29): a card that uses Unfinity's stickers was refused at
+import and at the deck check until the sticker windows were built. Spec
+0218 (Decision 92, 2026-12-17) built them and ended the exception: see
+§4.2b.
 
 Everything in the phase documents that assumes a choice of formats, a
 preset catalog, a command zone, teams, or shared life is out of scope
@@ -153,6 +153,22 @@ Supersedes §4.2 (spec 0215, `docs/features/0215-optional-sideboard.md`).
   games (R5: a match is one game), a wish offers only what it can take
   (R6). Who checks what: import (`OpenFormat`, `DeckImporter`) the size,
   copies and use; the Forge worker the game.
+
+### 4.2b Sticker sheets come with a sticker deck — CONFIRMED
+
+```text
+[USER] 2026-12-17 (Phase 12 Decision 92, Canvas 39): Q7 A, Arena picks
+```
+
+Spec 0218 (`docs/features/0218-stickers.md`). A deck with a card that
+uses Unfinity's stickers is played (no longer refused) and gets **10 of
+the set's 48 sticker sheets at random**, no sheet twice; the game deals
+3 of them at random as it starts (CR 123.2a). The player chooses
+nothing. Sheets are not cards: not in the decklist or the package, not
+in the 60-100, not in the copy count, not in the sideboard. A deck with
+no sticker card gets no sheets. Who does what: the Forge worker gives the
+ten (`ForgeRuntime.giveStickerSheets`) and the engine deals and plays
+them.
 
 ### 4.3 Do NOT use Forge's `canHaveAnyNumberOf()` as the exemption test
 

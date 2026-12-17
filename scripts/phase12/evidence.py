@@ -64,7 +64,8 @@ DISPOSITIONS = ("excluded-unreachable", "unsupported-pending-stickers", "no-scre
 # The plan's proposals, for the batches to confirm or drop; not a disposition until the owner rules.
 PROPOSED = {
     "excluded-unreachable": ["BG-206", "BG-281", "BG-289", "BG-308", "BG-311", "BG-312", "BG-314", "BG-367"],
-    "unsupported-pending-stickers": ["BG-309", "BG-270"],
+    # BG-309 and BG-270 left it when spec 0218 built the stickers (Decision 92, 2026-12-17).
+    "unsupported-pending-stickers": [],
     "no-screen-piece": ["BG-184", "BG-179", "BG-264"],
     # BG-012, 174, 177, 050, 006 and 086 left this list when specs 0196/0197 built their pieces (2026-12-13);
     # BG-169, 213 and 148 when spec 0213 built speed, the plate's land/hand sigils and perpetual (2026-12-16).

@@ -9,7 +9,8 @@ Arena's part is four things, and each has its proof:
 
 1. **Ask the right player every question Forge has** -- 175 entries
    (170 at forge-2.0.15; spec 0129 added forge-2.0.16's three sticker
-   questions and two sideboarding entries, all unreachable; 2026-12-06),
+   questions and two sideboarding entries, all unreachable then, 2026-12-06;
+   spec 0218 made the three sticker questions asked, `scripts/check-stickers.py`),
    generated from Forge itself and held by the build
    (`forge-worker/src/test/resources/forge-questions.tsv`, Phase 8).
 2. **Show each player only what they may see** -- every Mechanics Lab
@@ -103,7 +104,7 @@ names, Jotun Grunt's upkeep), so the net is a backstop
   own lookup made it unneeded in the measured case (spec 0129; not to be
   redone: the owner took it off the Phase 12 list the same day, "Take it
   off", 2026-11-29).
-- Not offered: multiplayer, the casual variants, Unfinity stickers (Forge
-  2.0.16 plays them, but a deck holding a card that uses stickers is
-  refused: owner 2026-11-29, spec 0129; the sticker windows are on the
-  Phase 12 list), clocks or time limits.
+- Not offered: multiplayer, the casual variants, clocks or time limits.
+  (Unfinity stickers were refused from spec 0129 until spec 0218, Decision
+  92: Forge plays them, Arena gives a sticker deck its ten sheets and asks
+  the three sticker questions, CR 123.)

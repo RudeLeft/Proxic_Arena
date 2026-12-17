@@ -129,7 +129,7 @@ One worker per request, whole deck at once: Forge costs ~2.8 s and
 deck.
 
 Outcomes: `RESOLVED`, `NOT_FOUND`, `PRINTING_MISMATCH`,
-`UNAVAILABLE`, `USES_STICKERS` (below). `NOT_FOUND` refuses the import, naming
+`UNAVAILABLE`. `NOT_FOUND` refuses the import, naming
 the card. `UNAVAILABLE` (the card checker could not be asked) refuses it
 once, naming no card: "The cards could not be checked just now. Try
 sending the deck again in a minute." (`CardResolution.NOT_CHECKED`,
@@ -137,11 +137,11 @@ sending the deck again in a minute." (`CardResolution.NOT_CHECKED`,
 2026-10-27): the line keeps its printing and picture, and Forge plays
 the printing it has (`resolved_set`, `resolved_number`) -- except for a
 card whose printing changes what it does (`printingMatters`), which is
-refused as before. A fifth, `USES_STICKERS` (spec 0129, owner
-2026-11-29): Forge has the card, and it uses Unfinity's stickers, which
-aren't playable yet; refused, naming the card ("Line 2, _____ Goblin uses
-stickers, which aren't playable yet. Take it out to play this deck."),
-and left out of the deck rules (`CardPool`).
+refused as before. (A fifth, `USES_STICKERS`, refused a card that uses
+Unfinity's stickers from spec 0129, owner 2026-11-29, until spec 0218,
+Decision 92, built the sticker windows and removed it: such a card now
+resolves like any other, and the game gives its deck sticker sheets,
+`OPEN_FORMAT.md` §4.2b.)
 
 ### Picture validation
 

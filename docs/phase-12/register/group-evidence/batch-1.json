@@ -3294,11 +3294,11 @@
      }
     ]
    },
-   "disposition": "unsupported-pending-stickers",
-   "proposedDisposition": "unsupported-pending-stickers",
-   "decisionRef": "Decision 88; Decision 2",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 92",
    "defectRef": null,
-   "notes": " Owner (Decision 88, Q3, 2026-12-16): the sticker-sheet part waits for the Phase 12 sticker windows (Decision 2); the rest (Xenosquirrels' counter) is machine PASS and seen above, so the group is not counted verified until stickers come."
+   "notes": "Decision 92 (owner 2026-12-17): the sticker-sheet part no longer waits -- spec 0218 deals a sticker deck's sheets and plays its stickers (Lab stickers, BG-309 MECH:PutSticker verified). The rest (Xenosquirrels' counter) is machine PASS and seen above. Was unsupported-pending-stickers (Decision 88; Decision 2)."
   },
   "KW-DIGITAL": {
    "bg": "BG-271",

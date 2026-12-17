@@ -2,17 +2,17 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 369 verified, 1 defects, 17 with an owner's disposition, 2 open. Machine PASS 373 (FAIL 1); seen on screen 371 (339 live, 32 replay).
+**389 groups:** 371 verified, 1 defects, 15 with an owner's disposition, 2 open. Machine PASS 374 (FAIL 1); seen on screen 372 (340 live, 32 replay).
 
-**Cards** (accounted, from the card-to-group register): 33504 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 33527 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 75 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 76 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
 | 3 | EF | D (8083) | 76 | 76 | 76 | 76 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 66 | 66 | 65 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 96 | 95 | 95 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 97 | 96 | 96 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -25,8 +25,8 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | EF | 76 | 76 | 76 | 76 |
 | FACE | 11 | 11 | 11 | 11 |
 | GRANT | 2 | 2 | 2 | 2 |
-| KW | 28 | 28 | 28 | 27 |
-| MECH | 36 | 28 | 27 | 27 |
+| KW | 28 | 28 | 28 | 28 |
+| MECH | 36 | 29 | 28 | 28 |
 | RP | 14 | 14 | 14 | 14 |
 | SA | 25 | 25 | 25 | 25 |
 | SPELL | 1 | 1 | 1 | 1 |
@@ -309,7 +309,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-267 | KW-PREVENT | Printed 'prevent all damage that would be dealt to it' | 1 | PASS | groups-1 | SEEN (live) | Everdawn Champion | verified |  |
 | BG-268 | KW-UNTAP-CHOICE | May choose not to untap during the untap step | 1 | PASS | groups-1 | SEEN (live) | Old Man of the Sea | verified |  |
 | BG-269 | KW-PAIR | Pairing keywords (soulbond, partner-style in play) | 1 | PASS | groups-1 | SEEN (live) | Trusted Forcemage | verified |  |
-| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | PASS | groups-1 | SEEN (live) | Xenosquirrels | unsupported-pending-stickers | unsupported-pending-stickers |
+| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | PASS | groups-1 | SEEN (live) | Xenosquirrels | verified |  |
 | BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | PASS | groups-1 | SEEN (live) | Soldiers of the Watch | verified |  |
 | BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | PASS | groups-1 | SEEN (live) | Snubhorn Sentry | verified |  |
 | BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | PASS | groups-1 | SEEN (live) | Panglacial Wurm | verified |  |
@@ -348,7 +348,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-306 | MECH:MakeCard | Named mechanic: Conjure (digital: make a card) | 5 | PASS | groups-5 | SEEN (live) | Booster Tutor | verified |  |
 | BG-307 | MECH:OpenAttraction | Named mechanic: Open an Attraction | 5 | PASS | groups-5 | SEEN (live) | Step Right Up | verified |  |
 | BG-308 | MECH:Planeswalk | Named mechanic: Planeswalk (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
-| BG-309 | MECH:PutSticker | Named mechanic: Put a sticker on a permanent | 5 | NOT_RUN |  | NOT_RUN |  | unsupported-pending-stickers | unsupported-pending-stickers |
+| BG-309 | MECH:PutSticker | Named mechanic: Put a sticker on a permanent | 5 | PASS | stickers | SEEN (live) | _____ Goblin | verified |  |
 | BG-310 | MECH:Recruit | Named mechanic: Recruit | 5 | PASS | groups-5 | SEEN (live) | Lake-town Lookout | verified |  |
 | BG-311 | MECH:RollPlanarDice | Named mechanic: Roll the planar die (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-312 | MECH:RunChaos | Named mechanic: Run chaos (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |

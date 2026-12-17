@@ -1226,28 +1226,66 @@
   "MECH:PutSticker": {
    "bg": "BG-309",
    "name": "Named mechanic: Put a sticker on a permanent",
-   "representative": null,
-   "reason": "no accounted card with a printing",
-   "spotChecks": [],
+   "representative": "_____ Goblin",
+   "reason": "spec 0218's sticker deck; the Lab's five sticker games",
+   "spotChecks": [
+    "Lineprancers",
+    "Aerialephant",
+    "Pin Collection"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "stickers",
+    "recipe": "goblin",
+    "witness": {
+     "type": "F",
+     "key": "states:stickers",
+     "card": "Minotaur Goblin",
+     "seats": [
+      1,
+      2
+     ],
+     "note": "spec 0218: the name sticker on the Goblin, on both seats' boards"
+    },
     "ciRun": null,
-    "e2e": null
+    "e2e": "match-stickers.spec.ts"
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0218/MECH_PutSticker--window--seat2.png",
+      "sha256": "29ed5677a6db8f1ef3b577105179e99856ebc7233aeb9d9ff3363ecf1694159b",
+      "seat": 2,
+      "line": "RudeLeft's sticker window after _____ Goblin's yes: 'Choose a sticker', 'It goes on _____ Goblin. You have 0 tickets.', the three dealt sheets side by side as on paper, the name stickers glowing and every other sticker dimmed (art, ability, size with their tickets); 1920x1080 (and 3840x2160 in shots/0218)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0218/MECH_PutSticker--after--seat2.png",
+      "sha256": "42c87e277e77e6469eab53c6857943e41c3fd6a78805a5278a26d2646e444f41",
+      "seat": 2,
+      "line": "RudeLeft's board after the name sticker: the Goblin's name bar reads the chosen word as a little white sticker before 'Goblin', the bone Stickers sigil bottom left; no report window for the one who put it on."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0218/MECH_PutSticker--report--seat1.png",
+      "sha256": "835a0a52cbb33222e382f337685025054eaa7a2c5383087e633b1f8ff65a75f2",
+      "seat": 1,
+      "line": "Pat's report window: 'RUDELEFT · _____ GOBLIN', 'Put a name sticker on _____ Goblin. It's now <word> Goblin.' with the card's picture captioned by its new name."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0218/MECH_PutSticker--after--seat1.png",
+      "sha256": "6e413caf3e5d64febd868089da203ae510521135e2bb2c7fc82518ca931dabe9",
+      "seat": 1,
+      "line": "Pat's board: RudeLeft's Goblin with its name sticker on the name bar and the bone Stickers sigil; no sticker sheet shown anywhere (Q4 C)."
+     }
+    ]
    },
-   "disposition": "unsupported-pending-stickers",
-   "proposedDisposition": "unsupported-pending-stickers",
-   "decisionRef": "Decision 88; Decision 2",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Decision 92",
    "defectRef": null,
-   "notes": "Not run: stickers are not supported yet (the plan's proposal kept). Owner (Decision 88, Q3, 2026-12-16): stickers unchanged; waits for the Phase 12 sticker windows (Decision 2, ROADMAP's sticker row)."
+   "notes": "Decision 92 (owner 2026-12-17, Canvas 39): spec 0218 plays the sticker cards. Proven by the Lab scenario stickers (scripts/check-stickers.py: goblin, prancers, elephant, pin, mutate -- a name, a size paid with tickets, the name position, a free ability sticker, the keep-stickers question), the Lab's trace checks over them, and the real-click game match-stickers.spec.ts (shots from both seats; the window also at 3840x2160 in local/notes/phase-12/shots/0218/). Was unsupported-pending-stickers (Decision 88; Decision 2)."
   },
   "MECH:Recruit": {
    "bg": "BG-310",

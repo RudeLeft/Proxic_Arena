@@ -1761,3 +1761,53 @@ action key FOUND_NOTHING  with a sideboard: "<card> found nothing: your sideboar
                           sentence. NO_COMPANION only for a deck with no
                           sideboard and no chosen companion
 ```
+
+## Stickers (spec 0218, Phase 12 Decision 92, 2026-12-17)
+
+A deck with a card that uses Unfinity's stickers gets 10 of the 48 sticker sheets from
+Arena at random and the game deals 3 (`docs/features/0218-stickers.md`, OPEN_FORMAT.md
+4.2b). Sheets are not cards: nothing about them is in a decklist, a package or an import
+answer. Fixture: `protocol/fixtures/stickers-deck` (four _____ Goblin).
+
+```text
+GET /api/deck-rules       pool revision 5: sticker cards are in the pool as any card
+worker START_GAME         the worker gives a deck with a sticker card its ten
+                          sheets (ForgeRuntime.giveStickerSheets); TEST ONLY:
+                          labDeal.stickerSheets names them (behind --lab-deal)
+snapshot.players[i].stickerSheets
+                          the three sheets the game dealt that player, public
+                          (CR 123.2c): [{name, stickers: [{slot, kind "name" |
+                          "art" | "ability" | "pt", word | text | power and
+                          toughness, tickets (ability and pt), used true}]}];
+                          absent with no sheets. The page shows them only in the
+                          sticker window (Q4 C)
+card.printedName          a KNOWN card renamed by a name sticker: its printed name
+                          (the picture's name; name is the new one). Never on a
+                          face-down card
+card.states.stickers      a KNOWN card's stickers in the order put on: [{kind, word
+                          | text | power and toughness, sheet}]. Never on a
+                          face-down card or in a hidden zone (a card leaving to a
+                          hidden zone loses them, CR 123.5)
+marks pt set / pumps      from a sticker: from "a sticker (<sheet>)", sticker true
+decision chooseSticker    arrange.stickers {target "card:N", targetName, tickets,
+                          free (no ticket cost), only (the one kind allowed),
+                          sheets: as above, each sticker with option
+                          "chooseSticker:i" (offered), used true, or why (the
+                          reason it is dimmed, in the worker's words)}; the
+                          options are the offered stickers; mandatory unless the
+                          engine says the sticker is optional
+decision chooseStickerNamePosition
+                          arrange.stickerName {word, target}; each option a
+                          finished name; asked only when the name has no blank;
+                          mandatory
+decision chooseSingleEntityForEffect
+                          "Choose the card that keeps the stickers." (a merged
+                          permanent with stickers leaving, CR 123.5c), mandatory
+waiting line              "Choosing a sticker" (AskingWords) for both sticker kinds
+action key STICKER        to the OTHER player only, for every sticker (art too):
+                          cantPay holds "<player> put a <kind> sticker on <card>."
+                          and, for a name, "It's now <new name>.", a size "It's
+                          now P/T.", an ability "It now has <ability>."; its card
+                          is the permanent as it is now, with no other card's id;
+                          a face-down permanent's is "A face-down permanent"
+```

@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 369,
+  "verified": 371,
   "defect": 1,
-  "dispositions": 17,
+  "dispositions": 15,
   "open": 2,
-  "machinePass": 373,
+  "machinePass": 374,
   "machineFail": 1,
-  "seen": 371,
-  "seenLive": 339,
+  "seen": 372,
+  "seenLive": 340,
   "seenReplay": 32
  },
  "byBatch": {
@@ -27,7 +27,7 @@
    "groups": 76,
    "machinePass": 76,
    "seen": 76,
-   "verified": 75
+   "verified": 76
   },
   "2": {
    "families": [
@@ -74,9 +74,9 @@
    ],
    "stack": "B (8081), in turns with batch 1",
    "groups": 110,
-   "machinePass": 96,
-   "seen": 95,
-   "verified": 95
+   "machinePass": 97,
+   "seen": 96,
+   "verified": 96
   }
  },
  "byFamily": {
@@ -138,13 +138,13 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 27
+   "verified": 28
   },
   "MECH": {
    "groups": 36,
-   "machinePass": 28,
-   "seen": 27,
-   "verified": 27
+   "machinePass": 29,
+   "seen": 28,
+   "verified": 28
   },
   "RP": {
    "groups": 14,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "2bc5394bf2bd0ab73fe74347514632c435ddeb263b5520e16f815309394b5536",
+  "evidenceDigest": "dde31efb5d6019df7b434f08ffcfb9e1fe6993f7ac940f12798bf32a8c62fde6",
   "accounted": 33942,
-  "verified": 33504,
+  "verified": 33527,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -5064,9 +5064,9 @@
    "kind": "live",
    "shots": 1,
    "representative": "Xenosquirrels",
-   "disposition": "unsupported-pending-stickers",
-   "proposedDisposition": "unsupported-pending-stickers",
-   "state": "disposition"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "KW-DIGITAL",
@@ -5759,16 +5759,16 @@
    "batch": 5,
    "family": "MECH",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
-   "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
-   "representative": null,
-   "disposition": "unsupported-pending-stickers",
-   "proposedDisposition": "unsupported-pending-stickers",
-   "state": "disposition"
+   "machine": "PASS",
+   "lab": "stickers",
+   "e2e": "match-stickers.spec.ts",
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
+   "representative": "_____ Goblin",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "MECH:Recruit",
