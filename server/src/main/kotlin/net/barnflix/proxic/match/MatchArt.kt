@@ -214,7 +214,11 @@ class MatchArt(
         if (entry["known"]?.jsonPrimitive?.booleanOrNull != true) {
             return entry
         }
-        val name = entry["name"]?.jsonPrimitive?.content ?: return entry
+        // Spec 0218 (Decision 92) -- a card a name sticker renamed ("Minotaur
+        // Goblin") wears the picture of the name it was printed with.
+        val name =
+            entry["printedName"]?.jsonPrimitive?.content
+                ?: entry["name"]?.jsonPrimitive?.content ?: return entry
         // Spec 0022, amending §6.128 -- a token wears only a TOKEN picture,
         // never a card's or a face's of the same name (§7.59). Spec 0079: a
         // token that is a COPY of a card (Cackling Counterpart's Serra Angel)

@@ -30,6 +30,9 @@ private val KIND_WORDS =
         // Spec 0172 (Decision 29) -- a target question says so: "Bob is choosing a target".
         "chooseTargetsFor" to "Choosing a target",
         "chooseSector" to "Choosing a sector",
+        // Spec 0218 (Decision 92) -- stickers and their sheets are public (CR 123.2c).
+        "chooseSticker" to "Choosing a sticker",
+        "chooseStickerNamePosition" to "Choosing a sticker",
     )
 
 /**

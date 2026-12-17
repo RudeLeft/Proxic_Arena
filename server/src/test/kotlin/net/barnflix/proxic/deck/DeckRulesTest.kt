@@ -113,8 +113,8 @@ class DeckRulesTest {
                     pool
                 }, forgeCommit = "ffff").document()!!,
             )
-        // Spec 0215: revision 4 (each card's sideboard word); revision 2 is still never served.
-        assertEquals(4, DeckRules.POOL_REVISION)
+        // Spec 0218: revision 5 (sticker cards in the pool); revision 2 is still never served.
+        assertEquals(5, DeckRules.POOL_REVISION)
         assertEquals(1, asked, "the revision-2 pool is not served")
         val printing = document["cards"]!!.jsonArray[0].jsonObject["printings"]!!.jsonArray[0]
         assertEquals("M10 146", printing.jsonPrimitive.content)

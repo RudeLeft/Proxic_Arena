@@ -148,14 +148,10 @@ class Words0114DeckTest {
             CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE),
         )
         assertEquals(null, CardResolution.wordsFor(CardResolution.Status.RESOLVED))
-        // Spec 0129.
+        // Spec 0218 (Phase 12 Decision 92): spec 0129's sticker status is gone.
         assertEquals(
-            "This card uses stickers, which aren't playable yet.",
-            CardResolution.wordsFor(CardResolution.Status.USES_STICKERS),
-        )
-        assertEquals(
-            "_____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck.",
-            CardResolution.stickerWords("_____ Goblin"),
+            listOf("RESOLVED", "NOT_FOUND", "PRINTING_MISMATCH", "UNAVAILABLE"),
+            CardResolution.Status.entries.map { it.name },
         )
     }
 

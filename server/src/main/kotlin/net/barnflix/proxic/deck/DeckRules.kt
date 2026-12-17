@@ -142,9 +142,10 @@ class DeckRules(
          * `printingMatters` on a card whose printing changes it (spec 0024).
          * Neither changes the Forge commit, so without this the kept pool and
          * the ETag would never refresh. 4: `sideboard` (USES or COMPANION) on a
-         * card that uses one (spec 0215).
+         * card that uses one (spec 0215). 5: cards that use stickers are in the
+         * pool (spec 0218).
          */
-        const val POOL_REVISION = 4
+        const val POOL_REVISION = 5
 
         private val POOL_PARTS = listOf("cards", "editions", "setCodes")
         private val JSON = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }

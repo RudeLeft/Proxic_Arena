@@ -31,6 +31,8 @@ class AskingWordsTest {
         assertEquals("Choosing a pile", doingWord(question("chooseCardsPile", piles)))
         assertEquals("Choosing blockers", doingWord(question("declareBlockers")))
         assertEquals("Choosing a sector", doingWord(question("chooseSector")))
+        assertEquals("Choosing a sticker", doingWord(question("chooseSticker")))
+        assertEquals("Choosing a sticker", doingWord(question("chooseStickerNamePosition")))
         assertNull(doingWord(question("chooseSpellAbilityToPlay")))
         assertEquals("Choosing", doingWord(question("chooseEntitiesForEffect")))
     }

@@ -147,6 +147,6 @@ class Sideboard0215Test {
         assertTrue(sideboard["onlyWhenUsed"]!!.jsonPrimitive.boolean)
         assertEquals("// Sideboard", sideboard["marker"]!!.jsonPrimitive.content)
         assertEquals(SIDEBOARD_LEFT_OUT, sideboard["leftOutNote"]!!.jsonPrimitive.content)
-        assertEquals(4, DeckRules.POOL_REVISION, "the pool now carries each card's sideboard word")
+        assertTrue(DeckRules.POOL_REVISION >= 4, "the pool now carries each card's sideboard word")
     }
 }

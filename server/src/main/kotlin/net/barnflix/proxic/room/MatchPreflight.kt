@@ -163,16 +163,14 @@ class MatchPreflight(
     private fun sentences(violations: List<DeckViolation>) = violations.joinToString(" ") { it.detail }
 
     /**
-     * Spec 0129: a card that uses stickers in the owner's sentence, one each
-     * ("_____ Goblin uses stickers, which aren't playable yet. Take it out to
-     * play this deck."), then the other refused cards as spec 0114 has them.
+     * The refused cards as spec 0114 has them. (Spec 0129's sentence for a
+     * card that uses stickers went with spec 0218: such a deck plays.)
      */
-    private fun refused(built: ForgeDeckBuild): String {
-        val others = built.unresolved.filterNot { it in built.stickers }
-        val sentences = built.stickers.distinct().map(CardResolution::stickerWords)
-        return (sentences + listOfNotNull(others.takeIf { it.isNotEmpty() }?.let(::notSupported)))
-            .joinToString(" ")
-    }
+    private fun refused(built: ForgeDeckBuild): String =
+        built.unresolved
+            .takeIf { it.isNotEmpty() }
+            ?.let(::notSupported)
+            .orEmpty()
 
     /** Spec 0114 (W2-107): "These cards are not supported yet: A, B, C and two more." */
     private fun notSupported(unresolved: List<String>): String {
