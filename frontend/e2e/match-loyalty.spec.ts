@@ -214,8 +214,13 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the library dig",
-        // Spec 0221 (Decision 95 S7) -- the card's own question is the title now.
-        heading: /choose a permanent card with mana value 3 or less/i,
+        // Spec 0221 (Decision 95 S7) -- a few cards take the game's own question as the
+        // title, but only a first sentence under 90 characters (matchText ASKED_MOST).
+        // Elspeth's is "You may choose a permanent card with mana value 3 or less to
+        // put on the battlefield (up to one, or pass)", 103, so the title stays "Choose
+        // from these" and the question is the line under it (CI 50113861484: the
+        // spec looked for the question as the title and played on for ten minutes).
+        heading: /^Choose from these$|mana value 3 or less/i,
         shot: "test-results/seen/library-search.png",
         check: async (panel: Locator) => {
           // Elspeth's -3. The options are cards out of a hidden
@@ -227,6 +232,14 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
             .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
           expect(offered.length).toBeGreaterThan(0);
           expect(offered.every((label) => label.length > 0 && !/\(\d+\)/.test(label))).toBe(true);
+
+          // Elspeth's own question, said once (the title or the line under it).
+          await expect(
+            panel
+              .locator(".gs-win")
+              .getByText(/mana value 3 or less/i)
+              .first(),
+          ).toBeVisible();
 
           // Forge's own wording for what the dig is FOR, and the
           // count this adds to it. Elspeth's -3 is "you may put a
@@ -317,6 +330,12 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // actual decisions answered.
     const deadline = Date.now() + 600_000;
     let answered = 0;
+    // Every title a question was asked under, for a failure that has to explain itself.
+    const titles = new Set<string>();
+    // A step bound (CI 50113861484): Elspeth's -3, once activated, asks its dig at
+    // once -- a heading that never matches fails here in 90 s, naming the titles
+    // shown, instead of playing on for the rest of the ten minutes.
+    let digAt: number | null = null;
 
     const watch = watchGame([host, guest], () => [...seen]);
     while (Date.now() < deadline && seen.size < questions.length) {
@@ -439,6 +458,14 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       const heading = (await matchPanel(live).locator(".gs-question-title").allTextContents()).join(
         " ",
       );
+      for (const title of await matchPanel(live).getByRole("heading").allTextContents()) {
+        if (title.trim()) titles.add(title.trim());
+      }
+      if (digAt !== null && !seen.has("the library dig") && Date.now() - digAt > 90_000) {
+        throw new Error(
+          `Elspeth's -3 was activated 90 s ago and no title matched the library dig; titles shown: ${JSON.stringify([...titles].slice(-25))}`,
+        );
+      }
       if (
         /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/.test(
           heading,
@@ -509,7 +536,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       const pick = elspeth >= 0 ? elspeth : land >= 0 ? land : action;
 
       if (pick >= 0) {
-        if (await answer(options.nth(pick))) answered += 1;
+        if (await answer(options.nth(pick))) {
+          answered += 1;
+          if (pick === dig && digAt === null) digAt = Date.now();
+        }
       } else {
         const pass = matchPanel(live).getByRole("button", { name: "Pass" });
         if ((await pass.count()) === 0) {
@@ -527,7 +557,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // question the adapter can now answer; and a modal card asked
     // which of its two things to do.
     const missing = questions.filter((q) => !seen.has(q.name)).map((q) => q.name);
-    expect(missing, `never asked in ${answered} answered decisions`).toEqual([]);
+    expect(
+      missing,
+      `never asked in ${answered} answered decisions; titles shown: ${JSON.stringify([...titles].slice(-25))}`,
+    ).toEqual([]);
 
     // --- P6-X: the artwork actually arrived -------------------
     //
