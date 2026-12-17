@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.107.0 — 2026-12-17
+
+Unfinity's stickers.
+
+- **Sticker decks play.** A deck with a sticker card (_____ Goblin, Aerialephant and the rest of Unfinity's sticker cards) is no longer refused. Arena gives the deck ten sticker sheets at random, and each game deals three of them at random, as in paper Magic. You don't choose or upload sheets.
+- **Choosing a sticker.** When a card lets you put a sticker on something, a window shows your three sheets as on paper. Stickers you can use glow, used ones say "used", and ones you can't afford or that are the wrong kind are dimmed, with the reason when you point at them. Your tickets pay for ability and size stickers.
+- **Where a word goes.** For a name with no blank, you pick from the finished names ("Hot Dog Aerialephant" or "Aerialephant Hot Dog").
+- **A stickered card.** The new name word shows as a little sticker on the card's name bar, with one sticker mark. Its close-up lists each sticker, the printed name, and which sticker changed its size or gave it an ability.
+- **The other player is told** every time a sticker goes on, art stickers included.
+- **Behind the scenes.** Our automatic tests can now fix die rolls and Contraption and Attraction picks, so Goblin Slingshot and Pick-a-Beeble get a real check. Real games are not affected.
+
 ## 1.106.0 — 2026-12-17
 
 Sideboards and companions, a fairer attack tax, and four small looks.
