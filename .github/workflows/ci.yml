@@ -1128,6 +1128,10 @@ jobs:
           node scripts/make-ci-deck.mjs "Test Deck/sideboard-deck.zip" protocol/fixtures/sideboard-deck
           node scripts/make-ci-deck.mjs "Test Deck/sideboard-unused-deck.zip" protocol/fixtures/sideboard-unused-deck
 
+      # Spec 0218 -- a deck with _____ Goblin (a card that uses stickers), for match-stickers.spec.ts.
+      - name: Build the sticker deck package
+        run: node scripts/make-ci-deck.mjs "Test Deck/stickers-deck.zip" protocol/fixtures/stickers-deck
+
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).
       - name: Build the green deck package
