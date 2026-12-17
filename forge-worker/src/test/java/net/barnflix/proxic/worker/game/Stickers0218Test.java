@@ -315,6 +315,12 @@ class Stickers0218Test {
         reports.stickerPut(alice, hidden, "Alice put an art sticker on a face-down permanent.");
         JsonObject again = reports.reportFor(bob, id -> true, c -> new JsonObject(), p -> p == alice ? 1 : 2);
         assertFalse(again.toString().contains("Grizzly"), "never named: " + again);
+        // A mutated permanent's cards are other cards' ids: never in a report card (spec 0045).
+        JsonObject merged = com.google.gson.JsonParser.parseString(
+                "{\"name\":\"Minotaur Gemrazer\",\"merged\":[{\"id\":\"card:3\"}],\"attachedTo\":\"card:9\","
+                        + "\"states\":{\"stickers\":[{\"kind\":\"name\",\"word\":\"Minotaur\"}]}}").getAsJsonObject();
+        ActionReports.withoutCardIds(merged);
+        assertEquals(java.util.Set.of("name", "states"), merged.keySet());
     }
 
     /** F-0218-G -- the other player's report words (Canvas 39 Q6 A), one per kind, art included. */

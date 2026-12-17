@@ -1713,6 +1713,17 @@ final class ActionReports {
         }
     }
 
+    private static final java.util.regex.Pattern CARD_ID = java.util.regex.Pattern.compile("card:\\d+");
+
+    /** Spec 0218 -- every part of a report card that names another card by its id, dropped. */
+    static void withoutCardIds(JsonObject entry) {
+        for (String key : new ArrayList<>(entry.keySet())) {
+            if (CARD_ID.matcher(entry.get(key).toString()).find()) {
+                entry.remove(key);
+            }
+        }
+    }
+
     /** Spec 0215 (Canvas 37 S2) -- "Pat's companion is Lurrus of the Dream-Den." */
     static String companionWords(String owner, String card) {
         return owner + "'s companion is " + card + ".";
@@ -2324,6 +2335,12 @@ final class ActionReports {
             JsonObject entry;
             if (visible) {
                 entry = shown.apply(card);
+                // Spec 0218 -- the stickered permanent is shown as it is now: a
+                // merged (mutated) one's cards, what it is attached to, its pair
+                // are other cards' ids, which a report never carries (spec 0045).
+                if (report.kind == Kind.STICKER) {
+                    withoutCardIds(entry);
+                }
                 named.add(card.getName());
                 visibleIds.add(move.cardId());
                 // Spec 0103, items 1-2 (owner option A, 2026-11-18): see above.
