@@ -1049,3 +1049,24 @@ reach outside the game and the 10 companions work. Planechase and Commander stay
   red is "the other player's").
 - **Q4 A:** the "seen" eye sits on the cut-corner mark tile like every other card mark, no ring (Decision 65).
 Spec 0216.
+
+## Decision 92 — Unfinity's stickers (Canvas 39)
+
+**Owner, by prompt, 2026-12-17.** Closes Decision 2's sticker windows (BG-309, BG-270).
+- **Q1 A:** the sticker window shows your three sheets as on paper; usable stickers glow, used ones say "used", too
+  dear or the wrong kind are dimmed with the reason when pointed at; "Don't put a sticker" only when the card says
+  "may".
+- **Q2 A:** where a name word goes (names with no blank only): the finished names as buttons.
+- **Q3 A:** which card of a mutated pile keeps its stickers: today's choosing window.
+- **Q4 C (not the recommended A):** the sheets show only inside the sticker window; no Stickers row on the plates.
+  Tickets stay the plate's ticket badge (spec 0086).
+- **Q5 A:** a stickered card shows the name word as a small sticker on its name bar and one sticker sigil with the
+  count (Standard 6); the close-up gets a Stickers section, the printed name, and size and ability lines naming the
+  sticker as their source.
+- **Q6 A:** the other player gets a report for every sticker put on, art stickers included.
+- **Q7 A:** the player selects nothing. A deck with a sticker card gets 10 of the set's 48 sheets from Arena at
+  random, and the game deals 3 of them at random, as CR 123.2a does in paper (the owner asked whether this follows
+  the rules and takes a choice away; answered: the random three is the rule, the only paper choice is which ten
+  sheets to bring, and the owner chose Arena picking). Sheets are not cards: not in the deck, not in the sideboard.
+  The deck check no longer refuses sticker cards; no Deck Builder work.
+Spec 0218.
