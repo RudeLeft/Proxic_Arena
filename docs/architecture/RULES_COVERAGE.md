@@ -93,6 +93,28 @@ library or a single graveyard, totals, shared type, different or same
 names, Jotun Grunt's upkeep), so the net is a backstop
 (`CantPayYet0208Test`, Lab `check-cost-forms.py`).
 
+## Cards Arena does not cover
+
+The answer to "which cards don't we cover?" (owner, Phase 12 Decision 94,
+2026-12-17: "if I ask which cards we don't cover I don't want you to
+forget"). Counts are from the engine's card list and are approximate.
+
+| Family | Cards | Why | ROADMAP |
+| --- | --- | --- | --- |
+| Planechase planes and phenomena | ~173 | need a planar deck and the planar die | Planechase (planned, not scoped) |
+| Archenemy schemes | ~102 | need a scheme deck | Archenemy (noted, not planned) |
+| Conspiracy cards | ~25 | start the game beside the deck; draft-set cards | Conspiracy cards (noted, not planned) |
+| Draft bonuses ("as you draft") | ~63 | the cards play normally; only the drafting bonus does nothing | Draft mode (noted, not planned) |
+| Ante cards (Jeweled Bird, Contract from Below, Darkpact...) | ~9 | Arena never plays for ante | Ante (planned, not scoped) |
+| Commander-only effects (a card becoming a commander, the command zone) | a few | no Commander format | Commander (planned, not scoped) |
+| Cards the engine cannot play (digital-only Alchemy, some promos) | ~26 | refused at import; the Deck Builder warns | none |
+
+Gate 9's card groups for these are "excluded-unreachable" (Decisions 88, 89,
+93, 94); everything else in the pool is checked (374 of 389 groups). Covered
+since Phase 12: sideboard cards, wishes and companions (spec 0215), Unfinity
+stickers (0218), Contraptions and Attractions (checked with spec 0219's Lab
+dice).
+
 ## Known limits
 
 - A few dozen real cards Forge cannot play at all (digital-only Alchemy,

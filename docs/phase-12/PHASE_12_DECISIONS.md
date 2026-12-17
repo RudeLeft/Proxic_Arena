@@ -1083,3 +1083,13 @@ Spec 0218.
 - Unchanged: Planechase and Archenemy stay unscheduled (Decision 89); Aether Searcher's hand-to-hand needs a draft
   and the Commander pair needs Commander (both outside Open Format).
 - BG-183 (dash and blitz hourglass) was fixed by spec 0205 in 1.102.0; its Gate 9 entry is re-verified.
+
+## Decision 94 — Archenemy, Conspiracy and Draft noted
+
+**Owner, by prompt, 2026-12-17:** "Make note of archenemy and draft/conspiracy. I don't know if we will ever
+add them but if I ask which cards we don't cover I don't want you to forget. Put it in documentation."
+- ROADMAP gets three rows marked **Noted (not planned)**: Archenemy (about 102 scheme cards), Conspiracy cards in
+  a normal game (about 25), and a Draft mode (would wake about 63 "as you draft" bonuses on cards that otherwise play).
+- `docs/architecture/RULES_COVERAGE.md` gains "Cards Arena does not cover": every uncovered card family with its
+  count, reason and ROADMAP row, so the question has one written answer.
+- Nothing is built; the Gate 9 groups for these stay excluded-unreachable.
