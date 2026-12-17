@@ -4,8 +4,9 @@
 // and End the game, and Peek. (It used to be a centred card of its own
 // look, never reviewed in Phase 9 -- found by the Phase 9 audit.)
 
-import type { ReactNode } from "react";
-import { PeekButton, usePeek } from "./GameWindow";
+import { useRef, type ReactNode } from "react";
+import { PeekHint, usePeek } from "./GameWindow";
+import { useHoldsFocus } from "./focusHold";
 import { countWords } from "../words";
 
 export function AwayWindow({
@@ -37,9 +38,13 @@ export function AwayWindow({
   onEnd: () => void;
 }) {
   const peek = usePeek(true);
+  // Spec 0222 (F-LAY-12) -- in front of every window, it holds the keyboard.
+  const self = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(self, true);
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
     <div
+      ref={self}
       className={`gs-win gs-bubble gs-away-win${peek ? " gs-win-peek" : ""}`}
       role="alertdialog"
       aria-label={title}
@@ -63,10 +68,7 @@ export function AwayWindow({
         </p>
       )}
       <div className="gs-win-actions">
-        <span className="gs-win-peek-hint">
-          <PeekButton />
-          <span className="gs-peek-or">or hold Space</span>
-        </span>
+        <PeekHint />
         <button type="button" className="gs-win-btn gs-win-btn-quiet" onClick={onWait}>
           Keep waiting
         </button>

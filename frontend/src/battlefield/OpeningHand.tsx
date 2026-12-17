@@ -9,7 +9,8 @@ import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { headingFor } from "../matchText";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
-import { PeekButton, usePeek, WindowFactLines } from "./GameWindow";
+import { PeekHint, usePeek, WindowFactLines } from "./GameWindow";
+import { useHoldsFocus } from "./focusHold";
 import {
   DEAL_FROM,
   DEAL_MS,
@@ -139,6 +140,8 @@ export function OpeningHand({
   const winRef = useRef<HTMLDivElement>(null);
   const leaving = useOpeningMotion(winRef, board, closing, delay);
   useHurry(winRef, true);
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  useHoldsFocus(winRef);
   // Amendment 18 -- Space or Peek fades this window too.
   const peek = usePeek(true);
   const hand = board.hand;
@@ -332,10 +335,7 @@ export function OpeningHand({
         <OpeningGhost key={g.key} ghost={g} artUrl={artUrl} />
       ))}
       <div className="gs-opening-buttons">
-        <span className="gs-win-peek-hint gs-opening-peek">
-          <PeekButton />
-          <span className="gs-peek-or">or hold Space</span>
-        </span>
+        <PeekHint className="gs-opening-peek" />
         {buttons.map((b) => (
           <button
             key={b.key}

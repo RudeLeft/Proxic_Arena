@@ -1,0 +1,147 @@
+// Spec 0222 (Phase 12 Decision 95 S9, finding F-WIN-23) -- the small pieces
+// every game window draws, written once: a card's small picture, a card large
+// enough to read, what a chosen target is called, and an option's words when
+// it has none. They were copied in QuestionWindows.tsx and TriggerWindows.tsx,
+// and copies drift apart.
+
+import type { Snapshot, SnapshotCard, TargetRef } from "../match";
+import { SharpCard, closeUpOf } from "../closeUp";
+import { CardFace, figure, lookOf, shortType } from "./Board";
+import { ManaText } from "./ManaCost";
+
+/**
+ * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
+ * never its actionId (a protocol key).
+ */
+export const NO_LABEL = "This choice";
+
+/** A card a window can show, by id: on the battlefield, in a hand, a graveyard or exile. */
+export function cardOf(board: Snapshot, id: string | null): SnapshotCard | null {
+  if (!id || !id.startsWith("card:")) return null;
+  return (
+    [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].find(
+      (c) => c.id === id,
+    ) ?? null
+  );
+}
+
+/**
+ * What one target is called: a player's name (or "you", where the window
+ * says so for your own seat), a spell's, a card's -- never a seat number
+ * (spec 0113, W1-026 and W1-057), never the name of a face-down card this
+ * player may not know.
+ */
+export function targetName(
+  board: Snapshot,
+  target: string | TargetRef,
+  yourSeat: "you" | "name" = "name",
+): string {
+  const id =
+    typeof target === "string"
+      ? target
+      : "player" in target
+        ? `player:${target.player}`
+        : target.object;
+  if (id.startsWith("player:")) {
+    const seat = Number(id.slice("player:".length));
+    if (yourSeat === "you" && seat === board.seat) return "you";
+    return board.players.find((p) => p.seat === seat)?.name ?? "the other player";
+  }
+  const entry = board.stack.find((s) => s.id === id);
+  if (entry) return entry.name;
+  const card = cardOf(board, id);
+  if (!card) return "a card";
+  return card.faceDown && !card.known ? "a face-down card" : card.name;
+}
+
+/**
+ * A card's picture, small, as the board draws it. `name` and `art` stand in
+ * for the card's own (a trigger's: its stack entry's picture); with no card,
+ * the name alone. A click opens the close-up (spec 0172, Decision 31).
+ */
+export function Picture({
+  card,
+  name,
+  art,
+  artUrl,
+  onInspect = null,
+}: {
+  card: SnapshotCard | null;
+  name?: string;
+  art?: string | null;
+  artUrl: (art: string) => string;
+  /** Spec 0172 (Decision 31) -- a click on the small picture opens the card's close-up. */
+  onInspect?: ((id: string) => void) | null;
+}) {
+  const look = lookOf(card?.kind ?? "other", card?.types ?? "");
+  const shown = art !== undefined ? art : (card?.art ?? null);
+  const face = (
+    <div className={`bf-card bf-look-${look}`} aria-hidden="true">
+      <CardFace
+        name={card?.name ?? name ?? ""}
+        look={look}
+        type={card ? shortType(card.types) : ""}
+        pt={card ? figure(card) : ""}
+        art={shown ? artUrl(shown) : null}
+        faceDown={card?.faceDown ?? false}
+        known={card?.known ?? true}
+      />
+    </div>
+  );
+  // A face-down card this player may not know opens nothing (its close-up would show only its back).
+  if (!card || !onInspect || (card.faceDown && !card.known)) return face;
+  return (
+    <button
+      type="button"
+      className="gs-win-picture-open"
+      aria-label={`Look at ${card.name}`}
+      title={`Look at ${card.name}`}
+      onClick={() => onInspect(card.id)}
+    >
+      {face}
+    </button>
+  );
+}
+
+/**
+ * The card itself, large enough to read (owner 2026-10-30): its sharp
+ * picture; or, with no picture (a token, a deck imported without art), its
+ * name, type and -- where the window gives them -- the ability's words on a
+ * plain card. A card this player may not know is its back (Amendment 12).
+ */
+export function BigCard({
+  card,
+  name,
+  words,
+  artUrl,
+  small,
+}: {
+  card: SnapshotCard | null;
+  /** The name on the plain card, when not the card's own ("Goblin (graveyard)"). */
+  name?: string;
+  /** The ability's words on the plain card (a trigger's). */
+  words?: string;
+  artUrl: (art: string) => string;
+  small?: boolean;
+}) {
+  const cls = `gs-win-bigcard${small ? " gs-win-bigcard-small" : ""}`;
+  if (card?.faceDown && !card.known) {
+    return <span className={`${cls} gs-win-bigcard-back`} aria-label="Face-down card" />;
+  }
+  if (card?.art) {
+    return (
+      <SharpCard className={cls} low={artUrl(card.art)} high={closeUpOf(artUrl(card.art))} alt="" />
+    );
+  }
+  return (
+    <span className={`${cls} gs-win-bigcard-words`}>
+      <b>{name ?? card?.name ?? ""}</b>
+      {card && <i>{card.types}</i>}
+      {words !== undefined && (
+        <span>
+          <ManaText text={words} />
+        </span>
+      )}
+    </span>
+  );
+}

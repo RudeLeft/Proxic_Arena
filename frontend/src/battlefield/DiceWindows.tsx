@@ -20,7 +20,15 @@ import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble } from "./GameWindow";
 import { ManaText } from "./ManaCost";
-import { BigCard, PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
+import {
+  BigCard,
+  NO_LABEL,
+  PassButton,
+  Picture,
+  beingCast,
+  sourceOf,
+  type Common,
+} from "./QuestionWindows";
 
 export const DICE_KINDS = new Set([
   "chooseDiceToReroll",
@@ -152,7 +160,7 @@ export function DiceWindow(props: Common) {
               `Power${dice.power != null ? ` (${dice.power})` : ""}`
             : /toughness/i.test(o.label ?? "")
               ? `Toughness${dice.toughness != null ? ` (${dice.toughness})` : ""}`
-              : (o.label ?? "This choice");
+              : (o.label ?? NO_LABEL);
           return (
             <button
               key={o.actionId}

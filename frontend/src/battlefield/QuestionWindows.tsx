@@ -16,8 +16,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
-import { SharpCard, closeUpOf } from "../closeUp";
-import { CardFace, figure, lookOf, shortType } from "./Board";
 import { capital, countWords, numberWord, timesWord } from "../words";
 import { Bubble, Tray, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
@@ -26,6 +24,7 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
+import { BigCard, NO_LABEL, Picture, cardOf, targetName } from "./windowParts";
 import {
   countLine,
   declineOf,
@@ -35,6 +34,9 @@ import {
   pickCount,
   pickGems,
 } from "./choosing";
+
+// Spec 0222 (F-WIN-23) -- written once in windowParts.tsx; kept importable from here.
+export { BigCard, NO_LABEL, Picture };
 
 /** At most this many short choices in a bubble; more go to the tray. */
 export const BUBBLE_MOST = 6;
@@ -49,12 +51,6 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
     .replace(/\s*Cancel \(or Esc\)[^.]*\./, "")
     .trim();
 }
-
-/**
- * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
- * never its actionId (a protocol key).
- */
-export const NO_LABEL = "This choice";
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
 export function optionWords(option: DecisionOption, name: string | null): string {
@@ -87,15 +83,6 @@ export function fitsBubble(options: readonly DecisionOption[], board: Snapshot):
   return (
     options.length <= BUBBLE_MOST &&
     options.every((o) => (o.label ?? "").length <= SHORT && !cardOf(board, o.objectId))
-  );
-}
-
-function cardOf(board: Snapshot, id: string | null): SnapshotCard | null {
-  if (!id || !id.startsWith("card:")) return null;
-  return (
-    [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].find(
-      (c) => c.id === id,
-    ) ?? null
   );
 }
 
@@ -204,73 +191,6 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
   );
 }
 
-export function Picture({
-  card,
-  artUrl,
-  onInspect,
-}: {
-  card: SnapshotCard;
-  artUrl: (art: string) => string;
-  /** Spec 0172 (Decision 31) -- a click on the small picture opens the card's close-up. */
-  onInspect?: ((id: string) => void) | null;
-}) {
-  const look = lookOf(card.kind, card.types);
-  const face = (
-    <div className={`bf-card bf-look-${look}`} aria-hidden="true">
-      <CardFace
-        name={card.name}
-        look={look}
-        type={shortType(card.types)}
-        pt={figure(card)}
-        art={card.art ? artUrl(card.art) : null}
-        faceDown={card.faceDown}
-        known={card.known}
-      />
-    </div>
-  );
-  // A face-down card this player may not know opens nothing (its close-up would show only its back).
-  if (!onInspect || (card.faceDown && !card.known)) return face;
-  return (
-    <button
-      type="button"
-      className="gs-win-picture-open"
-      aria-label={`Look at ${card.name}`}
-      title={`Look at ${card.name}`}
-      onClick={() => onInspect(card.id)}
-    >
-      {face}
-    </button>
-  );
-}
-
-/** A card large enough to read: its sharp picture, or its words on a plain card. */
-export function BigCard({
-  card,
-  artUrl,
-  small,
-}: {
-  card: SnapshotCard;
-  artUrl: (art: string) => string;
-  small?: boolean;
-}) {
-  const cls = `gs-win-bigcard${small ? " gs-win-bigcard-small" : ""}`;
-  // Amendment 12 -- a card this player may not know: its back, nothing more.
-  if (card.faceDown && !card.known) {
-    return <span className={`${cls} gs-win-bigcard-back`} aria-label="Face-down card" />;
-  }
-  if (card.art) {
-    return (
-      <SharpCard className={cls} low={artUrl(card.art)} high={closeUpOf(artUrl(card.art))} alt="" />
-    );
-  }
-  return (
-    <span className={`${cls} gs-win-bigcard-words`}>
-      <b>{card.name}</b>
-      <i>{card.types}</i>
-    </span>
-  );
-}
-
 function OptionButton({
   option,
   name,
@@ -348,20 +268,6 @@ export function targetsTitle(decision: Decision, heading: string): string {
   return `Choose up to ${numberWord(t.more)} more target${t.more === 1 ? "" : "s"}`;
 }
 
-/** What one chosen target is called: a player's name, a card's, a spell's. */
-function targetName(board: Snapshot, id: string): string {
-  if (id.startsWith("player:")) {
-    const seat = Number(id.slice("player:".length));
-    // Spec 0113 (W1-026): never "Seat 2".
-    return board.players.find((p) => p.seat === seat)?.name ?? "the other player";
-  }
-  const entry = board.stack.find((s) => s.id === id);
-  if (entry) return entry.name;
-  const card = cardOf(board, id);
-  if (!card) return "a card";
-  return card.faceDown && !card.known ? "a face-down card" : card.name;
-}
-
 /**
  * Amendment 17 -- what is chosen so far, or nothing. Spec 0113 (W1-024, and
  * the 0109 note's "One chosen: ..."): "Chosen so far: RudeLeft and Hill Giant".
@@ -435,14 +341,22 @@ export function PassButton({
   word,
   busy,
   onPass,
+  className = "",
 }: {
   word: string | null;
   busy: boolean;
   onPass: () => void;
+  /** A class the scripted games read (spec 0222: the old bar's `gs-pass`). */
+  className?: string;
 }) {
   if (!word) return null;
   return (
-    <button type="button" className="gs-win-btn gs-win-btn-quiet" disabled={busy} onClick={onPass}>
+    <button
+      type="button"
+      className={`gs-win-btn gs-win-btn-quiet ${className}`.trim()}
+      disabled={busy}
+      onClick={onPass}
+    >
       {word}
     </button>
   );
@@ -966,7 +880,7 @@ export function ChoiceWindow(props: Common) {
                   data-tile-of={o.objectId ?? undefined}
                   onClick={() => onAnswer(o.actionId)}
                 >
-                  <BigCard card={cardOf(board, o.objectId)!} artUrl={artUrl} small={smallTiles} />
+                  <BigCard card={cardOf(board, o.objectId)} artUrl={artUrl} small={smallTiles} />
                 </button>
               </li>
             );
@@ -1273,7 +1187,13 @@ export function NameWindow(
   },
 ) {
   const { decision, board, busy, onAnswer, onSearch } = props;
-  const layout = decision.arrange!.name!;
+  // Spec 0222 (F-WIN-05) -- with no name layout from the game, the question's
+  // own heading and words (it was the old question bar's search box).
+  const layout = decision.arrange?.name ?? {
+    title: props.heading,
+    says: promptOf(decision),
+    objects: [],
+  };
   const source = sourceOf(board, decision);
   // Amendment 20: when the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
@@ -1359,5 +1279,82 @@ export function NameWindow(
         </p>
       )}
     </Bubble>
+  );
+}
+
+/**
+ * Spec 0222 (Phase 12 Decision 95 S9, F-WIN-05) -- cards you are looking at
+ * that no tray is made for (they were the old question bar's): the standard
+ * tray, each card as a card -- a card the question is about clicked to
+ * choose it, one already chosen with its gem, one only shown at full
+ * strength -- and the question's other choices as buttons.
+ */
+export function LookingWindow(props: Common) {
+  const { decision, question, board, busy, artUrl, onAnswer } = props;
+  const name = decision.about?.name ?? board.stack[0]?.name ?? null;
+  const byCard = new Map<string, DecisionOption>();
+  for (const o of decision.options) if (o.objectId) byCard.set(o.objectId, o);
+  const shown = new Set(decision.looking.map((card) => card.id));
+  const choosing = decision.looking.some((card) => byCard.has(card.id));
+  const rest = decision.options.filter((o) => !o.objectId || !shown.has(o.objectId));
+  const small = decision.looking.length > 4;
+  const hint = plainHint(decision.kind, decision.options.length, mustChoose(decision));
+  return (
+    <Tray
+      geometry={props.geometry}
+      label={props.heading}
+      from={name ?? "Your answer"}
+      title={props.heading}
+      titleClass="gs-question-title"
+      kind={decision.kind}
+      prompt={promptOf(decision)}
+      actions={
+        // `gs-pass`: the class the scripted games' catch-alls click, as they
+        // clicked the old bar's Done here.
+        <PassButton
+          word={question.canPass ? "Done" : null}
+          busy={busy}
+          onPass={() => onAnswer(null)}
+          className="gs-pass"
+        />
+      }
+    >
+      <ul className="gs-win-tiles gs-win-list" aria-label="The cards you are looking at">
+        {decision.looking.map((card) => {
+          const pick = byCard.get(card.id);
+          const chosen = choosing && !pick;
+          const called = card.faceDown && !card.known ? "Face-down card" : card.name;
+          return (
+            <li key={card.id}>
+              <button
+                type="button"
+                className={`gs-option gs-win-tile${small ? " gs-win-tile-small" : ""}${pick || chosen ? "" : " gs-win-tile-shown"}`}
+                disabled={busy || !pick}
+                data-object-id={card.id}
+                data-choosable={pick ? "true" : undefined}
+                aria-label={`${called}${pick ? ", can be chosen" : chosen ? ", chosen" : ""}`}
+                onClick={() => pick && onAnswer(pick.actionId)}
+              >
+                <BigCard card={card} artUrl={artUrl} small={small} />
+                {/* Spec 0178 (Standard 6 item 8): the gem with a tick, no word. */}
+                {chosen && <PickGem />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {rest.length > 0 && (
+        <ul className="gs-win-list">
+          {rest.map((o) => (
+            <OptionButton key={o.actionId} option={o} name={name} busy={busy} onAnswer={onAnswer} />
+          ))}
+        </ul>
+      )}
+      {hint && (
+        <p className="gs-win-prompt">
+          <ManaText text={hint} />
+        </p>
+      )}
+    </Tray>
   );
 }

@@ -1332,70 +1332,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-red-85);
 }
 
-/* --- the question ---------------------------------------------------------------- */
+/* --- the question (spec 0222: the old question bar is retired; these are the
+   windows' title and words) ------------------------------------------------- */
 
-.gs-question {
-  position: absolute;
-  left: 42%;
-  top: 50%;
-  z-index: var(--layer-prompts);
-  width: min(560px, calc(60vw / var(--ui-scale, 1)));
-  max-height: calc(46vh / var(--ui-scale, 1));
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 14px 16px;
-  transform: translate(-50%, -50%);
-}
-/* A question the board answers: one line at the top of the board, so the
- * highlighted cards stay in plain view (AMENDMENT 12; spec 0030 moved it
- * up into the place the step bar left). */
-.gs-question-slim {
-  top: calc(12px * var(--gs-scale, 1));
-  width: auto;
-  max-width: min(calc(64vw / var(--ui-scale, 1)), 960px);
-  padding: 8px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  transform: translateX(-50%);
-}
-.gs-question-slim .gs-question-title {
-  font-size: var(--pa-size-lg);
-}
-.gs-question-slim p {
-  margin: 0;
-}
-.gs-question-slim .gs-pass {
-  margin: 0 0 0 auto;
-}
-/* Spec 0001 D3: the cards a scry or surveil shows you, as the board draws
- * cards, in a row inside the question. */
-.gs-question-looking {
-  width: auto;
-  max-width: min(760px, calc(64vw / var(--ui-scale, 1)));
-  max-height: calc(70vh / var(--ui-scale, 1));
-}
-.gs-looking {
-  --card-h: 168px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 12px 0 0;
-  padding: 4px;
-  list-style: none;
-}
-.gs-looking-slot {
-  position: relative;
-  width: calc(var(--card-h) * 0.716);
-  height: var(--card-h);
-}
-/* Shown, not chosen from: full strength, never the faded disabled button. */
-.gs-looking .bf-card:disabled {
-  opacity: 1;
-  cursor: default;
-}
 .gs-question-title {
   margin: 0;
   font-family: var(--pa-card);
@@ -1409,25 +1348,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-base);
   line-height: 1.45;
   color: var(--c-window-ink);
-}
-.gs-question-hint,
-.gs-question-foot {
-  margin: 8px 0 0;
-  font-size: var(--pa-size-sm);
-  color: var(--c-grey-59);
-}
-.gs-question-notice {
-  margin: 8px 0 0;
-  font-size: var(--pa-size-md);
-  color: var(--c-red-85);
-}
-.gs-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
 }
 .gs-option {
   margin: 0;
@@ -1471,21 +1391,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font: inherit;
   font-size: var(--pa-size-sm);
   text-decoration: underline;
-  cursor: pointer;
-}
-.gs-pass {
-  display: block;
-  margin: 12px 0 0;
-  padding: 8px 20px;
-  border: 1px solid var(--c-slate-42);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--c-slate-86);
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-base);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -3309,18 +3214,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 
-/* A few choices the board cannot show, inline in the slim line. */
-.gs-options-inline {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.gs-options-inline .gs-option {
-  padding: 4px 10px;
-}
-
 /* Owner 2026-10-21: the game's controls at the bottom left, where no card
  * is drawn -- a gear (Stops, Concede, Abandon match) and chat beside it.
  * The menu and its panels open upwards from the icons. */
@@ -3541,6 +3434,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 20px;
   height: 20px;
 }
+/* Spec 0222 (F-SCR-07) -- the tray's floating mana is a button (it opens the
+   status list) that looks as it did: no box of its own. */
+.gs-mana-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
 .gs-chip {
   flex: none;
   display: inline-flex;
@@ -3700,7 +3604,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-status-list,
 .gs-thisturn-list,
 .gs-watching-list,
-.gs-question,
 .gs-popup,
 .gs-inspect,
 .gs-viewer,
@@ -4076,6 +3979,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-tile:disabled .gs-win-bigcard {
   opacity: 0.55;
+}
+/* Spec 0222 (F-WIN-05) -- a card you are looking at that is only shown, not
+   chosen from: full strength, never the faded disabled tile. */
+.gs-win-tile-shown:disabled {
+  cursor: default;
+}
+.gs-win-tile-shown:disabled .gs-win-bigcard {
+  opacity: 1;
 }
 /* Spec 0104 (canvas Q1) -- the card you may take from another player's hand
    breathes gold among the dimmed ones, as a choosable card on the table does

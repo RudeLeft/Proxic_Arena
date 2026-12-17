@@ -26,6 +26,10 @@ import { Board } from "./Board";
 import { applyChanges, combatScript, syntheticBoard, syntheticFans } from "./fixture";
 import { scenarioBoard, scenarioLabel } from "./scenarios";
 import { avatarUrl } from "../avatars";
+// Spec 0222 (F-SCR-03) -- the game's hiding rule (`pa-visually-hidden`, for
+// the fight caption a screen reader reads): the game screen has it from the
+// Shell, which this page runs outside; without it the caption was a gold box.
+import "../shell/app.css";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);

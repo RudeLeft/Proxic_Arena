@@ -3,13 +3,12 @@
 // 2026-10-30), in the W-00 frame (GameWindow.tsx).
 
 import { useState } from "react";
-import type { Decision, DecisionOption, Snapshot, SnapshotCard, TargetRef } from "../match";
-import { CardFace, figure, lookOf, shortType } from "./Board";
-import { SharpCard, closeUpOf } from "../closeUp";
+import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { Bubble, Tray, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
 import { PickGem } from "./PickGem";
+import { BigCard, NO_LABEL, Picture, cardOf, targetName } from "./windowParts";
 import { targetWords } from "../matchText";
 import { allWord, capitalNumber, timesWord } from "../words";
 import {
@@ -21,62 +20,6 @@ import {
   sensibleOrder,
   yesNo,
 } from "./triggers";
-
-/** A card's picture, small, as the board draws it. */
-function Picture({
-  card,
-  name,
-  art,
-  artUrl,
-  onInspect = null,
-}: {
-  card: SnapshotCard | null;
-  name: string;
-  art: string | null;
-  artUrl: (art: string) => string;
-  /** Spec 0172 (Decision 31) -- a click opens the card's close-up. */
-  onInspect?: ((id: string) => void) | null;
-}) {
-  const look = lookOf(card?.kind ?? "other", card?.types ?? "");
-  const face = (
-    <div className={`bf-card bf-look-${look}`} aria-hidden="true">
-      <CardFace
-        name={card?.name ?? name}
-        look={look}
-        type={card ? shortType(card.types) : ""}
-        pt={card ? figure(card) : ""}
-        art={art ? artUrl(art) : null}
-        faceDown={card?.faceDown ?? false}
-        known={card?.known ?? true}
-      />
-    </div>
-  );
-  if (!card || !onInspect || (card.faceDown && !card.known)) return face;
-  return (
-    <button
-      type="button"
-      className="gs-win-picture-open"
-      aria-label={`Look at ${card.name}`}
-      title={`Look at ${card.name}`}
-      onClick={() => onInspect(card.id)}
-    >
-      {face}
-    </button>
-  );
-}
-
-/** Who or what a target is, in words. */
-function targetName(board: Snapshot, ref: TargetRef): string {
-  if ("player" in ref) {
-    const player = board.players.find((p) => p.seat === ref.player);
-    // Spec 0113 (W1-057): never "seat 2".
-    return ref.player === board.seat ? "you" : (player?.name ?? "the other player");
-  }
-  return (
-    [...board.battlefield, ...board.graveyard, ...board.exile].find((c) => c.id === ref.object)
-      ?.name ?? "a card"
-  );
-}
 
 /** The card a question is about: on the stack, else on the battlefield, by name. */
 function sourceOf(
@@ -278,7 +221,7 @@ export function ConfirmWindow({
     >
       {top && top.targets.length > 0 && (
         <span className="gs-win-target">
-          Targeting {top.targets.map((t) => targetName(board, t)).join(" and ")}
+          Targeting {top.targets.map((t) => targetName(board, t, "you")).join(" and ")}
         </span>
       )}
       {act
@@ -417,7 +360,7 @@ export function CopyTargetWindow({
                     ? o.label
                       ? `${o.label} (you)`
                       : "You"
-                    : (o.label ?? "This choice")
+                    : (o.label ?? NO_LABEL)
                 }
               />
             </button>
@@ -497,7 +440,7 @@ export function OrderTray({
       <div className="gs-win-tiles">
         {groups.map((group) => {
           const o = group.options[0]!;
-          const permanent = o.objectId ? cardOfAny(board, o.objectId) : null;
+          const permanent = o.objectId ? cardOf(board, o.objectId) : null;
           // Spec 0058, item 8 -- a mutated creature's trigger: named and
           // pictured as the card that printed it, on top or underneath.
           const source = decision.arrange?.sources?.[o.actionId] ?? null;
@@ -545,50 +488,5 @@ export function OrderTray({
         })}
       </div>
     </Tray>
-  );
-}
-
-/**
- * The card itself, large enough to read (owner 2026-10-30): its picture,
- * sharp; or, with no picture (a token, a deck imported without art), its
- * name, type and the ability's words on a plain card.
- */
-function BigCard({
-  card,
-  name,
-  words,
-  artUrl,
-}: {
-  card: SnapshotCard | null;
-  name: string;
-  words: string;
-  artUrl: (art: string) => string;
-}) {
-  if (card?.art) {
-    return (
-      <SharpCard
-        className="gs-win-bigcard"
-        low={artUrl(card.art)}
-        high={closeUpOf(artUrl(card.art))}
-        alt=""
-      />
-    );
-  }
-  return (
-    <span className="gs-win-bigcard gs-win-bigcard-words">
-      <b>{name}</b>
-      {card && <i>{card.types}</i>}
-      <span>
-        <ManaText text={words} />
-      </span>
-    </span>
-  );
-}
-
-function cardOfAny(board: Snapshot, id: string): SnapshotCard | null {
-  return (
-    [...board.battlefield, ...board.graveyard, ...board.exile, ...board.hand].find(
-      (c) => c.id === id,
-    ) ?? null
   );
 }

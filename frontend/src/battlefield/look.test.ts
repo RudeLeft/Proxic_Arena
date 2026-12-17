@@ -129,7 +129,7 @@ describe("F-0171-C one window family (Decision 24)", () => {
     ".gs-status-list",
     ".gs-thisturn-list",
     ".gs-watching-list",
-    ".gs-question",
+    // (".gs-question", the old question bar, retired by spec 0222.)
     ".gs-popup",
     ".gs-inspect",
     ".gs-viewer",

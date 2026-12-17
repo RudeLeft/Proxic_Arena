@@ -734,7 +734,12 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     PLACING_QUIET_MS: "wait",
     SWITCH_SIDES_MS: "move",
     LIFE_HIT_MS: "move",
+    // Spec 0222 (F-LAY-14) -- the "nothing to do" note's own time (game.css).
+    NOTHING_NOTE_MS: "limit",
+    CURSE_THREAD_MS: "move",
   },
+  // Spec 0222 (F-LAY-14) -- a mark's lifetime, a little past its animation.
+  "goneAfter.ts": { GONE_MARGIN_MS: "limit" },
   "alive.ts": {
     ALIVE_MOTES_MS: "move",
     ALIVE_PULSE_MS: "move",

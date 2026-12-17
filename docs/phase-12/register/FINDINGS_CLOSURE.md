@@ -26,11 +26,11 @@ reading today's code (named by file and symbol).
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
 |---|---|---|---|---|---|---|
-| Fixed | 17 | 10 | 13 | 6 | 12 | **58** |
-| Partly fixed | 2 | 1 | 2 | 0 | 5 | **10** |
+| Fixed | 17 | 13 | 13 | 8 | 14 | **65** |
+| Partly fixed | 2 | 0 | 2 | 0 | 5 | **9** |
 | Kept | 2 | 2 | 0 | 1 | 2 | **7** |
 | Deferred | 0 | 0 | 0 | 0 | 3 | **3** |
-| Open | 3 | 2 | 2 | 4 | 4 | **15** |
+| Open | 3 | 0 | 2 | 2 | 2 | **9** |
 | Clean | 0 | 0 | 0 | 0 | 1 | **1** |
 | Total | 24 | 15 | 17 | 11 | 27 | **94** |
 
@@ -85,9 +85,9 @@ and 10 open.
 | F-LAY-09 | The Report dialog opened inside the gear's box, under the chat | **Fixed** by spec 0170 (the dialog mounts at the close-ups) |
 | F-LAY-10 | Ties settled by which piece was written later | **Fixed** by spec 0170 (no two families on one number), with one stated tie left for the owner (table light and raised cards at 4400, spec 0170 "Not done" item 1) |
 | F-LAY-11 | What you see and what takes the click did not match (a peeked window, a stack card under its flight) | **Fixed** by spec 0170 (the input rule, Standard 1 item 6) |
-| F-LAY-12 | No window traps focus; Escape had several independent listeners | **Partly fixed** by spec 0170 (one key, one owner: `keys.ts` `ESCAPE_ORDER` and `SPACE_ORDER`, Decision 22). **Open:** windows still do not trap focus or make the table inert (only the replay is inert) |
-| F-LAY-13 | The "attacker pointed at" state outlived a card that left under the pointer | **Open.** Named in the Gate 4 proposal's lifetime paragraph; spec 0170 does not mention it and no test covers it. Not re-checked in code |
-| F-LAY-14 | Some overlay lifetimes ran on script timers beside animation clocks | **Open.** The Gate 4 proposal kept the 160 ms fade; no spec ties these lifetimes to state. Not re-checked in code |
+| F-LAY-12 | No window traps focus; Escape had several independent listeners | **Fixed** by spec 0222 (built on main, not released): `focusHold.ts` holds Tab inside the newest window (a close-up or the away window first); Escape and Space kept by spec 0170's one key, one owner (Decision 22). The table is not made inert, so targets stay clickable |
+| F-LAY-13 | The "attacker pointed at" state outlived a card that left under the pointer | **Fixed** by spec 0222 (built on main, not released): `Board.tsx` `liveAimed` counts the pointed attacker only while it is attacking, and clears it when it leaves |
+| F-LAY-14 | Some overlay lifetimes ran on script timers beside animation clocks | **Fixed** by spec 0222 (built on main, not released): `goneAfter.ts` ends the sweep, the wash, the "nothing to do" note and a Curse's thread in their own time plus 250 ms, whether or not the animation ran |
 | F-LAY-15 | The chat sat above every question window, never decided | **Kept** by Decision 20 (the chat stays on top) |
 
 ## The look (L, Gate 3 / Standard 2)
@@ -118,11 +118,11 @@ and 10 open.
 |---|---|---|
 | F-SCR-01 | An attack at a player draws no blade unless the attacker is pointed at | **Kept**: this is spec 0069's owner-approved design ("Attack A2": at a player only when pointed at), kept by Decision 7. The finding was the inventory's wording, not a fault |
 | F-SCR-02 | A report left open was drawn over the "You won" banner | **Fixed** by spec 0169 B4 (Decision 17) |
-| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Open** (dev page only). No spec or decision |
+| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (built on main, not released): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game |
 | F-SCR-04 | Equipping asked a second, empty question | **Fixed** by spec 0169 B5 |
 | F-SCR-05 | The mode bubble's passing hint showed when passing was impossible | **Fixed** by spec 0169 B6 |
 | F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |
-| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Open.** Recorded as THINK in spec 0170's evidence; whether floating mana should be a chip was never decided |
+| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (built on main, not released): the tray's floating mana is a button that opens the status list |
 | F-SCR-08 | One trigger showed three different "no" words at once | **Fixed** by spec 0172 (Decision 29: one word per idea) and spec 0175 (the duplicate "no" removed; Decision 53) |
 | F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Open** (dev page only). No spec or decision |
 | F-SCR-10 | "Your choice is above the board" was false for the bubbles beside the stack | **Fixed** by spec 0172 (the words retired, `ci/check-words.mjs`) and spec 0173 (Decision 41 D7) |
@@ -136,7 +136,7 @@ and 10 open.
 | F-WIN-02 | The "no" button had at least twelve words | **Fixed** by spec 0172 (Pass / Cancel {card} / Don't {action} / Done / No, Decision 29) and specs 0175-0176 (one decline, Cancel only where legal, Decision 37) |
 | F-WIN-03 | Engine text still reached the player | **Deferred**: spec 0172 built the safe fallbacks (proposal 3d rules 2, 4, 5: every fallback logged) and spec 0205 removed CARDNAME and NICKNAME; the full engine-text mapping (3d rules 1 and 3) is "a later spec" (Standard 3, spec 0172) |
 | F-WIN-04 | The page decided yes/no and built titles by reading English | **Deferred**: yes and no now come from the worker as roles (spec 0172, F-0172-F); building titles and target sentences from card text is the same later engine-text spec |
-| F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Open.** Spec 0171 gave it the window look; it is still drawn (`GameScreen.tsx` `QuestionBar`) and no spec retires it |
+| F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Fixed** by spec 0222 (built on main, not released): `QuestionBar` removed; a looking question is a tray (`LookingWindow`), naming without a layout the naming window, a refused answer a window; a quiet move has no window |
 | F-WIN-06 | Many question kinds had no window of their own; titles like "Choose from these", "Confirm" | **Open.** Those titles are still in `matchText.tsx` `headingFor`; no spec gave the kinds their own windows |
 | F-WIN-07 | Hints talked about the screen or filled space | **Fixed** by spec 0172 (proposal 3c rows 10-12; "the line above" retired by `ci/check-words.mjs`) |
 | F-WIN-08 | Five verbs for selecting | **Fixed** by spec 0172 ("Choose"; pick / select / tick retired by the word check) |
@@ -154,7 +154,7 @@ and 10 open.
 | F-WIN-20 | Counts sometimes digits, sometimes words | **Partly fixed** by spec 0172 (Decision 33: counts in words, progress in digits, "both"). **Open:** `MissedWindow.tsx` still writes "You missed {n} moves" in digits |
 | F-WIN-21 | The middle dot used three ways | **Fixed** by spec 0172 (only in WHO · CARD; row 19) |
 | F-WIN-22 | Fallback words that say nothing ("somewhere", "This choice", "a card") | **Partly fixed**: the equip case by spec 0169 B5; "somewhere" and "effect's value for" are guarded in the worker (`ActionReports.java`, `MatchController.java`, since spec 0113). **Open:** "This choice" is still the fallback for an option with no label (`QuestionWindows.tsx` `NO_LABEL`, spec 0113 W1-298), typed in four files |
-| F-WIN-23 | The same helper written more than once | **Open.** `targetName`, `Picture` and `BigCard` are still in both `QuestionWindows.tsx` and `TriggerWindows.tsx`; "or hold Space" is still hand-copied |
+| F-WIN-23 | The same helper written more than once | **Fixed** by spec 0222 (built on main, not released): `targetName`, `Picture`, `BigCard`, `cardOf` and `NO_LABEL` live once in `windowParts.tsx`; the Peek hint once (`PeekHint` in `GameWindow.tsx`) |
 | F-WIN-24 | Combat had two sets of words for one act | **Partly fixed** by spec 0172 (row 13: the act button says "Choose attackers, then what they attack", `GameScreen.tsx` `combatWords`). **Open:** the declare-attackers hint in `matchText.tsx` still reads "Choose attackers one at a time. Pass when you are done attacking." |
 | F-WIN-25 | Passive wording in reports and the play log | **Deferred**: proposal row 18 (the play log in active voice) was not built by spec 0172 and named for the next words spec |
 | F-WIN-26 | The word "Forge" in player text: none found on the game screen | **Clean.** Held since by `ci/check-words.mjs` (spec 0172), which fails on "Forge" |
@@ -168,8 +168,10 @@ and 10 open.
   (engine-text mapping, the play log in active voice, the attack refusal's words, missed moves into
   the play log) is named only inside spec 0172. It has no number and no ROADMAP row. Either it gets
   a row, or the owner defers it to a named phase.
-- **Open (15, plus the open parts of the 10 partly fixed):** most are small (dev-page faults
-  F-SCR-03 and F-SCR-09, a duplicate helper F-WIN-23, word leftovers F-WIN-09, F-WIN-20, F-WIN-24).
+- **Open (9, plus the open parts of the 9 partly fixed):** most are small (the dev-page fault
+  F-SCR-09, word leftovers F-WIN-09, F-WIN-20, F-WIN-24). Spec 0222 (Decision 95 S9 A, built on
+  main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
+  F-SCR-03.
   Four need an owner answer: rules text for cards with no picture (F-CARD-24, asked on Canvas 12 and
   never answered), dungeons completed and the mulligan count on the plate (F-CARD-15, F-CARD-23),
   and whether mana colours, shadows and motion timings (L-14, L-15, L-16) are in Phase 12's scope.

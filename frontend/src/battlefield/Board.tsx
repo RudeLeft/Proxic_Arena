@@ -376,6 +376,7 @@ import {
 } from "./breathMotion";
 import { TargetPointer } from "./TargetPointer";
 import { ModeLines, XMedallion } from "./SpellMarks";
+import { useGoneAfter } from "./goneAfter";
 import {
   ALIVE_BACK_MS,
   ALIVE_PULSE_MS,
@@ -2572,6 +2573,18 @@ function pointing(k: Pick<TableCardKey, "aims" | "lead" | "setAimed" | "setPaire
   };
 }
 
+/**
+ * Spec 0222 (F-LAY-13) -- the attacker pointed at, while it is still one of
+ * this combat's attackers; else none.
+ */
+export function liveAimed(
+  aimed: string | null,
+  combat: Pick<CombatView, "attackers"> | null | undefined,
+): string | null {
+  if (aimed === null) return null;
+  return (combat?.attackers ?? []).some((a) => a.id === aimed) ? aimed : null;
+}
+
 /** Spec 0096 -- a permanent's drawing on the table, from its key alone. */
 function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   const { lead, attached, count, shownCount, side, label } = k;
@@ -3799,7 +3812,16 @@ export function Board({
   const [pointed, setPointed] = useState<string | null>(null);
   // Spec 0059 item 9 -- the attacker pointed at (or focused, or tapped on a
   // touch screen): its attack line shows; at rest none do, its badge says.
-  const [aimed, setAimed] = useState<string | null>(null);
+  const [aimedSet, setAimed] = useState<string | null>(null);
+  // Spec 0222 (F-LAY-13) -- only while that card is still attacking: an
+  // attacker that dies or leaves under the pointer (or a combat that ends
+  // with it pointed at) gets no pointer-leave, and its line and the dimming
+  // of the other fights outlived it. Read from the combat itself, as the
+  // lines are, and let go below so it never comes back next combat.
+  const aimed = liveAimed(aimedSet, combat);
+  useEffect(() => {
+    if (aimedSet !== null && aimed === null) setAimed(null);
+  }, [aimedSet, aimed]);
   // Spec 0111 -- the one of a soulbond pair pointed at (or keyboard-focused):
   // its partner lifts (`lifted`, below) and both link marks glow.
   const [pointedPair, setPointedPair] = useState<string | null>(null);
@@ -3809,6 +3831,8 @@ export function Board({
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
   /** Phase 10 A-07: the board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
+  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
+  useGoneAfter(sweep, SWEEP_MS, setSweep);
   /** Spec 0089 (Q2 A) -- the opening update last played. */
   const playedOpening = useRef<string | null>(null);
   /** Spec 0102, item 1 -- the restart last swept. */
@@ -6012,6 +6036,8 @@ export function Board({
   // day or night a daybound card makes: only a change.
   const dayWas = useRef(dayTime);
   const [wash, setWash] = useState<{ key: number; to: "day" | "night" } | null>(null);
+  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
+  useGoneAfter(wash, WASH_MS, setWash);
   useLayoutEffect(() => {
     const was = dayWas.current;
     dayWas.current = dayTime;

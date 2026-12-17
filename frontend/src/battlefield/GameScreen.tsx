@@ -11,8 +11,9 @@
 // click becomes an answer only through interaction.ts's rules over the
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
-import { Breath } from "./Breath";
 import { useFocusBy, useKeyOwner } from "./keys";
+import { useHoldsFocus } from "./focusHold";
+import { useGoneAfter } from "./goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
@@ -81,12 +82,9 @@ import {
 import { abandonMatch, stillInGame, type MatchView } from "../lobby";
 import { endEarlyGame, takeEarlyGame } from "../early";
 import {
-  NameSearch,
   cancelWords,
   headingFor,
   headingOf,
-  hintFor,
-  promptOf,
   matchUrl,
   optionalCostTitle,
   resultText,
@@ -96,7 +94,7 @@ import {
   serverWasUpdated,
   targetTitle,
 } from "../matchText";
-import { Board, CardFace, figure, lookOf, shortType, type PiledCard } from "./Board";
+import { Board, type PiledCard } from "./Board";
 import { boardFromSnapshot, exilePile, keepCards, type BoardData } from "./fromSnapshot";
 import { fanCards, pileGlows } from "./pileFan";
 import { sameProps } from "./sameProps";
@@ -130,7 +128,6 @@ import {
   gemNumbers,
   isWrongClick,
   keyButton,
-  mustChoose,
   notePlace,
   targetTakeBack,
   WRONG_NOTE_MS,
@@ -188,7 +185,9 @@ import {
 import {
   ChoiceWindow,
   ListTray,
+  LookingWindow,
   NameWindow,
+  NO_LABEL,
   NUMBER_KINDS,
   NumberWindow,
   TableQuestionWindow,
@@ -1005,6 +1004,8 @@ export function GameScreen({
   const [nothing, setNothing] = useState<{ objectId: string; n: number; text: string } | null>(
     null,
   );
+  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its fade ran.
+  useGoneAfter(nothing, NOTHING_NOTE_MS, setNothing);
   // Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
   // the card shakes, then the game's reason sits at it for about 3 s. `n`
   // counts clicks, so each shakes again; nothing chosen so far changes.
@@ -2747,20 +2748,24 @@ export function GameScreen({
   // the player; "List choices" still lists every option (§7.29).
   //
   // PHASE_09 group 2 -- every other question too (W-01, W-02), and "List
-  // choices" as the tray (W-03). The bar stays only where it is its own
-  // window already: cards you are looking at (scry, surveil), naming a
-  // card, and your move with nothing to list (the bar is then only words
-  // for a screen reader). Combat is the act button (owner 2026-10-22).
-  // Naming a card is its search box, list or no list.
-  const barOnly =
+  // choices" as the tray (W-03). Combat is the act button (owner 2026-10-22).
+  // Spec 0222 (Decision 95 S9, F-WIN-05) -- the old question bar is retired:
+  // naming a card with no name layout, cards you are looking at with no tray
+  // of their own, and your move with a refusal to show have the standard
+  // windows (questionWindow). Only your move with nothing to list and
+  // nothing to say has no window -- the table and the act button are the
+  // question (AMENDMENT 12) -- and a screen reader is still told whose move
+  // it is (YourMoveSaid).
+  const quietMove =
     !!decision &&
     !!question &&
-    ((decision.searchable && !decision.arrange?.name) ||
-      (!listOpen &&
-        ((decision.looking.length > 0 && !trayOf(decision)) ||
-          COMBAT_KINDS.has(decision.kind) ||
-          (question.context === "priority" && question.listed.length === 0))));
-  const windowed = !!decision && (answeredForYou || !barOnly);
+    !listOpen &&
+    question.context === "priority" &&
+    question.listed.length === 0 &&
+    !game.notice &&
+    !decision.prompt;
+  const noWindow = !!decision && !listOpen && (quietMove || COMBAT_KINDS.has(decision.kind));
+  const windowed = !!decision && (answeredForYou || !noWindow);
   const artUrl = pictureUrl;
   // Phase 9 W-15 -- the start of the game, the opening hand laid out.
   // Spec 0089 (Q2 A) -- its own slot beside the other windows, so the one
@@ -2899,8 +2904,9 @@ export function GameScreen({
       // Spec 0172 (Decision 31) -- the window's small picture opens the close-up.
       onInspect: setInspecting,
     };
-    // W-12 (Amendment 16): naming a card, beside the card asking.
-    if (decision.kind === "chooseCardName" && decision.searchable && decision.arrange?.name) {
+    // W-12 (Amendment 16): naming a card, beside the card asking. Spec 0222
+    // (F-WIN-05) -- also with no name layout from the game, list or no list.
+    if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
       return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
     }
     if (listOpen && !decision.searchable) {
@@ -3080,7 +3086,18 @@ export function GameScreen({
         />
       );
     }
-    if (barOnly) return null;
+    // Spec 0222 (F-WIN-05) -- no window: your move with nothing to say, and combat.
+    if (noWindow) return null;
+    // Spec 0222 (F-WIN-05) -- cards you are looking at with no tray of their
+    // own: the standard tray, the cards as cards.
+    if (decision.looking.length > 0) {
+      return <LookingWindow key={decision.decisionId} {...common} />;
+    }
+    // Spec 0222 (F-WIN-05) -- your move with a refusal to show: the standard
+    // bubble says it (WindowFacts), beside the card asking.
+    if (question.context === "priority" && question.listed.length === 0) {
+      return <TableQuestionWindow key={decision.decisionId} {...common} />;
+    }
     const onBoardCount = [...question.onBoard.values()].reduce((n, list) => n + list.length, 0);
     // Everything asked is on the table (a target, a land to tap): a
     // bubble asking, the table is the answer (W-01).
@@ -3890,17 +3907,14 @@ export function GameScreen({
           )}
         </div>
 
-        {decision && question && !windowed && (
-          <KeptQuestionBar
-            decision={decision}
-            question={question}
-            mySeat={mine?.seatNumber ?? null}
-            busy={busy}
-            notice={game.notice}
-            onAnswer={answer}
-            onSearch={search}
-            artUrl={pictureUrl}
-            players={board ? { players: board.players } : null}
+        {decision && question && quietMove && !answeredForYou && (
+          <YourMoveSaid
+            kind={decision.kind}
+            heading={
+              decision.actedForSeat === mine?.seatNumber
+                ? (headingOf(decision) ?? headingFor(decision.kind))
+                : playingFor(board, decision.actedForSeat)
+            }
           />
         )}
 
@@ -3992,7 +4006,6 @@ const KeptTurnSweep = memo(TurnSweep, sameProps);
 const KeptManaBalls = memo(ManaBalls);
 const NO_PAYMENTS: NonNullable<Snapshot["payments"]> = [];
 /** P11-C4 -- the question's bar, drawn again only when what it shows changed. */
-const KeptQuestionBar = memo(QuestionBar, sameProps);
 
 /** P11-C4 -- [next], or the set kept in [before] when it holds the same ids. */
 function keptSet(before: { current: ReadonlySet<string> }, next: Set<string>): ReadonlySet<string> {
@@ -5374,9 +5387,14 @@ function CurseTabs({ curses }: { curses: PlateFacts["curses"] }) {
   );
 }
 
+/** Spec 0222 -- a Curse's thread (game.css `.gs-curse-thread`, 1.2s at the table's pace). */
+const CURSE_THREAD_MS = paced(1200);
+
 function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | null }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [thread, setThread] = useState<string | null>(null);
+  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
+  useGoneAfter(thread, CURSE_THREAD_MS, setThread);
   // It unfolds once, as the Curse arrives, and the thread runs once.
   useLayoutEffect(() => {
     const el = ref.current;
@@ -6239,221 +6257,15 @@ export function playingFor(
   return `Playing for ${name ?? "the other player"}`;
 }
 
-function QuestionBar({
-  decision,
-  question,
-  mySeat,
-  busy,
-  notice,
-  onAnswer,
-  onSearch,
-  artUrl,
-  players,
-}: {
-  decision: NonNullable<MatchState["decision"]>;
-  question: Question;
-  mySeat: number | null;
-  /** Spec 0102, item 2 -- the players, for "Playing for Alice". */
-  players: { players: readonly { seat: number; name: string }[] } | null;
-  busy: boolean;
-  notice: string | null;
-  onAnswer: (actionId: string | null) => void;
-  onSearch: (query: string) => void;
-  artUrl: (art: string) => string;
-}) {
-  // Declaring attackers or blockers is answered on the board and the act
-  // button (owner 2026-10-22); the list, opened from the menu, still works.
-  if (COMBAT_KINDS.has(decision.kind)) return null;
-  const onBoardCount = [...question.onBoard.values()].reduce((n, list) => n + list.length, 0);
-  // On your move with nothing to list, the board and the Pass button are
-  // the whole question: NO bar over the table (AMENDMENT 12).
-  if (
-    question.context === "priority" &&
-    question.listed.length === 0 &&
-    !notice &&
-    !decision.prompt
-  ) {
-    // Still SAID, to a screen reader: whose move it is.
-    return (
-      <div className="gs-your-move" data-kind={decision.kind}>
-        <h2 className="gs-question-title pa-visually-hidden">
-          {decision.actedForSeat === mySeat
-            ? (headingOf(decision) ?? headingFor(decision.kind))
-            : playingFor(players, decision.actedForSeat)}
-        </h2>
-      </div>
-    );
-  }
-  const option = (o: DecisionOption) => (
-    <li key={o.actionId}>
-      <button
-        type="button"
-        className={`gs-option${o.payable ? "" : " gs-option-unpayable"}`}
-        disabled={busy}
-        onClick={() => onAnswer(o.actionId)}
-      >
-        <ManaText text={o.label ?? "This choice"} />
-        {!o.payable && <span className="gs-option-note"> (not enough mana right now)</span>}
-      </button>
-    </li>
-  );
-  const heading =
-    decision.actedForSeat === mySeat
-      ? (headingOf(decision) ?? headingFor(decision.kind))
-      : playingFor(players, decision.actedForSeat);
-  // Spec 0001 D3 (owner 2026-10-22): a scry's or a surveil's cards, shown
-  // to you alone as pictures, and clicked like the board. A card no
-  // option is about is only shown -- or, while others are still being
-  // chosen, already chosen.
-  if (decision.looking.length > 0) {
-    const byCard = new Map<string, DecisionOption>();
-    for (const o of decision.options) if (o.objectId) byCard.set(o.objectId, o);
-    const shown = new Set(decision.looking.map((card) => card.id));
-    const choosing = decision.looking.some((card) => byCard.has(card.id));
-    const rest = decision.options.filter((o) => !o.objectId || !shown.has(o.objectId));
-    return (
-      <div className="gs-question gs-question-looking" data-kind={decision.kind}>
-        <h2 className="gs-question-title">{heading}</h2>
-        {promptOf(decision) && (
-          <p className="gs-question-prompt decision-prompt">
-            <ManaText text={promptOf(decision) ?? ""} />
-          </p>
-        )}
-        {notice && (
-          <p className="gs-question-notice" role="alert">
-            <ManaText text={notice} />
-          </p>
-        )}
-        <ul className="gs-looking bf-asking" aria-label="The cards you are looking at">
-          {decision.looking.map((card) => {
-            const pick = byCard.get(card.id);
-            const chosen = choosing && !pick;
-            const look = lookOf(card.kind, card.types);
-            return (
-              <li key={card.id} className="gs-looking-slot">
-                <button
-                  type="button"
-                  className={`bf-card bf-look-${look}${pick ? " bf-choosable bf-breathes" : ""}${chosen ? " bf-dim" : ""}`}
-                  disabled={busy || !pick}
-                  data-object-id={card.id}
-                  data-choosable={pick ? "true" : undefined}
-                  aria-label={`${card.name}${pick ? ", can be chosen" : chosen ? ", chosen" : ""}`}
-                  onClick={() => pick && onAnswer(pick.actionId)}
-                >
-                  <CardFace
-                    name={card.name}
-                    look={look}
-                    type={shortType(card.types)}
-                    pt={figure(card)}
-                    art={card.art ? artUrl(card.art) : null}
-                    faceDown={card.faceDown}
-                    known={card.known}
-                  />
-                  {/* Spec 0178 (Standard 6 item 8): the gem with a tick, no word. */}
-                  {chosen && <PickGem />}
-                </button>
-                {pick && <Breath />}
-              </li>
-            );
-          })}
-        </ul>
-        {rest.length > 0 && <ul className="gs-options">{rest.map(option)}</ul>}
-        {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
-          <p className="gs-question-foot">
-            {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
-          </p>
-        )}
-        {/* "No more": the rules allow stopping here (none, or no more). */}
-        {question.canPass && (
-          <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
-            Done
-          </button>
-        )}
-      </div>
-    );
-  }
-  // Everything asked is on the board (a target, a land to tap): the
-  // board is the answer, so the question is one line over the table,
-  // never a box in the middle of it (AMENDMENT 12).
-  if (!decision.searchable && question.listed.length <= 3 && onBoardCount > 0) {
-    return (
-      <div className="gs-question gs-question-slim" data-kind={decision.kind}>
-        <h2 className="gs-question-title">{heading}</h2>
-        {promptOf(decision) && (
-          <p className="gs-question-prompt decision-prompt">
-            <ManaText text={promptOf(decision) ?? ""} />
-          </p>
-        )}
-        {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
-          <p className="gs-question-hint">
-            {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
-          </p>
-        )}
-        {/* A few choices the board cannot show ("All attack"): inline. */}
-        {question.listed.length > 0 && (
-          <ul className="gs-options gs-options-inline">{question.listed.map(option)}</ul>
-        )}
-        {notice && (
-          <p className="gs-question-notice" role="alert">
-            <ManaText text={notice} />
-          </p>
-        )}
-        {question.context !== "priority" && question.canPass && !cancelKind(decision) && (
-          <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
-            Pass
-          </button>
-        )}
-      </div>
-    );
-  }
+/**
+ * Spec 0222 (F-WIN-05) -- your move with nothing to list and nothing to say:
+ * no window over the table (AMENDMENT 12), but a screen reader is told whose
+ * move it is. (What remains of the old question bar: words only, never seen.)
+ */
+function YourMoveSaid({ kind, heading }: { kind: string; heading: string }) {
   return (
-    <div className="gs-question" data-kind={decision.kind}>
-      <h2 className="gs-question-title">{heading}</h2>
-      {promptOf(decision) && (
-        <p className="gs-question-prompt decision-prompt">
-          <ManaText text={promptOf(decision) ?? ""} />
-        </p>
-      )}
-      {notice && (
-        <p className="gs-question-notice" role="alert">
-          <ManaText text={notice} />
-        </p>
-      )}
-      {decision.searchable ? (
-        <NameSearch
-          key={decision.decisionId}
-          decision={decision}
-          disabled={busy}
-          onSearch={onSearch}
-          onChoose={onAnswer}
-        />
-      ) : (
-        <>
-          {onBoardCount > 0 && (
-            <p className="gs-question-hint">
-              {question.context === "priority"
-                ? "Choose a card to see what it can do."
-                : "Choose a highlighted card or player."}
-            </p>
-          )}
-          {question.listed.length > 0 && (
-            <ul className="gs-options">{question.listed.map(option)}</ul>
-          )}
-          {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
-            <p className="gs-question-foot">
-              {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
-            </p>
-          )}
-        </>
-      )}
-      {/* On your move, Pass is the act button in the right-hand column (the
-          canvas); here only when this question's "no" is not a pass of
-          priority. Never when the rules give no "no" (Phase 6). */}
-      {question.context !== "priority" && question.canPass && !cancelKind(decision) && (
-        <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
-          Pass
-        </button>
-      )}
+    <div className="gs-your-move" data-kind={kind}>
+      <h2 className="gs-question-title pa-visually-hidden">{heading}</h2>
     </div>
   );
 }
@@ -6533,8 +6345,12 @@ function ResultBanner({
   onLeave: () => void;
   onAside: (() => void) | null;
 }) {
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  const self = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(self);
   return (
     <div
+      ref={self}
       className={`gs-over${over.won ? " gs-over-won" : ""}${onAside ? "" : " gs-over-alone"}`}
       role="dialog"
       aria-modal="false"
@@ -6706,6 +6522,8 @@ export function ActionPopup({
   // the card") -- a window like any other: beside its card by Decision 35's
   // order, its notch at the card with the same gap, never off the table.
   const [self, height] = useMeasuredHeight();
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  useHoldsFocus(self);
   const ask = askOf(anchor);
   const placed = placeWindow(ask, { w: POPUP_W, h: height }, tableFor(geometry));
   const style = { left: placed.x, top: placed.y, ...notchStyle(placed) };
@@ -6812,7 +6630,7 @@ export function ActionPopup({
                     ref={i === 0 ? first : undefined}
                     type="button"
                     className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
-                    aria-label={`${o.label ? manaTextWords(o.label) : "This choice"}${o.payable ? "" : ", not enough mana right now"}`}
+                    aria-label={`${o.label ? manaTextWords(o.label) : NO_LABEL}${o.payable ? "" : ", not enough mana right now"}`}
                     disabled={busy}
                     onClick={() => onChoose(o.actionId)}
                   >
@@ -6867,6 +6685,9 @@ export function ActionPopup({
     </>
   );
 }
+
+/** Spec 0222 (F-LAY-14) -- the "nothing to do" note's time (game.css `.gs-nothing-note`, 2.7s). */
+const NOTHING_NOTE_MS = 2700; // not paced: a limit (spec 0106)
 
 /** Spec 0173 -- the action pop-up's width (game.css `.gs-popup`). */
 const POPUP_W = 380;
@@ -6970,6 +6791,9 @@ export function Inspect({
   // Spec 0170 (Decision 22) -- a close-up owns Escape first.
   useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
+  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
+  const held = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(held, true);
   const hidden = card && card.faceDown && !card.known;
   // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, when its
   // deck brought that face's picture (`backArt`).
@@ -6984,6 +6808,7 @@ export function Inspect({
   return (
     <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
       <div
+        ref={held}
         className="gs-inspect"
         role="dialog"
         aria-modal="true"
@@ -7134,6 +6959,9 @@ export function StackInspect({
   // Spec 0170 (Decision 22) -- a close-up owns Escape first.
   useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
+  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
+  const held = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(held, true);
   const at = board.stack.findIndex((entry) => entry.id === id);
   const entry = board.stack[at]!;
   const source = entry.source ? cardOf(board, entry.source) : null;
@@ -7160,6 +6988,7 @@ export function StackInspect({
   return (
     <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
       <div
+        ref={held}
         className="gs-inspect"
         role="dialog"
         aria-modal="true"
@@ -7325,6 +7154,9 @@ export function ZoneViewer({
   // Spec 0170 (Decision 22) -- a close-up owns Escape first.
   useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
+  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
+  const held = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(held, true);
   // Spec 0113 (W1-288): "Their graveyard" when the name is missing, never "Their's".
   const whose = (s: number) => {
     if (s === mySeat) return "Your";
@@ -7370,6 +7202,7 @@ export function ZoneViewer({
   return (
     <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
       <div
+        ref={held}
         className="gs-viewer gs-ztray"
         role="dialog"
         aria-modal="true"
@@ -7803,8 +7636,12 @@ function SpectatorOver({
   onLeave: () => void;
   onAnother: (() => void) | null;
 }) {
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  const self = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(self);
   return (
     <div
+      ref={self}
       className="gs-spectator-over"
       role="dialog"
       aria-modal="false"

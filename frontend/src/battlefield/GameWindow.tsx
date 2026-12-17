@@ -23,6 +23,7 @@ import {
 import type { Box, Geometry, Rect } from "./layout";
 import { placeWindow, tableFor, windowWidth, type Placed, type PointAsk } from "./pointing";
 import { useKeyOwner } from "./keys";
+import { useHoldsFocus } from "./focusHold";
 import { SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
@@ -137,9 +138,16 @@ export function PeekButton({ className = "" }: { className?: string }) {
  * Spec 0057, item 2 -- the Peek footer's left half, the same in every
  * window: Peek, then "or hold Space" (under it, in a narrow window).
  */
-export function PeekHint({ after = null }: { after?: ReactNode }) {
+export function PeekHint({
+  after = null,
+  className = "",
+}: {
+  after?: ReactNode;
+  /** Spec 0222 (F-WIN-23) -- the opening hand's own place for it. */
+  className?: string;
+}) {
   return (
-    <span className="gs-win-peek-hint">
+    <span className={`gs-win-peek-hint ${className}`.trim()}>
       <PeekButton />
       <span className="gs-peek-or">or hold Space{after}</span>
     </span>
@@ -288,6 +296,8 @@ export function Bubble({
   const peek = usePeek(true);
   const width = wanted ?? windowWidth(geometry);
   const [self, height] = useMeasuredHeight();
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  useHoldsFocus(self);
   const ask = askOf(anchor);
   const placed = placeWindow(ask, { w: width, h: height }, tableFor(geometry));
   const side = placed.side;
@@ -391,6 +401,8 @@ export function Tray({
   // Report, List choices), which stay on top (rule 5): it then rises
   // just above them instead.
   const self = useRef<HTMLDivElement | null>(null);
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  useHoldsFocus(self);
   const [lift, setLift] = useState<number | null>(null);
   useLayoutEffect(() => {
     const tray = self.current?.getBoundingClientRect();

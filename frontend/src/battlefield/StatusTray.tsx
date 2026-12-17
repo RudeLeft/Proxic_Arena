@@ -37,6 +37,7 @@ import {
 import type { CommandWords, Snapshot, SnapshotEmblem } from "../match";
 import { PeekFoot, usePeek } from "./GameWindow";
 import { useKeyOwner } from "./keys";
+import { useHoldsFocus } from "./focusHold";
 import { ESCAPE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { ManaText, symbolUrl } from "./ManaCost";
@@ -233,16 +234,22 @@ function StatusTrayView({
         // Spec 0062 -- spent, a ball leaves from here (data-pool). Spec 0086
         // -- its mana flies in: the count steps up as each ball lands (the
         // chip holds its place and shows from the first).
-        <span
-          className="gs-mana"
+        // Spec 0222 (F-SCR-07) -- a button like every other tray item: a
+        // click opens the status list.
+        <button
+          type="button"
+          className="gs-mana gs-mana-button"
           key={`mana:${c}`}
           data-pool={`${player.seat}:${c}`}
           data-shown={shownMana(c)}
+          aria-expanded={open}
+          aria-label={`${player.name}: floating mana, ${poolWords({ [c]: player.manaPool[c] ?? 0 })}`}
+          onClick={toggle}
           style={shownMana(c) <= 0 ? { visibility: "hidden" } : undefined}
         >
           <img src={symbolUrl(c)} alt={symbolWords(c)} draggable={false} />
           {Math.max(0, shownMana(c))}
-        </span>
+        </button>
       ),
     })),
     // Spec 0086 (7 B) -- round picture badges, not word chips.
@@ -515,8 +522,12 @@ function StatusList({
   const counters = player.counters
     .filter((c) => c.name.toUpperCase() !== "POISON")
     .map((c) => countWords(c.name, c.count));
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open list.
+  const self = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(self);
   return (
     <div
+      ref={self}
       className={`gs-status-list gs-status-list-${side}${peek ? " gs-win-peek" : ""}`}
       role="dialog"
       aria-label={`${player.name}: in effect for ${yours ? "you" : "them"}`}

@@ -26,7 +26,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SeatPaused } from "../match";
-import { PeekButton, usePeek } from "./GameWindow";
+import { PeekHint, usePeek } from "./GameWindow";
+import { useHoldsFocus } from "./focusHold";
 
 /** The look shows this long after the pause began on this page (a refresh never shows it). */
 export const PAUSE_SETTLE_MS = 1_500; // not paced: a wait
@@ -253,9 +254,13 @@ export function PauseWindow({
   onOk: () => void;
 }) {
   const peek = usePeek(true);
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  const self = useRef<HTMLDivElement | null>(null);
+  useHoldsFocus(self);
   const title = `${name}'s connection dropped`;
   return (
     <div
+      ref={self}
       className={`gs-win gs-bubble gs-away-win gs-pause-win${peek ? " gs-win-peek" : ""}`}
       role="alertdialog"
       aria-label={title}
@@ -272,10 +277,7 @@ export function PauseWindow({
         The game is paused until {name} is back. You can look at cards, chat or concede.
       </p>
       <div className="gs-win-actions">
-        <span className="gs-win-peek-hint">
-          <PeekButton />
-          <span className="gs-peek-or">or hold Space</span>
-        </span>
+        <PeekHint />
         <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onOk}>
           OK
         </button>
