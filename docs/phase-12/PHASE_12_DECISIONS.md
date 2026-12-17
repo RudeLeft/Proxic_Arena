@@ -1070,3 +1070,16 @@ Spec 0216.
   sheets to bring, and the owner chose Arena picking). Sheets are not cards: not in the deck, not in the sideboard.
   The deck check no longer refuses sticker cards; no Deck Builder work.
 Spec 0218.
+
+## Decision 93 — The cards Gate 9 did not check (test dice, ante)
+
+**Owner, by prompt, 2026-12-17**, after asking "can we make any of the 18 cards work?".
+- **Test dice (recommended):** the two open groups, BG-205 (Goblin Slingshot, Contraptions) and BG-291
+  (Pick-a-Beeble, Claim the Prize), already play in real games; only the Lab cannot force the random Contraption
+  or the die roll. Build a test-only way for the Lab to fix die rolls and random picks, so both get a real check.
+  Games themselves do not change. Spec 0219.
+- **Ante: on the ROADMAP**, not in Phase 12. The ante groups (BG-316, BG-344, BG-361, BG-299 Darkpact) stay
+  excluded-unreachable until it is scoped.
+- Unchanged: Planechase and Archenemy stay unscheduled (Decision 89); Aether Searcher's hand-to-hand needs a draft
+  and the Commander pair needs Commander (both outside Open Format).
+- BG-183 (dash and blitz hourglass) was fixed by spec 0205 in 1.102.0; its Gate 9 entry is re-verified.
