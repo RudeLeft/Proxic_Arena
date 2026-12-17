@@ -67,6 +67,11 @@ function TicketCount({ n }: { n: number }) {
   );
 }
 
+/** The sticker window's width: 800 at 1920x1080, never more than half the table. */
+export function stickerWindowWidth(geometry: Common["geometry"]): number {
+  return Math.min(800, geometry.play.w * 0.5);
+}
+
 /** Q1 A -- the three sheets as on paper; one click on a glowing sticker answers. */
 export function StickerWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
@@ -84,6 +89,9 @@ export function StickerWindow(props: Common) {
       title={title}
       titleClass="gs-question-title"
       kind={decision.kind}
+      // Canvas 39 Q1 A: the three sheets side by side, every word whole --
+      // the widest window (its catch, as the owner was shown it).
+      width={stickerWindowWidth(props.geometry)}
       picture={
         source && !beingCast(board, decision, source) ? (
           <Picture card={source} artUrl={artUrl} />
@@ -170,7 +178,7 @@ export function StickerNameWindow(props: Common) {
           <li key={option.actionId}>
             <button
               type="button"
-              className="gs-option gs-sticker-name"
+              className="gs-option gs-sticker-newname"
               data-sticker-name=""
               disabled={busy}
               onClick={() => onAnswer(option.actionId)}

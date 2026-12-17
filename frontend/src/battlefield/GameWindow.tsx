@@ -261,6 +261,7 @@ export function Bubble({
   lead,
   children,
   actions,
+  width: wanted,
 }: {
   anchor: Anchor;
   geometry: Geometry;
@@ -278,9 +279,14 @@ export function Bubble({
   lead?: ReactNode;
   children?: ReactNode;
   actions: ReactNode;
+  /**
+   * Spec 0218 (Canvas 39 Q1 A) -- a window wider than the standard one, for
+   * what must be laid out side by side (three sticker sheets as on paper).
+   */
+  width?: number;
 }) {
   const peek = usePeek(true);
-  const width = windowWidth(geometry);
+  const width = wanted ?? windowWidth(geometry);
   const [self, height] = useMeasuredHeight();
   const ask = askOf(anchor);
   const placed = placeWindow(ask, { w: width, h: height }, tableFor(geometry));

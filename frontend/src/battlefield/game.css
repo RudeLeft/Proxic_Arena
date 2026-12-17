@@ -7399,6 +7399,20 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 .gs-sticker-art {
   background: var(--c-violet-84);
 }
+/* A name sticker is one word, never broken ("Contortion / ist") nor cut
+   ("Narrow-Min"): the row gives a long word the room it needs, and a row
+   of three long words wraps, a whole sticker to the next line. */
+.gs-sticker-row-name {
+  flex-wrap: wrap;
+}
+.gs-sticker-row-name .gs-sticker {
+  flex: 1 1 auto;
+  min-width: min-content;
+}
+.gs-sticker-row-name .gs-sticker-face {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
 .gs-sticker[data-sticker="offered"] {
   box-shadow:
     0 0 0 1px var(--c-gold),
@@ -7416,11 +7430,13 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 .gs-sticker:disabled {
   cursor: default;
 }
+/* Every word whole (the first build cut "Squishy" to "S..."): a long ability
+   wraps inside its sticker. */
 .gs-sticker-face {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .gs-sticker-tickets {
   display: flex;
@@ -7455,7 +7471,9 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   padding: 0;
   list-style: none;
 }
-.gs-sticker-name {
+/* Q2's finished-name buttons (not .gs-sticker-name: that is a name sticker in
+   Q1's sheets, and this rule's full width put each on its own line). */
+.gs-sticker-newname {
   width: 100%;
   font-family: var(--pa-card);
   font-weight: 600;
