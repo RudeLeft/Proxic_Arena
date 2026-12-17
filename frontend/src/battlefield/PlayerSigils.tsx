@@ -12,6 +12,9 @@
 //   - spec 0213 (Decision 87, Canvas 36 Q5): speed, the sheet's gauge with
 //     its number in the corner; one more land each turn, a mountain with
 //     "+1"; no maximum hand size, a hand of cards -- bone, left of the rest.
+//   - spec 0220 (Decision 95 S3 A, Canvas 40): dungeons completed, a folded
+//     map with the count in its corner, from the first dungeon finished; its
+//     note names them. Read from the game's `dungeonsCompleted` (public).
 //
 // Pointing at any of them opens its note beside it (the card sigils' note,
 // spec 0178): its name, what it means, and -- when the game says -- the card
@@ -40,12 +43,14 @@ import { andList } from "../words";
 
 /** The plate's player sigils (left to right; the row stands right-aligned over the shield). */
 export type PlateSigilId =
-  "noMaxHand" | "extraLand" | "speed" | "target" | "cantLose" | "lifeCantChange";
+  "dungeons" | "noMaxHand" | "extraLand" | "speed" | "target" | "cantLose" | "lifeCantChange";
 /** Every player sigil: the plate's and the face picture's. */
 export type PlayerSigilId = PlateSigilId | "monarch" | "initiative";
 
 // Spec 0213 (Canvas 36 Q5): the three new ones stand left of the others.
+// Spec 0220 (Canvas 40 S3 A): dungeons completed first, at the left.
 export const PLATE_ORDER: readonly PlateSigilId[] = [
+  "dungeons",
   "noMaxHand",
   "extraLand",
   "speed",
@@ -124,6 +129,18 @@ export const PLAYER_SIGILS: Record<PlayerSigilId, PlayerSigilKind> = {
       </>
     ),
   },
+  // Spec 0220 (Decision 95 S3 A): a folded map, its path dotted to a cross.
+  dungeons: {
+    rim: "bone",
+    name: "Dungeons completed",
+    picture: (
+      <>
+        <path d="M3 6.5l5.5-2 7 2 5.5-2v13l-5.5 2-7-2-5.5 2z" />
+        <path d="M8.5 4.5v13M15.5 6.5v13" />
+        <path d="M11 11.5l2 2M13 11.5l-2 2" />
+      </>
+    ),
+  },
   monarch: {
     rim: "bone",
     name: "The monarch",
@@ -141,8 +158,8 @@ export const PLAYER_SIGILS: Record<PlayerSigilId, PlayerSigilKind> = {
   },
 };
 
-/** Which plate sigil a state belongs to. */
-export function sigilOf(state: PlayerState): PlateSigilId {
+/** Which plate sigil a state belongs to (dungeons completed are not a state: `dungeonsCompleted`). */
+export function sigilOf(state: PlayerState): Exclude<PlateSigilId, "dungeons"> {
   if (state.kind === "cantLose") return "cantLose";
   if (state.kind === "lifeCantChange") return "lifeCantChange";
   if (state.kind === "speed" || state.kind === "extraLand" || state.kind === "noMaxHand")
@@ -178,14 +195,40 @@ export function sigilTitle(id: PlayerSigilId, states: readonly PlayerState[]): s
 const numberWord = (n: number) =>
   ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] ?? String(n);
 
-/** The plate's sigils for [states], each with its states, in the plate's order. */
+/**
+ * The plate's sigils for [states], each with its states, in the plate's order;
+ * spec 0220: and dungeons completed ([dungeons], one name per completion),
+ * from the first one, with no states.
+ */
 export function plateSigils(
   states: readonly PlayerState[] | undefined,
+  dungeons: readonly string[] = [],
 ): { id: PlateSigilId; states: PlayerState[] }[] {
-  return PLATE_ORDER.flatMap((id) => {
+  return PLATE_ORDER.flatMap((id): { id: PlateSigilId; states: PlayerState[] }[] => {
+    if (id === "dungeons") return dungeons.length > 0 ? [{ id, states: [] }] : [];
     const mine = (states ?? []).filter((s) => sigilOf(s) === id);
     return mine.length > 0 ? [{ id, states: mine }] : [];
   });
+}
+
+/**
+ * Spec 0220 (Decision 95 S3 A) -- the dungeons sigil's note: "Dungeons
+ * completed: two", then who completed which ("You completed Tomb of
+ * Annihilation." "Pat completed Lost Mine of Phandelver twice."), each dungeon
+ * once, in the order first completed.
+ */
+export function dungeonNote(dungeons: readonly string[], who: Who): PlateNoteText {
+  const counts = new Map<string, number>();
+  for (const d of dungeons) counts.set(d, (counts.get(d) ?? 0) + 1);
+  const named = [...counts].map(([name, n]) =>
+    n === 1 ? name : n === 2 ? `${name} twice` : `${name} ${n} times`,
+  );
+  const said = `${who.you ? "You" : who.name} completed ${andList(named)}.`;
+  return {
+    id: "dungeons",
+    title: `Dungeons completed: ${numberWord(dungeons.length).toLowerCase()}`,
+    lines: [said],
+  };
 }
 
 /** Who the words are about: "you" (the viewer's own plate) or the player's name. */
@@ -424,13 +467,17 @@ export function PlateSigils({
   onOpenKey: () => void;
 }) {
   const { pointed, on } = usePlatePointing();
-  const sigils = plateSigils(player.states);
+  const sigils = plateSigils(player.states, player.dungeonsCompleted);
   if (sigils.length === 0) return null;
   return (
     <span className="gs-plate-sigils" data-seat={player.seat}>
       {sigils.map(({ id, states }) => {
-        const note = plateNote(id, states, who);
-        const corner = cornerNumber(states);
+        const dungeons = id === "dungeons";
+        const note = dungeons
+          ? dungeonNote(player.dungeonsCompleted, who)
+          : plateNote(id, states, who);
+        // Spec 0220 -- the dungeons' count in the corner, from one.
+        const corner = dungeons ? String(player.dungeonsCompleted.length) : cornerNumber(states);
         return (
           <button
             type="button"
@@ -464,6 +511,11 @@ export function PlateSigils({
  */
 export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) {
   const rows: { id: PlayerSigilId; key: string; words: string; title?: string }[] = [];
+  // Spec 0220 -- dungeons completed, named.
+  if (player.dungeonsCompleted.length > 0) {
+    const note = dungeonNote(player.dungeonsCompleted, who);
+    rows.push({ id: "dungeons", key: "dungeons", words: note.lines[0]!, title: note.title });
+  }
   for (const { id, states } of plateSigils(player.states)) {
     for (const s of states) {
       const long = howLong(s, who);
@@ -508,6 +560,11 @@ export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** For a screen reader: "can't be targeted and can't lose the game". */
-export function plateSaid(states: readonly PlayerState[] | undefined): string {
-  return andList(plateSigils(states).map(({ id }) => PLAYER_SIGILS[id].name.toLowerCase()));
+export function plateSaid(
+  states: readonly PlayerState[] | undefined,
+  dungeons: readonly string[] = [],
+): string {
+  return andList(
+    plateSigils(states, dungeons).map(({ id }) => PLAYER_SIGILS[id].name.toLowerCase()),
+  );
 }

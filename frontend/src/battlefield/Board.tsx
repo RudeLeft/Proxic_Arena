@@ -72,6 +72,7 @@ import {
 import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
+import { RulesWords } from "./RulesWords";
 import { litShadow, owingWords, pipWords, type PayPip } from "./manaBalls";
 import {
   manaWords,
@@ -441,6 +442,8 @@ export interface BoardCard extends LayoutCard {
   art: string | null;
   /** Spec 0051 -- its art crop, for the art window; null to zoom into `art`. */
   crop?: string | null;
+  /** Spec 0220 -- its rules text, sent only when it has no picture: drawn in the picture's place. */
+  rulesText?: string | undefined;
   /** The Ring-bearer (public): marked on the card, in words too. */
   ringBearer?: boolean;
   /**
@@ -573,6 +576,8 @@ export interface BoardHandCard {
   crop?: string | null;
   /** The printed mana cost ("{1}{R}"); null for a land. */
   manaCost?: string | null;
+  /** Spec 0220 -- its rules text, sent only when it has no picture. */
+  rulesText?: string | undefined;
   /** Spec 0070, Amendment 1 -- the other player has seen it in its hand (the eye). */
   seen?: boolean;
 }
@@ -1146,8 +1151,14 @@ function CardFaceView({
   figure,
   fit = false,
   nameStickers,
+  text,
 }: {
   name: string;
+  /**
+   * Spec 0220 (Decision 95 S4 A) -- its rules text, drawn in the picture's
+   * place when it has no picture (the game sends it only then).
+   */
+  text?: string | null | undefined;
   /**
    * Spec 0218 (Decision 92, Q5 A) -- the words name stickers put in its
    * name, each drawn as a little sticker on the name bar.
@@ -1211,6 +1222,9 @@ function CardFaceView({
           // The scan's art box, cropped (owner decision 2026-10-20): the
           // whole card is for inspect, not for the table.
           <img className="bf-art" src={art} alt="" decoding="async" draggable={false} />
+        ) : text ? (
+          // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
+          <RulesWords text={text} className="bf-window-words" />
         ) : (
           <Glyph look={look} className="bf-glyph" />
         )}
@@ -1481,6 +1495,8 @@ interface Drawn {
   costFirst?: boolean;
   /** Spec 0089 (Q6 A) -- a stack card's look: its name fits its bar (CardFace's `fit`). */
   fit?: boolean;
+  /** Spec 0220 -- its rules text, for a card with no picture (CardFace's `text`). */
+  text?: string | null | undefined;
   side: "viewer" | "opponent";
   /** A permanent on the table (not a hand card): it can be defeated or exiled. */
   table?: boolean;
@@ -2624,6 +2640,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
     pt,
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
+    ...(lead.rulesText && !lead.art ? { text: lead.rulesText } : {}),
     faceDown: lead.faceDown,
     known: lead.known,
     side,
@@ -3017,6 +3034,7 @@ function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
     pt,
     art: card.art ? k.artUrl(card.art) : null,
     crop: card.crop ? k.artUrl(card.crop) : null,
+    ...(card.rulesText && !card.art ? { text: card.rulesText } : {}),
     faceDown: false,
     side: "viewer",
     cost: now ?? card.manaCost ?? null,
@@ -3099,6 +3117,7 @@ function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode 
         pt: figure(shown),
         art: shown.art ? k.artUrl(shown.art) : null,
         crop: shown.crop ? k.artUrl(shown.crop) : null,
+        ...(shown.rulesText && !shown.art ? { text: shown.rulesText } : {}),
         faceDown: false,
         side: "opponent",
         cost: shown.manaCost ?? null,

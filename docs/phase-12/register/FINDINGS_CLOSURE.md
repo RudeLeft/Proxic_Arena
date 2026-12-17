@@ -22,15 +22,16 @@ reading today's code (named by file and symbol).
 - **Open**: no spec, decision or deferral closes it.
 - **Clean**: the finding was a check that found nothing wrong.
 
-**Counts (94).**
+**Counts (94).** Updated 2026-12-17 by specs 0222 and 0220 (built, not yet released); spec 0220:
+F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95).
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
 |---|---|---|---|---|---|---|
-| Fixed | 17 | 13 | 13 | 8 | 14 | **65** |
-| Partly fixed | 2 | 0 | 2 | 0 | 5 | **9** |
-| Kept | 2 | 2 | 0 | 1 | 2 | **7** |
+| Fixed | 21 | 13 | 13 | 8 | 14 | **69** |
+| Partly fixed | 0 | 0 | 2 | 0 | 5 | **7** |
+| Kept | 3 | 2 | 0 | 1 | 2 | **8** |
 | Deferred | 0 | 0 | 0 | 0 | 3 | **3** |
-| Open | 3 | 0 | 2 | 2 | 2 | **9** |
+| Open | 0 | 0 | 2 | 2 | 2 | **6** |
 | Clean | 0 | 0 | 0 | 0 | 1 | **1** |
 | Total | 24 | 15 | 17 | 11 | 27 | **94** |
 
@@ -57,18 +58,18 @@ and 10 open.
 | F-CARD-10 | Several meanings rested on colour alone (P/T up or down, whose stack card, whose aim, three blues) | **Kept** by Decisions 26 and 50 D4 (the owner chose the colours; damage is the orange toughness). Spec 0171 made focus a white ring and block one blue; the close-up says each in words (spec 0187) |
 | F-CARD-11 | One word slot: one state word hid another | **Fixed** by spec 0178 (Decision 51 D8a: attacking, blocking, tapped as state sigils side by side) |
 | F-CARD-12 | A blocked attacker had no state of its own | **Fixed** by spec 0186 (the clasp, Decision 51 D8b), replaced by spec 0188 (the blue tether, Decision 56) |
-| F-CARD-13 | Different protections shared one picture | **Partly fixed** by spec 0193 (protection from a colour holds that colour's mana symbol; hexproof H1, ward W1; Decision 65). **Open:** "hexproof from black" still uses the hexproof sigil and protection from creatures, artifacts or everything the plain shield (`marks.tsx` `protectionColours`); the difference is in the pointing note's words only |
+| F-CARD-13 | Different protections shared one picture | **Fixed** by spec 0193 (protection from a colour holds that colour's mana symbol; Decision 65) and spec 0220 (Decision 95 S1 A: hexproof from a colour holds that colour's symbol; protection from creatures a claw, from artifacts a gear, from everything a star; `marks.tsx` `holdsOf`, `sigilEmblems.tsx` `holdsPicture`, gate `ci/check-sigils.mjs` `checkHolds`) |
 | F-CARD-14 | The owner of a controlled card was never shown | **Fixed** by specs 0186 (the borrowed sigil names the owner and how long, Decision 51 D8c) and 0187 (the owner line) |
-| F-CARD-15 | Dungeons completed were sent and shown nowhere | **Open.** Listed in the Gate 7 proposal's D6 (tray list); no Decision or spec built it. `dungeonsCompleted` is read in `match.ts` and drawn only by the catalog's made-up board (`battlefield/catalog/madeUp.ts`) |
-| F-CARD-16 | The regeneration shield count was not drawn | **Partly fixed** by specs 0178 / 0187: the count is in the sigil's note ("Two regeneration shields", `marks.tsx` `columnSigils`) and the close-up. **Open:** no number on the sigil itself, as prevention and ward have |
+| F-CARD-15 | Dungeons completed were sent and shown nowhere | **Fixed** by spec 0220 (Decision 95 S3 A: a map sigil with the count on the player plate, its note naming the dungeons; `PlayerSigils.tsx` `plateSigils`, `dungeonNote`) |
+| F-CARD-16 | The regeneration shield count was not drawn | **Fixed** by specs 0178 / 0187 (the count in the note and the close-up) and spec 0220 (Decision 95 S2 A: several shields are one sigil with the count drawn on it, as prevent damage and a sprocket; `marks.tsx` `columnSigils`) |
 | F-CARD-17 | Counters without a picture read as two letters ("DE", "Fl") | **Fixed** by spec 0182 (rare kinds as a word, a battle's defense in its bottom bar, one keyword counter shown once; Decision 50 D4) |
 | F-CARD-18 | Three icon families and three picture boxes for one job | **Fixed** for card sigils by specs 0178 and 0193 (one tile family, Decisions 50 D2 and 65). Player sigils keep their own look by Standard 6 item 3 (spec 0193 kept them) |
 | F-CARD-19 | Game-screen colours were almost all raw values | **Fixed** by spec 0171 (one named colour list, `colours.ts` `COLOUR`; AGENTS UI-010 with `ci/check-colours.mjs`) |
 | F-CARD-20 | "Inter" named for mark numbers but never shipped | **Fixed** by spec 0171 (Standard 2 item 6: "Inter" removed; F-0171-F) |
 | F-CARD-21 | Mark and badge sizes had no named token and no minimum | **Fixed** by spec 0178 (sigils grow with the card, never under 20 px; F-0178-D). Not an AGENTS gate |
 | F-CARD-22 | The other face of a two-faced card could not be inspected in a game | **Fixed** by spec 0187 (Turn over in the close-up; Decision 49 D8) |
-| F-CARD-23 | The mulligan count disappeared after the opening hand | **Open.** Cited by no proposal, decision or spec; still shown only before turn 1 (`stops.ts`, `OpeningHand.tsx`) |
-| F-CARD-24 | No rules text is sent; a card with no picture shows none | **Open.** Asked on Canvas 12 (D5 sub-question 5b, recommended "only for cards with no picture and tokens"); Decisions 49-52 do not answer it and no spec built it |
+| F-CARD-23 | The mulligan count disappeared after the opening hand | **Kept** by Decision 95 S3 A (owner: the mulligan count stays as it is, shown only before turn 1; `stops.ts`, `OpeningHand.tsx`) |
+| F-CARD-24 | No rules text is sent; a card with no picture shows none | **Fixed** by spec 0220 (Decision 95 S4 A: the worker sends `rulesText`, the server drops it wherever it attaches a picture, so only a card or token with no picture carries it; its name, type and words with mana symbols stand in the picture's place on the table, in the close-up and in reports; worker `ViewerSnapshot.rulesText`, server `MatchArt.wearing`, page `RulesWords.tsx`) |
 
 ## Layers and input (F-LAY, Gate 4 / Standard 1)
 
@@ -168,10 +169,10 @@ and 10 open.
   (engine-text mapping, the play log in active voice, the attack refusal's words, missed moves into
   the play log) is named only inside spec 0172. It has no number and no ROADMAP row. Either it gets
   a row, or the owner defers it to a named phase.
-- **Open (9, plus the open parts of the 9 partly fixed):** most are small (the dev-page fault
+- **Open (6, plus the open parts of the 7 partly fixed):** most are small (the dev-page fault
   F-SCR-09, word leftovers F-WIN-09, F-WIN-20, F-WIN-24). Spec 0222 (Decision 95 S9 A, built on
   main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
-  F-SCR-03.
-  Four need an owner answer: rules text for cards with no picture (F-CARD-24, asked on Canvas 12 and
-  never answered), dungeons completed and the mulligan count on the plate (F-CARD-15, F-CARD-23),
-  and whether mana colours, shadows and motion timings (L-14, L-15, L-16) are in Phase 12's scope.
+  F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
+  mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and
+  built or kept by spec 0220 (built on main, not released). Still for the owner: whether mana
+  colours, shadows and motion timings (L-14, L-15, L-16) are in Phase 12's scope.

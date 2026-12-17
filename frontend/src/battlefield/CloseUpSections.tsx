@@ -198,6 +198,7 @@ export function CloseUpSections({
                     id={mark.sigil}
                     colours={mark.colours}
                     letter={mark.letter}
+                    holds={mark.holds}
                   />
                 </span>
                 <span>

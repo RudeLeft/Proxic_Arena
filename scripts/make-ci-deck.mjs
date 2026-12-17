@@ -2,13 +2,14 @@
 //
 //   node scripts/make-ci-deck.mjs [outputPath] [fixtureDir] [face...] [--crops]
 //                                 [--printings] [--not-a-picture=<Name>...]
+//                                 [--no-picture=<Name>...]
 //                                 [--old-pictures] [--pictures <dir>]
 //
 // --pictures <dir> is LOCAL ONLY (Phase 12 Gate 9): real pictures from the
 // owner's corpus, written under local/, never committed, never in ci.yml.
 // See docs/testing/GATE_9_REAL_PICTURES.md.
 //
-// --crops, --printings, --not-a-picture= and --old-pictures are described
+// --crops, --printings, --not-a-picture=, --no-picture= and --old-pictures are described
 // where they are read below (specs 0051, 0053, 0114 and 0165). Every
 // picture is a WebP (spec 0165), drawn by hand below. Any further arguments are face names to draw a picture for besides the
 // decklist's -- the back of a card that turns over, as Deck Builder
@@ -270,6 +271,13 @@ const picture = (rgb) =>
 const notPictures = new Set(
   extra.filter((arg) => arg.startsWith("--not-a-picture=")).map((arg) => arg.slice(16)),
 );
+// Spec 0220 (Decision 95 S4 A) -- with --no-picture=<Name>, that card has no
+// picture in the package at all, as a Deck Builder export that could not
+// fetch one: the game shows its words in the picture's place
+// (frontend/e2e/match-card-words.spec.ts).
+const noPictures = new Set(
+  extra.filter((arg) => arg.startsWith("--no-picture=")).map((arg) => arg.slice(13)),
+);
 const faces = extra.filter((arg) => !arg.startsWith("--"));
 
 const cardNames = [
@@ -357,7 +365,7 @@ const real = picturesDir
   : new Map();
 if (picturesDir) console.log(`--pictures: ${real.size} of ${cardNames.length} names have a real picture`);
 
-const artwork = cardNames.map((name) => {
+const artwork = cardNames.filter((name) => !noPictures.has(name)).map((name) => {
   const picked = real.get(name);
   // The real picture under its own set, as the exporter names it.
   if (picked) return { name: `real_cards/${name} [${picked.set}].webp`, data: picked.data };

@@ -683,6 +683,8 @@ function toBoardCard(
       : {}),
     art: card.art,
     crop: card.crop ?? null,
+    // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
+    ...(card.rulesText ? { rulesText: card.rulesText } : {}),
   };
 }
 
@@ -720,6 +722,7 @@ function toHandCard(card: SnapshotCard): BoardHandCard {
     art: card.art,
     crop: card.crop ?? null,
     manaCost: card.manaCost,
+    ...(card.rulesText ? { rulesText: card.rulesText } : {}),
     ...(card.seen ? { seen: true } : {}),
   };
 }

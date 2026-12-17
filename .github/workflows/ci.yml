@@ -1135,6 +1135,12 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/stickers-deck.zip" protocol/fixtures/stickers-deck
 
+      # Spec 0220 -- hexproof from black, protection from creatures, artifacts and
+      # everything, and Llanowar Elves sent with no picture, for match-card-words.spec.ts.
+      - name: Build the card-words deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves"
+
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).
       - name: Build the green deck package

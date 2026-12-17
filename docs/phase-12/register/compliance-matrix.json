@@ -1009,11 +1009,12 @@
       "id": "sigil-hexproof",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/src/battlefield/fixes0178.test.tsx",
         "frontend/src/battlefield/fixes0193.test.tsx",
-        "frontend/e2e/match-sigil-tiles.spec.ts"
+        "frontend/e2e/match-sigil-tiles.spec.ts",
+        "frontend/src/battlefield/fixes0220.test.tsx"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 69",
@@ -1037,11 +1038,12 @@
       "id": "sigil-protection",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/src/battlefield/fixes0178.test.tsx",
         "frontend/src/battlefield/fixes0193.test.tsx",
-        "frontend/e2e/match-sigil-tiles.spec.ts"
+        "frontend/e2e/match-sigil-tiles.spec.ts",
+        "frontend/src/battlefield/fixes0220.test.tsx"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 69",
@@ -1107,11 +1109,12 @@
       "id": "sigil-regen",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/src/battlefield/fixes0178.test.tsx",
         "frontend/src/battlefield/fixes0193.test.tsx",
-        "frontend/e2e/match-sigil-tiles.spec.ts"
+        "frontend/e2e/match-sigil-tiles.spec.ts",
+        "frontend/src/battlefield/fixes0220.test.tsx"
       ],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 69",
@@ -2321,6 +2324,19 @@
       "spec": "spec 0101"
     },
     {
+      "id": "card-words",
+      "family": "card-marks",
+      "meets": "yes",
+      "checked": "2026-12-17",
+      "tests": [
+        "frontend/src/battlefield/fixes0220.test.tsx",
+        "frontend/e2e/match-card-words.spec.ts"
+      ],
+      "standard": "Standard 6 items 1-2",
+      "decisions": "Decision 95",
+      "spec": "spec 0220"
+    },
+    {
       "id": "marks-sick",
       "family": "card-marks",
       "meets": "yes",
@@ -2566,12 +2582,13 @@
       "id": "win-closeup",
       "family": "windows",
       "meets": "yes",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/src/battlefield/fixes0187.test.tsx",
         "frontend/src/battlefield/fixes0193.test.tsx",
         "frontend/e2e/match-closeup.spec.ts",
-        "frontend/src/battlefield/fixes0213.test.tsx"
+        "frontend/src/battlefield/fixes0213.test.tsx",
+        "frontend/src/battlefield/fixes0220.test.tsx"
       ],
       "standard": "Standard 6",
       "decisions": "Decisions 50-52, 87",
@@ -2755,11 +2772,12 @@
       "id": "plate-sigils",
       "family": "player-plate",
       "meets": "yes",
-      "checked": "2026-12-16",
+      "checked": "2026-12-17",
       "tests": [
         "frontend/src/battlefield/fixes0185.test.tsx",
         "frontend/e2e/match-player-sigils.spec.ts",
-        "frontend/src/battlefield/fixes0213.test.tsx"
+        "frontend/src/battlefield/fixes0213.test.tsx",
+        "frontend/src/battlefield/fixes0220.test.tsx"
       ],
       "standard": "Standard 6 item 7",
       "decisions": "Decisions 50, 87",

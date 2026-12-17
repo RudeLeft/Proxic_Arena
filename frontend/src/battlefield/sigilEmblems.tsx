@@ -633,3 +633,89 @@ export const PRO_ANY: ReactNode = (
     <circle className="k" cx="12" cy="11.5" r="3.6" strokeWidth="1.6" />
   </>
 );
+
+/**
+ * Spec 0220 (Phase 12 Decision 95 S1 A, Canvas 40) -- hexproof's hexagon and
+ * its slash, without the round in its middle: "hexproof from black" holds the
+ * black mana symbol there instead (sigils.tsx), as protection from red holds
+ * red.
+ */
+export const HEX_FRAME: ReactNode = (
+  <>
+    <path className="f" d="M12 2L20.66 7V17L12 22L3.34 17V7Z" />
+    <path className="k kx" d="M6.2 17.8L17.8 6.2" strokeWidth="3.6" />
+    <path className="s" d="M6.2 17.8L17.8 6.2" strokeWidth="1.5" />
+  </>
+);
+
+/** What a protection or hexproof sigil names, when it is not a colour (spec 0220). */
+export type Holds = "creatures" | "artifacts" | "everything";
+
+/** A regular polygon's path round (cx, cy): [n] points alternating radii [r1], [r2]. */
+function star(n: number, r1: number, r2: number, cx: number, cy: number, turn = -90): string {
+  const pts: string[] = [];
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 === 0 ? r1 : r2;
+    const a = ((turn + (i * 180) / n) * Math.PI) / 180;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join("L")}Z`;
+}
+
+/** A gear's path round (cx, cy): [teeth] square teeth from [inner] out to [outer]. */
+function gear(teeth: number, inner: number, outer: number, cx: number, cy: number): string {
+  const pts: string[] = [];
+  const step = 360 / teeth;
+  const at = (r: number, deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  };
+  for (let i = 0; i < teeth; i++) {
+    const d = i * step - 90;
+    pts.push(at(inner, d - step * 0.5), at(inner, d - step * 0.22));
+    pts.push(at(outer, d - step * 0.18), at(outer, d + step * 0.18));
+    pts.push(at(inner, d + step * 0.22));
+  }
+  return `M${pts.join("L")}Z`;
+}
+
+/**
+ * Spec 0220 (Decision 95 S1 A) -- the dark cut pictures a sigil holds in its
+ * middle, round (12, [cy]) on the 24 box: a claw for creatures, a gear for
+ * artifacts, a star for everything. Cut into the ivory shield or hexagon,
+ * as protection's empty shield had its dark ring.
+ */
+export function holdsPicture(holds: Holds, cy: number): ReactNode {
+  switch (holds) {
+    case "creatures":
+      return (
+        <path
+          className="k bf-holds"
+          data-holds="creatures"
+          d={`M9.2 ${cy + 3.6}Q8.6 ${cy} 10.6 ${cy - 4}M12 ${cy + 4}Q11.4 ${cy} 13.4 ${cy - 4.2}M14.8 ${cy + 3.6}Q14.2 ${cy} 16.2 ${cy - 3.6}`}
+          strokeWidth="1.5"
+        />
+      );
+    case "artifacts":
+      return (
+        <>
+          <path
+            className="kf bf-holds"
+            data-holds="artifacts"
+            d={gear(8, 3.3, 4.7, 12, cy)}
+            strokeWidth=".3"
+          />
+          <circle className="d" cx="12" cy={cy} r="1.5" />
+        </>
+      );
+    case "everything":
+      return (
+        <path
+          className="kf bf-holds"
+          data-holds="everything"
+          d={star(5, 4.9, 2, 12, cy)}
+          strokeWidth=".3"
+        />
+      );
+  }
+}

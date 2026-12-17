@@ -8,6 +8,7 @@ import type { Snapshot, SnapshotCard, TargetRef } from "../match";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { ManaText } from "./ManaCost";
+import { RulesWords } from "./RulesWords";
 
 /**
  * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
@@ -85,6 +86,8 @@ export function Picture({
         art={shown ? artUrl(shown) : null}
         faceDown={card?.faceDown ?? false}
         known={card?.known ?? true}
+        // Spec 0220 (Decision 95 S4 A) -- no picture: the card's words in its place.
+        text={shown ? null : (card?.rulesText ?? null)}
       />
     </div>
   );
@@ -142,6 +145,8 @@ export function BigCard({
           <ManaText text={words} />
         </span>
       )}
+      {/* Spec 0220 (Decision 95 S4 A) -- else the card's own rules text, with mana symbols. */}
+      {words === undefined && card?.rulesText && <RulesWords text={card.rulesText} />}
     </span>
   );
 }

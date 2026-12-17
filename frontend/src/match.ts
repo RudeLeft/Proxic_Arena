@@ -710,6 +710,12 @@ export interface SnapshotCard {
   toughness: number | null;
   /** The printed mana cost of the face that is up ("{1}{R}"); null for a land or unknown. */
   manaCost: string | null;
+  /**
+   * Spec 0220 (Phase 12 Decision 95 S4 A) -- its rules text now (Forge's,
+   * mana in braces), sent only for a card or token with no picture: drawn in
+   * the picture's place. Absent for a pictured, hidden or face-down card.
+   */
+  rulesText?: string | undefined;
   damage: number;
   sick: boolean;
   attacking: boolean;
@@ -2626,6 +2632,9 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     kind: asString(row["kind"]) ?? "unknown",
     types: asString(row["types"]) ?? "",
     manaCost: asString(row["manaCost"]),
+    ...(row["known"] === true && asString(row["rulesText"])
+      ? { rulesText: asString(row["rulesText"])! }
+      : {}),
     power: asNumber(row["power"]),
     toughness: asNumber(row["toughness"]),
     damage: asNumber(row["damage"]) ?? 0,

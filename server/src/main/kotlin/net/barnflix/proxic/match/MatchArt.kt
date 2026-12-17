@@ -284,7 +284,11 @@ class MatchArt(
         crop?.let(allowed::add)
         back?.let(allowed::add)
         return buildJsonObject {
-            entry.forEach { (key, value) -> put(key, value) }
+            // Spec 0220 (Phase 12 Decision 95 S4 A) -- a card wearing a
+            // picture shows its words in it: its rules text is not sent on.
+            // Only a card or token with no picture keeps `rulesText`, so the
+            // page draws the words where the picture would be.
+            entry.forEach { (key, value) -> if (key != RULES_TEXT) put(key, value) }
             put("art", JsonPrimitive(asset))
             crop?.let { put("crop", JsonPrimitive(it)) }
             back?.let { put("backArt", JsonPrimitive(it)) }
@@ -375,6 +379,9 @@ class MatchArt(
 
         /** A picture's art crop, by the picture's lowercase name (spec 0051). */
         const val CROP = "crop:"
+
+        /** Spec 0220 -- the worker's rules text, kept only on a card with no picture. */
+        const val RULES_TEXT = "rulesText"
 
         /** How Forge ends most token names: "Ape Token". */
         private const val TOKEN_SUFFIX = " Token"

@@ -213,8 +213,10 @@ const s = (x: Record<string, unknown>) => x as unknown as PlayerState;
 
 describe("F-0185-A · the plate's sigils come from what the game sent", () => {
   it("each kind to its sigil, in the plate's order, one sigil for all the 'can't be targeted' kinds", () => {
-    // Spec 0213 put speed, more land plays and no maximum hand size left of these.
+    // Spec 0213 put speed, more land plays and no maximum hand size left of these;
+    // spec 0220 (Decision 95 S3 A) dungeons completed left of them all.
     expect(PLATE_ORDER).toEqual([
+      "dungeons",
       "noMaxHand",
       "extraLand",
       "speed",

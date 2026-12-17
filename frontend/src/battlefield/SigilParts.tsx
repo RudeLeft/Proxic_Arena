@@ -171,6 +171,7 @@ export function Sigil({
         id={mark.sigil}
         colours={mark.colours}
         letter={mark.letter}
+        holds={mark.holds}
         bare={children !== undefined && children !== null}
       />
       {children}
@@ -342,6 +343,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
             id={note.mark.sigil}
             colours={note.mark.colours}
             letter={note.mark.letter}
+            holds={note.mark.holds}
           />
         </span>
       )}

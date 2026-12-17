@@ -28,7 +28,9 @@
 import type { ReactNode } from "react";
 import { COLOUR } from "./colours";
 import { symbolUrl } from "./manaPictures";
-import { EMBLEMS, PRO_ANY } from "./sigilEmblems";
+import { EMBLEMS, HEX_FRAME, holdsPicture, PRO_ANY, type Holds } from "./sigilEmblems";
+
+export type { Holds };
 
 /** A sigil's rim (its group's colour), or the middle strip's own. */
 export type SigilRim = "ice" | "orange" | "violet" | "bone" | "block" | "tapped";
@@ -454,13 +456,19 @@ export function sectorLetter(sector: string): string {
  * bare picture (SigilPicture). [colours]: protection's mana symbols (none:
  * protection from a name or everything). [letter]: a sector's Greek letter in
  * place of a picture.
+ *
+ * Spec 0220 (Decision 95 S1 A) -- a protection or hexproof sigil holds what it
+ * names: a colour's mana symbol (hexproof from black holds the black symbol,
+ * as protection from red holds red), or [holds] -- a claw for creatures, a
+ * gear for artifacts, a star for everything. Anything else, the plain picture.
  */
 export function sigilBody(
   id: SigilId,
   colours?: readonly string[],
   letter?: string,
-  /** Protection: the shield alone (the full tile draws the mana over it). */
+  /** Protection or hexproof: the frame alone (the full tile draws the mana over it). */
   shieldOnly?: boolean,
+  holds?: Holds,
 ): ReactNode {
   if (letter !== undefined)
     return (
@@ -474,8 +482,34 @@ export function sigilBody(
         {letter}
       </text>
     );
-  if (id === "protection")
-    return shieldOnly ? <path className="f" d={SHIELD} /> : protectionPicture(colours ?? []);
+  if (id === "protection") {
+    if (shieldOnly) return <path className="f" d={SHIELD} />;
+    if ((colours?.length ?? 0) === 0 && holds)
+      return (
+        <>
+          <path className="f" d={SHIELD} />
+          {holdsPicture(holds, PRO_Y)}
+        </>
+      );
+    return protectionPicture(colours ?? []);
+  }
+  if (id === "hexproof") {
+    if (shieldOnly) return HEX_FRAME;
+    if ((colours?.length ?? 0) > 0)
+      return (
+        <>
+          {HEX_FRAME}
+          {protectionMana(colours ?? [], HEX_Y)}
+        </>
+      );
+    if (holds)
+      return (
+        <>
+          {HEX_FRAME}
+          {holdsPicture(holds, HEX_Y)}
+        </>
+      );
+  }
   return EMBLEMS[id] ?? null;
 }
 
@@ -487,14 +521,16 @@ export function SigilPicture({
   id,
   colours,
   letter,
+  holds,
 }: {
   id: SigilId;
   colours?: readonly string[] | undefined;
   letter?: string | undefined;
+  holds?: Holds | undefined;
 }) {
   return (
     <svg className="bf-gl" viewBox="0 0 24 24" aria-hidden="true" strokeWidth="2">
-      {sigilBody(id, colours, letter)}
+      {sigilBody(id, colours, letter, false, holds)}
     </svg>
   );
 }
@@ -512,9 +548,11 @@ const MANA: Record<string, string> = {
 const PRO_X = 12;
 const PRO_Y = 11.5;
 const PRO_R = 5;
+/** Spec 0220 -- the hexagon's middle, where hexproof's mana symbol stands. */
+const HEX_Y = 12;
 
 /** One colour's mana symbol, the game's own picture (manaPictures), clipped to [clip]. */
-function manaRound(c: string, clip?: string): ReactNode {
+function manaRound(c: string, clip?: string, cy: number = PRO_Y): ReactNode {
   const url = symbolUrl(c);
   const at = { clipPath: clip ? `url(#${clip})` : undefined };
   return url ? (
@@ -524,7 +562,7 @@ function manaRound(c: string, clip?: string): ReactNode {
       data-mana={c}
       href={url}
       x={PRO_X - PRO_R}
-      y={PRO_Y - PRO_R}
+      y={cy - PRO_R}
       width={PRO_R * 2}
       height={PRO_R * 2}
       {...at}
@@ -535,7 +573,7 @@ function manaRound(c: string, clip?: string): ReactNode {
       className="bf-pro-mana"
       data-mana={c}
       cx={PRO_X}
-      cy={PRO_Y}
+      cy={cy}
       r={PRO_R}
       fill={MANA[c] ?? COLOUR.white}
       stroke="none"
@@ -563,24 +601,25 @@ function protectionPicture(colours: readonly string[]): ReactNode {
 /**
  * Protection's mana symbols alone (none named: nothing), on the emblem's box:
  * the full tile draws them over its embossed shield, outside the emboss, so
- * the symbol keeps its own colour (spec 0193).
+ * the symbol keeps its own colour (spec 0193). Spec 0220: hexproof's too,
+ * round the hexagon's middle ([cy] 12).
  */
-export function protectionMana(colours: readonly string[]): ReactNode {
+export function protectionMana(colours: readonly string[], cy: number = PRO_Y): ReactNode {
   if (colours.length === 0) return null;
-  if (colours.length === 1) return manaRound(colours[0]!);
-  const id = (i: number) => `bf-sigil-pro-${colours.join("")}-${i}`;
+  if (colours.length === 1) return manaRound(colours[0]!, undefined, cy);
+  const id = (i: number) => `bf-sigil-pro-${colours.join("")}-${cy}-${i}`;
   const w = (PRO_R * 2) / colours.length;
   return (
     <>
       <defs>
         {colours.map((c, i) => (
           <clipPath key={c} id={id(i)}>
-            <rect x={PRO_X - PRO_R + i * w} y={PRO_Y - PRO_R} width={w} height={PRO_R * 2} />
+            <rect x={PRO_X - PRO_R + i * w} y={cy - PRO_R} width={w} height={PRO_R * 2} />
           </clipPath>
         ))}
       </defs>
-      {colours.map((c, i) => manaRound(c, id(i)))}
-      <circle className="k" cx={PRO_X} cy={PRO_Y} r={PRO_R} strokeWidth=".7" />
+      {colours.map((c, i) => manaRound(c, id(i), cy))}
+      <circle className="k" cx={PRO_X} cy={cy} r={PRO_R} strokeWidth=".7" />
     </>
   );
 }

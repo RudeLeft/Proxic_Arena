@@ -484,6 +484,58 @@ const SAMPLE: Partial<Record<SigilId, Partial<CardMark>>> = {
   used: { n: 2 },
 };
 
+/**
+ * Spec 0220 (Decision 95 S1 A, S2 A) -- what a protection or hexproof sigil
+ * holds, and several regeneration shields as one sigil with the count.
+ */
+function heldMark(id: SigilId, words: string, over: Partial<CardMark>): CardMark {
+  return { ...markOf(id), key: `ct:${id}:${words}`, words, ...over };
+}
+function HeldPair({ mark }: { mark: CardMark }) {
+  return (
+    <Felt>
+      <span className="ct-sigil-card">
+        <Sigil mark={mark} />
+      </span>
+      <span className={`${sigilClass(mark)} ct-sigil-full`}>
+        <SigilTile
+          mode="full"
+          id={mark.sigil}
+          colours={mark.colours}
+          letter={mark.letter}
+          holds={mark.holds}
+        />
+      </span>
+    </Felt>
+  );
+}
+const HOLDS_STATES: Partial<Record<SigilId, { label: string; draw: () => ReactNode }[]>> = {
+  hexproof: [
+    {
+      label: "hexproof from black: the black mana symbol",
+      draw: () => (
+        <HeldPair mark={heldMark("hexproof", "Hexproof from black", { colours: ["B"] })} />
+      ),
+    },
+  ],
+  protection: (
+    [
+      ["creatures", "Protection from creature", "a claw"],
+      ["artifacts", "Protection from artifact", "a gear"],
+      ["everything", "Protection from everything", "a star"],
+    ] as const
+  ).map(([holds, words, what]) => ({
+    label: `${words.toLowerCase()}: ${what}`,
+    draw: () => <HeldPair mark={heldMark("protection", words, { colours: [], holds })} />,
+  })),
+  regen: [
+    {
+      label: "two regeneration shields: one sigil, its count",
+      draw: () => <HeldPair mark={heldMark("regen", "Two regeneration shields", { n: 2 })} />,
+    },
+  ],
+};
+
 export function markOf(id: SigilId): CardMark {
   return {
     key: `ct:${id}`,
@@ -503,7 +555,13 @@ function SigilPair({ id }: { id: SigilId }) {
         <Sigil mark={mark} />
       </span>
       <span className={`${sigilClass(mark)} ct-sigil-full`} data-sigil-full={id}>
-        <SigilTile mode="full" id={id} colours={mark.colours} letter={mark.letter} />
+        <SigilTile
+          mode="full"
+          id={id}
+          colours={mark.colours}
+          letter={mark.letter}
+          holds={mark.holds}
+        />
       </span>
     </Felt>
   );
@@ -531,7 +589,10 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
   example: `markOf("${id}")`,
   same: true,
   draw: () => <SigilPair id={id} />,
-  states: [{ label: "pointed at: its note", draw: () => <SigilNoteShown mark={markOf(id)} /> }],
+  states: [
+    { label: "pointed at: its note", draw: () => <SigilNoteShown mark={markOf(id)} /> },
+    ...(HOLDS_STATES[id] ?? []),
+  ],
 }));
 // id: "sigil-hexproof" id: "sigil-shroud" id: "sigil-protection" id: "sigil-ward"
 // id: "sigil-indestructible" id: "sigil-umbra" id: "sigil-absorb" id: "sigil-regen"
@@ -871,6 +932,23 @@ const MARKS: EntryDef[] = [
     component: "<CardBadges> (preventNext)",
     example: "prevent the next 3",
     draw: () => oneCard({ preventNext: 3 }),
+  },
+  {
+    id: "card-words",
+    name: "A card with no picture (its words)",
+    what: "Spec 0220 (Decision 95 S4 A): a card or token the deck brought no picture for shows its name, type and rules text, mana symbols drawn, in the picture's place.",
+    file: "battlefield/Board.tsx, battlefield/RulesWords.tsx",
+    component: "<CardFace> (text)",
+    example: "Llanowar Elves, {T}: Add {G}.",
+    draw: () =>
+      oneCard({
+        name: "Llanowar Elves",
+        types: "Creature — Elf Druid",
+        power: 1,
+        toughness: 1,
+        art: null,
+        rulesText: "{T}: Add {G}.",
+      }),
   },
   {
     id: "marks-sick",
@@ -1717,6 +1795,32 @@ const WINDOWS: EntryDef[] = [
           );
         },
       },
+      // Spec 0220 (Decision 95 S4 A): a card with no picture shows its words.
+      {
+        label: "a card with no picture: its words",
+        draw: () => {
+          const elves = snapCard("card:104", "Llanowar Elves", {
+            art: null,
+            types: "Creature — Elf Druid",
+            power: 1,
+            toughness: 1,
+            rulesText: "{T}: Add {G}.",
+          });
+          return (
+            <ScreenStage height={560}>
+              <Inspect
+                card={elves}
+                name="Llanowar Elves"
+                costNow={null}
+                artUrl={asIs}
+                board={snapshot({ battlefield: [elves] })}
+                mySeat={1}
+                onClose={() => {}}
+              />
+            </ScreenStage>
+          );
+        },
+      },
       // Spec 0213 (Decision 87, Canvas 36 Q4 3 A): Mind Bend's "Changed" line.
       {
         label: "a text change: Changed",
@@ -2174,6 +2278,16 @@ const PLATE: EntryDef[] = [
           </Felt>
         ),
       })),
+      // Spec 0220 (Decision 95 S3 A): dungeons completed, the map and its count.
+      {
+        label: "dungeons completed: the map, its count",
+        draw: () => (
+          <PlateTable
+            focus=".gs-plate-sigils"
+            me={{ dungeonsCompleted: ["Tomb of Annihilation", "Lost Mine of Phandelver"] }}
+          />
+        ),
+      },
       // Spec 0213 (Decision 87, Canvas 36 Q5): all six on one plate, no overlap.
       {
         label: "all six: speed 2, one more land, no maximum hand size, and the three before",

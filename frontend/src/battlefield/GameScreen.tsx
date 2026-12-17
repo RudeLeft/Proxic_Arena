@@ -292,6 +292,7 @@ import { usePageNotices } from "../shell/PageNotices";
 import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../closeUp";
 import { CloseUpSections } from "./CloseUpSections";
 import { ManaCost, ManaText, costChange, manaSymbols } from "./ManaCost";
+import { RulesWords } from "./RulesWords";
 import {
   combatPart,
   gameOverWords,
@@ -5064,9 +5065,11 @@ function SeatBlockView({
         {said} {life} life
         {shown.poison > 0 ? `, ${countWords(shown.poison, "poison counter")}` : ""}
         {(player.preventNext ?? 0) > 0 ? `, the next ${player.preventNext} damage prevented` : ""}
-        {plateSaid(player.states) ? `, ${plateSaid(player.states)}` : ""},{" "}
-        {countWords(player.handCount, "card")} in hand, {countWords(player.libraryCount, "card")} in
-        library, {countWords(player.graveyardCount, "card")} in graveyard and{" "}
+        {plateSaid(player.states, player.dungeonsCompleted)
+          ? `, ${plateSaid(player.states, player.dungeonsCompleted)}`
+          : ""}
+        , {countWords(player.handCount, "card")} in hand, {countWords(player.libraryCount, "card")}{" "}
+        in library, {countWords(player.graveyardCount, "card")} in graveyard and{" "}
         {countWords(exiled, "card")} in exile.
       </span>
       <div className="gs-seat-head">
@@ -6827,8 +6830,22 @@ export function Inspect({
             alt=""
           />
         ) : (
-          <div className="gs-inspect-art gs-inspect-noart">
-            {hidden ? "Face down" : "No picture"}
+          <div
+            className={`gs-inspect-art gs-inspect-noart${card && !hidden ? " gs-inspect-words" : ""}`}
+          >
+            {hidden ? (
+              "Face down"
+            ) : !card ? (
+              "No picture"
+            ) : (
+              // Spec 0220 (Decision 95 S4 A) -- no picture: the card's name,
+              // type and rules text, with mana symbols, in the picture's place.
+              <>
+                <b className="gs-inspect-words-name">{shownName}</b>
+                <i className="gs-inspect-words-type">{card.types}</i>
+                {card.rulesText && <RulesWords text={card.rulesText} />}
+              </>
+            )}
           </div>
         )}
         <div className="gs-inspect-text">

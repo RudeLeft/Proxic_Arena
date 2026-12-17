@@ -353,7 +353,8 @@ describe("F-0213-E · the plate's three new sigils", () => {
       "cantLose",
       "lifeCantChange",
     ]);
-    expect(PLATE_ORDER.slice(0, 3)).toEqual(["noMaxHand", "extraLand", "speed"]);
+    // Spec 0220 put dungeons completed first (it comes from player.dungeonsCompleted, not a state).
+    expect(PLATE_ORDER.slice(1, 4)).toEqual(["noMaxHand", "extraLand", "speed"]);
     for (const id of ["speed", "extraLand", "noMaxHand"] as const) {
       expect(PLAYER_SIGILS[id].rim).toBe("bone");
       expect(RIM_COLOUR[PLAYER_SIGILS[id].rim]).not.toBe(COLOUR.gold);

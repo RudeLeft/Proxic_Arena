@@ -57,6 +57,17 @@
 //     draws a ring (a border or a round radius).
 //   The "seen" sigil wears the bone rim (it is a state of a hand card, the
 //   only state sigil not in the middle strip or the corner's tap mark).
+//   WHAT IT NAMES, AND HOW MANY (spec 0220, Decision 95 S1 A and S2 A, Canvas 40)
+//   - marks.tsx's `keywordMark` stops giving hexproof its colours ("hexproof
+//     from black" holds the black symbol, as protection from red holds red)
+//     or stops reading `holdsOf`; `holdsOf` no longer names creatures,
+//     artifacts and everything;
+//   - sigilEmblems.tsx's `Holds` or `holdsPicture` loses one of the three
+//     pictures (a claw, a gear, a star);
+//   - sigils.tsx's `sigilBody` draws hexproof without its mana symbol or its
+//     held picture, or protection without its held picture;
+//   - marks.tsx's `columnSigils` draws several regeneration shields without
+//     their count (`n: shields`), as prevent damage and a sprocket draw theirs.
 //
 // The unit tests (fixes0178, fixes0193 and the rest) hold what is drawn;
 // this scan holds the source, so a new sigil, rim or style sheet rule meets
@@ -541,6 +552,83 @@ export function checkSeenMark(board, paySign, sheet) {
     return faults;
 }
 
+/**
+ * Spec 0220 (Decision 95 S1 A, S2 A) -- a protection or hexproof sigil holds
+ * what it names (a colour's mana symbol, a claw, a gear, a star), and several
+ * regeneration shields carry their count.
+ */
+export function checkHolds(marks, sigils, emblems) {
+    const faults = [];
+    const m = stripCode(marks.text);
+    const s = stripCode(sigils.text);
+    const e = stripCode(emblems.text);
+    const THREE = ["creatures", "artifacts", "everything"];
+    const fn = (text, name) =>
+        new RegExp(
+            `(?:export )?function ${name}\\([\\s\\S]*?\\n\\}(?=\\r?\\n|$)`,
+        ).exec(text);
+    const kw = fn(m, "keywordMark");
+    if (
+        !kw ||
+        !/id === "protection" \|\| id === "hexproof"/.test(kw[0]) ||
+        !/protectionColours\(/.test(kw[0]) ||
+        !/holdsOf\(/.test(kw[0])
+    )
+        faults.push({
+            file: marks.file,
+            line: kw ? lineOf(m, kw.index) : 1,
+            why: "keywordMark does not give protection and hexproof what they name (protectionColours and holdsOf): Decision 95 S1 A",
+        });
+    const holdsOf = fn(m, "holdsOf");
+    for (const what of THREE)
+        if (!holdsOf || !new RegExp(`return "${what}"`).test(holdsOf[0]))
+            faults.push({
+                file: marks.file,
+                line: holdsOf ? lineOf(m, holdsOf.index) : 1,
+                why: `holdsOf does not name "${what}" (a claw, a gear, a star): Decision 95 S1 A`,
+            });
+    const type = /export type Holds = ([^;]+);/.exec(e);
+    const pic = fn(e, "holdsPicture");
+    for (const what of THREE) {
+        if (!type || !type[1].includes(`"${what}"`))
+            faults.push({
+                file: emblems.file,
+                line: type ? lineOf(e, type.index) : 1,
+                why: `the Holds type has no "${what}": Decision 95 S1 A`,
+            });
+        if (!pic || !new RegExp(`case "${what}":`).test(pic[0]))
+            faults.push({
+                file: emblems.file,
+                line: pic ? lineOf(e, pic.index) : 1,
+                why: `holdsPicture draws nothing for "${what}" (a claw, a gear, a star): Decision 95 S1 A`,
+            });
+    }
+    const body = fn(s, "sigilBody");
+    const hex = body ? /if \(id === "hexproof"\) \{[\s\S]*?\n {2}\}/.exec(body[0]) : null;
+    const pro = body ? /if \(id === "protection"\) \{[\s\S]*?\n {2}\}/.exec(body[0]) : null;
+    if (!hex || !/protectionMana\(/.test(hex[0]) || !/holdsPicture\(/.test(hex[0]))
+        faults.push({
+            file: sigils.file,
+            line: body ? lineOf(s, body.index) : 1,
+            why: "sigilBody draws hexproof without the mana symbol or the picture it names: Decision 95 S1 A",
+        });
+    if (!pro || !/holdsPicture\(/.test(pro[0]))
+        faults.push({
+            file: sigils.file,
+            line: body ? lineOf(s, body.index) : 1,
+            why: "sigilBody draws protection without the picture it names (a claw, a gear, a star): Decision 95 S1 A",
+        });
+    const column = fn(m, "columnSigils");
+    const regen = column ? /state\(\s*"regen"[\s\S]*?\);/.exec(column[0]) : null;
+    if (!regen || !/n: shields/.test(regen[0]))
+        faults.push({
+            file: marks.file,
+            line: column ? lineOf(m, column.index) : 1,
+            why: "several regeneration shields drawn without their count (n: shields), as prevent and sprocket: Decision 95 S2 A",
+        });
+    return faults;
+}
+
 // --- over the repository ------------------------------------------------------
 
 function* files(dir) {
@@ -592,6 +680,16 @@ export function checkRepo() {
             {
                 file: rel(join(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
+            },
+        ),
+    );
+    faults.push(
+        ...checkHolds(
+            { file: rel(join(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
+            { file: rel(join(BATTLEFIELD, "sigils.tsx")), text: read("sigils.tsx") },
+            {
+                file: rel(join(BATTLEFIELD, "sigilEmblems.tsx")),
+                text: read("sigilEmblems.tsx"),
             },
         ),
     );
@@ -981,6 +1079,43 @@ function selfTest() {
         checkSigilsSource("s", sigils.replace('seen: k(null, "bone"', 'seen: k(null, "violet"')),
         1,
         "the seen eye on another rim",
+    );
+    // Spec 0220 -- what a sigil holds, and the shields' count.
+    const holdsCase = (mk, sg, em) =>
+        checkHolds({ file: "m", text: mk }, { file: "s", text: sg }, { file: "e", text: em });
+    expect(holdsCase(marksText, sigils, emblems), 0, "what the sigils hold as it is");
+    expect(
+        holdsCase(
+            marksText.replace('id === "protection" || id === "hexproof"', 'id === "protection"'),
+            sigils,
+            emblems,
+        ),
+        1,
+        "hexproof from black back to the plain picture",
+    );
+    expect(
+        holdsCase(marksText.replace('return "artifacts";', "return null;"), sigils, emblems),
+        1,
+        "protection from artifacts with no gear",
+    );
+    expect(
+        holdsCase(marksText, sigils, emblems.replace('case "everything":', 'case "nothing":')),
+        1,
+        "no star drawn for everything",
+    );
+    expect(
+        holdsCase(
+            marksText,
+            sigils.replace("{protectionMana(colours ?? [], HEX_Y)}", "{null}"),
+            emblems,
+        ),
+        1,
+        "hexproof drawn without its mana symbol",
+    );
+    expect(
+        holdsCase(marksText.replace("shields > 1 ? { n: shields } : {}", "{}"), sigils, emblems),
+        1,
+        "two regeneration shields with no count",
     );
     const live = checkRepo();
     if (live.length > 0) {

@@ -29,6 +29,7 @@ import {
   sigilRank,
   SigilPicture,
   SIGILS,
+  type Holds,
   type SigilId,
 } from "./sigils";
 import { capital, capitalNumber, someWords } from "../words";
@@ -44,8 +45,14 @@ export interface CardMark {
   words: string;
   /** The note's one line under the title. */
   meaning: string;
-  /** Protection's colours (W U B R G), or none for "from creatures" and the like. */
+  /** Protection's or hexproof's colours (W U B R G), or none for "from creatures" and the like. */
   colours?: readonly string[];
+  /**
+   * Spec 0220 (Decision 95 S1 A) -- what a protection or hexproof sigil names
+   * when it is not a colour: a claw for creatures, a gear for artifacts, a
+   * star for everything. None for anything else (its note names it).
+   */
+  holds?: Holds;
   /** A number drawn on the sigil: the "more abilities" count, a sprocket. */
   n?: number;
   /**
@@ -169,13 +176,33 @@ const COLOUR_WORDS: Record<string, string> = {
   green: "G",
 };
 
-/** "Protection from red", "Protection from white and from blue": the colours named, in WUBRG order. */
+/**
+ * "Protection from red", "Protection from white and from blue": the colours
+ * named, in WUBRG order. Spec 0220: "Hexproof from black" too.
+ */
 export function protectionColours(title: string): string[] {
-  const words = title.toLowerCase().replace(/^protection from /, "");
+  const words = title.toLowerCase().replace(/^(?:protection|hexproof) from /, "");
+  if (words === title.toLowerCase()) return [];
   const found = new Set<string>();
   for (const [word, c] of Object.entries(COLOUR_WORDS))
     if (new RegExp(`\\b${word}\\b`).test(words)) found.add(c);
   return ["W", "U", "B", "R", "G"].filter((c) => found.has(c));
+}
+
+/**
+ * Spec 0220 (Decision 95 S1 A) -- what "Protection from creatures",
+ * "Hexproof from artifacts" or "Protection from everything" names, as a
+ * picture: null for a colour or anything else ("from Dragons", "from
+ * monocolored"), which keep the plain picture and say it in the note.
+ */
+export function holdsOf(title: string): Holds | null {
+  const m = /^(?:protection|hexproof) from (.+?)\.?$/.exec(title.toLowerCase().trim());
+  if (!m) return null;
+  const what = m[1]!;
+  if (what === "everything") return "everything";
+  if (what === "creatures" || what === "creature") return "creatures";
+  if (what === "artifacts" || what === "artifact") return "artifacts";
+  return null;
 }
 
 /** "Ward {2}": 2; any other ward cost (life, a discard): null. */
@@ -234,7 +261,14 @@ function keywordMark(title: string, id: SigilId): CardMark {
   const key = BY_TITLE.has(id) ? `kw:${t}` : `kw:${kind.name.toLowerCase()}`;
   const words = BY_TITLE.has(id) || id === "trample" ? capital(title.trim()) : kind.name;
   const mark: CardMark = { key, sigil: id, words, meaning: kind.meaning };
-  if (id === "protection") mark.colours = protectionColours(title);
+  // Spec 0220 (Decision 95 S1 A) -- protection and hexproof hold what they
+  // name: a colour's mana symbol, or a claw, a gear or a star.
+  if (id === "protection" || id === "hexproof") {
+    const colours = protectionColours(title);
+    if (colours.length > 0 || id === "protection") mark.colours = colours;
+    const holds = colours.length === 0 ? holdsOf(title) : null;
+    if (holds) mark.holds = holds;
+  }
   // Ward's mana cost, as the number on its sigil (any other cost: in its note).
   const ward = id === "ward" ? wardNumber(title) : null;
   if (ward !== null) mark.n = ward;
@@ -372,11 +406,14 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
     out.push({ key, sigil, words, meaning: SIGILS[sigil].meaning, ...extra });
   if (card.indestructible) state("indestructible", "indestructible", "Indestructible");
   const shields = card.shields ?? 0;
+  // Spec 0220 (Decision 95 S2 A) -- two or more shields: one sigil with the
+  // count drawn on it, as prevent damage and a sprocket draw theirs.
   if (shields > 0)
     state(
       "regen",
       "shield",
       shields > 1 ? capital(someWords(shields, "regeneration shield")) : "Regeneration shield",
+      shields > 1 ? { n: shields } : {},
     );
   if ((card.preventNext ?? 0) > 0 || card.preventUsed)
     state("prevent", "prevent", `Prevent the next ${card.preventNext ?? 0} damage`, {
@@ -447,8 +484,14 @@ export const HEX_MARK: CardMark = {
 };
 
 /** A sigil's picture, on a 24x24 box (the riser draws it too). */
-export function MarkIcon({ mark }: { mark: Pick<CardMark, "sigil" | "colours" | "letter"> }) {
-  return <SigilPicture id={mark.sigil} colours={mark.colours} letter={mark.letter} />;
+export function MarkIcon({
+  mark,
+}: {
+  mark: Pick<CardMark, "sigil" | "colours" | "letter" | "holds">;
+}) {
+  return (
+    <SigilPicture id={mark.sigil} colours={mark.colours} letter={mark.letter} holds={mark.holds} />
+  );
 }
 
 /** The pointing note's body: the sigil big, its title and its line. */

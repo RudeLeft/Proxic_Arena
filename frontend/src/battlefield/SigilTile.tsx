@@ -20,7 +20,7 @@
 
 import type { ReactNode } from "react";
 import { COLOUR } from "./colours";
-import { protectionMana, sigilBody, type SigilId } from "./sigils";
+import { protectionMana, sigilBody, type Holds, type SigilId } from "./sigils";
 
 /** The tile's box, in its own units (the canvas's 120). */
 export const TILE = 120;
@@ -151,7 +151,7 @@ export function scratches(id: string): { d: string; o: number; w: number }[] {
 }
 
 /**
- * One sigil tile. [id] (with [colours] and [letter]) names the emblem;
+ * One sigil tile. [id] (with [colours], [letter] and [holds], spec 0220) names the emblem;
  * [bare]: none (a prepared spell's picture, laid over the face by its sigil).
  */
 export function SigilTile({
@@ -159,6 +159,7 @@ export function SigilTile({
   id,
   colours,
   letter,
+  holds,
   bare,
   body: own,
 }: {
@@ -166,6 +167,8 @@ export function SigilTile({
   id: SigilId;
   colours?: readonly string[] | undefined;
   letter?: string | undefined;
+  /** Spec 0220 -- what a protection or hexproof sigil names, when not a colour. */
+  holds?: Holds | undefined;
   /** No emblem (a prepared spell's picture or a count stands there instead). */
   bare?: boolean | undefined;
   /** An emblem of its own in place of [id]'s (prevent damage's shield under its count). */
@@ -175,14 +178,16 @@ export function SigilTile({
   const e = EMBLEM[mode];
   // Full: protection's mana symbol stands over the embossed shield, outside the
   // emboss, so its colour is the symbol's own (the emboss would darken it).
+  // Spec 0220: hexproof's over its hexagon, the same way.
   const manaApart =
     mode === "full" &&
     own === undefined &&
-    id === "protection" &&
+    (id === "protection" || id === "hexproof") &&
     letter === undefined &&
     (colours?.length ?? 0) > 0;
-  const body = bare ? null : (own ?? sigilBody(id, colours, letter, manaApart));
-  const mana = manaApart && !bare ? protectionMana(colours ?? []) : null;
+  const body = bare ? null : (own ?? sigilBody(id, colours, letter, manaApart, holds));
+  const mana =
+    manaApart && !bare ? protectionMana(colours ?? [], id === "hexproof" ? 12 : undefined) : null;
   const emblem =
     body === null ? null : (
       <g

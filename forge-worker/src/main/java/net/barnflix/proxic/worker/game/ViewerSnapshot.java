@@ -1301,6 +1301,15 @@ final class ViewerSnapshot {
         if (printed != null && !printed.isNoCost()) {
             entry.addProperty("manaCost", printed.toString());
         }
+        // Spec 0220 (Phase 12 Decision 95 S4 A) -- its rules text NOW, as
+        // Forge's own client shows it (rulesText), for a card this viewer may
+        // identify (above). The server keeps it only on a card it puts no
+        // picture on (MatchArt `wearing` drops it), so the page is sent the
+        // words only where the picture would have shown them.
+        String rules = rulesText(view, state, name);
+        if (rules != null) {
+            entry.addProperty("rulesText", rules);
+        }
 
         if (state.isCreature()) {
             entry.addProperty("power", state.getPower());
@@ -1529,6 +1538,34 @@ final class ViewerSnapshot {
             words.addProperty("says", plain(card.getAbilityText()));
         }
         return words;
+    }
+
+    /**
+     * Spec 0220 (Decision 95 S4 A) -- a face-up card's rules text now: the
+     * face that is up's own text (CardStateView#getRulesText, the "Text$" a
+     * few cards carry) and its abilities as Forge's own client shows them
+     * (CardStateView#getAbilityText, kept by Forge on every change: given
+     * keywords, a text change, Humility), without markup and with
+     * "CARDNAME" as its name. Null for a face-down card (its back is all
+     * anyone sees on the table; never the real card's words, HID-001) and
+     * for a card with no text (a vanilla creature, a basic land's mana is
+     * its type's).
+     */
+    static String rulesText(CardView view, CardView.CardStateView state, String name) {
+        if (view == null || state == null || view.isFaceDown()) {
+            return null;
+        }
+        StringBuilder text = new StringBuilder();
+        String own = state.getRulesText();
+        if (own != null && !own.isBlank()) {
+            text.append(own).append('\n');
+        }
+        String abilities = state.getAbilityText();
+        if (abilities != null) {
+            text.append(abilities);
+        }
+        String plainText = PlainWords.named(plain(text.toString()), name);
+        return plainText == null || plainText.isEmpty() ? null : plainText;
     }
 
     /** Forge's card text without its markup (the grey reminder tags), and no blank lines. */

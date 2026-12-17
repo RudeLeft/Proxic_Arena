@@ -2252,6 +2252,36 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-grey-54);
   font-size: var(--pa-size-base);
 }
+/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- no picture: the card's name,
+   type and rules text in the picture's place, from the top. */
+.gs-inspect-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 18px 16px;
+  overflow: hidden;
+  color: var(--c-grey-92);
+  line-height: 1.4;
+}
+.gs-inspect-words-name {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+}
+.gs-inspect-words-type {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--c-slate-28);
+  font-size: var(--pa-size-sm);
+  font-style: normal;
+  color: var(--c-grey-70);
+}
+.gs-inspect-words .bf-rules,
+.gs-win-bigcard-words .bf-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .gs-inspect-text {
   min-width: 200px;
   font-size: var(--pa-size-base);

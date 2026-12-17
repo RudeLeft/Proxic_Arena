@@ -662,6 +662,26 @@
   stroke-linecap: round;
   opacity: 0.55;
 }
+/* Spec 0220 (Decision 95 S4 A, Canvas 40) -- a card with no picture: its
+   rules text in the picture's window, mana as symbols, from the top, cut at
+   the window's foot. The sigil column stands over its left edge as over a
+   picture's. */
+.bf-window-words {
+  align-self: start;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--card-h) * 0.02);
+  max-height: 100%;
+  overflow: hidden;
+  padding: calc(var(--card-h) * 0.03) calc(var(--card-h) * 0.04);
+  font-family: var(--pa-text);
+  font-size: calc(var(--card-h) * 0.06);
+  line-height: 1.2;
+  color: var(--bar-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 
 /* Spec 0031 — the opponent's hand along the top edge: backs, and a card
  * shown to you edged gold. It opens only when something in it is shown. */

@@ -136,6 +136,19 @@ card.printing  "SET/NUMBER" Forge built the card from, e.g. "M10/242"
              token has no real printing: Forge's token answers its
              placeholder set "???" (PaperToken), so a token's is a
              placeholder. Art is chosen by it first, then by name.
+card.rulesText  spec 0220 (Phase 12 Decision 95 S4 A): the card's words as
+             Forge shows them NOW -- its rules text, then the text of the
+             abilities it has (a Rancor's Trample included), mana symbols
+             in braces ("{T}: Add {G}."), lines split by "\n", the card's
+             name in place of CARDNAME. Only for a face-up card this viewer
+             may identify (never a face-down one, from either seat:
+             HID-003); absent when Forge has no words for it (a vanilla
+             Grizzly Bears). The worker sends it on every such card; the
+             SERVER drops it from every card it gives a picture (`art`,
+             MatchArt.wearing), so a browser receives it only for a card
+             or token the deck brought no picture for, and shows the words
+             in the picture's place. Worker: ViewerSnapshot.rulesText;
+             tests RulesText0220Test, MatchArtRulesText0220Test
 card.faceDown  true for a face-down permanent. For its controller it
              carries the REAL name (and `known`); for anyone else
              `name` is "Face-down", `known` false, and only what the
@@ -238,7 +251,9 @@ Snapshot additions:
 ```text
 player.ringTempted        how many times the Ring has tempted the
                           player; absent for never
-player.dungeonsCompleted  one dungeon name per completion
+player.dungeonsCompleted  one dungeon name per completion; public. Spec
+                          0220 (Decision 95 S3 A): the plate's map sigil,
+                          its count, and its note naming them
 player.command            a dungeon carries its room:
                           "Undercity (room: Lost Well)"; "The Ring"
                           once the Ring has tempted the player
