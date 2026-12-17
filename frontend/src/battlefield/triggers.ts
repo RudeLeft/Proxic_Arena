@@ -68,22 +68,9 @@ export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOp
   // Amendment 20: one "do it" answer and a pass ("Exile it?" asked as a cost).
   const only = decision.options.length === 1 ? decision.options[0] : undefined;
   if (only && only.role === "yes" && !decision.mandatory) {
-    return { yes: only, no: { actionId: PASS_ANSWER, label: "No" } as DecisionOption };
+    return { yes: only, no: { actionId: PASS_ANSWER, label: "Don't pay" } as DecisionOption };
   }
   return null;
-}
-
-/**
- * A yes/no question as a title in plain words: the worker's yes label
- * "Yes, pay {2} for Rhystic Study" becomes "Pay {2} for Rhystic Study?",
- * "Yes: Mages' Contest: ..." its question. Spec 0172 removed the branch for
- * an older worker's "use the triggered ability of ..." (no worker sends it).
- */
-export function confirmTitle(yesLabel: string): string {
-  const plain = /^Yes,\s/.test(yesLabel);
-  let question = yesLabel.replace(/^Yes(?:,\s*|:\s*)/, "").trim();
-  if (plain && !question.endsWith("?")) question += "?";
-  return question.charAt(0).toUpperCase() + question.slice(1);
 }
 
 /**

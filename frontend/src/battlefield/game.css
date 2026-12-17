@@ -6725,126 +6725,32 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transition: width 120ms linear;
 }
 
-/* P11-D6 (spec 0119, Q4 A; owner answers 1 and 2) -- "While you were away":
-   the report window's look (spec 0071/0075), the canvas's rows: a clock
-   medallion, the count, "in order", each play log line numbered with its
-   first card's picture, a turn's line in gold, a longer list scrolling. */
-.gs-missed-head {
+/* Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away, in the
+   play log (it was spec 0119's window): a mark above the first of them, in
+   the play log's own looks -- the turn heading's band and gold, the step
+   label's small capitals for "While you were away", the log's text below. */
+.gs-log-away {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-height: 48px;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px -12px 4px;
+  padding: 5px 12px;
+  background: var(--c-slate-7);
+  border-top: 1px solid var(--c-gold-69);
+  border-bottom: 1px solid var(--c-slate-18);
 }
-.gs-missed-med {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 40% 35%, var(--c-gold-86), var(--c-gold-53));
-  box-shadow:
-    0 0 0 2px var(--c-moss-8b),
-    0 0 0 3.5px var(--c-gold-69);
-}
-.gs-missed-med svg {
-  width: 26px;
-  height: 26px;
-}
-.gs-missed-med svg circle,
-.gs-missed-med svg path {
-  fill: none;
-  stroke: var(--c-gold-6);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.gs-missed-tx {
-  flex: 1;
-  min-width: 0;
-}
-.gs-missed-tx .gs-reveal-by {
-  margin-top: 5px;
-}
-.gs-missed-tx .gs-reveal-said {
-  margin: 5px 0 0;
-}
-.gs-missed-order {
-  flex: none;
-  margin-top: 4px;
-  font-size: var(--pa-size-xs);
-  font-weight: 600;
-  color: var(--c-grey-70);
-  white-space: nowrap;
-}
-.gs-missed-list {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-  max-height: 370px;
-  overflow-y: auto;
-}
-.gs-missed-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 37px;
-  border-bottom: 1px solid var(--c-moss-20b);
-}
-.gs-missed-num {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--c-slate-23);
-  color: var(--c-slate-81);
-  font-weight: 700;
-  font-size: var(--pa-size-sm);
-  line-height: 24px;
-  text-align: center;
-}
-.gs-missed-row p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-family: var(--pa-card);
-  font-weight: 700;
-  font-size: var(--pa-size-base);
-  line-height: 1.2;
-  color: var(--c-sand-91);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gs-missed-row p small {
-  margin-left: 6px;
+.gs-log-away-head {
   font-family: var(--pa-text);
+  font-size: var(--pa-size-xs);
   font-weight: 500;
-  font-size: var(--pa-size-xs);
-  color: var(--c-grey-70);
+  letter-spacing: var(--pa-track-button);
+  text-transform: uppercase;
+  color: var(--c-gold);
 }
-.gs-missed-turn p {
-  color: var(--c-gold-80);
-}
-.gs-missed-pic {
-  flex: none;
-  width: 23px;
-  height: 32px;
-  border-radius: 2px;
-  border: 1px solid var(--c-moss-30);
-  object-fit: cover;
-}
-.gs-missed-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.gs-missed-hold {
-  font-size: var(--pa-size-xs);
-  color: var(--c-grey-62);
-}
-.gs-missed-foot .gs-reveal-close {
-  margin-left: auto;
+.gs-log-away-said {
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--c-slate-88);
 }
 
 /* Spec 0120 (canvas pause-1119.html "Q1" option B; owner answers 1-7) -- the

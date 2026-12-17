@@ -921,11 +921,12 @@ def cascade(yes):
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
-        if k == "confirmAction" and st["elf"] and seat == 1 and "Grizzly Bears" in " ".join(
+        # Spec 0221 -- the question is the prompt now (the buttons say what happens), the answer its role.
+        if k == "confirmAction" and st["elf"] and seat == 1 and "Grizzly Bears" in (f.get("prompt") or "") + " ".join(
                 o.get("label") or "" for o in f["options"]):
             st["asked"].append((seat, [o.get("label") for o in f["options"]]))
-            return next((o["actionId"] for o in f["options"] if (o.get("label") or "").startswith("Yes")), DEFAULT) \
-                if yes else next((o["actionId"] for o in f["options"] if o.get("label") == "No"), None)
+            return next((o["actionId"] for o in f["options"] if o.get("role") == ("yes" if yes else "no")),
+                        DEFAULT if yes else None)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
             if not stack_empty(g):
                 return None
@@ -1648,8 +1649,8 @@ def contest():
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         if k == "confirmBidAction":
-            # A yes or no carries its question on the Yes answer.
-            st["asked"].append((seat, (f["options"][0].get("label") or "")))
+            # Spec 0221 -- the question is the prompt (the buttons: "Top the bid" / "Don't top it").
+            st["asked"].append((seat, f.get("prompt") or ""))
             if st["life"] is None:
                 st["life"] = ((g.player(1, 1) or {}).get("life"), (g.player(1, 2) or {}).get("life"))
             top = (seat == 2 and st["raised"][2] == 0) or (seat == 1 and st["raised"][2] == 1 and st["raised"][1] == 0)
@@ -1701,8 +1702,8 @@ def contest():
     seats = [seat for seat, _ in st["asked"]]
     if seats[:4] != [1, 2, 1, 2] or set(seats) != {1, 2}:
         problems.append(f"the players are asked in turn, the caster first: {seats}")
-    # Spec 0113 (W1-202): "Top the bid? Bob's bid is 1 life." (the yes answer is made from it).
-    if not (st["asked"][0][1].startswith("Yes: Top the bid? ") and st["asked"][0][1].endswith(" bid is 1 life.")):
+    # Spec 0113 (W1-202): "Top the bid? Bob's bid is 1 life." (spec 0221: the prompt).
+    if not (st["asked"][0][1].startswith("Top the bid? ") and st["asked"][0][1].endswith(" bid is 1 life.")):
         problems.append(f"the question names the highest bid and bidder: {st['asked'][0][1]!r}")
     (me0, them0), (me1, them1) = st["life"], st["after"]["life"]
     if (me0 - me1, them0 - them1) != (4, 0) or not st["after"]["countered"]:

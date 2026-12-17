@@ -191,7 +191,7 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
     expect(headingFor("specifyManaCombo")).toBe("Choose the mana's colors");
     expect(headingFor("chooseProtectionType")).toBe("Choose protection");
     expect(headingFor("chooseCardName")).toBe("Name a card");
-    expect(headingFor("chooseBinary")).toBe("Call it");
+    expect(headingFor("chooseBinary")).toBe("Heads or tails?");
   });
   it("W1-010..W1-022: the hints", () => {
     expect(hintFor("chooseNumber", 0)).toBe(
@@ -210,9 +210,7 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
     // be made; the pass sentence, without "mode", when passing is possible.
     expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
     expect(hintFor("chooseModeForAbility", 2)).toBe("You may pass: then no option is chosen.");
-    expect(hintFor("chooseSingleEntityForEffect", 2)).toBe(
-      "Only these can be chosen. The line above says why.",
-    );
+    expect(hintFor("chooseSingleEntityForEffect", 2)).toBe("Only these can be chosen.");
     expect(hintFor("mulliganKeepHand", 2)).toBe(
       "A mulligan draws a new hand of seven. Each time, you put one more card back.",
     );
@@ -951,6 +949,8 @@ describe("W1 the opening hand window", () => {
       }),
       0,
     );
+    // Spec 0221 (Decision 95 S6) -- the title is the question the buttons answer.
+    expect(text(c, ".gs-opening-title")).toBe("Keep this hand?");
     expect(text(c, ".gs-opening-line")).toBe(
       "Seven cards, three lands. Bob mulliganed three times.",
     );

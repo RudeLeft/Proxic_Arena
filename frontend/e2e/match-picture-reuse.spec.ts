@@ -70,7 +70,7 @@ async function playUntilAMountain(host: Page, guest: Page) {
       " ",
     );
     let pick = labels.findIndex((label) =>
-      (/Keep or mulligan/.test(heading) ? /Keep/ : /Play land/).test(label),
+      (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
     );
     if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
     if (pick >= 0) await answer(options.nth(pick));

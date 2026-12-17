@@ -47,7 +47,7 @@ const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const anyPackage = () =>
   existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
-const pregame = /Play or draw|Keep or mulligan|Put a card back/;
+const pregame = /Play first or draw first|Keep this hand|Put a card back/;
 
 /** A shell command inside the server container. */
 function inContainer(script: string): string {

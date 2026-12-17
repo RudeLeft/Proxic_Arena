@@ -206,8 +206,92 @@ final class CombatChoices {
         }
         // Spec 0097, item 5 -- on the combat button, where the player acted
         // (the attackers stay selected): the words of the question asked again.
-        host.offerRefused(actedForSeat, attackRefused(mustAttackLeftOut(combat)));
+        host.offerRefused(actedForSeat, refusalWords(combat));
         return false;
+    }
+
+    /**
+     * Spec 0221 (Decision 95 S7, F-WIN-16) -- why Forge refused [combat]: a
+     * broken restriction first (Mogg Flunkies attacking alone), then a
+     * creature left home that must attack, then the general words.
+     */
+    static String refusalWords(Combat combat) {
+        String broken = restrictionBroken(combat);
+        return broken != null ? broken : attackRefused(mustAttackLeftOut(combat));
+    }
+
+    /**
+     * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-16, proposal 3c row 14) -- the
+     * attack restriction this attack breaks, in our words naming the card:
+     * "Mogg Flunkies can't attack alone. Choose another attacker with it."
+     * Read from Forge's own constraints (AttackConstraints: each attacker's
+     * AttackRestriction#getViolation, the player's GlobalAttackRestrictions),
+     * the same ones CombatUtil#validateAttackers refused the attack by; this
+     * picks only the words. Null when no restriction is broken (a creature
+     * that must attack was left home instead, or a reason we have no words
+     * for, which is recorded).
+     */
+    static String restrictionBroken(Combat combat) {
+        forge.game.combat.AttackConstraints constraints = combat.getAttackConstraints();
+        java.util.Map<Card, GameEntity> attackers = combat.getAttackersAndDefenders();
+        for (java.util.Map.Entry<Card, GameEntity> each : attackers.entrySet()) {
+            forge.game.combat.AttackRestriction restriction = constraints.getRestrictions().get(each.getKey());
+            if (restriction == null) {
+                continue;
+            }
+            for (forge.game.combat.AttackRestrictionType type : restriction.getViolation(attackers)) {
+                String words = restrictionWords(each.getKey().getName(), type);
+                if (words != null) {
+                    return words;
+                }
+            }
+        }
+        forge.game.combat.GlobalAttackRestrictions global = constraints.getGlobalRestrictions();
+        if (!global.isLegal(attackers)) {
+            Integer max = global.getMax();
+            if (max != null && attackers.size() > max) {
+                return tooMany(max, null);
+            }
+            for (java.util.Map.Entry<GameEntity, Integer> cap : global.getDefenderMax().entrySet()) {
+                long at = attackers.values().stream().filter(d -> d == cap.getKey()).count();
+                if (at > cap.getValue()) {
+                    return tooMany(cap.getValue(), cap.getKey().getName());
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Spec 0221 -- one broken restriction's words, by Forge's restriction type; null for one with none. */
+    static String restrictionWords(String card, forge.game.combat.AttackRestrictionType type) {
+        return switch (type) {
+            case NOT_ALONE -> card + " can't attack alone. Choose another attacker with it.";
+            case ONLY_ALONE -> card + " can only attack alone. Attack with it alone, or without it.";
+            case NEED_TWO_OTHERS -> card + " can't attack unless two other creatures attack."
+                    + " Choose two more attackers with it.";
+            case NEED_GREATER_POWER -> card + " can't attack unless a creature with greater power also attacks."
+                    + " Choose one with it.";
+            case NEED_BLACK_OR_GREEN -> card + " can't attack unless a black or green creature also attacks."
+                    + " Choose one with it.";
+            default -> {
+                PlainWords.recordFallback("attackRefused", card, type.name());
+                yield null;
+            }
+        };
+    }
+
+    /**
+     * Spec 0221 -- more attackers than a rule allows: Silent Arbiter's for the
+     * whole attack ([at] null), Crawlspace's for one player or planeswalker
+     * ([at] its name); none at all ("Only no creatures") is said as can't.
+     */
+    static String tooMany(int max, String at) {
+        String where = at == null ? "" : " " + at;
+        if (max == 0) {
+            return "No creature can attack" + where + " this combat. Change your attackers.";
+        }
+        return "Only " + PlainWords.count(max, "creature") + " can attack" + where
+                + " this combat. Change your attackers.";
     }
 
     /**

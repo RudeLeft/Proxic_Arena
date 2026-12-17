@@ -90,7 +90,7 @@ export function thisTurnRows(
     },
     {
       key: "left",
-      words: `A permanent of ${mine ? "yours" : "theirs"} left the table`,
+      words: `A permanent of ${mine ? "yours" : "theirs"} left the battlefield`,
       value: counts.leftBattlefield ? "Yes" : "No",
       none: !counts.leftBattlefield,
     },

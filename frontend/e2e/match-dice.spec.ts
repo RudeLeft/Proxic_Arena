@@ -244,10 +244,10 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ],
       arrange: { binary: "IncreaseOrDecrease" },
     });
-    const raise = window(/^Raise or lower the roll$/);
+    const raise = window(/^Raise or lower the roll\?$/);
     await expect(raise).toBeVisible();
     await expect(raise).not.toContainText("flips");
-    await expect(panel.getByText("Call it", { exact: true })).toHaveCount(0);
+    await expect(panel.getByText("Heads or tails?", { exact: true })).toHaveCount(0);
 
     // 4. Ignore one of two: two dice, no pass.
     ask({

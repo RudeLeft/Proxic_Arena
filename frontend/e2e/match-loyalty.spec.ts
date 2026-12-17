@@ -214,7 +214,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the library dig",
-        heading: /Choose from these/,
+        // Spec 0221 (Decision 95 S7) -- the card's own question is the title now.
+        heading: /choose a permanent card with mana value 3 or less/i,
         shot: "test-results/seen/library-search.png",
         check: async (panel: Locator) => {
           // Elspeth's -3. The options are cards out of a hidden
@@ -439,13 +440,13 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         " ",
       );
       if (
-        /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/.test(
+        /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/.test(
           heading,
         )
       ) {
         const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
         let pregame = 0;
-        if (/Keep or mulligan/.test(heading)) {
+        if (/Keep this hand/.test(heading)) {
           if (!checkedDeal.has(live)) {
             // F-0098-A: the deal reached the game -- the three dealt
             // spells are in the opening hand this seat is asked about

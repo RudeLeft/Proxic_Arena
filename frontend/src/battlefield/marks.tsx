@@ -205,6 +205,60 @@ export function holdsOf(title: string): Holds | null {
   return null;
 }
 
+/** The plural of a card type a protection names: "Protection from creature" -> "creatures". */
+const TYPES =
+  /^(Protection from )(creature|artifact|enchantment|planeswalker|instant|sorcery|land|battle)$/i;
+
+/**
+ * Standard 6 item 10 (Gate 7 P-05) -- an ability's words as a player reads
+ * them: Forge titles a protection from a card type in the singular
+ * ("Protection from creature"); it is "Protection from creatures".
+ */
+export function abilityWords(title: string): string {
+  const m = TYPES.exec(title.trim());
+  if (!m) return title.trim();
+  const type = m[2]!.toLowerCase();
+  return `${m[1]}${type === "sorcery" ? "sorceries" : `${type}s`}`;
+}
+
+/** A card type, plural as a protection or hexproof names it, to its adjective ("artifacts": "artifact"). */
+const TYPE_PLURALS: Record<string, string> = {
+  creatures: "creature",
+  artifacts: "artifact",
+  enchantments: "enchantment",
+  planeswalkers: "planeswalker",
+  instants: "instant",
+  sorceries: "sorcery",
+  lands: "land",
+  battles: "battle",
+};
+
+/**
+ * Spec 0221 (Decision 95 S5; CR 702.11d) -- what "hexproof from [quality]"
+ * stops, in our words: "Hexproof from black" is "Your opponents can't target
+ * it with black spells or with abilities from black sources." Null for no
+ * "from" (plain hexproof keeps its own meaning).
+ */
+export function hexproofFrom(title: string): string | null {
+  const m = /^hexproof from (.+?)\.?$/.exec(title.toLowerCase().trim());
+  if (!m) return null;
+  const what = m[1]!;
+  const colours = what.split(/\s*(?:,|\band\b|\bfrom\b)\s*/).filter(Boolean);
+  if (colours.length > 0 && colours.every((c) => c in COLOUR_WORDS)) {
+    const q =
+      colours.length === 1
+        ? colours[0]!
+        : `${colours.slice(0, -1).join(", ")} or ${colours[colours.length - 1]!}`;
+    return `Your opponents can't target it with ${q} spells or with abilities from ${q} sources.`;
+  }
+  const type = TYPE_PLURALS[what] ?? (Object.values(TYPE_PLURALS).includes(what) ? what : null);
+  if (type) {
+    return `Your opponents can't target it with ${type} spells or with abilities from ${type === "sorcery" ? "sorceries" : `${type}s`}.`;
+  }
+  if (what === "everything") return "Your opponents can't target it with spells or abilities.";
+  return `Your opponents can't target it with spells or abilities from ${what}.`;
+}
+
 /** "Ward {2}": 2; any other ward cost (life, a discard): null. */
 export function wardNumber(title: string): number | null {
   const m = /^ward\s*\{(\d+)\}\.?$/i.exec(title.trim());
@@ -259,7 +313,10 @@ function keywordMark(title: string, id: SigilId): CardMark {
   const t = title.toLowerCase().trim();
   const kind = SIGILS[id];
   const key = BY_TITLE.has(id) ? `kw:${t}` : `kw:${kind.name.toLowerCase()}`;
-  const words = BY_TITLE.has(id) || id === "trample" ? capital(title.trim()) : kind.name;
+  // Spec 0221 (Decision 95 S5) -- a protection from a card type in the plural, as a player
+  // reads it: Forge's "Protection from creature" is "Protection from creatures".
+  const words =
+    BY_TITLE.has(id) || id === "trample" ? capital(abilityWords(title.trim())) : kind.name;
   const mark: CardMark = { key, sigil: id, words, meaning: kind.meaning };
   // Spec 0220 (Decision 95 S1 A) -- protection and hexproof hold what they
   // name: a colour's mana symbol, or a claw, a gear or a star.
@@ -272,6 +329,11 @@ function keywordMark(title: string, id: SigilId): CardMark {
   // Ward's mana cost, as the number on its sigil (any other cost: in its note).
   const ward = id === "ward" ? wardNumber(title) : null;
   if (ward !== null) mark.n = ward;
+  // Spec 0221 -- "hexproof from black" says what it stops, not plain hexproof's meaning.
+  if (id === "hexproof" && t !== "hexproof") {
+    const from = hexproofFrom(title);
+    if (from) mark.meaning = from;
+  }
   if (id === "mountainwalk" && t !== "mountainwalk")
     mark.meaning = `Can't be blocked while the defending player controls a ${landOf(title)}.`;
   return mark;

@@ -112,7 +112,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep or mulligan/.test(heading)) {
+      if (/Keep this hand/.test(heading)) {
         const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
         // At most two mulligans, then keep and draw into it: each
         // mulligan shrinks the hand, an EMPTY hand can never hold the

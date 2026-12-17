@@ -54,7 +54,7 @@ function watch(page: Page) {
   return seen;
 }
 
-const pregame = /Play or draw|Keep or mulligan|Put a card back/;
+const pregame = /Play first or draw first|Keep this hand|Put a card back/;
 
 async function currentMatch(page: Page) {
   const body = (await (await page.request.get("/api/matches/current")).json()) as {

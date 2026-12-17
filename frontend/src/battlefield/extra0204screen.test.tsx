@@ -299,7 +299,7 @@ describe("F-0204-G · a clash says it is a clash (Decision 73, Canvas 29 A)", ()
     send(state({ stack: [lashOut] }));
     ask(topOrBottom(false));
     const t = tray(c);
-    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Scry 1");
+    expect(t.querySelector(".gs-win-title")?.textContent).toBe("Scry: top or bottom?");
     expect(t.querySelector(".gs-win-from")?.textContent).toBe("Lash Out: only you can see these");
   });
 });

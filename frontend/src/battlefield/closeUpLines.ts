@@ -9,6 +9,7 @@ import type { GivenBy, Snapshot, SnapshotCard } from "../match";
 import { counterWords } from "./Board";
 import { partnerName } from "./fromSnapshot";
 import {
+  abilityWords,
   type CardMark,
   type ColumnFacts,
   columnSigils,
@@ -102,21 +103,8 @@ export function ptRows(card: SnapshotCard, board: Pick<Snapshot, "battlefield">)
   return rows;
 }
 
-/** The plural of a card type a protection names: "Protection from creature" -> "creatures". */
-const TYPES =
-  /^(Protection from )(creature|artifact|enchantment|planeswalker|instant|sorcery|land|battle)$/i;
-
-/**
- * Standard 6 item 10 (Gate 7 P-05) -- an ability's words as a player reads
- * them: Forge titles a protection from a card type in the singular
- * ("Protection from creature"); it is "Protection from creatures".
- */
-export function abilityWords(title: string): string {
-  const m = TYPES.exec(title.trim());
-  if (!m) return title.trim();
-  const type = m[2]!.toLowerCase();
-  return `${m[1]}${type === "sorcery" ? "sorceries" : `${type}s`}`;
-}
+// Spec 0221 -- written once, in marks.tsx (the sigil note's title reads it too).
+export { abilityWords };
 
 const same = (a: string, b: string) => a.toLowerCase().trim() === b.toLowerCase().trim();
 

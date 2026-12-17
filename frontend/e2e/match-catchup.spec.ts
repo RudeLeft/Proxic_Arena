@@ -57,13 +57,17 @@ function watchThePage() {
     if (sign && (!open || open.off !== null))
       seen.signs.push({ on: Date.now(), off: null, text: sign.textContent ?? "" });
     if (!sign && open && open.off === null) open.off = Date.now();
-    const w = document.querySelector(".gs-missed");
+    // Spec 0221 (Decision 95 S7) -- the missed moves are in the play log, under its
+    // "While you were away" mark (no window any more).
+    const w = document.querySelector(".gs-log-away");
     if (w && !w.hasAttribute("data-seen")) {
       w.setAttribute("data-seen", "1");
       seen.windows.push({
         at: Date.now(),
-        said: w.querySelector(".gs-reveal-said")?.textContent ?? "",
-        rows: [...w.querySelectorAll(".gs-missed-row")].map((r) => r.textContent ?? ""),
+        said: w.querySelector(".gs-log-away-said")?.textContent ?? "",
+        rows: [...document.querySelectorAll(".gs-log-ent")]
+          .filter((e) => (w.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
+          .map((r) => r.textContent ?? ""),
       });
     }
     if (document.body.textContent?.includes("Reconnecting to the game") && !seen.notices.length)
@@ -276,7 +280,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
     await expect
       .poll(async () => (await seenOn(guest)).windows.length, {
         timeout: 20_000,
-        message: "past the limit: the While you were away window",
+        message: "past the limit: the play log's While you were away mark",
       })
       .toBeGreaterThan(0);
     const w = (await seenOn(guest)).windows[0]!;
@@ -284,14 +288,12 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
       `[catch-up] long stall: back on ${link().url.split("?")[1]}; window: "${w.said}", ${w.rows.length} rows: ` +
         w.rows.slice(0, 4).join(" / "),
     );
-    expect(w.said).toBe(
-      `You missed ${w.rows.length} ${w.rows.length === 1 ? "move" : "moves"}. Your table is up to date.`,
-    );
+    expect(w.said).toMatch(/^You missed \S+ moves?\. The battlefield is up to date\.$/);
     expect(w.rows.length).toBeGreaterThan(0);
-    w.rows.forEach((row, i) => expect.soft(row.startsWith(String(i + 1))).toBe(true));
+    // Spec 0221 -- the log is opened AT the mark: it is in view, not above the top.
+    await expect(guest.locator(".gs-log-away")).toBeInViewport();
     expect.soft(link().url).toContain("resume=");
     await guest.screenshot({ path: test.info().outputPath("away-window.png") });
-    await guest.locator(".gs-missed .gs-reveal-close").click();
     await exact("after the jump", guest, links, link().url);
 
     // 4. A refresh: a fresh page, never a window.

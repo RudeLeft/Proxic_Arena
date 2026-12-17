@@ -58,7 +58,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
     // Pat answers the opening questions put to him until RudeLeft is asked
     // one of his own; RudeLeft answers none.
     const pregame =
-      /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/;
+      /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/;
     const asked = (page: Page) => matchPanel(page).getByRole("heading", { name: pregame });
     const until = Date.now() + 120_000;
     while ((await asked(host).count()) === 0) {

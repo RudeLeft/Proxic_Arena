@@ -85,8 +85,8 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep or mulligan/.test(heading)) pick = find(/Keep/);
-      else if (/Play first|go first|Play or draw/i.test(heading)) pick = 0;
+      if (/Keep this hand/.test(heading)) pick = find(/Keep/);
+      else if (/Play first|go first|Play first or draw first/i.test(heading)) pick = 0;
       else if (/Put a card back/.test(heading)) pick = find(/^Mountain/);
       else {
         pick = find(/Play land/);

@@ -558,7 +558,7 @@ describe('item 5 · "this turn" counts on both plates, the list in words on poin
     const list = c.querySelector<HTMLElement>(".gs-thisturn-list")!;
     expect(list.textContent).toContain("Spells cast3");
     expect(list.textContent).toContain("Life gained+3");
-    expect(list.textContent).toContain("A permanent of yours left the tableYes");
+    expect(list.textContent).toContain("A permanent of yours left the battlefieldYes");
     expect(list.textContent).not.toMatch(/mana/i);
     fireEvent.mouseLeave(mine);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();

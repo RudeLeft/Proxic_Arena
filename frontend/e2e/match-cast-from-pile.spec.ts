@@ -184,13 +184,13 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       const labels = await options.allTextContents();
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
       let pick = -1;
-      if (/Keep or mulligan/.test(asked)) {
+      if (/Keep this hand/.test(asked)) {
         const hand = await matchPanel(live).locator('[data-zone="viewer:hand"]').allTextContents();
         const keep =
           live !== host || mulligans >= 2 || hand.some((name) => name.includes("Think Twice"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Play or draw/.test(asked)) {
+      } else if (/Play first or draw first/.test(asked)) {
         pick = 0;
       } else if (/Put a card back/.test(asked)) {
         pick = find(/^Island/);

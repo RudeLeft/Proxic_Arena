@@ -8,12 +8,12 @@ import { Bubble, Tray, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
 import { PickGem } from "./PickGem";
-import { BigCard, NO_LABEL, Picture, cardOf, targetName } from "./windowParts";
-import { targetWords } from "../matchText";
+import { BigCard, Picture, cardOf, targetName } from "./windowParts";
+import { labelOf } from "./noLabel";
+import { splitQuestion, targetWords } from "../matchText";
 import { allWord, capitalNumber, timesWord } from "../words";
 import {
   abilityWords,
-  confirmTitle,
   copiesOnStack,
   orderGroups,
   orderOf,
@@ -93,22 +93,25 @@ export function ConfirmWindow({
   const many = copies > 1 && !each;
   const top = name ? board.stack.find((s) => s.kind === "trigger" && s.name === name) : undefined;
   const source = name ? sourceOf(board, name) : null;
-  // Spec 0172 -- a trigger's title is its action ("Deal 1 damage?"); the
-  // game's own question otherwise (Amendment 20: "Exile Grizzly Bears?").
+  // Spec 0172 -- a trigger's title is its action ("Deal 1 damage?"). Spec
+  // 0221 (Decision 95 S7): otherwise the worker's question for its kind,
+  // sent as the prompt ("Draw two cards?", "Use this triggered ability?"),
+  // never built here from a button's words.
   const effect = decision.kind === "confirmTrigger" ? (decision.about?.effect ?? null) : null;
-  const yesLabel = pair.yes.label ?? "";
-  const title =
-    triggerTitle(effect, name) ??
-    (/^Yes[,:]\s/.test(yesLabel)
-      ? confirmTitle(yesLabel)
-      : (decision.prompt ?? confirmTitle(yesLabel)));
+  const asked = splitQuestion(decision.prompt);
+  const title = triggerTitle(effect, name) ?? asked?.title ?? decision.prompt ?? "Yes or no?";
+  // The rest of the question, under it ("Bob's bid is 5 life."); never the title again.
+  const rest = asked && title === asked.title ? asked.rest : null;
   // Spec 0176 (Decision 53, rule 603.5) -- a "may" trigger's one "no", asked
   // as it resolves, named for the effect: "Deal 1 damage" / "Don't deal 1
   // damage" (its words from the game, as its title is).
   const may = effect ? targetWords(effect, name) : null;
   const named = may?.title && may.decline ? may.title : null;
-  const yesWord = named ?? "Yes";
-  const noWord = named ? `Don't ${named.charAt(0).toLowerCase()}${named.slice(1)}` : "No";
+  // Spec 0221 -- otherwise the worker's own words for what each does ("Draw two cards" / "Don't draw").
+  const yesWord = named ?? (pair.yes.label || "Yes");
+  const noWord = named
+    ? `Don't ${named.charAt(0).toLowerCase()}${named.slice(1)}`
+    : pair.no.label || "No";
   // Spec 0176 (Decision 41) -- the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
     <button
@@ -230,10 +233,11 @@ export function ConfirmWindow({
               <ManaText text={decision.about.effect} />
             </p>
           )
-        : // Spec 0172 -- a trigger keeps its sentence (it has no big card).
-          (effect ?? decision.prompt) && (
+        : // Spec 0172 -- a trigger keeps its sentence (it has no big card). Spec
+          // 0221: the prompt is the title now, never said twice.
+          (effect ?? rest) && (
             <p className="gs-win-prompt">
-              <ManaText text={effect ?? decision.prompt ?? ""} />
+              <ManaText text={effect ?? rest ?? ""} />
             </p>
           )}
     </Bubble>
@@ -360,7 +364,7 @@ export function CopyTargetWindow({
                     ? o.label
                       ? `${o.label} (you)`
                       : "You"
-                    : (o.label ?? NO_LABEL)
+                    : labelOf(o, decision.kind)
                 }
               />
             </button>

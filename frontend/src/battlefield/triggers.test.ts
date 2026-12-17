@@ -5,7 +5,6 @@ import {
   abilityWords,
   afterAuto,
   autoAnswer,
-  confirmTitle,
   copiesOnStack,
   endsCopies,
   isCopyTarget,
@@ -168,9 +167,14 @@ describe("yes/no questions in plain words (W-04)", () => {
     expect(yesNo(target(1))).toBeNull();
   });
 
-  it("makes the question a title", () => {
-    // Spec 0172 -- the older worker's "Yes — ..." branch is gone; the worker writes "Yes, ..." / "Yes: ...".
-    expect(confirmTitle("Yes, pay {2} for Rhystic Study")).toBe("Pay {2} for Rhystic Study?");
+  it("finds them by role, whatever they say (spec 0221: the worker's own words)", () => {
+    const words = confirm();
+    words.options = [
+      { actionId: "confirm:no", label: "Don't draw", role: "no" } as DecisionOption,
+      { actionId: "confirm:yes", label: "Draw two cards", role: "yes" } as DecisionOption,
+    ];
+    expect(yesNo(words)?.yes.label).toBe("Draw two cards");
+    expect(yesNo(words)?.no.label).toBe("Don't draw");
   });
 });
 
@@ -281,18 +285,6 @@ describe("calmer trigger storms (spec 0043)", () => {
     expect(sameTrigger(a, entry({ id: "stack:3", controller: 2 }))).toBe(false);
     expect(sameTrigger(a, entry({ id: "stack:4", targets: [{ player: 2 }] }))).toBe(false);
     expect(sameTrigger(a, entry({ id: "stack:5", kind: "spell" }))).toBe(false);
-  });
-});
-
-// Phase 9 Amendment 13 (item 11) -- the yes answer without a dash.
-describe("the yes answer, as the worker now writes it", () => {
-  it("reads a verb question and a named one back as a title", () => {
-    expect(confirmTitle("Yes, pay {2} for Rhystic Study")).toBe("Pay {2} for Rhystic Study?");
-    // Spec 0172 -- an optional trigger's title is its action now (TriggerWindows' triggerTitle).
-    expect(confirmTitle("Yes, use Boggart Shenanigans's triggered ability")).toBe(
-      "Use Boggart Shenanigans's triggered ability?",
-    );
-    expect(confirmTitle("Yes: Mages' Contest: top the bid?")).toBe("Mages' Contest: top the bid?");
   });
 });
 

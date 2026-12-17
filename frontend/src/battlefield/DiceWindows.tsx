@@ -20,15 +20,8 @@ import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble } from "./GameWindow";
 import { ManaText } from "./ManaCost";
-import {
-  BigCard,
-  NO_LABEL,
-  PassButton,
-  Picture,
-  beingCast,
-  sourceOf,
-  type Common,
-} from "./QuestionWindows";
+import { labelOf } from "./noLabel";
+import { BigCard, PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
 
 export const DICE_KINDS = new Set([
   "chooseDiceToReroll",
@@ -38,16 +31,20 @@ export const DICE_KINDS = new Set([
   "chooseRollToIgnore",
 ]);
 
-/** Forge's BinaryChoiceType, as a window title. Only a coin call says "Call it". */
+/**
+ * Forge's BinaryChoiceType, as a window title. Spec 0221 (Decision 95 S6):
+ * the question the two buttons answer, naming what is called ("Heads or
+ * tails?" for Stitch in Time's coin, "Odd or even?").
+ */
 const BINARY_TITLES: Record<string, string> = {
-  HeadsOrTails: "Call it",
-  TapOrUntap: "Tap or untap",
-  PlayOrDraw: "Play or draw",
-  OddsOrEvens: "Odd or even",
+  HeadsOrTails: "Heads or tails?",
+  TapOrUntap: "Tap or untap?",
+  PlayOrDraw: "Play first or draw first?",
+  OddsOrEvens: "Odd or even?",
   UntapOrLeaveTapped: "Untap it?",
-  LeftOrRight: "Left or right",
-  AddOrRemove: "Add or remove",
-  IncreaseOrDecrease: "Raise or lower the roll",
+  LeftOrRight: "Left or right?",
+  AddOrRemove: "Add or remove?",
+  IncreaseOrDecrease: "Raise or lower the roll?",
 };
 
 /** W-17 -- a two-way choice's title; null when the game didn't say which kind. */
@@ -160,7 +157,7 @@ export function DiceWindow(props: Common) {
               `Power${dice.power != null ? ` (${dice.power})` : ""}`
             : /toughness/i.test(o.label ?? "")
               ? `Toughness${dice.toughness != null ? ` (${dice.toughness})` : ""}`
-              : (o.label ?? NO_LABEL);
+              : labelOf(o, decision.kind);
           return (
             <button
               key={o.actionId}

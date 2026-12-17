@@ -168,7 +168,9 @@ for line in proc.stdout:
         found["seen_when_asked"].append(looked)
         reveal = looked == "Opt"
         found["answered"].append((looked, reveal))
-        pick = next((o for o, label in zip(options, labels) if label.startswith("Yes" if reveal else "No")), None)
+        # Spec 0221 -- the yes and the no by their roles, whatever their words.
+        want = "yes" if reveal else "no"
+        pick = next((o for o in options if o.get("role") == want), None)
     elif dkind in ("applyManaToCost", "mulliganKeepHand", "chooseStartingPlayer",
                    "chooseCardsToDiscardToMaximumHandSize"):
         pick = options[0] if options else None

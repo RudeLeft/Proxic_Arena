@@ -43,7 +43,7 @@ import graveyardArt from "../assets/zones/graveyard.webp";
 import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../avatars";
-import { GameChat } from "./GameChat";
+import { GameChat, type AwayMark } from "./GameChat";
 import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
 import { PICTURE_M, inRail, type PictureSize } from "../pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
@@ -111,6 +111,7 @@ import {
   type PayMark,
 } from "./payPicks";
 import { GemTone, PickGem } from "./PickGem";
+import { labelOf } from "./noLabel";
 import { DealWindow } from "./DealWindow";
 import {
   dealClick,
@@ -187,7 +188,6 @@ import {
   ListTray,
   LookingWindow,
   NameWindow,
-  NO_LABEL,
   NUMBER_KINDS,
   NumberWindow,
   TableQuestionWindow,
@@ -237,7 +237,6 @@ import {
 import { lifeLanded, useLifeLanded } from "./lifeTicks";
 import { AwayWindow } from "./AwayWindow";
 import { PauseAct, PauseWindow, droppedWord, usePauseLook, type PlateLink } from "./pause";
-import { MissedWindow } from "./MissedWindow";
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./catchUp";
 import {
   CrankWindow,
@@ -507,10 +506,14 @@ export function GameScreen({
   // P11-D6 (spec 0119) -- after a stall, the boards missed are replayed at
   // 3x (or the table goes straight to now past the limit): the board drawn
   // meanwhile. `game.board` stays the newest for everything that answers.
+  // Spec 0221 (Phase 12 Decision 95 S7) -- past the limit, the missed moves
+  // go into the play log: it opens at the first, marked "While you were away".
+  const [awayMark, setAwayMark] = useState<AwayMark | null>(null);
   const catchUp = useCatchUp(game.catchUp, game.playLog, game.board, {
     motionOff,
     settled: (count, jumped) => setGame((previous) => settleCatchUp(previous, count, jumped)),
     live: () => socketRef.current?.caughtUp(),
+    away: (lines) => setAwayMark({ from: lines[0]!.n, count: lines.length }),
   });
   const catching = catchUp.catching;
   const catchingRef = useRef(catching);
@@ -3629,21 +3632,8 @@ export function GameScreen({
                       onDone={() => setReplaying(null)}
                     />
                   )}
-                  {/* P11-D6 (spec 0119) -- past the limit: what you missed, in the report window's place. */}
-                  {catchUp.away && (
-                    <MissedWindow
-                      lines={catchUp.away}
-                      geometry={geometry}
-                      nameOf={(seat) =>
-                        board?.players.find((p) => p.seat === seat)?.name ?? "Your opponent"
-                      }
-                      mySeat={board?.seat ?? 0}
-                      artUrl={artUrl}
-                      onClose={catchUp.closeAway}
-                    />
-                  )}
                   {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
-                  {awayRefusal && !catchUp.away && (
+                  {awayRefusal && (
                     <RevealTray
                       reveal={awayRefusal}
                       geometry={geometry}
@@ -3653,7 +3643,7 @@ export function GameScreen({
                     />
                   )}
                   {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
-                  {reveal && !catching && !catchUp.away && !awayRefusal && (
+                  {reveal && !catching && !awayRefusal && (
                     <RevealTray
                       viewerSeat={board?.seat ?? 0}
                       replay={
@@ -3987,6 +3977,7 @@ export function GameScreen({
             logOnly={watching}
             onInspect={inspectFromLog}
             logAsk={logAsk}
+            away={awayMark}
           />
         )}
       </section>
@@ -6333,7 +6324,7 @@ const ALL_ATTACK = "attackers:all";
 
 /**
  * Phase 9 W-24 (owner 2026-11-02, option B) — the result across the
- * table, said once; Look at the board puts it away and the column's
+ * table, said once; Look at the battlefield (spec 0221) puts it away and the column's
  * button leaves instead. The full sentence is what a screen reader hears.
  * `onAside` null: no table to look at.
  */
@@ -6375,7 +6366,7 @@ function ResultBanner({
         </button>
         {onAside && (
           <button type="button" className="gs-win-btn gs-over-aside" onClick={onAside}>
-            Look at the board
+            Look at the battlefield
           </button>
         )}
       </div>
@@ -6633,7 +6624,7 @@ export function ActionPopup({
                     ref={i === 0 ? first : undefined}
                     type="button"
                     className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
-                    aria-label={`${o.label ? manaTextWords(o.label) : NO_LABEL}${o.payable ? "" : ", not enough mana right now"}`}
+                    aria-label={`${o.label ? manaTextWords(o.label) : labelOf(o, "getAbilityToPlay")}${o.payable ? "" : ", not enough mana right now"}`}
                     disabled={busy}
                     onClick={() => onChoose(o.actionId)}
                   >

@@ -1,0 +1,99 @@
+package net.barnflix.proxic.worker.game;
+
+import forge.game.ability.AbilityUtils;
+import forge.game.ability.ApiType;
+import forge.game.spellability.SpellAbility;
+
+/**
+ * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-03 and F-WIN-04; Gate 5
+ * proposal 3d rules 1-4) -- a yes-or-no question in our words, one sentence
+ * for each kind of question, made from facts the game holds (the question's
+ * kind, the ability's ApiType and its parameters), never by rewriting the
+ * engine's English: the title is the question ("Draw two cards?"), and the
+ * two buttons say what happens ("Draw two cards" / "Don't draw").
+ *
+ * The page tells the yes from the no by the role the worker gives each
+ * option ("yes", "no"; GameHost#roleOf), never by its words (spec 0172), so
+ * the buttons may say anything.
+ *
+ * A question with no pattern here keeps the engine's own sentence, only
+ * cleaned (PlainWords#forgeWords, no ids or engine name), as its title with
+ * "Yes" and "No", and is recorded in the worker's log
+ * (MatchController#engineWords) so it can join this list.
+ */
+final class YesNoWords {
+
+    private YesNoWords() {
+    }
+
+    /** A yes-or-no question: its title, its yes button and its no button. */
+    record Words(String title, String yes, String no) {
+    }
+
+    /** Use this optional trigger? (MatchController#confirmTrigger.) The card is in the window's WHO line. */
+    static final Words TRIGGER = new Words("Use this triggered ability?", "Use it", "Don't use it");
+
+    /** A payment's question ("Pay {2} for Rhystic Study?"): Pay, or Don't pay. */
+    static Words payment(String title) {
+        return new Words(title, "Pay", "Don't pay");
+    }
+
+    /** The engine's own question, cleaned: "Yes" and "No" (the fallback, recorded by the caller). */
+    static Words plain(String title) {
+        return new Words(title, "Yes", "No");
+    }
+
+    /**
+     * Forge's confirmAction ([sa]'s "you may"), in our words by the
+     * ability's kind, or null when there is no pattern for it. Only the
+     * plain confirmation each of these effects asks ([mode] null: the effect's
+     * one "do you want to"); any other mode keeps the engine's sentence.
+     */
+    static Words forAction(SpellAbility sa, forge.game.player.PlayerActionConfirmMode mode) {
+        if (sa == null || mode != null || sa.getApi() == null) {
+            return null;
+        }
+        int n = amount(sa);
+        return n > 0 ? forApi(sa.getApi(), n) : null;
+    }
+
+    /** The pattern for one kind of ability, [n] its count (cards drawn, the scry's number); null for none. */
+    static Words forApi(ApiType api, int n) {
+        return switch (api) {
+            case Draw -> {
+                String cards = n == 1 ? "a card" : PlainWords.count(n, "card");
+                yield new Words("Draw " + cards + "?", "Draw " + cards, "Don't draw");
+            }
+            case Scry -> new Words("Scry " + n + "?", "Scry " + n, "Don't scry");
+            case Surveil -> new Words("Surveil " + n + "?", "Surveil " + n, "Don't surveil");
+            case Investigate -> new Words("Investigate?", "Investigate", "Don't investigate");
+            case RevealHand -> new Words("Reveal your hand?", "Reveal it", "Don't reveal it");
+            case EndTurn -> new Words("End the turn?", "End the turn", "Don't end it");
+            case EndCombatPhase -> new Words("End combat?", "End combat", "Don't end it");
+            case Mana -> new Words("Add the mana?", "Add it", "Don't add it");
+            case Repeat -> new Words("Do it again?", "Do it again", "Don't do it again");
+            default -> null;
+        };
+    }
+
+    /**
+     * The count the ability says, as its own effect reads it: cards drawn
+     * (NumCards), the scry's number (ScryNum), the surveil's (Amount); 1
+     * when it names none. An "up to" draw has no one count: 0, no pattern.
+     */
+    static int amount(SpellAbility sa) {
+        String param = switch (sa.getApi()) {
+            case Draw -> sa.hasParam("Upto") ? null : "NumCards";
+            case Scry -> "ScryNum";
+            case Surveil -> "Amount";
+            default -> "";
+        };
+        if (param == null) {
+            return 0;
+        }
+        if (param.isEmpty() || !sa.hasParam(param)) {
+            return 1;
+        }
+        return AbilityUtils.calculateAmount(sa.getHostCard(), sa.getParam(param), sa);
+    }
+}

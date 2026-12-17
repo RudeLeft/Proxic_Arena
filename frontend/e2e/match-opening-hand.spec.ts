@@ -107,7 +107,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
               await buttons.first().click(SOON);
             } else if (
               page === host &&
-              /Your opening hand/.test(title) &&
+              /Keep this hand/.test(title) &&
               !mulliganed &&
               !/begin the game with/.test(line)
             ) {

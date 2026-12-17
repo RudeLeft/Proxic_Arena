@@ -1236,6 +1236,10 @@ final class PlayLog {
         int owner = toSeat != null && toSeat > 0 ? toSeat : fromSeat == null ? 0 : fromSeat;
         boolean sacrificed = "battlefield".equals(from) && sacrificing.remove(id);
         boolean destroyed = destroying.moved(from);
+        // Spec 0221 (Phase 12 Decision 95 S7, F-WIN-25; proposal 3a rule 6) --
+        // active voice with the actor when the game knows who did it: the
+        // player whose spell or ability is resolving. Passive only with none.
+        Integer actor = actor();
         switch (route) {
             case "library-hand" -> {
                 // A draw or a search: Forge counts the draw just after the move.
@@ -1254,29 +1258,45 @@ final class PlayLog {
                 if (sacrificed) {
                     fact.key = "sacrifice:" + controller;
                     fact.phrase = (s, items) -> lead(player(controller), " sacrificed ", items);
+                } else if (destroyed && !creature && actor != null) {
+                    // Spec 0221 -- "Alice destroyed Pacifism".
+                    fact.key = "destroy:" + actor;
+                    fact.phrase = (s, items) -> lead(player(actor), " destroyed ", items);
                 } else if (said != null) {
                     // Spec 0113 (W1-174) -- "A and B were destroyed".
                     String many = " was destroyed".equals(said) ? " were destroyed" : said;
                     fact.phrase = (s, items) -> tail(items, said, many);
                 } else {
-                    fact.phrase = (s, items) -> tail(items, " was put into ", " were put into ", owner, "'s graveyard");
+                    // Spec 0221 (Canvas 40 section 7) -- "Shock went to Bob's graveyard."
+                    fact.phrase = (s, items) -> tail(items, " went to ", " went to ", owner, "'s graveyard");
                 }
             }
             case "battlefield-exile" -> {
                 setKind(fact, "death");
-                fact.key = "exile:battlefield";
-                fact.phrase = (s, items) -> tail(items, " was exiled", " were exiled");
+                if (actor != null) {
+                    // Spec 0221 -- "Alice exiled Grizzly Bears".
+                    fact.key = "exile:battlefield:" + actor;
+                    fact.phrase = (s, items) -> lead(player(actor), " exiled ", items);
+                } else {
+                    fact.key = "exile:battlefield";
+                    fact.phrase = (s, items) -> tail(items, " was exiled", " were exiled");
+                }
             }
             case "battlefield-hand" -> fact.phrase = (s, items) -> tail(items, " returned to ", " returned to ",
                     owner, "'s hand");
-            case "battlefield-library" -> fact.phrase = (s, items) -> tail(items, " was put into ", " were put into ",
+            case "battlefield-library" -> fact.phrase = (s, items) -> tail(items, " went to ", " went to ",
                     owner, "'s library");
             case "stack-graveyard", "stack-exile" -> {
                 if (!countered(id)) {
                     return; // resolved, or cast from somewhere: the cast line said it
                 }
                 setKind(fact, "death");
-                fact.phrase = "stack-graveyard".equals(route)
+                // Spec 0221 -- countered by the spell or ability resolving: its player did it.
+                fact.phrase = actor != null
+                        ? ("stack-graveyard".equals(route)
+                                ? (s, items) -> lead(player(actor), " countered ", items)
+                                : (s, items) -> lead(player(actor), " countered and exiled ", items))
+                        : "stack-graveyard".equals(route)
                         ? (s, items) -> tail(items, " was countered", " were countered")
                         : (s, items) -> tail(items, " was countered and exiled", " were countered and exiled");
             }
@@ -1284,7 +1304,7 @@ final class PlayLog {
             // losing his flip; Remand; Memory Lapse): said where it went.
             case "stack-hand" -> fact.phrase = (s, items) -> tail(items, " returned to ", " returned to ",
                     owner, "'s hand");
-            case "stack-library" -> fact.phrase = (s, items) -> tail(items, " was put into ", " were put into ",
+            case "stack-library" -> fact.phrase = (s, items) -> tail(items, " went to ", " went to ",
                     owner, "'s library");
             case "hand-graveyard" -> {
                 Player who = card == null ? null : card.getOwner();
@@ -1336,26 +1356,34 @@ final class PlayLog {
                 fact.phrase = (s, items) -> tail(items, " went from ", " went from ", owner,
                         "'s library to their graveyard");
             }
-            case "library-battlefield" -> fact.phrase = (s, items) -> tail(items,
-                    " was put onto the battlefield from ", " were put onto the battlefield from ", owner, "'s library");
+            case "library-battlefield" -> fact.phrase = actor != null
+                    // Spec 0221 -- "Alice put Forest onto the battlefield from their library".
+                    ? (s, items) -> leadFrom(actor, " put ", items, " onto the battlefield from ", owner, "'s library")
+                    : (s, items) -> tail(items,
+                            " was put onto the battlefield from ", " were put onto the battlefield from ", owner,
+                            "'s library");
             case "library-exile" -> {
-                fact.key = "libex:" + owner;
-                fact.phrase = (s, items) -> tail(items, " was exiled from ", " were exiled from ", owner, "'s library");
+                fact.key = "libex:" + owner + (actor == null ? "" : ":" + actor);
+                fact.phrase = actor != null
+                        ? (s, items) -> leadFrom(actor, " exiled ", items, " from ", owner, "'s library")
+                        : (s, items) -> tail(items, " was exiled from ", " were exiled from ", owner, "'s library");
             }
             case "graveyard-hand" -> fact.phrase = (s, items) -> tail(items, " returned to ", " returned to ",
                     owner, "'s hand from their graveyard");
             case "graveyard-battlefield" -> fact.phrase = (s, items) -> tail(items,
                     " returned to the battlefield", " returned to the battlefield");
             case "graveyard-exile" -> {
-                fact.key = "gyex:" + owner;
-                fact.phrase = (s, items) -> tail(items, " was exiled from ", " were exiled from ", owner,
-                        "'s graveyard");
+                fact.key = "gyex:" + owner + (actor == null ? "" : ":" + actor);
+                fact.phrase = actor != null
+                        ? (s, items) -> leadFrom(actor, " exiled ", items, " from ", owner, "'s graveyard")
+                        : (s, items) -> tail(items, " was exiled from ", " were exiled from ", owner,
+                                "'s graveyard");
             }
-            case "graveyard-library" -> fact.phrase = (s, items) -> tail(items, " was put into ", " were put into ",
+            case "graveyard-library" -> fact.phrase = (s, items) -> tail(items, " went to ", " went to ",
                     owner, "'s library");
             case "exile-battlefield" -> fact.phrase = (s, items) -> tail(items,
                     " returned to the battlefield from exile", " returned to the battlefield from exile");
-            case "exile-hand" -> fact.phrase = (s, items) -> tail(items, " was put into ", " were put into ",
+            case "exile-hand" -> fact.phrase = (s, items) -> tail(items, " went to ", " went to ",
                     owner, "'s hand from exile");
             case "nowhere-battlefield" -> {
                 if (!(card != null ? card.isToken() : view.isToken())) {
@@ -1411,6 +1439,40 @@ final class PlayLog {
         return by != null && by.getId() != id;
     }
 
+    /**
+     * Spec 0221 (Phase 12 Decision 95 S7, F-WIN-25) -- who moved a card: the
+     * player whose spell or ability is resolving (its activating player), or
+     * null when nothing is resolving (a cost, a rule of the game): then the
+     * line stays passive. Only a player, never the hidden card that did it.
+     */
+    private Integer actor() {
+        forge.game.zone.MagicStack stack = game.getStack();
+        if (!stack.isResolving() || stack.isEmpty()) {
+            return null;
+        }
+        forge.game.spellability.SpellAbility top = stack.peekAbility();
+        Player who = top == null ? null : top.getActivatingPlayer();
+        int seat = who == null ? 0 : seat(who);
+        return seat > 0 ? seat : null;
+    }
+
+    /**
+     * "Alice exiled A and B from Bob's graveyard": [by] did [verb] to the
+     * cards, from [owner]'s [zone] ("'s graveyard"); from their own: "Alice
+     * exiled A from their graveyard", as the hand's lines say it.
+     */
+    static JsonArray leadFrom(int by, String verb, List<JsonElement> items, String from, int owner,
+                              String zone) {
+        JsonArray out = lead(player(by), verb, items, from);
+        if (by == owner) {
+            text(out, "their" + zone.substring(2));
+        } else {
+            out.add(player(owner));
+            text(out, zone);
+        }
+        return out;
+    }
+
     /** Spec 0104 -- who chose a card out of another's hand, and with what card. */
     record Chooser(int seat, String source) {}
 
@@ -1459,7 +1521,7 @@ final class PlayLog {
         return out;
     }
 
-    /** "A died", "A and B were exiled"; with a player: "A was put into Bob's graveyard". */
+    /** "A died", "A and B were exiled"; with a player: "A went to Bob's graveyard". */
     private static JsonArray tail(List<JsonElement> items, String one, String many) {
         JsonArray out = new JsonArray();
         list(out, items, "a card", "cards");

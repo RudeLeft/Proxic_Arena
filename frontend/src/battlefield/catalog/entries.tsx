@@ -1384,10 +1384,12 @@ const WINDOWS: EntryDef[] = [
           <ConfirmWindow
             decision={decision({
               kind: "confirmTrigger",
+              // Spec 0221 -- the worker's question and its buttons' words.
+              prompt: "Use this triggered ability?",
               about: { name: "Goblin Arsonist", kind: "trigger" },
               options: [
-                option("yes", { label: "Yes", role: "yes" } as never),
-                option("no", { label: "No", role: "no" } as never),
+                option("yes", { label: "Use it", role: "yes" } as never),
+                option("no", { label: "Don't use it", role: "no" } as never),
               ],
             })}
             board={snapshot({

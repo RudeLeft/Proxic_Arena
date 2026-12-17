@@ -49,7 +49,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
     await startAMatch(host, guest, deckName, { settle: false });
 
     const opening = /Begin with it on the battlefield/;
-    const other = /Keep or mulligan|Play or draw|Put a card back/;
+    const other = /Keep this hand|Play first or draw first|Put a card back/;
     const began: { page: Page; name: string }[] = [];
     let offered = 0;
 

@@ -216,10 +216,11 @@ def confirm(runner, game, frame, step):
     if frame.get("kind") != step["kind"]:
         return _not_mine()
     want = step["label"].lower()
-    # Forge's yes reads "Yes: <the question>" or "Yes, use ...": the label's first word counts.
+    # The label's words, or (spec 0221: the buttons say what happens) "yes"/"no" as the option's role.
     pick = next((o["actionId"] for o in frame.get("options", [])
                  if (o.get("label") or "").lower() == want
-                 or (o.get("label") or "").lower().startswith((want + ":", want + ","))), None)
+                 or (o.get("label") or "").lower().startswith((want + ":", want + ","))
+                 or o.get("role") == want), None)
     if pick is None:
         return _not_mine()
     runner.done(step)

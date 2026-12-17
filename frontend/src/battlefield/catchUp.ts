@@ -19,9 +19,10 @@
 //    estimated or running over CATCH_UP_LIMIT_MS), with motion turned down,
 //    or for a page sent today's whole board on its return: no replay -- the
 //    table goes straight to now in one glide (carry.ts carries the skipped
-//    boards' moments, A1's moves included), then the "While you were away"
-//    window lists the play log's own lines since the table stopped (Q4 A;
-//    owner answers 1 and 2: the play log's lines, one move per line).
+//    boards' moments, A1's moves included), then the play log opens at the
+//    first line since the table stopped, marked "While you were away" (spec
+//    0221, Phase 12 Decision 95 S7: the missed moves into the play log, no
+//    window; it was spec 0119's window, Q4 A).
 //  - The question for this player is set aside until the table is live
 //    (GameScreen), and any countdown starts when it is shown.
 //
@@ -122,9 +123,6 @@ export interface CatchUpView {
   progress: number;
   /** A click: straight to now (no window). */
   skip: () => void;
-  /** The away window's lines after a jump past the limit, or null. */
-  away: PlayLogLine[] | null;
-  closeAway: () => void;
 }
 
 /**
@@ -141,12 +139,17 @@ export function useCatchUp(
     motionOff: () => boolean;
     settled: (count: number, jumped: boolean) => void;
     live: () => void;
+    /**
+     * Spec 0221 (Decision 95 S7) -- after a jump past the limit: the play
+     * log's lines missed (oldest first, never empty), for the play log to
+     * open at.
+     */
+    away?: (lines: PlayLogLine[]) => void;
     now?: () => number;
   },
 ): CatchUpView {
   const now = options.now ?? Date.now;
   const [step, setStep] = useState(0);
-  const [away, setAway] = useState<PlayLogLine[] | null>(null);
   const started = useRef<number | null>(null);
   const opts = useRef(options);
   opts.current = options;
@@ -161,7 +164,7 @@ export function useCatchUp(
       setStep(0);
       if (jumped && board) {
         const lines = awayLines(log ?? [], catchUp.logFrom, board.stateRevision);
-        if (lines.length > 0) setAway(lines);
+        if (lines.length > 0) opts.current.away?.(lines);
       }
       opts.current.settled(boards.length, jumped);
       opts.current.live();
@@ -214,8 +217,6 @@ export function useCatchUp(
     catching,
     progress: catching && total > 0 ? Math.min(1, step / total) : 0,
     skip,
-    away,
-    closeAway: useCallback(() => setAway(null), []),
   };
 }
 

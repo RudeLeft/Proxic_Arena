@@ -127,12 +127,12 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await expect(
       host.locator(".gs-over").getByRole("heading", { name: `${secondUser} won` }),
     ).toBeVisible();
-    await banner.getByRole("button", { name: "Look at the board" }).click();
+    await banner.getByRole("button", { name: "Look at the battlefield" }).click();
     await expect(banner).toHaveCount(0);
     await guest.screenshot({ path: "test-results/seen/game-over-aside.png" });
     await guest.getByRole("button", { name: "Show the result" }).click();
     await expect(banner).toBeVisible();
-    await banner.getByRole("button", { name: "Look at the board" }).click();
+    await banner.getByRole("button", { name: "Look at the battlefield" }).click();
     await guest.getByRole("button", { name: /^Back to the room/ }).click();
     await expect(guest).toHaveURL(/\/play$/);
 

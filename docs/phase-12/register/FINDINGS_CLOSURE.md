@@ -23,15 +23,15 @@ reading today's code (named by file and symbol).
 - **Clean**: the finding was a check that found nothing wrong.
 
 **Counts (94).** Updated 2026-12-17 by specs 0222 and 0220 (built, not yet released); spec 0220:
-F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95).
+F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95). Spec 0221: ten F-WIN findings fixed (below).
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
 |---|---|---|---|---|---|---|
-| Fixed | 21 | 13 | 13 | 8 | 14 | **69** |
-| Partly fixed | 0 | 0 | 2 | 0 | 5 | **7** |
+| Fixed | 21 | 13 | 13 | 8 | 24 | **79** |
+| Partly fixed | 0 | 0 | 2 | 0 | 0 | **2** |
 | Kept | 3 | 2 | 0 | 1 | 2 | **8** |
-| Deferred | 0 | 0 | 0 | 0 | 3 | **3** |
-| Open | 0 | 0 | 2 | 2 | 2 | **6** |
+| Deferred | 0 | 0 | 0 | 0 | 0 | **0** |
+| Open | 0 | 0 | 2 | 2 | 0 | **4** |
 | Clean | 0 | 0 | 0 | 0 | 1 | **1** |
 | Total | 24 | 15 | 17 | 11 | 27 | **94** |
 
@@ -135,42 +135,43 @@ and 10 open.
 |---|---|---|
 | F-WIN-01 | Things that ask or tell used at least nine frames | **Fixed** by spec 0171 (one window family, Decision 24) |
 | F-WIN-02 | The "no" button had at least twelve words | **Fixed** by spec 0172 (Pass / Cancel {card} / Don't {action} / Done / No, Decision 29) and specs 0175-0176 (one decline, Cancel only where legal, Decision 37) |
-| F-WIN-03 | Engine text still reached the player | **Deferred**: spec 0172 built the safe fallbacks (proposal 3d rules 2, 4, 5: every fallback logged) and spec 0205 removed CARDNAME and NICKNAME; the full engine-text mapping (3d rules 1 and 3) is "a later spec" (Standard 3, spec 0172) |
-| F-WIN-04 | The page decided yes/no and built titles by reading English | **Deferred**: yes and no now come from the worker as roles (spec 0172, F-0172-F); building titles and target sentences from card text is the same later engine-text spec |
+| F-WIN-03 | Engine text still reached the player | **Fixed** by spec 0221 (Decision 95 S7 A, 2026-12-17; was Deferred): a yes-or-no is asked in our sentence for its kind (`YesNoWords.java`: a draw, scry, surveil, investigate, hand reveal, turn or combat end, mana, repeat, an optional trigger, a payment, a bid), the attack refusal and the play log in our words; a question with no pattern keeps the engine's sentence cleaned, with plain Yes and No, and is logged (proposal 3d rules 2, 4, 5) so it can join the list |
+| F-WIN-04 | The page decided yes/no and built titles by reading English | **Fixed** by spec 0221 (Decision 95 S7 A; was Deferred): yes and no by role (spec 0172) and now the title too comes from the worker, as the question's prompt; `confirmTitle`, which rebuilt a title from the yes button's words, is gone. Kept as approved: an optional trigger's title and buttons named from its effect (spec 0172, spec 0176 Decision 53) |
 | F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Fixed** by spec 0222 (built on main, not released): `QuestionBar` removed; a looking question is a tray (`LookingWindow`), naming without a layout the naming window, a refused answer a window; a quiet move has no window |
-| F-WIN-06 | Many question kinds had no window of their own; titles like "Choose from these", "Confirm" | **Open.** Those titles are still in `matchText.tsx` `headingFor`; no spec gave the kinds their own windows |
+| F-WIN-06 | Many question kinds had no window of their own; titles like "Choose from these", "Confirm" | **Fixed** by spec 0221 (Decision 95 S6 and S7): those kinds take the game's own question as the title (`matchText.tsx` `askedTitle`; the few-cards tray, the list and the yes-or-no windows), said once; the bare labels stay only for a question that comes with no words |
 | F-WIN-07 | Hints talked about the screen or filled space | **Fixed** by spec 0172 (proposal 3c rows 10-12; "the line above" retired by `ci/check-words.mjs`) |
 | F-WIN-08 | Five verbs for selecting | **Fixed** by spec 0172 ("Choose"; pick / select / tick retired by the word check) |
-| F-WIN-09 | Four words for the battlefield | **Partly fixed** by spec 0172 ("battlefield"; "in play" and "on the board" retired). **Open:** Peek's label and tooltip still say "hold to see the table" (`GameWindow.tsx` `PeekButton`) and the missed-moves window "Your table is up to date"; the word check does not retire "table" |
+| F-WIN-09 | Four words for the battlefield | **Fixed**: spec 0172 ("battlefield"; "in play" and "on the board" retired), and spec 0221 (Decision 95 S5): Peek "hold to see the battlefield", "The battlefield is up to date", "left the battlefield", "Look at the battlefield"; `ci/check-words.mjs` now fails on "your table" and "see/left/at the table" |
 | F-WIN-10 | The other player had six names | **Fixed** by spec 0172 (their name or "your opponent"; "Seat " retired) |
 | F-WIN-11 | The source line was not one pattern | **Fixed** by spec 0172 (WHO · CARD) |
 | F-WIN-12 | Close and main buttons used four button families | **Fixed** by spec 0171 (one button set) |
-| F-WIN-13 | Windows that only ask for an acknowledgement (pause OK, missed moves, reports) | **Kept** for reports by Decisions 30 and 33 (every report waits for CLOSE). The pause window's OK and the missed-moves window (proposal W1, W2) are unchanged; moving missed moves to the play log was deferred by spec 0172 (row 21) |
+| F-WIN-13 | Windows that only ask for an acknowledgement (pause OK, missed moves, reports) | **Kept** for reports by Decisions 30 and 33 (every report waits for CLOSE), and the pause window's OK. **Fixed** for missed moves by spec 0221 (Decision 95 S7, proposal W2): no window; the play log opens at the first missed move under "While you were away" |
 | F-WIN-14 | The target window repeated the card's rules text | **Fixed** by spec 0172 (Decision 31) |
 | F-WIN-15 | Word tags on cards (TARGET, ATTACKING, BLOCKING, TAPPED) | **Fixed** by spec 0178 (Decision 51 D8a: state sigils and gold gems; no word across a card) |
-| F-WIN-16 | Small notices tied to card actions | **Partly fixed**: the block refusal in our words (spec 0172 row 15), a wrong click shakes and says why (spec 0176, Decision 40), the "nothing to do" words (spec 0189, Decision 59). **Deferred:** the attack refusal naming the rule and card (row 14, Mogg Flunkies) waits for the engine-text spec |
-| F-WIN-17 | Titles mixed questions, commands and bare nouns | **Open.** Decision 29 set the rule (a command when you must, a question when you may), but `headingFor` still has "Keep or mulligan", "Play or draw", "Top or bottom", "Call it" |
+| F-WIN-16 | Small notices tied to card actions | **Fixed**: the block refusal in our words (spec 0172 row 15), a wrong click shakes and says why (spec 0176, Decision 40), the "nothing to do" words (spec 0189, Decision 59), and the attack refusal naming the card and the rule (spec 0221, Decision 95 S7: "Mogg Flunkies can't attack alone. Choose another attacker with it.") |
+| F-WIN-17 | Titles mixed questions, commands and bare nouns | **Fixed** by spec 0221 (Decision 95 S6 A): "Keep this hand?", "Play first or draw first?", "Heads or tails?", "Top or bottom of your library?", "Scry: top or bottom?", "Divide it between them", "Choose what to blight" and the rest of Canvas 40's table |
 | F-WIN-18 | The page passes priority for the player in two cases | **Kept** by Decision 33 ("Resolves in 5" and "Passing. Nothing to play" kept) |
 | F-WIN-19 | "Your choice is above the board" was not where the window is | **Fixed** by spec 0172 (row 9) and spec 0173 (Decision 41 D7) |
-| F-WIN-20 | Counts sometimes digits, sometimes words | **Partly fixed** by spec 0172 (Decision 33: counts in words, progress in digits, "both"). **Open:** `MissedWindow.tsx` still writes "You missed {n} moves" in digits |
+| F-WIN-20 | Counts sometimes digits, sometimes words | **Fixed**: spec 0172 (Decision 33: counts in words, progress in digits, "both"), and spec 0221: "You missed three moves" in words |
 | F-WIN-21 | The middle dot used three ways | **Fixed** by spec 0172 (only in WHO · CARD; row 19) |
-| F-WIN-22 | Fallback words that say nothing ("somewhere", "This choice", "a card") | **Partly fixed**: the equip case by spec 0169 B5; "somewhere" and "effect's value for" are guarded in the worker (`ActionReports.java`, `MatchController.java`, since spec 0113). **Open:** "This choice" is still the fallback for an option with no label (`QuestionWindows.tsx` `NO_LABEL`, spec 0113 W1-298), typed in four files |
+| F-WIN-22 | Fallback words that say nothing ("somewhere", "This choice", "a card") | **Fixed**: the equip case by spec 0169 B5; "somewhere" and "effect's value for" guarded in the worker (since spec 0113); "This choice" (spec 0221, Decision 95 S5) kept only as the last resort, written once (`noLabel.ts` `labelOf`, used by every window) and logged each time it is shown, so a missing label is found |
 | F-WIN-23 | The same helper written more than once | **Fixed** by spec 0222 (built on main, not released): `targetName`, `Picture`, `BigCard`, `cardOf` and `NO_LABEL` live once in `windowParts.tsx`; the Peek hint once (`PeekHint` in `GameWindow.tsx`) |
-| F-WIN-24 | Combat had two sets of words for one act | **Partly fixed** by spec 0172 (row 13: the act button says "Choose attackers, then what they attack", `GameScreen.tsx` `combatWords`). **Open:** the declare-attackers hint in `matchText.tsx` still reads "Choose attackers one at a time. Pass when you are done attacking." |
-| F-WIN-25 | Passive wording in reports and the play log | **Deferred**: proposal row 18 (the play log in active voice) was not built by spec 0172 and named for the next words spec |
+| F-WIN-24 | Combat had two sets of words for one act | **Fixed**: spec 0172 (row 13, the act button), and spec 0221: the declare-attackers hint is the button's words, "Choose attackers, then what they attack." |
+| F-WIN-25 | Passive wording in reports and the play log | **Fixed** by spec 0221 (Decision 95 S7 A; was Deferred): the play log names who did it when a spell or ability was resolving ("Alice exiled Grizzly Bears", "Alice countered Shock", "Alice destroyed Pacifism"), and a move with no actor says where it went ("Shock went to Bob's graveyard"); the passive stays only where no player did it |
 | F-WIN-26 | The word "Forge" in player text: none found on the game screen | **Clean.** Held since by `ci/check-words.mjs` (spec 0172), which fails on "Forge" |
 | F-WIN-27 | A failed game gave no reason the player could act on | **Fixed** by spec 0172 (Decision 33: "Something went wrong, so this game has no winner. The admins have the details." and the Admin page's failure record) |
 
 ---
 
+*(2026-12-17, spec 0221, Decision 95 S5-S7:)* F-WIN-03, F-WIN-04 and F-WIN-25 (the three Deferred), F-WIN-06, F-WIN-17 (Open), F-WIN-09, F-WIN-16, F-WIN-20, F-WIN-22, F-WIN-24 (Partly fixed) and the missed-moves part of F-WIN-13 are now fixed; the leftover N-1 ("The line above says why", in `matchText.tsx` `hintFor`) is reworded and `ci/check-words.mjs` fails on "the line above". The counts above include them.
+
 ## What this table leaves for the owner
 
-- **Deferred without the owner (3, plus parts of F-WIN-13 and F-WIN-16):** the "later words spec"
-  (engine-text mapping, the play log in active voice, the attack refusal's words, missed moves into
-  the play log) is named only inside spec 0172. It has no number and no ROADMAP row. Either it gets
-  a row, or the owner defers it to a named phase.
-- **Open (6, plus the open parts of the 7 partly fixed):** most are small (the dev-page fault
-  F-SCR-09, word leftovers F-WIN-09, F-WIN-20, F-WIN-24). Spec 0222 (Decision 95 S9 A, built on
+- **Deferred without the owner: none.** The "later words spec" named inside spec 0172 (engine-text
+  mapping, the play log in active voice, the attack refusal's words, missed moves into the play log)
+  was built as spec 0221 (Decision 95 S7 A: now, inside Phase 12).
+- **Open (4, plus the open parts of the 2 partly fixed):** most are small (the dev-page fault
+  F-SCR-09; the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, built on
   main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
   F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
   mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and

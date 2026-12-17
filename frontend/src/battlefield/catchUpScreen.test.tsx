@@ -5,7 +5,8 @@
 // handed the boards as connectMatch hands them (`arrive`): late boards replay
 // in order at 3x from where the table stopped, with "Catching up… / Tap to
 // skip" in the act button; past the limit the table goes straight to now and
-// "While you were away" lists the play log's own lines; a click skips; the
+// the play log opens at its own lines, marked "While you were away" (spec
+// 0221, Decision 95 S7: no window any more); a click skips; the
 // question waits until the table is live; reports open once it is live;
 // motion turned down always jumps; CAUGHT_UP once live. (Harness as
 // fixes0102screen's.)
@@ -178,7 +179,16 @@ const drawnRev = (c: HTMLElement) =>
 const forestAt = new Map<string, number>();
 const onTable = (c: HTMLElement, id: string) => drawnRev(c) >= (forestAt.get(id) ?? Infinity);
 const sign = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-catchup");
-const missed = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-missed");
+/** Spec 0221 -- the play log's "While you were away" mark. */
+const missed = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-log-away");
+/** The play log's lines below the mark, in order. */
+const missedRows = (c: HTMLElement): string[] => {
+  const mark = missed(c);
+  if (!mark) return [];
+  return [...c.querySelectorAll<HTMLElement>(".gs-log-ent")]
+    .filter((e) => (mark.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
+    .map((e) => e.textContent ?? "");
+};
 const forest = (n: number) =>
   card(`card:${100 + n}`, 2, "Forest", { kind: "land", types: "Basic Land — Forest" });
 const played = (n: number) => ({
@@ -311,7 +321,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     expect(onTable(c, "card:102")).toBe(true);
   });
 
-  it("past the limit (21 updates): no replay, straight to now, and the window lists the play log's lines, numbered", () => {
+  it("past the limit (21 updates): no replay, straight to now, and the play log opens at the missed lines, marked (spec 0221)", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     const first = state({});
@@ -327,14 +337,33 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     const w = missed(c)!;
     expect(w).not.toBeNull();
     expect(w.textContent).toContain("While you were away");
-    expect(w.textContent).toContain("You missed 21 moves. Your table is up to date.");
-    const rows = [...w.querySelectorAll(".gs-missed-row")];
+    expect(w.textContent).toContain("You missed 21 moves. The battlefield is up to date.");
+    // The play log is the open tab; the line before the stall stays above the mark.
+    expect(w.closest("[role='log']")).not.toBeNull();
+    expect(c.textContent).toContain("Bob said hello.");
+    const rows = missedRows(c);
     expect(rows).toHaveLength(21);
-    expect(rows[0]!.textContent).toBe("1Bob played Forest 1.");
-    expect(rows[20]!.textContent).toBe("21Bob played Forest 21.");
+    expect(rows[0]).toBe("Bob played Forest 1.");
+    expect(rows[20]).toBe("Bob played Forest 21.");
     expect(socket.caughtUp).toBe(1);
-    fireEvent.click(w.querySelector(".gs-reveal-close")!);
-    expect(missed(c)).toBeNull();
+    // No window to close: nothing in the report window's place.
+    expect(c.querySelector(".gs-reveal.gs-missed")).toBeNull();
+  });
+
+  it("a few missed moves: the count in words (spec 0221, F-WIN-20)", () => {
+    const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
+    const c = view.container;
+    send(state({}));
+    const back = state({ battlefield: [forest(1), forest(2), forest(3)] });
+    back["playLog"] = [
+      line(revision - 2, "played Forest 1."),
+      line(revision - 1, "played Forest 2."),
+      line(revision, "played Forest 3."),
+    ];
+    send(back, { jump: true });
+    expect(missed(c)?.textContent).toContain(
+      "You missed three moves. The battlefield is up to date.",
+    );
   });
 
   it("past 6 s of replay (estimated), even under 20 boards: the jump and the window", () => {
@@ -360,7 +389,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
       send(s, { late: true });
     }
     expect(sign(c)).toBeNull();
-    expect(missed(c)?.querySelectorAll(".gs-missed-row")).toHaveLength(10);
+    expect(missedRows(c)).toHaveLength(10);
   });
 
   it("motion turned down: always the jump, never a replay; no window under the limit", () => {
@@ -385,7 +414,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     send(back, { jump: true });
     expect(sign(c)).toBeNull();
     expect(onTable(c, "card:102")).toBe(true);
-    expect(missed(c)?.querySelectorAll(".gs-missed-row")).toHaveLength(2);
+    expect(missedRows(c)).toHaveLength(2);
   });
 
   it("boards that arrive on time draw as they always did: no sign, no CAUGHT_UP", () => {

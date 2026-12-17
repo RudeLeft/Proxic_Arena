@@ -111,7 +111,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep or mulligan/.test(heading)) {
+      if (/Keep this hand/.test(heading)) {
         // The host keeps only a hand with the Maniac in it.
         const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
         // At most two mulligans, then keep and draw into it: each

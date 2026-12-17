@@ -40,8 +40,19 @@ import {
 } from "./chatPlace";
 import { CloseMark } from "./CloseMark";
 import { screenZoom } from "./uiScale";
+import { countWords } from "../words";
 
 type Tab = "chat" | "log";
+
+/**
+ * Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away: the
+ * play log opens at the first of them ([from], a line's `n`), marked "While
+ * you were away" with how many ([count]). It was spec 0119's window.
+ */
+export interface AwayMark {
+  from: number;
+  count: number;
+}
 type Mode = "docked" | "floating" | "popped";
 type Filter = "all" | "plays";
 
@@ -136,6 +147,7 @@ export function GameChat({
   onInspect,
   logOnly = false,
   logAsk = 0,
+  away = null,
 }: {
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -156,6 +168,8 @@ export function GameChat({
    * earlier · in the play log" link is clicked: the play log tab opens.
    */
   logAsk?: number;
+  /** Spec 0221 -- the moves missed while away: the play log opens at them. */
+  away?: AwayMark | null;
 }) {
   const { lobby, send } = useLobbyConnection();
   const [tab, setTab] = useState<Tab>(logOnly ? "log" : "chat");
@@ -163,6 +177,13 @@ export function GameChat({
   useEffect(() => {
     if (logAsk > 0) setTab("log");
   }, [logAsk]);
+  // Spec 0221 -- back after missing moves: the play log, open.
+  useEffect(() => {
+    if (!away) return;
+    setTab("log");
+    onToggle(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on a new mark only
+  }, [away]);
   const remembered = useMemo(() => loadPlace(me), [me]);
   const [mode, setMode] = useState<Mode>(remembered.mode);
   const [rect, setRect] = useState<Rect | null>(remembered.rect);
@@ -393,6 +414,7 @@ export function GameChat({
           mySeat={mySeat}
           onInspect={onInspect}
           active={tab === "log"}
+          away={away}
         />
       }
     />
@@ -691,12 +713,22 @@ export function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
   return out;
 }
 
+/**
+ * Spec 0221 (Decision 95 S5 and S7) -- the mark's sentence: the count in
+ * words, the battlefield already up to date ("You missed three moves. The
+ * battlefield is up to date.").
+ */
+export function awayWords(count: number): string {
+  return `You missed ${countWords(count, "move")}. The battlefield is up to date.`;
+}
+
 export function PlayLogView({
   lines,
   nameOf,
   mySeat,
   onInspect,
   active = true,
+  away = null,
 }: {
   lines: PlayLogLine[];
   nameOf: (seat: number) => string;
@@ -704,6 +736,8 @@ export function PlayLogView({
   onInspect: (id: string) => boolean;
   /** Its tab is showing: a log drawn while hidden has no height to scroll. */
   active?: boolean;
+  /** Spec 0221 -- the moves missed while away: marked, and scrolled to. */
+  away?: AwayMark | null;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [atBottom, setAtBottom] = useState(true);
@@ -741,12 +775,44 @@ export function PlayLogView({
     watch.observe(log);
     return () => watch.disconnect();
   }, []);
+  // Spec 0221 -- the first missed move: the mark above it at the top of the
+  // log, and the log stays there (Jump to latest brings it down).
+  const awayRef = useRef<HTMLDivElement | null>(null);
+  // The line the mark sits above: the first missed one shown (the filter may hide some).
+  const awayAt = away
+    ? (groups.flatMap((g) => g.lines).find((l) => l.n >= away.from)?.n ?? null)
+    : null;
+  // Once per catch-up, as soon as the mark is drawn (its lines may come after the jump).
+  const shownAway = useRef<AwayMark | null>(null);
+  // Held at the mark (spec 0221) until the player scrolls the log themselves.
+  const holding = useRef(false);
+  const letGo = () => {
+    holding.current = false;
+  };
+  useLayoutEffect(() => {
+    const log = logRef.current;
+    const mark = awayRef.current;
+    if (!away || !active || !log || !mark || shownAway.current === away) return;
+    shownAway.current = away;
+    // By where each is drawn (offsetTop counts from the nearest positioned box, which may be the log).
+    log.scrollTop = Math.max(
+      0,
+      log.scrollTop + mark.getBoundingClientRect().top - log.getBoundingClientRect().top,
+    );
+    // It stays at the mark while the game goes on, until you scroll or jump
+    // to the latest. Now, not at the next render: the drawer opening resizes
+    // the log, and the resize watch would otherwise take it back down.
+    holding.current = true;
+    following.current = false;
+    setAtBottom(false);
+  }, [away, active, awayAt]);
   const scrolled = () => {
     const log = logRef.current;
-    if (!log) return;
+    if (!log || holding.current) return;
     setAtBottom(log.scrollHeight - log.scrollTop - log.clientHeight <= BOTTOM_SLACK);
   };
   const jump = () => {
+    holding.current = false;
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
     setAtBottom(true);
@@ -811,6 +877,10 @@ export function PlayLogView({
         aria-label="Play log"
         ref={logRef}
         onScroll={scrolled}
+        // Spec 0221 -- your own scrolling lets go of the away mark.
+        onWheel={letGo}
+        onPointerDown={letGo}
+        onKeyDown={letGo}
       >
         {groups.length === 0 && <p className="gs-log-empty">Nothing has happened yet.</p>}
         {groups.map((g) => {
@@ -838,6 +908,12 @@ export function PlayLogView({
                 const look = KIND_LOOK[l.kind] ?? "other";
                 return (
                   <Fragment key={l.n}>
+                    {l.n === awayAt && away && (
+                      <div className="gs-log-away" ref={awayRef} data-away={away.count}>
+                        <span className="gs-log-away-head">While you were away</span>
+                        <span className="gs-log-away-said">{awayWords(away.count)}</span>
+                      </div>
+                    )}
                     {label && <div className="gs-log-step">{label}</div>}
                     <div
                       className={`gs-log-ent gs-log-${look}${l.private ? " gs-log-private" : ""}${

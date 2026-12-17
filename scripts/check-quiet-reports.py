@@ -278,7 +278,7 @@ SCENARIOS = {
                     quiet=True, to="hand", logged=r"Grizzly Bears returned to <1>'s hand"),
     "raise-dead": dict(raise_dead(), quiet=True, to="hand", logged=r"Grizzly Bears returned to <2>'s hand"),
     "counterspell": dict(at_alices_spell("Counterspell", [("Island", 2)]), quiet=True, to="graveyard",
-                         logged=r"Grizzly Bears was countered"),
+                         logged=r"<\d> countered Grizzly Bears"),
     "act-of-treason": dict(at_alices_bears("Act of Treason", "Mountain", [("Mountain", 30), ("Act of Treason", 30)], 3),
                            quiet=True, to="battlefield", control=True,
                            # No line for the control change itself: the cast names its target.

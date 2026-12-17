@@ -174,8 +174,9 @@ export function OpeningHand({
   let pickWord = "";
 
   if (kind === "chooseStartingPlayer") {
-    title = "Play or draw";
-    line = decision.prompt ?? "Play first, or draw first?";
+    // Spec 0221 (Decision 95 S6) -- the question as the title; the line says why you choose.
+    title = "Play first or draw first?";
+    line = decision.prompt ?? "";
     buttons = decision.options.map((o, i) => ({
       key: o.actionId,
       word: o.label ?? "",
@@ -188,7 +189,7 @@ export function OpeningHand({
       act: () => onAnswer(o.actionId),
     }));
   } else if (kind === "mulliganKeepHand") {
-    title = "Your opening hand";
+    title = "Keep this hand?";
     // Spec 0113 (W1-087): "Seven cards, three lands", then the other player's line.
     line = [
       capital(

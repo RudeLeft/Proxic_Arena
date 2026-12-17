@@ -24,7 +24,8 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { BigCard, NO_LABEL, Picture, cardOf, targetName } from "./windowParts";
+import { BigCard, Picture, cardOf, targetName } from "./windowParts";
+import { NO_LABEL, labelOf } from "./noLabel";
 import {
   countLine,
   declineOf,
@@ -53,8 +54,8 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
 }
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
-export function optionWords(option: DecisionOption, name: string | null): string {
-  const label = option.label ?? NO_LABEL;
+export function optionWords(option: DecisionOption, name: string | null, kind = "option"): string {
+  const label = labelOf(option, kind);
   if (!name) return label;
   // The worker joins a name and its words with " · " (Amendment 13); an
   // older one with " — ".
@@ -733,7 +734,7 @@ export function ChoiceWindow(props: Common) {
             disabled={busy}
             onClick={() => onAnswer(o.actionId)}
           >
-            <ManaText text={o.label ?? NO_LABEL} />
+            <ManaText text={labelOf(o, decision.kind)} />
           </button>
         </li>
       ))}
@@ -832,7 +833,7 @@ export function ChoiceWindow(props: Common) {
       titleClass="gs-question-title"
       kind={decision.kind}
       // Spec 0172 (Decision 31) -- beside your own spell's big card, only what to choose.
-      prompt={short ? words.choose : decision.prompt}
+      prompt={short ? words.choose : promptOf(decision)}
       actions={pass}
     >
       {choices.length > SEARCH_FROM && (
@@ -876,7 +877,7 @@ export function ChoiceWindow(props: Common) {
                   type="button"
                   className={`gs-option gs-win-tile${smallTiles ? " gs-win-tile-small" : ""}`}
                   disabled={busy}
-                  aria-label={o.label ?? NO_LABEL}
+                  aria-label={labelOf(o, decision.kind)}
                   data-tile-of={o.objectId ?? undefined}
                   onClick={() => onAnswer(o.actionId)}
                 >
@@ -931,7 +932,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       title={title}
       titleClass="gs-question-title"
       kind={decision.kind}
-      prompt={decision.prompt}
+      prompt={promptOf(decision)}
       actions={
         <>
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />

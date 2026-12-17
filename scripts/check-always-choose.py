@@ -478,7 +478,8 @@ def adventure():
             return f["options"][0]["actionId"]
         if seat == 1 and kind == "confirmAction" and "Giant Killer" in json.dumps(f):
             st["cast"] = True
-            return next((o["actionId"] for o in f["options"] if (o.get("label") or "").startswith("Yes")),
+            # Spec 0221 -- the yes by its role: its words are the worker's for the kind.
+            return next((o["actionId"] for o in f["options"] if o.get("role") == "yes"),
                         f["options"][0]["actionId"])
         if kind == "chooseSpellAbilityToPlay" and seat == 1:
             if stack_of(g, 1):

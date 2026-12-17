@@ -278,7 +278,8 @@ public final class MatchController extends GeneratedControllerBase {
                                 "chooseStartingPlayer",
                                 new java.util.ArrayList<>(labels.keySet()),
                                 true,
-                                why + " Play first, or draw first?",
+                                // Spec 0221 (Decision 95 S6) -- the window's title asks it now.
+                                why,
                                 pending -> host.publishDecision(pending, labels));
                 return "start:draw".equals(choice) ? opponent : player;
             } catch (InterruptedException e) {
@@ -1105,7 +1106,7 @@ public final class MatchController extends GeneratedControllerBase {
             return false;
         }
         host.offerSubject(sa);
-        return askYesNo("confirmPayment", "Pay " + words + " for " + name + "?", false);
+        return askYesNo("confirmPayment", YesNoWords.payment("Pay " + words + " for " + name + "?"), false);
     }
 
     /**
@@ -4184,8 +4185,10 @@ public final class MatchController extends GeneratedControllerBase {
     public boolean confirmBidAction(SpellAbility sa, forge.game.player.PlayerActionConfirmMode bidlife, String string,
             int bid, Player winner) {
         // Spec 0113 (W1-202) -- "Top the bid? Bob's bid is 5 life."
-        return askYesNo("confirmBidAction", "Top the bid? " + (winner == player ? "Your" : winner.getName() + "'s")
-                + " bid is " + bid + " life.", false);
+        // Spec 0221 (Decision 95 S7) -- "Top the bid?" over its line; the buttons say what happens.
+        return askYesNo("confirmBidAction", new YesNoWords.Words("Top the bid? "
+                + (winner == player ? "Your" : winner.getName() + "'s") + " bid is " + bid + " life.",
+                "Top the bid", "Don't top it"), false);
     }
 
     /**
@@ -6325,11 +6328,26 @@ public final class MatchController extends GeneratedControllerBase {
      *                 a mandatory payment is not.
      */
     private boolean askYesNo(String kind, String question, boolean fallback) {
+        // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words, tidied.
+        String said = host.tidy(PlainWords.forgeWords(question));
+        if ("chooseNumberForKeywordCost".equals(kind)) {
+            // An "up to once" extra cost (Offspring, Casualty): the window
+            // reads its yes as the cost's own line (spec 0204), as before.
+            return askYesNo(kind, new YesNoWords.Words(null, yesLabel(said), "No"), fallback);
+        }
+        return askYesNo(kind, YesNoWords.plain(said), fallback);
+    }
+
+    /**
+     * Spec 0221 (Phase 12 Decision 95 S7) -- a yes-or-no question in our
+     * words: [words]' title as the question's prompt (the window's title, so
+     * the page never builds one from a label), its buttons' own words; the
+     * yes and the no told by their roles (GameHost#roleOf), not their words.
+     */
+    private boolean askYesNo(String kind, YesNoWords.Words words, boolean fallback) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-        // Spec 0113 (W1-254, W1-343..W1-346) -- Forge's question in our words,
-        // tidied, before the yes answer is made from it.
-        labels.put("confirm:yes", yesLabel(host.tidy(PlainWords.forgeWords(question))));
-        labels.put("confirm:no", "No");
+        labels.put("confirm:yes", words.yes());
+        labels.put("confirm:no", words.no());
         try {
             String choice =
                     host.gate().ask(
@@ -6338,6 +6356,7 @@ public final class MatchController extends GeneratedControllerBase {
                             kind,
                             new java.util.ArrayList<>(labels.keySet()),
                             true,
+                            words.title(),
                             pending -> host.publishDecision(pending, labels));
             return "confirm:yes".equals(choice);
         } catch (InterruptedException e) {
@@ -6371,8 +6390,11 @@ public final class MatchController extends GeneratedControllerBase {
         host.offerEffect(triggerEffect(wrapper.getTrigger().toString(), card));
         return askYesNo(
                 "confirmTrigger",
-                // Spec 0113 (W1-215) -- a capital, and the card's own.
-                "Use " + card + "'s triggered ability?",
+                // Spec 0221 (Decision 95 S7, proposal 3c row 1) -- our sentence for
+                // the kind, no possessive: the card is in the window's WHO line,
+                // and the page's title is the trigger's own action when it has
+                // one ("Deal 1 damage?").
+                YesNoWords.TRIGGER,
                 // Declining an OPTIONAL trigger is the safe
                 // answer when nobody is there to say.
                 false);
@@ -6677,6 +6699,11 @@ public final class MatchController extends GeneratedControllerBase {
                 return false;
             }
         }
+        // Spec 0221 (Decision 95 S7) -- our sentence for the ability's kind when there is one.
+        YesNoWords.Words ours = YesNoWords.forAction(sa, mode);
+        if (ours != null) {
+            return askYesNo("confirmAction", ours, false);
+        }
         return askYesNo("confirmAction", engineWords("confirmAction", sa == null ? null : sa.getHostCard(), message), false);
     }
 
@@ -6725,7 +6752,9 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public boolean confirmPayment(
             forge.game.cost.CostPart costPart, String question, SpellAbility sa) {
-        return askYesNo("confirmPayment", question, false);
+        // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
+        return askYesNo("confirmPayment", YesNoWords.payment(host.tidy(PlainWords.forgeWords(
+                engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);
     }
 
     /**

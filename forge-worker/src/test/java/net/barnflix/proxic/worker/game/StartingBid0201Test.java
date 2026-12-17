@@ -189,12 +189,13 @@ class StartingBid0201Test {
                 break;
             }
             assertEquals("confirmBidAction", top.kind());
-            // A yes/no: answered either way, and "No" (not topping) is one of the answers.
-            assertTrue(labels.get().values().stream().anyMatch(l -> l.toLowerCase().startsWith("yes")),
-                    "topping the bid is offered: " + labels.get());
+            // A yes/no: answered either way. Spec 0221: the buttons say what happens,
+            // "Top the bid" / "Don't top it", and the question is the prompt.
+            assertEquals("Top the bid", labels.get().get("confirm:yes"), "topping the bid is offered");
+            assertTrue(top.prompt().startsWith("Top the bid? "), top.prompt());
             askedToTop.add(top.authorisedSeat());
             assertNull(host.gate().submit(new DecisionGate.Response(top.decisionId(), top.authorisedSeat(),
-                    top.stateVersion(), option(top, "No", labels.get()))));
+                    top.stateVersion(), option(top, "Don't top it", labels.get()))));
             last = top.decisionId();
         }
         run.join(5000);

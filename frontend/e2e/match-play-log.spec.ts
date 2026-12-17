@@ -74,7 +74,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
       " ",
     );
     let pick = labels.findIndex((label) =>
-      (/Keep or mulligan/.test(heading) ? /Keep/ : /Play land/).test(label),
+      (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
     );
     if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
     // "Do you want to play Fiery Temper?" (madness) and the like: no, only lands here.

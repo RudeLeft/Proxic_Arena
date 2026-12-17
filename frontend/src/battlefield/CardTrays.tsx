@@ -34,6 +34,7 @@ import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
 import { PickGem } from "./PickGem";
+import { askedTitle } from "../matchText";
 import {
   askingName,
   cardGroups,
@@ -300,11 +301,15 @@ export function RowsTray(props: TrayProps) {
   const surveil = decision.kind === "arrangeForSurveil" || decision.arrange?.to === "graveyard";
   const other = surveil ? "Graveyard" : "Bottom of library";
   const name = askingName(board, decision);
-  const count = cards.length;
   // Spec 0204 (Decision 73, Canvas 29 A) -- a clash's top or bottom: both
   // players saw the revealed cards, and the line is the game's own question.
   const clash = decision.kind === "willPutCardOnTop" && decision.arrange?.clash === true;
-  const title = clash ? "Clash: top or bottom?" : `${surveil ? "Surveil" : "Scry"} ${count}`;
+  // Spec 0221 (Decision 95 S6) -- the question the tray answers.
+  const title = clash
+    ? "Clash: top or bottom?"
+    : surveil
+      ? "Surveil: top or graveyard?"
+      : "Scry: top or bottom?";
   const seen = clash ? "both players saw these cards" : "only you can see these";
   const byId = (id: string) => cards.find((c) => c.id === id)!;
   const move = (id: string) => {
@@ -469,6 +474,14 @@ export function HiddenZoneTray(props: TrayProps) {
   const companion = zone === "sideboard" && decision.arrange?.companion === true;
   const lone = companion && offered.length === 1 ? offered[0] : null;
   const loneOption = lone ? decision.options.find((o) => o.objectId === lone.id) : undefined;
+  // Spec 0221 (Decision 95 S7, F-WIN-06) -- a few cards: the game's own
+  // question for this card is the title ("Choose a card to put into your
+  // hand"), not "Choose from these"; the rest of it stays the line.
+  const said = plainPrompt(decision.prompt, name);
+  const asked =
+    few && !companion && zone !== "sideboard" && zone !== "hand"
+      ? askedTitle({ kind: decision.kind, prompt: said })
+      : null;
   const title = companion
     ? lone
       ? `${lone.name} can be your companion`
@@ -480,7 +493,7 @@ export function HiddenZoneTray(props: TrayProps) {
           ? `Look at ${ownerName}'s hand`
           : "Choose a card from their hand"
         : few
-          ? "Choose from these"
+          ? (asked?.title ?? "Choose from these")
           : "Search your library";
   // Search and filters for a library; Spells / Lands only when there are both.
   const mixed =
@@ -516,7 +529,7 @@ export function HiddenZoneTray(props: TrayProps) {
       }
       title={title}
       kind={decision.kind}
-      prompt={companionWords ?? plainPrompt(decision.prompt, name)}
+      prompt={companionWords ?? (asked ? asked.rest : said)}
       wide={zone === "hand"}
       actions={
         // Spec 0215 (S2) -- one companion: "Not this game" and "Use Lurrus".

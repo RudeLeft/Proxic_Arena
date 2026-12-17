@@ -113,8 +113,8 @@ export function PeekButton({ className = "" }: { className?: string }) {
     <button
       type="button"
       className={`gs-win-btn gs-peek-btn ${className}`.trim()}
-      aria-label="Peek: hold to see the table (or hold Space)"
-      title="Hold to see the table (or hold Space)"
+      aria-label="Peek: hold to see the battlefield (or hold Space)"
+      title="Hold to see the battlefield (or hold Space)"
       onPointerDown={(event) => {
         event.preventDefault();
         event.currentTarget.setPointerCapture?.(event.pointerId);

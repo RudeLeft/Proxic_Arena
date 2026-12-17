@@ -134,7 +134,7 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     );
     await startAMatch(host, guest, deck, { settle: false });
 
-    // The first pregame window (Play or draw, or the opening hand) fades.
+    // The first pregame window (Play first or draw first, or the opening hand) fades.
     let asked: Page | null = null;
     await expect
       .poll(

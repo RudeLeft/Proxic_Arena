@@ -13,7 +13,12 @@
 //     ("…"), or a middle dot anywhere but WHO · CARD (and the documented
 //     exceptions below);
 //   - "Forge" (the engine's name is never player text; check-wording.py
-//     checks the other pages).
+//     checks the other pages);
+//   - "the line above" (or below): talk about the screen, not the game
+//     (spec 0221, Phase 12 Decision 95 S5; spec 0172 had retired it, and
+//     four hints still said it, N-1);
+//   - "see the table", "left the table", "at the board", "your table": the
+//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09).
 //
 // What is read:
 //
@@ -83,8 +88,21 @@ export const RULES = [
     ["tick", /\b(?:tick|ticks|ticked|untick)\b/i, 'say "Choose"'],
     [
         "board",
-        /\b(?:on|onto|from|to|off|of|in|above|below|over|under|across|around) the (?:board|table)\b/i,
+        /\b(?:on|onto|from|to|off|of|in|above|below|over|under|across|around|at|see|left) the (?:board|table)\b/i,
         'the zone is "the battlefield"',
+    ],
+    // Spec 0221 (Decision 95 S5) -- "Your table is up to date". "Table" stays
+    // for the people at it (the table's voice chat, spec 0155).
+    [
+        "your table",
+        /\byour (?:board|table)\b(?!'s voice| in Discord)/i,
+        'the zone is "the battlefield"',
+    ],
+    // Spec 0221 (Decision 95 S5, N-1) -- no talk about the screen's layout.
+    [
+        "line above",
+        /\bthe (?:line|lines|text|words) (?:above|below)\b/i,
+        "say the thing itself, not where it sits on the screen",
     ],
     ["in play", /\bin play\b/i, 'the zone is "the battlefield"'],
     ["seat", /\bSeat (?:\d|\$\{)/, 'the player\'s name, or "your opponent"'],
@@ -346,6 +364,17 @@ function selfTest() {
     expect("clean apostrophe", "Pat's move", 0);
     expect("clean template", "${...}", 0);
     expect("words inside", "epicurean tables", 0);
+    // Spec 0221 (Decision 95 S5).
+    expect("line above", "Only these can be chosen. The line above says why.", 1);
+    expect("line above, how many", "Choose them one at a time. The line above says how many more.", 1);
+    expect("line below", "The line below says what to do.", 1);
+    expect("see the table", "Hold to see the table (or hold Space)", 1);
+    expect("left the table", "A permanent of yours left the table", 1);
+    expect("at the board", "Look at the board", 1);
+    expect("your table", "Your table is up to date.", 1);
+    expect("clean battlefield peek", "Hold to see the battlefield (or hold Space)", 0);
+    expect("clean a line", "A line of cards", 0);
+    expect("clean voice", "Talk with your table in Discord.", 0);
     // The Java reader: comments and log lines are left out, strings kept.
     cases += 1;
     const java = javaStrings(

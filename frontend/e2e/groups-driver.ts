@@ -686,11 +686,12 @@ export async function freshDeck(host: Page, pkg: string) {
 
 /**
  * The pregame, with the recipe's seat 1 (the host) playing first, as in the Lab: whoever
- * wins the roll is asked "Play or draw" -- the host answers "Play first", the guest
+ * wins the roll is asked "Play first or draw first" -- the host answers "Play first", the guest
  * "Draw first". Every hand is kept; the other pregame questions take their first answer.
  */
 export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms = 300_000) {
-  const pregame = /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/;
+  const pregame =
+    /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/;
   const deadline = Date.now() + ms;
   const since = { gone: null as number | null };
   let asked = 0;

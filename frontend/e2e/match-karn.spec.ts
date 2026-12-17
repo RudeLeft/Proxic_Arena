@@ -157,7 +157,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
-      if (/Keep or mulligan/.test(heading)) {
+      if (/Keep this hand/.test(heading)) {
         // The host keeps only a hand with Karn in it.
         const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
         // At most two mulligans, then keep and draw into it: each
@@ -189,7 +189,8 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         // The guest plays lands and nothing else; when Karn's +4 makes
         // it exile a card from hand, any card will do.
         pick = find(/Play land/);
-        if (pick < 0 && /Choose one/.test(heading)) pick = 0;
+        // Spec 0221 -- the title is the game's own question now ("Choose a card to exile").
+        if (pick < 0 && /Choose one|^Choose|^Exile/.test(heading)) pick = 0;
       }
       // Mandatory questions with no rule above take Forge's first.
       if (

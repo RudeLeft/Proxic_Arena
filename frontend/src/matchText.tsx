@@ -262,12 +262,14 @@ export function headingFor(kind: string): string {
       return "Choose what to destroy";
     case "orderMoveToZoneList":
       return "Put them in order";
+    // Spec 0221 (Decision 95 S6, F-WIN-17) -- a label title becomes the
+    // question its buttons answer, or a command.
     case "mulliganKeepHand":
-      return "Keep or mulligan";
+      return "Keep this hand?";
     case "tuckCardsViaMulligan":
       return "Put a card back";
     case "chooseStartingPlayer":
-      return "Play or draw";
+      return "Play first or draw first?";
     case "chooseSaToActivateFromOpeningHand":
       return "Begin with it on the battlefield";
     case "chooseSomeType":
@@ -282,25 +284,25 @@ export function headingFor(kind: string): string {
     case "chooseCardName":
       return "Name a card";
     case "chooseBinary":
-      return "Call it";
+      return "Heads or tails?";
     // Phase 9 Amendment 20: tapping to help pay, never "Your move".
     case "chooseCardsForConvokeOrImprovise":
       return "Tap to help pay";
     case "chooseNumber":
       return "Choose a number";
     case "divideAsYouChoose":
-      return "Split it";
+      return "Divide it between them";
     case "chooseSingleCardFace":
     case "chooseSingleSpellForEffect":
       return "Choose one";
     case "chooseSpellAbilitiesForEffect":
       return "Choose what it does";
     case "arrangeForScry":
-      return "Scry";
+      return "Scry: top or bottom?";
     case "arrangeForSurveil":
-      return "Surveil";
+      return "Surveil: top or graveyard?";
     case "willPutCardOnTop":
-      return "Top or bottom";
+      return "Top or bottom of your library?";
     case "CostPutCounter":
       return "Choose where the counter goes";
     case "CostRemoveCounter":
@@ -326,13 +328,13 @@ export function headingFor(kind: string): string {
     case "CostBehold":
       return "Choose what to behold";
     case "CostCollectEvidence":
-      return "Collect evidence";
+      return "Choose cards to collect as evidence";
     case "CostBlight":
-      return "Blight";
+      return "Choose what to blight";
     case "CostEnlist":
       return "Choose what to enlist";
     case "CostForage":
-      return "Forage";
+      return "Choose how to forage";
     case "CostGainLife":
       return "Choose an opponent";
     case "CostPutCardToLib":
@@ -360,7 +362,7 @@ export function headingFor(kind: string): string {
     case "chooseRollToSwap":
       return "Exchange a roll";
     case "chooseRollSwapValue":
-      return "Power or toughness";
+      return "Power or toughness?";
     case "chooseSector":
       return "Choose a sector";
     case "chooseSprocket":
@@ -414,7 +416,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseCardsToDiscardToMaximumHandSize":
       return "You are over your maximum hand size. This cannot be skipped.";
     case "declareAttackers":
-      return "Choose attackers one at a time. Pass when you are done attacking.";
+      // Spec 0221 (Decision 95 S5, F-WIN-24) -- the act button's own words.
+      return "Choose attackers, then what they attack.";
     case "declareBlockers":
       return "Choose blockers one at a time. Pass to take the damage.";
     case "assignCombatDamage":
@@ -445,8 +448,9 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // something, searching a library. Forge's own line above
       // says which, so this says where the list came from -- a
       // library search shows cards nobody else can see, and that
-      // being deliberate rather than a leak is worth knowing.
-      return "Only these can be chosen. The line above says why.";
+      // being deliberate rather than a leak is worth knowing. Spec 0221
+      // (Decision 95 S5, N-1): the sentence stops before "the line above".
+      return "Only these can be chosen.";
     case "mulliganKeepHand":
       // Says what mulliganing COSTS, because the prompt gives the
       // hand size and not the consequence.
@@ -483,7 +487,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // Several, one click at a time. The prompt carries the
       // count -- how many more are needed, or how many more are
       // allowed -- so this says what the clicking IS.
-      return "Choose them one at a time. The line above says how many more.";
+      return "Choose them one at a time.";
     case "choosePermanentsToSacrifice":
     case "choosePermanentsToDestroy":
       // Spec 0001: an edict asks YOU about your own, even on the
@@ -524,7 +528,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "willPutCardOnTop":
       // Library cards: worth saying they are shown to this player
       // alone, as Forge shows them (spec 0001: as pictures).
-      return "Only you can see these cards. The line above says what to do with them.";
+      return "Only you can see these cards.";
     case "divideAsYouChoose":
       return "Each target gets at least one. What is left goes to the targets after this one.";
     case "chooseNumber":
@@ -533,8 +537,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       return "Each extra time costs more and does more. You can also choose None.";
     case "chooseCardsForCost":
       // An "unless you pay" while something resolves: passing is a real
-      // answer -- the line above says what happens then.
-      return "Choose the cards to pay with. The line above says what happens if you do not pay.";
+      // answer (spec 0221: said by the title, not by pointing at it).
+      return "Choose the cards to pay with.";
     case "chooseOptionalCosts":
       return "Pay it as you cast the spell, or choose No to cast it without.";
     // Phase 9 Amendment 20: the kinds whose window already says it all --
@@ -907,12 +911,68 @@ export function headingOf(decision: {
   kind: string;
   options: readonly unknown[];
   arrange?: { modes?: { min: number; num: number } | null } | null;
+  prompt?: string | null;
 }): string | null {
+  // Spec 0221 (Decision 95 S6-S7, F-WIN-06) -- the game's own question as the title.
+  const asked = askedTitle(decision);
+  if (asked) return asked.title;
   if (decision.kind !== "chooseModeForAbility") return null;
   const modes = decision.arrange?.modes;
   return modes
     ? modesHeading(modes.min, modes.num, decision.options.length)
     : headingFor(decision.kind);
+}
+
+/**
+ * Spec 0221 (Phase 12 Decision 95 S6 and S7, F-WIN-06) -- the kinds whose
+ * title was a bare label ("Choose one", "Choose from these", "Confirm"):
+ * the question itself is the game's own sentence for this card, sent as the
+ * prompt ("Choose a creature to sacrifice", "Draw two cards?").
+ */
+export const ASKED_KINDS = new Set([
+  "chooseSingleEntityForEffect",
+  "chooseEntitiesForEffect",
+  "confirmTrigger",
+  "confirmAction",
+  "confirmPayment",
+  "confirmReplacementEffect",
+  "confirmStaticApplication",
+]);
+
+/** A title this long or longer stays the kind's own label, the prompt its line. */
+const ASKED_MOST = 90;
+
+/**
+ * Spec 0221 -- for an {@link ASKED_KINDS} question with a prompt: its first
+ * sentence as the title (no full stop; a question keeps its "?"), the rest
+ * as the line under it (null when none). Null for any other question, or a
+ * first sentence too long for a title.
+ */
+export function askedTitle(decision: {
+  kind: string;
+  prompt?: string | null;
+}): { title: string; rest: string | null } | null {
+  if (!ASKED_KINDS.has(decision.kind)) return null;
+  return splitQuestion(decision.prompt);
+}
+
+/**
+ * Spec 0221 -- a sentence or two as a title and a line: the first sentence
+ * (no full stop; a question keeps its "?"), and the rest (null when none):
+ * "Top the bid? Bob's bid is 5 life." is "Top the bid?" over "Bob's bid is
+ * 5 life.". Null for no words, or a first sentence too long for a title.
+ */
+export function splitQuestion(
+  prompt: string | null | undefined,
+): { title: string; rest: string | null } | null {
+  const said = prompt?.trim();
+  if (!said) return null;
+  const end = /[.?!](?=\s+\S)/.exec(said);
+  const first = end ? said.slice(0, end.index + 1) : said;
+  const rest = end ? said.slice(end.index + 1).trim() : "";
+  const title = first.endsWith(".") ? first.slice(0, -1) : first;
+  if (!title || title.length >= ASKED_MOST) return null;
+  return { title, rest: rest || null };
 }
 
 /**
@@ -922,5 +982,9 @@ export function headingOf(decision: {
  * every other kind.
  */
 export function promptOf(decision: { kind: string; prompt?: string | null }): string | null {
-  return decision.kind === "chooseModeForAbility" ? null : (decision.prompt ?? null);
+  if (decision.kind === "chooseModeForAbility") return null;
+  // Spec 0221 -- a prompt that is the title is not said again under it.
+  const asked = askedTitle(decision);
+  if (asked) return asked.rest;
+  return decision.prompt ?? null;
 }

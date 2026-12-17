@@ -104,11 +104,13 @@ function common(d: Decision, b: Snapshot, onAnswer = vi.fn()) {
 }
 
 describe("two-way choices (W-17)", () => {
-  it("only a coin call is 'Call it'", () => {
+  // Spec 0221 (Decision 95 S6) -- the question the buttons answer, naming what is called.
+  it("only a coin call is 'Heads or tails?'", () => {
     const binary = (b: string | null) => decision({ kind: "chooseBinary", arrange: { binary: b } });
-    expect(binaryTitle(binary("HeadsOrTails"))).toBe("Call it");
-    expect(binaryTitle(binary("IncreaseOrDecrease"))).toBe("Raise or lower the roll");
-    expect(binaryTitle(binary("OddsOrEvens"))).toBe("Odd or even");
+    expect(binaryTitle(binary("HeadsOrTails"))).toBe("Heads or tails?");
+    expect(binaryTitle(binary("IncreaseOrDecrease"))).toBe("Raise or lower the roll?");
+    expect(binaryTitle(binary("OddsOrEvens"))).toBe("Odd or even?");
+    expect(binaryTitle(binary("PlayOrDraw"))).toBe("Play first or draw first?");
     expect(binaryTitle(binary(null))).toBeNull();
     expect(isCoinCall(binary("IncreaseOrDecrease"))).toBe(false);
     expect(isCoinCall(binary("HeadsOrTails"))).toBe(true);

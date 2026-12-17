@@ -1,0 +1,345 @@
+// @vitest-environment jsdom
+
+// Spec 0221 (Phase 12 Decision 95 S5, S6 and S7; Canvas 40 sections 5-7) --
+// the last word leftovers, the label titles as questions or commands, and
+// the later words work: the game's own question as the title of the vague
+// windows, a yes-or-no in our words with buttons that say what happens, the
+// missed moves in the play log. F-0221-A .. F-0221-E (the page half; the
+// worker half is Words0221Test).
+
+import { fireEvent, render } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Decision, PlayLogLine, Snapshot } from "../match";
+import { askedTitle, headingFor, headingOf, hintFor, promptOf } from "../matchText";
+import { clearLog, recentLines } from "../reportLog";
+import { PlayLogView, awayWords } from "./GameChat";
+import type { Box, Geometry } from "./layout";
+import { NO_LABEL, forgetLogged, labelOf } from "./noLabel";
+import { ConfirmWindow } from "./TriggerWindows";
+import { HiddenZoneTray } from "./CardTrays";
+import { cardMarks } from "./marks";
+import type { SnapshotCard } from "../match";
+
+const geometry = {
+  play: { x: 0, y: 0, w: 1600, h: 1000 },
+  inset: 12,
+  height: 1080,
+  cardW: 100,
+  cardH: 140,
+} as unknown as Geometry;
+
+const box = (x: number, y: number, w = 100, h = 140): Box => ({
+  x,
+  y,
+  w,
+  h,
+  scale: 1,
+  rotation: 0,
+  z: 0,
+});
+
+function board(): Snapshot {
+  return {
+    seat: 1,
+    battlefield: [],
+    hand: [],
+    graveyard: [],
+    exile: [],
+    otherHands: [],
+    stack: [],
+    casting: [],
+    players: [{ seat: 1, name: "Pat" }],
+  } as unknown as Snapshot;
+}
+
+function decision(over: Record<string, unknown>): Decision {
+  return {
+    decisionId: 7,
+    kind: "confirmAction",
+    prompt: null,
+    mandatory: true,
+    options: [],
+    about: null,
+    arrange: null,
+    ...over,
+  } as unknown as Decision;
+}
+
+describe("F-0221-A · the word leftovers (S5)", () => {
+  it("no hint talks about the line above (N-1)", () => {
+    for (const kind of [
+      "chooseSingleEntityForEffect",
+      "chooseEntitiesForEffect",
+      "arrangeForScry",
+      "arrangeForSurveil",
+      "willPutCardOnTop",
+      "chooseCardsForCost",
+    ]) {
+      expect(hintFor(kind, 2)).not.toMatch(/line above/i);
+    }
+    expect(hintFor("chooseSingleEntityForEffect", 2)).toBe("Only these can be chosen.");
+    expect(hintFor("chooseEntitiesForEffect", 2)).toBe("Choose them one at a time.");
+    expect(hintFor("arrangeForScry", 2)).toBe("Only you can see these cards.");
+    expect(hintFor("chooseCardsForCost", 2)).toBe("Choose the cards to pay with.");
+  });
+
+  it("the attack hint is the act button's words (F-WIN-24)", () => {
+    expect(hintFor("declareAttackers", 2)).toBe("Choose attackers, then what they attack.");
+  });
+
+  it("an option with no words: 'This choice', written once and logged once (F-WIN-22)", () => {
+    clearLog();
+    forgetLogged();
+    expect(labelOf({ actionId: "choose:7", label: null }, "chooseNumber")).toBe(NO_LABEL);
+    expect(labelOf({ actionId: "choose:7", label: null }, "chooseNumber")).toBe(NO_LABEL);
+    expect(labelOf({ actionId: "choose:8", label: "Island" }, "chooseNumber")).toBe("Island");
+    const logged = recentLines().filter((l) => l.kind === "no-label");
+    expect(logged).toHaveLength(1);
+    expect(logged[0]!.text).toBe('chooseNumber: choose:7 shown as "This choice"');
+  });
+});
+
+describe("F-0221-B · label titles are questions or commands (S6)", () => {
+  it("as Canvas 40 section 6 writes them", () => {
+    expect(headingFor("chooseBinary")).toBe("Heads or tails?");
+    expect(headingFor("chooseStartingPlayer")).toBe("Play first or draw first?");
+    expect(headingFor("mulliganKeepHand")).toBe("Keep this hand?");
+    expect(headingFor("divideAsYouChoose")).toBe("Divide it between them");
+    expect(headingFor("arrangeForScry")).toBe("Scry: top or bottom?");
+    expect(headingFor("arrangeForSurveil")).toBe("Surveil: top or graveyard?");
+    expect(headingFor("willPutCardOnTop")).toBe("Top or bottom of your library?");
+    expect(headingFor("CostBlight")).toBe("Choose what to blight");
+    expect(headingFor("CostForage")).toBe("Choose how to forage");
+    expect(headingFor("CostCollectEvidence")).toBe("Choose cards to collect as evidence");
+  });
+});
+
+describe("F-0221-C · the vague titles get the game's own question (S7, F-WIN-06)", () => {
+  it("'Choose one' and 'Choose from these' become the prompt, said once", () => {
+    const one = decision({
+      kind: "chooseSingleEntityForEffect",
+      prompt: "Choose a creature to sacrifice.",
+    });
+    expect(headingOf(one)).toBe("Choose a creature to sacrifice");
+    expect(promptOf(one)).toBeNull();
+    const several = decision({
+      kind: "chooseEntitiesForEffect",
+      prompt: "Choose up to two cards to put into your hand. The rest go to the bottom.",
+    });
+    expect(headingOf(several)).toBe("Choose up to two cards to put into your hand");
+    expect(promptOf(several)).toBe("The rest go to the bottom.");
+  });
+
+  it("'Confirm' becomes the question; a kind with no prompt keeps its label", () => {
+    expect(headingOf(decision({ kind: "confirmAction", prompt: "Draw two cards?" }))).toBe(
+      "Draw two cards?",
+    );
+    expect(headingOf(decision({ kind: "confirmAction", prompt: null }))).toBeNull();
+    expect(headingFor("confirmAction")).toBe("Confirm");
+    // Not one of the vague kinds: unchanged.
+    expect(askedTitle(decision({ kind: "chooseNumber", prompt: "Choose a number." }))).toBeNull();
+    // Too long for a title: the label stays, the prompt is its line.
+    const long = `Choose ${"a very long engine sentence ".repeat(4)}.`;
+    expect(askedTitle(decision({ kind: "chooseSingleEntityForEffect", prompt: long }))).toBeNull();
+  });
+});
+
+describe("F-0221-C · the few-cards tray asks the game's question (S7, F-WIN-06)", () => {
+  const cards = ["Grizzly Bears", "Shock", "Island"].map(
+    (name, i) =>
+      ({
+        id: `card:${i + 1}`,
+        art: null,
+        seat: 1,
+        name,
+        kind: "spell",
+        types: "Sorcery",
+        keywords: [],
+        tapped: false,
+        sick: false,
+      }) as unknown as SnapshotCard,
+  );
+  const dig = (prompt: string | null) =>
+    render(
+      <HiddenZoneTray
+        decision={decision({
+          kind: "chooseSingleEntityForEffect",
+          prompt,
+          mandatory: false,
+          options: cards.map((c) => ({
+            actionId: `pick:${c.id}`,
+            label: c.name,
+            objectId: c.id,
+            payable: true,
+            cost: null,
+          })),
+          arrange: { zone: "library" },
+          looking: cards,
+        })}
+        board={board()}
+        geometry={geometry}
+        busy={false}
+        artUrl={(a) => a}
+        onAnswer={vi.fn()}
+        onPlan={vi.fn()}
+      />,
+    ).container;
+
+  it("the question is the title, said once; the rest is the line", () => {
+    const c = dig("Choose a card to put into your hand. The rest go to the bottom.");
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe(
+      "Choose a card to put into your hand",
+    );
+    expect(c.textContent).toContain("The rest go to the bottom.");
+    expect(c.textContent.split("Choose a card to put into your hand").length - 1).toBe(1);
+  });
+
+  it("no question: the kind's own label stays", () => {
+    const c = dig(null);
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Choose from these");
+  });
+});
+
+describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => {
+  const ask = (over: Record<string, unknown>) => {
+    const onAnswer = vi.fn();
+    const c = render(
+      <ConfirmWindow
+        decision={decision(over)}
+        board={board()}
+        anchor={box(400, 500)}
+        geometry={geometry}
+        busy={false}
+        artUrl={(a) => a}
+        onAnswer={onAnswer}
+        onYesToAll={vi.fn()}
+        onSkipAll={vi.fn()}
+      />,
+    ).container;
+    return { c, onAnswer };
+  };
+  const buttons = (c: Element) =>
+    [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
+
+  it("the title is the worker's question; the buttons say what happens; the roles answer", () => {
+    const { c, onAnswer } = ask({
+      prompt: "Draw two cards?",
+      options: [
+        { actionId: "confirm:yes", role: "yes", label: "Draw two cards" },
+        { actionId: "confirm:no", role: "no", label: "Don't draw" },
+      ],
+    });
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Draw two cards?");
+    expect(buttons(c)).toEqual(["Don't draw", "Draw two cards"]);
+    // Said once: the title, never again as a line under it.
+    expect(c.textContent.split("Draw two cards?").length - 1).toBe(1);
+    fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't draw")!);
+    expect(onAnswer).toHaveBeenCalledWith("confirm:no");
+  });
+
+  it("never builds the title from the yes button's words", () => {
+    const { c } = ask({
+      prompt: "Use this triggered ability?",
+      options: [
+        {
+          actionId: "confirm:yes",
+          role: "yes",
+          label: "Yes, use Grizzly Bears's triggered ability",
+        },
+        { actionId: "confirm:no", role: "no", label: "No" },
+      ],
+    });
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Use this triggered ability?");
+  });
+
+  it("a question with no words of its own: plain Yes and No", () => {
+    const { c } = ask({
+      prompt: "Apply the effect of Clone?",
+      options: [
+        { actionId: "confirm:yes", role: "yes", label: "Yes" },
+        { actionId: "confirm:no", role: "no", label: "No" },
+      ],
+    });
+    expect(buttons(c)).toEqual(["No", "Yes"]);
+  });
+});
+
+describe("F-0221-E · missed moves in the play log (S7)", () => {
+  let n = 0;
+  const line = (words: string, kind = "play"): PlayLogLine => ({
+    n: ++n,
+    rev: n,
+    turn: 4,
+    active: 2,
+    step: "Main 1",
+    kind,
+    parts: [{ player: 2 }, ` ${words}`],
+  });
+  beforeEach(() => {
+    n = 0;
+  });
+
+  it("the count in words, the battlefield up to date (F-WIN-09, F-WIN-20)", () => {
+    expect(awayWords(1)).toBe("You missed one move. The battlefield is up to date.");
+    expect(awayWords(3)).toBe("You missed three moves. The battlefield is up to date.");
+    expect(awayWords(21)).toBe("You missed 21 moves. The battlefield is up to date.");
+  });
+
+  it("the mark sits above the first missed line, older lines above it", () => {
+    const lines = [line("said hello."), line("played Forest."), line("cast Shock.")];
+    const c = render(
+      <PlayLogView
+        lines={lines}
+        nameOf={(seat) => (seat === 2 ? "Bob" : "Pat")}
+        mySeat={1}
+        onInspect={() => false}
+        away={{ from: 2, count: 2 }}
+      />,
+    ).container;
+    const mark = c.querySelector(".gs-log-away")!;
+    expect(mark).not.toBeNull();
+    expect(mark.textContent).toBe(
+      "While you were awayYou missed two moves. The battlefield is up to date.",
+    );
+    const entries = [...c.querySelectorAll(".gs-log-ent")];
+    const after = entries.filter(
+      (e) => (mark.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    );
+    expect(after.map((e) => e.textContent)).toEqual(["Bob played Forest.", "Bob cast Shock."]);
+    expect(entries[0]!.textContent).toBe("Bob said hello.");
+  });
+
+  it("no mark when nothing was missed", () => {
+    const c = render(
+      <PlayLogView
+        lines={[line("played Forest.")]}
+        nameOf={() => "Bob"}
+        mySeat={1}
+        onInspect={() => false}
+      />,
+    ).container;
+    expect(c.querySelector(".gs-log-away")).toBeNull();
+  });
+});
+
+describe("F-0221-A · the sigil notes' words (S5, left by spec 0220)", () => {
+  const note = (keyword: string) => cardMarks({ keywords: [keyword] })[0]!;
+
+  it("a protection from a card type reads in the plural", () => {
+    expect(note("Protection from creature").words).toBe("Protection from creatures");
+    expect(note("Protection from artifact").words).toBe("Protection from artifacts");
+    expect(note("Protection from red").words).toBe("Protection from red");
+  });
+
+  it("hexproof from a quality says what it stops", () => {
+    expect(note("Hexproof from black").meaning).toBe(
+      "Your opponents can't target it with black spells or with abilities from black sources.",
+    );
+    expect(note("Hexproof from artifacts").meaning).toBe(
+      "Your opponents can't target it with artifact spells or with abilities from artifacts.",
+    );
+    expect(note("Hexproof").meaning).toBe(
+      "Can't be the target of spells or abilities your opponents control.",
+    );
+  });
+});
