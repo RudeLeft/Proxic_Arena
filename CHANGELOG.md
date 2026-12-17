@@ -4,6 +4,23 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.108.0 — 2026-12-17
+
+Clearer card marks, plainer words, and the moves you missed.
+
+- **Protection shows what it protects from.** A hexproof or protection mark now holds what it names: a colour's mana symbol, a claw for creatures, a gear for artifacts, a star for everything.
+- **Regeneration shields count.** Two or more shields show as one mark with the number on it.
+- **Dungeons.** Dungeons you've completed show as a map on your player plate, with the count; point at it to see which.
+- **Cards with no picture** show their name, type and rules text where the picture would be, on the table and in the close-up.
+- **Windows ask questions.** Titles read "Keep this hand?", "Play first or draw first?", "Heads or tails?", "Scry: top or bottom?" and so on, and a card's own question becomes the title when it's short.
+- **Yes-or-no buttons say what happens.** "Draw two cards?" offers "Draw two cards" and "Don't draw", instead of Yes and No.
+- **Attacks that break a rule say why.** "Mogg Flunkies can't attack alone. Choose another attacker with it."
+- **The play log says who did it.** "Alice exiled Grizzly Bears", "Shock went to Bob's graveyard".
+- **Coming back.** If you were away, the play log opens at the first move you missed, under "While you were away".
+- **Plainer words.** "Picked" is now "chose", Peek's hint says "hold to see the battlefield", and the attack hint says what to do.
+- **Keyboard.** Tab stays inside an open window instead of wandering onto the cards behind it.
+- **Small fixes.** Floating mana opens your status list when clicked; a few marks can no longer stay on screen after their moment; the old question bar is gone, so every question opens a proper window.
+
 ## 1.107.0 — 2026-12-17
 
 Unfinity's stickers.
