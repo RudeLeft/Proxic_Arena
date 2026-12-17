@@ -98,7 +98,9 @@ export const JOURNEY_EASING = MOVE_EASING;
 /**
  * Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- the casting card's
  * journey once it is cast or cancelled: where to ([to], read when it sets
- * off; null: its spell already gone, it fades where it stands), whether it
+ * off; null: its spell already gone -- spec 0216 (Decision 91 Q1 F5/F6): it
+ * glides, solid, to [gone], its owner's graveyard or exile tile where the
+ * card now is, and with no such tile it goes at once; it never fades), whether it
  * first turns face up there ([reveal]: the other player's back), whether
  * [to] is its battlefield place ([landing]), and where it was held aside
  * ([fromOffset]). [onDone] once it has arrived.
@@ -110,6 +112,13 @@ export interface Leave {
   landing: boolean;
   fromOffset: Offset | null;
   x?: number | undefined;
+  /**
+   * Spec 0216 (Decision 91 Q1 F5/F6) -- where its card went when its spell
+   * left before this screen saw it on the stack (resolved at once): its
+   * owner's graveyard or exile tile, as the board says; null when the board
+   * does not put it there.
+   */
+  gone?: Box | null | undefined;
   onDone: () => void;
 }
 
@@ -535,9 +544,12 @@ export function CastingCard({
     if (!from) return;
     const dx = from.x + from.w / 2 - (box.x + box.w / 2);
     const dy = from.y + from.h / 2 - (box.y + box.h / 2);
+    // Spec 0216 (Decision 91 Q1 F3, F4) -- out of the hand, or out of its
+    // graveyard or exile tile (ownPileRise), solid the whole way (it started
+    // at 0.6 and went solid on the way).
     el.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(${from.h / box.h})`, opacity: 0.6 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${from.h / box.h})`, opacity: 1 },
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
       ],
       { duration: FLY_MS, easing: "cubic-bezier(.2,.8,.2,1)" },
@@ -605,7 +617,7 @@ export function CastingCard({
     const now = leaveRef.current;
     if (!now) return undefined;
     const done = () => (leaveRef.current ?? now).onDone();
-    if (!el || typeof el.animate !== "function" || (!now.to && !now.reveal)) {
+    if (!el || typeof el.animate !== "function" || (!now.to && !now.reveal && !now.gone)) {
       done();
       return undefined;
     }
@@ -678,24 +690,30 @@ export function CastingCard({
       // Gate 7a E0 0.1, E1 A -- at full strength the whole way.
       opacity: FLIGHT_END_OPACITY,
     });
+    // Its place, or -- its spell already gone before this viewer saw it on
+    // the stack (and not on the battlefield) -- the tile its card went to.
+    const placeNow = () => {
+      const latest = leaveRef.current ?? now;
+      return latest.to ?? latest.gone ?? null;
+    };
     const go = () => {
-      const there = leaveRef.current?.to ?? null;
-      // Its spell already gone before this viewer saw it there (and not on
-      // the battlefield): shown face up all the same, then gone where it stands.
+      const there = placeNow();
+      // Spec 0216 (Decision 91 Q1 F5/F6) -- shown face up all the same, then
+      // it glides, solid, onto its owner's graveyard (or exile) tile, as every
+      // finished spell does; with no tile to go to it is gone at once. It used
+      // to fade where it stood.
       if (!there) {
-        glide = el.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: FLY_MS,
-          fill: "forwards",
-        });
-        glide.onfinish = done;
+        done();
         return;
       }
+      const latest = leaveRef.current ?? now;
+      const landing = latest.to ? latest.landing : false;
       const start = { transform: `translate(${ox}px, ${oy}px) scale(1) rotate(0deg)`, opacity: 1 };
       const end = toward(there);
       const dx = there.x + there.w / 2 - (box.x + box.w / 2);
       const dy = there.y + there.h / 2 - (box.y + box.h / 2);
       glide = el.animate(
-        leaveRef.current?.landing
+        landing
           ? [
               start,
               {
@@ -711,7 +729,7 @@ export function CastingCard({
       // Its place moved while it travelled (the stack grew, a row shifted):
       // a short glide on to where it is now, then it has arrived.
       glide.onfinish = () => {
-        const later = leaveRef.current?.to ?? null;
+        const later = placeNow();
         if (
           !later ||
           !glide ||
@@ -878,7 +896,14 @@ export function CastingFlight({
   back = null,
   fromOffset = null,
   x,
+  gone = null,
 }: {
+  /**
+   * Spec 0216 (Decision 91 Q1 F6) -- where its card went when its spell left
+   * before this screen saw it on the stack: its owner's graveyard or exile
+   * tile (Leave's `gone`). It glides there, solid; it never fades.
+   */
+  gone?: Box | null;
   /**
    * Spec 0100, item 1 (round 2 Q1 B) -- the X its caster paid: a gold X
    * medallion pops on the card's top-right corner and flies with it onto
@@ -914,6 +939,8 @@ export function CastingFlight({
   // Where it goes is read when it sets off, not when it is drawn.
   const toRef = useRef(to);
   toRef.current = to;
+  const goneRef = useRef(gone);
+  goneRef.current = gone;
   const landingRef = useRef(landing);
   landingRef.current = landing;
   const ref = useRef<HTMLDivElement>(null);
@@ -953,7 +980,7 @@ export function CastingFlight({
         turning?.cancel();
       };
     }
-    if (!el || (!to && !reveal) || typeof el.animate !== "function") {
+    if (!el || (!to && !reveal && !gone) || typeof el.animate !== "function") {
       onDone();
       return;
     }
@@ -985,16 +1012,14 @@ export function CastingFlight({
     const ox = fromOffset?.dx ?? 0;
     const oy = fromOffset?.dy ?? 0;
     const timer = window.setTimeout(() => {
-      const there = toRef.current;
-      // Already resolved before this viewer saw it on the stack (and
-      // not on the battlefield): shown face up all the same, then gone
-      // where it stands.
+      // Already resolved before this viewer saw it on the stack (and not on
+      // the battlefield): spec 0216 (Decision 91 Q1 F6) -- shown face up all
+      // the same, then it glides, solid, onto its owner's graveyard (or
+      // exile) tile; with none to go to, it is gone at once (it used to fade
+      // where it stood).
+      const there = toRef.current ?? goneRef.current;
       if (!there) {
-        animation = el.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: FLY_MS,
-          fill: "forwards",
-        });
-        animation.onfinish = onDone;
+        onDone();
         return;
       }
       const dx = there.x + there.w / 2 - (box.x + box.w / 2);
@@ -1010,7 +1035,7 @@ export function CastingFlight({
         opacity: FLIGHT_END_OPACITY,
       };
       animation = el.animate(
-        landingRef.current
+        landingRef.current && toRef.current
           ? [
               start,
               {
@@ -1028,7 +1053,7 @@ export function CastingFlight({
       // The row can shift while it flies (a tapped card splits from its
       // pile): a short glide to where its place is now, then done.
       animation.onfinish = () => {
-        const now = toRef.current;
+        const now = toRef.current ?? goneRef.current;
         if (
           !now ||
           !animation ||

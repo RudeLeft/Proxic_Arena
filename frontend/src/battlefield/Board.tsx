@@ -314,7 +314,16 @@ import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } fro
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { HasteSigil, lightGiven, sigilH, StateStrip, TapMark, tapPlace } from "./SigilParts";
+import {
+  HasteSigil,
+  lightGiven,
+  SeenMark,
+  seenPlace,
+  sigilH,
+  StateStrip,
+  TapMark,
+  tapPlace,
+} from "./SigilParts";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -1230,6 +1239,27 @@ interface Reading {
  * it (the hand card keeps its own label). Drawn at its real size, not
  * scaled, so the scan is sharp; its marks size off its own height.
  */
+/**
+ * Spec 0216 (Decision 91 Q4 A) -- a card wearing the seen eye: its corner's
+ * bar (the top in your hand, the bottom in theirs) starts after the eye
+ * (`seenPlace`'s clear), so the eye covers no name, cost or type.
+ */
+function seenClear(
+  seen: boolean,
+  drawnH: number,
+  corner: "top-left" | "bottom-left",
+  style?: CSSProperties,
+): { "data-seen-mark"?: "top-left" | "bottom-left"; style?: CSSProperties } {
+  if (!seen) return style ? { style } : {};
+  return {
+    "data-seen-mark": corner,
+    style: {
+      ...style,
+      ["--seen-clear" as string]: seenPlace(sigilH(drawnH)).clear.toFixed(4),
+    },
+  };
+}
+
 function ReadingCardView({ reading: r }: { reading: Reading }) {
   return (
     <div
@@ -1258,12 +1288,17 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
       ) : (
         <div
           className="bf-card bf-read-face"
-          style={{
-            width: r.cardW,
-            height: r.cardH,
-            transform: `scale(${r.box.scale})`,
-            ["--card-h" as string]: `${r.cardH}px`,
-          }}
+          {...seenClear(
+            r.seen && !r.pay,
+            r.box.h,
+            r.side === "viewer" ? "top-left" : "bottom-left",
+            {
+              width: r.cardW,
+              height: r.cardH,
+              transform: `scale(${r.box.scale})`,
+              ["--card-h" as string]: `${r.cardH}px`,
+            },
+          )}
         >
           <CardFace {...r.face} />
         </div>
@@ -1278,7 +1313,8 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
         <PaySign tone={r.pay} corner="top-left" />
       ) : (
         r.seen && (
-          <PaySign tone="reveal" seen corner={r.side === "viewer" ? "top-left" : "bottom-left"} />
+          // Spec 0216 (Decision 91 Q4 A) -- the eye on its mark tile.
+          <SeenMark h={sigilH(r.box.h)} corner={r.side === "viewer" ? "top-left" : "bottom-left"} />
         )
       )}
     </div>
@@ -2890,6 +2926,8 @@ interface HandCardKey {
   onPick: ((objectId: string, members?: readonly string[]) => void) | undefined;
   onInspect: ((objectId: string) => void) | undefined;
   setPointed: SetPointed;
+  /** Spec 0216 -- its height as drawn: the seen eye's size (sigilH). */
+  drawnH: number;
 }
 
 /** Spec 0096 -- a card in your hand, from its key alone. */
@@ -2932,6 +2970,7 @@ function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
           {...actHandlers(k.act.pickId, [card.id], k.onPick, k.onInspect)}
           data-object-id={card.id}
           data-seen={card.seen ? "true" : undefined}
+          {...seenClear(!!card.seen && !k.act.pay, k.drawnH, "top-left")}
           data-zone="viewer:hand"
           data-controller="viewer"
           data-face="up"
@@ -2949,8 +2988,8 @@ function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
           <PaySign tone={k.act.pay.tone} corner="top-left" />
         ) : (
           // Amendment 1: the other player has seen this card -- the eye,
-          // until it leaves your hand.
-          card.seen && <PaySign tone="reveal" seen corner="top-left" />
+          // until it leaves your hand; spec 0216, on its mark tile.
+          card.seen && <SeenMark h={sigilH(k.drawnH)} corner="top-left" />
         )}
       </>
     ),
@@ -2967,6 +3006,8 @@ interface TheirHandCardKey {
   artUrl: (art: string) => string;
   onOpponentHand: (() => void) | undefined;
   setPointed: SetPointed;
+  /** Spec 0216 -- its height as drawn: the seen eye's size (sigilH). */
+  drawnH: number;
 }
 
 /** Spec 0096 -- a card in the other player's hand, from its key alone. */
@@ -3015,6 +3056,7 @@ function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode 
           data-controller="opponent"
           data-face={shown ? "up" : "down"}
           data-seen={shown?.seen ? "true" : undefined}
+          {...seenClear(!!shown?.seen, k.drawnH, "bottom-left")}
           data-zoomed={slid ? "true" : undefined}
           onPointerEnter={shown ? show : undefined}
           onPointerLeave={shown ? hide : undefined}
@@ -3030,7 +3072,7 @@ function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode 
         </button>
         {/* Amendment 1: revealed to you -- it stays shown, with the eye,
           until it leaves their hand. */}
-        {shown?.seen && <PaySign tone="reveal" seen corner="bottom-left" />}
+        {shown?.seen && <SeenMark h={sigilH(k.drawnH)} corner="bottom-left" />}
       </>
     ),
   };
@@ -4479,6 +4521,7 @@ export function Board({
         onPick: onPick ? pickNow : undefined,
         onInspect: onInspect ? inspectNow : undefined,
         setPointed,
+        drawnH: (zoomed ? handRiseBox(rest, g) : rest).h,
       };
       out.push(
         kept(
@@ -4511,6 +4554,7 @@ export function Board({
         artUrl,
         onOpponentHand,
         setPointed,
+        drawnH: (slid ? handRiseBox(rest, g, "opponent") : rest).h,
       };
       out.push(
         kept(
@@ -4855,8 +4899,9 @@ export function Board({
     )
       rose.current.add(s.id);
   }
-  // A cast card that has just landed: its stack card fades in over the
-  // flight's last moment (160 ms); its arrows wait for that too.
+  // A cast card that has just landed: its stack card is shown whole at
+  // once under the flight (spec 0174; spec 0216: the slot no longer eases
+  // its opacity at all); its arrows wait for that too.
   const wasHidden = useRef<string | null>(null);
   const justLanded = wasHidden.current !== hiddenStack ? wasHidden.current : null;
   const stackWaiting = (s: StackView) =>
@@ -10435,7 +10480,7 @@ export function Board({
                 ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
                 // Spec 0184 (E5 A) -- an entry just left: the rest move down
                 // once it has lifted off (RESOLVE_MS), not under it.
-                ...(stackLeftNow && !waiting ? { transitionDelay: `${RESOLVE_MS}ms, 0ms` } : {}),
+                ...(stackLeftNow && !waiting ? { transitionDelay: `${RESOLVE_MS}ms` } : {}),
                 ...(quietStack?.has(s.id) ||
                 rose.current.has(s.id) ||
                 (s.copy && s.copyOf) ||

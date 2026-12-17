@@ -749,6 +749,30 @@
 .bf-card[data-tap-mark="true"] .bf-room-top .bf-room-bar {
   padding-left: calc(var(--card-h) * var(--tap-clear, 0.22));
 }
+/* Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- the "seen" eye on a
+   hand card the other player has seen (and its reading card): the mark tile
+   (bone rim, no ring; was the round sign ringed in white), at
+   SigilParts.seenPlace -- in your hand the top-left corner inside the name
+   bar's band, in theirs (its top off the screen) the bottom-left, always
+   short of the hand's pick gem. The bar it sits in starts after it. */
+.bf-seen {
+  position: absolute;
+  left: calc(var(--card-h) * var(--seen-left, 0));
+  top: calc(var(--card-h) * var(--seen-edge, -0.038));
+  z-index: var(--inside-mid);
+  display: block;
+  pointer-events: none;
+}
+.bf-seen.bf-seen-bottom-left {
+  top: auto;
+  bottom: calc(var(--card-h) * var(--seen-edge, -0.038));
+}
+.bf-card[data-seen-mark="top-left"] .bf-bar-top {
+  padding-left: calc(var(--card-h) * var(--seen-clear, 0.21));
+}
+.bf-card[data-seen-mark="bottom-left"] .bf-bar-bottom {
+  padding-left: calc(var(--card-h) * var(--seen-clear, 0.21));
+}
 .bf-strip-at,
 .bf-haste {
   display: block;
@@ -1218,7 +1242,9 @@
 }
 
 /* The stack, as cards (owner 2026-10-21): a spell waiting to resolve is
- * drawn large at the right edge of the play area, the next under it. */
+ * drawn large at the right edge of the play area, the next under it.
+ * Spec 0216 (Decision 91 Q1 F1) -- a stack card with nothing flying it in
+ * slides in solid (bf-stack-in moves it, never fades it). */
 .bf-stack-slot {
   animation: bf-stack-in calc(260ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -1389,11 +1415,11 @@
 /* Spec 0028 — the cascade. Whose it is: a gold edge for yours, red for
    theirs. Its place: a numbered badge (1 resolves next). Its caster: a
    small picture on the other corner. Pointing at one lifts its source and
-   targets (bf-lifted, spec 0100 item 9); nothing on the stack fades. */
+   targets (bf-lifted, spec 0100 item 9); nothing on the stack fades.
+   Spec 0216 (Decision 91 Q1 F2) -- a stack card hidden under its own flying
+   copy switches at once (no 160 ms opacity ease): only its place glides. */
 .bf-stack-slot {
-  transition:
-    transform calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) var(--move-easing, ease),
-    opacity calc(160ms * var(--pa-pace, 1)) ease;
+  transition: transform calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) var(--move-easing, ease);
 }
 .bf-stack-mine {
   outline: 2px solid var(--c-gold-edge);
@@ -1652,7 +1678,6 @@
 }
 @keyframes bf-stack-in {
   from {
-    opacity: 0;
     translate: 24px 0;
   }
 }

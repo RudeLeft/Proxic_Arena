@@ -2,7 +2,8 @@
 // Spec 0198 (Decisions 66 and 68), Phase 12 Gate 9 -- the catalog entries
 // the compliance matrix had as "not yet" for want of a test, each held to
 // its standard as the page draws it: the damage figure (Standard 6 item 5),
-// the seen eye (Standard 4 item 2's one look of a mark, PaySign's corners),
+// the seen eye (Standard 4 item 2's one look of a mark; since spec 0216,
+// Decision 91 Q4 A, the cut-corner mark tile with no ring),
 // the question answered on the battlefield (Standard 2 items 1-3, Standard 3,
 // Standard 4 items 1 and 4) and the act button's coins (Standard 2 items 3
 // and 7).
@@ -70,26 +71,25 @@ describe("marks-damage: only the size it has now, the damage orange (Standard 6 
   });
 });
 
-describe("marks-seen-sign: the eye, in the corner a hand leaves open", () => {
-  it("is the reveal sign's eye, white on the sign's dark disc", () => {
+describe("marks-seen-sign: the eye on the mark tile (spec 0216, Decision 91 Q4 A)", () => {
+  it("is the seen sigil on a hand card: the cut-corner tile, bone rim, no ring, no pay sign", () => {
     const sign = entry("marks-seen-sign").querySelector<HTMLElement>('[data-sign="seen"]')!;
-    expect(sign.classList).toContain("bf-pay-sign");
-    expect(sign.classList).toContain("bf-seen-sign");
+    expect(sign.classList).toContain("bf-seen");
+    expect(sign.classList).not.toContain("bf-pay-sign");
     expect(sign.getAttribute("aria-hidden")).toBe("true");
-    expect(sign.querySelector("svg circle")).not.toBeNull();
+    const tile = sign.querySelector<HTMLElement>('.bf-mark[data-sigil="seen"]')!;
+    expect(tile.dataset["rim"]).toBe("bone");
+    expect(tile.classList).toContain("bf-rim-bone");
+    expect(entry("marks-seen-sign").querySelector(".bf-pay-sign")).toBeNull();
+    const seen = rule(BOARD, ".bf-seen");
+    expect(seen).not.toMatch(/border|radius/);
+    // The reveal cost's own eye (a window's pay sign) keeps its white.
     expect(SIGN_COLOUR.reveal).toBe(COLOUR.white);
-    expect(rule(GAME, ".bf-pay-sign")).toContain("border-radius: 50%;");
-    expect(rule(GAME, ".bf-pay-sign")).toContain("background: var(--c-slate-4);");
   });
 
   it("top left in your hand, bottom left in theirs (each card hides the right of the one before)", () => {
-    expect(rule(GAME, ".bf-pay-sign-top-left")).toContain("right: auto;");
-    const theirs = rule(GAME, ".bf-pay-sign-bottom-left");
-    expect(theirs).toContain("top: auto;");
-    expect(theirs).toContain("bottom: calc(var(--card-h) * -0.081);");
-    expect(read("../Board.tsx")).toContain(
-      'corner={r.side === "viewer" ? "top-left" : "bottom-left"}',
-    );
+    expect(rule(BOARD, ".bf-seen.bf-seen-bottom-left")).toContain("top: auto;");
+    expect(read("../Board.tsx")).toContain('r.side === "viewer" ? "top-left" : "bottom-left"');
   });
 });
 

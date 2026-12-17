@@ -434,6 +434,59 @@ export function TapMark({
   );
 }
 
+/** Spec 0216 -- the "seen" sigil, as the seen mark wears it. */
+export const SEEN_MARK: CardMark = {
+  key: "seen",
+  sigil: "seen",
+  words: SIGILS.seen.name,
+  meaning: SIGILS.seen.meaning,
+};
+
+/**
+ * The hand's pick gem (game.css `.bf-gem-top`: left 50%, its margin half
+ * the gem): its left edge, in card heights from the card's left.
+ */
+export const HAND_GEM_LEFT = CARD_W / 2 - GEM_SIZE / 2;
+
+/**
+ * Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- where the "seen" eye
+ * stands on a hand or reading card whose sigils are [h] of its height: the
+ * top-left corner in your hand (inside the name bar's band, as the tap mark,
+ * poking at most TAP_POKE out), the bottom-left in theirs (its top is off
+ * the screen), mirrored. Its right edge stays TAP_GAP short of the hand's pick
+ * gem (top middle), so with a gem it moves left, never under the gem. A hand
+ * card is never tapped and never wears the target pointer; the pay signs
+ * take this corner only instead of it. The bar it sits in starts after it
+ * (`clear`). Card heights from the card's corner.
+ */
+export function seenPlace(h: number): { left: number; edge: number; clear: number } {
+  const left = Math.min(COLUMN_LEFT, HAND_GEM_LEFT - TAP_GAP - h);
+  return { left, edge: Math.max(NAME_BAR_H - h, -TAP_POKE), clear: left + h + TAP_GAP };
+}
+
+/**
+ * Spec 0216 -- the eye on a hand card the other player has seen, and on its
+ * reading card: the mark tile (bone rim, no ring), at `seenPlace`. Not
+ * pointable: the card's own words say who has seen it.
+ */
+export function SeenMark({ h, corner }: { h: number; corner: "top-left" | "bottom-left" }) {
+  const at = seenPlace(h);
+  return (
+    <span
+      className={`bf-seen bf-seen-${corner}`}
+      data-sign="seen"
+      aria-hidden="true"
+      style={{
+        ["--sigil-h" as string]: h.toFixed(4),
+        ["--seen-left" as string]: at.left.toFixed(4),
+        ["--seen-edge" as string]: at.edge.toFixed(4),
+      }}
+    >
+      <Sigil mark={SEEN_MARK} />
+    </span>
+  );
+}
+
 /** Haste, on the turn it matters: where the zZz would be (bone rim, the bolt). */
 export const HASTE_MARK: CardMark = {
   key: "haste",

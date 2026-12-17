@@ -4,8 +4,8 @@
 // thin outline in the same colour. The icons are the canvas's, exactly:
 // tap (a turning arrow), untap (the same, the other way), sacrifice (a
 // flame), exile (a star), return to hand, into a library, discard, reveal
-// (an eye). The eye is also the "seen" sign on a hand card another player
-// has seen.
+// (an eye). Spec 0216 (Decision 91 Q4 A): the "seen" eye on a hand card is
+// no longer this round sign but the mark tile (SigilParts `SeenMark`).
 
 import type { ReactNode } from "react";
 import type { PayTone } from "./payPicks";
@@ -85,14 +85,12 @@ const ICON: Record<PayTone, ReactNode> = {
   other: <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none" />,
 };
 
-/** The round corner sign for [tone]; `seen` -- the eye of a hand card another player has seen. */
+/** The round corner sign for [tone]. */
 export function PaySign({
   tone,
-  seen = false,
   corner = "top-right",
 }: {
   tone: PayTone;
-  seen?: boolean;
   /**
    * The canvas's top-right on the table. In a hand, where each card hides
    * the right of the one before it, the left: top-left in yours,
@@ -102,9 +100,9 @@ export function PaySign({
 }) {
   return (
     <span
-      className={`bf-pay-sign${seen ? " bf-seen-sign" : ""}${corner === "top-right" ? "" : ` bf-pay-sign-${corner}`}`}
+      className={`bf-pay-sign${corner === "top-right" ? "" : ` bf-pay-sign-${corner}`}`}
       style={{ color: SIGN_COLOUR[tone], borderColor: SIGN_COLOUR[tone] }}
-      data-sign={seen ? "seen" : tone}
+      data-sign={tone}
       aria-hidden="true"
     >
       <svg

@@ -601,6 +601,18 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M3.5 3.5V8H8" />
     </>
   ),
+  // Spec 0216 (Decision 91 Q4 A) -- the "seen" eye: an ivory eye with a dark
+  // pupil cut in it (spec 0070's eye, bigger, no ring).
+  seen: (
+    <>
+      <path
+        className="f"
+        d="M1.5 12S5.3 5.5 12 5.5 22.5 12 22.5 12 18.7 18.5 12 18.5 1.5 12 1.5 12z"
+      />
+      <circle className="kf" cx="12" cy="12" r="3.6" strokeWidth=".4" />
+      <circle className="d" cx="13.2" cy="10.8" r="1" />
+    </>
+  ),
 };
 
 /** Protection from a name or everything: the shield with a dark ring. */

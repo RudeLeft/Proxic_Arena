@@ -28,6 +28,11 @@
 // 0209, 2026-12-15), reported to the owner and not yet decided: each is
 // printed as a warning, not a failure, and the self-test fails once one no
 // longer exists, so the list only shrinks. A new fade is a failure.
+// Spec 0216 (Phase 12 Decision 91 Q1, Canvas 38, owner 2026-12-17) emptied
+// it: all six went solid (F1 the stack card slides in, F2 switches at once,
+// F3 and F4 rise solid, F5 and F6 glide to the owner's graveyard or exile
+// tile). The self-test plants each of the six as it was and fails unless it
+// is caught, so none comes back.
 //
 // Not scanned: the Web Animations in Board.tsx (the stack's own leave and
 // land); fixes0174screen, fixes0179screen and the match-stack browser specs
@@ -50,14 +55,12 @@ const ALLOWED = new Set([
     ".gs-cast.gs-cast-see | dim",
     ".gs-cast | transition",
 ]);
-/** Found 2026-12-15 (spec 0209), reported, awaiting the owner: "<file> | <selector or marker> | <kind>". */
-export const PENDING = Object.freeze([
-    "frontend/src/battlefield/battlefield.css | .bf-stack-slot | animation bf-stack-in",
-    "frontend/src/battlefield/battlefield.css | .bf-stack-slot | transition",
-    "frontend/src/battlefield/game.css | .gs-cast | animation gs-cast-in",
-    "frontend/src/battlefield/CastingCard.tsx | rise from the hand | opacity 0.6",
-    "frontend/src/battlefield/CastingCard.tsx | gone where it stands | opacity 0",
-]);
+/**
+ * Found 2026-12-15 (spec 0209), reported, awaiting the owner: "<file> |
+ * <selector or marker> | <kind>". Empty since spec 0216 (Decision 91): it
+ * only shrinks, so it stays empty.
+ */
+export const PENDING = Object.freeze([]);
 
 const strip = (t) =>
     t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
@@ -323,6 +326,66 @@ function selfTest() {
         1,
         "a flight that ends faded",
     );
+    // Spec 0216 (Decision 91 Q1) -- the six fades spec 0209 found, each
+    // planted as it was on the tree: every one is caught again.
+    const sixKeyframes = fadingKeyframes([
+        "@keyframes bf-stack-in {\n  from {\n    opacity: 0;\n    translate: 24px 0;\n  }\n}\n",
+        "@keyframes gs-cast-in {\n  from {\n    opacity: 0;\n  }\n}\n",
+    ]);
+    const six = (css) => checkSheet("a.css", css, sixKeyframes);
+    expect(
+        six(
+            ".bf-stack-slot {\n  animation: bf-stack-in calc(260ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1);\n}\n",
+        ),
+        1,
+        "F1 a stack card fading in with nothing flying it in",
+    );
+    expect(
+        six(
+            ".bf-stack-slot {\n  transition:\n    transform calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) var(--move-easing, ease),\n    opacity calc(160ms * var(--pa-pace, 1)) ease;\n}\n",
+        ),
+        1,
+        "F2 a stack card easing its opacity under its flying copy",
+    );
+    expect(
+        six(
+            ".gs-cast {\n  position: absolute;\n  animation: gs-cast-in calc(0.3s * var(--pa-pace, 1)) ease-out;\n}\n",
+        ),
+        1,
+        "F3 a casting card fading in where it waits",
+    );
+    const rise = tsx(
+        "onRisen?.();\nif (!from) return;\nconst dx = 1;\nel.animate(\n  [\n    { transform: `translate(${dx}px, 0px) scale(0.5)`, opacity: 0.6 },\n    { transform: 'translate(0, 0) scale(1)', opacity: 1 },\n  ],\n  { duration: 9 },\n);",
+    );
+    expect(rise, 1, "F4 a card rising from the hand see-through");
+    expect(
+        rise.filter((f) => f.selector === "rise from the hand"),
+        1,
+        "F4 named as the rise from the hand",
+    );
+    const gone = tsx(
+        "const there = null;\nif (!there) {\n  glide = el.animate([{ opacity: 1 }, { opacity: 0 }], {\n    duration: FLY_MS,\n    fill: 'forwards',\n  });\n  glide.onfinish = done;\n  return;\n}",
+    );
+    expect(gone, 1, "F5 your resolved spell fading where it stands");
+    expect(
+        gone.filter((f) => f.selector === "gone where it stands"),
+        1,
+        "F5 named as gone where it stands",
+    );
+    expect(
+        tsx(
+            "const there = toRef.current;\nif (!there) {\n  animation = el.animate([{ opacity: 1 }, { opacity: 0 }], {\n    duration: FLY_MS,\n    fill: 'forwards',\n  });\n  animation.onfinish = onDone;\n  return;\n}",
+        ),
+        1,
+        "F6 their resolved spell fading where it stands",
+    );
+    if (PENDING.length !== 0) {
+        console.error(
+            "self-test: PENDING is not empty: the owner decided all six (spec 0216, Decision 91)",
+            PENDING,
+        );
+        process.exit(1);
+    }
     const live = checkRepo();
     if (live.faults.length > 0) {
         console.error(

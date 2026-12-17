@@ -1639,6 +1639,11 @@ export function GameScreen({
     if (zone !== "graveyard" && zone !== "exile") return null;
     return atRef.current?.(card.id) ?? boxAt(anchors(geometry)[`viewer:${zone}`], geometry);
   };
+  // Spec 0216 (Phase 12 Decision 91 Q1 F5/F6) -- a cast card whose spell
+  // left before this screen saw it on the stack glides to where its card is
+  // now: its owner's graveyard or exile tile, as the board says (castGoneTile).
+  const goneTile = (card: SnapshotCard, geometry: Geometry): Box | null =>
+    board ? castGoneTile(card, board, geometry) : null;
   const castingHiddenBy =
     theirCast && board && !theirOrigin?.faceUp
       ? (board.players.find((p) => p.seat === theirCast.seat)?.name ?? "Your opponent")
@@ -3494,6 +3499,7 @@ export function GameScreen({
                                     landing: flyingOnto !== null && !onStack,
                                     fromOffset: journey.from ?? null,
                                     x: onStack?.x,
+                                    gone: goneTile(card, geometry),
                                     onDone: () => landFlight(journey.key),
                                   }
                                 : null
@@ -3569,6 +3575,7 @@ export function GameScreen({
                       geometry={geometry}
                       box={castBox(geometry, flight.card)}
                       to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
+                      gone={goneTile(flight.card, geometry)}
                       fromOffset={flight.from ?? null}
                       artUrl={artUrl}
                       onDone={() => landFlight(flight.key)}
@@ -4472,6 +4479,38 @@ export function castOnItsWay(
   // (The other player's too, face down while its balls fly: spec 0066.)
   if (lingering !== null) return lingering;
   return lastCast !== null && lastCast !== casting ? lastCast : null;
+}
+
+/**
+ * Spec 0216 (Phase 12 Decision 91 Q1 F5/F6) -- the graveyard or exile tile a
+ * cast card's card went to, when the board puts it there: in a graveyard or
+ * an exile the board lists, or moved there in this board. Its owner's side
+ * of the table (`viewer` is this screen's seat, as castOrigin reads it); null
+ * when the board puts it in neither (a cancelled cast going back to the hand).
+ */
+export function castGoneTile(card: SnapshotCard, board: Snapshot, geometry: Geometry): Box | null {
+  const kept =
+    board.graveyard.find((c) => c.id === card.id) ?? board.exile.find((c) => c.id === card.id);
+  const move = (board.moves ?? []).find(
+    (m) => m.card === card.id && (m.to.zone === "graveyard" || m.to.zone === "exile"),
+  );
+  const zone = kept
+    ? board.graveyard.some((c) => c.id === card.id)
+      ? "graveyard"
+      : "exile"
+    : (move?.to.zone as "graveyard" | "exile" | undefined);
+  if (!zone) return null;
+  const owner = kept?.seat ?? move?.to.seat ?? card.seat;
+  const side = owner === board.seat ? "viewer" : "opponent";
+  return boxAt(anchors(geometry)[`${side}:${zone}`], geometry);
+}
+
+/**
+ * Spec 0216 (Phase 12 Decision 91 Q3 A) -- the combat act button's colour:
+ * attack orange while choosing attackers, block blue while choosing blockers.
+ */
+export function combatTone(kind: string): "gs-act-attack" | "gs-act-block" {
+  return kind === "declareAttackers" ? "gs-act-attack" : "gs-act-block";
 }
 
 /** Spec 0045 -- a library nearly empty ("low", 3 or fewer) or empty. */
@@ -5718,7 +5757,7 @@ export function Rail({
         // nothing moves on until they are pointed or unselected.
         <button
           type="button"
-          className="gs-act gs-act-combat gs-act-waiting"
+          className={`gs-act gs-act-combat ${combatTone(combat.kind)} gs-act-waiting`}
           disabled
           aria-label={markedWords(combat.marked, combat.kind).aria}
         >
@@ -5731,7 +5770,7 @@ export function Rail({
       ) : (
         <button
           type="button"
-          className="gs-act gs-act-combat"
+          className={`gs-act gs-act-combat ${combatTone(combat.kind)}`}
           disabled={busy || !combat.canPass}
           onClick={() => onAnswer(null)}
           aria-label={`Pass: ${combat.word}. ${combat.sub}`}

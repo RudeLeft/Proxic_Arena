@@ -339,6 +339,11 @@ export const SIGILS = Object.freeze({
     "state",
   ),
   tapped: k(null, "tapped", "Tapped", "It's tapped.", "state"),
+  // Spec 0216 (Phase 12 Decision 91 Q4 A, Canvas 38) -- a hand card the other
+  // player has seen: the eye on the mark tile, a bone rim, no ring (was the
+  // round pay sign ringed in white, spec 0070 Amendment 1). Hand and reading
+  // cards only (SigilParts `SeenMark`), never the left column.
+  seen: k(null, "bone", "Seen", "The other player has seen this card.", "state"),
 } satisfies Record<string, SigilKind>);
 
 export type SigilId = keyof typeof SIGILS;

@@ -76,7 +76,7 @@ import {
 import { RESTING_WORDS } from "../stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
 import { NO_LABEL } from "../QuestionWindows";
-import type { CombatView, StackView, BoardCard } from "../Board";
+import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
 import type { Snapshot, SnapshotPlayer } from "../../match";
 import {
   BoardStage,
@@ -550,7 +550,7 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
 // id: "sigil-monstrous" id: "sigil-renowned" id: "sigil-suspected" id: "sigil-saddled"
 // id: "sigil-casesolved" id: "sigil-harnessed" id: "sigil-used" id: "sigil-protector"
 // id: "sigil-sector" id: "sigil-sprocket" id: "sigil-more" id: "sigil-attacking"
-// id: "sigil-blocking" id: "sigil-tapped"
+// id: "sigil-blocking" id: "sigil-tapped" id: "sigil-seen"
 
 const SIGILS_FAMILY: EntryDef[] = [
   ...SIGIL_ENTRIES,
@@ -654,6 +654,21 @@ const SIGILS_FAMILY: EntryDef[] = [
 // -------------------------------------------------------- 4. card marks and badges
 
 /** One creature (yours, or theirs with the seat switch), on a table. */
+/** Spec 0216 -- a made-up card in your hand ([seen]: the other player has seen it). */
+function handOf(id: string, name: string, manaCost: string, seen = false): BoardHandCard {
+  return {
+    id,
+    name,
+    kind: name === "Grizzly Bears" ? "creature" : "instant",
+    types: name === "Grizzly Bears" ? "Creature — Bear" : "Instant",
+    power: name === "Grizzly Bears" ? 2 : null,
+    toughness: name === "Grizzly Bears" ? 2 : null,
+    art: null,
+    manaCost,
+    ...(seen ? { seen: true } : {}),
+  };
+}
+
 function oneCard(over: Partial<BoardCard>, extra: Partial<Parameters<typeof BoardStage>[0]> = {}) {
   return (
     <BoardStage
@@ -777,17 +792,21 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-seen-sign",
     name: 'The "seen" eye',
-    what: "A hand card the other player has seen.",
-    file: "battlefield/PaySign.tsx",
-    component: "<PaySign seen>",
-    example: "seen",
-    same: true,
+    what: "A hand card the other player has seen: the eye on the cut-corner mark tile, a bone rim, no ring (spec 0216); its top bar starts after it.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<SeenMark> (through Board hand)",
+    example: "the middle card of three, seen",
     draw: () => (
-      <Felt>
-        <span className="ct-sign">
-          <PaySign tone="reveal" seen />
-        </span>
-      </Felt>
+      <BoardStage
+        focus='[data-object-id="card:202"]'
+        height={300}
+        battlefield={lands()}
+        hand={[
+          handOf("card:201", "Grizzly Bears", "{1}{G}"),
+          handOf("card:202", "Giant Growth", "{G}", true),
+          handOf("card:203", "Shock", "{R}"),
+        ]}
+      />
     ),
   },
   {
@@ -1884,8 +1903,11 @@ function RailOf({
   countdown = null,
   cancel = null,
   discard = null,
+  combat = null,
 }: {
   board: Snapshot;
+  /** Spec 0216 -- the combat act button (attack orange, block blue). */
+  combat?: Parameters<typeof Rail>[0]["combat"];
   question?: Parameters<typeof Rail>[0]["question"];
   asking?: { seat: number | null } | null;
   countdown?: number | null;
@@ -1902,7 +1924,7 @@ function RailOf({
       busy={false}
       onPick={() => {}}
       onPass={() => {}}
-      combat={null}
+      combat={combat}
       cancel={cancel}
       onAnswer={() => {}}
       countdown={countdown}
@@ -2062,11 +2084,17 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-zones",
     name: "Library, graveyard and exile tiles",
-    what: "The counts under the plate; the library gold when nearly empty, violet when empty.",
+    what: "The counts under the plate; the library a light violet edge and number when nearly empty (3 or fewer), the full violet when empty; never gold (spec 0216, Decision 91 Q2 A).",
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (SeatBlock, gs-zones)",
     example: "3 cards left in the library",
     draw: () => <PlateTable focus=".gs-seat-viewer .gs-zones" me={{ libraryCount: 3 }} />,
+    states: [
+      {
+        label: "empty",
+        draw: () => <PlateTable focus=".gs-seat-viewer .gs-zones" me={{ libraryCount: 0 }} />,
+      },
+    ],
   },
 ];
 
@@ -2116,6 +2144,23 @@ const COINS = [
   "pause",
   "play",
 ] as const;
+
+/** Spec 0216 -- the combat act button while choosing attackers, or blockers. */
+function combatAct(kind: "declareAttackers" | "declareBlockers") {
+  const attack = kind === "declareAttackers";
+  return {
+    kind,
+    heading: attack ? "Choose attackers" : "Choose blockers",
+    word: attack ? "Attack with two" : "Block with one",
+    sub: attack
+      ? "5 power. Choose more, or click one to take it back."
+      : "2 power still gets through",
+    onAll: null,
+    marked: 0,
+    canPass: true,
+    notice: null,
+  };
+}
 
 const BUTTONS: EntryDef[] = [
   {
@@ -2196,6 +2241,21 @@ const BUTTONS: EntryDef[] = [
             </div>
           </ScreenStage>
         ),
+      },
+    ],
+  },
+  {
+    id: "act-combat",
+    name: "The act button in combat",
+    what: "Choosing attackers: attack orange, the dark sword. Choosing blockers: block blue, the light shield. Never red (spec 0216, Decision 91 Q3 A).",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail combat> (gs-act-combat gs-act-attack / gs-act-block)",
+    example: "attack with two",
+    draw: () => <ActTable combat={combatAct("declareAttackers")} />,
+    states: [
+      {
+        label: "choosing blockers",
+        draw: () => <ActTable combat={combatAct("declareBlockers")} />,
       },
     ],
   },

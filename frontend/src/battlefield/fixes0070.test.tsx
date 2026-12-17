@@ -13,6 +13,9 @@
 // any more -- its gold edge (`data-pay-picked`, `bf-pay-tap`) says it is in the
 // payment and, once tapped, the tap mark on its top-left corner says so;
 // `payPickedOf` reads that edge. The other costs keep their signs.
+// Spec 0216 (Phase 12 Decision 91 Q4 A): the seen eye is no longer a round
+// corner sign but the mark tile (SigilParts `SeenMark`, `.bf-seen`);
+// `seenOf` reads it.
 // The real game screen, its socket
 // replaced: the test hands it the server's messages itself. The worker side
 // is CostPicksTest and scripts/check-pay-picks.py.
@@ -202,6 +205,10 @@ const ribbonOf = (c: ParentNode, id: string) => {
   const sign = placeOf(c, id).querySelector<HTMLElement>(":scope > .bf-pay-sign");
   return sign ? { textContent: (sign.dataset["sign"] ?? "").toUpperCase(), sign } : null;
 };
+
+/** Spec 0216 -- the seen eye beside a card: the mark tile, never a round pay sign. */
+const seenOf = (c: ParentNode, id: string) =>
+  placeOf(c, id).querySelector<HTMLElement>(':scope > .bf-seen[data-sign="seen"]');
 
 /** Spec 0211 -- the cost a card is picked for, from its gold edge (TAP has no corner sign). */
 const payPickedOf = (c: ParentNode, id: string) => cardOnBoard(c, id).dataset["payPicked"];
@@ -468,9 +475,11 @@ describe("the seen eye, both ways (F-0070-G, F-0070-H)", () => {
       ],
     });
     expect(cardOnBoard(c, "card:40").dataset["seen"]).toBe("true");
-    expect(ribbonOf(c, "card:40")?.textContent).toBe("SEEN");
+    expect(seenOf(c, "card:40")?.querySelector('[data-sigil="seen"]')).not.toBeNull();
+    expect(ribbonOf(c, "card:40")).toBeNull();
     expect(cardOnBoard(c, "card:40").getAttribute("aria-label")).toContain("has seen it");
     expect(cardOnBoard(c, "card:41").dataset["seen"]).toBeUndefined();
+    expect(seenOf(c, "card:41")).toBeNull();
     expect(ribbonOf(c, "card:41")).toBeNull();
     // Played: gone from the hand, and with it the eye.
     board({ hand: [{ ...bolt, id: "card:41" }] });

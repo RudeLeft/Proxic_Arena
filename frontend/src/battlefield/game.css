@@ -635,14 +635,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-81);
   text-shadow: 0 1px 2px var(--c-black);
 }
-/* Spec 0045 -- a library nearly empty glows gold; empty, violet (spec 0171, 0192: something you
-   lose), and says so. */
+/* Spec 0045 -- a library nearly empty is marked; empty, violet (spec 0171, 0192: something you
+   lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
+   fewer) is the first step of the same violet: a light violet edge and number, no gold (gold is
+   "you can click this", Decision 26; the tile can't be clicked). The graveyard and exile tiles'
+   "playable from here" gold (gs-zone-playable) is right and stays. */
 .gs-zone-low {
-  border-color: var(--c-gold-69);
-  box-shadow: inset 0 0 12px rgb(var(--c-gold-81b-rgb) / 35%);
+  border-color: var(--c-lose-text);
+  box-shadow: inset 0 0 10px rgb(var(--c-lose-rgb) / 30%);
 }
 .gs-zone-low .gs-zone-n {
-  color: var(--c-gold-86c);
+  color: var(--c-lose-text);
 }
 .gs-zone-empty {
   border-color: var(--c-lose);
@@ -731,14 +734,28 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.gs-act-combat {
-  border-color: var(--c-red-47);
+/* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
+   button wears combat's own colours (Standard 2, Decision 26): attack orange
+   with the dark sword while choosing attackers, block blue with the light
+   shield while choosing blockers. No red: dark red is the other player's
+   (Decision 64). Was red for both (spec 0034, "Combat is red"). */
+.gs-act-combat.gs-act-attack {
+  border-color: var(--c-attack);
 }
-.gs-act-combat .gs-coin {
-  background: linear-gradient(180deg, var(--c-red-53), var(--c-red-33));
+.gs-act-combat.gs-act-attack .gs-coin {
+  background: linear-gradient(180deg, var(--c-attack), var(--c-orange-42));
 }
-.gs-act-combat .gs-coin svg path {
-  stroke: var(--c-gold-91e);
+.gs-act-combat.gs-act-attack .gs-coin svg path {
+  stroke: var(--c-attack-ink);
+}
+.gs-act-combat.gs-act-block {
+  border-color: var(--c-block);
+}
+.gs-act-combat.gs-act-block .gs-coin {
+  background: linear-gradient(180deg, var(--c-block), var(--c-blue-43));
+}
+.gs-act-combat.gs-act-block .gs-coin svg path {
+  stroke: var(--c-block-ink);
 }
 .gs-act-cancel {
   border-color: var(--c-grey-48);
@@ -4779,7 +4796,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-bigcard-small.gs-win-bigcard-words b {
   font-size: var(--pa-size-sm);
 }
-/* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot. */
+/* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot.
+   Spec 0216 (Decision 91 Q1 F3) -- with no place to rise from (a pile's own
+   rise is CastingCard's Web Animation, which takes over this one), it rises
+   a little into its place, solid: it never fades in. */
 .gs-cast {
   position: absolute;
   z-index: var(--layer-casting);
@@ -4788,7 +4808,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 @keyframes gs-cast-in {
   from {
-    opacity: 0;
+    transform: translateY(24px) scale(0.94);
   }
 }
 /* Spec 0072 -- the other player's card glides in from where it was cast

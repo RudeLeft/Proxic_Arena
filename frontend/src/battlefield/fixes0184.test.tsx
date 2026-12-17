@@ -243,7 +243,7 @@ describe("F-0184-A · resolved: the same card lifts, then glides solid into the 
     const bolt: StackView = { ...shock, id: "stack:6", name: "Lightning Bolt", card: "card:23" };
     const view = render(draw([], { stack: [shock, bolt] }));
     view.rerender(draw([], { stack: [bolt] }));
-    expect(slotOf(view.container, bolt.id).style.transitionDelay).toBe(`${RESOLVE_MS}ms, 0ms`);
+    expect(slotOf(view.container, bolt.id).style.transitionDelay).toBe(`${RESOLVE_MS}ms`);
     // The next board, nothing leaving: no wait.
     view.rerender(draw([], { stack: [bolt] }));
     expect(slotOf(view.container, bolt.id).style.transitionDelay).toBe("");

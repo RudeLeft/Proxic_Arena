@@ -179,7 +179,8 @@ describe("F-0083-G · L3: your own cast from a pile rises out of it", () => {
     };
     expect(start.x).toBeGreaterThan(SIZE.width - 0.1471 * (16 / 9) * SIZE.height);
     expect(start.y).toBeGreaterThan(SIZE.height / 2 + 100);
-    expect(rise.frames[0]!.opacity).toBe(0.6);
+    // Spec 0216 (Decision 91 Q1 F3) -- solid the whole way (it was 0.6).
+    expect(rise.frames.every((f) => f.opacity === 1)).toBe(true);
     // Your own: its cost pips, not the other player's face-down look.
     expect(c.querySelector(".gs-cast")!.getAttribute("data-from")).toBeNull();
   });

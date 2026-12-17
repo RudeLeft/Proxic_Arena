@@ -48,6 +48,15 @@
 //   - the gold TAP corner sign comes back on the table: Board.tsx draws the
 //     table card's `<PaySign tone={k.act.pay.tone} />` without leaving the
 //     "tap" tone out.
+//   THE SEEN EYE ON THE MARK TILE (spec 0216, Decision 91 Q4 A, Canvas 38)
+//   - the round, white-ringed seen sign comes back: PaySign.tsx takes a
+//     `seen` prop or draws `bf-seen-sign`, or Board.tsx draws a
+//     `<PaySign ... seen`;
+//   - the eye is not drawn as a mark: Board.tsx draws no `<SeenMark`, or no
+//     `.bf-seen` rule places it at --seen-left / --seen-edge, or that rule
+//     draws a ring (a border or a round radius).
+//   The "seen" sigil wears the bone rim (it is a state of a hand card, the
+//   only state sigil not in the middle strip or the corner's tap mark).
 //
 // The unit tests (fixes0178, fixes0193 and the rest) hold what is drawn;
 // this scan holds the source, so a new sigil, rim or style sheet rule meets
@@ -83,6 +92,8 @@ export const GROUP_RIMS = Object.freeze({
     6: ["bone"],
     null: ["orange", "block", "tapped"],
 });
+/** Spec 0216 -- a state sigil with its own rim outside the middle strip's: the seen eye, bone. */
+export const STATE_RIMS = Object.freeze({ seen: ["bone"] });
 const SIGIL_FILES = [
     "sigils.tsx",
     "SigilTile.tsx",
@@ -92,7 +103,7 @@ const SIGIL_FILES = [
 ];
 /** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
 const SIGIL_SELECTOR =
-    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
+    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
 const GOLD_OR_THEIRS = /\bCOLOUR\.(?:gold|theirs)\w*|--c-(?:gold|theirs)[\w-]*/;
 const STATE_WORDS =
     "ATTACKING|BLOCKING|BLOCKED|TAPPED|UNTAPPED|TARGET|TARGETED|CHOSEN|GOADED|DETAINED|EXERTED|BORROWED|MONSTROUS|RENOWNED|SUSPECTED|SADDLED|SICK|PHASED|FACE DOWN|ATTACKS|BLOCKS";
@@ -160,7 +171,10 @@ export function checkSigilsSource(file, text) {
         for (const m of block[1].matchAll(
             /^\s*(\w+):\s*k\(\s*(\d|null)\s*,\s*"(\w+)"/gm,
         )) {
-            const allowed = GROUP_RIMS[m[2]] ?? [];
+            const allowed =
+                (m[2] === "null" ? STATE_RIMS[m[1]] : undefined) ??
+                GROUP_RIMS[m[2]] ??
+                [];
             if (!allowed.includes(m[3]))
                 faults.push({
                     file,
@@ -485,6 +499,48 @@ export function checkTapMark(board, marks, sheet) {
     return faults;
 }
 
+/**
+ * Spec 0216 (Decision 91 Q4 A) -- the "seen" eye is the mark tile: no round,
+ * ringed pay sign for it, `<SeenMark` drawn, `.bf-seen` placed by its
+ * variables and ringless.
+ */
+export function checkSeenMark(board, paySign, sheet) {
+    const faults = [];
+    const b = stripCode(board.text);
+    const pay = stripCode(paySign.text);
+    for (const m of b.matchAll(/<PaySign\b[^>]*\bseen\b[^>]*\/>/g))
+        faults.push({
+            file: board.file,
+            line: lineOf(b, m.index),
+            why: "the seen eye drawn as the round pay sign: it is the mark tile, no ring (Decision 91 Q4 A)",
+        });
+    if (/\bseen\??\s*:|bf-seen-sign/.test(pay))
+        faults.push({
+            file: paySign.file,
+            line: 1,
+            why: "PaySign takes `seen` again: the seen eye is SeenMark, the mark tile (Decision 91 Q4 A)",
+        });
+    if (!/<SeenMark\b/.test(b))
+        faults.push({
+            file: board.file,
+            line: 1,
+            why: "no <SeenMark>: a hand card the other player has seen wears the eye on its mark tile (Decision 91 Q4 A)",
+        });
+    const seen = cssRules(sheet.text).find((r) => r.selector === ".bf-seen");
+    if (
+        !seen ||
+        !/left:\s*calc\(var\(--card-h\)\s*\*\s*var\(--seen-left/.test(seen.body) ||
+        !/top:\s*calc\(var\(--card-h\)\s*\*\s*var\(--seen-edge/.test(seen.body) ||
+        /(?:^|[;\s])border(?:-width)?\s*:|border-radius\s*:\s*50%/.test(seen.body)
+    )
+        faults.push({
+            file: sheet.file,
+            line: seen ? seen.line : 1,
+            why: "no ringless `.bf-seen` rule placing the eye at --seen-left / --seen-edge (Decision 91 Q4 A)",
+        });
+    return faults;
+}
+
 // --- over the repository ------------------------------------------------------
 
 function* files(dir) {
@@ -533,6 +589,16 @@ export function checkRepo() {
         ...checkTapMark(
             { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
             { file: rel(join(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
+            {
+                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                text: read("battlefield.css"),
+            },
+        ),
+    );
+    faults.push(
+        ...checkSeenMark(
+            { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(join(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
             {
                 file: rel(join(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
@@ -863,6 +929,58 @@ function selfTest() {
         ),
         1,
         "the tap mark back in the middle",
+    );
+    // Spec 0216 -- the seen eye on the mark tile.
+    const seenCase = (board, pay, css) =>
+        checkSeenMark(
+            { file: "Board.tsx", text: board },
+            { file: "PaySign.tsx", text: pay },
+            { file: "battlefield.css", text: css },
+        );
+    const payText = read("PaySign.tsx");
+    expect(seenCase(boardText, payText, sheet), 0, "the seen eye as it is");
+    expect(
+        seenCase(
+            boardText.replace(
+                '<SeenMark h={sigilH(k.drawnH)} corner="top-left" />',
+                '<PaySign tone="reveal" seen corner="top-left" />',
+            ),
+            payText,
+            sheet,
+        ),
+        1,
+        "the round seen sign back in your hand",
+    );
+    expect(
+        seenCase(boardText.replace(/<SeenMark\b/g, "<Nothing"), payText, sheet),
+        1,
+        "no seen mark drawn",
+    );
+    expect(
+        seenCase(
+            boardText,
+            payText.replace("  tone: PayTone;", "  tone: PayTone;\n  seen?: boolean;"),
+            sheet,
+        ),
+        1,
+        "PaySign taking seen again",
+    );
+    expect(
+        seenCase(
+            boardText,
+            payText,
+            sheet.replace(
+                "  pointer-events: none;\n}\n.bf-seen.bf-seen-bottom-left",
+                "  pointer-events: none;\n  border: 2px solid currentColor;\n}\n.bf-seen.bf-seen-bottom-left",
+            ),
+        ),
+        1,
+        "a white ring round the seen eye",
+    );
+    expect(
+        checkSigilsSource("s", sigils.replace('seen: k(null, "bone"', 'seen: k(null, "violet"')),
+        1,
+        "the seen eye on another rim",
     );
     const live = checkRepo();
     if (live.length > 0) {
