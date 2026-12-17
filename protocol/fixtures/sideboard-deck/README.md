@@ -4,8 +4,10 @@ The deck both seats bring to `frontend/e2e/match-sideboard.spec.ts` (Phase 12 De
 `docs/features/0215-optional-sideboard.md`): a wish, a companion, and the sideboard they use.
 
 ```text
-Sideboard Deck.txt  60 cards: 56 basic lands (20 Mountain, 20 Plains, 16 Swamp) and four
-                    Burning Wish
+Sideboard Deck.txt  60 cards: 50 basic lands (20 Mountain, 20 Plains, 10 Swamp), four
+                    Burning Wish, and six noncreature permanents of mana value 2 or less
+                    (2 Crusade, 2 Bad Moon, 2 Darksteel Relic): the deal puts some in
+                    your bottom-right corner, beside the companion (its column)
 // Sideboard        4 cards: Lurrus of the Dream-Den (a companion: every permanent card in
                     the deck has mana value 2 or less), Lava Axe and Flame Slash (the
                     sorceries Burning Wish may take) and Lightning Bolt (an instant it

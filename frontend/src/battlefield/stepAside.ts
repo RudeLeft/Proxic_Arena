@@ -26,6 +26,7 @@ import {
   stackSpotBoxes,
 } from "./effects";
 import type { Box, Geometry } from "./layout";
+import { stackLane } from "./companion";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
 import { PEEL_MS } from "./piles";
@@ -50,8 +51,10 @@ export const UNDER = 66;
 export function castingStackBox(g: Geometry, stack: number, seen: number = STACK_SCALE): Box {
   const h = castCardH(g);
   const w = (h * g.cardW) / g.cardH;
-  const top = g.height * TRACK;
-  const bottom = Math.max(top + h, g.handTop - g.inset - UNDER);
+  // Spec 0215 -- and between the two players' companions, when any waits.
+  const lane = stackLane(g);
+  const top = Math.max(g.height * TRACK, lane.top);
+  const bottom = Math.max(top + h, Math.min(g.handTop - g.inset - UNDER, lane.bottom - UNDER));
   const n = Math.max(0, stack);
   if (seen > STACK_SCALE && n > 0) {
     // Spec 0174 (Gate 7a E0 0.3, Decision 47 E6) -- the stack this viewer

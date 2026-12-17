@@ -38,6 +38,7 @@
  * middle line, sharing it with the creatures' last row with a gap. Creature
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
+import { handKeep, rightEdge, withCompanions, type CompanionSides } from "./companion";
 import { LAYER } from "./layers";
 import type { GivenBy } from "../match";
 import type { CardStates, StatePeople } from "../cardStates";
@@ -242,6 +243,12 @@ export interface LayoutInput {
    */
   keepRight?: Partial<Record<Side, number>> | undefined;
   /**
+   * Spec 0215 (Decision 90, S2 B) -- the sides with a companion waiting
+   * beside their plate (companion.ts): the layout's geometry carries each
+   * one's box, that side's lines end left of it and its hand closes up.
+   */
+  companions?: CompanionSides | undefined;
+  /**
    * Spec 0093 -- each side's land row as the layout before this one left it
    * (Layout.lands): its places and its tapped group, so a land that taps
    * leaves every other pile where it was. Passed in, never stored here.
@@ -339,6 +346,12 @@ export interface Geometry {
   lineH: number;
   linePitch: number;
   handTop: number;
+  /**
+   * Spec 0215 (Decision 90, S2 B) -- each companion waiting beside its
+   * plate, where it stands (companion.ts): the table keeps it clear. Absent:
+   * none waits.
+   */
+  companions?: Partial<Record<Side, Rect>>;
 }
 
 /** Spec 0040 — one line as laid out: one kind, at its side's size. */
@@ -1188,7 +1201,8 @@ function planSide(
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
   const x0 = g.play.x + g.inset;
-  const x1 = g.play.x + g.play.w - g.inset;
+  // Spec 0215 -- left of this side's companion, if one waits.
+  const x1 = rightEdge(g, side);
   // Spec 0093: the land rows grow left from here.
   const anchor = landAnchor(g);
   const landPlaces =
@@ -1379,7 +1393,8 @@ function planRegionSide(
   const pitch = g.linePitch * s;
   const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
   const x0 = g.play.x + g.inset;
-  const x1 = g.play.x + g.play.w - g.inset;
+  // Spec 0215 -- left of this side's companion, if one waits.
+  const x1 = rightEdge(g, side);
   const anchor = landAnchor(g);
   const w = g.cardW * s;
   const tilt = tiltOverhang(w, g.cardH * s);
@@ -1799,7 +1814,7 @@ function handFan(n: number, g: Geometry, keep = 0): { left: number; pitch: numbe
 }
 
 export function layout(input: LayoutInput, viewport: Viewport): Layout {
-  const g = geometry(viewport);
+  const g = withCompanions(geometry(viewport), input.companions);
   const boxes = new Map<string, Box>();
   const rowOf = new Map<string, RowId>();
   const slots: Slot[] = [];
@@ -2092,7 +2107,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   // The viewer's hand: a shallow arc along the baseline, centred in the
   // play area, partly below the edge (§7.52a, from the canvas).
-  const fan = handFan(input.hand.length, g, input.keepRight?.viewer ?? 0);
+  const fan = handFan(input.hand.length, g, handKeep(g, "viewer", input.keepRight?.viewer));
   input.hand.forEach((card, i) => {
     const off = i - fan.mid;
     boxes.set(card.id, {
@@ -2110,7 +2125,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   // board's middle, fanning down from the top edge into the band above
   // the opponent's back row.
   const theirs = input.opponentHand ?? [];
-  const theirFan = handFan(theirs.length, g, input.keepRight?.opponent ?? 0);
+  const theirFan = handFan(theirs.length, g, handKeep(g, "opponent", input.keepRight?.opponent));
   theirs.forEach((card, i) => {
     const off = i - theirFan.mid;
     boxes.set(card.id, {

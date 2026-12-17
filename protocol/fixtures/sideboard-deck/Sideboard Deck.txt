@@ -1,7 +1,10 @@
 20 Mountain
 20 Plains
-16 Swamp
+10 Swamp
 4 Burning Wish
+2 Crusade
+2 Bad Moon
+2 Darksteel Relic
 // Sideboard
 1 Lurrus of the Dream-Den
 1 Lava Axe

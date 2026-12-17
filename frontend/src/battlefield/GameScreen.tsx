@@ -3175,6 +3175,7 @@ export function GameScreen({
                 : null
             }
             fans={data.fans}
+            companions={companionSides(board)}
             pileCards={pileCards}
             piled={piled}
             onStackFocus={setStackFocusId}
@@ -5319,6 +5320,24 @@ function CompanionCard({
       </span>
     </div>
   );
+}
+
+/**
+ * Spec 0215 (Decision 90, S2 B) -- the sides with a companion waiting beside
+ * their plate, and whether that plate has Curse tabs (which push it out):
+ * the board keeps that side's column clear (companion.ts).
+ */
+export function companionSides(
+  board: Pick<Snapshot, "seat" | "companions" | "battlefield">,
+): Partial<Record<"viewer" | "opponent", { curses: boolean }>> {
+  const out: Partial<Record<"viewer" | "opponent", { curses: boolean }>> = {};
+  for (const card of board.companions ?? []) {
+    const seat = card.owner ?? card.seat;
+    out[seat === board.seat ? "viewer" : "opponent"] = {
+      curses: board.battlefield.some((c) => c.attachedToPlayer === seat),
+    };
+  }
+  return out;
 }
 
 /** Spec 0215 -- how a companion beside a plate draws its picture and opens its close-up. */

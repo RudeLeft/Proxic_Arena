@@ -7273,7 +7273,10 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
    plate, a small card seen by both players; gold while it can be paid for. */
 .gs-companion {
   position: absolute;
-  /* On the board side of the plate (the rail is the screen's right edge). */
+  /* On the board side of the plate (the rail is the screen's right edge).
+     Spec 0215 -- its box is companion.ts's companionRect (72 x 120 here, 8
+     from the plate, 30 past its Curse tabs): the board keeps that column
+     clear. Change one, change both (companion0215.test.ts). */
   right: calc(100% + 8px);
   top: 8px;
   z-index: var(--inside-top);
@@ -7281,7 +7284,9 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 64px;
+  width: 72px;
+  height: 120px;
+  box-sizing: border-box;
 }
 /* Clear of the Curse tabs on the same edge (22px wide, from 64px down). */
 .gs-curse-tabs ~ .gs-companion {
@@ -7310,7 +7315,8 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 }
 .gs-companion-key {
   font-size: var(--pa-size-xs);
-  line-height: 1.2;
+  line-height: 14px;
+  white-space: nowrap;
   text-align: center;
   color: var(--c-slate-81);
   text-shadow: 0 1px 2px var(--c-black);

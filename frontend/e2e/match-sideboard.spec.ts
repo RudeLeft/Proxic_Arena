@@ -61,6 +61,47 @@ const windowTitle = (page: Page) => page.locator(".gs-win .gs-win-title").first(
 const reportText = async (page: Page) =>
   ((await page.locator(".gs-reveal").allTextContents()).join(" ") || "").replace(/\s+/g, " ");
 
+/**
+ * Spec 0215 (S2 B, the overlap fix) -- what on [page]'s table meets a
+ * companion block, as the browser draws it: every card (the table's, the
+ * hands', the stack's, the pile fans'), the stack's plaque, and the
+ * companion's own two lines outside its block. Empty when it is clear.
+ */
+const companionMeets = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    const meet = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right - 0.5 &&
+      b.left < a.right - 0.5 &&
+      a.top < b.bottom - 0.5 &&
+      b.top < a.bottom - 0.5;
+    for (const block of document.querySelectorAll<HTMLElement>(".gs-companion")) {
+      const c = block.getBoundingClientRect();
+      const at = (r: DOMRect) =>
+        [r.left, r.top, r.right, r.bottom].map((n) => Math.round(n)).join(",");
+      for (const part of block.querySelectorAll<HTMLElement>(
+        ".gs-companion-card, .gs-companion-key > *, .gs-companion-key",
+      )) {
+        const r = part.getBoundingClientRect();
+        // 1.5 px for the browser's rounding: at 3840x2160 (zoom 2, the rail at
+        // 1.2) the two 14-unit lines land a pixel past the 288 px block.
+        if (r.left < c.left - 1.5 || r.right > c.right + 1.5 || r.bottom > c.bottom + 1.5)
+          out.push(`its own ${part.className} [${at(r)}] outside the block [${at(c)}]`);
+      }
+      for (const el of document.querySelectorAll<HTMLElement>(
+        ".bf-board .bf-card, .bf-board .bf-stack-caption",
+      )) {
+        if (el.closest(".gs-companion")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (getComputedStyle(el).visibility === "hidden") continue;
+        if (meet(c, r))
+          out.push(`${el.className.split(" ").slice(0, 2).join(".")} ${el.dataset.objectId ?? ""}`);
+      }
+    }
+    return out;
+  });
+
 /** The companion window on [page], if it is up now. */
 const companionWindow = (page: Page) =>
   page
@@ -130,7 +171,24 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       deal: {
         host: {
           hand: ["Burning Wish", ...lands(3, "Mountain"), ...lands(3, "Plains")],
-          battlefield: ["Mountain", "Mountain", "Plains", "Swamp", "Plains"],
+          // Spec 0215 (the overlap fix) -- your bottom-right corner held: a
+          // long land row and noncreature permanents (enchantments and
+          // artifacts), so the companion beside the plate has cards around
+          // it. Dealt from the deck itself (Crusade, Bad Moon, Darksteel
+          // Relic: mana value 2 or less, as Lurrus asks of every permanent).
+          battlefield: [
+            "Mountain",
+            "Mountain",
+            "Plains",
+            "Swamp",
+            "Plains",
+            ...lands(8, "Plains"),
+            ...lands(2, "Swamp"),
+            "Crusade",
+            "Darksteel Relic",
+            "Bad Moon",
+            "Darksteel Relic",
+          ],
           top: lands(8, "Mountain"),
         },
         guest: { hand: [...lands(4, "Plains"), ...lands(3, "Swamp")], top: lands(8, "Plains") },
@@ -189,6 +247,25 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       const close = page.locator(".gs-reveal .gs-reveal-close");
       if ((await close.count()) > 0) await clickNow(close);
     }
+    // Spec 0215 (the overlap fix) -- the companion's column is kept clear on
+    // both pages, the corner held, at each supported size.
+    for (const size of [
+      { width: 1920, height: 1080 },
+      { width: 2560, height: 1440 },
+      { width: 3840, height: 2160 },
+    ]) {
+      for (const page of [host, guest]) await page.setViewportSize(size);
+      for (const page of [host, guest]) {
+        await expect(page.locator(".gs-companion")).toHaveCount(1);
+        await expect(page.locator(".gs-companion-card")).toBeInViewport({ ratio: 1 });
+        // The board settles after the resize (its moves are short).
+        await page.waitForTimeout(1_500);
+        expect(await companionMeets(page), `${size.width}x${size.height}`).toEqual([]);
+      }
+      await shoot(host, `02c-companion-corner-${size.width}x${size.height}-host`);
+      await shoot(guest, `02c-companion-corner-${size.width}x${size.height}-guest`);
+    }
+    for (const page of [host, guest]) await page.setViewportSize(viewport);
 
     // 2. The Sideboard tile: on your own plate only.
     const tile = host.locator('[data-zone-tile="viewer:sideboard"]');

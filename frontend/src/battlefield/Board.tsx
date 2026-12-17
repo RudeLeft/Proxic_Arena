@@ -70,6 +70,7 @@ import {
   sinkFrames,
 } from "./FanCards";
 import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone } from "./pileFan";
+import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { litShadow, owingWords, pipWords, type PayPip } from "./manaBalls";
 import {
@@ -966,6 +967,12 @@ interface BoardBaseProps {
    * exile (pileFan.ts): each stands in the fan beside its pile's plate.
    */
   fans?: readonly FanCard[];
+  /**
+   * Spec 0215 (Decision 90, S2 B) -- the sides with a companion waiting
+   * beside their plate (and whether that plate has Curse tabs, which push it
+   * out): the table keeps each one's box clear (companion.ts).
+   */
+  companions?: CompanionSides;
   /** Spec 0087 -- every card now in a graveyard or an exile (one leaving a fan but staying there sinks into its tile). */
   pileCards?: ReadonlySet<string>;
   /**
@@ -3719,6 +3726,7 @@ export function Board({
   lit,
   asking,
   fans = NO_FANS,
+  companions,
   pileCards,
   piled,
   onStackFocus,
@@ -3984,12 +3992,25 @@ export function Board({
   // Spec 0087 -- each side's hand keeps clear of the fan beside its plate.
   const fanViewer = fans.filter((card) => card.side === "viewer").length;
   const fanOpponent = fans.length - fanViewer;
+  // Spec 0215 -- the sides with a companion waiting, as a stable value.
+  const companionViewer = companions?.viewer ? (companions.viewer.curses ? 2 : 1) : 0;
+  const companionOpponent = companions?.opponent ? (companions.opponent.curses ? 2 : 1) : 0;
+  const companionSides = useMemo<CompanionSides | undefined>(() => {
+    if (companionViewer === 0 && companionOpponent === 0) return undefined;
+    const out: CompanionSides = {};
+    if (companionViewer > 0) out.viewer = { curses: companionViewer === 2 };
+    if (companionOpponent > 0) out.opponent = { curses: companionOpponent === 2 };
+    return out;
+  }, [companionViewer, companionOpponent]);
   const keepRight = useMemo(
     () =>
       viewport
-        ? fanReach({ viewer: fanViewer, opponent: fanOpponent }, geometry(viewport))
+        ? fanReach(
+            { viewer: fanViewer, opponent: fanOpponent },
+            withCompanions(geometry(viewport), companionSides),
+          )
         : undefined,
-    [fanViewer, fanOpponent, viewport],
+    [fanViewer, fanOpponent, viewport, companionSides],
   );
   // Spec 0093 -- each side's land row last time, so a land that taps (or is
   // picked to pay) leaves every other pile in its place; it re-packs once at
@@ -4018,6 +4039,7 @@ export function Board({
         viewerSeat,
         previousScale: sideSizes,
         keepRight,
+        companions: companionSides,
         previousLands: landRows.current,
         landTurns,
         // Spec 0096 -- places, boxes and lines unchanged keep their objects.
@@ -4030,7 +4052,17 @@ export function Board({
     overflowBefore.current = out.overflow;
     laidBefore.current = out;
     return out;
-  }, [laidOut, hand, opponentHand, viewerSeat, viewport, sideSizes, keepRight, landTurns]);
+  }, [
+    laidOut,
+    hand,
+    opponentHand,
+    viewerSeat,
+    viewport,
+    sideSizes,
+    keepRight,
+    companionSides,
+    landTurns,
+  ]);
   // Spec 0087 -- where each fan card stands now, and where each stood on the
   // board before (kept until the next board: a card cast from the fan rises
   // from there, a trigger or ability of it lifts off there).
@@ -4617,7 +4649,7 @@ export function Board({
           rest,
           g,
           "viewer",
-          keepRight?.viewer ?? 0,
+          handKeep(g, "viewer", keepRight?.viewer),
           a.data["data-picked"] ? PICK_LIFT : 0,
         ),
         cardH: g.cardH,
@@ -4652,7 +4684,7 @@ export function Board({
     return {
       id: theirs.id,
       side: "opponent",
-      box: handReadBox(rest, g, "opponent", keepRight?.opponent ?? 0),
+      box: handReadBox(rest, g, "opponent", handKeep(g, "opponent", keepRight?.opponent)),
       cardH: g.cardH,
       cardW: g.cardW,
       name: shown.name,

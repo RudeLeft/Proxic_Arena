@@ -12,6 +12,7 @@
 import type { Box, Geometry, Slot } from "./layout";
 import type { Point } from "./motion";
 import { COLOUR } from "./colours";
+import { stackLane } from "./companion";
 
 // Stacking: every layer number is a name in layers.ts (spec 0170, Phase 12
 // Standard 1); Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.
@@ -1004,9 +1005,11 @@ export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE):
   const w = g.cardW * scale;
   const h = g.cardH * scale;
   const right = g.play.x + g.play.w - g.inset * 2;
-  // Between the turn track (the top tenth) and the hand.
-  const top = g.height * 0.1;
-  const bottom = Math.max(top + h, g.handTop - g.inset);
+  // Between the turn track (the top tenth) and the hand; spec 0215, and
+  // between the two players' companions, when any waits.
+  const lane = stackLane(g);
+  const top = Math.max(g.height * 0.1, lane.top);
+  const bottom = Math.max(top + h, Math.min(g.handTop - g.inset, lane.bottom));
   const room = bottom - top;
   const most = Math.max(1, Math.floor((room - h) / (h * STACK_PEEK_MIN)) + 1);
   const shown = Math.min(count, most);

@@ -253,7 +253,9 @@ function fanLayout(
       cards.filter((c) => c.side === side),
       places,
     );
-    const right = g.rail.x - FAN_RIGHT * g.height;
+    // Spec 0215 -- left of this side's companion, if one waits.
+    const c = g.companions?.[side];
+    const right = (c ? Math.min(g.rail.x, c.x) : g.rail.x) - FAN_RIGHT * g.height;
     const top = FAN_TOP[side] * g.height;
     const at = (i: number): Box => ({
       x: right - w - i * pitch,
@@ -275,7 +277,11 @@ function fanLayout(
 
 /** How far each side's fan reaches into the table from the column (for the hands). */
 export function fanReach(counts: Record<Side, number>, g: Geometry): Record<Side, number> {
-  const reach = (n: number) =>
-    n === 0 ? 0 : fanWidth(n, g) + (FAN_RIGHT + FAN_HAND_GAP) * g.height;
-  return { viewer: reach(counts.viewer), opponent: reach(counts.opponent) };
+  // Spec 0215 -- a side's fan stands left of its companion, if one waits.
+  const reach = (n: number, side: Side) => {
+    const c = g.companions?.[side];
+    const past = c ? Math.max(0, g.rail.x - c.x) : 0;
+    return n === 0 ? 0 : fanWidth(n, g) + (FAN_RIGHT + FAN_HAND_GAP) * g.height + past;
+  };
+  return { viewer: reach(counts.viewer, "viewer"), opponent: reach(counts.opponent, "opponent") };
 }
