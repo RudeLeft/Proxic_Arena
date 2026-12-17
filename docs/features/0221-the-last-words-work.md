@@ -90,6 +90,7 @@ colours and type); the engine's own rules messages.
 | F-0221-F | The attack refusal names the card and the rule (Mogg Flunkies, Silent Arbiter, every restriction type) | Worker `Words0221Test` |
 | F-0221-G | The play log in the active voice (Swords to Plowshares, Cancel on Shock, Pacifism to the graveyard) | Worker `Words0221Test` in a real Forge game |
 | F-0221-H | Our sentence per kind; the question published with it (Divination's draw through the controller) | Worker `Words0221Test`, `StartingBid0201Test` |
+| F-0221-I | What a player sees, real clicks in a real game: Mogg Flunkies alone refused in words naming it; Consecrated Sphinx asks "Draw two cards?" with "Draw two cards" / "Don't draw" | e2e `match-words-0221.spec.ts` (deck `protocol/fixtures/words-0221-deck`, dealt) |
 
 ## As built (2026-12-17) -- what was built, not a change to the spec
 
@@ -117,6 +118,9 @@ colours and type); the engine's own rules messages.
   after the jump) and stays there while the game goes on, with "Jump to latest" shown, until the
   player scrolls the log or jumps; `match-catchup.spec.ts` checks the mark is in view (a first
   build followed the latest line and the mark scrolled away: found by that check).
+- **Seen in a real game** (`match-words-0221.spec.ts`, stack E, 2026-12-17): the refusal sentence
+  beside the act button, and the Sphinx's yes-or-no titled "Draw two cards?" with its two buttons;
+  shots in `local/notes/phase-12/shots/0221/`.
 - **Gate.** `ci/check-words.mjs`: "the line above/below", "your table/board", "see/left/at the
   table".
 - **Scripts and e2e** read the yes and no by role and the new titles (`check-always-choose.py`,

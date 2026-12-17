@@ -921,6 +921,12 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/ring-deck.zip" protocol/fixtures/ring-deck
 
+      # And spec 0221's words (match-words-0221.spec.ts): Mogg Flunkies' refusal, Consecrated
+      # Sphinx's "Draw two cards?".
+      - name: Build the words-0221 deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/words-0221-deck.zip" protocol/fixtures/words-0221-deck
+
       # And clicking on the board (PHASE_07 P7-G, P7-H): creatures with
       # nothing to activate, and burn that needs a target.
       - name: Build the interaction deck package
