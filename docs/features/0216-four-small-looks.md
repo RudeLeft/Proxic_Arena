@@ -138,5 +138,14 @@ player plate now "yes").
   `motion-stack-casting-card-*` (frame 1 is the page before the entry is drawn). Sampled every
   animation frame while they moved, the drawn opacity (the element's and every ancestor's) never
   fell below 1 (498 and 254 samples).
+- **Fix after CI (2026-12-17).** `gs-cast-in` animating transform overrode the casting card's
+  rise (a CSS animation made in the same frame wins over a Web Animation on the same property): a
+  library cast (Panglacial Wurm) was first drawn 826 px from the Library tile
+  (`match-last-jumps.spec.ts`). A card that rises from a place now wears `gs-cast-rise`, which
+  turns the CSS animation off; the CSS rise stays only for a card with nothing to rise from
+  (`fixes0216.test.tsx`, "F3 fix"). The same run's `match-states.spec.ts` failure was not 0216:
+  its fight's creatures were made from the random dealt hand, and two of one name (A1 and A2 both
+  Plains) stack once the fight is over, so A2 had no card of its own; they now have names of their
+  own.
 - **e2e.** No browser spec asserted the old looks (`.gs-act-combat` is used as a locator only;
   no spec read the seen sign, the library gold or the casting card's opacity): none changed.

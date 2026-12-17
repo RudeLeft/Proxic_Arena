@@ -763,10 +763,17 @@ export function CastingCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per journey
   }, [leave?.key]);
   const turning = hidden && !!leave?.reveal;
+  // Spec 0216 fix -- a card that rises from a place (the hand, or its
+  // graveyard, exile or library tile) is moved by its Web Animation alone:
+  // the CSS `gs-cast-in` animates transform too, and a CSS animation made in
+  // the same frame overrides a script one, so it would hold the card at its
+  // resting place for its first frames (CI: Panglacial Wurm first drawn 826
+  // px from the Library tile). It stays for a card with nothing to rise from.
+  const rising = !theirs && !!from && !leave;
   return (
     <div
       ref={ref}
-      className={`gs-cast${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${leave ? " gs-cast-leaving" : ""}`}
+      className={`gs-cast${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
       data-from={theirs ? "theirs" : undefined}
       data-see-through={see ? "true" : undefined}
       data-object-id={card.id}

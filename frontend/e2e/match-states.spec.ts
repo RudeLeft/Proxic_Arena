@@ -153,9 +153,15 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     const STONE = "card:9621"; // spec 0197: yours, harnessed
     const GOBLIN = "card:9720"; // spec 0197: theirs, its exhaust used
     const BATTLE = "card:9622"; // spec 0197: yours, protected by them
+    // The five in the fight each have a name of their own. They are made
+    // from the dealt hand's cards, and two of the same name (two Plains)
+    // are identical once the fight is over and stack (spec 0036): A2, or
+    // B3, then has no card of its own and the gap after combat cannot be
+    // read (CI 2026-12-17, A1 and A2 both Plains). The deal is random.
+    const own = (name: string) => ({ name });
     const table: Frame[] = [
-      creature(0, A1, you, { attacking: true, tapped: true }),
-      creature(1, A2, you, { attacking: true, tapped: true }),
+      creature(0, A1, you, { attacking: true, tapped: true, ...own("Test Attacker One") }),
+      creature(1, A2, you, { attacking: true, tapped: true, ...own("Test Attacker Two") }),
       // Theirs, borrowed by you until end of turn (Act of Treason).
       creature(2, BORROWED, you, {
         owner: them,
@@ -169,9 +175,9 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
         types: "Enchantment — Class",
         states: { classLevel: 2 },
       }),
-      creature(5, B1, them, { blocking: true, blocks: A1 }),
-      creature(6, B2, them, { blocking: true, blocks: A1 }),
-      creature(7, B3, them, { blocking: true, blocks: A2 }),
+      creature(5, B1, them, { blocking: true, blocks: A1, ...own("Test Blocker One") }),
+      creature(6, B2, them, { blocking: true, blocks: A1, ...own("Test Blocker Two") }),
+      creature(7, B3, them, { blocking: true, blocks: A2, ...own("Test Blocker Three") }),
       creature(8, GOADED, them, { states: { goadedBy: [you] } }),
       creature(9, NEEDLE, them, {
         kind: "artifact",

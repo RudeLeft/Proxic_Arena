@@ -185,6 +185,43 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
     expect(rise!.frames.map((f) => f.opacity)).toEqual([1, 1]);
   });
 
+  it("F3 fix: a card rising from a place has the CSS rise off, so the Web Animation moves it from its first frame", () => {
+    // A CSS animation made in the same frame overrides a script one on
+    // transform: with gs-cast-in on, a library cast (Panglacial Wurm) was
+    // first drawn at its resting place, 826 px from the Library tile (CI).
+    const from: Box = { x: 40, y: 900, w: 90, h: 126, scale: 1, rotation: 0, z: 0 };
+    const rising = castAt(
+      render(
+        <CastingCard
+          card={bolt}
+          geometry={g}
+          box={place}
+          from={from}
+          owing={null}
+          artUrl={(a) => a}
+        />,
+      ).container,
+    );
+    expect(rising.classList.contains("gs-cast-rise")).toBe(true);
+    const still = castAt(
+      render(
+        <CastingCard
+          card={{ ...bolt, id: "card:77" }}
+          geometry={g}
+          box={place}
+          from={null}
+          owing={null}
+          artUrl={(a) => a}
+        />,
+      ).container,
+    );
+    expect(still.classList.contains("gs-cast-rise")).toBe(false);
+    // Every rule that names gs-cast-rise turns the CSS animation off.
+    const off = rules(GAME_CSS, ".gs-cast.gs-cast-rise");
+    expect(off.length).toBeGreaterThan(0);
+    expect(off.join("\n")).toMatch(/animation:\s*none/);
+  });
+
   it("F5: your spell gone before it was shown glides, solid, onto your graveyard tile", () => {
     const gone = boxAt(anchors(g)["viewer:graveyard"], g);
     const onDone = vi.fn();
