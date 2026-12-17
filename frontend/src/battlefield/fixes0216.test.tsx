@@ -216,6 +216,30 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
       ).container,
     );
     expect(still.classList.contains("gs-cast-rise")).toBe(false);
+    // Kept for the card's life: `from` goes null once the target is picked,
+    // and taking the class off would start the CSS rise again mid-payment
+    // (CI: Victim of Night dipped 18 px and shrank while its Swamps were paid).
+    const kept = render(
+      <CastingCard
+        card={{ ...bolt, id: "card:78" }}
+        geometry={g}
+        box={place}
+        from={from}
+        owing={null}
+        artUrl={(a) => a}
+      />,
+    );
+    kept.rerender(
+      <CastingCard
+        card={{ ...bolt, id: "card:78" }}
+        geometry={g}
+        box={place}
+        from={null}
+        owing={null}
+        artUrl={(a) => a}
+      />,
+    );
+    expect(castAt(kept.container).classList.contains("gs-cast-rise")).toBe(true);
     // Every rule that names gs-cast-rise turns the CSS animation off.
     const off = rules(GAME_CSS, ".gs-cast.gs-cast-rise");
     expect(off.length).toBeGreaterThan(0);

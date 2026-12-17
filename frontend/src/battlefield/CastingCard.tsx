@@ -769,7 +769,10 @@ export function CastingCard({
   // the same frame overrides a script one, so it would hold the card at its
   // resting place for its first frames (CI: Panglacial Wurm first drawn 826
   // px from the Library tile). It stays for a card with nothing to rise from.
-  const rising = !theirs && !!from && !leave;
+  // Decided once, as it arrives: `from` goes null later (the target picked,
+  // paying), and taking the class off then would start gs-cast-in again --
+  // the card dipped and shrank while being paid (CI, Victim of Night).
+  const [rising] = useState(() => !theirs && !!from && !leave);
   return (
     <div
       ref={ref}
