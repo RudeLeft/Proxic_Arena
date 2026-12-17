@@ -1093,3 +1093,24 @@ add them but if I ask which cards we don't cover I don't want you to forget. Put
 - `docs/architecture/RULES_COVERAGE.md` gains "Cards Arena does not cover": every uncovered card family with its
   count, reason and ROADMAP row, so the question has one written answer.
 - Nothing is built; the Gate 9 groups for these stay excluded-unreachable.
+
+## Decision 95 — The last Gate 2 findings (Canvas 40)
+
+**Owner, by prompt, 2026-12-17.** The findings-closure re-check (`local/notes/phase-12/gate-9/findings-round-research.md`):
+of the 28 rows still Open, Deferred or Partly fixed, F-SCR-11 is fixed (spec 0183 fix b) and F-SCR-09 does not
+reproduce; one new leftover (N-1, "The line above says why") joins section 5.
+- **S1 A:** a protection or hexproof sigil holds what it names (a colour's symbol inside; a claw for creatures, a
+  gear for artifacts, a star for everything), extending the colour rule.
+- **S2 A:** several regeneration shields show one sigil with the count, like prevent and sprocket.
+- **S3:** dungeons completed get a map sigil with the count on the plate and a note naming them (A); mulligans stay
+  shown before turn one only (A).
+- **S4 A:** a card or token with no picture shows its name, type and rules text, with mana symbols, in the
+  picture's place; cards with pictures do not change. (Closes Canvas 12 sub-question 5b.)
+- **S5 A:** every word leftover in the canvas table is reworded, and "the line above" joins the word check.
+- **S6 A:** label titles become a question or a command ("Heads or tails?", "Keep this hand?").
+- **S7 A (not the recommended B):** the later words work is done **now, inside Phase 12**: Mogg Flunkies' refusal
+  explained, the play log, a card's own yes/no sentences, missed moves into the play log.
+- **S8 B, plus:** tidy the look behind the scenes with nothing visible changing (the three mana looks and the
+  painted tiles stay), **then a second analysis to make sure nothing was missed** (owner: "then do another analysis
+  to make sure we got everything").
+- **S9 A:** the seven behind-the-scenes problems are fixed in one small spec.
