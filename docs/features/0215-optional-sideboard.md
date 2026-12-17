@@ -57,6 +57,16 @@ glows gold like any card that can be played; a click pays {3} (the usual mana pa
 goes to RudeLeft's hand. A click when it can't be paid (or on the other player's screen) opens
 its close-up.
 
+**Its own column (Canvas 37's "one card's width taken beside each plate that has one").** The
+companion stands on the table's edge beside its plate -- the bottom-right corner for your own, the
+top-right for the other player's -- so the table keeps that box clear while it waits: that
+player's lines end left of it (Leyline of Sanctity in the corner and a long land row move over),
+that player's hand closes up rather than reach under it, that player's pile fan (spec 0087)
+stands left of it, and the stack's lane -- its cards, the readable stack, its plaque, the casting
+card's place with its pay row -- runs between the two companions, below the other player's and
+above yours. When Lurrus goes to the hand, the column is the table's again. Nothing on the table
+is ever under a companion. (The first build drew it over the corner; caught in review before merge.)
+
 **The Sideboard tile (S3 A).** RudeLeft's own plate has a short row under the zones: "3 Sideboard
 · look at them". A click opens "Your sideboard -- Three cards, kept outside the game" with the
 cards (and a tab beside the graveyards and exiles). Pat's plate for RudeLeft has no such tile;
@@ -117,6 +127,15 @@ Commander and other formats.
   Sideboard tile, `CompanionCard` (a board card for the question: no "Your move" window), the
   zone viewer's sideboard; `CardTrays`' companion and wish windows; `DecksPage`' Sideboard band.
   Before the first turn a library is not yet dealt, so no "Empty" warning shows then.
+- **The companion's column**: `companion.ts` measures the block game.css draws (72 x 120 rail
+  units, 8 from the plate, 30 past Curse tabs) and puts each waiting companion's box on the
+  table's geometry (`Geometry.companions`, from `LayoutInput.companions`; GameScreen's
+  `companionSides`). `layout.ts` ends that side's lines at `rightEdge` and keeps its hand clear
+  (`handKeep`); `pileFan.ts` stands the fan left of it; `effects.ts` `stackSpotBoxes` and
+  `stepAside.ts` `castingStackBox` keep to `stackLane`. Every helper reads the one geometry
+  layout returns, so the stack, its plaque, the windows and the arrows agree. (A table one column
+  narrower was tried first and dropped: it moved the plaque over Leyline of Sanctity on
+  F-0212-A's own tables, a sub-1920 table 0212 never proved.)
 
 ## Proof
 
@@ -138,6 +157,19 @@ Commander and other formats.
   `check-hidden-information` fail; dropping the companion report's face-up case failed
   `Sideboard0215Test`.
 - Real game: `frontend/e2e/match-sideboard.spec.ts` (TEST-012), both seats shot at every screen.
+- The companion's column: `frontend/src/battlefield/companion0215.test.ts` -- F-0215-V (at
+  1920x1080, 2560x1440 and 3840x2160, laid out as drawn and at the screen's own size, with and
+  without Curse tabs, 3 / 8 / 16 lands with Leyline of Sanctity, artifacts and creatures, hands
+  of 0 / 7 / 12 / 30, pile fans of 0 / 3 / 7, stacks of 1 to 8 at both sizes: neither companion
+  meets a permanent, a land, a hand card resting or risen to be read, a pile-fan card or its
+  "+N", a stack card or badge, the plaque, or the casting card's place with its pay row; and the
+  plaque still meets none of your permanents on F-0212-A's tables), F-0215-W (game.css draws the
+  block companion.ts measures), F-0215-X (the sides passed to the board). Bite checks
+  (TEST-004): the stack lane ignoring companions, the lines ignoring them, a 30-card hand's read
+  box ignoring them, the pile fan ignoring them, and a CSS block wider than measured each failed
+  it. The real game checks the same in the browser (every card, the plaque, the companion's own
+  lines inside its block) on both pages at the three sizes, with the host's corner held (a long
+  land row, Crusade, Bad Moon and Darksteel Relic, from the deck: mana value 2 or less, as Lurrus asks).
 - Gate 9: BG-343, BG-355, BG-356 and BG-357 re-verified with the real move (Decision 90 in
   `docs/phase-12/register/group-evidence/batch-5.json`; live shots from both seats in
   `local/notes/phase-12/shots/gate-9-groups/0215/`). The engine reveals a card it brings in from
