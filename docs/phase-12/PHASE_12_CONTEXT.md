@@ -81,6 +81,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   1.99.0 notes are settled: the stack-pile pointer over the card behind kept (Decision 66, "Leave
   it"), the report column over a choosable land kept (Decision 86 F-C); the "-> battlefield" tag
   wrap was fixed in 1.100.0.
+- **Best-effort browsers checked by hand (AGENTS UI-007): done 2026-12-17.** The owner checked
+  Brave, Opera and Vivaldi on 1.107.0 and reported them good ("The browser check appears to be
+  good"). Still the owner's: the jump-check checklist row (Decision 10).
 - **What remains of Phase 12:** Gate 9's close (the package for the owner, with the second
   analysis's answers) and Gate 10 (the owner's play-through and acceptance).
 - **Side gate 7a (Decisions 45-47): casting and the stack.** Answered on Canvas 11 and 11 v2; Gate 7a approved (Decision 48); Standard 5 built in specs 0174, 0179, 0181, 0181b, 0184. Gate 7 (card information): APPROVED 2026-12-11 (Standard 6, Decisions 49-52), built in specs 0178, 0182, 0185-0187. Later changes (Decisions 56-95) are written into `PHASE_12_APPROVED_STANDARDS.md`.
