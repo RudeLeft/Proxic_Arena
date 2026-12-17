@@ -1,0 +1,117 @@
+diff --git a/forge-game/src/main/java/forge/game/combat/CombatUtil.java b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+index 0ed53a7d..4bab609a 100644
+--- a/forge-game/src/main/java/forge/game/combat/CombatUtil.java
++++ b/forge-game/src/main/java/forge/game/combat/CombatUtil.java
+@@ -248,6 +248,10 @@ public class CombatUtil {
+      *            a {@link forge.game.card.Card} object.
+      */
+     public static boolean checkPropagandaEffects(final Game game, final Card attacker, final Combat combat, final List<Card> attackersWithOptionalCost) {
++        return checkPropagandaEffects(game, attacker, combat, attackersWithOptionalCost, null);
++    }
++    // Proxic Arena patch 0003 (RD-001): a paid tax is added to paidTaxes, so the caller can refund it
++    public static boolean checkPropagandaEffects(final Game game, final Card attacker, final Combat combat, final List<Card> attackersWithOptionalCost, final List<SpellAbility> paidTaxes) {
+         final Cost attackCost = getAttackCost(game, attacker,  combat.getDefenderByAttacker(attacker), attackersWithOptionalCost);
+         if (attackCost == null) {
+             return true;
+@@ -261,8 +265,12 @@ public class CombatUtil {
+         fakeSA.setPayCosts(attackCost);
+         // prevent recalculating X
+         fakeSA.setSVar("X", "0");
+-        return attacker.getController().getController().payCombatCost(attacker, attackCost, fakeSA,
++        final boolean paid = attacker.getController().getController().payCombatCost(attacker, attackCost, fakeSA,
+                 "Pay additional cost to declare " + attacker + " an attacker");
++        if (paid && paidTaxes != null) {
++            paidTaxes.add(fakeSA);
++        }
++        return paid;
+     }
+ 
+     public static Cost getAttackCost(final Game game, final Card attacker, final GameEntity defender) {
+@@ -315,6 +323,10 @@ public class CombatUtil {
+     }
+ 
+     public static boolean payRequiredBlockCosts(Game game, Card blocker, Card attacker) {
++        return payRequiredBlockCosts(game, blocker, attacker, null);
++    }
++    // Proxic Arena patch 0003 (RD-001): a paid tax is added to paidTaxes, so the caller can refund it
++    public static boolean payRequiredBlockCosts(Game game, Card blocker, Card attacker, List<SpellAbility> paidTaxes) {
+         Cost blockCost = getBlockCost(game, blocker, attacker);
+         if (blockCost == null) {
+             return true;
+@@ -324,7 +336,11 @@ public class CombatUtil {
+         fakeSA.setCardState(blocker.getCurrentState());
+         fakeSA.setPayCosts(blockCost);
+         fakeSA.setSVar("X", "0");
+-        return blocker.getController().getController().payCombatCost(blocker, blockCost, fakeSA, "Pay cost to declare " + blocker + " a blocker. ");
++        final boolean paid = blocker.getController().getController().payCombatCost(blocker, blockCost, fakeSA, "Pay cost to declare " + blocker + " a blocker. ");
++        if (paid && paidTaxes != null) {
++            paidTaxes.add(fakeSA);
++        }
++        return paid;
+     }
+ 
+     public static Cost getBlockCost(Game game, Card blocker, Card attacker) {
+diff --git a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
+index 958162bd..0c96f8c9 100644
+--- a/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
++++ b/forge-game/src/main/java/forge/game/phase/PhaseHandler.java
+@@ -34,6 +34,7 @@ import forge.game.combat.CombatUtil;
+ import forge.game.cost.CostEnlist;
+ import forge.game.cost.CostExert;
+ import forge.game.event.*;
++import forge.game.mana.ManaRefundService;
+ import forge.game.player.Player;
+ import forge.game.player.PlayerCollection;
+ import forge.game.player.PlayerView;
+@@ -651,9 +652,10 @@ public class PhaseHandler implements IHasForgeLog {
+                     }
+                 }
+ 
++                // Proxic Arena patch 0003 (RD-001): the taxes paid in this declaration, given back if it starts over
++                final List<SpellAbility> paidTaxes = new ArrayList<>();
+                 for (final Card attacker : combat.getAttackers()) {
+-                    // TODO currently doesn't refund previous attackers (can really only happen if you cancel paying for a creature with an attack requirement that could be satisfied without a tax)
+-                    final boolean canAttack = CombatUtil.checkPropagandaEffects(game, attacker, combat, possibleExerters);
++                    final boolean canAttack = CombatUtil.checkPropagandaEffects(game, attacker, combat, possibleExerters, paidTaxes);
+ 
+                     if (!canAttack) {
+                         combat.removeFromCombat(attacker);
+@@ -662,6 +664,11 @@ public class PhaseHandler implements IHasForgeLog {
+                         }
+                         success = CombatUtil.validateAttackers(combat);
+                         if (!success) {
++                            // Proxic Arena patch 0003 (RD-001): the illegal declaration is reversed with its
++                            // payments (CR 508.1h-i, 734.1), the way a cancelled payment is refunded
++                            for (final SpellAbility paid : paidTaxes) {
++                                new ManaRefundService(paid).refundManaPaid();
++                            }
+                             for (Card c : untapFromCancel) {
+                                 c.setTapped(false);
+                             }
+@@ -793,11 +800,14 @@ public class PhaseHandler implements IHasForgeLog {
+                 }
+             } while (teamError != null);
+ 
++            // Proxic Arena patch 0003 (RD-001): the taxes paid for each blocker, given back if it is removed below
++            final Map<Card, List<SpellAbility>> paidBlockTaxes = new HashMap<>();
+             // Handles removing cards like Mogg Flunkies from combat if group block didn't occur
+             for (Card blocker : CardLists.filterControlledBy(combat.getAllBlockers(), defendingTeam)) {
+                 final List<Card> attackers = combat.getAttackersBlockedBy(blocker);
+                 for (Card attacker : attackers) {
+-                    boolean hasPaid = CombatUtil.payRequiredBlockCosts(game, blocker, attacker);
++                    boolean hasPaid = CombatUtil.payRequiredBlockCosts(game, blocker, attacker,
++                            paidBlockTaxes.computeIfAbsent(blocker, k -> new ArrayList<>()));
+ 
+                     if (!hasPaid) {
+                         combat.removeBlockAssignment(attacker, blocker);
+@@ -832,6 +842,10 @@ public class PhaseHandler implements IHasForgeLog {
+                     }
+                     if (removeBlocker) {
+                         combat.undoBlockingAssignment(c);
++                        for (final SpellAbility paid : paidBlockTaxes.getOrDefault(c, List.of())) {
++                            new ManaRefundService(paid).refundManaPaid();
++                        }
++                        paidBlockTaxes.remove(c);
+                         reachedSteadyState = false;
+                     }
+                 }

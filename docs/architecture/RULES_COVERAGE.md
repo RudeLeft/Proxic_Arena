@@ -97,8 +97,9 @@ names, Jotun Grunt's upkeep), so the net is a backstop
 - A few dozen real cards Forge cannot play at all (digital-only Alchemy,
   some promos; ~26 measured 2026-10-02, before the joke sets were added):
   refused at import, and the Deck Builder warns on export.
-- Forge's own bugs: one carried as a patch (`forge_patches/0001`, the
-  Leyline); the second (0002, token speed) dropped at Forge 2.0.16, whose
+- Forge's own bugs: two carried as patches (`forge_patches/0001`, the
+  Leyline; `0003`, attack and block taxes given back when the declaration
+  is abandoned, RD-001, spec 0217); the second (0002, token speed) dropped at Forge 2.0.16, whose
   own lookup made it unneeded in the measured case (spec 0129; not to be
   redone: the owner took it off the Phase 12 list the same day, "Take it
   off", 2026-11-29).

@@ -21,8 +21,9 @@ with, to an administrator (since spec 0114 a player's answer carries no
 engine fields); the worker reports its own at startup and the server refuses a
 mismatch (below).
 
-**Patches:** one, owner-approved, applied at image build only
-(`forge_patches/0001-leyline-last-known-state.patch`; AGENTS VEND-002,
+**Patches:** two, owner-approved, applied in order at image build only
+(`forge_patches/0001-leyline-last-known-state.patch`,
+`forge_patches/0003-combat-tax-refund.patch` (spec 0217); AGENTS VEND-002,
 `forge_patches/README.md`). A second, `0002`, was dropped at the move to
 forge-2.0.16 (owner 2026-11-29, spec 0129). The local Forge checkout
 `spikes/forge-phase0a/forge-upstream` (a git-ignored clone, not in the

@@ -50,13 +50,22 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  back -- no match failure, the {2} back (the lands untap),
                  nothing exiled, no life gained, the report "Proxic can't do
                  this yet: ..." to seat 1 alone, nothing to seat 2
-  rd-001         RD-001 (Phase 12 Decision 79, proof only): Propaganda, Mogg
-                 Flunkies (can't attack alone) and Grizzly Bears attack; the
-                 Flunkies' tax paid, the Bears' declined, so the attack is
-                 illegal and starts over -- records whether the {2} paid for
-                 the Flunkies stays spent (the lands stay tapped) with no
-                 attack made. Exit status reports the reading; the verdict
-                 is written in RULES_DISCREPANCIES.md RD-001.
+  rd-001         RD-001, fixed by forge_patches/0003 (spec 0217, Phase 12
+                 Decision 82): Propaganda, Mogg Flunkies (can't attack alone)
+                 and Grizzly Bears attack; the Flunkies' tax paid, the Bears'
+                 declined, so the attack is illegal and starts over -- the
+                 {2} paid for the Flunkies is given back: both Mountains
+                 untapped when the declaration is asked again, no mana left
+                 floating, and still untapped when nobody attacks. Without
+                 the patch the two Mountains stay tapped (WRONG).
+  rd-001-block   The block half (payRequiredBlockCosts): Archangel of Tithes
+                 (blocking costs {1} per creature) and Grizzly Bears attack;
+                 Mogg Flunkies (can't block alone) and Grizzly Bears block the
+                 Bears; one Mountain: the Flunkies' {1} paid, the Bears' not
+                 (no mana left, or declined), so the
+                 Flunkies may not block alone and leave the block -- the {1}
+                 is given back: the Mountain untapped, no mana floating.
+                 Without the patch it stays tapped (WRONG).
 
 Only the paying player is asked; the cross-game checks read these traces
 in CI. A scenario whose game never reached its moment is played again, up
@@ -870,7 +879,8 @@ def rd_001():
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
-        if seat == 1 and k == "declareAttackers" and g.turn == 1:
+        # Seat 1's first attack, on turn 1 or (seat 2 played first) turn 2.
+        if seat == 1 and k == "declareAttackers" and g.turn == st.setdefault("turn", g.turn):
             st["declared"] += 1
             if st["taxes"]:
                 # Asked again after the taxes: the declaration started over
@@ -882,6 +892,7 @@ def rd_001():
                     st["restarted"] = True
                     st["at_restart"] = {
                         "tapped": sum(1 for c in g.mine(1, name=M) if c.get("tapped")),
+                        "pool": (g.player(1, 1) or {}).get("manaPool"),
                         "options": [o.get("label") for o in f["options"]]}
                 if st["declared"] > 12:
                     # A guard: a declaration refused over and over never
@@ -919,13 +930,14 @@ def rd_001():
         return DEFAULT
 
     def until(g):
-        if g.turn == 1 and st["taxes"] and st["after"] is None:
+        if g.turn == st.get("turn") and st["taxes"] and st["after"] is None:
             step = ((g.state.get(1) or {}).get("phase") or "").lower()
             if step in ("main2", "end_of_turn", "cleanup") or "combat_end" in step:
                 st["after"] = {"tapped": sum(1 for c in g.mine(1, name=M) if c.get("tapped")),
                                "attacking": [c.get("name") for c in g.mine(1) if c.get("attacking")],
+                               "pool": (g.player(1, 1) or {}).get("manaPool"),
                                "life2": life(g, 2), "step": step}
-        if g.turn >= 2 and st["taxes"] and st["after"] is None:
+        if st.get("turn") and g.turn > st["turn"] and st["taxes"] and st["after"] is None:
             st["after"] = {"tapped_turn2": "unknown (turn moved on)", "life2": life(g, 2)}
         return st["after"] is not None
 
@@ -937,12 +949,112 @@ def rd_001():
     flunk_paid = any(t["creature"] == flunk and t.get("paid") for t in st["taxes"])
     if not st["taxes"] or not flunk_paid or not st["restarted"]:
         return "inconclusive", "the restart case was not reached (the Flunkies' tax first, then the Bears')", found
-    a = st["after"] or {}
-    kept = isinstance(a.get("tapped"), int) and a["tapped"] >= 2 and not a.get("attacking")
-    verdict = ("REPRODUCED: the attack started over, nobody attacked, and the {2} paid for the Flunkies stayed "
-               f"spent ({a.get('tapped')} Mountains still tapped)") if kept else \
-        f"NOT reproduced: after the restart {a}"
-    return ("ok", "RD-001 " + verdict, found)
+    a, r = st["after"] or {}, st.get("at_restart") or {}
+    problems = []
+    if r.get("tapped") != 0 or r.get("pool"):
+        problems.append(f"RD-001: when the declaration started over the {{2}} paid for the Flunkies was not given "
+                        f"back ({r.get('tapped')} Mountains tapped, pool {r.get('pool')}) -- is forge_patches/0003 "
+                        f"applied?")
+    if a.get("tapped") != 0 or a.get("attacking") or a.get("pool"):
+        problems.append(f"after attacking with nobody: {a} (expected no Mountain tapped, nothing attacking, "
+                        f"no mana floating)")
+    return outcome(problems, "RD-001 fixed: the attack started over and the {2} paid for the Flunkies came back "
+                             "(both Mountains untapped, no mana floating); nobody attacked", found)
+
+
+def rd_001_block():
+    flunk, angel = "Mogg Flunkies", "Archangel of Tithes"
+    # Seat 2 attacks with the Archangel (blocking costs {1} per creature
+    # while it attacks) and a Bear; seat 1 blocks the Bear with the Flunkies
+    # and a Bear. One Mountain: the Flunkies' {1} is paid, the Bear's can't
+    # be, so the Bear leaves, the Flunkies would block alone and leave too.
+    g = game("rd-001-block", [(M, 30), (flunk, 4), (BEARS, 26)], [(P, 30), (angel, 4), (BEARS, 26)],
+             deal(battlefield=[flunk, BEARS, M]), deal(battlefield=[angel, BEARS, P, P]))
+    st = {"attacked": False, "blocks": [], "taxes": [], "after": None}
+
+    def policy(g, f):
+        k, seat = f.get("kind"), f["authorisedSeat"]
+        if seat == 2 and k == "declareAttackers" and not st["attacked"]:
+            if not any(c.get("name") == angel and not c.get("sick") for c in g.mine(2)):
+                return None
+            ids = [c["id"] for c in g.zone(2, "battlefield", owner=2) if c.get("name") in (angel, BEARS)
+                   and not c.get("sick")]
+            for cid in ids:
+                if cid not in st.setdefault("picked", []):
+                    o = next((o["actionId"] for o in f["options"] if o["actionId"] == f"attacker:{cid}"), None)
+                    if o:
+                        st["picked"].append(cid)
+                        return o
+            st["attacked"] = True
+            st["turn"] = g.turn
+            return next((o["actionId"] for o in f["options"] if o["actionId"] in ("attackers:done", "done")), None)
+        if seat == 1 and k == "declareBlockers" and st["attacked"] and "declared" not in st:
+            # Each blocker is picked ("blocker:<id>"); if asked which
+            # attacker it blocks, the Bear (the Archangel flies).
+            st["choosing"] = False
+            for name in (flunk, BEARS):
+                if name in st["blocks"]:
+                    continue
+                me_ = next((c["id"] for c in g.mine(1, name=name)), None)
+                o = next((o["actionId"] for o in f["options"] if o["actionId"] == f"blocker:{me_}"), None)
+                if o:
+                    st["blocks"].append(name)
+                    st["choosing"] = True
+                    return o
+            st["declared"] = True
+            return None
+        if seat == 1 and st.get("choosing") and k != "applyManaToCost" and f.get("options"):
+            bear2 = next((c["id"] for c in g.zone(2, "battlefield", owner=2) if c.get("name") == BEARS
+                          and c.get("attacking")), None)
+            o = next((o["actionId"] for o in f["options"] if bear2 and o["actionId"].endswith(bear2)
+                      and not o["actionId"].endswith(bear2 + "0")), None)
+            st.setdefault("asked", []).append({"kind": k, "ids": [o_["actionId"] for o_ in f["options"]][:8]})
+            if o:
+                st["choosing"] = False
+                return o
+        if seat == 1 and k == "applyManaToCost" and (f.get("about") or {}).get("kind") == "tax":
+            creature = (f.get("about") or {}).get("creature")
+            st["taxes"].append({"creature": creature,
+                                "tapped": sum(1 for c in g.mine(1, name=M) if c.get("tapped"))})
+            if creature == flunk:
+                st["taxes"][-1]["paid"] = True
+                return DEFAULT
+            return None
+        if k in ("declareAttackers", "declareBlockers"):
+            return None
+        return DEFAULT
+
+    def until(g):
+        c = (g.state.get(1) or {}).get("combat")
+        if st.get("declared") and st["taxes"] and st["after"] is None:
+            step = ((g.state.get(1) or {}).get("phase") or "").lower()
+            if c and "blocks" in c and step not in ("combat_declare_attackers",):
+                st.setdefault("combat_seen", c.get("blocks"))
+            if step in ("combat_damage", "combat_end", "main2", "end_of_turn", "cleanup") \
+                    or (st.get("turn") and g.turn > st["turn"]):
+                st["after"] = {"tapped": sum(1 for cc in g.mine(1, name=M) if cc.get("tapped")),
+                               "blocking": [cc.get("name") for cc in g.mine(1) if cc.get("blocking")],
+                               "pool": (g.player(1, 1) or {}).get("manaPool"), "step": step}
+        return st["after"] is not None
+
+    g.run(policy, until=until, max_turn=6)
+    found = {"blocks": st["blocks"], "asked": st.get("asked"), "taxes": st["taxes"],
+             "combat": st.get("combat_seen"), "after": st["after"],
+             "stopped": g.stopped_badly(), "failed": failed(g)}
+    # The Bear's {1} is declined, or not asked at all once the one Mountain
+    # is tapped (Forge does not ask a cost that cannot be paid).
+    paid = [t for t in st["taxes"] if t.get("paid")]
+    if not paid or st["blocks"] != [flunk, BEARS] or st["after"] is None:
+        return "inconclusive", "the block case was not reached (the Flunkies' tax paid, the Bear's declined)", found
+    a = st["after"]
+    problems = []
+    if a.get("blocking"):
+        problems.append(f"nothing should block (the Flunkies can't block alone): {a.get('blocking')}")
+    if a.get("tapped") != 0 or a.get("pool"):
+        problems.append(f"RD-001 blocks: the {{1}} paid for the Flunkies was not given back when they left the block "
+                        f"({a.get('tapped')} Mountain tapped, pool {a.get('pool')}) -- is forge_patches/0003 applied?")
+    return outcome(problems, "RD-001 blocks fixed: the Flunkies left the block and their {1} came back (the Mountain "
+                             "untapped, no mana floating)", found)
 
 
 SCENARIOS = {
@@ -959,6 +1071,7 @@ SCENARIOS = {
     "cumulative": cumulative,
     "cant-pay-yet": cant_pay_yet,
     "rd-001": rd_001,
+    "rd-001-block": rd_001_block,
 }
 
 

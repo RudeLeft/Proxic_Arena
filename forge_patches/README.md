@@ -1,10 +1,10 @@
 # Forge patches
 
-**One local Forge patch is applied: 0001.** Proxic's own deliberate rule
+**Two local Forge patches are applied: 0001 and 0003.** Proxic's own deliberate rule
 exceptions, which are not engine patches, are listed at the end
 ("Proxic's rule exceptions"), so the answer to "what do we patch?"
-includes them. It is a patch file in this
-directory, applied by the Docker build to a fresh clone of the pinned
+includes them. Each is a patch file in this
+directory, applied in order by the Docker build to a fresh clone of the pinned
 commit in `../forge-pin.properties`. Patch 0002 was approved too and was
 dropped at the move to forge-2.0.16 (owner, 2026-11-29; below), its file
 removed; its record stays here. The vendored checkout under
@@ -124,6 +124,48 @@ makes 2,048 Goblin tokens): **110 s without, 41 s with**; 1,024 tokens
 3.2 s -> 1.8 s. What remains is Forge recomputing static abilities
 (devotion and the layer system) for each token entering -- quadratic, and
 inherent to its design; not patched.
+
+---
+
+## 0003 — Attack and block taxes: give back what was paid when the declaration is abandoned
+
+| | |
+|---|---|
+| File | `0003-combat-tax-refund.patch` |
+| Applies to | Forge `583714b8bfbd9cb04f8bc39ad95861190caf7691` (forge-2.0.16), after 0001; `forge-game/src/main/java/forge/game/combat/CombatUtil.java` and `forge-game/src/main/java/forge/game/phase/PhaseHandler.java` |
+| Change | `CombatUtil.checkPropagandaEffects` and `payRequiredBlockCosts` get an overload that records each paid tax's payment (the old signatures unchanged, calling it with `null`); `PhaseHandler` refunds this attempt's paid attack taxes with Forge's own `ManaRefundService` when a declined tax makes the attack illegal and the declaration starts over, and refunds a blocker's paid taxes when the "can't block alone" pass removes it |
+| Approved | By the owner, 2026-12-15 ("Patch the engine", Phase 12 Decision 82) |
+| Spec | `docs/features/0217-forge-patch-0003-combat-tax-refund.md` (RD-001) |
+| Regression test | `scripts/check-cost-forms.py rd-001` and `rd-001-block` (in CI, `cost-forms`) |
+
+**The defect** (RD-001, reproduced by spec 0208). Propaganda; Mogg
+Flunkies (can't attack alone) and Grizzly Bears attack. The Flunkies' {2}
+is paid, the Bears' declined: the Flunkies would attack alone, so Forge
+starts the declaration again -- with the two Mountains still tapped. Its
+own source said "currently doesn't refund previous attackers". Blocks
+the same: with Archangel of Tithes attacking, the Flunkies' {1} paid and
+the other blocker's not, the Flunkies leave the block and the Mountain
+stayed tapped. CR 508.1h-i, 509.1d-f and 734.1: an illegal declaration
+is reversed with its payments.
+
+**Why not outside Forge.** The tax is asked and paid inside Forge's
+turn-based actions (`declareAttackersTurnBasedAction`,
+`declareBlockersTurnBasedAction`). When Forge restarts the declaration or
+removes the blocker it asks the worker nothing; untapping lands from the
+worker would be a Proxic-side rules work-around (ARCH-002) that would
+have to guess which payments Forge meant to keep.
+
+**Minimal.** Mana only, through the refund Forge already uses when a
+payment is cancelled (`PlaySpellAbility.payCostDuringAbilityResolve`):
+lands untap, mana from the pool returns, a mana ability that cannot be
+reversed keeps its mana. A non-mana tax (life, a sacrifice, enlist's tap)
+is not undone. The questions, their order and every other caller are
+unchanged.
+
+**The test.** Both scenarios fail against a worker built with forge-game
+carrying 0001 only ("2 Mountains tapped ... is forge_patches/0003
+applied?", "1 Mountain tapped") and pass with 0001 + 0003 -- measured
+2026-12-16, twice each.
 
 ---
 

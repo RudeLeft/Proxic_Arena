@@ -69,12 +69,15 @@ They are recorded below.
 - **Impact**: the common case (one taxed creature, or paying for some and not others with nothing
   else forcing an attack) ends where a legal redeclaration would. Only the restart case loses mana or
   other payments. Rare.
-- **Status**: **Forge patch proposed and approved** (owner, 2026-12-15, Phase 12 Decision 82: "Patch the
-  engine"; reproduced by spec 0208, 2026-12-14). Phase 12
-  Decision 79 asked to prove it first: the Lab game above keeps the tax. The proposal, in VEND-002's
-  form, is `local/notes/phase-12/gate-9/rd-001-proposal.md`; nothing is patched until the owner
-  decides (VEND-002). No page or worker workaround (ARCH-002). The blocks half (`payRequiredBlockCosts`)
-  is not yet reproduced in a game (SOURCE only).
+- **Status**: **Fixed** by Forge patch 0003, spec 0217 (owner, 2026-12-15, Phase 12 Decision 82:
+  "Patch the engine"; reproduced by spec 0208, 2026-12-14). `forge_patches/0003-combat-tax-refund.patch`
+  refunds, with Forge's own `ManaRefundService`, the attack taxes paid in a declaration that starts
+  over, and the block taxes paid for a blocker the "can't block alone" pass removes. The blocks half
+  was reproduced too (RUN, 2026-12-16, Lab `check-cost-forms.py rd-001-block`: Archangel of Tithes,
+  Mogg Flunkies' {1} paid, the Flunkies leave the block, the Mountain stayed tapped). Both Lab
+  scenarios fail without the patch and pass with it. Still as Forge does it, and within the rules'
+  result: the tax is asked creature by creature, not as one total; a non-mana tax (life, a
+  sacrifice) is not given back. No page or worker workaround (ARCH-002).
 
 ## RD-002 — Forge asks a spell's modes before moving it to the stack
 
