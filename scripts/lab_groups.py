@@ -103,7 +103,7 @@ def validate(recipe, custom=()):
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
         out += [f"seat{n}: unknown field {k}" for k in seat
-                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard")]
+                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard", "stickerSheets")]
         if len(seat.get("hand") or []) > 7:
             out.append(f"seat{n}: more than seven cards for the hand")
     if recipe.get("screen", "live") not in ("live", "replay"):
@@ -233,7 +233,8 @@ class Runner:
             if kind != "chooseStartingPlayer":
                 return DEFAULT
         if sk == "cast" and mine and kind == "chooseSpellAbilityToPlay":
-            o = game.option(frame, name=step["cast"], zone="hand", land=False)
+            # Spec 0218 -- "contains": which of the card's casts (Gemrazer's mutate).
+            o = game.option(frame, name=step["cast"], zone="hand", contains=step.get("contains"), land=False)
             if o:
                 self.done()
                 return o
@@ -474,7 +475,9 @@ def play(recipe, jar, res, trace=None, custom=None):
     deal = {}
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
-        d = {k: list(seat[k]) for k in ("hand", "top", "battlefield") if seat.get(k)}
+        # Spec 0218 -- "stickerSheets": the sheets the seat's deck brings, by name (TEST ONLY,
+        # the worker's --lab-deal), instead of ten at random; its deck needs a sticker card.
+        d = {k: list(seat[k]) for k in ("hand", "top", "battlefield", "stickerSheets") if seat.get(k)}
         if d:
             deal[n] = d
     seat2 = recipe.get("seat2") or {"fill": "Plains"}
