@@ -172,10 +172,9 @@ for line in proc.stdout:
                 pick = on("hand", "Forest", play_land=True)
 
     elif dkind in ("confirmAction", "confirmPayment") and seat == found["cracked_by"]:
-        # Forge's question arrives as the affirmative OPTION's label
-        # ("Yes — Do you want to play Panglacial Wurm?"), not as the
-        # prompt; the first run of this missed it by reading only
-        # the prompt.
+        # The question is the prompt (spec 0221; it once came as the
+        # affirmative OPTION's label, "Yes — Do you want to play
+        # Panglacial Wurm?"): both are read.
         asks_wurm = WURM in prompt or any(WURM in label for label in labels)
         if asks_wurm and found["offer"] is None:
             found["offer"] = {"decisionId": frame["decisionId"], "prompt": prompt,
@@ -186,7 +185,8 @@ for line in proc.stdout:
         elif asks_wurm:
             # Forge offers EVERY Wurm in the library, one after
             # another. One is the scenario; the mana is spent.
-            pick = next((o for o, label in zip(options, labels) if label.startswith("No")), None)
+            # Spec 0221 -- the no by its role, whatever its words.
+            pick = next((o for o in options if o.get("role") == "no"), None)
         else:
             pick = options[0] if options else None   # yes: sacrifice the Wilds
 

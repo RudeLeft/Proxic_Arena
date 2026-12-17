@@ -170,8 +170,9 @@ def ponder():
         problems.append(f"asked as which to draw first: {first.get('prompt')}")
     if len(order) > 1 and len(shown(order[1])[0]) != 2:
         problems.append(f"the second question shows the two left: {shown(order[1])[0]}")
-    # Forge's confirmAction carries its words on the Yes ("Yes -- Do you want to shuffle the library?").
-    if not any(f["kind"] == "confirmAction" and "shuffle" in " ".join(Game.labels(f)).lower() for f in asked):
+    # The shuffle question: its words are the prompt (spec 0221: the buttons say what happens).
+    if not any(f["kind"] == "confirmAction" and "shuffle" in ((f.get("prompt") or "") + " " + " ".join(
+            Game.labels(f))).lower() for f in asked):
         problems.append("the shuffle question follows the order")
     return outcome(problems, "Ponder: three named cards to the top, the shuffle flagged and asked", found)
 

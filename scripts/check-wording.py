@@ -28,7 +28,8 @@ with card and player names replaced by placeholders first, and fails on
            dash are matched against the card's own text -- its Forge
            script (with --res) and the printed-text fields the frames
            carry (keywords, modes, a room's or emblem's "says") --
-           never against a sentence of our own
+           never against a sentence of our own; a card's rules text
+           (spec 0220, "rulesText") is printed text, its dashes its own
   number   a card number after a name, " (68)"
   maybe    Forge's "(s)" plural
   spaces   a double space
@@ -65,6 +66,12 @@ FRAMES = {"DECISION_REQUEST", "MATCH_SNAPSHOT", "GAME_ENDED", "ERROR"}
 NAME_KEYS = {"name", "source", "exiledBy", "faces", "locked", "fromName", "by", "displayName"}
 # A card's printed text: kept as printed, and the source of what a label may quote.
 PRINTED_KEYS = {"keywords", "gained", "says", "text", "oracle", "types"}
+# Spec 0220: a card's rules text as the game holds it now (card.rulesText): printed text, so
+# its dashes are the card's ("Power-Up — {5}{U}", "Forecast — {0}"; the Oracle may spell the
+# word differently, "Power-up"), and a label may quote it; but read for every other rule (a
+# double space, Forge's "(s)", "colour", the word "Forge") -- the worker joins its parts, and
+# its spaces were wrong (CI 50076178219).
+RULES_TEXT_KEYS = {"rulesText"}
 # Codes, ids, pictures and mana symbols: not words.
 CODE_KEYS = {"actionId", "objectId", "id", "decisionId", "kind", "art", "image", "imageKey",
              "picture", "pictureKey", "set", "edition", "cost", "costNow", "manaCost", "makes",
@@ -168,6 +175,9 @@ def walk(value, path, out, printed, names, key=None):
             names.add(value)
         elif key in PRINTED_KEYS or (key and path.endswith(".modes[].text")):
             printed.add(plain(value))
+        elif key in RULES_TEXT_KEYS:
+            printed.add(plain(value))
+            out.append((path, value))
         elif key in CODE_KEYS or (key and ":" in key and not path.startswith("ERROR")):
             # ids as keys ("card:12") hold words: read those; plain code values are not.
             if key and ":" in key:
@@ -176,10 +186,10 @@ def walk(value, path, out, printed, names, key=None):
             out.append((path, value))
 
 
-def rules(text, original, at_quoted):
-    """The rules a placeholder-named string breaks, as (rule, detail)."""
+def rules(text, original, at_quoted, printed=False):
+    """The rules a placeholder-named string breaks, as (rule, detail); [printed]: card text, its dashes its own."""
     hits = []
-    for m in DASH.finditer(original):
+    for m in ([] if printed else DASH.finditer(original)):
         left = original[:m.start()]
         if TYPE_LINE.search(left.rstrip()) and m.group(0).strip() in ("—", "-"):
             continue
@@ -237,7 +247,8 @@ def check_frames(frames, cards, label="trace"):
     for number, path, text in found:
         swapped = rx.sub("«N»", text) if rx else text
         quoted = lambda s, at: cards.quoted(s, at, names)  # noqa: E731
-        for rule, detail in rules(swapped, text, quoted):
+        is_printed = path.rsplit(".", 1)[-1] in RULES_TEXT_KEYS
+        for rule, detail in rules(swapped, text, quoted, is_printed):
             hits.append((label, number, path, rule, detail, text))
     return hits + placeholder_hits, len(found)
 
@@ -345,6 +356,16 @@ def self_test():
         ("a note in an order question's choice", ask("Choose which resolves first.", [
             "Blood Artist · Whenever Blood Artist or another creature dies, target player loses 1 life. "
             "[Zone Changer: Goblin Token]"]), ["note"]),
+        # CI 50076178219: a card's rules text keeps its printed dash, but not Forge's spaces or note.
+        ("rules text keeps its keyword's dash", {"type": "MATCH_SNAPSHOT", "state": {"hand": [
+            {"name": "Aerial Doombot", "rulesText": "Flying\nPower-Up — {5}{U}: Put three +1/+1 counters on this creature."}]}},
+         []),
+        ("rules text with a double space", {"type": "MATCH_SNAPSHOT", "state": {"hand": [
+            {"name": "Harness Infinity", "rulesText": "Exchange your hand and graveyard.  Exile Harness Infinity."}]}},
+         ["spaces"]),
+        ("rules text with Forge's developer's note", {"type": "MATCH_SNAPSHOT", "state": {"hand": [
+            {"name": "Mountain Mover", "rulesText": "Flying, haste\n[Developer's note: For clarity, the first ...]"}]}},
+         ["note"]),
         ("a card's own brackets are no note", ask("Choose an ability.", [
             "Ajani Goldmane · [+1]: You gain 2 life.", "Hazmat Suit (Used) · Equip {2}"]), []),
     ]

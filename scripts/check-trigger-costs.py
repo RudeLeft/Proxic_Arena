@@ -63,8 +63,10 @@ def scenario(name):
         if seat != 1:
             return DEFAULT
         # The Fanatic's own sacrifice is confirmed too (confirmPayment, about
-        # the Fanatic): yes. Only the Drill Sergeant's "Pay {2}{R}?" counts.
-        sergeant = k == "confirmPayment" and any("{2}{R}" in (o.get("label") or "") for o in f.get("options", []))
+        # the Fanatic): yes. Only the Drill Sergeant's "Pay {2}{R}?" counts --
+        # the question is the prompt (spec 0221: the buttons say "Pay" / "Don't pay").
+        sergeant = k == "confirmPayment" and "{2}{R}" in (f.get("prompt") or "") + " ".join(
+            o.get("label") or "" for o in f.get("options", []))
         if k == "confirmPayment" and not sergeant:
             return "confirm:yes"
         if st["sacrificed"]:

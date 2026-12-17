@@ -140,8 +140,11 @@ card.rulesText  spec 0220 (Phase 12 Decision 95 S4 A): the card's words as
              Forge shows them NOW -- its rules text, then the text of the
              abilities it has (a Rancor's Trample included), mana symbols
              in braces ("{T}: Add {G}."), lines split by "\n", the card's
-             name in place of CARDNAME. Only for a face-up card this viewer
-             may identify (never a face-down one, from either seat:
+             name in place of CARDNAME; no double space, no space at a
+             line's end, no "[Developer's note: ...]" from Forge's script
+             and Forge's cost English put right ("creaturess"; CI
+             50076178219). Only for a face-up card this viewer may
+             identify (never a face-down one, from either seat:
              HID-003); absent when Forge has no words for it (a vanilla
              Grizzly Bears). The worker sends it on every such card; the
              SERVER drops it from every card it gives a picture (`art`,

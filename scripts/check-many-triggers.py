@@ -60,7 +60,9 @@ def policy(g, f):
             st["copies"].append(f"{about.get('copy')} of {about.get('copies')}")
             return next((o["actionId"] for o in f.get("options", []) if o.get("objectId") == "player:2"),
                         DEFAULT)
-        if kind == "confirmTrigger" and any(BOGGART in label for label in g.labels(f)):
+        # Spec 0221: the card is the question's subject ("about"), the buttons say what happens.
+        if kind == "confirmTrigger" and ((f.get("about") or {}).get("name") == BOGGART or any(
+                BOGGART in label for label in [f.get("prompt") or ""] + g.labels(f))):
             st["confirms"] += 1
             if st["confirms"] >= st["died"]:
                 st["done"] = True

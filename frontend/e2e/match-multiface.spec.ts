@@ -106,7 +106,11 @@ ${await screens()}`);
       }
       quietSince = Date.now();
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      // A window's title too (.gs-win-title): spec 0221 put a yes-or-no's question there,
+      // its buttons saying only what happens.
+      const heading = (
+        await panel.locator(".gs-question-title, .gs-win-title").allTextContents()
+      ).join(" ");
       const options = await choices(live);
       const labels = await options.allTextContents();
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
@@ -126,7 +130,7 @@ ${await screens()}`);
         pick = find(keep ? /Keep/ : /Mulligan/);
       } else if (/Put a card back/.test(heading)) {
         pick = find(/^Island/);
-      } else if (live === host && find(/reveal cards to other players/i) >= 0) {
+      } else if (live === host && /reveal cards to other players/i.test(heading)) {
         // The look reached the player before the question did: the card,
         // face up in the reveal tray (spec 0045; it was a fading line).
         await expect(panel.locator(".gs-reveal")).toContainText("Delver of Secrets");
@@ -134,7 +138,10 @@ ${await screens()}`);
           await host.screenshot({ path: "test-results/seen/delver-look.png", fullPage: true });
           sawLook = true;
         }
+        // The yes: listed first (the worker sends the yes, then the no), its words
+        // the worker's for the kind (spec 0221) -- here the engine's own, "Yes".
         pick = find(/^Yes/);
+        if (pick < 0) pick = 0;
       } else if (live === host) {
         pick = find(/Play land/);
         if (pick < 0 && (await front.count()) === 0) pick = find(/^Delver of Secrets · \{U\}/);

@@ -1568,15 +1568,30 @@ final class ViewerSnapshot {
         return plainText == null || plainText.isEmpty() ? null : plainText;
     }
 
-    /** Forge's card text without its markup (the grey reminder tags), and no blank lines. */
+    /**
+     * Forge's card text without its markup (the grey reminder tags), and no
+     * blank lines. Also (CI 50076178219, the first full run after spec 0220:
+     * check-wording found 1115 hits in these words) without what Forge's
+     * text holds that no card prints: a "[Developer's note: ...]" some
+     * scripts carry as their Text$ (Mountain Mover, Goblin Polka Band), the
+     * double spaces and line-end spaces Forge leaves where it joins a
+     * card's parts ("Exchange your hand and graveyard.  Exile Harness
+     * Infinity.", "Forecast —  {0}"), and the English Forge's cost text
+     * gets wrong as it builds it ("Untap two tapped creaturess",
+     * PlainWords#brokenEnglish, as every other cost the worker says).
+     */
     static String plain(String text) {
         if (text == null) {
             return "";
         }
         // CARDNAME is already the card's name in Forge's text.
-        return text.replaceAll("<[^>]+>", "")
+        String words = text.replaceAll("<[^>]+>", "")
                 .replace("\r\n", "\n")
+                .replaceAll("\\[Developer's note:[^\\]]*\\]", "")
+                .replaceAll("[ \\t\\u00a0]{2,}", " ")
+                .replaceAll(" *\n *", "\n")
                 .replaceAll("\n{2,}", "\n")
                 .trim();
+        return PlainWords.brokenEnglish(words);
     }
 }

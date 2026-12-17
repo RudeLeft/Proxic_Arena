@@ -184,4 +184,31 @@ class RulesText0220Test {
         assertEquals("Llanowar Elves", mine.get("name").getAsString(), "Alice may know it: " + mine);
         assertFalse(mine.has("rulesText"), "its back is all the table shows: " + mine);
     }
+
+    /**
+     * CI 50076178219 (the first full run after spec 0220) -- the words are a
+     * player's (check-wording): no developer's note from Forge's script, no
+     * double space or line-end space where Forge joins a card's parts, and
+     * Forge's built cost English put right ("creaturess").
+     */
+    @Test
+    void theWordsAreCleanedOfForgesLeftovers() {
+        newGame();
+        String[][] cases = {
+            {"Mountain Mover", "Whenever Mountain Mover enters or attacks"},
+            {"Harness Infinity", "Exchange your hand and graveyard. Exile Harness Infinity."},
+            {"Halo Fountain", "Untap two tapped creatures you control"},
+            {"Ephemerate", "under its owner's control.\nRebound"},
+        };
+        for (String[] each : cases) {
+            Card card = onBattlefield(alice, each[0]);
+            JsonObject seen = ViewerSnapshot.describeFor(card, alice.getView(), seats);
+            String text = seen.get("rulesText").getAsString();
+            assertTrue(text.contains(each[1]), each[0] + ": " + text);
+            assertFalse(text.contains("Developer's note"), each[0] + ": " + text);
+            assertFalse(text.contains("  "), each[0] + ": " + text);
+            assertFalse(text.contains(" \n"), each[0] + ": " + text);
+            assertFalse(text.contains("creaturess"), each[0] + ": " + text);
+        }
+    }
 }
