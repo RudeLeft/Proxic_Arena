@@ -95,6 +95,16 @@ worker stops the cast there and calls Forge's own clean-up
 guard it on every Forge update (VEND-005): if Forge moved the card first,
 the card would not be back in hand.
 
+*Added 2026-12-17 (owner decision, Phase 12 Decision 93, spec 0219):* no
+reflection, but a test-only dependency on how Forge rolls a die. The Lab's
+dice (`LabDice`, behind the test-deal switch only) go behind Forge's public
+`MyRandom.setRandom` and recognise a die roll by name on the call stack
+(`RollDiceEffect.rollAction`); they rely on Forge's counting `Random`
+drawing `source.nextInt() >>> (32 - bits)`. Every fixed roll is checked
+against Forge's `GameEventRollDie`, and a roll that is not the planned one
+stops the game (`LabDiceTest`, Lab `groups-5` MECH:ClaimThePrize). Never in
+a real game: `scripts/check-test-switch.py`.
+
 ## Forge adapter strategy
 
 **Strategy A — a Proxic-owned `PlayerController`**, on `forge-core` +

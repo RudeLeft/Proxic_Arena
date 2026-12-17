@@ -31,6 +31,12 @@ import java.util.function.Function;
  * through Forge's public game actions (GameAction.moveTo with the trigger
  * handler's suppression, as Forge's own puzzle mode does); no Forge patch.
  *
+ * Spec 0219 (Phase 12 Decision 93) adds the game's random picks a Gate 9
+ * check needs fixed: {@code contraptions} and {@code attractions}, the top of
+ * the seat's Contraption and Attraction decks after Forge shuffled them (which
+ * Contraption Wrench-Rigger assembles, which Attraction Step Right Up opens),
+ * and {@code dice}, the game's next die results ({@link LabDice}).
+ *
  * Two locks keep it out of real games. The worker accepts the field only
  * when it was started with {@link #FLAG}, which the server's command line
  * carries only with spec 0098's test switch on (PROXIC_TEST_DEALS=true;
@@ -80,16 +86,38 @@ public final class LabDeal {
     public final List<String> stickerSheets;
 
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet) {
-        this(hand, top, battlefield, cantPayYet, List.of());
+        this(hand, top, battlefield, cantPayYet, List.of(), List.of(), List.of(), List.of());
     }
 
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
             List<String> stickerSheets) {
+        this(hand, top, battlefield, cantPayYet, stickerSheets, List.of(), List.of(), List.of());
+    }
+
+    /** Spec 0219 -- the top of the seat's Contraption deck, by name, in order, after Forge's shuffle. */
+    public final List<String> contraptions;
+
+    /** Spec 0219 -- the top of the seat's Attraction deck, by name, in order, after Forge's shuffle. */
+    public final List<String> attractions;
+
+    /**
+     * Spec 0219 -- the game's next die results, in order ("d6:6": a six-sided
+     * die showing 6), whoever rolls them; after them the dice are fair again
+     * ({@link LabDice}).
+     */
+    public final List<LabDice.Die> dice;
+
+    public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
+            List<String> stickerSheets, List<String> contraptions, List<String> attractions,
+            List<LabDice.Die> dice) {
         this.hand = List.copyOf(hand);
         this.top = List.copyOf(top);
         this.battlefield = List.copyOf(battlefield);
         this.cantPayYet = List.copyOf(cantPayYet);
         this.stickerSheets = List.copyOf(stickerSheets);
+        this.contraptions = List.copyOf(contraptions);
+        this.attractions = List.copyOf(attractions);
+        this.dice = List.copyOf(dice);
     }
 
     /** Whether the worker's arguments switch the Lab's deal on. */
@@ -108,8 +136,13 @@ public final class LabDeal {
             return null;
         }
         JsonObject deal = seat.getAsJsonObject(FIELD);
+        List<LabDice.Die> dice = new ArrayList<>();
+        for (String die : names(deal, "dice")) {
+            dice.add(LabDice.Die.parse(die));
+        }
         return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"),
-                names(deal, "cantPayYet"), names(deal, "stickerSheets"));
+                names(deal, "cantPayYet"), names(deal, "stickerSheets"), names(deal, "contraptions"),
+                names(deal, "attractions"), dice);
     }
 
     private static List<String> names(JsonObject deal, String key) {
@@ -139,6 +172,14 @@ public final class LabDeal {
             wanted.merge(name, 1, Integer::sum);
         }
         for (String name : battlefield) {
+            wanted.merge(name, 1, Integer::sum);
+        }
+        // Spec 0219: the Contraptions and Attractions are filed under their own
+        // decks (ForgeRuntime), but the deck sent names them with the rest.
+        for (String name : contraptions) {
+            wanted.merge(name, 1, Integer::sum);
+        }
+        for (String name : attractions) {
             wanted.merge(name, 1, Integer::sum);
         }
         for (Map.Entry<String, Integer> e : wanted.entrySet()) {
@@ -179,6 +220,19 @@ public final class LabDeal {
         out.addAll(fillers);
         fillers.clear();
         out.addAll(topCards);
+        out.addAll(rest);
+        return Collections.unmodifiableList(out);
+    }
+
+    /**
+     * Spec 0219 -- a Contraption or Attraction deck in its dealt order, top
+     * first: the named cards, then the rest as Forge shuffled it.
+     *
+     * @throws IllegalArgumentException when a named card is not there
+     */
+    public static <T> List<T> onTop(List<T> deck, List<String> names, Function<T, String> nameOf) {
+        List<T> rest = new ArrayList<>(deck);
+        List<T> out = new ArrayList<>(take(rest, names, nameOf));
         out.addAll(rest);
         return Collections.unmodifiableList(out);
     }

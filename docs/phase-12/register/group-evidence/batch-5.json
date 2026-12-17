@@ -473,15 +473,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/p0219/MECH_ClaimThePrize--visit--seat1.png",
+      "sha256": "53ee4fc32ad5ae2ea38930599e9c616e8b9bc4512488df77a5afad7a3a3ae1cf",
+      "seat": 1,
+      "line": "Live, real clicks, stack D, deck groups-5d with spec 0219's deal (Pick-a-Beeble and Concession Stand opened by Step Right Up; dice d6:6, d6:6): turn 3 main 1, both Attractions visited on the 6, Pick-a-Beeble's visit trigger ('Roll a six-sided die ... claim the prize!') on the stack above Concession Stand's."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/p0219/MECH_ClaimThePrize--after--seat1.png",
+      "sha256": "8347799a827306e5990829665edf587ca11cf3e699d9500d61e845a4997a2843",
+      "seat": 1,
+      "line": "Live, turn 4: the prize claimed on the first visit -- Pick-a-Beeble gone from RudeLeft's battlefield, three Treasure tokens (one from the visit, two from the prize), the Food token, Concession Stand and the newly opened Clown Extruder."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Phase 12 Decision 93",
    "defectRef": null,
-   "notes": "Browser shots read but none shows the effect: Live, turn 8: no attraction is on the board - the browser package has no attraction deck, so Claim the Prize cannot be shown (machine-only). Tool gap still open (2026-12-16): groups-5d now gives the browser a legal Attraction deck, but the prize needs Pick-a-Beeble (one in ten) opened and then visited on enough die rolls for six luck counters; the deal cannot order an Attraction deck nor set a die, so a real game reaches it only by chance."
+   "notes": "Spec 0219 (Phase 12 Decision 93): the recipe brings a legal Attraction deck (ten, one of each, as groups-5d); the deal opens Pick-a-Beeble and Concession Stand (labDeal.attractions) and fixes the dice d6:6, d6:6 (labDeal.dice: the roll to visit, then Pick-a-Beeble's own), so six luck counters and the prize on the first visit, by turn 3. Lab 2026-12-17, forge-2.0.16 resources: groups-5 MECH:ClaimThePrize PASS 6 of 6 with the deal (the boards' rolls are the deal's); without it WRONG 6 of 6 (no prize by turn 3; the rolls not the deal's). The roll to visit is not on the boards' rolls (it has no card: W-17 records a card's roll only), an existing gap. Real clicks on stack D: the dice reached the browser game through the test-deal route; the page asked which visit resolves first (Done)."
   },
   "MECH:Connive": {
    "bg": "BG-292",

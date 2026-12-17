@@ -68,8 +68,9 @@ PROPOSED = {
     "unsupported-pending-stickers": [],
     "no-screen-piece": ["BG-184", "BG-179", "BG-264"],
     # BG-012, 174, 177, 050, 006 and 086 left this list when specs 0196/0197 built their pieces (2026-12-13);
-    # BG-169, 213 and 148 when spec 0213 built speed, the plate's land/hand sigils and perpetual (2026-12-16).
-    "partial-backlog": ["BG-183"],
+    # BG-169, 213 and 148 when spec 0213 built speed, the plate's land/hand sigils and perpetual (2026-12-16);
+    # BG-183 when Decision 93 re-verified it (dash and blitz fixed by spec 0205; 2026-12-17).
+    "partial-backlog": [],
     "run-first": ["BG-316", "BG-344", "BG-361", "BG-343", "BG-355", "BG-356", "BG-357", "BG-317", "BG-326",
                   "BG-327", "BG-328", "BG-338", "BG-362", "BG-366"],
     # BG-278 (Mind Bend's lasting change) left it when spec 0213 built its close-up line (2026-12-16).

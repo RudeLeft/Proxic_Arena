@@ -2765,15 +2765,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/p0219/TR-UNSET--trigger--seat1.png",
+      "sha256": "b321e4c11ffa22d881fcddc5714e0f07592602f0f4f8a2a0b9e1ae1097ec9328",
+      "seat": 1,
+      "line": "Live, real clicks, stack D, deck groups-5d (15 Contraptions, one of each) with spec 0219's deal: turn 3 upkeep, the dealt Goblin Slingshot on RudeLeft's sprocket 1 and its crank trigger on the stack ('Whenever you crank Goblin Slingshot, creatures you control get +2/+0 and gain trample until end of turn.')."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/p0219/TR-UNSET--after--seat1.png",
+      "sha256": "8289274d6e4678b48dc1659c53a2606149cd445dccd024b1a03e2ecaf994d521",
+      "seat": 1,
+      "line": "Live, the trigger resolved: Wrench-Rigger 3/1 (+2/+0) with its trample sigil, Goblin Slingshot on the sprocket, main 1 of turn 3."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "decisionRef": null,
+   "decisionRef": "Phase 12 Decision 93",
    "defectRef": null,
-   "notes": "Lab PASS (groups-2 TR-UNSET: Wrench-Rigger with a 15-card Goblin Slingshot contraption deck, the crank trigger seen on the stack). No browser shot: the recipe needs its own seat-1 deck with a Contraption sideboard, which no group deck package can carry. Machine only; open for the owner (a disposition or a browser path for Un-set decks). Tool gap still open (2026-12-16, spec 0214's builder): groups-5d now gives the browser a legal Contraption deck, but the recipe waits for Goblin Slingshot's crank trigger by name and a legal deck holds one of each, so which Contraption is assembled is the shuffle's; the onStack step (both halves) would have to accept any Contraption's trigger."
+   "notes": "Spec 0219 (Phase 12 Decision 93): the recipe now brings a legal Contraption deck (15, one of each, as groups-5d) and the deal puts Goblin Slingshot on its top (labDeal.contraptions), so Wrench-Rigger assembles it and the crank trigger is reached every game. Lab 2026-12-17, forge-2.0.16 resources: groups-2 TR-UNSET PASS 3 of 3 with the deal; without it (the shuffle's Contraption) INCONCLUSIVE 5 of 6 and PASS once (Goblin Slingshot on top by chance, one in fifteen). Real clicks on stack D: the deal reached the browser game through the test-deal route, the Slingshot assembled, cranked, its trigger on the stack and resolved (match-groups.spec.ts, PROXIC_GROUP_BATCH=2)."
   },
   "TR-PLANAR": {
    "bg": "BG-206",

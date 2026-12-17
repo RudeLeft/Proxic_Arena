@@ -2,17 +2,17 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 371 verified, 1 defects, 15 with an owner's disposition, 2 open. Machine PASS 374 (FAIL 1); seen on screen 372 (340 live, 32 replay).
+**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (342 live, 32 replay).
 
-**Cards** (accounted, from the card-to-group register): 33527 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 33935 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 76 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 59 | 59 |
 | 3 | EF | D (8083) | 76 | 76 | 76 | 76 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 66 | 66 | 65 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 97 | 96 | 96 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 66 | 66 | 66 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 97 | 97 | 97 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -26,13 +26,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 11 | 11 | 11 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 28 |
-| MECH | 36 | 29 | 28 | 28 |
+| MECH | 36 | 29 | 29 | 29 |
 | RP | 14 | 14 | 14 | 14 |
 | SA | 25 | 25 | 25 | 25 |
 | SPELL | 1 | 1 | 1 | 1 |
-| ST | 13 | 12 | 12 | 11 |
+| ST | 13 | 12 | 12 | 12 |
 | TGT | 10 | 10 | 10 | 10 |
-| TR | 22 | 21 | 20 | 20 |
+| TR | 22 | 21 | 21 | 21 |
 | ZM | 45 | 41 | 41 | 41 |
 | ZMALL | 29 | 27 | 27 | 27 |
 
@@ -222,7 +222,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | SEEN (replay) | Fleecemane Lion | verified |  |
 | BG-181 | ST-EXERT | Exert: tapped now, won't untap next untap step | 4 | PASS | groups-4 | SEEN (live) | Watchful Naga | verified |  |
 | BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (replay) | Frost Breath | verified |  |
-| BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | defect | partial-backlog |
+| BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | verified |  |
 | BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | PASS | groups-5 | SEEN (live) | Doubling Season | verified | no-screen-piece |
 | BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | PASS | groups-2 | SEEN (live) | Anafenza, Kin-Tree Spirit | verified |  |
 | BG-186 | TR-LEAVES | Triggers when something dies or leaves the battlefield | 2 | PASS | groups-2 | SEEN (live) | Blood Artist | verified |  |
@@ -244,7 +244,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-202 | TR-LAND | Triggers on a land being played (landfall is an enters trigger) | 2 | PASS | groups-2 | SEEN (live) | Horn of Greed | verified |  |
 | BG-203 | TR-TOKEN | Triggers on a token being created | 2 | PASS | groups-2 | SEEN (live) | Mirkwood Bats | verified |  |
 | BG-204 | TR-MECHANIC | Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...) | 2 | PASS | groups-2 | SEEN (live) | Scrabbling Skullcrab | verified |  |
-| BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | PASS | groups-2 | NOT_RUN | Goblin Slingshot | open |  |
+| BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | PASS | groups-2 | SEEN (live) | Goblin Slingshot | verified |  |
 | BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Glorious Anthem | verified |  |
 | BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | SEEN (replay) | Levitation | verified |  |
@@ -330,7 +330,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-288 | MECH:Blight | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 5 | PASS | groups-5 | SEEN (live) | Sinister Gnarlbark | verified |  |
 | BG-289 | MECH:ChaosEnsues | Named mechanic: Chaos ensues (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-290 | MECH:ChooseSector | Named mechanic: Choose a sector (Space sculptor) | 5 | PASS | groups-5 | SEEN (live) | Space Beleren | verified |  |
-| BG-291 | MECH:ClaimThePrize | Named mechanic: Claim the prize (Attraction) | 5 | PASS | groups-5 | NOT_RUN | Pick-a-Beeble | open |  |
+| BG-291 | MECH:ClaimThePrize | Named mechanic: Claim the prize (Attraction) | 5 | PASS | groups-5 | SEEN (live) | Pick-a-Beeble | verified |  |
 | BG-292 | MECH:Connive | Named mechanic: Connive (draw, discard, maybe a counter) | 5 | PASS | groups-5 | SEEN (live) | Raffine, Scheming Seer | verified |  |
 | BG-293 | MECH:Discover | Named mechanic: Discover (exile from the top until a hit; cast free or to hand) | 5 | PASS | groups-5 | SEEN (live) | Geological Appraiser | verified |  |
 | BG-294 | MECH:Draft | Named mechanic: Draft from a spellbook (digital) | 5 | PASS | groups-5 | SEEN (live) | Cursebound Witch | verified |  |

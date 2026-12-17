@@ -100,4 +100,33 @@ class LabDealTest {
         assertThrows(IllegalArgumentException.class,
                 () -> deal.arrange(List.of("Island"), s -> s, 7));
     }
+    /** Spec 0219 -- the Contraption and Attraction decks' tops, and the dice, are a deal too (refused without --lab-deal). */
+    @Test
+    void theRandomPicksAndTheDiceAreADeal() {
+        LabDeal deal = LabDeal.read(seat("{\"labDeal\":{\"contraptions\":[\"Goblin Slingshot\"],"
+                + "\"attractions\":[\"Pick-a-Beeble\",\"Concession Stand\"],\"dice\":[\"d6:6\",\"d6:6\"]}}"));
+        assertNotNull(deal, "a deal of dice alone must reach WorkerMain's LAB_DEAL_REFUSED check");
+        assertEquals(List.of("Goblin Slingshot"), deal.contraptions);
+        assertEquals(List.of("Pick-a-Beeble", "Concession Stand"), deal.attractions);
+        assertEquals(List.of(new LabDice.Die(6, 6), new LabDice.Die(6, 6)), deal.dice);
+        assertEquals(List.of(), deal.hand);
+        // A server seat carries none of it.
+        assertNull(LabDeal.read(seat(SERVER_SEAT)));
+        // A die no die shows is refused before the game.
+        assertThrows(IllegalArgumentException.class,
+                () -> LabDeal.read(seat("{\"labDeal\":{\"dice\":[\"d6:7\"]}}")));
+        // Named Contraptions and Attractions are counted against the deck sent.
+        assertNull(deal.problem(Map.of("Goblin Slingshot", 1, "Pick-a-Beeble", 1, "Concession Stand", 1), 7));
+        assertNotNull(deal.problem(Map.of("Goblin Slingshot", 1, "Pick-a-Beeble", 1), 7));
+    }
+
+    /** Spec 0219 -- the named cards go on top of their deck, in order; the rest as shuffled. */
+    @Test
+    void theNamedPicksGoOnTop() {
+        List<String> shuffled = List.of("A1", "G1", "B1", "C1");
+        assertEquals(List.of("G1", "C1", "A1", "B1"), LabDeal.onTop(shuffled, List.of("G", "C"), s -> s.substring(0, 1)));
+        assertEquals(shuffled, LabDeal.onTop(shuffled, List.of(), s -> s.substring(0, 1)));
+        assertThrows(IllegalArgumentException.class,
+                () -> LabDeal.onTop(shuffled, List.of("Z"), s -> s.substring(0, 1)));
+    }
 }

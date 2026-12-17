@@ -211,6 +211,18 @@ public final class GameHost {
         if (!deals.isEmpty()) {
             created.subscribeToEvents(new LabDealer(deals));
         }
+        // TEST ONLY (spec 0219, Phase 12 Decision 93) -- the dice a deal
+        // fixed, seat 1's then seat 2's, in order; installed only when a
+        // deal names one, so a real game's dice are Forge's own.
+        List<LabDice.Die> labDice = new ArrayList<>();
+        for (Seat seat : seats) {
+            if (seat.deal != null) {
+                labDice.addAll(seat.deal.dice);
+            }
+        }
+        if (!labDice.isEmpty()) {
+            created.subscribeToEvents(new LabDiceCheck(LabDice.install(labDice)));
+        }
         // TEST ONLY (spec 0208) -- the cards whose cost the safety net takes
         // back, named by a deal; empty in every real game.
         java.util.Set<String> cantPay = new java.util.HashSet<>();
@@ -1774,11 +1786,23 @@ public final class GameHost {
                     library.setCards(deal.arrange(now, forge.game.card.Card::getName,
                             player.getStartingHandSize()));
                     putOntoBattlefield(onTable);
+                    // Spec 0219 -- the Contraption and Attraction decks' tops
+                    // (Player.initVariantsZones shuffled them already).
+                    onTop(player.getZone(forge.game.zone.ZoneType.ContraptionDeck), deal.contraptions);
+                    onTop(player.getZone(forge.game.zone.ZoneType.AttractionDeck), deal.attractions);
                 }
             } catch (RuntimeException e) {
                 // Guava swallows a subscriber's exception; this fails the start.
                 failure.compareAndSet(null, e);
             }
+        }
+
+        /** Spec 0219 -- [names] on top of [zone], in order; the rest as Forge shuffled it. */
+        private void onTop(forge.game.zone.PlayerZone zone, List<String> names) {
+            if (names.isEmpty()) {
+                return;
+            }
+            zone.setCards(LabDeal.onTop(new ArrayList<>(zone.getCards()), names, forge.game.card.Card::getName));
         }
 
         /**
@@ -1805,6 +1829,32 @@ public final class GameHost {
                 }
             } finally {
                 triggers.setSuppressAllTriggers(false);
+            }
+        }
+    }
+
+    /**
+     * TEST ONLY (spec 0219) -- after each die Forge rolls, a roll the Lab's
+     * dice served must show what the deal planned; otherwise the game fails
+     * at Forge's next draw (a Forge update changed how a die is rolled:
+     * LabDice, VEND-004).
+     */
+    private final class LabDiceCheck {
+        private final LabDice dice;
+
+        LabDiceCheck(LabDice dice) {
+            this.dice = dice;
+        }
+
+        /** Forge's event bus calls this; Guava finds it by the annotation. */
+        @com.google.common.eventbus.Subscribe
+        public void on(forge.game.event.GameEventRollDie event) {
+            String wrong = dice.check(event.sides(), event.result());
+            if (wrong != null) {
+                // Recorded first, so the reason survives; Guava swallows a
+                // subscriber's exception, so the dice throw at Forge's next
+                // draw instead, on the game thread (LabDice#nextInt).
+                failRunaway(wrong);
             }
         }
     }

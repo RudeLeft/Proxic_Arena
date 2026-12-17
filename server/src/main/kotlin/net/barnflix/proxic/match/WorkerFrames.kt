@@ -195,6 +195,16 @@ fun startGameFrame(
                                     if (deal.cantPayYet.isNotEmpty()) {
                                         putJsonArray("cantPayYet") { deal.cantPayYet.forEach { add(it) } }
                                     }
+                                    // Spec 0219 -- the random picks and dice, only when named.
+                                    if (deal.contraptions.isNotEmpty()) {
+                                        putJsonArray("contraptions") { deal.contraptions.forEach { add(it) } }
+                                    }
+                                    if (deal.attractions.isNotEmpty()) {
+                                        putJsonArray("attractions") { deal.attractions.forEach { add(it) } }
+                                    }
+                                    if (deal.dice.isNotEmpty()) {
+                                        putJsonArray("dice") { deal.dice.forEach { add(it) } }
+                                    }
                                 },
                             )
                         }

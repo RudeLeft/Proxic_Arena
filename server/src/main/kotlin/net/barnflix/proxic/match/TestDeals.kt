@@ -59,6 +59,12 @@ data class SeatDeal(
      * browser test can show the "can't do this yet" safety net on a real card.
      */
     val cantPayYet: List<String> = emptyList(),
+    /** Spec 0219 -- the top of the seat's Contraption deck, by name, in order (the worker's labDeal.contraptions). */
+    val contraptions: List<String> = emptyList(),
+    /** Spec 0219 -- the top of the seat's Attraction deck, by name, in order (labDeal.attractions). */
+    val attractions: List<String> = emptyList(),
+    /** Spec 0219 -- the game's next die results, in order, "d6:6" (labDeal.dice; the worker's LabDice). */
+    val dice: List<String> = emptyList(),
 )
 
 @Serializable
@@ -71,6 +77,10 @@ data class TestDealSeat(
     val battlefield: List<String> = emptyList(),
     /** Spec 0208 -- the worker's labDeal.cantPayYet. */
     val cantPayYet: List<String> = emptyList(),
+    /** Spec 0219 -- the worker's labDeal.contraptions, .attractions and .dice. */
+    val contraptions: List<String> = emptyList(),
+    val attractions: List<String> = emptyList(),
+    val dice: List<String> = emptyList(),
 )
 
 @Serializable
@@ -116,6 +126,10 @@ class TestDeals(
         const val MAX_TOP = 60
         const val MAX_BATTLEFIELD = 40
         const val MAX_CANT_PAY_YET = 10
+        const val MAX_CONTRAPTIONS = 15
+        const val MAX_ATTRACTIONS = 10
+        const val MAX_DICE = 20
+        val DIE = Regex("d([0-9]{1,3}):([0-9]{1,3})")
         const val MAX_NAME = 200
         const val SEATS = 2
     }
@@ -149,8 +163,24 @@ internal fun testDealProblem(request: TestDealRequest): String? {
             "At most ten cards that can't pay yet."
         }
 
+        request.players.any { it.contraptions.size > TestDeals.MAX_CONTRAPTIONS } -> {
+            "At most fifteen Contraptions on top."
+        }
+
+        request.players.any { it.attractions.size > TestDeals.MAX_ATTRACTIONS } -> {
+            "At most ten Attractions on top."
+        }
+
+        request.players.any { it.dice.size > TestDeals.MAX_DICE } -> {
+            "At most twenty dice."
+        }
+
+        request.players.any { seat -> seat.dice.any { !isDie(it) } } -> {
+            "Each die is dN:R, a result the die shows (d6:6)."
+        }
+
         request.players.any { seat ->
-            (seat.hand + seat.top + seat.battlefield + seat.cantPayYet).any {
+            (seat.hand + seat.top + seat.battlefield + seat.cantPayYet + seat.contraptions + seat.attractions).any {
                 it.isBlank() || it.length > TestDeals.MAX_NAME
             }
         } -> {
@@ -161,6 +191,14 @@ internal fun testDealProblem(request: TestDealRequest): String? {
             null
         }
     }
+}
+
+/** Spec 0219 -- "d6:6": a die of at least two sides, showing one of them. */
+private fun isDie(text: String): Boolean {
+    val m = TestDeals.DIE.matchEntire(text) ?: return false
+    val sides = m.groupValues[1].toInt()
+    val result = m.groupValues[2].toInt()
+    return sides >= 2 && result in 1..sides
 }
 
 /**
@@ -199,7 +237,16 @@ fun Route.testDealRoute(
             }
             deals.queue(
                 body.players.zip(ids).associate { (seat, id) ->
-                    id!! to SeatDeal(seat.hand, seat.top, seat.battlefield, seat.cantPayYet)
+                    id!! to
+                        SeatDeal(
+                            seat.hand,
+                            seat.top,
+                            seat.battlefield,
+                            seat.cantPayYet,
+                            seat.contraptions,
+                            seat.attractions,
+                            seat.dice,
+                        )
                 },
             )
             call.respond(HttpStatusCode.NoContent)

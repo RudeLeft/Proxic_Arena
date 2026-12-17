@@ -48,6 +48,9 @@ export type SeatRecipe = {
   hand?: string[];
   top?: string[];
   battlefield?: string[];
+  contraptions?: string[];
+  attractions?: string[];
+  dice?: string[];
 };
 export type Step = {
   seat?: 1 | 2;
@@ -266,6 +269,10 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
     ...(s?.hand ? { hand: s.hand } : {}),
     ...(s?.top ? { top: s.top } : {}),
     ...(s?.battlefield ? { battlefield: s.battlefield } : {}),
+    // Spec 0219 -- the random picks and dice, fixed as in the Lab.
+    ...(s?.contraptions ? { contraptions: s.contraptions } : {}),
+    ...(s?.attractions ? { attractions: s.attractions } : {}),
+    ...(s?.dice ? { dice: s.dice } : {}),
   });
   return { host: seat(recipe.seat1), guest: seat(recipe.seat2) };
 }

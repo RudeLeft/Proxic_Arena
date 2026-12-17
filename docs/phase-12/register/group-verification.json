@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 371,
-  "defect": 1,
+  "verified": 374,
+  "defect": 0,
   "dispositions": 15,
-  "open": 2,
+  "open": 0,
   "machinePass": 374,
   "machineFail": 1,
-  "seen": 372,
-  "seenLive": 340,
+  "seen": 374,
+  "seenLive": 342,
   "seenReplay": 32
  },
  "byBatch": {
@@ -38,8 +38,8 @@
    "stack": "C (8082)",
    "groups": 60,
    "machinePass": 59,
-   "seen": 58,
-   "verified": 58
+   "seen": 59,
+   "verified": 59
   },
   "3": {
    "families": [
@@ -64,7 +64,7 @@
    "groups": 67,
    "machinePass": 66,
    "seen": 66,
-   "verified": 65
+   "verified": 66
   },
   "5": {
    "families": [
@@ -75,8 +75,8 @@
    "stack": "B (8081), in turns with batch 1",
    "groups": 110,
    "machinePass": 97,
-   "seen": 96,
-   "verified": 96
+   "seen": 97,
+   "verified": 97
   }
  },
  "byFamily": {
@@ -143,8 +143,8 @@
   "MECH": {
    "groups": 36,
    "machinePass": 29,
-   "seen": 28,
-   "verified": 28
+   "seen": 29,
+   "verified": 29
   },
   "RP": {
    "groups": 14,
@@ -168,7 +168,7 @@
    "groups": 13,
    "machinePass": 12,
    "seen": 12,
-   "verified": 11
+   "verified": 12
   },
   "TGT": {
    "groups": 10,
@@ -179,8 +179,8 @@
   "TR": {
    "groups": 22,
    "machinePass": 21,
-   "seen": 20,
-   "verified": 20
+   "seen": 21,
+   "verified": 21
   },
   "ZM": {
    "groups": 45,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "dde31efb5d6019df7b434f08ffcfb9e1fe6993f7ac940f12798bf32a8c62fde6",
+  "evidenceDigest": "b445eaa080557e6bb34b93b75b65865ffdaa281e0dcb3857a495c94992f37a36",
   "accounted": 33942,
-  "verified": 33527,
+  "verified": 33935,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -3498,9 +3498,9 @@
    "kind": "replay",
    "shots": 1,
    "representative": "Hellspark Elemental",
-   "disposition": "defect",
-   "proposedDisposition": "partial-backlog",
-   "state": "defect"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "MECH-PLUMBING",
@@ -3890,13 +3890,13 @@
    "machine": "PASS",
    "lab": "groups-2",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Goblin Slingshot",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "TR-PLANAR",
@@ -5438,13 +5438,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Pick-a-Beeble",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Connive",

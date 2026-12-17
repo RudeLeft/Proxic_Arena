@@ -2919,8 +2919,64 @@
       30
      ],
      [
+      "Accessories to Murder",
+      1
+     ],
+     [
+      "Applied Aeronautics",
+      1
+     ],
+     [
+      "Arms Depot",
+      1
+     ],
+     [
+      "Auto-Key",
+      1
+     ],
+     [
+      "Bee-Bee Gun",
+      1
+     ],
+     [
+      "Boomflinger",
+      1
+     ],
+     [
+      "Buzz Buggy",
+      1
+     ],
+     [
+      "Deadly Poison Sampler",
+      1
+     ],
+     [
+      "Dictation Quillograph",
+      1
+     ],
+     [
+      "Dispatch Dispensary",
+      1
+     ],
+     [
+      "Division Table",
+      1
+     ],
+     [
+      "Dogsnail Engine",
+      1
+     ],
+     [
+      "Dual Doomsuits",
+      1
+     ],
+     [
+      "Duplication Device",
+      1
+     ],
+     [
       "Goblin Slingshot",
-      15
+      1
      ]
     ],
     "hand": [
@@ -2928,6 +2984,9 @@
     ],
     "battlefield": [
      "Mountain"
+    ],
+    "contraptions": [
+     "Goblin Slingshot"
     ]
    },
    "maxTurn": 10,
@@ -2967,7 +3026,8 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Wrench-Rigger assembles a Goblin Slingshot on the sprocket that cranks next; cranked, its trigger on the stack. Lab only: no browser deck carries a Contraption deck yet."
+   "notes": "Wrench-Rigger assembles a Goblin Slingshot on the sprocket that cranks next; cranked, its trigger on the stack. Spec 0219 (Phase 12 Decision 93): a legal Contraption deck (15, one of each, as groups-5d) and the deal puts Goblin Slingshot on its top; without that the shuffle picks one of fifteen and the recipe never reaches the trigger (INCONCLUSIVE). The browser brings groups-5d with the same deal.",
+   "fixture": "groups-5d"
   }
  ]
 }

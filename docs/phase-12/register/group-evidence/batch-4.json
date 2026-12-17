@@ -908,11 +908,11 @@
      }
     ]
    },
-   "disposition": "defect",
-   "proposedDisposition": "partial-backlog",
-   "decisionRef": null,
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": "Phase 12 Decision 93",
    "defectRef": "B4-D1",
-   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). B4-D1 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine marks a dashed creature \"AtEOT\" before \"Dash\"/\"Blitz\" and the worker read the first mark; States now reads the way the card was cast (getCastSA isDash/isBlitz/isWarp). Lab: a dashed Mardu Scout leaves to the hand and a blitzed Riveteers Requisitioner is sacrificed, both seats (scripts/check-fixes-0205.py dash, blitz; local b4-dash.py PASS); real clicks: KW-ALT-CAST's shots (batch 1) show the dashed Mardu Scout with the hourglass on both seats. The other cards' delayed \"exile it at the next end step\" stays proposed partial-backlog. Still open: another card's delayed \"exile it at the next end step\" is not marked (proposed partial-backlog, owner to decide), so the group stays a defect under B4-D1 until then."
+   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). Defect B4-D1 (a dashed or blitzed creature had no hourglass) was fixed by spec 0205 in 1.102.0 (docs/features/0205-gate-9-word-window-mark-fixes.md, item 6): the engine marks a dashed creature \"AtEOT\" before \"Dash\"/\"Blitz\" and the worker read the first mark; States now reads the way the card was cast (getCastSA isDash/isBlitz/isWarp). Re-run 2026-12-17 (spec 0219's builder, forge-2.0.16 resources): Lab groups-4 ST-LEAVES-EOT PASS (the leaves field on both seats' boards) and check-fixes-0205.py dash and blitz PASS (a dashed Mardu Scout returns to the hand, a blitzed Riveteers Requisitioner is sacrificed, both seats); real clicks: KW-ALT-CAST's shots (batch 1) show the dashed Mardu Scout with the hourglass on both seats. Verified by Phase 12 Decision 93. Known limit, unchanged: another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves)."
   },
   "SA-PT": {
    "bg": "BG-207",

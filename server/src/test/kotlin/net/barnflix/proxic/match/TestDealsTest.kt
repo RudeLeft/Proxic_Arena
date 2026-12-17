@@ -155,4 +155,47 @@ class TestDealsTest {
         )
         assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", cantPayYet = listOf(" ")), pat))))
     }
+
+    /** Spec 0219 -- the random picks and dice travel in labDeal only when named, within their limits. */
+    @Test
+    fun `the random picks and dice reach the worker's labDeal, within their limits`() {
+        val cards = listOf(DeckEntry(60, "Plains", null, null, "60 Plains", 1))
+        val frame =
+            startGameFrame(
+                UUID.randomUUID(),
+                listOf(
+                    WorkerSeat(
+                        "RudeLeft",
+                        1,
+                        cards,
+                        deal =
+                            SeatDeal(
+                                contraptions = listOf("Goblin Slingshot"),
+                                attractions = listOf("Pick-a-Beeble"),
+                                dice = listOf("d6:6", "d20:1"),
+                            ),
+                    ),
+                    WorkerSeat("Pat", 2, cards, deal = SeatDeal()),
+                ),
+            )
+        val players = frame.getValue("players") as JsonArray
+        assertEquals(
+            """{"hand":[],"top":[],"contraptions":["Goblin Slingshot"],"attractions":["Pick-a-Beeble"],""" +
+                """"dice":["d6:6","d20:1"]}""",
+            (players[0] as JsonObject)["labDeal"].toString(),
+        )
+        assertEquals("""{"hand":[],"top":[]}""", (players[1] as JsonObject)["labDeal"].toString())
+        val pat = TestDealSeat("Pat")
+
+        fun problem(seat: TestDealSeat) = testDealProblem(TestDealRequest(listOf(seat, pat)))
+        assertNull(problem(TestDealSeat("RudeLeft", contraptions = List(15) { "C$it" }, dice = List(20) { "d6:6" })))
+        assertNotNull(problem(TestDealSeat("RudeLeft", contraptions = List(16) { "C$it" })))
+        assertNotNull(problem(TestDealSeat("RudeLeft", attractions = List(11) { "A$it" })))
+        assertNotNull(problem(TestDealSeat("RudeLeft", dice = List(21) { "d6:6" })))
+        assertNotNull(problem(TestDealSeat("RudeLeft", attractions = listOf(" "))))
+        for (bad in listOf("6", "d6:7", "d6:0", "d1:1", "d6:6 ", "d6:x")) {
+            assertNotNull(problem(TestDealSeat("RudeLeft", dice = listOf(bad))), bad)
+        }
+        assertNull(problem(TestDealSeat("RudeLeft", dice = listOf("d4:4", "d100:37"))))
+    }
 }

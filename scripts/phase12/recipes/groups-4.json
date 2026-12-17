@@ -700,7 +700,7 @@
    "witness": {
     "field": "states:leaves"
    },
-   "notes": "Its own end-step sacrifice. A dashed Mardu Scout shows no leaves sigil (defect B4-D1); another card's delayed exile is not marked (BG-183 partial-backlog)."
+   "notes": "Its own end-step sacrifice. A dashed Mardu Scout's missing leaves sigil (defect B4-D1) was fixed by spec 0205 (check-fixes-0205.py dash, blitz); another card's delayed \"exile it at the next end step\" is not marked (STUB-005, States.leaves); the group re-verified by Phase 12 Decision 93."
   },
   {
    "group": "SA-PT",

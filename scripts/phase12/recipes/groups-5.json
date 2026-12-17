@@ -395,11 +395,55 @@
      ],
      [
       "Pick-a-Beeble",
-      10
+      1
+     ],
+     [
+      "Balloon Stand",
+      1
+     ],
+     [
+      "Bounce Chamber",
+      1
+     ],
+     [
+      "Bumper Cars",
+      1
+     ],
+     [
+      "Clown Extruder",
+      1
+     ],
+     [
+      "Concession Stand",
+      1
+     ],
+     [
+      "Fortune Teller",
+      1
+     ],
+     [
+      "Drop Tower",
+      1
+     ],
+     [
+      "Ferris Wheel",
+      1
+     ],
+     [
+      "Foam Weapons Kiosk",
+      1
      ]
+    ],
+    "attractions": [
+     "Pick-a-Beeble",
+     "Concession Stand"
+    ],
+    "dice": [
+     "d6:6",
+     "d6:6"
     ]
    },
-   "maxTurn": 16,
+   "maxTurn": 3,
    "steps": [
     {
      "cast": "Step Right Up"
@@ -414,31 +458,12 @@
      "pass": "turn"
     },
     {
-     "pass": "turn"
+     "custom": "answerButton",
+     "label": "Done",
+     "browser": true
     },
     {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
-    },
-    {
-     "pass": "turn"
+     "shoot": "visit"
     },
     {
      "pass": "turn"
@@ -451,7 +476,8 @@
     "move": "Battlefield>Other",
     "moved": "Pick-a-Beeble"
    },
-   "notes": "Attractions are visited on die rolls: the prize is claimed once Pick-a-Beeble has six luck counters, so the game runs long."
+   "notes": "Spec 0219 (Phase 12 Decision 93): Step Right Up opens Pick-a-Beeble and Concession Stand (the deal's Attraction deck top; a legal deck of ten, one of each, as groups-5d). On seat 1's next turn the dice the deal fixed roll 6 to visit (every Attraction lights on 6) and 6 for Pick-a-Beeble's visit: six luck counters, the prize claimed (two Treasures, Pick-a-Beeble sacrificed, an Attraction opened) on the first visit, by turn 3. Both Attractions are visited at once, so the page asks which visit resolves first (Done, the order offered; the Lab's worker orders them itself). Shots: the visits under way, and the board as turn 4 begins. Without fixed dice the first visit claims it about one game in twelve, and the rolls are not the deal's (WRONG).",
+   "fixture": "groups-5d"
   },
   {
    "group": "MECH:Connive",

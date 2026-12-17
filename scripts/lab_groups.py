@@ -103,9 +103,10 @@ def validate(recipe, custom=()):
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
         out += [f"seat{n}: unknown field {k}" for k in seat
-                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard", "stickerSheets")]
+                if k not in ("deck", "fill", "hand", "top", "battlefield", "sideboard", "stickerSheets") + RANDOM]
         if len(seat.get("hand") or []) > 7:
             out.append(f"seat{n}: more than seven cards for the hand")
+        out += [f"seat{n}: die {d!r} is not dN:R (d6:6)" for d in seat.get("dice") or [] if not die(d)]
     if recipe.get("screen", "live") not in ("live", "replay"):
         out.append(f"screen {recipe.get('screen')!r}")
     for i, step in enumerate(recipe.get("steps") or []):
@@ -126,6 +127,50 @@ def validate(recipe, custom=()):
     if w.get("move") and not re.fullmatch(r"[A-Z][a-z]+>[A-Z][a-z]+", w["move"]):
         out.append(f"witness move {w['move']!r} is not From>To (zones as in ZM codes)")
     return out
+
+
+# Spec 0219 (Phase 12 Decision 93) -- the game's random picks and dice, fixed by the deal: the top of
+# the seat's Contraption and Attraction decks, and the game's next die results ("d6:6"), in order.
+RANDOM = ("contraptions", "attractions", "dice")
+
+
+def die(text):
+    """(sides, result) of "d6:6", or None when it is no die's face."""
+    m = re.fullmatch(r"d(\d{1,3}):(\d{1,3})", str(text).strip())
+    if not m or int(m.group(1)) < 2 or not 1 <= int(m.group(2)) <= int(m.group(1)):
+        return None
+    return int(m.group(1)), int(m.group(2))
+
+
+def rolled(trace):
+    """Spec 0219 -- every die the game rolled, in order, as "dN:R", from the boards' `rolls` (W-17)."""
+    seen = {}
+    for line in open(trace, encoding="utf-8"):
+        frame = (json.loads(line).get("frame") or {})
+        if frame.get("type") != "MATCH_SNAPSHOT":
+            continue
+        for r in (frame.get("state") or {}).get("rolls") or []:
+            seen.setdefault(r.get("n"), [f"d{r.get('sides')}:{v}" for v in r.get("results") or []])
+    return [d for n in sorted(k for k in seen if k is not None) for d in seen[n]]
+
+
+def dice_problems(recipe, trace):
+    """Spec 0219 -- the dice the deal fixed (seat 1's, then seat 2's) are the game's rolls, in order.
+    The boards show a card's roll only (W-17's `rolls`): the roll to visit Attractions has no card and
+    is not shown, so the shown rolls must be the plan's in order, any unshown left out. A recipe stops
+    before a fair roll could follow the plan (the first len(plan) shown rolls are compared)."""
+    planned = [d for n in (1, 2) for d in (recipe.get(f"seat{n}") or {}).get("dice") or []]
+    if not planned:
+        return []
+    if not trace or not os.path.exists(trace):
+        return ["no trace to read the dice from"]
+    shown = rolled(trace)[:len(planned)]
+    if not shown:
+        return [f"no die rolled on the boards; the deal fixed {planned}"]
+    it = iter(planned)
+    if not all(any(d == p for p in it) for d in shown):
+        return [f"the dice rolled {shown}, not the deal's {planned} in order"]
+    return []
 
 
 def deck_of(seat):
@@ -477,7 +522,8 @@ def play(recipe, jar, res, trace=None, custom=None):
         seat = recipe.get(f"seat{n}") or {}
         # Spec 0218 -- "stickerSheets": the sheets the seat's deck brings, by name (TEST ONLY,
         # the worker's --lab-deal), instead of ten at random; its deck needs a sticker card.
-        d = {k: list(seat[k]) for k in ("hand", "top", "battlefield", "stickerSheets") if seat.get(k)}
+        # Spec 0219 -- RANDOM: the Contraption and Attraction decks' tops and the dice.
+        d = {k: list(seat[k]) for k in ("hand", "top", "battlefield", "stickerSheets") + RANDOM if seat.get(k)}
         if d:
             deal[n] = d
     seat2 = recipe.get("seat2") or {"fill": "Plains"}
@@ -508,7 +554,7 @@ def play(recipe, jar, res, trace=None, custom=None):
         result.update(status="INCONCLUSIVE",
                       problems=[f"reached step {runner.i + 1} of {len(runner.steps)}: {runner.step}"])
     else:
-        problems = witness_problems(recipe, trace)
+        problems = witness_problems(recipe, trace) + dice_problems(recipe, trace)
         facts = _witness_module().facts_of(trace) if trace and os.path.exists(trace) else None
         result.update(status="WRONG" if problems else "PASS", problems=problems, witness=witness_of(recipe, facts))
     return result
@@ -589,6 +635,24 @@ def self_test():
         with open(t, "w", encoding="utf-8") as fh:
             fh.write(board(1, playLog=[back]) + "\n" + board(2, playLog=[back]) + "\n")
         assert secret_problems(t, "Grizzly Bears", 2), "an owner never told its own card passed (HID-003)"
+    # Spec 0219 -- the random picks and dice are a seat's deal; a die no die shows is refused.
+    fixed = dict(good, seat1={"hand": ["Opt"], "contraptions": ["Goblin Slingshot"], "dice": ["d6:6", "d20:1"]})
+    assert not validate(fixed), validate(fixed)
+    assert validate(dict(good, seat1={"dice": ["d6:7"]})), "a d6 showing 7 passed"
+    assert validate(dict(good, seat1={"dice": ["6"]})), "a die with no sides passed"
+    with tempfile.TemporaryDirectory() as tmp:
+        t = os.path.join(tmp, "dice.jsonl")
+        with open(t, "w", encoding="utf-8") as fh:
+            for seat in (1, 2):
+                fh.write(board(seat, rolls=[{"n": 1, "sides": 6, "results": [6]},
+                                            {"n": 2, "sides": 20, "results": [1]}]) + "\n")
+        assert rolled(t) == ["d6:6", "d20:1"], rolled(t)
+        assert not dice_problems(fixed, t), dice_problems(fixed, t)
+        assert dice_problems(dict(fixed, seat1={"dice": ["d6:6", "d20:2"]}), t), "a die that rolled otherwise passed"
+        assert dice_problems(dict(fixed, seat1={"dice": ["d20:1", "d6:6"]}), t), "dice out of order passed"
+        # An unshown roll (to visit Attractions) is a planned die the boards skip.
+        assert not dice_problems(dict(fixed, seat1={"dice": ["d6:3", "d6:6", "d20:1"]}), t)
+        bites["dice not as fixed"] = True
     print(f"lab_groups self-test passed: {len(bites)} bad recipes refused")
 
 

@@ -1144,7 +1144,15 @@ export async function startAMatch(
  * spec 0195 (Phase 12 Decision 67) -- and the cards on its battlefield before turn 1
  * (taken from its deck, untapped, no summoning sickness, no enters triggers).
  */
-export type SeatDeal = { hand?: string[]; top?: string[]; battlefield?: string[] };
+export type SeatDeal = {
+  hand?: string[];
+  top?: string[];
+  battlefield?: string[];
+  /** Spec 0219 -- the top of the Contraption and Attraction decks, in order, and the next die results ("d6:6"). */
+  contraptions?: string[];
+  attractions?: string[];
+  dice?: string[];
+};
 
 /**
  * Spec 0098 -- queue a deal for the next match between these two players
@@ -1161,6 +1169,10 @@ export async function queueDeal(page: Page, seats: Record<string, SeatDeal>) {
         hand: d.hand ?? [],
         top: d.top ?? [],
         battlefield: d.battlefield ?? [],
+        // Spec 0219 -- only when named, so every earlier deal is sent as before.
+        ...(d.contraptions ? { contraptions: d.contraptions } : {}),
+        ...(d.attractions ? { attractions: d.attractions } : {}),
+        ...(d.dice ? { dice: d.dice } : {}),
       })),
     },
   });

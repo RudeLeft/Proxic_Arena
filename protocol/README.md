@@ -1649,6 +1649,21 @@ players[i].labDeal.battlefield   [names], optional (spec 0195, Phase 12
                      (no enters triggers), untapped, no summoning
                      sickness. Counted with `hand` and `top` against the
                      deck. Behind the same two locks as the rest.
+players[i].labDeal.contraptions, .attractions   [names], optional (spec
+                     0219, Phase 12 Decision 93). The top of the seat's
+                     Contraption / Attraction deck, in order, after Forge
+                     shuffled it (which Contraption is assembled, which
+                     Attraction is opened); the rest as shuffled. Counted
+                     against the deck sent.
+players[i].labDeal.dice   ["dN:R"], optional (spec 0219). The game's next
+                     die results, in order, whoever rolls them ("d6:6": a
+                     six-sided die showing 6; seat 1's list, then seat
+                     2's); fair again after the last. The worker puts its
+                     LabDice behind Forge's MyRandom.setRandom, only for a
+                     game whose deal names a die; each fixed roll is
+                     checked against Forge's GameEventRollDie and a roll
+                     that is not the planned one stops the game. A die no
+                     die shows ("d6:7") is refused before the game.
 ```
 
 Why a player cannot use it:
@@ -1680,14 +1695,18 @@ With the switch on (only then):
 ```text
 POST /api/matches/test-deal        signed in + CSRF, like every /api/matches route
   {"players": [{"email": "<RudeLeft's>", "hand": [names], "top": [names],
-                "battlefield": [names]},     (battlefield: spec 0195, optional)
+                "battlefield": [names],      (battlefield: spec 0195, optional)
+                "contraptions": [names], "attractions": [names],
+                "dice": ["d6:6", ...]},      (spec 0219, each optional)
                {"email": "<Pat's>", ...}]}
         (each player by the email it signs in with since spec 0154,
         `TestDealSeat.email`; it was `username` before; 2026-12-06)
   204   queued for the NEXT match between exactly these two accounts
         (taken once; forgotten after 10 minutes)
   400   not two different players, more than 7 for a hand, 60 for the top,
-        40 for the battlefield, or a blank or over-200-character card name
+        40 for the battlefield, 15 Contraptions, 10 Attractions or 20 dice,
+        a die that is not dN:R showing one of its faces, or a blank or
+        over-200-character card name
   403   NOT_YOUR_MATCH -- the caller is not one of the two
   422   NO_SUCH_PLAYER
 ```

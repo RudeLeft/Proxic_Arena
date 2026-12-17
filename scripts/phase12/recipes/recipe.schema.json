@@ -45,7 +45,10 @@
     "fill": {"type": "string", "default": "Island", "description": "the basic land that makes the deck up to 60"},
     "hand": {"type": "array", "items": {"type": "string"}, "maxItems": 7},
     "top": {"type": "array", "items": {"type": "string"}},
-    "battlefield": {"type": "array", "items": {"type": "string"}, "maxItems": 40, "description": "spec 0195: on the battlefield before turn 1"}
+    "battlefield": {"type": "array", "items": {"type": "string"}, "maxItems": 40, "description": "spec 0195: on the battlefield before turn 1"},
+    "contraptions": {"type": "array", "items": {"type": "string"}, "maxItems": 15, "description": "spec 0219: the top of the Contraption deck, in order, after the shuffle"},
+    "attractions": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "description": "spec 0219: the top of the Attraction deck, in order, after the shuffle"},
+    "dice": {"type": "array", "items": {"type": "string", "pattern": "^d[0-9]{1,3}:[0-9]{1,3}$"}, "maxItems": 20, "description": "spec 0219: the game's next die results, in order, whoever rolls (d6:6); fair after them"}
    }
   },
   "step": {

@@ -17,13 +17,78 @@ Dockerfile (the image's defaults) mention any of them at all -- not just
 file switch it on -- and if an override stops naming its switch (the name
 changed, and the check would be guarding nothing).
 
+Spec 0219 (Phase 12 Decision 93): the Lab's dice (forge-worker LabDice) ride the
+same switch -- the worker takes them only in a seat's labDeal, which it accepts only
+with --lab-deal, which the server adds only with PROXIC_TEST_DEALS. This also holds
+the worker's source to it: Forge's MyRandom.setRandom is called only in LabDice.java;
+LabDice.install only in GameHost.java, there only with the dice a seat's deal names.
+
+    python -I scripts/check-test-switch.py --self-test     each planted fault must be caught
+
 Exit 0 when clean, 1 naming each offending line.
 """
 import os
 import re
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SELF_TEST = sys.argv[1:] == ["--self-test"]
+ROOT = sys.argv[1] if len(sys.argv) > 1 and not SELF_TEST else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+WORKER = os.path.join("forge-worker", "src", "main", "java")
+DICE = "net/barnflix/proxic/worker/game/LabDice.java"
+HOST = "net/barnflix/proxic/worker/game/GameHost.java"
+
+
+def dice_problems(sources):
+    """Spec 0219 -- {path under WORKER, "/"-separated: text}: who may set Forge's randomness."""
+    out = []
+    for path, text in sorted(sources.items()):
+        for number, line in enumerate(text.splitlines(), 1):
+            code = line.split("//", 1)[0]
+            if re.search(r"\bMyRandom\s*\.\s*setRandom\s*\(", code) and path != DICE:
+                out.append(f"{path}:{number}: only LabDice may set Forge's MyRandom: {line.strip()}")
+            if re.search(r"\bLabDice\s*\.\s*install\s*\(", code) and path != HOST:
+                out.append(f"{path}:{number}: only GameHost may install the Lab's dice: {line.strip()}")
+    host = sources.get(HOST, "")
+    calls = re.findall(r"\bLabDice\s*\.\s*install\s*\(([^)]*)\)", host)
+    if calls != ["labDice"]:
+        out.append(f"{HOST}: LabDice.install must be called once, with labDice (found {calls})")
+    if not re.search(r"labDice\.addAll\(seat\.deal\.dice\)", host) or \
+            not re.search(r"if \(!labDice\.isEmpty\(\)\)", host):
+        out.append(f"{HOST}: labDice must come only from the seats' deals, installed only when one names a die")
+    if "MyRandom.setRandom(" not in sources.get(DICE, ""):
+        out.append(f"{DICE}: no MyRandom.setRandom (renamed? the check guards nothing)")
+    return out
+
+
+def worker_sources(root):
+    out = {}
+    base = os.path.join(root, WORKER)
+    for folder, _, files in os.walk(base):
+        for name in files:
+            if name.endswith(".java"):
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as f:
+                    out[os.path.relpath(path, base).replace(os.sep, "/")] = f.read()
+    return out
+
+
+if SELF_TEST:
+    good = worker_sources(ROOT)
+    assert not dice_problems(good), dice_problems(good)
+    bites = {
+        "setRandom outside LabDice": dict(good, **{"x/Other.java": "forge.util.MyRandom.setRandom(new Random());"}),
+        "install outside GameHost": dict(good, **{"x/Other.java": "LabDice.install(List.of());"}),
+        "installed without a deal": dict(good, **{HOST: good[HOST].replace("if (!labDice.isEmpty())", "if (true)")}),
+        "dice from elsewhere": dict(good, **{HOST: good[HOST].replace("labDice.addAll(seat.deal.dice)",
+                                                                        "labDice.addAll(List.of())")}),
+        "installed twice": dict(good, **{HOST: good[HOST] + "\nLabDice.install(labDice);\n"}),
+        "LabDice renamed": {k: v for k, v in good.items() if k != DICE},
+    }
+    for name, sources in bites.items():
+        assert dice_problems(sources), f"bite {name!r} not caught"
+    assert not dice_problems(dict(good, **{"x/Other.java": "// MyRandom.setRandom( in a comment"}))
+    print(f"check-test-switch self-test passed: {len(bites)} planted faults caught")
+    sys.exit(0)
 PRODUCTION = ("docker-compose.yml", "docker-compose.unraid.yml", "Dockerfile")
 # Each switch: the test overrides that must name it, and how.
 SWITCHES = {
@@ -74,8 +139,11 @@ for switch, overrides in SWITCHES.items():
         if not re.search(rf"^\s*{switch}:\s*{value}\s*$", text, re.MULTILINE):
             problems.append(f"{name}: does not set {switch} as expected (renamed? the check guards nothing)")
 
+problems += dice_problems(worker_sources(ROOT))
+
 if problems:
     print("\n".join(problems))
     sys.exit(1)
 for switch, overrides in SWITCHES.items():
     print(f"{switch}: set only in {', '.join(overrides)}; not in {', '.join(PRODUCTION)}")
+print("the Lab's dice: MyRandom.setRandom only in LabDice, installed only by GameHost from a deal's dice")
