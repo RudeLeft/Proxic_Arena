@@ -22,13 +22,13 @@ Rerun: `python -I -X utf8 scripts/phase12/population.py <forge-src> <out-dir> do
 
 | | Card scripts | Card faces | Token scripts |
 |---|---|---|---|
-| Accounted for | 33,942 | 34,931 | 864 |
-| Unknown | 24 | 24 | 0 |
+| Accounted for | 33,966 | 34,955 | 864 |
+| Unknown | 0 | 0 | 0 |
 | Unsupported (Arena refuses today) | 93 | 93 | 0 |
 | Excluded (not reachable in Open Format, two players) | 406 | 406 | 0 |
 | **Total** | **34,465** | **35,454** | **864** |
 
-Every script appears exactly once: 34,465 card scripts + 864 token scripts = 35,329, the same totals as the population. Behaviour lines mapped: 109,195. Groups: **389**, all with at least one script. Checked by machine: 0. Seen on screen: 0.
+Every script appears exactly once: 34,465 card scripts + 864 token scripts = 35,329, the same totals as the population. Behaviour lines mapped: 109,195. Groups: **399**, 398 with at least one script (BG-311, the planar die, has none since its one card moved to BG-399). Checked by machine and seen on screen: `group-verification.md` (this register makes no claim about either).
 
 The population's own numbers changed a little with the fixed reader: effect kinds 195, trigger kinds 141, static kinds 91 single kinds (97 with the combined lines such as "can't attack, can't block"), replacement kinds 38, keyword lines 255. Face kinds: 401 transforming two-faced (2 of them tokens), 151 adventure, 128 split, 101 modal two-faced, 71 prepare, 20 flip, 19 specialize, 16 omen, 14 meld, 1 vengeance. 25 faces are written as "copy this face from another card" and are filled in from that card.
 
@@ -48,26 +48,13 @@ The population's own numbers changed a little with the fixed reader: effect kind
 
 **Unsupported: 93 card scripts**: 48 sticker sheets and 45 cards that use stickers. Arena refuses them today (spec 0129); they are in Phase 12 by Decision 2. The full list is in `register/coverage-summary.json`.
 
-**Unknown: 24 card scripts.** Listed by name in `register/coverage-summary.json`. By reason:
-
-| Reason | Cards or lines |
-|---|---|
-| continuous static with no effect the mapper knows | 13 |
-| Planechase or Archenemy effect on a deck card | 10 |
-| unclassified line | 6 |
-| zone pair PlanarDeck>PlanarDeck | 3 |
-| zone pair Sideboard>None | 1 |
-| zone pair Library,Sideboard>None | 1 |
-
-- The 13 continuous statics are rules the mapper has no group for yet: extra votes, an effect cost ignored, lethal damage read from power, controlling an opponent's library search. Each needs a look by hand, then a group.
-- The 10 deck cards with a Planechase or Archenemy effect (Fractured Powerstone, Missy, Path of the Animist, Path of the Enigma, Path of the Ghosthunter, Path of the Pyromancer, Path of the Schemer, Start the TARDIS, Susan Foreman, TARDIS) can be put in a deck, but what their planar part does in a normal two-player game is not established. They are unknown, not excluded, until one is played.
-- The 6 unclassified lines and the planar-deck zone moves sit on plane cards (already excluded). Two cards move a card from outside the game with no destination written.
+**Unknown: none (since 2026-12-18).** The first build left 24 cards unknown: 13 continuous statics the mapper had no group for, 10 deck cards with a Planechase part, and two that search outside the game with no destination written. Each was played by hand in the Mechanics Lab (`scripts/check-worked-cards.py`, which names all 24: 46 games) and then placed: 10 new groups, BG-390 to BG-399, numbered after the rest so no older number moved; Divine Purge fits groups that were already there. Placed is not the same as working: four of the new groups are recorded as defects in `register/group-evidence/`, so their cards are accounted for and not verified.
 
 **A flag, not a status:** 19 accounted scripts have no printing in any of Forge's edition files, so Forge may not load them (THINK; not checked against a running Forge): Blinding Radiance, Goblin Bruiser, Ogre Painbringer, A-Alrund's Epiphany, A-Baba Lysaga, Night Witch, A-Divide by Zero, A-Esika's Chariot, A-Faceless Haven, A-Fires of Invention, A-Goldspan Dragon, A-Hullbreaker Horror, A-Kumano Faces Kakkazan, A-Luminarch Aspirant, A-Monster Manual, A-Omnath, Locus of Creation, A-The Meathook Massacre, A-Unholy Heat, Titanic Pelagosaur, Treetop Recluse.
 
 ## The behaviour groups
 
-389 groups. The full detail for each (screen pieces, counts by status, five example cards, and a note on the 15 biggest and 15 smallest) is in `register/behaviour-groups.json`. Counts are card scripts; a card is in every group it touches, so the counts do not add up to the total.
+399 groups. The full detail for each (screen pieces, counts by status, five example cards, and a note on the 15 biggest and 15 smallest) is in `register/behaviour-groups.json`. Counts are card scripts; a card is in every group it touches, so the counts do not add up to the total.
 
 | Family | Groups |
 |---|---|
@@ -79,16 +66,16 @@ The population's own numbers changed a little with the fixed reader: effect kind
 | Effects | 76 |
 | Counter kinds | 8 |
 | Statuses | 13 |
-| Named mechanics | 36 |
+| Named mechanics | 38 |
 | Triggers | 22 |
-| Static abilities | 25 |
+| Static abilities | 32 |
 | Replacements | 14 |
 | Keywords | 28 |
 | Durations and grants | 7 |
-| Cards moving between zones (chosen cards) | 45 |
+| Cards moving between zones (chosen cards) | 46 |
 | Cards moving between zones (every card of a kind) | 29 |
 
-About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs, and 36 are single named mechanics. Both kinds are cheap to prove with one parameterised check each; they are kept apart so that no pair or mechanic is assumed to look like another.
+About a fifth of the groups (75) are "cards moving from zone A to zone B" pairs, and 38 are single named mechanics. Both kinds are cheap to prove with one parameterised check each; they are kept apart so that no pair or mechanic is assumed to look like another.
 
 ### Card kinds
 
@@ -326,7 +313,7 @@ About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs,
 | BG-286 | Named mechanic: Assimilate | 8 |
 | BG-287 | Named mechanic: Balance (each player evens out lands, hands, creatures) | 4 |
 | BG-288 | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 6 |
-| BG-289 | Named mechanic: Chaos ensues (Planechase) | 11 |
+| BG-289 | Named mechanic: Chaos ensues (Planechase) | 5 |
 | BG-290 | Named mechanic: Choose a sector (Space sculptor) | 1 |
 | BG-291 | Named mechanic: Claim the prize (Attraction) | 1 |
 | BG-292 | Named mechanic: Connive (draw, discard, maybe a counter) | 51 |
@@ -345,14 +332,16 @@ About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs,
 | BG-305 | Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game) | 23 |
 | BG-306 | Named mechanic: Conjure (digital: make a card) | 197 |
 | BG-307 | Named mechanic: Open an Attraction | 22 |
-| BG-308 | Named mechanic: Planeswalk (Planechase) | 30 |
+| BG-308 | Named mechanic: Planeswalk (Planechase) | 22 |
 | BG-309 | Named mechanic: Put a sticker on a permanent | 36 |
 | BG-310 | Named mechanic: Recruit | 10 |
-| BG-311 | Named mechanic: Roll the planar die (Planechase) | 1 |
+| BG-311 | Named mechanic: Roll the planar die (Planechase) | 0 |
 | BG-312 | Named mechanic: Run chaos (Planechase) | 1 |
 | BG-313 | Named mechanic: Seek (digital: a random card from the library) | 110 |
 | BG-314 | Named mechanic: Set a scheme in motion (Archenemy) | 2 |
 | BG-315 | Named mechanic: Unlock or lock a Room door | 4 |
+| BG-398 | Coolness: a score only this card reads, gained by attacking and reset by its ability | 1 |
+| BG-399 | A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a) | 10 |
 
 ### Triggers
 
@@ -410,6 +399,13 @@ About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs,
 | BG-229 | A game action can't happen (draw, discard, sacrifice, exile, attach, transform, phase...) | 77 |
 | BG-230 | Rules about mana (spend as though any colour, doesn't empty, restrictions) | 28 |
 | BG-231 | A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns) | 122 |
+| BG-390 | You may vote an additional time | 3 |
+| BG-391 | You get an additional vote (not a choice) | 1 |
+| BG-392 | You choose how each player votes | 1 |
+| BG-393 | An opponent faces each villainous choice an additional time | 1 |
+| BG-394 | Pay a cost to ignore a permanent's effect until end of turn | 4 |
+| BG-395 | You control opponents while they search their libraries | 1 |
+| BG-396 | Lethal damage to your creatures is read from their power | 1 |
 
 ### Replacements
 
@@ -428,7 +424,7 @@ About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs,
 | BG-242 | A step, phase or turn is skipped or replaced | 26 |
 | BG-243 | Mana produced or lost is changed | 23 |
 | BG-244 | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 41 |
-| BG-245 | Replacements for contraptions, the planar die and schemes | 7 |
+| BG-245 | Replacements for contraptions, the planar die and schemes | 6 |
 
 ### Keywords
 
@@ -524,6 +520,7 @@ About a fifth of the groups (74) are "cards moving from zone A to zone B" pairs,
 | BG-358 | Move chosen cards: stack to exile | 146 |
 | BG-359 | Move chosen cards: stack to hand | 32 |
 | BG-360 | Move chosen cards: stack to library | 21 |
+| BG-397 | Reveal exactly so many different cards from outside the game; an opponent chooses which you keep | 2 |
 
 ### Cards moving between zones (every card of a kind)
 
@@ -615,7 +612,7 @@ Reading: almost every status on the list can be read from Forge without a patch 
 ## Limits of the method
 
 - **Accounted is the weakest label.** The mapper places a line by its kind and a chosen set of parameters. It does not read every parameter: 158 trigger parameter names, 830 ability parameter names, 69 replacement parameter names, 117 static parameter names are never looked at (the commonest are listed in `coverage-summary.json`). Many are wording or AI hints; some change what the screen must do (conditions, "only if", who pays, where the rest of the cards go). So two cards in one group can still differ. Decision 8's spot checks exist for this.
-- **The low unknown count is not a pass mark.** 24 unknowns means the tables cover Forge's kinds, not that 33,942 cards are understood.
+- **An empty unknown list is not a pass mark.** It means the tables cover Forge's kinds, not that 33,966 cards are understood.
 - **Groups are by line, not by sentence.** A card's follow-up steps are separate lines, so "choose a target, then put counters on it" is two groups on one card, not one combined group. Combined groups (Decision 8's own example) are the next refinement.
 - **Keyword cards are grouped by the keyword's kind.** What Forge builds from a keyword in code (for example the trigger behind Visit, or the two abilities behind cycling) is not in the script, so it is not broken down here.
 - **Screen pieces are named, not seen.** The question names and snapshot fields are real (SOURCE); whether each is the right piece for the group, and how it looks, is THINK until seen on screen.

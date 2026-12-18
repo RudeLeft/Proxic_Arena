@@ -252,5 +252,16 @@ def wrong_click(runner, game, frame, step):
     return _hand_on(runner, game, frame, step)
 
 
-STEPS = {"mustTarget": must_target, "wrongClick": wrong_click, "askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
+def change_split(runner, game, frame, step):
+    """At the trampler's own stop, the split offered gives its one blocker `lethal` (Zilortha's is read
+    from its power). The browser opens the window there; here the numbers behind it are the check."""
+    if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    fight = next((o["fight"] for o in frame.get("options") or [] if o.get("fight")), None)
+    if fight and [b.get("lethal") for b in fight["blockers"]] == [step["lethal"]]:
+        runner.done(step)
+    return NOT_MINE
+
+
+STEPS = {"changeSplit": change_split, "giveDamage": settled, "mustTarget": must_target, "wrongClick": wrong_click, "askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
          "offered": offered, "whyNot": why_not, "neverPhase": never_phase}

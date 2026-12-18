@@ -1,9 +1,11 @@
 {
  "what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/phase12/groups.py; do not edit by hand.",
  "labels": "Card-to-group mapping: RUN (program over every script). Screen pieces: SOURCE where they name a worker question or snapshot field, THINK as to whether that piece is what a player needs; nothing here was seen on screen.",
- "groupCount": 389,
- "groupsWithCards": 389,
- "emptyGroups": [],
+ "groupCount": 399,
+ "groupsWithCards": 398,
+ "emptyGroups": [
+  "BG-311 Named mechanic: Roll the planar die (Planechase)"
+ ],
  "groups": [
   {
    "id": "BG-001",
@@ -41,16 +43,15 @@
    "cardScripts": 19065,
    "tokenScripts": 790,
    "byStatus": {
-    "accounted": 19023,
-    "unsupported": 33,
-    "unknown": 9
+    "accounted": 19032,
+    "unsupported": 33
    },
    "examples": [
     "A.I.M. Bot",
     "Deranged Assistant",
-    "Hydromorph Gull",
-    "Order of Sacred Dusk",
-    "Spellkeeper Weird"
+    "Hyena Pack",
+    "Order of the Golden Cricket",
+    "Spellscorn Coven"
    ],
    "note": "The biggest group: every creature face. It only says the card attacks, blocks and shows power and toughness; everything else a creature does is in its other groups."
   },
@@ -67,16 +68,15 @@
    "cardScripts": 7786,
    "tokenScripts": 179,
    "byStatus": {
-    "accounted": 7771,
-    "unsupported": 10,
-    "unknown": 5
+    "accounted": 7776,
+    "unsupported": 10
    },
    "examples": [
     "A Golden Opportunity",
     "Dark Suspicions",
     "Hobble",
     "Opal Champion",
-    "Spinning Wheel"
+    "Spinny Ride"
    ],
    "note": "Artifacts and enchantments that stay on the board, creature or not. A vanilla artifact creature is in this group and in the creature group."
   },
@@ -93,15 +93,14 @@
    "cardScripts": 7663,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 7649,
-    "unsupported": 4,
-    "unknown": 10
+    "accounted": 7659,
+    "unsupported": 4
    },
    "examples": [
     "A Good Day to Die",
-    "Deep Wood",
-    "Hearth Elemental",
-    "Perplexing Test",
+    "Deface",
+    "Heartless Conscription",
+    "Permission Denied",
     "Spell Shrivel"
    ],
    "note": "Every instant and sorcery face, including the spell halves of split, adventure and prepare cards."
@@ -165,16 +164,15 @@
    "cardScripts": 1311,
    "tokenScripts": 16,
    "byStatus": {
-    "accounted": 1308,
-    "unsupported": 1,
-    "unknown": 2
+    "accounted": 1310,
+    "unsupported": 1
    },
    "examples": [
     "Abduction",
-    "Curse of Echoes",
-    "Giant's Grasp",
-    "Mystic Subdual",
-    "Skin Invasion"
+    "Curse of Exhaustion",
+    "Gift of Fangs",
+    "Mythic Proportions",
+    "Skygames"
    ]
   },
   {
@@ -214,9 +212,8 @@
    "cardScripts": 245,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 243,
-    "unsupported": 1,
-    "unknown": 1
+    "accounted": 244,
+    "unsupported": 1
    },
    "examples": [
     "Adrestia",
@@ -792,17 +789,16 @@
    "cardScripts": 1708,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1675,
+    "accounted": 1676,
     "excluded": 29,
-    "unsupported": 3,
-    "unknown": 1
+    "unsupported": 3
    },
    "examples": [
     "Abandon Hope",
     "Dementia Sliver",
     "Hunters' Feast",
     "Odds",
-    "Sporogenic Infection"
+    "Spoils of Evil"
    ]
   },
   {
@@ -991,16 +987,15 @@
    "tokenScripts": 2,
    "byStatus": {
     "excluded": 22,
-    "accounted": 1058,
-    "unsupported": 29,
-    "unknown": 2
+    "accounted": 1060,
+    "unsupported": 29
    },
    "examples": [
     "Aang, at the Crossroads",
-    "Crovax the Cursed",
-    "Hidetsugu and Kairi",
-    "Ogre Battlecaster",
-    "Spawnsire of Ulamog"
+    "Cryptic Gateway",
+    "Hired Giant",
+    "Oko, Lord of the Fae",
+    "Spell Queller"
    ]
   },
   {
@@ -1111,17 +1106,16 @@
    "cardScripts": 1405,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1343,
+    "accounted": 1351,
     "unsupported": 25,
-    "excluded": 29,
-    "unknown": 8
+    "excluded": 29
    },
    "examples": [
     "Abandoned Sarcophagus",
-    "Deadly Brew",
-    "Hustle",
-    "Pallimud",
-    "Spirit-Sister's Call"
+    "Deadpool, Trading Card",
+    "Ill-Gotten Gains",
+    "Paranormal Analyst",
+    "Split Decision"
    ]
   },
   {
@@ -1352,16 +1346,15 @@
    "cardScripts": 34,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 27,
-    "unknown": 6,
+    "accounted": 33,
     "excluded": 1
    },
    "examples": [
     "Bite of the Black Rose",
-    "Council's Judgment",
-    "Fateful Tempest",
-    "Mob Verdict",
-    "Split Decision"
+    "Custodi Squire",
+    "Lieutenants of the Guard",
+    "Path of the Enigma",
+    "Selvala's Stampede"
    ]
   },
   {
@@ -1493,15 +1486,14 @@
    "cardScripts": 13,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 12,
-    "unknown": 1
+    "accounted": 13
    },
    "examples": [
     "Damocles Base, Sword of Kang",
     "Dr. Eggman",
     "Genesis of the Daleks",
     "Hunted by The Family",
-    "Sycorax Commander"
+    "Missy"
    ]
   },
   {
@@ -1541,16 +1533,15 @@
    "cardScripts": 176,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 165,
-    "excluded": 9,
-    "unknown": 2
+    "accounted": 167,
+    "excluded": 9
    },
    "examples": [
     "Abstract Performance",
     "Devastating Mastery",
-    "Hostile Negotiations",
-    "Oath of Scholars",
-    "Split the Spoils"
+    "Horizon Spellbomb",
+    "Oath of Mages",
+    "Solemn Simulacrum"
    ]
   },
   {
@@ -1612,17 +1603,16 @@
    "cardScripts": 4504,
    "tokenScripts": 39,
    "byStatus": {
-    "accounted": 4476,
+    "accounted": 4479,
     "excluded": 10,
-    "unsupported": 15,
-    "unknown": 3
+    "unsupported": 15
    },
    "examples": [
     "A.I.M. Labs",
     "Deserted Beach",
-    "Immaculate Magistrate",
-    "Panoptic Mirror",
-    "Spymaster's Vault"
+    "Imagecrafter",
+    "Panicked Altisaur",
+    "Sprouting Goblin"
    ],
    "note": "Tap as a cost, mana abilities included (about half of these are lands and mana rocks)."
   },
@@ -1662,10 +1652,9 @@
    "cardScripts": 5976,
    "tokenScripts": 21,
    "byStatus": {
-    "accounted": 5915,
+    "accounted": 5916,
     "excluded": 40,
-    "unsupported": 20,
-    "unknown": 1
+    "unsupported": 20
    },
    "examples": [
     "Abandoned Air Temple",
@@ -2045,17 +2034,16 @@
    "cardScripts": 945,
    "tokenScripts": 6,
    "byStatus": {
-    "accounted": 930,
+    "accounted": 931,
     "excluded": 11,
-    "unknown": 1,
     "unsupported": 3
    },
    "examples": [
     "Abomination, Terrifying Titan",
     "DOT-7 Repair Squad",
-    "Illusionary Mask",
-    "Phyrexian Esthetician",
-    "Starnheim Memento"
+    "Ifnir Deadlands",
+    "Phyrexian Battleflies",
+    "Stardew Valley"
    ]
   },
   {
@@ -2071,17 +2059,16 @@
    "cardScripts": 3720,
    "tokenScripts": 12,
    "byStatus": {
-    "accounted": 3661,
+    "accounted": 3667,
     "excluded": 47,
-    "unsupported": 6,
-    "unknown": 6
+    "unsupported": 6
    },
    "examples": [
     "A Good Day to Die",
-    "Discerning Financier",
-    "Invasion Tactics",
-    "Pawpatch Formation",
-    "Starving Revenant"
+    "Discerning Peddler",
+    "Inventive Iteration",
+    "Patient Rebuilding",
+    "Starting Column"
    ],
    "note": "Draw effects for any player and any number. 'Draw unless' and 'may draw' also sit in the choice groups."
   },
@@ -2171,15 +2158,14 @@
    "tokenScripts": 0,
    "byStatus": {
     "excluded": 2,
-    "accounted": 142,
-    "unknown": 1
+    "accounted": 143
    },
    "examples": [
     "Ajani Unrelenting",
     "Circling Vultures",
     "Jack of Hearts, Volatile Hero",
     "Ox of Agonas",
-    "Song of Creation"
+    "Snort"
    ]
   },
   {
@@ -2218,17 +2204,16 @@
    "cardScripts": 591,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 584,
+    "accounted": 585,
     "excluded": 5,
-    "unknown": 1,
     "unsupported": 1
    },
    "examples": [
     "Aberrant Researcher",
-    "Dreadhound",
-    "Ipnu Rivulet",
-    "Polluted Cistern",
-    "Summons of Saruman"
+    "Dreadwaters",
+    "Jace, Memory Adept",
+    "Pothole Mole",
+    "Sword of Body and Mind"
    ]
   },
   {
@@ -2244,9 +2229,8 @@
    "cardScripts": 1132,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 1112,
+    "accounted": 1113,
     "excluded": 18,
-    "unknown": 1,
     "unsupported": 1
    },
    "examples": [
@@ -2319,8 +2303,7 @@
    "cardScripts": 248,
    "tokenScripts": 3,
    "byStatus": {
-    "accounted": 246,
-    "unknown": 1,
+    "accounted": 247,
     "excluded": 1
    },
    "examples": [
@@ -2328,7 +2311,7 @@
     "Don't Make a Sound",
     "House Guildmage",
     "Prismari Charm",
-    "Taigam's Scheming"
+    "Sylvia Tilly, Joy of Discovery"
    ]
   },
   {
@@ -2415,16 +2398,15 @@
    "cardScripts": 1083,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1063,
-    "excluded": 18,
-    "unknown": 2
+    "accounted": 1065,
+    "excluded": 18
    },
    "examples": [
     "Aang's Journey",
-    "Druid of the Emerald Grove",
-    "Infinite Obliteration",
-    "Phantom Carriage",
-    "Sprouting Vines"
+    "Dune Mover",
+    "Insidious Dreams",
+    "Pia, Aether Ascetic",
+    "Starfield Shepherd"
    ]
   },
   {
@@ -2440,17 +2422,16 @@
    "cardScripts": 3805,
    "tokenScripts": 14,
    "byStatus": {
-    "accounted": 3727,
+    "accounted": 3729,
     "excluded": 70,
-    "unsupported": 6,
-    "unknown": 2
+    "unsupported": 6
    },
    "examples": [
     "A Killer Among Us",
     "Devout Invocation",
     "Howlsquad Heavy",
     "Origin Spellbomb",
-    "Spirit Summoning"
+    "Spirit Mirror"
    ],
    "note": "Token creation, including investigate, amass, incubate and the keywords that make tokens. Which token and how many are not split here."
   },
@@ -2611,9 +2592,8 @@
    "tokenScripts": 2,
    "byStatus": {
     "excluded": 44,
-    "accounted": 1781,
-    "unsupported": 4,
-    "unknown": 5
+    "accounted": 1786,
+    "unsupported": 4
    },
    "examples": [
     "Abbot of Keral Keep",
@@ -3048,16 +3028,15 @@
    "tokenScripts": 18,
    "byStatus": {
     "excluded": 25,
-    "accounted": 2633,
-    "unsupported": 5,
-    "unknown": 1
+    "accounted": 2634,
+    "unsupported": 5
    },
    "examples": [
     "Abrade",
     "Darigaaz, the Igniter",
     "Hecatomb",
-    "No Admittance",
-    "Sorin Markov"
+    "Niv-Mizzet, the Firemind",
+    "Sorin, Imperious Bloodlord"
    ],
    "note": "Damage to a chosen target or a defined object; divided damage is also in the divide group."
   },
@@ -3366,16 +3345,15 @@
    "tokenScripts": 2,
    "byStatus": {
     "unsupported": 6,
-    "accounted": 2106,
-    "excluded": 10,
-    "unknown": 1
+    "accounted": 2107,
+    "excluded": 10
    },
    "examples": [
     "A.I.M. Labs",
-    "Dormant Volcano",
-    "Inspirit",
-    "Phyrexian Colossus",
-    "Stitched Mangler"
+    "Dormant Gomazoa",
+    "Inspiring Vantage",
+    "Phyrexian Censor",
+    "Stirring Wildwood"
    ]
   },
   {
@@ -3512,17 +3490,16 @@
    "cardScripts": 1110,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1084,
+    "accounted": 1085,
     "unsupported": 6,
-    "excluded": 19,
-    "unknown": 1
+    "excluded": 19
    },
    "examples": [
     "Abigale, Eloquent First-Year",
     "Dracoplasm",
-    "Invert the Skies",
-    "Paths of Tuinvale",
-    "Storm the Citadel"
+    "Iron Fist, Living Weapon",
+    "Peacewalker Colossus",
+    "Streambed Aquitects"
    ]
   },
   {
@@ -3561,15 +3538,14 @@
    "cardScripts": 265,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 264,
-    "unknown": 1
+    "accounted": 265
    },
    "examples": [
     "Absorb Energy",
-    "Davriel's Withering",
-    "Improvising Aerialist",
-    "Pass the Torch",
-    "Snowborn Simulacra"
+    "Diminished Returner",
+    "Incessant Provocation",
+    "Patriar's Humiliation",
+    "Spara's Bodyguard"
    ]
   },
   {
@@ -3845,17 +3821,16 @@
    "cardScripts": 1363,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 1349,
+    "accounted": 1353,
     "unsupported": 3,
-    "excluded": 7,
-    "unknown": 4
+    "excluded": 7
    },
    "examples": [
     "Abandoned Air Temple",
-    "Desert Cenote",
-    "Initiates of the Ebon Hand",
-    "Petrified Hamlet",
-    "Strip Mine"
+    "Desert of the Fervent",
+    "Inkmoth Nexus",
+    "Phyrexian Adapter",
+    "Strixhaven Stadium"
    ]
   },
   {
@@ -4405,16 +4380,15 @@
    "tokenScripts": 7,
    "byStatus": {
     "excluded": 97,
-    "accounted": 3491,
-    "unknown": 8,
+    "accounted": 3499,
     "unsupported": 5
    },
    "examples": [
     "Aang's Iceberg",
-    "Dedicated Dollmaker",
+    "Deekah, Fractal Theorist",
     "HYDRA Troopers",
-    "Ostrich-Horse",
-    "Spicy Oatmeal Pizza"
+    "Otherworldly Journey",
+    "Sphinx Ambassador"
    ],
    "note": "Script steps a player never sees on their own (clean up, store a number, branch, repeat). Kept as a group so the lines are accounted for; it needs no screen check of its own, but a repeat may ask a question, which is in the choice groups."
   },
@@ -4431,17 +4405,16 @@
    "cardScripts": 5965,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 5919,
+    "accounted": 5920,
     "unsupported": 32,
-    "excluded": 13,
-    "unknown": 1
+    "excluded": 13
    },
    "examples": [
     "A.I.M. Labs",
-    "Deep Forest Hermit",
-    "Huatli's Raptor",
-    "Opal Lake Gatekeepers",
-    "Sparring Regimen"
+    "Deep Gnome Terramancer",
+    "Hulk, Always Angry",
+    "Optimistic Scavenger",
+    "Species 8472"
    ],
    "note": "Enters-the-battlefield triggers of every kind: the card's own, another permanent's, landfall, constellation. What the trigger then does is in the effect groups."
   },
@@ -4458,17 +4431,16 @@
    "cardScripts": 1755,
    "tokenScripts": 18,
    "byStatus": {
-    "accounted": 1729,
+    "accounted": 1730,
     "excluded": 13,
-    "unsupported": 12,
-    "unknown": 1
+    "unsupported": 12
    },
    "examples": [
     "Aang, A Lot to Learn",
-    "Dingus Staff",
-    "Homicide Investigator",
-    "Oculus",
-    "Soul Scourge"
+    "Dinosaur Egg",
+    "Hooded Hydra",
+    "Odric's Outrider",
+    "Soulcage Fiend"
    ]
   },
   {
@@ -4508,17 +4480,16 @@
    "cardScripts": 2464,
    "tokenScripts": 8,
    "byStatus": {
-    "accounted": 2364,
+    "accounted": 2365,
     "excluded": 95,
-    "unsupported": 4,
-    "unknown": 1
+    "unsupported": 4
    },
    "examples": [
     "Aang, Airbending Master",
-    "Daring Piracy",
-    "Henrika Domnathi",
-    "Nightshade Schemers",
-    "Sokenzan Smelter"
+    "Dark Confidant",
+    "Herald of Torment",
+    "Nim Abomination",
+    "SOLDIER Military Program"
    ],
    "note": "Beginning-of-step triggers. The step is not split here (upkeep, end step, combat)."
   },
@@ -4535,17 +4506,16 @@
    "cardScripts": 2279,
    "tokenScripts": 14,
    "byStatus": {
-    "accounted": 2250,
+    "accounted": 2252,
     "excluded": 11,
-    "unsupported": 16,
-    "unknown": 2
+    "unsupported": 16
    },
    "examples": [
     "Aang and Katara",
     "Cybermat",
     "Howling Golem",
     "Order of the Golden Cricket",
-    "Spellbinding Soprano"
+    "Spectral Force"
    ]
   },
   {
@@ -4561,10 +4531,9 @@
    "cardScripts": 1287,
    "tokenScripts": 8,
    "byStatus": {
-    "accounted": 1263,
+    "accounted": 1264,
     "excluded": 18,
-    "unsupported": 5,
-    "unknown": 1
+    "unsupported": 5
    },
    "examples": [
     "Aberrant",
@@ -4587,10 +4556,9 @@
    "cardScripts": 1662,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 1633,
+    "accounted": 1634,
     "excluded": 25,
-    "unsupported": 3,
-    "unknown": 1
+    "unsupported": 3
    },
    "examples": [
     "Aang, the Last Airbender",
@@ -4992,17 +4960,16 @@
    "cardScripts": 1985,
    "tokenScripts": 7,
    "byStatus": {
-    "accounted": 1939,
+    "accounted": 1940,
     "excluded": 38,
-    "unsupported": 7,
-    "unknown": 1
+    "unsupported": 7
    },
    "examples": [
     "Aang, A Lot to Learn",
-    "Darksteel Forge",
-    "Hammer of Purphoros",
-    "Nimana Skitter-Sneak",
-    "Spider-Punk"
+    "Darksteel Garrison",
+    "Hanna's Custody",
+    "Ninja Teen",
+    "Spinehorn Minotaur"
    ]
   },
   {
@@ -5043,16 +5010,15 @@
    "cardScripts": 400,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 394,
-    "excluded": 5,
-    "unknown": 1
+    "accounted": 395,
+    "excluded": 5
    },
    "examples": [
     "Abuelo's Awakening",
-    "Debris Field Crusher",
-    "Illusionary Terrain",
-    "Orcish Farmer",
-    "Starfield of Nyx"
+    "Deep Freeze",
+    "In Bolas's Clutches",
+    "Paladin's Arms",
+    "Stormtide Leviathan"
    ]
   },
   {
@@ -5091,17 +5057,16 @@
    "cardScripts": 680,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 666,
-    "unknown": 2,
+    "accounted": 668,
     "unsupported": 2,
     "excluded": 10
    },
    "examples": [
     "Abandoned Sarcophagus",
-    "Dream Harvest",
-    "Icetill Explorer",
-    "Noctis, Prince of Lucis",
-    "Spinneret and Spiderling"
+    "Draugr Necromancer",
+    "Ice Cauldron",
+    "Nivix, Aerie of the Firemind",
+    "Spelljack"
    ]
   },
   {
@@ -5235,17 +5200,16 @@
    "cardScripts": 1112,
    "tokenScripts": 24,
    "byStatus": {
-    "accounted": 1096,
+    "accounted": 1098,
     "excluded": 12,
-    "unsupported": 2,
-    "unknown": 2
+    "unsupported": 2
    },
    "examples": [
     "Academic Probation",
     "Deepfathom Skulker",
     "Hobble",
-    "Pacifism",
-    "Stalked Researcher"
+    "Ozox, the Clattering King",
+    "Splinter, Radical Rat"
    ]
   },
   {
@@ -5332,16 +5296,15 @@
    "cardScripts": 686,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 673,
-    "excluded": 12,
-    "unknown": 1
+    "accounted": 674,
+    "excluded": 12
    },
    "examples": [
     "Absorb Energy",
     "Demilich",
-    "Hazoret's Monument",
-    "Oath of Ajani",
-    "Stinkdrinker Daredevil"
+    "Hawkeye's Shot",
+    "Oakhame Adversary",
+    "Stenn, Paranoid Partisan"
    ]
   },
   {
@@ -5404,16 +5367,15 @@
    "cardScripts": 214,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 204,
-    "excluded": 7,
-    "unknown": 3
+    "accounted": 207,
+    "excluded": 7
    },
    "examples": [
     "Abeyance",
     "Damping Matrix",
-    "Hope of Ghirapur",
-    "Narset Transcendent",
-    "Sharkey, Tyrant of the Shire"
+    "Ice Cage",
+    "Nevermore",
+    "Single Combat"
    ]
   },
   {
@@ -5571,16 +5533,15 @@
    "cardScripts": 959,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 956,
-    "excluded": 2,
-    "unknown": 1
+    "accounted": 957,
+    "excluded": 2
    },
    "examples": [
     "A.I.M. Labs",
-    "Dralnu's Pet",
-    "Jokulmorder",
-    "Public Thoroughfare",
-    "Submerged Boneyard"
+    "Dragonskull Summit",
+    "Jidoor, Aristocratic Capital",
+    "Protean Raider",
+    "Stump Stomp"
    ]
   },
   {
@@ -5596,16 +5557,15 @@
    "cardScripts": 142,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 139,
-    "excluded": 2,
-    "unknown": 1
+    "accounted": 140,
+    "excluded": 2
    },
    "examples": [
     "Abandoned Sarcophagus",
-    "Dryad Militant",
-    "Kalitas, Traitor of Ghet",
-    "Mission Briefing",
-    "A-Brine Comber"
+    "Eelectrocute",
+    "Kindly Ancestor",
+    "Necromancer's Magemark",
+    "A-Gutter Skulker"
    ]
   },
   {
@@ -5881,12 +5841,11 @@
     "report": "",
     "arrow": ""
    },
-   "cardScripts": 7,
+   "cardScripts": 6,
    "tokenScripts": 0,
    "byStatus": {
     "excluded": 4,
-    "accounted": 2,
-    "unknown": 1
+    "accounted": 2
    },
    "examples": [
     "Ichor Elixir",
@@ -5906,16 +5865,15 @@
    "cardScripts": 7484,
    "tokenScripts": 317,
    "byStatus": {
-    "accounted": 7468,
-    "unsupported": 12,
-    "unknown": 4
+    "accounted": 7472,
+    "unsupported": 12
    },
    "examples": [
     "A.I.M. Bot",
-    "Daybreak Combatants",
-    "Hunted Lammasu",
-    "Passageway Seer",
-    "Sproutback Trudge"
+    "Dazzling Angel",
+    "Hunting Drake",
+    "Patched Plaything",
+    "Squad Captain"
    ],
    "note": "Printed combat keywords. Which of them show on the card itself and which only in the close-up is Decision 5, not settled here."
   },
@@ -5955,9 +5913,8 @@
    "cardScripts": 218,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 216,
-    "unsupported": 1,
-    "unknown": 1
+    "accounted": 217,
+    "unsupported": 1
    },
    "examples": [
     "Aboleth Spawn",
@@ -6003,16 +5960,15 @@
    "cardScripts": 664,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 662,
-    "unsupported": 1,
-    "unknown": 1
+    "accounted": 663,
+    "unsupported": 1
    },
    "examples": [
     "Aang, Swift Savior",
     "Dire Fleet Poisoner",
     "Hullbreaker Horror",
-    "Pestermite",
-    "Springjaw Trap"
+    "Pearl Lake Ancient",
+    "Spring-Loaded Sawblades"
    ]
   },
   {
@@ -6120,8 +6076,7 @@
    "cardScripts": 1082,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 1081,
-    "unknown": 1
+    "accounted": 1082
    },
    "examples": [
     "Abandon Reason",
@@ -6190,9 +6145,8 @@
    "cardScripts": 1063,
    "tokenScripts": 17,
    "byStatus": {
-    "accounted": 1060,
-    "unsupported": 2,
-    "unknown": 1
+    "accounted": 1061,
+    "unsupported": 2
    },
    "examples": [
     "Abzan Battle Priest",
@@ -6331,9 +6285,8 @@
    "cardScripts": 281,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 262,
-    "excluded": 18,
-    "unknown": 1
+    "accounted": 263,
+    "excluded": 18
    },
    "examples": [
     "Abby, Merciless Soldier",
@@ -6565,17 +6518,16 @@
    "cardScripts": 6769,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 6672,
+    "accounted": 6674,
     "excluded": 68,
-    "unsupported": 27,
-    "unknown": 2
+    "unsupported": 27
    },
    "examples": [
     "A Good Day to Die",
     "Decree of Pain",
     "Heroic Reinforcements",
-    "Order of Leitbur",
-    "Speedball, New Warrior"
+    "Order",
+    "Speed, Young Avenger"
    ],
    "note": "Includes effects with no written duration that Forge ends at end of turn by default (pump, animate, effect). The default was read from the effect kind, not from each card (THINK)."
   },
@@ -6663,17 +6615,16 @@
    "cardScripts": 805,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 772,
+    "accounted": 775,
     "excluded": 27,
-    "unsupported": 3,
-    "unknown": 3
+    "unsupported": 3
    },
    "examples": [
     "Abigale, Eloquent First-Year",
     "Dream-Thief's Bandana",
-    "Kang Prime",
-    "Pollen Lullaby",
-    "Subversive Acolyte"
+    "Karlach, Raging Tiefling",
+    "Possessed Goat",
+    "Sudden Storm"
    ]
   },
   {
@@ -6715,10 +6666,9 @@
    "cardScripts": 1925,
    "tokenScripts": 7,
    "byStatus": {
-    "accounted": 1880,
+    "accounted": 1881,
     "excluded": 37,
-    "unsupported": 7,
-    "unknown": 1
+    "unsupported": 7
    },
    "examples": [
     "Aang, A Lot to Learn",
@@ -6917,18 +6867,17 @@
     "report": "",
     "arrow": ""
    },
-   "cardScripts": 11,
+   "cardScripts": 5,
    "tokenScripts": 1,
    "byStatus": {
-    "excluded": 5,
-    "unknown": 6
+    "excluded": 5
    },
    "examples": [
     "Fixed Point in Time",
     "Norn's Seedcore",
+    "P-No Way Out",
     "Oteclán",
-    "Path of the Enigma",
-    "Path of the Pyromancer"
+    "The Fertile Lands of Saulvinia"
    ]
   },
   {
@@ -7249,9 +7198,8 @@
    "cardScripts": 148,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 145,
-    "excluded": 2,
-    "unknown": 1
+    "accounted": 146,
+    "excluded": 2
    },
    "examples": [
     "Agent 13, Sharon Carter",
@@ -7342,18 +7290,17 @@
     "report": "",
     "arrow": ""
    },
-   "cardScripts": 30,
+   "cardScripts": 22,
    "tokenScripts": 1,
    "byStatus": {
-    "excluded": 22,
-    "unknown": 8
+    "excluded": 22
    },
    "examples": [
     "Aretopolis",
-    "Human-Time Lord Meta-Crisis",
+    "Fixed Point in Time",
+    "Lair of the Ashen Idol",
     "Omenpath Instability",
-    "Planewide Disaster",
-    "TARDIS"
+    "Spatial Merging"
    ]
   },
   {
@@ -7412,14 +7359,10 @@
     "report": "",
     "arrow": ""
    },
-   "cardScripts": 1,
+   "cardScripts": 0,
    "tokenScripts": 0,
-   "byStatus": {
-    "unknown": 1
-   },
-   "examples": [
-    "Fractured Powerstone"
-   ]
+   "byStatus": {},
+   "examples": []
   },
   {
    "id": "BG-312",
@@ -7541,8 +7484,7 @@
    },
    "examples": [
     "Hellkite Courser"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Hellkite Courser). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-318",
@@ -7586,8 +7528,7 @@
    },
    "examples": [
     "Timmerian Fiends"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Timmerian Fiends). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-320",
@@ -7602,17 +7543,16 @@
    "cardScripts": 676,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 669,
+    "accounted": 670,
     "excluded": 5,
-    "unsupported": 1,
-    "unknown": 1
+    "unsupported": 1
    },
    "examples": [
     "Absorb Identity",
-    "Cut the Tethers",
-    "Icebreaker Kraken",
-    "Power of Persuasion",
-    "Step Through"
+    "Cyclonic Rift",
+    "Iceridge Serpent",
+    "Proctor's Gaze",
+    "Stingscourger"
    ]
   },
   {
@@ -7679,8 +7619,7 @@
    },
    "examples": [
     "Suspend Aggression"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Suspend Aggression). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-324",
@@ -7699,8 +7638,7 @@
    },
    "examples": [
     "Venser's Diffusion"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Venser's Diffusion). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-325",
@@ -7758,10 +7696,9 @@
    "cardScripts": 194,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 185,
+    "accounted": 186,
     "excluded": 7,
-    "unsupported": 1,
-    "unknown": 1
+    "unsupported": 1
    },
    "examples": [
     "Advanced Floral Invocations",
@@ -7900,17 +7837,16 @@
    "cardScripts": 802,
    "tokenScripts": 3,
    "byStatus": {
-    "accounted": 788,
+    "accounted": 790,
     "excluded": 10,
-    "unsupported": 2,
-    "unknown": 2
+    "unsupported": 2
    },
    "examples": [
     "Abduction",
-    "Defossilize",
-    "Hound of Urabrask",
-    "Perennial Gravewarden",
-    "Sister Hospitaller"
+    "Defy Death",
+    "Ichorid",
+    "Perigee Beckoner",
+    "Skin Invasion"
    ]
   },
   {
@@ -8028,8 +7964,7 @@
    },
    "examples": [
     "Champions of Archery"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Champions of Archery). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-339",
@@ -8093,8 +8028,7 @@
    },
    "examples": [
     "Aether Searcher"
-   ],
-   "note": "Among the 15 smallest groups (1 script: Aether Searcher). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+   ]
   },
   {
    "id": "BG-342",
@@ -8173,16 +8107,15 @@
    "cardScripts": 501,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 492,
-    "excluded": 8,
-    "unknown": 1
+    "accounted": 493,
+    "excluded": 8
    },
    "examples": [
     "Academy Rector",
     "Dragon's Herald",
     "Iron Man, Titan of Innovation",
-    "Price of Freedom",
-    "Sowing Mycospawn"
+    "Potential Horizon",
+    "Sovereigns of Lost Alara"
    ]
   },
   {
@@ -8316,8 +8249,7 @@
    "cardScripts": 93,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 91,
-    "unknown": 1,
+    "accounted": 92,
     "excluded": 1
    },
    "examples": [
@@ -8325,7 +8257,7 @@
     "Cosmic Intervention",
     "Galedrifter",
     "Mirrorhall Mimic",
-    "A-Dorothea, Vengeful Victim"
+    "A-Devoted Grafkeeper"
    ]
   },
   {
@@ -8364,15 +8296,14 @@
    "cardScripts": 70,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 69,
-    "unknown": 1
+    "accounted": 70
    },
    "examples": [
     "Ainok Wayfarer",
-    "Elvish Elegy",
-    "Most Decrepit Old Bird",
-    "Rosheen, Roaring Prophet",
-    "T'Chaka, Venerable King"
+    "Fallaji Archaeologist",
+    "Nissa's Encouragement",
+    "Seed of Hope",
+    "Tetzin, Gnome Champion"
    ]
   },
   {
@@ -8433,15 +8364,14 @@
    "cardScripts": 15,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 14,
-    "unknown": 1
+    "accounted": 15
    },
    "examples": [
     "Burning Wish",
-    "Death Wish",
-    "Glittering Wish",
-    "Legion Angel",
-    "Mastermind's Acquisition"
+    "Extrapolate the Impossible",
+    "Golden Wish",
+    "Mastermind's Acquisition",
+    "The Rebellious Intelligence"
    ]
   },
   {
@@ -8587,16 +8517,15 @@
    "cardScripts": 89,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 87,
-    "unknown": 1,
+    "accounted": 88,
     "excluded": 1
    },
    "examples": [
     "Abyssal Harvester",
     "Descend upon the Sinful",
-    "Gideon, Champion of Justice",
-    "Oversimplify",
-    "Shaun, Father of Synths"
+    "Ghostway",
+    "Olórin's Searing Light",
+    "Shadows' Verdict"
    ]
   },
   {
@@ -8679,7 +8608,7 @@
    "cardScripts": 1,
    "tokenScripts": 0,
    "byStatus": {
-    "unknown": 1
+    "accounted": 1
    },
    "examples": [
     "Rainbow Dash"
@@ -9157,9 +9086,8 @@
    "cardScripts": 25,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 23,
-    "excluded": 1,
-    "unknown": 1
+    "accounted": 24,
+    "excluded": 1
    },
    "examples": [
     "Archival Whorl",
@@ -9188,6 +9116,212 @@
     "Summary Dismissal"
    ],
    "note": "Among the 15 smallest groups (1 script: Summary Dismissal). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-390",
+   "code": "SA-VOTE-OPTIONAL",
+   "name": "You may vote an additional time",
+   "screen": {
+    "questionOrWindow": "chooseNumber (how many additional votes), then one vote question each",
+    "marksOrState": "",
+    "report": "vote tally",
+    "arrow": ""
+   },
+   "cardScripts": 3,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 3
+   },
+   "examples": [
+    "Ballot Broker",
+    "The Valeyard",
+    "Tivit, Seller of Secrets"
+   ]
+  },
+  {
+   "id": "BG-391",
+   "code": "SA-VOTE-EXTRA",
+   "name": "You get an additional vote (not a choice)",
+   "screen": {
+    "questionOrWindow": "chooseSpellAbilitiesForEffect, once for each vote",
+    "marksOrState": "",
+    "report": "vote tally",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "Brago's Representative"
+   ],
+   "note": "Among the 15 smallest groups (1 script: Brago's Representative). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-392",
+   "code": "SA-VOTE-CONTROL",
+   "name": "You choose how each player votes",
+   "screen": {
+    "questionOrWindow": "chooseSpellAbilitiesForEffect, asked of you for the other player's vote",
+    "marksOrState": "",
+    "report": "vote tally",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "Illusion of Choice"
+   ],
+   "note": "Among the 15 smallest groups (1 script: Illusion of Choice). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-393",
+   "code": "SA-VILLAIN-EXTRA",
+   "name": "An opponent faces each villainous choice an additional time",
+   "screen": {
+    "questionOrWindow": "chooseSpellAbilitiesForEffect of the opponent, twice",
+    "marksOrState": "",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "The Valeyard"
+   ],
+   "note": "Among the 15 smallest groups (1 script: The Valeyard). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-394",
+   "code": "SA-IGNORE-COST",
+   "name": "Pay a cost to ignore a permanent's effect until end of turn",
+   "screen": {
+    "questionOrWindow": "chooseSpellAbilityToPlay (the permanent clicked, whoever controls it), its cost",
+    "marksOrState": "",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 4,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 4
+   },
+   "examples": [
+    "Damping Engine",
+    "Leonin Arbiter",
+    "Lost in Thought",
+    "Volrath's Curse"
+   ]
+  },
+  {
+   "id": "BG-395",
+   "code": "SA-SEARCH-CONTROL",
+   "name": "You control opponents while they search their libraries",
+   "screen": {
+    "questionOrWindow": "the opponent's search question, asked of you",
+    "marksOrState": "otherHands and the library while it lasts",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "Opposition Agent"
+   ],
+   "note": "Among the 15 smallest groups (1 script: Opposition Agent). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-396",
+   "code": "SA-LETHAL-POWER",
+   "name": "Lethal damage to your creatures is read from their power",
+   "screen": {
+    "questionOrWindow": "assignCombatDamage, the Change split window",
+    "marksOrState": "damage",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "Zilortha, Strength Incarnate"
+   ],
+   "note": "Among the 15 smallest groups (1 script: Zilortha, Strength Incarnate). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-397",
+   "code": "ZM-OUTSIDE-REVEAL",
+   "name": "Reveal exactly so many different cards from outside the game; an opponent chooses which you keep",
+   "screen": {
+    "questionOrWindow": "chooseSingleEntityForEffect for each card, then the opponent's choice among them",
+    "marksOrState": "",
+    "report": "reveal window",
+    "arrow": ""
+   },
+   "cardScripts": 2,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 2
+   },
+   "examples": [
+    "Extrapolate the Impossible",
+    "Turtles Forever"
+   ]
+  },
+  {
+   "id": "BG-398",
+   "code": "MECH-COOLNESS",
+   "name": "Coolness: a score only this card reads, gained by attacking and reset by its ability",
+   "screen": {
+    "questionOrWindow": "",
+    "marksOrState": "coolness not sent",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 1,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 1
+   },
+   "examples": [
+    "Rainbow Dash"
+   ],
+   "note": "Among the 15 smallest groups (1 script: Rainbow Dash). Look at it by hand; it may fold into a neighbouring group once seen on screen, or stay alone."
+  },
+  {
+   "id": "BG-399",
+   "code": "MECH-PLANAR-IDLE",
+   "name": "A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a)",
+   "screen": {
+    "questionOrWindow": "",
+    "marksOrState": "",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 10,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 10
+   },
+   "examples": [
+    "Fractured Powerstone",
+    "Path of the Animist",
+    "Path of the Ghosthunter",
+    "Path of the Schemer",
+    "Susan Foreman"
+   ]
   }
  ]
 }

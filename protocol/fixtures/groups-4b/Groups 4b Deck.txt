@@ -1,0 +1,44 @@
+6 Island
+4 Swamp
+8 Plains
+8 Forest
+2 Mountain
+1 Ballot Broker
+1 Brago's Representative
+1 Colossal Dreadmaw
+1 Craw Wurm
+1 Damping Engine
+1 Demonic Tutor
+1 Divine Purge
+1 Extrapolate the Impossible
+1 Fractured Powerstone
+1 Grizzly Bears
+1 Illusion of Choice
+1 Lightning Bolt
+1 Llanowar Elves
+1 Lost in Thought
+1 Missy
+1 Opposition Agent
+1 Ornithopter
+1 Path of the Animist
+1 Plea for Power
+1 Prodigal Sorcerer
+1 Rainbow Dash
+1 Rhys the Redeemed
+1 Savannah Lions
+1 Shock
+1 Susan Foreman
+1 TARDIS
+1 Thalia, Guardian of Thraben
+1 The Valeyard
+1 Tivit, Seller of Secrets
+1 Turtles Forever
+1 Volrath's Curse
+1 Worldspine Wurm
+1 Zilortha, Strength Incarnate
+4 Storm Crow
+// Sideboard
+1 Isamaru, Hound of Konda
+1 Kiki-Jiki, Mirror Breaker
+1 Naturalize
+1 Opt

@@ -4218,6 +4218,77 @@
     "card": "Soldier Token"
    },
    "notes": "Phase 12 Decision 88 Q6: script plumbing's own shot. Doubling Season's replacement runs Forge's script steps that remember and repeat a token count with no piece of their own; what they do is seen: Raise the Alarm makes four Soldier Tokens, not two."
+  },
+  {
+   "group": "MECH-PLANAR-IDLE",
+   "card": "Path of the Animist",
+   "seat1": {
+    "hand": [
+     "Path of the Animist"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "cast": "Path of the Animist"
+    },
+    {
+     "answer": "Forest"
+    },
+    {
+     "answer": "Forest"
+    },
+    {
+     "shoot": "vote"
+    },
+    {
+     "answer": "Planeswalk"
+    },
+    {
+     "seat": 2,
+     "shoot": "vote"
+    },
+    {
+     "seat": 2,
+     "answer": "Planeswalk"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "seat": 2,
+     "shoot": "goes-on"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect"
+   },
+   "notes": "Planeswalk wins 2-0 with no planar deck: the lands are there, nothing else happens, and Bob's turn begins. scripts/check-worked-cards.py plays all ten cards of the group, each vote both ways. CR 701.31a."
   }
  ]
 }

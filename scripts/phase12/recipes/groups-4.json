@@ -2788,6 +2788,347 @@
     "card": "Wrench-Rigger"
    },
    "notes": "Steamflogger Boss's half (Phase 12 Decision 88; the planar-die half, Ichor Elixir, can't happen in Open Format): Wrench-Rigger assembles two Contraptions instead of one. The browser brings groups-5d (a Contraption deck); the Lab keeps its own."
+  },
+  {
+   "group": "SA-VOTE-OPTIONAL",
+   "card": "Ballot Broker",
+   "seat1": {
+    "hand": [
+     "Plea for Power"
+    ],
+    "battlefield": [
+     "Ballot Broker",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "cast": "Plea for Power"
+    },
+    {
+     "shoot": "how-many"
+    },
+    {
+     "answer": "1"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "shoot": "second-vote"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "seat": 2,
+     "shoot": "their-vote"
+    },
+    {
+     "seat": 2,
+     "answer": "Knowledge"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseNumber",
+    "card": "Plea for Power"
+   },
+   "notes": "One of the 24 worked cards (Decision 8). Time wins 2-1 only because the extra vote counted: a 1-1 tie draws three cards (Plea for Power). scripts/check-worked-cards.py holds the tally, the turn after, the vote declined (ballot-broker-no), Tivit and The Valeyard. CR 701.38d."
+  },
+  {
+   "group": "SA-VOTE-EXTRA",
+   "card": "Brago's Representative",
+   "seat1": {
+    "hand": [
+     "Plea for Power"
+    ],
+    "battlefield": [
+     "Brago's Representative",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "cast": "Plea for Power"
+    },
+    {
+     "shoot": "first-vote"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "shoot": "second-vote"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "seat": 2,
+     "answer": "Knowledge"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect",
+    "card": "Plea for Power"
+   },
+   "notes": "The additional vote is not a choice: no number is asked, the vote is asked twice. scripts/check-worked-cards.py (bragos-representative) holds the count and the extra turn it wins. CR 701.38d."
+  },
+  {
+   "group": "SA-VOTE-CONTROL",
+   "card": "Illusion of Choice",
+   "seat1": {
+    "hand": [
+     "Illusion of Choice",
+     "Plea for Power"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "cast": "Illusion of Choice"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Plea for Power"
+    },
+    {
+     "shoot": "own-vote"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "shoot": "their-vote"
+    },
+    {
+     "answer": "Time"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect",
+    "card": "Plea for Power"
+   },
+   "notes": "Alice is asked both votes and Bob none. scripts/check-worked-cards.py (illusion-of-choice) holds that, Bob's own Ballot Broker (whether he takes it stays his, how it is cast is hers) and the next turn, when he votes himself again."
+  },
+  {
+   "group": "SA-VILLAIN-EXTRA",
+   "card": "The Valeyard",
+   "seat1": {
+    "battlefield": [
+     "The Valeyard",
+     "Missy",
+     "Ornithopter"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "seat": 2,
+     "shoot": "first-choice"
+    },
+    {
+     "seat": 2,
+     "answer": "Each artifact creature"
+    },
+    {
+     "seat": 2,
+     "shoot": "second-choice"
+    },
+    {
+     "seat": 2,
+     "answer": "You draw a card"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect",
+    "card": "Missy"
+   },
+   "notes": "Missy's end step: Bob faces the choice twice and takes one of each (one damage from Ornithopter, a card for Alice; 'chaos ensues' does nothing, no planar deck). scripts/check-worked-cards.py (the-valeyard) holds the life and the hand. CR 701.55c."
+  },
+  {
+   "group": "SA-LETHAL-POWER",
+   "card": "Zilortha, Strength Incarnate",
+   "seat1": {
+    "battlefield": [
+     "Zilortha, Strength Incarnate"
+    ]
+   },
+   "seat2": {
+    "hand": [
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Worldspine Wurm",
+     "Mountain"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 4,
+   "steps": [
+    {
+     "seat": 2,
+     "cast": "Lightning Bolt"
+    },
+    {
+     "seat": 2,
+     "target": "Zilortha"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "survives"
+    },
+    {
+     "seat": 2,
+     "shoot": "survives"
+    },
+    {
+     "seat": 2,
+     "attack": [
+      "Worldspine Wurm"
+     ]
+    },
+    {
+     "block": [
+      "Zilortha",
+      "Worldspine Wurm"
+     ]
+    },
+    {
+     "seat": 2,
+     "custom": "changeSplit",
+     "lethal": 4
+    },
+    {
+     "seat": 2,
+     "shoot": "split"
+    },
+    {
+     "seat": 2,
+     "custom": "giveDamage",
+     "name": "Zilortha",
+     "points": 4
+    },
+    {
+     "seat": 2,
+     "shoot": "four-given"
+    },
+    {
+     "seat": 2,
+     "custom": "giveDamage",
+     "name": "opponent",
+     "points": 11,
+     "done": true
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "field": "blocking"
+   },
+   "notes": "7/3: three damage does not kill it (toughness would), and with three marked the split of the Wurm's fifteen gives it four and eleven trample over. scripts/check-worked-cards.py (zilortha) holds both numbers, the deaths, and a 0-power Wall of Frost dying to 2. CR 120.6, 702.19b, 704.5g. The changeSplit step is the check here: it waits for a split that gives its blocker 4.",
+   "first": 2
   }
  ]
 }

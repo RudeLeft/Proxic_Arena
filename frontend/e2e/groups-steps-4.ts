@@ -260,7 +260,40 @@ const wrongClick: StepHandler = async (ctx: Ctx, step: Step) => {
   return true;
 };
 
+/** The trampler's own stop at declare blockers: "Change split" under it, clicked; over when its window is up. */
+const changeSplit: StepHandler = async (ctx: Ctx, step: Step) => {
+  const page = ctx.pages[step.seat ?? 1];
+  const open = async () => (await askedKind(page)) === "assignCombatDamage";
+  const split = page.locator(".bf-split");
+  if (!(await waitFor(async () => (await split.count()) > 0, 1_500, page))) return false;
+  if (!(await realClick(page, split.first()))) return false;
+  return waitFor(open, 4_000, page);
+};
+
+/** In the damage window: that many points clicked onto a card, or the opponent's life ("opponent"); "done" presses Done. */
+const giveDamage: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step & { points: number; done?: boolean };
+  const page = ctx.pages[s.seat ?? 1];
+  if ((await askedKind(page)) !== "assignCombatDamage") return false;
+  const to =
+    s.name === "opponent"
+      ? page.locator(".gs-seat-opponent .gs-life.gs-choosable").first()
+      : page
+          .locator('.bf-cards button.bf-card[data-choosable="true"]')
+          .filter({ hasText: s.name! })
+          .first();
+  for (let n = 0; n < s.points; n++) {
+    if (!(await realClick(page, to))) return false;
+    await page.waitForTimeout(250);
+  }
+  if (!s.done) return true;
+  const done = page.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
+  return (await waitFor(async () => (await done.count()) > 0, 3_000, page)) && answer(done.first());
+};
+
 export const STEPS: Record<string, StepHandler> = {
+  changeSplit,
+  giveDamage,
   expect: expectStep,
   askedText,
   say,

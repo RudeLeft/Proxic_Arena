@@ -406,6 +406,22 @@ MECHANIC_APIS = {
  "ClassLevelUp": "Class level up", "Haunt": "Haunt",
 }
 PLANAR_APIS = {"Abandon", "Planeswalk", "RollPlanarDice", "ChaosEnsues", "RunChaos", "SetInMotion"}
+# Gate 9, the last 24 cards worked through by hand (Decision 8; scripts/check-worked-cards.py plays each).
+# Numbered after every other group, so the ids of the first 389 (and the evidence on them) never move: add at the end.
+LATE = ["SA-VOTE-OPTIONAL", "SA-VOTE-EXTRA", "SA-VOTE-CONTROL", "SA-VILLAIN-EXTRA", "SA-IGNORE-COST", "SA-SEARCH-CONTROL",
+        "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE"]
+g("SA-VOTE-OPTIONAL", "You may vote an additional time", "chooseNumber (how many additional votes), then one vote question each", "", "vote tally", "")
+g("SA-VOTE-EXTRA", "You get an additional vote (not a choice)", "chooseSpellAbilitiesForEffect, once for each vote", "", "vote tally", "")
+g("SA-VOTE-CONTROL", "You choose how each player votes", "chooseSpellAbilitiesForEffect, asked of you for the other player's vote", "", "vote tally", "")
+g("SA-VILLAIN-EXTRA", "An opponent faces each villainous choice an additional time", "chooseSpellAbilitiesForEffect of the opponent, twice", "", "", "")
+g("SA-IGNORE-COST", "Pay a cost to ignore a permanent's effect until end of turn", "chooseSpellAbilityToPlay (the permanent clicked, whoever controls it), its cost", "", "", "")
+g("SA-SEARCH-CONTROL", "You control opponents while they search their libraries", "the opponent's search question, asked of you", "otherHands and the library while it lasts", "", "")
+g("SA-LETHAL-POWER", "Lethal damage to your creatures is read from their power", "assignCombatDamage, the Change split window", "damage", "", "")
+g("ZM-OUTSIDE-REVEAL", "Reveal exactly so many different cards from outside the game; an opponent chooses which you keep",
+  "chooseSingleEntityForEffect for each card, then the opponent's choice among them", "", "reveal window", "")
+g("MECH-COOLNESS", "Coolness: a score only this card reads, gained by attacking and reset by its ability", "", "coolness not sent", "", "")
+g("MECH-PLANAR-IDLE", "A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a)", "", "", "", "")
+IDLE_OF = {"MECH:Planeswalk", "MECH:ChaosEnsues", "MECH:RollPlanarDice"}
 PLANAR_TRIGGERS = "ChaosEnsues PlaneswalkedTo PlaneswalkedFrom PlanarDice SetInMotion Abandoned".split()
 
 TRIG = {
@@ -637,7 +653,10 @@ def line_groups(line, face_types, unknown):
             origin, dest = p.get("Origin"), p.get("Destination")
             if key == "ChangeZone" and "Library" in (origin or "") and ("Hidden" in p or "ChangeType" in p) and "Defined" not in p:
                 out.add("EF-SEARCH")
-            code = zone_group("ZM" if key == "ChangeZone" else "ZMALL", origin, dest, unknown)
+            if key == "ChangeZone" and not dest and "Sideboard" in (origin or "") and "Reveal" in keys:
+                code = "ZM-OUTSIDE-REVEAL"  # shown, not moved: the opponent's choice moves them (Extrapolate the Impossible)
+            else:
+                code = zone_group("ZM" if key == "ChangeZone" else "ZMALL", origin, dest, unknown)
             if code:
                 out.add(code)
             if "Hidden" in p and "Library" not in (origin or "") and key == "ChangeZone":
@@ -755,6 +774,16 @@ def line_groups(line, face_types, unknown):
                     out.add("SA-CONTROL")
                 if "Goad" in keys:
                     out.add("ST-GOAD")
+                for k, code in (("AdditionalOptionalVote", "SA-VOTE-OPTIONAL"), ("AdditionalVote", "SA-VOTE-EXTRA"),
+                                ("ControlVote", "SA-VOTE-CONTROL"), ("AdditionalVillainousChoice", "SA-VILLAIN-EXTRA"),
+                                ("IgnoreEffectCost", "SA-IGNORE-COST"), ("ControlOpponentsSearchingLibrary", "SA-SEARCH-CONTROL"),
+                                ("LethalDamageByPower", "SA-LETHAL-POWER")):
+                    if k in keys:
+                        out.add(code)
+                if line.get("name") == "STCoolness":
+                    out.add("MECH-COOLNESS")
+                if line.get("name") == "ETBTappedDesc":
+                    out.add("MECH-PLUMBING")  # Divine Purge: only words; the line that taps it is its ReplaceETB
                 if any(k in keys for k in ("CanBlockAmount", "CanBlockAny")):
                     out.add("SA-BLOCK-EXTRA")
                 if any(k in keys for k in ("DeclaresBlockers", "DeclaresAttackers")):
@@ -928,6 +957,13 @@ def main():
                             not_read[line["cls"]][k] += 1
                     lu = []
                     codes = line_groups(line, types, lu)
+                    if rec["kind"] == "card" and not types & set(EXCLUDED_TYPES):
+                        # Gate 9: on a card a deck may hold, with no planar deck, these do nothing (played in
+                        # scripts/check-worked-cards.py); the same effects on planes stay with the Planechase groups.
+                        idle = {c for c in codes if c in IDLE_OF} | ({"RP-UNSET-PLANAR"} & codes if line["key"] == "Planeswalk" else set())
+                        if idle:
+                            planar_on_deck_cards.append(face["name"])
+                            codes = (codes - idle) | {"MECH-PLANAR-IDLE"}
                     behaviours += 1
                     p = line.get("p", {})
                     for field in ("KW", "Keywords", "AddKeyword"):
@@ -983,12 +1019,12 @@ def main():
                     flags.append("noPrintingFound")
                     no_printing.append(name)
                 if status == "accounted" and any(c.startswith("MECH:") and c[5:] in PLANAR_APIS or c == "TR-PLANAR" for c in card_groups):
-                    flags.append("planechaseOnlyEffectOnDeckCard")
-                    planar_on_deck_cards.append(name)
                     status = "unknown"
                     reason = "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
                     unknown_cards.append({"name": name, "why": [reason]})
                     unknown_patterns["Planechase or Archenemy effect on a deck card"] += 1
+                if "MECH-PLANAR-IDLE" in card_groups:
+                    flags.append("planechaseOnlyEffectOnDeckCard")
                 if rec["folder"] == "rebalanced":
                     flags.append("digitalRebalanced")
             status_count[(rec["kind"], status)] += 1
@@ -1010,11 +1046,11 @@ def main():
     unk.close()
 
     # group ids, stable by order of definition then by name for the on-demand ones
-    static_codes = [c for c in G if ":" not in c]
+    static_codes = [c for c in G if ":" not in c and c not in LATE]
     dynamic = sorted(c for c in G if ":" in c)
-    ids = {c: "BG-%03d" % (i + 1) for i, c in enumerate(static_codes + dynamic)}
+    ids = {c: "BG-%03d" % (i + 1) for i, c in enumerate(static_codes + dynamic + LATE)}
     rows = []
-    for code in static_codes + dynamic:
+    for code in static_codes + dynamic + LATE:
         ms = members.get(code, [])
         cards = [m for m in ms if m[0] == "card"]
         acc = [m[2] for m in cards if m[1] == "accounted"]
@@ -1063,7 +1099,7 @@ def main():
         "unsupported": unsupported,
         "excluded": {k: {"count": len(v), "examples": v[:5]} for k, v in excluded.items()},
         "flags": {"noPrintingFound": {"count": len(no_printing), "meaning": "THINK: no edition file lists this name, so Forge may not load it into its card pool; not checked against a running Forge", "names": no_printing[:60]},
-                  "planechaseOnlyEffectOnDeckCard": {"count": len(planar_on_deck_cards), "meaning": "a card that can be in a deck but has a Planechase or Archenemy effect; what it does in a normal game is not established", "names": planar_on_deck_cards}},
+                  "planechaseOnlyEffectOnDeckCard": {"count": len(set(planar_on_deck_cards)), "meaning": "a card that can be in a deck but has a Planechase effect; with no planar deck that part does nothing (group MECH-PLANAR-IDLE, played in scripts/check-worked-cards.py)", "names": sorted(set(planar_on_deck_cards))}},
         "mechanicsLabStatusEntries": {"note": "cards with their own entry in docs/testing/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group", "byResult": dict(lab_seen)},
         "parametersTheMapperDoesNotRead": {"meaning": "script parameter names on behaviour lines that groups.py never looks at, with line counts; a limit of the method (top 40 per line class)",
                                            **{cls: dict(c.most_common(40)) for cls, c in not_read.items()},
@@ -1080,7 +1116,7 @@ def main():
     print(json.dumps({"scripts": summary["scripts"], "cardScripts": summary["cardScripts"], "tokenScripts": summary["tokenScripts"],
                       "groups": len(rows), "groupsWithCards": len(used), "reconciles": summary["reconciles"],
                       "unknownPatterns": dict(unknown_patterns.most_common(40)), "noPrinting": len(no_printing),
-                      "planar": len(planar_on_deck_cards), "unsupported": len(unsupported)}, ensure_ascii=False))
+                      "planar": len(set(planar_on_deck_cards)), "unsupported": len(unsupported)}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

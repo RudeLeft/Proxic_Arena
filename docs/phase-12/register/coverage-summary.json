@@ -19,15 +19,14 @@
   "token": 866
  },
  "statusByKind": {
-  "card/accounted": 33942,
+  "card/accounted": 33966,
   "card/excluded": 406,
-  "card/unknown": 24,
   "card/unsupported": 93,
   "token/accounted": 864
  },
  "cardScripts": {
-  "accounted": 33942,
-  "unknown": 24,
+  "accounted": 33966,
+  "unknown": 0,
   "unsupported": 93,
   "excluded": 406
  },
@@ -38,169 +37,20 @@
   "excluded": 0
  },
  "cardFacesByStatus": {
-  "accounted": 34931,
-  "unknown": 24,
+  "accounted": 34955,
+  "unknown": 0,
   "unsupported": 93,
   "excluded": 406
  },
  "reconciles": true,
  "behaviourLines": 109195,
- "groups": 389,
- "groupsWithCards": 389,
+ "groups": 399,
+ "groupsWithCards": 398,
  "unknownPatterns": {
-  "continuous static with no effect the mapper knows": 13,
-  "Planechase or Archenemy effect on a deck card": 10,
   "unclassified line": 6,
-  "zone pair PlanarDeck>PlanarDeck": 3,
-  "zone pair Sideboard>None": 1,
-  "zone pair Library,Sideboard>None": 1
+  "zone pair PlanarDeck>PlanarDeck": 3
  },
- "unknownCards": [
-  {
-   "name": "Ballot Broker",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Brago's Representative",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Damping Engine",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Divine Purge",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Extrapolate the Impossible",
-   "why": [
-    "zone pair Sideboard>None"
-   ]
-  },
-  {
-   "name": "Fractured Powerstone",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Illusion of Choice",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Lost in Thought",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Missy",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Opposition Agent",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Path of the Animist",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Path of the Enigma",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Path of the Ghosthunter",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Path of the Pyromancer",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Path of the Schemer",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Rainbow Dash",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Start the TARDIS",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "Susan Foreman",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "TARDIS",
-   "why": [
-    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
-   ]
-  },
-  {
-   "name": "The Valeyard",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Tivit, Seller of Secrets",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Turtles Forever",
-   "why": [
-    "zone pair Library,Sideboard>None"
-   ]
-  },
-  {
-   "name": "Volrath's Curse",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  },
-  {
-   "name": "Zilortha, Strength Incarnate",
-   "why": [
-    "continuous static with no effect the mapper knows"
-   ]
-  }
- ],
+ "unknownCards": [],
  "unsupported": [
   {
    "name": "A Good Day to Pie",
@@ -655,7 +505,7 @@
   },
   "planechaseOnlyEffectOnDeckCard": {
    "count": 10,
-   "meaning": "a card that can be in a deck but has a Planechase or Archenemy effect; what it does in a normal game is not established",
+   "meaning": "a card that can be in a deck but has a Planechase effect; with no planar deck that part does nothing (group MECH-PLANAR-IDLE, played in scripts/check-worked-cards.py)",
    "names": [
     "Fractured Powerstone",
     "Missy",
@@ -857,7 +707,7 @@
    "trigger": 158,
    "ability": 830,
    "replacement": 69,
-   "static": 117,
+   "static": 110,
    "unclassified": 2
   }
  },
