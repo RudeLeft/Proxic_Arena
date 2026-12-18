@@ -30,6 +30,10 @@ private val KIND_WORDS =
         // Spec 0172 (Decision 29) -- a target question says so: "Bob is choosing a target".
         "chooseTargetsFor" to "Choosing a target",
         "chooseSector" to "Choosing a sector",
+        // Spec 0238 -- play or draw first is asked of one player in the open, before
+        // any hand: never "Choosing their opening hand" (the page's words for a plain
+        // "Choosing" before turn 1). The word list's own words for any choice.
+        "chooseStartingPlayer" to "Making a choice",
         // Spec 0218 (Decision 92) -- stickers and their sheets are public (CR 123.2c).
         "chooseSticker" to "Choosing a sticker",
         "chooseStickerNamePosition" to "Choosing a sticker",

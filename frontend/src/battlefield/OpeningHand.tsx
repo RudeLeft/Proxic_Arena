@@ -24,7 +24,8 @@ import {
   sweepAt,
   turnDownFrames,
 } from "./opening";
-import { reducedMotion, useHurry } from "./playerMarks";
+import { useHurry } from "./playerMarks";
+import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
 import { screenZoom } from "./uiScale";

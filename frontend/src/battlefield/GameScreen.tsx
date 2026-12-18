@@ -164,7 +164,6 @@ import {
   CastingCard,
   CastingFlight,
   castingStackBox,
-  stillMotion,
   FLIP_MS,
   FLY_MS,
   HOLD_MS as REVEAL_HOLD_MS,
@@ -212,7 +211,8 @@ import {
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
 import { StatusTray, openStatusList } from "./StatusTray";
 import { PlayerFlights } from "./flights";
-import { FaceMarks, reducedMotion as motionOff, useHurry } from "./playerMarks";
+import { FaceMarks, useHurry } from "./playerMarks";
+import { reducedMotion } from "./reducedMotion";
 import { PlateSigils, plateSaid, plateWho, type Who } from "./PlayerSigils";
 import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
 import {
@@ -498,7 +498,7 @@ export function GameScreen({
   // go into the play log: it opens at the first, marked "While you were away".
   const [awayMark, setAwayMark] = useState<AwayMark | null>(null);
   const catchUp = useCatchUp(game.catchUp, game.playLog, game.board, {
-    motionOff,
+    motionOff: reducedMotion,
     settled: (count, jumped) => setGame((previous) => settleCatchUp(previous, count, jumped)),
     live: () => socketRef.current?.caughtUp(),
     away: (lines) => setAwayMark({ from: lines[0]!.n, count: lines.length }),
@@ -626,7 +626,7 @@ export function GameScreen({
     latest &&
     plainRef.current &&
     latest !== plainRef.current &&
-    !motionOff() &&
+    !reducedMotion() &&
     isRestart(plainRef.current, latest)
   ) {
     const from = plainRef.current;
@@ -874,7 +874,7 @@ export function GameScreen({
       return undefined;
     }
     if (endStart !== null) return undefined;
-    if (!ending || motionOff()) {
+    if (!ending || reducedMotion()) {
       setEndStart(-1);
       return undefined;
     }
@@ -1131,7 +1131,12 @@ export function GameScreen({
     if (!pausedRef.current) return false;
     pokeRef.current();
     const hit = pressed.current;
-    if (hit && Date.now() - hit.at < 1_000 && typeof hit.element.animate === "function") {
+    if (
+      hit &&
+      Date.now() - hit.at < 1_000 &&
+      typeof hit.element.animate === "function" &&
+      !reducedMotion()
+    ) {
       hit.element.animate(PAUSE_SHAKE_FRAMES, { duration: PAUSE_SHAKE_MS, easing: "ease-out" });
     }
     return true;
@@ -1293,7 +1298,7 @@ export function GameScreen({
   const [, setFreeRisen] = useState(0);
   if (board && board !== freeSeen.current) {
     freeSeen.current = board;
-    const found = stillMotion() ? null : freeCast(board, frames.current.previous);
+    const found = reducedMotion() ? null : freeCast(board, frames.current.previous);
     if (found) free.current = { card: found, done: false };
   }
   const freeCasting = free.current && !free.current.done ? free.current.card : null;
@@ -1463,7 +1468,7 @@ export function GameScreen({
           to,
           actingMs(data.moments?.spent.size ?? 0, mana),
           performance.now(),
-          stillMotion(),
+          reducedMotion(),
         );
       }
     }
@@ -2709,13 +2714,13 @@ export function GameScreen({
     // Spec 0124 -- the game's own report (the ante cards) moved nothing on the table.
     !reveal.byWords &&
     !replayNow &&
-    !motionOff() &&
+    !reducedMotion() &&
     !!pairNow &&
     pairNow.next === board &&
     pairNow.key === reveal.key;
   const startReplay = () => {
     const pair = replayPair.current;
-    if (!pair || pair.next !== board || replaying || motionOff()) return;
+    if (!pair || pair.next !== board || replaying || reducedMotion()) return;
     replayN.current += 1;
     setReplaying({ pair, n: replayN.current });
   };
@@ -5009,7 +5014,7 @@ function SeatBlockView({
     if (shown.hits === hitsSeen.current) return;
     hitsSeen.current = shown.hits;
     const shield = lifeRef.current;
-    if (!shield || typeof shield.animate !== "function") return;
+    if (!shield || typeof shield.animate !== "function" || reducedMotion()) return;
     // The canvas's A: a short red shake as the number drops.
     shield.animate(LIFE_HIT_FRAMES, { duration: LIFE_HIT_MS, easing: "ease-out" });
   }, [shown.hits]);
@@ -5402,7 +5407,7 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
   // It unfolds once, as the Curse arrives, and the thread runs once.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof el.animate !== "function" || stillMotion()) return undefined;
+    if (!el || typeof el.animate !== "function" || reducedMotion()) return undefined;
     const open = el.animate(
       [
         { transform: "scaleX(0)", opacity: 0 },
@@ -5434,7 +5439,7 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
   // The tab glows as a trigger from its card rises.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!glowing || !el || typeof el.animate !== "function") return undefined;
+    if (!glowing || !el || typeof el.animate !== "function" || reducedMotion()) return undefined;
     const glow = el.animate(
       [
         { boxShadow: SHADOW.curseTab },
@@ -5580,7 +5585,6 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
     <button
       type="button"
       className="gs-waiting gs-catchup"
-      role="status"
       aria-label="Catching up. Tap to skip"
       data-catching-up="true"
       onClick={onSkip}
@@ -6095,7 +6099,7 @@ export function Rail({
   wasPassing.current = passing !== null;
   // Spec 0067 -- a spectator's "Switch sides": the plates swap ends with
   // the table, gliding there (P10-R1), each keyed by its seat so it is the
-  // same plate that moves.
+  // same plate that moves. Spec 0238 -- at once with reduced motion.
   const railRef = useRef<HTMLDivElement>(null);
   const plates = useRef(new Map<string, number>());
   useLayoutEffect(() => {
@@ -6109,7 +6113,12 @@ export function Rail({
       const top = plate.getBoundingClientRect().top / screenZoom(plate);
       now.set(seat, top);
       const was = before.get(seat);
-      if (was !== undefined && Math.abs(was - top) > 1 && typeof plate.animate === "function") {
+      if (
+        was !== undefined &&
+        Math.abs(was - top) > 1 &&
+        typeof plate.animate === "function" &&
+        !reducedMotion()
+      ) {
         plate.animate(
           [{ transform: `translateY(${was - top}px)` }, { transform: "translateY(0)" }],
           { duration: SWITCH_SIDES_MS * 0.6, easing: EASE.spark },

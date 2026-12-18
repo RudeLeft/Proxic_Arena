@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { symbolUrl } from "./ManaCost";
 import { COLOUR, tint } from "./colours";
 import { T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */
 const PIE = ["W", "U", "B", "R", "G"] as const;
@@ -40,12 +41,6 @@ const PIP = 50;
 const rgba = (c: string, a: number) => tint(c, a);
 const easeIn = (t: number) => Math.max(0, Math.min(1, t)) ** 3;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-
-function stillWanted(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : false;
-}
 
 interface Spark {
   ring?: boolean;
@@ -96,7 +91,7 @@ export function LoadingRing({
   ready?: boolean;
   onDone?: () => void;
 }) {
-  const [still] = useState(stillWanted);
+  const [still] = useState(reducedMotion);
   const done = useRef(onDone);
   done.current = onDone;
 

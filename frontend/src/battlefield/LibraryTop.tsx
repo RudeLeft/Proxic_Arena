@@ -25,6 +25,7 @@ import { pictureUrl } from "../closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./colours";
 import { O, T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */
 export const TOP_RISE_MS = paced(T[300]);
@@ -70,12 +71,6 @@ function boardBox(el: HTMLElement): { box: Box; root: HTMLElement; k: number } |
     root,
     k,
   };
-}
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
 }
 
 /**

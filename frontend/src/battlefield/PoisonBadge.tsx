@@ -23,6 +23,7 @@ import { countNote, noteAttrs } from "./ControlNote";
 import { COLOUR, tint } from "./colours";
 import { POISON_DROP_PATH } from "./iconPaths";
 import { DROP, EASE, T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 type Player = Snapshot["players"][number];
 
@@ -87,12 +88,6 @@ const UNPOISON_PILL: Keyframe[] = [
   { offset: 1, opacity: 0, transform: "translate(-50%, -170%) scale(1)" },
 ];
 
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}
-
 /** The badge, or nothing at no poison. [pulses] counts the counters' arrivals: each new one pulses. */
 function PoisonBadgeView({
   count,
@@ -125,7 +120,7 @@ function PoisonBadgeView({
     seen.current = pulses;
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion()) return;
     if (before <= 0) el.animate(GROW_FRAMES, { duration: GROW_MS, easing: "ease-out" });
     else el.animate(PULSE_FRAMES, { duration: PULSE_MS, easing: "ease-out" });
   }, [pulses, count]);

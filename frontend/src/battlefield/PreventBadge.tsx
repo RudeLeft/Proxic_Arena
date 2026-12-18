@@ -21,6 +21,7 @@ import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { COLOUR, tint } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { DROP, T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /** As it arrives: the badge grows in at its place. */
 const GROW_FRAMES: Keyframe[] = [
@@ -41,12 +42,6 @@ const GROW_FRAMES: Keyframe[] = [
 export const PREVENT_GROW_MS = paced(T[420]);
 /** Gone: it shrinks away (0101's square: 150 ms) after the last step. */
 export const PREVENT_GONE_MS = paced(T[150]);
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}
 
 /** The hover words: "Prevent the next 3 damage to Bob this turn" ("to you" on your own plate). */
 export function preventWords(n: number, who: string): string {

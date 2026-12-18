@@ -232,7 +232,10 @@ export function PauseAct({
       <span className="gs-act-text">
         <span className="gs-waiting-name">Connection dropped</span>
         <span className="gs-waiting-sub">
-          {d.name} · game paused · {pauseClock(look.now - d.at.since)}
+          {/* Spec 0238 -- the clock is out of the live text: a screen reader says the
+              pause once, never every second. */}
+          {d.name} · game paused
+          <span aria-hidden="true"> · {pauseClock(look.now - d.at.since)}</span>
         </span>
       </span>
     </div>

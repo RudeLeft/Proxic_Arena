@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { paced } from "./motion";
 import { COLOUR } from "./colours";
 import { T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 export type Half = "top" | "bottom";
 
@@ -25,12 +26,6 @@ export const KEYHOLE = (
 
 /** How long a door takes to open, keyhole to light (the canvas's 0.15 s + 0.9 s). */
 export const DOOR_OPEN_MS = paced(T[1050]);
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}
 
 /** One half: its door's name, its picture, and its door while locked or opening. */
 function RoomHalf({

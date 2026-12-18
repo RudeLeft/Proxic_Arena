@@ -248,8 +248,10 @@ function movesLine(
   // Phase 9 W-15: before the first turn, they are choosing their hand;
   // how many times they mulliganed is public (owner 2026-11-03).
   const mulligans = player?.mulligans ?? 0;
+  // Spec 0238 -- not while they answer something else the server names (who
+  // plays first): only a plain "Choosing" may be the hand.
   const pregame =
-    board.turn === 0
+    board.turn === 0 && (doing === null || doing === "Choosing" || mulligans > 0)
       ? mulligans > 0
         ? `Mulliganed ${timesWord(mulligans)}`
         : "Choosing their opening hand"

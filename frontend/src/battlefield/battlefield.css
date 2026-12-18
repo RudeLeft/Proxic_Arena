@@ -1842,6 +1842,10 @@
   .bf-stack-slot {
     animation: none;
   }
+  /* Spec 0238 -- and a stack card goes to its new place at once. */
+  .bf-stack-slot {
+    transition: none;
+  }
   .bf-line-shadow {
     stroke-dashoffset: 0;
   }

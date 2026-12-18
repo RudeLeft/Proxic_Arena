@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { paced, hurry } from "./motion";
 import { COLOUR } from "./colours";
 import { T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 const SUN = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -53,12 +54,6 @@ function faceFrames(showing: boolean): Keyframe[] {
     { offset: at, opacity: showing ? 1 : 0 },
     { offset: 1, opacity: showing ? 1 : 0 },
   ];
-}
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
 }
 
 export function DayMedallion({ night }: { night: boolean }) {

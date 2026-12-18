@@ -1756,8 +1756,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .bf-breath,
   .gs-ztray-card.gs-nameable::before,
   .gs-ztray-card.gs-castable::before,
+  .gs-companion-card.gs-castable::before,
   .gs-ztray-card.gs-nameable::after,
-  .gs-ztray-card.gs-castable::after {
+  .gs-ztray-card.gs-castable::after,
+  .gs-companion-card.gs-castable::after {
     display: none;
   }
   .bf-card.bf-choosable,
@@ -1928,6 +1930,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
   font-weight: var(--weight-700);
   font-size: calc(var(--card-h) * 0.09);
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .bf-marked-n {
+    animation: none;
+  }
 }
 /* Spec 0070, Amendment 1 (owner 2026-11-11, look "C · Corner sign") -- a
    card picked to pay a cost, not yet paid: a small round sign on its
@@ -2492,6 +2500,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-slate-12);
   box-shadow: var(--shadow-viewer-card-ztray-card);
   transition: transform var(--t-150) ease;
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-viewer-card.gs-ztray-card {
+    transition: none;
+  }
 }
 .gs-ztray-card:hover,
 .gs-ztray-card:focus-visible {
@@ -4461,7 +4475,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-ztray-card.gs-nameable,
-  .gs-ztray-card.gs-castable {
+  .gs-ztray-card.gs-castable,
+  .gs-companion-card.gs-castable {
     animation: none;
     box-shadow: var(--shadow-ztray-card-nameable);
   }
@@ -6229,6 +6244,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-slate-92);
   transition: left var(--t-200);
 }
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-dock-switch::after {
+    transition: none;
+  }
+}
 .gs-dock-switch-on {
   background: var(--c-gold-69);
 }
@@ -6498,6 +6519,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-md);
   line-height: var(--lh-1);
 }
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-report-n {
+    transition: none;
+  }
+}
 .gs-report-n-big {
   float: left;
   min-width: 25px;
@@ -6575,6 +6602,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(90deg, var(--c-gold-66), var(--c-gold-83));
   box-shadow: var(--shadow-catchup-bar-i);
   transition: width var(--t-120) linear;
+}
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-catchup-bar i {
+    transition: none;
+  }
 }
 
 /* Spec 0221 (Phase 12 Decision 95 S7) -- the moves missed while away, in the
@@ -6691,6 +6724,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-paused-nudge {
   animation: gs-paused-nudge var(--t-420) ease-out;
 }
+/* Spec 0238 -- still with reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-paused-nudge {
+    animation: none;
+  }
+}
 @keyframes gs-paused-nudge {
   30% {
     transform: scale(1.05);
@@ -6782,10 +6821,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    seven looks and eleven border-only focus rules. A typing box counts as
    focus-visible on a click too, so there the ring waits for the Tab key
    (`data-focus-by`, set by keys.ts). */
-.gs-screen :focus-visible {
+.gs-screen :focus-visible:not(:where([role$="dialog"])) {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
+}
+/* Spec 0238 -- an open window holds the keyboard itself (focusHold.ts): no ring
+   round the window, its first Tab shows it on a button. */
+.gs-screen [role$="dialog"]:focus {
+  outline: none;
 }
 .gs-screen :is(input, textarea, [contenteditable="true"]):focus-visible {
   outline: none;

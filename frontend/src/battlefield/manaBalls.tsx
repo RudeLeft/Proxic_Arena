@@ -22,6 +22,7 @@ import { offsetAt, type AsideRun } from "./stepAside";
 import { manaWords, pictureSymbol, symbolWords } from "../words";
 import { COLOUR } from "./colours";
 import { O, T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */
 export const BALL_MS = paced(T[620]);
@@ -256,10 +257,6 @@ export function ballPath(a: Point, b: Point, bow = BALL_BOW, n = 26): (Point & {
       t: i / n,
     };
   });
-}
-
-function reducedMotion(): boolean {
-  return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
 function centre(el: Element): Point {

@@ -21,6 +21,7 @@ import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -666,8 +667,3 @@ function ReportBody({
 /** Spec 0109, item 13 -- a click inside one of these is not a click on the table. */
 const WINDOWS = ".gs-reveal, .gs-win, [role='dialog'], [role='menu']";
 
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}

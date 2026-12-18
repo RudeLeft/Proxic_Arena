@@ -50,6 +50,7 @@ import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from ".
 import { COLOUR } from "./colours";
 import { RulesWords } from "./RulesWords";
 import { EASE, O, SPACE, T } from "./lookValues";
+import { reducedMotion } from "./reducedMotion";
 
 /**
  * Spec 0072 -- the other player's card's Glide (A-00) into or out of its
@@ -59,13 +60,6 @@ import { EASE, O, SPACE, T } from "./lookValues";
 export interface TheirGlide {
   box: Box;
   origin: { x: number; y: number };
-}
-
-/** Whether the viewer asked for reduced motion (spec 0072, item 4: no glide). */
-export function stillMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
 }
 
 /** Rises out of the hand, and flies away, in this long. */
@@ -346,7 +340,7 @@ export function Embers({ colour }: { colour: string }) {
     const canvas = ref.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (reducedMotion()) return undefined;
     const { width, height } = canvas;
     const spawn = (anywhere: boolean) => ({
       x: width * (0.12 + Math.random() * 0.76),
@@ -512,7 +506,7 @@ export function CastingCard({
   // Spec 0068, item 2 -- your own card fades off what you point at under
   // it; the other player's never needs to (nothing of yours waits on it).
   const see = useSeeThrough(ref, !hidden && !theirs && !held, asking);
-  const [gliding] = useState(() => !!theirs && !stillMotion());
+  const [gliding] = useState(() => !!theirs && !reducedMotion());
   const colour = emberColour(hidden ? null : card.manaCost);
   // Rise out of the hand once, when it first appears.
   useLayoutEffect(() => {
@@ -962,7 +956,7 @@ export function CastingFlight({
     const el = ref.current;
     if (back) {
       // Reduce motion: no glide, it is simply back (spec 0072, item 4).
-      if (!el || typeof el.animate !== "function" || stillMotion()) {
+      if (!el || typeof el.animate !== "function" || reducedMotion()) {
         onDone();
         return undefined;
       }

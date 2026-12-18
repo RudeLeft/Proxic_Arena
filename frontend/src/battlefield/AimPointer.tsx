@@ -20,18 +20,13 @@ import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "./effects";
 import { LAYER } from "./layers";
 import type { Box, Geometry } from "./layout";
+import { reducedMotion } from "./reducedMotion";
 
 /** The group inside the board's arrow SVG the aiming beam draws into (Board.tsx). */
 export const AimLayerContext = createContext<SVGGElement | null>(null);
 
 /** How far short of the pointer's tip the beam stops, in card heights. */
 const SHORT = 0.04;
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}
 
 /** The beam's path from `from` to `to`: one gentle arc, lifted a little. */
 export function aimPath(

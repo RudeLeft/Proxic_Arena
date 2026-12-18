@@ -46,8 +46,8 @@ import {
   countKind,
   DungeonMap,
   EmblemTile,
-  reducedMotion,
 } from "./playerMarks";
+import { reducedMotion } from "./reducedMotion";
 import { heldPool, poolKey, usePoolHeld } from "./poolHeld";
 import { paced } from "./motion";
 import {

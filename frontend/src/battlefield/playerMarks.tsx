@@ -28,12 +28,7 @@ import { COLOUR } from "./colours";
 import { PlateNote, holderNote, usePlatePointing, type Who } from "./PlayerSigils";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SHADOW, T } from "./lookValues";
-
-export function reducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : true;
-}
+import { reducedMotion } from "./reducedMotion";
 
 /** A click or a key hurries [ref]'s movements to their end, as the board does (A-00). */
 export function useHurry(ref: { current: Element | null }, active: boolean) {
