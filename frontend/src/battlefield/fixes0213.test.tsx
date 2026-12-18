@@ -29,6 +29,7 @@
 //           one another; the "Skipped" tag stays in its own row.
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,9 +72,10 @@ afterEach(() => {
   document.querySelectorAll(".gs-popouts").forEach((h) => h.remove());
 });
 
-const css =
+const css = withLookTokens(
   readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8") +
-  readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8");
+    readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf-8"),
+);
 /** The body of the first rule whose selector is exactly [selector]. */
 function rule(selector: string): string {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

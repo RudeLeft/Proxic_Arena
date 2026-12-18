@@ -24,7 +24,7 @@
 // only draws them (UI-001).
 
 import type { Decision, DecisionOption } from "../match";
-import { countWords, numberWord } from "../words";
+import { countWords } from "../words";
 
 /** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */
 export function isDoneId(actionId: string): boolean {
@@ -184,11 +184,6 @@ export function cancelsCast(decision: Decision | null | undefined): boolean {
  */
 export function mustChoose(decision: Decision): boolean {
   return decision.mandatory || cancelsCast(decision);
-}
-
-/** What a screen reader hears on a chosen card: "chosen 1 of 2" or "chosen first". */
-export function gemWords(n: number, count: PickCount | null): string {
-  return count ? `chosen ${n} of ${count.of}` : `chosen ${numberWord(n)}`;
 }
 
 // Spec 0176 (Phase 12 Standard 4, the rest of it; Decisions 36, 40 and 41).

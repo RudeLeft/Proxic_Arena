@@ -2,7 +2,7 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (353 live, 21 replay).
+**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (356 live, 18 replay).
 
 **Cards** (accounted, from the card-to-group register): 33935 of 33942 verified (a card counts only when all its groups are).
 
@@ -161,7 +161,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (live) | Battlegrowth | verified |  |
 | BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (live) | Grim Affliction | verified |  |
 | BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | SEEN (live) | Armor Thrull | verified |  |
-| BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | PASS | groups-4 | SEEN (replay) | Boot Nipper | verified |  |
+| BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | PASS | groups-4 | SEEN (live) | Boot Nipper | verified |  |
 | BG-123 | CNT-STUN-SHIELD | Counters with a rules meaning: stun, shield, finality | 4 | PASS | groups-4 | SEEN (live) | Impede Momentum | verified |  |
 | BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | SEEN (replay) | Aether Hub | verified |  |
 | BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (live) | Gemstone Array | verified |  |
@@ -214,8 +214,8 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | SEEN (replay) | Person of Interest | verified |  |
 | BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | groups-4 | SEEN (replay) | Case of the Locked Hothouse | verified |  |
-| BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | SEEN (replay) | Tumbleweed Rising | verified |  |
-| BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (replay) | Gilded Ghoda | verified |  |
+| BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | SEEN (live) | Tumbleweed Rising | verified |  |
+| BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (live) | Gilded Ghoda | verified |  |
 | BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (live) | The Mind Stone | verified |  |
 | BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | PASS | groups-4 | SEEN (replay) | Studious First-Year | verified |  |
 | BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | excluded-unreachable | no-screen-piece |

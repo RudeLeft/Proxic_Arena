@@ -1,7 +1,7 @@
 # 0221 — The last words work: leftovers, question titles, our sentence for every yes-or-no
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40: S5 A, S6 A, S7 A "do it now,
-inside Phase 12", not the recommended B; Phase 12 Decision 95).** **Built (on main), not released.**
+inside Phase 12", not the recommended B; Phase 12 Decision 95).** **Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** Canvas 40 sections 5-7 (`local/notes/phase-12/canvases/canvas-40-findings/`), the
 findings re-check `local/notes/phase-12/gate-9/findings-round-research.md`, Standard 3 (words,
 `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`), spec 0172's "Decided here" list (the "later words

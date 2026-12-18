@@ -7,6 +7,7 @@
 // board, and spec 0017 leaves it alone.
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./battlefield/lookTokens";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -24,7 +25,10 @@ const SHEETS = [
 // B): "panel" (21px, a panel's title) and "title" (34px, a page's title).
 const STEPS = ["xs", "sm", "md", "base", "lg", "xl", "panel", "2xl", "title", "result"];
 
-const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+// Spec 0226: a battlefield sheet names its weights and line heights from look-tokens.css;
+// read with the values put back, a `font:` shorthand says what it said.
+const read = (path: string) =>
+  withLookTokens(readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"));
 
 /**
  * Every value a declaration of [property] has in [css], with its line. Spec

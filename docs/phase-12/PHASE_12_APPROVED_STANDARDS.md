@@ -3,8 +3,9 @@
 Only what the owner has approved, by prompt, with the decision that approved it. Proposals live in
 `standards/`; nothing here is a proposal.
 
-Brought up to date with Decisions 56-65 on 2026-12-12 (Gate 9), and with Decisions 66-95 on
-2026-12-17 (spec 0224, the second analysis Decision 95 S8 asks for): where a later decision changed
+Brought up to date with Decisions 56-65 on 2026-12-12 (Gate 9), with Decisions 66-95 on
+2026-12-17 (spec 0224, the second analysis Decision 95 S8 asks for), and with Decisions 98 and 99
+on 2026-12-18 (spec 0226): where a later decision changed
 an item, the item says what holds now and names the decision; "was ..." keeps what it replaced.
 Each later item is the decision's own words, shortened only; the decision in
 `PHASE_12_DECISIONS.md` is the authority.
@@ -46,6 +47,11 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
    open window; a pointed-at attacker that leaves combat lets go; marks end in their own time; the
    old question bar is gone; floating mana opens the status list; the window helpers written once;
    `/dev/board` loads the game's style sheet).
+   **Redraws (Decision 98 S1 A, Canvas 41, spec 0225):** "the four small speed fixes (parts drawn
+   for every card only when they show something, and no redraws that change nothing)", bringing
+   redraws per board change back to about the 1.92.0 level with nothing visible changing.
+   **The sweep (Decision 99, spec 0226):** dead code, doc drift after 1.108.0 and one `cardOf` (the
+   card lookup every window and the game screen share), with nothing visible changing.
 9. **Protections:** `layout()` and every card transform untouched (Phase 10); Phase 11 touched
    measures compared with the 1.91.1 baseline; targeted jump check on the Lab scenarios that open a
    status list, aim a spell, fight and venture; the AC-01..08 scenarios on the real screen from both
@@ -100,7 +106,13 @@ spec (next number) once Gate 3 is approved.
     0223):** "tidy the look behind the scenes with nothing visible changing (the three mana looks
     and the painted tiles stay)". Built as one named list of every shadow, time and easing curve in
     the battlefield's style sheets (`look-tokens.css`, AGENTS UI-015); close values stay separate
-    names until the owner merges them on a canvas.
+    names until the owner merges them on a canvas. **Spacing and the rest of the look list
+    (Decision 98 S2 A, Canvas 41, and Decision 99, spec 0226; closes L-15):** "every spacing value in
+    the battlefield sheets gets one shared name, with nothing visible changing and a gate", and
+    "names for corner radii, opacity, font weights, line heights and border widths (with the spacing
+    names)": each named by its value in the same list (`--space-8`, `--radius-round`, `--o-60`,
+    `--weight-700`, `--lh-1-15`, `--border-1`), proved pixel-identical before and after; lengths
+    that follow the card stay proportions (AGENTS UI-015).
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -435,7 +447,12 @@ Not a look: the records that prove the six standards hold.
    cost or click may be seen through a recorded Lab board replayed into the real game page,
    labelled "replay"; every other group gets a live real-click game; test games may put chosen
    cards onto the battlefield before turn 1, behind the test-deal switch only (Decision 67). The
-   Lab may fix die rolls and random picks in test games only (Decision 93, spec 0219).
+   Lab may fix die rolls and random picks in test games only (Decision 93, spec 0219). **The nine
+   replay groups with a target or cost reshot live (Decision 98 S3 A):** "the nine Gate 9 groups
+   seen by replay although they have a target or cost ... are reshot in live games" (with BG-125 and
+   BG-177, whose cost is clicked). Since spec 0226 `scripts/phase12/evidence.py` also reads each
+   group's recipe, so a replay of a group whose own card targets, answers a question, activates an
+   ability or is plotted fails the check.
 2. **The component catalog (Decisions 66 and 68, Canvas 22, spec 0198):** `/dev/catalog` draws every
    on-screen piece with the game's own components, each with its "meets its standard" box read from
    the compliance matrix (`register/compliance-matrix.json`), never typed into the page. Since spec

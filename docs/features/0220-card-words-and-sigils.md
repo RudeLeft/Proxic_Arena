@@ -1,7 +1,7 @@
 # 0220 — Sigils that hold what they name, and words for a card with no picture
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40; Phase 12 Decision 95 S1-S4).**
-**Built (on main), not released.**
+**Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** spec 0193 (protection from a colour holds its mana symbol, Decision 65); specs 0178 /
 0187 (the regeneration shield sigil and its note); spec 0185 (the plate's player sigils); the
 findings-closure re-check (`docs/phase-12/register/FINDINGS_CLOSURE.md`: F-CARD-13, -15, -16, -23,

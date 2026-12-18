@@ -228,13 +228,6 @@ html:has(main.pa-frame) {
     overflow-y: auto;
   }
 }
-.pa-column {
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
 .pa-title {
   margin: 0 0 4px;
   font-family: var(--pa-display);
@@ -247,43 +240,6 @@ html:has(main.pa-frame) {
   border-radius: 4px;
   background: var(--pa-panel);
   overflow: hidden;
-}
-.pa-section-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 0 16px;
-  box-sizing: border-box;
-}
-.pa-section-head h2 {
-  margin: 0;
-  font-size: var(--pa-size-xs);
-  font-weight: 400;
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-sub);
-}
-.pa-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  min-height: 52px;
-  padding: 10px 16px;
-  box-sizing: border-box;
-  border-top: 1px solid var(--pa-line-soft);
-}
-.pa-row-key {
-  flex: 1 1 160px;
-  min-width: 0;
-  font-size: var(--pa-size-base);
-  color: var(--pa-muted);
-}
-.pa-row-value {
-  flex: none;
-  font-size: var(--pa-size-base);
-  font-weight: 600;
 }
 /* Explicit, because the Phase 1 stylesheet makes every <form> a flex
  * column and every <button> carry a left margin. */
@@ -725,10 +681,6 @@ html:has(main.pa-frame) {
   background: rgb(224 164 74 / 14%);
   color: var(--pa-brass-hi);
 }
-.pa-tag-green {
-  background: rgb(79 182 127 / 14%);
-  color: var(--pa-ok);
-}
 
 /* --- sign in (§7.63) ------------------------------------------------------ */
 
@@ -830,9 +782,6 @@ html:has(main.pa-frame) {
   min-height: 1.2em;
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
-}
-.pa-join-ok {
-  color: var(--pa-ok);
 }
 
 /* Spec 0041 — every box says whether it's right (fieldChecks.tsx). */

@@ -20,7 +20,10 @@ Generated from them (never edit by hand):
 --check fails on: a group missing, listed twice or unknown, or in the wrong batch; a bad
 status or kind; a machine PASS without a Lab scenario in ci.yml's Lab list or an existing
 e2e spec, or (Lab) without its witness; a seen shot without its path, sha256, seat or line;
-a "replay" shot for a group that asks a question, aims or costs something; "verified"
+a "replay" shot for a group that asks a question, aims or costs something -- by its family,
+the register's screen column, or (spec 0226) its own recipe: a step of the group's own card
+that targets, answers a question or activates an ability (a cost paid by clicking), or a
+special cast (plot); a "replay" recipe for such a group too; "verified"
 without a machine PASS AND a seen shot; any other disposition without its decisionRef (a
 defect without its defectRef); stale generated files.
 
@@ -45,6 +48,7 @@ GROUPS = REGISTER / "behaviour-groups.json"
 OUT_JSON = REGISTER / "group-verification.json"
 OUT_MD = ROOT / "docs" / "phase-12" / "inventory" / "group-verification.md"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
+RECIPES = ROOT / "scripts" / "phase12" / "recipes"
 SHOTS_DIR = "local/notes/phase-12/shots/gate-9-groups/"
 
 BATCHES = {
@@ -93,6 +97,48 @@ def no_choice(group):
     return family(group["code"]) not in FAMILIES_WITH_A_CHOICE and not s.get("questionOrWindow") and not s.get("arrow")
 
 
+# Spec 0226 -- the replay guard's gap (found by Decision 98 S3 A's live reshoot, f616f5ff): CNT, ST, SA,
+# DUR and GRANT groups carry neither a choice family nor a flag in the register's screen column, so a
+# group whose card targets (Battlegrowth), or whose cost is paid by clicking (Fleecemane Lion's
+# monstrosity), passed as "no choice". The recipe says what the game asked: these are read from it.
+CHOICE_STEPS = ("target", "answer", "pick")
+
+
+def recipe_choices(recipe):
+    """What the group's own card asks of its player in this recipe: a target, a question's answer or
+    a pick after casting or playing it; activating one of its abilities (the cost is paid by clicking,
+    BG-125, BG-177, BG-180); or a special cast (castWith: plot). A plain cast or land play is not
+    counted (its mana is the routine payment every group has; Decision 67 as the reshoot read it), nor
+    is what a helper card asks (Shock's target that fills Tarmogoyf's graveyard)."""
+    card = recipe.get("card")
+    found, mine = [], False
+    for step in recipe.get("steps") or []:
+        if "activate" in step:
+            mine = step["activate"] == card
+            if mine:
+                found.append(f"activates {card} (its cost paid by clicking)")
+        elif step.get("custom") == "castWith":
+            mine = step.get("name") == card
+            if mine:
+                found.append(f"casts {card} with {step.get('contains')} (a special cast)")
+        elif "cast" in step or "play" in step:
+            mine = (step.get("cast") or step.get("play")) == card
+        elif "pass" in step:
+            mine = False
+        elif mine:
+            found += [f"{k} {step[k]!r} for {card}" for k in CHOICE_STEPS if k in step]
+    return found
+
+
+def load_recipes(root=ROOT):
+    """Every recipe, by its group's code: [(file name, recipe)]."""
+    out = {}
+    for path in sorted((root / "scripts" / "phase12" / "recipes").glob("groups-*.json")):
+        for r in json.loads(path.read_text(encoding="utf-8")).get("recipes") or []:
+            out.setdefault(r.get("group"), []).append((path.name, r))
+    return out
+
+
 def ci_lab_names(text=None):
     """The scenario names of ci.yml's Mechanics Lab list (the printf ... | lab-shard.py block)."""
     text = CI.read_text(encoding="utf-8") if text is None else text
@@ -123,9 +169,10 @@ def load():
     return groups, batches
 
 
-def problems(groups, batches, ci_names, root=ROOT, shots=False):
+def problems(groups, batches, ci_names, root=ROOT, shots=False, recipes=None):
     """Every fault in the records, as sentences."""
     out = []
+    recipes = load_recipes(root) if recipes is None else recipes
     by_code = {g["code"]: g for g in groups}
     seen = {}
     for n, doc in batches.items():
@@ -169,6 +216,12 @@ def problems(groups, batches, ci_names, root=ROOT, shots=False):
                 if s.get("kind") == "replay" and not no_choice(g):
                     out.append(f"{where}: a replay shot for a group with a question, target, cost or click "
                                f"(Decision 67: those get a live real-click game)")
+                elif s.get("kind") == "replay":
+                    for name, r in recipes.get(code) or []:
+                        asks = recipe_choices(r)
+                        if asks:
+                            out.append(f"{where}: a replay shot, but its recipe ({name}) {'; '.join(asks)} "
+                                       f"(Decision 67: a live real-click game; spec 0226)")
                 if not s.get("shots"):
                     out.append(f"{where}: seen with no shot")
                 for i, shot in enumerate(s.get("shots") or []):
@@ -200,6 +253,12 @@ def problems(groups, batches, ci_names, root=ROOT, shots=False):
     for code in by_code:
         if code not in seen:
             out.append(f"{code} ({by_code[code]['id']}) is in no batch")
+    for code, rs in sorted(recipes.items(), key=lambda kv: str(kv[0])):
+        for name, r in rs:
+            asks = recipe_choices(r)
+            if r.get("screen") == "replay" and (asks or (code in by_code and not no_choice(by_code[code]))):
+                why = "; ".join(asks) or "its group has a question, target, cost or click"
+                out.append(f"recipe {code} ({name}) is a replay, but {why} (Decision 67, spec 0226)")
     return out
 
 
@@ -403,6 +462,39 @@ def self_test():
     bite("shot outside the shots folder",
          lambda b: entry(b, plain["code"])["screen"]["shots"][0].update(path="test-results/x.png"), "not under")
     bite("replay for a target group", lambda b: verified(entry(b, choice["code"]), kind="replay"), "a replay shot")
+
+    # Spec 0226 -- the gap the live reshoot found: a state group (no choice family, no screen flag) whose
+    # own card targets or pays by clicking, seen by replay. Planted as it was before f616f5ff.
+    state = next(g for g in groups if g["code"] == "CNT-P1P1")
+    assert no_choice(state), "CNT-P1P1 is a no-choice group by family and register: the gap needs it"
+    as_was = {"group": "CNT-P1P1", "card": "Battlegrowth", "screen": "replay",
+              "steps": [{"cast": "Battlegrowth"}, {"target": "Grizzly Bears"}, {"pass": "resolved"},
+                        {"shoot": "counter"}]}
+    monstrous = {"group": "CNT-P1P1", "card": "Fleecemane Lion", "screen": "live",
+                 "steps": [{"activate": "Fleecemane Lion", "contains": "{3}"}, {"pass": "resolved"}]}
+    plot = {"group": "CNT-P1P1", "card": "Tumbleweed Rising", "screen": "live",
+            "steps": [{"custom": "castWith", "name": "Tumbleweed Rising", "contains": "Plot"}]}
+    helper = {"group": "CNT-P1P1", "card": "Tarmogoyf", "screen": "replay",
+              "steps": [{"cast": "Tarmogoyf"}, {"pass": "resolved"}, {"cast": "Shock"}, {"target": "opponent"},
+                        {"pass": "resolved"}, {"shoot": "goyf"}]}
+    assert recipe_choices(monstrous) and recipe_choices(plot), "an activation or a plot was not read as a cost"
+    assert not recipe_choices(helper), f"a helper card's target was read as the group's: {recipe_choices(helper)}"
+    real = load_recipes()
+    for name, r, expect in (("replay for a group whose card targets (the reshoot's gap)", as_was, "its recipe"),
+                            ("replay for a group whose card pays by clicking", monstrous, "its cost paid"),
+                            ("replay for a group whose card is plotted", plot, "a special cast")):
+        b = copy.deepcopy(good)
+        verified(entry(b, "CNT-P1P1"), kind="replay")
+        found = problems(groups, b, names, recipes=dict(real, **{"CNT-P1P1": [("groups-4.json", r)]}))
+        bites[name] = any(expect in p for p in found)
+        assert bites[name], f"bite {name!r} not caught: {found[:4]}"
+    found = problems(groups, good, names, recipes=dict(real, **{"CNT-P1P1": [("groups-4.json", as_was)]}))
+    bites["a replay recipe for a group whose card targets"] = any("recipe CNT-P1P1" in p for p in found)
+    assert bites["a replay recipe for a group whose card targets"], found[:4]
+    b = copy.deepcopy(good)
+    verified(entry(b, "CNT-P1P1"), kind="replay")
+    found = problems(groups, b, names, recipes=dict(real, **{"CNT-P1P1": [("groups-4.json", helper)]}))
+    assert not any("CNT-P1P1" in p for p in found), f"a helper's target refused a replay: {found[:4]}"
     bite("disposition with no decisionRef",
          lambda b: entry(b, first).update(disposition="excluded-unreachable"), "no decisionRef")
     bite("defect with no defectRef", lambda b: entry(b, first).update(disposition="defect"), "no defectRef")

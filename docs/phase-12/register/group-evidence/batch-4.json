@@ -207,13 +207,31 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-KEYWORD--counter--seat1.png",
-      "sha256": "1416b2028b6eb3bca7760191cb0430374b16750cf312f83b7ede4f4e0c89b908",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/CNT-KEYWORD--stack--seat1.png",
+      "sha256": "e29617918c23816b2a924d778af17836608a0ac2429f9a454e52304e4517ddd3",
       "seat": 1,
-      "line": "Replay: Boot Nipper 2/1, summoning sick, with the deathtouch-counter skull sigil."
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): Boot Nipper (colour block) on the stack, the plaque 'Next: your Boot Nipper / Pat may respond', 'Pat's move' on the act button; the two Swamps that paid it tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/CNT-KEYWORD--stack--seat2.png",
+      "sha256": "46c153e9c3a15c65be201dacd90641389dc1b482df97f8824668ff0c758d1c53",
+      "seat": 2,
+      "line": "Live, seat 2 (stack B, 2026-12-18, spec 0226): Pat's view of the same moment: the stack card in the other player's red, 'Next: RudeLeft's Boot Nipper / Your turn to respond', RESOLVE on the act button."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/CNT-KEYWORD--question--seat1.png",
+      "sha256": "02bf5bcd08480e34cb248ffdd4df958ffaa22101371bed888be53b2d318d3837",
+      "seat": 1,
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): As it resolves, the window 'Choose a kind of counter' (Boot Nipper) offers 'deathtouch counter' and 'lifelink counter', pointing at the stack card; the plaque 'You are choosing'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/CNT-KEYWORD--result--seat1.png",
+      "sha256": "936708bd874bc28985012eccfa93fd500221fb6a07298471c5add6e0352cc65b",
+      "seat": 1,
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): After: Boot Nipper 2/1 on the battlefield, summoning sick, with the deathtouch-counter skull sigil; the stack empty, still turn 1."
      }
     ]
    },
@@ -221,7 +239,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Boot Nipper (picked: Acrobatic Cheerleader)."
+   "notes": "The recipe plays Boot Nipper (picked: Acrobatic Cheerleader). Spec 0226 (2026-12-18): reshot in a live two-browser game on stack B (match-groups.spec.ts, recipe CNT-KEYWORD made live), because evidence.py's replay guard now reads the recipe and this group's own card asks a question, pays by clicking or is plotted (Decision 67). Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-KEYWORD--counter--seat1.png (sha256 1416b2028b6eb3bca7760191cb0430374b16750cf312f83b7ede4f4e0c89b908)."
   },
   "CNT-STUN-SHIELD": {
    "bg": "BG-123",
@@ -621,13 +639,19 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-PLOTTED--plotted--seat1.png",
-      "sha256": "3ad7f275d378117debeb0845839edd7394f70f0ed159b6e4c0fd77fb6d30967b",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-PLOTTED--plotted--seat1.png",
+      "sha256": "2595a2e990e194177cef7f3147ed099bf544ac58bf54ae03c82fb9e89181cfc3",
       "seat": 1,
-      "line": "Replay: Tumbleweed Rising in RudeLeft's exile with the plotted marks; the real page's 'Your move' window sits mid-board."
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): Tumbleweed Rising plotted by clicking its 'Plot' line, its cost paid: in RudeLeft's exile (Exile 1, the pile's fan card) with the plotted clock mark and the usable-from-here star; shot on turn 4 (the routine passed on while the step waited)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-PLOTTED--plotted--seat2.png",
+      "sha256": "185177caabee1d7e32593ee97b67193ba48343ac1ae7922a630fc62a31a9763d",
+      "seat": 2,
+      "line": "Live, seat 2 (stack B, 2026-12-18, spec 0226): Pat's view of RudeLeft's exile: the same card, face up, with the plotted clock mark and the star; Exile 1 on RudeLeft's plate."
      }
     ]
    },
@@ -635,7 +659,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Spec 0226 (2026-12-18): reshot in a live two-browser game on stack B (match-groups.spec.ts, recipe ST-ATTR-PLOTTED made live), because evidence.py's replay guard now reads the recipe and this group's own card asks a question, pays by clicking or is plotted (Decision 67). Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/ST-ATTR-PLOTTED--plotted--seat1.png (sha256 3ad7f275d378117debeb0845839edd7394f70f0ed159b6e4c0fd77fb6d30967b)."
   },
   "ST-ATTR-SADDLED": {
    "bg": "BG-176",
@@ -665,13 +689,31 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-SADDLED--saddled--seat1.png",
-      "sha256": "cf6e05a49e167e00a9b474329a39926c876203e4afb92360d144e40701cd33a2",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-SADDLED--question--seat1.png",
+      "sha256": "c4d23bcc8b76b1c32d6037a8b7ce8d17c1676ae9d5fc91939fdd1e7e53569b88",
       "seat": 1,
-      "line": "Replay: Gilded Ghoda 2/2 with the saddled sigil, the tapped Grizzly Bears that saddled it beside."
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): Gilded Ghoda's saddle activated by clicking: the window 'Choose what to tap' (Tap creatures with total power 1 or more, 0 so far; part of paying), Grizzly Bears glowing as the choosable creature; CANCEL GILDED GHODA on the act button."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-SADDLED--stack--seat1.png",
+      "sha256": "599e2ff72f85c1469f4cf6a345b5a71a0672803a0f8264b52a3108aabca43181",
+      "seat": 1,
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): After tapping the Bears (tap mark on its corner): the ability on the stack with its words ('Saddle 1 ...'), the plaque 'Next: your ability / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-SADDLED--stack--seat2.png",
+      "sha256": "aae79d10b8da1715f7963f413ef35a6f376cbdfa6e092ccd68e0ecb803e0f9d8",
+      "seat": 2,
+      "line": "Live, seat 2 (stack B, 2026-12-18, spec 0226): Pat's view: the ability in the other player's red, 'Next: RudeLeft's ability / Your turn to respond', RESOLVE on the act button."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-0226/ST-ATTR-SADDLED--result--seat1.png",
+      "sha256": "0fdb7eeaf66cef2a8b7723a3dcbaec488a84b08769f52379a294e582c01f84dd",
+      "seat": 1,
+      "line": "Live, seat 1 (stack B, 2026-12-18, spec 0226): After: Gilded Ghoda with the saddled sigil in its left column, Grizzly Bears tapped, the stack empty, still turn 1."
      }
     ]
    },
@@ -679,7 +721,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Gilded Ghoda (picked: Venomsac Lagac)."
+   "notes": "The recipe plays Gilded Ghoda (picked: Venomsac Lagac). Spec 0226 (2026-12-18): reshot in a live two-browser game on stack B (match-groups.spec.ts, recipe ST-ATTR-SADDLED made live), because evidence.py's replay guard now reads the recipe and this group's own card asks a question, pays by clicking or is plotted (Decision 67). Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/ST-ATTR-SADDLED--saddled--seat1.png (sha256 cf6e05a49e167e00a9b474329a39926c876203e4afb92360d144e40701cd33a2)."
   },
   "ST-ATTR-HARNESSED": {
    "bg": "BG-177",

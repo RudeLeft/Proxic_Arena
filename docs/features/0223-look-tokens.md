@@ -1,7 +1,7 @@
 # 0223 — The look tidied with nothing visible changing: one list of shadows, times and easing curves, each line icon written once
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40 section 8, "B: tidy, nothing
-visible"; Phase 12 Decision 95, S8 B).** **Built (on main), not released.**
+visible"; Phase 12 Decision 95, S8 B).** **Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** the findings-closure re-check (`local/notes/phase-12/gate-9/findings-round-research.md`)
 and Canvas 40 section 8 (`local/notes/phase-12/canvases/canvas-40-findings/c40-s8.png`); the Gate 2
 look findings L-11, L-14, L-15 and L-16 (`docs/phase-12/inventory/look.json`); Standard 2 (spec

@@ -9,6 +9,7 @@
 // and 7).
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "../lookTokens";
 import { fileURLToPath } from "node:url";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -19,8 +20,8 @@ import { COLOUR } from "../colours";
 import { SIGN_COLOUR } from "../PaySign";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-const GAME = read("../game.css");
-const BOARD = read("../battlefield.css");
+const GAME = withLookTokens(read("../game.css"));
+const BOARD = withLookTokens(read("../battlefield.css"));
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n");
 
 /** The declarations of the rule whose selector list is exactly [selector] (first match). */

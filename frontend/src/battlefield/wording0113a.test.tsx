@@ -10,15 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { MatchOutcome, MatchView } from "../lobby";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { awayEndText } from "../match";
-import {
-  NameSearch,
-  cancelWords,
-  headingFor,
-  hintFor,
-  resultText,
-  targetWords,
-  winWords,
-} from "../matchText";
+import { cancelWords, headingFor, hintFor, resultText, targetWords, winWords } from "../matchText";
 import { AwayWindow } from "./AwayWindow";
 import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
 import {
@@ -265,28 +257,6 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
     expect(winWords("Bob", "has won because all opponents have lost")).toBe(
       "Bob won because all opponents have lost",
     );
-  });
-  it("W1-032, W1-299: the name search", () => {
-    const d = decision({
-      kind: "chooseCardName",
-      optionCount: 30000,
-      results: { query: "zz", total: 0, options: [] },
-    });
-    const c = render(
-      <NameSearch decision={d} disabled={false} onSearch={vi.fn()} onChoose={vi.fn()} />,
-    ).container;
-    fireEvent.change(c.querySelector("input")!, { target: { value: "zz" } });
-    expect(c.textContent).toContain("No card has that name.");
-    const d2 = decision({
-      kind: "chooseCardName",
-      optionCount: 30000,
-      results: { query: "aa", total: 1, options: [option("name:1")] },
-    });
-    const c2 = render(
-      <NameSearch decision={d2} disabled={false} onSearch={vi.fn()} onChoose={vi.fn()} />,
-    ).container;
-    fireEvent.change(c2.querySelector("input")!, { target: { value: "aa" } });
-    expect(text(c2, ".actions-list button")).toBe("This name");
   });
 });
 

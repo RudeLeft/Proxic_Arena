@@ -1,7 +1,7 @@
 # 0222 — Seven behind-the-scenes fixes: focus in windows, the pointed attacker, marks that end, the old question bar, the mana list, one copy of each helper, the dev board's caption
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40 section 9, "A: fix all
-seven"; Phase 12 Decision 95, S9 A).** **Built (on main), not released.**
+seven"; Phase 12 Decision 95, S9 A).** **Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** the findings-closure re-check (`local/notes/phase-12/gate-9/findings-round-research.md`)
 and Canvas 40 section 9 (`local/notes/phase-12/canvases/canvas-40-findings/`); the Gate 2
 inventory findings F-LAY-12, F-LAY-13, F-LAY-14 (`docs/phase-12/inventory/layers-and-input.json`),

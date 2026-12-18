@@ -1666,34 +1666,12 @@ export function createRoom(fetchFn: typeof fetch = fetch, name?: string): Promis
 }
 
 /**
- * Spec 0047 — the game a room is playing, to watch: null when it cannot
- * be watched (not running yet, it ended, or it is your own game) -- or
- * when the server could not be reached (spec 0067: [watchRoomAnswer] tells
- * the two apart).
- */
-export async function watchRoom(
-  roomId: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<MatchView | null> {
-  try {
-    const response = await apiFetch(
-      `/api/matches/watch/${encodeURIComponent(roomId)}`,
-      {},
-      fetchFn,
-    );
-    if (!response.ok) return null;
-    const body = (await response.json()) as Record<string, unknown>;
-    return asMatch(body["match"]);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Spec 0067 — the same question, with "the server did not answer" kept
- * apart from "no": a spectator's page rides out a network hiccup instead of
- * ending the game for them. `match` when there is a game to spectate;
- * `none` when the server says there is none; `unknown` on no answer.
+ * Spec 0047 — the game a room is playing, to watch; spec 0067 — with "the
+ * server did not answer" kept apart from "no", so a spectator's page rides
+ * out a network hiccup instead of ending the game for them (the plain
+ * yes-or-no form had no caller left and went in spec 0226). `match` when
+ * there is a game to spectate; `none` when the server says there is none;
+ * `unknown` on no answer.
  */
 export async function watchRoomAnswer(
   roomId: string,

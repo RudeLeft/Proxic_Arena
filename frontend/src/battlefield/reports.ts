@@ -69,8 +69,6 @@ export function layoutOf(
   return { full, rows: all.filter((r) => r !== full) };
 }
 
-/** A window of gathered reports is at least this wide at 1080 (the canvas's 600). */
-export const GATHERED_W = 600;
 /**
  * Spec 0172 (Phase 12 Standard 3, Decision 30) -- at most this many older
  * reports, folded under the newest: three in the column at most; older
@@ -84,8 +82,6 @@ export const ROWS = 2;
  * reading size; was spec 0172's 340 (canvas 9 v3, Q1).
  */
 export const COLUMN_W = 440;
-/** A row's height at 1920 x 1080, in the canvas's pixels (58 at its 1.2 rail scale). */
-export const ROW_H = 48;
 /** A report folding into its row, and the newest coming in (the canvas's 0.3 s). */
 export const FOLD_MS = 300; // not paced: a wait (spec 0106)
 

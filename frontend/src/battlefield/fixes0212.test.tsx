@@ -21,6 +21,7 @@
 //           style sheets' viewport units are divided by it.
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -270,7 +271,9 @@ describe("F-0212-B · the target pointer inside its target", () => {
   });
 
   it("the style sheet draws pointerBoxes' numbers", () => {
-    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
+    const css = withLookTokens(
+      readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8"),
+    );
     const arrow = /\.bf-tpointer-inside \.bf-tpointer-arrow \{([^}]*)\}/.exec(css)![1]!;
     expect(arrow).toContain("left: calc(var(--card-h) * 0.31);");
     expect(arrow).toContain("top: calc(var(--card-h) * var(--tp-top, 0.186));");

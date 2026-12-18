@@ -5,6 +5,7 @@
 // (F-0191-B), the sentences in the 16 px reading text (F-0191-C), the cards
 // centred (F-0191-D; measured in a real browser by e2e/report-window.spec.ts).
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { resolve } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -63,7 +64,7 @@ function column(width: number, height: number, onClose = () => {}) {
   ).container;
 }
 
-const css = readFileSync(resolve(__dirname, "game.css"), "utf8");
+const css = withLookTokens(readFileSync(resolve(__dirname, "game.css"), "utf8"));
 /** Every rule for exactly this selector (starting its own line), joined. */
 const rule = (sel: string) => {
   const found = css.split(/\n(?=\S)/).filter((block) => block.startsWith(`${sel} {`));

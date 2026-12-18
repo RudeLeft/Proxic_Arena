@@ -21,6 +21,7 @@
 //           symbol is drawn outside the emboss, at its own colour.
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -39,8 +40,14 @@ import {
   TILE,
 } from "./SigilTile";
 
-const css = readFileSync(join(__dirname, "battlefield.css"), "utf8").replace(/\r\n/g, "\n");
-const gameCss = readFileSync(join(__dirname, "game.css"), "utf8").replace(/\r\n/g, "\n");
+const css = withLookTokens(readFileSync(join(__dirname, "battlefield.css"), "utf8")).replace(
+  /\r\n/g,
+  "\n",
+);
+const gameCss = withLookTokens(readFileSync(join(__dirname, "game.css"), "utf8")).replace(
+  /\r\n/g,
+  "\n",
+);
 const IDS = Object.keys(SIGILS) as SigilId[];
 
 /** The token a rim class sets: `.bf-rim-ice { --rim: var(--c-ice); }` -> "ice". */

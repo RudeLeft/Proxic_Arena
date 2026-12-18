@@ -1,84 +1,11 @@
 // What the game screen says about a match, kept from Phase 6's text panel
 // (PHASE_06 §6.17) when the battlefield replaced it (§7.60): the question
-// headings and hints, the card-name search, the result line, and where
+// headings and hints, the result line, and where
 // the game connection lives. The panel itself was removed 2026-10-22.
 
-import { useEffect, useState } from "react";
 import type { Decision, DecisionAbout } from "./match";
 import type { MatchView } from "./lobby";
 import { article, capital, numberWord, orList } from "./words";
-
-/**
- * P6-AG — naming a card: search, then pick.
- *
- * Forge allows tens of thousands of names, so they are never sent.
- * The player types; the server returns what matched, from FORGE's
- * list, best match first; the player picks one of those. The page
- * never invents a name and never accepts typed text as the answer:
- * the answer is always one of the results it was sent.
- *
- * Results are shown only for the text currently in the box. A
- * reply for an older keystroke arriving late would otherwise
- * replace the list under the player's cursor.
- */
-export function NameSearch({
-  decision,
-  disabled,
-  onSearch,
-  onChoose,
-}: {
-  decision: Decision;
-  disabled: boolean;
-  onSearch: (query: string) => void;
-  onChoose: (actionId: string) => void;
-}) {
-  const [query, setQuery] = useState("");
-  // The server trims and caps what it searches for; compare like with like.
-  const asked = query.trim().slice(0, 64);
-
-  useEffect(() => {
-    if (!asked) return;
-    // Wait for a pause in typing rather than searching every key.
-    const timer = window.setTimeout(() => onSearch(asked), 200);
-    return () => window.clearTimeout(timer);
-  }, [asked, onSearch]);
-
-  const results = decision.results?.query === asked ? decision.results : null;
-
-  return (
-    <div className="name-search">
-      <label>
-        Card name
-        <input
-          type="search"
-          value={query}
-          autoFocus
-          autoComplete="off"
-          placeholder="Start typing a card's name"
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      {asked && !results && <p className="hint">Searching…</p>}
-      {results && results.total === 0 && <p className="hint">No card has that name.</p>}
-      {results && results.options.length > 0 && (
-        <ul className="actions-list" aria-label="Matching names">
-          {results.options.map((option) => (
-            <li key={option.actionId}>
-              <button type="button" disabled={disabled} onClick={() => onChoose(option.actionId)}>
-                {option.label ?? "This name"}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="hint">
-        {results && results.total > results.options.length
-          ? `Showing ${results.options.length} of ${results.total.toLocaleString()} matches. Type more to narrow it down.`
-          : `Any of ${decision.optionCount.toLocaleString()} card names can go here. Type to search them.`}
-      </p>
-    </div>
-  );
-}
 
 /**
  * Spec 0056 — a game the server stopped under (an update, a restart): told
@@ -743,26 +670,6 @@ export function readNoun(after: string, one: boolean): string | null {
   const phrase = run.includes(",") && !OR_LIST.test(run) ? run.slice(0, run.indexOf(",")) : run;
   if (phrase.split(/[\s,]+/).every((w) => /^non-/i.test(w) || /^or$/i.test(w))) return null;
   return phrase;
-}
-
-/**
- * The "target" `plainTargets` makes "a": only "target" used before a thing.
- * "a target of target spell" keeps its noun, "Change a target of a spell or
- * ability" (Spellskite; it read "Change a an of a spell or ability", found at
- * the owner's walk-through 2026-11-21).
- */
-const TARGET_WORD =
-  /(?<!\b(?:a|an|the|new|another|each|its|their|one|that|this|same) )\btarget (?!(?:of|to|for|with|and|or)\b)/gi;
-
-/** "target creature" -> "a creature", "two target creatures" -> "two creatures". */
-export function plainTargets(text: string): string {
-  return text
-    .replace(/\b(one|two|three|four|five|X|\d+|up to \w+) target /gi, "$1 ")
-    .replace(TARGET_WORD, (m, at: number, all: string) => {
-      const vowel = /^[aeiou]/i.test(all.slice(at + m.length));
-      const word = vowel ? "an " : "a ";
-      return m[0] === "T" ? word[0]!.toUpperCase() + word.slice(1) : word;
-    });
 }
 
 /** Spec 0113 (W1-023) -- a target count as words: "2" "two", "up to 2" "up to two". */

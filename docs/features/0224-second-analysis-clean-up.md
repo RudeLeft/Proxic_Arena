@@ -3,7 +3,7 @@
 **Status:** **Under Phase 12 Decision 95 S8** (owner, by prompt, 2026-12-17: "B: tidy, nothing
 visible", then a second analysis to make sure nothing was missed). This spec does the analysis's
 items that need no owner choice; the ones that do are listed under "Not done". **Built (on main),
-not released.**
+not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** the second analysis, `local/notes/phase-12/second-analysis/REPORT.md` (on the owner's
 PC, git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` (Decisions 66-95); AGENTS UI-011 (the word
 list), EVID-006, PHASE-002.

@@ -15,6 +15,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
+import { cardOf } from "./windowParts";
 import { capitalNumber, numberWord } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
@@ -59,11 +60,6 @@ export function isCoinCall(decision: Decision): boolean {
   const kind = decision.arrange?.binary;
   return decision.kind === "chooseBinary" && (kind == null || kind === "HeadsOrTails");
 }
-
-const cardOf = (board: Snapshot, id: string): SnapshotCard | null =>
-  [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].find(
-    (c) => c.id === id,
-  ) ?? null;
 
 /** "4", "4 and 5", "1, 4 and 6". */
 export function rollWords(rolls: readonly number[]): string {

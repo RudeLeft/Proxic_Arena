@@ -18,6 +18,7 @@
 //           whether that plate has Curse tabs.
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -297,7 +298,7 @@ describe("F-0215-V · the companion's column is kept clear", () => {
 });
 
 describe("F-0215-W · game.css draws the block companion.ts measures", () => {
-  const css = readFileSync(join(__dirname, "game.css"), "utf8");
+  const css = withLookTokens(readFileSync(join(__dirname, "game.css"), "utf8"));
   const rule = (selector: string) => {
     const at = css.indexOf(`\n${selector} {`);
     expect(at, selector).toBeGreaterThan(-1);

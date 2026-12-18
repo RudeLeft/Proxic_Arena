@@ -7,6 +7,7 @@
 // `e2e/match-stack-read.spec.ts` (F-0181b-C).
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,7 +105,7 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
     />
   );
 }
-const css = () => readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+const css = () => withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
 // Every rule for exactly this selector (on its own line), joined.
 const rule = (sel: string) => {
   const found = css()

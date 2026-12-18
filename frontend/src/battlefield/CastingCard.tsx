@@ -127,9 +127,6 @@ export interface Leave {
 // so the board can tell what it covers, spec 0091).
 export { castingStackBox };
 
-/** Spec 0068 -- how solid the card is while what it covers is pointed at (canvas: 1 - 0.86). */
-export const SEE_THROUGH = 0.14;
-
 /**
  * Something to click for the question being asked (Board marks it, a stack
  * card the question lets you choose included). Spec 0174 (Gate 7a E0 0.5,

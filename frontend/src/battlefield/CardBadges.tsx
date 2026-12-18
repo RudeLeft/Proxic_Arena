@@ -259,22 +259,6 @@ export const REGEN_SHIELD = (
     <path d="M8 12 L11 15 L16 9" fill="none" stroke={COLOUR.green90} strokeWidth="2" />
   </svg>
 );
-export const HEXAGON = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path
-      d="M12 2.5 L20.5 7.25 V16.75 L12 21.5 L3.5 16.75 V7.25 Z"
-      fill={tint(COLOUR.gold81, 0.2)}
-      stroke={COLOUR.gold}
-      strokeWidth="1.8"
-    />
-    <path
-      d="M12 7 L16.3 9.5 V14.5 L12 17 L7.7 14.5 V9.5 Z"
-      fill="none"
-      stroke={COLOUR.gold96}
-      strokeWidth="1.2"
-    />
-  </svg>
-);
 
 type Counter = { name: string; count: number };
 

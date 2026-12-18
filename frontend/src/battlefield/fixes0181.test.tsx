@@ -8,6 +8,7 @@
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
 
 import { readFileSync } from "node:fs";
+import { withLookTokens } from "./lookTokens";
 import { resolve } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -105,7 +106,7 @@ const slotOf = (c: Element, id: string) =>
 
 describe("F-0181-A · theirs red", () => {
   it("the other player's items wear a red edge (their aim's colour), yours gold", () => {
-    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const css = withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
     expect(css).toMatch(/\.bf-stack-theirs \{\s*outline: 2px solid var\(--c-theirs\);/);
     expect(css).toMatch(/\.bf-stack-mine \{\s*outline: 2px solid var\(--c-gold-edge\);/);
     const c = render(board(pile)).container;
@@ -132,7 +133,7 @@ describe("F-0181-B · each strip says whose it is and what it aims at", () => {
     expect(aim.querySelector(".bf-said-theirs")!.textContent).toBe("Bree's");
     expect(aim.querySelector(".bf-said-mine")!.textContent).toBe("your Shock");
     // Inside the strip each card shows (the top 20%), never beside it.
-    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const css = withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
     const rule = /\.bf-stack-aim \{([^}]*)\}/.exec(css)![1]!;
     const top = Number(/top: ([0-9.]+)%/.exec(rule)![1]);
     const height = Number(/height: ([0-9.]+)%/.exec(rule)![1]);
@@ -218,7 +219,7 @@ describe("F-0181-D · the plaque under the stack", () => {
     expect(move.querySelector(".bf-stack-move-ring")).not.toBeNull();
     // Owner 2026-12-11: ONE countdown -- no ring round the front card any more.
     expect(c.querySelectorAll('[style*="--clock-ms"]')).toHaveLength(1);
-    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const css = withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
     expect(css).toMatch(/\.bf-stack-move-ring circle \{[^}]*stroke: var\(--c-white\);/);
   });
 
@@ -242,7 +243,7 @@ describe("F-0181-D · the plaque under the stack", () => {
   });
 
   it("the plaque wears the window's frame, and no word pill's gold", () => {
-    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const css = withLookTokens(readFileSync(resolve(__dirname, "battlefield.css"), "utf8"));
     const next = /\.bf-stack-next,\s*\.bf-stack-move \{([^}]*)\}/.exec(css)![1]!;
     expect(next).toContain("background: var(--c-window);");
     expect(next).toContain("border-inline: 2px solid var(--c-window-edge);");

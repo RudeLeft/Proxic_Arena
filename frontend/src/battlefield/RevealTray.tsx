@@ -57,15 +57,6 @@ export function wentWords(to: string | null | undefined): string | null {
  */
 export const REPORT_HAND_GAP = 10;
 
-/**
- * Spec 0071, item 1 -- the report's distance from the board's bottom: its
- * bottom edge above the top of your resting hand (layout's handTop, the
- * highest point of the fan), at every board size.
- */
-export function reportBottom(geometry: Geometry): number {
-  return geometry.height - geometry.handTop + REPORT_HAND_GAP;
-}
-
 const COLOUR_WORDS = {
   white: ["W", "White"],
   blue: ["U", "Blue"],

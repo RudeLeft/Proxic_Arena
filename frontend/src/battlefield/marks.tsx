@@ -22,7 +22,6 @@
 // card and drop into their place as they arrive, and shrink away as they end
 // (the Board compares them by `key` from one board to the next).
 
-import type { ReactNode } from "react";
 import {
   isSummaryKeyword,
   sectorLetter,
@@ -554,9 +553,4 @@ export function MarkIcon({
   return (
     <SigilPicture id={mark.sigil} colours={mark.colours} letter={mark.letter} holds={mark.holds} />
   );
-}
-
-/** The pointing note's body: the sigil big, its title and its line. */
-export function noteParts(mark: CardMark): { title: string; line: string; picture: ReactNode } {
-  return { title: mark.words, line: mark.meaning, picture: <MarkIcon mark={mark} /> };
 }

@@ -209,9 +209,6 @@ export interface AdminOverview {
 export const fetchOverview = (since = dayStart(), fetchFn: typeof fetch = primedFetch) =>
   read(adminOverviewAddress(since), (b) => b as unknown as AdminOverview, fetchFn);
 
-export const fetchServerState = (fetchFn: typeof fetch = primedFetch) =>
-  read("/api/admin/server", (b) => b as unknown as ServerState, fetchFn);
-
 export const fetchAdminMatches = (fetchFn: typeof fetch = primedFetch) =>
   read(
     "/api/admin/matches",

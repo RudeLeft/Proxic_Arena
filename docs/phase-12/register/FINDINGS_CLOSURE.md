@@ -26,12 +26,14 @@ reading today's code (named by file and symbol).
 F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95). Spec 0221: ten F-WIN findings fixed (below).
 Spec 0223 (Decision 95 S8 B, built, not yet released): L-16 fixed, L-11 and L-14 kept, L-15's shadows
 fixed (its paddings still open). Spec 0224 (the second analysis, Decision 95 S8): F-SCR-11 fixed
-(spec 0183 fix b) and F-SCR-09 clean, as Decision 95 records; nothing is Open now.
+(spec 0183 fix b) and F-SCR-09 clean, as Decision 95 records; nothing is Open now. Spec 0226
+(Decision 98 S2 A, built, not yet released): L-15's paddings fixed, so L-15 is Fixed and nothing is
+Partly fixed. *(2026-12-18, a documentation check: specs 0220-0224 were released in 1.108.0.)*
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
 |---|---|---|---|---|---|---|
-| Fixed | 21 | 13 | 14 | 9 | 24 | **81** |
-| Partly fixed | 0 | 0 | 1 | 0 | 0 | **1** |
+| Fixed | 21 | 13 | 15 | 9 | 24 | **82** |
+| Partly fixed | 0 | 0 | 0 | 0 | 0 | **0** |
 | Kept | 3 | 2 | 2 | 1 | 2 | **10** |
 | Deferred | 0 | 0 | 0 | 0 | 0 | **0** |
 | Open | 0 | 0 | 0 | 0 | 0 | **0** |
@@ -112,7 +114,7 @@ and 10 open.
 | L-12 | Board text outside the type rules (11 px, "Inter") | **Fixed** by spec 0171 (`typeScale.test.ts` reads `battlefield.css` and `font:` shorthands; "Inter" removed) |
 | L-13 | Pills: one shape, many corner recipes | **Fixed** by spec 0171 (corners from a short list, 14 px and up became pills; colours from the list) |
 | L-14 | Mana colours drawn three ways | **Kept** by Decision 95 S8 B (Canvas 40 section 8; was Open): the printed symbols, the flying mana balls and the casting card's sparks each keep their own look, as spec 0171 named them in the colour list |
-| L-15 | Shadows, corners and paddings were one-offs | **Partly fixed** by spec 0171 (corners from the list; one window shadow) and spec 0223 (Decision 95 S8 B: every shadow in the battlefield sheets named once in `look-tokens.css`, 231 uses of 188 values: 193 uses now read 155 names, and 38 uses of 33 values that read the card's own size or colour stay in their rules; `ci/check-look-tokens.mjs`; nothing on screen changed, so values that differ, however close, stay separate). **Open:** the paddings (96 values) were not in spec 0223; for the second analysis Decision 95 S8 asks for |
+| L-15 | Shadows, corners and paddings were one-offs | **Fixed** by spec 0226 (Decision 98 S2 A, built, not yet released: every spacing, corner radius, opacity, font weight, line height and border width in the battlefield sheets named by its value in `look-tokens.css`, 88 names in 1066 uses, pixel-identical; the gate extended). Before it, **partly fixed** by spec 0171 (corners from the list; one window shadow) and spec 0223 (Decision 95 S8 B: every shadow in the battlefield sheets named once in `look-tokens.css`, 231 uses of 188 values: 193 uses now read 155 names, and 38 uses of 33 values that read the card's own size or colour stay in their rules; `ci/check-look-tokens.mjs`; nothing on screen changed, so values that differ, however close, stay separate). The paddings (96 values) were not in spec 0223; the second analysis put them to the owner (Decision 98 S2 A) |
 | L-16 | Motion timings close but not shared | **Fixed** by spec 0223 (Decision 95 S8 B; was Open): every time and easing curve in the battlefield sheets is a name from `look-tokens.css` (150 uses of 49 values and 27 uses of 15 curves, one name per value; `0.15s` and `150ms` one name), held by `ci/check-look-tokens.mjs`; each computed duration and easing the same before and after. Close values (120, 140, 150 ms) stay separate names: merging them would change the motion |
 | L-17 | Disabled looked five ways | **Fixed** by spec 0171 (one "unavailable" look without opacity; F-0171-D) |
 
@@ -175,12 +177,11 @@ and 10 open.
 - **Deferred without the owner: none.** The "later words spec" named inside spec 0172 (engine-text
   mapping, the play log in active voice, the attack refusal's words, missed moves into the play log)
   was built as spec 0221 (Decision 95 S7 A: now, inside Phase 12).
-- **Open (0, plus the open part of the 1 partly fixed):** the last two were closed by Decision 95's
+- **Open (0):** the last two were closed by Decision 95's
   research (F-SCR-11 fixed by spec 0183 fix b, F-SCR-09 does not reproduce; spec 0224); the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, built on
   main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
   F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
   mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and
   built or kept by spec 0220 (built on main, not released). Mana colours, shadows,
   timings and icons (L-11, L-14, L-15, L-16) were answered by Decision 95 S8 B and built by spec
-  0223 (built on main, not released); L-15's paddings stay open: the second analysis (finding 5) puts
-  them to the owner, so L-15 stays Partly fixed until the owner decides.
+  0223; L-15's paddings by Decision 98 S2 A and spec 0226 (built on main, not released).

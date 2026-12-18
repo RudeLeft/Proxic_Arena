@@ -16,15 +16,6 @@
 .pa-notice-ok {
   border-left: 3px solid var(--pa-ok);
 }
-/* The game screen's gold button (spec 0132: the pages use .pa-btn-main). */
-.pa-button-brass {
-  border-color: var(--pa-brass);
-  background: var(--pa-brass);
-  color: #17110a;
-}
-.pa-button-brass:hover:not(:disabled) {
-  background: #eab765;
-}
 .pa-btn-row {
   display: flex;
   flex-wrap: wrap;

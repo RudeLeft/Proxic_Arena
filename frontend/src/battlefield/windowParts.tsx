@@ -16,13 +16,27 @@ import { RulesWords } from "./RulesWords";
  */
 export const NO_LABEL = "This choice";
 
-/** A card a window can show, by id: on the battlefield, in a hand, a graveyard or exile. */
-export function cardOf(board: Snapshot, id: string | null): SnapshotCard | null {
-  if (!id || !id.startsWith("card:")) return null;
+/**
+ * A card the screen can show, by id: on the battlefield, in your hand, in another
+ * player's hand where the game shows it to you (Telepathy, Mindslaver), in a
+ * graveyard or exile, a companion beside a plate or your own sideboard (spec 0215).
+ * Spec 0226 -- the one lookup: the windows' copy and the dice windows' copy searched
+ * fewer piles than the game screen's, so a window could name a card the screen showed
+ * as "a card". A board built by hand (a test's, the catalog's) may leave out the other
+ * hands, as the windows' copy never read them.
+ */
+export function cardOf(board: Snapshot, id: string | null | undefined): SnapshotCard | null {
+  if (!id) return null;
   return (
-    [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].find(
-      (c) => c.id === id,
-    ) ?? null
+    [
+      ...board.battlefield,
+      ...board.hand,
+      ...((board.otherHands as SnapshotCard[] | undefined) ?? []),
+      ...board.graveyard,
+      ...board.exile,
+      ...(board.companions ?? []),
+      ...(board.sideboard ?? []),
+    ].find((c) => c.id === id) ?? null
   );
 }
 

@@ -10,8 +10,8 @@
   "machinePass": 374,
   "machineFail": 1,
   "seen": 374,
-  "seenLive": 353,
-  "seenReplay": 21
+  "seenLive": 356,
+  "seenReplay": 18
  },
  "byBatch": {
   "1": {
@@ -2397,8 +2397,8 @@
    "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
-   "kind": "replay",
-   "shots": 1,
+   "kind": "live",
+   "shots": 4,
    "representative": "Boot Nipper",
    "disposition": "verified",
    "proposedDisposition": null,
@@ -3351,8 +3351,8 @@
    "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
-   "kind": "replay",
-   "shots": 1,
+   "kind": "live",
+   "shots": 2,
    "representative": "Tumbleweed Rising",
    "disposition": "verified",
    "proposedDisposition": null,
@@ -3369,8 +3369,8 @@
    "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
-   "kind": "replay",
-   "shots": 1,
+   "kind": "live",
+   "shots": 4,
    "representative": "Gilded Ghoda",
    "disposition": "verified",
    "proposedDisposition": null,

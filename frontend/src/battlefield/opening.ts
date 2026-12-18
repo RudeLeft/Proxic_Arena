@@ -26,9 +26,8 @@ export const DEAL_MS = paced(500);
  * canvas's Village Rites: 0.40 s, then 0.55 s).
  */
 export const DRAW_BEAT_MS = paced(150);
-/** A card leaves the tile this small (of the window's card; of a fan's back: 0.42). */
+/** A card leaves the tile this small (of the window's card). */
 export const DEAL_FROM = 0.3;
-export const DEAL_FROM_FAN = 0.42;
 /** The "−7" rises off the tile 0.3 s after the deal begins. */
 export const DEAL_NUMBER_AT = paced(300);
 /** A mulligan: each turns face down (0.2 s, 40 ms apart), then glides back (0.45 s, 60 ms apart, from 0.2 s). */

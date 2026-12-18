@@ -496,7 +496,7 @@ export function sigilBody(
         x="12"
         y="17.5"
         textAnchor="middle"
-        style={{ fontFamily: "var(--pa-card)", fontWeight: 700, fontSize: 16 }}
+        style={{ fontFamily: "var(--pa-card)", fontWeight: "var(--weight-700)", fontSize: 16 }}
       >
         {letter}
       </text>

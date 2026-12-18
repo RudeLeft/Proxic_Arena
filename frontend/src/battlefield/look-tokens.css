@@ -1,5 +1,7 @@
 /* Spec 0223 (Phase 12 Decision 95, S8 B; AGENTS UI-015) -- the game screen's look tokens:
-   every shadow, time and easing curve the battlefield's style sheets use, named once.
+   every shadow, time and easing curve the battlefield's style sheets use, named once;
+   and since spec 0226 (Decisions 98 S2 A and 99) every spacing, corner radius, opacity,
+   font weight, line height and border width, named by its value (--space-8 is 8px).
    Nothing on screen changed when they moved here: a value used in several places is one
    name; values that differ, however close, stay separate names (merging them would change
    a look, and that needs a canvas). A new value is added here, never written in a sheet;
@@ -296,4 +298,105 @@
   --drop-strike-theirs-path: drop-shadow(0 0 4px var(--c-theirs));
   --drop-tethers-path: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
   --drop-vortex-pip-img: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
+
+  /* Spec 0226 -- Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */
+  --space-n25: -25px;
+  --space-n14: -14px;
+  --space-n12-5: -12.5px;
+  --space-n12: -12px;
+  --space-n7: -7px;
+  --space-n6: -6px;
+  --space-n5: -5px;
+  --space-n4: -4px;
+  --space-n3: -3px;
+  --space-n2: -2px;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-11: 11px;
+  --space-12: 12px;
+  --space-13: 13px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-26: 26px;
+  --space-28: 28px;
+
+  /* Spec 0226 -- Corner radii (px), and --radius-round (50%). */
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-999: 999px;
+  --radius-round: 50%;
+
+  /* Spec 0226 -- Opacity levels: --o-<N> is N% (0 and 1 are written as they are). */
+  --o-6: 0.06;
+  --o-14: 0.14;
+  --o-18: 0.18;
+  --o-20: 0.2;
+  --o-21: 0.21;
+  --o-22: 0.22;
+  --o-25: 0.25;
+  --o-26: 0.26;
+  --o-28: 0.28;
+  --o-30: 0.3;
+  --o-34: 0.34;
+  --o-35: 0.35;
+  --o-40: 0.4;
+  --o-42: 0.42;
+  --o-45: 0.45;
+  --o-50: 0.5;
+  --o-55: 0.55;
+  --o-60: 0.6;
+  --o-62: 0.62;
+  --o-70: 0.7;
+  --o-75: 0.75;
+  --o-80: 0.8;
+  --o-85: 0.85;
+  --o-90: 0.9;
+  --o-95: 0.95;
+
+  /* Spec 0226 -- Font weights (font-weight, and the weight in a font shorthand). */
+  --weight-400: 400;
+  --weight-500: 500;
+  --weight-600: 600;
+  --weight-700: 700;
+  --weight-800: 800;
+
+  /* Spec 0226 -- Line heights (line-height, and the one after the / in a font
+     shorthand): a plain number, or px / em when the unit is written. */
+  --lh-1: 1;
+  --lh-1-1: 1.1;
+  --lh-1-15: 1.15;
+  --lh-1-2: 1.2;
+  --lh-1-25: 1.25;
+  --lh-1-3: 1.3;
+  --lh-1-35: 1.35;
+  --lh-1-4: 1.4;
+  --lh-1-45: 1.45;
+  --lh-1-5: 1.5;
+  --lh-14px: 14px;
+  --lh-28px: 28px;
+  --lh-30px: 30px;
+  --lh-1-15em: 1.15em;
+
+  /* Spec 0226 -- Border and outline widths (px). */
+  --border-1: 1px;
+  --border-1-2: 1.2px;
+  --border-1-5: 1.5px;
+  --border-2: 2px;
+  --border-2-5: 2.5px;
+  --border-3: 3px;
+  --border-6: 6px;
 }

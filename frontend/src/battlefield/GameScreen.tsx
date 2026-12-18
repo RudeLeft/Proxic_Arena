@@ -150,6 +150,7 @@ import {
 } from "./theirCast";
 import { theirRing } from "./theirRing";
 import type { TheirGlide } from "./CastingCard";
+import { cardOf } from "./windowParts";
 import {
   actingMs,
   asideOffset,
@@ -4061,21 +4062,6 @@ const KeptGameChat = memo(GameChat, sameProps);
 const SeatsContext = createContext<MatchView["participants"] | null>(null);
 
 // --- helpers -----------------------------------------------------------------------
-
-function cardOf(board: Snapshot, id: string): SnapshotCard | null {
-  return (
-    [
-      ...board.battlefield,
-      ...board.hand,
-      ...board.otherHands,
-      ...board.graveyard,
-      ...board.exile,
-      // Spec 0215 -- a companion beside a plate, and your own sideboard.
-      ...(board.companions ?? []),
-      ...(board.sideboard ?? []),
-    ].find((card) => card.id === id) ?? null
-  );
-}
 
 function nameOf(board: Snapshot | null, id: string): string {
   if (!board) return id;

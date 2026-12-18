@@ -180,10 +180,26 @@
     ],
     "fill": "Swamp"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Boot Nipper"
+    },
+    {
+     "custom": "expect",
+     "on": "Boot Nipper",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
+     "shoot": "question"
     },
     {
      "answer": "first"
@@ -192,11 +208,20 @@
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters"
+   },
+   "notes": "Spec 0226 (2026-12-18): reshot live -- evidence.py now reads each group's recipe, and this one asks which counter Boot Nipper enters with, so Decision 67 asks for a live real-click game. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer.",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -647,29 +672,54 @@
     ],
     "fill": "Mountain"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "activate": "Gilded Ghoda",
      "contains": "Saddle"
     },
     {
+     "shoot": "question"
+    },
+    {
      "answer": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "on": "Gilded Ghoda",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "shoot": "result"
+    },
+    {
      "custom": "expect",
      "on": "Gilded Ghoda",
      "path": "states.saddled"
-    },
-    {
-     "shoot": "saddled"
     }
    ],
    "witness": {
     "field": "states:saddled"
+   },
+   "notes": "Spec 0226 (2026-12-18): reshot live -- evidence.py now reads each group's recipe, and this one activates Gilded Ghoda's saddle, its cost the creatures tapped by clicking, so Decision 67 asks for a live real-click game. Pat holds Shock and an untapped Mountain so the ability waits on the stack for Pat's answer.",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -2653,7 +2703,7 @@
     ],
     "fill": "Forest"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "custom": "castWith",
@@ -2671,11 +2721,16 @@
     },
     {
      "shoot": "plotted"
+    },
+    {
+     "seat": 2,
+     "shoot": "plotted"
     }
    ],
    "witness": {
     "question": "chooseSpellAbilityToPlay"
-   }
+   },
+   "notes": "Spec 0226 (2026-12-18): reshot live -- evidence.py now reads each group's recipe, and this one plots Tumbleweed Rising (a special action, its cost paid by clicking), so Decision 67 asks for a live real-click game. Shot from both seats once the card is in exile."
   },
   {
    "group": "RP-UNSET-PLANAR",

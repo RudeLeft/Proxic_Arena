@@ -29,7 +29,11 @@ describe("F-0223-A · the sheets read the one list", () => {
 
   it("one value, one name; a time is its own number of milliseconds", () => {
     const tokens = lookTokens();
-    const values = [...tokens.values()];
+    // Spec 0226: within a family -- its spacing, radius and border names may share a value
+    // (an 8px gap and an 8px corner are two meanings); spec 0223's own names never do.
+    const values = [...tokens]
+      .filter(([name]) => !/^--(?:space|radius|o|weight|lh|border)-/.test(name))
+      .map(([, value]) => value);
     expect(new Set(values).size).toBe(values.length);
     for (const [name, value] of tokens) {
       const t = /^--t-(\d+)$/.exec(name);
