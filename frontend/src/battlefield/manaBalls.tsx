@@ -21,21 +21,22 @@ import { paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
 import { manaWords, pictureSymbol, symbolWords } from "../words";
 import { COLOUR } from "./colours";
+import { O, T } from "./lookValues";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */
-export const BALL_MS = paced(620);
+export const BALL_MS = paced(T[620]);
 /** Several mana from one tap set off this far apart, flying together. */
-export const BALL_LAG_MS = paced(70);
+export const BALL_LAG_MS = paced(T[70]);
 /** How high the arc rises, as a share of the distance (look C). */
 const BALL_BOW = 0.42;
 /** The symbol's pop when hit. */
-export const POP_MS = paced(260);
+export const POP_MS = paced(T[260]);
 /** A spark dropped on the way: it falls and fades. */
-const SPARK_MS = paced(480);
+const SPARK_MS = paced(T[480]);
 /** The few sparks thrown out when the ball lands. */
-const BURST_MS = paced(340);
+const BURST_MS = paced(T[340]);
 /** "Still to pay" stays this long once its last ball has landed. */
-export const PILL_HOLD_MS = 600; // not paced: a wait (spec 0106)
+export const PILL_HOLD_MS = T[600]; // not paced: a wait (spec 0106)
 /**
  * However the balls fare, a cast card waits no longer than this for them
  * (a tab in the background may not run them). Their flight is 0.62 s; this
@@ -267,7 +268,7 @@ function centre(el: Element): Point {
 }
 
 const UNLIT: Keyframe = {
-  opacity: 0.5,
+  opacity: O[50],
   filter: "grayscale(0.25)",
   transform: "scale(1)",
   boxShadow: "0 0 0 0 transparent",

@@ -13,6 +13,7 @@
 // (ReportBook), and sends the newest with the older ones `gathered`.
 
 import type { SnapshotReveal } from "../match";
+import { T } from "./lookValues";
 
 /**
  * The reports the player has not closed (stamps above [closedUpTo]; spec
@@ -83,7 +84,7 @@ export const ROWS = 2;
  */
 export const COLUMN_W = 440;
 /** A report folding into its row, and the newest coming in (the canvas's 0.3 s). */
-export const FOLD_MS = 300; // not paced: a wait (spec 0106)
+export const FOLD_MS = T[300]; // not paced: a wait (spec 0106)
 
 /**
  * Spec 0172 (Phase 12 Standard 3, Decision 30; proposal 3c row 17) -- a

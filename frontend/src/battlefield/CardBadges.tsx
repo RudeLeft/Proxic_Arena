@@ -38,6 +38,7 @@ import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { capital, capitalNumber } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR, tint } from "./colours";
+import { SHADOW, T } from "./lookValues";
 
 const W = COLOUR.white;
 
@@ -493,7 +494,7 @@ export interface GoneMark {
 }
 
 /** Spec 0085 -- a sigil shrinks away over this long (the canvas's 0.35 s). */
-export const MARK_OUT_MS = paced(350);
+export const MARK_OUT_MS = paced(T[350]);
 
 /** One piece of the column: a counter badge or a sigil, what pointing says, what it folds into. */
 interface ColumnItem {
@@ -677,8 +678,8 @@ function CardBadgesView({
 export const CardBadges = memo(CardBadgesView, sameProps);
 
 /** Spec 0101, row 7 -- when the count starts ticking after the board arrives (a resolving spell's blow, plus a beat), and each step. */
-export const PREVENT_TICK_AT_MS = paced(430);
-export const PREVENT_STEP_MS = 100; // not paced: a wait (spec 0106)
+export const PREVENT_TICK_AT_MS = paced(T[430]);
+export const PREVENT_STEP_MS = T[100]; // not paced: a wait (spec 0106)
 
 /**
  * Spec 0101, row 7 -- the square, and its count ticking down when used (CSS
@@ -842,7 +843,7 @@ function playBadges(root: HTMLElement, changes: readonly Playing[]) {
           frames.push({
             offset: q,
             transform: `scale(${Math.max(0.01, i === 0 ? 0.01 : backOut(q)).toFixed(3)})`,
-            boxShadow: `0 0 0 ${(3 * (1 - q)).toFixed(2)}px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+            boxShadow: `0 0 0 ${(3 * (1 - q)).toFixed(2)}px ${colour}, ${SHADOW.badge}`,
           });
         }
         badge.animate(frames, {
@@ -875,18 +876,18 @@ function playBadges(root: HTMLElement, changes: readonly Playing[]) {
             [
               {
                 offset: 0,
-                boxShadow: `0 0 0 0px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+                boxShadow: `0 0 0 0px ${colour}, ${SHADOW.badge}`,
               },
               {
                 offset: 0.5,
-                boxShadow: `0 0 0 3px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+                boxShadow: `0 0 0 3px ${colour}, ${SHADOW.badge}`,
               },
               {
                 offset: 1,
-                boxShadow: `0 0 0 0px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+                boxShadow: `0 0 0 0px ${colour}, ${SHADOW.badge}`,
               },
             ],
-            { duration: paced(500), delay: p.wait, easing: "linear" },
+            { duration: paced(T[500]), delay: p.wait, easing: "linear" },
           );
       }
     }

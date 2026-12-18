@@ -20,6 +20,7 @@ import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
+import { O, SHADOW, T } from "./lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface SurviveMark {
@@ -45,17 +46,17 @@ export interface SurviveMark {
 }
 
 /** The dome: up in 120 ms, flickering; held; gone by 1 s (the canvas's F1). */
-export const DOME_MS = paced(1000);
+export const DOME_MS = paced(T[1000]);
 /** Its size round the card (the canvas's 1.7 x 1.32 of the card). */
 export const DOME_W = 1.7;
 export const DOME_H = 1.32;
 /** The prevention shield: up, the ripple at the blow, gone (the canvas's domeAt). */
-export const WARD_MS = paced(1200);
+export const WARD_MS = paced(T[1200]);
 /** The shield mark breaking. */
-export const BREAK_MS = paced(600);
-export const SPARK_MS = paced(450);
+export const BREAK_MS = paced(T[600]);
+export const SPARK_MS = paced(T[450]);
 /** A grey "0" (or the damage it lived through, greyNumber), rising as the fights' numbers do. */
-export const ZERO_MS = 1400; // not paced: a wait (spec 0106)
+export const ZERO_MS = T[1400]; // not paced: a wait (spec 0106)
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
@@ -67,9 +68,9 @@ const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 // silver heater shield that cracks and shatters, ward's ring.
 
 /** Spec 0101 -- every shield shape is fully up this long before the blow. */
-export const SHIELD_UP_MS = paced(150);
+export const SHIELD_UP_MS = paced(T[150]);
 /** ...and takes this long to come up. */
-export const SHAPE_IN_MS = paced(120);
+export const SHAPE_IN_MS = paced(T[120]);
 /** When a shape starts coming up, for a blow at `delay` (never before now). */
 export const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_IN_MS);
 
@@ -111,8 +112,8 @@ export const numberPoint = (box: Box): Point => ({
 });
 
 /** Spec 0101, row 1 -- the green shield holds this long after the blow, then bursts. */
-export const REGEN_BURST_AT = paced(350);
-export const REGEN_BURST_MS = paced(200);
+export const REGEN_BURST_AT = paced(T[350]);
+export const REGEN_BURST_MS = paced(T[200]);
 
 /**
  * Spec 0101, row 1 (combat Q6 v3) -- a green shield comes up over the card
@@ -136,7 +137,7 @@ export function regenShieldMarks(key: string, box: Box, delay: number, of: strin
         { offset: 0, opacity: 0, transform: "scale(0.5)" },
         { offset: at(start + SHAPE_IN_MS), opacity: 1, transform: "scale(1)" },
         { offset: at(delay), opacity: 1, transform: "scale(1)" },
-        { offset: at(delay + paced(60)), opacity: 1, transform: "scale(1.06)" },
+        { offset: at(delay + paced(T[60])), opacity: 1, transform: "scale(1.06)" },
         { offset: at(delay + REGEN_BURST_AT), opacity: 1, transform: "scale(1)" },
         { offset: 1, opacity: 0, transform: "scale(1.5)" },
       ],
@@ -149,10 +150,10 @@ export function regenShieldMarks(key: string, box: Box, delay: number, of: strin
 }
 
 /** Spec 0101, row 3 -- the silver shield cracks at the blow and shatters this long after. */
-export const SILVER_SHATTER_AT = paced(550);
-export const SILVER_GONE_MS = paced(120);
+export const SILVER_SHATTER_AT = paced(T[550]);
+export const SILVER_GONE_MS = paced(T[120]);
 export const SILVER_SHARDS = 10;
-export const SILVER_SHARD_MS = paced(600);
+export const SILVER_SHARD_MS = paced(T[600]);
 
 /**
  * Spec 0101, row 3 (missed Q3 A) -- a shield counter used: the silver
@@ -184,8 +185,8 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
         { offset: 0, opacity: 0, transform: "scale(0.72)" },
         { offset: at(start + SHAPE_IN_MS), opacity: 1, transform: "scale(1)" },
         { offset: at(delay), opacity: 1, transform: "scale(1)" },
-        { offset: at(delay + paced(120)), opacity: 1, transform: "scale(1.08)" },
-        { offset: at(delay + paced(250)), opacity: 1, transform: "scale(1)" },
+        { offset: at(delay + paced(T[120])), opacity: 1, transform: "scale(1.08)" },
+        { offset: at(delay + paced(T[250])), opacity: 1, transform: "scale(1)" },
         { offset: at(delay + SILVER_SHATTER_AT), opacity: 1, transform: "scale(1)" },
         { offset: 1, opacity: 0, transform: "scale(1)" },
       ],
@@ -222,7 +223,7 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
 }
 
 /** Spec 0101, row 6 -- the ring pulsing out from a warded creature (the canvas's 0.8 s, to 240 of a 135 card). */
-export const WARD_RING_MS = paced(800);
+export const WARD_RING_MS = paced(T[800]);
 export function wardRingMarks(key: string, box: Box, delay: number, of: string): SurviveMark[] {
   const c = centre(box);
   const r = (240 / 135) * box.h * 0.5;
@@ -232,8 +233,8 @@ export function wardRingMarks(key: string, box: Box, delay: number, of: string):
       kind: "wardring",
       style: { left: c.x - r, top: c.y - r, width: 2 * r, height: 2 * r },
       frames: [
-        { offset: 0, opacity: 0.95, transform: "scale(0.25)" },
-        { offset: 0.6, opacity: 0.5, transform: "scale(0.8)" },
+        { offset: 0, opacity: O[95], transform: "scale(0.25)" },
+        { offset: 0.6, opacity: O[50], transform: "scale(0.8)" },
         { offset: 1, opacity: 0, transform: "scale(1)" },
       ],
       duration: WARD_RING_MS,
@@ -244,7 +245,7 @@ export function wardRingMarks(key: string, box: Box, delay: number, of: string):
 }
 
 /** Spec 0101, rows 2, 5, 6 -- a square's pulse or flare (the canvas's bump over 0.55 s). */
-export const WARD_FLARE_MS = paced(550);
+export const WARD_FLARE_MS = paced(T[550]);
 /** Ward's flare: swells x2.5 and glows pale blue. */
 export function wardFlareFrames(): Keyframe[] {
   return [0, 0.25, 0.5, 0.75, 1].map((p) => {
@@ -254,8 +255,8 @@ export function wardFlareFrames(): Keyframe[] {
       transform: `scale(${(1 + 1.5 * b).toFixed(3)})`,
       boxShadow:
         b > 0.01
-          ? `0 0 ${(18 * b).toFixed(1)}px ${(6 * b).toFixed(1)}px ${tint(COLOUR.blue79, 0.9 * b)}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`
-          : `0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+          ? `0 0 ${(18 * b).toFixed(1)}px ${(6 * b).toFixed(1)}px ${tint(COLOUR.blue79, 0.9 * b)}, ${SHADOW.badge}`
+          : SHADOW.badge,
     };
   });
 }
@@ -309,12 +310,12 @@ export function domeMarks(key: string, box: Box, delay: number, of: string): Sur
       style: { left: c.x - w / 2, top: c.y - h / 2, width: w, height: h },
       frames: [
         { offset: 0, opacity: 0, transform: "scale(0.9)" },
-        { offset: at(40), opacity: 0.55, transform: "scale(0.94)" },
-        { offset: at(70), opacity: 0.25, transform: "scale(0.96)" },
-        { offset: at(120), opacity: 1, transform: "scale(1)" },
-        { offset: at(200), opacity: 1, transform: "scale(1.05)" },
-        { offset: at(420), opacity: 1, transform: "scale(1)" },
-        { offset: at(550), opacity: 0.9, transform: "scale(1)" },
+        { offset: at(T[40]), opacity: O[55], transform: "scale(0.94)" },
+        { offset: at(T[70]), opacity: O[25], transform: "scale(0.96)" },
+        { offset: at(T[120]), opacity: 1, transform: "scale(1)" },
+        { offset: at(T[200]), opacity: 1, transform: "scale(1.05)" },
+        { offset: at(T[420]), opacity: 1, transform: "scale(1)" },
+        { offset: at(T[550]), opacity: O[90], transform: "scale(1)" },
         { offset: 1, opacity: 0, transform: "scale(1)" },
       ],
       duration: DOME_MS,
@@ -326,7 +327,7 @@ export function domeMarks(key: string, box: Box, delay: number, of: string): Sur
       `${key}:bottom`,
       { x: c.x, y: c.y + h / 2 - 4 },
       box.h * 0.32,
-      delay + paced(40),
+      delay + paced(T[40]),
       of,
       "gold",
     ),
@@ -364,7 +365,7 @@ export function wardMarks(
         { offset: Math.min(0.5, Math.max(up, lead)), opacity: 1, transform: "scale(1)" },
         { offset: Math.min(0.6, lead + 0.12), opacity: 1, transform: "scale(1.08)" },
         { offset: Math.min(0.7, lead + 0.3), opacity: 1, transform: "scale(1)" },
-        { offset: 0.75, opacity: 0.9, transform: "scale(1)" },
+        { offset: 0.75, opacity: O[90], transform: "scale(1)" },
         { offset: 1, opacity: 0, transform: "scale(1)" },
       ],
       duration: WARD_MS,
@@ -384,7 +385,7 @@ export function wardMarks(
         { offset: 1, opacity: 0, transform: "translate(-50%, -50%) translateY(-40%) scale(1)" },
       ],
       duration: ZERO_MS,
-      delay: delay + paced(50),
+      delay: delay + paced(T[50]),
       text: "0",
       of,
       tone: "grey",
@@ -419,13 +420,13 @@ export function shieldBreakMarks(
           offset: 0.3,
           opacity: 1,
           transform: "scale(1.6)",
-          boxShadow: `0 0 0 4px ${COLOUR.gain}`,
+          boxShadow: SHADOW.shieldBreakRing,
         },
         {
           offset: 1,
           opacity: 0,
           transform: "scale(2.2)",
-          boxShadow: `0 0 18px 6px ${tint(COLOUR.gain, 0)}`,
+          boxShadow: SHADOW.shieldBreakRingOut,
         },
       ],
       duration: BREAK_MS,
@@ -436,7 +437,7 @@ export function shieldBreakMarks(
       key,
       { x: left + size / 2, y: top + size / 2 },
       box.h * 0.3,
-      delay + paced(120),
+      delay + paced(T[120]),
       of,
       "green",
       10,

@@ -20,6 +20,7 @@ import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { COLOUR, tint } from "./colours";
 import { noteAttrs } from "./ControlNote";
+import { DROP, T } from "./lookValues";
 
 /** As it arrives: the badge grows in at its place. */
 const GROW_FRAMES: Keyframe[] = [
@@ -28,7 +29,7 @@ const GROW_FRAMES: Keyframe[] = [
     transform: "scale(1.2)",
     opacity: 1,
     offset: 0.6,
-    filter: `drop-shadow(0 0 8px ${COLOUR.blue94})`,
+    filter: DROP.preventGrow,
   },
   {
     transform: "scale(1)",
@@ -37,9 +38,9 @@ const GROW_FRAMES: Keyframe[] = [
     filter: `drop-shadow(0 0 0 ${tint(COLOUR.blue94, 0)})`,
   },
 ];
-export const PREVENT_GROW_MS = paced(420);
+export const PREVENT_GROW_MS = paced(T[420]);
 /** Gone: it shrinks away (0101's square: 150 ms) after the last step. */
-export const PREVENT_GONE_MS = paced(150);
+export const PREVENT_GONE_MS = paced(T[150]);
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"

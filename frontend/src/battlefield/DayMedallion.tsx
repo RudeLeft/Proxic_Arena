@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { paced, hurry } from "./motion";
 import { COLOUR } from "./colours";
+import { T } from "./lookValues";
 
 const SUN = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -23,8 +24,8 @@ const MOON = (
 );
 
 /** The turn: over in the first 0.5 s; the swell and glow over 0.9 s (the canvas's). */
-export const MEDALLION_MS = paced(900);
-const TURN_MS = paced(500);
+export const MEDALLION_MS = paced(T[900]);
+const TURN_MS = paced(T[500]);
 
 /** The medallion's turning: edge-on at the middle of the turn, a swell and a gold glow round it. */
 export function medallionFrames(): Keyframe[] {

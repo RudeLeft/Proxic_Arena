@@ -27,11 +27,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SeatPaused } from "../match";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
+import { T } from "./lookValues";
 
 /** The look shows this long after the pause began on this page (a refresh never shows it). */
-export const PAUSE_SETTLE_MS = 1_500; // not paced: a wait
+export const PAUSE_SETTLE_MS = T[1500]; // not paced: a wait
 /** Q4 B -- "<name> is back / The game goes on" lasts this long. */
-export const BACK_LOOK_MS = 1_000; // not paced: a wait
+export const BACK_LOOK_MS = T[1000]; // not paced: a wait
 /** A drop this soon after the last one ended shows at once, with no "is back" flash. */
 export const FLAP_MS = 10_000; // not paced: a limit
 /** Answer 4 -- "Dropped" for this long, then "Away · N min". */

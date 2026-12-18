@@ -58,8 +58,8 @@ import {
   symbolWords,
   timesWord,
 } from "../words";
-import { COLOUR } from "./colours";
 import { SigilKey, type Who } from "./PlayerSigils";
+import { DROP, EASE, T } from "./lookValues";
 
 type Player = Snapshot["players"][number];
 
@@ -474,10 +474,10 @@ function Leaving({ children, onGone }: { children: ReactNode; onGone: () => void
     }
     const shrink = el.animate(
       [
-        { transform: "scale(1)", opacity: 1, filter: `drop-shadow(0 0 8px ${COLOUR.violet72})` },
+        { transform: "scale(1)", opacity: 1, filter: DROP.statusShrink },
         { transform: "scale(0)", opacity: 0 },
       ],
-      { duration: paced(450), easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
+      { duration: paced(T[450]), easing: EASE.cubicInOut, fill: "forwards" },
     );
     shrink.onfinish = onGone;
     shrink.oncancel = onGone;

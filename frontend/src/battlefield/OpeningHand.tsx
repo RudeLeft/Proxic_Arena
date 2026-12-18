@@ -28,6 +28,7 @@ import { reducedMotion, useHurry } from "./playerMarks";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
 import { screenZoom } from "./uiScale";
+import { EASE, T } from "./lookValues";
 
 /** The questions this window answers. */
 export const OPENING_KINDS = new Set([
@@ -602,9 +603,9 @@ function useOpeningMotion(
           },
         ],
         {
-          duration: KEEP_MS - paced(40),
-          delay: 40 + i++ * 10,
-          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          duration: KEEP_MS - paced(T[40]),
+          delay: T[40] + i++ * T[10],
+          easing: EASE.glide,
           fill: "forwards",
         },
       );

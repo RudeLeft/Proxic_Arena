@@ -12,33 +12,62 @@
 :root {
   /* Times (ms), shortest first. Each sheet multiplies a movement by --pa-pace itself. */
   --t-1: 1ms;
+  --t-8: 8ms;
+  --t-10: 10ms;
+  --t-20: 20ms;
+  --t-40: 40ms;
+  --t-50: 50ms;
+  --t-60: 60ms;
+  --t-70: 70ms;
+  --t-80: 80ms;
+  --t-90: 90ms;
   --t-100: 100ms;
+  --t-110: 110ms;
   --t-120: 120ms;
   --t-140: 140ms;
   --t-150: 150ms;
   --t-160: 160ms;
+  --t-170: 170ms;
+  --t-176: 176ms;
   --t-180: 180ms;
   --t-200: 200ms;
+  --t-210: 210ms;
   --t-220: 220ms;
+  --t-230: 230ms;
+  --t-240: 240ms;
   --t-250: 250ms;
   --t-260: 260ms;
+  --t-270: 270ms;
   --t-280: 280ms;
   --t-300: 300ms;
   --t-310: 310ms;
   --t-320: 320ms;
+  --t-330: 330ms;
   --t-340: 340ms;
   --t-350: 350ms;
   --t-360: 360ms;
   --t-380: 380ms;
   --t-400: 400ms;
   --t-420: 420ms;
+  --t-430: 430ms;
   --t-450: 450ms;
+  --t-470: 470ms;
+  --t-480: 480ms;
   --t-500: 500ms;
+  --t-520: 520ms;
+  --t-550: 550ms;
   --t-560: 560ms;
   --t-600: 600ms;
+  --t-620: 620ms;
+  --t-650: 650ms;
+  --t-670: 670ms;
   --t-700: 700ms;
+  --t-750: 750ms;
+  --t-760: 760ms;
   --t-800: 800ms;
+  --t-850: 850ms;
   --t-900: 900ms;
+  --t-933: 933ms;
   --t-950: 950ms;
   --t-1000: 1000ms;
   --t-1050: 1050ms;
@@ -49,32 +78,46 @@
   --t-1250: 1250ms;
   --t-1300: 1300ms;
   --t-1400: 1400ms;
+  --t-1500: 1500ms;
   --t-1600: 1600ms;
   --t-1800: 1800ms;
+  --t-2050: 2050ms;
   --t-2200: 2200ms;
   --t-2400: 2400ms;
+  --t-2500: 2500ms;
   --t-2600: 2600ms;
   --t-2700: 2700ms;
   --t-2800: 2800ms;
+  --t-3000: 3000ms;
   --t-3200: 3200ms;
   --t-3400: 3400ms;
   --t-3600: 3600ms;
+  --t-4000: 4000ms;
   --t-5000: 5000ms;
 
   /* Easing curves. */
   --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-cast: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-cast-back: cubic-bezier(0.5, 0, 0.2, 1);
   --ease-cubic-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-cubic-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
   --ease-die-cube: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-fight-hit: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --ease-fight-lunge: cubic-bezier(0.6, 0, 1, 0.6);
+  --ease-fight-reach: cubic-bezier(0.3, 0, 0.7, 1);
   --ease-gem: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-merge-ring: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-merge-spark: cubic-bezier(0.1, 0.7, 0.3, 1);
+  --ease-pull: cubic-bezier(0.6, 0, 0.9, 0.5);
   --ease-quint-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-rise: cubic-bezier(0.3, 0.7, 0.3, 1);
   --ease-roll-toss: cubic-bezier(0.25, 0.7, 0.35, 1);
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spark: cubic-bezier(0.45, 0, 0.25, 1);
   --ease-spell-mark: cubic-bezier(0.34, 1.9, 0.5, 1);
+  --ease-step-aside: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-steps-1-end: steps(1, end);
   --ease-thisturn-list: cubic-bezier(0.3, 0.7, 0.2, 1);
 
@@ -116,7 +159,12 @@
   --shadow-count-pill: 0 2px 6px rgb(var(--c-black-rgb) / 80%);
   --shadow-curse-tab: -1px 0 3px rgb(var(--c-black-rgb) / 50%);
   --shadow-cw-floating: 0 12px 36px rgb(var(--c-black-rgb) / 66.7%);
+  --shadow-end-plate:
+    inset 0 1px 0 rgb(var(--c-white-rgb) / 6%), 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
   --shadow-fan-sign: 0 0 0 2px var(--c-moss-8b), 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  --shadow-fan-swell: 0 0 0 1px rgb(var(--c-gold-rgb) / 38%), 0 0 7px rgb(var(--c-gold-rgb) / 30%);
+  --shadow-fan-swell-peak:
+    0 0 0 2px rgb(var(--c-gold-rgb) / 83%), 0 0 15px rgb(var(--c-gold-rgb) / 64%);
   --shadow-felt-edge:
     inset 0 0 140px rgb(var(--c-black-rgb) / 55%),
     inset 0 0 2px 1px rgb(var(--c-gold-72-rgb) / 35%),
@@ -161,6 +209,7 @@
   --shadow-log-jump: 0 4px 14px rgb(var(--c-black-rgb) / 66.7%);
   --shadow-map: 0 1px 3px rgb(var(--c-black-rgb) / 65%);
   --shadow-map-marker: 0 0 0 0.8px var(--c-gold-28);
+  --shadow-map-step: 0 0 10px 2px var(--c-violet-72);
   --shadow-marked-n:
     0 3px 8px rgb(var(--c-black-rgb) / 55%), 0 0 12px 2px rgb(var(--c-gold-84-rgb) / 45%);
   --shadow-medal-face: 0 0 0 2px var(--c-moss-8b), 0 0 0 3px var(--c-gold-69);
@@ -174,6 +223,10 @@
   --shadow-owe-pip-paid: 0 0 12px 2px rgb(var(--c-gold-91-rgb) / 75%);
   --shadow-pay-sign: 0 2px 6px rgb(var(--c-black-rgb) / 67%);
   --shadow-peek-card: 0 6px 16px rgb(var(--c-black-rgb) / 70%);
+  --shadow-phase-in:
+    0 0 0 1px rgb(var(--c-blue-90b-rgb) / 55%), 0 0 12px rgb(var(--c-blue-90b-rgb) / 45%);
+  --shadow-phase-in-peak:
+    0 0 0 2px rgb(var(--c-blue-90b-rgb) / 80%), 0 0 20px rgb(var(--c-blue-90b-rgb) / 70%);
   --shadow-pile: 0 0 0 2px var(--c-bubble-ring), 0 2px 5px rgb(var(--c-black-rgb) / 50%);
   --shadow-pip: 0 1px 1px rgb(var(--c-black-rgb) / 55%);
   --shadow-pulled-0: 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
@@ -192,6 +245,9 @@
   --shadow-reveal-mark-won: inset 0 0 40px rgb(var(--c-gold-rgb) / 25%);
   --shadow-reveal-replay-sign: 0 0 0 1.5px var(--c-gold-69);
   --shadow-reveal-replaying-pa-avatar: 0 0 0 2px var(--c-gold-86), 0 0 14px var(--c-gold);
+  --shadow-rise-tile-lit:
+    0 0 0 2px var(--c-gold), 0 0 20px rgb(var(--c-gold-rgb) / 80%),
+    inset 0 0 14px rgb(var(--c-gold-81b-rgb) / 35%);
   --shadow-room-glow-0: inset 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
   --shadow-seat: inset 0 1px 0 rgb(var(--c-white-rgb) / 6%);
   --shadow-seat-deciding: 0 0 0 2px rgb(var(--c-gold-line-rgb) / 70%);
@@ -207,6 +263,8 @@
   --shadow-seat-won:
     inset 0 1px 0 rgb(var(--c-white-rgb) / 6%), 0 0 0 1.6px rgb(var(--c-gold-rgb) / 68%),
     0 0 27px rgb(var(--c-gold-rgb) / 44%);
+  --shadow-shield-break-ring: 0 0 0 4px var(--c-gain);
+  --shadow-shield-break-ring-out: 0 0 18px 6px rgb(var(--c-gain-rgb) / 0%);
   --shadow-spark: 0 0 18px 6px rgb(var(--c-gold-74-rgb) / 70%);
   --shadow-split: 0 2px 8px rgb(var(--c-black-rgb) / 60%);
   --shadow-split-hover: 0 0 0 3px var(--c-hover);
@@ -242,7 +300,12 @@
   --shadow-tile-breathe-50:
     0 6px 18px rgb(var(--c-black-rgb) / 55%), 0 0 0 1.5px var(--c-gold-88c),
     0 0 18px 5px rgb(var(--c-gold-85b-rgb) / 75%);
+  --shadow-tile-pulse: 0 0 0 2px var(--c-gold), 0 0 18px rgb(var(--c-gold-rgb) / 60%);
+  --shadow-tile-pulse-peak: 0 0 0 3px var(--c-gold), 0 0 34px rgb(var(--c-gold-rgb) / 95%);
   --shadow-token-ray: 0 0 6px var(--c-gold);
+  --shadow-trigger-tab-glow: 0 0 16px 5px rgb(var(--c-gold-rgb) / 90%);
+  --shadow-umbra-saved:
+    0 0 0 2px rgb(var(--c-gold-94-rgb) / 70%), 0 0 18px rgb(var(--c-gold-94-rgb) / 55%);
   --shadow-viewer-card-ztray-card: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
   --shadow-waiting-catchup:
     0 0 0 1px rgb(var(--c-gold-69-rgb) / 30%), 0 0 18px rgb(var(--c-gold-81b-rgb) / 18%),
@@ -275,11 +338,14 @@
   --text-shadow-zone-n: 0 1px 3px var(--c-black);
 
   /* Drop shadows, for a filter list. */
+  --drop-banished: drop-shadow(0px 0px 14px rgb(var(--c-ice-rgb) / 85%));
+  --drop-breath: drop-shadow(0 0 12px rgb(var(--c-gold-rgb) / 85%));
   --drop-control-sign-svg: drop-shadow(0 1px 2px var(--c-black));
   --drop-fight-dome: drop-shadow(0 0 8px var(--c-gold-87));
   --drop-fight-regenshield: drop-shadow(0 0 14px var(--c-gain));
   --drop-fight-silvershield: drop-shadow(0 0 14px rgb(var(--c-slate-78-rgb) / 67%));
   --drop-fight-umbrashield: drop-shadow(0 0 14px rgb(var(--c-gold-86b-rgb) / 60%));
+  --drop-flip-glow: drop-shadow(0px 0px 14px rgb(var(--c-gold-rgb) / 90%));
   --drop-gem: drop-shadow(0 2px 4px rgb(var(--c-black-rgb) / 60%));
   --drop-holder: drop-shadow(0 1px 2px rgb(var(--c-black-rgb) / 80%));
   --drop-life-choosable-after: drop-shadow(0 0 3px var(--c-gold-88c));
@@ -287,19 +353,25 @@
   --drop-life-choosable-after-3: drop-shadow(0 0 20px rgb(var(--c-gold-85b-rgb) / 90%));
   --drop-life-choosable-before: drop-shadow(0 0 2px rgb(var(--c-gold-80b-rgb) / 85%));
   --drop-life-choosable-before-2: drop-shadow(0 0 5px rgb(var(--c-gold-85b-rgb) / 45%));
+  --drop-life-hit: drop-shadow(0 0 8px var(--c-red-57));
   --drop-life-shield: drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
   --drop-life-shield-2: drop-shadow(0 0 10px var(--c-gold-87));
   --drop-life-shield-3: drop-shadow(0 0 0.5px var(--c-gold-edge));
   --drop-life-shield-4: drop-shadow(0 0 0.5px var(--c-theirs));
   --drop-poison-closed: drop-shadow(0 0 14px rgb(var(--c-green-83-rgb) / 90%));
+  --drop-poison-pulse: drop-shadow(0 0 10px var(--c-gain));
+  --drop-prevent-grow: drop-shadow(0 0 8px var(--c-blue-94));
   --drop-reveal-mark-img: drop-shadow(0 6px 10px rgb(var(--c-black-rgb) / 55%));
   --drop-roll: drop-shadow(0 6px 6px rgb(var(--c-black-rgb) / 50%));
+  --drop-shield-glow: drop-shadow(0 0 12px var(--c-gold-81b));
+  --drop-status-shrink: drop-shadow(0 0 8px var(--c-violet-72));
   --drop-strike-path: drop-shadow(0 0 4px var(--c-gold));
   --drop-strike-theirs-path: drop-shadow(0 0 4px var(--c-theirs));
   --drop-tethers-path: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
   --drop-vortex-pip-img: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
 
   /* Spec 0226 -- Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */
+  --space-n40: -40px;
   --space-n25: -25px;
   --space-n14: -14px;
   --space-n12-5: -12.5px;
@@ -309,7 +381,9 @@
   --space-n5: -5px;
   --space-n4: -4px;
   --space-n3: -3px;
+  --space-n2-5: -2.5px;
   --space-n2: -2px;
+  --space-n1: -1px;
   --space-1: 1px;
   --space-2: 2px;
   --space-3: 3px;

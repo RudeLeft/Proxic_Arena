@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import { paced } from "./motion";
 import { COLOUR } from "./colours";
+import { T } from "./lookValues";
 
 export type Half = "top" | "bottom";
 
@@ -23,7 +24,7 @@ export const KEYHOLE = (
 );
 
 /** How long a door takes to open, keyhole to light (the canvas's 0.15 s + 0.9 s). */
-export const DOOR_OPEN_MS = paced(1050);
+export const DOOR_OPEN_MS = paced(T[1050]);
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"

@@ -49,6 +49,7 @@ import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "./colours";
 import { RulesWords } from "./RulesWords";
+import { EASE, O, SPACE, T } from "./lookValues";
 
 /**
  * Spec 0072 -- the other player's card's Glide (A-00) into or out of its
@@ -68,19 +69,19 @@ export function stillMotion(): boolean {
 }
 
 /** Rises out of the hand, and flies away, in this long. */
-export const FLY_MS = paced(560);
+export const FLY_MS = paced(T[560]);
 /**
  * Owner 2026-11-01 (item 2) -- how long the cast card waits before it sets
  * off: long enough to hear that nobody answered and the permanent is
  * already on the battlefield (a few hundredths of a second in practice),
  * too short to notice.
  */
-export const DECIDE_MS = 150; // not paced: a wait (spec 0106)
+export const DECIDE_MS = T[150]; // not paced: a wait (spec 0106)
 /** The short glide after landing when its place moved during the flight. */
-const SETTLE_MS = paced(140);
+const SETTLE_MS = paced(T[140]);
 /** The opponent's card: turning over, then held face up, before it flies. */
-export const FLIP_MS = paced(420);
-export const HOLD_MS = 650; // not paced: a wait (spec 0106)
+export const FLIP_MS = paced(T[420]);
+export const HOLD_MS = T[650]; // not paced: a wait (spec 0106)
 /**
  * Spec 0174 (Gate 7a E0 0.1) -- how solid the flight is as it lands on its
  * stack card: whole, so the card drawn under it in that frame takes over
@@ -92,7 +93,7 @@ export const FLIGHT_END_OPACITY = 1;
  * long: the sway eases to straight, the sparks die down and the cost folds
  * into the card, while it already moves (Gate 7a E1 A: "over 250 ms").
  */
-export const CALM_MS = paced(200);
+export const CALM_MS = paced(T[200]);
 /** Spec 0179 -- the glide onto its place: Phase 10's easing (A-00), not the old flight's. */
 export const JOURNEY_EASING = MOVE_EASING;
 
@@ -552,7 +553,7 @@ export function CastingCard({
         { transform: `translate(${dx}px, ${dy}px) scale(${from.h / box.h})`, opacity: 1 },
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
       ],
-      { duration: FLY_MS, easing: "cubic-bezier(.2,.8,.2,1)" },
+      { duration: FLY_MS, easing: EASE.cast },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it arrives
   }, [card.id]);
@@ -653,7 +654,7 @@ export function CastingCard({
         costLine.animate(
           [
             { transform: "translateX(-50%)", opacity: 1 },
-            { transform: "translateX(-50%) translateY(-40px) scale(0.5)", opacity: 0 },
+            { transform: `translateX(-50%) translateY(${SPACE.n40}px) scale(0.5)`, opacity: 0 },
           ],
           { duration: CALM_MS, easing: "ease-in", fill: "forwards" },
         ),
@@ -674,9 +675,9 @@ export function CastingCard({
           easing: "ease-out",
           fill: "both",
         }),
-        flashRef.current.animate([{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0 }], {
+        flashRef.current.animate([{ opacity: 0 }, { opacity: O[85] }, { opacity: 0 }], {
           duration: FLIP_MS,
-          delay: half - 60,
+          delay: half - T[60],
           easing: "ease-out",
           fill: "both",
         }),
@@ -1010,9 +1011,9 @@ export function CastingFlight({
           easing: "ease-out",
           fill: "both",
         }),
-        flashRef.current.animate([{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0 }], {
+        flashRef.current.animate([{ opacity: 0 }, { opacity: O[85] }, { opacity: 0 }], {
           duration: FLIP_MS,
-          delay: half - 60,
+          delay: half - T[60],
           easing: "ease-out",
           fill: "both",
         }),
@@ -1058,7 +1059,7 @@ export function CastingFlight({
           : // Spec 0110 -- into its stack slot it is already beside: a short
             // settle, straight in as it shrinks (no arc over the table).
             [start, end],
-        { duration: FLY_MS, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" },
+        { duration: FLY_MS, easing: EASE.castBack, fill: "forwards" },
       );
       // The row can shift while it flies (a tapped card splits from its
       // pile): a short glide to where its place is now, then done.

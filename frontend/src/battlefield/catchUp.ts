@@ -35,6 +35,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CatchUp, PlayLogLine, Snapshot } from "../match";
 import { FLIP_MS, FLY_MS, HOLD_MS as REVEAL_HOLD_MS } from "./CastingCard";
 import { MOVE_MS, SETTLE_MS } from "./motion";
+import { T } from "./lookValues";
 
 /** Owner decision 5, Q1 B -- the missed moments play at three times their speed. */
 export const CATCH_UP_RATE = 3;
@@ -43,10 +44,10 @@ export const CATCH_UP_LIMIT_BOARDS = 20;
 /** Owner decision 5, Q2 B -- nor a replay longer than this (estimated, or as it really runs). */
 export const CATCH_UP_LIMIT_MS = 6_000; // not paced: a limit (spec 0119)
 /** Spec 0119 -- the least a replayed board is held (at 1x; divided by the rate). */
-export const MOMENT_FLOOR_MS = 120; // not paced: a wait (spec 0119)
+export const MOMENT_FLOOR_MS = T[120]; // not paced: a wait (spec 0119)
 
 /** GameScreen's LANDING_BEAT_MS: a spell's landing, before the next board. */
-const LANDING_MS = 250; // not paced: a wait (spec 0106)
+const LANDING_MS = T[250]; // not paced: a wait (spec 0106)
 /** The other player's spell as the page shows it (GameScreen's THEIR_SPELL_HOLD_MS; its landing beat). */
 const SPELL_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_MS;
 /** A board whose cards move: a glide and its settle, a little more for each further card. */

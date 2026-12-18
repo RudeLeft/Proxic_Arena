@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { symbolUrl } from "./ManaCost";
 import { COLOUR, tint } from "./colours";
+import { T } from "./lookValues";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */
 const PIE = ["W", "U", "B", "R", "G"] as const;
@@ -26,11 +27,11 @@ const LIGHT: Record<Pip, string> = {
 };
 
 /** The ending: the symbols fall into the centre... */
-export const COLLAPSE_MS = 300; // not paced: the loading screen, not the table (spec 0106)
+export const COLLAPSE_MS = T[300]; // not paced: the loading screen, not the table (spec 0106)
 /** ...the flash and the opening circle reach the screen's corners... */
-export const REVEAL_MS = 600; // not paced: the loading screen, not the table (spec 0106)
+export const REVEAL_MS = T[600]; // not paced: the loading screen, not the table (spec 0106)
 /** ...and the last sparks fade: then the loading screen is gone (under 1.5 s). */
-export const BURST_MS = 1200; // not paced: the loading screen, not the table (spec 0106)
+export const BURST_MS = T[1200]; // not paced: the loading screen, not the table (spec 0106)
 
 const BACKDROP = COLOUR.black;
 const ORBIT = 112;

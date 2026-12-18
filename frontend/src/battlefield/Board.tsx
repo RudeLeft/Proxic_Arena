@@ -46,6 +46,7 @@ import { useFit } from "../FitName";
 import "./battlefield.css";
 import { COLOUR, ensureColourStyles, tint } from "./colours";
 import { noteAttrs } from "./ControlNote";
+import { EASE, O, SHADOW, T } from "./lookValues";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
@@ -1829,15 +1830,15 @@ interface ReturnMark {
  * forward to its side's front line, the next one a beat later; a blocker
  * glides up to stand facing its attacker.
  */
-const ATTACK_MS = paced(600);
-const ATTACK_BEAT_MS = paced(120);
-const BLOCK_MS = paced(650);
-const BLOCK_BEAT_MS = paced(160);
+const ATTACK_MS = paced(T[600]);
+const ATTACK_BEAT_MS = paced(T[120]);
+const BLOCK_MS = paced(T[650]);
+const BLOCK_BEAT_MS = paced(T[160]);
 
 /** Spec 0077 -- how long a life change's number floats, its crack shows, its glow lasts. */
-const LIFE_MARK_MS = 1000; // not paced: a wait (spec 0106)
-const LIFE_CRACK_MS = paced(360);
-const LIFE_GLOW_MS = paced(600);
+const LIFE_MARK_MS = T[1000]; // not paced: a wait (spec 0106)
+const LIFE_CRACK_MS = paced(T[360]);
+const LIFE_GLOW_MS = paced(T[600]);
 
 /** Spec 0077 -- the crack across a struck shield (the canvas's), on the shield's 46 x 54. */
 const CRACK = (
@@ -1907,7 +1908,7 @@ function hitMarks(
       style: { left: at.x - span / 2, top: at.y - span / 2, width: span, height: span },
       frames: [
         { offset: 0, opacity: 0 },
-        { offset: 0.3, opacity: 0.9 },
+        { offset: 0.3, opacity: O[90] },
         { offset: 0.6, opacity: 0 },
         { offset: 1, opacity: 0 },
       ],
@@ -1987,28 +1988,28 @@ function poisonPoint(life: Point, g: Geometry): Point {
 }
 
 /** Spec 0080 -- a fizzled spell's beam reaches a target still there (0079's beam, about). */
-const FIZZLE_WARD_MS = paced(350);
+const FIZZLE_WARD_MS = paced(T[350]);
 /** Spec 0080 -- a phased-out permanent turning solid again as it phases in. */
-export const PHASE_IN_MS = paced(500);
+export const PHASE_IN_MS = paced(T[500]);
 
 /** Spec 0083 (17) -- the sources' gold pulse (the canvas's 0.7 s). */
-const PULSE_MS = paced(700);
+const PULSE_MS = paced(T[700]);
 
 /** Spec 0083 (14 C) -- the day/night wash: up 0.45 s, held 0.25 s, down 0.55 s (the canvas's C). */
-export const WASH_MS = paced(1250);
+export const WASH_MS = paced(T[1250]);
 
 /** Spec 0083 (18 B) -- a split-second spell's ring lifts over this long as it resolves (the canvas's). */
-const SPLIT_LIFT_MS = paced(250);
+const SPLIT_LIFT_MS = paced(T[250]);
 
 /** A card a spell killed leaves once its crack has landed. */
-const SPELL_HIT_MS = paced(150);
+const SPELL_HIT_MS = paced(T[150]);
 
 /**
  * Spec 0084 (5 A) -- a library shuffled after a card came out of it (Rampant
  * Growth's Forest): the riffle starts this long after, once the card has
  * landed (the canvas's 0.85 s from the card setting off).
  */
-const SHUFFLE_AFTER_MS = paced(850);
+const SHUFFLE_AFTER_MS = paced(T[850]);
 
 // Phase 10 A-13: the fights' dimming is LEVEL.dim, above the table; the
 // fighters LEVEL.fight above it (layers.ts, spec 0170).
@@ -2275,7 +2276,7 @@ interface Effect {
 }
 
 /** Spec 0063 -- how long a line takes to fade out when it goes (battlefield.css bf-line-out). */
-const LINE_OUT_MS = paced(160);
+const LINE_OUT_MS = paced(T[160]);
 
 /** Spec 0100, item 5 -- the peek card's size, of a table card (the canvas's 0.8). */
 export const PEEK_SCALE = 0.8;
@@ -2331,7 +2332,7 @@ function PeekCard({
     const dy = tile.y - (box.y + box.h / 2);
     const rise = el.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(0.45)`, opacity: 0.4 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.45)`, opacity: O[40] },
         {
           transform: `translate(${dx * 0.4}px, ${dy * 0.4 - box.h * 0.12}px) scale(0.8)`,
           opacity: 1,
@@ -2339,7 +2340,7 @@ function PeekCard({
         },
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
       ],
-      { duration: paced(450), easing: "cubic-bezier(.3,.7,.3,1)" },
+      { duration: paced(T[450]), easing: EASE.rise },
     );
     return () => rise.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it comes out
@@ -2380,7 +2381,7 @@ function PeekCard({
 }
 
 /** Spec 0028 — how long a resolving stack card glows, its spark travelling, before it leaves. */
-const RESOLVE_MS = paced(380);
+const RESOLVE_MS = paced(T[380]);
 
 /** A line, ready to draw. */
 interface Line {
@@ -3218,7 +3219,7 @@ interface FanBefore {
 /** How long a card gone from a fan is still risen from there. */
 const FAN_GONE_MS = 10_000; // not paced: a limit (spec 0106)
 /** A card new to its pile waits for this after what the board brings there has landed. */
-const FAN_AFTER_LAND_MS = 150; // not paced: a wait (spec 0106)
+const FAN_AFTER_LAND_MS = T[150]; // not paced: a wait (spec 0106)
 
 /**
  * Spec 0087 (the canvas's movements) -- once per board, on the board's clock
@@ -3418,7 +3419,7 @@ function playFans({
     el.animate(morePopFrames(m.box), {
       duration: FAN_MORE_MS,
       delay,
-      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      easing: EASE.backOut,
       fill: "backwards",
     });
   }
@@ -3426,21 +3427,21 @@ function playFans({
 
 /** The glow swelling as a card lands in the fan (the canvas: 0.42, up to 0.92, back). */
 const FAN_SWELL: Keyframe[] = [
-  { boxShadow: `0 0 0 1px ${tint(COLOUR.gold, 0.38)}, 0 0 7px ${tint(COLOUR.gold, 0.3)}` },
-  { boxShadow: `0 0 0 2px ${tint(COLOUR.gold, 0.83)}, 0 0 15px ${tint(COLOUR.gold, 0.64)}` },
-  { boxShadow: `0 0 0 1px ${tint(COLOUR.gold, 0.38)}, 0 0 7px ${tint(COLOUR.gold, 0.3)}` },
+  { boxShadow: SHADOW.fanSwell },
+  { boxShadow: SHADOW.fanSwellPeak },
+  { boxShadow: SHADOW.fanSwell },
 ];
 /** A tile's look while its glow waits for its card to rise (game.css .gs-zone), and while it waits for one to sink. */
 const TILE_DARK: Keyframe = { boxShadow: "none", borderColor: COLOUR.slate18 };
 const TILE_LIT: Keyframe = {
-  boxShadow: `0 0 0 1.75px ${COLOUR.gold}, 0 0 16.8px ${tint(COLOUR.gold, 0.56)}, inset 0 0 11.2px ${tint(COLOUR.gold81b, 0.25)}`,
+  boxShadow: SHADOW.zoneZonePlayable,
   borderColor: COLOUR.gold81,
 };
 /** A tile pulsing as a card rises out of it. */
 const TILE_PULSE: Keyframe[] = [
-  { boxShadow: `0 0 0 2px ${COLOUR.gold}, 0 0 18px ${tint(COLOUR.gold, 0.6)}` },
-  { boxShadow: `0 0 0 3px ${COLOUR.gold}, 0 0 34px ${tint(COLOUR.gold, 0.95)}` },
-  { boxShadow: `0 0 0 2px ${COLOUR.gold}, 0 0 18px ${tint(COLOUR.gold, 0.6)}` },
+  { boxShadow: SHADOW.tilePulse },
+  { boxShadow: SHADOW.tilePulsePeak },
+  { boxShadow: SHADOW.tilePulse },
 ];
 /** The time badge's pop (the canvas: up to 1.45, 0.3 s). */
 const TIME_POP: Keyframe[] = [
@@ -3463,13 +3464,13 @@ function floatFrames(rise: number): Keyframe[] {
  * stack in this long (the canvas's 520 ms); a stack card that has no card
  * to rise from slides in (`bf-stack-in`, 260 ms). Its arrows wait for it.
  */
-export const RISE_MS = paced(520);
+export const RISE_MS = paced(T[520]);
 /**
  * Spec 0088 (Q1 A) -- a trigger of a card in a graveyard or exile tile lifts
  * off it this long after the card has risen there to be shown (the canvas:
  * shown from 1.5 s, the lift at 2.1 s; 0074's hold is 0.6 s).
  */
-export const SHOW_LIFT_AT = paced(400);
+export const SHOW_LIFT_AT = paced(T[400]);
 /** Spec 0088 (Q1 A) -- a cascade trigger rises out of its spell's middle from this size (of a table card). */
 export const CASCADE_FROM = 0.42;
 /**
@@ -3480,13 +3481,13 @@ export const CASCADE_FROM = 0.42;
  * cuts a rest short. 6500, was 6000 (100 ms over 5900 was too close).
  */
 export const SPELL_WAIT_MS = 6500; // not paced: a limit (spec 0106)
-export const STACK_IN_MS = paced(260);
+export const STACK_IN_MS = paced(T[260]);
 /**
  * A cast card that has just landed: its stack card fades in over the
  * flight's last moment, and counts as arrived this long after (spec 0105
  * counts it in the worker's ARRIVE_SPELL_MS).
  */
-export const LANDED_FADE_MS = paced(176);
+export const LANDED_FADE_MS = paced(T[176]);
 /**
  * Spec 0105 (canvas feedback-1119 "Q2") -- the resting ring: 54 px on the
  * canvas's 293 x 410 stack card; as fractions of the card. Spec 0181b: its
@@ -3503,7 +3504,7 @@ export const REST_RING_Y = (410 - 40) / 410;
  * (the worker's StackRests.REST_MS: the card is on the stack already, so no
  * arrival allowance), or its own shorter rest in a run (StackRests#again).
  */
-export const REST_AGAIN_MS = 2_500; // not paced: the game's own wait
+export const REST_AGAIN_MS = T[2500]; // not paced: the game's own wait
 const NOT_PAUSED = { held: false, epoch: 0 };
 
 /** Spec 0105 -- one resting stack card as this page drew it (performance.now() times). */
@@ -5257,13 +5258,13 @@ export function Board({
               `${damage.key}:${k}:shield`,
               numberPoint(box),
               "0",
-              blow + paced(50),
+              blow + paced(T[50]),
               g.cardH * 0.3,
               k,
             ),
           ]),
         );
-        pulseSquare(at.item, '.bf-badge[data-counter="SHIELD"]', blow + paced(100));
+        pulseSquare(at.item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
         continue;
       }
       if (at && !hit.by) pulseSquare(at.item, ".bf-mark-kw:not([data-folds])", blow);
@@ -5377,7 +5378,7 @@ export function Board({
     timers.current.push(
       window.setTimeout(
         () => setEffects((list) => list.filter((e) => !added.includes(e))),
-        lastLanding + NUMBER_MS + paced(50),
+        lastLanding + NUMBER_MS + paced(T[50]),
       ),
     );
     spellHits.current = {
@@ -5595,7 +5596,7 @@ export function Board({
         {
           duration: RISE_MS,
           delay,
-          easing: "cubic-bezier(0.45, 0, 0.25, 1)",
+          easing: EASE.spark,
           fill: "backwards",
         },
       );
@@ -5669,7 +5670,7 @@ export function Board({
         zIndex: LEVEL.pileFlight,
       });
       // The tile glows while its card is shown: up 0.2 s, held, then down from
-      // paced(120) before the show ends to paced(300) after it -- 0.42 s of
+      // paced(T[120]) before the show ends to paced(T[300]) after it -- 0.42 s of
       // canvas time, about 0.53 s at the table's pace (PACE 1.25). The canvas
       // said 0.3 s down; the longer fade is kept (owner 2026-12-07, noted in
       // spec 0088).
@@ -5678,14 +5679,14 @@ export function Board({
           ? null
           : document.querySelector<HTMLElement>(`[data-rise-from="${s.riseFrom}"]`);
       if (tileEl && typeof tileEl.animate === "function") {
-        const lit = `0 0 0 2px ${COLOUR.gold}, 0 0 20px ${tint(COLOUR.gold, 0.8)}, inset 0 0 14px ${tint(COLOUR.gold81b, 0.35)}`;
+        const lit = SHADOW.riseTileLit;
         const dark = `0 0 0 0 ${tint(COLOUR.gold, 0)}, 0 0 0 ${tint(COLOUR.gold, 0)}, inset 0 0 0 ${tint(COLOUR.gold81b, 0)}`;
-        const total = SHOW_MS + paced(300);
+        const total = SHOW_MS + paced(T[300]);
         tileEl.animate(
           [
             { offset: 0, boxShadow: dark },
-            { offset: 200 / total, boxShadow: lit },
-            { offset: (SHOW_MS - paced(120)) / total, boxShadow: lit },
+            { offset: T[200] / total, boxShadow: lit },
+            { offset: (SHOW_MS - paced(T[120])) / total, boxShadow: lit },
             { offset: 1, boxShadow: dark },
           ],
           { duration: total, delay: wait, easing: "linear" },
@@ -5914,7 +5915,7 @@ export function Board({
       const item = positions.get(card)?.item;
       const element = item ? elements.current.get(item) : undefined;
       if (!element) continue;
-      const delay = previous.current?.cards.has(card) ? 0 : MOVE_MS + paced(120);
+      const delay = previous.current?.cards.has(card) ? 0 : MOVE_MS + paced(T[120]);
       element
         .querySelector<HTMLElement>(SLOT_CARD)
         ?.animate(glowFrames(), { duration: ORIGINAL_GLOW_MS, delay, easing: "linear" });
@@ -5922,7 +5923,7 @@ export function Board({
       if (mark && typeof mark.animate === "function")
         mark.animate(markFrames(), {
           duration: MARK_GROW_MS,
-          delay: delay + paced(200),
+          delay: delay + paced(T[200]),
           easing: "linear",
           fill: "backwards",
         });
@@ -6012,7 +6013,7 @@ export function Board({
           },
           frames: [
             { offset: 0, opacity: 0 },
-            { offset: 0.2, opacity: 0.9 },
+            { offset: 0.2, opacity: O[90] },
             { offset: 1, opacity: 0 },
           ],
           duration: LIFE_GLOW_MS,
@@ -6164,7 +6165,7 @@ export function Board({
       // Spec 0084: a fight or bite spell's blow -- as it lands.
       const blow = item !== undefined ? strikeAt.current.get(item) : undefined;
       if (blow !== undefined && hold > 0) return Math.max(0, blow - fightNow);
-      if (end !== undefined && hold > 0) return Math.max(0, end - fightNow - 150);
+      if (end !== undefined && hold > 0) return Math.max(0, end - fightNow - T[150]);
       // Spec 0083 (13 B): a spell's damage shows on the card's number as its
       // crack and rising "−N" land (the spark arriving), not after.
       if (spellHits.current?.ids.has(card))
@@ -6172,7 +6173,7 @@ export function Board({
           0,
           spellHits.current.landed.get(card) ?? spellHits.current.delay - SPELL_HIT_MS,
         );
-      return Math.max(0, hold - 150);
+      return Math.max(0, hold - T[150]);
     };
     const played: PlayedSize[] = sizes0078.changes.map((change) => ({
       key: `${sizes0078.key}:${change.card}`,
@@ -6181,7 +6182,7 @@ export function Board({
     }));
     const carried = sizesStillPlaying("sizes");
     const total =
-      Math.max(sizesLength(played), ...carried.map((s) => s.at + paced(200))) + paced(50);
+      Math.max(sizesLength(played), ...carried.map((s) => s.at + paced(T[200]))) + paced(T[50]);
     sizeClock.current?.cancel();
     const clock = root.animate([{ opacity: 1 }, { opacity: 1 }], {
       duration: total,
@@ -6566,7 +6567,7 @@ export function Board({
           },
           frames: [
             { offset: 0, opacity: 0 },
-            { offset: Math.min(0.15, 200 / length), opacity: 1 },
+            { offset: Math.min(0.15, T[200] / length), opacity: 1 },
             { offset: 0.88, opacity: 1 },
             { offset: 1, opacity: 0 },
           ],
@@ -6591,7 +6592,7 @@ export function Board({
           { offset: 0.3, opacity: 1, transform: "scale(1.1)" },
           { offset: 1, opacity: 0, transform: "scale(1.6)" },
         ],
-        duration: paced(420) * k,
+        duration: paced(T[420]) * k,
         delay: hold + fight.impact,
         of: fight.attacker,
       });
@@ -6611,7 +6612,7 @@ export function Board({
             { offset: 0.3, opacity: 1, transform: "scale(1.1)" },
             { offset: 1, opacity: 0, transform: "scale(1.6)" },
           ],
-          duration: paced(420) * k,
+          duration: paced(T[420]) * k,
           delay: hold + fight.carry.at,
           of: fight.attacker,
         });
@@ -6637,13 +6638,13 @@ export function Board({
                   key(`silver:${n}:${strike.target}`),
                   numberPoint(box),
                   "0",
-                  hold + strike.at + paced(50),
+                  hold + strike.at + paced(T[50]),
                   g.cardH * 0.3,
                   strike.target,
                 ),
               ]),
             );
-            pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', hold + strike.at + paced(100));
+            pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', hold + strike.at + paced(T[100]));
             continue;
           }
           if (box && !stoppedBy)
@@ -6770,7 +6771,7 @@ export function Board({
               : { left: p.x - ring / 2, top: p.y - ring / 2, width: ring, height: ring },
             frames: [
               { offset: 0, opacity: 0 },
-              { offset: 0.2, opacity: 0.9 },
+              { offset: 0.2, opacity: O[90] },
               { offset: 1, opacity: 0 },
             ],
             duration: HURT_EDGE_MS * k,
@@ -6939,7 +6940,14 @@ export function Board({
       if (how === "umbra") {
         added.push(
           ...asMarks([
-            greyNumber(key, numberPoint(box), "0", umbraTimes(blow).blow + paced(50), size, item),
+            greyNumber(
+              key,
+              numberPoint(box),
+              "0",
+              umbraTimes(blow).blow + paced(T[50]),
+              size,
+              item,
+            ),
           ]),
         );
         continue;
@@ -6951,7 +6959,7 @@ export function Board({
         pulseSquare(item, '.bf-mark[data-mark="indestructible"]', blow);
         added.push(
           ...asMarks([
-            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(50), size, item),
+            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(T[50]), size, item),
           ]),
         );
       } else if (how === "shield") {
@@ -6959,7 +6967,7 @@ export function Board({
         // counter: the silver shield cracks and shatters; the badge pops as
         // its count ticks (0078's tick). No number on the destroy path.
         added.push(...asMarks(silverShieldMarks(key, box, blow, item)));
-        pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', blow + paced(100));
+        pulseSquare(item, '.bf-badge[data-counter="SHIELD"]', blow + paced(T[100]));
       } else {
         // Spec 0101, row 1 -- regenerated: the green shield over the card
         // takes the hit and bursts; the badge bursts and goes (0080); a grey number.
@@ -6967,7 +6975,7 @@ export function Board({
         added.push(...asMarks(shieldBreakMarks(key, box, MARK_H, BADGE_FLOOR, blow, item)));
         added.push(
           ...asMarks([
-            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(50), size, item),
+            greyNumber(key, numberPoint(box), `${dealt(id)}`, blow + paced(T[50]), size, item),
           ]),
         );
       }
@@ -6983,15 +6991,15 @@ export function Board({
         [
           {
             offset: 0,
-            opacity: 0.34,
+            opacity: O[34],
             filter: "grayscale(0.7) brightness(1.15)",
-            boxShadow: `0 0 0 1px ${tint(COLOUR.blue90b, 0.55)}, 0 0 12px ${tint(COLOUR.blue90b, 0.45)}`,
+            boxShadow: SHADOW.phaseIn,
           },
           {
             offset: 0.5,
-            opacity: 0.8,
+            opacity: O[80],
             filter: "grayscale(0.2) brightness(1.3)",
-            boxShadow: `0 0 0 2px ${tint(COLOUR.blue90b, 0.8)}, 0 0 20px ${tint(COLOUR.blue90b, 0.7)}`,
+            boxShadow: SHADOW.phaseInPeak,
           },
           { offset: 1, opacity: 1, filter: "grayscale(0) brightness(1)" },
         ],
@@ -7278,7 +7286,7 @@ export function Board({
       // Once per board: pointing at a card re-runs this, and must not play them again.
       const tm = tileMoves !== playedTiles.current ? (tileMoves ?? []) : [];
       const spellLeft = before.stack.some((e) => !(stack ?? []).some((s) => s.id === e.s.id));
-      const T = hold + (spellLeft && tm.length > 0 ? RESOLVE_MS : 0);
+      const closeTime = hold + (spellLeft && tm.length > 0 ? RESOLVE_MS : 0);
       const centred = { x: 0.5, y: 0.5 };
       const tileAt = (side: Side, zone: string): Pose => ({
         ...where[`${side}:${zone}` as AnchorId],
@@ -7349,7 +7357,7 @@ export function Board({
       const lostBacks = backsBefore.length - backsNow;
       /** Each hand that lost cards to a graveyard closes when they lift. */
       const closeAt = new Map<Side, number>();
-      for (const m of discards) closeAt.set(m.from.side, T);
+      for (const m of discards) closeAt.set(m.from.side, closeTime);
       const discardGap =
         gap === null && hiddenDiscards.length > 0 && lostBacks === hiddenDiscards.length
           ? Math.floor((backsBefore.length - 1) / 2) - Math.floor((hiddenDiscards.length - 1) / 2)
@@ -7359,7 +7367,7 @@ export function Board({
         hiddenDiscards.forEach((m, j) => {
           const at = before.at.get(`hidden-hand:${seat}:${discardGap + j}`);
           if (!at) return;
-          const delay = T + (discardOrder.get(m.card) ?? j) * DISCARD_BEAT_MS;
+          const delay = closeTime + (discardOrder.get(m.card) ?? j) * DISCARD_BEAT_MS;
           const from = poseOf(at.box, at.origin);
           const pile = m.to.zone as TileZone;
           const to = tileAt(m.to.side, pile);
@@ -7408,7 +7416,7 @@ export function Board({
           const one = (m: TileMove, i: number, n: number, top: boolean) => {
             const o = millOut(i, g.rail.x, g.height, side === "opponent");
             const out: Pose = { ...o, r: 0, s: MILL_SCALE, o: 1 };
-            const delay = T + i * MILL_BEAT_MS;
+            const delay = closeTime + i * MILL_BEAT_MS;
             const frames = (half: "before" | "after" | null) =>
               millFrames(library, out, graveyard, g.cardW, g.cardH, centred, half);
             // Spec 0081 -- exiled face down: a back the whole way, never turned.
@@ -7500,13 +7508,13 @@ export function Board({
               tileBox(side as Side, "graveyard"),
               sweptFrames(from, held, to, g.cardW, g.cardH, centred),
               SWEPT_MS,
-              T,
+              closeTime,
               { motes: true, zIndex: LEVEL.pileFlight + i },
             ),
           );
         });
-        tick(`${side}:graveyard`, T, -list.length);
-        tick(`${side}:exile`, T + SWEPT_MS, list.length);
+        tick(`${side}:graveyard`, closeTime, -list.length);
+        tick(`${side}:exile`, closeTime + SWEPT_MS, list.length);
       }
       /** A card risen out of a tile onto the table or into a hand: when it starts, from where. */
       // Spec 0087 -- a card that stood in a fan leaves from there (Unearth's
@@ -7522,7 +7530,7 @@ export function Board({
       const shows = outOf.filter((m) => !sweeps.get(m.from.side)?.includes(m));
       shows.forEach((m, i) => {
         const start =
-          T +
+          closeTime +
           i * SHOW_BEAT_MS +
           (m.from.zone === "exile" && freedNow.has(m.card) ? FREED_WAIT_MS : 0);
         freedGlow(m, start);
@@ -7675,7 +7683,7 @@ export function Board({
           ?.querySelector<HTMLElement>(SLOT_CARD)
           ?.animate(glowFrames(), {
             duration: ORIGINAL_GLOW_MS,
-            delay: Math.max(0, delay - paced(80)),
+            delay: Math.max(0, delay - paced(T[80])),
             easing: "linear",
           });
       };
@@ -7911,7 +7919,7 @@ export function Board({
                 waits: true,
                 zIndex: LEVEL.leaveCopy,
               });
-            glowOriginal(item.id, delay + paced(80));
+            glowOriginal(item.id, delay + paced(T[80]));
           }
           markIn(element, flipAt + (COPY_MARK_AT - COPY_FLIP_AT));
           landAt.set(item.id, flipAt + FLIP_MS);
@@ -8182,7 +8190,7 @@ export function Board({
             id: "flicker-away",
           });
           tick(`${via}:exile`, start, 1);
-          tick(`${via}:exile`, start + paced(120), -1);
+          tick(`${via}:exile`, start + paced(T[120]), -1);
           landAt.set(item.id, start + SHOW_MS);
           continue;
         }
@@ -8594,7 +8602,7 @@ export function Board({
         const nth = d.table ? undefined : discardOrder.get(id);
         if (nth !== undefined && !now.has(id)) {
           const m = discards[nth]!;
-          const delay = T + nth * DISCARD_BEAT_MS;
+          const delay = closeTime + nth * DISCARD_BEAT_MS;
           const theirs = d.side === "opponent";
           const from = poseOf(at.box, at.origin);
           graveGhosts.push(
@@ -8855,11 +8863,11 @@ export function Board({
                 { offset: 0, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
                 {
                   offset: 0.5,
-                  boxShadow: `0 0 0 2px ${tint(COLOUR.gold94, 0.7)}, 0 0 18px ${tint(COLOUR.gold94, 0.55)}`,
+                  boxShadow: SHADOW.umbraSaved,
                 },
                 { offset: 1, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
               ],
-              { duration: paced(500), delay: times.blow, easing: "ease-in-out" },
+              { duration: paced(T[500]), delay: times.blow, easing: "ease-in-out" },
             );
         }
         if (added.length > 0) setMarks((list) => [...list, ...added]);
@@ -8952,7 +8960,7 @@ export function Board({
             { offset: 0.7, opacity: 1, transform: `translate(-50%, calc(-50% - ${21 * k}px))` },
             { offset: 1, opacity: 0, transform: `translate(-50%, calc(-50% - ${30 * k}px))` },
           ],
-          duration: 1100, // not paced: a number to read (spec 0106)
+          duration: T[1100], // not paced: a number to read (spec 0106)
           delay: madeAt(w * 8) + TOKEN_MS + WAVE_NUMBER_AT,
           text: `+${size}`,
           of: first,
@@ -9404,7 +9412,7 @@ export function Board({
             pile.y - fromY,
             HELD_ARC * h,
             stays,
-            Math.max(0, ghost.delay - paced(50)),
+            Math.max(0, ghost.delay - paced(T[50])),
           );
           heldFlights.push({
             key: `heldtab:${ghost.id}:${held.id}:${performance.now()}`,
@@ -9468,7 +9476,7 @@ export function Board({
               { offset: 0.7, opacity: 1, transform: `translate(-50%, calc(-50% - ${21 * k}px))` },
               { offset: 1, opacity: 0, transform: `translate(-50%, calc(-50% - ${30 * k}px))` },
             ],
-            duration: 1100, // not paced: a number to read (spec 0106)
+            duration: T[1100], // not paced: a number to read (spec 0106)
             delay: at + openingDelay,
             text: `${n > 0 ? "+" : "−"}${Math.abs(n)}`,
             of: `library:${side}`,
@@ -9742,7 +9750,7 @@ export function Board({
         timers.current.push(
           window.setTimeout(
             () => setEffects((list) => list.filter((e) => !sparks.includes(e))),
-            RESOLVE_MS + paced(200),
+            RESOLVE_MS + paced(T[200]),
           ),
         );
       }
@@ -11800,7 +11808,7 @@ function FizzleView({
       done();
       return;
     }
-    const total = FIZZLE_BEAM_OUT_AT + paced(300);
+    const total = FIZZLE_BEAM_OUT_AT + paced(T[300]);
     const at = (ms: number) => ms / total;
     const draw: Keyframe[] = [
       { offset: 0, strokeDashoffset: 1, opacity: 1 },

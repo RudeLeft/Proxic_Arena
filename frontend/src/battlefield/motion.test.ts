@@ -1098,7 +1098,8 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
           wrong.push(`${file} ${name}: not found`);
           continue;
         }
-        const base = /^paced\((\d+)\)$/.exec(d.rhs);
+        // Spec 0235: the canvas's ms is a name from the look list, `paced(T[450])`.
+        const base = /^paced\(T\[(\d+)\]\)$/.exec(d.rhs);
         if (how === "move") {
           if (!d.rhs.includes("paced(")) wrong.push(`${file} ${name}: not paced`);
           if (base && name in mod && mod[name] !== paced(Number(base[1])))
@@ -1119,7 +1120,10 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
     for (const [file, name, ms] of UNPACED) {
       expect(PACE_TABLE[file]![name], `${file} ${name}`).toMatch(/wait|limit/);
       const d = declaration(sourceOf(file), name)!;
-      expect(Number(d.rhs.replace(/_/g, "")), `${file} ${name}`).toBe(ms);
+      // Spec 0235: a wait is a name from the look list (`T[650]`); a limit stays a number.
+      expect(Number(d.rhs.replace(/_/g, "").replace(/^T\[(\d+)\]$/, "$1")), `${file} ${name}`).toBe(
+        ms,
+      );
       const mod = await modules[`./${file}`]!();
       if (name in mod) expect(mod[name], `${file} ${name}`).toBe(ms);
     }

@@ -31,6 +31,7 @@ import { pillFrames, COUNT_PILL_MS, reducedMotion } from "./playerMarks";
 import { holdPool, poolKey, releaseAllPools, releasePool } from "./poolHeld";
 import { COLOUR } from "./colours";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { EASE, O, T } from "./lookValues";
 
 interface Point {
   x: number;
@@ -42,22 +43,22 @@ interface Rect extends Point {
 }
 
 /** A crown or initiative token in flight (the canvas: 0.75 s, up to x1.7, a glow). */
-export const HOLDER_FLY_MS = paced(750);
+export const HOLDER_FLY_MS = paced(T[750]);
 /** The landing pulse (x1.25, 0.3 s) and its glow; holdThenLand runs it over 1.5 times this. */
-export const HOLDER_LAND_MS = paced(300);
+export const HOLDER_LAND_MS = paced(T[300]);
 /** An emblem from the stack to its tile (the canvas's 0.8 s). */
-export const EMBLEM_FLY_MS = paced(800);
+export const EMBLEM_FLY_MS = paced(T[800]);
 /** It leaves once its ability has resolved (the stack card's resolve glow, 0.38 s). */
-export const EMBLEM_AFTER_MS = paced(380);
+export const EMBLEM_AFTER_MS = paced(T[380]);
 /** The Ring's ring between bearers. */
-export const RING_FLY_MS = paced(650);
+export const RING_FLY_MS = paced(T[650]);
 /** Energy's sparks (the canvas: 0.55 s, 70 ms apart, at most 6). */
-export const SPARK_MS = paced(550);
+export const SPARK_MS = paced(T[550]);
 export const SPARKS_MAX = 6;
 /** Past this many mana from one source, one larger ball flies with "xN" (Amendment 1). */
 export const BALLS_ONE_BY_ONE = 6;
 /** Mana lost at the end of a step: its balls fade out of the chip. */
-export const LOST_MS = paced(600);
+export const LOST_MS = paced(T[600]);
 
 const ENERGY_BALL = { core: COLOUR.gold96c, body: COLOUR.gold80c, glow: COLOUR.gold91d };
 const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -393,7 +394,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
           transform: tf({ x: p.x, y: p.y + 5 * i }, s),
           opacity: j === 0 || j === pts.length - 1 ? 0 : 0.75 - 0.22 * i,
         })),
-        { duration: ms, delay: delay + paced(70) * i, easing: "linear", fill: "both" },
+        { duration: ms, delay: delay + paced(T[70]) * i, easing: "linear", fill: "both" },
       );
       const off = () => trail.remove();
       t.onfinish = off;
@@ -442,7 +443,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     const rise = el.animate(pillFrames(down), {
       duration: COUNT_PILL_MS,
       delay,
-      easing: "cubic-bezier(0.33, 1, 0.68, 1)",
+      easing: EASE.cubicOut,
       fill: "both",
     });
     const off = () => el.remove();
@@ -475,7 +476,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
             },
             { offset: 1, transform: "scale(1)", opacity: 1 },
           ],
-          { duration: paced(520), easing: "ease-out" },
+          { duration: paced(T[520]), easing: "ease-out" },
         );
         landing.current.add(dest);
         continue;
@@ -594,7 +595,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
                 { transform: "scale(1.3)", offset: 0.4 },
                 { transform: "scale(1)" },
               ],
-              { duration: paced(300), easing: "ease-out" },
+              { duration: paced(T[300]), easing: "ease-out" },
             );
           if (first) {
             first = false;
@@ -630,7 +631,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
               [
                 {
                   offset: 0,
-                  opacity: 0.9,
+                  opacity: O[90],
                   transform: `translate(${at.x + dx - s / 2}px, ${at.y - s / 2}px) scale(1)`,
                 },
                 {

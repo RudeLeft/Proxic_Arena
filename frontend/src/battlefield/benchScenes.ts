@@ -17,6 +17,7 @@ import { TOKEN_AFTER_MS, TOKEN_MS, tokenStart } from "./piles";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { openReports } from "./reports";
 import { SCENES, type SceneName } from "./benchBudgets";
+import { T } from "./lookValues";
 export { SCENES, type SceneName };
 import type {
   BoardCard,
@@ -276,7 +277,7 @@ function flyers(): BenchScene {
 }
 
 /** Spec 0108 (F-0108-B) -- when the flyer becomes choosable: mid-bob. */
-export const FLYER_TAB_LIT_MS = 1300; // not paced: a wait (spec 0106)
+export const FLYER_TAB_LIT_MS = T[1300]; // not paced: a wait (spec 0106)
 
 /**
  * Spec 0108 (F-0108-B) -- Bob's Mist Raven carrying Sharpened Pitchfork,
@@ -350,7 +351,7 @@ function army(): BenchScene {
 
 /** Storm x10: Grapeshot's copies, as the worker sends them, through the page's parser. */
 export const STORM_COPIES = 10;
-const STORM_BEAT_MS = 250; // not paced: a wait (spec 0106)
+const STORM_BEAT_MS = T[250]; // not paced: a wait (spec 0106)
 function storm(): BenchScene {
   let revision = 0;
   const ground = [...lands(1, 1), ...lands(2, 11), ...creatures(2, 200, 8)];
@@ -463,7 +464,7 @@ function storm(): BenchScene {
 
 /** Spec 0088 -- a report window gathering five reports, one after another. */
 export const REPORTS = 5;
-const REPORT_BEAT_MS = 600; // not paced: a wait (spec 0106)
+const REPORT_BEAT_MS = T[600]; // not paced: a wait (spec 0106)
 function reports(): BenchScene {
   const cards = [
     ...lands(1, 1),

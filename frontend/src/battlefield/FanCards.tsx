@@ -18,6 +18,7 @@ import { capitalNumber, countWords } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR } from "./colours";
 import { FanMark, sigilH } from "./SigilParts";
+import { O, T } from "./lookValues";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */
 const SIGN: Record<FanZone, ReactNode> = {
@@ -183,20 +184,20 @@ export function fanWords(card: FanCard, whose: string): string {
 // --- the movements (the canvas's, on the board's clock) ------------------------
 
 /** Rising out of its tile into the fan (the canvas: 0.45 s, from 0.6 of the tile's size). */
-export const FAN_RISE_MS = paced(450);
+export const FAN_RISE_MS = paced(T[450]);
 /** Back into its tile when it can no longer be used. */
-export const FAN_SINK_MS = paced(400);
+export const FAN_SINK_MS = paced(T[400]);
 /** The fan closing a gap (the canvas: 0.4 s, eased in and out). */
-export const FAN_CLOSE_MS = paced(400);
+export const FAN_CLOSE_MS = paced(T[400]);
 /** The glow's swell as it lands (the canvas: a bump over 0.5 s, 0.3 s in). */
-export const FAN_GLOW_MS = paced(500);
+export const FAN_GLOW_MS = paced(T[500]);
 /** The time badge's pop and its rising −1 (the canvas: 0.3 s pop; the number rises 34 px). */
-export const FAN_TICK_MS = paced(300);
-export const FAN_FLOAT_MS = 1000; // not paced: a wait (spec 0106)
+export const FAN_TICK_MS = paced(T[300]);
+export const FAN_FLOAT_MS = T[1000]; // not paced: a wait (spec 0106)
 /** Spec 0106 -- a new "+N" popping in after the fan (the canvas: 0.35 s, a slight overshoot). */
-export const FAN_MORE_MS = paced(350);
+export const FAN_MORE_MS = paced(T[350]);
 /** A tile's pulse as a card rises out of it. */
-export const TILE_PULSE_MS = paced(500);
+export const TILE_PULSE_MS = paced(T[500]);
 
 /**
  * Spec 0099 (Q2b) -- a new fan card waiting to rise is not drawn at all: never
@@ -216,7 +217,7 @@ export function riseFrames(
   return [
     {
       transform: `translate3d(${box.x + dx}px, ${box.y + dy}px, 0) scale(${tileScale})`,
-      opacity: 0.3,
+      opacity: O[30],
     },
     {
       transform: `translate3d(${box.x + dx * 0.4}px, ${box.y + dy * 0.4}px, 0) scale(${(tileScale + 1) / 2})`,

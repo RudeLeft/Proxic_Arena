@@ -13,13 +13,14 @@ import type { Box, Geometry, Slot } from "./layout";
 import type { Point } from "./motion";
 import { COLOUR } from "./colours";
 import { stackLane } from "./companion";
+import { T } from "./lookValues";
 
 // Stacking: every layer number is a name in layers.ts (spec 0170, Phase 12
 // Standard 1); Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.
 
 /** A spell's damage number (AMENDMENT 7 item 5). Combat's fights are fights.ts
  * (Phase 10 A-13), which replaced AMENDMENT 7's swoop. */
-export const NUMBER_MS = 1000; // not paced: a wait (spec 0106)
+export const NUMBER_MS = T[1000]; // not paced: a wait (spec 0106)
 
 /** What a line or a hit points at: a permanent, or a player. */
 export type TargetRef = { object: string } | { player: number };

@@ -20,16 +20,17 @@ import type { Geometry } from "./layout";
 import { reducedMotion, useHurry } from "./playerMarks";
 import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
+import { DROP, EASE, T } from "./lookValues";
 
 /** The light along the plate's top edge (the canvas: 0.45 s). */
-export const PLATE_RUN_MS = paced(450);
+export const PLATE_RUN_MS = paced(T[450]);
 /** The shield's glow: from 0.25 s, for 0.5 s. */
-export const SHIELD_GLOW_AT = paced(250);
-export const SHIELD_GLOW_MS = paced(500);
+export const SHIELD_GLOW_AT = paced(T[250]);
+export const SHIELD_GLOW_MS = paced(T[500]);
 /** The turn number and the words rolling over. */
-export const ROLL_MS = paced(300);
+export const ROLL_MS = paced(T[300]);
 /** The band across the table, toward you. */
-export const SWEEP_MS = paced(550);
+export const SWEEP_MS = paced(T[550]);
 
 /** What says a turn began: the game, its turn and whose it is. */
 type TurnOf = Pick<Snapshot, "gameEpoch" | "turn" | "activeSeat">;
@@ -60,7 +61,7 @@ export function runFrames(width: number): Keyframe[] {
 
 const SHIELD_FRAMES: Keyframe[] = [
   { offset: 0, filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold81b, 0)})` },
-  { offset: 0.5, filter: `drop-shadow(0 0 12px ${COLOUR.gold81b})` },
+  { offset: 0.5, filter: DROP.shieldGlow },
   { offset: 1, filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold81b, 0)})` },
 ];
 
@@ -117,14 +118,14 @@ export function Rolling({ value, className }: { value: string; className?: strin
         { transform: "translateY(0)", opacity: 1 },
         { transform: "translateY(-100%)", opacity: 0 },
       ],
-      { duration: ROLL_MS, easing: "cubic-bezier(0.33, 1, 0.68, 1)", fill: "forwards" },
+      { duration: ROLL_MS, easing: EASE.cubicOut, fill: "forwards" },
     );
     const roll = now.animate(
       [
         { transform: "translateY(100%)", opacity: 0 },
         { transform: "translateY(0)", opacity: 1 },
       ],
-      { duration: ROLL_MS, easing: "cubic-bezier(0.33, 1, 0.68, 1)" },
+      { duration: ROLL_MS, easing: EASE.cubicOut },
     );
     const done = () => setOld((o) => (o?.key === old.key ? null : o));
     roll.onfinish = done;

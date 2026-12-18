@@ -25,6 +25,7 @@
 
 import type { Decision, DecisionOption } from "../match";
 import { countWords } from "../words";
+import { T } from "./lookValues";
 
 /** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */
 export function isDoneId(actionId: string): boolean {
@@ -252,7 +253,7 @@ export const NOTHING_NOW = "This card can't do anything right now";
 export const WAIT_YOUR_TURN = "Wait for your turn to act";
 
 /** Decision 40 -- how long a wrong click's note stays: about three seconds. */
-export const WRONG_NOTE_MS = 3600; // not paced: a wait (spec 0106)
+export const WRONG_NOTE_MS = T[3600]; // not paced: a wait (spec 0106)
 
 /**
  * Decision 41 -- the window button a key presses: Enter the gold (main)

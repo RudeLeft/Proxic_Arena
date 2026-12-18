@@ -10,6 +10,7 @@
 import type { Box, Geometry, Side } from "./layout";
 import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
 import { COLOUR, rgbOf, tint } from "./colours";
+import { DROP, EASE, T } from "./lookValues";
 
 /**
  * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement
@@ -27,9 +28,9 @@ export const paced = (ms: number) => Math.round(ms * PACE);
  * Amendment 3) -- 450 ms, a gentle arc, the card lifting as it travels.
  * It replaced Phase 7 Amendment 6's 250 ms straight line.
  */
-export const MOVE_MS = paced(450);
+export const MOVE_MS = paced(T[450]);
 /** Glide's curve: eases in and out. */
-export const MOVE_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
+export const MOVE_EASING = EASE.glide;
 /** How far the path bows upward, as a share of the distance travelled. */
 export const GLIDE_ARC = 0.14;
 /** How much bigger a card is mid-flight (a long move; less for a short one). */
@@ -38,14 +39,14 @@ export const GLIDE_LIFT = 0.08;
  * The quick settle for what is not a journey -- a pointed-at hand card
  * rising, the stack re-ordering (CSS transitions).
  */
-export const SETTLE_MS = paced(250);
-export const SETTLE_EASING = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+export const SETTLE_MS = paced(T[250]);
+export const SETTLE_EASING = EASE.settle;
 /**
  * Phase 10 (owner 2026-10-30 at lock, shown on the A-00 canvas): when the
  * player acts while things move, what is moving finishes in this long --
  * never snaps.
  */
-export const HURRY_MS = 100; // not paced: a wait (spec 0106)
+export const HURRY_MS = T[100]; // not paced: a wait (spec 0106)
 /** How small a card is at a rail zone, as it arrives there or leaves it. */
 export const AT_ZONE_SCALE = 0.3;
 /**
@@ -107,7 +108,29 @@ export function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) 
   };
 }
 
-const glideEase = cubicBezier(0.4, 0, 0.2, 1);
+/** The CSS keyword curves' control points (CSS Easing 1). */
+const KEYWORD_CURVES: Record<string, readonly [number, number, number, number]> = {
+  ease: [0.25, 0.1, 0.25, 1],
+  "ease-in": [0.42, 0, 1, 1],
+  "ease-out": [0, 0, 0.58, 1],
+  "ease-in-out": [0.42, 0, 0.58, 1],
+  linear: [0, 0, 1, 1],
+};
+
+/**
+ * Spec 0235 -- a curve from the look list (`EASE.glide`) or a CSS keyword
+ * (`"ease-out"`) as a function of progress: code that samples a motion itself
+ * reads the same curve the sheets name, never its numbers.
+ */
+export function curveOf(easing: string) {
+  const m = /^cubic-bezier\(([^)]*)\)$/.exec(easing);
+  const p = m ? m[1]!.split(",").map(Number) : KEYWORD_CURVES[easing];
+  if (!p || p.length !== 4 || p.some((n) => Number.isNaN(n)))
+    throw new Error(`not a curve: ${easing}`);
+  return cubicBezier(p[0], p[1], p[2], p[3]);
+}
+
+const glideEase = curveOf(EASE.glide);
 /** Samples per move: enough that the arc reads as a curve, not a polygon. */
 const GLIDE_STEPS = 20;
 
@@ -271,12 +294,12 @@ export function lateFade(frames: Keyframe[], from: number, to: number): Keyframe
  * face (a ghost) lifts and turns edge-on; the card itself, already its new
  * face, turns round from edge-on and settles.
  */
-export const FLIP_MS = paced(760);
+export const FLIP_MS = paced(T[760]);
 const FLIP_LIFT = 0.16; // of the card's height
 const FLIP_GROW = 1.14;
 const EDGE = 0.475; // when it is edge-on
 const UNGLOWED = `drop-shadow(0px 0px 0px ${tint(COLOUR.gold, 0)})`;
-const GLOWED = `drop-shadow(0px 0px 14px ${tint(COLOUR.gold, 0.9)})`;
+const GLOWED = DROP.flipGlow;
 
 /** The keyframes for one half of a flip, run on the card itself (`.bf-card`),
  * linear over FLIP_MS: "out" -- the old face; "in" -- the new face. */
@@ -314,31 +337,31 @@ export function flipFrames(cardH: number, half: "out" | "in"): Keyframe[] {
  * top and mutate underneath all look like this.
  */
 export type MergeKind = "meld" | "mutate";
-export const MERGE_PULL_MS = paced(560);
-export const MERGE_RISE_MS = paced(760);
+export const MERGE_PULL_MS = paced(T[560]);
+export const MERGE_RISE_MS = paced(T[760]);
 /** The whole of it: every part runs this long, so a hurry keeps them together. */
 export const MERGE_MS = MERGE_PULL_MS + MERGE_RISE_MS;
 export const MERGE_RISE_SCALE = 1.18;
 /** The table's dimming at its deepest (black, over the table; not the hand). */
 export const MERGE_DIM = 0.45;
 /** The flash, sparks and ring after the slam; the merged card's brightening and glow. */
-export const MERGE_FLASH_MS = paced(800);
-export const MERGE_RING_MS = paced(600);
-const MERGE_BRIGHT_MS = paced(600);
-const MERGE_GLOW_MS = paced(900);
+export const MERGE_FLASH_MS = paced(T[800]);
+export const MERGE_RING_MS = paced(T[600]);
+const MERGE_BRIGHT_MS = paced(T[600]);
+const MERGE_GLOW_MS = paced(T[900]);
 /** The merge's colour (r g b): a meld purple, a mutate green (the canvas's). */
 export const MERGE_COLOUR: Record<MergeKind, string> = {
   meld: rgbOf(COLOUR.violet67).join(" "),
   mutate: rgbOf(COLOUR.mutateLight).join(" "),
 };
 // The canvas's curves: the pull speeds into its slam; the rise eases out.
-const pullEase = cubicBezier(0.6, 0, 0.9, 0.5);
-const riseEase = cubicBezier(0, 0, 0.58, 1);
+const pullEase = curveOf(EASE.pull);
+const riseEase = curveOf("ease-out");
 const MERGE_STEPS = 14;
 
 /** Spec 0083 (L1) -- the old face and the merging card fade out from just after the slam (the canvas's 0.05 s, 0.35 s). */
-export const MERGE_FADE_AT = paced(50);
-export const MERGE_FADE_MS = paced(350);
+export const MERGE_FADE_AT = paced(T[50]);
+export const MERGE_FADE_MS = paced(T[350]);
 
 /**
  * One part of a merge, run linear over MERGE_MS on its element:
@@ -452,11 +475,11 @@ export function mergeFrames(
  * to the creature, which is pulled along a wider bow, leaning into the
  * turn, gold-edged, and lands with a gold pulse.
  */
-export const TETHER_MS = paced(260);
-export const PULL_MS = paced(560);
+export const TETHER_MS = paced(T[260]);
+export const PULL_MS = paced(T[560]);
 export const PULL_ARC = 0.22;
 export const PULL_LEAN = 9;
-export const PULSE_MS = paced(420);
+export const PULSE_MS = paced(T[420]);
 
 // --- Defeated and exiled (Phase 10 A-04, A-05, A-07) ---------------------------
 
@@ -469,12 +492,12 @@ export const PULSE_MS = paced(420);
  */
 export type Fate = "defeated" | "exiled" | "spent";
 /** Shatter: the shake, then the crack and darken. */
-export const SHAKE_MS = paced(220);
-export const CRACK_MS = paced(300);
+export const SHAKE_MS = paced(T[220]);
+export const CRACK_MS = paced(T[300]);
 /** Banished: the light rising. */
-export const BANISH_MS = paced(520);
+export const BANISH_MS = paced(T[520]);
 /** A board wipe: the flash across the table before they all go. */
-export const SWEEP_MS = paced(220);
+export const SWEEP_MS = paced(T[220]);
 /** This many leaving the table at once is a board wipe (the flash). Spent cards never count (spec 0084). */
 export const WIPE_AT = 3;
 /**
@@ -484,11 +507,11 @@ export const WIPE_AT = 3;
  * fading as it arrives. Several spent at once go one after another, a
  * SPENT_BEAT_MS apart (the canvas's Treasures, one per mana).
  */
-export const SPENT_FOLD_MS = paced(320);
+export const SPENT_FOLD_MS = paced(T[320]);
 export const SPENT_FLAT = 0.14;
-export const SPENT_BEAT_MS = paced(220);
+export const SPENT_BEAT_MS = paced(T[220]);
 /** The Treasure's coin spark, as its mana flies (the canvas's 0.6 s). */
-export const COIN_MS = paced(600);
+export const COIN_MS = paced(T[600]);
 
 /** How long the fate shows before the card sets off. */
 export function fateMs(fate: Fate): number {
@@ -497,7 +520,7 @@ export function fateMs(fate: Fate): number {
 
 const SHATTERED = `brightness(0.55) grayscale(0.6) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 const WHOLE = `brightness(1) grayscale(0) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
-const BANISHED = `brightness(1.9) grayscale(0.5) drop-shadow(0px 0px 14px ${tint(COLOUR.ice, 0.85)})`;
+const BANISHED = `brightness(1.9) grayscale(0.5) ${DROP.banished}`;
 /** Spec 0084: dimmed and greyed as it folds (the canvas's 0.6 brightness, 0.55 grey). */
 const SPENT = `brightness(0.6) grayscale(0.55) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 
@@ -588,8 +611,8 @@ export function fateFrames(
  * on the way (returnBackFrames). The canvas's distances are in its
  * 134-pixel-high card's pixels, scaled to the card.
  */
-export const RETURN_RISE_MS = paced(180);
-export const RETURN_GLIDE_MS = paced(520);
+export const RETURN_RISE_MS = paced(T[180]);
+export const RETURN_GLIDE_MS = paced(T[520]);
 /** The whole of it: one animation, so a click hurries all of it. */
 export const RETURN_MS = RETURN_RISE_MS + RETURN_GLIDE_MS;
 export const RETURN_RISE = 12 / 134;
@@ -598,15 +621,15 @@ export const RETURN_ARC = 50 / 134;
 /** The face turns down between these shares of the glide (the canvas's 45%-55%). */
 const RETURN_TURN = [0.45, 0.55] as const;
 /** The gold glow: up by this long into it (the canvas's 30% of 900 ms), gone as it lands. */
-const RETURN_GLOW_PEAK_MS = paced(270);
+const RETURN_GLOW_PEAK_MS = paced(T[270]);
 /** Into a library, it fades into the pile over the glide's last share. */
 const RETURN_SINK = 0.15;
 /** Shuffled in: the library riffles -- this many backs fan out and back, a beat apart. */
-export const RIFFLE_MS = paced(700);
-export const RIFFLE_BEAT_MS = paced(50);
+export const RIFFLE_MS = paced(T[700]);
+export const RIFFLE_BEAT_MS = paced(T[50]);
 export const RIFFLE_CARDS = 6;
 
-const riseEaseOut = cubicBezier(0, 0, 0.58, 1);
+const riseEaseOut = curveOf("ease-out");
 const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const RETURN_STEPS = 16;
 const returnGlow = (ms: number) => {

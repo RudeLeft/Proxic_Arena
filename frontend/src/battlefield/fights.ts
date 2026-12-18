@@ -23,6 +23,7 @@ import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
 import { andList, numberWord } from "../words";
+import { EASE, T } from "./lookValues";
 
 /** What a hit or a fight points at: a permanent, or a player. */
 export type FightRef = { object: string } | { player: number };
@@ -52,35 +53,35 @@ export interface CombatWave {
 // --- timing (the canvas's B2, in milliseconds) ---------------------------------
 
 /** A fight between an attacker and its blockers. */
-export const FIGHT_FOCUS_MS = paced(250); // the table dims to this fight
-export const FIGHT_REAR_MS = paced(300); // they rear back
-export const FIGHT_LUNGE_MS = paced(170); // and lunge, meeting edge to edge
-export const FIGHT_SECOND_MS = paced(120); // the attacker's own slashes, after the blockers'
-export const FIGHT_KNOCK_MS = paced(420); // knocked back
-export const FIGHT_BACK_MS = paced(260); // step back to their places
-export const FIGHT_BEAT_MS = 450; // a beat, then the dead shatter; not paced: a wait (spec 0106)
+export const FIGHT_FOCUS_MS = paced(T[250]); // the table dims to this fight
+export const FIGHT_REAR_MS = paced(T[300]); // they rear back
+export const FIGHT_LUNGE_MS = paced(T[170]); // and lunge, meeting edge to edge
+export const FIGHT_SECOND_MS = paced(T[120]); // the attacker's own slashes, after the blockers'
+export const FIGHT_KNOCK_MS = paced(T[420]); // knocked back
+export const FIGHT_BACK_MS = paced(T[260]); // step back to their places
+export const FIGHT_BEAT_MS = T[450]; // a beat, then the dead shatter; not paced: a wait (spec 0106)
 /** The next fight starts as the dead have cracked (A-04's shake and crack). */
-export const FIGHT_CRACKED_MS = paced(520);
+export const FIGHT_CRACKED_MS = paced(T[520]);
 /** An unblocked attacker at a player, planeswalker or battle. */
-export const STRIKE_REAR_MS = paced(260);
-export const STRIKE_LUNGE_MS = paced(240);
-export const STRIKE_HOLD_MS = 120; // not paced: a wait (spec 0106)
-export const STRIKE_BACK_MS = paced(480);
-export const STRIKE_AFTER_MS = 150; // not paced: a wait (spec 0106)
+export const STRIKE_REAR_MS = paced(T[260]);
+export const STRIKE_LUNGE_MS = paced(T[240]);
+export const STRIKE_HOLD_MS = T[120]; // not paced: a wait (spec 0106)
+export const STRIKE_BACK_MS = paced(T[480]);
+export const STRIKE_AFTER_MS = T[150]; // not paced: a wait (spec 0106)
 /**
  * Spec 0107 (Q5 A) -- trample's carry-on: after its blocker hit, the attacker
  * drives on through the blocker's spot to the defending player's life shield
  * (or the planeswalker or battle it attacks) in this long, holds there
  * (STRIKE_HOLD_MS), and glides home (STRIKE_BACK_MS).
  */
-export const CARRY_MS = paced(520);
+export const CARRY_MS = paced(T[520]);
 /** The last fight's end to the table's light coming back. */
-export const FIGHTS_FADE_MS = paced(250);
+export const FIGHTS_FADE_MS = paced(T[250]);
 /** The slash marks (three, 60 ms apart), the number, the screen's red edge. */
-export const SLASH_MS = paced(650);
-export const SLASH_GAP_MS = paced(60);
-export const SLASH_NUMBER_MS = 1400; // not paced: a wait (spec 0106)
-export const HURT_EDGE_MS = paced(700);
+export const SLASH_MS = paced(T[650]);
+export const SLASH_GAP_MS = paced(T[60]);
+export const SLASH_NUMBER_MS = T[1400]; // not paced: a wait (spec 0106)
+export const HURT_EDGE_MS = paced(T[700]);
 /**
  * Many fights speed up together so a big combat stays readable without
  * holding the table for long: past FIGHTS_MAX_MS in all, every time is
@@ -482,7 +483,7 @@ export function planFights(input: FightInput): FightPlan | null {
             s: 1.06,
             red: 0,
             bright: 1,
-            easing: "cubic-bezier(.3,0,.7,1)",
+            easing: EASE.fightReach,
           },
           { at: reach, ...to, r: 8 * tilt, s: 1.08, red: 0, bright: 1 },
           {
@@ -492,7 +493,7 @@ export function planFights(input: FightInput): FightPlan | null {
             s: 1.08,
             red: 0,
             bright: 1,
-            easing: "cubic-bezier(.45,0,.25,1)",
+            easing: EASE.spark,
           },
           still(home),
           still(end),
@@ -512,7 +513,7 @@ export function planFights(input: FightInput): FightPlan | null {
               s: 1,
               red: 1,
               bright: 1,
-              easing: "cubic-bezier(.2,.8,.3,1)",
+              easing: EASE.fightHit,
             },
             still(reach + k(FIGHT_KNOCK_MS)),
             still(end),
@@ -531,7 +532,7 @@ export function planFights(input: FightInput): FightPlan | null {
       }
       moves.set(group.attacker, [
         still(start),
-        { ...still(start + at0), easing: "cubic-bezier(.45,0,.25,1)" },
+        { ...still(start + at0), easing: EASE.spark },
         {
           at: start + at1,
           dx: 0,
@@ -540,7 +541,7 @@ export function planFights(input: FightInput): FightPlan | null {
           s: 1.06,
           red: 0,
           bright: 1,
-          easing: "cubic-bezier(.6,0,1,.6)",
+          easing: EASE.fightLunge,
         },
         { at: impact, ...aLunge, r: 0, s: 1, red: 0, bright: 1 },
         {
@@ -550,7 +551,7 @@ export function planFights(input: FightInput): FightPlan | null {
           s: 1,
           red: 0,
           bright: 1,
-          easing: "cubic-bezier(.2,.8,.3,1)",
+          easing: EASE.fightHit,
         },
         ...(aStruck && aStruck.amount > 0
           ? [
@@ -563,7 +564,7 @@ export function planFights(input: FightInput): FightPlan | null {
                 s: 1,
                 red: 1,
                 bright: 1,
-                easing: "cubic-bezier(.2,.8,.3,1)",
+                easing: EASE.fightHit,
               },
             ]
           : []),
@@ -574,7 +575,7 @@ export function planFights(input: FightInput): FightPlan | null {
           s: 1,
           red: 0,
           bright: 1,
-          easing: "cubic-bezier(.45,0,.25,1)",
+          easing: EASE.spark,
         },
         ...(carryTail ?? [still(back), still(end)]),
       ]);
@@ -594,7 +595,7 @@ export function planFights(input: FightInput): FightPlan | null {
         const turn = i % 2 === 0 ? 3 : -3;
         moves.set(b.id, [
           still(start),
-          { ...still(start + at0), easing: "cubic-bezier(.45,0,.25,1)" },
+          { ...still(start + at0), easing: EASE.spark },
           {
             at: start + at1,
             dx: 0,
@@ -603,9 +604,9 @@ export function planFights(input: FightInput): FightPlan | null {
             s: 1.04,
             red: 0,
             bright: 1,
-            easing: "cubic-bezier(.6,0,1,.6)",
+            easing: EASE.fightLunge,
           },
-          { at: impact, ...bl, r: 0, s: 1, red: 0, bright: 1, easing: "cubic-bezier(.2,.8,.3,1)" },
+          { at: impact, ...bl, r: 0, s: 1, red: 0, bright: 1, easing: EASE.fightHit },
           ...(hit && hit.amount > 0
             ? [
                 jolt(impact + k(FIGHT_KNOCK_MS) * 0.1, bl, b.box.h, i % 2 === 0 ? -1 : 1),
@@ -617,7 +618,7 @@ export function planFights(input: FightInput): FightPlan | null {
                   s: 1,
                   red: 1,
                   bright: 1,
-                  easing: "cubic-bezier(.2,.8,.3,1)",
+                  easing: EASE.fightHit,
                 },
               ]
             : []),
@@ -629,7 +630,7 @@ export function planFights(input: FightInput): FightPlan | null {
             s: 1,
             red: 0,
             bright: 1,
-            easing: "cubic-bezier(.45,0,.25,1)",
+            easing: EASE.spark,
           },
           still(back),
           still(end),
@@ -681,7 +682,7 @@ export function planFights(input: FightInput): FightPlan | null {
                   s: 1,
                   red: 1,
                   bright: 1,
-                  easing: "cubic-bezier(.2,.8,.3,1)",
+                  easing: EASE.fightHit,
                 },
               ]
             : []),
@@ -717,7 +718,7 @@ export function planFights(input: FightInput): FightPlan | null {
       const tilt = lunge.dx >= 0 ? 1 : -1;
       moves.set(group.attacker, [
         still(start),
-        { ...still(start + at0), easing: "cubic-bezier(.45,0,.25,1)" },
+        { ...still(start + at0), easing: EASE.spark },
         {
           at: start + at1,
           ...rear,
@@ -725,7 +726,7 @@ export function planFights(input: FightInput): FightPlan | null {
           s: 1.08,
           red: 0,
           bright: 1,
-          easing: "cubic-bezier(.6,0,1,.6)",
+          easing: EASE.fightLunge,
         },
         { at: impact, ...lunge, r: 8 * tilt, s: 1.08, red: 0, bright: 1 },
         {
@@ -735,7 +736,7 @@ export function planFights(input: FightInput): FightPlan | null {
           s: 1.08,
           red: 0,
           bright: 1,
-          easing: "cubic-bezier(.45,0,.25,1)",
+          easing: EASE.spark,
         },
         still(back),
         still(end),

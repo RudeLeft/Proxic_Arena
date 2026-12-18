@@ -112,7 +112,13 @@ spec (next number) once Gate 3 is approved.
     "names for corner radii, opacity, font weights, line heights and border widths (with the spacing
     names)": each named by its value in the same list (`--space-8`, `--radius-round`, `--o-60`,
     `--weight-700`, `--lh-1-15`, `--border-1`), proved pixel-identical before and after; lengths
-    that follow the card stay proportions (AGENTS UI-015).
+    that follow the card stay proportions (AGENTS UI-015). **The looks written in the code
+    (Decision 99, spec 0235):** "the code-written looks moved onto the shared names (proved by
+    recording every animation's keyframes and options before and after)": every time, curve,
+    shadow, opacity and distance the battlefield's code hands the browser is a name from the same
+    list, read through its TypeScript mirror `lookValues.ts` (written from `look-tokens.css`, never
+    by hand); proved pixel-identical, and every animation's timing and keyframes equal, before and
+    after (AGENTS UI-015).
 11. **One window shell (Decision 99, spec 0231):** "every game window is built from one shell ...
     nothing visible changes". Built as `WindowShell` (`GameWindow.tsx`): the frame (one of
     `FRAMES`), kicker and title, Peek, Tab held inside, Escape, a close-up's click-away and the

@@ -23,6 +23,7 @@ import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "./ManaCost";
 import { labelOf } from "./noLabel";
 import { BigCard, PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
+import { T } from "./lookValues";
 
 export const DICE_KINDS = new Set([
   "chooseDiceToReroll",
@@ -426,7 +427,7 @@ export function CrankWindow(props: Common) {
 }
 
 /** How long a die stays after its ability has left the stack. */
-export const ROLL_LINGER_MS = 3000; // not paced: a wait (spec 0106)
+export const ROLL_LINGER_MS = T[3000]; // not paced: a wait (spec 0106)
 const ROLL_SIZE = 60;
 
 /**
@@ -477,7 +478,7 @@ export function RollsOverlay({
       {[...newest.values()].map((roll) => {
         const entry = roll.source ? stack.find((e) => e.source === roll.source) : undefined;
         const seen = arrived.get(roll.n) ?? now;
-        if (!entry && now - seen > ROLL_LINGER_MS + 600) return null;
+        if (!entry && now - seen > ROLL_LINGER_MS + T[600]) return null;
         const box = entry ? at(entry.id) : ((roll.source ? at(roll.source) : null) ?? spot);
         if (!box) return null;
         if (entry) onStack.current.add(roll.n);

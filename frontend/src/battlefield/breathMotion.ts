@@ -1,3 +1,4 @@
+import { T } from "./lookValues";
 // Spec 0090 (items 2 and 3) -- cheaper "you can pick this" glow, calmer flyers.
 //
 // The glow (Phase 9 Amendment 13, item 5) used to animate the card's own box-shadow,
@@ -34,8 +35,8 @@ export const ZZ_SYNC_AT = 12;
 export const ZZ_ANIMATIONS: ReadonlySet<string> = new Set(["bf-zz"]);
 
 /** Spec 0092 -- one loop of the z's (battlefield.css `bf-zz`), and a third of it. */
-export const ZZ_LOOP_MS = 2800; // not paced: a loop (spec 0106)
-export const ZZ_GAP_MS = 933; // not paced: a loop (spec 0106)
+export const ZZ_LOOP_MS = T[2800]; // not paced: a loop (spec 0106)
+export const ZZ_GAP_MS = T[933]; // not paced: a loop (spec 0106)
 
 /** What a card's movement may change that its glow must follow. */
 const FOLLOWED = ["transform", "translate", "rotate", "scale", "opacity", "filter"];

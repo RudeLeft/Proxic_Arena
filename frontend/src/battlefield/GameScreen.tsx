@@ -312,11 +312,12 @@ import "./game.css";
 import { COLOUR, tint } from "./colours";
 import { CLOSE_PATH, CloseMark } from "./CloseMark";
 import { EYE_PATH } from "./iconPaths";
+import { DROP, EASE, SHADOW, SPACE, T } from "./lookValues";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
-const RESPONSE_WINDOW_MS = 5000; // not paced: a wait (spec 0106)
+const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)
 /** Spec 0105 -- a beat after the other player's card lands on the stack, before the board may move on. */
-export const LANDING_BEAT_MS = 250; // not paced: a wait (spec 0106)
+export const LANDING_BEAT_MS = T[250]; // not paced: a wait (spec 0106)
 /**
  * How long an opponent's spell nobody could answer stays on screen (owner
  * 2026-10-22). Spec 0105: derived from the flight it must cover -- their
@@ -4068,9 +4069,9 @@ function nameOf(board: Snapshot | null, id: string): string {
 // --- the turn ladder ------------------------------------------------------------------
 
 /** Spec 0034 (M2) — how long the gem takes to sweep to a new step, however far. */
-const SWEEP_MS = paced(450);
+const SWEEP_MS = paced(T[450]);
 /** Spec 0034 (M4) — how long the steps dim at a new turn before the gem starts again. */
-const HANDOFF_MS = paced(220);
+const HANDOFF_MS = paced(T[220]);
 /** The ladder's row pitch: a 20px row and a 2px gap (game.css). */
 const ROW_PX = 22;
 
@@ -4196,7 +4197,7 @@ function StepLadderView({
             handoff.current = null;
             setShown({ index: run.target, from: 0, still: false, dim: false });
           },
-          HANDOFF_MS + paced(40),
+          HANDOFF_MS + paced(T[40]),
         ),
       );
       return;
@@ -4637,7 +4638,7 @@ function EndEnter({ start, children }: { start: number; children: ReactNode }) {
     const animation = el.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: BANNER_MS,
       delay: wait,
-      easing: "cubic-bezier(0.33, 1, 0.68, 1)",
+      easing: EASE.cubicOut,
       fill: "backwards",
     });
     animation.onfinish = () => setEntering(false);
@@ -4695,14 +4696,14 @@ function usePlateEnd(
         [{ filter: "brightness(1) saturate(1)" }, { filter: "brightness(0.58) saturate(0.35)" }],
         dim.plate,
         DIM_MS,
-        "cubic-bezier(0.33, 1, 0.68, 1)",
+        EASE.cubicOut,
       );
       play(
         life?.querySelector(".gs-life-shield"),
         [{ filter: "grayscale(0) brightness(1)" }, { filter: "grayscale(0.85) brightness(0.55)" }],
         dim.shield,
         DIM_MS,
-        "cubic-bezier(0.33, 1, 0.68, 1)",
+        EASE.cubicOut,
       );
       if (end.how === "life") {
         play(
@@ -4720,11 +4721,11 @@ function usePlateEnd(
           el.querySelector(".gs-poison"),
           [
             { filter: `drop-shadow(0 0 0 ${tint(COLOUR.green83, 0)})` },
-            { filter: `drop-shadow(0 0 14px ${tint(COLOUR.green83, 0.9)})` },
+            { filter: DROP.poisonClosed },
           ],
           BREAK_AT,
-          400,
-          "cubic-bezier(0.33, 1, 0.68, 1)",
+          T[400],
+          EASE.cubicOut,
         );
       return;
     }
@@ -4735,25 +4736,22 @@ function usePlateEnd(
       el,
       [
         {
-          boxShadow: `inset 0 1px 0 ${tint(COLOUR.white, 0.06)}, 0 0 0 0 ${tint(COLOUR.gold, 0)}`,
+          boxShadow: SHADOW.endPlate,
         },
         {
-          boxShadow: `inset 0 1px 0 ${tint(COLOUR.white, 0.06)}, 0 0 0 1.6px ${tint(COLOUR.gold, 0.68)}, 0 0 27px ${tint(COLOUR.gold, 0.44)}`,
+          boxShadow: SHADOW.seatWon,
         },
       ],
       FLARE_AT,
       GLOW_MS,
-      "cubic-bezier(0.33, 1, 0.68, 1)",
+      EASE.cubicOut,
     );
     play(
       life?.querySelector(".gs-life-shield"),
-      [
-        { filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold87, 0)})` },
-        { filter: `drop-shadow(0 0 10px ${COLOUR.gold87})` },
-      ],
+      [{ filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold87, 0)})` }, { filter: DROP.lifeShield2 }],
       FLARE_AT,
       GLOW_MS,
-      "cubic-bezier(0.33, 1, 0.68, 1)",
+      EASE.cubicOut,
     );
     // Once per end: the plate plays it as it begins.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -5394,7 +5392,7 @@ function CurseTabs({ curses }: { curses: PlateFacts["curses"] }) {
 }
 
 /** Spec 0222 -- a Curse's thread (game.css `.gs-curse-thread`, 1.2s at the table's pace). */
-const CURSE_THREAD_MS = paced(1200);
+const CURSE_THREAD_MS = paced(T[1200]);
 
 function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | null }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -5411,7 +5409,7 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
         { transform: "scaleX(1)", opacity: 1 },
       ],
       {
-        duration: paced(300),
+        duration: paced(T[300]),
         easing: "ease-out",
       },
     );
@@ -5439,11 +5437,11 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
     if (!glowing || !el || typeof el.animate !== "function") return undefined;
     const glow = el.animate(
       [
-        { boxShadow: `-1px 0 3px ${tint(COLOUR.black, 0.5)}` },
-        { boxShadow: `0 0 16px 5px ${tint(COLOUR.gold, 0.9)}`, offset: 0.5 },
-        { boxShadow: `-1px 0 3px ${tint(COLOUR.black, 0.5)}` },
+        { boxShadow: SHADOW.curseTab },
+        { boxShadow: SHADOW.triggerTabGlow, offset: 0.5 },
+        { boxShadow: SHADOW.curseTab },
       ],
-      { duration: paced(600), easing: "ease-in-out" },
+      { duration: paced(T[600]), easing: "ease-in-out" },
     );
     return () => glow.cancel();
   }, [glowing]);
@@ -5552,7 +5550,7 @@ function CoinView({ emblem, seconds }: { emblem: keyof typeof EMBLEM; seconds?: 
 export const Coin = memo(CoinView);
 
 /** Spec 0002 — how long nobody must be asked before the rail says "Resolving…". */
-const RESOLVING_AFTER_MS = 500; // not paced: a wait (spec 0106)
+const RESOLVING_AFTER_MS = T[500]; // not paced: a wait (spec 0106)
 
 /**
  * Spec 0002 — true once nobody has been asked for [RESOLVING_AFTER_MS]:
@@ -5607,19 +5605,19 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
 }
 
 /** Spec 0120 (canvas "Q1", 5.2 s) -- a move tried while paused: the card's little shake. */
-const PAUSE_SHAKE_MS = 360; // not paced: a reply to a click
+const PAUSE_SHAKE_MS = T[360]; // not paced: a reply to a click
 const PAUSE_SHAKE_FRAMES: Keyframe[] = [
   { transform: "translateX(0)" },
-  { transform: "translateX(-5px)" },
-  { transform: "translateX(5px)" },
-  { transform: "translateX(-3px)" },
+  { transform: `translateX(${SPACE.n5}px)` },
+  { transform: `translateX(${SPACE[5]}px)` },
+  { transform: `translateX(${SPACE.n3}px)` },
   { transform: "translateX(0)" },
 ];
 
 /** Spec 0058, item 5 -- how long the act button holds its last state when nothing is asked. */
-export const STEADY_MS = 400; // not paced: a wait (spec 0106)
+export const STEADY_MS = T[400]; // not paced: a wait (spec 0106)
 /** Spec 0058, item 5 -- while triggers go on the stack, the gaps between their questions. */
-export const PLACING_QUIET_MS = 1500; // not paced: a wait (spec 0106)
+export const PLACING_QUIET_MS = T[1500]; // not paced: a wait (spec 0106)
 const PLACING_KINDS = new Set(["chooseTargetsFor", "confirmTrigger", "chooseModeForAbility"]);
 
 /**
@@ -6114,7 +6112,7 @@ export function Rail({
       if (was !== undefined && Math.abs(was - top) > 1 && typeof plate.animate === "function") {
         plate.animate(
           [{ transform: `translateY(${was - top}px)` }, { transform: "translateY(0)" }],
-          { duration: SWITCH_SIDES_MS * 0.6, easing: "cubic-bezier(.45,0,.25,1)" },
+          { duration: SWITCH_SIDES_MS * 0.6, easing: EASE.spark },
         );
       }
     }
@@ -7511,16 +7509,16 @@ function GearIcon() {
 export const SPECTATE_LOADING_WORDS = "Finding the game…";
 
 /** How long the table and the plates take to turn round (Switch sides): fade out, turn, fade in. */
-const SWITCH_SIDES_MS = paced(700);
+const SWITCH_SIDES_MS = paced(T[700]);
 
 /** Spec 0067, item 1 -- the shield's short red shake as a blow lands (the canvas's A). */
-const LIFE_HIT_MS = paced(320);
+const LIFE_HIT_MS = paced(T[320]);
 const LIFE_HIT_FRAMES: Keyframe[] = [
-  { transform: "translateX(0)", filter: `drop-shadow(0 0 8px ${COLOUR.red57})` },
-  { transform: "translateX(3px)", offset: 0.17 },
-  { transform: "translateX(-2.5px)", offset: 0.33 },
-  { transform: "translateX(2px)", offset: 0.5 },
-  { transform: "translateX(-1px)", offset: 0.67 },
+  { transform: "translateX(0)", filter: DROP.lifeHit },
+  { transform: `translateX(${SPACE[3]}px)`, offset: 0.17 },
+  { transform: `translateX(${SPACE["n2-5"]}px)`, offset: 0.33 },
+  { transform: `translateX(${SPACE[2]}px)`, offset: 0.5 },
+  { transform: `translateX(${SPACE.n1}px)`, offset: 0.67 },
   { transform: "translateX(0)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.red57, 0)})` },
 ];
 

@@ -20,6 +20,7 @@ import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
+import { EASE, SPACE } from "./lookValues";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -389,16 +390,16 @@ export function RevealTray({
     if (body && typeof body.animate === "function")
       body.animate(
         [
-          { opacity: 0, transform: "translateY(-12px)" },
+          { opacity: 0, transform: `translateY(${SPACE.n12}px)` },
           { opacity: 1, transform: "none" },
         ],
-        { duration: FOLD_MS, easing: "cubic-bezier(0, 0, 0.2, 1)" },
+        { duration: FOLD_MS, easing: EASE.decelerate },
       );
     const row = rowsRef.current?.querySelector<HTMLElement>(`[data-report="${was}"]`);
     if (row && typeof row.animate === "function")
       row.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: FOLD_MS,
-        easing: "cubic-bezier(0, 0, 0.2, 1)",
+        easing: EASE.decelerate,
       });
   }, [full.key]);
   const scale = geometry.height / 1080;

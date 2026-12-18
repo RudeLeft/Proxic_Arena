@@ -30,6 +30,7 @@ import { stackLane } from "./companion";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
 import { PEEL_MS } from "./piles";
+import { EASE, O, T } from "./lookValues";
 
 /** Spec 0110 -- the turn track's band at the top of the play area (effects.ts stackSpotBoxes keeps under it too). */
 const TRACK = 0.1;
@@ -83,12 +84,12 @@ export function castingStackBox(g: Geometry, stack: number, seen: number = STACK
 export const BESIDE_GAP = 12;
 
 /** Spec 0091, item 1 -- the slide aside, and the glide back (about 0.25 s each). */
-export const ASIDE_MS = paced(250);
+export const ASIDE_MS = paced(T[250]);
 /** Spec 0091, item 3 -- it starts back this long after the last card has finished. */
-export const BACK_AFTER_MS = 250; // not paced: a wait (spec 0106)
+export const BACK_AFTER_MS = T[250]; // not paced: a wait (spec 0106)
 /** Spec 0091, item 6 -- reduce motion: see-through this long, fading in and out quickly. */
-export const STILL_HOLD_MS = 700; // not paced: a wait (spec 0106)
-export const STILL_FADE_MS = paced(120);
+export const STILL_HOLD_MS = T[700]; // not paced: a wait (spec 0106)
+export const STILL_FADE_MS = paced(T[120]);
 /** The gap left between the moved card (with its line) and what it uncovers. */
 const CLEAR_GAP = 14;
 const SIDE_PAD = 24;
@@ -301,13 +302,13 @@ export function runFrames(run: AsideRun): Keyframe[] {
   if (run.still) {
     return [
       { opacity: 1, offset: 0 },
-      { opacity: 0.14, offset: run.outMs / total },
-      { opacity: 0.14, offset: run.holdUntil / total },
+      { opacity: O[14], offset: run.outMs / total },
+      { opacity: O[14], offset: run.holdUntil / total },
       { opacity: 1, offset: 1 },
     ];
   }
   const tf = (o: Offset) => `translate(${o.dx.toFixed(1)}px, ${o.dy.toFixed(1)}px)`;
-  const curve = "cubic-bezier(0.45, 0, 0.55, 1)";
+  const curve = EASE.stepAside;
   return [
     { transform: tf(run.from), offset: 0, easing: curve },
     { transform: tf(run.to), offset: run.outMs / total },
