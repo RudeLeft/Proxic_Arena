@@ -1,7 +1,7 @@
 # 0227 — Four of the second analysis's owner choices: the pile fan's marks, cut card words, the companion's question, short titles for long questions
 
 **Status:** **Approved** 2026-12-17 (owner, by prompt, Canvas 41: S4 A, S5 A, S6 A, S7 B; Phase 12
-Decision 98). **Built (on main), not released.**
+Decision 98). **Built (on main), released in 1.109.0.**
 **Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decision 98; Canvas 41
 (`local/notes/phase-12/canvases/canvas-41-second-analysis/`, crops `c41-s4.png` to `c41-s7.png`);
 specs 0087 (the pile fan), 0215 (the companion window), 0220 (words on a card with no picture),

@@ -172,6 +172,8 @@ The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
 
 ## 0184 fix d: an ability's paid pips stood in a column over its words (2026-12-17)
 
+**Built (on main), released in 1.109.0.**
+
 - **What was wrong.** Found in the Gate 9 live reshoot (Decision 98 S3 A). Gemstone Array's
   charge ability, The Mind Stone's harness and Fleecemane Lion's monstrosity were each paid on
   an empty stack. Once the stack card had taken over, the payer's own screen showed the paid

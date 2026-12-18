@@ -2,7 +2,7 @@
 
 **Status:** **Under Phase 12 Decision 99** (owner, by prompt, 2026-12-17: "Code-written looks +
 server errors"; the server half, "one server error-reply helper with consistent wording"). Server
-only, plus two server tests that compared whole refusal bodies. **Built (on main), not released.**
+only, plus two server tests that compared whole refusal bodies. **Built (on main), released in 1.109.0.**
 **Follows:** the second deep dive, `local/notes/phase-12/deep-dive-2/REPORT.md` finding 12 (on the
 owner's PC, git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` Decision 99; §1.41-§1.44 (log
 fields, request id, one error shape); `docs/architecture/PLAYER_WORDS.md`; AGENTS PROTO-006.

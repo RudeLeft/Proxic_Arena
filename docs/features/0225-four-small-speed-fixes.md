@@ -1,7 +1,7 @@
 # 0225 — The four small speed fixes: parts drawn only when they show something, nothing visible changing
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 41, "A: the four small fixes";
-Phase 12 Decision 98, S1 A).** **Built (on main), not released.**
+Phase 12 Decision 98, S1 A).** **Built (on main), released in 1.109.0.**
 **Follows:** the speed measurement of main against 1.92.0
 (`local/notes/phase-12/gate-9/speed/closure/SPEED_main_vs_1.92.0.md`, sections 6 and 7) and the
 second analysis (`local/notes/phase-12/second-analysis/REPORT.md`); Canvas 41

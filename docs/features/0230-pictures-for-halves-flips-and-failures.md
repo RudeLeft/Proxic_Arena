@@ -1,7 +1,7 @@
 # 0230 — Pictures for card halves, flipped cards and failed pictures
 
 **Status:** **Approved** 2026-12-17 (owner, by prompt; Phase 12 Decision 100, the Arena half).
-**Built (on main), not released.**
+**Built (on main), released in 1.109.0.**
 **Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decision 100; the count behind it,
 `local/notes/phase-12/second-analysis/no-picture-count.md` (and its real-game log
 `shots/nopic/log.json`); specs 0008 (a back face's own picture), 0053 (each printing its own

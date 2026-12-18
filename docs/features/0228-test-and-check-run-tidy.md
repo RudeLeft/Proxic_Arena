@@ -1,7 +1,7 @@
 # 0228 — The test and check-run tidy: shared game-spec helpers, a bounded game driver, one CI deck list, fresh shard timings
 
 **Status:** **Under Phase 12 Decision 99** (owner, by prompt, 2026-12-17: "Test & check-run tidy
-(Recommended)", the second deep dive's findings 13-15). **Built (on main), not released.** Nothing a
+(Recommended)", the second deep dive's findings 13-15). **Built (on main), released in 1.109.0.** Nothing a
 player sees changes: test plumbing, CI and its timing files only.
 **Follows:** `local/notes/phase-12/deep-dive-2/REPORT.md` findings 13-15 (on the owner's PC,
 git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` Decision 99; AGENTS TEST-004, TEST-013;

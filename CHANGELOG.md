@@ -4,6 +4,23 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.109.0 — 2026-12-18
+
+Pictures for every half of a card, and clearer windows.
+
+- **Card halves wear the whole card.** An adventure (Stomp from Bonecrusher Giant), the other half of a split card (Ice from Fire // Ice) or a prepared spell on the stack now shows the whole card's picture, as in paper Magic, instead of a blank card.
+- **Flipped cards turn over.** A flipped Kamigawa card (Akki Lavarunner into Tok-Tok, Volcano Born) shows its own card's picture turned upside down, on the table, in the close-up and in windows.
+- **A picture that doesn't load shows the card's words** instead of an empty frame.
+- **Roles and melded cards** show their pictures when sent from Deck Builder 1.5.1 or later.
+- **Short titles for long questions.** A long question gets a short title from its own words ("Search your library for a basic land card") with the rest underneath.
+- **The companion's question** names the card: "Use Lurrus of the Dream-Den as your companion?"
+- **Cut card words end in "…"** on a card with no picture, never mid-line; the close-up shows the full text.
+- **Foretold, plotted and usable-from-there marks** on a pile's fanned cards are silver tiles like the other marks.
+- **Paid mana for an ability** sits side by side under the ability's card instead of in a column over its words.
+- **Faster.** Tapping a card, and boards with many cards, redraw a quarter faster.
+- **Clearer messages from the server.** Messages like "No such deck." now read "That deck doesn't exist.", and every message is worded for the reader.
+- **Behind the scenes.** Our automatic tests are tidier and fail faster when something goes wrong.
+
 ## 1.108.0 — 2026-12-17
 
 Clearer card marks, plainer words, and the moves you missed.
