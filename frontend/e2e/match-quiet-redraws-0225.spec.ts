@@ -33,30 +33,15 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { kindOf, lit, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0225");
 
-const kindOf = async (page: Page) =>
-  (await matchPanel(page)
-    .locator(".gs-combat")
-    .getAttribute("data-kind", { timeout: 200 })
-    .catch(() => null)) ?? "";
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
 const mine = (page: Page, name: RegExp) =>
   page
     .locator(
@@ -145,10 +130,9 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
       bears: "",
       attacked: null as null | { strip: string | null; tap: number; guestStrip: string | null },
     };
-    const deadline = Date.now() + 720_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], { budgetMs: 720_000, stepMs: 90_000, seen: () => st });
 
-    while (!st.attacked && Date.now() < deadline) {
+    while (!st.attacked && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

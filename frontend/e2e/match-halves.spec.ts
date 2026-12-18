@@ -40,7 +40,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   clearEverything,
   clickNow,
   clickUnlessCombat,
@@ -54,9 +53,10 @@ import {
   settle,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 import { WholeBoards } from "../src/delta";
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -129,28 +129,8 @@ const text = (frame: Frame | undefined, key: string) => {
   return typeof v === "string" ? v : "";
 };
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
 const onStack = (page: Page, name: RegExp) =>
   page.locator('button[data-zone="stack"]').filter({ hasText: name });
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 const paying = (page: Page) => matchPanel(page).locator('[data-kind="applyManaToCost"]');
 const listed = (page: Page, name: RegExp): Locator =>
   matchPanel(page)
@@ -252,8 +232,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     let castFor = "";
     const done = () =>
       st.flipped.host && st.flipped.guest && st.songOnStack.host && st.songOnStack.guest;
-    const deadline = Date.now() + 900_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], { budgetMs: 900_000, stepMs: 90_000, seen: () => st });
 
     type Seat = "host" | "guest";
     const seats = [
@@ -310,7 +289,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
       }
     };
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
 
       // --- what has happened, read off both pages.
