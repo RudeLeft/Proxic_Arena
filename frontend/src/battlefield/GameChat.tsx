@@ -39,6 +39,7 @@ import {
   type Rect,
 } from "./chatPlace";
 import { CloseMark } from "./CloseMark";
+import { ControlNotes, noteAttrs } from "./ControlNote";
 import { screenZoom } from "./uiScale";
 import { countWords } from "../words";
 
@@ -465,7 +466,16 @@ export function GameChat({
           {window_("floating")}
         </>
       )}
-      {mode === "popped" && popRoot && createPortal(window_("popped"), popRoot)}
+      {mode === "popped" &&
+        popRoot &&
+        createPortal(
+          <>
+            {window_("popped")}
+            {/* Spec 0234 -- the hover note in the chat's own window too. */}
+            <ControlNotes />
+          </>,
+          popRoot,
+        )}
     </aside>
   );
 }
@@ -564,7 +574,10 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Float it over the battlefield"
+            {...noteAttrs(
+              "Float the chat",
+              "Move it over the battlefield, where you can drag it and size it.",
+            )}
             aria-label="Float the chat over the battlefield"
             onClick={onUndock}
           >
@@ -575,7 +588,7 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Put it back on the edge"
+            {...noteAttrs("Dock the chat", "Put it back on the edge of the battlefield.")}
             aria-label="Dock the chat on the edge"
             onClick={onDock}
           >
@@ -586,7 +599,7 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Open it in its own window"
+            {...noteAttrs("Open the chat in its own window", "It stays in step with the game.")}
             aria-label="Open the chat in its own window"
             onClick={onPopOut}
           >
@@ -597,7 +610,7 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Put it back in the game"
+            {...noteAttrs("Put the chat back in the game", "Its own window closes.")}
             aria-label="Put the chat back in the game"
             onClick={onComeBack}
           >
@@ -608,7 +621,7 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Close"
+            {...noteAttrs("Close the chat", "Open it again from its tab.")}
             aria-label="Close the game chat"
             onClick={onClose}
           >

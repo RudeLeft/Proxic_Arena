@@ -157,7 +157,8 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
     }
     expect(base).toMatch(/\.pa-btn \{[^}]*min-height: 40px;/);
     expect(base).toMatch(/\.pa-btn-sm \{[^}]*min-height: 32px;/);
-    expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: 6px;/);
+    // Spec 0234 (Decision 102 S2 A): the game's 8 px corners, by the look list's name.
+    expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: var\(--radius-8\);/);
     expect(base).toMatch(/\.pa-btn \{[^}]*text-transform: uppercase;/);
     // P11-E14: the buttons and tabs use the display face's preloaded weight
     // (700), so no page fetches another font file for them (F-0132-D).

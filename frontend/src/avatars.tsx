@@ -176,6 +176,7 @@ export function Avatar({
   rank,
   first = false,
   eager = false,
+  noted = false,
 }: {
   avatar: string | null | undefined;
   /**
@@ -190,6 +191,11 @@ export function Avatar({
   rank?: Rank | undefined;
   first?: boolean;
   eager?: boolean;
+  /**
+   * Spec 0234 (Decision 101 S2 A) -- on the game screen: the rank medal
+   * explains itself with the game's own note, not the browser's `title`.
+   */
+  noted?: boolean;
 }) {
   const url = ownSrc ?? avatarUrl(avatar);
   const { src, onError } = useRecoveringSrc(url);
@@ -228,7 +234,12 @@ export function Avatar({
           className="pa-medal"
           role="img"
           aria-label={RANK_WORDS[rank]}
-          title={RANK_WORDS[rank]}
+          {...(noted
+            ? {
+                "data-hover-note": RANK_WORDS[rank],
+                "data-hover-note-line": "In the Hall of Champions.",
+              }
+            : { title: RANK_WORDS[rank] })}
           style={{ minWidth: badge + 2, height: badge + 2, fontSize: Math.round(badge * 0.72) }}
         >
           {rank === "last" ? "\u{1F4A9}" : rank}

@@ -19,6 +19,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Snapshot } from "../match";
 import { paced, hurry } from "./motion";
 import { countWords } from "../words";
+import { countNote, noteAttrs } from "./ControlNote";
 import { COLOUR, tint } from "./colours";
 import { POISON_DROP_PATH } from "./iconPaths";
 
@@ -195,7 +196,12 @@ function PoisonBadgeView({
       data-poison={count}
       data-blows={pulses}
       data-unpoison={removed ? removed.from - removed.to : undefined}
-      title={words}
+      role="img"
+      aria-label={words}
+      {...noteAttrs(
+        "Poison",
+        `${countNote(count, "poison counter")}. A player with 10 loses the game.`,
+      )}
     >
       {removed && (
         // The same dark pill as poison given (Board's), now "-N".

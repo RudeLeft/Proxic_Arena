@@ -45,6 +45,23 @@ const BOTTOM_SLACK = 24;
 /** Room the reaction row needs above a line, in pixels. */
 const ROW_ROOM = 52;
 
+/**
+ * Spec 0234 (Decision 101 S2 A) -- what a pointed-at piece says: on a page the
+ * browser's `title` (the pages keep it), in the game's chat the game's own note
+ * (ControlNote.tsx) with a title and a line.
+ */
+function hint(
+  look: "page" | "game",
+  page: string,
+  title: string,
+  line?: string,
+): { title: string } | { "data-hover-note": string; "data-hover-note-line"?: string } {
+  if (look === "page") return { title: page };
+  return line
+    ? { "data-hover-note": title, "data-hover-note-line": line }
+    : { "data-hover-note": title };
+}
+
 export function ChatPanel({
   lobby,
   me,
@@ -337,7 +354,7 @@ export function ChatPanel({
         />
         <button
           type="button"
-          className={`${look === "game" ? "pa-button" : "pa-btn"} pa-emoji-toggle${pickerOpen ? " pa-emoji-toggle-on" : ""}`}
+          className={`${look === "game" ? "gs-win-btn" : "pa-btn"} pa-emoji-toggle${pickerOpen ? " pa-emoji-toggle-on" : ""}`}
           aria-label="Emoji"
           aria-expanded={pickerOpen}
           onClick={() => setPickerOpen((open) => !open)}
@@ -353,7 +370,7 @@ export function ChatPanel({
             lost without a word. CI caught a fast click doing it. */}
         <button
           type="submit"
-          className={look === "game" ? "pa-button" : "pa-btn"}
+          className={look === "game" ? "gs-win-btn gs-win-btn-main" : "pa-btn"}
           disabled={draft.trim().length === 0 || lobby.connection !== "open"}
         >
           Send
@@ -361,9 +378,7 @@ export function ChatPanel({
         {onClose && (
           <button
             type="button"
-            className={
-              look === "game" ? "pa-button pa-button-quiet pa-chat-close" : "pa-btn pa-chat-close"
-            }
+            className={look === "game" ? "gs-win-btn pa-chat-close" : "pa-btn pa-chat-close"}
             onClick={onClose}
           >
             Close
@@ -511,7 +526,15 @@ function ChatMessage({
           <span className="pa-chat-text">
             {line.text}
             {line.editedAt && (
-              <span className="pa-chat-edited" title={`Edited at ${timeOf(line.editedAt)}`}>
+              <span
+                className="pa-chat-edited"
+                {...hint(
+                  look,
+                  `Edited at ${timeOf(line.editedAt)}`,
+                  "Edited",
+                  `Edited at ${timeOf(line.editedAt)}.`,
+                )}
+              >
                 {" "}
                 (edited)
               </span>
@@ -524,7 +547,7 @@ function ChatMessage({
             <button
               type="button"
               className={
-                look === "game" ? "pa-button pa-chat-delete" : "pa-btn pa-btn-sm pa-btn-danger"
+                look === "game" ? "gs-win-btn pa-chat-delete" : "pa-btn pa-btn-sm pa-btn-danger"
               }
               onClick={onDelete}
             >
@@ -532,7 +555,7 @@ function ChatMessage({
             </button>
             <button
               type="button"
-              className={look === "game" ? "pa-button pa-button-quiet" : "pa-btn pa-btn-sm"}
+              className={look === "game" ? "gs-win-btn" : "pa-btn pa-btn-sm"}
               onClick={() => onConfirming(false)}
             >
               Cancel
@@ -548,7 +571,11 @@ function ChatMessage({
                   key={emoji}
                   type="button"
                   className={`pa-reaction${mineOn(emoji) ? " pa-reaction-mine" : ""}`}
-                  title={who.map(nameOf).join(", ")}
+                  {...hint(
+                    look,
+                    who.map(nameOf).join(", "),
+                    `${emoji} from ${andList(who.map(nameOf))}`,
+                  )}
                   aria-label={`${emoji} from ${andList(who.map(nameOf))}`}
                   aria-pressed={mineOn(emoji)}
                   onClick={() => onReact(emoji, !mineOn(emoji))}
@@ -567,7 +594,7 @@ function ChatMessage({
             className="pa-chat-tool"
             aria-label="React to this line"
             aria-expanded={rowOpen}
-            title="React"
+            {...hint(look, "React", "React", "Answer this line with an emoji.")}
             onClick={() => onRow(!rowOpen)}
           >
             <span aria-hidden="true">😊</span>
@@ -577,7 +604,7 @@ function ChatMessage({
               type="button"
               className="pa-chat-tool"
               aria-label="Edit your message"
-              title="Edit"
+              {...hint(look, "Edit", "Edit", "Change your message.")}
               onClick={() => onEditing(line.text)}
             >
               <span aria-hidden="true">✎</span>
@@ -588,7 +615,7 @@ function ChatMessage({
               type="button"
               className="pa-chat-tool pa-chat-tool-delete"
               aria-label="Delete this message"
-              title="Delete"
+              {...hint(look, "Delete", "Delete", "Remove this message for everyone.")}
               onClick={() => onConfirming(true)}
             >
               <span aria-hidden="true">🗑</span>

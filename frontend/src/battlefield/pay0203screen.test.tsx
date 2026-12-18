@@ -234,7 +234,7 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
     expect(cancel.querySelector(".gs-act-word")?.textContent).toBe(
       "Don't attack with Grizzly Bears",
     );
-    expect(cancel.title).toBe("Nothing is spent.");
+    expect(cancel.dataset["hoverNoteLine"]).toBe("Nothing is spent. (Esc)");
     fireEvent.click(cancel);
     expect(socket.answers).toEqual([null]);
   });
@@ -355,7 +355,7 @@ describe("F-0203-H · paying for Make Disappear's unless", () => {
     expect(win(c).querySelector(".gs-win-picture")).toBeNull();
     const cancel = cancelOf(c);
     expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't pay");
-    expect(cancel.title).toBe("Giant Growth is countered.");
+    expect(cancel.dataset["hoverNoteLine"]).toBe("Giant Growth is countered. (Esc)");
     // The coins stay on the asking stack card; none at a creature's foot.
     expect(c.querySelector(".bf-owe-foot")).toBeNull();
     expect(slotOf(c, "stack:12").querySelector(".bf-stack-owe")).not.toBeNull();

@@ -13,6 +13,7 @@
 
 import { sameProps } from "./sameProps";
 import { memo, useLayoutEffect, useRef } from "react";
+import { noteAttrs } from "./ControlNote";
 import {
   BADGE_LEAD_MS,
   FLOAT_MS,
@@ -193,7 +194,7 @@ function SizeFigureView({ figure }: { figure: Figure }) {
     <span
       ref={ref}
       className="bf-pt"
-      title={title}
+      {...(title ? noteAttrs("Power and toughness", title) : {})}
       data-size={loyal ? String(size.loyalty ?? "") : `${size.power}/${size.toughness}`}
       data-tint={tint ?? undefined}
       data-damaged={hurt ? "true" : undefined}

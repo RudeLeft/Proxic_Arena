@@ -19,6 +19,7 @@ import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
+import { noteAttrs } from "./ControlNote";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -543,7 +544,7 @@ function ReportBody({
                 type="button"
                 className={`gs-reveal-replay${replay.playing ? " gs-reveal-replaying" : ""}`}
                 aria-label="Replay"
-                title="Replay"
+                {...noteAttrs("Replay", "Play this move again on the battlefield.")}
                 data-replay-offered={replay.offered ? "true" : undefined}
                 onClick={() => {
                   if (replay.offered) replay.onReplay();

@@ -59,7 +59,8 @@ export const LAYER = Object.freeze({
   /** The chat and play log: docked `chat`, floating `chat + 1`. On top of every game window
    *  (Decision 20). */
   chat: 35000,
-  /** Close-ups: card, stack card, zone viewer, the play log's card peek, the Report dialog. */
+  /** Close-ups: card, stack card, zone viewer, the play log's card peek, the Report dialog;
+   *  the hover note at `LEVEL.note` (spec 0234). */
   closeups: 40000,
   /** The loading burst as the table arrives. */
   loading: 45000,
@@ -131,6 +132,11 @@ export const LEVEL = Object.freeze({
   opening: LAYER.prompts + 1000,
   // chat
   chatFloating: LAYER.chat + 1,
+  // close-ups
+  /** Spec 0234 (Decision 101 S2 A) -- the game's hover note on a control (`.gs-notes`,
+   *  ControlNote.tsx): over the window or chat whose button it explains, as the play log's
+   *  card peek is; never takes the pointer. */
+  note: LAYER.closeups + 100,
 });
 
 /** A card leaving: its own place plus this (a table card stays under the dims; a hand card

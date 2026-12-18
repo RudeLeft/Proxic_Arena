@@ -24,15 +24,18 @@ export function FitName({
   name,
   className,
   as: Tag = "span",
+  note,
 }: {
   name: string;
   className?: string;
   as?: "span" | "b";
+  /** Spec 0234 -- on the game screen, the game's own note in place of the browser's `title`. */
+  note?: { "data-hover-note": string; "data-hover-note-line"?: string } | undefined;
 }) {
   const ref = useRef<HTMLElement>(null);
   useFit(ref, name);
   return (
-    <Tag ref={ref} className={className} title={name}>
+    <Tag ref={ref} className={className} {...(note ?? { title: name })}>
       {name}
     </Tag>
   );

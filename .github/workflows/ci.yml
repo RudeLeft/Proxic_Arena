@@ -276,6 +276,9 @@ jobs:
       # Spec 0231 (Phase 12 Decision 99, AGENTS UI-016): every game window is drawn by the
       # one shell (WindowShell); none builds its frame, Peek, Tab hold or buttons by hand.
       - run: node ci/check-windows.mjs --self-test && node ci/check-windows.mjs
+      # Spec 0234 (Phase 12 Decision 101 S2 A, AGENTS UI-017): a game-screen control explains
+      # itself with the game's own note (ControlNote.tsx), never the browser's title tooltip.
+      - run: node ci/check-notes.mjs --self-test && node ci/check-notes.mjs
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py

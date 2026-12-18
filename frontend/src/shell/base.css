@@ -5,6 +5,11 @@
  * gets the sign-in screen and nothing else). The display face is
  * declared once, in styles.css (P11-E14). */
 
+/* Spec 0234 (Phase 12 Decision 102 S2 A) -- the game's look list, so the
+ * page buttons read the same names as the game's (one source; the colours
+ * are colours.ts's, written onto :root by main.tsx). */
+@import "../battlefield/look-tokens.css";
+
 :root {
   --pa-bg: #0a0d11;
   --pa-header: #0d1117;
@@ -306,46 +311,17 @@ html:has(main.pa-frame) {
   outline-offset: 1px;
   border-color: var(--pa-button-line);
 }
-.pa-button {
-  appearance: none;
-  margin: 0;
-  cursor: pointer;
-  min-height: 46px;
-  padding: 0 22px;
-  border: 1px solid var(--pa-button-line);
-  border-radius: 3px;
-  background: var(--pa-button);
-  color: var(--pa-ink-bright);
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-base);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
-}
-.pa-button:hover:not(:disabled) {
-  background: #2a3542;
-}
-.pa-button:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: 2px;
-}
-.pa-button:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-.pa-button-quiet {
-  border-color: var(--pa-line-strong);
-  background: transparent;
-  color: var(--pa-label);
-  font-weight: 600;
-}
-
 /* --- one button family (spec 0132, review #15; canvas 0, section C) ------
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
  * quiet (no outline) and danger (red outline, never beside a main one); in
- * two sizes, 40 px and 32 px (pa-btn-sm), all Barlow capitals with 6 px
- * corners. The game screen keeps its own .pa-button above (Phase 9/10). */
+ * two sizes, 40 px and 32 px (pa-btn-sm), all Barlow capitals.
+ * Spec 0234 (Phase 12 Decision 102 S2 A, Canvas 42 S1 A / Canvas 43 S2 A):
+ * the game's button look -- the game's gold, 8 px corners, the white focus
+ * ring with its dark halo, the outlined second button and the game's letter
+ * spacing -- by the same names game.css's .gs-win-btn reads (look-tokens.css
+ * and colours.ts); the pages keep their own two sizes. The game chat's old
+ * slate button is gone: the chat uses the game's own buttons. */
 .pa-btn {
   appearance: none;
   box-sizing: border-box;
@@ -357,7 +333,7 @@ html:has(main.pa-frame) {
   margin: 0;
   padding: 0 18px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--pa-ink);
   font-family: var(--pa-display);
@@ -366,7 +342,8 @@ html:has(main.pa-frame) {
   font-weight: 700;
   font-size: var(--pa-size-base);
   line-height: 1;
-  letter-spacing: 0.09em;
+  /* The game's letter spacing (game.css .gs-win-btn; fixes0234 holds them equal). */
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
@@ -377,32 +354,32 @@ html:has(main.pa-frame) {
   color: var(--pa-ink-bright);
 }
 .pa-btn:focus-visible {
-  outline: 2px solid var(--pa-brass);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-btn:disabled {
   cursor: default;
   opacity: 0.38;
 }
 .pa-btn-main {
-  border-color: var(--pa-brass-hi);
-  background: linear-gradient(#ebb25a, #d6963c);
-  color: #1a1208;
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 25%) inset,
-    0 4px 14px rgb(224 164 74 / 18%);
+  border-color: var(--c-main-edge);
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
 }
 .pa-btn-main:hover:not(:disabled) {
-  background: linear-gradient(#f0bd6a, #dfa049);
-  color: #1a1208;
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
+  filter: brightness(1.08);
 }
 .pa-btn-second {
-  border-color: #5a4a30;
-  color: var(--pa-brass-hi);
+  border-color: rgb(var(--c-gold-line-rgb) / 55%);
+  color: var(--c-gold-line);
 }
 .pa-btn-second:hover:not(:disabled) {
-  background: #1f1a12;
-  color: var(--pa-brass-hi);
+  border-color: var(--c-gold-line);
+  background: transparent;
+  color: var(--c-gold-line);
 }
 .pa-btn-quiet {
   border-color: transparent;

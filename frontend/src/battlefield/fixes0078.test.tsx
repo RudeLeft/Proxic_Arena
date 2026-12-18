@@ -234,7 +234,7 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
     expect(ptOf(c, bears.id).dataset.tint).toBeUndefined();
     expect(ptOf(c, bears.id).textContent).toBe("5/5");
     expect(ptOf(c, bears.id).querySelectorAll("span")).toHaveLength(0);
-    expect(ptOf(c, bears.id).title).toBe("5/5");
+    expect(ptOf(c, bears.id).dataset["hoverNoteLine"]).toBe("5/5");
     // The turn ends: back in grey with a grey −3/−3 and a pop, no glow, no shake.
     calls.length = 0;
     const back = then([grown], [bears], { wornOff: true });
@@ -412,7 +412,7 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     expect(ptOf(c, baloth.id).textContent).toBe("4/1");
     // Spec 0182: the toughness damage took down, orange (.dmg).
     expect(ptOf(c, baloth.id).querySelector(".dmg")!.textContent).toBe("1");
-    expect(ptOf(c, baloth.id).title).toBe("4/4 with 3 damage");
+    expect(ptOf(c, baloth.id).dataset["hoverNoteLine"]).toBe("4/4 with 3 damage");
     expect(cardOf(c, baloth.id).getAttribute("aria-label")).toContain("4/4, 3 damage");
     // The turn ends: the damage goes, grey, with a grey "+3" rising (Amendment 1).
     calls.length = 0;

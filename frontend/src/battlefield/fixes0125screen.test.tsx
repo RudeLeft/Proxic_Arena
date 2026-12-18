@@ -195,7 +195,7 @@ describe("F-0125-C · a player's prevent-the-next-N badge on the life shield", (
     const badge = badgeOf(c, 2)!;
     expect(badge).toBeTruthy();
     expect(badge.textContent).toBe("3");
-    expect(badge.title).toBe("Prevent the next 3 damage to Bob this turn");
+    expect(badge.dataset["hoverNoteLine"]).toBe("Prevent the next 3 damage to Bob this turn.");
     // Beside the life shield of HIS plate, after it (the poison badge's place in the plate).
     expect(badge.parentElement).toBe(plate(c, 2));
     const grow = runsOn(badge);
@@ -210,7 +210,7 @@ describe("F-0125-C · a player's prevent-the-next-N badge on the life shield", (
     send(shielded(2));
     const badge = badgeOf(c, 2)!;
     expect(badge.textContent).toBe("3");
-    expect(badge.title).toBe("Prevent the next 3 damage to you this turn");
+    expect(badge.dataset["hoverNoteLine"]).toBe("Prevent the next 3 damage to you this turn.");
   });
 
   it("ticks on a hit it stopped, 3, 2, 1, 0 on the creature square's clock, then shrinks away", () => {

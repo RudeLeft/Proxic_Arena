@@ -24,6 +24,7 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
+import { noteAttrs } from "./ControlNote";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
 import {
@@ -767,7 +768,7 @@ export function ChoiceWindow(props: Common) {
                     className="gs-option gs-win-colour"
                     disabled={busy}
                     aria-label={o.label ?? symbol}
-                    title={o.label ?? symbol}
+                    {...noteAttrs(o.label ?? symbol)}
                     onClick={() => onAnswer(o.actionId)}
                   >
                     <img src={symbolUrl(symbol)} alt="" />

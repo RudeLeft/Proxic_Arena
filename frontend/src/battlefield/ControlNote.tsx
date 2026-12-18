@@ -1,0 +1,206 @@
+// Spec 0234 (Phase 12 Decision 101 S2 A, Canvas 42 section 2) -- one hover
+// note. Every control on the game screen that explains itself when pointed
+// at does it with the game's own note -- the dark window the sigils and the
+// Monarch mark use (spec 0178's `.bf-sigil-note`), with a title and a line --
+// never with the browser's small grey `title` tooltip. The 28 places that had
+// the grey box (the plate's tiles, name, Belt, counters, dungeon, emblem,
+// poison and damage prevented; the gear and the chat window's buttons; Peek,
+// Replay, "Look at …", a colour choice, a sticker; power and toughness,
+// "Makes …", a card held in exile, a curse's tab, Cancel and "The game was
+// restarted") and the companion card on the plate carry their note as two
+// attributes (`noteAttrs`), and ONE `ControlNotes` per screen draws it:
+//
+//   - pointing (mouse or pen; a touch has no pointing) shows it, leaving or
+//     pressing hides it, as the browser's box did;
+//   - keyboard focus shows it too (the Tab key only: a click's focus does not);
+//   - beside the control -- beside the whole plate for a plate's piece, so it
+//     never covers the name or the life total -- wholly on the screen, growing
+//     with the screen as the sigils' notes do (`plateNotePlace`);
+//   - over every window and the chat (LEVEL.note), since a window's own
+//     buttons have notes; it never takes the pointer.
+//
+// The control keeps its `aria-label`: a screen reader reads the same as before.
+// `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { focusByKey, plateNotePlace } from "./PlayerSigils";
+import { screenZoom, unzoomRect } from "./uiScale";
+
+/** What a note says: a title, and where it helps one line. */
+export interface ControlNoteText {
+  title: string;
+  line?: string | null | undefined;
+}
+
+/** The attributes a control wears for its note (in place of `title`). */
+export interface NoteAttrs {
+  "data-hover-note": string;
+  "data-hover-note-line"?: string;
+}
+
+/** The note's attributes: spread them on the control (`<button {...noteAttrs("Graveyard", "3 cards")}>`). */
+export function noteAttrs(title: string, line?: string | null): NoteAttrs {
+  return line
+    ? { "data-hover-note": title, "data-hover-note-line": line }
+    : { "data-hover-note": title };
+}
+
+/**
+ * A count in a note, in digits (Decision 102 S1 A): "No cards", "1 card",
+ * "12 cards" -- [one] and [many] the thing's two forms.
+ */
+export function countNote(n: number, one: string, many = `${one}s`): string {
+  return n <= 0 ? `No ${many}` : `${n} ${n === 1 ? one : many}`;
+}
+
+/** The noted control [target] is in, or null. Works across the chat's own window (no `instanceof`). */
+export function notedOf(target: EventTarget | null): HTMLElement | null {
+  const el = target as Element | null;
+  if (!el || typeof el.closest !== "function") return null;
+  return el.closest<HTMLElement>("[data-hover-note]");
+}
+
+/** The note an element carries now. */
+export function noteTextOf(el: HTMLElement): ControlNoteText {
+  return {
+    title: el.getAttribute("data-hover-note") ?? "",
+    line: el.getAttribute("data-hover-note-line"),
+  };
+}
+
+interface Shown {
+  el: HTMLElement;
+  text: ControlNoteText;
+  by: "pointer" | "focus";
+}
+
+/**
+ * The screen's one note: its holder (`.gs-notes`, LEVEL.note, empty and
+ * pointer-events: none), and the note of the control pointed at or focused,
+ * for every noted control inside the holder's parent (the game screen, the
+ * chat's own window, a catalog stage).
+ */
+export function ControlNotes() {
+  const holderRef = useRef<HTMLDivElement | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
+  useEffect(() => {
+    const holder = holderRef.current;
+    const scope = holder?.parentElement;
+    if (!holder || !scope) return undefined;
+    // A press hides the note until the pointer leaves that control (as the browser's box).
+    let pressed: HTMLElement | null = null;
+    const over = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const el = notedOf(event.target);
+      if (el && pressed === el) return;
+      pressed = null;
+      setShown((was) => {
+        if (!el) return was?.by === "pointer" ? null : was;
+        if (was?.el === el && was.by === "pointer") return was;
+        return { el, text: noteTextOf(el), by: "pointer" };
+      });
+    };
+    const out = (event: PointerEvent) => {
+      const from = notedOf(event.target);
+      const to = notedOf(event.relatedTarget);
+      if (!from || from === to) return;
+      if (pressed === from) pressed = null;
+      setShown((was) => (was?.el === from && was.by === "pointer" ? null : was));
+    };
+    const down = (event: PointerEvent) => {
+      const el = notedOf(event.target);
+      pressed = el;
+      if (el) setShown((was) => (was?.el === el ? null : was));
+    };
+    const focus = (event: FocusEvent) => {
+      const el = notedOf(event.target);
+      if (!el || !focusByKey(event.target as HTMLElement)) return;
+      setShown({ el, text: noteTextOf(el), by: "focus" });
+    };
+    const blur = (event: FocusEvent) => {
+      const el = notedOf(event.target);
+      if (el) setShown((was) => (was?.el === el && was.by === "focus" ? null : was));
+    };
+    scope.addEventListener("pointerover", over);
+    scope.addEventListener("pointerout", out);
+    scope.addEventListener("pointerdown", down, true);
+    scope.addEventListener("focusin", focus);
+    scope.addEventListener("focusout", blur);
+    return () => {
+      scope.removeEventListener("pointerover", over);
+      scope.removeEventListener("pointerout", out);
+      scope.removeEventListener("pointerdown", down, true);
+      scope.removeEventListener("focusin", focus);
+      scope.removeEventListener("focusout", blur);
+    };
+  }, []);
+  // The words follow the control while it is shown (a count changing under the pointer).
+  useEffect(() => {
+    const el = shown?.el;
+    if (!el || typeof MutationObserver === "undefined") return undefined;
+    const watch = new MutationObserver(() =>
+      setShown((was) => {
+        if (!was || was.el !== el) return was;
+        if (!el.hasAttribute("data-hover-note")) return null;
+        const text = noteTextOf(el);
+        return text.title === was.text.title && text.line === was.text.line
+          ? was
+          : { ...was, text };
+      }),
+    );
+    watch.observe(el, {
+      attributes: true,
+      attributeFilter: ["data-hover-note", "data-hover-note-line"],
+    });
+    return () => watch.disconnect();
+  }, [shown?.el]);
+  return (
+    <div ref={holderRef} className="gs-notes">
+      {shown && shown.el.isConnected && holderRef.current && (
+        <ControlNote anchor={shown.el} text={shown.text} holder={holderRef.current} />
+      )}
+    </div>
+  );
+}
+
+/** The note itself, beside its control (beside the whole plate for a plate's piece). */
+export function ControlNote({
+  anchor,
+  text,
+  holder,
+}: {
+  anchor: HTMLElement;
+  text: ControlNoteText;
+  holder: HTMLElement;
+}) {
+  const [style, setStyle] = useState<CSSProperties | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const plate = anchor.closest(".gs-seat");
+    // Spec 0212 -- in the screen's own units (its zoom undone).
+    const z = screenZoom(holder);
+    const next = plateNotePlace(
+      unzoomRect(anchor.getBoundingClientRect(), z),
+      plate ? unzoomRect(plate.getBoundingClientRect(), z) : null,
+      unzoomRect(holder.getBoundingClientRect(), z),
+      self.current?.offsetHeight ?? 0,
+    );
+    setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  }, [anchor, holder, text, style]);
+  return createPortal(
+    <div
+      ref={self}
+      className="bf-sigil-note gs-control-note"
+      data-control-note={text.title}
+      style={style ?? { visibility: "hidden" }}
+      role="tooltip"
+    >
+      <span className="bf-sigil-note-words">
+        <b>{text.title}</b>
+        {text.line && <span>{text.line}</span>}
+      </span>
+    </div>,
+    holder,
+  );
+}

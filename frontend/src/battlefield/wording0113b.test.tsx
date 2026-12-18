@@ -287,7 +287,11 @@ describe("mana said in words", () => {
     const c = render(
       <Board battlefield={[land]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
     ).container;
-    expect(c.querySelector(".bf-makes")!.getAttribute("title")).toBe("Makes green or blue mana");
+    // Spec 0234 -- in the game's note, not the browser's title.
+    expect(c.querySelector(".bf-makes")!.getAttribute("title")).toBeNull();
+    expect(c.querySelector(".bf-makes")!.getAttribute("data-hover-note-line")).toBe(
+      "Green or blue mana.",
+    );
     expect([...c.querySelectorAll("img.bf-makes-pip")].map((i) => i.getAttribute("alt"))).toEqual([
       "green",
       "blue",
@@ -749,15 +753,24 @@ describe("the status tray and the plate's marks", () => {
         fresh={false}
       />,
     ).container;
-    expect(c.querySelector("button")!.getAttribute("title")).toBe(
-      "Lost Mine of Phandelver: in Cave Entrance",
+    // Spec 0234 -- the game's note: the dungeon, then the room.
+    expect(c.querySelector("button")!.getAttribute("data-hover-note")).toBe(
+      "Lost Mine of Phandelver",
+    );
+    expect(c.querySelector("button")!.getAttribute("data-hover-note-line")).toBe(
+      "In Cave Entrance. Open it to see the map.",
     );
   });
 
   it("W1-285: poison counters in words", () => {
     const c = render(<PoisonBadge count={3} pulses={0} />).container;
-    expect(c.innerHTML).toContain("3 poison counters");
+    // The screen reader's words (spec 0113, digits since spec 0232); spec 0234's note.
+    const badge = c.querySelector(".gs-poison")!;
+    expect(badge.getAttribute("aria-label")).toBe("3 poison counters");
     expect(c.innerHTML).not.toContain("three poison counters");
+    expect(badge.getAttribute("data-hover-note-line")).toBe(
+      "3 poison counters. A player with 10 loses the game.",
+    );
   });
 
   it("W1-117, W1-305: this turn, said and titled", () => {

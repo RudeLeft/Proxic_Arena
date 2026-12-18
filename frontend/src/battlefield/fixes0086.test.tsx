@@ -507,7 +507,7 @@ describe("an emblem grows out of its ability and flies to its tile (F-0086-D)", 
     ).container;
     const tile = c.querySelector<HTMLElement>(".gs-emblem")!;
     expect(tile.querySelector("img")!.getAttribute("src")).toBe("/p/crop1");
-    expect(tile.title).toContain("Creatures you control get +1/+0.");
+    expect(tile.dataset["hoverNoteLine"]).toContain("Creatures you control get +1/+0.");
     expect(tile.dataset["riseFrom"]).toBe("card:70");
   });
 

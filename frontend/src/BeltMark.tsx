@@ -6,13 +6,18 @@
 // plates filled so it reads at this size (the Hall keeps the big belt).
 import belt from "./assets/trophies/belt-mark.webp";
 
-export function BeltMark() {
+/** Spec 0234 -- on the game screen, [note] is the game's own note in place of the browser's `title`. */
+export function BeltMark({
+  note,
+}: {
+  note?: { "data-hover-note": string; "data-hover-note-line"?: string } | undefined;
+} = {}) {
   return (
     <img
       className="pa-belt-mark"
       src={belt}
       alt="Champion's Belt holder"
-      title="Champion's Belt holder"
+      {...(note ?? { title: "Champion's Belt holder" })}
       width={40}
       height={13}
     />

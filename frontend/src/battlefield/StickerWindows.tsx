@@ -13,6 +13,7 @@
 // always the game's own options, by id (UI-001: nothing worked out here).
 
 import { useState } from "react";
+import { noteAttrs } from "./ControlNote";
 import type { StickerLayout, WindowSticker } from "../match";
 import { Bubble } from "./GameWindow";
 import { CountPicture } from "./playerMarks";
@@ -127,7 +128,11 @@ export function StickerWindow(props: Common) {
                         data-sticker={state}
                         disabled={busy || !offered}
                         aria-label={stickerLabel(st, facts.free)}
-                        title={st.why ?? (st.used ? "Used" : undefined)}
+                        {...(st.why
+                          ? noteAttrs(st.used ? "Used" : "Not now", st.why)
+                          : st.used
+                            ? noteAttrs("Used", "This sticker is already on a card.")
+                            : {})}
                         onPointerEnter={() => setSaid(st.why ?? null)}
                         onPointerLeave={() => setSaid(null)}
                         onFocus={() => setSaid(st.why ?? null)}

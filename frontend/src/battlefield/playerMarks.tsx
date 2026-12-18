@@ -26,6 +26,7 @@ import { paced, hurry } from "./motion";
 import { PopOut } from "./PopOut";
 import { COLOUR } from "./colours";
 import { PlateNote, holderNote, usePlatePointing, type Who } from "./PlayerSigils";
+import { noteAttrs } from "./ControlNote";
 
 export function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -294,7 +295,7 @@ export function CountBadge({
       data-shown={shown ?? undefined}
       aria-expanded={expanded}
       aria-label={label}
-      title={label}
+      {...noteAttrs(label, "Open it to see the whole list.")}
       onClick={onClick}
       style={{ ["--count-col" as string]: look.col, ["--count-face" as string]: look.face }}
     >
@@ -513,7 +514,7 @@ export function DungeonMap({
       data-room={at?.name}
       aria-expanded={expanded}
       aria-label={`${name}${at ? `, in ${at.name}` : ""}`}
-      title={`${name}${at ? `: in ${at.name}` : ""}`}
+      {...noteAttrs(name, `${at ? `In ${at.name}. ` : ""}Open it to see the map.`)}
       onClick={onClick}
     >
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true">
@@ -635,7 +636,7 @@ export function EmblemTile({
       data-emblem={id}
       aria-expanded={expanded}
       aria-label={`${name}${says ? `: ${says}` : ""}`}
-      title={says ? `${name}: ${says}` : name}
+      {...noteAttrs(name, says ?? "An emblem.")}
       onClick={onClick}
     >
       {picture && artUrl ? (
@@ -735,7 +736,12 @@ function FaceMarksView({
             data-rise-from={`${kind}:${seat}`}
             role="img"
             aria-label={who ? holderNote(kind, who).lines[0] : HOLDER_WORDS[kind]}
-            title={who ? undefined : HOLDER_WORDS[kind]}
+            {...(who
+              ? {}
+              : noteAttrs(
+                  kind === "monarch" ? "The monarch" : "The initiative",
+                  HOLDER_WORDS[kind],
+                ))}
             {...(who ? on(holderNote(kind, who)) : {})}
           >
             {kind === "monarch" ? CROWN : INITIATIVE}

@@ -20,6 +20,7 @@ import {
 import { Board, type BoardProps } from "../Board";
 import { geometry, type Geometry } from "../layout";
 import { sigilH } from "../SigilParts";
+import { ControlNotes } from "../ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { EMPTY_LOBBY } from "../../lobby";
 
@@ -91,6 +92,8 @@ export function ScreenStage({
     >
       {children}
       <div className="gs-popouts" />
+      {/* Spec 0234 -- the hover note, live on the stage as on the game screen. */}
+      <ControlNotes />
     </div>
   );
 }

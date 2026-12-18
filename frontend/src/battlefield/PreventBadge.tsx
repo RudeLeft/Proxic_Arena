@@ -19,6 +19,7 @@ import { paced, hurry } from "./motion";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { COLOUR, tint } from "./colours";
+import { noteAttrs } from "./ControlNote";
 
 /** As it arrives: the badge grows in at its place. */
 const GROW_FRAMES: Keyframe[] = [
@@ -207,7 +208,12 @@ function PreventBadgeView({
       data-prevent={count}
       data-used={leaving?.tick ? `${leaving.from}-${leaving.to}` : undefined}
       data-gone={leaving && leaving.to === 0 ? "true" : undefined}
-      title={preventWords(count > 0 ? count : (leaving?.from ?? count), who)}
+      role="img"
+      aria-label={preventWords(count > 0 ? count : (leaving?.from ?? count), who)}
+      {...noteAttrs(
+        "Damage prevented",
+        `${preventWords(count > 0 ? count : (leaving?.from ?? count), who)}.`,
+      )}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="10.6" className="gs-prevent-face" />

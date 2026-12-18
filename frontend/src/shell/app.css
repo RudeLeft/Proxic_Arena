@@ -2736,10 +2736,6 @@
   margin: 0;
   white-space: nowrap;
 }
-.pa-chat-confirm .pa-chat-delete {
-  border-color: var(--pa-bad-line);
-  color: var(--pa-bad);
-}
 .pa-react-row {
   position: absolute;
   left: 51px;
@@ -4604,24 +4600,33 @@ main.pa-main.pa-account {
   background: linear-gradient(180deg, #efcd8a, #d2a557);
 }
 /* Spec 0132 -- on a page, a notice's buttons are the page family's small
-   "second" and "main" (base.css .pa-btn); on the table they stay as they are. */
+   "second" and "main" (base.css .pa-btn); on the table they stay as they are.
+   Spec 0234 (Decision 102 S2 A): that family wears the game's look now -- its
+   gold, 8 px corners, outlined second button, letter spacing and focus ring. */
 .pa-notes-page .pa-note-button {
-  border-color: #5a4a30;
-  border-radius: 6px;
-  color: var(--pa-brass-hi);
+  border-color: rgb(var(--c-gold-line-rgb) / 55%);
+  border-radius: var(--radius-8);
+  color: var(--c-gold-line);
   font-size: var(--pa-size-md);
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
 }
 .pa-notes-page .pa-note-button:hover {
-  background: #1f1a12;
+  border-color: var(--c-gold-line);
+  background: transparent;
+}
+.pa-notes-page .pa-note-button:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-notes-page .pa-note-button-main {
-  border-color: var(--pa-brass-hi);
-  background: linear-gradient(#ebb25a, #d6963c);
-  color: #1a1208;
+  border-color: var(--c-main-edge);
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
 }
 .pa-notes-page .pa-note-button-main:hover {
-  background: linear-gradient(#f0bd6a, #dfa049);
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  filter: brightness(1.08);
 }
 .pa-note-close {
   position: absolute;

@@ -9,6 +9,7 @@ import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
+import { noteAttrs } from "./ControlNote";
 
 /**
  * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
@@ -114,7 +115,7 @@ export function Picture({
       type="button"
       className="gs-win-picture-open"
       aria-label={`Look at ${card.name}`}
-      title={`Look at ${card.name}`}
+      {...noteAttrs(`Look at ${card.name}`, "Opens its close-up.")}
       onClick={() => onInspect(card.id)}
     >
       {face}

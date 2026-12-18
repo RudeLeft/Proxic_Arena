@@ -42,6 +42,7 @@ import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./iconPaths";
+import { noteAttrs } from "./ControlNote";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
@@ -128,7 +129,7 @@ export function PeekButton({ className = "" }: { className?: string }) {
     <WindowButton
       className={`gs-peek-btn ${className}`.trim()}
       aria-label="Peek: hold to see the battlefield (or hold Space)"
-      title="Hold to see the battlefield (or hold Space)"
+      {...noteAttrs("Peek", "Hold to see the battlefield (or hold Space).")}
       onPointerDown={(event) => {
         event.preventDefault();
         event.currentTarget.setPointerCapture?.(event.pointerId);

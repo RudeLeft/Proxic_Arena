@@ -67,7 +67,7 @@ describe("marks-damage: only the size it has now, the damage orange (Standard 6 
     expect(pt.textContent).toBe("4/3");
     expect(pt.querySelector(".dmg")!.textContent).toBe("3");
     expect(pt.dataset["damaged"]).toBe("true");
-    expect(pt.title).toBe("4/5 with 2 damage");
+    expect(pt.dataset["hoverNoteLine"]).toBe("4/5 with 2 damage"); // spec 0234: the game's note
     expect(rule(BOARD, ".bf-pt .dmg")).toContain("color: var(--c-attack);");
   });
 });

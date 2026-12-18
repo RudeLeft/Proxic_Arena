@@ -10,6 +10,11 @@ import { installReportLog } from "./reportLog";
 import { installUpdateReload } from "./updateReload";
 import { startEarly } from "./early";
 import "./styles.css";
+import { ensureColourStyles } from "./battlefield/colours";
+
+// Spec 0234 (Decision 102 S2 A) -- the one colour list on every page, so the
+// page buttons wear the game's gold by the game's own names.
+ensureColourStyles();
 
 // Spec 0039 — the page's own log, for a report: from the first moment.
 installReportLog();

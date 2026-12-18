@@ -1065,6 +1065,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: var(--layer-popouts);
   pointer-events: none;
 }
+/* Spec 0234 (Decision 101 S2 A) -- the hover note's holder (ControlNote.tsx):
+   one note at a time, over the window or the chat whose control it explains
+   (LEVEL.note, a documented place in the close-ups' family). */
+.gs-notes {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--layer-closeups) + 100);
+  pointer-events: none;
+}
 .gs-popout {
   position: absolute;
   pointer-events: none;
@@ -2392,9 +2401,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-inspect-text .gs-cu-owner {
   margin: 0;
 }
-.gs-inspect-text .pa-button {
-  margin-top: var(--space-16);
-}
 .gs-viewer {
   width: min(520px, calc(92vw / var(--ui-scale, 1)));
   max-height: calc(80vh / var(--ui-scale, 1));
@@ -2651,7 +2657,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-chat-panel .pa-chat-form .pa-input {
   flex-basis: 100%;
 }
-.gs-chat-panel .pa-chat-form .pa-button {
+.gs-chat-panel .pa-chat-form .gs-win-btn {
   margin: 0;
 }
 .gs-chat-panel .pa-chat-close {
@@ -3813,9 +3819,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex: none;
   gap: var(--space-8);
   margin-left: auto;
-}
-.gs-peek-foot .pa-button {
-  margin-top: 0;
 }
 /* Amendment 18 -- Peek: hold to fade every window and see the table. */
 .gs-win-btn.gs-peek-btn {
@@ -5015,13 +5018,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-10);
-}
-.gs-spectator-over-buttons .pa-button {
-  min-height: 40px;
-  padding: 0 var(--space-16);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-7);
 }
 .gs-spectate-another svg {
   width: 18px;

@@ -105,7 +105,7 @@
     {
       "id": "windows",
       "meets": "yes",
-      "checked": "2026-12-17",
+      "checked": "2026-12-18",
       "tests": [
         "frontend/e2e/match-clicks.spec.ts",
         "frontend/e2e/match-closeup.spec.ts",
@@ -129,6 +129,7 @@
         "frontend/src/battlefield/fixes0218.test.tsx",
         "frontend/src/battlefield/fixes0220.test.tsx",
         "frontend/src/battlefield/fixes0222screen.test.tsx",
+        "frontend/src/battlefield/fixes0234.test.tsx",
         "frontend/src/battlefield/layers.test.tsx",
         "frontend/src/battlefield/pointing.test.ts",
         "frontend/src/battlefield/sideboard0215.test.tsx",
@@ -138,7 +139,7 @@
       "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "specs 0172, 0173, 0176, 0189, 0191",
-      "note": "29 of 29 entries meet their standard."
+      "note": "30 of 30 entries meet their standard."
     },
     {
       "id": "stack",
@@ -191,7 +192,7 @@
     {
       "id": "buttons",
       "meets": "yes",
-      "checked": "2026-12-16",
+      "checked": "2026-12-18",
       "tests": [
         "frontend/e2e/match-stack-read.spec.ts",
         "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
@@ -203,13 +204,14 @@
         "frontend/src/battlefield/fixes0176screen.test.tsx",
         "frontend/src/battlefield/fixes0189screen.test.tsx",
         "frontend/src/battlefield/fixes0216.test.tsx",
+        "frontend/src/battlefield/fixes0234.test.tsx",
         "frontend/src/battlefield/layers.test.tsx",
         "frontend/src/battlefield/look.test.ts"
       ],
       "standard": "Standard 2 items 3-4; Standard 4 items 3, 7",
       "decisions": "Decisions 37, 41",
       "spec": "specs 0171, 0176",
-      "note": "11 of 11 entries meet their standard."
+      "note": "13 of 13 entries meet their standard."
     },
     {
       "id": "words",
@@ -2707,6 +2709,19 @@
       "spec": "specs 0178, 0193"
     },
     {
+      "id": "win-control-note",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-18",
+      "tests": [
+        "frontend/src/battlefield/fixes0234.test.tsx",
+        "ci/check-notes.mjs"
+      ],
+      "standard": "Standard 2 items 1-2; Standard 6 item 4",
+      "decisions": "Decision 101",
+      "spec": "spec 0234"
+    },
+    {
       "id": "win-player-note",
       "family": "windows",
       "meets": "yes",
@@ -3245,6 +3260,31 @@
       "standard": "Standard 2 item 3",
       "decisions": "Decisions 37, 41",
       "spec": "spec 0171"
+    },
+    {
+      "id": "btn-chat",
+      "family": "buttons",
+      "meets": "yes",
+      "checked": "2026-12-18",
+      "tests": [
+        "frontend/src/battlefield/fixes0234.test.tsx"
+      ],
+      "standard": "Standard 2 item 3",
+      "decisions": "Decisions 101, 102",
+      "spec": "spec 0234"
+    },
+    {
+      "id": "btn-page",
+      "family": "buttons",
+      "meets": "yes",
+      "checked": "2026-12-18",
+      "tests": [
+        "frontend/src/battlefield/fixes0234.test.tsx",
+        "frontend/src/oneStyle0132.test.ts"
+      ],
+      "standard": "Standard 2 items 3-4",
+      "decisions": "Decision 102",
+      "spec": "spec 0234"
     },
     {
       "id": "words-list",

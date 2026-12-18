@@ -197,7 +197,9 @@ describe("F-0180-B · Cancel at a spell's first Choose one", () => {
     const cancel = c.querySelector<HTMLButtonElement>(".gs-act-cancel");
     expect(cancel).not.toBeNull();
     expect(cancel!.querySelector(".gs-act-word")?.textContent).toBe("Cancel Abrade");
-    expect(cancel!.title).toBe("It goes back to your hand. Nothing is spent.");
+    expect(cancel!.dataset["hoverNoteLine"]).toBe(
+      "It goes back to your hand. Nothing is spent. (Esc)",
+    );
     // One "no": no Pass beside it, and no "you may pass" words.
     expect(passButtons(c)).toEqual([]);
     expect(c.textContent).not.toContain("You may pass");

@@ -45,6 +45,7 @@ import {
 import { useFit } from "../FitName";
 import "./battlefield.css";
 import { COLOUR, ensureColourStyles, tint } from "./colours";
+import { noteAttrs } from "./ControlNote";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
@@ -1065,6 +1066,9 @@ function stackFocus(stack: readonly StackView[] | undefined, pointed: string | n
 }
 
 /** Spec 0113 (W1-277, W1-278) -- what a land makes, said: "green or blue mana". */
+/** Spec 0234 -- a note's line starts with a capital. */
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function makesWords(makes: readonly string[]): string {
   return `${orList(makes.map((m) => symbolWords(pictureSymbol(m))))} mana`;
 }
@@ -2762,7 +2766,10 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
             {/* Spec 0046 -- what a land makes, as mana symbols. */}
             {lead.makes && lead.makes.length > 0 && !lead.faceDown && (
-              <span className="bf-makes" title={`Makes ${makesWords(lead.makes)}`}>
+              <span
+                className="bf-makes"
+                {...noteAttrs("Makes", `${upperFirst(makesWords(lead.makes))}.`)}
+              >
                 {lead.makes.map((m) => {
                   const url = symbolUrl(m);
                   return url ? (
@@ -2906,11 +2913,10 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                     left: `calc(var(--card-h) * ${tabAt(attached.length + j, attached.length + holding.length)})`,
                     zIndex: holding.length - j,
                   }}
-                  title={
-                    held.known
-                      ? `Holding ${held.name} in exile`
-                      : "Holding a face-down card in exile"
-                  }
+                  {...noteAttrs(
+                    held.known ? held.name : "A face-down card",
+                    `${lead.name} holds it in exile.`,
+                  )}
                   data-held-card={held.id}
                   data-held-by={lead.id}
                   data-face={held.known ? "up" : "down"}

@@ -50,6 +50,7 @@ import { BeltMark } from "../BeltMark";
 import { FitName } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
+import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
 import {
   andList,
   capital,
@@ -2690,6 +2691,7 @@ export function GameScreen({
                 avatar={actingUser ? avatarOf(lobby, actingUser) : null}
                 size={size}
                 rank={actingUser ? rankOf(lobby, actingUser) : undefined}
+                noted
               />
             </span>
           ),
@@ -3335,6 +3337,7 @@ export function GameScreen({
                           avatar={theirId ? avatarOf(lobby, theirId) : null}
                           size={PICTURE_M}
                           rank={theirId ? rankOf(lobby, theirId) : undefined}
+                          noted
                         />
                       }
                       onOk={() => setPauseOk(goneSince)}
@@ -3706,6 +3709,7 @@ export function GameScreen({
                               avatar={theirId ? avatarOf(lobby, theirId) : null}
                               size={PICTURE_M}
                               rank={theirId ? rankOf(lobby, theirId) : undefined}
+                              noted
                             />
                           }
                           minutes={game.awayMinutes}
@@ -3845,6 +3849,8 @@ export function GameScreen({
 
           {/* Spec 0170 (Standard 1, move 2) -- where the plate pop-outs draw (PopOut.tsx). */}
           <div className="gs-popouts" />
+          {/* Spec 0234 (Decision 101 S2 A) -- the one hover note (ControlNote.tsx). */}
+          <ControlNotes />
           <div className="gs-corner">
             {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
           to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
@@ -4245,7 +4251,10 @@ function StepLadderView({
             {board.gameEpoch > 1 && (
               <span
                 className="gs-day gs-game"
-                title="The game was restarted"
+                {...noteAttrs(
+                  `Game ${board.gameEpoch}`,
+                  "The game was restarted. Turn 1 is this game's first turn.",
+                )}
                 data-game={board.gameEpoch}
               >
                 {" "}
@@ -4572,6 +4581,15 @@ export function plateWords({
   if (active) return `${head} ${turn}.`;
   if (priority) return `${head} ${capital(act)}.`;
   return head;
+}
+
+/**
+ * Spec 0234 (Decision 101 S2 A) -- a graveyard or exile tile's note line: its
+ * count in digits, how to look, and whether something there can be played.
+ */
+export function pileNote(count: number, playable: boolean): string {
+  const look = count > 0 ? " Open it to look through them." : "";
+  return `${countNote(count, "card")}.${look}${playable ? " You can play some of them from there." : ""}`;
 }
 
 /** Spec 0045 -- the warning in words; `whose` is null for your own library. */
@@ -4966,6 +4984,8 @@ function SeatBlockView({
   // companion question comes before the opening hands, so "Empty: Pat loses if
   // they have to draw" would be untrue. No warning until the first turn.
   const libWarn = facts.turn.turn === 0 ? null : libraryWarning(player.libraryCount);
+  // Spec 0234 -- the tiles' notes: "Your graveyard" / "Bob's graveyard".
+  const whosePile = mine && !spectator ? "Your " : `${player.name}'s `;
   const firstBoard = useRef(true);
   useEffect(() => {
     firstBoard.current = false;
@@ -5044,6 +5064,7 @@ function SeatBlockView({
             // Spec 0168 (Q3 A, Q5 A): M 56 at 1920x1080, growing with the table.
             size={inRail(PICTURE_M)}
             rank={seatedAs ? rankOf(lobby, seatedAs) : undefined}
+            noted
           />
           {/* Spec 0120 -- the "dropped" sign on the picture while the connection is down. */}
           {link?.grey && (
@@ -5063,7 +5084,11 @@ function SeatBlockView({
         </span>
         <span className="gs-seat-who">
           {/* Spec 0041: 12 characters in full, smaller if need be. */}
-          <FitName className="gs-seat-name" name={player.name} />
+          <FitName
+            className="gs-seat-name"
+            name={player.name}
+            note={noteAttrs(player.name, mine && !spectator ? "That's you." : null)}
+          />
           {/* Spec 0103, item 5 (Q5 B) -- this turn: spells, life gained, a permanent left. */}
           <ThisTurnCounts
             counts={player.thisTurn}
@@ -5082,7 +5107,12 @@ function SeatBlockView({
               passes (the summary above says who has it). */}
           {holdsBelt(lobby, seatedAs) && (
             <span className="gs-seat-marks">
-              <BeltMark />
+              <BeltMark
+                note={noteAttrs(
+                  "Champion's Belt",
+                  `${mine && !spectator ? "You hold" : `${player.name} holds`} the Champion's Belt.`,
+                )}
+              />
             </span>
           )}
         </span>
@@ -5172,11 +5202,12 @@ function SeatBlockView({
             from an empty library loses the game (CR 704.5b). */}
         <div
           className={`gs-zone${libWarn ? ` gs-zone-${libWarn}` : ""}`}
-          title={
+          {...noteAttrs(
+            `${whosePile}library`,
             (libWarn &&
               libraryWords(player.libraryCount, mine && !spectator ? null : player.name)) ||
-            "Library"
-          }
+              `${countNote(player.libraryCount, "card")}.`,
+          )}
           aria-label={`${player.name}'s library, ${pileWords(player.libraryCount)}${libWarn ? `. ${libraryWords(player.libraryCount, mine && !spectator ? null : player.name)}` : ""}`}
           data-warning={libWarn ?? undefined}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:library`}
@@ -5203,7 +5234,7 @@ function SeatBlockView({
         <button
           type="button"
           className={`gs-zone${glows.graveyard ? " gs-zone-playable" : ""}`}
-          title="Graveyard"
+          {...noteAttrs(`${whosePile}graveyard`, pileNote(player.graveyardCount, glows.graveyard))}
           aria-label={`${player.name}'s graveyard, ${pileWords(player.graveyardCount)}${glows.graveyard ? ", with cards that may be played from it" : ""}`}
           onClick={() => onView({ seat: player.seat, zone: "graveyard" })}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:graveyard`}
@@ -5217,7 +5248,7 @@ function SeatBlockView({
         <button
           type="button"
           className={`gs-zone${glows.exile ? " gs-zone-playable" : ""}`}
-          title="Exile"
+          {...noteAttrs(`${whosePile}exile`, pileNote(exiled, glows.exile))}
           aria-label={`${player.name}'s exile, ${pileWords(exiled)}${glows.exile ? ", with cards that may be played from it" : ""}`}
           onClick={() => onView({ seat: player.seat, zone: "exile" })}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:exile`}
@@ -5234,7 +5265,10 @@ function SeatBlockView({
           <button
             type="button"
             className="gs-zone gs-zone-sideboard"
-            title="Sideboard"
+            {...noteAttrs(
+              "Your sideboard",
+              `${countNote(facts.sideboard?.length ?? 0, "card")}. Open it to look at them; nothing to choose.`,
+            )}
             aria-label={`Your sideboard, ${pileWords(facts.sideboard?.length ?? 0)}`}
             onClick={() => onView({ seat: player.seat, zone: "sideboard" })}
             data-zone-tile="viewer:sideboard"
@@ -5287,6 +5321,10 @@ function CompanionCard({
         data-choosable={choosable ? "true" : undefined}
         disabled={busy && choosable}
         aria-label={`${whose} companion, ${card.name}${choosable ? ": pay 3 to put it into your hand" : ""}`}
+        {...noteAttrs(
+          card.name,
+          `${whose} companion.${mine ? " Pay 3 mana to put it into your hand." : ""}`,
+        )}
         onClick={() => (choosable ? onPick(card.id) : onInspect(card.id))}
       >
         {card.art ? (
@@ -5415,7 +5453,7 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
         className={`gs-curse-tab${glowing ? " gs-curse-tab-glow" : ""}`}
         data-curse={card.id}
         data-glowing={glowing ? "true" : undefined}
-        title={card.name}
+        {...noteAttrs(card.name, "A Curse on this player.")}
       >
         <span
           className="gs-curse-pic"
@@ -5938,7 +5976,7 @@ export function Rail({
       disabled={busy}
       onClick={() => onAnswer(cancel.answer)}
       aria-label={`${cancel.word}: ${cancel.sub}`}
-      title={cancel.sub}
+      {...noteAttrs(cancel.word, `${cancel.sub} (Esc)`)}
     >
       <Coin emblem="cancel" />
       <span className="gs-act-text">
@@ -7426,7 +7464,10 @@ function GameMenu({
             className="gs-icon-button"
             aria-label="Game menu"
             aria-expanded={menuOpen}
-            title={`Bigger text, ${voiceUrl ? "Join voice, " : ""}Concede, Abandon match`}
+            {...noteAttrs(
+              "Game menu",
+              `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon match"])}.`,
+            )}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <GearIcon />

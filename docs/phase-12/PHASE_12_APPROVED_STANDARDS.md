@@ -120,6 +120,21 @@ spec (next number) once Gate 3 is approved.
     once built by hand are drawn by it, and every window button is `WindowButton` (where Decision
     101's hover note and Decision 102's one button look attach). Proved pixel-identical before and
     after; the game menu stays a menu (AGENTS UI-016, `ci/check-windows.mjs`).
+12. **One note (Decision 101 S2 A, Canvas 42 section 2, spec 0234):** "the game's own note on all 28
+    controls that show the browser's grey tooltip today, and one for the companion card on the
+    plate". Built as `ControlNote.tsx`: a control carries its title and line (`noteAttrs`), and the
+    screen's one `ControlNotes` draws the sigils' note window beside it on pointing and on the Tab
+    key's focus (not a click's, not a touch), at `LEVEL.note` (the close-ups' family, over windows
+    and the chat). Every control keeps its `aria-label`; no `title` on the game screen (AGENTS
+    UI-017, `ci/check-notes.mjs`).
+13. **One button set (Decision 102 S2 A, Canvas 42 section 1 A, Canvas 43 section 2, spec 0234):**
+    "the game's button look (its gold, 8 px corners, the white focus ring with its dark halo, the
+    outlined second button, its letter spacing) on every page and in the game chat, whose five old
+    slate buttons join the game's set. The pages keep their own two button sizes (40 px and 32
+    px)." The page family (`pa-btn` in `shell/base.css`) reads the game's own names
+    (`look-tokens.css`, `colours.ts`), one source for game and pages; the game chat's buttons are
+    the game's `gs-win-btn`. Re-measured on 17 page views and 84 buttons: nothing wraps, clips,
+    overlaps or changes height.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 

@@ -81,8 +81,13 @@ import {
   StackInspect,
   WrongNote,
   ZoneViewer,
+  pileNote,
 } from "../GameScreen";
 import { AwayWindow } from "../AwayWindow";
+import { ControlNote, noteAttrs } from "../ControlNote";
+import { popOutHolder } from "../PopOut";
+import { ChatPanel } from "../../LobbyChat";
+import { EMPTY_LOBBY } from "../../lobby";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
 import { StatusList } from "../StatusTray";
@@ -578,6 +583,29 @@ function SigilPair({ id }: { id: SigilId }) {
         />
       </span>
     </Felt>
+  );
+}
+
+/** Spec 0234 -- a noted control and its note, shown at rest (the stage's own ControlNotes draws it live too). */
+function ControlNoteShown({ title, line }: { title: string; line: string }) {
+  return (
+    <ScreenStage height={130} width={420}>
+      <div className="ct-note-at" style={{ left: 30, top: 40 }}>
+        <WithAnchor
+          anchor={
+            <button type="button" className="gs-zone" {...noteAttrs(title, line)}>
+              <span className="gs-zone-key">{title}</span>
+            </button>
+          }
+          render={(el) => {
+            const holder = popOutHolder(el);
+            return holder ? (
+              <ControlNote anchor={el} text={{ title, line }} holder={holder} />
+            ) : null;
+          }}
+        />
+      </div>
+    </ScreenStage>
   );
 }
 
@@ -1965,6 +1993,31 @@ const WINDOWS: EntryDef[] = [
     draw: () => <SigilNoteShown mark={markOf("trample")} />,
   },
   {
+    id: "win-control-note",
+    name: "The hover note on a control",
+    what: "Pointing at a control (or Tab to it): the game's note with a title and a line, never the browser's grey box (Decision 101).",
+    file: "battlefield/ControlNote.tsx",
+    component: "<ControlNotes>, <ControlNote>, noteAttrs",
+    example: "the graveyard tile, 3 cards",
+    same: true,
+    draw: () => <ControlNoteShown title="Your graveyard" line={pileNote(3, false)} />,
+    states: [
+      {
+        label: "the gear",
+        draw: () => (
+          <ControlNoteShown
+            title="Game menu"
+            line="Bigger text, Join voice, Concede and Abandon match."
+          />
+        ),
+      },
+      {
+        label: "power and toughness",
+        draw: () => <ControlNoteShown title="Power and toughness" line="4/5 with 2 damage" />,
+      },
+    ],
+  },
+  {
     id: "win-player-note",
     name: "The player note",
     what: "Pointing at a player sigil: its picture, name and where it came from.",
@@ -3070,6 +3123,65 @@ const BUTTONS: EntryDef[] = [
     ),
   },
 ];
+
+/** Spec 0234 -- the game's own page button family, as base.css draws it on every page. */
+function PageButtons({ small = false }: { small?: boolean }) {
+  const sm = small ? " pa-btn-sm" : "";
+  return (
+    <ScreenStage height={80}>
+      <div className="ct-buttons">
+        <button type="button" className={`pa-btn pa-btn-main${sm}`}>
+          Open a room
+        </button>
+        <button type="button" className={`pa-btn pa-btn-second${sm}`}>
+          Invite
+        </button>
+        <button type="button" className={`pa-btn${sm}`}>
+          Sign out
+        </button>
+      </div>
+    </ScreenStage>
+  );
+}
+
+BUTTONS.push(
+  {
+    id: "btn-chat",
+    name: "The game chat's buttons",
+    what: "The chat's buttons are the game's set: Send the main gold, the others outlined (Decision 102).",
+    file: "LobbyChat.tsx",
+    component: '<ChatPanel look="game">',
+    example: "the empty game chat with Close",
+    same: true,
+    draw: () => (
+      <ScreenStage height={170} width={420}>
+        <ChatPanel
+          lobby={EMPTY_LOBBY}
+          me={null}
+          lines={[]}
+          title="Game chat"
+          inputLabel="Message the game"
+          className="gs-chat-panel"
+          look="game"
+          onSay={() => {}}
+          onReact={() => {}}
+          onClose={() => {}}
+        />
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "btn-page",
+    name: "The page buttons",
+    what: "Every page's buttons in the game's look: its gold, 8 px corners, the white ring, the outlined second; the pages' own 40 px and 32 px sizes (Decision 102).",
+    file: "shell/base.css",
+    component: "pa-btn, pa-btn-main, pa-btn-second, pa-btn-sm",
+    example: "Open a room, Invite, Sign out",
+    same: true,
+    draw: () => <PageButtons />,
+    states: [{ label: "small (32 px)", draw: () => <PageButtons small /> }],
+  },
+);
 
 // ------------------------------------------------------------------ 10. words
 

@@ -30,6 +30,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
@@ -367,9 +368,12 @@ export function usePlatePointing(): {
   on: (note: PlateNoteText) => {
     onPointerEnter: (event: PointerEvent<HTMLElement>) => void;
     onPointerLeave: (event: PointerEvent<HTMLElement>) => void;
+    onFocus: (event: FocusEvent<HTMLElement>) => void;
+    onBlur: (event: FocusEvent<HTMLElement>) => void;
   };
 } {
   const [pointed, setPointed] = useState<{ el: HTMLElement; note: PlateNoteText } | null>(null);
+  const leave = (el: HTMLElement) => setPointed((was) => (was && was.el === el ? null : was));
   return {
     pointed,
     on: (note) => ({
@@ -377,12 +381,25 @@ export function usePlatePointing(): {
         if (event.pointerType === "touch") return;
         setPointed({ el: event.currentTarget, note });
       },
-      onPointerLeave: (event) => {
+      onPointerLeave: (event) => leave(event.currentTarget),
+      // Spec 0234 (Decision 101 S2 A) -- the Tab key's focus shows the note too,
+      // as on every other control with the game's note (a click's focus does not).
+      onFocus: (event) => {
         const el = event.currentTarget;
-        setPointed((was) => (was && was.el === el ? null : was));
+        if (focusByKey(el)) setPointed({ el, note });
       },
+      onBlur: (event) => leave(event.currentTarget),
     }),
   };
+}
+
+/** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
+export function focusByKey(el: HTMLElement): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return el.ownerDocument.documentElement.dataset["focusBy"] === "key";
+  }
 }
 
 /**

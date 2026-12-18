@@ -247,8 +247,8 @@ describe("F-0182-E · the size it has now; damage takes the toughness down, oran
     expect(pt.querySelector(".dmg")!.textContent).toBe("5");
     expect(pt.querySelectorAll("span")).toHaveLength(1);
     expect(pt.dataset.damaged).toBe("true");
-    expect(pt.title).toBe("7/7 with 2 damage");
-    expect(pt.title).not.toContain("printed");
+    expect(pt.dataset["hoverNoteLine"]).toBe("7/7 with 2 damage");
+    expect(pt.dataset["hoverNoteLine"]).not.toContain("printed");
   });
 
   it("cleanup: the damage gone, 7/7, nothing coloured (bigger than printed is not green)", () => {
@@ -257,7 +257,7 @@ describe("F-0182-E · the size it has now; damage takes the toughness down, oran
     expect(pt.textContent).toBe("7/7");
     expect(pt.querySelectorAll("span")).toHaveLength(0);
     expect(pt.dataset.damaged).toBeUndefined();
-    expect(pt.title).toBe("7/7");
+    expect(pt.dataset["hoverNoteLine"]).toBe("7/7");
   });
 });
 
