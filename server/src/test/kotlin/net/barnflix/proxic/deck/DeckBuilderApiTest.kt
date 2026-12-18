@@ -622,7 +622,7 @@ class DeckBuilderApiTest {
                         "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
                             "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
                     ),
-                    refused,
+                    refused.copy(requestId = null),
                 )
             }
             assertEquals(
