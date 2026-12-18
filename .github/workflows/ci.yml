@@ -561,7 +561,10 @@ jobs:
           # spec 0152 Amendment 1, 2026-12-05): longest first, each to the
           # machine with the least so far, and each machine plays its own
           # longest first, so none starts last. Dealt round-robin until then,
-          # one machine always got the most (up to 17.5 min against 10). Every
+          # one machine always got the most (up to 17.5 min against 10). The
+          # times were refreshed from run 50143550111 by spec 0228 (the Gate 9
+          # group scenarios had weighed 5-10 s, and Lab 1/4 had 17.3 min of
+          # games against Lab 2/4's 12.1; ~12.6 each by the new times). Every
           # scenario CI plays is in this list exactly once (lab-shard.py
           # refuses a name listed twice); a new one goes anywhere in it. (P11-B4: every
           # scenario script is here; check-hidden-information reads the traces below,
@@ -733,7 +736,8 @@ jobs:
     # the old 45. Over six machines the deal had grown to ~18 min each and
     # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
     # again, add machines or refresh ci/browser-durations.json, do not
-    # raise this.
+    # raise this. Refreshed 2026-12-17 (spec 0228, run 50143550111): the
+    # deal had drifted to 10-14 min of games a machine; ~12 min each now.
     timeout-minutes: 25
     # Thirteen machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
