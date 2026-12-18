@@ -112,7 +112,7 @@ describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
     expect(pips[2]!.style.boxShadow).toContain(asColour(MANA_BALL.B!.glow));
   });
 
-  it("Sol Ring's two grey mana: one step, two balls, two generic pips", () => {
+  it("Sol Ring's 2 grey mana: one step, 2 balls, 2 generic pips", () => {
     const payments: SnapshotPayment[] = [
       {
         n: 4,

@@ -361,9 +361,7 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
       line(revision, "played Forest 3."),
     ];
     send(back, { jump: true });
-    expect(missed(c)?.textContent).toContain(
-      "You missed three moves. The battlefield is up to date.",
-    );
+    expect(missed(c)?.textContent).toContain("You missed 3 moves. The battlefield is up to date.");
   });
 
   it("past 6 s of replay (estimated), even under 20 boards: the jump and the window", () => {

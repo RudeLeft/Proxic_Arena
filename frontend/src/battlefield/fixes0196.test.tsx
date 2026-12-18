@@ -105,7 +105,7 @@ describe("F-0196-B · the chosen sigil says the name", () => {
       chosenNames: ["Counterspell", "Lightning Bolt"],
     });
     expect(all.length).toBe(1);
-    expect(all[0]!.words).toBe("Chosen: red and Elf and Counterspell and Lightning Bolt");
+    expect(all[0]!.words).toBe("Chosen: red, Elf, Counterspell and Lightning Bolt");
     // The name stays as the game spelled it (never lower-cased like a colour).
     expect(stateMarks({ chosenNames: ["Æther Vial"] })[0]!.words).toBe("Chosen: Æther Vial");
   });

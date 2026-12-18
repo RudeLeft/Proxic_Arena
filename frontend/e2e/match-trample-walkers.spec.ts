@@ -364,7 +364,7 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
     );
     // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
     expect(unblocked.told).toMatch(/\S+ · Thrasta, Tempest's Roar/);
-    expect(unblocked.told).toContain("Put all seven on your Liliana of the Veil");
+    expect(unblocked.told).toContain("Put all 7 on your Liliana of the Veil");
     expect(unblocked.told).toContain("none trampled over.");
   } finally {
     await clearEverything(host).catch(() => undefined);

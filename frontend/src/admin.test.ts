@@ -227,7 +227,7 @@ describe("a linked computer's last use (spec 0027)", () => {
       stale: false,
     });
     expect(lastUsedText("2026-10-28T17:00:00Z", now, date)).toEqual({
-      text: "Last used three hours ago",
+      text: "Last used 3 hours ago",
       stale: false,
     });
     expect(lastUsedText("2026-10-20T17:00:00Z", now, date)).toEqual({
@@ -263,11 +263,7 @@ describe("the Accounts list's Last seen (spec 0143)", () => {
       "Online",
     );
     expect(
-      lastSeenText(
-        { lastSignInAt: signedIn },
-        { kind: "away", label: "Away for seven minutes" },
-        now,
-      ),
-    ).toBe("Away for seven minutes");
+      lastSeenText({ lastSignInAt: signedIn }, { kind: "away", label: "Away for 7 minutes" }, now),
+    ).toBe("Away for 7 minutes");
   });
 });

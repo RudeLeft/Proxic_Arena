@@ -44,7 +44,7 @@ describe("the Admin panel's line (spec 0146)", () => {
 
   it("still waiting: the games and rooms counted, never called safe", () => {
     expect(updateHeadline(state({ safe: false, games: [game], rooms: [room, room] }))).toEqual({
-      text: "Update 1.83.0 is ready — waiting for one game and two rooms to finish",
+      text: "Update 1.83.0 is ready — waiting for one game and 2 rooms to finish",
       safe: false,
     });
     expect(updateHeadline(state({ safe: false, games: [game] })).text).toBe(
@@ -70,7 +70,7 @@ describe("the Admin panel's line (spec 0146)", () => {
 
   it("a room the hold waits for says when it closes", () => {
     const at = Date.parse("2026-12-04T12:03:00Z");
-    expect(waitingRoomText(room, at)).toBe("Sam's room · Sam · closes in seven minutes");
+    expect(waitingRoomText(room, at)).toBe("Sam's room · Sam · closes in 7 minutes");
     expect(waitingRoomText(room, Date.parse("2026-12-04T12:11:00Z"))).toBe(
       "Sam's room · Sam · closing now",
     );
@@ -174,7 +174,7 @@ describe("the lobby while an update is coming (spec 0146)", () => {
     });
     expect(listed.rooms[0]?.updateClosesAt).toBe("2026-12-04T12:10:00Z");
     expect(updateClosesText("2026-12-04T12:10:00Z", Date.parse("2026-12-04T12:01:30Z"))).toBe(
-      "This room closes in nine minutes for the update.",
+      "This room closes in 9 minutes for the update.",
     );
     expect(updateClosesText(null, 0)).toBeNull();
   });

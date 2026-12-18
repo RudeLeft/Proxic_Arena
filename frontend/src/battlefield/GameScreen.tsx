@@ -5286,7 +5286,7 @@ function CompanionCard({
         data-object-id={card.id}
         data-choosable={choosable ? "true" : undefined}
         disabled={busy && choosable}
-        aria-label={`${whose} companion, ${card.name}${choosable ? ": pay three to put it into your hand" : ""}`}
+        aria-label={`${whose} companion, ${card.name}${choosable ? ": pay 3 to put it into your hand" : ""}`}
         onClick={() => (choosable ? onPick(card.id) : onInspect(card.id))}
       >
         {card.art ? (

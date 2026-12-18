@@ -170,7 +170,7 @@ public abstract class GeneratedControllerBase extends PlayerController {
                 cards.add(publicName(card));
             }
         }
-        return cards.isEmpty() ? "" : ", about " + String.join(" and ", cards);
+        return cards.isEmpty() ? "" : ", about " + PlainWords.and(new java.util.ArrayList<>(cards));
     }
 
     private static String publicName(forge.game.card.Card card) {

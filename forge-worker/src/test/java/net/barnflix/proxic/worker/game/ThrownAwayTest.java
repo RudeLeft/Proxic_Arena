@@ -29,9 +29,9 @@ class ThrownAwayTest {
 
     @Test
     void thePassedTurnSaysWhyNoLandComesFromTheHand() {
-        assertEquals("Three lands; a land already played this turn", PriorityStops.nothingToPlay(3, 2, true));
+        assertEquals("3 lands; a land already played this turn", PriorityStops.nothingToPlay(3, 2, true));
         assertEquals("No lands; no land in hand", PriorityStops.nothingToPlay(0, 0, false));
-        assertEquals("Two lands; no land you can play", PriorityStops.nothingToPlay(2, 1, false));
+        assertEquals("2 lands; no land you can play", PriorityStops.nothingToPlay(2, 1, false));
     }
 
     @Test

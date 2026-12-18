@@ -143,7 +143,7 @@ object PackageInspector {
             if (previous != null) {
                 return PackageResult.Rejected(
                     "DUPLICATE_PATH",
-                    "This deck file has two files with the same name (\"$previous\" and \"$name\"). " +
+                    "This deck file has 2 files with the same name (\"$previous\" and \"$name\"). " +
                         "Export the deck again.",
                 )
             }

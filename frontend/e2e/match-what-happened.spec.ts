@@ -216,7 +216,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             // 13 -- the caster, who chose, has no tray for it.
             // Spec 0172 (Decision 30): who on the WHO line, the sentence without the name.
             expect(seenTray.text).toMatch(/\S+ · Goblin Ringleader/);
-            expect(seenTray.text).toContain("Revealed the top four cards of their library");
+            expect(seenTray.text).toContain("Revealed the top 4 cards of their library");
             await expect(
               other.locator(".gs-reveal").filter({ hasText: "Goblin Ringleader" }),
               "the player who cast it is not shown what they chose",

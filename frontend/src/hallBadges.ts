@@ -35,11 +35,11 @@ export function badgeTip(badge: { key: string; label?: string | null }): string 
     case "giant-slayer":
       return "Beat the player leading the season, this season.";
     case "speed-demon":
-      return "Won a game by turn five this season.";
+      return "Won a game by turn 5 this season.";
     case "never-conceded":
-      return "Played ten or more games and never conceded one.";
+      return "Played 10 or more games and never conceded one.";
     case "deck-master":
-      return "Won with five or more different decks.";
+      return "Won with 5 or more different decks.";
     default:
       return badgeInfo(badge.key)?.how ?? badge.label ?? badge.key;
   }
@@ -99,49 +99,49 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "nemesis",
     name: "Nemesis",
-    how: "Beat the same player five times in a row.",
+    how: "Beat the same player 5 times in a row.",
     tier: "legendary",
     symbol: "skull",
   },
   {
     key: "iron-wall",
     name: "Iron Wall",
-    how: "Defended the Belt three times in one reign.",
+    how: "Defended the Belt 3 times in one reign.",
     tier: "legendary",
     symbol: "shield",
   },
   {
     key: "against-the-odds",
     name: "Against the Odds",
-    how: "Mulliganed down to five cards and still won.",
+    how: "Mulliganed down to 5 cards and still won.",
     tier: "legendary",
     symbol: "dice",
   },
   {
     key: "back-from-the-brink",
     name: "Back from the Brink",
-    how: "Won after falling to three life or less.",
+    how: "Won after falling to 3 life or less.",
     tier: "legendary",
     symbol: "brink",
   },
   {
     key: "perfect-season",
     name: "Perfect Season",
-    how: "Went a whole season unbeaten, five games or more.",
+    how: "Went a whole season unbeaten, 5 games or more.",
     tier: "legendary",
     symbol: "check",
   },
   {
     key: "grand-slam",
     name: "Grand Slam",
-    how: "Won with a one-color deck in each of the five colors.",
+    how: "Won with a one-color deck in each of the 5 colors.",
     tier: "legendary",
     symbol: "five",
   },
   {
     key: "dynasty",
     name: "Dynasty",
-    how: "Won two seasons.",
+    how: "Won 2 seasons.",
     tier: "legendary",
     symbol: "dynasty",
   },
@@ -163,7 +163,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "speed-demon",
     name: "Speed Demon",
-    how: "Won by turn five this season.",
+    how: "Won by turn 5 this season.",
     tier: "epic",
     symbol: "bolt",
   },
@@ -177,7 +177,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "loyal",
     name: "Loyal",
-    how: "Won ten games with the same deck.",
+    how: "Won 10 games with the same deck.",
     tier: "epic",
     symbol: "heart",
   },
@@ -198,14 +198,14 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "spellslinger",
     name: "Spellslinger",
-    how: "Cast five or more spells in one turn.",
+    how: "Cast 5 or more spells in one turn.",
     tier: "epic",
     symbol: "sparkle",
   },
   {
     key: "deck-master",
     name: "Deck Master",
-    how: "Won with five different decks.",
+    how: "Won with 5 different decks.",
     tier: "epic",
     symbol: "cards",
   },
@@ -233,14 +233,14 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "board-wipe",
     name: "Board Wipe",
-    how: "Five or more creatures died at the same time.",
+    how: "5 or more creatures died at the same time.",
     tier: "epic",
     symbol: "wave",
   },
   {
     key: "mana-screwed",
     name: "Mana Screwed",
-    how: "Won with two lands or fewer on the battlefield.",
+    how: "Won with 2 lands or fewer on the battlefield.",
     tier: "epic",
     symbol: "screw",
   },
@@ -248,14 +248,14 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "on-fire",
     name: "On Fire",
-    how: "Three wins in a row, and counting.",
+    how: "3 wins in a row, and counting.",
     tier: "rare",
     symbol: "flame",
   },
   {
     key: "podium",
     name: "Podium",
-    how: "Finished a season in the top three.",
+    how: "Finished a season in the top 3.",
     tier: "rare",
     symbol: "podium",
   },
@@ -304,14 +304,14 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "domain",
     name: "Domain",
-    how: "Had all five basic land types on the battlefield at once.",
+    how: "Had all 5 basic land types on the battlefield at once.",
     tier: "rare",
     symbol: "pentagon",
   },
   {
     key: "hat-trick",
     name: "Hat-trick",
-    how: "Won three games in one day.",
+    how: "Won 3 games in one day.",
     tier: "rare",
     symbol: "hat",
   },
@@ -340,7 +340,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "games",
     name: "Regular",
-    how: "Played ten games, then 25 for Veteran and 100 for Centurion.",
+    how: "Played 10 games, then 25 for Veteran and 100 for Centurion.",
     tier: "common",
     symbol: "scroll",
   },
@@ -354,7 +354,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "iron-man",
     name: "Iron Man",
-    how: "Played five games in one day.",
+    how: "Played 5 games in one day.",
     tier: "common",
     symbol: "sun",
   },
@@ -368,7 +368,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "never-conceded",
     name: "Never Conceded",
-    how: "Played ten games and never conceded one.",
+    how: "Played 10 games and never conceded one.",
     tier: "common",
     symbol: "flag",
   },
@@ -382,7 +382,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "swarm",
     name: "Swarm",
-    how: "Made ten or more tokens in one game.",
+    how: "Made 10 or more tokens in one game.",
     tier: "common",
     symbol: "swarm",
   },
@@ -410,7 +410,7 @@ export const BADGES: readonly BadgeInfo[] = [
   {
     key: "mana-flooded",
     name: "Mana Flooded",
-    how: "Won with twelve or more lands on the battlefield.",
+    how: "Won with 12 or more lands on the battlefield.",
     tier: "common",
     symbol: "flood",
   },
@@ -493,7 +493,7 @@ export function filterWall(entries: WallEntry[], filter: WallFilter): WallEntry[
   return entries;
 }
 
-/** Spec 0135 — "31 of 100", "four of five" (counts to ten in words, as everywhere). */
+/** Spec 0135 — "31 of 100", "4 of 5" (digits, as everywhere: spec 0232). */
 export function progressText(progress: { have: number; need: number; next?: string }): string {
   const count = `${numberWord(progress.have)} of ${numberWord(progress.need)}`;
   return progress.next ? `${count} to ${progress.next}` : count;

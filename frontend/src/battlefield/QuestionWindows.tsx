@@ -16,7 +16,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
-import { capital, countWords, numberWord, timesWord } from "../words";
+import { andList, capital, countWords, numberWord, timesWord } from "../words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
@@ -377,12 +377,6 @@ export interface Common {
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
   /** Spec 0172 (Decision 31) -- open a card's close-up (the window's small picture). */
   onInspect?: ((id: string) => void) | null;
-}
-
-/** "A", "A and B", "A, B and C". */
-export function andList(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /**

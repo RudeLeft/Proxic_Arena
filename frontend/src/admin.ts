@@ -4,6 +4,7 @@
 // any of this, every time (§3.19); these functions only ask, and turn
 // each answer into words a person can act on.
 
+import { gameDate } from "./dates";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
@@ -83,7 +84,7 @@ export function discordLine(
       return {
         // Spec 0155 Amendment 1 — the box beside it is where they go now.
         value:
-          "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the four things here.",
+          "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the 4 things here.",
         state: ["Not set up", "plain"],
       };
   }
@@ -1173,13 +1174,8 @@ export const purge = async (scope: PurgeScope, confirm: string, fetchFn: typeof 
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
-/** "1 Nov" from "2026-11-01". */
-export const dayText = (date: string) =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+/** "Nov 1" from "2026-11-01" (spec 0232: the game's one date style, month first). */
+export const dayText = (date: string) => gameDate(`${date}T12:00:00Z`, { utc: true });
 
 /** Spec 0048 — what a purge will delete, in one sentence. */
 export function purgeText(scope: PurgeScope, counts: PurgeCounts, who = "This player"): string {

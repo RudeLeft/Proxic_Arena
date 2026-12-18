@@ -228,14 +228,14 @@ describe("F-0169-H · Amendment 1 (Decision 23): a choose-one bubble says what t
   it("the header follows the card's own words, from how many the game asks for", () => {
     expect(modesHeading(1, 1, 2)).toBe("Choose one");
     expect(modesHeading(0, 1, 2)).toBe("Choose one");
-    expect(modesHeading(2, 2, 4)).toBe("Choose two");
-    expect(modesHeading(3, 3, 3)).toBe("Choose three");
+    expect(modesHeading(2, 2, 4)).toBe("Choose 2");
+    expect(modesHeading(3, 3, 3)).toBe("Choose 3");
     expect(modesHeading(1, 2, 2)).toBe("Choose one or both");
-    expect(modesHeading(0, 2, 3)).toBe("Choose up to two");
+    expect(modesHeading(0, 2, 3)).toBe("Choose up to 2");
     expect(modesHeading(0, 3, 3)).toBe("Choose any number");
     expect(modesHeading(1, 3, 3)).toBe("Choose one or more");
-    expect(modesHeading(1, 3, 4)).toBe("Choose one to three");
-    expect(modesHeading(2, 4, 5)).toBe("Choose two to four");
+    expect(modesHeading(1, 3, 4)).toBe("Choose one to 3");
+    expect(modesHeading(2, 4, 5)).toBe("Choose 2 to 4");
     // Never the word "mode".
     const cases: [number, number, number][] = [
       [1, 1, 2],
@@ -258,7 +258,7 @@ describe("F-0169-H · Amendment 1 (Decision 23): a choose-one bubble says what t
     };
     expect(headingOf(abrade)).toBe("Choose one");
     expect(promptOf(abrade)).toBeNull();
-    expect(headingOf({ ...abrade, arrange: { modes: { min: 2, num: 2 } } })).toBe("Choose two");
+    expect(headingOf({ ...abrade, arrange: { modes: { min: 2, num: 2 } } })).toBe("Choose 2");
     expect(headingOf({ ...abrade, arrange: null })).toBe("Choose one");
     // Other kinds keep their prompt and their own heading.
     const target = { kind: "chooseTargetsFor", prompt: "Deal 2 damage.", options: [] };

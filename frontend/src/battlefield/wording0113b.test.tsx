@@ -222,7 +222,7 @@ describe("mana said in words", () => {
 
   it("W1-272: a cost's label in words", () => {
     const c = render(<ManaCost cost="{1}{R}{R}" change="down" />).container;
-    expect(aria(c, '[role="img"]')).toBe("Costs one generic and two red, less than printed");
+    expect(aria(c, '[role="img"]')).toBe("Costs one generic and 2 red, less than printed");
   });
 
   it("W1-273 and W1-275: the Still to pay pill and its pips", () => {
@@ -233,7 +233,7 @@ describe("mana said in words", () => {
       { symbol: "R", paid: false },
       { symbol: "G", paid: false },
     ];
-    expect(owingWords(pips)).toBe("two generic, one red and one green");
+    expect(owingWords(pips)).toBe("2 generic, one red and one green");
     const c = render(
       <Board
         battlefield={[]}
@@ -244,7 +244,7 @@ describe("mana said in words", () => {
         stackPayLive
       />,
     ).container;
-    expect(aria(c, ".bf-stack-owe")).toBe("Still to pay: two generic, one red and one green");
+    expect(aria(c, ".bf-stack-owe")).toBe("Still to pay: 2 generic, one red and one green");
     const alts = [...c.querySelectorAll(".bf-owe-pip")]
       .map((p) => p.getAttribute("alt"))
       .filter(Boolean);
@@ -296,7 +296,7 @@ describe("mana said in words", () => {
   });
 
   it("W1-280: floating mana", () => {
-    expect(poolWords({ R: 2, G: 1 })).toBe("two red and one green");
+    expect(poolWords({ R: 2, G: 1 })).toBe("2 red and one green");
     const c = render(
       <StatusTray
         player={{
@@ -316,7 +316,7 @@ describe("mana said in words", () => {
         side="viewer"
       />,
     ).container;
-    expect(hidden(c)[0]).toBe("Alice: Floating mana: two red and one green");
+    expect(hidden(c)[0]).toBe("Alice: Floating mana: 2 red and one green");
   });
 });
 
@@ -376,7 +376,7 @@ describe("the board's words", () => {
       />,
     ).container;
     expect(aria(c, '[data-object-id="stack:2"]')).toBe(
-      "seven copies of Boggart Shenanigans' trigger, on the stack, first to resolve",
+      "7 copies of Boggart Shenanigans' trigger, on the stack, first to resolve",
     );
     expect(aria(c, '[data-object-id="stack:1"]')).toBe("Shock, on the stack, second to resolve");
   });
@@ -398,7 +398,7 @@ describe("the board's words", () => {
     expect(label).not.toContain("summoning sick");
   });
 
-  it("W1-294: identical cards in one pile are 'two of them'", () => {
+  it("W1-294: identical cards in one pile are '2 of them'", () => {
     const one = permanent({
       id: "card:920",
       name: "Island",
@@ -411,16 +411,14 @@ describe("the board's words", () => {
     const c = render(
       <Board battlefield={[one, two]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
     ).container;
-    expect(aria(c, '[data-object-id="card:920"]')).toContain("Island, two of them");
+    expect(aria(c, '[data-object-id="card:920"]')).toContain("Island, 2 of them");
   });
 
   it("W1-282, W1-283: counters as players say them, counted in words", () => {
     expect(counterName("FIRST_STRIKE")).toBe("first strike");
     expect(counterName("LORE")).toBe("lore");
     expect(counterWords({ counters: [{ name: "P1P1", count: 1 }] })).toEqual(["a +1/+1 counter"]);
-    expect(counterWords({ counters: [{ name: "LORE", count: 3 }] })).toEqual([
-      "three lore counters",
-    ]);
+    expect(counterWords({ counters: [{ name: "LORE", count: 3 }] })).toEqual(["3 lore counters"]);
   });
 
   it("W1-286: regeneration shields counted, not '×2'", () => {
@@ -434,7 +432,7 @@ describe("the board's words", () => {
     ).container;
     // Spec 0178: the sigil's note says it (its title; the line says what it does).
     expect(c.querySelector<HTMLElement>(".bf-badges .bf-badge-at")!.dataset.note).toBe(
-      "Two regeneration shields",
+      "2 regeneration shields",
     );
   });
 
@@ -450,14 +448,12 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    expect(aria(named, '[data-object-id="hidden-hand:2:2"]')).toBe(
-      "Card three of seven in Bob's hand",
-    );
+    expect(aria(named, '[data-object-id="hidden-hand:2:2"]')).toBe("Card 3 of 7 in Bob's hand");
     const unnamed = render(
       <Board battlefield={[]} hand={[]} opponentHand={backs} viewerSeat={1} artUrl={(a) => a} />,
     ).container;
     expect(aria(unnamed, '[data-object-id="hidden-hand:2:0"]')).toBe(
-      "Card one of seven in your opponent's hand",
+      "Card one of 7 in your opponent's hand",
     );
   });
 
@@ -468,7 +464,7 @@ describe("the board's words", () => {
   });
 
   it("W1-104 and W1-107: the extra costs", () => {
-    expect(extraWords(["kicked"], 3)).toEqual(["Kicked three times"]);
+    expect(extraWords(["kicked"], 3)).toEqual(["Kicked 3 times"]);
     expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
   });
 
@@ -476,12 +472,12 @@ describe("the board's words", () => {
     const c = render(
       <FanMoreView more={{ side: "viewer", count: 3, zone: "graveyard", box }} who="you" />,
     ).container;
-    expect(aria(c, "button")).toBe("Three more cards you may play: open the pile");
+    expect(aria(c, "button")).toBe("3 more cards you may play: open the pile");
   });
 
   it("W1-284: a suspended card's time counters", () => {
     const card = { known: true, name: "Rift Bolt", zone: "exile", how: "suspended", time: 3 };
-    expect(fanWords(card as never, "your")).toContain("suspended, with three time counters");
+    expect(fanWords(card as never, "your")).toContain("suspended, with 3 time counters");
   });
 });
 
@@ -489,15 +485,15 @@ describe("the board's words", () => {
 
 describe("the fight captions", () => {
   const goblin: Stand = { box, item: "a", name: "Goblin Token", seat: 2, count: 3 };
-  it("W1-303: Damage: Bob's three Goblin tokens hit you", () => {
+  it("W1-303: Damage: Bob's 3 Goblin tokens hit you", () => {
     expect(captionOf(goblin, [], { player: 1 }, 1, "Bob", false)).toBe(
-      "Damage: Bob's three Goblin tokens hit you",
+      "Damage: Bob's 3 Goblin tokens hit you",
     );
   });
   it("W1-304: number words for any small count, the name made plural", () => {
-    expect(manyOf("Goblin Token", 2)).toBe("two Goblin tokens");
-    expect(manyOf("Hill Giant", 2)).toBe("two copies of Hill Giant");
-    expect(manyOf("Hill Giant", 4)).toBe("four copies of Hill Giant");
+    expect(manyOf("Goblin Token", 2)).toBe("2 Goblin tokens");
+    expect(manyOf("Hill Giant", 2)).toBe("2 copies of Hill Giant");
+    expect(manyOf("Hill Giant", 4)).toBe("4 copies of Hill Giant");
   });
 });
 
@@ -575,8 +571,8 @@ describe("close-ups and trays", () => {
       return out;
     };
     expect(facts("stack:3")["Order"]).toBe("Resolves second");
-    expect(facts("stack:4")["Copies"]).toBe("Three copies, resolving one after another");
-    expect(facts("stack:1")["Cast"]).toBe("Kicked three times");
+    expect(facts("stack:4")["Copies"]).toBe("3 copies, resolving one after another");
+    expect(facts("stack:1")["Cast"]).toBe("Kicked 3 times");
   });
 
   it("W1-110, W1-111, W1-288: the zone tray's title and count", () => {
@@ -595,7 +591,7 @@ describe("close-ups and trays", () => {
         />,
       ).container;
     const named = open(snap({ graveyard: pile }), "graveyard");
-    expect(named.querySelector(".gs-ztray-count")!.textContent).toBe("Three cards, newest first");
+    expect(named.querySelector(".gs-ztray-count")!.textContent).toBe("3 cards, newest first");
     const hand = open(snap({ otherHands: pile }), "hand");
     expect(hand.querySelector(".gs-viewer-title")!.textContent).toBe(
       "Bob's hand: the cards you can see",
@@ -611,7 +607,7 @@ describe("close-ups and trays", () => {
     );
     const grouped = open(snap({ graveyard: islands }), "graveyard");
     expect(grouped.querySelector(".gs-ztray-card")!.getAttribute("aria-label")).toMatch(
-      /^Island, three copies, /,
+      /^Island, 3 copies, /,
     );
   });
 
@@ -622,7 +618,7 @@ describe("close-ups and trays", () => {
         { name: "TIME", count: 3 },
       ],
     });
-    expect(zoneNotes(card, "exile")).toEqual(["A +1/+1 counter", "Three time counters"]);
+    expect(zoneNotes(card, "exile")).toEqual(["A +1/+1 counter", "3 time counters"]);
   });
 
   it("W1-300: an option with no label is 'This choice'", () => {
@@ -693,7 +689,7 @@ describe("the status tray and the plate's marks", () => {
         side="viewer"
       />,
     ).container;
-    expect(hidden(c)[0]).toBe("Alice: two acorn stash counters");
+    expect(hidden(c)[0]).toBe("Alice: 2 acorn stash counters");
   });
 
   it("W1-120, W1-122, W1-359: the Ring and the monarch, said", () => {
@@ -703,9 +699,9 @@ describe("the status tray and the plate's marks", () => {
         side="opponent"
       />,
     ).container;
-    expect(aria(c, '[data-count-kind="ring"]')).toBe("The Ring has tempted Alice three times");
+    expect(aria(c, '[data-count-kind="ring"]')).toBe("The Ring has tempted Alice 3 times");
     expect(hidden(c)[0]).toBe(
-      "Alice: the monarch. Command zone: The Ring; the Ring has tempted them three times",
+      "Alice: the monarch. Command zone: The Ring; the Ring has tempted them 3 times",
     );
   });
 
@@ -718,7 +714,7 @@ describe("the status tray and the plate's marks", () => {
     expect(list.getAttribute("aria-label")).toBe("Alice: in effect for you");
     expect(list.querySelector(".gs-status-from")!.textContent).toBe("Alice: in effect for you");
     expect(list.querySelector(".gs-status-thing")!.textContent).toMatch(
-      /^The Ring: tempted three times/,
+      /^The Ring: tempted 3 times/,
     );
   });
 
@@ -737,7 +733,7 @@ describe("the status tray and the plate's marks", () => {
     ).container;
     const more = c.querySelector(".gs-chip-more")!;
     const n = Number(more.textContent.slice(1));
-    const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
+    const words = ["Zero", "One", "2", "3", "4", "5", "6"];
     expect(more.getAttribute("aria-label")).toBe(`${words[n]} more. Show everything`);
   });
 
@@ -760,14 +756,14 @@ describe("the status tray and the plate's marks", () => {
 
   it("W1-285: poison counters in words", () => {
     const c = render(<PoisonBadge count={3} pulses={0} />).container;
-    expect(c.innerHTML).toContain("three poison counters");
-    expect(c.innerHTML).not.toContain("3 poison counters");
+    expect(c.innerHTML).toContain("3 poison counters");
+    expect(c.innerHTML).not.toContain("three poison counters");
   });
 
   it("W1-117, W1-305: this turn, said and titled", () => {
     const counts = { spells: 2, lifeGained: 3, leftBattlefield: false };
     expect(thisTurnWords(counts, "Bob", false)).toBe(
-      "Bob this turn: two spells cast, 3 life gained, and none of their permanents left the battlefield.",
+      "Bob this turn: 2 spells cast, 3 life gained, and none of their permanents left the battlefield.",
     );
     const c = render(
       <ThisTurnCounts counts={counts} name="Bob" mine={false} side="opponent" />,
@@ -786,15 +782,15 @@ describe("the act button's words", () => {
     expect(resolveWords("Lightning Bolt", 3)).toEqual({
       word: "Resolves in 3",
       sub: "Your Lightning Bolt. Choose it to resolve it now.",
-      aria: "Pass: Resolve Lightning Bolt now, or in three seconds.",
+      aria: "Pass: Resolve Lightning Bolt now, or in 3 seconds.",
     });
   });
 
   it("W1-042: some selected, not yet pointed", () => {
     expect(markedWords(2, "declareAttackers")).toEqual({
-      word: "Two chosen",
+      word: "2 chosen",
       sub: "Choose what they attack, or press Esc to take them back",
-      aria: "Two chosen. Choose what they attack, or press Escape to take them back.",
+      aria: "2 chosen. Choose what they attack, or press Escape to take them back.",
     });
   });
 
@@ -806,7 +802,7 @@ describe("the act button's words", () => {
       ],
     });
     expect(combatWords("declareAttackers", b, 1)).toEqual({
-      word: "Attack with two",
+      word: "Attack with 2",
       sub: "5 power. Choose more, or click one to take it back.",
     });
     const blocks = snap({
@@ -815,7 +811,7 @@ describe("the act button's words", () => {
         snapCard({ id: "card:2", blocking: true }),
       ],
     });
-    expect(combatWords("declareBlockers", blocks, 1).word).toBe("Block with two");
+    expect(combatWords("declareBlockers", blocks, 1).word).toBe("Block with 2");
   });
 
   it("W1-045: the all-attack button", () => {
@@ -831,14 +827,14 @@ describe("the act button's words", () => {
     expect(libraryWords(0, null)).toBe("Empty: you lose if you have to draw");
     expect(libraryWords(0, "Bob")).toBe("Empty: Bob loses if they have to draw");
     expect(libraryWords(3, null)).toBe(
-      "Three cards left. Drawing from an empty library loses the game.",
+      "3 cards left. Drawing from an empty library loses the game.",
     );
   });
 
   it("W1-287, W1-307: piles and the plate's line", () => {
     expect(pileWords(1)).toBe("one card");
     expect(pileWords(0)).toBe("empty");
-    expect(pileWords(7)).toBe("seven cards");
+    expect(pileWords(7)).toBe("7 cards");
     expect(plateWords({ name: "Alice", who: "you", active: true, priority: true })).toBe(
       "Alice, you. It's your turn and you can act.",
     );
@@ -905,7 +901,7 @@ describe("the game screen's own words", () => {
     send({ gameEpoch: 2 });
     const bob = document.querySelector<HTMLElement>('.gs-seat[data-seat="2"]')!;
     expect(bob.querySelector(":scope > .pa-visually-hidden")!.textContent).toBe(
-      "Bob, your opponent. It's their turn and they can act. 20 life, three poison counters, seven cards in hand, 40 cards in library, no cards in graveyard and no cards in exile.",
+      "Bob, your opponent. It's their turn and they can act. 20 life, 3 poison counters, 7 cards in hand, 40 cards in library, no cards in graveyard and no cards in exile.",
     );
     const alice = document.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
     expect(
@@ -950,8 +946,8 @@ describe("the game screen's own words", () => {
       ),
     );
     const pill = document.querySelector(".gs-watching")!;
-    expect(pill.textContent).toBe("Two watching");
-    expect(pill.getAttribute("aria-label")).toBe("Two watching: Ann and Cal");
+    expect(pill.textContent).toBe("2 watching");
+    expect(pill.getAttribute("aria-label")).toBe("2 watching: Ann and Cal");
   });
 
   it("W1-353, W1-289: a spectator's side and turn with no name to give", () => {

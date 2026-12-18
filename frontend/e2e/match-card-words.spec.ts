@@ -452,7 +452,7 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
       card(host, id["Drudge Skeletons"]!).locator('.bf-badge-at:has([data-sigil="regen"])'),
     );
     await expect(host.locator(".gs-popouts .bf-sigil-note")).toContainText(
-      "Two regeneration shields",
+      "2 regeneration shields",
     );
     await shoot(host, "7-shields-note-host");
   } finally {

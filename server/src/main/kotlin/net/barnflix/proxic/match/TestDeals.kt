@@ -142,39 +142,39 @@ internal fun testDealProblem(request: TestDealRequest): String? {
     val names = request.players.map { it.email.trim().lowercase(java.util.Locale.ROOT) }
     return when {
         request.players.size != TestDeals.SEATS -> {
-            "A test deal names the two players of one match."
+            "A test deal names the 2 players of one match."
         }
 
         names.toSet().size != names.size || names.any { it.isEmpty() } -> {
-            "Two different accounts."
+            "2 different accounts."
         }
 
         request.players.any { it.hand.size > TestDeals.MAX_HAND } -> {
-            "At most seven cards for a hand."
+            "At most 7 cards for a hand."
         }
 
         request.players.any { it.top.size > TestDeals.MAX_TOP } -> {
-            "At most sixty cards for the top."
+            "At most 60 cards for the top."
         }
 
         request.players.any { it.battlefield.size > TestDeals.MAX_BATTLEFIELD } -> {
-            "At most forty cards for the battlefield."
+            "At most 40 cards for the battlefield."
         }
 
         request.players.any { it.cantPayYet.size > TestDeals.MAX_CANT_PAY_YET } -> {
-            "At most ten cards that can't pay yet."
+            "At most 10 cards that can't pay yet."
         }
 
         request.players.any { it.contraptions.size > TestDeals.MAX_CONTRAPTIONS } -> {
-            "At most fifteen Contraptions on top."
+            "At most 15 Contraptions on top."
         }
 
         request.players.any { it.attractions.size > TestDeals.MAX_ATTRACTIONS } -> {
-            "At most ten Attractions on top."
+            "At most 10 Attractions on top."
         }
 
         request.players.any { it.dice.size > TestDeals.MAX_DICE } -> {
-            "At most twenty dice."
+            "At most 20 dice."
         }
 
         request.players.any { seat -> seat.dice.any { !isDie(it) } } -> {

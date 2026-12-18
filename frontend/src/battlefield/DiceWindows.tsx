@@ -16,7 +16,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { cardOf } from "./windowParts";
-import { capitalNumber, numberWord } from "../words";
+import { andList, capitalNumber, numberWord } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
@@ -63,8 +63,7 @@ export function isCoinCall(decision: Decision): boolean {
 
 /** "4", "4 and 5", "1, 4 and 6". */
 export function rollWords(rolls: readonly number[]): string {
-  if (rolls.length <= 1) return String(rolls[0] ?? "");
-  return `${rolls.slice(0, -1).join(", ")} and ${rolls[rolls.length - 1]}`;
+  return andList(rolls.map(String));
 }
 
 /** W-17 -- the words of a roll window, by how the roll may change. */

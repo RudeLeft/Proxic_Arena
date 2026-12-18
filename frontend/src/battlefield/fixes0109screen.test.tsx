@@ -429,7 +429,7 @@ describe("F-0109-F · the report window dims the table only on a click", () => {
     expect(c.querySelector(".gs-reveal")!.classList.contains("gs-win-peek")).toBe(false);
   });
 
-  it("a gathered window of three reports, left alone for five seconds, never dims the table", () => {
+  it("a gathered window of 3 reports, left alone for 5 seconds, never dims the table", () => {
     const c = open();
     const fetchReport = (n: number, source: string, cardOf: Record<string, unknown>) => ({
       key: `action:${n}`,

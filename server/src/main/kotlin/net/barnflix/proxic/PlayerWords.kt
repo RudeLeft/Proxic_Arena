@@ -6,8 +6,8 @@ import kotlin.math.roundToLong
 
 /**
  * Spec 0114 -- the server's sentences as a player reads them
- * (docs/architecture/PLAYER_WORDS.md): counts of one to ten in a
- * sentence are words, bigger counts are digits; no "(s)", no code words,
+ * (docs/architecture/PLAYER_WORDS.md): every count in our own words is
+ * a digit (spec 0232, Phase 12 Decision 102 S1 A); no "(s)", no code words,
  * no dashes, never the engine's name. The page's twin is
  * `frontend/src/words.ts`; the worker's is `PlainWords`.
  *
@@ -16,28 +16,25 @@ import kotlin.math.roundToLong
  * route keeps its own number table.
  */
 object PlayerWords {
-    private val NUMBERS =
-        listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
-
     private const val SECONDS_PER_MINUTE = 60
     private const val MINUTES_PER_HOUR = 60
     private const val A_FEW_SECONDS = 30
     private const val ABOUT_A_MINUTE = 90
     private const val BYTES_PER_MB = 1024.0 * 1024.0
 
-    /** "zero" to "ten" as words, else digits ("11", "1,000"). */
-    fun number(n: Long): String = if (n in 0L..10L) NUMBERS[n.toInt()] else String.format(Locale.ROOT, "%,d", n)
+    /** "one" for one thing, else digits ("2", "11", "1,000"; spec 0232). */
+    fun number(n: Long): String = if (n == 1L) "one" else String.format(Locale.ROOT, "%,d", n)
 
     fun number(n: Int): String = number(n.toLong())
 
-    /** "one card", "two cards", "12 cards". */
+    /** "one card", "2 cards", "12 cards". */
     fun count(
         n: Int,
         noun: String,
         many: String = noun + "s",
     ): String = "${number(n)} ${if (n == 1) noun else many}"
 
-    /** First letter up, to begin a sentence: "Two cards". */
+    /** First letter up, to begin a sentence: "Cards". */
     fun capital(text: String): String = text.replaceFirstChar { it.titlecase(Locale.ROOT) }
 
     /**

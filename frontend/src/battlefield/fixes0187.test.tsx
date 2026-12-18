@@ -150,7 +150,7 @@ describe("F-0187-A · power and toughness, one line per source", () => {
     });
     expect(rows(pridemate, board([pridemate]))).toEqual([
       "Printed 2/2",
-      "Two +1/+1 counters +2/+2",
+      "2 +1/+1 counters +2/+2",
       "Giant Growth, until end of turn +3/+3",
       "Total 7/7",
       "Damage (removed at cleanup) −2",

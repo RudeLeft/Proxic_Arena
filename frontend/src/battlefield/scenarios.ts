@@ -295,7 +295,7 @@ const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec 
   // card, "×2"), a Hill Giant, Llanowar Elves and a Raging Goblin attack
   // (`&pw=1`: the Goblin at Chandra); `&blocked=N` has Bob block.
   arrows: {
-    label: "Spec 0063: you attack Bob with five",
+    label: "Spec 0063: you attack Bob with 5",
     you: {
       lands: [["Forest", 4], "Mountain"],
       creatures: [

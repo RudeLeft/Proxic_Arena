@@ -198,7 +198,7 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
     fireEvent.click(more);
     expect(go(c).textContent).toBe("Pay it twice");
     fireEvent.click(more);
-    expect(go(c).textContent).toBe("Pay it three times");
+    expect(go(c).textContent).toBe("Pay it 3 times");
     fireEvent.click(win.querySelector<HTMLButtonElement>('[aria-label="One less"]')!);
     fireEvent.click(go(c));
     expect(socket.answers).toEqual(["number:2"]);

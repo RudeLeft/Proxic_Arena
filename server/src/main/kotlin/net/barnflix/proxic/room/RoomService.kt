@@ -351,7 +351,7 @@ class RoomService(
                 count != OPEN_FORMAT_PLAYERS -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration(
-                            "Open Format is a two-player game.",
+                            "Open Format is a 2-player game.",
                         ),
                     )
                 }

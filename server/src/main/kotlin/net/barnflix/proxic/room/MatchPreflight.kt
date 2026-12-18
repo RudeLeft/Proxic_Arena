@@ -174,7 +174,7 @@ class MatchPreflight(
             ?.let(::notSupported)
             .orEmpty()
 
-    /** Spec 0114 (W2-107): "These cards are not supported yet: A, B, C and two more." */
+    /** Spec 0114 (W2-107): "These cards are not supported yet: A, B, C and 2 more." */
     private fun notSupported(unresolved: List<String>): String {
         val named = unresolved.take(MAX_NAMED)
         val more = unresolved.size - named.size

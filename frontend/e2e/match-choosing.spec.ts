@@ -214,7 +214,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
     await expect(life.locator(".bf-gem")).toHaveText("2", QUICK);
     const done = gPanel.locator(".gs-targets-done");
-    await expect(done).toHaveText("Done with two targets", QUICK);
+    await expect(done).toHaveText("Done with 2 targets", QUICK);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("2 of 2");
     await shot(guest, "3-guest-done-with-two.png");
     expect(await realClick(guest, done)).toBe(true);

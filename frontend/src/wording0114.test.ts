@@ -62,7 +62,7 @@ const listed = (over: Partial<DirectoryRoom> = {}): DirectoryRoom => ({
 describe("W2-002..W2-007: the password and display-name checks", () => {
   it("W2-002, W2-003, W2-004: the password's rule line", () => {
     expect(passwordRule("")).toBe("At least 12 characters");
-    expect(passwordRule("abcdefghi")).toBe("At least 12 characters: three more to go");
+    expect(passwordRule("abcdefghi")).toBe("At least 12 characters: 3 more to go");
     expect(passwordRule("abcdefghijk")).toBe("At least 12 characters: one more to go");
     expect(passwordRule(" ".repeat(12))).toBe("It can't be only spaces");
   });
@@ -70,7 +70,7 @@ describe("W2-002..W2-007: the password and display-name checks", () => {
   it("W2-005, W2-006: what a password still needs", () => {
     expect(passwordMissing("", "x")[0]).toBe("a password of at least 12 characters");
     expect(passwordMissing("abcdefghijk", "x")[0]).toBe("one more password character");
-    expect(passwordMissing("abcdefghi", "x")[0]).toBe("three more password characters");
+    expect(passwordMissing("abcdefghi", "x")[0]).toBe("3 more password characters");
   });
 
   it("W2-007: a display name one or more characters too long", () => {
@@ -78,7 +78,7 @@ describe("W2-002..W2-007: the password and display-name checks", () => {
       "a shorter display name (one character too many)",
     ]);
     expect(displayNameMissing("x".repeat(MAX_DISPLAY_NAME + 4))).toEqual([
-      "a shorter display name (four characters too many)",
+      "a shorter display name (4 characters too many)",
     ]);
   });
 });
@@ -104,19 +104,19 @@ describe("W2-018: signing in without the server's own sentence", () => {
 
 describe("W2-019..W2-029: the lobby's lists", () => {
   it("W2-019: how soon a room closes", () => {
-    expect(closesSoon(inMinutes(150), NOW)).toBe("Closes in two hours");
+    expect(closesSoon(inMinutes(150), NOW)).toBe("Closes in 2 hours");
     expect(closesSoon(inMinutes(70), NOW)).toBe("Closes in an hour");
     expect(closesSoon(inMinutes(45), NOW)).toBe("Closes in 45 minutes");
-    expect(closesSoon(inMinutes(1.5), NOW)).toBe("Closes in two minutes");
+    expect(closesSoon(inMinutes(1.5), NOW)).toBe("Closes in 2 minutes");
   });
 
   it("W2-020, W2-021, W2-022: how long ago", () => {
-    expect(agoText(minutesAgo(5), NOW)).toBe("five minutes ago");
+    expect(agoText(minutesAgo(5), NOW)).toBe("5 minutes ago");
     expect(agoText(minutesAgo(1), NOW)).toBe("one minute ago");
     expect(agoText(minutesAgo(45), NOW)).toBe("45 minutes ago");
-    expect(agoText(minutesAgo(130), NOW)).toBe("two hours ago");
+    expect(agoText(minutesAgo(130), NOW)).toBe("2 hours ago");
     expect(agoText(minutesAgo(61), NOW)).toBe("an hour ago");
-    expect(agoText(minutesAgo(72 * 60), NOW)).toBe("three days ago");
+    expect(agoText(minutesAgo(72 * 60), NOW)).toBe("3 days ago");
     expect(agoText(minutesAgo(14 * 24 * 60), NOW)).toBe("14 days ago");
   });
 
@@ -135,16 +135,16 @@ describe("W2-019..W2-029: the lobby's lists", () => {
         players: [{ userId: "u-d", displayName: "D", lastSeenAt: minutesAgo(125) }],
       },
     ]);
-    expect(statusOf(lobby, "u-a", NOW).label).toBe("Away for five minutes");
-    expect(statusOf(lobby, "u-b", NOW).label).toBe("Away for two hours");
+    expect(statusOf(lobby, "u-a", NOW).label).toBe("Away for 5 minutes");
+    expect(statusOf(lobby, "u-b", NOW).label).toBe("Away for 2 hours");
     expect(statusOf(lobby, "u-c", NOW).label).toBe("Away for an hour");
-    expect(statusOf(lobby, "u-d", NOW).label).toBe("Last seen two hours ago");
+    expect(statusOf(lobby, "u-d", NOW).label).toBe("Last seen 2 hours ago");
   });
 
   it("W2-026: seats open", () => {
     expect(roomLine(listed()).text).toBe("One seat open");
     expect(roomLine(listed({ desiredPlayerCount: 4, seats: listed().seats })).text).toBe(
-      "Three seats open",
+      "3 seats open",
     );
   });
 
@@ -216,12 +216,12 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     ]).notice?.detail;
 
   it("W2-030, W2-031: why a room closed", () => {
-    expect(closed("AWAY")).toBe("You were away for ten minutes, so you left the room.");
-    expect(closed("IDLE_120")).toBe("This room closed after two hours with nothing happening.");
+    expect(closed("AWAY")).toBe("You were away for 10 minutes, so you left the room.");
+    expect(closed("IDLE_120")).toBe("This room closed after 2 hours with nothing happening.");
     expect(closed("IDLE_60")).toBe("This room closed after one hour with nothing happening.");
     expect(closed("IDLE_30")).toBe("This room closed after 30 minutes with nothing happening.");
     expect(idleWords(1)).toBe("one minute");
-    expect(idleWords(5)).toBe("five minutes");
+    expect(idleWords(5)).toBe("5 minutes");
   });
 
   it("W2-032: one word for it, 'game'", () => {
@@ -303,8 +303,7 @@ describe("W2-081: the deck problem's line, from its code", () => {
     expect(setupProblemLine({ errorCode: "ACCESS_REVOKED", detail: "x" })).toBe(
       "That deck is no longer available to you. Choose another.",
     );
-    const copies =
-      'Open Format allows at most four copies of "Lightning Bolt". This deck has five.';
+    const copies = 'Open Format allows at most 4 copies of "Lightning Bolt". This deck has 5.';
     expect(setupProblemLine({ errorCode: "INVALID_FOR_PRESET", detail: copies })).toBe(copies);
     expect(setupProblemLine({ errorCode: "SOMETHING_NEW", detail: "" })).toBe(
       "Your deck can't be used for this game. Choose another.",
@@ -323,82 +322,78 @@ describe("W2-054, W2-153: the icon picker's tabs", () => {
 
 describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
   it("W2-058: the belt's rule days", () => {
-    expect(everyDays(7)).toBe("seven days");
+    expect(everyDays(7)).toBe("7 days");
     expect(everyDays(1)).toBe("day");
   });
 
   it("W2-063: a rank's move, read aloud", () => {
-    expect(moveWords(2)).toBe("Up two places");
+    expect(moveWords(2)).toBe("Up 2 places");
     expect(moveWords(-1)).toBe("Down one place");
   });
 
-  it("W2-066: the last five, read aloud", () => {
+  it("W2-066: the last 5, read aloud", () => {
     expect(formWords("WLDWW")).toBe("won, lost, drawn, won, won");
   });
 
   it("W2-067: a rivalry, read aloud", () => {
-    expect(winsTo(3, 1)).toBe("three wins to one");
-    expect(winsTo(1, 2)).toBe("one win to two");
+    expect(winsTo(3, 1)).toBe("3 wins to one");
+    expect(winsTo(1, 2)).toBe("one win to 2");
   });
 
   it("W2-068, W2-069: how long", () => {
-    expect(timeLeft(inMinutes(3 * 24 * 60 + 5), NOW)).toBe("three days");
-    expect(timeLeft(inMinutes(100), NOW)).toBe("two hours");
+    expect(timeLeft(inMinutes(3 * 24 * 60 + 5), NOW)).toBe("3 days");
+    expect(timeLeft(inMinutes(100), NOW)).toBe("2 hours");
     expect(timeLeft(inMinutes(30), NOW)).toBe("one hour");
-    expect(heldFor(minutesAgo(3 * 24 * 60 + 5), NOW)).toBe("Held for three days");
+    expect(heldFor(minutesAgo(3 * 24 * 60 + 5), NOW)).toBe("Held for 3 days");
     expect(heldFor(minutesAgo(24 * 60 + 5), NOW)).toBe("Held for one day");
   });
 
   it("W2-151: the On Fire chip says its name; the run is in its tooltip, in words", () => {
-    const badge = { key: "on-fire", label: "On Fire: six wins in a row" };
+    const badge = { key: "on-fire", label: "On Fire: 6 wins in a row" };
     expect(badgeName(badge)).toBe("On Fire");
     expect(badgeName({ label: "On Fire · 6" })).toBe("On Fire");
     expect(badgeName({ label: "Giant Slayer" })).toBe("Giant Slayer");
-    expect(badgeTip(badge)).toBe("Six wins in a row (a loss or a draw ends the run).");
+    expect(badgeTip(badge)).toBe("6 wins in a row (a loss or a draw ends the run).");
   });
 
   it("W2-070..W2-073: the badges' tooltips", () => {
     expect(badgeTip({ key: "on-fire", label: "On Fire · 3" })).toBe(
-      "Three wins in a row (a loss or a draw ends the run).",
+      "3 wins in a row (a loss or a draw ends the run).",
     );
     // Read the same when the server writes the run in words (W2-151).
-    expect(badgeTip({ key: "on-fire", label: "On Fire: five wins in a row" })).toBe(
-      "Five wins in a row (a loss or a draw ends the run).",
+    expect(badgeTip({ key: "on-fire", label: "On Fire: 5 wins in a row" })).toBe(
+      "5 wins in a row (a loss or a draw ends the run).",
     );
-    expect(badgeTip({ key: "speed-demon", label: "" })).toBe(
-      "Won a game by turn five this season.",
-    );
+    expect(badgeTip({ key: "speed-demon", label: "" })).toBe("Won a game by turn 5 this season.");
     expect(badgeTip({ key: "never-conceded", label: "" })).toBe(
-      "Played ten or more games and never conceded one.",
+      "Played 10 or more games and never conceded one.",
     );
-    expect(badgeTip({ key: "deck-master", label: "" })).toBe(
-      "Won with five or more different decks.",
-    );
+    expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 or more different decks.");
   });
 
   it("W2-074: won so many", () => {
-    expect(wonText(3, 5)).toBe("won three of five");
-    expect(wonText(9, 12)).toBe("won nine of 12");
+    expect(wonText(3, 5)).toBe("won 3 of 5");
+    expect(wonText(9, 12)).toBe("won 9 of 12");
   });
 
   it("W2-075, W2-076: the latest results", () => {
     const name = (id: string) => ({ a: "Pat", b: "Sam" })[id] ?? "A player";
     const base = { at: "", turn: 7, change: 12, beltTaken: true, players: ["a", "b"] };
     expect(latestText({ ...base, kind: "win" }, name)).toBe(
-      "Pat beat Sam on turn seven and took the Belt (+12)",
+      "Pat beat Sam on turn 7 and took the Belt (+12)",
     );
     expect(latestText({ ...base, kind: "win", beltTaken: false, turn: 12 }, name)).toBe(
       "Pat beat Sam on turn 12 (+12)",
     );
     expect(latestText({ ...base, kind: "belt", turn: null }, name, 7)).toBe(
-      "Pat took over the Belt: Sam hadn't played for seven days",
+      "Pat took over the Belt: Sam hadn't played for 7 days",
     );
   });
 
   it("W2-155: the American date order", () => {
     expect(shortDate("2026-11-08T12:00:00Z")).toBe("Sun, Nov 8");
     expect(defendText("2026-11-08T13:00:00Z", Date.parse("2026-11-04T12:00:00Z"))).toBe(
-      "Defend by Sun, Nov 8 · four days left",
+      "Defend by Sun, Nov 8 · 4 days left",
     );
   });
 });

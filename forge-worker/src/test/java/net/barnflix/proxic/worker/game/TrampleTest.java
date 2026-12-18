@@ -27,15 +27,15 @@ class TrampleTest {
 
     @Test
     void theDefendersWords() {
-        assertEquals("Bob put all five on your Grizzly Bears; none trampled over.",
+        assertEquals("Bob put all 5 on your Grizzly Bears; none trampled over.",
                 PlainWords.trampleKept("Bob", "your", List.of("Grizzly Bears"), List.of(5), 0, 5));
-        assertEquals("Bob put three on your Grizzly Bears and two on your Llanowar Elves; none trampled over.",
+        assertEquals("Bob put 3 on your Grizzly Bears and 2 on your Llanowar Elves; none trampled over.",
                 PlainWords.trampleKept("Bob", "your", List.of("Grizzly Bears", "Llanowar Elves"), List.of(3, 2),
                         0, 5));
-        assertEquals("Bob put four on your Grizzly Bears; one trampled over.",
+        assertEquals("Bob put 4 on your Grizzly Bears; one trampled over.",
                 PlainWords.trampleKept("Bob", "your", List.of("Grizzly Bears"), List.of(4), 1, 5));
         // Small numbers are words; a big one stays digits.
-        assertEquals("ten", PlainWords.number(10));
+        assertEquals("10", PlainWords.number(10));
         assertEquals("12", PlainWords.number(12));
     }
 }

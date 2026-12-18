@@ -213,7 +213,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     // 3. Enter and Esc (Decision 41): no number key; Enter presses the gold Done.
     const them = `player:${h.seat}`;
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
-    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with two targets", QUICK);
+    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 2 targets", QUICK);
     await shot(guest, "3a-guest-done-for-enter.png");
     await guest.keyboard.press("1");
     await guest.keyboard.press("Enter");

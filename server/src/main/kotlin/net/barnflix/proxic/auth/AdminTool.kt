@@ -442,7 +442,7 @@ internal sealed interface PasswordChoice {
 }
 
 /**
- * Spec 0115 (W3-018, W3-032) -- "Signed Pat out of three devices.", on
+ * Spec 0115 (W3-018, W3-032) -- "Signed Pat out of 3 devices.", on
  * the Admin page and from `arena-admin` alike.
  */
 internal fun signedOutWords(

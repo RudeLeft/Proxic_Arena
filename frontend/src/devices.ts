@@ -5,6 +5,7 @@
 // deck rules and nothing else. This page only ever sees the code and the
 // list: the token goes straight to the Deck Builder and never here.
 
+import { gameDate, gameTime } from "./dates";
 import { apiFetch } from "./auth";
 
 export interface DeviceCode {
@@ -49,15 +50,10 @@ export async function removeDevice(
 
 /** "Oct 27" this year, "Oct 27, 2025" otherwise. */
 export function shortDate(iso: string, now: Date = new Date()): string {
-  const when = new Date(iso);
-  return when.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(when.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
+  return gameDate(iso, { now });
 }
 
 /** The time a code stops working, as a clock reads it ("7:42 PM"). */
 export function clockTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return gameTime(iso);
 }

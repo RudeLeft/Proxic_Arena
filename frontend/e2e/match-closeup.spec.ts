@@ -262,7 +262,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await open(PRIDEMATE);
     await expect(lines("Power and toughness")).toHaveText([
       "Printed2/2",
-      "Two +1/+1 counters+2/+2",
+      "2 +1/+1 counters+2/+2",
       "Giant Growth, until end of turn+3/+3",
       "Total7/7",
       "Damage (removed at cleanup)\u22122",
@@ -272,7 +272,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     const orange = await damage.evaluate((e) => getComputedStyle(e).color);
     expect(orange).toBe("rgb(255, 106, 42)");
     await expect(lines("Counters")).toHaveText([
-      "Two +1/+1 counters, the last from Ajani's Pridemate's trigger, when Alice gained 1 life (Soul Warden)",
+      "2 +1/+1 counters, the last from Ajani's Pridemate's trigger, when Alice gained 1 life (Soul Warden)",
     ]);
     await shot(guest, "2-pridemate-closeup-damage-orange.png");
     await shut();

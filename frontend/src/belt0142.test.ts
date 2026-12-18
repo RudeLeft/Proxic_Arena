@@ -23,8 +23,8 @@ function sources(): { name: string; text: string }[] {
   return [...pages, ...server];
 }
 
-describe("spec 0142 · the Belt's three days, in every word (F-0142-B)", () => {
-  it("no line that names the Belt (or defending it) says seven days", () => {
+describe("spec 0142 · the Belt's 3 days, in every word (F-0142-B)", () => {
+  it("no line that names the Belt (or defending it) says 7 days", () => {
     const old = /\bseven days\b|\b7 days\b|\b7-day\b|ofDays\(7\)/i;
     const found = sources().flatMap(({ name, text }) =>
       text
@@ -50,10 +50,10 @@ describe("spec 0142 · the Belt's three days, in every word (F-0142-B)", () => {
     expect(found).toEqual([]);
   });
 
-  it("the numbers the words come from: three days, reminded one day before", () => {
+  it("the numbers the words come from: 3 days, reminded one day before", () => {
     expect(BELT_DAYS).toBe(3);
     expect(REMIND_MS).toBe(86_400_000);
-    expect(everyDays(BELT_DAYS)).toBe("three days");
+    expect(everyDays(BELT_DAYS)).toBe("3 days");
     const belt = readFileSync(join(hallServer, "Belt.kt"), "utf8");
     expect(belt).toMatch(/val IDLE: Duration = Duration\.ofDays\(3\)/);
     expect(
@@ -61,6 +61,6 @@ describe("spec 0142 · the Belt's three days, in every word (F-0142-B)", () => {
         { at: "", kind: "belt", players: ["a", "b"], turn: null, change: null, beltTaken: false },
         (id) => ({ a: "Ash", b: "Pat" })[id]!,
       ).line,
-    ).toEqual(["Pat hadn't played for three days"]);
+    ).toEqual(["Pat hadn't played for 3 days"]);
   });
 });

@@ -5,6 +5,7 @@
 // to hand to Claude, and Delete. Administrators only (the game record in a
 // report holds both players' hidden cards).
 
+import { gameDateTime } from "./dates";
 import { useCallback, useEffect, useId, useState } from "react";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
@@ -103,13 +104,9 @@ const FILTERS = [
   { id: "open", label: "Not fixed yet" },
 ] as const;
 
+/** Spec 0232 -- "Dec 6, 2:31 AM", the game's one style. */
 function when(at: string): string {
-  return new Date(at).toLocaleString([], {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return gameDateTime(at);
 }
 
 /** Spec 0148 — what "Email new reports" does. */

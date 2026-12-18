@@ -25,15 +25,15 @@ class Words0113Test {
     void w1_141_theOwnersExample() {
         String putting = ActionReports.putting(List.of(
                 went("Island", "into their graveyard"), went(null, "into their hand")), 0);
-        assertEquals("RudeLeft looked at the top two cards of their library, putting an Island into their graveyard "
+        assertEquals("RudeLeft looked at the top 2 cards of their library, putting an Island into their graveyard "
                 + "and the other card into their hand.",
                 ActionReports.topWords("RudeLeft", "looked at", "their", 2, putting));
     }
 
     @Test
     void w1_142_revealedTheTop() {
-        assertEquals("Bob revealed the top four cards of their library, putting Goblin Matron into their hand and "
-                + "the other three on the bottom.",
+        assertEquals("Bob revealed the top 4 cards of their library, putting Goblin Matron into their hand and "
+                + "the other 3 on the bottom.",
                 ActionReports.topWords("Bob", "revealed", "their", 4,
                         ActionReports.putting(List.of(went("Goblin Matron", "into their hand")), 3)));
         assertEquals("Bob revealed the top card of their library.",
@@ -45,15 +45,15 @@ class Words0113Test {
         assertEquals("putting a Forest onto the battlefield and a Forest into their hand",
                 ActionReports.putting(List.of(went("Forest", "onto the battlefield"), went("Forest", "into their hand")),
                         0));
-        assertEquals("putting two Forests onto the battlefield",
+        assertEquals("putting 2 Forests onto the battlefield",
                 ActionReports.putting(List.of(went("Forest", "onto the battlefield"),
                         went("Forest", "onto the battlefield")), 0));
     }
 
     @Test
     void w1_337_aFaceDownExile() {
-        assertEquals("Alice looked at the top four cards of their library, exiling one face down and putting the "
-                + "other three cards on the bottom of their library.",
+        assertEquals("Alice looked at the top 4 cards of their library, exiling one face down and putting the "
+                + "other 3 cards on the bottom of their library.",
                 ActionReports.topWords("Alice", "looked at", "their", 4, ActionReports.putting(List.of(
                         new ActionReports.Went(null, "into exile", true),
                         went(null, "on the bottom of their library"), went(null, "on the bottom of their library"),
@@ -62,7 +62,7 @@ class Words0113Test {
 
     @Test
     void w1_143_reordered() {
-        assertEquals("Bob looked at the top three cards of their library and put them back in the order they chose.",
+        assertEquals("Bob looked at the top 3 cards of their library and put them back in the order they chose.",
                 ActionReports.reorderWords("Bob", "their", 3, false, false));
         assertEquals("Bob looked at the top card of their library and put it back.",
                 ActionReports.reorderWords("Bob", "their", 1, false, false));
@@ -71,7 +71,7 @@ class Words0113Test {
     @Test
     void w1_144_145_scry() {
         assertEquals("Bob scried 2 and kept both on top.", ActionReports.scryWords("Bob", 2, 2, 0));
-        assertEquals("Bob scried 3, keeping one on top and putting two on the bottom.",
+        assertEquals("Bob scried 3, keeping one on top and putting 2 on the bottom.",
                 ActionReports.scryWords("Bob", 3, 1, 2));
     }
 
@@ -84,9 +84,9 @@ class Words0113Test {
 
     @Test
     void w1_147_148_153_counts() {
-        assertEquals("three cards", PlainWords.some(3, "card"));
+        assertEquals("3 cards", PlainWords.some(3, "card"));
         assertEquals("a card", PlainWords.some(1, "card"));
-        assertEquals("two cards", ActionReports.cardWords(List.of(), 2));
+        assertEquals("2 cards", ActionReports.cardWords(List.of(), 2));
     }
 
     @Test
@@ -98,14 +98,14 @@ class Words0113Test {
 
     @Test
     void w1_150_151_returned() {
-        assertEquals("You exiled ten cards from Bob's graveyard.",
+        assertEquals("You exiled 10 cards from Bob's graveyard.",
                 ActionReports.exiledWords("You", ActionReports.cardWords(List.of(), 10), "Bob's graveyard"));
         assertEquals("Bob returned Grizzly Bears to their hand and exiled Lightning Bolt.",
                 ActionReports.returnedWords("Bob", List.of(went("Grizzly Bears", "to their hand"),
                         went("Lightning Bolt", ActionReports.EXILED))));
         assertEquals("Bob returned Grizzly Bears.", ActionReports.returnedWords("Bob", List.of(went("Grizzly Bears",
                 null))));
-        assertEquals("Bob returned two cards to your hand.",
+        assertEquals("Bob returned 2 cards to your hand.",
                 ActionReports.returnedWords("Bob", List.of(went(null, "to your hand"), went(null, "to your hand"))));
     }
 
@@ -113,21 +113,21 @@ class Words0113Test {
     void w1_152_bounced() {
         assertEquals("Bob moved your Grizzly Bears.", ActionReports.bouncedWords("Bob",
                 List.<String[]>of(new String[] {"moved", "your", "", "Grizzly Bears", "0"})));
-        assertEquals("Bob put two cards on top of your library.", ActionReports.bouncedWords("Bob",
+        assertEquals("Bob put 2 cards on top of your library.", ActionReports.bouncedWords("Bob",
                 List.<String[]>of(new String[] {"put", "your", "on top of your library", "", "2"})));
     }
 
     @Test
     void w1_154_157_cardWords() {
-        assertEquals("Grizzly Bears and two other cards", ActionReports.cardWords(List.of("Grizzly Bears"), 2));
+        assertEquals("Grizzly Bears and 2 other cards", ActionReports.cardWords(List.of("Grizzly Bears"), 2));
         assertEquals("Island and another card", ActionReports.cardWords(List.of("Island"), 1).replace("an Island",
                 "Island"));
-        assertEquals("three Goblin Pikers", ActionReports.named("Goblin Piker", 3));
-        assertEquals("two Grizzly Bears", ActionReports.named("Grizzly Bears", 2));
-        assertEquals("two copies of Light Up the Stage", ActionReports.named("Light Up the Stage", 2));
+        assertEquals("3 Goblin Pikers", ActionReports.named("Goblin Piker", 3));
+        assertEquals("2 Grizzly Bears", ActionReports.named("Grizzly Bears", 2));
+        assertEquals("2 copies of Light Up the Stage", ActionReports.named("Light Up the Stage", 2));
         assertEquals("an Island", ActionReports.named("Island", 1));
         assertEquals("Goblin Matron", ActionReports.named("Goblin Matron", 1));
-        assertEquals("the other two cards", ActionReports.hiddenWords(2, true, true));
+        assertEquals("the other 2 cards", ActionReports.hiddenWords(2, true, true));
     }
 
     @Test
@@ -140,7 +140,7 @@ class Words0113Test {
     void w1_156_skip() {
         assertEquals("Bob's Fatespinner: you skip your next combat.",
                 ActionReports.skipWords("Bob", "Fatespinner", null, Skips.stepWords("BeginCombat"), 0));
-        assertEquals("Bob's Time Walk: you skip your next two turns.",
+        assertEquals("Bob's Time Walk: you skip your next 2 turns.",
                 ActionReports.skipWords("Bob", "Time Walk", null, null, 2));
         assertEquals("declare attackers step", Skips.stepWords("COMBAT_DECLARE_ATTACKERS"));
     }
@@ -154,7 +154,7 @@ class Words0113Test {
                 "Alice chooses Pile 2:\nFact or Fiction\nFact or Fiction"));
         assertEquals("Bob raised the bid to 3 life.",
                 MatchController.valueWords("Bob", "Mages' Contest", "topped bid with 3 life"));
-        assertEquals("Bob voted for Grizzly Bears. Votes so far: Grizzly Bears, two (Alice and Bob).",
+        assertEquals("Bob voted for Grizzly Bears. Votes so far: Grizzly Bears, 2 (Alice and Bob).",
                 MatchController.valueWords("Bob", "Tivadar's Crusade",
                         "Grizzly Bears (68)\r\nCurrent Votes:{Grizzly Bears (68)=[Alice, Bob]}"));
         assertNull(MatchController.valueWords("Bob", "Something", "Combat phase"));
@@ -173,7 +173,7 @@ class Words0113Test {
         assertEquals("A face-down card left Alice's battlefield for their graveyard",
                 PlainWords.revealTitle("Face-down card leaves the Alice's Battlefield:  Alice's graveyard", false,
                         "Alice's", "battlefield"));
-        assertEquals("Ancestral Vision is suspended in Alice's exile with four time counters",
+        assertEquals("Ancestral Vision is suspended in Alice's exile with 4 time counters",
                 PlainWords.revealTitle("Ancestral Vision is suspended with 4 time counters in ", true, "Alice's",
                         "exile"));
         assertEquals("Goblin Ringleader revealed cards from your library",
@@ -237,25 +237,25 @@ class Words0113Test {
         // One basic land is a kind of card: "An Island and two other cards" (it opens the list here).
         assertEquals("An ", out.get(0).getAsString());
         assertEquals("Island", out.get(1).getAsJsonObject().get("name").getAsString());
-        assertEquals(" and two other cards", out.get(2).getAsString());
-        assertEquals("seven cards", PlayLog.cards(7, "a card", "cards"));
+        assertEquals(" and 2 other cards", out.get(2).getAsString());
+        assertEquals("7 cards", PlayLog.cards(7, "a card", "cards"));
     }
 
     @Test
     void w1_167_rolled() {
-        assertEquals(" rolled 4 on a six-sided die", PlayLog.rolledWords(List.of(4), 6));
-        assertEquals(" rolled 4, 5 and 6 on six-sided dice", PlayLog.rolledWords(List.of(4, 5, 6), 6));
+        assertEquals(" rolled 4 on a 6-sided die", PlayLog.rolledWords(List.of(4), 6));
+        assertEquals(" rolled 4, 5 and 6 on 6-sided dice", PlayLog.rolledWords(List.of(4, 5, 6), 6));
         assertEquals(" rolled 17 on a 20-sided die", PlayLog.rolledWords(List.of(17), 20));
     }
 
     @Test
     void w1_168_175_poisonAndCounts() {
-        assertEquals("two poison counters", PlayLog.cards(2, "a poison counter", "poison counters"));
+        assertEquals("2 poison counters", PlayLog.cards(2, "a poison counter", "poison counters"));
     }
 
     @Test
     void w1_169_170_looked() {
-        assertEquals(" scried 3, keeping one on top and putting two on the bottom",
+        assertEquals(" scried 3, keeping one on top and putting 2 on the bottom",
                 PlayLog.lookedWords(" scried ", 1, 2, "on the bottom"));
         assertEquals(" surveilled 2 and kept both on top", PlayLog.lookedWords(" surveilled ", 2, 0,
                 "into their graveyard"));
@@ -273,7 +273,7 @@ class Words0113Test {
     void w1_177_tokens() {
         assertEquals("an", PlayLog.tokenCount(1, "Elf Warrior"));
         assertEquals("a", PlayLog.tokenCount(1, null));
-        assertEquals("two", PlayLog.tokenCount(2, "Goblin"));
+        assertEquals("2", PlayLog.tokenCount(2, "Goblin"));
         assertEquals("12", PlayLog.tokenCount(12, "Goblin"));
     }
 
@@ -293,8 +293,8 @@ class Words0113Test {
 
     @Test
     void w1_178_179_180_mulligan() {
-        assertEquals("Keep this hand of seven cards, or mulligan?", MatchController.keepWords(7));
-        assertEquals("Choose a card to put on the bottom (two to go).", MatchController.tuckWords(2));
+        assertEquals("Keep this hand of 7 cards, or mulligan?", MatchController.keepWords(7));
+        assertEquals("Choose a card to put on the bottom (2 to go).", MatchController.tuckWords(2));
         assertEquals("One", PlainWords.capitalNumber(1));
     }
 
@@ -317,7 +317,7 @@ class Words0113Test {
 
     @Test
     void w1_184_divide() {
-        assertEquals("How much damage goes to Bob? (Five left to divide.)",
+        assertEquals("How much damage goes to Bob? (5 left to divide.)",
                 MatchController.divideWords("DealDamage", "Bob", 5));
     }
 
@@ -334,8 +334,8 @@ class Words0113Test {
 
     @Test
     void w1_193_manaCombo() {
-        assertEquals("First of two mana: which color?", MatchController.manaComboWords(null, 1, 2, false));
-        assertEquals("Second of three mana from Manamorphose, each a different color: which color?",
+        assertEquals("First of 2 mana: which color?", MatchController.manaComboWords(null, 1, 2, false));
+        assertEquals("Second of 3 mana from Manamorphose, each a different color: which color?",
                 MatchController.manaComboWords("Manamorphose", 2, 3, true));
     }
 
@@ -396,15 +396,15 @@ class Words0113Test {
 
     @Test
     void w1_223_243_costs() {
-        assertEquals("two charge counters", PlainWords.counters(2, "CHARGE"));
+        assertEquals("2 charge counters", PlainWords.counters(2, "CHARGE"));
         assertEquals("a +1/+1 counter", PlainWords.counters(1, "+1/+1"));
-        assertEquals("two creatures", PlainWords.counted(2, "creature"));
+        assertEquals("2 creatures", PlainWords.counted(2, "creature"));
         assertEquals("a creature", PlainWords.counted(1, "Creature"));
-        assertEquals("two untapped creatures you control", PlainWords.counted(2, "untapped creature you control"));
-        assertEquals("two Elves", PlainWords.counted(2, "Elf"));
+        assertEquals("2 untapped creatures you control", PlainWords.counted(2, "untapped creature you control"));
+        assertEquals("2 Elves", PlainWords.counted(2, "Elf"));
         assertEquals("your graveyard", PlainWords.yourZone("graveyard"));
-        assertEquals("a six-sided die", MatchCostDecision.diceWords(1, "6"));
-        assertEquals("two six-sided dice", MatchCostDecision.diceWords(2, "6"));
+        assertEquals("a 6-sided die", MatchCostDecision.diceWords(1, "6"));
+        assertEquals("2 dice with 6 sides", MatchCostDecision.diceWords(2, "6"));
         assertEquals("blood token", PlainWords.counterName("BLOOD_TOKEN"));
     }
 
@@ -416,7 +416,7 @@ class Words0113Test {
 
     @Test
     void w1_246_nothingToPlay() {
-        assertEquals("Two lands; no land in hand", PriorityStops.nothingToPlay(2, 0, false));
+        assertEquals("2 lands; no land in hand", PriorityStops.nothingToPlay(2, 0, false));
     }
 
     @Test
@@ -431,7 +431,7 @@ class Words0113Test {
 
     @Test
     void w1_264_336_blockRefused() {
-        assertEquals("Boggart Brute has menace: block it with two or more creatures.", CombatChoices.blockRefused(
+        assertEquals("Boggart Brute has menace: block it with 2 or more creatures.", CombatChoices.blockRefused(
                 "Boggart Brute (38) cannot be blocked with 1 creatures you've assigned", java.util.Set.of("Boggart Brute")));
         assertEquals("That block isn't allowed: Grizzly Bears can't block alone.",
                 CombatChoices.blockRefused("Grizzly Bears (12) can't block alone."));
@@ -447,8 +447,8 @@ class Words0113Test {
         assertEquals("Giant Killer · {0} · 1/2 creature (without paying its mana cost)",
                 PlainWords.forgeWords("Giant Killer · {0} · Creature 1 / 2 (without paying its mana cost)"));
         assertEquals("Tap five untapped Elves you control", PlainWords.forgeWords("Tap five untapped Elfs you control"));
-        assertEquals("two creatures", PlainWords.counted(2, "creature"));
-        assertEquals("five Elves", PlainWords.counted(5, "Elf"));
+        assertEquals("2 creatures", PlainWords.counted(2, "creature"));
+        assertEquals("5 Elves", PlainWords.counted(5, "Elf"));
         assertEquals("Goblin Bangchuckers: call the coin flip.",
                 PlainWords.forgeWords("Goblin Bangchuckers - Call coin flip"));
         assertEquals("Choose which mana to make", PlainWords.forgeWords("Select Mana to Produce"));
@@ -456,7 +456,7 @@ class Words0113Test {
                 PlainWords.forgeWords("Select counter type to add to Savannah Lions"));
         assertEquals("Change the target of Lightning Bolt?",
                 PlainWords.forgeWords("Do you want to change targets of Lightning Bolt"));
-        assertEquals("Spend three energy?", PlainWords.forgeWords("Do you want to spend 3 Energy counter"));
+        assertEquals("Spend 3 energy?", PlainWords.forgeWords("Do you want to spend 3 Energy counter"));
         assertEquals("Stop searching? You can still choose one more card.",
                 PlainWords.forgeWords("Cancel Search? Up to 1 more card(s) can be selected."));
         assertEquals("Make Ebony Fly a 3/3 Insect artifact creature with flying until end of turn?",
@@ -470,8 +470,8 @@ class Words0113Test {
         assertEquals("Choose a creature to swap its power or toughness with the roll of 5.",
                 PlainWords.forgeWords("Choose a card to swap its Power or Toughness with die result 5"));
         assertEquals("Choose a card from Bob's hand", PlainWords.forgeWords("Select a card from Bob's hand"));
-        assertEquals("Choose up to two cards from your library (up to two, or pass)",
-                PlainWords.forgeWords("Choose up to 2 cards from your library (up to two, or pass)"));
+        assertEquals("Choose up to 2 cards from your library (up to 2, or pass)",
+                PlainWords.forgeWords("Choose up to 2 cards from your library (up to 2, or pass)"));
     }
 
     @Test
@@ -513,6 +513,6 @@ class Words0113Test {
         assertEquals("Bob vote Grizzly Bears now.", action.get("said").getAsString());
         assertEquals("Draw one card.", entry.get("description").getAsString());
         assertEquals("Hazmat Suit (Used)", entry.get("name").getAsString());
-        assertEquals(" drew two cards ", parts.get(0).getAsString());
+        assertEquals(" drew 2 cards ", parts.get(0).getAsString());
     }
 }

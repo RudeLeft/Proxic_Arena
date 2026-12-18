@@ -244,8 +244,8 @@ class WordFixes0205Test {
                 ActionReports.putBackWords("Alice", "their", "a card", 0, "bottom"));
         assertEquals("Bob shuffled a card from your hand into your library.",
                 ActionReports.putBackWords("Bob", "your", "a card", 0, "shuffled"));
-        assertEquals("You drew three cards, then put two cards from your hand on top of your library.",
-                ActionReports.putBackWords("You", "your", "two cards", 3, "top"));
+        assertEquals("You drew 3 cards, then put 2 cards from your hand on top of your library.",
+                ActionReports.putBackWords("You", "your", "2 cards", 3, "top"));
     }
 
     // --- 6. B4-D1: dash and blitz leave at end of turn ------------------------------------------

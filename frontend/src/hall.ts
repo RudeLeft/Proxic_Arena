@@ -3,6 +3,7 @@
 // the server sends players by id only -- and, since P11-E2, each one's
 // avatar name beside them (`avatars`), so the faces don't wait for that list.
 
+import { gameDate, gameDay } from "./dates";
 import { learnAvatars } from "./knownAvatars";
 import { primedFetch } from "./early";
 import { countWords, numberWord } from "./words";
@@ -200,7 +201,7 @@ export function seasonName(season: Pick<HallSeason, "month" | "lastMonth">): str
   return season.lastMonth ? `${first} and ${monthName(season.lastMonth)}` : first;
 }
 
-/** "12 days", "one day", "five hours" — how long the season has left (spec 0114 W2-068). */
+/** "12 days", "one day", "5 hours" — how long the season has left (spec 0114 W2-068). */
 export function timeLeft(endsAt: string, now: number): string {
   const ms = Math.max(0, Date.parse(endsAt) - now);
   const days = Math.floor(ms / 86_400_000);
@@ -225,11 +226,7 @@ export const REMIND_MS = 1 * 86_400_000;
 
 /** "Sat, Nov 8" (spec 0114 W2-155: the American order the Deck Depot uses). */
 export function shortDate(at: string): string {
-  return new Date(at).toLocaleDateString("en-US", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+  return gameDay(at);
 }
 
 /** Spec 0048 — "Defend by Sat, Nov 8 · four days left". */
@@ -253,7 +250,7 @@ export function remindHolder(defendBy: string | null | undefined, now: number): 
 /** "1,184" */
 export const ratingText = (rating: number) => rating.toLocaleString("en");
 
-/** "won nine of 12", "won three of five" */
+/** "won 9 of 12", "won 3 of 5" */
 export const wonText = (wins: number, games: number) =>
   `won ${numberWord(wins)} of ${numberWord(games)}`;
 
@@ -364,7 +361,7 @@ export function seasonWords(detail: string): string {
 
 /** Spec 0134 — a record card's date: "Nov 28". */
 export function dayText(at: string): string {
-  return new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return gameDate(at);
 }
 
 /** Spec 0134 — a record card's detail line, from what the record carries. */
@@ -536,6 +533,6 @@ export function standingText(
     };
   }
   const q = hall.qualifying.find((r) => r.userId === me);
-  if (q) return { main: "Playing your way in", sub: `${numberWord(q.games)} of five games` };
-  return { main: "Not ranked yet", sub: "five games to be ranked" };
+  if (q) return { main: "Playing your way in", sub: `${numberWord(q.games)} of 5 games` };
+  return { main: "Not ranked yet", sub: "5 games to be ranked" };
 }

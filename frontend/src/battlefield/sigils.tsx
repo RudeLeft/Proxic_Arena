@@ -152,7 +152,7 @@ export const SIGILS = Object.freeze({
   borrowed: k(3, "violet", "Borrowed", "It goes back to its owner when this ends.", "state"),
   // 4 -- combat: evasion first (orange), combat damage (orange), the rest (bone)
   flying: k(4, "orange", "Flying", "Only creatures with flying or reach can block it."),
-  menace: k(4, "orange", "Menace", "It can't be blocked except by two or more creatures."),
+  menace: k(4, "orange", "Menace", "It can't be blocked except by 2 or more creatures."),
   fear: k(4, "orange", "Fear", "Only black or artifact creatures can block it."),
   intimidate: k(
     4,

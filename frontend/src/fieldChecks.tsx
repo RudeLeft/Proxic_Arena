@@ -21,7 +21,7 @@ export const againOk = (password: string, again: string) => again.length > 0 && 
 export const displayNameOk = (name: string) =>
   name.trim().length > 0 && name.trim().length <= MAX_DISPLAY_NAME;
 
-/** The password's rule line: "At least 12 characters: five more to go" (spec 0114 W2-003). */
+/** The password's rule line: "At least 12 characters: 5 more to go" (spec 0114 W2-003). */
 export function passwordRule(password: string): string {
   const rule = `At least ${MIN_PASSWORD} characters`;
   if (password.length > 0 && password.length < MIN_PASSWORD) {

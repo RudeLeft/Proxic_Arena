@@ -18,6 +18,7 @@ import {
   type PurgeCounts,
   type PurgeScope,
 } from "./admin";
+import { timesWord } from "./words";
 import { defendText, heldFor } from "./hall";
 
 type Kind = PurgeScope["scope"];
@@ -102,8 +103,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
       ) : belt.holder ? (
         <p className="pa-admin-records-line" data-testid="admin-belt">
           <b>{belt.holder}</b> holds it · {heldFor(belt.since, now)}
-          {belt.defences > 0 &&
-            ` · defended ${belt.defences} ${belt.defences === 1 ? "time" : "times"}`}
+          {belt.defences > 0 && ` · defended ${timesWord(belt.defences)}`}
           {belt.defendBy && ` · ${defendText(belt.defendBy, now)}`}
         </p>
       ) : (

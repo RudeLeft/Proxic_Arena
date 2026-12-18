@@ -18,7 +18,7 @@ import {
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
 import { stateCards } from "./stateCards";
-import { capital, someWords } from "../words";
+import { andList, capital, someWords } from "../words";
 
 /** One line of the "Power and toughness" table. */
 export interface PtRow {
@@ -119,12 +119,6 @@ export function printedAbilities(card: Pick<SnapshotCard, "keywords" | "gained">
 export interface GivenLine {
   words: string;
   from: string;
-}
-
-/** "Rancor", "Rancor and Goblin King", "A, B and C". */
-function andList(parts: readonly string[]): string {
-  if (parts.length <= 1) return parts[0] ?? "";
-  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]!}`;
 }
 
 /** Where a giving card's ability lasts: "while attached", "while paired", or nothing known. */

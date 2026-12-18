@@ -223,7 +223,7 @@ const HEXED = { keywords: ["Hexproof", "Indestructible"], gained: ["Hexproof", "
 
 // --- F-0085-A · Heroic Intervention -----------------------------------------------------------------
 
-describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and settle on all three", () => {
+describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and settle on all 3", () => {
   it("the worker's gained keywords reach the board; indestructible stays 0080's hexagon", () => {
     const s = snap(2, 1, {
       battlefield: [row("card:1", 1, "Grizzly Bears", { ...HEXED, indestructible: true })],
@@ -236,7 +236,7 @@ describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and set
     expect(marks[0]!.sigil).toBe("hexproof");
   });
 
-  it("two icons rise off each creature, all three together, and each settles in its square", () => {
+  it("2 icons rise off each creature, all 3 together, and each settles in its square", () => {
     const ids = ["card:1", "card:2", "card:3"];
     const three = ids.map((id, i) =>
       card(id, 1, ["Grizzly Bears", "Llanowar Elves", "Savannah Lions"][i]!),
@@ -484,7 +484,7 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
     // Pointing at it lists what folded.
     fireEvent.pointerEnter(more.closest(".bf-badge-at")!);
     const note = holder.querySelector(".bf-sigil-note")!;
-    expect(note.textContent).toContain("Three more");
+    expect(note.textContent).toContain("3 more");
     expect(note.textContent).toContain("Trample");
     expect(note.textContent).not.toContain("+1/+1 counters");
     view.unmount();
@@ -511,7 +511,7 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
     expect(c.querySelector('[data-counter="more"]')).toBeNull();
   });
 
-  it("two kinds of counter, hexproof, trample and menace: both fold before any counter", () => {
+  it("2 kinds of counter, hexproof, trample and menace: both fold before any counter", () => {
     const view = render(
       <CardBadges
         card={card("card:1", 1, "Grizzly Bears", {

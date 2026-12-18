@@ -764,14 +764,14 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         forge.game.card.CardCollection grave = forge.game.card.CardLists.filter(
                 player.getCardsIn(forge.game.zone.ZoneType.Graveyard),
                 forge.game.card.CardPredicates.canExiledBy(ability, isEffect()));
-        if (!food.isEmpty() && confirm("Forage by sacrificing a Food? (Or pass to exile three cards from your"
+        if (!food.isEmpty() && confirm("Forage by sacrificing a Food? (Or pass to exile 3 cards from your"
                 + " graveyard.)")) {
             Card one = pickOne(food, "CostForage", "Forage: sacrifice a Food.");
             return one == null ? null : PaymentDecision.card(one);
         }
         if (grave.size() >= 3) {
             java.util.List<Card> chosen = pickCards(CostPicks.EXILE, grave, 3, "CostForage",
-                    "Forage: exile three cards from your graveyard.");
+                    "Forage: exile 3 cards from your graveyard.");
             return chosen == null ? null : PaymentDecision.card(chosen);
         }
         return null;
@@ -1455,15 +1455,18 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 + source.getName() + "?") ? PaymentDecision.number(amount) : null;
     }
 
-    /** Spec 0113 (W1-238) -- "a six-sided die", "two six-sided dice" ([sides] Forge's "6"). */
+    /**
+     * Spec 0113 (W1-238) -- "a 6-sided die", "2 dice with 6 sides" ([sides] Forge's "6"); spec 0232:
+     * digits, and two numbers never side by side ("2 6-sided dice").
+     */
     static String diceWords(int amount, String sides) {
-        String kind;
+        int faces;
         try {
-            kind = PlainWords.number(Integer.parseInt(sides.trim())) + "-sided";
+            faces = Integer.parseInt(sides.trim());
         } catch (RuntimeException e) {
-            kind = "d" + sides;
+            return amount == 1 ? "a d" + sides + " die" : PlainWords.number(amount) + " d" + sides + " dice";
         }
-        return amount == 1 ? "a " + kind + " die" : PlainWords.number(amount) + " " + kind + " dice";
+        return amount == 1 ? "a " + faces + "-sided die" : PlainWords.number(amount) + " dice with " + faces + " sides";
     }
 
     /**

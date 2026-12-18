@@ -112,7 +112,7 @@ describe("the dial's words", () => {
       null,
     );
     expect(words.title).toBe("Choose X");
-    expect(words.says).toBe("Fireball deals X damage. You can make five mana.");
+    expect(words.says).toBe("Fireball deals X damage. You can make 5 mana.");
     expect(words.button(3)).toBe("Cast Fireball with X = 3");
   });
 
@@ -146,7 +146,7 @@ describe("the dial's words", () => {
     expect(words.button(0)).toBe("Cast Taste of Paradise");
     expect(words.button(1)).toBe("Pay it once");
     expect(words.button(2)).toBe("Pay it twice");
-    expect(words.button(4)).toBe("Pay it four times");
+    expect(words.button(4)).toBe("Pay it 4 times");
   });
 
   it("multikicker: how many times, what each time costs", () => {
@@ -156,7 +156,7 @@ describe("the dial's words", () => {
       null,
     );
     expect(words.title).toBe("Kick it how many times?");
-    expect(words.says).toBe("Each time costs {2} more. You can make five mana.");
+    expect(words.says).toBe("Each time costs {2} more. You can make 5 mana.");
     expect(words.button(0)).toBe("Cast it unkicked");
     expect(words.button(1)).toBe("Kick it once");
     expect(words.button(2)).toBe("Kick it twice");
@@ -174,9 +174,9 @@ describe("the dial's words", () => {
     );
     expect(words.title).toBe("Pay how much energy?");
     expect(words.says).toBe(
-      "Harnessed Lightning deals that much damage to that creature. You have three energy.",
+      "Harnessed Lightning deals that much damage to that creature. You have 3 energy.",
     );
-    expect(words.button(2)).toBe("Pay two energy");
+    expect(words.button(2)).toBe("Pay 2 energy");
   });
 });
 
@@ -198,7 +198,7 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
   it("titles the question by how many more may be chosen", () => {
     expect(targetsTitle(asked([], 3, false), "Choose a target")).toBe("Choose a target");
     expect(targetsTitle(asked(["player:2"], 2), "Choose a target")).toBe(
-      "Choose up to two more targets",
+      "Choose up to 2 more targets",
     );
     expect(targetsTitle(asked(["player:2", "card:7"], 1), "Choose a target")).toBe(
       "Choose up to one more target",
@@ -207,7 +207,7 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
 
   it("spec 0177: the count reached, the title says it is ready", () => {
     expect(targetsTitle(asked(["player:2", "card:7"], 0), "Choose a target")).toBe(
-      "Two targets chosen",
+      "2 targets chosen",
     );
     expect(targetsTitle(asked(["card:7"], 0), "Choose a target")).toBe("One target chosen");
     // Not enough yet (a part still owed): the question's own heading.

@@ -14,6 +14,7 @@
 // for again before these actions. A browser left signed in as an
 // administrator can change accounts; that was decided, not missed.
 
+import { gameDateTime, gameTime } from "./dates";
 import { AdminOnlyNotice } from "./AdminOnly";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -1291,14 +1292,8 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
 /** The newest matches shown before "Show all". */
 const RECORD_LINES = 10;
 
-const when = (at: string) =>
-  new Date(at).toLocaleString([], {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+/** Spec 0232 -- "Dec 17, 7:47 PM", the game's one style. */
+const when = (at: string) => gameDateTime(at);
 
 /**
  * PHASE_07 §7.56 — each recent match's game record, to download. It holds
@@ -1400,8 +1395,8 @@ const KIND_WORDS: Record<SignInEvent["kind"], string> = {
   THROTTLED: "Made to wait",
 };
 
-const clock = (at: string) =>
-  new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+/** Spec 0232 -- "7:47 PM". */
+const clock = (at: string) => gameTime(at);
 
 /**
  * Grouped by the name tried (spec 0010); a click shows that name's attempts.

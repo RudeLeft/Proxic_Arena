@@ -230,7 +230,7 @@ class ActionReportsTest {
                 ActionReports.skipWords("Bob", "Fatespinner", null, "combat", 0));
         assertEquals("Bob's Meditate: Bob skips their next turn.",
                 ActionReports.skipWords("Bob", "Meditate", "Bob", null, 1));
-        assertEquals("Bob's Time Walk: you skip your next two turns.",
+        assertEquals("Bob's Time Walk: you skip your next 2 turns.",
                 ActionReports.skipWords("Bob", "Time Walk", null, null, 2));
         // What Forge's effect card skips, in the player's words.
         assertEquals("combat", Skips.stepWords("BeginCombat"));

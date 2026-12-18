@@ -106,7 +106,7 @@ class HallConcessionTest {
         val passedOver =
             view(wins + game("Pat", "RudeLeft", "Pat", conceded = "RudeLeft") + game("Pat", "RudeLeft", "Pat"))
         assertEquals(
-            "On Fire: four wins in a row",
+            "On Fire: 4 wins in a row",
             passedOver
                 .row("Pat")
                 .badges

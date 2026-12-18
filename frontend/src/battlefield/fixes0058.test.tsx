@@ -242,7 +242,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
 
 // --- items 6 and 7 -------------------------------------------------------------------------
 
-describe("paying {2}: two pips, lit one by one, never flashing back (F-0058-F)", () => {
+describe("paying {2}: 2 pips, lit one by one, never flashing back (F-0058-F)", () => {
   it("Nekrataal paid Forest first: {2}{B}{B} -> {1}{B}{B} -> {B}{B} -> {B}", () => {
     let paying = keepPaying(null, "card:9", ["2", "B", "B"]);
     const lit = () =>

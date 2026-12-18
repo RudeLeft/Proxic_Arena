@@ -513,9 +513,23 @@ def kotlin_strings(path):
     return out
 
 
+# Spec 0232 (Phase 12 Decision 102 S1 A; PLAYER_WORDS.md "Numbers") -- every number in
+# our own words is a digit. A number word from two up; "one" (beside "a"/"an"), "once",
+# "twice", "first" to "tenth" and "both" are kept words, and "Two-Headed Giant" is a
+# format's name. ci/check-words.mjs holds the same rule for the game screen and the worker.
+NUMBER_WORD = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen"
+                         r"|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty"
+                         r"|seventy|eighty|ninety|hundred|thousand)\b(?!-headed)", re.I)
+# Quoted text is a card's own ("...you may draw two cards"), left as printed.
+QUOTED = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
+
+
 def source_rules(text):
     """The rules a source string breaks (no card text lives in the source)."""
     hits = []
+    number = NUMBER_WORD.search(QUOTED.sub('""', text))
+    if number:
+        hits.append(("number", number.group(0)))
     for m in DASH.finditer(text):
         # The printed type line keeps its dash ("Creature — Goblin"), as in the trace mode.
         if TYPE_LINE.search(text[:m.start()].rstrip()) and m.group(0).strip() == "—":
@@ -529,6 +543,15 @@ def source_rules(text):
     if re.search(r"\bforge\b", text, re.I):
         hits.append(("forge", "Forge"))
     return hits
+
+
+def loose_number(text):
+    """Spec 0232 -- a number word in a lowercase run of words that words_like passes over (" of five",
+    JSX text beside a value). An id or a class list ("five-gems") has no space, so it is never read."""
+    if " " not in text.strip() or NOT_WORDS.search(text):
+        return None
+    number = NUMBER_WORD.search(QUOTED.sub('""', text))
+    return number.group(0) if number else None
 
 
 def words_like(text):
@@ -569,7 +592,13 @@ def check_source(root=ROOT, node="node"):
                 pages.append(path)
     hits, read = [], 0
     for s in page_strings(sorted(pages), node):
-        if PAGE_CODE_HOLDERS.match(s["where"]) or not words_like(s["text"]):
+        if PAGE_CODE_HOLDERS.match(s["where"]):
+            continue
+        if not words_like(s["text"]):
+            number = loose_number(s["text"])
+            if number:
+                rel = os.path.relpath(os.path.join(ROOT, s["file"]), root).replace("\\", "/")
+                hits.append((rel, s["line"], "number", number, s["text"]))
             continue
         read += 1
         for rule, detail in source_rules(s["text"]):
@@ -589,7 +618,12 @@ def check_source(root=ROOT, node="node"):
         if path == worker:
             strings = resolution_strings(path)
         for line, text, holders in strings:
-            if any(SERVER_CODE_HOLDERS.match(h) for h in holders if h) or not words_like(text):
+            if any(SERVER_CODE_HOLDERS.match(h) for h in holders if h):
+                continue
+            if not words_like(text):
+                number = loose_number(text)
+                if number:
+                    hits.append((rel, line, "number", number, text))
                 continue
             read += 1
             for rule, detail in source_rules(text):
@@ -638,7 +672,12 @@ def source_self_test():
               'export const D = "Ready — go now";\n'
               '// Forge said - colour (s)\n'
               'console.log("Forge stopped - now");\n'
-              'export const E = "Two cards in your hand";\n')
+              'export const E = "Two cards in your hand";\n'
+              # Spec 0232: a number word, a lowercase run beside a value, and the kept words.
+              'export const N = <span>{n} of five</span>;\n'
+              'export const K = "Draw a card, once or twice; the first one. No cards.";\n'
+              'export const Q = "The card says \\"Draw two cards.\\"";\n'
+              'export const I = "five-gems";\n')
         write("frontend/src/AdminPage.tsx", 'export const F = "Forge Runtime here";\n')
         write("frontend/src/Page.test.tsx", 'export const G = "Forge Runtime here";\n')
         write("server/src/main/kotlin/x/Deck.kt",
@@ -648,13 +687,16 @@ def source_self_test():
               'fun g() { log.warnCoded("WORKER_DIED", "Forge worker died - restarting") }\n'
               '/* Forge - colour */\n'
               'val c = ErrorResponse("OK", "The deck has no cards in it.")\n'
-              'val d = """\n  Choose a colour now\n"""\n')
+              'val d = """\n  Choose a colour now\n"""\n'
+              'val e = ErrorResponse("BAD", "At most seven cards for a hand.")\n'
+              'val f = ErrorResponse("OK", "At most 7 cards for a hand.")\n')
         write("server/src/main/kotlin/x/admin/Admin.kt", 'val a = "Forge Runtime is here"\n')
         hits, read = check_source(tmp)
         got = sorted((h[0].split("/")[-1], h[2]) for h in hits)
         cases.append(("source rules and exemptions", got, sorted([
             ("Page.tsx", "forge"), ("Page.tsx", "colour"), ("Page.tsx", "maybe"), ("Page.tsx", "dash"),
-            ("Deck.kt", "forge"), ("Deck.kt", "dash"), ("Deck.kt", "colour")])))
+            ("Page.tsx", "number"), ("Page.tsx", "number"),
+            ("Deck.kt", "forge"), ("Deck.kt", "dash"), ("Deck.kt", "colour"), ("Deck.kt", "number")])))
         cases.append(("plain words are read", read >= 9, True))
     failed = 0
     for name, got, want in cases:

@@ -69,7 +69,7 @@ describe("F-0186-A · can't / must, violet", () => {
     expect(lure.sigil).toBe("lure");
     expect(lure.meaning).toBe("All creatures able to block it do so.");
     expect(stateMarks({ lure: "two" })[0]!.meaning).toBe(
-      "It must be blocked by two or more creatures if able.",
+      "It must be blocked by 2 or more creatures if able.",
     );
     for (const id of ["noattack", "noblock", "noboth", "mustattack", "lure"] as const) {
       expect(SIGILS[id].group).toBe(3);

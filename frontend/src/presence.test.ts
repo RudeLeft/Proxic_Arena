@@ -107,10 +107,10 @@ describe("a hidden tab (P11-E15)", () => {
 describe("the words (A1)", () => {
   it("says how long ago, roughly", () => {
     expect(agoText(minutesAgo(0), NOW)).toBe("just now");
-    expect(agoText(minutesAgo(5), NOW)).toBe("five minutes ago");
-    expect(agoText(minutesAgo(130), NOW)).toBe("two hours ago");
+    expect(agoText(minutesAgo(5), NOW)).toBe("5 minutes ago");
+    expect(agoText(minutesAgo(130), NOW)).toBe("2 hours ago");
     expect(agoText(minutesAgo(30 * 60), NOW)).toBe("yesterday");
-    expect(agoText(minutesAgo(72 * 60), NOW)).toBe("three days ago");
+    expect(agoText(minutesAgo(72 * 60), NOW)).toBe("3 days ago");
   });
 
   it("is online, away for so long, or offline and last seen", () => {
@@ -129,12 +129,12 @@ describe("the words (A1)", () => {
     expect(statusOf(lobby, "u-pat", NOW)).toEqual({ kind: "online", label: "Online" });
     expect(statusOf(lobby, "u-dana", NOW)).toEqual({
       kind: "away",
-      label: "Away for seven minutes",
+      label: "Away for 7 minutes",
       short: "Away 7 min",
     });
     expect(statusOf(lobby, "u-ash", NOW)).toEqual({
       kind: "offline",
-      label: "Last seen two hours ago",
+      label: "Last seen 2 hours ago",
     });
     // No session left (signed out everywhere): just offline.
     expect(statusOf(lobby, "u-kit", NOW)).toEqual({ kind: "offline", label: "Offline" });
@@ -143,7 +143,7 @@ describe("the words (A1)", () => {
     // Owner 2026-11-21: a row with an Invite button keeps the short form.
     expect(rows.find((r) => r.user.userId === "u-dana")?.control.kind).toBe("invite");
     expect(rows.find((r) => r.user.userId === "u-dana")?.where).toBe("Away 7 min · in the lobby");
-    expect(rows.find((r) => r.user.userId === "u-ash")?.where).toBe("Last seen two hours ago");
+    expect(rows.find((r) => r.user.userId === "u-ash")?.where).toBe("Last seen 2 hours ago");
   });
 });
 

@@ -124,15 +124,15 @@ describe("F-0221-C · the vague titles get the game's own question (S7, F-WIN-06
     expect(promptOf(one)).toBeNull();
     const several = decision({
       kind: "chooseEntitiesForEffect",
-      prompt: "Choose up to two cards to put into your hand. The rest go to the bottom.",
+      prompt: "Choose up to 2 cards to put into your hand. The rest go to the bottom.",
     });
-    expect(headingOf(several)).toBe("Choose up to two cards to put into your hand");
+    expect(headingOf(several)).toBe("Choose up to 2 cards to put into your hand");
     expect(promptOf(several)).toBe("The rest go to the bottom.");
   });
 
   it("'Confirm' becomes the question; a kind with no prompt keeps its label", () => {
-    expect(headingOf(decision({ kind: "confirmAction", prompt: "Draw two cards?" }))).toBe(
-      "Draw two cards?",
+    expect(headingOf(decision({ kind: "confirmAction", prompt: "Draw 2 cards?" }))).toBe(
+      "Draw 2 cards?",
     );
     expect(headingOf(decision({ kind: "confirmAction", prompt: null }))).toBeNull();
     expect(headingFor("confirmAction")).toBe("Confirm");
@@ -223,16 +223,16 @@ describe("F-0221-D · a yes-or-no in our words (S7, F-WIN-03, F-WIN-04)", () => 
 
   it("the title is the worker's question; the buttons say what happens; the roles answer", () => {
     const { c, onAnswer } = ask({
-      prompt: "Draw two cards?",
+      prompt: "Draw 2 cards?",
       options: [
-        { actionId: "confirm:yes", role: "yes", label: "Draw two cards" },
+        { actionId: "confirm:yes", role: "yes", label: "Draw 2 cards" },
         { actionId: "confirm:no", role: "no", label: "Don't draw" },
       ],
     });
-    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Draw two cards?");
-    expect(buttons(c)).toEqual(["Don't draw", "Draw two cards"]);
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Draw 2 cards?");
+    expect(buttons(c)).toEqual(["Don't draw", "Draw 2 cards"]);
     // Said once: the title, never again as a line under it.
-    expect(c.textContent.split("Draw two cards?").length - 1).toBe(1);
+    expect(c.textContent.split("Draw 2 cards?").length - 1).toBe(1);
     fireEvent.click([...c.querySelectorAll("button")].find((b) => b.textContent === "Don't draw")!);
     expect(onAnswer).toHaveBeenCalledWith("confirm:no");
   });
@@ -281,7 +281,7 @@ describe("F-0221-E · missed moves in the play log (S7)", () => {
 
   it("the count in words, the battlefield up to date (F-WIN-09, F-WIN-20)", () => {
     expect(awayWords(1)).toBe("You missed one move. The battlefield is up to date.");
-    expect(awayWords(3)).toBe("You missed three moves. The battlefield is up to date.");
+    expect(awayWords(3)).toBe("You missed 3 moves. The battlefield is up to date.");
     expect(awayWords(21)).toBe("You missed 21 moves. The battlefield is up to date.");
   });
 
@@ -299,7 +299,7 @@ describe("F-0221-E · missed moves in the play log (S7)", () => {
     const mark = c.querySelector(".gs-log-away")!;
     expect(mark).not.toBeNull();
     expect(mark.textContent).toBe(
-      "While you were awayYou missed two moves. The battlefield is up to date.",
+      "While you were awayYou missed 2 moves. The battlefield is up to date.",
     );
     const entries = [...c.querySelectorAll(".gs-log-ent")];
     const after = entries.filter(

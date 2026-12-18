@@ -216,14 +216,14 @@ class Words0221Test {
                 CombatChoices.restrictionWords("Mogg Flunkies", AttackRestrictionType.NOT_ALONE));
         assertEquals("Ironclaw Orcs can only attack alone. Attack with it alone, or without it.",
                 CombatChoices.restrictionWords("Ironclaw Orcs", AttackRestrictionType.ONLY_ALONE));
-        assertEquals("Goblin Goon can't attack unless two other creatures attack. Choose two more attackers with it.",
+        assertEquals("Goblin Goon can't attack unless 2 other creatures attack. Choose 2 more attackers with it.",
                 CombatChoices.restrictionWords("Goblin Goon", AttackRestrictionType.NEED_TWO_OTHERS));
         assertTrue(CombatChoices.restrictionWords("Goblin Cohort", AttackRestrictionType.NEED_GREATER_POWER)
                 .startsWith("Goblin Cohort can't attack unless a creature with greater power also attacks."));
         assertTrue(CombatChoices.restrictionWords("Pygmy Troll", AttackRestrictionType.NEED_BLACK_OR_GREEN)
                 .startsWith("Pygmy Troll can't attack unless a black or green creature also attacks."));
         assertNull(CombatChoices.restrictionWords("Wall", AttackRestrictionType.NEVER), "no words: recorded");
-        assertEquals("Only two creatures can attack Bob this combat. Change your attackers.",
+        assertEquals("Only 2 creatures can attack Bob this combat. Change your attackers.",
                 CombatChoices.tooMany(2, "Bob"));
         assertEquals("No creature can attack Bob this combat. Change your attackers.",
                 CombatChoices.tooMany(0, "Bob"));
@@ -294,7 +294,7 @@ class Words0221Test {
     void yesNoInOurWords() {
         assertEquals(new YesNoWords.Words("Draw a card?", "Draw a card", "Don't draw"),
                 YesNoWords.forApi(ApiType.Draw, 1));
-        assertEquals(new YesNoWords.Words("Draw two cards?", "Draw two cards", "Don't draw"),
+        assertEquals(new YesNoWords.Words("Draw 2 cards?", "Draw 2 cards", "Don't draw"),
                 YesNoWords.forApi(ApiType.Draw, 2));
         assertEquals(new YesNoWords.Words("Scry 2?", "Scry 2", "Don't scry"), YesNoWords.forApi(ApiType.Scry, 2));
         assertEquals("Surveil 1?", YesNoWords.forApi(ApiType.Surveil, 1).title());
@@ -336,8 +336,8 @@ class Words0221Test {
             Thread.sleep(10);
         }
         assertEquals("confirmAction", q.kind());
-        assertEquals("Draw two cards?", q.prompt(), "our sentence for a draw, as the title");
-        assertEquals("Draw two cards", labels.get().get("confirm:yes"));
+        assertEquals("Draw 2 cards?", q.prompt(), "our sentence for a draw, as the title");
+        assertEquals("Draw 2 cards", labels.get().get("confirm:yes"));
         assertEquals("Don't draw", labels.get().get("confirm:no"));
         assertNull(host.gate().submit(new DecisionGate.Response(q.decisionId(), 1, q.stateVersion(), "confirm:no")));
         run.join(5000);
@@ -352,7 +352,7 @@ class Words0221Test {
         SpellAbility sa = spellOf(card);
         sa.setActivatingPlayer(alice);
         assertEquals(2, YesNoWords.amount(sa), "Divination draws two");
-        assertEquals("Draw two cards?", YesNoWords.forAction(sa, null).title());
+        assertEquals("Draw 2 cards?", YesNoWords.forAction(sa, null).title());
         assertNull(YesNoWords.forAction(sa, forge.game.player.PlayerActionConfirmMode.Random),
                 "another mode: no pattern");
     }

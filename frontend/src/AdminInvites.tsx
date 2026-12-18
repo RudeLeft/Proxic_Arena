@@ -8,6 +8,7 @@
 // person is in Accounts now); only Waiting and Expired are shown. The
 // database keeps every invitation.
 
+import { gameDay, gameTime } from "./dates";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   cancelInvite,
@@ -313,15 +314,8 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
           : sent.emailProblem
             ? `The email didn't go: ${sent.emailProblem} Send this link to ${sent.email} yourself.`
             : `Send this link to ${sent.email} yourself (a text, a message or an email).`}{" "}
-        It works once, until{" "}
-        {new Date(sent.expiresAt).toLocaleString([], {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-        , and is shown only now.
+        It works once, until {`${gameDay(sent.expiresAt)} at ${gameTime(sent.expiresAt)}`}, and is
+        shown only now.
       </p>
       <div className="pa-admin-invite-link">
         <input

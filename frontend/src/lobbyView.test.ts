@@ -187,7 +187,7 @@ describe("rooms", () => {
   it("says when a room closes only in its last 3 hours (spec 0006 D3)", () => {
     const now = Date.parse("2026-10-21T12:00:00Z");
     expect(closesSoon("2026-10-22T11:30:00Z", now)).toBeNull();
-    expect(closesSoon("2026-10-21T14:30:00Z", now)).toBe("Closes in two hours");
+    expect(closesSoon("2026-10-21T14:30:00Z", now)).toBe("Closes in 2 hours");
     expect(closesSoon("2026-10-21T12:45:00Z", now)).toBe("Closes in 45 minutes");
     expect(closesSoon("2026-10-21T12:00:30Z", now)).toBe("Closes now");
     expect(closesSoon(null, now)).toBeNull();

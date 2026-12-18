@@ -100,7 +100,7 @@ const minutes = (n: number) =>
   });
 
 describe("F-0131-H · the chat's 'away for N minutes' moves with the clock", () => {
-  it("Pat away for three minutes; two minutes on, the chat says five", () => {
+  it("Pat away for 3 minutes; 2 minutes on, the chat says 5", () => {
     held.lobby = {
       ...EMPTY_LOBBY,
       presence: [me, { ...pat, awaySince: new Date(Date.now() - 3 * 60_000).toISOString() }],
@@ -121,14 +121,14 @@ describe("F-0131-H · the chat's 'away for N minutes' moves with the clock", () 
         lines={[line]}
       />,
     );
-    expect(screen.getByRole("img", { name: "Pat, away for three minutes" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Pat, away for 3 minutes" })).toBeTruthy();
     minutes(2);
-    expect(screen.getByRole("img", { name: "Pat, away for five minutes" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Pat, away for 5 minutes" })).toBeTruthy();
   });
 });
 
 describe("F-0131-I · the Hall's countdown moves with the clock", () => {
-  it("'Trophies are handed out in three hours'; two minutes later, two hours", async () => {
+  it("'Trophies are handed out in 3 hours'; 2 minutes later, 2 hours", async () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat] };
     const now = Date.now();
     const hall: Hall = {
@@ -160,9 +160,9 @@ describe("F-0131-I · the Hall's countdown moves with the clock", () => {
     );
     await settle();
     const left = () => document.querySelector(".pa-hp-left b")?.textContent;
-    expect(left()).toBe("three hours");
+    expect(left()).toBe("3 hours");
     minutes(2);
-    expect(left()).toBe("two hours");
+    expect(left()).toBe("2 hours");
   });
 });
 

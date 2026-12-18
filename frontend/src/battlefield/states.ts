@@ -20,6 +20,7 @@
 //     that did it): group 3, violet; perpetual (each change, and its card):
 //     group 5, bone.
 
+import { andList } from "../words";
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
 import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cardStates";
@@ -40,7 +41,7 @@ const LURE: Record<string, string> = {
   all: "All creatures able to block it do so.",
   able: "It must be blocked if able.",
   one: "It must be blocked by exactly one creature if able.",
-  two: "It must be blocked by two or more creatures if able.",
+  two: "It must be blocked by 2 or more creatures if able.",
   by: "Certain creatures must block it if able.",
 };
 
@@ -73,7 +74,7 @@ export function borrowedFor(
     else if (u === "UntilSourceUnattached") parts.push(`while ${by} stays attached`);
     else if (u === "Static") parts.push(`while ${by} gives it`);
   }
-  return parts.join(" and ");
+  return andList(parts);
 }
 
 /**
@@ -88,7 +89,7 @@ export function mustBlockWords(
   const parts: string[] = [];
   const whom = (must.attackers ?? []).map((id) => people?.cards?.[id] ?? "an attacker");
   if (whom.length > 0) {
-    const list = whom.length > 1 ? `${whom.slice(0, -1).join(", ")} and ${whom.at(-1)}` : whom[0]!;
+    const list = andList(whom);
     parts.push(`Must block ${list} this turn if able.`);
     if (must.from) parts.push(`From ${must.from}.`);
   }
@@ -99,7 +100,7 @@ export function mustBlockWords(
 const signed = (n: number) => (n >= 0 ? `+${n}` : `-${Math.abs(n)}`);
 const lowerList = (words: readonly string[]) => {
   const w = words.map((k) => k.toLowerCase());
-  return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w.at(-1)}` : (w[0] ?? "");
+  return andList(w);
 };
 
 /** Spec 0213 -- one perpetual change in words: "Perpetually -1/-2". */
@@ -114,9 +115,7 @@ export function perpetualChange(p: PerpetualChange): string {
       if (p.removeAll) out.push("loses all abilities");
       if (p.remove?.length) out.push(`loses ${lowerList(p.remove)}`);
       if (p.add?.length) out.push(`gains ${lowerList(p.add)}`);
-      return out.length > 0
-        ? `Perpetually ${out.join(" and ")}`
-        : "Perpetually changes its abilities";
+      return out.length > 0 ? `Perpetually ${andList(out)}` : "Perpetually changes its abilities";
     }
     case "colors":
       return p.colors?.length
@@ -126,7 +125,7 @@ export function perpetualChange(p: PerpetualChange): string {
       const out: string[] = [];
       if (p.add?.length) out.push(`is also ${p.add.join(" ")}`);
       if (p.remove?.length) out.push(`is no longer ${p.remove.join(" ")}`);
-      return out.length > 0 ? `Perpetually ${out.join(" and ")}` : "Perpetually changes its types";
+      return out.length > 0 ? `Perpetually ${andList(out)}` : "Perpetually changes its types";
     }
     case "cost":
       return p.cost ? `Perpetually costs ${p.cost}` : "Its cost perpetually changed";
@@ -168,7 +167,7 @@ export function stickerWords(st: StickerFacts): string {
 /** Spec 0218 -- the sticker sigil's line: each sticker, then the sheets they came from. */
 export function stickerList(stickers: readonly StickerFacts[]): string {
   const each = stickers.map(stickerWords);
-  const list = each.length > 1 ? `${each.slice(0, -1).join(", ")} and ${each.at(-1)}` : each[0]!;
+  const list = andList(each);
   return `${capital(list)}.`;
 }
 
@@ -189,7 +188,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
     add("mustblock", SIGILS.mustblock.name, mustBlockWords(states.mustBlock, people));
   if (states.goadedBy?.length) {
     const by = states.goadedBy.map((s) => who(people, s));
-    const list = by.length > 1 ? `${by.slice(0, -1).join(", ")} and ${by.at(-1)}` : by[0]!;
+    const list = andList(by);
     add(
       "goaded",
       `Goaded by ${list}`,
@@ -255,8 +254,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
     // type or name"), as the game spelled it.
     ...(states.chosenNames ?? []),
   ];
-  if (chosen.length > 0)
-    add("chosen", `Chosen: ${chosen.join(" and ")}`, "The choice made for it.");
+  if (chosen.length > 0) add("chosen", `Chosen: ${andList(chosen)}`, "The choice made for it.");
   // Spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, the once-only
   // abilities spent (one sigil per card, naming which), a battle's protector.
   if (states.solved) plain("casesolved");

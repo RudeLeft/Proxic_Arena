@@ -163,7 +163,7 @@ class Highlights(
     }
 }
 
-/** A badge in the leaderboard's words: "On Fire: four wins in a row", "Veteran", "Usurper". */
+/** A badge in the leaderboard's words: "On Fire: 4 wins in a row", "Veteran", "Usurper". */
 fun Earned.toBadge(): Badge {
     val label =
         when (kind) {

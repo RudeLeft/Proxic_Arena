@@ -18,7 +18,12 @@
 //     (spec 0221, Phase 12 Decision 95 S5; spec 0172 had retired it, and
 //     four hints still said it, N-1);
 //   - "see the table", "left the table", "at the board", "your table": the
-//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09).
+//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09);
+//   - a number word ("two" to "ten", "twenty", "hundred" ...) in our own
+//     words: every number is a digit, "Draw 2 cards?" (spec 0232, Phase 12
+//     Decision 102 S1 A). Quoted text ("…you may draw two cards") is a card's
+//     own and is left as printed; "a"/"an", "one", "once", "twice", "first"
+//     to "tenth" and "both" are kept words and never caught.
 //
 // What is read:
 //
@@ -100,6 +105,19 @@ export function javaCodeWord(text) {
     );
 }
 
+/**
+ * Spec 0232 (Decision 102 S1 A) -- a number word from two up. "one" is the
+ * kept word for one thing (beside "a"/"an"), and the ordinals, "once",
+ * "twice" and "both" are not counts; "Two-Headed Giant" is a format's name.
+ */
+export const NUMBER_WORD =
+    /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b(?!-headed)/i;
+
+/** Our own words of [text]: a quoted part ("…draw two cards") is a card's own, as printed. */
+export function ownWords(text) {
+    return text.replace(/"[^"]*"|\u201c[^\u201d]*\u201d/g, '""');
+}
+
 /** The retired words and patterns: [name, pattern, what to write instead]. */
 export const RULES = [
     ["pick", /\b(?:pick|picks|picked|picking)\b/i, 'say "Choose"'],
@@ -143,6 +161,11 @@ export const RULES = [
         "game words only (AGENTS: no engine name in player text)",
     ],
     ["middle dot", / · /, 'only in WHO · CARD ("${...} · ${...}")'],
+    [
+        "number word",
+        { test: (text) => NUMBER_WORD.test(ownWords(text)) },
+        'a digit: "Draw 2 cards?" (spec 0232; a card\'s own quoted text stays as printed)',
+    ],
 ];
 
 /** A middle dot that is WHO · CARD: a name and a card, either side a value or a word. */
@@ -202,6 +225,19 @@ export const ALLOW = [
         "click",
         /^Couldn't move you\. Click again to open Discord\.$/,
         "a link to press again, not a decision in the game",
+    ],
+    // Spec 0232 -- the engine's own words, matched to be read, never shown.
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/States.java",
+        "number word",
+        /^CARDNAME must be blocked by two or more creatures if able\.$/,
+        "Forge's keyword line, matched (hasStartOfKeyword) to read a lure; never shown",
+    ],
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/PlainWords.java",
+        "number word",
+        /^(?:Two|Three)$/,
+        'the first words of the engine\'s effect text that read on in lower case after "and" (LOWERABLE); never shown alone',
     ],
 ];
 
@@ -400,7 +436,7 @@ function selfTest() {
     expect("stray dot", "Finished · RudeLeft won", 1);
     expect("click to decide", "Click a highlighted card.", 1);
     expect("click in a later sentence", "Deal 1 damage. Click a player.", 1);
-    expect("picked", "Two picked.", 1);
+    expect("picked", "2 picked.", 1);
     expect("unselect", "Press Esc to unselect them", 1);
     expect(
         "clean click back",
@@ -417,16 +453,44 @@ function selfTest() {
     expect("clean template", "${...}", 0);
     expect("words inside", "epicurean tables", 0);
     // Spec 0221 (Decision 95 S5).
-    expect("line above", "Only these can be chosen. The line above says why.", 1);
-    expect("line above, how many", "Choose them one at a time. The line above says how many more.", 1);
+    expect(
+        "line above",
+        "Only these can be chosen. The line above says why.",
+        1,
+    );
+    expect(
+        "line above, how many",
+        "Choose them one at a time. The line above says how many more.",
+        1,
+    );
     expect("line below", "The line below says what to do.", 1);
     expect("see the table", "Hold to see the table (or hold Space)", 1);
     expect("left the table", "A permanent of yours left the table", 1);
     expect("at the board", "Look at the board", 1);
     expect("your table", "Your table is up to date.", 1);
-    expect("clean battlefield peek", "Hold to see the battlefield (or hold Space)", 0);
+    expect(
+        "clean battlefield peek",
+        "Hold to see the battlefield (or hold Space)",
+        0,
+    );
     expect("clean a line", "A line of cards", 0);
     expect("clean voice", "Talk with your table in Discord.", 0);
+    // Spec 0232 (Decision 102 S1 A): every number in our own words is a digit.
+    expect("number word", "Draw two cards?", 1);
+    expect("number word, capital", "Three triggers at once", 1);
+    expect("number word, big", "At most twenty dice.", 1);
+    expect("number word, lowercase run", " of five", 1);
+    expect("number word, hyphened", "Open Format is a two-player game.", 1);
+    expect("clean digits", "Draw 2 cards?", 0);
+    expect("clean one", "Choose up to one more target", 0);
+    expect("clean a", "Draw a card?", 0);
+    expect("clean once and twice", "Pay it once, or twice, or 3 times", 0);
+    expect("clean ordinals", "first to resolve, the second time, tenth", 0);
+    expect("clean both", "Yes to both", 0);
+    expect("clean no cards", "no cards in graveyard", 0);
+    expect("clean quoted card text", 'Card: "…you may draw two cards."', 0);
+    expect("clean format name", "Two-Headed Giant", 0);
+    expect("words inside", "often, Tenth District, attention", 0);
     // The Java reader: comments and log lines are left out, strings kept.
     cases += 1;
     const java = javaStrings(
@@ -465,9 +529,13 @@ function selfTest() {
     ]) {
         if (!read.includes(name)) fail(`the worker file ${name} is not read`);
     }
-    if (read.some((name) => /^Lab/.test(name))) fail("a Lab test-only file is read");
+    if (read.some((name) => /^Lab/.test(name)))
+        fail("a Lab test-only file is read");
     cases += 1;
-    if (!isWorkerTextFile("NewWindowWords.java") || isWorkerTextFile("LabDice.java"))
+    if (
+        !isWorkerTextFile("NewWindowWords.java") ||
+        isWorkerTextFile("LabDice.java")
+    )
         fail("the worker file rule is wrong");
     cases += 1;
     for (const word of ["picked", "PICK", "picks:done", "mana:ability:"])
@@ -481,7 +549,10 @@ function selfTest() {
             'return who + " picked cards from " + where;\n' +
             'return what + " · " + sheet;',
     ).map((x) => x.text);
-    if (JSON.stringify(skipped) !== JSON.stringify(["Choose", " picked cards from ", " · "]))
+    if (
+        JSON.stringify(skipped) !==
+        JSON.stringify(["Choose", " picked cards from ", " · "])
+    )
         fail(`java strings read wrong: ${JSON.stringify(skipped)}`);
     cases += 1;
     const planted = faults(
@@ -491,7 +562,10 @@ function selfTest() {
             text,
         })),
     );
-    if (planted.length !== 2) fail(`a planted worker "picked" and middle dot: ${planted.length} fault(s)`);
+    if (planted.length !== 2)
+        fail(
+            `a planted worker "picked" and middle dot: ${planted.length} fault(s)`,
+        );
     const live = run();
     if (live.length > 0) {
         process.stderr.write(

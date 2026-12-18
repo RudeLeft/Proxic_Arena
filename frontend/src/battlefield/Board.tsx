@@ -75,6 +75,7 @@ import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, owingWords, pipWords, type PayPip } from "./manaBalls";
 import {
+  andList,
   manaWords,
   numberWord,
   ordinalWord,
@@ -4569,7 +4570,7 @@ export function Board({
         lead.makes?.length ? `makes ${makesWords(lead.makes)}` : "",
         lead.sector ? `sector ${lead.sector}` : "",
         lead.sprocket ? `on sprocket ${lead.sprocket}` : "",
-        attached.length > 0 ? `with ${attached.map((card) => card.name).join(" and ")}` : "",
+        attached.length > 0 ? `with ${andList(attached.map((card) => card.name))}` : "",
         side === "viewer"
           ? viewerName
             ? `${viewerName}'s`

@@ -20,7 +20,7 @@ describe("the password checks", () => {
 
   it("count down what's left", () => {
     expect(passwordRule("")).toBe("At least 12 characters");
-    expect(passwordRule("short pass")).toBe("At least 12 characters: two more to go");
+    expect(passwordRule("short pass")).toBe("At least 12 characters: 2 more to go");
     expect(passwordRule("a long enough password")).toBe("At least 12 characters");
   });
 
@@ -30,7 +30,7 @@ describe("the password checks", () => {
       "confirm password",
     ]);
     expect(passwordMissing("short pass", "")).toEqual([
-      "two more password characters",
+      "2 more password characters",
       "confirm password",
     ]);
     expect(passwordMissing("a long enough password", "a long enough")).toEqual([
@@ -49,7 +49,7 @@ describe("the display name", () => {
     expect(displayNameOk("Penelope Marc")).toBe(false);
     expect(displayNameMissing("")).toEqual(["a display name"]);
     expect(displayNameMissing("Penelope Marchbanks")).toEqual([
-      "a shorter display name (seven characters too many)",
+      "a shorter display name (7 characters too many)",
     ]);
   });
 });

@@ -332,7 +332,7 @@ function SeasonStanding({ facts }: { facts: SeasonFacts | null }) {
         </div>
         <div className="pa-season-sub">
           {ranked && "Everyone starts at 1,000"}
-          {qualifying && "Shown after five games"}
+          {qualifying && "Shown after 5 games"}
         </div>
       </div>
       <div className="pa-season-tile pa-season-tile-full">

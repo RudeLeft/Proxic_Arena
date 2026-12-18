@@ -361,13 +361,13 @@ describe("captions", () => {
     };
     const bears: Stand = { ...giant, item: "b", name: "Grizzly Bears", seat: 2 };
     expect(captionOf(giant, [bears, { ...bears, item: "c" }], { player: 2 }, 1, "Bob", false)).toBe(
-      "Damage: your Hill Giant against their two copies of Grizzly Bears",
+      "Damage: your Hill Giant against their 2 copies of Grizzly Bears",
     );
     expect(captionOf(giant, [], { player: 2 }, 1, "Bob", false)).toBe(
       "Damage: your Hill Giant hit Bob",
     );
     expect(captionOf({ ...giant, count: 5 }, [], { player: 2 }, 1, "Bob", true)).toBe(
-      "First strike: your five copies of Hill Giant hit Bob",
+      "First strike: your 5 copies of Hill Giant hit Bob",
     );
   });
 });

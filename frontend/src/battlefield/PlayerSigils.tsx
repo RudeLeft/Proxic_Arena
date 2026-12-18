@@ -39,7 +39,7 @@ import type { PlayerState, Snapshot, SnapshotPlayer } from "../match";
 import { popOutHolder } from "./PopOut";
 import { NOTE_GAP, notePlace } from "./SigilParts";
 import { SHIELD, type SigilRim } from "./sigils";
-import { andList } from "../words";
+import { andList, numberWord } from "../words";
 
 /** The plate's player sigils (left to right; the row stands right-aligned over the shield). */
 export type PlateSigilId =
@@ -192,9 +192,6 @@ export function sigilTitle(id: PlayerSigilId, states: readonly PlayerState[]): s
   return PLAYER_SIGILS[id].name;
 }
 
-const numberWord = (n: number) =>
-  ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] ?? String(n);
-
 /**
  * The plate's sigils for [states], each with its states, in the plate's order;
  * spec 0220: and dungeons completed ([dungeons], one name per completion),
@@ -226,7 +223,7 @@ export function dungeonNote(dungeons: readonly string[], who: Who): PlateNoteTex
   const said = `${who.you ? "You" : who.name} completed ${andList(named)}.`;
   return {
     id: "dungeons",
-    title: `Dungeons completed: ${numberWord(dungeons.length).toLowerCase()}`,
+    title: `Dungeons completed: ${numberWord(dungeons.length)}`,
     lines: [said],
   };
 }

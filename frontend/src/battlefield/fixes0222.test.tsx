@@ -93,7 +93,7 @@ function TestWindow({ modal, name }: { modal: boolean; name: string }) {
       <button type="button" disabled>
         {`${name} off`}
       </button>
-      <button type="button">{`${name} two`}</button>
+      <button type="button">{`${name} 2`}</button>
     </div>
   );
 }
@@ -106,11 +106,11 @@ describe("F-0222-A · Tab stays inside the open window (F-LAY-12)", () => {
     tab();
     expect(focused()).toBe("Window one");
     tab();
-    expect(focused()).toBe("Window two");
+    expect(focused()).toBe("Window 2");
     tab();
     expect(focused()).toBe("Window one");
     tab(true);
-    expect(focused()).toBe("Window two");
+    expect(focused()).toBe("Window 2");
     // Nothing focused at all: Tab still goes into the window.
     act(() => (document.activeElement as HTMLElement).blur());
     tab();
@@ -330,7 +330,7 @@ describe("F-0222-E · the tray's floating mana is clicked like the rest (F-SCR-0
     const c = render(<StatusTray player={player} side="viewer" />).container;
     const mana = c.querySelector<HTMLElement>(".gs-mana")!;
     expect(mana.tagName).toBe("BUTTON");
-    expect(mana.getAttribute("aria-label")).toBe("Alice: floating mana, two red");
+    expect(mana.getAttribute("aria-label")).toBe("Alice: floating mana, 2 red");
     expect(mana.textContent).toBe("2");
     expect(document.querySelector(".gs-status-list")).toBeNull();
     fireEvent.click(mana);

@@ -17,6 +17,7 @@
 // STANDINGS message says so). Every face it draws is one the Hall's own
 // `avatars` names (Phase 11: no new pictures).
 
+import { gameDate } from "./dates";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HALL_KEY, useKept } from "./kept";
@@ -422,9 +423,9 @@ function RatingHelp() {
                 : { top: 0, left: 0, visibility: "hidden" }
             }
           >
-            A season is two months, and everyone starts it at 1000. A win adds points and a loss
-            takes them away; beating a higher-rated player is worth more (up to 32), a lower-rated
-            one less. A draw changes nothing. You need five games in a season to be ranked.
+            A season is 2 months, and everyone starts it at 1000. A win adds points and a loss takes
+            them away; beating a higher-rated player is worth more (up to 32), a lower-rated one
+            less. A draw changes nothing. You need 5 games in a season to be ranked.
           </span>,
           document.body,
         )}
@@ -434,7 +435,7 @@ function RatingHelp() {
 
 function Form({ form }: { form: string }) {
   return (
-    <span className="pa-hp-form" aria-label={`Last five: ${formWords(form)}`}>
+    <span className="pa-hp-form" aria-label={`Last 5: ${formWords(form)}`}>
       {form.split("").map((mark, index) => (
         <span key={index} className={`pa-hp-form-${mark}`}>
           {mark}
@@ -494,7 +495,7 @@ function Board({
       </div>
       {rows.length === 0 && qualifying.length === 0 ? (
         <p className="pa-group-empty pa-hp-empty">
-          Nobody is ranked yet: five finished games put a player on the board.
+          Nobody is ranked yet: 5 finished games put a player on the board.
         </p>
       ) : (
         <div className="pa-hp-table-wrap" ref={wrap} data-testid="hall-board-rows">
@@ -511,7 +512,7 @@ function Board({
                   Won · Lost · Drawn
                 </th>
                 <th scope="col">Win %</th>
-                <th scope="col">Last five</th>
+                <th scope="col">Last 5</th>
                 <th scope="col">Badges</th>
                 <th scope="col">Favorite deck</th>
               </tr>
@@ -520,7 +521,7 @@ function Board({
               {rows.length === 0 && (
                 <tr className="pa-hp-none">
                   <td colSpan={8} className="pa-hp-empty">
-                    Nobody is ranked yet: five finished games put a player on the board.
+                    Nobody is ranked yet: 5 finished games put a player on the board.
                   </td>
                 </tr>
               )}
@@ -531,8 +532,7 @@ function Board({
                 <tr className="pa-hp-qual-head">
                   <td colSpan={8}>
                     <h3 className="pa-group">
-                      Playing Their Way In{" "}
-                      <span className="pa-group-n">five games to be ranked</span>
+                      Playing Their Way In <span className="pa-group-n">5 games to be ranked</span>
                     </h3>
                   </td>
                 </tr>
@@ -671,7 +671,7 @@ function QualifyingRow({
         <span className="pa-hp-bar" aria-hidden="true">
           <i style={{ width: `${Math.min(1, q.games / 5) * 100}%` }} />
         </span>
-        {numberWord(q.games)} of five
+        {numberWord(q.games)} of 5
       </td>
       <td className="pa-hp-rec">
         <b>{q.wins}</b> · <i>{q.losses ?? 0}</i> · {q.draws ?? 0}
@@ -991,11 +991,7 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
   const sections = wallSections(wallEntries(hall, me), filter);
   // Spec 0142 -- the day after the season's last month (a two-month season's second).
   const [year, month] = (hall.season.lastMonth ?? hall.season.month).split("-").map(Number);
-  const seasonEnds = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  const seasonEnds = gameDate(Date.UTC(year!, month, 1), { utc: true });
   return (
     <section className="pa-panel pa-hp-wall" aria-labelledby={headingId}>
       <div className="pa-panel-head">

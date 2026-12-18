@@ -53,7 +53,7 @@ describe("the status tray (spec 0038)", () => {
     const counted = tray({ counters: [{ name: "ENERGY", count: 3 }], designations: ["Monarch"] });
     const energy = counted.querySelector('[data-count-kind="energy"]')!;
     expect(energy.textContent).toBe("3");
-    expect(energy.getAttribute("aria-label")).toBe("RudeLeft: three energy");
+    expect(energy.getAttribute("aria-label")).toBe("RudeLeft: 3 energy");
     expect(counted.querySelector(".gs-chip")).toBeNull();
     // Spec 0077 (F-0077-E): poison is the badge by the life shield, never in the tray.
     const poisoned = tray({ counters: [{ name: "POISON", count: 3 }] });
@@ -80,7 +80,7 @@ describe("the status tray (spec 0038)", () => {
       command: ["Chandra emblem", "The Ring"],
     });
     expect(all.querySelector(".pa-visually-hidden")!.textContent).toBe(
-      "RudeLeft: three energy, the monarch. Command zone: Chandra emblem, The Ring; the Ring has tempted them twice",
+      "RudeLeft: 3 energy, the monarch. Command zone: Chandra emblem, The Ring; the Ring has tempted them twice",
     );
   });
 
@@ -93,7 +93,7 @@ describe("the status tray (spec 0038)", () => {
     expect(c.querySelector(".pa-visually-hidden")!.textContent).toContain("monarch");
   });
 
-  it("measures: the owner's screenshot's three chips fit, or the last goes behind +N", () => {
+  it("measures: the owner's screenshot's 3 chips fit, or the last goes behind +N", () => {
     // 2 energy, 1 poison, monarch: cut off at the tray's edge (2026-10-29).
     const c = render(
       <StatusTray
@@ -137,7 +137,7 @@ describe("the status tray (spec 0038)", () => {
       "red",
     ]);
     expect(list.textContent).not.toMatch(/\d [WUBR] mana/);
-    expect(list.textContent).toContain("four energy, two experience counters");
+    expect(list.textContent).toContain("4 energy, 2 experience counters");
     fireEvent.click(more);
   });
 });
@@ -221,7 +221,7 @@ describe("the status tray's list (W-21)", () => {
     expect(ring[0]!.getAttribute("aria-label")).toBe("The Ring has tempted RudeLeft twice");
   });
 
-  it("says names and what they do: held rules, the Ring's four with two lit, the room and where next, the emblem's words", () => {
+  it("says names and what they do: held rules, the Ring's 4 with 2 lit, the room and where next, the emblem's words", () => {
     const c = render(<StatusTray player={busy()} side="viewer" />).container;
     fireEvent.click(c.querySelector(".gs-map")!);
     const list = c.querySelector(".gs-status-list")!;

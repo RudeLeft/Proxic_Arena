@@ -242,7 +242,7 @@ export function closesSoon(clearsAt: string | null, now: number): string | null 
 
 export type PresenceKind = "online" | "away" | "offline";
 
-/** "just now", "five minutes ago", "two hours ago", "yesterday", "three days ago". */
+/** "just now", "5 minutes ago", "2 hours ago", "yesterday", "3 days ago". */
 export function agoText(at: string, now: number): string {
   const minutes = Math.floor((now - Date.parse(at)) / 60_000);
   if (Number.isNaN(minutes) || minutes < 1) return "just now";

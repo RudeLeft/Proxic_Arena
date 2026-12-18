@@ -74,8 +74,8 @@ class Sideboard0215Test {
         val violation = OpenFormat.validate(five).single()
         assertEquals("TOO_MANY_COPIES", violation.code)
         assertEquals(
-            "Open Format allows at most four copies of \"Shock\" in the deck and sideboard together. " +
-                "This deck has three in the deck and two in the sideboard.",
+            "Open Format allows at most 4 copies of \"Shock\" in the deck and sideboard together. " +
+                "This deck has 3 in the deck and 2 in the sideboard.",
             violation.detail,
         )
         assertEquals(2, violation.line, "the deck's own line")
@@ -84,7 +84,7 @@ class Sideboard0215Test {
         // The deck's own words are unchanged.
         val deckOnly = parse("55 Mountain\n5 Shock\n")
         assertEquals(
-            "Open Format allows at most four copies of \"Shock\". This deck has five.",
+            "Open Format allows at most 4 copies of \"Shock\". This deck has 5.",
             OpenFormat.validate(deckOnly).single().detail,
         )
     }

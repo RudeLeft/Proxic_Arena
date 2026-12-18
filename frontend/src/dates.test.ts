@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { dayText as purgeDay } from "./admin";
+import { gameDate, gameDateTime, gameDay, gameTime } from "./dates";
+import { clockTime, shortDate as linkedDate } from "./devices";
+import { dayText as recordDay, shortDate as defendDay } from "./hall";
+
+// Spec 0232 (Phase 12 Decision 101 S3c, S3d) -- one date and time style, the
+// same on every computer: "Dec 17", "Sun, Dec 20", "4:07 PM".
+describe("the game's one date style (spec 0232)", () => {
+  const now = new Date(2026, 11, 18, 9, 0);
+
+  it("writes month first, short, the year only when it is not this year", () => {
+    expect(gameDate(new Date(2026, 11, 17, 16, 7), { now })).toBe("Dec 17");
+    expect(gameDate(new Date(2026, 0, 3), { now })).toBe("Jan 3");
+    expect(gameDate(new Date(2025, 10, 28), { now })).toBe("Nov 28, 2025");
+  });
+
+  it("keeps the weekday for a deadline, the same way", () => {
+    expect(gameDay(new Date(2026, 11, 20, 18, 0), { now })).toBe("Sun, Dec 20");
+  });
+
+  it("writes the 12-hour clock with no leading zero", () => {
+    expect(gameTime(new Date(2026, 11, 17, 16, 7))).toBe("4:07 PM");
+    expect(gameTime(new Date(2026, 11, 17, 7, 14))).toBe("7:14 AM");
+    expect(gameTime(new Date(2026, 11, 17, 0, 5))).toBe("12:05 AM");
+    expect(gameTime(new Date(2026, 11, 17, 12, 0))).toBe("12:00 PM");
+    expect(gameDateTime(new Date(2026, 11, 17, 19, 47), { now })).toBe("Dec 17, 7:47 PM");
+  });
+
+  it("reads a date-only value in UTC so its day never moves", () => {
+    expect(gameDate(Date.UTC(2027, 0, 1), { utc: true, now })).toBe("Jan 1, 2027");
+    expect(purgeDay("2026-12-17")).toBe("Dec 17");
+  });
+
+  it("gives nothing for a date it cannot read", () => {
+    expect(gameDate("not a date")).toBe("");
+    expect(gameTime("not a date")).toBe("");
+  });
+
+  it("is what every page uses: Hall, Belt, linked computers and the link code", () => {
+    const at = new Date(2026, 11, 17, 20, 21);
+    expect(recordDay(at.toISOString())).toBe(gameDate(at));
+    expect(defendDay(at.toISOString())).toBe(gameDay(at));
+    expect(linkedDate(at.toISOString(), now)).toBe(gameDate(at, { now }));
+    expect(clockTime(at.toISOString())).toBe("8:21 PM");
+  });
+
+  it("never asks the viewer's computer for its language", async () => {
+    const files = import.meta.glob(
+      [
+        "./*.{ts,tsx}",
+        "./battlefield/**/*.{ts,tsx}",
+        "!./**/*.test.{ts,tsx}",
+        "!./dates.ts",
+        "!./test-setup.ts",
+      ],
+      { query: "?raw", import: "default" },
+    );
+    const offenders: string[] = [];
+    for (const [file, load] of Object.entries(files)) {
+      const text = await load();
+      if (/toLocale(?:Date|Time)String\(|\.toLocaleString\(\s*(?:\[\]|undefined)/.test(text))
+        offenders.push(file);
+    }
+    // AdminReports keeps its log viewer's raw clock (a log, not the game's words).
+    expect(offenders).toEqual(["./AdminReports.tsx"]);
+  });
+});

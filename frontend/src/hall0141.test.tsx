@@ -119,42 +119,37 @@ const CANVAS: readonly (readonly [string, string, string, string])[] = [
   ["belt", "Belt Holder", "Holds the Champion's Belt right now.", "legendary"],
   ["season-champion", "Season Champion", "Finished a season in first place.", "legendary"],
   ["flawless", "Flawless", "Won without losing a single life.", "legendary"],
-  ["nemesis", "Nemesis", "Beat the same player five times in a row.", "legendary"],
-  ["iron-wall", "Iron Wall", "Defended the Belt three times in one reign.", "legendary"],
+  ["nemesis", "Nemesis", "Beat the same player 5 times in a row.", "legendary"],
+  ["iron-wall", "Iron Wall", "Defended the Belt 3 times in one reign.", "legendary"],
   [
     "against-the-odds",
     "Against the Odds",
-    "Mulliganed down to five cards and still won.",
+    "Mulliganed down to 5 cards and still won.",
     "legendary",
   ],
   [
     "back-from-the-brink",
     "Back from the Brink",
-    "Won after falling to three life or less.",
+    "Won after falling to 3 life or less.",
     "legendary",
   ],
   [
     "perfect-season",
     "Perfect Season",
-    "Went a whole season unbeaten, five games or more.",
+    "Went a whole season unbeaten, 5 games or more.",
     "legendary",
   ],
-  [
-    "grand-slam",
-    "Grand Slam",
-    "Won with a one-color deck in each of the five colors.",
-    "legendary",
-  ],
-  ["dynasty", "Dynasty", "Won two seasons.", "legendary"],
+  ["grand-slam", "Grand Slam", "Won with a one-color deck in each of the 5 colors.", "legendary"],
+  ["dynasty", "Dynasty", "Won 2 seasons.", "legendary"],
   ["clean-sweep", "Clean Sweep", "Beat every other ranked player in one season.", "legendary"],
   ["infinite", "Infinite", "Dealt 100 damage or gained 100 life in one game.", "legendary"],
-  ["speed-demon", "Speed Demon", "Won by turn five this season.", "epic"],
+  ["speed-demon", "Speed Demon", "Won by turn 5 this season.", "epic"],
   ["giant-slayer", "Giant Slayer", "Beat the season's leader, this season.", "epic"],
-  ["loyal", "Loyal", "Won ten games with the same deck.", "epic"],
+  ["loyal", "Loyal", "Won 10 games with the same deck.", "epic"],
   ["library-burner", "Library Burner", "Won by emptying the opponent's library.", "epic"],
   ["haymaker", "Haymaker", "Dealt 15 or more damage in one turn.", "epic"],
-  ["spellslinger", "Spellslinger", "Cast five or more spells in one turn.", "epic"],
-  ["deck-master", "Deck Master", "Won with five different decks.", "epic"],
+  ["spellslinger", "Spellslinger", "Cast 5 or more spells in one turn.", "epic"],
+  ["deck-master", "Deck Master", "Won with 5 different decks.", "epic"],
   [
     "alternate-ending",
     "Alternate Ending",
@@ -163,32 +158,32 @@ const CANVAS: readonly (readonly [string, string, string, string])[] = [
   ],
   ["by-a-thread", "By a Thread", "Won with exactly one life left.", "epic"],
   ["pacifist", "Pacifist", "Won without attacking once.", "epic"],
-  ["board-wipe", "Board Wipe", "Five or more creatures died at the same time.", "epic"],
-  ["mana-screwed", "Mana Screwed", "Won with two lands or fewer on the battlefield.", "epic"],
-  ["on-fire", "On Fire", "Three wins in a row, and counting.", "rare"],
-  ["podium", "Podium", "Finished a season in the top three.", "rare"],
+  ["board-wipe", "Board Wipe", "5 or more creatures died at the same time.", "epic"],
+  ["mana-screwed", "Mana Screwed", "Won with 2 lands or fewer on the battlefield.", "epic"],
+  ["on-fire", "On Fire", "3 wins in a row, and counting.", "rare"],
+  ["podium", "Podium", "Finished a season in the top 3.", "rare"],
   ["upset", "Upset", "Beat a player rated 100 or more above you.", "rare"],
   ["fountain-of-youth", "Fountain of Youth", "Reached 40 life in a game.", "rare"],
   ["overkill", "Overkill", "Won with your opponent at −10 life or below.", "rare"],
   ["usurper", "Usurper", "Took the Belt from its holder.", "rare"],
   ["peacemaker", "Peacemaker", "Drew a game. It's rarer than you think.", "rare"],
   ["venomous", "Venomous", "Won with poison counters.", "rare"],
-  ["domain", "Domain", "Had all five basic land types on the battlefield at once.", "rare"],
-  ["hat-trick", "Hat-trick", "Won three games in one day.", "rare"],
+  ["domain", "Domain", "Had all 5 basic land types on the battlefield at once.", "rare"],
+  ["hat-trick", "Hat-trick", "Won 3 games in one day.", "rare"],
   ["old-rivals", "Old Rivals", "Played 25 games against the same player.", "rare"],
   ["blackjack", "Blackjack", "Dealt exactly 21 damage in a game.", "rare"],
   ["first-blood", "First Blood", "Won a first game.", "common"],
-  ["games", "Regular", "Played ten games, then 25 for Veteran and 100 for Centurion.", "common"],
+  ["games", "Regular", "Played 10 games, then 25 for Veteran and 100 for Centurion.", "common"],
   ["night-owl", "Night Owl", "Finished a game after midnight.", "common"],
-  ["iron-man", "Iron Man", "Played five games in one day.", "common"],
+  ["iron-man", "Iron Man", "Played 5 games in one day.", "common"],
   ["wooden-spoon", "Wooden Spoon", "Finished a season dead last. Wear it proudly.", "common"],
-  ["never-conceded", "Never Conceded", "Played ten games and never conceded one.", "common"],
+  ["never-conceded", "Never Conceded", "Played 10 games and never conceded one.", "common"],
   ["marathon", "Marathon", "Won a game that reached turn 20.", "common"],
-  ["swarm", "Swarm", "Made ten or more tokens in one game.", "common"],
+  ["swarm", "Swarm", "Made 10 or more tokens in one game.", "common"],
   ["mono-mage", "Mono Mage", "Won with a one-color deck.", "common"],
   ["life-to-spare", "Life to Spare", "Won with 30 life or more.", "common"],
   ["generous", "Generous", "Shared a deck with another player.", "common"],
-  ["mana-flooded", "Mana Flooded", "Won with twelve or more lands on the battlefield.", "common"],
+  ["mana-flooded", "Mana Flooded", "Won with 12 or more lands on the battlefield.", "common"],
 ];
 
 const sectionCards = (tier: string) =>
@@ -196,7 +191,7 @@ const sectionCards = (tier: string) =>
     (li) => li.dataset["badge"],
   );
 
-describe("spec 0141 · F-0141-C the wall in four tier sections", () => {
+describe("spec 0141 · F-0141-C the wall in 4 tier sections", () => {
   it("the catalogue is the canvas's 48, 12 per tier", () => {
     expect(BADGES.map((b) => [b.key, b.name, b.how, b.tier])).toEqual(CANVAS.map((c) => [...c]));
     for (const tier of ["legendary", "epic", "rare", "common"]) {
@@ -290,7 +285,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
             form: "WWWLW",
             // As the server sends them now: the key, and a label only where it is not the name.
             badges: thirteen.map((key) =>
-              key === "on-fire" ? { key, label: "On Fire: four wins in a row" } : { key },
+              key === "on-fire" ? { key, label: "On Fire: 4 wins in a row" } : { key },
             ),
             deck: null,
           },
@@ -312,7 +307,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
     expect(fire.tabIndex).toBe(0);
     expect(fire.getAttribute("aria-label")).toBe("On Fire, Rare");
     expect(fire.querySelector(".pa-hp-chip-tip")!.textContent).toBe(
-      "On Fire, Rare: Four wins in a row (a loss or a draw ends the run).",
+      "On Fire, Rare: 4 wins in a row (a loss or a draw ends the run).",
     );
     expect(chips.find((c) => c.dataset["badge"] === "games")!.getAttribute("aria-label")).toBe(
       "Regular, Common",
@@ -421,7 +416,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
     expect(cards[0]!.querySelector(".pa-hp-rv-score")!.textContent).toBe("11 to 2");
     expect(cards[0]!.querySelector(".pa-hp-rv-games")!.textContent).toBe("13 games");
     expect(cards[0]!.querySelector(".pa-hp-rv-last")!.textContent).toBe(
-      "Last: Pat won on turn nine · Dec 3",
+      "Last: Pat won on turn 9 · Dec 3",
     );
     expect(cards[1]!.querySelector(".pa-hp-rv-last")!.textContent).toBe(
       "Last: a draw on turn 15 · Nov 29",
@@ -435,7 +430,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
     expect(cards.map((c) => c.querySelector(".pa-hp-lt-mark")!.textContent)).toEqual(["W", "D"]);
     expect(cards[0]!.querySelector("b")!.textContent).toBe("Pat beat Ash");
     expect(cards[0]!.querySelector("small")!.textContent).toBe(
-      "turn nine · takes the Belt · 12 minutes ago",
+      "turn 9 · takes the Belt · 12 minutes ago",
     );
     expect(cards[0]!.querySelector(".pa-hp-lt-change")!.textContent).toBe("+16");
     expect(cards[0]!.querySelectorAll("img.pa-avatar")).toHaveLength(1);
@@ -443,7 +438,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
     expect(cards[1]!.querySelector(".pa-hp-lt-change")!.textContent).toBe("±0");
   });
 
-  it("Past Seasons: the month, its games, and the three trophy holders with their trophies", async () => {
+  it("Past Seasons: the month, its games, and the 3 trophy holders with their trophies", async () => {
     await open(served());
     fireEvent.click(screen.getByRole("tab", { name: "Past Seasons" }));
     const card = document.querySelector<HTMLElement>(".pa-hp-ps")!;

@@ -228,7 +228,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
 
     // 2. The 0176 title fix: Electrolyze at "2 of 2" says it is ready, Done lit.
     targets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
-    await expect(gPanel.locator(".gs-win-title").first()).toHaveText("Two targets chosen", QUICK);
+    await expect(gPanel.locator(".gs-win-title").first()).toHaveText("2 targets chosen", QUICK);
     await expect(gPanel.locator(".gs-targets-done")).toBeEnabled();
     await shot(guest, "2-guest-two-targets-chosen.png");
     await guest.keyboard.press("Enter");

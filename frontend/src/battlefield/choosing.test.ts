@@ -122,7 +122,7 @@ describe("F-0175-C · one pick is its click; several wait for a gold Done with t
       ],
     });
     expect(doneOf(d)).toEqual({ actionId: "picks:done", n: 2, noun: "target" });
-    expect(doneWords(doneOf(d)!)).toBe("Done with two targets");
+    expect(doneWords(doneOf(d)!)).toBe("Done with 2 targets");
     const q = questionOf(d, new Set());
     expect(q.listed).toEqual([]);
     expect(q.cancel).toBe("target:cancel");
@@ -135,7 +135,7 @@ describe("F-0175-C · one pick is its click; several wait for a gold Done with t
       options: [{ actionId: "cost:done", label: "Done", objectId: null }],
     });
     expect(doneOf(at)).toEqual({ actionId: "cost:done", n: 2, noun: "card" });
-    expect(doneWords(doneOf(at)!)).toBe("Done with two cards");
+    expect(doneWords(doneOf(at)!)).toBe("Done with 2 cards");
     const before = decision({ kind: "CostSacrifice", picking: picking(["card:3"], { most: 2 }) });
     expect(doneOf(before)).toBeNull();
   });

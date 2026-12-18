@@ -32,7 +32,7 @@ class TidyTest {
         assertEquals("Up to one more card can be selected.",
                 PlainWords.tidy("Up to 1 more card(s) can be selected."));
         assertEquals("one more card", PlainWords.tidy("1 more card(s)"));
-        assertEquals("Select two cards of same color to reveal.",
+        assertEquals("Select 2 cards of same color to reveal.",
                 PlainWords.tidy("Select 2 card(s) of same color to reveal."));
         assertEquals("Do you want to draw a card?", PlainWords.tidy("Do you want to draw a card(s)?"));
         assertEquals("Choose 12 cards", PlainWords.tidy("Choose 12 card(s)"));
@@ -40,7 +40,7 @@ class TidyTest {
         assertEquals("Alice picked cards from Bob's library:",
                 PlainWords.tidy("Alice picked card(s) from Bob's library:"));
         assertEquals("Choose cards to put into hand", PlainWords.tidy("Choose card(s) to put into hand"));
-        assertEquals("two cards left", PlainWords.tidy("2 card(s) left"));
+        assertEquals("2 cards left", PlainWords.tidy("2 card(s) left"));
     }
 
     @Test
@@ -85,18 +85,20 @@ class TidyTest {
     }
 
     @Test
-    void numbersOneToTenAreWordsInSentences() {
-        assertEquals("zero", PlainWords.number(0));
+    void numbersAreDigitsInSentences() {
+        assertEquals("0", PlainWords.number(0));
         assertEquals("one", PlainWords.number(1));
-        assertEquals("ten", PlainWords.number(10));
+        assertEquals("10", PlainWords.number(10));
         assertEquals("11", PlainWords.number(11));
         assertEquals("-3", PlainWords.number(-3));
-        assertEquals("Seven", PlainWords.capitalNumber(7));
-        assertEquals("two cards", PlainWords.count(2, "card"));
+        assertEquals("7", PlainWords.capitalNumber(7));
+        assertEquals("One", PlainWords.capitalNumber(1));
+        assertEquals("2 cards", PlainWords.count(2, "card"));
+        assertEquals("no cards", PlainWords.count(0, "card"));
         assertEquals("one card", PlainWords.count(1, "card"));
         assertEquals("12 Goblin tokens", PlainWords.count(12, "Goblin token"));
         assertEquals("a card", PlainWords.some(1, "card"));
-        assertEquals("three charge counters", PlainWords.count(3, "charge counter"));
+        assertEquals("3 charge counters", PlainWords.count(3, "charge counter"));
     }
 
     @Test

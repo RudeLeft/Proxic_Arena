@@ -86,7 +86,7 @@ function hall(over: Partial<Hall> = {}): Hall {
     board: [
       row(pat.userId, 1, [
         { key: "belt", label: "Belt Holder" },
-        { key: "on-fire", label: "On Fire: three wins in a row" },
+        { key: "on-fire", label: "On Fire: 3 wins in a row" },
         { key: "giant-slayer", label: "Giant Slayer" },
       ]),
       row(rude.userId, 2),
@@ -164,7 +164,7 @@ describe("spec 0134 · the title row", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
     // Spec 0140 (1): the title stands alone; the countdown moved under the podium.
     expect(document.querySelector(".pa-page-sub")).toBeNull();
-    expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,076three badges");
+    expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,0763 badges");
     // F-0134-D (unit): one read of the Hall.
     expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
   });
@@ -173,11 +173,11 @@ describe("spec 0134 · the title row", () => {
     const h = hall();
     expect(standingText(h, dana.userId)).toEqual({
       main: "Playing your way in",
-      sub: "three of five games",
+      sub: "3 of 5 games",
     });
     expect(standingText(h, "u-nobody")).toEqual({
       main: "Not ranked yet",
-      sub: "five games to be ranked",
+      sub: "5 games to be ranked",
     });
     expect(standingText(h, rude.userId)?.sub).toBe("no badges");
   });
@@ -189,14 +189,14 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     const belt = screen.getByRole("region", { name: "The Champion's Belt" });
     expect(belt.querySelector(".pa-hp-holder-name")!.textContent).toBe("Pat");
     expect(belt.querySelector(".pa-hp-held")!.textContent).toBe(
-      "Held for nine days · defended four times",
+      "Held for 9 days · defended 4 times",
     );
     expect(screen.getByTestId("belt-defend").textContent).toMatch(
-      /^Defend by \w{3}, Dec 21 · six days left$/,
+      /^Defend by \w{3}, Dec 21 · 6 days left$/,
     );
     expect(screen.getByTestId("belt-defend").querySelector("b")!.textContent).toMatch(/Dec 21$/);
     expect(belt.textContent).toContain(
-      "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
+      "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
     );
   });
 
@@ -242,7 +242,7 @@ describe("spec 0134 · the leaderboard", () => {
       "Belt Holder, Legendary: Holds the Champion's Belt right now.",
       // Spec 0141's tiers: Giant Slayer up to Epic, On Fire down to Rare.
       "Giant Slayer, Epic: Beat the player leading the season, this season.",
-      "On Fire, Rare: Three wins in a row (a loss or a draw ends the run).",
+      "On Fire, Rare: 3 wins in a row (a loss or a draw ends the run).",
     ]);
     expect(first.querySelector(".pa-hp-chip")!.getAttribute("aria-label")).toBe(
       "Belt Holder, Legendary",
@@ -253,30 +253,30 @@ describe("spec 0134 · the leaderboard", () => {
   it("F-0134-B: with nobody ranked, a qualifying player is a full row", async () => {
     await open(hall({ board: [] }));
     expect(
-      screen.getByText("Nobody is ranked yet: five finished games put a player on the board."),
+      screen.getByText("Nobody is ranked yet: 5 finished games put a player on the board."),
     ).toBeTruthy();
     const q = document.querySelector("tr.pa-hp-q")!;
     const cells = [...q.querySelectorAll("td")].map((td) => td.textContent);
     expect(cells).toEqual([
       "",
       "Dana",
-      "three of five",
+      "3 of 5",
       "2 · 0 · 1",
       "WDW",
-      "Last: beat Cole on turn nine · yesterday",
+      "Last: beat Cole on turn 9 · yesterday",
     ]);
     expect(q.querySelector<HTMLElement>(".pa-hp-bar i")!.style.width).toBe("60%");
-    expect(q.querySelector('[aria-label="Last five: won, drawn, won"]')).toBeTruthy();
+    expect(q.querySelector('[aria-label="Last 5: won, drawn, won"]')).toBeTruthy();
   });
 
   it("the last line says a loss, a draw and a player who has gone", () => {
     const name = (id: string) => (id === pat.userId ? "Pat" : "?");
-    const ago = () => "three days ago";
+    const ago = () => "3 days ago";
     expect(
       lastGameText({ result: "loss", opponent: pat.userId, turn: 14, at: at(3) }, name, ago),
-    ).toBe("Last: lost to Pat on turn 14 · three days ago");
+    ).toBe("Last: lost to Pat on turn 14 · 3 days ago");
     expect(lastGameText({ result: "draw", opponent: null, turn: null, at: at(3) }, name, ago)).toBe(
-      "Last: drew with a former player · three days ago",
+      "Last: drew with a former player · 3 days ago",
     );
   });
 
@@ -286,7 +286,7 @@ describe("spec 0134 · the leaderboard", () => {
     expect(button.className).toMatch(/\bpa-btn-quiet\b/);
     fireEvent.click(button);
     expect(screen.getByRole("tooltip").textContent).toContain(
-      "You need five games in a season to be ranked.",
+      "You need 5 games in a season to be ranked.",
     );
     // This season / All time: the family's small buttons, the chosen one "second".
     expect(screen.getByRole("button", { name: "This season" }).className).toMatch(
@@ -362,7 +362,7 @@ describe("spec 0134 · records as cards", () => {
   });
 });
 
-describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-0142-E unit half)", () => {
+describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E unit half)", () => {
   const twoMonths = () =>
     hall({
       season: {
@@ -376,7 +376,7 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
       past: [{ number: 1, month: "2026-11", endsAt: "2026-12-01T00:00:00Z", places: [], games: 4 }],
     });
 
-  it("names the two-month season, counts down to its end, and says three days for the Belt", async () => {
+  it("names the 2-month season, counts down to its end, and says 3 days for the Belt", async () => {
     await open(twoMonths());
     // Spec 0149 (6): "Season 3 Standings", not the months' names.
     expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
@@ -387,17 +387,17 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
     );
     const belt = screen.getByRole("region", { name: "The Champion's Belt" });
     expect(belt.textContent).toContain(
-      "Finish a game every three days, or the Belt passes to the top-rated active player.",
+      "Finish a game every 3 days, or the Belt passes to the top-rated active player.",
     );
     expect(belt.textContent).not.toMatch(/seven/);
-    expect(screen.getByTestId("belt-defend").textContent).toMatch(/· two days left$/);
+    expect(screen.getByTestId("belt-defend").textContent).toMatch(/· 2 days left$/);
     // A season badge not yet earned: the day after the season's second month.
-    expect(screen.getAllByText("This season ends Feb 1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("This season ends Feb 1, 2027").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "How rating works" }));
-    expect(screen.getByRole("tooltip").textContent).toContain("A season is two months");
+    expect(screen.getByRole("tooltip").textContent).toContain("A season is 2 months");
   });
 
-  it("Past Seasons: a one-month season keeps its month, a two-month one shows both", async () => {
+  it("Past Seasons: a one-month season keeps its month, a 2-month one shows both", async () => {
     const served = twoMonths();
     served.past = [
       ...served.past,
@@ -416,7 +416,7 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
     expect(months).toEqual(["December and January", "November"]);
   });
 
-  it("Most wins in a season names both months of a two-month season", () => {
+  it("Most wins in a season names both months of a 2-month season", () => {
     const most = record("season-wins", {
       label: "Most wins in a season",
       detail: "2026-12/2027-01",

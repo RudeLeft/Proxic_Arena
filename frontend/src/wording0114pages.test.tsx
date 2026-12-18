@@ -123,7 +123,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     expect(screen.queryByRole("button", { name: "Sign out all" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
     expect(
-      await screen.findByText("Signed out of three sessions. You'll be taken to sign in."),
+      await screen.findByText("Signed out of 3 sessions. You'll be taken to sign in."),
     ).toBeTruthy();
   });
 
@@ -281,20 +281,20 @@ describe("the lobby (W2-033..W2-040)", () => {
     await settle();
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toContain(
-      "This room closes in five minutes because nothing has happened.",
+      "This room closes in 5 minutes because nothing has happened.",
     );
     expect(screen.getByText("Invited, waiting for an answer")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Go to the Deck Depot to add a deck" })).toBeTruthy();
     const taken = document.querySelector(".pa-room-taken")!;
-    expect(taken.textContent).toBe("One of two seats taken");
+    expect(taken.textContent).toBe("One of 2 seats taken");
     expect(taken.getAttribute("data-taken")).toBe("1/2");
     // Spec 0133 (2): titled groups, always open, nothing to fold.
     // Spec 0140 (1): no "Three in this Arena" beside the title; the groups count.
-    expect(screen.queryByText("Three in this Arena")).toBeNull();
+    expect(screen.queryByText("3 in this Arena")).toBeNull();
     expect(screen.getByRole("heading", { name: "Online 2" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Offline 1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Offline/ })).toBeNull();
-    expect(screen.getByText("Last seen two hours ago")).toBeTruthy();
+    expect(screen.getByText("Last seen 2 hours ago")).toBeTruthy();
   });
 
   it("W2-038: nobody else online", async () => {
@@ -382,7 +382,7 @@ describe("the chat (W2-041..W2-043, W2-157)", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Three new")).toBeTruthy();
+    expect(screen.getByText("3 new")).toBeTruthy();
     expect(screen.getByRole("button", { name: "👍 from Pat and Sam" })).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "React to this line" })[0]!);
     expect(screen.getAllByRole("button", { name: /^React with / }).length).toBeGreaterThan(0);
@@ -447,14 +447,14 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     expect(await screen.findAllByText("60 cards")).toHaveLength(2);
     expect(screen.queryByText(/shared with (one|two) player/)).toBeNull();
     // Spec 0140 (1): no count beside the Library title; the groups keep theirs.
-    expect(screen.queryByLabelText("Two decks")).toBeNull();
+    expect(screen.queryByLabelText("2 decks")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Open Burn" }));
     expect(await screen.findByRole("group", { name: "Creatures, one card" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Lands, 24 cards" })).toBeTruthy();
-    expect(screen.getByLabelText("Four copies")).toBeTruthy();
+    expect(screen.getByLabelText("4 copies")).toBeTruthy();
     expect(screen.getByLabelText("One copy")).toBeTruthy();
-    expect(screen.getByLabelText("Tokens, three pictures")).toBeTruthy();
+    expect(screen.getByLabelText("Tokens, 3 pictures")).toBeTruthy();
     // Spec 0137 (canvas 3, approved): the stats bar's label is "Different".
     expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
@@ -535,31 +535,31 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     ).toEqual(["Second place", "First place", "Third place", "Last place"]);
     expect(place("Second place").textContent).toContain("Second");
     expect(place("Last place").textContent).toContain("Nobody yet");
-    expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended three times$/);
+    expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended 3 times$/);
     expect(
       screen.getByText(
-        "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
+        "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
       ),
     ).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Rank" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Badges" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Won · Lost · Drawn" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Favorite deck" })).toBeTruthy();
-    expect(screen.getByLabelText("Up two places")).toBeTruthy();
+    expect(screen.getByLabelText("Up 2 places")).toBeTruthy();
     expect(screen.getByLabelText("Down one place")).toBeTruthy();
-    expect(screen.getAllByLabelText("Last five: won, lost, drawn, won, won").length).toBe(2);
+    expect(screen.getAllByLabelText("Last 5: won, lost, drawn, won, won").length).toBe(2);
     expect(
-      screen.getByRole("heading", { name: "Playing Their Way In five games to be ranked" }),
+      screen.getByRole("heading", { name: "Playing Their Way In 5 games to be ranked" }),
     ).toBeTruthy();
-    expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/two of five$/);
+    expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/2 of 5$/);
     fireEvent.click(screen.getByRole("tab", { name: "Rivalries" }));
-    const score = screen.getByLabelText("three wins to one");
+    const score = screen.getByLabelText("3 wins to one");
     expect(score.textContent).toBe("3 to 1");
     expect(document.body.textContent).not.toMatch(/–|1st|2nd|3rd|Favourite/);
 
     fireEvent.click(screen.getByRole("button", { name: /How ratings work|rating/i }));
     expect(screen.getByRole("tooltip").textContent).toContain(
-      "You need five games in a season to be ranked.",
+      "You need 5 games in a season to be ranked.",
     );
   });
 
@@ -574,7 +574,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended once$/);
     // Spec 0134: the qualifying player still has a full row under the line.
     expect(
-      screen.getByText("Nobody is ranked yet: five finished games put a player on the board."),
+      screen.getByText("Nobody is ranked yet: 5 finished games put a player on the board."),
     ).toBeTruthy();
     expect(document.querySelectorAll(".pa-hp-q").length).toBe(1);
   });

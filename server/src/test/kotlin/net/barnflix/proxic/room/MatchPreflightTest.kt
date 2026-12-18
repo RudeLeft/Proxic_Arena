@@ -261,7 +261,7 @@ class MatchPreflightTest {
         assertEquals(DeckVerdict.INVALID_FOR_PRESET, check.verdict, check.detail)
         assertEquals(
             "Open Format requires at least 60 cards. This deck has 52. " +
-                "Open Format allows at most four copies of \"Lightning Bolt\". This deck has five.",
+                "Open Format allows at most 4 copies of \"Lightning Bolt\". This deck has 5.",
             check.detail,
         )
     }

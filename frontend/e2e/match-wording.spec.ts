@@ -60,8 +60,8 @@ const CLIPS = process.env.PROXIC_CLIPS;
 /** The new words (docs/features/wording/0113-wording-table.md). */
 const WORDS = {
   act: "Nothing can attack. On to Main 2.",
-  dig: `${testUser} looked at the top two cards of their library, putting an Island into their graveyard and the other card into their hand.`,
-  cost: "Put two +1/+1 counters on Weaponcraft Enthusiast?",
+  dig: `${testUser} looked at the top 2 cards of their library, putting an Island into their graveyard and the other card into their hand.`,
+  cost: "Put 2 +1/+1 counters on Weaponcraft Enthusiast?",
 };
 
 type Seen = {

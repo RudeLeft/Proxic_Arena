@@ -3,38 +3,30 @@
  * number-word helper and the one mana-words helper every window, label
  * and screen-reader line uses (docs/architecture/PLAYER_WORDS.md).
  *
- * The owner's rules: counts of one to ten in a sentence are words ("two
- * cards"), bigger counts are digits ("12 cards"); printed game terms and
- * game values keep their digits ("Scry 2", "Main 1", "deals 3 damage",
- * "20 life") and never come through here. Words only: nothing here
- * decides anything about the game.
+ * The owner's rules (spec 0232, Phase 12 Decision 102 S1 A): every number
+ * in our own words is a digit ("Draw 2 cards?", "Bob drew 7 cards", "3
+ * triggers at once"); "a"/"an" stays for one thing, "once" and "twice"
+ * stay ("3 times" from three), "first" to "tenth" stay words, zero reads
+ * "no cards". A card's own printed text never comes through here and stays
+ * as printed ("Draw two cards"). Words only: nothing here decides anything
+ * about the game.
  */
 
-const NUMBER_WORDS = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-] as const;
-
-/** A count in a sentence: "zero" to "ten" as words, else digits ("11", "-3"). */
+/**
+ * A count in our own words (spec 0232): "one" for one thing, where "a" or
+ * "an" can't stand ("Choose up to one more target"; the digit 1 is only the
+ * board's own figures), every other count in digits ("0", "2", "7", "12").
+ */
 export function numberWord(n: number): string {
-  return Number.isInteger(n) && n >= 0 && n <= 10 ? NUMBER_WORDS[n]! : String(n);
+  return n === 1 ? "one" : String(n);
 }
 
-/** First letter up: "Two cards", to begin a sentence or a title. */
+/** First letter up: "Draw 2 cards", to begin a sentence or a title. */
 export function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** {@link numberWord} with its first letter up ("Seven"). */
+/** {@link numberWord} at a sentence's start: "One", "7". */
 export function capitalNumber(n: number): string {
   return capital(numberWord(n));
 }
@@ -78,7 +70,7 @@ export function ordinalNumber(n: number): string {
   return `${n}${suffix}`;
 }
 
-/** "once", "twice", then "three times" ... "12 times". */
+/** "once", "twice", then "3 times" ... "12 times". */
 export function timesWord(n: number): string {
   if (n === 1) return "once";
   if (n === 2) return "twice";
@@ -112,7 +104,7 @@ export function plural(noun: string): string {
   return `${noun}s`;
 }
 
-/** "two cards", "one card", "12 cards", "no cards" (zero reads "no"). */
+/** "2 cards", "one card", "12 cards", "no cards" (zero reads "no"). */
 export function countWords(n: number, noun: string, many: string = plural(noun)): string {
   if (n === 0) return `no ${many}`;
   return `${numberWord(n)} ${n === 1 ? noun : many}`;
@@ -140,7 +132,7 @@ export function withArticle(word: string): string {
   return `${article(word)} ${word}`;
 }
 
-/** "a card", "an Island", "two cards": one is "a" / "an", else {@link countWords}. */
+/** "a card", "an Island", "2 cards": one is "a" / "an", else {@link countWords}. */
 export function someWords(n: number, noun: string, many: string = plural(noun)): string {
   return n === 1 ? withArticle(noun) : countWords(n, noun, many);
 }
@@ -170,8 +162,8 @@ const COLOR_WORDS: Record<string, string> = {
 };
 
 /**
- * One mana symbol's words, without its braces: "R" "red", "2" "two generic",
- * "W/U" "white or blue", "G/P" "green Phyrexian", "2/W" "two generic or
+ * One mana symbol's words, without its braces: "R" "red", "2" "2 generic",
+ * "W/U" "white or blue", "G/P" "green Phyrexian", "2/W" "2 generic or
  * white", "X" "X", "T" "tap", "Q" "untap", "E" "energy". Unknown ones are
  * said as they are.
  */
@@ -203,8 +195,8 @@ export function manaSymbols(cost: string): string[] {
 
 /**
  * A run of mana symbols in words, like symbols grouped and counted:
- * "{1}{R}{R}" "one generic and two red", "{X}{G}" "X and one green",
- * "{W/U}{W/U}" "two white or blue". Generic numbers are added up. Empty
+ * "{1}{R}{R}" "one generic and 2 red", "{X}{G}" "X and one green",
+ * "{W/U}{W/U}" "2 white or blue". Generic numbers are added up. Empty
  * for no symbols.
  */
 export function manaWords(cost: string | readonly string[]): string {
@@ -247,7 +239,7 @@ export function manaWords(cost: string | readonly string[]): string {
 /**
  * Card text with its mana symbols said in words, for a screen reader:
  * "{T}: Add {R}." "Tap: add one red mana."; "{2}{G}, {T}: Draw a card."
- * "Two generic and one green, tap: Draw a card." Each run of symbols is
+ * "2 generic and one green, tap: Draw a card." Each run of symbols is
  * said once; a run straight after "Add" is mana made ("add one red
  * mana"); {T} and {Q} alone are "Tap" and "Untap".
  */

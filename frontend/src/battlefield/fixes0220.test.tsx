@@ -242,11 +242,11 @@ describe("F-0220-A · a protection or hexproof sigil holds what it names (S1 A)"
 });
 
 describe("F-0220-B · several regeneration shields: one sigil with the count (S2 A)", () => {
-  it("two shields draw a 2 on the one sigil; one shield draws no number", () => {
+  it("2 shields draw a 2 on the one sigil; one shield draws no number", () => {
     const two = columnSigils({ shields: 2 }).filter((m) => m.sigil === "regen");
     expect(two).toHaveLength(1);
     expect(two[0]!.n).toBe(2);
-    expect(two[0]!.words).toBe("Two regeneration shields");
+    expect(two[0]!.words).toBe("2 regeneration shields");
     const { container } = render(<Sigil mark={two[0]!} />);
     expect(container.querySelector(".bf-sigil-n")?.textContent).toBe("2");
     const one = columnSigils({ shields: 1 }).filter((m) => m.sigil === "regen");
@@ -268,7 +268,7 @@ describe("F-0220-C · dungeons completed: a map sigil with the count (S3 A)", ()
       ["Tomb of Annihilation", "Lost Mine of Phandelver", "Tomb of Annihilation"],
       who(),
     );
-    expect(note.title).toBe("Dungeons completed: three");
+    expect(note.title).toBe("Dungeons completed: 3");
     expect(note.lines).toEqual([
       "Alice completed Tomb of Annihilation twice and Lost Mine of Phandelver.",
     ]);

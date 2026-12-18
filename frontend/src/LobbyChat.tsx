@@ -11,6 +11,7 @@
 // 28 px pictures, name, belt and time on one line with the words under it,
 // your own lines with a thin gold edge.
 
+import { gameTime } from "./dates";
 import {
   useEffect,
   useId,
@@ -619,8 +620,7 @@ function ChatMessage({
   );
 }
 
+/** Spec 0232 -- "4:07 PM", the game's one clock (lobby and game chat). */
 function timeOf(sentAt: string): string {
-  const at = new Date(sentAt);
-  if (Number.isNaN(at.getTime())) return "";
-  return at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  return gameTime(sentAt);
 }

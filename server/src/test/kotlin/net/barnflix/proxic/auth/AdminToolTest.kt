@@ -305,7 +305,7 @@ class AdminToolTest {
         val result = tool.run(listOf("revoke-sessions", emailOf("Player")))
         assertEquals(0, result.exitCode)
         // Spec 0115 (W3-032): words, never "Revoked 3 session(s)".
-        assertEquals("Signed Player out of three devices.", result.message)
+        assertEquals("Signed Player out of 3 devices.", result.message)
         assertTrue(tokens.all { sessions.authenticate(it) == null })
     }
 

@@ -14,7 +14,7 @@ describe("mana costs", () => {
     expect(manaSymbols(null)).toEqual([]);
   });
 
-  it("counts mana value as the rules do: X nothing, {2/W} two", () => {
+  it("counts mana value as the rules do: X nothing, {2/W} 2", () => {
     expect(manaValue("{1}{R}")).toBe(2);
     expect(manaValue("{X}{R}")).toBe(1);
     expect(manaValue("{2/W}{W/U}")).toBe(3);

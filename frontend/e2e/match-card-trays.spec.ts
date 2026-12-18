@@ -135,7 +135,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             await click(tray.getByRole("button", { name: "Take this pile" }).last());
             continue;
           }
-          if (title === "Split these into two piles") {
+          if (title === "Split these into 2 piles") {
             const one = tray.locator('.gs-win-pile[aria-label="Pile 1"] button.gs-win-tile');
             const n = await one.count();
             await click(one.first());

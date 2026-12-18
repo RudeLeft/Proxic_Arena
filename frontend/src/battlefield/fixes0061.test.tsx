@@ -128,7 +128,7 @@ describe("a cycling card with only cycling offered opens its menu (F-0061-A)", (
 // --- item 3: the end-of-turn discard is on purpose ----------------------------------
 
 describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
-  it("a click picks; another click changes the pick; with two to go, two are picked", () => {
+  it("a click picks; another click changes the pick; with 2 to go, 2 are picked", () => {
     expect(togglePick([], "card:9", 1)).toEqual(["card:9"]);
     expect(togglePick(["card:9"], "card:4", 1)).toEqual(["card:4"]);
     expect(togglePick(["card:9"], "card:9", 1)).toEqual([]);
@@ -159,11 +159,11 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
       ready: true,
     });
     expect(discardWords(["Shock"], 2)).toEqual({
-      word: "Discard two",
+      word: "Discard 2",
       sub: "One chosen. Choose one more.",
       ready: false,
     });
-    expect(discardWords(["Shock", "Overrun"], 2).word).toBe("Discard two cards");
+    expect(discardWords(["Shock", "Overrun"], 2).word).toBe("Discard 2 cards");
   });
 
   it("only the button discards, and only once a card is picked", () => {

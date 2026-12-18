@@ -576,7 +576,7 @@ describe("F-0080-F · a click hurries it; reduce motion keeps the marks; marks n
     }
   });
 
-  it("a card with all three squares draws them all, none over its bars", () => {
+  it("a card with all 3 squares draws them all, none over its bars", () => {
     const myr = card("card:50", 1, "Darksteel Myr", {
       indestructible: true,
       shields: 2,
@@ -589,6 +589,6 @@ describe("F-0080-F · a click hurries it; reduce motion keeps the marks; marks n
     const notes = [...badges.querySelectorAll<HTMLElement>(".bf-badge-at")].map(
       (a) => a.dataset.note,
     );
-    expect(notes).toEqual(["Indestructible", "Two regeneration shields", "Phased out"]);
+    expect(notes).toEqual(["Indestructible", "2 regeneration shields", "Phased out"]);
   });
 });

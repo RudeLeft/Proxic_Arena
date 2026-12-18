@@ -381,7 +381,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "mulliganKeepHand":
       // Says what mulliganing COSTS, because the prompt gives the
       // hand size and not the consequence.
-      return "A mulligan draws a new hand of seven. Each time, you put one more card back.";
+      return "A mulligan draws a new hand of 7. Each time, you put one more card back.";
     case "tuckCardsViaMulligan":
       return "These go to the bottom of your library. This cannot be skipped.";
     case "chooseStartingPlayer":
@@ -672,7 +672,7 @@ export function readNoun(after: string, one: boolean): string | null {
   return phrase;
 }
 
-/** Spec 0113 (W1-023) -- a target count as words: "2" "two", "up to 2" "up to two". */
+/** Spec 0113 (W1-023) -- a target count in our words: digits since spec 0232 ("up to 2"). */
 function countWord(count: string): string {
   return count.toLowerCase().replace(/\d+/, (n) => numberWord(Number(n)));
 }

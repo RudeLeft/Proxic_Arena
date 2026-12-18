@@ -12,12 +12,38 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 
 - **Spelling: "color".** American, as on the cards: "color",
   "colorless", "gray". Never "colour".
-- **Numbers.** Counts of one to ten in a sentence are words: "two
-  cards", "three time counters", "Put two charge counters on Pentad
-  Prism?". Bigger counts are digits: "12 Goblin tokens". Printed game
-  terms and game values keep their digits: "Scry 2", "Crew 3", "Ward 2",
-  "Main 1", "deals 3 damage", "20 life", "3/3", a die's "4", "X = 3" on a
-  dial.
+- **Numbers: digits in our own words** (spec 0232, Phase 12 Decision 102
+  S1 A; it replaced spec 0113's words one to ten). Every number in our own
+  words is a digit: the windows, the notes, the play log, the plate's notes,
+  the pages and the server's messages: "Draw 2 cards?", "Bob drew 7 cards",
+  "2 more lands each turn", "3 triggers at once", "Choose up to 2 more
+  targets", "Put 2 charge counters on Pentad Prism?", "12 Goblin tokens".
+  Printed game terms and game values keep their digits as before: "Scry 2",
+  "Main 1", "deals 3 damage", "20 life", "3/3". Kept as words:
+  - "a" or "an" for one thing ("Draw a card?", "an extra land"), and "one"
+    where an article can't stand ("Choose up to one more target", "One more
+    land each turn"); the digit 1 is only the board's own figures;
+  - "once" and "twice", then "3 times";
+  - "first" to "tenth" ("first to resolve"), then "11th"; standings stay
+    "1st", "2nd";
+  - zero as "no": "no cards".
+
+  **A card's own printed text stays exactly as printed**: its rules text,
+  the close-up, a dungeon room's words, quoted Oracle text ("Draw two
+  cards."). Our yes/no buttons are our words: "Draw 2 cards" / "Don't
+  draw" over a card that says "you may draw two cards".
+- **Lists** (spec 0232, Decision 101 S3a): "A", "A and B", "A, B and C",
+  never "A and B and C"; one helper on each side (`andList` / `orList`,
+  `PlainWords.and` / `PlainWords.or`).
+- **Dates and times** (spec 0232, Decision 101 S3c and S3d): written by the
+  game, never by the viewer's computer language, so every viewer reads the
+  same: month first, short, "Dec 17", the year only when it is not this
+  year ("Nov 28, 2025"); a deadline keeps its weekday the same way ("Sun,
+  Dec 20"); the 12-hour clock with no leading zero, "4:07 PM", "7:14 AM";
+  together "Dec 17, 4:07 PM". One formatter: `frontend/src/dates.ts`
+  (`gameDate`, `gameDay`, `gameTime`, `gameDateTime`), in the viewer's own
+  time zone; the server's emails write the same style in UTC
+  (`EmailFrame.until`: "Thu, Dec 17 at 8:19 PM UTC").
 - **Articles.** "an Island", "a Forest", "the other card": a card that
   is a kind of thing (a basic land) takes "a" or "an"; a card's proper
   name takes none ("putting Goblin Matron into their hand").
@@ -47,8 +73,8 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   their style), sentences, form labels ("Display name") and menu items
   keep sentence case. New titles follow the same rule.
 - **Screen-reader and alt text** follow the same rules: mana in words
-  ("one generic and two red"), counts in words ("Bob's hand, seven
-  cards").
+  with digit counts ("one generic and 2 red"), counts in digits ("Bob's
+  hand, 7 cards").
 
 ## Where the rules live in code
 

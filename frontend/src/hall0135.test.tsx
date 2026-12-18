@@ -139,7 +139,7 @@ describe("spec 0135 · the badge wall", () => {
     expect(order("legendary")).toEqual(
       BADGES.filter((b) => b.tier === "legendary").map((b) => b.key),
     );
-    expect(cards()).toHaveLength(48); // 21, spec 0136's ten and spec 0141's 17
+    expect(cards()).toHaveLength(48); // 21, spec 0136's 10 and spec 0141's 17
   });
 
   it("F-0135-C: Everyone's, Mine and Still to earn", async () => {
@@ -157,7 +157,7 @@ describe("spec 0135 · the badge wall", () => {
   it("F-0135-C: progress counts, greyed when not earned, tier in words", async () => {
     await open(hall());
     expect(card("iron-man").classList.contains("pa-hp-locked")).toBe(true);
-    expect(card("iron-man").querySelector(".pa-hp-medal-prog")!.textContent).toBe("four of five");
+    expect(card("iron-man").querySelector(".pa-hp-medal-prog")!.textContent).toBe("4 of 5");
     expect(card("iron-man").querySelector(".pa-hp-tier")!.textContent).toBe("Common");
     // Pat is a Veteran: the card says so, in bronze (spec 0141: Common at every
     // level), with the way to Centurion.
@@ -168,7 +168,7 @@ describe("spec 0135 · the badge wall", () => {
     expect(games.querySelector(".pa-hp-medal-prog")!.textContent).toBe("31 of 100 to Centurion");
     // A season badge nobody has yet says when this season ends.
     expect(card("season-champion").querySelector(".pa-hp-medal-prog")!.textContent).toBe(
-      "This season ends Jan 1",
+      "This season ends Jan 1, 2027",
     );
     expect(card("season-champion").textContent).toContain("Nobody yet");
     expect(card("season-champion").querySelector(".pa-hp-tier")!.textContent).toBe("Legendary");
@@ -314,7 +314,7 @@ describe("spec 0135 · the leaderboard's medallions", () => {
   });
 });
 
-describe("spec 0135 · the seven new records as cards", () => {
+describe("spec 0135 · the 7 new records as cards", () => {
   const name = (id: string) => ({ "u-ash": "Ash" })[id] ?? "A player";
   const rec = (key: string, value: number, over: Record<string, string> = {}) => ({
     key,

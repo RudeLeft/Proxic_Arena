@@ -14,6 +14,7 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
+import { gameDate } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import {
@@ -343,11 +344,10 @@ function PickADeck({ failed }: { failed: boolean }) {
 
 // --- the open deck ---------------------------------------------------------------
 
-/** "Nov 28", or nothing for a date that cannot be read. */
+/** "Nov 28" (spec 0232: the game's one date style), or nothing for a date that cannot be read. */
 function sentOn(importedAt: string): string | null {
-  const when = new Date(importedAt);
-  if (!importedAt || Number.isNaN(when.getTime())) return null;
-  return when.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (!importedAt) return null;
+  return gameDate(importedAt) || null;
 }
 
 const STRIP: { label: string; className: string }[] = [

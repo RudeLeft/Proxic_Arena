@@ -658,9 +658,9 @@ export function SplitTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label="Split these into two piles"
+      label="Split these into 2 piles"
       from={caster ? `${name}, ${caster}'s spell` : name}
-      title="Split these into two piles"
+      title="Split these into 2 piles"
       kind={decision.kind}
       prompt={`Choose a card to move it to the other pile. ${caster ?? "The caster"} takes one pile; the other goes to their graveyard.`}
       actions={

@@ -158,7 +158,7 @@ class ReportMailTest {
         val html = email.html
         // Who, what, when, from where, version and browser.
         assertTrue(html.contains("<strong>Pat</strong> reported a <strong>problem</strong>"), html)
-        assertTrue(html.contains("Friday 4 December at 21:41 UTC, from a game (Arena 1.83.0, Chrome 130 on Windows)"))
+        assertTrue(html.contains("Fri, Dec 4 at 9:41 PM UTC, from a game (Arena 1.83.0, Chrome 130 on Windows)"))
         assertTrue(
             html.contains("with Sam, turn 7, Pat&#39;s turn, Main 1") ||
                 html.contains("with Sam, turn 7, Pat's turn, Main 1"),

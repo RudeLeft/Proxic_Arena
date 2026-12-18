@@ -201,7 +201,7 @@ class PasswordResets(
     }
 }
 
-/** Spec 0115 (W3-025, W3-026) -- "five minutes", "five resets": small counts in words. */
+/** Spec 0115 (W3-025, W3-026) -- "5 minutes", "5 resets": counts in digits (spec 0232). */
 private val SPACING_WORDS = PlayerWords.count(PasswordResets.SPACING.toMinutes().toInt(), "minute")
 private val PER_DAY_WORDS = PlayerWords.count(PasswordResets.PER_DAY, "reset")
 

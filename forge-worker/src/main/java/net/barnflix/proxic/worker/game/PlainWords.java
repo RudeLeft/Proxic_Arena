@@ -538,8 +538,7 @@ public final class PlainWords {
      * "Pat revealed Llanowar Elves from their hand.".
      */
     static String revealSaid(String who, List<String> names, String zone) {
-        String cards = names.size() <= 1 ? (names.isEmpty() ? "a card" : names.get(0))
-                : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
+        String cards = names.isEmpty() ? "a card" : and(names);
         // Spec 0113 (W1-162) -- a full stop, as the report sentences have.
         return who + " revealed " + cards + " from their " + zone + ".";
     }
@@ -917,16 +916,18 @@ public final class PlainWords {
     // --- Spec 0113: the number-and-article helper, and the cleanup -------------------
 
     /**
-     * Spec 0113 (owner's number rule) -- a count in a sentence: one to ten
-     * as words (Forge's {@code Lang.getNumeral}), zero as "zero", bigger
-     * counts and negative ones as digits. Printed game terms and game values
-     * ("Scry 2", "deals 3 damage", "20 life") never come through here.
+     * Spec 0232 (Phase 12 Decision 102 S1 A; was spec 0113's words one to
+     * ten) -- a count in our own words is digits: "Draw 2 cards?", "Bob drew
+     * 7 cards", "12 cards". One thing is "a"/"an" ({@link #some}), or "one"
+     * where an article can't stand ("one more needed"; the digit 1 is only
+     * the board's own figures); zero reads "no" in {@link #count}. A card's
+     * own printed text never comes through here and stays as printed.
      */
     public static String number(int n) {
-        return n >= 0 && n <= 10 ? forge.util.Lang.getNumeral(n) : String.valueOf(n);
+        return n == 1 ? "one" : String.valueOf(n);
     }
 
-    /** {@link #number} with its first letter up, to begin a sentence ("Two cards"). */
+    /** {@link #number} at a sentence's start: "One", "2". */
     public static String capitalNumber(int n) {
         return capital(number(n));
     }
@@ -981,12 +982,15 @@ public final class PlainWords {
             Map.entry("Mana", "Mana"), Map.entry("mana", "mana"),
             Map.entry("energy", "energy"), Map.entry("experience", "experience"));
 
-    /** "one card", "two cards", "12 cards", "zero cards": a count and its noun. */
+    /** "one card", "2 cards", "12 cards", "no cards": a count and its noun (spec 0232: zero reads "no"). */
     public static String count(int n, String noun) {
+        if (n == 0) {
+            return "no " + plural(noun);
+        }
         return number(n) + " " + (n == 1 ? noun : plural(noun));
     }
 
-    /** "a card", "an Island", "two cards", "12 cards": one is "a" / "an". */
+    /** "a card", "an Island", "2 cards", "12 cards": one is "a" / "an". */
     public static String some(int n, String noun) {
         return n == 1 ? withArticle(noun) : count(n, noun);
     }
@@ -1191,8 +1195,7 @@ public final class PlainWords {
             boolean all = blockers.size() == 1 && over == 0 && n == damage;
             parts.add((all ? "all " : "") + number(n) + " on " + whose + " " + blockers.get(i));
         }
-        String put = parts.size() <= 1 ? String.join("", parts)
-                : String.join(", ", parts.subList(0, parts.size() - 1)) + " and " + parts.get(parts.size() - 1);
+        String put = and(parts);
         return who + " put " + put + "; " + (over == 0 ? "none" : number(over)) + " trampled over.";
     }
 }

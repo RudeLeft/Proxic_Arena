@@ -11,7 +11,7 @@ import { PickGem } from "./PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
 import { splitQuestion, targetWords } from "../matchText";
-import { allWord, capitalNumber, timesWord } from "../words";
+import { allWord, andList, capitalNumber, timesWord } from "../words";
 import {
   abilityWords,
   copiesOnStack,
@@ -196,7 +196,7 @@ export function ConfirmWindow({
     >
       {top && top.targets.length > 0 && (
         <span className="gs-win-target">
-          Targeting {top.targets.map((t) => targetName(board, t, "you")).join(" and ")}
+          Targeting {andList(top.targets.map((t) => targetName(board, t, "you")))}
         </span>
       )}
       {act

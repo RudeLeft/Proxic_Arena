@@ -992,7 +992,7 @@ function closedBecause(reason: string | null): string {
     case "HOST_AWAY":
       return "The host went offline, so the room closed.";
     case "AWAY":
-      return "You were away for ten minutes, so you left the room.";
+      return "You were away for 10 minutes, so you left the room.";
     case "REMOVED_BY_HOST":
       return "The host removed you from the room.";
     // Spec 0146 — closed 10 minutes into an update hold.

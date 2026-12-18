@@ -96,7 +96,7 @@ class Words0114DeckTest {
         val violation = OpenFormat.validate(deck).single()
         assertEquals("TOO_MANY_COPIES", violation.code)
         assertEquals(
-            "Open Format allows at most four copies of \"Lightning Bolt\". This deck has five.",
+            "Open Format allows at most 4 copies of \"Lightning Bolt\". This deck has 5.",
             violation.detail,
         )
     }
@@ -118,11 +118,11 @@ class Words0114DeckTest {
         val sections = mapOf("Auto-Key" to "CONTRAPTIONS", "Boomflinger" to "CONTRAPTIONS")
         val words = OpenFormat.validate(deck, sections).associate { it.code to it.detail }
         assertEquals(
-            "A Contraption deck needs at least 15 Contraptions, or none. This deck has three.",
+            "A Contraption deck needs at least 15 Contraptions, or none. This deck has 3.",
             words["CONTRAPTIONS_DECK_TOO_SMALL"],
         )
         assertEquals(
-            "A Contraption deck can have only one copy of each card. This deck has two copies of \"Auto-Key\".",
+            "A Contraption deck can have only one copy of each card. This deck has 2 copies of \"Auto-Key\".",
             words["TOO_MANY_COPIES"],
         )
     }
@@ -131,7 +131,7 @@ class Words0114DeckTest {
     fun `an Attraction deck counts in words`() {
         val deck = ParsedDeck(null, listOf(entry(60, "Mountain", 1), entry(1, "Balloon Stand", 2)))
         val detail = OpenFormat.validate(deck, mapOf("Balloon Stand" to "ATTRACTIONS")).single().detail
-        assertEquals("An Attraction deck needs at least ten Attractions, or none. This deck has one.", detail)
+        assertEquals("An Attraction deck needs at least 10 Attractions, or none. This deck has one.", detail)
     }
 
     // --- the rules engine's answers (W2-001, W2-101) ------------------
@@ -314,7 +314,7 @@ class Words0114DeckTest {
             )
         assertEquals("DUPLICATE_PATH", result.code)
         assertEquals(
-            "This deck file has two files with the same name (\"real_cards/Foo.webp\" and \"real_cards/foo.webp\"). " +
+            "This deck file has 2 files with the same name (\"real_cards/Foo.webp\" and \"real_cards/foo.webp\"). " +
                 "Export the deck again.",
             result.detail,
         )
@@ -337,7 +337,7 @@ class Words0114DeckTest {
         assertEquals("This deck file has no deck list in it.", none.detail)
         val two = inspected(zipOf("two.zip", deckText, "Other.txt" to "1 Mountain\n".toByteArray()))
         assertEquals("MULTIPLE_DECK_LISTS", two.code)
-        assertEquals("This deck file has two deck lists in it. It should have one.", two.detail)
+        assertEquals("This deck file has 2 deck lists in it. It should have one.", two.detail)
     }
 
     @Test

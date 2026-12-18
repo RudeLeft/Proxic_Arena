@@ -47,7 +47,7 @@ function card(id: string, at: number, extra: Partial<FanCard> = {}): FanCard {
   };
 }
 
-describe("F-0106-D · past seven places: the newest six and a +N", () => {
+describe("F-0106-D · past 7 places: the newest 6 and a +N", () => {
   it("8 cards: 6 and +2; 12 cards: 6 and +6; 7 cards: all shown", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => card(`card:${i}`, i));
     expect(fanMore(many(7), g)).toEqual([]);
@@ -106,7 +106,7 @@ describe("F-0106-D · past seven places: the newest six and a +N", () => {
     expect([...fanBoxes(cards, g).keys()].filter((id) => id.startsWith("o"))).toHaveLength(3);
   });
 
-  it("the hand keeps clear of seven places at most", () => {
+  it("the hand keeps clear of 7 places at most", () => {
     expect(fanWidth(12, g)).toBeCloseTo(fanWidth(7, g), 6);
     expect(fanReach({ viewer: 12, opponent: 0 }, g).viewer).toBeCloseTo(
       fanReach({ viewer: 7, opponent: 0 }, g).viewer,
@@ -116,7 +116,7 @@ describe("F-0106-D · past seven places: the newest six and a +N", () => {
     expect(fanWidth(7, g)).toBeCloseTo(7 * fanBoxes([card("a", 0)], g).get("a")!.w + 6 * 4, 3);
   });
 
-  it("a screen too narrow for seven: fewer places, never an overlap (UI-006 best effort)", () => {
+  it("a screen too narrow for 7: fewer places, never an overlap (UI-006 best effort)", () => {
     const narrow = geometry({ width: 1000, height: 1080 });
     const places = fanPlaces(narrow);
     expect(places).toBeLessThan(FAN_PLACES);
@@ -135,7 +135,7 @@ describe("F-0106-D · the +N card", () => {
     const onOpen = vi.fn();
     const c = render(<FanMoreView more={more} who="you" onOpen={onOpen} />).container;
     const button = c.querySelector("button")!;
-    expect(button.getAttribute("aria-label")).toBe("Three more cards you may play: open the pile");
+    expect(button.getAttribute("aria-label")).toBe("3 more cards you may play: open the pile");
     expect(button.querySelector(".bf-card-back")).toBeTruthy();
     expect(button.textContent).toBe("+3");
     const wrap = c.querySelector<HTMLElement>("[data-fan-more]")!;

@@ -103,7 +103,7 @@ function common(d: Decision, b: Snapshot, onAnswer = vi.fn()) {
   };
 }
 
-describe("two-way choices (W-17)", () => {
+describe("2-way choices (W-17)", () => {
   // Spec 0221 (Decision 95 S6) -- the question the buttons answer, naming what is called.
   it("only a coin call is 'Heads or tails?'", () => {
     const binary = (b: string | null) => decision({ kind: "chooseBinary", arrange: { binary: b } });
@@ -252,8 +252,8 @@ describe("sectors and sprockets (W-17)", () => {
     const c = render(<SprocketWindow {...common(d, b)} onLight={vi.fn()} />).container;
     expect([...c.querySelectorAll(".gs-place")].map((p) => p.textContent)).toEqual([
       "Sprocket 1cranks next turn, empty",
-      "Sprocket 2cranks in two turns, empty",
-      "Sprocket 3cranks in three turns, Boomflinger",
+      "Sprocket 2cranks in 2 turns, empty",
+      "Sprocket 3cranks in 3 turns, Boomflinger",
     ]);
   });
 
@@ -375,7 +375,7 @@ describe("dungeons (Phase 9 Amendment 20)", () => {
   it("says how many rooms, how deep, and the first and last room's words", () => {
     expect(dungeonDepth(lostMine)).toBe(4);
     expect(dungeonWords(lostMine)).toBe(
-      "Seven rooms, four deep: Cave Entrance (scry 1) to Temple of Dumathoin (draw a card)",
+      "7 rooms, 4 deep: Cave Entrance (scry 1) to Temple of Dumathoin (draw a card)",
     );
   });
 
@@ -391,7 +391,7 @@ describe("dungeons (Phase 9 Amendment 20)", () => {
     const b = board({ stack: [{ id: "stack:1", name: "Nadaar, Selfless Paladin" }] as never });
     const c = render(<DungeonWindow {...common(d, b, onAnswer)} />).container;
     expect(c.textContent).toContain("Nadaar, Selfless Paladin");
-    expect(c.querySelector(".gs-place")!.textContent).toContain("Seven rooms, four deep");
+    expect(c.querySelector(".gs-place")!.textContent).toContain("7 rooms, 4 deep");
     fireEvent.click(c.querySelector(".gs-place")!);
     expect(onAnswer).toHaveBeenCalledWith("chooseSingleCardFace:0");
   });
@@ -468,16 +468,16 @@ describe("several modes, ticked then Done (Phase 9 Amendment 21)", () => {
     const title = () => c.querySelector(".gs-win-title")!.textContent;
     const modes = () => [...c.querySelectorAll<HTMLButtonElement>(".gs-mode")];
     const done = () => c.querySelector<HTMLButtonElement>(".gs-modes-done")!;
-    expect(title()).toBe("Choose two");
+    expect(title()).toBe("Choose 2");
     expect(done().disabled).toBe(true);
     fireEvent.click(modes()[3]!);
     fireEvent.click(modes()[1]!);
-    expect(title()).toBe("Choose two (two chosen)");
+    expect(title()).toBe("Choose 2 (2 chosen)");
     // The count is reached: the others dim and can't be added.
     expect(modes()[0]!.disabled).toBe(true);
     // A tick taken back.
     fireEvent.click(modes()[3]!);
-    expect(title()).toBe("Choose two (one chosen)");
+    expect(title()).toBe("Choose 2 (one chosen)");
     fireEvent.click(modes()[2]!);
     fireEvent.click(done());
     expect(onDone).toHaveBeenCalledWith([
@@ -502,7 +502,7 @@ describe("several modes, ticked then Done (Phase 9 Amendment 21)", () => {
         1,
         0,
       ),
-    ).toBe("Choose one to three (one chosen)");
+    ).toBe("Choose one to 3 (one chosen)");
     expect(
       modesTitle(
         {

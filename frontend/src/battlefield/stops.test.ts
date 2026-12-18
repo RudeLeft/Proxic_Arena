@@ -102,7 +102,7 @@ describe("passWords", () => {
     ];
     expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2, [], attacking), 1)).toEqual({
       word: "To blocks",
-      sub: "Two attackers with 7 power coming",
+      sub: "2 attackers with 7 power coming",
     });
     const blocked = {
       ...board("COMBAT_DECLARE_BLOCKERS", 2, [], attacking),
@@ -245,7 +245,7 @@ describe("waitingLine", () => {
     expect(waitingLine(table(2), 1, { seat: 1 }, 1, false)).toEqual(moment);
   });
 
-  it("between two questions, stays on whoever was last asked rather than flicker", () => {
+  it("between 2 questions, stays on whoever was last asked rather than flicker", () => {
     expect(waitingLine(table(2), 1, { seat: null }, 2, false)).toEqual({
       word: "Bob's move",
       sub: "Main 1, your turn",
@@ -356,7 +356,7 @@ describe("waitingLine", () => {
       "Choosing their opening hand",
     );
     expect(waitingLine(pregame(1), 1, { seat: 2 }, 2, false).sub).toBe("Mulliganed once");
-    expect(waitingLine(pregame(3), 1, { seat: 2 }, 2, false).sub).toBe("Mulliganed three times");
+    expect(waitingLine(pregame(3), 1, { seat: 2 }, 2, false).sub).toBe("Mulliganed 3 times");
   });
 
   it("a spectator waits for whoever is asked, never for a moment of their own", () => {

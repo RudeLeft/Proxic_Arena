@@ -251,12 +251,12 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             );
             const title = bubble.locator(".gs-win-title");
             // Spec 0177: at the count the title says it is ready.
-            if (atCount) await expect(title).toHaveText("Two targets chosen");
+            if (atCount) await expect(title).toHaveText("2 targets chosen");
             else await expect(title).toHaveText(/^Choose up to \w+ more targets?$/);
             const tags = page.locator('[data-chosen-target="true"]');
             await expect(tags, "a TARGET tag on each chosen target").toHaveCount(2);
             const done = bubble.locator("button.gs-targets-done");
-            await expect(done).toHaveText("Done with two targets");
+            await expect(done).toHaveText("Done with 2 targets");
             const cancel = panel.locator("button.gs-act-cancel");
             await expect(cancel).toContainText(`Cancel ${spellName}`);
             // Spec 0109, item 5: beside your own spell's big card the window

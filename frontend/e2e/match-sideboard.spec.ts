@@ -157,7 +157,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
       .getByRole("button", { name: new RegExp(`^Open ${deck}`) })
       .first()
       .click();
-    await expect(host.getByRole("group", { name: /^Sideboard, four cards/ })).toBeVisible({
+    await expect(host.getByRole("group", { name: /^Sideboard, 4 cards/ })).toBeVisible({
       timeout: 30_000,
     });
     await host.getByRole("group", { name: /^Sideboard/ }).scrollIntoViewIfNeeded();

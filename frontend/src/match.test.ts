@@ -1060,7 +1060,7 @@ describe("ending the game for an away player", () => {
     expect(awayEndText(sent.awayEnd, "Pat")).toBe("Ending the game: Pat concedes.");
     const refused = reduceMatch(EMPTY_MATCH, { type: "AWAY_END_REFUSED", reason: "NOT_AWAY" });
     expect(awayEndText(refused.awayEnd, "Pat")).toBe(
-      "Pat is back, or hasn't been gone ten minutes yet.",
+      "Pat is back, or hasn't been gone 10 minutes yet.",
     );
     // The server's own setting, not a fixed 10 (owner 2026-11-04).
     expect(awayEndText(refused.awayEnd, "Pat", 20)).toBe(

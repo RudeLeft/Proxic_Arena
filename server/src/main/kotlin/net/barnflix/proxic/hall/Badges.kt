@@ -104,7 +104,7 @@ data class Earned(
     val kind: BadgeKind,
     val at: Instant,
     val level: Int = 0,
-    /** On Fire's run, for its words ("On Fire: four wins in a row"). */
+    /** On Fire's run, for its words ("On Fire: 4 wins in a row"). */
     val run: Int = 0,
 ) {
     val tier: Tier get() = if (kind == BadgeKind.GAMES) BadgeKind.gamesTier(level) else kind.tier

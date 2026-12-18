@@ -133,7 +133,7 @@ afterEach(() => {
 });
 
 describe("Account, spec 0138", () => {
-  it("has the title row, the two columns' panels in order, and the new hint", async () => {
+  it("has the title row, the 2 columns' panels in order, and the new hint", async () => {
     serve(hall([row("u-pat", 1, 1086, 7)]));
     page();
     await settle();
@@ -207,7 +207,7 @@ describe("Account, spec 0138", () => {
     expect(tiles()).toEqual(RANK_ONE);
   });
 
-  it('a player still playing their way in ("your", spec 0145): the games of five, and the badges they hold', async () => {
+  it('a player still playing their way in ("your", spec 0145): the games of 5, and the badges they hold', async () => {
     serve(hall([row("u-sam", 1, 1200, 2)], [{ userId: "u-pat", games: 3, wins: 1 }]));
     page();
     await settle();
@@ -215,7 +215,7 @@ describe("Account, spec 0138", () => {
     // player (the ring shows 3/5), so the panel's height never changes.
     expect(tiles()).toEqual([
       "Your place | 3 of 5 games | Playing your way in",
-      "Rating | — | Shown after five games",
+      "Rating | — | Shown after 5 games",
       "Badges · 1",
     ]);
     expect(document.querySelector(".pa-season-ring")!.textContent).toBe("3/5");
@@ -293,7 +293,7 @@ describe("Account, spec 0145 (7): Your season, Option A", () => {
     ]);
   });
 
-  it("one to ten points in words; top of the board says so", async () => {
+  it("one to 10 points in words; top of the board says so", async () => {
     await as("u-bree", [row("u-ash", 1, 1100, 0), row("u-bree", 2, 1099, 0)]);
     expect(tiles()[0]).toBe("Your place | 2nd of 2 | one point behind 1st");
     document.body.innerHTML = "";

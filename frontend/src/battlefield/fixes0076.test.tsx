@@ -84,7 +84,7 @@ const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 
 describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
-  it("F-0076-A: +1/+1 x2 and stun are two picture badges, 2 and 1, no word pill", () => {
+  it("F-0076-A: +1/+1 x2 and stun are 2 picture badges, 2 and 1, no word pill", () => {
     const bears = permanent({
       power: 4,
       toughness: 4,
@@ -110,7 +110,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(card.querySelector(".bf-counters")).toBeNull();
     expect(card.textContent).not.toMatch(/\+1\/\+1|Stun/);
     // The card's name for a screen reader still says them.
-    expect(card.getAttribute("aria-label")).toContain("two +1/+1 counters");
+    expect(card.getAttribute("aria-label")).toContain("2 +1/+1 counters");
     expect(card.getAttribute("aria-label")).toContain("a stun counter");
   });
 
@@ -125,7 +125,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
 
   // Spec 0178: the fold is "+N" (a dark round with the count), and pointing
   // at each piece of the column says its own words (the one tooltip is gone).
-  it("F-0076-B: four or more kinds -- three badges, then '+N'; pointing says each", () => {
+  it("F-0076-B: 4 or more kinds -- 3 badges, then '+N'; pointing says each", () => {
     const angel = permanent({
       name: "Serra Angel",
       counters: [
@@ -144,10 +144,10 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(more.querySelector(".bf-badge-n")!.textContent).toBe("+2");
     expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBeNull();
     expect(notes(card)).toEqual([
-      "Four charge counters",
-      "Three stun counters",
-      "Two oil counters",
-      "Two more",
+      "4 charge counters",
+      "3 stun counters",
+      "2 oil counters",
+      "2 more",
     ]);
     // Three kinds exactly: no fold.
     const three = permanent({
@@ -381,7 +381,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       counterFrom: from,
     });
     const words =
-      "two +1/+1 counters, the last from Ajani's Pridemate's trigger, when Pat gained 1 life (Soul Warden)";
+      "2 +1/+1 counters, the last from Ajani's Pridemate's trigger, when Pat gained 1 life (Soul Warden)";
     const card = cardOf(draw([mate]), mate.id);
     // Spec 0178: each piece of the column has its own note (data-note).
     expect(notes(card)).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);

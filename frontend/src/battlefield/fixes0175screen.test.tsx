@@ -182,7 +182,7 @@ const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button.bf-card[data-object-id="${id}"]`)!;
 
 describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count', () => {
-  it("Electrolyze's two targets, chosen: a gem each in the order chosen, then Done sends the game's Done", () => {
+  it("Electrolyze's 2 targets, chosen: a gem each in the order chosen, then Done sends the game's Done", () => {
     const c = open();
     send(board());
     ask({
@@ -212,7 +212,7 @@ describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count
     expect(c.querySelector(".gs-pick-count")?.textContent).toBe("2 of 2");
     expect(c.querySelectorAll(".gs-bubble li button").length).toBe(0);
     const done = c.querySelector<HTMLButtonElement>(".gs-bubble .gs-targets-done")!;
-    expect(done.textContent).toBe("Done with two targets");
+    expect(done.textContent).toBe("Done with 2 targets");
     fireEvent.click(done);
     expect(socket.answers).toEqual(["picks:done"]);
   });
@@ -240,7 +240,7 @@ describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count
 describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back and Done", () => {
   const sac = (picked: string[], options: Record<string, unknown>[]) => ({
     kind: "CostSacrifice",
-    prompt: "Goblin Bombardment: sacrifice two creatures to pay its cost. (2 of 2)",
+    prompt: "Goblin Bombardment: sacrifice 2 creatures to pay its cost. (2 of 2)",
     about: { name: "Goblin Bombardment", kind: "ability" },
     picking: {
       word: "SACRIFICE",
@@ -256,7 +256,7 @@ describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back
     options,
   });
 
-  it('one picked of two: its gem and "1 of 2"; a second click on it takes it back', () => {
+  it('one picked of 2: its gem and "1 of 2"; a second click on it takes it back', () => {
     const c = open();
     send(board());
     ask(
@@ -271,7 +271,7 @@ describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back
     expect(socket.answers).toEqual(["unpick:card:61"]);
   });
 
-  it("both picked: never paid by itself -- Done with two cards sends cost:done", () => {
+  it("both picked: never paid by itself -- Done with 2 cards sends cost:done", () => {
     const c = open();
     send(board());
     ask(sac(["card:61", "card:62"], [{ actionId: "cost:done", label: "Done", objectId: null }]));
@@ -279,7 +279,7 @@ describe("F-0175-A/B/C · a cost picked card by card: gems, the count, take-back
     expect(gemOn(c, "card:62")).toBe("2");
     expect(c.querySelector(".gs-pick-count")?.textContent).toBe("2 of 2");
     const done = c.querySelector<HTMLButtonElement>(".gs-targets-done")!;
-    expect(done.textContent).toBe("Done with two cards");
+    expect(done.textContent).toBe("Done with 2 cards");
     fireEvent.click(done);
     expect(socket.answers).toEqual(["cost:done"]);
   });

@@ -47,11 +47,11 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   await page.goto("/hall");
   const belt = page.getByLabel("The Champion's Belt");
   await expect(page.getByTestId("belt-defend")).toHaveText(
-    /^Defend by \w{3}, \w{3} \d{1,2} · two days left$/,
+    /^Defend by \w{3}, \w{3} \d{1,2} · 2 days left$/,
   );
   // Spec 0134: the rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
-    "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
+    "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
   );
   await expect(page.getByTestId("belt-defend").locator("b")).toHaveText(/^\w{3}, \w{3} \d{1,2}$/);
   const bar = await page.locator(".pa-hp-defend-bar i").evaluate((el) => {
@@ -150,7 +150,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
 
   // The Belt, and Reset only once RESET is typed.
   await expect(panel.getByTestId("admin-belt")).toContainText("Pat holds it");
-  await expect(panel.getByTestId("admin-belt")).toContainText("two days left");
+  await expect(panel.getByTestId("admin-belt")).toContainText("2 days left");
   const reset = panel.getByRole("button", { name: "Reset the Belt" });
   await expect(reset).toBeDisabled();
   await panel.getByLabel("Type RESET to reset the Belt").fill("reset");

@@ -192,7 +192,7 @@ class ExtraCost0204Test {
         assertEquals("None", a.labels().get("number:0"));
         assertEquals("Pay it once", a.labels().get("number:1"));
         assertEquals("Pay it twice", a.labels().get("number:2"));
-        assertEquals("Pay it three times", a.labels().get("number:3"));
+        assertEquals("Pay it 3 times", a.labels().get("number:3"));
         JsonObject number = a.arrange().getAsJsonObject("number");
         assertEquals("extra", number.get("counts").getAsString());
         assertEquals("As an additional cost to cast this spell, you may pay {1}{G} any number of times.",

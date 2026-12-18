@@ -140,8 +140,8 @@ describe("spec 0137: arriving", () => {
     expect(screen.getByRole("heading", { name: "Deck Depot", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
     expect(document.querySelector(".pa-page-sub")).toBeNull();
-    expect(screen.queryByText("Two decks of yours · one shared with you")).toBeNull();
-    expect(screen.queryByLabelText("Three decks")).toBeNull();
+    expect(screen.queryByText("2 decks of yours · one shared with you")).toBeNull();
+    expect(screen.queryByLabelText("3 decks")).toBeNull();
     const mine = screen.getByRole("region", { name: "My Decks" });
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
     // Spec 0145 (4, 5): the count only on yours (the deck is shared, but the row
@@ -284,7 +284,7 @@ describe("spec 0137: opening a deck", () => {
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
     // F-0137-C, the page's half: the record the list brought.
-    expect(within(hero).getByLabelText("Seven wins, two losses").textContent).toBe("72");
+    expect(within(hero).getByLabelText("7 wins, 2 losses").textContent).toBe("72");
     // Sharing on one line, under the header.
     expect(await within(hero).findByRole("heading", { name: "Shared with" })).toBeTruthy();
     // Sections: creatures first (canvas 3), each with its count and the coin.
@@ -432,8 +432,8 @@ describe("spec 0137: words", () => {
   it("names a deck's colors", () => {
     expect(colorWords("G")).toBe("Mono-green");
     expect(colorWords("WU")).toBe("White and blue");
-    expect(colorWords("BRG")).toBe("Three colors");
-    expect(colorWords("WUBRG")).toBe("Five colors");
+    expect(colorWords("BRG")).toBe("3 colors");
+    expect(colorWords("WUBRG")).toBe("5 colors");
     expect(colorWords("")).toBe("Colorless");
     expect(colorWords(null)).toBeNull();
   });

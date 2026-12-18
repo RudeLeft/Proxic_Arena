@@ -217,7 +217,7 @@ export function OpeningHand({
             {
               key: again.actionId,
               word: "Mulligan",
-              sub: `Draw seven again and put ${numberWord(mulligans + 1)} back`,
+              sub: `Draw 7 again and put ${numberWord(mulligans + 1)} back`,
               quiet: true,
               act: () => onAnswer(again.actionId),
             },

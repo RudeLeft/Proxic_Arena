@@ -237,7 +237,7 @@ class PasswordResetTest {
             assertEquals("TOO_SOON", soon.code)
             // Spec 0115 (W3-025): "five minutes", not "5 minutes".
             assertEquals(
-                "A reset was sent to Pat in the last five minutes. Wait a few minutes before sending another.",
+                "A reset was sent to Pat in the last 5 minutes. Wait a few minutes before sending another.",
                 soon.detail,
             )
             repeat(4) {
@@ -248,7 +248,7 @@ class PasswordResetTest {
             val many = desk.send(pat(accounts), null) as ResetSend.Refused
             assertEquals("TOO_MANY", many.code)
             // Spec 0115 (W3-026).
-            assertEquals("Pat has been sent five resets today. Try again tomorrow.", many.detail)
+            assertEquals("Pat has been sent 5 resets today. Try again tomorrow.", many.detail)
 
             accounts.setStatus(pat(accounts), AccountStatus.DISABLED)
             now = now.plus(Duration.ofDays(2))

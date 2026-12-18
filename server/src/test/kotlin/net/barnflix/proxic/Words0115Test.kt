@@ -35,7 +35,7 @@ class Words0115Test {
     @Test
     fun `W3-018 and W3-032 signing out says how many devices, in words`() {
         assertEquals("Signed Pat out of one device.", signedOutWords("Pat", 1))
-        assertEquals("Signed Pat out of three devices.", signedOutWords("Pat", 3))
+        assertEquals("Signed Pat out of 3 devices.", signedOutWords("Pat", 3))
         assertEquals("Signed Pat out of 12 devices.", signedOutWords("Pat", 12))
         assertEquals("Pat was not signed in anywhere.", signedOutWords("Pat", 0))
     }

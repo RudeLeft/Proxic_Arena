@@ -31,7 +31,7 @@ import {
   type Holds,
   type SigilId,
 } from "./sigils";
-import { capital, capitalNumber, someWords } from "../words";
+import { andList, capital, capitalNumber, orList, someWords } from "../words";
 import type { GivenBy } from "../match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 
@@ -244,10 +244,7 @@ export function hexproofFrom(title: string): string | null {
   const what = m[1]!;
   const colours = what.split(/\s*(?:,|\band\b|\bfrom\b)\s*/).filter(Boolean);
   if (colours.length > 0 && colours.every((c) => c in COLOUR_WORDS)) {
-    const q =
-      colours.length === 1
-        ? colours[0]!
-        : `${colours.slice(0, -1).join(", ")} or ${colours[colours.length - 1]!}`;
+    const q = orList(colours);
     return `Your opponents can't target it with ${q} spells or with abilities from ${q} sources.`;
   }
   const type = TYPE_PLURALS[what] ?? (Object.values(TYPE_PLURALS).includes(what) ? what : null);
@@ -281,12 +278,6 @@ export interface Marked {
   givenBy?: readonly GivenBy[] | undefined;
   /** Spec 0182 -- its counters: a keyword counter is its keyword's sigil, once. */
   counters?: readonly { name: string; count: number }[] | undefined;
-}
-
-/** "Rancor", "Rancor and Goblin King", "Rancor, Bonesplitter and Goblin King". */
-function andList(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]!}`;
 }
 
 /**

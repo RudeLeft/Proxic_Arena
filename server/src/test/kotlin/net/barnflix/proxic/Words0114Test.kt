@@ -21,13 +21,13 @@ import kotlin.test.assertTrue
  */
 class Words0114Test {
     @Test
-    fun `numbers in words to ten, digits above`() {
+    fun `spec 0232 numbers are digits, one thing is one`() {
         assertEquals("one", PlayerWords.number(1))
-        assertEquals("ten", PlayerWords.number(10))
+        assertEquals("10", PlayerWords.number(10))
         assertEquals("11", PlayerWords.number(11))
         assertEquals("1,000", PlayerWords.number(1000))
         assertEquals("one copy", PlayerWords.count(1, "copy", "copies"))
-        assertEquals("two copies", PlayerWords.count(2, "copy", "copies"))
+        assertEquals("2 copies", PlayerWords.count(2, "copy", "copies"))
     }
 
     @Test
@@ -35,10 +35,10 @@ class Words0114Test {
         assertEquals("a few seconds", PlayerWords.waitWords(1))
         assertEquals("a few seconds", PlayerWords.waitWords(30))
         assertEquals("a minute", PlayerWords.waitWords(61))
-        assertEquals("about two minutes", PlayerWords.waitWords(120))
+        assertEquals("about 2 minutes", PlayerWords.waitWords(120))
         assertEquals("about 15 minutes", PlayerWords.waitWords(900))
         assertEquals("about an hour", PlayerWords.waitWords(3600))
-        assertEquals("about two hours", PlayerWords.waitWords(7200))
+        assertEquals("about 2 hours", PlayerWords.waitWords(7200))
     }
 
     @Test

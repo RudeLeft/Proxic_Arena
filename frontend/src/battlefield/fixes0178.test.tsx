@@ -197,7 +197,7 @@ describe("F-0178-B · which sigils, from what the game sent", () => {
     expect(marks.map((m) => m.sigil)).toEqual(["flying", "more"]);
     const more = marks[1]!;
     expect(more.n).toBe(2);
-    expect(more.words).toBe("Two more abilities");
+    expect(more.words).toBe("2 more abilities");
     expect(more.meaning).toBe("Prowess, Exalted");
   });
 

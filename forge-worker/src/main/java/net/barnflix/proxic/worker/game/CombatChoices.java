@@ -267,8 +267,8 @@ final class CombatChoices {
         return switch (type) {
             case NOT_ALONE -> card + " can't attack alone. Choose another attacker with it.";
             case ONLY_ALONE -> card + " can only attack alone. Attack with it alone, or without it.";
-            case NEED_TWO_OTHERS -> card + " can't attack unless two other creatures attack."
-                    + " Choose two more attackers with it.";
+            case NEED_TWO_OTHERS -> card + " can't attack unless 2 other creatures attack."
+                    + " Choose 2 more attackers with it.";
             case NEED_GREATER_POWER -> card + " can't attack unless a creature with greater power also attacks."
                     + " Choose one with it.";
             case NEED_BLACK_OR_GREEN -> card + " can't attack unless a black or green creature also attacks."
@@ -359,7 +359,7 @@ final class CombatChoices {
             String attacker = few.group(1).trim();
             int n = Integer.parseInt(few.group(2));
             if (menace.contains(attacker)) {
-                return attacker + " has menace: block it with two or more creatures.";
+                return attacker + " has menace: block it with 2 or more creatures.";
             }
             return attacker + " can't be blocked by " + (n == 1 ? "just one creature"
                     : "only " + PlainWords.count(n, "creature")) + ".";

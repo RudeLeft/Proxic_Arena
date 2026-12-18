@@ -372,7 +372,7 @@ interface Loser {
 const LOSS_WORDS: Record<string, (who: Loser) => string> = {
   Milled: (w) => `${w.you ? "You" : w.name} had to draw from an empty library`,
   LifeReachedZero: (w) => `${w.you ? "Your" : `${w.name}'s`} life reached zero`,
-  Poisoned: (w) => `${w.you ? "You" : w.name} got ten poison counters`,
+  Poisoned: (w) => `${w.you ? "You" : w.name} got 10 poison counters`,
   CommanderDamage: (w) => `${w.you ? "You" : w.name} took 21 damage from one commander`,
   SpellEffect: (w) => `${w.you ? "You" : w.name} lost because of a card`,
   OpponentWon: (w) =>

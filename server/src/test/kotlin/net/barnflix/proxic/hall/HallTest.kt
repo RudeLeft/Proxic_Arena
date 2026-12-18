@@ -196,7 +196,7 @@ class HallTest {
         assertTrue("on-fire" in badges("Bree"), "six wins in a row")
         // Spec 0114 (W2-151): the run in words, never "On Fire · 6".
         assertEquals(
-            "On Fire: six wins in a row",
+            "On Fire: 6 wins in a row",
             view.board
                 .first { name(it.userId) == "Bree" }
                 .badges

@@ -9,8 +9,8 @@ import forge.game.spellability.SpellAbility;
  * proposal 3d rules 1-4) -- a yes-or-no question in our words, one sentence
  * for each kind of question, made from facts the game holds (the question's
  * kind, the ability's ApiType and its parameters), never by rewriting the
- * engine's English: the title is the question ("Draw two cards?"), and the
- * two buttons say what happens ("Draw two cards" / "Don't draw").
+ * engine's English: the title is the question ("Draw 2 cards?", spec 0232), and the
+ * two buttons say what happens ("Draw 2 cards" / "Don't draw").
  *
  * The page tells the yes from the no by the role the worker gives each
  * option ("yes", "no"; GameHost#roleOf), never by its words (spec 0172), so
