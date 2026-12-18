@@ -1233,3 +1233,17 @@ says it must be empty), and the third deep dive (`local/notes/phase-12/deep-dive
 - **Not in scope here:** the tidy-up findings, the pages outside the game, and the rest of the server findings. They go
   to the owner as one ranked list.
 - Gate 9 closes when these are fixed and proven and the unknown list is empty.
+
+## Decision 104 — Pause the third deep dive; fix what it has found
+
+**Owner, in chat, 2026-12-18:** "you can pause on the tidy up deep dive for now. Lets work on fixing what we have
+found so far".
+
+- **Paused:** the rest of the deep dive. Not covered yet: the game screen seen live (nine pending windows, the largest
+  screens, Firefox and WebKit), a few rare page states, and the tests read line by line.
+- **To fix:** the faults already found, the pages (A-pages.md) and the server (C-server.md) as well as Decision 103's.
+  A fault is proven before it is fixed.
+- **Still the owner's pick first, on a canvas:** anything with more than one visible answer, and anything that deletes
+  stored data or changes what is kept.
+- Tidying that changes nothing for players (duplicates, splitting big files) comes after the faults.
+- Specs: 0236-0239 (Decision 103), 0240 (pages), 0241 (server).
