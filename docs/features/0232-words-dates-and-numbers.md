@@ -154,10 +154,10 @@ date box in the delete form is the browser's own control.
 
   | Planted | Check | Result |
   |---|---|---|
-  | `OpeningHand.tsx`: "Draw seven again and put … back" | `node ci/check-words.mjs` | caught: `OpeningHand.tsx:225: number word … "Draw seven again and put ${...} back"`, exit 1 |
-  | `YesNoWords.java`: "Investigate three times?" | `node ci/check-words.mjs` | caught: `YesNoWords.java:69: number word … "Investigate three times?"` |
-  | `hall.ts`: "five games to be ranked" | `check-wording.py --source` | caught: `hall.ts:537: number (five)`, 1 hit |
-  | `TestDeals.kt`: "At most seven cards for a hand." | `check-wording.py --source` | caught: `TestDeals.kt:153: number (seven)`, 1 hit |
+  | `OpeningHand.tsx`: "Draw seven again and put … back" | `node ci/check-words.mjs` | caught: `OpeningHand.tsx: number word … "Draw seven again and put ${...} back"`, exit 1 |
+  | `YesNoWords.java`: "Investigate three times?" | `node ci/check-words.mjs` | caught: `YesNoWords.java: number word … "Investigate three times?"` |
+  | `hall.ts`: "five games to be ranked" | `check-wording.py --source` | caught: `hall.ts: number (five)`, 1 hit |
+  | `TestDeals.kt`: "At most seven cards for a hand." | `check-wording.py --source` | caught: `TestDeals.kt: number (seven)`, 1 hit |
   | the number rule in `check-words.mjs` returning false | `--self-test` | fails: "number word: expected 1 fault(s), got 0" |
   | the number rule in `check-wording.py` removed | `--self-test` | fails: the source rules miss `('Deck.kt','number')` and both `('Page.tsx','number')` |
   | `dates.ts`: a leading zero on the hour | `vitest dates.test.ts` | 2 fail: "expected '04:07 PM' to be '4:07 PM'" |
