@@ -2,7 +2,7 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (342 live, 32 replay).
+**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (353 live, 21 replay).
 
 **Cards** (accounted, from the card-to-group register): 33935 of 33942 verified (a card counts only when all its groups are).
 
@@ -158,13 +158,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | PASS | groups-3 | SEEN (live) | Invigorating Surge | verified |  |
 | BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | PASS | groups-3 | SEEN (live) | Contagion Clasp | verified |  |
 | BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | PASS | groups-3 | SEEN (live) | All of History, All at Once | verified |  |
-| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | verified |  |
-| BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (replay) | Grim Affliction | verified |  |
-| BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | SEEN (replay) | Armor Thrull | verified |  |
+| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (live) | Battlegrowth | verified |  |
+| BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (live) | Grim Affliction | verified |  |
+| BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | SEEN (live) | Armor Thrull | verified |  |
 | BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | PASS | groups-4 | SEEN (replay) | Boot Nipper | verified |  |
-| BG-123 | CNT-STUN-SHIELD | Counters with a rules meaning: stun, shield, finality | 4 | PASS | groups-4 | SEEN (replay) | Impede Momentum | verified |  |
+| BG-123 | CNT-STUN-SHIELD | Counters with a rules meaning: stun, shield, finality | 4 | PASS | groups-4 | SEEN (live) | Impede Momentum | verified |  |
 | BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | SEEN (replay) | Aether Hub | verified |  |
-| BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (replay) | Gemstone Array | verified |  |
+| BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (live) | Gemstone Array | verified |  |
 | BG-126 | CNT-ANY | Counter kind decided in play (any kind, a kind already there, each kind from a source) | 4 | PASS | groups-4 | SEEN (live) | Thrull Parasite | verified |  |
 | BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | PASS | groups-3 | SEEN (live) | Fiery Temper | verified |  |
 | BG-128 | EF-DAMAGE-ALL | Deal damage to each of a kind | 3 | PASS | groups-3 | SEEN (live) | Pyroclasm | verified |  |
@@ -216,12 +216,12 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | groups-4 | SEEN (replay) | Case of the Locked Hothouse | verified |  |
 | BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | SEEN (replay) | Tumbleweed Rising | verified |  |
 | BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (replay) | Gilded Ghoda | verified |  |
-| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (replay) | The Mind Stone | verified |  |
+| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (live) | The Mind Stone | verified |  |
 | BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | PASS | groups-4 | SEEN (replay) | Studious First-Year | verified |  |
 | BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | excluded-unreachable | no-screen-piece |
-| BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | SEEN (replay) | Fleecemane Lion | verified |  |
+| BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | SEEN (live) | Fleecemane Lion | verified |  |
 | BG-181 | ST-EXERT | Exert: tapped now, won't untap next untap step | 4 | PASS | groups-4 | SEEN (live) | Watchful Naga | verified |  |
-| BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (replay) | Frost Breath | verified |  |
+| BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (live) | Frost Breath | verified |  |
 | BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | verified |  |
 | BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | PASS | groups-5 | SEEN (live) | Doubling Season | verified | no-screen-piece |
 | BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | PASS | groups-2 | SEEN (live) | Anafenza, Kin-Tree Spirit | verified |  |
@@ -253,7 +253,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-211 | SA-LOSE-ALL | Static 'loses all abilities' | 4 | PASS | groups-4 | SEEN (replay) | Humility | verified |  |
 | BG-212 | SA-MAYPLAY | Permission to play, cast or look at cards from another zone | 4 | PASS | groups-4 | SEEN (live) | Future Sight | verified |  |
 | BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | SEEN (live) | Leyline of Sanctity | verified |  |
-| BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | SEEN (replay) | Control Magic | verified |  |
+| BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | SEEN (live) | Control Magic | verified |  |
 | BG-215 | SA-CDA | Characteristic-defining ability (power/toughness or colour set by a count) | 4 | PASS | groups-4 | SEEN (replay) | Tarmogoyf | verified |  |
 | BG-216 | SA-BLOCK-EXTRA | Can block an additional creature, or any number | 4 | PASS | groups-4 | SEEN (live) | Brave the Sands | verified |  |
 | BG-217 | SA-DECLARES | Another player chooses how your creatures attack or block | 4 | PASS | groups-4 | SEEN (live) | Invasion Plans | verified |  |
@@ -313,12 +313,12 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | PASS | groups-1 | SEEN (live) | Soldiers of the Watch | verified |  |
 | BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | PASS | groups-1 | SEEN (live) | Snubhorn Sentry | verified |  |
 | BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | PASS | groups-1 | SEEN (live) | Panglacial Wurm | verified |  |
-| BG-274 | DUR-TURN | Effect that lasts until end of turn | 4 | PASS | groups-4 | SEEN (replay) | Sure Strike | verified |  |
+| BG-274 | DUR-TURN | Effect that lasts until end of turn | 4 | PASS | groups-4 | SEEN (live) | Sure Strike | verified |  |
 | BG-275 | DUR-NEXT-TURN | Effect that lasts into a later turn (until your next turn, your next end step...) | 4 | PASS | groups-4 | SEEN (live) | Light Up the Stage | verified |  |
 | BG-276 | DUR-COMBAT | Effect that lasts until end of combat | 4 | PASS | groups-4 | SEEN (replay) | Legion Warboss | verified |  |
 | BG-277 | DUR-WHILE | Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached) | 4 | PASS | groups-4 | SEEN (live) | Temporary Lockdown | verified |  |
 | BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | SEEN (live) | Mind Bend | verified |  |
-| BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (replay) | Jump | verified |  |
+| BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (live) | Jump | verified |  |
 | BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Brave the Sands | verified |  |
 | BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | excluded-unreachable | excluded-unreachable |
 | BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | PASS | groups-5 | SEEN (live) | Clock of DOOOOOOOOOOOOM! | verified |  |

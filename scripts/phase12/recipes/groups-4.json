@@ -14,7 +14,7 @@
     ],
     "fill": "Forest"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Battlegrowth"
@@ -23,17 +23,38 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Battlegrowth",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters:P1P1",
     "card": "Grizzly Bears"
    },
-   "notes": "Gate 9 Batch 0 sample: the +1/+1 counter on the Bears, seen through a replay of this board (no choice in the group itself)."
+   "notes": "Gate 9 Batch 0 sample: the +1/+1 counter on the Bears, seen through a replay of this board (no choice in the group itself). Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
+   }
   },
   {
    "group": "CNT-M1M1",
@@ -51,11 +72,15 @@
    },
    "seat2": {
     "battlefield": [
-     "Craw Wurm"
+     "Craw Wurm",
+     "Mountain"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "hand": [
+     "Shock"
+    ]
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Grim Affliction"
@@ -64,16 +89,30 @@
      "target": "Craw Wurm"
     },
     {
+     "custom": "expect",
+     "on": "Grim Affliction",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters:M1M1",
     "card": "Craw Wurm"
-   }
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath)."
   },
   {
    "group": "CNT-PT-OTHER",
@@ -86,7 +125,7 @@
     ],
     "fill": "Swamp"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "activate": "Armor Thrull"
@@ -95,15 +134,37 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Armor Thrull",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters:P1P2",
     "card": "Grizzly Bears"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -152,11 +213,15 @@
    },
    "seat2": {
     "battlefield": [
-     "Craw Wurm"
+     "Craw Wurm",
+     "Mountain"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "hand": [
+     "Shock"
+    ]
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Impede Momentum"
@@ -165,16 +230,30 @@
      "target": "Craw Wurm"
     },
     {
+     "custom": "expect",
+     "on": "Impede Momentum",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters:STUN",
     "card": "Craw Wurm"
-   }
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath)."
   },
   {
    "group": "CNT-PLAYER",
@@ -211,21 +290,43 @@
     ],
     "fill": "Mountain"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "activate": "Gemstone Array",
      "contains": "charge"
     },
     {
+     "custom": "expect",
+     "on": "Gemstone Array",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "counter"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "counters:CHARGE"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -459,26 +560,48 @@
     ],
     "fill": "Plains"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "activate": "The Mind Stone",
      "contains": "Harness"
     },
     {
+     "custom": "expect",
+     "on": "The Mind Stone",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
+    },
+    {
+     "shoot": "result"
     },
     {
      "custom": "expect",
      "on": "The Mind Stone",
      "path": "states.harnessed"
-    },
-    {
-     "shoot": "harnessed"
     }
    ],
    "witness": {
     "field": "states:harnessed"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -563,26 +686,48 @@
     ],
     "fill": "Forest"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "activate": "Fleecemane Lion",
      "contains": "{3}"
     },
     {
+     "custom": "expect",
+     "on": "Fleecemane Lion",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
+    },
+    {
+     "shoot": "result"
     },
     {
      "custom": "expect",
      "on": "Fleecemane Lion",
      "path": "states.monstrous"
-    },
-    {
-     "shoot": "monstrous"
     }
    ],
    "witness": {
     "field": "states:monstrous"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -638,11 +783,15 @@
    },
    "seat2": {
     "battlefield": [
-     "Grizzly Bears"
+     "Grizzly Bears",
+     "Mountain"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "hand": [
+     "Shock"
+    ]
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Frost Breath"
@@ -651,21 +800,35 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Frost Breath",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
+    },
+    {
+     "shoot": "result"
     },
     {
      "custom": "expect",
      "on": "Grizzly Bears",
      "path": "states.noUntap"
-    },
-    {
-     "shoot": "noUntap"
     }
    ],
    "witness": {
     "field": "states:noUntap",
     "card": "Grizzly Bears"
-   }
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath)."
   },
   {
    "group": "ST-LEAVES-EOT",
@@ -972,11 +1135,15 @@
    },
    "seat2": {
     "battlefield": [
-     "Grizzly Bears"
+     "Grizzly Bears",
+     "Mountain"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "hand": [
+     "Shock"
+    ]
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Control Magic"
@@ -985,16 +1152,30 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Control Magic",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "controlled"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "states:borrowed",
     "card": "Grizzly Bears"
-   }
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath)."
   },
   {
    "group": "SA-CDA",
@@ -2217,7 +2398,7 @@
     ],
     "fill": "Mountain"
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Sure Strike"
@@ -2226,15 +2407,37 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Sure Strike",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "pumped"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "keywords",
     "card": "Grizzly Bears"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {
@@ -2249,7 +2452,7 @@
      "Island"
     ]
    },
-   "screen": "replay",
+   "screen": "live",
    "steps": [
     {
      "cast": "Jump"
@@ -2258,15 +2461,37 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "on": "Jump",
+     "zone": "stack",
+     "seats": []
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "seat": 2,
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
-     "shoot": "flying"
+     "shoot": "result"
     }
    ],
    "witness": {
     "field": "keywords",
     "card": "Grizzly Bears"
+   },
+   "notes": "Decision 98 S3 A (2026-12-17): reshot live -- cast or activated by real clicks, the target clicked and the cost paid; shot on the stack from both seats, then the result. The stack step waits on the page only (\"seats\": []): in the Lab seat 2 can pass without being asked, so no question comes while the spell is on the stack. Pat holds Shock and an untapped Mountain so the spell waits on the stack for Pat's answer (a seat that can't respond is passed for at once); the result is shot as the stack empties, before the turn can end (Sure Strike, Jump, Frost Breath).",
+   "seat2": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
    }
   },
   {

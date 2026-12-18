@@ -39,13 +39,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-P1P1--counter--seat1.png",
-      "sha256": "42b1dfa1ec65f99952a24e905b816141b185f472698428e3487a0e53c32b2b14",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-P1P1--stack--seat1.png",
+      "sha256": "df619d0cdee11693c80d16bd3ec0b9b57d2c2f13c753c11a525f3c9680e60d0b",
       "seat": 1,
-      "line": "Replay: Grizzly Bears 3/3 with the green +1/+1 counter badge '1'; the real page's 'Your move' window covers the card's top half (name hidden)."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Battlegrowth (colour block) on the stack 'yours -> Grizzly Bears', the gold target pointer under the Bears' name, the plaque 'Next: your Battlegrowth, at Grizzly Bears / Pat may respond'; the Forest that paid it tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-P1P1--stack--seat2.png",
+      "sha256": "bfbc543f316bc7d29f219da936a175c5dfe34366c77eb5b00cb0fa787f729bc5",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view of the same moment: the stack card in the other player's dark red, 'RudeLeft's -> Grizzly Bears', a red pointer on the Bears, the plaque 'Your turn to respond', RESOLVE on the act button."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-P1P1--result--seat1.png",
+      "sha256": "764d06076f0de1a86bbc4c762a9ef75e6f4c589abf522219156fa648200c2147",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After: Grizzly Bears 3/3 with the green +1/+1 counter badge '1', Battlegrowth in the graveyard (1), still turn 1."
      }
     ]
    },
@@ -53,7 +65,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe CNT-P1P1 made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-P1P1--counter--seat1.png (sha256 42b1dfa1ec65f99952a24e905b816141b185f472698428e3487a0e53c32b2b14)."
   },
   "CNT-M1M1": {
    "bg": "BG-120",
@@ -83,13 +95,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-M1M1--counter--seat1.png",
-      "sha256": "04e4898b4faf4ee89aa56a5d57b648e9463fee03ed15a42c86de09edcefd0c45",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-M1M1--stack--seat1.png",
+      "sha256": "a0e585ed0f10865e80a77b23fa4e8d6b5a1d0826fd16dbf0026dcc87f2496636",
       "seat": 1,
-      "line": "Replay: Craw Wurm 5/3 with the red -1/-1 counter badge '1' after Grim Affliction."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Grim Affliction on the stack 'yours -> Craw Wurm' (Pat's), the gold pointer on the Wurm, the plaque 'Next: your Grim Affliction, at Craw Wurm / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-M1M1--stack--seat2.png",
+      "sha256": "17bd7079617e22e10a07b50e3119857ed14b80ad82bf219dfd4b3ccffdf1746a",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: 'RudeLeft's -> Craw Wurm' in dark red, a red pointer on Pat's own Wurm, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-M1M1--result--seat1.png",
+      "sha256": "d01b7ef8f7c112090a47c3e02be8319c6d44d6d303b31b03ddb65d7567730c4b",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After: Craw Wurm 4/2 with the red -1/-1 counter badge '2' (the counter, then proliferate's second), Grim Affliction in the graveyard, turn 1 end step."
      }
     ]
    },
@@ -97,7 +121,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp)."
+   "notes": "The recipe plays Grim Affliction (picked: Contagion Clasp). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe CNT-M1M1 made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-M1M1--counter--seat1.png (sha256 04e4898b4faf4ee89aa56a5d57b648e9463fee03ed15a42c86de09edcefd0c45)."
   },
   "CNT-PT-OTHER": {
    "bg": "BG-121",
@@ -127,13 +151,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-PT-OTHER--counter--seat1.png",
-      "sha256": "36c489d5762792eed2225e9c298fbcd18f861be69008a8d0fc611e83fb22f2f0",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-PT-OTHER--stack--seat1.png",
+      "sha256": "7ea1db4db6868ccac555715586613289465004ec055dc8b8b883c3dbfab69f8f",
       "seat": 1,
-      "line": "Replay: Grizzly Bears 3/4 with a '+1/+2' counter badge '1' from Armor Thrull."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Armor Thrull's ability (tapped and sacrificed, graveyard 1) on the stack as its card with 'ABILITY: RudeLeft puts a +1/+2 counter on Grizzly Bears.', 'yours -> Grizzly Bears', the gold pointer on the Bears, the plaque 'Next: your ability, at Grizzly Bears / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-PT-OTHER--stack--seat2.png",
+      "sha256": "8b8b173f31d898a993a1afa2df926056368f057dd7d5c2b9d792beddb31a2c61",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: the same ability card, 'RudeLeft's -> Grizzly Bears' in dark red, a red pointer, 'Your turn to respond', RESOLVE 'RudeLeft's Armor Thrull at Grizzly Bears'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-PT-OTHER--result--seat1.png",
+      "sha256": "defbdf1c4d9abeaeeb5fa769fb3661460cef2aa5e3140246daa7a7039938ff62",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After (crop): Grizzly Bears 3/4 with the '+1/+2' counter badge '1'."
      }
     ]
    },
@@ -141,7 +177,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Armor Thrull (picked: Greater Werewolf)."
+   "notes": "The recipe plays Armor Thrull (picked: Greater Werewolf). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe CNT-PT-OTHER made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-PT-OTHER--counter--seat1.png (sha256 36c489d5762792eed2225e9c298fbcd18f861be69008a8d0fc611e83fb22f2f0)."
   },
   "CNT-KEYWORD": {
    "bg": "BG-122",
@@ -215,13 +251,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-STUN-SHIELD--counter--seat1.png",
-      "sha256": "fa69f64e7d4d4f59c398b295aecc76af28b3c2bd809fe9198757e930e9a151e3",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-STUN-SHIELD--stack--seat1.png",
+      "sha256": "55e41eb4582f27097a706b6ce47ad90bb4bb4b4816aedc7f90694edd05603dc2",
       "seat": 1,
-      "line": "Replay: Craw Wurm 6/4 tapped with the stun counter badge '3' (Impede Momentum)."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Impede Momentum (real picture) on the stack 'yours -> Craw Wurm', the gold pointer on Pat's Wurm, the plaque 'Next: your Impede Momentum, at Craw Wurm / Pat may respond'; both Islands tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-STUN-SHIELD--stack--seat2.png",
+      "sha256": "57687815e8b5188ec8b661452882402466111da85f0eba51923fab99d302dad2",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: 'RudeLeft's -> Craw Wurm' in dark red on the real card, a red pointer on the Wurm, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-STUN-SHIELD--result--seat1.png",
+      "sha256": "75a6e4143bfcc501393d880105b4fc25ccaa02ff0caa5279c944251a552b366e",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After (crop): Craw Wurm 6/4 tapped (grey tap sign) with the stun counter badge '3'."
      }
     ]
    },
@@ -229,7 +277,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe CNT-STUN-SHIELD made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-STUN-SHIELD--counter--seat1.png (sha256 fa69f64e7d4d4f59c398b295aecc76af28b3c2bd809fe9198757e930e9a151e3)."
   },
   "CNT-PLAYER": {
    "bg": "BG-124",
@@ -299,13 +347,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-NAMED--counter--seat1.png",
-      "sha256": "0db51333d9d9274a0716f35bc52b1934977a17dfa6d069bb72467255117a3afe",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-NAMED--stack--seat1.png",
+      "sha256": "8eee9537df0c6b55b999f4df2d9ad1a4a06c34b817a743081f3c6d73ed3fd7ca",
       "seat": 1,
-      "line": "Replay: Gemstone Array with a charge-counter badge '1'."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Gemstone Array's {2} ability on the stack after both Mountains were tapped to pay it; the plaque 'Next: your ability / Pat may respond'. ODD: the ability's two red-rimmed cost pips still stand as a tall column over the stack card's middle, covering most of 'RudeLeft puts a charge counter on Gemstone Array.' (spec 0184 keeps them 'at the card's foot' until the last ball lights)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-NAMED--stack--seat2.png",
+      "sha256": "1e21ed116e14451406baac9a51681577b1518ff4b3adfa39eada9b7387b75a4b",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: the ability card 'ABILITY: RudeLeft puts a charge counter on Gemstone Array.' in dark red with no pips over it, 'Next: RudeLeft's ability / Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/CNT-NAMED--result--seat1.png",
+      "sha256": "8fa43d38163a884539f1d4ccb97ec0843b6e2a2a285901b7570010a23bbd8245",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After (crop): Gemstone Array with the charge-counter badge '1'."
      }
     ]
    },
@@ -313,7 +373,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Gemstone Array (picked: Dwalin, Weaponmaster)."
+   "notes": "The recipe plays Gemstone Array (picked: Dwalin, Weaponmaster). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe CNT-NAMED made live): played by real clicks, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/CNT-NAMED--counter--seat1.png (sha256 0db51333d9d9274a0716f35bc52b1934977a17dfa6d069bb72467255117a3afe)."
   },
   "CNT-ANY": {
    "bg": "BG-126",
@@ -648,13 +708,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-HARNESSED--harnessed--seat1.png",
-      "sha256": "caee7153c0a20e0ac1fc1ecae0d818313d08f97fcb35cd06741c242f6b0dcb5f",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-ATTR-HARNESSED--stack--seat1.png",
+      "sha256": "2ebeb5c2af7170f26367a00c83a2fe90a335a555ac81d5a63e0e8d17b678ad0e",
       "seat": 1,
-      "line": "Replay: The Mind Stone (real picture) tapped with the harnessed (infinity) sigil."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): The Mind Stone's Harness ability (real picture) on the stack after five lands were tapped; the plaque 'Next: your ability / Pat may respond'. ODD: the five paid cost pips (four green rims, one Plains sun) stand as a tall column over the stack card, covering its name and 'Harness The Mind Stone.' (as Gemstone Array)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-ATTR-HARNESSED--stack--seat2.png",
+      "sha256": "e076d6e40e03c7f263edb4f3ca72707fce570a49367e5cdf4296cdec1e3b29dd",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: The Mind Stone's card with 'ABILITY: Harness The Mind Stone.' in dark red, no pips, 'Your turn to respond', RESOLVE The Mind Stone."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-ATTR-HARNESSED--result--seat1.png",
+      "sha256": "3a04ae3185101cc11be616ac3d50210dd9cf52f2b6453b223bb53f4605f562d8",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After: The Mind Stone tapped with the harnessed (infinity) sigil above its type sigil, still turn 1."
      }
     ]
    },
@@ -662,7 +734,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe ST-ATTR-HARNESSED made live): played by real clicks, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/ST-ATTR-HARNESSED--harnessed--seat1.png (sha256 caee7153c0a20e0ac1fc1ecae0d818313d08f97fcb35cd06741c242f6b0dcb5f)."
   },
   "ST-ATTR-PREPARED": {
    "bg": "BG-178",
@@ -764,13 +836,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ST-MONSTROUS--monstrous--seat1.png",
-      "sha256": "c4ba2e9f70e009286e8a799ed3aa58ae58b7b39e0f22d0c300f0104918117be5",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-MONSTROUS--stack--seat1.png",
+      "sha256": "1facfca153becf8671f8bc330b6a308f2268253e4d0bb0ee4c0549e089a04db4",
       "seat": 1,
-      "line": "Replay: Fleecemane Lion 4/4 with its +1/+1 counter '1' and the monstrous sigil."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Fleecemane Lion's Monstrosity 1 ability on the stack after five lands were tapped; the plaque 'Next: your ability / Pat may respond'. ODD: the paid cost pips (green, white sun, tree) stand as a tall column over the stack card, covering 'Monstrosity 1' (as Gemstone Array)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-MONSTROUS--stack--seat2.png",
+      "sha256": "d38c6244d442db0fbf2e65cef42a8a5215af28397e784a1e04c84f46f58ca27a",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: the ability card 'ABILITY: Monstrosity 1' in dark red, no pips, 'Next: RudeLeft's ability / Your turn to respond', RESOLVE 'RudeLeft's Fleecemane Lion'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-MONSTROUS--result--seat1.png",
+      "sha256": "3797241029d8cf38c09baca4cf486e8914b66eed9746a73add2c6e07445a0db4",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After (crop): Fleecemane Lion 4/4 with its +1/+1 counter '1', a given-ability sigil and a '+2' fold of further sigils: the same marks, in the same places, as the superseded replay shot (which named the monstrous sigil)."
      }
     ]
    },
@@ -778,7 +862,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Fleecemane Lion (picked: Growth-Chamber Guardian)."
+   "notes": "The recipe plays Fleecemane Lion (picked: Growth-Chamber Guardian). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe ST-MONSTROUS made live): played by real clicks, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/ST-MONSTROUS--monstrous--seat1.png (sha256 c4ba2e9f70e009286e8a799ed3aa58ae58b7b39e0f22d0c300f0104918117be5)."
   },
   "ST-EXERT": {
    "bg": "BG-181",
@@ -854,13 +938,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ST-NO-UNTAP--noUntap--seat1.png",
-      "sha256": "624b6b619e2a5a3b14b2854bbee8c793f09591f34c2869e830106f9bd5574427",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-NO-UNTAP--stack--seat1.png",
+      "sha256": "f3098be035916947da3dd8ef1f8d7c3be7bc72bc2d4b1c5a9a8b55f3976cf194",
       "seat": 1,
-      "line": "Replay: Grizzly Bears tapped with the doesn't-untap sigil after Frost Breath."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Frost Breath on the stack 'yours -> Grizzly Bears' (Pat's), the gold pointer on the Bears, the plaque 'Next: your Frost Breath, at Grizzly Bears / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-NO-UNTAP--stack--seat2.png",
+      "sha256": "ed9bd36b88a5929d247aae19d226486fd81b8b790b1d1c3c3cc31eae3b3c2e06",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: 'RudeLeft's -> Grizzly Bears' in dark red, a red pointer on Pat's Bears, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/ST-NO-UNTAP--result--seat1.png",
+      "sha256": "cdfa64b2571b0beb494dce9120b49901d16b28b573307c6da9d3ddb95bb79377",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After: Pat's Grizzly Bears tapped with the violet doesn't-untap sigil, Frost Breath in the graveyard, turn 1."
      }
     ]
    },
@@ -868,7 +964,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Frost Breath (picked: Cleric of Chill Depths)."
+   "notes": "The recipe plays Frost Breath (picked: Cleric of Chill Depths). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe ST-NO-UNTAP made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/ST-NO-UNTAP--noUntap--seat1.png (sha256 624b6b619e2a5a3b14b2854bbee8c793f09591f34c2869e830106f9bd5574427)."
   },
   "ST-LEAVES-EOT": {
    "bg": "BG-183",
@@ -1260,13 +1356,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CONTROL--controlled--seat1.png",
-      "sha256": "3b2a162a6478a47a19ec4104da537664c80cbc0fab012206454d2ea4c48e3ae5",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/SA-CONTROL--stack--seat1.png",
+      "sha256": "f20a689789424caa1832609b4885537303d67ddf548b06b76eab596e706e7744",
       "seat": 1,
-      "line": "Replay: Pat's Grizzly Bears on RudeLeft's side with Control Magic attached and the borrowed (arrows) sigil, summoning sick."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Control Magic (real picture) on the stack 'yours -> Grizzly Bears' (Pat's), the gold pointer on the Bears, the plaque 'Next: your Control Magic, at Grizzly Bears / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/SA-CONTROL--stack--seat2.png",
+      "sha256": "6749e82e682689d0c53adb47fc3fa1e570fb6d1f42c388f8495c1a58e45836b5",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: the real card 'RudeLeft's -> Grizzly Bears' in dark red, a red pointer on Pat's Bears, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/SA-CONTROL--result--seat1.png",
+      "sha256": "4013ddc7b0625d896bc63e15d242fd084be4d7ebb9f725eaa88510c2226c5eaf",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After: Pat's Grizzly Bears on RudeLeft's side, summoning sick (zz), Control Magic's tab on it and the borrowed (arrows) sigil."
      }
     ]
    },
@@ -1274,7 +1382,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe SA-CONTROL made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/SA-CONTROL--controlled--seat1.png (sha256 3b2a162a6478a47a19ec4104da537664c80cbc0fab012206454d2ea4c48e3ae5)."
   },
   "SA-CDA": {
    "bg": "BG-215",
@@ -2655,13 +2763,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-TURN--pumped--seat1.png",
-      "sha256": "ea011155c7a073f2e6f243f80de3b2185525d8efeb7cfa9bbbef6bb9594c931a",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/DUR-TURN--stack--seat1.png",
+      "sha256": "7f0763e746ff1fb63e6fdaacb7335553e5104b989541b05e8b9b1626e0c682f0",
       "seat": 1,
-      "line": "Replay: Grizzly Bears 5/2 with the first-strike sigil marked as given (Sure Strike)."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Sure Strike on the stack 'yours -> Grizzly Bears', the gold pointer on the Bears, the plaque 'Next: your Sure Strike, at Grizzly Bears / Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/DUR-TURN--stack--seat2.png",
+      "sha256": "25e4b86bd186f6d4af674331798bfe92e47d136318eeeff5cc62e7151ac4c4d1",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: 'RudeLeft's -> Grizzly Bears' in dark red, a red pointer, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/DUR-TURN--result--seat1.png",
+      "sha256": "e28631505706081d3358667c6a6ed7139967b48268cebf7272e7fbe996b69c25",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After, the same turn (main 1): Grizzly Bears 5/2 with the first-strike sigil marked as given."
      }
     ]
    },
@@ -2669,7 +2789,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Sure Strike (picked: Dismember)."
+   "notes": "The recipe plays Sure Strike (picked: Dismember). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe DUR-TURN made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/DUR-TURN--pumped--seat1.png (sha256 ea011155c7a073f2e6f243f80de3b2185525d8efeb7cfa9bbbef6bb9594c931a)."
   },
   "DUR-NEXT-TURN": {
    "bg": "BG-275",
@@ -2875,13 +2995,25 @@
    },
    "screen": {
     "status": "SEEN",
-    "kind": "replay",
+    "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/GRANT-KW-TEMP--flying--seat1.png",
-      "sha256": "4a8d09e57423f1841ec8c7ea6e897aa16f089961541dc6edd3d8b140c75871ba",
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/GRANT-KW-TEMP--stack--seat1.png",
+      "sha256": "25b46280dec54701bfe87d0dc887e4bb660b90bf4746dc3b5497122ca0b2b6b7",
       "seat": 1,
-      "line": "Replay: Grizzly Bears with the flying sigil marked as given (Jump)."
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): Jump on the stack 'yours -> Grizzly Bears', the gold pointer on the Bears, the plaque 'Next: your Jump, at Grizzly Bears / Pat may respond'; the Island tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/GRANT-KW-TEMP--stack--seat2.png",
+      "sha256": "78139946fb293cb9157a5fa94c7b09364d6af0359f8b59401b1158da195e4504",
+      "seat": 2,
+      "line": "Live, seat 2 (stack C, 2026-12-17, Decision 98 S3 A): Pat's view: 'RudeLeft's -> Grizzly Bears' in dark red, a red pointer, 'Your turn to respond', RESOLVE."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/GRANT-KW-TEMP--result--seat1.png",
+      "sha256": "73da6caf7e23e585a69944c786c62583d9ca0bc8002f9b4d853d66e0c4c0aec1",
+      "seat": 1,
+      "line": "Live, seat 1 (stack C, 2026-12-17, Decision 98 S3 A): After, the same turn (main 1): Grizzly Bears lifted as a flyer with the flying sigil marked as given."
      }
     ]
    },
@@ -2889,7 +3021,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Jump (picked: Temur Battle Rage)."
+   "notes": "The recipe plays Jump (picked: Temur Battle Rage). Decision 98 S3 A (2026-12-17): reshot in a live two-browser game on stack C (match-groups.spec.ts, recipe GRANT-KW-TEMP made live): played by real clicks, the target clicked, the cost paid by clicking, shot on the stack from both seats while Pat may respond, then the result. Superseded replay shot (kept on the owner's PC): local/notes/phase-12/shots/gate-9-groups/GRANT-KW-TEMP--flying--seat1.png (sha256 4a8d09e57423f1841ec8c7ea6e897aa16f089961541dc6edd3d8b140c75871ba)."
   },
   "GRANT-KW-STATIC": {
    "bg": "BG-280",
