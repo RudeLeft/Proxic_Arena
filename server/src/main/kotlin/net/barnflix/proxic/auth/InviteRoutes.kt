@@ -157,6 +157,6 @@ internal suspend fun ApplicationCall.joinAllowed(
     }
     val wait = throttle.retryAfter(clientSource(), key) ?: return true
     response.headers.append("Retry-After", wait.toString())
-    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyAttempts(wait))
+    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyTries(wait))
     return false
 }

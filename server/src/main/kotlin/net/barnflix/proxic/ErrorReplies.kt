@@ -68,11 +68,14 @@ object ErrorWords {
     const val TOO_MUCH = "That was too much to send at once."
 
     /**
-     * §3.46's one answer to too many guesses: signing in, the Account page's password, an invitation, a
-     * linking code. The owner's approved words (spec 0114, W2-114), kept as they are.
+     * §3.46's answer to too many password guesses: signing in and the Account page's password. The
+     * owner's approved words (spec 0114, W2-114).
      */
-    fun tooManyAttempts(seconds: Long): String =
+    fun tooManySignIns(seconds: Long): String =
         "Too many sign-in attempts. Try again in ${PlayerWords.waitWords(seconds)}."
+
+    /** Too many tries at an invitation (Join) or a linking code, as those pages said before spec 0229. */
+    fun tooManyTries(seconds: Long): String = "Too many tries. Try again in ${PlayerWords.waitWords(seconds)}."
 
     /**
      * The codes whose words differ by design, and why. Every other code
@@ -91,6 +94,8 @@ object ErrorWords {
             "TYPE_TO_CONFIRM" to "names the word to type (RESET, PURGE)",
             "EMAIL_NOT_SET_UP" to "the administrator is told where to set it up; a player, whom to ask",
             "TOO_SOON" to "an administrator's reset names the account; a player's email change does not",
+            "TOO_MANY_ATTEMPTS" to
+                "signing in and the Account password say sign-in attempts; Join and linking a computer, tries",
             "TOO_MANY" to "an administrator's reset names the account; a player's email change does not",
         )
 }

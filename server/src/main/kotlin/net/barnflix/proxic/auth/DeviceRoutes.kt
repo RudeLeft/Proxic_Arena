@@ -140,7 +140,7 @@ fun Route.deviceRoutes(
             return@post call.respondError(
                 HttpStatusCode.TooManyRequests,
                 "TOO_MANY_ATTEMPTS",
-                ErrorWords.tooManyAttempts(wait),
+                ErrorWords.tooManyTries(wait),
             )
         }
         val body = runCatching { call.receive<DeviceLinkRequest>() }.getOrNull() ?: DeviceLinkRequest()

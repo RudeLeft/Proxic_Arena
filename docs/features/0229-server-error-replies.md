@@ -28,7 +28,7 @@ error log lines with no error code.
 2. **One sentence per situation.** The sentences more than one route says live in `ErrorWords`
    (`NO_DECK`, `NO_PAGE`, `NO_ROOM`, `NO_GAME`, `NO_PLAYER`, `NO_ACCOUNT`, `NO_PICTURE`,
    `SIGN_IN`, `NOT_VERIFIED`, `NOT_AN_EMAIL`, `DECK_OWNER_ONLY`, `INVITATION_ENDED`,
-   `NOT_ON_THIS_SERVER`, `ON_OR_OFF`, `TOO_MUCH`, `tooManyAttempts(seconds)`). A code says one
+   `NOT_ON_THIS_SERVER`, `ON_OR_OFF`, `TOO_MUCH`, `tooManySignIns(seconds)`, `tooManyTries(seconds)`). A code says one
    sentence wherever it is answered, except the codes listed in `ErrorWords.MANY` with the reason
    their words differ by design (`INVALID_REQUEST` names what was missing; `NOT_FOUND` names the
    thing; a password or display-name rule's own reason; an administrator's and a player's version
@@ -68,27 +68,28 @@ the consistency.
 | 16 | `MATCH_NOT_RUNNING` | That match is already over. | That game is already over. | the game page, leaving a game that has ended | players |
 | 17 | `INVALID_ICON` | That is not one of the deck icons. | Choose one of the deck icons. | Deck Depot, the icon picker | players |
 | 18 | `INVALID_SINCE` | Say when the day began, as an instant. | That start time could not be read. Reload the page. | Admin, Overview | admin |
-| 19 | `TOO_MANY_ATTEMPTS` (joining by invitation, linking a computer) | Too many tries. Try again in about 15 minutes. | Too many sign-in attempts. Try again in about 15 minutes. | Join; linking a computer from the Deck Builder (signing in and the Account page's password already said it: the owner's approved words, spec 0114 W2-114, kept) | players |
-| 20 | `INVALID_REQUEST` | Expected a current and new password. | Enter your current password and a new one. | Account, change password | players |
-| 21 | `INVALID_REQUEST` | Expected a deck name. | Enter a deck name. | Deck Depot, rename | players |
-| 22 | `INVALID_REQUEST` | Expected a display name and password. | Enter a display name and a password. | Join (an invitation) | new players |
-| 23 | `INVALID_REQUEST` (2) | Expected a display name. | Enter a display name. | Account; Admin, rename | players, admin |
-| 24 | `INVALID_REQUEST` | Expected a new password. | Enter a new password. | Reset password | players |
-| 25 | `INVALID_REQUEST` | Expected a player. | Choose a player. | Deck Depot, share | players |
-| 26 | `INVALID_REQUEST` | Expected a status or a note. | Choose a status or write a note. | Admin, Reports | admin |
-| 27 | `INVALID_REQUEST` | Expected an email address. | Enter an email address. | Account, email | players |
-| 28 | `INVALID_REQUEST` | Expected an email and password. | Enter your email and password. | Sign-in | players |
-| 29 | `INVALID_REQUEST` | Expected an email, display name, password and role. | Enter an email, a display name and a password, and choose a role. | Admin, new account | admin |
-| 30 | `INVALID_REQUEST` | Expected the Discord settings. | The Discord settings could not be read. Reload the page. | Admin, Discord | admin |
-| 31 | `INVALID_REQUEST` | Expected the email account's settings. | The email account's settings could not be read. Reload the page. | Admin, Email | admin |
-| 32 | `INVALID_REQUEST` | Expected two players' deals. | Send a deal for both players. | the test-only deal route | tests only |
+| 19 | `INVALID_REQUEST` | Expected a current and new password. | Enter your current password and a new one. | Account, change password | players |
+| 20 | `INVALID_REQUEST` | Expected a deck name. | Enter a deck name. | Deck Depot, rename | players |
+| 21 | `INVALID_REQUEST` | Expected a display name and password. | Enter a display name and a password. | Join (an invitation) | new players |
+| 22 | `INVALID_REQUEST` (2) | Expected a display name. | Enter a display name. | Account; Admin, rename | players, admin |
+| 23 | `INVALID_REQUEST` | Expected a new password. | Enter a new password. | Reset password | players |
+| 24 | `INVALID_REQUEST` | Expected a player. | Choose a player. | Deck Depot, share | players |
+| 25 | `INVALID_REQUEST` | Expected a status or a note. | Choose a status or write a note. | Admin, Reports | admin |
+| 26 | `INVALID_REQUEST` | Expected an email address. | Enter an email address. | Account, email | players |
+| 27 | `INVALID_REQUEST` | Expected an email and password. | Enter your email and password. | Sign-in | players |
+| 28 | `INVALID_REQUEST` | Expected an email, display name, password and role. | Enter an email, a display name and a password, and choose a role. | Admin, new account | admin |
+| 29 | `INVALID_REQUEST` | Expected the Discord settings. | The Discord settings could not be read. Reload the page. | Admin, Discord | admin |
+| 30 | `INVALID_REQUEST` | Expected the email account's settings. | The email account's settings could not be read. Reload the page. | Admin, Email | admin |
+| 31 | `INVALID_REQUEST` | Expected two players' deals. | Send a deal for both players. | the test-only deal route | tests only |
 
-Rows 20-32 are answered only when a request's body cannot be read at all, which the pages never
+Rows 19-31 are answered only when a request's body cannot be read at all, which the pages never
 send; they read as page words now in case they are ever shown. Kept as they were: the owner's
 "The email or password you entered is incorrect." (spec 0154), the owner's throttle words "Too many
-sign-in attempts. Try again in ..." (spec 0114, W2-114; now said by every throttle), "That password is not correct."
+sign-in attempts. Try again in ..." (spec 0114, W2-114) for signing in and the Account password, and
+"Too many tries. Try again in ..." for Join and linking a computer (`TOO_MANY_ATTEMPTS` keeps both, in
+`ErrorWords.MANY`), "That password is not correct."
 (the Account page), and every other sentence. Admin wording was changed only where one code said two
-things (rows 7, 8, 14, 15) or the words were not page words (rows 4, 9, 18, 26, 29-31).
+things (rows 7, 8, 14, 15) or the words were not page words (rows 4, 9, 18, 25, 28-30).
 
 ## Proof
 
