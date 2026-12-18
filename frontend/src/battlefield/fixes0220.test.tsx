@@ -341,7 +341,8 @@ describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)
     const c = open(1).container;
     send(
       state(1, {
-        battlefield: [{ ...FOOD, id: "card:6", art: "f".repeat(64), rulesText: undefined }],
+        // Spec 0230: the server sends a pictured card's words too; the page shows none.
+        battlefield: [{ ...FOOD, id: "card:6", art: "f".repeat(64) }],
       }),
     );
     const card = c.querySelector<HTMLElement>('[data-object-id="card:6"]')!;

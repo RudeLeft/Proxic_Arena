@@ -444,8 +444,10 @@ export interface BoardCard extends LayoutCard {
   art: string | null;
   /** Spec 0051 -- its art crop, for the art window; null to zoom into `art`. */
   crop?: string | null;
-  /** Spec 0220 -- its rules text, sent only when it has no picture: drawn in the picture's place. */
+  /** Spec 0220 / 0230 -- its rules text: drawn in the picture's place when it has none or it fails to load. */
   rulesText?: string | undefined;
+  /** Spec 0230 (Decision 100) -- a flipped Kamigawa card: its picture upside down (CR 710.2). */
+  flipped?: boolean;
   /** The Ring-bearer (public): marked on the card, in words too. */
   ringBearer?: boolean;
   /**
@@ -607,6 +609,10 @@ export interface StackView {
   crop?: string | null;
   /** A spell's printed mana cost, when this viewer may know it. */
   manaCost?: string | null;
+  /** Spec 0230 (Decision 100) -- a spell's words, drawn where its picture fails to load. */
+  rulesText?: string | undefined;
+  /** Spec 0230 -- from a flipped card: its picture upside down. */
+  flipped?: boolean;
   /** "spell" | "ability" | "trigger" */
   kind?: string;
   /** Who cast or controls it, as the players read it (the stack caption). */
@@ -1154,8 +1160,15 @@ function CardFaceView({
   fit = false,
   nameStickers,
   text,
+  flipped = false,
 }: {
   name: string;
+  /**
+   * Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card: the
+   * picture's window turned upside down, as the printed card is (CR 710.2).
+   * Words drawn in its place stay upright.
+   */
+  flipped?: boolean | undefined;
   /**
    * Spec 0220 (Decision 95 S4 A) -- its rules text, drawn in the picture's
    * place when it has no picture (the game sends it only then).
@@ -1215,7 +1228,7 @@ function CardFaceView({
         )}
         {cost && !costFirst && <ManaCost cost={cost} change={costChange ?? null} />}
       </span>
-      <span className="bf-window" aria-hidden="true">
+      <span className={`bf-window${flipped ? " bf-flipped" : ""}`} aria-hidden="true">
         {crop ? (
           // Spec 0051 -- the card's own art, as Scryfall cut it: filling
           // the window, with no frame or text box of any layout caught in
@@ -1501,6 +1514,8 @@ interface Drawn {
   fit?: boolean;
   /** Spec 0220 -- its rules text, for a card with no picture (CardFace's `text`). */
   text?: string | null | undefined;
+  /** Spec 0230 -- a flipped card: its picture upside down (CardFace's `flipped`). */
+  flipped?: boolean | undefined;
   side: "viewer" | "opponent";
   /** A permanent on the table (not a hand card): it can be defeated or exiled. */
   table?: boolean;
@@ -2623,6 +2638,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
     ...(lead.rulesText && !lead.art ? { text: lead.rulesText } : {}),
+    ...(lead.flipped ? { flipped: true } : {}),
     faceDown: lead.faceDown,
     known: lead.known,
     side,
@@ -10661,7 +10677,7 @@ export function Board({
                       low={artUrl(s.art!)}
                       high={closeUpOf(artUrl(s.art!))}
                       alt=""
-                      className="bf-stack-whole"
+                      className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
                     />
                     {kind !== "Spell" && s.does && (
                       // Amendment 13 (item 12) -- one paragraph, symbols inline.
@@ -10684,6 +10700,9 @@ export function Board({
                     faceDown={s.name === "Face-down"}
                     known={false}
                     cost={s.manaCost ?? null}
+                    // Spec 0230 (Decision 100) -- a spell whose picture is missing or failed: its words.
+                    text={s.art ? null : (s.rulesText ?? null)}
+                    flipped={s.flipped}
                     fit
                   />
                 )}

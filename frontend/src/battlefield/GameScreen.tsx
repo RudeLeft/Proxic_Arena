@@ -292,6 +292,7 @@ import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../closeUp";
 import { CloseUpSections } from "./CloseUpSections";
 import { ManaCost, ManaText, costChange, manaSymbols } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
+import { usePictureFailures, withoutFailed } from "./artFailures";
 import {
   combatPart,
   gameOverWords,
@@ -710,10 +711,13 @@ export function GameScreen({
     : // Spec 0131 -- a held spell is never drawn once you are asked or the
       // table catches up (the effects above drop it a render later).
       (dealRef.current?.board ?? retargetHeld ?? (held && !askedNow && !catching ? held : latest));
-  const board = useMemo(
-    () => turnedRound(shownBoard, watching && flipped),
-    [shownBoard, watching, flipped],
-  );
+  // Spec 0230 (Phase 12 Decision 100) -- a picture that would not load is
+  // taken off every card wearing it, so each draws its words instead.
+  const pictureFailures = usePictureFailures();
+  const board = useMemo(() => {
+    const round = turnedRound(shownBoard, watching && flipped);
+    return pictureFailures > 0 ? withoutFailed(round) : round;
+  }, [shownBoard, watching, flipped, pictureFailures]);
   // Spec 0039 — what a report sent from here knows about this moment.
   const reportGame = useMemo<ReportGame | undefined>(() => {
     if (!board) return undefined;
@@ -936,7 +940,12 @@ export function GameScreen({
   // kept: the state is there, only drawn late).
   // P11-D6 (spec 0119) -- set aside while the table catches up; shown (and
   // any countdown started) once it is live.
-  const decision = finished || restarting || catching ? null : game.decision;
+  // Spec 0230 -- and a question's own cards (a scry's, a search's): their words too.
+  const decisionNow = finished || restarting || catching ? null : game.decision;
+  const decision = useMemo(
+    () => (pictureFailures > 0 ? withoutFailed(decisionNow) : decisionNow),
+    [decisionNow, pictureFailures],
+  );
   const question = useMemo(
     () => (decision ? questionOf(decision, visible) : null),
     [decision, visible],
@@ -6810,7 +6819,8 @@ export function Inspect({
           // scaling. The table's copy shows until it is whole (spec 0015).
           <SharpCard
             key={shownArt}
-            className="gs-inspect-art"
+            // Spec 0230 (Decision 100) -- a flipped card: its own card upside down (Turn over shows it unflipped).
+            className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
             low={artUrl(shownArt)}
             high={closeUpOf(artUrl(shownArt))}
             alt=""

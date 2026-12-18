@@ -635,6 +635,17 @@
   user-select: none;
   pointer-events: none;
 }
+/* Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card (Tok-Tok) is
+   its own card turned upside down, as in paper (CR 710.2): its scan or crop
+   turned half round in the art window, and a whole scan (the close-up, a
+   report's card, the stack) the same. Words drawn in its place stay upright. */
+.bf-window.bf-flipped > .bf-art {
+  transform: translateX(-50%) rotate(180deg);
+}
+.bf-window.bf-flipped > .bf-crop,
+.bf-scan-flipped {
+  rotate: 180deg;
+}
 .bf-glyph {
   width: calc(var(--card-h) * 0.2);
   height: calc(var(--card-h) * 0.2);

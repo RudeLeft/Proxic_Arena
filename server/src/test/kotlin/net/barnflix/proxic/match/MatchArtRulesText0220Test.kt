@@ -7,14 +7,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /**
  * Spec 0220 (Phase 12 Decision 95 S4 A) -- the worker sends a card's rules
- * text (`rulesText`); the server keeps it only on a card or token it puts no
- * picture on, so the page is sent the words only where they stand in the
- * picture's place, and a pictured card's board is no bigger than before.
+ * text (`rulesText`). Spec 0230 (Phase 12 Decision 100) replaced 0220's drop:
+ * the server keeps the words on every card, pictured or not, so the page can
+ * show them where a picture fails to load (and, as before, where there is none).
  */
 class MatchArtRulesText0220Test {
     private val alice = 1
@@ -52,9 +51,9 @@ class MatchArtRulesText0220Test {
         index: Int,
     ): JsonObject = state["battlefield"]!!.jsonArray[index].jsonObject
 
-    /** F-0220-S1 -- a card with a picture loses its words; one without keeps them. */
+    /** F-0230-S1 (was F-0220-S1) -- a card with a picture keeps its words, as one without does. */
     @Test
-    fun `only a card with no picture keeps its rules text`() {
+    fun `every card keeps its rules text, pictured or not`() {
         val seen =
             art().annotate(
                 board(
@@ -64,7 +63,11 @@ class MatchArtRulesText0220Test {
                 alice,
             )
         assertEquals(elves, at(seen, 0)["art"]?.jsonPrimitive?.content)
-        assertNull(at(seen, 0)["rulesText"], "the picture says it")
+        assertEquals(
+            "{T}: Add {G}.",
+            at(seen, 0)["rulesText"]?.jsonPrimitive?.content,
+            "kept for when the picture fails to load",
+        )
         assertNull(at(seen, 1)["art"])
         assertEquals(
             "When Fire Imp enters, it deals 2 damage to target creature.",
@@ -72,9 +75,9 @@ class MatchArtRulesText0220Test {
         )
     }
 
-    /** F-0220-S2 -- a token: its words unless a deck in the match brought its picture. */
+    /** F-0230-S2 (was F-0220-S2) -- a token keeps its words with or without a picture. */
     @Test
-    fun `a token keeps its words until a deck brings its picture`() {
+    fun `a token keeps its words with or without its picture`() {
         val bare = art().annotate(board(card("card:3", "Food Token", "You gain 3 life.", token = true)), alice)
         assertEquals("You gain 3 life.", at(bare, 0)["rulesText"]?.jsonPrimitive?.content)
         val pictured =
@@ -83,6 +86,6 @@ class MatchArtRulesText0220Test {
                 alice,
             )
         assertEquals(food, at(pictured, 0)["art"]?.jsonPrimitive?.content)
-        assertFalse("rulesText" in at(pictured, 0), "a pictured token sends no words")
+        assertEquals("You gain 3 life.", at(pictured, 0)["rulesText"]?.jsonPrimitive?.content)
     }
 }

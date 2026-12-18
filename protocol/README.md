@@ -107,6 +107,8 @@ Two snapshot fields a board must not derive for itself:
 card.face    Forge's state for a card with more than one face:
              Original, Backside (transformed), LeftSplit, RightSplit,
              Secondary (adventure), Meld, ...      absent for one face
+             Spec 0230: a half's picture is its whole card's (card.whole),
+             a Flipped card's its own card's, turned (card.flipped)
 card.faces   every face name, Forge's, front first
              e.g. ["Delver of Secrets", "Insectile Aberration"]
 gameEpoch    which Forge game of the match: 1, then 2 after Karn
@@ -146,12 +148,35 @@ card.rulesText  spec 0220 (Phase 12 Decision 95 S4 A): the card's words as
              50076178219). Only for a face-up card this viewer may
              identify (never a face-down one, from either seat:
              HID-003); absent when Forge has no words for it (a vanilla
-             Grizzly Bears). The worker sends it on every such card; the
-             SERVER drops it from every card it gives a picture (`art`,
-             MatchArt.wearing), so a browser receives it only for a card
-             or token the deck brought no picture for, and shows the words
-             in the picture's place. Worker: ViewerSnapshot.rulesText;
-             tests RulesText0220Test, MatchArtRulesText0220Test
+             Grizzly Bears). Spec 0230 (Phase 12 Decision 100): sent on
+             every such card, pictured or not (spec 0220 had the server
+             drop it from a pictured card); the page shows the words in
+             the picture's place only when the card has no picture or its
+             picture fails to load (never while it loads). The words add
+             about 2% to the bytes a seat is sent (spec 0230's measured
+             game: 1.6-2.4 KB of about 75-100 KB). Also on a spell on the
+             stack (stack[].rulesText). Worker: ViewerSnapshot.rulesText;
+             tests RulesText0220Test, MatchArtRulesText0220Test (F-0230-S1,
+             S2)
+card.flipped  spec 0230 (Phase 12 Decision 100; CR 710): true on a flip
+             card turned (Akki Lavarunner as Tok-Tok, Volcano Born). Its
+             name is the flipped name; it wears its own card's picture
+             (`art`), which the page draws turned 180 degrees, on the
+             table, the stack and the close-up. Public, as the card is:
+             only for a card this viewer may identify, never face down
+card.whole    spec 0230, WORKER TO SERVER ONLY: the name of the whole
+             printed card a card half is part of -- an adventure ("Stomp":
+             "Bonecrusher Giant"), a split card's half ("Ice": "Fire //
+             Ice"), an omen, a prepared spell's copy ("Seething Song":
+             "Blazing Firesinger"), a flipped card ("Tok-Tok, Volcano
+             Born": "Akki Lavarunner"). The server's MatchArt dresses the
+             card in that card's picture when the deck brought none for
+             the half (Deck Builder files a split card's one picture under
+             its first half, "Fire"), then drops `whole`: a browser never
+             receives it. Only for a card this viewer may identify, never
+             face down (HID-003); also on stack[] and copying[] entries
+             and on `casting`. Worker: ViewerSnapshot.halfOf; tests
+             Halves0230Test, MatchArtHalves0230Test
 card.faceDown  true for a face-down permanent. For its controller it
              carries the REAL name (and `known`); for anyone else
              `name` is "Face-down", `known` false, and only what the
@@ -1200,6 +1225,10 @@ stack[]             B2  per entry, besides id and description:
                         source      "card:N", the card it came from
                         name        as this viewer may know it ("Face-down"
                                     for a face-down spell it may not identify)
+                        rulesText   spec 0230: a spell's words, as card.rulesText
+                                    (not on an ability or trigger, nor a hidden
+                                    spell); flipped as card.flipped; whole as
+                                    card.whole (server only, never sent on)
                         controller  seat that cast or activated it
                         kind        "spell" | "ability" | "trigger"
                     B3  targets     [{object: "card:N"} | {object: "stack:N"} |

@@ -86,6 +86,8 @@ export function Picture({
         art={shown ? artUrl(shown) : null}
         faceDown={card?.faceDown ?? false}
         known={card?.known ?? true}
+        // Spec 0230 (Decision 100) -- a flipped card's picture upside down.
+        flipped={!!card?.flipped && shown === card.art}
         // Spec 0220 (Decision 95 S4 A) -- no picture: the card's words in its place.
         text={shown ? null : (card?.rulesText ?? null)}
       />
@@ -133,7 +135,13 @@ export function BigCard({
   }
   if (card?.art) {
     return (
-      <SharpCard className={cls} low={artUrl(card.art)} high={closeUpOf(artUrl(card.art))} alt="" />
+      <SharpCard
+        // Spec 0230 (Decision 100) -- a flipped card: its own card upside down.
+        className={`${cls}${card.flipped ? " bf-scan-flipped" : ""}`}
+        low={artUrl(card.art)}
+        high={closeUpOf(artUrl(card.art))}
+        alt=""
+      />
     );
   }
   return (

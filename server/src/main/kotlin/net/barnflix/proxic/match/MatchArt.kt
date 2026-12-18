@@ -205,9 +205,16 @@ class MatchArt(
     }
 
     private fun card(
-        entry: JsonObject,
+        sent: JsonObject,
         allowed: MutableSet<String>,
     ): JsonObject {
+        // Spec 0230 (Decision 100) -- a card half (Stomp, Ice, a prepared
+        // spell's copy) or a flipped card (Tok-Tok) wears the picture of the
+        // whole printed card it is part of, which the deck filed under that
+        // card's name; the worker sends it as `whole` only for such a face.
+        // Read here, never sent on: the page does not need it.
+        val whole = sent[WHOLE]?.jsonPrimitive?.contentOrNull
+        val entry = withoutWhole(sent)
         // §6.124 — a card the viewer may not identify carries no
         // reference. `known` is the worker's own answer to "may
         // this viewer see what this is".
@@ -224,8 +231,8 @@ class MatchArt(
         // token that is a COPY of a card (Cackling Counterpart's Serra Angel)
         // wears that card's picture first, the token picture otherwise.
         val token = entry["token"]?.jsonPrimitive?.booleanOrNull == true
-        val copy = entry["copy"]?.jsonPrimitive?.booleanOrNull == true
-        if (token && !copy) return tokenArt(entry, name, allowed)
+        // Spec 0230 -- and a prepared spell's token copy wears its creature's (`whole`).
+        if (token && !looksLikeACard(entry, whole)) return tokenArt(entry, name, allowed)
         // The art belongs to the deck of whoever OWNS the card,
         // not the viewer: that is the whole reason §6.122 exists
         // as a match-scoped route rather than a Deck Depot one.
@@ -245,13 +252,13 @@ class MatchArt(
         // own picture when the deck carried one, by that face's name;
         // otherwise none -- never the front's.
         val art = bySeat[owner] ?: return if (token) tokenArt(entry, name, allowed) else entry
-        val asset =
-            printing?.let { art["$PRINTING$it|$name"] } ?: art[name] ?: art[FACE + name.lowercase()]
-                ?: return if (token) tokenArt(entry, name, allowed) else entry
+        val own = printing?.let { art["$PRINTING$it|$name"] } ?: art[name] ?: art[FACE + name.lowercase()]
+        val pictured = whole.takeIf { own == null } ?: name
+        val asset = own ?: wholeIn(art, whole, printing) ?: return if (token) tokenArt(entry, name, allowed) else entry
         // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, for
         // the close-up's Turn over: its own picture when the deck carried
         // one (a back by its face name, a front as above), never a guess.
-        return wearing(entry, asset, cropIn(art, name, printing), allowed, backOf(entry, name, art, printing))
+        return wearing(entry, asset, cropIn(art, pictured, printing), allowed, backOf(entry, name, art, printing))
     }
 
     /**
@@ -284,11 +291,10 @@ class MatchArt(
         crop?.let(allowed::add)
         back?.let(allowed::add)
         return buildJsonObject {
-            // Spec 0220 (Phase 12 Decision 95 S4 A) -- a card wearing a
-            // picture shows its words in it: its rules text is not sent on.
-            // Only a card or token with no picture keeps `rulesText`, so the
-            // page draws the words where the picture would be.
-            entry.forEach { (key, value) -> if (key != RULES_TEXT) put(key, value) }
+            // Spec 0230 (Phase 12 Decision 100, replacing spec 0220's drop) --
+            // a pictured card keeps its rules text (`rulesText`), so the page
+            // can show the words where its picture fails to load.
+            entry.forEach { (key, value) -> put(key, value) }
             put("art", JsonPrimitive(asset))
             crop?.let { put("crop", JsonPrimitive(it)) }
             back?.let { put("backArt", JsonPrimitive(it)) }
@@ -334,16 +340,21 @@ class MatchArt(
      * theirs to know matches nothing here.
      */
     private fun stackArt(
-        entry: JsonObject,
+        sent: JsonObject,
         allowed: MutableSet<String>,
     ): JsonObject {
+        // Spec 0230 (Decision 100) -- Stomp, Ice, a prepared spell: the whole
+        // card's picture. `whole` is read here, never sent on.
+        val whole = sent[WHOLE]?.jsonPrimitive?.contentOrNull
+        val entry = withoutWhole(sent)
         val name = entry["name"]?.jsonPrimitive?.content ?: return entry
         // Spec 0079 -- a copied spell (Alice's Fork of Bob's Bolt) wears the
         // picture of the spell it copies, from that card's owner's deck.
         val owner = seatOf(entry, "artOwner") ?: seatOf(entry, "owner") ?: seatOf(entry, "controller") ?: return entry
         val art = bySeat[owner] ?: return entry
-        val asset = art[name] ?: art[FACE + name.lowercase()] ?: return entry
-        return wearing(entry, asset, cropIn(art, name, null), allowed)
+        val own = art[name] ?: art[FACE + name.lowercase()]
+        val asset = own ?: wholeIn(art, whole, null) ?: return entry
+        return wearing(entry, asset, cropIn(art, whole.takeIf { own == null } ?: name, null), allowed)
     }
 
     /**
@@ -380,8 +391,8 @@ class MatchArt(
         /** A picture's art crop, by the picture's lowercase name (spec 0051). */
         const val CROP = "crop:"
 
-        /** Spec 0220 -- the worker's rules text, kept only on a card with no picture. */
-        const val RULES_TEXT = "rulesText"
+        /** Spec 0230 -- the worker's name of the whole card a card half belongs to; read here, not sent on. */
+        const val WHOLE = "whole"
 
         /** How Forge ends most token names: "Ape Token". */
         private const val TOKEN_SUFFIX = " Token"
@@ -429,6 +440,35 @@ class MatchArt(
                 ?.takeIf { it > 0 }
     }
 }
+
+/**
+ * Spec 0230 -- the picture of the [whole] card a half is part of: its exact
+ * [printing]'s first, then by name, "Bonecrusher Giant"; a split card as
+ * the deck filed it, "Fire // Ice" or, as Deck Builder sends a split card's
+ * one picture, its first half's name "Fire". Null without a [whole].
+ */
+private fun wholeIn(
+    art: Map<String, String>,
+    whole: String?,
+    printing: String?,
+): String? {
+    if (whole == null) return null
+    val front = whole.substringBefore(" // ").trim()
+    return printing?.let { art["${MatchArt.PRINTING}$it|$front"] } ?: art[whole] ?: art[front]
+}
+
+/**
+ * Spec 0079 / 0230 -- a token that wears a card's picture: a copy of a card,
+ * or a card half's token copy (a prepared spell), which names its [whole].
+ */
+private fun looksLikeACard(
+    entry: JsonObject,
+    whole: String?,
+): Boolean = whole != null || entry["copy"]?.jsonPrimitive?.booleanOrNull == true
+
+/** [entry] without the worker's `whole`: the page is never sent it. */
+private fun withoutWhole(entry: JsonObject): JsonObject =
+    if (MatchArt.WHOLE in entry) JsonObject(entry - MatchArt.WHOLE) else entry
 
 /** Spec 0064 -- one play log line, each card part it names given its picture by [card]. */
 private fun pictured(

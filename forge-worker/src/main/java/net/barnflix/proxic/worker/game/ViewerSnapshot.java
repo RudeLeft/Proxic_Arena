@@ -528,6 +528,13 @@ final class ViewerSnapshot {
             if (source != null) {
                 entry.addProperty("source", "card:" + source.getId());
                 entry.addProperty("name", nameFor(source, viewing));
+                // Spec 0230 (Phase 12 Decision 100) -- a card half (Stomp, Ice,
+                // a prepared spell) by the whole card's name, for its picture;
+                // a flipped card's ability marked flipped. Only for a card this
+                // viewer may identify (a face-down one is neither).
+                if (!hidden) {
+                    halfOf(entry, source);
+                }
                 // Spec 0086, Amendment 1 -- the monarch's end-step draw and the
                 // initiative's venture rise from the crown and the token.
                 String designation = PlayerMarks.designation(source);
@@ -583,6 +590,12 @@ final class ViewerSnapshot {
                     forge.card.mana.ManaCost printed = source.getManaCost();
                     if (printed != null && !printed.isNoCost()) {
                         entry.addProperty("manaCost", printed.toString());
+                    }
+                    // Spec 0230 (Decision 100) -- its words, as any card's
+                    // (spec 0220), shown only where its picture does not load.
+                    String words = rulesText(source.getView(), source.getView().getCurrentState(), source.getName());
+                    if (words != null) {
+                        entry.addProperty("rulesText", words);
                     }
                     // Spec 0083 (18 B) -- what the spell is, as Forge's rules
                     // apply it: split second (the keyword Forge's own
@@ -724,6 +737,49 @@ final class ViewerSnapshot {
     }
 
     /**
+     * Spec 0230 (Phase 12 Decision 100) -- the states that are a part of
+     * one printed card: a split card's half (CR 709.1), an adventure's or
+     * an omen's spell (CR 716.1, 721.1; Forge's Secondary), a prepared spell (its
+     * PreparedSpell copy, CR 723.1) and a flipped Kamigawa card (CR 710.2). Each is
+     * printed on its card, so each wears that card's picture. Not a
+     * transformed or modal back face (Backside), a meld result or a
+     * specialized face: those are cards or faces of their own, and never
+     * wear their front's picture (§7.59).
+     */
+    private static final java.util.Set<forge.card.CardStateName> HALVES = java.util.EnumSet.of(
+            forge.card.CardStateName.LeftSplit, forge.card.CardStateName.RightSplit,
+            forge.card.CardStateName.Secondary, forge.card.CardStateName.PreparedSpell,
+            forge.card.CardStateName.Flipped);
+
+    /**
+     * Spec 0230 -- the name of the whole printed card [card]'s face is a
+     * part of (its Original state's: "Bonecrusher Giant" for Stomp, "Fire //
+     * Ice" for Ice, Akki Lavarunner for Tok-Tok), or null when its face is
+     * the whole card or not a part of one ({@link #HALVES}). Only ever asked
+     * of a face-up card the viewer may identify: the whole card names
+     * nothing its half does not.
+     */
+    static String wholeName(Card card) {
+        if (card == null || card.isFaceDown() || !HALVES.contains(card.getCurrentStateName())
+                || !card.hasState(forge.card.CardStateName.Original)) {
+            return null;
+        }
+        String whole = card.getState(forge.card.CardStateName.Original).getName();
+        return whole == null || whole.isEmpty() || whole.equals(card.getName()) ? null : whole;
+    }
+
+    /** Spec 0230 -- `whole` and `flipped` on [entry] for [card], when they apply. */
+    static void halfOf(JsonObject entry, Card card) {
+        String whole = wholeName(card);
+        if (whole != null) {
+            entry.addProperty("whole", whole);
+        }
+        if (!card.isFaceDown() && card.getCurrentStateName() == forge.card.CardStateName.Flipped) {
+            entry.addProperty("flipped", true);
+        }
+    }
+
+    /**
      * Spec 0205 (Gate 9 B5-D3) -- a face-up card's name. A Room with both
      * doors locked wears Forge's EmptyRoom state, whose name is EMPTY
      * (CardUtil#getEmptyRoomCharacteristic) though the card is face up
@@ -848,6 +904,10 @@ final class ViewerSnapshot {
         if (source != null) {
             entry.addProperty("source", "card:" + source.getId());
             entry.addProperty("name", nameFor(source, viewing));
+            // Spec 0230 -- a card half's whole card, for its picture.
+            if (!source.isFaceDown()) {
+                halfOf(entry, source);
+            }
             entry.addProperty("owner", seatOf.getOrDefault(source.getOwner(), 0));
             if (sa.isSpell()) {
                 forge.card.mana.ManaCost printed = source.getManaCost();
@@ -1232,6 +1292,12 @@ final class ViewerSnapshot {
             }
         }
         entry.addProperty("name", name == null || name.isEmpty() ? "Face-down" : name);
+        // Spec 0230 (Phase 12 Decision 100) -- a card half or a flipped card:
+        // the whole card's name, which its picture is filed under, and
+        // `flipped` for a flipped Kamigawa card (its own card upside down).
+        if (!view.isFaceDown()) {
+            halfOf(entry, card);
+        }
         // Spec 0218 (Phase 12 Decision 92, Q5 A) -- the name a name sticker
         // changed: the close-up's "Printed name", and the server finds the
         // card's picture by it. Only for a card this viewer may identify.

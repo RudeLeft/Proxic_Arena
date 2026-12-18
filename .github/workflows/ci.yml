@@ -1151,6 +1151,13 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"
 
+      # Spec 0230 -- Bonecrusher Giant (Stomp), Fire // Ice, Akki Lavarunner (Tok-Tok)
+      # and Blazing Firesinger (prepare), their pictures as Deck Builder sends them
+      # (Fire // Ice's one picture under "Fire", none for Ice), for match-halves.spec.ts.
+      - name: Build the halves deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/halves-deck.zip" protocol/fixtures/halves-deck "--no-picture=Ice"
+
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).
       - name: Build the green deck package

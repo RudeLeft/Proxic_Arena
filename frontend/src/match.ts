@@ -713,10 +713,17 @@ export interface SnapshotCard {
   manaCost: string | null;
   /**
    * Spec 0220 (Phase 12 Decision 95 S4 A) -- its rules text now (Forge's,
-   * mana in braces), sent only for a card or token with no picture: drawn in
-   * the picture's place. Absent for a pictured, hidden or face-down card.
+   * mana in braces). Spec 0230 (Decision 100): sent for every card this
+   * viewer may identify, pictured or not, and drawn only where the picture
+   * is missing or fails to load (`artFailures.ts`). Absent for a hidden or
+   * face-down card.
    */
   rulesText?: string | undefined;
+  /**
+   * Spec 0230 (Decision 100) -- a flipped Kamigawa card (Tok-Tok): it wears
+   * its own card's picture turned upside down, as in paper (CR 710.2). Public.
+   */
+  flipped?: boolean | undefined;
   damage: number;
   sick: boolean;
   attacking: boolean;
@@ -1090,6 +1097,10 @@ export interface StackEntry {
   crop?: string | null;
   /** A spell's printed mana cost ("{1}{R}"), when this viewer may know it. */
   manaCost: string | null;
+  /** Spec 0230 (Decision 100) -- a spell's words, shown only where its picture fails to load. */
+  rulesText?: string | undefined;
+  /** Spec 0230 -- its source is a flipped card: the picture upside down. */
+  flipped?: boolean | undefined;
   /** Spec 0045 -- why a trigger triggered ("Ajani's Pridemate entered the battlefield"). */
   why?: string | null;
   /** Spec 0079 -- a copy of a spell (Fork's, storm's), and the entry it copies ("stack:N") while that is there. */
@@ -2636,6 +2647,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     ...(row["known"] === true && asString(row["rulesText"])
       ? { rulesText: asString(row["rulesText"])! }
       : {}),
+    ...(row["known"] === true && row["flipped"] === true ? { flipped: true } : {}),
     power: asNumber(row["power"]),
     toughness: asNumber(row["toughness"]),
     damage: asNumber(row["damage"]) ?? 0,
@@ -3055,6 +3067,9 @@ function asStack(value: unknown): StackEntry[] {
       art: asString(row["art"]),
       crop: asHash(row["crop"]),
       manaCost: asString(row["manaCost"]),
+      // Spec 0230 (Decision 100) -- a spell's words (none for a face-down one: the worker sends none).
+      rulesText: asString(row["rulesText"]) ?? undefined,
+      flipped: row["flipped"] === true ? true : undefined,
       why: asString(row["why"]),
       copy: row["copy"] === true ? true : undefined,
       copyOf: asString(row["copyOf"]) ?? undefined,

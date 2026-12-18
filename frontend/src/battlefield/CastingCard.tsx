@@ -48,6 +48,7 @@ import { assignBalls, litShadow, pipWords, type PaidStep, type PayPip } from "./
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "./colours";
+import { RulesWords } from "./RulesWords";
 
 /**
  * Spec 0072 -- the other player's card's Glide (A-00) into or out of its
@@ -420,6 +421,8 @@ function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: string) => s
       <b>{card.faceDown && !card.known ? "Face-down spell" : card.name}</b>
       <i>{card.types}</i>
       {figure(card) && <span className="gs-cast-figure">{figure(card)}</span>}
+      {/* Spec 0230 (Decision 100) -- its words where its picture is missing or failed to load. */}
+      {!card.faceDown && card.rulesText && <RulesWords text={card.rulesText} />}
       <CastCopyMark card={card} />
     </div>
   );

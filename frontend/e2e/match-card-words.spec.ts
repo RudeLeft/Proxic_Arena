@@ -9,8 +9,8 @@
 //    On both pages: hexproof holds the black mana symbol, the three shields a
 //    claw, a gear and a star (S1 A); the Elves show "{T}: Add {G}." with the
 //    symbols in their picture's place, the pictured cards no words (S4 A); the
-//    boards as the server sent them carry `rulesText` only on the card with no
-//    picture. A real right-click opens each close-up: the Elves' words where
+//    boards as the server sent them carry `rulesText` on every card, pictured
+//    or not (spec 0230, Decision 100: words for a picture that fails). A real right-click opens each close-up: the Elves' words where
 //    the picture would be, the Knight's hexproof drawn large holding black.
 // 2. Said as the worker says it (routeWebSocket, as match-sigil-tiles.spec):
 //    two regeneration shields on Drudge Skeletons (S2 A: one sigil, a "2")
@@ -159,12 +159,12 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     const id = Object.fromEntries(DEALT.map((n) => [n, idOf(h, n)]));
 
     // --- 1. Nothing changed in transit ---------------------------------------
-    // The boards as sent: words only on the card with no picture (S4 A's lean send).
+    // The boards as sent: spec 0230 (Decision 100) -- every card carries its
+    // words, a pictured one too (shown only if its picture fails to load).
     for (const r of [h, g]) {
-      for (const c of tableOf(r)) {
-        if (c["art"])
-          expect(c["rulesText"], `${String(c["name"])} wears a picture`).toBeUndefined();
-      }
+      const knight = tableOf(r).find((c) => c["name"] === "Knight of Grace")!;
+      expect(knight["art"], "the Knight wears a picture").toBeTruthy();
+      expect(String(knight["rulesText"])).toContain("First strike");
       const elves = tableOf(r).find((c) => c["name"] === "Llanowar Elves")!;
       expect(elves["art"]).toBeUndefined();
       expect(String(elves["rulesText"])).toContain("{T}: Add {G}.");

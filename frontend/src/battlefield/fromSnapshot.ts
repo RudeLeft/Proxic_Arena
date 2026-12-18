@@ -685,6 +685,8 @@ function toBoardCard(
     crop: card.crop ?? null,
     // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
     ...(card.rulesText ? { rulesText: card.rulesText } : {}),
+    // Spec 0230 (Decision 100) -- a flipped card wears its picture upside down.
+    ...(card.flipped ? { flipped: true } : {}),
   };
 }
 
@@ -966,6 +968,9 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     art: entry.art,
     crop: entry.crop ?? null,
     manaCost: entry.manaCost,
+    // Spec 0230 (Decision 100) -- a spell's words, for a picture that fails; a flipped source.
+    ...(entry.rulesText ? { rulesText: entry.rulesText } : {}),
+    ...(entry.flipped ? { flipped: true } : {}),
     kind: entry.kind,
     by: snapshot.players.find((p) => p.seat === entry.controller)?.name ?? null,
     source: entry.source && onBoard.has(entry.source) ? entry.source : null,
