@@ -22,12 +22,12 @@ reading today's code (named by file and symbol).
 - **Open**: no spec, decision or deferral closes it.
 - **Clean**: the finding was a check that found nothing wrong.
 
-**Counts (94).** Updated 2026-12-17 by specs 0222 and 0220 (built, not yet released); spec 0220:
+**Counts (94).** Updated 2026-12-17 by specs 0222 and 0220 (released in 1.108.0); spec 0220:
 F-CARD-13, -15, -16 and -24 fixed, F-CARD-23 kept (Decision 95). Spec 0221: ten F-WIN findings fixed (below).
-Spec 0223 (Decision 95 S8 B, built, not yet released): L-16 fixed, L-11 and L-14 kept, L-15's shadows
+Spec 0223 (Decision 95 S8 B, released in 1.108.0): L-16 fixed, L-11 and L-14 kept, L-15's shadows
 fixed (its paddings still open). Spec 0224 (the second analysis, Decision 95 S8): F-SCR-11 fixed
 (spec 0183 fix b) and F-SCR-09 clean, as Decision 95 records; nothing is Open now. Spec 0226
-(Decision 98 S2 A, built, not yet released): L-15's paddings fixed, so L-15 is Fixed and nothing is
+(Decision 98 S2 A, released in 1.110.0): L-15's paddings fixed, so L-15 is Fixed and nothing is
 Partly fixed. *(2026-12-18, a documentation check: specs 0220-0224 were released in 1.108.0.)*
 
 | Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
@@ -91,9 +91,9 @@ and 10 open.
 | F-LAY-09 | The Report dialog opened inside the gear's box, under the chat | **Fixed** by spec 0170 (the dialog mounts at the close-ups) |
 | F-LAY-10 | Ties settled by which piece was written later | **Fixed** by spec 0170 (no two families on one number), with one stated tie left for the owner (table light and raised cards at 4400, spec 0170 "Not done" item 1) |
 | F-LAY-11 | What you see and what takes the click did not match (a peeked window, a stack card under its flight) | **Fixed** by spec 0170 (the input rule, Standard 1 item 6) |
-| F-LAY-12 | No window traps focus; Escape had several independent listeners | **Fixed** by spec 0222 (built on main, not released): `focusHold.ts` holds Tab inside the newest window (a close-up or the away window first); Escape and Space kept by spec 0170's one key, one owner (Decision 22). The table is not made inert, so targets stay clickable |
-| F-LAY-13 | The "attacker pointed at" state outlived a card that left under the pointer | **Fixed** by spec 0222 (built on main, not released): `Board.tsx` `liveAimed` counts the pointed attacker only while it is attacking, and clears it when it leaves |
-| F-LAY-14 | Some overlay lifetimes ran on script timers beside animation clocks | **Fixed** by spec 0222 (built on main, not released): `goneAfter.ts` ends the sweep, the wash, the "nothing to do" note and a Curse's thread in their own time plus 250 ms, whether or not the animation ran |
+| F-LAY-12 | No window traps focus; Escape had several independent listeners | **Fixed** by spec 0222 (released in 1.108.0): `focusHold.ts` holds Tab inside the newest window (a close-up or the away window first); Escape and Space kept by spec 0170's one key, one owner (Decision 22). The table is not made inert, so targets stay clickable |
+| F-LAY-13 | The "attacker pointed at" state outlived a card that left under the pointer | **Fixed** by spec 0222 (released in 1.108.0): `Board.tsx` `liveAimed` counts the pointed attacker only while it is attacking, and clears it when it leaves |
+| F-LAY-14 | Some overlay lifetimes ran on script timers beside animation clocks | **Fixed** by spec 0222 (released in 1.108.0): `goneAfter.ts` ends the sweep, the wash, the "nothing to do" note and a Curse's thread in their own time plus 250 ms, whether or not the animation ran |
 | F-LAY-15 | The chat sat above every question window, never decided | **Kept** by Decision 20 (the chat stays on top) |
 
 ## The look (L, Gate 3 / Standard 2)
@@ -114,7 +114,7 @@ and 10 open.
 | L-12 | Board text outside the type rules (11 px, "Inter") | **Fixed** by spec 0171 (`typeScale.test.ts` reads `battlefield.css` and `font:` shorthands; "Inter" removed) |
 | L-13 | Pills: one shape, many corner recipes | **Fixed** by spec 0171 (corners from a short list, 14 px and up became pills; colours from the list) |
 | L-14 | Mana colours drawn three ways | **Kept** by Decision 95 S8 B (Canvas 40 section 8; was Open): the printed symbols, the flying mana balls and the casting card's sparks each keep their own look, as spec 0171 named them in the colour list |
-| L-15 | Shadows, corners and paddings were one-offs | **Fixed** by spec 0226 (Decision 98 S2 A, built, not yet released: every spacing, corner radius, opacity, font weight, line height and border width in the battlefield sheets named by its value in `look-tokens.css`, 88 names in 1066 uses, pixel-identical; the gate extended). Before it, **partly fixed** by spec 0171 (corners from the list; one window shadow) and spec 0223 (Decision 95 S8 B: every shadow in the battlefield sheets named once in `look-tokens.css`, 231 uses of 188 values: 193 uses now read 155 names, and 38 uses of 33 values that read the card's own size or colour stay in their rules; `ci/check-look-tokens.mjs`; nothing on screen changed, so values that differ, however close, stay separate). The paddings (96 values) were not in spec 0223; the second analysis put them to the owner (Decision 98 S2 A) |
+| L-15 | Shadows, corners and paddings were one-offs | **Fixed** by spec 0226 (Decision 98 S2 A, released in 1.110.0: every spacing, corner radius, opacity, font weight, line height and border width in the battlefield sheets named by its value in `look-tokens.css`, 88 names in 1066 uses, pixel-identical; the gate extended). Before it, **partly fixed** by spec 0171 (corners from the list; one window shadow) and spec 0223 (Decision 95 S8 B: every shadow in the battlefield sheets named once in `look-tokens.css`, 231 uses of 188 values: 193 uses now read 155 names, and 38 uses of 33 values that read the card's own size or colour stay in their rules; `ci/check-look-tokens.mjs`; nothing on screen changed, so values that differ, however close, stay separate). The paddings (96 values) were not in spec 0223; the second analysis put them to the owner (Decision 98 S2 A) |
 | L-16 | Motion timings close but not shared | **Fixed** by spec 0223 (Decision 95 S8 B; was Open): every time and easing curve in the battlefield sheets is a name from `look-tokens.css` (150 uses of 49 values and 27 uses of 15 curves, one name per value; `0.15s` and `150ms` one name), held by `ci/check-look-tokens.mjs`; each computed duration and easing the same before and after. Close values (120, 140, 150 ms) stay separate names: merging them would change the motion |
 | L-17 | Disabled looked five ways | **Fixed** by spec 0171 (one "unavailable" look without opacity; F-0171-D) |
 
@@ -124,11 +124,11 @@ and 10 open.
 |---|---|---|
 | F-SCR-01 | An attack at a player draws no blade unless the attacker is pointed at | **Kept**: this is spec 0069's owner-approved design ("Attack A2": at a player only when pointed at), kept by Decision 7. The finding was the inventory's wording, not a fault |
 | F-SCR-02 | A report left open was drawn over the "You won" banner | **Fixed** by spec 0169 B4 (Decision 17) |
-| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (built on main, not released): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game |
+| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (released in 1.108.0): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game |
 | F-SCR-04 | Equipping asked a second, empty question | **Fixed** by spec 0169 B5 |
 | F-SCR-05 | The mode bubble's passing hint showed when passing was impossible | **Fixed** by spec 0169 B6 |
 | F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |
-| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (built on main, not released): the tray's floating mana is a button that opens the status list |
+| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (released in 1.108.0): the tray's floating mana is a button that opens the status list |
 | F-SCR-08 | One trigger showed three different "no" words at once | **Fixed** by spec 0172 (Decision 29: one word per idea) and spec 0175 (the duplicate "no" removed; Decision 53) |
 | F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Clean.** Decision 95 (Canvas 40 research): "F-SCR-09 does not reproduce" on today's `/dev/board?script=combat`; nothing to fix (updated 2026-12-17, spec 0224) |
 | F-SCR-10 | "Your choice is above the board" was false for the bubbles beside the stack | **Fixed** by spec 0172 (the words retired, `ci/check-words.mjs`) and spec 0173 (Decision 41 D7) |
@@ -142,7 +142,7 @@ and 10 open.
 | F-WIN-02 | The "no" button had at least twelve words | **Fixed** by spec 0172 (Pass / Cancel {card} / Don't {action} / Done / No, Decision 29) and specs 0175-0176 (one decline, Cancel only where legal, Decision 37) |
 | F-WIN-03 | Engine text still reached the player | **Fixed** by spec 0221 (Decision 95 S7 A, 2026-12-17; was Deferred): a yes-or-no is asked in our sentence for its kind (`YesNoWords.java`: a draw, scry, surveil, investigate, hand reveal, turn or combat end, mana, repeat, an optional trigger, a payment, a bid), the attack refusal and the play log in our words; a question with no pattern keeps the engine's sentence cleaned, with plain Yes and No, and is logged (proposal 3d rules 2, 4, 5) so it can join the list |
 | F-WIN-04 | The page decided yes/no and built titles by reading English | **Fixed** by spec 0221 (Decision 95 S7 A; was Deferred): yes and no by role (spec 0172) and now the title too comes from the worker, as the question's prompt; `confirmTitle`, which rebuilt a title from the yes button's words, is gone. Kept as approved: an optional trigger's title and buttons named from its effect (spec 0172, spec 0176 Decision 53) |
-| F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Fixed** by spec 0222 (built on main, not released): `QuestionBar` removed; a looking question is a tray (`LookingWindow`), naming without a layout the naming window, a refused answer a window; a quiet move has no window |
+| F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Fixed** by spec 0222 (released in 1.108.0): `QuestionBar` removed; a looking question is a tray (`LookingWindow`), naming without a layout the naming window, a refused answer a window; a quiet move has no window |
 | F-WIN-06 | Many question kinds had no window of their own; titles like "Choose from these", "Confirm" | **Fixed** by spec 0221 (Decision 95 S6 and S7): those kinds take the game's own question as the title (`matchText.tsx` `askedTitle`; the few-cards tray, the list and the yes-or-no windows), said once; the bare labels stay only for a question that comes with no words. Since spec 0227 (Decision 98 S7 B) a question too long for a title gets a short one from its own words (`matchText.tsx` `shortQuestion`: "Choose a permanent card", the rest below), "Choose from these" only when none can be made |
 | F-WIN-07 | Hints talked about the screen or filled space | **Fixed** by spec 0172 (proposal 3c rows 10-12; "the line above" retired by `ci/check-words.mjs`) |
 | F-WIN-08 | Five verbs for selecting | **Fixed** by spec 0172 ("Choose"; pick / select / tick retired by the word check) |
@@ -160,7 +160,7 @@ and 10 open.
 | F-WIN-20 | Counts sometimes digits, sometimes words | **Fixed**: spec 0172 (Decision 33: counts in words, progress in digits, "both"), and spec 0221: "You missed three moves" in words |
 | F-WIN-21 | The middle dot used three ways | **Fixed** by spec 0172 (only in WHO · CARD; row 19) |
 | F-WIN-22 | Fallback words that say nothing ("somewhere", "This choice", "a card") | **Fixed**: the equip case by spec 0169 B5; "somewhere" and "effect's value for" guarded in the worker (since spec 0113); "This choice" (spec 0221, Decision 95 S5) kept only as the last resort, written once (`noLabel.ts` `labelOf`, used by every window) and logged each time it is shown, so a missing label is found |
-| F-WIN-23 | The same helper written more than once | **Fixed** by spec 0222 (built on main, not released): `targetName`, `Picture`, `BigCard`, `cardOf` and `NO_LABEL` live once in `windowParts.tsx`; the Peek hint once (`PeekHint` in `GameWindow.tsx`) |
+| F-WIN-23 | The same helper written more than once | **Fixed** by spec 0222 (released in 1.108.0): `targetName`, `Picture`, `BigCard`, `cardOf` and `NO_LABEL` live once in `windowParts.tsx`; the Peek hint once (`PeekHint` in `GameWindow.tsx`) |
 | F-WIN-24 | Combat had two sets of words for one act | **Fixed**: spec 0172 (row 13, the act button), and spec 0221: the declare-attackers hint is the button's words, "Choose attackers, then what they attack." |
 | F-WIN-25 | Passive wording in reports and the play log | **Fixed** by spec 0221 (Decision 95 S7 A; was Deferred): the play log names who did it when a spell or ability was resolving ("Alice exiled Grizzly Bears", "Alice countered Shock", "Alice destroyed Pacifism"), and a move with no actor says where it went ("Shock went to Bob's graveyard"); the passive stays only where no player did it |
 | F-WIN-26 | The word "Forge" in player text: none found on the game screen | **Clean.** Held since by `ci/check-words.mjs` (spec 0172), which fails on "Forge" |
@@ -182,6 +182,6 @@ and 10 open.
   main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
   F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
   mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and
-  built or kept by spec 0220 (built on main, not released). Mana colours, shadows,
+  built or kept by spec 0220 (released in 1.108.0). Mana colours, shadows,
   timings and icons (L-11, L-14, L-15, L-16) were answered by Decision 95 S8 B and built by spec
-  0223; L-15's paddings by Decision 98 S2 A and spec 0226 (built on main, not released).
+  0223; L-15's paddings by Decision 98 S2 A and spec 0226 (released in 1.110.0).

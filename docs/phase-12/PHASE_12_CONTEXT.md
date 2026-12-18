@@ -49,8 +49,12 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate (2026-12-17): Gates 1-8 done; Gate 9 (evidence) all but closed; Gate 10 (the owner's
-  play-through and acceptance) skipped for now, the owner's later phase covers it (Decision 96).** Gate 9: all 389 behaviour groups accounted for -- 374
+- **Gate (2026-12-18): Gates 1-8 done; Gate 9 (evidence) OPEN, its last issues being fixed (Decision 103); Gate 10 (the owner's
+  play-through and acceptance) skipped for now, the owner's later phase covers it (Decision 96).** What keeps Gate 9 open: 24 cards
+  were still on the unknown list (Decision 8 wants it empty), and the third deep dive and those cards'
+  own games found game bugs, one of them (abilities on an opponent's permanent are never offered)
+  touching cards counted as verified below. So the counts here are 1.110.0's, not the closing ones.
+  All 389 behaviour groups accounted for -- 374
   verified (machine PASS and seen on screen: 356 live, 18 replay; Decisions 66 and 67; the nine
   replay groups with a target or cost, and BG-125 and BG-177 with a clicked cost, reshot live by
   Decision 98 S3 A; BG-122, BG-175 and BG-176, which spec 0226's recipe-reading replay guard
@@ -63,7 +67,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   0224 did its items that need no owner choice.
 - **Gate history:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2). Gate 5 approved (Decisions 29-34, Standard 3). Gate 6 approved 2026-12-11 (Decision 44, Standard 4); Gate 7a approved (Decision 48, Standard 5); Gate 7 approved 2026-12-11 (Decisions 49-52, Standard 6). Gate 8 (build plan and specs) done by specs 0169-0193. Gate 9 (evidence) from 2026-12-12: Decisions 66-95, Canvases 22-40, specs 0194-0224.
 - **Code state:** 1.110.0 released 2026-12-18 (specs 0226 and 0231-0235). Phase 12 releases: 1.92.0 (0169), 1.93.0 (0170), 1.94.0 (0171), 1.95.0 (0172), 1.96.0 (0173), 1.97.0 (0174-0187), 1.98.0 (0188), 1.99.0 (0189-0193), 1.100.0 (0194, 0196, 0197), 1.101.0 (0195, 0198-0203), 1.102.0 (0204-0206), 1.103.0 (0207-0210b), 1.104.0 (0211, 0212), 1.105.0 (0213, 0214), 1.106.0 (0215-0217), 1.107.0 (0218, 0219), 1.108.0 (0220-0224), 1.109.0 (0184d, 0225, 0227-0230), 1.110.0 (0226, 0231-0235). Forge pin forge-2.0.16 (583714b8) with patches 0001 and 0003 (spec 0217).
-- **Next numbers:** spec 0236; Canvas 44; Decision 103.
+- **Next numbers:** spec 0242 (0236-0241 being built under Decisions 103 and 104); Canvas 45 (44 being drawn); Decision 105.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -77,26 +81,22 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner (2026-12-18):** the second analysis's owner questions were answered by
-  Decision 98 (Canvas 41: the speed fixes, spec 0225; L-15's paddings, spec 0226; the replay groups
-  reshot live; the pile fan's marks, card words on picture-less cards and the companion window's
-  title, spec 0227); S5 A's count of cards that can't show a picture is owed to the owner; then
-  Gate 9's close (Gate 10 skipped for now, Decision 96). The two
-  1.99.0 notes are settled: the stack-pile pointer over the card behind kept (Decision 66, "Leave
-  it"), the report column over a choosable land kept (Decision 86 F-C); the "-> battlefield" tag
-  wrap was fixed in 1.100.0.
+- **Waiting on the owner (2026-12-18):** nothing yet; Canvas 44's choices come next. Decision 98
+  answered the second analysis's questions (specs 0225-0227); S5 A's count of cards that can't show
+  a picture is owed to the owner. The two 1.99.0 notes are settled (Decisions 66 and 86 F-C).
 - **Best-effort browsers checked by hand (AGENTS UI-007): done 2026-12-17.** The owner checked
   Brave, Opera and Vivaldi on 1.107.0 and reported them good ("The browser check appears to be
   good"). The jump-check hand check moves to the owner's later phase, beside the play-through
   (Decision 97).
-- **What remains of Phase 12:** Gate 9's close (the package for the owner, with the second
-  analysis's answers). Gate 10 (the owner's play-through and acceptance) is skipped for now: the
-  owner's later phase covers it (Decision 96). Phase 12 stays open until then (Decision 97).
+- **What remains of Phase 12:** Decision 103's fixes (specs 0236-0238, Canvas 44, the 24 cards'
+  groups and evidence), then Gate 9's close, recorded as a Decision. Gate 10 (the owner's
+  play-through and acceptance) is skipped for now: the owner's later phase covers it (Decision 96).
+  Phase 12 stays open until then (Decision 97).
 - **Side gate 7a (Decisions 45-47): casting and the stack.** Answered on Canvas 11 and 11 v2; Gate 7a approved (Decision 48); Standard 5 built in specs 0174, 0179, 0181, 0181b, 0184. Gate 7 (card information): APPROVED 2026-12-11 (Standard 6, Decisions 49-52), built in specs 0178, 0182, 0185-0187. Later changes (Decisions 56-95) are written into `PHASE_12_APPROVED_STANDARDS.md`.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`. The last closure comparison is 1.102.0 against 1.92.0 (`local/notes/phase-12/gate-9/speed/closure/`); nothing measured since (second analysis, finding 1).
-- **Next authorized action (2026-12-17):** none of its own: the owner's answers to the second
-  analysis's questions, then Gate 9's package. Was (2026-12-12): Gate 9, the evidence.
+- **Next authorized action (2026-12-18):** build and prove Decision 103's fixes, with the owner's
+  picks on Canvas 44 for those with more than one visible answer. Release only with the owner's OK.
 
 ## Coverage counts (refresh when the register is rebuilt)
 
@@ -112,11 +112,11 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 | Unsupported (stickers, in scope by Decision 2) | 93 in the register (built 2026-12-09); playable since spec 0218 (1.107.0) |
 | Excluded (Forge variant cards Arena never offers) | 406 |
 | Behaviour groups checked by machine (PASS) | 374 of 389 |
-| Behaviour groups seen on screen | 374 of 389 (353 live, 21 replay; 11 reshot live by Decision 98 S3 A) |
+| Behaviour groups seen on screen | 374 of 389 (356 live, 18 replay) |
 | Behaviour groups verified / owner-decided / open | 374 / 15 / 0 |
 | Accounted cards verified (all their groups verified) | 33,935 of 33,942 |
 
-As of 2026-12-17 (1.107.0): the register itself was last built 2026-12-09 and not rebuilt since (the
+As of 2026-12-18 (1.110.0), before Decision 103's fixes: the register itself was last built 2026-12-09 and not rebuilt since (the
 Forge pin is unchanged, so the population holds; its "unsupported" stickers became playable with
 spec 0218). The checked counts are Gate 9's, from `inventory/group-verification.md`
 (`scripts/phase12/evidence.py`, from `register/group-evidence/`).

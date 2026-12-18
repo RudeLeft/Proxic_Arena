@@ -1217,3 +1217,33 @@ Decision 101's two open items (Canvas 42 S1 and S3b).
   slate buttons join the game's set. The pages keep their own two button sizes (40 px and 32 px). Measured on 22
   page views and 142 buttons: nothing wraps, clips or overlaps, and all 78 page tests pass. Reaches past the
   battlefield (Decision 2) by the owner's choice.
+
+## Decision 103 — Fix the issues found for Gate 9 before it closes
+
+**Owner, in chat, 2026-12-18:** "Fix all of the issue found for gate 9 provide a canvas if needed".
+
+Said after the owner asked to close Gate 9, the closing check found 24 cards still on the "unknown" list (Decision 8
+says it must be empty), and the third deep dive (`local/notes/phase-12/deep-dive-3/`) found suspected game bugs.
+
+- **In scope:** the 24 unknown cards and any defect they show; the suspected game bugs (E-worker.md E1-E12 and E16,
+  C-server.md C1 and C2, D-tests-docs.md D-26), each reproduced first; the game screen's defects (B-game.md 1-7 and
+  what the rest of that review adds); and tests that can pass without proof (D-tests-docs.md D-18 to D-23), with the
+  group recipes audited for steps that matched nothing.
+- **Where a fix has more than one visible answer, the owner picks on Canvas 44 first.** Plain fixes need no canvas.
+- **Not in scope here:** the tidy-up findings, the pages outside the game, and the rest of the server findings. They go
+  to the owner as one ranked list.
+- Gate 9 closes when these are fixed and proven and the unknown list is empty.
+
+## Decision 104 — Pause the third deep dive; fix what it has found
+
+**Owner, in chat, 2026-12-18:** "you can pause on the tidy up deep dive for now. Lets work on fixing what we have
+found so far".
+
+- **Paused:** the rest of the deep dive. Not covered yet: the game screen seen live (nine pending windows, the largest
+  screens, Firefox and WebKit), a few rare page states, and the tests read line by line.
+- **To fix:** the faults already found, the pages (A-pages.md) and the server (C-server.md) as well as Decision 103's.
+  A fault is proven before it is fixed.
+- **Still the owner's pick first, on a canvas:** anything with more than one visible answer, and anything that deletes
+  stored data or changes what is kept.
+- Tidying that changes nothing for players (duplicates, splitting big files) comes after the faults.
+- Specs: 0236-0239 (Decision 103), 0240 (pages), 0241 (server).
