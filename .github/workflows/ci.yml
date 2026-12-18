@@ -500,7 +500,9 @@ jobs:
     # behaviour group, about 390 games when the batches are full; added once in
     # Batch 0 so the batches never edit this job); dealt by
     # measured time since spec 0152 Amendment 1 (see the list below).
-    timeout-minutes: 25
+    # 2026-12-18: a slow machine took 25 minutes for what others play in 12 to 21, and was cut off
+    # after its last game. A hung scenario still ends at its own limit below.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
