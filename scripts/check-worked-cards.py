@@ -159,6 +159,11 @@ class Play:
 
     def run(self, jar, res, trace):
         deal = {n: {k: list(s[k]) for k in ("hand", "top", "battlefield") if s.get(k)} for n, s in self.seats.items()}
+        for n, s in self.seats.items():
+            if s.get("also"):  # its library must still hold them: no chance draw of one, in the first hand or after
+                fill = s.get("fill", "Island")
+                deal[n]["hand"] = (deal[n].get("hand") or []) + [fill] * (7 - len(deal[n].get("hand") or []))
+                deal[n]["top"] = (deal[n].get("top") or []) + [fill] * 3
         side = {n: [(x, s["sideboard"].count(x)) for x in dict.fromkeys(s["sideboard"])]
                 for n, s in self.seats.items() if s.get("sideboard")}
         g = Game(deck_of(self.seats[1]), deck_of(self.seats[2]), jar=jar, res=res, trace=trace, deal=deal, sideboards=side)
@@ -382,7 +387,8 @@ game("opposition-agent-sideboard", ["Opposition Agent"],
      dict(hand=["Turtles Forever"], battlefield=lands(4, "Plains"), fill="Plains", also=LEGENDS,
           sideboard=["Isamaru, Hound of Konda"]),
      [turn(2), ("do", 2, "Turtles Forever"), ("ask", 1, ONE, "Kiki", no_sideboard_shown), ("ask", 1, ONE, "Krenko"),
-      ("ask", 1, ONE, "Rhys"), ("ask", 1, ONE, "Thalia"), DONE], 3, defect="P12-G9-AGENT-SIDEBOARD")
+      ("ask", 1, ONE, "Rhys"), ("ask", 1, ONE, "Thalia"), ("ask", 2, ONE, "Alice"),
+      ("ask", 1, MANY, "Kiki"), ("ask", 1, MANY, "Krenko"), DONE], 3, defect="P12-G9-AGENT-SIDEBOARD")
 game("opposition-agent-words", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent"], fill="Swamp"),
      dict(hand=["Demonic Tutor"], battlefield=["Swamp", "Swamp"], fill="Swamp", also={"Grizzly Bears": 4}),
