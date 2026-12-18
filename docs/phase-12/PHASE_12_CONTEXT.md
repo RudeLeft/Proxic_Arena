@@ -60,7 +60,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   0224 did its items that need no owner choice.
 - **Gate history:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2). Gate 5 approved (Decisions 29-34, Standard 3). Gate 6 approved 2026-12-11 (Decision 44, Standard 4); Gate 7a approved (Decision 48, Standard 5); Gate 7 approved 2026-12-11 (Decisions 49-52, Standard 6). Gate 8 (build plan and specs) done by specs 0169-0193. Gate 9 (evidence) from 2026-12-12: Decisions 66-95, Canvases 22-40, specs 0194-0224.
 - **Code state:** 1.108.0 released 2026-12-17 (specs 0220-0224). Phase 12 releases: 1.92.0 (0169), 1.93.0 (0170), 1.94.0 (0171), 1.95.0 (0172), 1.96.0 (0173), 1.97.0 (0174-0187), 1.98.0 (0188), 1.99.0 (0189-0193), 1.100.0 (0194, 0196, 0197), 1.101.0 (0195, 0198-0203), 1.102.0 (0204-0206), 1.103.0 (0207-0210b), 1.104.0 (0211, 0212), 1.105.0 (0213, 0214), 1.106.0 (0215-0217), 1.107.0 (0218, 0219), 1.108.0 (0220-0224). Forge pin forge-2.0.16 (583714b8) with patches 0001 and 0003 (spec 0217).
-- **Next numbers:** spec 0225; Canvas 41; Decision 98.
+- **Next numbers:** spec 0225; Canvas 42; Decision 99.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.

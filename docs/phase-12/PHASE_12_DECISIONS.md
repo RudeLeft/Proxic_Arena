@@ -1133,3 +1133,25 @@ reproduce; one new leftover (N-1, "The line above says why") joins section 5.
   done the play-through (Gate 10, Decision 96). Its papers stay in `docs/phase-12/` until then.
 - **The jump-check hand check moves to that later phase** ("Move it to the later phase"), beside the play-through.
   The automatic jump tests keep running on every change (Decision 10).
+
+## Decision 98 — The second analysis's owner choices (Canvas 41)
+
+**Owner, by prompt, 2026-12-17.** Canvas 41 (`local/notes/phase-12/canvases/canvas-41-second-analysis/`), from the second
+analysis Decision 95 S8 asked for (`local/notes/phase-12/second-analysis/REPORT.md`).
+
+- **S1 A:** the four small speed fixes (parts drawn for every card only when they show something, and no redraws that
+  change nothing), bringing redraws per board change back to about the 1.92.0 level with nothing visible changing
+  (`local/notes/phase-12/gate-9/speed/closure/SPEED_main_vs_1.92.0.md`).
+- **S2 A:** every spacing value in the battlefield sheets gets one shared name, with nothing visible changing and a gate,
+  as spec 0223 did for shadows (closes L-15).
+- **S3 A (not the recommended B):** the nine Gate 9 groups seen by replay although they have a target or cost (BG-119,
+  120, 121, 123, 180, 182, 214, 274, 279) are reshot in live games.
+- **S4 A:** the foretold, plotted and usable-from-there marks in the pile fan move from spec 0087's gold-rimmed square
+  to the sigil tile every other card mark uses.
+- **S5 A:** rules text on a card with no picture keeps its table size and ends in an ellipsis when cut; the close-up
+  shows it all. Owner: "I'm good with option A. But I need to know how many cards cannot show an art image. If we
+  properly setup deck builder this should never happen" -- the count is owed to the owner; the failed-picture fix
+  waits for that answer.
+- **S6 A:** the companion window asks "Use Lurrus of the Dream-Den as your companion?"
+- **S7 B:** a card's question too long for a title gets a short title made from it ("Choose a permanent card") with
+  the rest below; "Choose from these" only when no short title can be made.
