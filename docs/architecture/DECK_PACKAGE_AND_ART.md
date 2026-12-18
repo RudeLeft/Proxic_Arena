@@ -84,11 +84,11 @@ say so (`format.anyPrinting`, `printingMatters` on those cards).
           exported and gets no art."
 ```
 
-The exporter already assumes no sideboard, which independently matches
-the owner's Open Format decision. *As built:* the import has no sideboard
-section to detect. A `// Sideboard` line is a comment like any other, and
-card lines after it count as main deck, so the deck must still be legal
-as a whole (60-100 cards, four copies). Nothing is dropped.
+*Superseded by spec 0215 (1.106.0):* Open Format now has an optional
+sideboard of up to 15, kept only when a card uses it or a companion is in
+it, and Deck Builder 1.5.0 sends it after `// Sideboard` with its pictures
+(`DECK_PACKAGE_FORMAT.md` §3.2). Before 0215 the exporter left the
+sideboard out and Arena read a `// Sideboard` line as a comment.
 
 ### 2.3 Filenames keep accents and spaces
 

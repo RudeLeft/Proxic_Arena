@@ -184,10 +184,16 @@ name     := text, may contain " // " for a multi-face card
 
 ### 3.2 Sections
 
-Arena has no sideboard, so Deck Builder exports main-deck entries
-only. Since spec 0022 (1.11.0) there is one section: a `// Tokens`
-line starts it, and every line after it is a **token card**, sent
-for its picture only:
+Since spec 0022 (1.11.0) a `// Tokens` line starts the token section:
+every line after it is a **token card**, sent for its picture only.
+Since spec 0215 (1.106.0, Phase 12 Decision 90) a `// Sideboard` line may
+come after the deck and before `// Tokens` (each marker ends the other's
+section): up to 15 sideboard cards, with their pictures, copies counted
+over deck and sideboard together. Arena keeps the sideboard only when a
+main-deck card uses it (reaches outside the game or puts a card there) or
+a sideboard card is a companion; otherwise the deck is kept without it and
+without its pictures ("Sideboard left out: nothing in this deck uses it.").
+Deck Builder 1.5.0 sends a sideboard only in those cases:
 
 ```text
 // Ape Tribal (constructed)
@@ -198,6 +204,14 @@ for its picture only:
 // Tokens
 1 Ape [TOTC:15]
 ```
+
+**Roles (Phase 12 Decision 100, Deck Builder 1.5.1).** When a card in the
+deck makes a Role, the Deck Builder adds a Tokens line per Role under the
+engine's name, with that Role's picture: `1 Wicked [TWOE:17]` and
+`real_cards/Wicked [TWOE].webp`. Scryfall prints the Roles two to a sheet;
+the upside-down Role is sent as the sheet turned upright, with no crop.
+A Role is filed like any token (`token:wicked`). Proven in a game on stack
+E, 2026-12-17: Charming Scoundrel's Wicked Role wears its picture.
 
 Token lines are never resolved by Forge, never counted toward 60-100
 and never in the copy limit. Their pictures are stored with the deck
@@ -324,6 +338,19 @@ name tile, never the front's picture. Proof:
 `MatchArtSpecialized0207Test`, `DeckImportTest` ("a Specialize card's
 faces are kept by their names").
 
+**Meld results (Phase 12 Decision 100, Deck Builder 1.5.1).** A melded
+permanent's picture goes the same way, with no deck line:
+`real_cards/Brisela, Voice of Nightmares [EMN].webp` (the set of the
+printing sent). The import files it as a face picture by its lowercase
+name, and the melded permanent wears it (`MatchArt`: its name, then
+`face:<name>`). Proven in a game on stack E, 2026-12-17: Gisela and Bruna
+melded into Brisela, which wore her picture on both seats.
+
+**Card halves and flipped cards (spec 0230).** Nothing extra is sent: a
+card half on the stack (Stomp, Ice, a prepared spell) wears the whole
+card's picture, and a flipped Kamigawa card wears its own card's picture
+turned upside down.
+
 ### 5.1 Artwork is optional
 
 A card whose art could not be fetched is **omitted, and the export
@@ -406,7 +433,7 @@ Then content, in this order (`DeckImporter.runImport`):
 the structural checks, and the name check was missing.)
 
 Open Format: **60–100 cards (60–65 before spec 0051), at most 4 copies of any card, basic
-lands unlimited, no sideboard.** Contraptions and Attractions, as Forge
+lands unlimited; an optional sideboard of up to 15, kept only when used (spec 0215).** Contraptions and Attractions, as Forge
 reads them, go to their own small decks outside the 60–100: at least 15
 or 10, one copy of each (Phase 8 Amendment 3, `OPEN_FORMAT.md`). "Any number" cards — Relentless
 Rats and similar — are **not** exempt (owner decision 2026-10-15).
@@ -440,7 +467,7 @@ Rats and similar — are **not** exempt (owner decision 2026-10-15).
 ## 8. What Arena does not require
 
 - a manifest
-- a sideboard section
+- a sideboard section (optional since spec 0215)
 - art for every card
 - Deck Builder to know anything about Arena's storage
 

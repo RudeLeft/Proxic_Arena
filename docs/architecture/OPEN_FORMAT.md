@@ -119,7 +119,9 @@ section rather than silently dropping it — quietly discarding part of
 what a player built is the kind of divergence this project keeps
 finding.
 
-*As built:* the decklist has no sideboard section to reject. A
+*Superseded by spec 0215 (§4.2a):* the parser now reads `// Sideboard`
+as its own section. Before 0215, as built: the decklist had no sideboard
+section to reject. A
 `// Sideboard` line is a comment like any other, so every card line
 counts as main deck and the whole deck must be legal (60-100 cards,
 four copies). Nothing is dropped. The one section the parser knows is
