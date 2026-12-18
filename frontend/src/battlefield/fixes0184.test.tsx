@@ -6,6 +6,8 @@
 // at 1.5 times (F-0184-D its card, F-0184-E its stack card rising from it).
 // The journeys in a real game: e2e/match-stack-leave.spec.ts.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
@@ -464,5 +466,84 @@ describe("leaving.ts · which payment is an ability's card", () => {
     expect(payingAbility(true, { ...equip, kind: "spell" })).toBeNull();
     expect(payingAbility(true, { ...equip, card: null })).toBeNull();
     expect(payingAbility(true, null)).toBeNull();
+  });
+});
+
+// 0184 fix d (Gate 9 live reshoot, 2026-12-17) -- Gemstone Array's charge ability, The Mind
+// Stone's harness and Fleecemane Lion's monstrosity: once the ability had landed on the
+// stack, its paid pips stood in a tall column over the ability's words on the payer's
+// screen. The quiet pill kept the trigger pill's place inside the card's foot, and a pill
+// centred at left 50% may take only half the card's width, so the pips wrapped one per row.
+// Now: under the card, side by side, as a spell's cost row sits under its casting card, and
+// as the paying card already held them. The real layout: e2e/match-ability-pips.spec.ts.
+describe("0184 fix d · a landed ability's paid pips under the card, side by side", () => {
+  const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+  /** Every declaration of the rules whose selector list names `selector`, in order. */
+  const declsOf = (selector: string) => {
+    const out = new Map<string, string>();
+    for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const names = m[1]!.split(",").map((s) => s.trim().replace(/\s+/g, " "));
+      if (!names.includes(selector)) continue;
+      for (const d of m[2]!.split(";")) {
+        const at = d.indexOf(":");
+        if (at > 0) out.set(d.slice(0, at).trim(), d.slice(at + 1).trim());
+      }
+    }
+    return out;
+  };
+  const gemstone: PayPip[] = [
+    { symbol: "1", generic: true, paid: true, colour: "R", ball: "3:0" },
+    { symbol: "1", generic: true, paid: true, colour: "R", ball: "3:1" },
+  ];
+
+  it("landed, paid with two mana: one pill of two pips beside the card, not inside it", () => {
+    const view = render(
+      draw(
+        [equipper()],
+        { stack: [] },
+        {
+          stackPay: gemstone,
+          stackPayLive: true,
+          stackPayCard: { id: "card:40", name: "Gemstone Array", does: "Put a charge counter" },
+        },
+      ),
+    );
+    const charge: StackView = {
+      id: "stack:14",
+      name: "Gemstone Array",
+      kind: "ability",
+      source: "card:40",
+      targets: [],
+      seat: 1,
+      art: "gemstone.jpg",
+      does: "RudeLeft puts a charge counter on Gemstone Array.",
+    };
+    view.rerender(
+      draw([equipper()], { stack: [charge] }, { stackPay: gemstone, stackPayLive: false }),
+    );
+    const slot = slotOf(view.container, charge.id);
+    const pill = slot.querySelector<HTMLElement>(".bf-stack-owe.bf-owe-quiet")!;
+    expect(pill.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
+    // The slot's child, beside the card: never inside it, over its words plate.
+    expect(pill.parentElement).toBe(slot);
+    expect(pill.closest(".bf-stack-card")).toBeNull();
+  });
+
+  for (const selector of [".bf-stack-owe.bf-owe-quiet", ".bf-pay-ability > .bf-stack-owe"]) {
+    it(`${selector}: under the card, its full width, never squeezed into a column`, () => {
+      const d = declsOf(selector);
+      // Under the card (its top past the card's foot), not pinned to the foot inside it.
+      expect(Number.parseFloat(d.get("top") ?? "0")).toBeGreaterThanOrEqual(100);
+      expect(d.get("bottom")).toBe("auto");
+      // Its own width, side by side: a left-50% pill shrinks to half the card otherwise.
+      expect(d.get("width")).toBe("max-content");
+      expect(d.get("max-width")).toBe("100%");
+    });
+  }
+
+  it("the trigger's pill and the response pill keep their place at the card's foot", () => {
+    const base = declsOf(".bf-stack-owe");
+    expect(base.get("bottom")).toBe("1.5%");
+    expect(base.has("top")).toBe(false);
   });
 });

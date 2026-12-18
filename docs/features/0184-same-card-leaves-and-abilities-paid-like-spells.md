@@ -169,3 +169,72 @@ The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
 - **A real snap still fails.** With the glide's easing mutated to `steps(3, jump-none)`, the
   card jumps 184 px in a 17 ms frame. The check read 177.5 and failed. With the mutation
   reverted, the spec ran three times clean on stack B.
+
+## 0184 fix d: an ability's paid pips stood in a column over its words (2026-12-17)
+
+- **What was wrong.** Found in the Gate 9 live reshoot (Decision 98 S3 A). Gemstone Array's
+  charge ability, The Mind Stone's harness and Fleecemane Lion's monstrosity were each paid on
+  an empty stack. Once the stack card had taken over, the payer's own screen showed the paid
+  pips as a tall column of large pips, one under another, over the "Ability" words plate. The
+  other player's screen was clean. Shots: `local/notes/phase-12/shots/gate-9-groups/live-reshoot-d98/`
+  (`CNT-NAMED--stack--seat1.png`, `ST-ATTR-HARNESSED--stack--seat1.png`,
+  `ST-MONSTROUS--stack--seat1.png`).
+- **The cause.** There were two, both in `frontend/src/battlefield/battlefield.css`:
+  - The landed card's quiet pips (`.bf-stack-owe.bf-owe-quiet`, drawn by Board's stack slot)
+    kept the trigger pill's place: `bottom: 1.5%`, inside the card's foot, which is where the
+    words plate is.
+  - The pill is placed at `left: 50%`, so its width shrinks to fit inside half the card.
+    `.bf-owe-pips` wraps, so the pips fell one per row. The paying card's pips
+    (`.bf-pay-ability > .bf-stack-owe`) had the same squeeze: a column under the card. A
+    real game measured 2 pips in 2 rows and 5 pips in 5 rows. Spec 0203's tax coins had met
+    the same squeeze and were fixed with `width: max-content` (`.bf-owe-foot`). The foot itself
+    was measured the same way for abilities and spells, and the casting layout does not set
+    the direction.
+- **The fix follows the spells' rule.** A spell's cost row sits under its casting card, side by
+  side (`.gs-cast-cost`). An ability's pips now do the same, on the paying card and on the
+  landed stack card alike:
+  - under the card (`top: 103%`);
+  - their own width (`width: max-content`);
+  - wrapping only past the card's own width (`max-width: 100%`).
+  
+  This is where the paying card already held them, so the hand-over does not move them. "At the
+  card's foot" in this spec now means just under it. Spec 0212 moved the plaque beside the
+  stack's foot, so nothing else is drawn there. Nothing else changes:
+  - the pips' size;
+  - the lit colours and the balls;
+  - how long the pips stay (until the last ball has lit its pip, then `PILL_HOLD_MS`);
+  - the "Still to pay" pill of a trigger, of an ability paid in answer, and the one the other
+    player sees.
+  
+  Loyalty abilities have no mana pips. Tap-and-mana abilities (The Mind Stone) and an ability
+  from a card in hand (cycling) take the same quiet pips, so the same rule.
+- **Tests.**
+  - `frontend/src/battlefield/fixes0184.test.tsx`, "0184 fix d" (4 tests):
+    - the landed pill is the slot's own child, never inside the card;
+    - both rules are under the card and `max-content` up to the card's width;
+    - a trigger's pill keeps its foot.
+  - Bite: with the old style sheet, the two rule tests fail. The DOM test is a guard and passes
+    either way.
+  - `frontend/e2e/match-ability-pips.spec.ts` (new, TEST-012) plays three real games: Gemstone
+    Array ({2}), Fleecemane Lion's monstrosity ({3}{G}{W}), and Serra Angel cast ({3}{W}{W}).
+    - It uses the batch-4 recipes and deck (`groups-4-deck.zip`, which CI already builds) and
+      `groups-driver.ts`.
+    - A frame watcher on the payer's page reads every frame's pips against their card. It checks
+      that the pips are never a column, never over the words, never inside the card and never
+      wider than the card. The spell's row must stay one row.
+  - Bite on stack D, against the old build:
+    - The first run failed both ability games with "not a column" (2 pips in 2 rows, 5 pips in
+      5 rows).
+    - The spell game also failed that run. Its swaying card turned the row, so rows read from
+      the drawn boxes looked like two. Rows are now read from the layout.
+    - On the second run, with that measure, Fleecemane failed the same way and the spell passed.
+      Gemstone's game stopped at a waiting step that has since been taken out: the shot now
+      waits beside the game, not as a step.
+    - With the fix, all three games passed.
+- **Seen.** Shots of each moment are in `local/notes/phase-12/shots/0184d/` (git-ignored),
+  `before/` and `after/`.
+  - Gemstone Array after: both red-lit pips side by side under the card, and "RudeLeft puts a
+    charge counter on Gemstone Array." is whole. The pill ends above the Gemstone Array table
+    card.
+  - Fleecemane Lion after: three pips over two, under the card, and "Monstrosity 1" is clear.
+  - Serra Angel: one row of five pips under the casting card, the same before and after.

@@ -1347,12 +1347,21 @@
   position: absolute;
   inset: 0;
 }
-.bf-pay-ability > .bf-stack-owe {
+/* Spec 0184 fix d -- landed on the stack, its last ball still flying: the
+   pips stay where they were while it was paid, under the card and side by
+   side, as a spell's cost row sits under its casting card. Never inside the
+   card's foot (they covered the ability's words), and never squeezed: a pill
+   placed at left 50% may only take half the card's width, which stood the
+   pips in a column (as spec 0203's tax coins found, `.bf-owe-foot`). A cost
+   wider than the card wraps at the card's own width (spec 0212's plaque sits
+   beside the stack's foot, not under it). */
+.bf-pay-ability > .bf-stack-owe,
+.bf-stack-owe.bf-owe-quiet {
   top: 103%;
   bottom: auto;
+  width: max-content;
+  max-width: 100%;
 }
-/* Landed on the stack, its last ball still flying: the pips at the card's
-   foot, where the pill was -- spec 0181's plaque is under the card. */
 .bf-pay-ability .bf-stack-owe-word,
 .bf-owe-quiet .bf-stack-owe-word,
 .bf-owe-foot .bf-stack-owe-word {
