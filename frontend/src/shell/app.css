@@ -384,6 +384,102 @@
     transparent 1px 8px
   );
 }
+/* Spec 0233 -- a card picture that failed to load: the card's words in its
+   place, as a picture-less card shows them in the game (spec 0220): the
+   name at the top, the rules text (mana as symbols, cut with "…" where the
+   card is short, spec 0227), the type line at the foot. Sized off the card's
+   own height, so every card size reads the same. */
+.pa-card-words {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  /* The card's height, as the board's card text is sized (spec 0017). */
+  --card-h: 100cqh;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: left;
+  color: var(--pa-ink);
+  background: linear-gradient(180deg, #1b222c 0%, #121820 100%);
+}
+.pa-card-words-name {
+  flex: none;
+  /* Clear of the copy count's coin over the card's top right corner. */
+  padding: 0 22px 3px 0;
+  border-bottom: 1px solid #2f3946;
+  font-family: var(--pa-card);
+  font-size: calc(var(--card-h) * 0.072);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pa-ink-hi);
+  overflow-wrap: anywhere;
+}
+.pa-card-words-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  font-size: calc(var(--card-h) * 0.06);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.pa-card-words-type {
+  flex: none;
+  padding-top: 3px;
+  border-top: 1px solid #2f3946;
+  font-size: calc(var(--card-h) * 0.052);
+  line-height: 1.2;
+  color: #a9b0ba;
+  overflow-wrap: anywhere;
+}
+/* The game's mana symbols in the words (battlefield.css is the game's sheet,
+   not loaded on this page): each symbol its picture, in the line. */
+.pa-card-words .bf-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin: 0 0.1em;
+  vertical-align: -0.2em;
+}
+.pa-card-words .bf-pip {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+}
+.pa-card-words .bf-pip-text {
+  display: grid;
+  place-items: center;
+  background: #cfc3a8;
+  color: #1c1c1c;
+  font-size: 0.6em;
+  font-weight: 700;
+}
+/* In the close-up every word shows, at a reading size; a long card scrolls. */
+.pa-zoom-words .pa-card-words {
+  gap: 10px;
+  padding: 22px 24px 18px;
+}
+.pa-zoom-words .pa-card-words-name {
+  padding: 0 0 8px;
+  font-size: var(--pa-size-xl);
+}
+.pa-zoom-words .pa-card-words-text {
+  overflow-y: auto;
+  gap: 0.6em;
+  font-size: var(--pa-size-base);
+  line-height: 1.45;
+}
+.pa-zoom-words .pa-card-words-type {
+  padding-top: 8px;
+  font-size: var(--pa-size-sm);
+}
+
 /* Spec 0137 -- the copy count on a gold-ringed coin over the card's corner.
    Outside the picture's clipped box (a sibling of it), and not in the way of
    the click that zooms the card. */

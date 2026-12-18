@@ -172,6 +172,14 @@ data class DeckEntryView(
     val backArtUrl: String? = null,
     /** Spec 0215 -- a line of the deck's sideboard (Phase 12 Decision 90), not of the deck. */
     val sideboard: Boolean = false,
+    /**
+     * Spec 0233 -- the printed card's type line and rules text, as Forge
+     * answered them at import: the words the Deck Depot shows in a card's
+     * picture's place when the picture fails to load. Null when Forge has not
+     * said (a deck still waiting for the fill) or the card has none.
+     */
+    val typeLine: String? = null,
+    val rulesText: String? = null,
 )
 
 /** Spec 0022 — a token card the deck brought for its picture. */
@@ -449,7 +457,7 @@ private fun deckDetail(
                     """
                     SELECT e.line_number, e.quantity, e.card_name, e.set_code, e.collector_number,
                            e.resolution_status, e.art_sha256, e.card_category,
-                           e.back_face_name, f.art_sha256, e.section
+                           e.back_face_name, f.art_sha256, e.section, e.type_line, e.rules_text
                       FROM deck_entry e
                       LEFT JOIN deck_face_art f
                         ON f.deck_id = e.deck_id AND f.face_name = lower(e.back_face_name)
@@ -475,6 +483,8 @@ private fun deckDetail(
                                         backFaceName = backArt?.let { rows.getString(9) },
                                         backArtUrl = backArt?.let { "/api/pictures/$it" },
                                         sideboard = rows.getString(11) == "SIDEBOARD",
+                                        typeLine = rows.getString(12),
+                                        rulesText = rows.getString(13),
                                     ),
                                 )
                             }

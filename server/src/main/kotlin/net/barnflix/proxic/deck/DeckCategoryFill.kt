@@ -15,8 +15,10 @@ import kotlin.concurrent.thread
 // worker costs ~600 MB while it runs, so never two at once.
 //
 // Spec 0008 adds the back face (the face a card turns over to, for the
-// Depot's zoom) to the same one question: a deck not yet asked about its
-// faces (imported_deck.faces_checked, V020) is filled the same way.
+// Depot's zoom) to the same one question, and spec 0233 the card's type
+// line and rules text (imported_deck.words_checked, V050): a deck not yet
+// asked about its faces (imported_deck.faces_checked, V020) or its words is
+// filled the same way.
 //
 // Once every entry has a category and every deck its faces this finds
 // nothing and costs one query per start. A deck Forge cannot answer for (a worker that will
@@ -76,6 +78,7 @@ class DeckCategoryFill(
                     SELECT DISTINCT d.deck_id FROM imported_deck d
                       JOIN deck_entry e ON e.deck_id = d.deck_id
                      WHERE e.card_category IS NULL OR NOT d.faces_checked OR d.colors IS NULL
+                        OR NOT d.words_checked
                     """.trimIndent(),
                 ).use { statement ->
                     statement.executeQuery().use { rows ->
@@ -128,22 +131,26 @@ class DeckCategoryFill(
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
-                    "UPDATE deck_entry SET card_category = COALESCE(card_category, ?), back_face_name = ? " +
-                        "WHERE deck_id = ? AND line_number = ?",
+                    "UPDATE deck_entry SET card_category = COALESCE(card_category, ?), back_face_name = ?, " +
+                        "type_line = ?, rules_text = ? WHERE deck_id = ? AND line_number = ?",
                 ).use { statement ->
                     for (entry in entries) {
                         val answer = answers[entry.name.lowercase()] ?: continue
                         statement.setString(1, answer.category)
                         statement.setString(2, answer.backFace)
-                        statement.setObject(3, deckId)
-                        statement.setInt(4, entry.lineNumber)
+                        // Spec 0233 -- the card's words, for the Deck Depot.
+                        statement.setString(3, answer.typeLine)
+                        statement.setString(4, answer.rulesText)
+                        statement.setObject(5, deckId)
+                        statement.setInt(6, entry.lineNumber)
                         statement.addBatch()
                     }
                     statement.executeBatch()
                 }
             connection
                 .prepareStatement(
-                    "UPDATE imported_deck SET faces_checked = TRUE, colors = COALESCE(colors, ?) WHERE deck_id = ?",
+                    "UPDATE imported_deck SET faces_checked = TRUE, words_checked = TRUE, " +
+                        "colors = COALESCE(colors, ?) WHERE deck_id = ?",
                 ).use {
                     // Spec 0012 — the deck's colours, for its suggested icon.
                     it.setString(1, DeckIcons.deckColors(resolved))

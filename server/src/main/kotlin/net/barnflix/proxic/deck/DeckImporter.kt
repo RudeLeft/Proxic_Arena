@@ -433,8 +433,8 @@ class DeckImporter(
                         INSERT INTO imported_deck
                           (deck_id, display_name, source_filename, package_sha256,
                            total_cards, distinct_cards, import_schema_version, owner_user_id,
-                           faces_checked, colors)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+                           faces_checked, colors, words_checked)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, TRUE)
                         """.trimIndent(),
                     ).use { statement ->
                         statement.setObject(1, deckId)
@@ -479,8 +479,8 @@ class DeckImporter(
                               (deck_id, line_number, quantity, card_name, set_code,
                                collector_number, source_text, resolution_status,
                                resolved_set, resolved_number, art_sha256, card_category,
-                               back_face_name, section)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                               back_face_name, section, type_line, rules_text)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """.trimIndent(),
                         ).use { statement ->
                             statement.setObject(1, deckId)
@@ -498,6 +498,10 @@ class DeckImporter(
                             statement.setString(13, resolution?.backFace)
                             // Spec 0215 -- the deck's own line, or its sideboard's.
                             statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
+                            // Spec 0233 -- Forge's words for the card, for the Deck Depot's
+                            // words when its picture fails to load.
+                            statement.setString(15, resolution?.typeLine)
+                            statement.setString(16, resolution?.rulesText)
                             statement.executeUpdate()
                         }
                 }

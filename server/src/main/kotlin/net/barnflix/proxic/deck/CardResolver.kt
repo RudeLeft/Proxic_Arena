@@ -31,6 +31,9 @@ private val COLOR_LETTERS = Regex("^W?U?B?R?G?$")
 /** The worker's " (NOT_FOUND)" after an unresolved name in BUILD_DECK's reply. */
 private val STATUS_SUFFIX = Regex("""\s*\([A-Z_]+\)$""")
 
+/** Spec 0233 -- the most of a card's type line or rules text kept (the longest printed text is ~1,000). */
+internal const val WORDS_MAX = 4000
+
 /** Spec 0215 -- a deck line's section word for the worker: a sideboard card. */
 internal const val SIDEBOARD_SECTION = "SIDEBOARD"
 
@@ -70,6 +73,13 @@ data class CardResolution(
      * [COMPANION]; null for neither.
      */
     val sideboard: String? = null,
+    /**
+     * Spec 0233 -- the printed card's type line and rules text, as Forge reads
+     * them, kept with the deck so the Deck Depot can show a card's words when
+     * its picture fails to load. Null when Forge found no card (or no text).
+     */
+    val typeLine: String? = null,
+    val rulesText: String? = null,
 ) {
     /** Spec 0053 — the key the asking deck line finds this answer by. */
     val key: String get() = resolutionKey(name, requestedSet, requestedNumber)
@@ -446,6 +456,8 @@ class CardResolver(
                     (card["sideboard"] as? JsonPrimitive)
                         ?.content
                         ?.takeIf { it == CardResolution.USES_SIDEBOARD || it == CardResolution.COMPANION },
+                typeLine = (card["typeLine"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
+                rulesText = (card["rulesText"] as? JsonPrimitive)?.content?.take(WORDS_MAX),
             )
         }
     }

@@ -170,6 +170,15 @@ public final class WorkerMain {
                         if (resolution.sideboard != null) {
                             item.addProperty("sideboard", resolution.sideboard);
                         }
+                        // Spec 0233: the printed card's type line and rules
+                        // text, kept with the deck for the Deck Depot's words
+                        // when a card's picture fails to load.
+                        if (resolution.typeLine != null) {
+                            item.addProperty("typeLine", resolution.typeLine);
+                        }
+                        if (resolution.rulesText != null) {
+                            item.addProperty("rulesText", resolution.rulesText);
+                        }
                         out.add(item);
                     }
                     response.add("cards", out);

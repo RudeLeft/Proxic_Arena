@@ -7,6 +7,8 @@
 // which shows the face Forge names as its back.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { usePictureFailed } from "./battlefield/artFailures";
+import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
 import type { DeckEntryView } from "./decks";
 
@@ -53,6 +55,9 @@ export function CardZoom({
   const back = turned && card.backArtUrl;
   const art = back ? card.backArtUrl : card.artUrl;
   const name = back ? (card.backFaceName ?? card.cardName) : card.cardName;
+  // Spec 0233 -- a picture that would not load: the card's words, all of them.
+  // The back face's words are not kept, so a turned card says its name.
+  const failed = usePictureFailed(art);
 
   return (
     <div
@@ -108,7 +113,16 @@ export function CardZoom({
             </svg>
           </button>
           <div className="pa-zoom-card">
-            {art ? (
+            {art && failed ? (
+              <span className="pa-zoom-art pa-zoom-words">
+                <CardWords
+                  name={name}
+                  typeLine={back ? null : card.typeLine}
+                  rulesText={back ? null : card.rulesText}
+                  fit={false}
+                />
+              </span>
+            ) : art ? (
               // The grid's copy shows at once (it is cached); the close-up
               // takes its place once it is whole (spec 0015).
               <span className="pa-zoom-art">

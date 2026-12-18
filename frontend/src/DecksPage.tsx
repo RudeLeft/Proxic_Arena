@@ -36,6 +36,7 @@ import {
   type ShareList,
 } from "./decks";
 import { CardZoom } from "./CardZoom";
+import { CardPicture } from "./cardPicture";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
@@ -902,7 +903,15 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                     onClick={() => setZoomed(index)}
                   >
                     {entry.artUrl ? (
-                      <img src={entry.artUrl} alt={entry.cardName} loading="lazy" />
+                      // Spec 0233 -- its words when the picture fails to load.
+                      <CardPicture
+                        src={entry.artUrl}
+                        alt={entry.cardName}
+                        lazy
+                        name={entry.cardName}
+                        typeLine={entry.typeLine}
+                        rulesText={entry.rulesText}
+                      />
                     ) : (
                       <span className="pa-card-noart">No art</span>
                     )}
@@ -951,7 +960,14 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
           <figure key={`${token.name}-${index}`} className="pa-card">
             <div className="pa-card-art pa-token-art">
               {token.artUrl ? (
-                <img src={token.artUrl} alt={`${token.name} token`} loading="lazy" />
+                // Spec 0233 -- a token's name (Arena keeps no words for one) when its picture fails.
+                <CardPicture
+                  src={token.artUrl}
+                  alt={`${token.name} token`}
+                  lazy
+                  name={token.name}
+                  typeLine="Token"
+                />
               ) : (
                 <span className="pa-card-noart">No art</span>
               )}

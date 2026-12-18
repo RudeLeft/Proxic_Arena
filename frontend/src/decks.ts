@@ -59,6 +59,13 @@ export interface DeckEntryView {
   backArtUrl?: string;
   /** Spec 0215 -- a card of the deck's sideboard (Phase 12 Decision 90), not of the deck. */
   sideboard?: boolean;
+  /**
+   * Spec 0233 -- the printed card's type line and rules text, as Forge
+   * answered them at import: shown in the picture's place when it fails to
+   * load. Null or absent while the server has not asked (an older deck).
+   */
+  typeLine?: string | null;
+  rulesText?: string | null;
 }
 
 export type CardCategory = "LAND" | "CREATURE" | "SPELL";

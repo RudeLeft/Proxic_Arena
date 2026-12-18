@@ -9,6 +9,10 @@
 // instead. Nothing changes while a picture is still loading: only a failure
 // counts. A close-up's sharp copy (`?size=full`) failing is not a failure of
 // the picture: the table copy stays (closeUp.tsx).
+//
+// Spec 0233 -- the same record serves the pages outside the game: the Deck
+// Depot's cards, tokens and close-up draw a failed picture's words through
+// `CardPicture` (cardPicture.tsx), which asks `usePictureFailed`.
 
 import { useSyncExternalStore } from "react";
 
@@ -52,9 +56,7 @@ export function forgetFailures(): void {
 /** An <img> anywhere on the page that failed to load (error does not bubble: caught going down). */
 function onError(event: Event): void {
   const target = event.target;
-  if (!(target instanceof HTMLImageElement)) return;
-  const sha = failedSha(target.getAttribute("src") ?? "");
-  if (sha) pictureFailed(sha);
+  if (target instanceof HTMLImageElement) notePictureError(target);
 }
 
 function subscribe(listener: () => void): () => void {
@@ -73,6 +75,24 @@ export function usePictureFailures(): number {
     () => version,
     () => version,
   );
+}
+
+/**
+ * Spec 0233 -- whether the card picture at [src] (a table copy,
+ * `/api/pictures/<sha>`) has failed to load on this page; listens while
+ * mounted, so the caller redraws the moment it does. False while it is still
+ * loading, and for any address that is not a card picture.
+ */
+export function usePictureFailed(src: string | null | undefined): boolean {
+  usePictureFailures();
+  const sha = src ? failedSha(src) : null;
+  return sha !== null && failed.has(sha);
+}
+
+/** Spec 0233 -- an <img>'s own `error` (onError): its picture is remembered as failed. */
+export function notePictureError(image: HTMLImageElement): void {
+  const sha = failedSha(image.getAttribute("src") ?? "");
+  if (sha) pictureFailed(sha);
 }
 
 const PICTURE_KEYS = new Set(["art", "crop", "backArt"]);

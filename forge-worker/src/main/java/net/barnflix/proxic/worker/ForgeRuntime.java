@@ -400,16 +400,28 @@ public final class ForgeRuntime {
          * Learn, Wizened Arbiter), COMPANION for a companion, else null.
          */
         public final String sideboard;
+        /**
+         * Spec 0233 (owner 2026-12-18): the printed card's type line as Forge
+         * reads it ("Creature - Giant"), for the words the Deck Depot shows when
+         * a card's picture fails to load; null when Forge found no card.
+         */
+        public final String typeLine;
+        /**
+         * Spec 0233: the printed card's rules text (Forge's Oracle text, a split
+         * card's two halves together), one paragraph a line; null when Forge
+         * found no card or the card has none (a vanilla creature, a basic land).
+         */
+        public final String rulesText;
 
         private Resolution(String status, String detail, String actualSet, String actualNumber,
                 String category, String section, String backFace, String colors, boolean printingMatters) {
             this(status, detail, actualSet, actualNumber, category, section, backFace, colors, printingMatters,
-                    null);
+                    null, null);
         }
 
         private Resolution(String status, String detail, String actualSet, String actualNumber,
                 String category, String section, String backFace, String colors, boolean printingMatters,
-                String sideboard) {
+                String sideboard, PaperCard card) {
             this.status = status;
             this.detail = detail;
             this.actualSet = actualSet;
@@ -420,12 +432,14 @@ public final class ForgeRuntime {
             this.colors = colors;
             this.printingMatters = printingMatters;
             this.sideboard = sideboard;
+            this.typeLine = card == null ? null : typeLineOf(card);
+            this.rulesText = card == null ? null : rulesTextOf(card);
         }
 
         static Resolution resolved(PaperCard card) {
             return new Resolution("RESOLVED", null, card.getEdition(),
                     card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
-                    colorsOf(card), printingMatters(card.getRules()), sideboardUse(card.getRules()));
+                    colorsOf(card), printingMatters(card.getRules()), sideboardUse(card.getRules()), card);
         }
 
         static Resolution notFound(String name) {
@@ -442,7 +456,7 @@ public final class ForgeRuntime {
                     "Arena doesn't have this printing of this card (asked for " + requested
                             + ", found " + got.getEdition() + " " + got.getCollectorNumber() + ").",
                     got.getEdition(), got.getCollectorNumber(), categoryOf(got), sectionOf(got),
-                    backFaceOf(got), colorsOf(got), printingMatters(got.getRules()), sideboardUse(got.getRules()));
+                    backFaceOf(got), colorsOf(got), printingMatters(got.getRules()), sideboardUse(got.getRules()), got);
         }
 
         /** Forge's ability kind that puts a sticker on a card: "DB$ PutSticker". */
@@ -593,6 +607,46 @@ public final class ForgeRuntime {
                 return null;
             }
             return rules.getOtherPart().getName();
+        }
+
+        /** Spec 0233 -- the cards whose other half is printed on the same side as the first. */
+        private static final java.util.EnumSet<forge.card.CardSplitType> ONE_SIDE_HALVES = java.util.EnumSet.of(
+                forge.card.CardSplitType.Adventure, forge.card.CardSplitType.Omen,
+                forge.card.CardSplitType.Vengeance, forge.card.CardSplitType.Prepare,
+                forge.card.CardSplitType.Flip);
+
+        /** Spec 0233 -- the printed card's type line, as the game's own card shows it. */
+        static String typeLineOf(PaperCard card) {
+            String type = String.valueOf(card.getRules().getType()).trim();
+            return type.isEmpty() ? null : type;
+        }
+
+        /**
+         * Spec 0233 -- the printed card's rules text: Forge's Oracle text for
+         * the whole printed side, one half after the other as Forge joins a
+         * split card's (an adventure's, an omen's, a prepare spell's or a flip
+         * card's other half is printed on the same side, so it follows), its
+         * "\\n" escapes made line breaks, blank lines dropped. A card with two
+         * sides (transform, modal, meld) is its front's words. The words are
+         * the card's own (UI-011): never rewritten here.
+         */
+        static String rulesTextOf(PaperCard card) {
+            forge.card.CardRules rules = card.getRules();
+            String oracle = rules.getOracleText();
+            forge.card.ICardFace other = rules.getOtherPart();
+            if (ONE_SIDE_HALVES.contains(rules.getSplitType()) && other != null
+                    && other.getOracleText() != null && !other.getOracleText().isBlank()) {
+                oracle = (oracle == null ? "" : oracle) + "\n" + other.getOracleText();
+            }
+            if (oracle == null) {
+                return null;
+            }
+            String words = oracle.replace("\\n", "\n")
+                    .replace("\r\n", "\n")
+                    .replaceAll(" *\n *", "\n")
+                    .replaceAll("\n{2,}", "\n")
+                    .trim();
+            return words.isEmpty() ? null : words;
         }
 
         /** Forge's colour identity of the card, as "WUBRG" letters in that order. */

@@ -99,7 +99,9 @@ VERSION                         WORKER_READY  forgeCommit, forgeRelease, workerV
                                               resourceProblems? (only when not usable)
 VERIFY_RESOURCES                RESOURCES
 RESOLVE_CARDS                   CARDS_RESOLVED      (import, Phase 2); printingMatters? on a
-                                                    card whose printing changes it (spec 0024)
+                                                    card whose printing changes it (spec 0024);
+                                                    typeLine?, rulesText? (the printed card's,
+                                                    for the Deck Depot's words, spec 0233)
 BUILD_DECK                      DECK_BUILT          (preflight, Phase 5)
 CARD_POOL                       CARD_POOL           cards (name, faces, section?, printings
                                                     "EDITION NUMBER"), editions, setCodes:

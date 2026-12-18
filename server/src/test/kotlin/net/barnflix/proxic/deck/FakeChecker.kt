@@ -15,6 +15,8 @@ import java.io.File
  * - `hang`: say WORKER_READY, read the request, then say nothing (a silent checker).
  * - `built`: answer DECK_BUILT with nothing unresolved.
  * - `refuse`: answer DECK_BUILT naming the first card as not found (a real refusal).
+ * - `words`: answer CARDS_RESOLVED for every card asked, each a creature with
+ *   a type line and two lines of rules text (spec 0233).
  */
 object FakeChecker {
     @JvmStatic
@@ -55,6 +57,10 @@ object FakeChecker {
             "refuse" -> {
                 answer(refuse = true)
             }
+
+            "words" -> {
+                words()
+            }
         }
     }
 
@@ -64,6 +70,20 @@ object FakeChecker {
         val first = Regex("\"name\":\"([^\"]+)\"").find(request)?.groupValues?.get(1) ?: "?"
         val unresolved = if (refuse) "[\"$first (NOT_FOUND)\"]" else "[]"
         say("""{"type":"DECK_BUILT","totalCards":60,"countsByName":{},"unresolved":$unresolved,"sections":{}}""")
+        readlnOrNull()
+    }
+
+    /** Spec 0233 -- every card asked resolves, with Forge's words for it. */
+    private fun words() {
+        say("""{"type":"WORKER_READY"}""")
+        val request = readlnOrNull().orEmpty()
+        val cards =
+            Regex("\"name\":\"([^\"]+)\"").findAll(request).joinToString(",") {
+                val name = it.groupValues[1]
+                """{"name":"$name","status":"RESOLVED","category":"CREATURE","colors":"R",""" +
+                    """"typeLine":"Creature - Giant","rulesText":"$name's first line.\nIts second line."}"""
+            }
+        say("""{"type":"CARDS_RESOLVED","cards":[$cards]}""")
         readlnOrNull()
     }
 
