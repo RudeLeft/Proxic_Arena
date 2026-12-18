@@ -1172,3 +1172,18 @@ tidy up"; its findings are in `local/notes/phase-12/deep-dive-2/REPORT.md`.
     before and after) and one server error-reply helper with consistent wording.
 - **Canvas 42, for the owner's pick:** one button look across the pages and the game; one hover note in place of the
   browser's tooltip; words and dates ("A, B and C", number words, one date style, the 12- or 24-hour clock).
+
+## Decision 100 — Pictures for card halves, flipped cards, failed pictures and Roles
+
+**Owner, by prompt, 2026-12-17.** The count the owner asked for under Decision 98 S5
+(`local/notes/phase-12/second-analysis/no-picture-count.md`): every card a deck can hold has a picture; the gaps are
+tokens with no printed picture, cards made from outside the deck, a card half or flipped face looked up by the wrong
+name, and a picture that fails to load. Confirmed in a real game: Stomp and Ice go blank on the stack (no picture,
+no words); a flipped Tok-Tok shows only words.
+
+- **Whole card's picture (recommended):** a card half on the stack (adventures, split cards' halves, prepare) wears
+  the whole card's picture, and a flipped Kamigawa card shows its own card turned upside down, as in paper Magic.
+- **Words when a picture fails (recommended):** the server always sends a card's rules text, and the page shows it
+  only when the picture does not load.
+- **Roles in Deck Builder (recommended):** a brief to the Deck Builder session to send Scryfall's Role sheets as
+  tokens (about 40 cards make Roles).
