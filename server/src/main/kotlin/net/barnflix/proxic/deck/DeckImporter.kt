@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.errorCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.Locale
@@ -120,7 +121,7 @@ class DeckImporter(
             staging.mkdirs()
             runImport(upload, originalFilename, staging, ownerUserId, requestedName)
         } catch (e: Exception) {
-            log.error("import {} failed unexpectedly", importId, e)
+            log.errorCoded("IMPORT_FAILED", "import {} failed unexpectedly", importId, e)
             ImportResult.Rejected(
                 "IMPORT_FAILED",
                 // §2.76 — no stack trace, no path, to the client.
@@ -519,7 +520,7 @@ class DeckImporter(
                     return existingDeck(checksum, prepared.ownerUserId)
                         ?: ImportResult.Rejected("DUPLICATE_PACKAGE", "You already have this deck.", emptyList())
                 }
-                log.error("persisting deck {} failed", deckId, e)
+                log.errorCoded("IMPORT_FAILED", "persisting deck {} failed", deckId, e)
                 return ImportResult.Rejected(
                     "IMPORT_FAILED",
                     "The deck could not be added. Try sending it again.",

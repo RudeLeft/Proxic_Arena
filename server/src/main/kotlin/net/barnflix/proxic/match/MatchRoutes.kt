@@ -12,10 +12,11 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.deck.respondPicture
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Match routes — PHASE_06 §6.10, §6.11, §6.114.
@@ -180,25 +181,19 @@ fun Route.matchRoutes(
         post("/{$MATCH_ID}/abandon") {
             val matchId =
                 call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                    ?: return@post respondBadRequest("That game doesn't exist.")
+                    ?: return@post respondBadRequest(ErrorWords.NO_GAME)
 
             val match = matches.find(matchId)
             // A match you are not in and one that does not exist
             // are the same answer (§4.65).
             if (match == null || match.participants.none { it.userId == callerId() }) {
-                return@post call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("MATCH_NOT_FOUND", "No such match.", call.callId),
-                )
+                return@post call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)
             }
             if (match.status != MatchStatus.LAUNCHING && match.status != MatchStatus.RUNNING) {
-                return@post call.respond(
+                return@post call.respondError(
                     HttpStatusCode.Conflict,
-                    ErrorResponse(
-                        "MATCH_NOT_RUNNING",
-                        "That match is already over.",
-                        call.callId,
-                    ),
+                    "MATCH_NOT_RUNNING",
+                    "That game is already over.",
                 )
             }
 
@@ -217,17 +212,14 @@ fun Route.matchRoutes(
         get("/{$MATCH_ID}") {
             val matchId =
                 call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                    ?: return@get respondBadRequest("That game doesn't exist.")
+                    ?: return@get respondBadRequest(ErrorWords.NO_GAME)
 
             val match = matches.find(matchId)
             // §4.65's lesson for the fifth phase running: a match
             // you are not in and a match that does not exist are
             // the same answer.
             if (match == null || match.participants.none { it.userId == callerId() }) {
-                return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("MATCH_NOT_FOUND", "No such match.", call.callId),
-                )
+                return@get call.respondError(HttpStatusCode.NotFound, "MATCH_NOT_FOUND", ErrorWords.NO_GAME)
             }
             call.respond(MatchResponse(match.viewFor(callerId())))
         }
@@ -247,20 +239,14 @@ private fun Route.watchRoute(
     get("/watch/{roomId}") {
         val roomId =
             call.parameters["roomId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: return@get respondBadRequest("That room doesn't exist.")
+                ?: return@get respondBadRequest(ErrorWords.NO_ROOM)
         val room = rooms?.find(roomId)
         val match = room?.let { matches.activeMatchOf(it.hostUserId) }?.takeIf { it.roomId == roomId }
         if (match == null || !mayWatch(match, assets)) {
-            return@get call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("NOT_WATCHABLE", "That game cannot be watched.", call.callId),
-            )
+            return@get call.respondError(HttpStatusCode.NotFound, "NOT_WATCHABLE", "That game cannot be watched.")
         }
         if (match.participants.any { it.userId == callerId() }) {
-            return@get call.respond(
-                HttpStatusCode.Conflict,
-                ErrorResponse("YOUR_GAME", "This is your own game.", call.callId),
-            )
+            return@get call.respondError(HttpStatusCode.Conflict, "YOUR_GAME", "This is your own game.")
         }
         call.respond(MatchResponse(match.viewFor(callerId())))
     }
@@ -273,10 +259,7 @@ private typealias Handler = RoutingContext
 private fun Handler.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 private suspend fun Handler.respondBadRequest(detail: String) {
-    call.respond(
-        HttpStatusCode.BadRequest,
-        ErrorResponse("INVALID_REQUEST", detail, call.callId),
-    )
+    call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", detail)
 }
 
 private suspend fun Handler.respondRefusal(error: LaunchError) {
@@ -299,7 +282,7 @@ private suspend fun Handler.respondRefusal(error: LaunchError) {
             // Understood, and cannot be carried out as asked.
             is LaunchError.RevalidationFailed -> HttpStatusCode.UnprocessableEntity
         }
-    call.respond(status, ErrorResponse(error.code, error.detail, call.callId))
+    call.respondError(status, error.code, error.detail)
 }
 
 /**
@@ -330,17 +313,11 @@ private fun Route.matchAssetRoute(
     get("/{matchId}/assets/{assetId}") {
         val assetId = call.parameters["assetId"].orEmpty()
         if (!assetId.matches(Regex("[0-9a-f]{64}"))) {
-            return@get call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_ASSET_ID", "That picture is no longer available.", null),
-            )
+            return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_ASSET_ID", ErrorWords.NO_PICTURE)
         }
         val matchId =
             call.parameters["matchId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: return@get call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_MATCH_ID", "That game doesn't exist.", null),
-                )
+                ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_MATCH_ID", ErrorWords.NO_GAME)
 
         // §4.65's rule, for the sixth phase running: an asset
         // you may not see and one that does not exist are the
@@ -348,28 +325,19 @@ private fun Route.matchAssetRoute(
         // particular image is in an opponent's deck, which is
         // most of what §6.129 is protecting.
         if (!assets.mayFetch(matchId, callerId(), assetId)) {
-            return@get call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("ASSET_NOT_FOUND", "That picture is no longer available.", null),
-            )
+            return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
         }
 
         val store =
             artStore
-                ?: return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("ASSET_NOT_FOUND", "That picture is no longer available.", null),
-                )
+                ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
         // The table gets the 384-px copy made at import (§2.134); the close-up
         // asks for the full scan (?size=full, PHASE_07 AMENDMENT 8), under the
         // same authorisation -- a size is no more visible than its picture.
         val full = call.request.queryParameters["size"] == "full"
         val file =
             store.fileFor(assetId, closeUp = full)
-                ?: return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("ASSET_NOT_FOUND", "That picture is no longer available.", null),
-                )
+                ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
 
         // `private`, for the reason the Deck Depot route gives:
         // Cloudflare sits in front of this server and a shared

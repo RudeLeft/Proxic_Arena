@@ -10,14 +10,16 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.Delivery
+import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.InviteDesk
 import net.barnflix.proxic.auth.InviteView
 import net.barnflix.proxic.auth.NewInvite
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.hasAccount
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Inviting someone — spec 0014 (owner 2026-10-25). Administrators only.
@@ -62,9 +64,10 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
         val body = runCatching { call.receive<InviteRequest>() }.getOrNull()
         val role = Role.entries.firstOrNull { it.name == body?.role }
         if (body == null || role == null) {
-            return@post call.respond(
+            return@post call.respondError(
                 HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_REQUEST", "Enter an email address and choose Player or Admin.", null),
+                "INVALID_REQUEST",
+                "Enter an email address and choose Player or Admin.",
             )
         }
         // Spec 0154 — an address that is already an account's: the invitation
@@ -73,16 +76,14 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
             net.barnflix.proxic.auth.Emails
                 .normalize(body.email)
         if (address != null && desk.invites.hasAccount(address)) {
-            return@post call.respond(
-                HttpStatusCode.Conflict,
-                ErrorResponse("EMAIL_TAKEN", "There is already an account with that email.", null),
-            )
+            return@post call.respondError(HttpStatusCode.Conflict, "EMAIL_TAKEN", EmailAddresses.TAKEN)
         }
         val invite =
             desk.invites.create(body.email, role, by.user.userId)
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
+                    "INVALID_EMAIL",
+                    ErrorWords.NOT_AN_EMAIL,
                 )
         val actions = admin.records.actions
         actions.record(by.user.userId, by.user.label, AdminAction.INVITE_SENT, invite.email, "role=$role")
@@ -94,9 +95,10 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
         val id = call.parameters["inviteId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         val invite =
             id?.let { desk.invites.resend(it, by.user.userId) }
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.NotFound,
-                    ErrorResponse("INVITE_NOT_FOUND", "No such invitation.", null),
+                    "INVITE_NOT_FOUND",
+                    ErrorWords.INVITATION_ENDED,
                 )
         admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_RESENT, invite.email)
         call.respond(sent(desk, invite))
@@ -106,10 +108,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
         val by = call.asAdmin(admin) ?: return@post
         val id = call.parameters["inviteId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         if (id == null || !desk.invites.cancel(id)) {
-            return@post call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("INVITE_NOT_FOUND", "That invitation has already ended.", null),
-            )
+            return@post call.respondError(HttpStatusCode.NotFound, "INVITE_NOT_FOUND", ErrorWords.INVITATION_ENDED)
         }
         admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_CANCELLED, id.toString())
         call.respond(HttpStatusCode.NoContent)

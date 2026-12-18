@@ -7,7 +7,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.patch
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -45,26 +46,22 @@ fun Route.renameRoute(
 ) {
     patch("/{deckId}") {
         val deckId =
-            deckIdOrNull() ?: return@patch call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-            )
+            deckIdOrNull()
+                ?: return@patch call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
         // The same three answers as delete (§4.65, §4.66): a stranger
         // learns nothing, a recipient is told it is not theirs.
         val owner = callerId()
         when (authorization.accessFor(owner, deckId)) {
             DeckAccess.NO_ACCESS -> {
-                return@patch call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                return@patch call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
 
             DeckAccess.SHARED -> {
-                return@patch call.respond(
+                return@patch call.respondError(
                     HttpStatusCode.Forbidden,
-                    ErrorResponse("DECK_OWNER_REQUIRED", "Only the owner can rename this deck.", null),
+                    "DECK_OWNER_REQUIRED",
+                    ErrorWords.DECK_OWNER_ONLY,
                 )
             }
 
@@ -75,33 +72,22 @@ fun Route.renameRoute(
 
         val body =
             runCatching { call.receive<RenameRequest>() }.getOrNull()
-                ?: return@patch call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a deck name.", null),
-                )
+                ?: return@patch call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Enter a deck name.")
         val name =
-            DeckNames.typed(body.displayName) ?: return@patch call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ErrorResponse(
+            DeckNames.typed(body.displayName)
+                ?: return@patch call.respondError(
+                    HttpStatusCode.UnprocessableEntity,
                     "INVALID_DECK_NAME",
                     DeckNames.RULE,
-                    null,
-                ),
-            )
+                )
 
         when (rename(dataSource, owner, deckId, name)) {
             RenameResult.Gone -> {
-                call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
 
             RenameResult.Taken -> {
-                call.respond(
-                    HttpStatusCode.Conflict,
-                    ErrorResponse("DECK_NAME_TAKEN", DeckNames.takenMessage(name), null),
-                )
+                call.respondError(HttpStatusCode.Conflict, "DECK_NAME_TAKEN", DeckNames.takenMessage(name))
             }
 
             RenameResult.Renamed -> {

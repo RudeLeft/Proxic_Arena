@@ -397,3 +397,25 @@ that loads perfectly proves nothing about `/ws`. The tunnel must pass
 the `Upgrade` header through. Check the browser's network panel for
 the 101 response — if the request returns 200 or 502 instead, the
 upgrade never happened.
+
+## A player says the page refused something
+
+Every error reply has the same shape (spec 0229, `ErrorReplies.kt`):
+`errorCode` (what the page branches on), `detail` (the sentence the
+player read) and `requestId`, which is the request's id in the server
+log. Ask for the words, or read the reply in the browser's Network tab,
+and find its line:
+
+```bash
+docker compose logs arena-server | grep "req=<requestId>"
+```
+
+Every warning and error line carries the same fields: `req=` (the
+request), `conn=` (a socket), `sess=` (the session), `match=` (the game,
+also on a game's background lines), `player=` and `err=`, the line's
+error code (`warnCoded`/`errorCoded` in `LogContext.kt`). So
+`grep "err=EMAIL_NOT_SENT"` finds every email that did not go, and
+`grep "match=<game id>"` everything about one game. A 404 always reaches
+the page as `NOT_FOUND` "That page doesn't exist.", whatever the route
+said (carry-forward C2: a missing thing and one you may not see are the
+same answer).

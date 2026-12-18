@@ -1,5 +1,7 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.awt.image.BufferedImage
 import java.io.File
@@ -59,7 +61,8 @@ class CwebpEncoder(
                 process.waitFor(VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
             }.getOrDefault(false)
         if (!answered) {
-            log.warn(
+            log.warnCoded(
+                "PICTURE_TOOL_MISSING",
                 "the picture encoder ({}) is missing: card pictures get no table copy, so tables load slower",
                 command,
             )
@@ -193,7 +196,8 @@ class DwebpDecoder(
         if (!answered) {
             // Spec 0165: every card picture is a WebP, so without this no deck
             // with pictures can be added (each picture "could not be opened").
-            log.error(
+            log.errorCoded(
+                "PICTURE_TOOL_MISSING",
                 "the picture decoder ({}) is missing: no card picture can be read, so every deck sent with " +
                     "pictures is refused. Install libwebp's tools (the image carries them; see " +
                     "docs/operations/troubleshooting/DECK_IMPORT.md)",

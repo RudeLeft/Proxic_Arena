@@ -5,6 +5,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
@@ -69,7 +71,14 @@ class MatchRuntime(
                         runCatching {
                             live.remove(id)?.worker?.stop()
                             endings.abandoned(game.match, awaySeat)
-                        }.onFailure { log.error("match $id: ending it before the first turn threw", it) }
+                        }.onFailure {
+                            log.errorCoded(
+                                "GAME_NOT_ENDED",
+                                "match $id: ending it before the first turn threw",
+                                it,
+                                match = id,
+                            )
+                        }
                     }
                 },
                 "proxic-match-away-end-$id",
@@ -189,7 +198,11 @@ class MatchRuntime(
                     log.info("match ${match.matchId}: the start stopped; the match had already ended")
                     return result
                 }
-                log.warn("match ${match.matchId}: FAILED_STARTUP ${result.code} ${result.detail}")
+                log.warnCoded(
+                    "FAILED_STARTUP",
+                    "match ${match.matchId}: FAILED_STARTUP ${result.code} ${result.detail}",
+                    match = match.matchId,
+                )
 
                 // GIVE THE ROOM BACK. Without this a failed start
                 // BRICKS it: the room stays IN_MATCH holding a setup
@@ -220,7 +233,14 @@ class MatchRuntime(
                 {
                     LogContext.withFields(LogContext.MATCH_ID to match.matchId.toString()) {
                         runCatching { beginBlocking(match) }
-                            .onFailure { log.error("match ${match.matchId}: start threw", it) }
+                            .onFailure {
+                                log.errorCoded(
+                                    "FAILED_STARTUP",
+                                    "match ${match.matchId}: start threw",
+                                    it,
+                                    match = match.matchId,
+                                )
+                            }
                     }
                 },
                 "proxic-match-start-${match.matchId}",
@@ -250,7 +270,11 @@ class MatchRuntime(
             // identical from the browser: a match this process
             // never started (a restart threw its workers away,
             // §6.157) or one that has already ended.
-            log.warn("match $matchId: an answer arrived for a match this process is not running")
+            log.warnCoded(
+                "MATCH_NOT_HERE",
+                "match $matchId: an answer arrived for a match this process is not running",
+                match = matchId,
+            )
             return DecisionRefusal.UNREACHABLE
         }
         return running.answer(userId, decisionId, actionId)?.also { refusal ->
@@ -340,7 +364,14 @@ class MatchRuntime(
         val stopping = live.keys.toList().mapNotNull { live.remove(it) }
         stopping.forEach { running ->
             runCatching { kotlinx.coroutines.runBlocking { tell(running.match) } }
-                .onFailure { log.warn("match ${running.match.matchId}: its players were not told of the stop", it) }
+                .onFailure {
+                    log.warnCoded(
+                        "NOTICE_NOT_SENT",
+                        "match ${running.match.matchId}: its players were not told of the stop",
+                        it,
+                        match = running.match.matchId,
+                    )
+                }
             endings.serverStopped(running.match)
             running.worker.stop()
         }

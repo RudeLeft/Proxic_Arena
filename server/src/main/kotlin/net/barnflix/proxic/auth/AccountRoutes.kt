@@ -12,8 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 
 // The routes that change an account — PHASE_03 §3.35–§3.38.
 //
@@ -42,9 +44,10 @@ fun Route.accountRoutes(
         val principal = call.requireAuth(sessions) ?: return@post
         val body =
             runCatching { call.receive<PasswordChangeRequest>() }.getOrNull()
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a current and new password.", null),
+                    "INVALID_REQUEST",
+                    "Enter your current password and a new one.",
                 )
 
         // The current password is re-verified even though the caller
@@ -68,17 +71,15 @@ fun Route.accountRoutes(
         }
         if (!accounts.passwordMatches(principal.user.userId, body.currentPassword)) {
             throttle.recordFailure(source, key)
-            return@post call.respond(
+            return@post call.respondError(
                 HttpStatusCode.Unauthorized,
-                ErrorResponse("INVALID_CREDENTIALS", "That password is not correct.", null),
+                "INVALID_CREDENTIALS",
+                "That password is not correct.",
             )
         }
         throttle.recordSuccess(source, key)
         PasswordHasher.rejectionReason(body.newPassword)?.let { reason ->
-            return@post call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ErrorResponse("WEAK_PASSWORD", reason, null),
-            )
+            return@post call.respondError(HttpStatusCode.UnprocessableEntity, "WEAK_PASSWORD", reason)
         }
 
         // §3.94 — Accounts records the event (never the password), and
@@ -97,28 +98,15 @@ fun Route.accountRoutes(
         val principal = call.requireAuth(sessions) ?: return@post
         val body =
             runCatching { call.receive<DisplayNameRequest>() }.getOrNull()
-                ?: return@post call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a display name.", null),
-                )
+                ?: return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Enter a display name.")
         val name = body.displayName.trim()
         val refused = DisplayNames.rejectionReason(name)
         if (refused != null) {
-            return@post call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ErrorResponse(
-                    "INVALID_DISPLAY_NAME",
-                    refused,
-                    null,
-                ),
-            )
+            return@post call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_DISPLAY_NAME", refused)
         }
         // Spec 0154 decision 1 — no two accounts share a name.
         if (!accounts.updateDisplayName(principal.user.userId, name)) {
-            return@post call.respond(
-                HttpStatusCode.Conflict,
-                ErrorResponse("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN, null),
-            )
+            return@post call.respondError(HttpStatusCode.Conflict, "DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
         }
         call.application.log.authEvent(
             AuthEvent.DISPLAY_NAME_CHANGED,
@@ -142,9 +130,10 @@ fun Route.accountRoutes(
                 .getOrNull()
                 ?.avatar
                 ?.takeIf { it.matches(AVATAR) }
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_AVATAR", "Choose one of the pictures.", null),
+                    "INVALID_AVATAR",
+                    "Choose one of the pictures.",
                 )
         accounts.updateAvatar(principal.user.userId, avatar)
         changes.changed()
@@ -195,15 +184,17 @@ private fun Route.accountEmailRoutes(
         val principal = call.requireAuth(sessions) ?: return@post
         val body =
             runCatching { call.receive<EmailChangeRequest>() }.getOrNull()
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected an email address.", null),
+                    "INVALID_REQUEST",
+                    "Enter an email address.",
                 )
         val email =
             Emails.normalize(body.email)
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
+                    "INVALID_EMAIL",
+                    ErrorWords.NOT_AN_EMAIL,
                 )
         val old = addresses.of(principal.user.userId)
         if (old == email) return@post call.respond(EmailView(old))
@@ -213,9 +204,16 @@ private fun Route.accountEmailRoutes(
             }
 
             is EmailChangeSend.Refused -> {
-                call.respond(
-                    if (sent.code == "EMAIL_TAKEN") HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse(sent.code, sent.detail, null),
+                call.respondError(
+                    if (sent.code ==
+                        "EMAIL_TAKEN"
+                    ) {
+                        HttpStatusCode.Conflict
+                    } else {
+                        HttpStatusCode.UnprocessableEntity
+                    },
+                    sent.code,
+                    sent.detail,
                 )
             }
         }
@@ -231,11 +229,11 @@ private fun Route.accountEmailRoutes(
         when (val result = resets.changes.confirm(token)) {
             EmailConfirm.Invalid -> {
                 throttle.recordFailure(call.clientSource(), CONFIRM_KEY)
-                call.respond(HttpStatusCode.Gone, CONFIRM_INVALID)
+                call.respondError(HttpStatusCode.Gone, CONFIRM_INVALID)
             }
 
             is EmailConfirm.Refused -> {
-                call.respond(HttpStatusCode.Conflict, ErrorResponse(result.code, result.detail, null))
+                call.respondError(HttpStatusCode.Conflict, result.code, result.detail)
             }
 
             is EmailConfirm.Done -> {
@@ -256,10 +254,9 @@ private fun Route.accountEmailRoutes(
 }
 
 private val CONFIRM_INVALID =
-    ErrorResponse(
+    Refusal(
         "CONFIRM_INVALID",
         "This link no longer works. Change your email again on the Account page to get a new one.",
-        null,
     )
 
 /** The throttle's key for confirmation links: one per client, whatever the link. */

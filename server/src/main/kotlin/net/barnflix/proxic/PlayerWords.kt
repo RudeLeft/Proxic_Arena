@@ -66,7 +66,7 @@ object PlayerWords {
      */
     fun missingAsset(path: String): String =
         if (path.substringAfterLast('/').substringAfterLast('.', "").lowercase() in PICTURE_EXTENSIONS) {
-            "That picture is no longer available."
+            ErrorWords.NO_PICTURE
         } else {
             "That file is no longer available. Reload the page."
         }

@@ -13,7 +13,7 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.AccountRefused
 import net.barnflix.proxic.auth.AccountStatus
@@ -27,6 +27,7 @@ import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.auth.requireAdmin
 import net.barnflix.proxic.auth.signedOutWords
 import net.barnflix.proxic.report.adminReportRoutes
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // The Admin page's API — PHASE_07 §7.67, Amendment 9.
@@ -198,10 +199,7 @@ fun Route.adminRoutes(admin: AdminServices) {
             call.asAdmin(admin) ?: return@get
             val matchId =
                 call.parameters["matchId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                    ?: return@get call.respond(
-                        HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_MATCH_ID", "That is not a match id.", null),
-                    )
+                    ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_MATCH_ID", ErrorWords.NO_GAME)
             admin.records.matches.download(call, matchId)
         }
     }
@@ -217,7 +215,7 @@ internal suspend fun ApplicationCall.asAdmin(admin: AdminServices): Principal? {
 internal suspend fun ApplicationCall.userIdParam(): UUID? =
     parameters["userId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         ?: run {
-            respond(HttpStatusCode.NotFound, ErrorResponse("ACCOUNT_NOT_FOUND", "No such account.", null))
+            respondError(HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
             null
         }
 
@@ -241,13 +239,20 @@ internal suspend fun ApplicationCall.answer(
 ) {
     when (change) {
         AdminChange.NotFound -> {
-            respond(HttpStatusCode.NotFound, ErrorResponse("ACCOUNT_NOT_FOUND", "No such account.", null))
+            respondError(HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
         }
 
         is AdminChange.Refused -> {
-            respond(
-                if (change.code == "LAST_ADMIN") HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
-                ErrorResponse(change.code, change.detail, null),
+            respondError(
+                if (change.code ==
+                    "LAST_ADMIN"
+                ) {
+                    HttpStatusCode.Conflict
+                } else {
+                    HttpStatusCode.UnprocessableEntity
+                },
+                change.code,
+                change.detail,
             )
         }
 
@@ -263,9 +268,10 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
     val by = call.asAdmin(admin) ?: return
     val body =
         runCatching { call.receive<CreateAccountRequest>() }.getOrNull()
-            ?: return call.respond(
+            ?: return call.respondError(
                 HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_REQUEST", "Expected an email, display name, password and role.", null),
+                "INVALID_REQUEST",
+                "Enter an email, a display name and a password, and choose a role.",
             )
     val role = Role.entries.firstOrNull { it.name == body.role } ?: Role.PLAYER
     val created =
@@ -274,9 +280,10 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
         } catch (e: AccountRefused) {
             // The email, name and password rules explain themselves (§3.30, spec 0154).
             val taken = e.code == "EMAIL_TAKEN" || e.code == "DISPLAY_NAME_TAKEN"
-            return call.respond(
+            return call.respondError(
                 if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
-                ErrorResponse(e.code, e.message ?: "That account cannot be created.", null),
+                e.code,
+                e.message ?: "That account cannot be created.",
             )
         }
     admin.records.actions.record(
@@ -298,10 +305,7 @@ private suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: Ad
             .getOrNull()
             ?.status
             ?.let { s -> AccountStatus.entries.firstOrNull { it.name == s } }
-            ?: return call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_REQUEST", "Choose Active or Disabled.", null),
-            )
+            ?: return call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose Active or Disabled.")
     val action = if (status == AccountStatus.DISABLED) AdminAction.DISABLE_ACCOUNT else AdminAction.ENABLE_ACCOUNT
     call.answer(admin, by, admin.adminAccounts.setStatus(userId, status), action) { name ->
         if (status == AccountStatus.DISABLED) "$name is now disabled." else "$name is now active."
@@ -316,10 +320,7 @@ private suspend fun io.ktor.server.routing.RoutingContext.changeRole(admin: Admi
             .getOrNull()
             ?.role
             ?.let { r -> Role.entries.firstOrNull { it.name == r } }
-            ?: return call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_REQUEST", "Choose Admin or Player.", null),
-            )
+            ?: return call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose Admin or Player.")
     val action = if (role == Role.ADMIN) AdminAction.MAKE_ADMIN else AdminAction.MAKE_PLAYER
     call.answer(admin, by, admin.adminAccounts.setRole(userId, role), action) { name ->
         if (role == Role.ADMIN) "$name is now an administrator." else "$name is now a player."
@@ -339,10 +340,10 @@ private suspend fun io.ktor.server.routing.RoutingContext.forceClose(admin: Admi
     val by = call.asAdmin(admin) ?: return
     val roomId =
         call.parameters["roomId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-            ?: return call.respond(HttpStatusCode.NotFound, ErrorResponse("ROOM_NOT_FOUND", "No such room.", null))
+            ?: return call.respondError(HttpStatusCode.NotFound, "ROOM_NOT_FOUND", ErrorWords.NO_ROOM)
     val closed =
         admin.rooms.forceClose(roomId)
-            ?: return call.respond(HttpStatusCode.NotFound, ErrorResponse("ROOM_NOT_FOUND", "No such room.", null))
+            ?: return call.respondError(HttpStatusCode.NotFound, "ROOM_NOT_FOUND", ErrorWords.NO_ROOM)
     admin.records.actions.record(
         by.user.userId,
         by.user.label,

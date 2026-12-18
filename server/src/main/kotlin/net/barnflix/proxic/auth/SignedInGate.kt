@@ -20,7 +20,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
+import net.barnflix.proxic.warnCoded
 import java.io.File
 
 // Signed in, or the sign-in screen and nothing else — owner 2026-10-24.
@@ -146,7 +148,11 @@ fun Application.installSignedInGate(
 ) {
     val publicFiles = signInFiles(staticRoot)
     if (publicFiles == null) {
-        log.warn("no build manifest under {}: built files are served to signed-in visitors only", staticRoot)
+        log.warnCoded(
+            "NO_BUILD_MANIFEST",
+            "no build manifest under {}: built files are served to signed-in visitors only",
+            staticRoot,
+        )
     }
 
     intercept(ApplicationCallPipeline.Plugins) {
@@ -154,14 +160,14 @@ fun Application.installSignedInGate(
         when {
             // The build's manifest and anything else hidden: never served.
             path.split('/').any { it.startsWith(".") && it.length > 1 } -> {
-                call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such page.", null))
+                call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
                 finish()
             }
 
             // Docker's own check runs inside the box; from outside there is none.
             path.startsWith("/api/health/") -> {
                 if (!call.fromInside()) {
-                    call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such page.", null))
+                    call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
                     finish()
                 }
             }
@@ -181,10 +187,7 @@ fun Application.installSignedInGate(
             path == "/api" || path.startsWith("/api/") || path == "/ws/system" -> {
                 val principal = call.principal(sessions)
                 if (principal == null) {
-                    call.respond(
-                        HttpStatusCode.Unauthorized,
-                        ErrorResponse("UNAUTHENTICATED", "Sign in to continue.", null),
-                    )
+                    call.respondError(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", ErrorWords.SIGN_IN)
                     finish()
                 } else {
                     call.attributes.put(SIGNED_IN, principal)
@@ -195,7 +198,7 @@ fun Application.installSignedInGate(
                 val public = publicFiles?.contains(path) == true
                 if (!public) {
                     if (call.principal(sessions) == null) {
-                        call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such page.", null))
+                        call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
                         finish()
                     } else {
                         call.attributes.put(SIGNED_IN_ASSET, true)

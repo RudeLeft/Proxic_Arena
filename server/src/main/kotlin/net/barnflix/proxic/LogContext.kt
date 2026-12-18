@@ -2,6 +2,7 @@ package net.barnflix.proxic
 
 import kotlinx.coroutines.ThreadContextElement
 import kotlinx.coroutines.withContext
+import org.slf4j.Logger
 import org.slf4j.MDC
 import java.util.UUID
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -84,6 +85,39 @@ object LogContext {
         block: suspend () -> T,
     ): T = withContext(MatchLogContext(matchId)) { block() }
 }
+
+/**
+ * Spec 0229 (Phase 12 Decision 99) -- a warning, with its [code] in the
+ * line's `err=` field and, when given, the game in `match=` (a background
+ * job has no request or socket to have put it there). The request,
+ * connection, session and player fields come from the MDC as on every
+ * line. A [Throwable] last in [args] is logged with its stack, as slf4j
+ * does. `ErrorRepliesTest` fails a bare `warn(` or `error(` in the server.
+ */
+fun Logger.warnCoded(
+    code: String,
+    message: String,
+    vararg args: Any?,
+    match: Any? = null,
+) = coded(code, match) { warn(message, *args) }
+
+/** [warnCoded] at ERROR: something broke that nobody asked for. */
+fun Logger.errorCoded(
+    code: String,
+    message: String,
+    vararg args: Any?,
+    match: Any? = null,
+) = coded(code, match) { error(message, *args) }
+
+/** The code, and the game when one is named; with none, the game already in the MDC stays. */
+private inline fun coded(
+    code: String,
+    match: Any?,
+    line: () -> Unit,
+) = LogContext.withFields(
+    LogContext.ERROR_CODE to code,
+    LogContext.MATCH_ID to (match?.toString() ?: MDC.get(LogContext.MATCH_ID)),
+) { line() }
 
 /**
  * [LogContext.MATCH_ID] for a coroutine (§1.41; owner 2026-12-06).

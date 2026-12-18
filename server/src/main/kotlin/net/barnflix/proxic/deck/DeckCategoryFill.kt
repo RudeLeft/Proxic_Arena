@@ -1,5 +1,6 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource
@@ -35,7 +36,7 @@ class DeckCategoryFill(
     fun start() {
         thread(name = "deck-category-fill", isDaemon = true) {
             runCatching { fillAll() }
-                .onFailure { log.warn("deck category fill stopped: {}", it.toString()) }
+                .onFailure { log.warnCoded("CATEGORY_FILL_STOPPED", "deck category fill stopped: {}", it.toString()) }
         }
     }
 
@@ -51,7 +52,11 @@ class DeckCategoryFill(
             if (!fill(deckId)) {
                 // Forge did not answer: no point asking for the next
                 // deck either. The next start tries again.
-                log.warn("deck category fill: Forge did not answer for deck {}; stopping", deckId)
+                log.warnCoded(
+                    "CATEGORY_FILL_STOPPED",
+                    "deck category fill: Forge did not answer for deck {}; stopping",
+                    deckId,
+                )
                 break
             }
             filled++

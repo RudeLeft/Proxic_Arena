@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
@@ -112,13 +113,24 @@ fun prepareStop(
     val playing = matchRuntime.runningCount
     if (playing > 0 && !stopWait.isZero && !stopWait.isNegative) {
         kotlinx.coroutines.runBlocking { hold?.serverStopping() }
-        log.warn("server stopping: waiting up to {} minute(s) for {} game(s) to end", stopWait.toMinutes(), playing)
+        log.warnCoded(
+            "SERVER_STOPPING",
+            "server stopping: waiting up to {} minute(s) for {} game(s) to end",
+            stopWait.toMinutes(),
+            playing,
+        )
         val ended = waitForGames({ matchRuntime.runningCount }, stopWait)
-        log.warn(if (ended) "server stopping: every game ended; stopping now" else "server stopping: the wait is over")
+        log.warnCoded(
+            "SERVER_STOPPING",
+            if (ended) "server stopping: every game ended; stopping now" else "server stopping: the wait is over",
+        )
     }
     val stopped = matchRuntime.stopAll { match -> tellServerStopping(hub, match) }
     if (stopped > 0) {
-        log.warn("server stopping: $stopped game(s) could not be finished; their players were told")
+        log.warnCoded(
+            "SERVER_STOPPING",
+            "server stopping: $stopped game(s) could not be finished; their players were told",
+        )
         // The frames are queued on each connection; give them a moment
         // to be written before the engine closes the sockets.
         Thread.sleep(FLUSH_MILLIS)

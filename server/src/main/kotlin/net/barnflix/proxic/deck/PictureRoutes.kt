@@ -10,7 +10,8 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import java.io.File
 
 // One address per picture — spec 0052 (owner D1, D2, 2026-11-01).
@@ -38,10 +39,7 @@ fun Route.pictureRoutes(artStore: ArtStore) {
         val closeUp = call.request.queryParameters["size"] == "full"
         val file =
             sha.takeIf { HASH.matches(it) }?.let { artStore.fileFor(it, closeUp) }
-                ?: return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("PICTURE_NOT_FOUND", "No such picture.", null),
-                )
+                ?: return@get call.respondError(HttpStatusCode.NotFound, "PICTURE_NOT_FOUND", ErrorWords.NO_PICTURE)
         // `private`: Cloudflare sits in front of this server and must keep
         // no copy (D2). The viewer's own browser keeps it a year: the
         // address is a content hash, so its bytes never change.

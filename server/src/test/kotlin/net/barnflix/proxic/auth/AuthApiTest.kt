@@ -20,6 +20,7 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
+import net.barnflix.proxic.withoutRequestId
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
@@ -170,7 +171,7 @@ class AuthApiTest {
 
             assertEquals(HttpStatusCode.Unauthorized, wrong.status)
             assertEquals(HttpStatusCode.Unauthorized, unknown.status)
-            assertEquals(wrong.bodyAsText(), unknown.bodyAsText())
+            assertEquals(wrong.bodyAsText().withoutRequestId(), unknown.bodyAsText().withoutRequestId())
             // Spec 0154 (the owner's wording).
             assertTrue(
                 wrong.bodyAsText().contains("\"The email or password you entered is incorrect.\""),

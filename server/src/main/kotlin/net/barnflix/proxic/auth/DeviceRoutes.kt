@@ -11,9 +11,11 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Linking a computer — spec 0021. Mounted under /api/auth beside the
@@ -77,7 +79,7 @@ data class DeviceUserView(
 )
 
 private val CODE_INVALID =
-    ErrorResponse("CODE_INVALID", "That code is not valid. Make a new one on Arena's Account page.", null)
+    Refusal("CODE_INVALID", "That code is not valid. Make a new one on Arena's Account page.")
 
 /** The throttle's key for linking: one per client, whatever the code. */
 private const val LINK_KEY = "<device-link>"
@@ -119,9 +121,10 @@ fun Route.deviceRoutes(
         val deviceId = runCatching { UUID.fromString(call.parameters["deviceId"]) }.getOrNull()
         // Not yours and not real are the same answer (§4.65's lesson).
         if (deviceId == null || !devices.remove(principal.user.userId, deviceId)) {
-            return@delete call.respond(
+            return@delete call.respondError(
                 HttpStatusCode.NotFound,
-                ErrorResponse("NOT_FOUND", "That computer is not linked to your account.", null),
+                "NOT_FOUND",
+                "That computer is not linked to your account.",
             )
         }
         call.respond(HttpStatusCode.NoContent)
@@ -129,28 +132,22 @@ fun Route.deviceRoutes(
 
     post("/device-link") {
         if (!call.originAcceptable(config)) {
-            return@post call.respond(
-                HttpStatusCode.Forbidden,
-                ErrorResponse("BAD_ORIGIN", "That request came from an unexpected origin.", null),
-            )
+            return@post call.respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
         }
         val source = call.clientSource()
         throttle.retryAfter(source, LINK_KEY)?.let { wait ->
             call.response.headers.append("Retry-After", wait.toString())
-            return@post call.respond(
+            return@post call.respondError(
                 HttpStatusCode.TooManyRequests,
-                ErrorResponse(
-                    "TOO_MANY_ATTEMPTS",
-                    "Too many tries. Try again in ${PlayerWords.waitWords(wait)}.",
-                    null,
-                ),
+                "TOO_MANY_ATTEMPTS",
+                ErrorWords.tooManyTries(wait),
             )
         }
         val body = runCatching { call.receive<DeviceLinkRequest>() }.getOrNull() ?: DeviceLinkRequest()
         val linked = devices.link(body.code, body.deviceName)
         if (linked == null) {
             throttle.recordFailure(source, LINK_KEY)
-            return@post call.respond(HttpStatusCode.Gone, CODE_INVALID)
+            return@post call.respondError(HttpStatusCode.Gone, CODE_INVALID)
         }
         call.respond(
             HttpStatusCode.Created,

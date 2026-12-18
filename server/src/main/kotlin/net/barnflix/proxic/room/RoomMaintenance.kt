@@ -1,6 +1,7 @@
 package net.barnflix.proxic.room
 
 import kotlinx.coroutines.runBlocking
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.time.Duration
 import java.time.Instant
@@ -93,7 +94,7 @@ class RoomMaintenance(
         if (ticks++ % HOURLY_TICKS == 0L) {
             // Never allowed to fail the room sweep: this is
             // housekeeping riding along, and the rooms matter more.
-            runCatching { alsoSweep() }.onFailure { log.warn("lobby sweep failed", it) }
+            runCatching { alsoSweep() }.onFailure { log.warnCoded("SWEEP_FAILED", "lobby sweep failed", it) }
             val purged = expiry.purgeFinished(retention)
             if (purged > 0) log.info("purged $purged finished room record(s)")
         }
@@ -146,7 +147,7 @@ class RoomMaintenance(
         // end room maintenance for the lifetime of the process.
         runCatching { sweep() }
             .onSuccess { if (it > 0) log.info("closed $it idle room(s)") }
-            .onFailure { log.warn("room maintenance sweep failed; will retry", it) }
+            .onFailure { log.warnCoded("SWEEP_FAILED", "room maintenance sweep failed; will retry", it) }
     }
 
     companion object {

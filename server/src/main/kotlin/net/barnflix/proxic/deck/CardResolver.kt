@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.Locale
@@ -192,7 +193,7 @@ class CardResolver(
 
         return runCatching { ask(distinct, File(jar), timeoutSeconds) }
             .getOrElse { failure ->
-                log.warn("card resolution failed: {}", failure.javaClass.simpleName)
+                log.warnCoded("CARD_CHECK_FAILED", "card resolution failed: {}", failure.javaClass.simpleName)
                 unavailable(distinct, "the card checker could not be reached")
             }.asked(distinct)
     }
@@ -202,7 +203,7 @@ class CardResolver(
         why: String,
     ): List<CardResolution> {
         // The reason is for the log; a player is told the same words whatever it was (W2-100).
-        log.warn("card checker unavailable: {}", why)
+        log.warnCoded("CARD_CHECKER_UNAVAILABLE", "card checker unavailable: {}", why)
         val words = CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE)
         return entries.map { CardResolution(it.name, CardResolution.Status.UNAVAILABLE, words) }
     }
@@ -220,7 +221,7 @@ class CardResolver(
     ): ForgeDeckBuild {
         val jar = config.forgeWorkerJar
         if (jar.isNullOrBlank() || !File(jar).isFile) {
-            log.warn("card checker unavailable: not configured")
+            log.warnCoded("CARD_CHECKER_UNAVAILABLE", "card checker unavailable: not configured")
             return ForgeDeckBuild(0, emptyMap(), emptyList(), checked = false)
         }
         val request =
@@ -249,12 +250,21 @@ class CardResolver(
 
         val reply =
             runCatching { exchange(request, File(jar), timeoutSeconds) }
-                .onFailure { log.warn("card checker failed: request=BUILD_DECK {}", it.toString()) }
-                .getOrNull()
+                .onFailure {
+                    log.warnCoded(
+                        "CARD_CHECK_FAILED",
+                        "card checker failed: request=BUILD_DECK {}",
+                        it.toString(),
+                    )
+                }.getOrNull()
                 ?: return ForgeDeckBuild(0, emptyMap(), emptyList(), checked = false)
 
         if (reply["type"]?.jsonPrimitive?.content != "DECK_BUILT") {
-            log.warn("card checker could not build the deck: reply type {}", reply["type"]?.jsonPrimitive?.content)
+            log.warnCoded(
+                "CARD_CHECK_FAILED",
+                "card checker could not build the deck: reply type {}",
+                reply["type"]?.jsonPrimitive?.content,
+            )
             return ForgeDeckBuild(0, emptyMap(), emptyList(), checked = false)
         }
         return ForgeDeckBuild(
@@ -298,7 +308,7 @@ class CardResolver(
             }
         val reply =
             runCatching { exchange(request, File(jar), timeoutSeconds) }
-                .onFailure { log.warn("card pool failed: {}", it.javaClass.simpleName) }
+                .onFailure { log.warnCoded("CARD_POOL_FAILED", "card pool failed: {}", it.javaClass.simpleName) }
                 .getOrNull() ?: return null
         return reply.takeIf { it["type"]?.jsonPrimitive?.content == "CARD_POOL" }
     }
@@ -329,7 +339,7 @@ class CardResolver(
             val writer = process.outputStream.bufferedWriter()
             // The worker announces WORKER_READY unprompted.
             if (readLine(reader, process, timeoutSeconds) == null) {
-                log.warn(run.silence("WORKER_READY"))
+                log.warnCoded("CARD_CHECKER_SILENT", run.silence("WORKER_READY"))
                 return null
             }
             writer.write(json.encodeToString(JsonObject.serializer(), request))
@@ -339,7 +349,7 @@ class CardResolver(
             val frame = reply?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
             if (frame == null) {
                 val step = if (reply == null) "reply" else "unreadable reply"
-                log.warn(run.silence(step))
+                log.warnCoded("CARD_CHECKER_SILENT", run.silence(step))
             }
             return frame
         } finally {

@@ -7,8 +7,9 @@ import io.ktor.server.plugins.callid.callId
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.RoutingContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Plumbing for the room routes.
@@ -52,7 +53,7 @@ internal suspend fun Handler.respondRoom(
 }
 
 internal suspend fun Handler.respondRefusal(error: RoomError) {
-    call.respond(error.httpStatus(), ErrorResponse(error.code, error.detail, call.callId))
+    call.respondError(error.httpStatus(), error.code, error.detail)
 }
 
 /**
@@ -67,24 +68,15 @@ internal suspend fun Handler.respondRefusal(error: RoomError) {
  * are the better place to know which it was.
  */
 internal suspend fun Handler.respondNoSuchRoom() {
-    call.respond(
-        HttpStatusCode.NotFound,
-        ErrorResponse(RoomError.NotFound.code, RoomError.NotFound.detail, call.callId),
-    )
+    call.respondError(HttpStatusCode.NotFound, RoomError.NotFound.code, RoomError.NotFound.detail)
 }
 
 internal suspend fun Handler.respondBadRoomId() {
     // Not a 404: a malformed id is a broken client, and saying so
     // leaks nothing, because no real room id has this shape.
-    call.respond(
-        HttpStatusCode.BadRequest,
-        ErrorResponse("INVALID_ROOM_ID", "That room doesn't exist.", call.callId),
-    )
+    call.respondError(HttpStatusCode.BadRequest, "INVALID_ROOM_ID", ErrorWords.NO_ROOM)
 }
 
 internal suspend fun Handler.respondBadBody(detail: String) {
-    call.respond(
-        HttpStatusCode.BadRequest,
-        ErrorResponse("INVALID_REQUEST", detail, call.callId),
-    )
+    call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", detail)
 }

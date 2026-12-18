@@ -9,9 +9,11 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 
 // The sign-up page's two questions — spec 0014 (owner 2026-10-25).
 //
@@ -74,7 +76,7 @@ class InviteDesk(
         )
 }
 
-private val INVALID = ErrorResponse("INVITE_INVALID", "This invitation is no longer valid.", null)
+private val INVALID = Refusal("INVITE_INVALID", "This invitation is no longer valid.")
 
 /** The throttle's key for the sign-up page: one per client, whatever the link. */
 private const val JOIN_KEY = "<join>"
@@ -92,7 +94,7 @@ fun Route.joinRoutes(
             val peek = invites.peek(token)
             if (peek == null) {
                 throttle.recordFailure(call.clientSource(), JOIN_KEY)
-                return@post call.respond(HttpStatusCode.Gone, INVALID)
+                return@post call.respondError(HttpStatusCode.Gone, INVALID)
             }
             call.respond(JoinPeekResponse(peek.email, peek.invitedBy))
         }
@@ -101,21 +103,23 @@ fun Route.joinRoutes(
             if (!call.joinAllowed(config, throttle)) return@post
             val body =
                 runCatching { call.receive<JoinRequest>() }.getOrNull()
-                    ?: return@post call.respond(
+                    ?: return@post call.respondError(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected a display name and password.", null),
+                        "INVALID_REQUEST",
+                        "Enter a display name and a password.",
                     )
             when (val result = invites.join(body.token, body.displayName, body.password)) {
                 JoinResult.Invalid -> {
                     throttle.recordFailure(call.clientSource(), JOIN_KEY)
-                    call.respond(HttpStatusCode.Gone, INVALID)
+                    call.respondError(HttpStatusCode.Gone, INVALID)
                 }
 
                 is JoinResult.Refused -> {
                     val taken = result.code == "DISPLAY_NAME_TAKEN" || result.code == "EMAIL_TAKEN"
-                    call.respond(
+                    call.respondError(
                         if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
-                        ErrorResponse(result.code, result.detail, null),
+                        result.code,
+                        result.detail,
                     )
                 }
 
@@ -148,17 +152,11 @@ internal suspend fun ApplicationCall.joinAllowed(
     key: String = JOIN_KEY,
 ): Boolean {
     if (!originAcceptable(config)) {
-        respond(
-            HttpStatusCode.Forbidden,
-            ErrorResponse("BAD_ORIGIN", "That request came from an unexpected origin.", null),
-        )
+        respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
         return false
     }
     val wait = throttle.retryAfter(clientSource(), key) ?: return true
     response.headers.append("Retry-After", wait.toString())
-    respond(
-        HttpStatusCode.TooManyRequests,
-        ErrorResponse("TOO_MANY_ATTEMPTS", "Too many tries. Try again in ${PlayerWords.waitWords(wait)}.", null),
-    )
+    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyTries(wait))
     return false
 }

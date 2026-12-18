@@ -18,20 +18,23 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
+import net.barnflix.proxic.warnCoded
 
 // Spec 0039 — sending a report (any signed-in player, behind the /api
 // gate), and reading them (administrators only).
 
-private val NO_REPORT = ErrorResponse("NO_REPORT", "There is no such report.", null)
-private val BAD_REPORT = ErrorResponse("INVALID_REPORT", "That report could not be read.", null)
-private val BAD_SWITCH = ErrorResponse("INVALID_REQUEST", "Choose on or off.", null)
-private val BAD_CHANGE = ErrorResponse("INVALID_REQUEST", "Expected a status or a note.", null)
+private val NO_REPORT = Refusal("NO_REPORT", "That report doesn't exist.")
+private val BAD_REPORT = Refusal("INVALID_REPORT", "That report could not be read.")
+private val BAD_SWITCH = Refusal("INVALID_REQUEST", ErrorWords.ON_OR_OFF)
+private val BAD_CHANGE = Refusal("INVALID_REQUEST", "Choose a status or write a note.")
 
 /**
  * POST /api/reports — a player sends a problem or an idea. Spec 0148:
@@ -46,22 +49,24 @@ fun Route.reportRoutes(
     post("/reports") {
         val submission =
             runCatching { call.receive<ReportSubmission>() }.getOrNull()
-                ?: return@post call.respond(HttpStatusCode.BadRequest, BAD_REPORT)
+                ?: return@post call.respondError(HttpStatusCode.BadRequest, BAD_REPORT)
         try {
             val number = reports.submit(call.attributes[PRINCIPAL_KEY].user.userId, submission)
             call.respond(HttpStatusCode.Created, ReportSent(number))
             runCatching { saved(number) }
                 .onFailure {
-                    call.application.log.warn(
+                    call.application.log.warnCoded(
+                        "EMAIL_NOT_SENT",
                         "report #{}: the email was not started: {}",
                         number,
                         it.toString(),
                     )
                 }
         } catch (refused: ReportRefused) {
-            call.respond(
+            call.respondError(
                 HttpStatusCode.UnprocessableEntity,
-                ErrorResponse("REPORT_REFUSED", refused.message ?: "Your report could not be sent. Try again.", null),
+                "REPORT_REFUSED",
+                refused.message ?: "Your report could not be sent. Try again.",
             )
         }
     }
@@ -76,7 +81,7 @@ data class ReportEmailsChange(
 /** The report's number from the path, or a 404 already answered. */
 private suspend fun ApplicationCall.reportNumber(): Int? {
     val number = parameters["number"]?.toIntOrNull()
-    if (number == null) respond(HttpStatusCode.NotFound, NO_REPORT)
+    if (number == null) respondError(HttpStatusCode.NotFound, NO_REPORT)
     return number
 }
 
@@ -91,7 +96,7 @@ fun Route.adminReportRoutes(admin: AdminServices) {
     get("/reports/{number}") {
         call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
-        val report = admin.reports?.detail(number) ?: return@get call.respond(HttpStatusCode.NotFound, NO_REPORT)
+        val report = admin.reports?.detail(number) ?: return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         call.respond(report)
     }
     put("/reports/{number}") {
@@ -99,17 +104,17 @@ fun Route.adminReportRoutes(admin: AdminServices) {
         val number = call.reportNumber() ?: return@put
         val change =
             runCatching { call.receive<ReportChange>() }.getOrNull()
-                ?: return@put call.respond(HttpStatusCode.BadRequest, BAD_CHANGE)
+                ?: return@put call.respondError(HttpStatusCode.BadRequest, BAD_CHANGE)
         val reports = admin.reports
         if (reports == null || !reports.change(number, change)) {
-            return@put call.respond(HttpStatusCode.NotFound, NO_REPORT)
+            return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         }
-        call.respond(reports.detail(number) ?: return@put call.respond(HttpStatusCode.NotFound, NO_REPORT))
+        call.respond(reports.detail(number) ?: return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT))
     }
     delete("/reports/{number}") {
         call.asAdmin(admin) ?: return@delete
         val number = call.reportNumber() ?: return@delete
-        if (admin.reports?.delete(number) != true) return@delete call.respond(HttpStatusCode.NotFound, NO_REPORT)
+        if (admin.reports?.delete(number) != true) return@delete call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         call.respond(HttpStatusCode.NoContent)
     }
     adminReportDownloads(admin)
@@ -119,10 +124,10 @@ fun Route.adminReportRoutes(admin: AdminServices) {
 private fun Route.adminReportEmailRoutes(admin: AdminServices) {
     put("/report-emails") {
         val by = call.asAdmin(admin) ?: return@put
-        val switch = admin.reportEmails ?: return@put call.respond(HttpStatusCode.NotFound, NO_REPORT)
+        val switch = admin.reportEmails ?: return@put call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         val on =
             runCatching { call.receive<ReportEmailsChange>() }.getOrNull()?.on
-                ?: return@put call.respond(HttpStatusCode.BadRequest, BAD_SWITCH)
+                ?: return@put call.respondError(HttpStatusCode.BadRequest, BAD_SWITCH)
         if (switch.set(on, by.user.userId)) {
             admin.records.actions.record(
                 by.user.userId,
@@ -142,7 +147,7 @@ private fun Route.adminReportDownloads(admin: AdminServices) {
         val number = call.reportNumber() ?: return@get
         val file =
             admin.reports?.file(number, call.parameters["name"].orEmpty())
-                ?: return@get call.respond(HttpStatusCode.NotFound, NO_REPORT)
+                ?: return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         val type =
             when {
                 file.name.endsWith(".png") -> ContentType.Image.PNG
@@ -157,7 +162,7 @@ private fun Route.adminReportDownloads(admin: AdminServices) {
         call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
         val reports = admin.reports
-        if (reports?.detail(number) == null) return@get call.respond(HttpStatusCode.NotFound, NO_REPORT)
+        if (reports?.detail(number) == null) return@get call.respondError(HttpStatusCode.NotFound, NO_REPORT)
         call.response.header(
             HttpHeaders.ContentDisposition,
             ContentDisposition.Attachment

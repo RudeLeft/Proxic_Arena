@@ -16,6 +16,7 @@ import kotlinx.serialization.json.long
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.socketPrincipal
+import net.barnflix.proxic.warnCoded
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
@@ -112,9 +113,11 @@ internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
     waiting: Int,
     oldestMillis: Long,
 ) {
-    socketLog.warn(
+    socketLog.warnCoded(
+        "CONNECTION_BEHIND",
         "match $matchId: connection ${connection.connectionId} fell behind " +
             "($waiting waiting, the oldest for $oldestMillis ms): closed",
+        match = matchId,
     )
     val session = this
     launch {
@@ -158,13 +161,19 @@ internal class Resyncs(
         val had = "${number("gameEpoch")}/${number("stateRevision")}"
         val now = System.currentTimeMillis()
         if (now - last < RESYNC_GAP_MS) {
-            socketLog.warn("match $matchId: connection $connectionId asked for a full board again at once: ignored")
+            socketLog.warnCoded(
+                "BOARD_ASKED_AGAIN",
+                "match $matchId: connection $connectionId asked for a full board again at once: ignored",
+                match = matchId,
+            )
             return false
         }
         last = now
-        socketLog.warn(
+        socketLog.warnCoded(
+            "BOARD_ASKED_AGAIN",
             "match $matchId: connection $connectionId asked for a full board " +
                 "(had $had, sent ${connection.board.sent()})",
+            match = matchId,
         )
         return true
     }

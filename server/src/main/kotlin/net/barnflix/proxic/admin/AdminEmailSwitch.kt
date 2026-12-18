@@ -3,6 +3,7 @@ package net.barnflix.proxic.admin
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.EmailSwitch
 import net.barnflix.proxic.auth.SwitchBlocker
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
 
@@ -40,6 +41,12 @@ class AdminEmailSwitch(
      */
     fun afterFix() {
         runCatching { EmailSwitch.tryNow(dataSource) }
-            .onFailure { log.warn("the email sign-in switch did not run: {}", it.toString()) }
+            .onFailure {
+                log.warnCoded(
+                    "EMAIL_SWITCH_FAILED",
+                    "the email sign-in switch did not run: {}",
+                    it.toString(),
+                )
+            }
     }
 }

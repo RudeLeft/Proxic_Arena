@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -58,7 +59,7 @@ class ChatDesk(
                 "CHAT_DELETE" -> delete(user, message, reply)
             }
         } catch (e: java.sql.SQLException) {
-            log.warn("chat {} failed: {}", type, e.toString())
+            log.warnCoded("CHAT_FAILED", "chat {} failed: {}", type, e.toString())
             reply(errorMessage("CHAT_UNAVAILABLE", "The chat isn't working right now. Try again in a moment."))
         }
     }
@@ -170,7 +171,7 @@ class ChatDesk(
                     user,
                     line,
                 )
-            }.onFailure { log.warn("a chat deletion was not recorded", it) }
+            }.onFailure { log.warnCoded("RECORD_NOT_WRITTEN", "a chat deletion was not recorded", it) }
         }
     }
 

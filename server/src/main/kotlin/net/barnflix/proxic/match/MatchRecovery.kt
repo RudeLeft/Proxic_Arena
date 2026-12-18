@@ -1,5 +1,7 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import javax.sql.DataSource
 
@@ -43,7 +45,8 @@ class MatchRecovery(
                 val rooms = releaseRooms(connection)
                 connection.commit()
                 if (matches > 0) {
-                    log.warn(
+                    log.warnCoded(
+                        "MATCHES_LOST_IN_RESTART",
                         "match recovery: $matches match(es) could not survive the restart, " +
                             "$rooms room(s) reopened, $ready seat(s) un-readied",
                     )
@@ -54,7 +57,7 @@ class MatchRecovery(
                 // start because of stale rows is worse than one
                 // that starts and says what it could not clean:
                 // the second can still be used to look.
-                log.error("match recovery failed; stale matches may remain", e)
+                log.errorCoded("RECOVERY_FAILED", "match recovery failed; stale matches may remain", e)
             } finally {
                 connection.autoCommit = true
             }

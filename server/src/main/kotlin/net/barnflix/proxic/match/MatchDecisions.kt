@@ -1,6 +1,8 @@
 package net.barnflix.proxic.match
 
 import kotlinx.coroutines.runBlocking
+import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 
 // Acting on what the worker says — PHASE_06 §6.37, §6.99, §6.103.
@@ -89,7 +91,14 @@ class MatchDecisions(
                     // (GameNumbers ignores the others), after the board is on
                     // its way. Never allowed to stop the pump.
                     runCatching { live.numbers.board(event.seat, event.state) }
-                        .onFailure { log.warn("match ${live.match.matchId}: a board was not counted", it) }
+                        .onFailure {
+                            log.warnCoded(
+                                "RECORD_NOT_WRITTEN",
+                                "match ${live.match.matchId}: a board was not counted",
+                                it,
+                                match = live.match.matchId,
+                            )
+                        }
                 }
             }
 
@@ -171,7 +180,14 @@ class MatchDecisions(
         val asker = live.awayEnds.remove(event.seat)
         if (asker != null && event.reason == NOT_STARTED) {
             runCatching { endBeforeStart(live, event.seat) }
-                .onFailure { log.warn("match ${live.match.matchId}: the game was not ended", it) }
+                .onFailure {
+                    log.warnCoded(
+                        "GAME_NOT_ENDED",
+                        "match ${live.match.matchId}: the game was not ended",
+                        it,
+                        match = live.match.matchId,
+                    )
+                }
         } else if (asker != null) {
             tell { announcer.deliver(live.match.matchId, asker, awayEndMessage(event.reason)) }
         } else {
@@ -217,9 +233,11 @@ class MatchDecisions(
             // the mapping is wrong, and the tempting recovery —
             // fall back to the seat being acted for — is exactly
             // how an opponent ends up answering your decisions.
-            log.error(
+            log.errorCoded(
+                "DECISION_NO_SEAT",
                 "match ${live.match.matchId}: decision ${request.decisionId} authorises " +
                     "seat ${request.authorisedSeat}, which no participant holds",
+                match = live.match.matchId,
             )
             return
         }
@@ -280,7 +298,7 @@ class MatchDecisions(
      */
     private fun tell(block: suspend () -> Unit) {
         runCatching { runBlocking { block() } }
-            .onFailure { log.warn("a decision message was not delivered", it) }
+            .onFailure { log.warnCoded("MESSAGE_NOT_DELIVERED", "a decision message was not delivered", it) }
     }
 }
 

@@ -14,8 +14,9 @@ import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Spec 0156 — Link Discord (the Account page's Discord panel) and the move a
@@ -90,7 +91,7 @@ fun Route.discordLinkRoutes(
             }
 
             is LinkStart.Refused -> {
-                call.respond(HttpStatusCode.Conflict, ErrorResponse("DISCORD_LINK_OFF", start.detail, null))
+                call.respondError(HttpStatusCode.Conflict, "DISCORD_LINK_OFF", start.detail)
             }
         }
     }
@@ -117,7 +118,7 @@ fun Route.discordLinkRoutes(
         val me = call.attributes[PRINCIPAL_KEY].user.userId
         val bytes = withContext(Dispatchers.IO) { faces.of(me.toString()) }
         if (bytes == null) {
-            call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such picture.", null))
+            call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PICTURE)
             return@get
         }
         call.response.header(HttpHeaders.CacheControl, "private, max-age=86400")

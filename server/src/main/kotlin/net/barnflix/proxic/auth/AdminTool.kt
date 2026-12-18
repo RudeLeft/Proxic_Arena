@@ -3,6 +3,7 @@ package net.barnflix.proxic.auth
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.warnCoded
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import javax.sql.DataSource
@@ -90,7 +91,7 @@ class AdminTool(
             // Owner 2026-11-29: nor its message in the log, which can carry
             // a URL or host; the kind, SQL state and root cause class only,
             // as the server's own log line (Database.describeFailure).
-            log.warn("arena-admin: database unreachable: {}", Database.describeFailure(e))
+            log.warnCoded("DATABASE_UNREACHABLE", "arena-admin: database unreachable: {}", Database.describeFailure(e))
             AdminResult.failure("The database could not be reached. Check that it is running.")
         }
 
@@ -238,7 +239,7 @@ class AdminTool(
             detail = "by=arena-admin",
         )
         runCatching { passwordChanged(user) }
-            .onFailure { log.warn("password-changed email not sent: {}", it.message) }
+            .onFailure { log.warnCoded("EMAIL_NOT_SENT", "password-changed email not sent: {}", it.message) }
         // §3.36 — changePassword revokes every session, and the
         // operator should be told rather than discover it when
         // someone is signed out.

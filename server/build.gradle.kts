@@ -210,6 +210,11 @@ tasks.test {
     useJUnitPlatform()
     testLogging { events("passed", "failed", "skipped") }
 
+    // Spec 0229: ErrorRepliesTest (and SessionsOffLoopTest) read the server's
+    // source text, so the text is an input: a changed comment or sentence
+    // must run them again, never come back from the build cache.
+    inputs.dir("src/main/kotlin").withPropertyName("serverSource").withPathSensitivity(PathSensitivity.RELATIVE)
+
     // Windows + Docker Desktop: Testcontainers probes the DEFAULT
     // named pipe, which Docker Desktop answers with an empty 400 stub
     // pointing at its CLI pipe. The probe therefore reports "no

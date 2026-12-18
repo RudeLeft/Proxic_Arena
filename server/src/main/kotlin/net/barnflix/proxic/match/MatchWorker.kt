@@ -9,6 +9,7 @@ import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.UUID
@@ -149,7 +150,7 @@ class MatchWorker(
             // §1.66's rule, carried here: a worker that cannot be
             // spawned is a RESULT, never an exception escaping into
             // a route.
-            log.warn("match $matchId: worker could not be spawned", e)
+            log.warnCoded("WORKER_NOT_SPAWNED", "match $matchId: worker could not be spawned", e, match = matchId)
             WorkerStart.Failed("WORKER_UNREACHABLE", e.javaClass.simpleName)
         }
     }
@@ -231,7 +232,14 @@ class MatchWorker(
                 // Everything the worker's messages set off is logged with its game.
                 LogContext.withFields(LogContext.MATCH_ID to matchId.toString()) {
                     runCatching { reader.forEachLine { line -> dispatch(line) } }
-                        .onFailure { log.warn("match $matchId: reading the worker stopped", it) }
+                        .onFailure {
+                            log.warnCoded(
+                                "WORKER_STOPPED",
+                                "match $matchId: reading the worker stopped",
+                                it,
+                                match = matchId,
+                            )
+                        }
                     // The worker died without answering. Nobody should
                     // be left waiting on the start queue for three
                     // minutes to find that out.
@@ -328,7 +336,7 @@ class MatchWorker(
         // is a class name, never a stack trace, and nothing from
         // Forge's internals travels further than this log line.
         val detail = frame["detail"]?.jsonPrimitive?.content ?: "unknown"
-        log.warn("match $matchId: worker error $code $detail")
+        log.warnCoded(code, "match $matchId: worker error $code $detail", match = matchId)
         // Only meaningful while a start is outstanding; offer()
         // on a full queue is a no-op, which is exactly right once
         // the game is running.
@@ -345,7 +353,14 @@ class MatchWorker(
      */
     private val raise: (WorkerEvent) -> Unit = { event ->
         runCatching { onEvent(event) }
-            .onFailure { log.warn("match $matchId: event not delivered", it) }
+            .onFailure {
+                log.warnCoded(
+                    "MESSAGE_NOT_DELIVERED",
+                    "match $matchId: event not delivered",
+                    it,
+                    match = matchId,
+                )
+            }
     }
 
     /**
@@ -366,7 +381,7 @@ class MatchWorker(
             MatchTiming.forwarded(matchId, what, start)
             true
         }.getOrElse {
-            log.warn("match $matchId: could not send $what", it)
+            log.warnCoded("MESSAGE_NOT_DELIVERED", "match $matchId: could not send $what", it, match = matchId)
             false
         }
 
@@ -468,7 +483,12 @@ private fun stderrTarget(
         directory.mkdirs()
         ProcessBuilder.Redirect.to(File(directory, "$matchId.log"))
     }.getOrElse {
-        log.warn("match $matchId: no worker log; stderr is being discarded", it)
+        log.warnCoded(
+            "WORKER_LOG_LOST",
+            "match $matchId: no worker log; stderr is being discarded",
+            it,
+            match = matchId,
+        )
         ProcessBuilder.Redirect.DISCARD
     }
 

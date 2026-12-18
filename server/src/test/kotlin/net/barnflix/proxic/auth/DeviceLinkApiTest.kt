@@ -27,6 +27,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckRules
 import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
+import net.barnflix.proxic.withoutRequestId
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
@@ -216,7 +217,7 @@ class DeviceLinkApiTest {
             val wrong = link("ABCD-EFGH")
             assertEquals(HttpStatusCode.Gone, reused.status)
             assertEquals(HttpStatusCode.Gone, wrong.status)
-            assertEquals(reused.bodyAsText(), wrong.bodyAsText())
+            assertEquals(reused.bodyAsText().withoutRequestId(), wrong.bodyAsText().withoutRequestId())
         }
 
     @Test

@@ -6,7 +6,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.respondError
 import java.time.Instant
 
 // The Admin page's numbers in one small answer -- PHASE_11 P11-E7.
@@ -89,9 +89,10 @@ fun Route.adminOverviewRoute(admin: AdminServices) {
         call.asAdmin(admin) ?: return@get
         val since =
             call.request.queryParameters["since"]?.let { runCatching { Instant.parse(it) }.getOrNull() }
-                ?: return@get call.respond(
+                ?: return@get call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_SINCE", "Say when the day began, as an instant.", null),
+                    "INVALID_SINCE",
+                    "That start time could not be read. Reload the page.",
                 )
         call.respond(adminOverview(admin, since))
     }

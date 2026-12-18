@@ -10,10 +10,10 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.discord.DiscordSave
 import net.barnflix.proxic.discord.DiscordSettingsInput
+import net.barnflix.proxic.respondError
 
 // Spec 0155 Amendment 1 (owner, by prompt, 2026-12-06) — Admin → Server and
 // Checks, the Discord box. Administrators only. The bot's key goes one way:
@@ -32,16 +32,14 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
         val by = call.asAdmin(admin) ?: return@put
         val input =
             runCatching { call.receive<DiscordSettingsInput>() }.getOrNull()
-                ?: return@put call.respond(
+                ?: return@put call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected the Discord settings.", null),
+                    "INVALID_REQUEST",
+                    "The Discord settings could not be read. Reload the page.",
                 )
         when (val result = withContext(Dispatchers.IO) { discord.save(input, by.user.userId) }) {
             is DiscordSave.Refused -> {
-                call.respond(
-                    HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_DISCORD_SETTINGS", result.detail, null),
-                )
+                call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_DISCORD_SETTINGS", result.detail)
             }
 
             is DiscordSave.Saved -> {
@@ -66,9 +64,10 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
         val by = call.asAdmin(admin) ?: return@delete
         val result = withContext(Dispatchers.IO) { discord.turnOff(by.user.userId) }
         if (result is DiscordSave.Refused) {
-            return@delete call.respond(
+            return@delete call.respondError(
                 HttpStatusCode.UnprocessableEntity,
-                ErrorResponse("INVALID_DISCORD_SETTINGS", result.detail, null),
+                "INVALID_DISCORD_SETTINGS",
+                result.detail,
             )
         }
         admin.records.actions.record(by.user.userId, by.user.label, AdminAction.DISCORD_TURNED_OFF, "discord")

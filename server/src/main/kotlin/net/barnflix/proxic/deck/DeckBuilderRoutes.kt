@@ -11,12 +11,13 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.DeviceLinks
 import net.barnflix.proxic.auth.User
 import net.barnflix.proxic.auth.bearerToken
 import net.barnflix.proxic.auth.clientSource
+import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -71,9 +72,10 @@ fun Route.deckBuilderRoutes(
             val user = linked(devices) ?: return@post
             val asked = runCatching { call.receive<PicturesKnownRequest>() }.getOrNull()?.sha256
             if (asked == null || asked.size > MAX_ASKED || asked.any { !HASH.matches(it) }) {
-                return@post call.respond(
+                return@post call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Too many pictures to check at once.", null),
+                    "INVALID_REQUEST",
+                    "Too many pictures to check at once.",
                 )
             }
             val known = withContext(Dispatchers.IO) { ownedPictures(dataSource, user.userId, asked.toSet()) }
@@ -92,10 +94,7 @@ private suspend fun ImportContext.linked(devices: DeviceLinks): User? {
     val from = call.clientSource()
     val user = call.bearerToken()?.let { token -> withContext(Dispatchers.IO) { devices.authenticate(token, from) } }
     if (user == null) {
-        call.respond(
-            HttpStatusCode.Unauthorized,
-            ErrorResponse("UNAUTHENTICATED", "Sign in to continue.", null),
-        )
+        call.respondError(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", ErrorWords.SIGN_IN)
     }
     return user
 }

@@ -19,6 +19,7 @@ import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.directoryEntry
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.UUID
@@ -202,7 +203,10 @@ class LobbyService(
         CoroutineScope(
             timers + Dispatchers.Default +
                 CoroutineExceptionHandler { _, failure ->
-                    LoggerFactory.getLogger(LobbyService::class.java).warn("a lobby timer failed", failure)
+                    LoggerFactory
+                        .getLogger(
+                            LobbyService::class.java,
+                        ).warnCoded("LOBBY_TIMER_FAILED", "a lobby timer failed", failure)
                 },
         )
     private val goneSince = ConcurrentHashMap<UUID, Job>()
@@ -395,7 +399,7 @@ class LobbyService(
                     LoggerFactory
                         .getLogger(
                             LobbyService::class.java,
-                        ).warn("chat history not sent: {}", it.toString())
+                        ).warnCoded("CHAT_FAILED", "chat history not sent: {}", it.toString())
                 }.getOrNull()
                 ?.forEach { history -> runCatching { outgoing.send(Frame.Text(history.toString())) } }
 

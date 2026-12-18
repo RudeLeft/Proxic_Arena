@@ -1,6 +1,7 @@
 package net.barnflix.proxic.discord
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -136,7 +137,11 @@ class VoicePlayers internal constructor(
                 try {
                     rest.move(discordId!!, lobby)
                 } catch (failure: DiscordFailure) {
-                    log.warn("Discord: moving a player who left their room to Lobby failed: {}", failure.message)
+                    log.warnCoded(
+                        "DISCORD_FAILED",
+                        "Discord: moving a player who left their room to Lobby failed: {}",
+                        failure.message,
+                    )
                 }
             }
         }
@@ -153,7 +158,9 @@ class VoicePlayers internal constructor(
             next.filter { (user, where) -> before[user] != where } +
                 (before.keys - next.keys).associateWith { VoiceYou(linked = false) }
         for ((user, where) in told) {
-            runCatching { toldYou(user, where) }.onFailure { log.warn("Discord: telling a player failed", it) }
+            runCatching {
+                toldYou(user, where)
+            }.onFailure { log.warnCoded("NOTICE_NOT_SENT", "Discord: telling a player failed", it) }
         }
     }
 
@@ -183,7 +190,11 @@ class VoicePlayers internal constructor(
                     rest.move(discordId, target)
                     MoveResult.MOVED
                 } catch (failure: DiscordFailure) {
-                    log.warn("Discord: moving a player into their table failed: {}", failure.message)
+                    log.warnCoded(
+                        "DISCORD_FAILED",
+                        "Discord: moving a player into their table failed: {}",
+                        failure.message,
+                    )
                     MoveResult.FAILED
                 }
             }

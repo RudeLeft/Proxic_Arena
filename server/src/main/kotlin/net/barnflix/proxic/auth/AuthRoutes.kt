@@ -12,9 +12,10 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 
 // Authentication HTTP surface — PHASE_03 §3.19–§3.24, §3.41–§3.55.
 //
@@ -117,18 +118,16 @@ fun Route.authRoutes(
             // applies, and the throttle below is what makes forged
             // logins pointless.
             if (!call.originAcceptable(config)) {
-                call.respond(
-                    HttpStatusCode.Forbidden,
-                    ErrorResponse("BAD_ORIGIN", "That request came from an unexpected origin.", null),
-                )
+                call.respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
                 return@post
             }
 
             val body =
                 runCatching { call.receive<LoginRequest>() }.getOrNull()
-                    ?: return@post call.respond(
+                    ?: return@post call.respondError(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected an email and password.", null),
+                        "INVALID_REQUEST",
+                        "Enter your email and password.",
                     )
 
             val source = call.clientSource()
@@ -177,14 +176,11 @@ fun Route.authRoutes(
                     // §3.42, §3.43 — one message, one status, every
                     // time. 401 and nothing that distinguishes an
                     // unknown user from a wrong password.
-                    call.respond(
+                    call.respondError(
                         HttpStatusCode.Unauthorized,
-                        ErrorResponse(
-                            "INVALID_CREDENTIALS",
-                            // Spec 0154 (owner's wording).
-                            "The email or password you entered is incorrect.",
-                            null,
-                        ),
+                        "INVALID_CREDENTIALS",
+                        // Spec 0154 (owner's wording).
+                        "The email or password you entered is incorrect.",
                     )
                 }
             }
@@ -288,14 +284,7 @@ internal fun User.view() =
  */
 internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
     response.headers.append("Retry-After", seconds.toString())
-    respond(
-        HttpStatusCode.TooManyRequests,
-        ErrorResponse(
-            "TOO_MANY_ATTEMPTS",
-            "Too many sign-in attempts. Try again in ${PlayerWords.waitWords(seconds)}.",
-            null,
-        ),
-    )
+    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyTries(seconds))
 }
 
 /**

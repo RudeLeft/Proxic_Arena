@@ -7,8 +7,9 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -104,7 +105,7 @@ class AdminComputers(
         }
 }
 
-private val GONE = ErrorResponse("COMPUTER_NOT_FOUND", "That computer is no longer linked.", null)
+private val GONE = Refusal("COMPUTER_NOT_FOUND", "That computer is no longer linked.")
 
 fun Route.adminComputerRoutes(admin: AdminServices) {
     get("/computers") {
@@ -117,10 +118,10 @@ fun Route.adminComputerRoutes(admin: AdminServices) {
         val by = call.asAdmin(admin) ?: return@post
         val deviceId =
             call.parameters["deviceId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: return@post call.respond(HttpStatusCode.NotFound, GONE)
+                ?: return@post call.respondError(HttpStatusCode.NotFound, GONE)
         val (label, player, name) =
             admin.computers?.remove(deviceId)
-                ?: return@post call.respond(HttpStatusCode.NotFound, GONE)
+                ?: return@post call.respondError(HttpStatusCode.NotFound, GONE)
         // Who removed which computer from whose account (§7.67); the
         // computer's name, never anything that could use the link.
         admin.records.actions.record(

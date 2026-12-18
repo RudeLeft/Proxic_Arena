@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.ErrorWords
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.sql.Connection
@@ -192,7 +193,7 @@ class Accounts(
         val name = displayName.trim()
         val refused =
             when {
-                address.isEmpty() -> AccountRefused("INVALID_EMAIL", "That is not an email address.")
+                address.isEmpty() -> AccountRefused("INVALID_EMAIL", ErrorWords.NOT_AN_EMAIL)
                 else -> newAccountRefusal(name, password) ?: dataSource.connection.use { taken(it, address, name) }
             }
         if (refused != null) throw refused

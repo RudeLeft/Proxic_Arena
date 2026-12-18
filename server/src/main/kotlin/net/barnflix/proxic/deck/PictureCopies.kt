@@ -1,5 +1,6 @@
 package net.barnflix.proxic.deck
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.awt.image.BufferedImage
 import java.io.File
@@ -45,7 +46,8 @@ internal class PictureCopies(
             target.delete()
             // A missing encoder is said once, by the encoder; anything else each time.
             if (failure !is EncoderMissing) {
-                log.warn(
+                log.warnCoded(
+                    "PICTURE_COPY_FAILED",
                     "the WebP table copy of picture {} was not made ({}); the picture is served as sent",
                     sha,
                     failure.message,

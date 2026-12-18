@@ -8,7 +8,8 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import java.util.UUID
 
 // Deck sharing routes — PHASE_04 §4.29–§4.35, §4.99, §4.100.
@@ -31,27 +32,19 @@ fun Route.shareRoutes(
     // §4.32 — share with a named user.
     post("/{deckId}/shares") {
         val deckId =
-            deckIdOrNull() ?: return@post call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-            )
+            deckIdOrNull()
+                ?: return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
         // §4.65 before anything else: a stranger must not be
         // able to probe which deck ids exist by watching whether
         // sharing fails differently.
         if (!authorization.accessFor(callerId(), deckId).mayView()) {
-            return@post call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-            )
+            return@post call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
         }
 
         val body =
             runCatching { call.receive<ShareRequest>() }.getOrNull()
-                ?: return@post call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a player.", null),
-                )
+                ?: return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Choose a player.")
 
         when (
             val result =
@@ -73,13 +66,14 @@ fun Route.shareRoutes(
             }
 
             is ShareResult.Rejected -> {
-                call.respond(
+                call.respondError(
                     when (result.code) {
                         "DECK_OWNER_REQUIRED" -> HttpStatusCode.Forbidden
                         "SHARE_USER_NOT_FOUND" -> HttpStatusCode.NotFound
                         else -> HttpStatusCode.UnprocessableEntity
                     },
-                    ErrorResponse(result.code, result.detail, null),
+                    result.code,
+                    result.detail,
                 )
             }
         }
@@ -90,29 +84,21 @@ fun Route.shareRoutes(
     // who else uses this server.
     get("/{deckId}/shares") {
         val deckId =
-            deckIdOrNull() ?: return@get call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-            )
+            deckIdOrNull()
+                ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
         when (authorization.accessFor(callerId(), deckId)) {
             DeckAccess.NO_ACCESS -> {
-                return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                return@get call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
 
             // §4.71 — the recipient can see the deck, so 403
             // rather than a 404 that they could disprove.
             DeckAccess.SHARED -> {
-                return@get call.respond(
+                return@get call.respondError(
                     HttpStatusCode.Forbidden,
-                    ErrorResponse(
-                        "DECK_OWNER_REQUIRED",
-                        "Only the owner can see who this deck is shared with.",
-                        null,
-                    ),
+                    "DECK_OWNER_REQUIRED",
+                    ErrorWords.DECK_OWNER_ONLY,
                 )
             }
 
@@ -129,30 +115,19 @@ fun Route.shareRoutes(
     // UI holds after listing.
     delete("/{deckId}/shares/{userId}") {
         val deckId =
-            deckIdOrNull() ?: return@delete call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-            )
+            deckIdOrNull()
+                ?: return@delete call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
         val recipientId =
             call.parameters["userId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: return@delete call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_USER_ID", "That player doesn't exist.", null),
-                )
+                ?: return@delete call.respondError(HttpStatusCode.BadRequest, "INVALID_USER_ID", ErrorWords.NO_PLAYER)
 
         if (!authorization.accessFor(callerId(), deckId).mayView()) {
-            return@delete call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-            )
+            return@delete call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
         }
 
         val refusal = sharing.revoke(deckId, callerId(), recipientId)
         if (refusal is ShareResult.Rejected) {
-            return@delete call.respond(
-                HttpStatusCode.Forbidden,
-                ErrorResponse(refusal.code, refusal.detail, null),
-            )
+            return@delete call.respondError(HttpStatusCode.Forbidden, refusal.code, refusal.detail)
         }
         // §5.51 — AFTER the revocation, because until it lands
         // `canUseDeck` still says yes. A recipient sitting in a

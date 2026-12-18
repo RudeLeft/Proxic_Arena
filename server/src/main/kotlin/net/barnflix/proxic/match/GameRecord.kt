@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.io.File
 import java.io.Writer
@@ -97,8 +98,14 @@ class GameRecord private constructor(
                     // syncFlush: each flush() reaches the file, so a crash
                     // loses at most the line being written.
                     GZIPOutputStream(records.fileFor(matchId).outputStream(), true).bufferedWriter()
-                }.onFailure { log.warn("match $matchId: no game record; it is not being kept", it) }
-                    .getOrNull()
+                }.onFailure {
+                    log.warnCoded(
+                        "RECORD_NOT_WRITTEN",
+                        "match $matchId: no game record; it is not being kept",
+                        it,
+                        match = matchId,
+                    )
+                }.getOrNull()
             return GameRecord(writer)
         }
     }

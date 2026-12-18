@@ -68,7 +68,7 @@ const WORDS = {
     "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
     "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
   copies: 'Open Format allows at most four copies of "Lightning Bolt". This deck has five.',
-  throttle: "Too many sign-in attempts. Try again in about 15 minutes.",
+  throttle: "Too many tries. Try again in about 15 minutes.",
   notForYou: "This page is for administrators.",
   engine: "Rules engine",
 };

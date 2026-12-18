@@ -9,7 +9,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.AuthEvent
 import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.DisplayNameRequest
@@ -17,6 +17,7 @@ import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.Renames
 import net.barnflix.proxic.auth.authEvent
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
 
 // Spec 0041 Amendment 3 — an administrator renames a player (owner
 // 2026-11-04, canvas choices A/A).
@@ -34,35 +35,24 @@ fun Route.adminRenameRoutes(admin: AdminServices) {
         val userId = call.userIdParam() ?: return@put
         val renames =
             admin.renames
-                ?: return@put call.respond(
+                ?: return@put call.respondError(
                     HttpStatusCode.ServiceUnavailable,
-                    ErrorResponse("NO_DATABASE", "Renaming isn't available on this server.", null),
+                    "NO_DATABASE",
+                    ErrorWords.NOT_ON_THIS_SERVER,
                 )
         val name =
             runCatching { call.receive<DisplayNameRequest>() }.getOrNull()?.displayName?.trim()
-                ?: return@put call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a display name.", null),
-                )
+                ?: return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", "Enter a display name.")
         DisplayNames.rejectionReason(name)?.let { refused ->
-            return@put call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ErrorResponse("INVALID_DISPLAY_NAME", refused, null),
-            )
+            return@put call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_DISPLAY_NAME", refused)
         }
         val renamed =
             try {
                 renames.rename(userId, name, tell = userId != by.user.userId)
             } catch (_: Renames.Taken) {
                 // Spec 0154 decision 1.
-                return@put call.respond(
-                    HttpStatusCode.Conflict,
-                    ErrorResponse("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN, null),
-                )
-            } ?: return@put call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("ACCOUNT_NOT_FOUND", "No such account.", null),
-            )
+                return@put call.respondError(HttpStatusCode.Conflict, "DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
+            } ?: return@put call.respondError(HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
         admin.records.actions.record(
             by.user.userId,
             by.user.label,

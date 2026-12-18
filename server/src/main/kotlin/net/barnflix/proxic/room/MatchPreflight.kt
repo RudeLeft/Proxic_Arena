@@ -8,6 +8,7 @@ import net.barnflix.proxic.deck.DeckViolation
 import net.barnflix.proxic.deck.ForgeDeckBuild
 import net.barnflix.proxic.deck.OpenFormat
 import net.barnflix.proxic.deck.ParsedDeck
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import javax.sql.DataSource
@@ -148,10 +149,11 @@ class MatchPreflight(
     ): ForgeDeckBuild? {
         val first = runCatching { resolver.buildDeck(entries) }.getOrNull()
         if (first != null && first.checked) return first
-        log.warn("deck check gave no answer: deck={}; asking once more", deckId)
+        log.warnCoded("DECK_CHECK_SILENT", "deck check gave no answer: deck={}; asking once more", deckId)
         val second = runCatching { resolver.buildDeck(entries) }.getOrNull()
         val answered = second != null && second.checked
-        log.warn(
+        log.warnCoded(
+            "DECK_CHECK_SILENT",
             "deck check retry: deck={} {}",
             deckId,
             if (answered) "answered" else "no answer again",

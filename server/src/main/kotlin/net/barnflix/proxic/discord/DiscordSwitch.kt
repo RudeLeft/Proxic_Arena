@@ -1,5 +1,6 @@
 package net.barnflix.proxic.discord
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 
@@ -81,7 +82,12 @@ class DiscordSwitch(
             current = null
             val config = settings.current()
             if (config.attempted) {
-                if (config.standIn) log.warn("PROXIC_TEST_DISCORD_URL is on: a stand-in Discord. Never in production.")
+                if (config.standIn) {
+                    log.warnCoded(
+                        "TEST_SWITCH_ON",
+                        "PROXIC_TEST_DISCORD_URL is on: a stand-in Discord. Never in production.",
+                    )
+                }
                 val voice = makeVoice(config)
                 current = voice
                 // Only the running one speaks: a stopped one's late news is dropped.
@@ -101,7 +107,7 @@ class DiscordSwitch(
             )
             // The pages drop the old channels' buttons now; the new ones come with the first pass.
             runCatching { tell(view() ?: VoiceView(available = false)) }
-                .onFailure { log.warn("Discord: telling the lobby failed", it) }
+                .onFailure { log.warnCoded("NOTICE_NOT_SENT", "Discord: telling the lobby failed", it) }
         }
 }
 

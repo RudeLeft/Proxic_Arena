@@ -1,5 +1,6 @@
 package net.barnflix.proxic.room
 
+import net.barnflix.proxic.ErrorWords
 import java.util.UUID
 
 // Room vocabulary — PHASE_05 §5.7, §5.24–§5.27, §5.86.
@@ -119,7 +120,7 @@ sealed interface RoomError {
      */
     data object NotFound : RoomError {
         override val code = "ROOM_NOT_FOUND"
-        override val detail = "No such room."
+        override val detail = ErrorWords.NO_ROOM
     }
 
     data object NotOpen : RoomError {

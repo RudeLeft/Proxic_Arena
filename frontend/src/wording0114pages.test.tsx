@@ -206,7 +206,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.signIn = () =>
       Promise.resolve({
         errorCode: "TOO_MANY_ATTEMPTS",
-        detail: "Too many sign-in attempts. Try again in about 15 minutes.",
+        detail: "Too many tries. Try again in about 15 minutes.",
       });
     serve({});
     page(<LoginPage />);

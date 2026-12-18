@@ -230,7 +230,11 @@ readable; that asymmetry is the mechanism, not a bug.
 ## `CSRF_FAILED` — 403 on something that should have worked
 
 The request did not echo the CSRF cookie in the `X-CSRF-Token`
-header.
+header. The player reads "That request could not be verified. Reload
+the page and try again." — the same words as `BAD_ORIGIN` below since
+spec 0229 (it said "That request came from an unexpected origin."
+there); tell the two apart by `errorCode`, and find the request in the
+log by the reply's `requestId` (`req=`).
 
 In the browser this means the call bypassed `apiFetch` in
 `frontend/src/auth.ts` — every mutating call must go through it. This

@@ -12,7 +12,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 
 // Room routes — PHASE_05 §5.14, §5.58, §5.76–§5.81, §5.138, §5.139.
 //
@@ -135,13 +136,10 @@ private fun Route.lifecycleRoutes(
         val request = runCatching { call.receive<CreateRoomRequest>() }.getOrNull()
         val name = RoomNames.typed(request?.name)
         if (name != null && !RoomNames.valid(name)) {
-            return@post call.respond(
+            return@post call.respondError(
                 HttpStatusCode.UnprocessableEntity,
-                ErrorResponse(
-                    "INVALID_ROOM_NAME",
-                    "A room name is up to ${RoomNames.MAX_LENGTH} characters on one line.",
-                    null,
-                ),
+                "INVALID_ROOM_NAME",
+                "A room name is up to ${RoomNames.MAX_LENGTH} characters on one line.",
             )
         }
         when (val result = rooms.create(callerId(), name)) {
@@ -247,10 +245,7 @@ private fun Route.memberRoutes(
         val roomId = roomIdOrNull() ?: return@delete respondBadRoomId()
         val targetId =
             call.parameters["memberUserId"]?.let(::uuidOrNull)
-                ?: return@delete call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_USER_ID", "That player doesn't exist.", call.callId),
-                )
+                ?: return@delete call.respondError(HttpStatusCode.BadRequest, "INVALID_USER_ID", ErrorWords.NO_PLAYER)
 
         // A DELETE carries no body, so the revision rides in the
         // query string rather than being dropped on the floor.
@@ -284,10 +279,7 @@ private fun Route.memberRoutes(
         val raw = body.deckId
         val deckId = raw?.let(::uuidOrNull)
         if (raw != null && deckId == null) {
-            return@put call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", call.callId),
-            )
+            return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
         }
 
         // §5.42 is deliberately NOT checked here. canUseDeck runs

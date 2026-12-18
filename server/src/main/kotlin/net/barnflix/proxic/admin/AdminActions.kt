@@ -1,5 +1,6 @@
 package net.barnflix.proxic.admin
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import javax.sql.DataSource
@@ -93,6 +94,6 @@ class AdminActions(
                         it.executeUpdate()
                     }
             }
-        }.onFailure { log.warn("an admin action was not recorded: {}", it.toString()) }
+        }.onFailure { log.warnCoded("RECORD_NOT_WRITTEN", "an admin action was not recorded: {}", it.toString()) }
     }
 }

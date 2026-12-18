@@ -12,12 +12,13 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.MailSave
 import net.barnflix.proxic.auth.MailSettingsInput
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
 
 // The Email tab — spec 0014 amendment 1 (owner 2026-10-25). Administrators
 // only. The password goes one way: saved or replaced here, never sent back
@@ -47,16 +48,14 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
         val by = call.asAdmin(admin) ?: return@put
         val input =
             runCatching { call.receive<MailSettingsInput>() }.getOrNull()
-                ?: return@put call.respond(
+                ?: return@put call.respondError(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected the email account's settings.", null),
+                    "INVALID_REQUEST",
+                    "The email account's settings could not be read. Reload the page.",
                 )
         when (val result = settings.save(input, by.user.userId)) {
             is MailSave.Refused -> {
-                call.respond(
-                    HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_EMAIL_SETTINGS", result.detail, null),
-                )
+                call.respondError(HttpStatusCode.UnprocessableEntity, "INVALID_EMAIL_SETTINGS", result.detail)
             }
 
             MailSave.Saved -> {
@@ -80,9 +79,10 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
         call.asAdmin(admin) ?: return@post
         val to =
             runCatching { call.receive<EmailTestRequest>() }.getOrNull()?.to?.let(Emails::normalize)
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
+                    "INVALID_EMAIL",
+                    ErrorWords.NOT_AN_EMAIL,
                 )
         val result =
             when (val delivery = withContext(Dispatchers.IO) { desk.test(to) }) {

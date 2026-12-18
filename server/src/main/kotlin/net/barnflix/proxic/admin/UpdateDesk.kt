@@ -4,6 +4,7 @@ import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.Mailer
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomStatus
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -90,7 +91,13 @@ class UpdateDesk(
         var sent = 0
         for (address in addresses) {
             val delivery = mailer.send(address, subject(version), text(version), html(version), emptyList())
-            if (delivery == Delivery.Sent) sent++ else log.warn("update {} email not sent: {}", version, delivery)
+            if (delivery ==
+                Delivery.Sent
+            ) {
+                sent++
+            } else {
+                log.warnCoded("EMAIL_NOT_SENT", "update {} email not sent: {}", version, delivery)
+            }
         }
         log.info("update {} is safe to install: told {} of {} administrator(s)", version, sent, addresses.size)
         return true

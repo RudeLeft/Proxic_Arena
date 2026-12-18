@@ -11,8 +11,9 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 
 // The gates — PHASE_03 §3.38, §3.43, §3.19, §3.50–§3.53.
 //
@@ -86,10 +87,7 @@ internal suspend fun Sessions.authenticateOffLoop(token: String): Principal? =
 suspend fun ApplicationCall.requireAuth(sessions: Sessions): Principal? {
     val principal = principal(sessions)
     if (principal == null) {
-        respond(
-            HttpStatusCode.Unauthorized,
-            ErrorResponse("UNAUTHENTICATED", "Sign in to continue.", null),
-        )
+        respondError(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", ErrorWords.SIGN_IN)
     }
     return principal
 }
@@ -112,10 +110,7 @@ suspend fun ApplicationCall.requireAuth(sessions: Sessions): Principal? {
 suspend fun ApplicationCall.requireAdmin(sessions: Sessions): Principal? {
     val principal = requireAuth(sessions) ?: return null
     if (principal.user.role != Role.ADMIN) {
-        respond(
-            HttpStatusCode.Forbidden,
-            ErrorResponse("FORBIDDEN", "That action needs an administrator account.", null),
-        )
+        respondError(HttpStatusCode.Forbidden, "FORBIDDEN", "That action needs an administrator account.")
         return null
     }
     return principal
@@ -140,10 +135,7 @@ suspend fun ApplicationCall.csrfOk(config: ServerConfig): Boolean {
 
     // §3.53 — the configured origin, or this request's own.
     if (!originAcceptable(config)) {
-        respond(
-            HttpStatusCode.Forbidden,
-            ErrorResponse("BAD_ORIGIN", "That request came from an unexpected origin.", null),
-        )
+        respondError(HttpStatusCode.Forbidden, "BAD_ORIGIN", ErrorWords.NOT_VERIFIED)
         return false
     }
 
@@ -152,10 +144,7 @@ suspend fun ApplicationCall.csrfOk(config: ServerConfig): Boolean {
     // §3.51 — header only. A token accepted from a query string
     // ends up in logs, referrers and browser history.
     if (cookie.isNullOrBlank() || header.isNullOrBlank() || cookie != header) {
-        respond(
-            HttpStatusCode.Forbidden,
-            ErrorResponse("CSRF_FAILED", "That request could not be verified.", null),
-        )
+        respondError(HttpStatusCode.Forbidden, "CSRF_FAILED", ErrorWords.NOT_VERIFIED)
         return false
     }
     return true

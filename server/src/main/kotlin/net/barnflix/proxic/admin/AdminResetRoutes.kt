@@ -11,7 +11,8 @@ import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.auth.AuthEvent
 import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.EmailAddresses
@@ -19,6 +20,7 @@ import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.ResetSend
 import net.barnflix.proxic.auth.authEvent
 import net.barnflix.proxic.auth.label
+import net.barnflix.proxic.respondError
 
 // Spec 0026 — password resets and email addresses, from the Admin page.
 //
@@ -31,7 +33,7 @@ import net.barnflix.proxic.auth.label
 //   POST /api/admin/accounts/{userId}/password-reset
 //   PUT  /api/admin/accounts/{userId}/email           {"email": "…"}
 
-private val NOT_FOUND = ErrorResponse("ACCOUNT_NOT_FOUND", "No such account.", null)
+private val NOT_FOUND = Refusal("ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
 
 fun Route.adminResetRoutes(admin: AdminServices) {
     post("/accounts/{userId}/password-reset") {
@@ -39,17 +41,18 @@ fun Route.adminResetRoutes(admin: AdminServices) {
         val userId = call.userIdParam() ?: return@post
         val desk =
             admin.resetDesk
-                ?: return@post call.respond(
+                ?: return@post call.respondError(
                     HttpStatusCode.ServiceUnavailable,
-                    ErrorResponse("NO_DATABASE", "Password resets aren't available on this server.", null),
+                    "NO_DATABASE",
+                    ErrorWords.NOT_ON_THIS_SERVER,
                 )
         when (val sent = withContext(Dispatchers.IO) { desk.send(userId, by.user.userId) }) {
             ResetSend.NotFound -> {
-                call.respond(HttpStatusCode.NotFound, NOT_FOUND)
+                call.respondError(HttpStatusCode.NotFound, NOT_FOUND)
             }
 
             is ResetSend.Refused -> {
-                call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(sent.code, sent.detail, null))
+                call.respondError(HttpStatusCode.UnprocessableEntity, sent.code, sent.detail)
             }
 
             is ResetSend.Sent -> {
@@ -72,29 +75,28 @@ fun Route.adminResetRoutes(admin: AdminServices) {
         val userId = call.userIdParam() ?: return@put
         val desk =
             admin.resetDesk
-                ?: return@put call.respond(
+                ?: return@put call.respondError(
                     HttpStatusCode.ServiceUnavailable,
-                    ErrorResponse("NO_DATABASE", "Email addresses aren't available on this server.", null),
+                    "NO_DATABASE",
+                    ErrorWords.NOT_ON_THIS_SERVER,
                 )
         val addresses = desk.addresses
-        val user = addresses.user(userId) ?: return@put call.respond(HttpStatusCode.NotFound, NOT_FOUND)
+        val user = addresses.user(userId) ?: return@put call.respondError(HttpStatusCode.NotFound, NOT_FOUND)
         val email =
             runCatching { call.receive<AccountEmailRequest>() }
                 .getOrNull()
                 ?.email
                 ?.let(Emails::normalize)
-                ?: return@put call.respond(
+                ?: return@put call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
+                    "INVALID_EMAIL",
+                    ErrorWords.NOT_AN_EMAIL,
                 )
         val old = addresses.of(userId)
         // Spec 0154 decision 3 — an administrator's change takes effect at
         // once; an address another account uses is refused.
         if (!addresses.set(userId, email)) {
-            return@put call.respond(
-                HttpStatusCode.Conflict,
-                ErrorResponse("EMAIL_TAKEN", EmailAddresses.TAKEN, null),
-            )
+            return@put call.respondError(HttpStatusCode.Conflict, "EMAIL_TAKEN", EmailAddresses.TAKEN)
         }
         admin.records.actions.record(
             by.user.userId,

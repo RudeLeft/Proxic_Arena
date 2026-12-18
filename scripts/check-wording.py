@@ -409,11 +409,12 @@ PAGE_CODE_HOLDERS = re.compile(
     r"|includes|split|replace|replaceAll|test|match|join|padStart|toLocaleDateString|toLocaleTimeString"
     r"|Intl\.\w+|send|postMessage|createElement|setProperty|getPropertyValue|track|mark|measure))$")
 # The server: admin routes (spec 0115) are exempt; a log line, an exception's own
-# message and a check's are logs, not words.
+# message and a check's are logs, not words. Spec 0229: a warning or error line is
+# written with warnCoded/errorCoded (LogContext.kt), a log line too.
 # AdminTool.kt is `arena-admin`, the administrator's command line.
 SERVER_EXEMPT = re.compile(r"/admin/|/AdminTool\.kt$")
 SERVER_CODE_HOLDERS = re.compile(
-    r"^(([\w.]*\.)?(log|logger|LOG|\w*[lL]og)\.(trace|debug|info|warn|error)|println|print|error|check|require"
+    r"^(([\w.]*\.)?(log|logger|LOG|\w*[lL]og)\.(trace|debug|info|warn|error|warnCoded|errorCoded)|println|print|error|check|require"
     r"|checkNotNull|requireNotNull|\w*Exception|\w*Error|Regex|toRegex|getenv|System\.getenv|getProperty"
     r"|System\.getProperty|env|header|appendHeader|Paths\.get|Path\.of|File|resolve|parameters|queryParameters"
     r"|split|startsWith|endsWith|contains|replace|substringAfter|substringBefore|removePrefix|removeSuffix"
@@ -644,6 +645,7 @@ def source_self_test():
               'val a = ErrorResponse("NOT_FOUND", "Forge does not know a card named \\"$name\\".")\n'
               'val b = ErrorResponse("BAD", "The deck has ${count} cards -- too many.")\n'
               'fun f() { log.warn("Forge worker died - restarting") }\n'
+              'fun g() { log.warnCoded("WORKER_DIED", "Forge worker died - restarting") }\n'
               '/* Forge - colour */\n'
               'val c = ErrorResponse("OK", "The deck has no cards in it.")\n'
               'val d = """\n  Choose a colour now\n"""\n')

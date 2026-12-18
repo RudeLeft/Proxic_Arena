@@ -11,13 +11,14 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.DeviceLinks
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.bearerToken
 import net.barnflix.proxic.auth.clientSource
 import net.barnflix.proxic.auth.principal
+import net.barnflix.proxic.respondError
 import java.io.File
 
 // GET /api/deck-rules — spec 0021.
@@ -55,22 +56,16 @@ fun Route.deckRulesRoutes(
                 call.principal(sessions) != null
             }
         if (!allowed) {
-            return@get call.respond(
-                HttpStatusCode.Unauthorized,
-                ErrorResponse("UNAUTHENTICATED", "Sign in to continue.", null),
-            )
+            return@get call.respondError(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", ErrorWords.SIGN_IN)
         }
 
         // The first request asks a Forge worker, which blocks for seconds.
         val document =
             withContext(Dispatchers.IO) { rules.document() }
-                ?: return@get call.respond(
+                ?: return@get call.respondError(
                     HttpStatusCode.ServiceUnavailable,
-                    ErrorResponse(
-                        "RULES_UNAVAILABLE",
-                        "The deck rules could not be prepared just now. Try again in a minute.",
-                        null,
-                    ),
+                    "RULES_UNAVAILABLE",
+                    "The deck rules could not be prepared just now. Try again in a minute.",
                 )
 
         val etag = "\"${document.version}\""

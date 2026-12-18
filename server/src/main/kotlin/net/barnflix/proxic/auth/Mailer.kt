@@ -9,6 +9,7 @@ import jakarta.mail.internet.InternetAddress
 import jakarta.mail.internet.MimeBodyPart
 import jakarta.mail.internet.MimeMessage
 import jakarta.mail.internet.MimeMultipart
+import net.barnflix.proxic.warnCoded
 import java.time.Instant
 import java.util.Locale
 import java.util.Properties
@@ -146,7 +147,7 @@ class SmtpMailer(
             Delivery.Sent
         } catch (e: jakarta.mail.MessagingException) {
             // Why, for whoever runs the server; never the password, never the link.
-            log.warn("email to {} not sent: {}", to.substringAfter('@'), e.javaClass.simpleName)
+            log.warnCoded("EMAIL_NOT_SENT", "email to {} not sent: {}", to.substringAfter('@'), e.javaClass.simpleName)
             Delivery.Failed(reasonFor(e))
         }
     }
@@ -399,6 +400,10 @@ fun mailerFor(
     if (testMailDir == null) {
         SmtpMailer(settings, log)
     } else {
-        log.warn("PROXIC_TEST_MAIL_DIR is on: emails are written to {} and not sent. Never in production.", testMailDir)
+        log.warnCoded(
+            "TEST_SWITCH_ON",
+            "PROXIC_TEST_MAIL_DIR is on: emails are written to {} and not sent. Never in production.",
+            testMailDir,
+        )
         TestMailer(settings, java.io.File(testMailDir))
     }

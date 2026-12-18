@@ -9,6 +9,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -75,7 +76,7 @@ class DeckRules(
         val file = poolFile()
         if (!file.isFile) return null
         return runCatching { JSON.parseToJsonElement(file.readText()) as JsonObject }
-            .onFailure { log.warn("ignoring an unreadable deck-rules pool at {}", file) }
+            .onFailure { log.warnCoded("CARD_POOL_FAILED", "ignoring an unreadable deck-rules pool at {}", file) }
             .getOrNull()
     }
 
@@ -86,7 +87,7 @@ class DeckRules(
                 POOL_PARTS.forEach { part -> answer[part]?.let { put(part, it) } }
             }
         if (POOL_PARTS.any { cards[it] == null }) {
-            log.warn("the card pool answer was missing a part; not keeping it")
+            log.warnCoded("CARD_POOL_FAILED", "the card pool answer was missing a part; not keeping it")
             return null
         }
         // Written beside its destination and moved over it, so a crash

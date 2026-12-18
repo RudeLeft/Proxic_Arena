@@ -10,6 +10,7 @@ import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.EmailFrame
 import net.barnflix.proxic.auth.InlineImage
 import net.barnflix.proxic.auth.Mailer
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.time.Duration
@@ -123,7 +124,7 @@ class ReportMail(
         try {
             later.after(Duration.ZERO) { guarded("report #$number") { send(number) } }
         } catch (e: java.util.concurrent.RejectedExecutionException) {
-            log.warn("report #{} not emailed: {}", number, e.toString())
+            log.warnCoded("EMAIL_NOT_SENT", "report #{} not emailed: {}", number, e.toString())
         }
     }
 
@@ -190,7 +191,13 @@ class ReportMail(
                 } catch (e: RuntimeException) {
                     Delivery.Failed(e.toString())
                 }
-            if (delivery == Delivery.Sent) sent++ else log.warn("{} email not sent: {}", what, delivery)
+            if (delivery ==
+                Delivery.Sent
+            ) {
+                sent++
+            } else {
+                log.warnCoded("EMAIL_NOT_SENT", "{} email not sent: {}", what, delivery)
+            }
         }
         log.info("{} emailed to {} of {} administrator(s)", what, sent, to.size)
     }
@@ -202,7 +209,7 @@ class ReportMail(
         try {
             task()
         } catch (e: Exception) {
-            log.warn("{} not emailed: {}", what, e.toString())
+            log.warnCoded("EMAIL_NOT_SENT", "{} not emailed: {}", what, e.toString())
         }
     }
 

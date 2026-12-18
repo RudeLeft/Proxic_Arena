@@ -18,13 +18,14 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.Limits
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
+import net.barnflix.proxic.respondError
 import java.io.File
 import java.util.UUID
 import javax.sql.DataSource
@@ -251,10 +252,8 @@ fun Route.deckRoutes(
         // §2.78
         get("/{deckId}") {
             val deckId =
-                deckIdOrNull() ?: return@get call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-                )
+                deckIdOrNull()
+                    ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
             // §4.63-§4.65. A deck you may not see and a deck that
             // does not exist answer identically, so a stranger
@@ -262,18 +261,12 @@ fun Route.deckRoutes(
             // exists.
             val access = authorization.accessFor(callerId(), deckId)
             if (!access.mayView()) {
-                return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                return@get call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
 
             val detail =
                 deckDetail(dataSource, deckId, access)
-                    ?: return@get call.respond(
-                        HttpStatusCode.NotFound,
-                        ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                    )
+                    ?: return@get call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             call.respond(detail)
         }
 
@@ -284,17 +277,12 @@ fun Route.deckRoutes(
             // A hash is 64 hex characters. Validating the SHAPE means
             // no traversal is possible regardless of what was sent.
             if (!assetId.matches(Regex("[0-9a-f]{64}"))) {
-                return@get call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_ASSET_ID", "That picture is no longer available.", null),
-                )
+                return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_ASSET_ID", ErrorWords.NO_PICTURE)
             }
 
             val deckId =
-                deckIdOrNull() ?: return@get call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-                )
+                deckIdOrNull()
+                    ?: return@get call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
             // PHASE 4 AMENDMENT 2 — deck access AND the asset being
             // part of THAT deck.
@@ -308,10 +296,7 @@ fun Route.deckRoutes(
             //
             // 404, not 403: §4.65 again.
             if (!authorization.mayViewAsset(callerId(), deckId, assetId)) {
-                return@get call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("ASSET_NOT_FOUND", "That picture is no longer available.", null),
-                )
+                return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
             }
 
             // Prefer the display derivative; fall back to the
@@ -323,10 +308,7 @@ fun Route.deckRoutes(
             val full = call.request.queryParameters["size"] == "full"
             val file =
                 artStore.fileFor(assetId, closeUp = full)
-                    ?: return@get call.respond(
-                        HttpStatusCode.NotFound,
-                        ErrorResponse("ASSET_NOT_FOUND", "That picture is no longer available.", null),
-                    )
+                    ?: return@get call.respondError(HttpStatusCode.NotFound, "ASSET_NOT_FOUND", ErrorWords.NO_PICTURE)
 
             // PHASE 4 AMENDMENT 3, owner decision D2.
             //
@@ -363,10 +345,8 @@ fun Route.deckRoutes(
         // §2.79
         delete("/{deckId}") {
             val deckId =
-                deckIdOrNull() ?: return@delete call.respond(
-                    HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-                )
+                deckIdOrNull()
+                    ?: return@delete call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
 
             // §4.76, §4.80. Three outcomes, and the difference
             // between the last two is deliberate:
@@ -378,20 +358,14 @@ fun Route.deckRoutes(
             //   stranger   -> 404, because they cannot (§4.65)
             when (authorization.accessFor(callerId(), deckId)) {
                 DeckAccess.NO_ACCESS -> {
-                    return@delete call.respond(
-                        HttpStatusCode.NotFound,
-                        ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                    )
+                    return@delete call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
                 }
 
                 DeckAccess.SHARED -> {
-                    return@delete call.respond(
+                    return@delete call.respondError(
                         HttpStatusCode.Forbidden,
-                        ErrorResponse(
-                            "DECK_OWNER_REQUIRED",
-                            "Only the owner can delete this deck.",
-                            null,
-                        ),
+                        "DECK_OWNER_REQUIRED",
+                        ErrorWords.DECK_OWNER_ONLY,
                     )
                 }
 
@@ -411,10 +385,7 @@ fun Route.deckRoutes(
                 deckAccess.deckShown(deckId)
                 call.respond(HttpStatusCode.NoContent)
             } else {
-                call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
         }
     }
@@ -591,13 +562,13 @@ internal suspend fun ImportContext.handleImport(
     owner: UUID,
 ) {
     if (!importEnabled) {
-        call.respond(
-            HttpStatusCode.ServiceUnavailable,
+        call.respondError(HttpStatusCode.ServiceUnavailable) {
             ImportRejectedResponse(
                 "IMPORT_DISABLED",
                 "Deck import is disabled on this server.",
-            ),
-        )
+                requestId = it,
+            )
+        }
         return
     }
 
@@ -656,21 +627,24 @@ internal suspend fun ImportContext.handleImport(
         }
 
         if (tooLarge) {
-            call.respond(
-                HttpStatusCode.PayloadTooLarge,
+            call.respondError(HttpStatusCode.PayloadTooLarge) {
                 ImportRejectedResponse(
                     "ARCHIVE_TOO_LARGE",
                     "This deck file is too big. The most Arena takes is " +
                         "${PlayerWords.megabytes(PackageLimits.MAX_ARCHIVE_BYTES)}.",
-                ),
-            )
+                    requestId = it,
+                )
+            }
             return
         }
         if (!upload.isFile || upload.length() == 0L) {
-            call.respond(
-                HttpStatusCode.BadRequest,
-                ImportRejectedResponse("NO_FILE", PackageInspector.NO_DECK_FILE),
-            )
+            call.respondError(HttpStatusCode.BadRequest) {
+                ImportRejectedResponse(
+                    "NO_FILE",
+                    PackageInspector.NO_DECK_FILE,
+                    requestId = it,
+                )
+            }
             return
         }
 
@@ -704,13 +678,13 @@ private suspend fun ImportContext.importAndRespond(
     val typed = request.typedName?.takeIf { it.isNotBlank() }
     val requestedName = typed?.let { DeckNames.typed(it) }
     if (typed != null && requestedName == null) {
-        call.respond(
-            HttpStatusCode.UnprocessableEntity,
+        call.respondError(HttpStatusCode.UnprocessableEntity) {
             ImportRejectedResponse(
                 "INVALID_DECK_NAME",
                 DeckNames.RULE,
-            ),
-        )
+                requestId = it,
+            )
+        }
         return
     }
 
@@ -741,38 +715,46 @@ private suspend fun ImportContext.importAndRespond(
         }
 
         is ImportResult.Duplicate -> {
-            call.respond(
+            call.respondError(
                 // 409: the request was understood and refused
                 // because the deck already exists (owner
                 // decision D3). The existing id is returned so
                 // the client can show it rather than guess.
                 HttpStatusCode.Conflict,
+            ) {
                 ImportRejectedResponse(
                     "DUPLICATE_PACKAGE",
                     "You already have this deck: \"${result.displayName}\".",
                     listOf(result.existingDeckId.toString()),
-                ),
-            )
+                    requestId = it,
+                )
+            }
         }
 
         is ImportResult.NameTaken -> {
-            call.respond(
+            call.respondError(
                 // 409 like a duplicate package, but a different
                 // code: this one is fixed by choosing a name.
                 HttpStatusCode.Conflict,
+            ) {
                 ImportRejectedResponse(
                     "DECK_NAME_TAKEN",
                     DeckNames.takenMessage(result.displayName),
                     listOf(result.displayName),
-                ),
-            )
+                    requestId = it,
+                )
+            }
         }
 
         is ImportResult.Rejected -> {
-            call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ImportRejectedResponse(result.code, result.detail, result.problems),
-            )
+            call.respondError(HttpStatusCode.UnprocessableEntity) {
+                ImportRejectedResponse(
+                    result.code,
+                    result.detail,
+                    result.problems,
+                    requestId = it,
+                )
+            }
         }
     }
 }

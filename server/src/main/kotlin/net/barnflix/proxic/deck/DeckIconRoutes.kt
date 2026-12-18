@@ -7,7 +7,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import javax.sql.DataSource
 
 // A deck's icon — spec 0012 (owner 2026-10-25).
@@ -36,22 +37,18 @@ fun Route.iconRoute(
 ) {
     put("/{deckId}/icon") {
         val deckId =
-            deckIdOrNull() ?: return@put call.respond(
-                HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
-            )
+            deckIdOrNull()
+                ?: return@put call.respondError(HttpStatusCode.BadRequest, "INVALID_DECK_ID", ErrorWords.NO_DECK)
         when (authorization.accessFor(callerId(), deckId)) {
             DeckAccess.NO_ACCESS -> {
-                return@put call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
-                )
+                return@put call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             }
 
             DeckAccess.SHARED -> {
-                return@put call.respond(
+                return@put call.respondError(
                     HttpStatusCode.Forbidden,
-                    ErrorResponse("DECK_OWNER_REQUIRED", "Only the owner can change this deck's icon.", null),
+                    "DECK_OWNER_REQUIRED",
+                    ErrorWords.DECK_OWNER_ONLY,
                 )
             }
 
@@ -66,9 +63,10 @@ fun Route.iconRoute(
                 ?.icon
                 .also { chosen ->
                     if (chosen != null && chosen !in DeckIcons.NAMES) {
-                        return@put call.respond(
+                        return@put call.respondError(
                             HttpStatusCode.UnprocessableEntity,
-                            ErrorResponse("INVALID_ICON", "That is not one of the deck icons.", null),
+                            "INVALID_ICON",
+                            "Choose one of the deck icons.",
                         )
                     }
                 }

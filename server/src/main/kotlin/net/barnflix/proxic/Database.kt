@@ -64,7 +64,7 @@ class Database private constructor(
             // exception's class, the database's SQL state and the class
             // of the error underneath ([describeFailure]); nothing
             // reaches a client (§1.26).
-            log.warn("database health check failed: {}", describeFailure(e))
+            log.warnCoded("DATABASE_UNHEALTHY", "database health check failed: {}", describeFailure(e))
             "unreachable"
         }
 
@@ -128,7 +128,7 @@ class Database private constructor(
                 applied += before.migrationsExecuted
                 val blockers = EmailSwitch.blockers(dataSource)
                 if (blockers.isNotEmpty()) {
-                    log.warn(EmailSwitch.heldWords(blockers))
+                    log.warnCoded("EMAIL_SWITCH_HELD", EmailSwitch.heldWords(blockers))
                     log.info(
                         "flyway applied={} target={} (held before the email switch)",
                         applied,
@@ -267,7 +267,11 @@ class Database private constructor(
                     // The URL can embed a password, so no message text
                     // is logged: only the exception's class, its SQL
                     // state and the class underneath (§1.26).
-                    log.error("could not create the connection pool: {}", describeFailure(it))
+                    log.errorCoded(
+                        "DATABASE_POOL_FAILED",
+                        "could not create the connection pool: {}",
+                        describeFailure(it),
+                    )
                 }.getOrNull()
         }
     }

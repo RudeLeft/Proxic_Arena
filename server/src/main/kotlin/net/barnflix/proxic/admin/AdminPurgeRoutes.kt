@@ -9,10 +9,10 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
+import net.barnflix.proxic.respondError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -151,4 +151,4 @@ private suspend fun ApplicationCall.scopeOf(
 private suspend fun ApplicationCall.refuse(
     code: String,
     detail: String,
-) = respond(HttpStatusCode.BadRequest, ErrorResponse(code, detail, null))
+) = respondError(HttpStatusCode.BadRequest, code, detail)

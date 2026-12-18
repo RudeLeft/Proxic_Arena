@@ -1,6 +1,7 @@
 package net.barnflix.proxic.discord
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.time.Clock
 import java.time.Duration
@@ -150,7 +151,7 @@ class DiscordVoice(
     /** The settings are there: start the live connection and the passes. */
     fun start() {
         if (!config.configured) {
-            config.problem()?.let { log.warn("Discord is not set up: {}", it) }
+            config.problem()?.let { log.warnCoded("DISCORD_NOT_SET_UP", "Discord is not set up: {}", it) }
             return
         }
         startGateway()
@@ -236,7 +237,11 @@ class DiscordVoice(
             }
         if (next != view) {
             view = next
-            runCatching { changed(next) }.onFailure { log.warn("Discord: telling the lobby failed", it) }
+            runCatching {
+                changed(
+                    next,
+                )
+            }.onFailure { log.warnCoded("NOTICE_NOT_SENT", "Discord: telling the lobby failed", it) }
         }
         // Spec 0156 — and each linked player, where they are in voice.
         players.publish(next.available)

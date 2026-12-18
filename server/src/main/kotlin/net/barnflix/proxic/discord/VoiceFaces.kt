@@ -11,7 +11,8 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.respondError
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -75,7 +76,7 @@ fun Route.voiceFaceRoutes(faces: VoiceFaces) {
         val id = call.parameters["id"]?.takeIf { it.matches(Regex("[0-9]{15,22}")) }
         val bytes = id?.let { withContext(Dispatchers.IO) { faces.of(it) } }
         if (bytes == null) {
-            call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such picture.", null))
+            call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PICTURE)
             return@get
         }
         call.response.header(HttpHeaders.CacheControl, "private, max-age=86400")

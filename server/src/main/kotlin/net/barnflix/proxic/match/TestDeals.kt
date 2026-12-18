@@ -9,9 +9,11 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
+import net.barnflix.proxic.warnCoded
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -214,25 +216,28 @@ fun Route.testDealRoute(
         post("/test-deal") {
             val body =
                 runCatching { call.receive<TestDealRequest>() }.getOrNull()
-                    ?: return@post call.respond(
+                    ?: return@post call.respondError(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected two players' deals.", call.callId),
+                        "INVALID_REQUEST",
+                        "Send a deal for both players.",
                     )
             testDealProblem(body)?.let {
-                return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_REQUEST", it, call.callId))
+                return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", it)
             }
             val ids = body.players.map { userIdOf(it.email) }
             if (ids.any { it == null }) {
-                return@post call.respond(
+                return@post call.respondError(
                     HttpStatusCode.UnprocessableEntity,
-                    ErrorResponse("NO_SUCH_PLAYER", "No such player.", call.callId),
+                    "NO_SUCH_PLAYER",
+                    ErrorWords.NO_PLAYER,
                 )
             }
             val caller = call.attributes[PRINCIPAL_KEY].user.userId
             if (caller !in ids) {
-                return@post call.respond(
+                return@post call.respondError(
                     HttpStatusCode.Forbidden,
-                    ErrorResponse("NOT_YOUR_MATCH", "A test deal is for a match you play in.", call.callId),
+                    "NOT_YOUR_MATCH",
+                    "A test deal is for a match you play in.",
                 )
             }
             deals.queue(
@@ -266,7 +271,11 @@ internal fun TestDeals?.dealTo(
 ): List<WorkerSeat> {
     val deals = this?.take(match.participants.map { it.userId }.toSet()) ?: return seats
     val accountOf = match.participants.associate { it.seatNumber to it.userId }
-    log.warn("match ${match.matchId}: TEST DEAL (PROXIC_TEST_DEALS) for ${deals.size} seats")
+    log.warnCoded(
+        "TEST_SWITCH_ON",
+        "match ${match.matchId}: TEST DEAL (PROXIC_TEST_DEALS) for ${deals.size} seats",
+        match = match.matchId,
+    )
     return seats.map { seat -> seat.copy(deal = accountOf[seat.seatNumber]?.let { deals[it] }) }
 }
 

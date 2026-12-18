@@ -185,6 +185,9 @@ private val wireJson =
         ignoreUnknownKeys = true
     }
 
+/** Said once at startup when the test-only deals are on (spec 0229 gave it the TEST_SWITCH_ON code). */
+private const val TEST_DEALS_ON = "PROXIC_TEST_DEALS is on: tests may deal set cards. Never in production."
+
 /**
  * Compose the application: plugins, dependencies, routes.
  *
@@ -311,29 +314,24 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
             // Spec 0118: a body that passed its limit while a route read it
             // (BodySizeLimit) is the caller's 413, not the server's error.
             if (call.bodyLimitPassed()) {
-                return@exception call.respond(HttpStatusCode.PayloadTooLarge, call.bodyTooLarge())
+                return@exception call.respondError(
+                    HttpStatusCode.PayloadTooLarge,
+                    "BODY_TOO_LARGE",
+                    ErrorWords.TOO_MUCH,
+                )
             }
-            val id = call.callId
-            LogContext.withFields(LogContext.ERROR_CODE to "INTERNAL_ERROR") {
-                call.application.log.error("unhandled error", cause)
-            }
-            call.respond(
+            call.application.log.errorCoded("INTERNAL_ERROR", "unhandled error", cause)
+            call.respondError(
                 HttpStatusCode.InternalServerError,
-                ErrorResponse(
-                    errorCode = "INTERNAL_ERROR",
-                    detail = "The server could not complete the request.",
-                    requestId = id,
-                ),
+                "INTERNAL_ERROR",
+                "The server could not complete the request.",
             )
         }
         status(HttpStatusCode.NotFound) { call, _ ->
             // A missing /assets/ file keeps its own words (owner
             // 2026-11-29); every other 404 is said one way.
             if (call.attributes.contains(OWN_NOT_FOUND_WORDS)) return@status
-            call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("NOT_FOUND", "That page doesn't exist.", call.callId),
-            )
+            call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
         }
     }
 
@@ -355,7 +353,7 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
         runCatching { database.migrate() }
             .onFailure {
                 val line = Database.updateFailedLine(it)
-                log.error(line)
+                log.errorCoded("DATABASE_UPDATE_FAILED", line)
                 database.close()
                 throw StartupStopped(line)
             }
@@ -447,10 +445,7 @@ private fun Application.installRoutes(
         get("{...}") {
             val path = call.request.path()
             if (path.startsWith("/api") || path.startsWith("/ws")) {
-                call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("NOT_FOUND", "That page doesn't exist.", call.callId),
-                )
+                call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
                 return@get
             }
             // A real built file (/assets/index-abc.js, /favicon.ico)
@@ -470,10 +465,7 @@ private fun Application.installRoutes(
                 // left open across an update still names, so a picture
                 // keeps the picture words and anything else says reload.
                 call.attributes.put(OWN_NOT_FOUND_WORDS, Unit)
-                call.respond(
-                    HttpStatusCode.NotFound,
-                    ErrorResponse("NOT_FOUND", PlayerWords.missingAsset(path), call.callId),
-                )
+                call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", PlayerWords.missingAsset(path))
             } else if (indexHtml.isFile) {
                 // The page names THIS build's scripts by their hashed
                 // names; a cached copy names the last build's, and a
@@ -485,13 +477,10 @@ private fun Application.installRoutes(
             } else {
                 // Honest about WHY, per §1.71: the frontend was never
                 // built, which is not the same as a missing route.
-                call.respond(
+                call.respondError(
                     HttpStatusCode.ServiceUnavailable,
-                    ErrorResponse(
-                        "FRONTEND_NOT_BUILT",
-                        "No built frontend at ${config.staticRoot}.",
-                        call.callId,
-                    ),
+                    "FRONTEND_NOT_BUILT",
+                    "No built frontend at ${config.staticRoot}.",
                 )
             }
         }
@@ -617,7 +606,7 @@ private fun Route.databaseRoutes(
     val testDeals =
         TestDeals()
             .takeIf { config.testDeals }
-            ?.also { application.log.warn("PROXIC_TEST_DEALS is on: tests may deal set cards. Never in production.") }
+            ?.also { application.log.warnCoded("TEST_SWITCH_ON", TEST_DEALS_ON) }
     val matchRuntime =
         MatchRuntime(
             database.dataSource(),
@@ -879,7 +868,7 @@ private fun Route.systemWebSocket(config: ServerConfig) {
         // that disconnects rudely does not leak a slot.
         if (openConnections.incrementAndGet() > config.maxSystemConnections) {
             openConnections.decrementAndGet()
-            application.log.warn("refusing ws: at the connection ceiling")
+            application.log.warnCoded("SOCKET_CEILING", "refusing ws: at the connection ceiling")
             close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "too many connections"))
             return@webSocket
         }

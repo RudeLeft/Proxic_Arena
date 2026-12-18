@@ -4,6 +4,7 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.io.File
 import java.sql.Timestamp
@@ -243,7 +244,7 @@ class PictureCleanupSchedule(
                     report.retiredFiles,
                     report.bytesFreed / 1024,
                 )
-            }.onFailure { log.warn("picture clean-up failed: {}", it.toString()) }
+            }.onFailure { log.warnCoded("SWEEP_FAILED", "picture clean-up failed: {}", it.toString()) }
     }
 
     companion object {

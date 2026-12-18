@@ -7,6 +7,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.respondError
 
 // Preparing a match — PHASE_05 §5.91, §5.100, §5.101, §5.117.
 //
@@ -40,6 +41,8 @@ data class NotReadyResponse(
     val errorCode: String = "SETUP_NOT_READY",
     val detail: String,
     val seats: List<SeatAttentionView>,
+    // Spec 0229: every error reply carries its request id.
+    val requestId: String? = null,
 )
 
 @Serializable
@@ -93,13 +96,13 @@ fun Route.matchSetupRoutes(
                         )
                     }
 
-                call.respond(
-                    HttpStatusCode.Conflict,
+                call.respondError(HttpStatusCode.Conflict) {
                     NotReadyResponse(
                         detail = "A seat needs attention before the game can start.",
                         seats = seats,
-                    ),
-                )
+                        requestId = it,
+                    )
+                }
             }
 
             is PrepareResult.Prepared -> {

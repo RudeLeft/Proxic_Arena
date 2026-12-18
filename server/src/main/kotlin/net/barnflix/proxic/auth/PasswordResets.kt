@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.warnCoded
 import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
@@ -344,6 +345,6 @@ class ResetDesk(
         email: AccountEmail,
     ) {
         val delivery = mailer.send(to, email.subject, email.text, email.html, email.images)
-        if (delivery is Delivery.Failed) log.warn("account notice not sent: {}", delivery.why)
+        if (delivery is Delivery.Failed) log.warnCoded("EMAIL_NOT_SENT", "account notice not sent: {}", delivery.why)
     }
 }

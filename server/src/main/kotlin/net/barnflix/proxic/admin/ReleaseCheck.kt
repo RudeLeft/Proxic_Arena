@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.net.URI
 import java.net.http.HttpClient
@@ -231,7 +232,9 @@ class ReleaseCheck(
 
     private fun checkQuietly() {
         // scheduleWithFixedDelay stops for good if the task throws.
-        runCatching { checkOnce() }.onFailure { log.warn("release check failed; will try again", it) }
+        runCatching {
+            checkOnce()
+        }.onFailure { log.warnCoded("RELEASE_CHECK_FAILED", "release check failed; will try again", it) }
     }
 
     companion object {

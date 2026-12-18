@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import javax.sql.DataSource
@@ -72,7 +73,7 @@ class SignInLog(
                         it.executeUpdate()
                     }
             }
-        }.onFailure { log.warn("a sign-in record was not written: {}", it.toString()) }
+        }.onFailure { log.warnCoded("RECORD_NOT_WRITTEN", "a sign-in record was not written: {}", it.toString()) }
     }
 
     /** The last [window] of attempts, newest first, at most [limit]. */

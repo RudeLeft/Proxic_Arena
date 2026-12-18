@@ -1,5 +1,6 @@
 package net.barnflix.proxic.discord
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.time.Duration
 import java.time.Instant
@@ -82,7 +83,7 @@ internal class TableChannels(
             trouble(failure, now)
         } catch (failure: RuntimeException) {
             // The rooms could not be read (the database); next pass.
-            log.warn("Discord tables: a pass failed", failure)
+            log.warnCoded("DISCORD_FAILED", "Discord tables: a pass failed", failure)
         }
     }
 
@@ -203,7 +204,7 @@ internal class TableChannels(
         now: Instant,
     ) {
         val words = failure.message ?: "Discord did not work."
-        if (words != problem) log.warn("Discord: {}", words)
+        if (words != problem) log.warnCoded("DISCORD_FAILED", "Discord: {}", words)
         problem = words
         troubled = true
         lastError = words to now

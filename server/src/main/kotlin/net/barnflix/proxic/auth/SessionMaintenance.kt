@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -77,7 +78,7 @@ class SessionMaintenance(
         // process, so nothing is allowed to escape.
         runCatching { sweep() }
             .onSuccess { if (it > 0) log.info("purged $it expired session row(s)") }
-            .onFailure { log.warn("session maintenance sweep failed; will retry", it) }
+            .onFailure { log.warnCoded("SWEEP_FAILED", "session maintenance sweep failed; will retry", it) }
     }
 
     private companion object {

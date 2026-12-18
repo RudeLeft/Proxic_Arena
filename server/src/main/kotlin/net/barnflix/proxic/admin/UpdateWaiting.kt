@@ -2,6 +2,7 @@ package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.room.NewGames
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.time.Instant
@@ -129,7 +130,9 @@ class UpdateWaiting(
                 after.stopping,
             )
             listeners.forEach { listener ->
-                runCatching { listener(after.on) }.onFailure { log.warn("an update-coming change was not told", it) }
+                runCatching {
+                    listener(after.on)
+                }.onFailure { log.warnCoded("NOTICE_NOT_SENT", "an update-coming change was not told", it) }
             }
         }
         return before != after

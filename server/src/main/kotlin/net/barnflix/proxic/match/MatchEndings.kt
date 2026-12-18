@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.SilentAnnouncer
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 
@@ -79,9 +80,11 @@ internal class MatchEndings(
             // is the reason the players' message can stay vague:
             // they are told the game stopped, and the detail
             // that lets somebody fix it lives here instead.
-            log.warn(
+            log.warnCoded(
+                "FAILED_RUNTIME",
                 "match ${match.matchId}: FAILED_RUNTIME on turn ${outcome.turn} " +
                     "-- ${outcome.detail ?: "no detail from the worker"}",
+                match = match.matchId,
             )
         } else {
             log.info("match ${match.matchId}: ${outcome.kind} on turn ${outcome.turn}")
@@ -108,8 +111,14 @@ internal class MatchEndings(
         runCatching {
             val bySeat = live.numbers.rows().associateBy { it.seat }
             live.match.participants.mapNotNull { seat -> bySeat[seat.seatNumber]?.let { seat.userId to it } }
-        }.onFailure { log.warn("match ${live.match.matchId}: the game's numbers were not read", it) }
-            .getOrDefault(emptyList())
+        }.onFailure {
+            log.warnCoded(
+                "RECORD_NOT_WRITTEN",
+                "match ${live.match.matchId}: the game's numbers were not read",
+                it,
+                match = live.match.matchId,
+            )
+        }.getOrDefault(emptyList())
 
     /**
      * §6.17 (TERMINATED) — a match somebody ended on purpose.
@@ -152,12 +161,29 @@ internal class MatchEndings(
     fun serverStopped(match: Match) {
         val recorded =
             runCatching { records.recordServerStopped(match.matchId, clock()) }
-                .onFailure { log.warn("match ${match.matchId}: the stop was not recorded", it) }
-                .getOrDefault(false)
+                .onFailure {
+                    log.warnCoded(
+                        "RECORD_NOT_WRITTEN",
+                        "match ${match.matchId}: the stop was not recorded",
+                        it,
+                        match = match.matchId,
+                    )
+                }.getOrDefault(false)
         if (!recorded) return
-        log.warn("match ${match.matchId}: FAILED_RUNTIME SERVER_RESTARTED -- the server stopped under it")
+        log.warnCoded(
+            "SERVER_RESTARTED",
+            "match ${match.matchId}: FAILED_RUNTIME SERVER_RESTARTED -- the server stopped under it",
+            match = match.matchId,
+        )
         runCatching { giveTheRoomBack(match.copy(status = MatchStatus.FAILED_RUNTIME), SERVER_RESTARTED, null) }
-            .onFailure { log.warn("match ${match.matchId}: the room was not given back at the stop", it) }
+            .onFailure {
+                log.warnCoded(
+                    "ROOM_NOT_RETURNED",
+                    "match ${match.matchId}: the room was not given back at the stop",
+                    it,
+                    match = match.matchId,
+                )
+            }
     }
 
     /**
@@ -218,6 +244,6 @@ internal class MatchEndings(
         block: suspend () -> Unit,
     ) {
         runCatching { runBlocking { block() } }
-            .onFailure { log.warn("a $what message was not delivered", it) }
+            .onFailure { log.warnCoded("MESSAGE_NOT_DELIVERED", "a $what message was not delivered", it) }
     }
 }

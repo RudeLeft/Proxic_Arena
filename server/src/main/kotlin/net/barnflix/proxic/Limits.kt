@@ -11,7 +11,6 @@ import io.ktor.server.application.call
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.hooks.ReceiveRequestBytes
 import io.ktor.server.application.hooks.ResponseSent
-import io.ktor.server.plugins.callid.callId
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.response.ApplicationSendPipeline
@@ -171,13 +170,9 @@ internal fun ApplicationCall.bodyLimitPassed(): Boolean = attributes.contains(BO
 
 /** The one 413 answer, both for a declared length and for a counted body. */
 internal fun ApplicationCall.bodyTooLarge(): ErrorResponse =
-    ErrorResponse(
-        errorCode = "BODY_TOO_LARGE",
-        // Spec 0114 (W2-138): a player's words; the limit is
-        // in the log line, not the sentence.
-        detail = "That was too much to send at once.",
-        requestId = callId,
-    )
+    // Spec 0114 (W2-138): a player's words; the limit is
+    // in the log line, not the sentence.
+    errorReply("BODY_TOO_LARGE", ErrorWords.TOO_MUCH)
 
 /**
  * Bound every HTTP request body by its route's limit (`Limits.bodyLimitFor`).
@@ -211,7 +206,7 @@ val BodySizeLimit =
             val limit = Limits.bodyLimitFor(call.request.path())
             if (declared > limit) {
                 BODY_LOG.info("body of {} bytes refused at {}; the limit is {}", declared, call.request.path(), limit)
-                call.respond(HttpStatusCode.PayloadTooLarge, call.bodyTooLarge())
+                call.respondError(HttpStatusCode.PayloadTooLarge, "BODY_TOO_LARGE", ErrorWords.TOO_MUCH)
             }
         }
 

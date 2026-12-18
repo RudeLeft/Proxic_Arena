@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
@@ -44,7 +45,12 @@ object MatchTiming {
     /** Turn the marks on (the server's start-up, from ServerConfig.testTiming) or off (tests). */
     fun enable(enabled: Boolean) {
         on = enabled
-        if (enabled) log.warn("PROXIC_TEST_TIMING is on: match timing marks in the log. Never in production.")
+        if (enabled) {
+            log.warnCoded(
+                "TEST_SWITCH_ON",
+                "PROXIC_TEST_TIMING is on: match timing marks in the log. Never in production.",
+            )
+        }
     }
 
     /** Now, in microseconds since the epoch; 0 while off. */

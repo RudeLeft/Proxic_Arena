@@ -10,8 +10,9 @@ import io.ktor.server.routing.route
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.respondError
 
 // The page behind a password reset link — spec 0026. Mounted under
 // /api/auth beside the join page's routes, and guarded the same way: a
@@ -42,10 +43,9 @@ data class ResetRequest(
 )
 
 private val RESET_INVALID =
-    ErrorResponse(
+    Refusal(
         "RESET_INVALID",
         "This reset link no longer works. Ask the person who runs your Proxic Arena for a new one.",
-        null,
     )
 
 /** The throttle's key for the reset page: one per client, whatever the link. */
@@ -64,7 +64,7 @@ fun Route.resetRoutes(
             val email = desk.resets.peek(token)
             if (email == null) {
                 throttle.recordFailure(call.clientSource(), RESET_KEY)
-                return@post call.respond(HttpStatusCode.Gone, RESET_INVALID)
+                return@post call.respondError(HttpStatusCode.Gone, RESET_INVALID)
             }
             call.respond(ResetPeekResponse(email))
         }
@@ -73,18 +73,19 @@ fun Route.resetRoutes(
             if (!call.joinAllowed(config, throttle, RESET_KEY)) return@post
             val body =
                 runCatching { call.receive<ResetRequest>() }.getOrNull()
-                    ?: return@post call.respond(
+                    ?: return@post call.respondError(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected a new password.", null),
+                        "INVALID_REQUEST",
+                        "Enter a new password.",
                     )
             when (val result = desk.resets.redeem(body.token, body.password)) {
                 ResetResult.Invalid -> {
                     throttle.recordFailure(call.clientSource(), RESET_KEY)
-                    call.respond(HttpStatusCode.Gone, RESET_INVALID)
+                    call.respondError(HttpStatusCode.Gone, RESET_INVALID)
                 }
 
                 is ResetResult.Refused -> {
-                    call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(result.code, result.detail, null))
+                    call.respondError(HttpStatusCode.UnprocessableEntity, result.code, result.detail)
                 }
 
                 is ResetResult.Done -> {

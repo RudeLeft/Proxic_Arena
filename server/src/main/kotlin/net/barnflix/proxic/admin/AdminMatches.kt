@@ -9,9 +9,9 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.hall.HallGame
 import net.barnflix.proxic.match.GameRecords
+import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -122,10 +122,7 @@ class AdminMatches(
     ) {
         val file = records.fileFor(matchId)
         if (!file.isFile) {
-            call.respond(
-                HttpStatusCode.NotFound,
-                ErrorResponse("NO_RECORD", "No record is kept for that match.", null),
-            )
+            call.respondError(HttpStatusCode.NotFound, "NO_RECORD", "No record is kept for that match.")
             return
         }
         call.response.header(

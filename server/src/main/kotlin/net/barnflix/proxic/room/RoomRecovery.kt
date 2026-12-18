@@ -1,6 +1,7 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.deck.DeckAccessListener
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
 import javax.sql.DataSource
@@ -58,7 +59,7 @@ class RoomRecovery(
                 // are still there and the worst case is a lobby
                 // showing stale ticks, which is better than a
                 // server that refuses to come up.
-                log.warn("room recovery failed; continuing", e)
+                log.warnCoded("RECOVERY_FAILED", "room recovery failed; continuing", e)
             } finally {
                 connection.autoCommit = true
             }

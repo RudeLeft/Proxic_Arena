@@ -11,6 +11,7 @@ import net.barnflix.proxic.discord.GatewayPayloads.OP_HEARTBEAT
 import net.barnflix.proxic.discord.GatewayPayloads.OP_HELLO
 import net.barnflix.proxic.discord.GatewayPayloads.OP_INVALID_SESSION
 import net.barnflix.proxic.discord.GatewayPayloads.OP_RECONNECT
+import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.net.URI
 import java.net.http.HttpClient
@@ -144,7 +145,7 @@ class DiscordGateway(
         heartbeat?.cancel(false)
         val wasLive = live
         live = false
-        if (problem != why) log.warn("Discord live connection: {}", why)
+        if (problem != why) log.warnCoded("DISCORD_FAILED", "Discord live connection: {}", why)
         problem = why
         if (wasLive) changed()
         if (fatal || stopped) return
@@ -303,7 +304,7 @@ class DiscordGateway(
                     try {
                         handle(of, ws, resuming, message)
                     } catch (failure: RuntimeException) {
-                        log.warn("Discord live connection: a message could not be read", failure)
+                        log.warnCoded("DISCORD_FAILED", "Discord live connection: a message could not be read", failure)
                     }
                 }
             }
