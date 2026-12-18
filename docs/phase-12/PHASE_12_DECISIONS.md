@@ -1201,3 +1201,19 @@ no words); a flipped Tok-Tok shows only words.
   same.
 - **S1, open:** the owner asked whether one button look everywhere (A) would break anything on the other pages.
   Canvas 43 section 2 answers it, measured on the real pages.
+
+## Decision 102 — Canvas 43: digits in our own words; the game's button look everywhere
+
+**Owner, by prompt, 2026-12-17.** Canvas 43 (`local/notes/phase-12/canvases/canvas-43-digits-page-buttons/`); settles
+Decision 101's two open items (Canvas 42 S1 and S3b).
+
+- **Numbers, S1 A:** every number in our own words is a digit (windows, notes, the play log, pages, server messages):
+  "Draw 2 cards?", "Bob drew 7 cards", "2 more lands each turn". A card's own printed text stays as printed
+  ("Draw two cards"). "a"/"an" stays for one thing; "once" and "twice" stay, "3 times" from three; "first" to
+  "tenth" stay words, standings stay "1st", "2nd"; zero stays "no cards". The yes/no buttons (spec 0221) say
+  "Draw 2 cards". Replaces the words-one-to-ten rule in `PLAYER_WORDS.md`; a check catches slips.
+- **Buttons, S2 A (Canvas 42 S1 A):** the game's button look (its gold, 8 px corners, the white focus ring with its
+  dark halo, the outlined second button, its letter spacing) on every page and in the game chat, whose five old
+  slate buttons join the game's set. The pages keep their own two button sizes (40 px and 32 px). Measured on 22
+  page views and 142 buttons: nothing wraps, clips or overlaps, and all 78 page tests pass. Reaches past the
+  battlefield (Decision 2) by the owner's choice.
