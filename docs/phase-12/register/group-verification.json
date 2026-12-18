@@ -2,15 +2,15 @@
  "what": "Phase 12 Gate 9: each behaviour group's machine check and on-screen check (Decisions 8, 66, 67). Made by scripts/phase12/evidence.py from register/group-evidence/batch-N.json; do not edit by hand.",
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
-  "groups": 389,
-  "verified": 374,
-  "defect": 0,
+  "groups": 400,
+  "verified": 380,
+  "defect": 5,
   "dispositions": 15,
   "open": 0,
-  "machinePass": 374,
-  "machineFail": 1,
-  "seen": 374,
-  "seenLive": 356,
+  "machinePass": 380,
+  "machineFail": 6,
+  "seen": 385,
+  "seenLive": 367,
   "seenReplay": 18
  },
  "byBatch": {
@@ -24,9 +24,9 @@
     "KW"
    ],
    "stack": "B (8081)",
-   "groups": 76,
+   "groups": 77,
    "machinePass": 76,
-   "seen": 76,
+   "seen": 77,
    "verified": 76
   },
   "2": {
@@ -61,10 +61,10 @@
     "GRANT"
    ],
    "stack": "E (8084)",
-   "groups": 67,
-   "machinePass": 66,
-   "seen": 66,
-   "verified": 66
+   "groups": 74,
+   "machinePass": 71,
+   "seen": 73,
+   "verified": 71
   },
   "5": {
    "families": [
@@ -73,17 +73,17 @@
     "MECH"
    ],
    "stack": "B (8081), in turns with batch 1",
-   "groups": 110,
-   "machinePass": 97,
-   "seen": 97,
-   "verified": 97
+   "groups": 113,
+   "machinePass": 98,
+   "seen": 100,
+   "verified": 98
   }
  },
  "byFamily": {
   "ACT": {
-   "groups": 2,
+   "groups": 3,
    "machinePass": 2,
-   "seen": 2,
+   "seen": 3,
    "verified": 2
   },
   "BASE": {
@@ -141,10 +141,10 @@
    "verified": 28
   },
   "MECH": {
-   "groups": 36,
-   "machinePass": 29,
-   "seen": 29,
-   "verified": 29
+   "groups": 38,
+   "machinePass": 30,
+   "seen": 31,
+   "verified": 30
   },
   "RP": {
    "groups": 14,
@@ -153,10 +153,10 @@
    "verified": 14
   },
   "SA": {
-   "groups": 25,
-   "machinePass": 25,
-   "seen": 25,
-   "verified": 25
+   "groups": 32,
+   "machinePass": 30,
+   "seen": 32,
+   "verified": 30
   },
   "SPELL": {
    "groups": 1,
@@ -183,9 +183,9 @@
    "verified": 21
   },
   "ZM": {
-   "groups": 45,
+   "groups": 46,
    "machinePass": 41,
-   "seen": 41,
+   "seen": 42,
    "verified": 41
   },
   "ZMALL": {
@@ -197,13 +197,12 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "b445eaa080557e6bb34b93b75b65865ffdaa281e0dcb3857a495c94992f37a36",
-  "accounted": 33942,
-  "verified": 33935,
+  "evidenceDigest": "f389512ac5ac902d824a453a028f68253b1292a3bd3eb353f1245a417910fe12",
+  "accounted": 33966,
+  "verified": 33903,
   "byStatus": {
-   "accounted": 33942,
+   "accounted": 33966,
    "excluded": 406,
-   "unknown": 24,
    "unsupported": 93
   }
  },
@@ -7209,6 +7208,204 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "state": "verified"
+  },
+  {
+   "code": "SA-VOTE-OPTIONAL",
+   "bg": "BG-390",
+   "name": "You may vote an additional time",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "PASS",
+   "lab": "groups-4",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 7,
+   "representative": "Ballot Broker",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "SA-VOTE-EXTRA",
+   "bg": "BG-391",
+   "name": "You get an additional vote (not a choice)",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "PASS",
+   "lab": "groups-4",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
+   "representative": "Brago's Representative",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "SA-VOTE-CONTROL",
+   "bg": "BG-392",
+   "name": "You choose how each player votes",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "PASS",
+   "lab": "groups-4",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
+   "representative": "Illusion of Choice",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "SA-VILLAIN-EXTRA",
+   "bg": "BG-393",
+   "name": "An opponent faces each villainous choice an additional time",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "PASS",
+   "lab": "groups-4",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
+   "representative": "The Valeyard",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "SA-IGNORE-COST",
+   "bg": "BG-394",
+   "name": "Pay a cost to ignore a permanent's effect until end of turn",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "FAIL",
+   "lab": "worked-cards",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 5,
+   "representative": "Damping Engine",
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "state": "defect"
+  },
+  {
+   "code": "SA-SEARCH-CONTROL",
+   "bg": "BG-395",
+   "name": "You control opponents while they search their libraries",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "FAIL",
+   "lab": "worked-cards",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 6,
+   "representative": "Opposition Agent",
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "state": "defect"
+  },
+  {
+   "code": "SA-LETHAL-POWER",
+   "bg": "BG-396",
+   "name": "Lethal damage to your creatures is read from their power",
+   "batch": 4,
+   "family": "SA",
+   "noChoice": false,
+   "machine": "PASS",
+   "lab": "groups-4",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 6,
+   "representative": "Zilortha, Strength Incarnate",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "ZM-OUTSIDE-REVEAL",
+   "bg": "BG-397",
+   "name": "Reveal exactly so many different cards from outside the game; an opponent chooses which you keep",
+   "batch": 5,
+   "family": "ZM",
+   "noChoice": false,
+   "machine": "FAIL",
+   "lab": "worked-cards",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 8,
+   "representative": "Extrapolate the Impossible",
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "state": "defect"
+  },
+  {
+   "code": "MECH-COOLNESS",
+   "bg": "BG-398",
+   "name": "Coolness: a score only this card reads, gained by attacking and reset by its ability",
+   "batch": 5,
+   "family": "MECH",
+   "noChoice": true,
+   "machine": "FAIL",
+   "lab": "worked-cards",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
+   "representative": "Rainbow Dash",
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "state": "defect"
+  },
+  {
+   "code": "MECH-PLANAR-IDLE",
+   "bg": "BG-399",
+   "name": "A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a)",
+   "batch": 5,
+   "family": "MECH",
+   "noChoice": true,
+   "machine": "PASS",
+   "lab": "groups-5",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 8,
+   "representative": "Path of the Animist",
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
+  },
+  {
+   "code": "ACT-OTHER-PLAYER",
+   "bg": "BG-400",
+   "name": "An ability or action a player other than its controller may use (any player, only an opponent, its owner)",
+   "batch": 1,
+   "family": "ACT",
+   "noChoice": false,
+   "machine": "FAIL",
+   "lab": "worked-cards",
+   "e2e": null,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
+   "representative": "Oona's Prowler",
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "state": "defect"
   }
  ]
 }

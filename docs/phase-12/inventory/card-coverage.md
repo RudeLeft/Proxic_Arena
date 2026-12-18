@@ -28,7 +28,7 @@ Rerun: `python -I -X utf8 scripts/phase12/population.py <forge-src> <out-dir> do
 | Excluded (not reachable in Open Format, two players) | 406 | 406 | 0 |
 | **Total** | **34,465** | **35,454** | **864** |
 
-Every script appears exactly once: 34,465 card scripts + 864 token scripts = 35,329, the same totals as the population. Behaviour lines mapped: 109,195. Groups: **399**, 398 with at least one script (BG-311, the planar die, has none since its one card moved to BG-399). Checked by machine and seen on screen: `group-verification.md` (this register makes no claim about either).
+Every script appears exactly once: 34,465 card scripts + 864 token scripts = 35,329, the same totals as the population. Behaviour lines mapped: 109,195. Groups: **400**, 399 with at least one script (BG-311, the planar die, has none since its one card moved to BG-399). Checked by machine and seen on screen: `group-verification.md` (this register makes no claim about either).
 
 The population's own numbers changed a little with the fixed reader: effect kinds 195, trigger kinds 141, static kinds 91 single kinds (97 with the combined lines such as "can't attack, can't block"), replacement kinds 38, keyword lines 255. Face kinds: 401 transforming two-faced (2 of them tokens), 151 adventure, 128 split, 101 modal two-faced, 71 prepare, 20 flip, 19 specialize, 16 omen, 14 meld, 1 vengeance. 25 faces are written as "copy this face from another card" and are filled in from that card.
 
@@ -48,13 +48,13 @@ The population's own numbers changed a little with the fixed reader: effect kind
 
 **Unsupported: 93 card scripts**: 48 sticker sheets and 45 cards that use stickers. Arena refuses them today (spec 0129); they are in Phase 12 by Decision 2. The full list is in `register/coverage-summary.json`.
 
-**Unknown: none (since 2026-12-18).** The first build left 24 cards unknown: 13 continuous statics the mapper had no group for, 10 deck cards with a Planechase part, and two that search outside the game with no destination written. Each was played by hand in the Mechanics Lab (`scripts/check-worked-cards.py`, which names all 24: 46 games) and then placed: 10 new groups, BG-390 to BG-399, numbered after the rest so no older number moved; Divine Purge fits groups that were already there. Placed is not the same as working: four of the new groups are recorded as defects in `register/group-evidence/`, so their cards are accounted for and not verified.
+**Unknown: none (since 2026-12-18).** The first build left 24 cards unknown: 13 continuous statics the mapper had no group for, 10 deck cards with a Planechase part, and two that search outside the game with no destination written. Each was played by hand in the Mechanics Lab (`scripts/check-worked-cards.py`, which names all 24) and then placed: 10 new groups, BG-390 to BG-399, numbered after the rest so no older number moved; Divine Purge fits groups that were already there. Their games found that an opponent's permanent never offers what its controller's opponent may do with it, so the mapper now reads who may activate an ability (`Activator$`): BG-400, 52 cards. Placed is not the same as working: five of the 11 new groups are recorded as defects in `register/group-evidence/`, so their cards are accounted for and not verified.
 
 **A flag, not a status:** 19 accounted scripts have no printing in any of Forge's edition files, so Forge may not load them (THINK; not checked against a running Forge): Blinding Radiance, Goblin Bruiser, Ogre Painbringer, A-Alrund's Epiphany, A-Baba Lysaga, Night Witch, A-Divide by Zero, A-Esika's Chariot, A-Faceless Haven, A-Fires of Invention, A-Goldspan Dragon, A-Hullbreaker Horror, A-Kumano Faces Kakkazan, A-Luminarch Aspirant, A-Monster Manual, A-Omnath, Locus of Creation, A-The Meathook Massacre, A-Unholy Heat, Titanic Pelagosaur, Treetop Recluse.
 
 ## The behaviour groups
 
-399 groups. The full detail for each (screen pieces, counts by status, five example cards, and a note on the 15 biggest and 15 smallest) is in `register/behaviour-groups.json`. Counts are card scripts; a card is in every group it touches, so the counts do not add up to the total.
+400 groups. The full detail for each (screen pieces, counts by status, five example cards, and a note on the 15 biggest and 15 smallest) is in `register/behaviour-groups.json`. Counts are card scripts; a card is in every group it touches, so the counts do not add up to the total.
 
 | Family | Groups |
 |---|---|
@@ -62,7 +62,7 @@ The population's own numbers changed a little with the fixed reader: effect kind
 | Faces | 11 |
 | Targets | 10 |
 | Choices | 28 |
-| Costs | 19 |
+| Costs | 20 |
 | Effects | 76 |
 | Counter kinds | 8 |
 | Statuses | 13 |
@@ -187,6 +187,7 @@ About a fifth of the groups (75) are "cards moving from zone A to zone B" pairs,
 | BG-084 | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 216 |
 | BG-085 | Ability used from a zone other than the board (hand, graveyard, exile, command) | 374 |
 | BG-086 | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 945 |
+| BG-400 | An ability or action a player other than its controller may use (any player, only an opponent, its owner) | 52 |
 
 ### Effects
 

@@ -3429,6 +3429,49 @@
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
+  },
+  "ACT-OTHER-PLAYER": {
+   "bg": "BG-400",
+   "name": "An ability or action a player other than its controller may use (any player, only an opponent, its owner)",
+   "representative": "Oona's Prowler",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [
+    "Leonin Arbiter",
+    "Lightning Storm",
+    "Damping Engine"
+   ],
+   "machine": {
+    "status": "FAIL",
+    "source": "lab-recipe",
+    "lab": "worked-cards",
+    "recipe": "oonas-prowler",
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--engine-clicked--seat1.png",
+      "sha256": "b12d56fe4fad0dd36b398233ae36849eefcc765581021638ccb2be396798f8f1",
+      "seat": 1,
+      "line": "The opponent's Damping Engine clicked: nothing is offered."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-VOLRATH--curse-clicked--seat1.png",
+      "sha256": "fa218486d4b30f1a6523f61bbf794bca8f0bda03cef26eb5897d601a1e606e9c",
+      "seat": 1,
+      "line": "The opponent's Volrath's Curse: nothing to pay."
+     }
+    ]
+   },
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": "P12-G9-IGNORE",
+   "notes": "DEFECT P12-G9-IGNORE, 52 cards (48 with an Activator$ other than 'You', 4 with IgnoreEffectCost$): a player other than the controller is never offered the use. Strict games: oonas-prowler, leonin-arbiter, damping-engine, volraths-curse, lost-in-thought. In a probe of 46 of the cards, 38 were offered to the controller and none to the other player; Lightning Storm the same on the stack; Detention Vortex, Soul Ransom and Merseine read, not played. The shots are of two of the group's cards; no activated ability (Oona's Prowler) has a shot."
   }
  }
 }

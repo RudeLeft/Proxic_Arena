@@ -44,8 +44,8 @@
  },
  "reconciles": true,
  "behaviourLines": 109195,
- "groups": 399,
- "groupsWithCards": 398,
+ "groups": 400,
+ "groupsWithCards": 399,
  "unknownPatterns": {
   "unclassified line": 6,
   "zone pair PlanarDeck>PlanarDeck": 3
@@ -571,7 +571,7 @@
    "PhaseCount": 31,
    "ThisDoor": 29,
    "ValidResult": 28,
-   "Activator": 28
+   "ValidCause": 26
   },
   "ability": {
    "SpellDescription": 23994,
@@ -668,7 +668,6 @@
    "ValidAttacker": 650,
    "IsPresent": 546,
    "Condition": 396,
-   "Activator": 373,
    "CheckSVar": 352,
    "ValidSA": 347,
    "ValidBlocker": 286,
@@ -697,17 +696,18 @@
    "Trigger": 23,
    "ManaConversion": 20,
    "RaiseCost": 20,
-   "MayPlayPlayer": 19
+   "MayPlayPlayer": 19,
+   "Color": 19
   },
   "unclassified": {
    "Chance": 3,
    "MinTurn": 2
   },
   "distinct": {
-   "trigger": 158,
-   "ability": 830,
+   "trigger": 157,
+   "ability": 829,
    "replacement": 69,
-   "static": 110,
+   "static": 109,
    "unclassified": 2
   }
  },

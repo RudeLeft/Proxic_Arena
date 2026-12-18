@@ -1,8 +1,8 @@
 {
  "what": "Behaviour groups for the Phase 12 coverage register: groups by what the game screen has to do. Made by scripts/phase12/groups.py; do not edit by hand.",
  "labels": "Card-to-group mapping: RUN (program over every script). Screen pieces: SOURCE where they name a worker question or snapshot field, THINK as to whether that piece is what a player needs; nothing here was seen on screen.",
- "groupCount": 399,
- "groupsWithCards": 398,
+ "groupCount": 400,
+ "groupsWithCards": 399,
  "emptyGroups": [
   "BG-311 Named mechanic: Roll the planar die (Planechase)"
  ],
@@ -9321,6 +9321,29 @@
     "Path of the Ghosthunter",
     "Path of the Schemer",
     "Susan Foreman"
+   ]
+  },
+  {
+   "id": "BG-400",
+   "code": "ACT-OTHER-PLAYER",
+   "name": "An ability or action a player other than its controller may use (any player, only an opponent, its owner)",
+   "screen": {
+    "questionOrWindow": "chooseSpellAbilityToPlay (the opponent's permanent or spell clicked), its cost",
+    "marksOrState": "playable",
+    "report": "",
+    "arrow": ""
+   },
+   "cardScripts": 52,
+   "tokenScripts": 0,
+   "byStatus": {
+    "accounted": 52
+   },
+   "examples": [
+    "Aether Storm",
+    "Fan Favorite",
+    "Land's Edge",
+    "Oona's Prowler",
+    "Squallmonger"
    ]
   }
  ]

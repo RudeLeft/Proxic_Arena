@@ -3108,6 +3108,442 @@
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
+  },
+  "SA-VOTE-OPTIONAL": {
+   "bg": "BG-390",
+   "name": "You may vote an additional time",
+   "representative": "Ballot Broker",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [
+    "The Valeyard",
+    "Tivit, Seller of Secrets"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-VOTE-OPTIONAL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumber",
+     "card": "Plea for Power"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--how-many--seat1.png",
+      "sha256": "ded0c88ff94017219d4e40f41b715ec3001f2a5307a29be29b4d71c9addba50c",
+      "seat": 1,
+      "line": "Ballot Broker in play, Plea for Power resolving: 'Choose a number', 0 to 1, with 'Choose 1'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--second-vote--seat1.png",
+      "sha256": "7ff2daadb45b80b97372270f8fb1b287ee88ca5c47a555976b8dcbbc9e8a23fb",
+      "seat": 1,
+      "line": "The second vote window, after the first vote was cast."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--their-vote--seat2.png",
+      "sha256": "218fa18d44cd640cb9950632d41cd5f9028c4a19477ef54dfc7a0097c29ceb1c",
+      "seat": 2,
+      "line": "Pat's one vote window."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--result--seat1.png",
+      "sha256": "16304872efbb69f6e7fe5386f8bb50893078d4de9b9a7908a4dc9276072c5157",
+      "seat": 1,
+      "line": "The tally: 'Time, 2 (RudeLeft and RudeLeft); Knowledge, one (Pat)'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--result--seat2.png",
+      "sha256": "e213bcf9c8894c7f02f500f7fefad6bab71df8707ea35acc15c736ea0729b6bc",
+      "seat": 2,
+      "line": "Pat's page after the same vote."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL-TIVIT--how-many--seat1.png",
+      "sha256": "606365acb099ba17df903d2f4d8cbf67f8d368b229ba7c580a1d804e36268eae",
+      "seat": 1,
+      "line": "Tivit's council's dilemma asks the same number."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL-TIVIT--result--seat1.png",
+      "sha256": "856d879cf52e4501967af3da42734ec2d61d345e4c4c60b4a725286a3292497e",
+      "seat": 1,
+      "line": "Evidence 2, Bribery one: the Clue and Treasure tokens on the board."
+     }
+    ]
+   },
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): ballot-broker, ballot-broker-no, tivit, valeyard-*. The extra vote decides the result and can be declined (CR 701.38d). The question says only 'Choose a number', not that it is votes."
+  },
+  "SA-VOTE-EXTRA": {
+   "bg": "BG-391",
+   "name": "You get an additional vote (not a choice)",
+   "representative": "Brago's Representative",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-VOTE-EXTRA",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "Plea for Power"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--first-vote--seat1.png",
+      "sha256": "48b617ee4c66cd704ccbaf4c91315dd640ddf1976fd75d884825266e087e3367",
+      "seat": 1,
+      "line": "The first vote window, no number asked before it."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--second-vote--seat1.png",
+      "sha256": "ec0351fae23c070b69f8e24acd9a1f007dee43703704a5321be175c550833757",
+      "seat": 1,
+      "line": "The second vote window."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--result--seat1.png",
+      "sha256": "9ac50da389ea621cd54d3fec466ce4f1a5904b24dccce82e8f2862350cb4ab87",
+      "seat": 1,
+      "line": "The tally: Time 2 (both RudeLeft), Knowledge one (Pat)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--result--seat2.png",
+      "sha256": "5626a2d99bab5ed822617a880b76841ddf0d5666c3453816829e72c10cd6f7fb",
+      "seat": 2,
+      "line": "Pat's page after the same vote."
+     }
+    ]
+   },
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): bragos-representative. The only card of the group."
+  },
+  "SA-VOTE-CONTROL": {
+   "bg": "BG-392",
+   "name": "You choose how each player votes",
+   "representative": "Illusion of Choice",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-VOTE-CONTROL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "Plea for Power"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--own-vote--seat1.png",
+      "sha256": "2f35b7562f949b02c5d4854ed144e3b9d4e81dbfd466695c34502bf3d98e67b4",
+      "seat": 1,
+      "line": "RudeLeft's first vote window."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--their-vote--seat1.png",
+      "sha256": "889d81b95b0bd55436c1ce7918810f5ca465b78926de991b09ad306441f26a1c",
+      "seat": 1,
+      "line": "RudeLeft's second window, Pat's vote: it looks the same as the first."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--result--seat1.png",
+      "sha256": "e1d654277381221f608e8446088756702648ff3ca3db888060bbe1eedb7ef894",
+      "seat": 1,
+      "line": "'Pat voted for Time. Votes so far: Time, 2 (RudeLeft and Pat)'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--result--seat2.png",
+      "sha256": "f260ba565449b3463997d232c05517e8fbf271816d04e69d1656e3a267e39480",
+      "seat": 2,
+      "line": "Pat's page: never asked, told how the vote went."
+     }
+    ]
+   },
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Illusion of Choice games. The two windows do not say whose vote each is (an owner question, not recorded as a defect). The only card of the group."
+  },
+  "SA-VILLAIN-EXTRA": {
+   "bg": "BG-393",
+   "name": "An opponent faces each villainous choice an additional time",
+   "representative": "The Valeyard",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-VILLAIN-EXTRA",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "Missy"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VILLAIN-EXTRA--first-choice--seat2.png",
+      "sha256": "f247a94addb9c471ddd9d70d130871bf3f1f3ecdff08fa140856b35acb14c0be",
+      "seat": 2,
+      "line": "Pat's first villainous choice (Missy, with The Valeyard in play)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VILLAIN-EXTRA--second-choice--seat2.png",
+      "sha256": "dc385bf1f1b96a39833ccde84bb95e90e37a39d043ba3a4dca20a91d67891442",
+      "seat": 2,
+      "line": "Pat's second, for the same trigger."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VILLAIN-EXTRA--result--seat1.png",
+      "sha256": "947da1abe96a73adf55a4431dccbaf0e257eb7b4aa776df8847dd4dcec01d5fe",
+      "seat": 1,
+      "line": "Both happened: Pat at 19, RudeLeft drew a card."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-VILLAIN-EXTRA--result--seat2.png",
+      "sha256": "4c26fc87464a46904a4af6493ed39f1c0dbe9d5b55109e2195bbddcf52543c02",
+      "seat": 2,
+      "line": "The same on Pat's page."
+     }
+    ]
+   },
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Valeyard games (CR 701.55c). The only card of the group."
+  },
+  "SA-LETHAL-POWER": {
+   "bg": "BG-396",
+   "name": "Lethal damage to your creatures is read from their power",
+   "representative": "Zilortha, Strength Incarnate",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-LETHAL-POWER",
+    "witness": {
+     "type": "F",
+     "key": "blocking",
+     "card": "Zilortha, Strength Incarnate",
+     "seats": [
+      1,
+      2
+     ]
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--survives--seat1.png",
+      "sha256": "07fbc277fbe72f2d63e2433c46f37ee847f29677ec40249fb07cf9bda4847132",
+      "seat": 1,
+      "line": "Zilortha (7/3) stands after Lightning Bolt's 3 damage, shown as 7/0."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--survives--seat2.png",
+      "sha256": "8dc7eae2748dc4c497c9fa7e4278281b5b43e934380d5115b744e1d48fcb55e0",
+      "seat": 2,
+      "line": "The same on Pat's page."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--split--seat2.png",
+      "sha256": "d70bcfb075a251b6bde7c3cd481b6fb3bec2d101bf7a077a191edbec067b8f3d",
+      "seat": 2,
+      "line": "The attacker's split window: 'Assign 15 damage'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--four-given--seat2.png",
+      "sha256": "7bb85e9c052934e85637406e2e37b9705404d16c620632d94a77b686f972c8b2",
+      "seat": 2,
+      "line": "4 of 15 given to Zilortha (power 7, 3 already marked), 11 left."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--result--seat1.png",
+      "sha256": "4d88e342a2599cfcdb3da764f47fc678a1499515285ee8a33be1a0be2a5328aa",
+      "seat": 1,
+      "line": "Zilortha in the graveyard, RudeLeft at 9 (11 trampled over)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--result--seat2.png",
+      "sha256": "223ae219f74dd342f78ce9218adb7d92244ae5c6b4bddd9e2aed2031fa9ebb49",
+      "seat": 2,
+      "line": "The same on Pat's page."
+     }
+    ]
+   },
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Zilortha games (CR 120.6, 702.19b, 704.5g). The recipe's own witness proves the block only; the lethal amount is proved by those games and the shots. Nothing on screen says lethal damage is read from power. The only card of the group."
+  },
+  "SA-IGNORE-COST": {
+   "bg": "BG-394",
+   "name": "Pay a cost to ignore a permanent's effect until end of turn",
+   "representative": "Damping Engine",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [
+    "Volrath's Curse",
+    "Lost in Thought",
+    "Leonin Arbiter"
+   ],
+   "machine": {
+    "status": "FAIL",
+    "source": "lab-recipe",
+    "lab": "worked-cards",
+    "recipe": "damping-engine",
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--held--seat1.png",
+      "sha256": "5d146d91fff31ae8942da5227d3e6a3673aeb77e7f01d14798f5d30a8f84579b",
+      "seat": 1,
+      "line": "Pat's Damping Engine holds RudeLeft, who has more permanents."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--engine-clicked--seat1.png",
+      "sha256": "b12d56fe4fad0dd36b398233ae36849eefcc765581021638ccb2be396798f8f1",
+      "seat": 1,
+      "line": "The Engine clicked: no way to sacrifice a permanent is offered."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--bears-clicked--seat1.png",
+      "sha256": "ad7e1614cae13c5286b330080b43ae1f3f476fb56a0ee6316183cd10de055089",
+      "seat": 1,
+      "line": "The Bears in hand clicked: they can't be cast."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-OWN--pays--seat1.png",
+      "sha256": "5df904f78043eb99e1219388c7ad17c4ae8b81ba95cff8e9e66e16a68929bbe5",
+      "seat": 1,
+      "line": "The same card under your own control: 'Choose what to sacrifice'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-VOLRATH--curse-clicked--seat1.png",
+      "sha256": "fa218486d4b30f1a6523f61bbf794bca8f0bda03cef26eb5897d601a1e606e9c",
+      "seat": 1,
+      "line": "Pat's Volrath's Curse on RudeLeft's Prodigal Sorcerer: 'It can't be used right now', nothing to pay."
+     }
+    ]
+   },
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": "P12-G9-IGNORE",
+   "notes": "DEFECT P12-G9-IGNORE: the player the effect binds is never offered the cost when an opponent controls the permanent (CR 116.2d). MatchController.chooseSpellAbilityToPlay gathers the player's own cards and the opponents' piles, never their battlefield. Games damping-engine, volraths-curse, lost-in-thought, leonin-arbiter (--defects); the *-own games pass."
+  },
+  "SA-SEARCH-CONTROL": {
+   "bg": "BG-395",
+   "name": "You control opponents while they search their libraries",
+   "representative": "Opposition Agent",
+   "reason": "worked through by hand (Decision 8)",
+   "spotChecks": [],
+   "machine": {
+    "status": "FAIL",
+    "source": "lab-recipe",
+    "lab": "worked-cards",
+    "recipe": "opposition-agent-sideboard",
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--search--seat1.png",
+      "sha256": "4a233ad89fffeeae32791c77bd0fb09fe13c9a37c7502899806e56e73b7ebbe4",
+      "seat": 1,
+      "line": "Pat's Demonic Tutor: RudeLeft makes the search, 'Playing for Pat'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--search--seat2.png",
+      "sha256": "0aae4b672fdc51f7b34c9a87ff8241c1154ff1829de28e7218af274a25f6cd5b",
+      "seat": 2,
+      "line": "DEFECT: Pat is told 'RudeLeft is playing your turn.'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--result--seat1.png",
+      "sha256": "a63ab2eae866ffaec63fdeb83f68d2affc0eba59cb588fa5ec276f33d926c102",
+      "seat": 1,
+      "line": "The Grizzly Bears found are exiled, shown beside Opposition Agent."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--result--seat2.png",
+      "sha256": "9d394006e95339bb17f5e279ef8369785df449ae873178de6f148d87aa6b73c9",
+      "seat": 2,
+      "line": "The same on Pat's page."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL-SIDEBOARD--search--seat1.png",
+      "sha256": "237341d5e6c3897ad8510e1c143c5eca8eb5e8938990e715844c6b2f6929e579",
+      "seat": 1,
+      "line": "DEFECT: Pat's Turtles Forever offers RudeLeft Isamaru and Kiki-Jiki out of Pat's sideboard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL-SIDEBOARD--search--seat2.png",
+      "sha256": "2de9943c7c105255d79dc9ed59b20d649ad6dc0153706419bc85324ec558b7cb",
+      "seat": 2,
+      "line": "Pat's page meanwhile."
+     }
+    ]
+   },
+   "disposition": "defect",
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": "P12-G9-AGENT-SIDEBOARD, P12-G9-AGENT-WORDS",
+   "notes": "DEFECTS: P12-G9-AGENT-SIDEBOARD (an opponent's cards outside the game are shown, CR 724.4; ChangeZoneEffect drops them only for a player controlled before the search) and P12-G9-AGENT-WORDS (CR 724.2). The same leak under Mindslaver with Wizened Arbiter: mindslaver-arbiter. The search itself is right (the Opposition Agent games that pass). The only card of the group."
   }
  }
 }

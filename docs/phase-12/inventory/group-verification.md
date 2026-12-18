@@ -2,21 +2,21 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 374 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 374 (FAIL 1); seen on screen 374 (356 live, 18 replay).
+**400 groups:** 380 verified, 5 defects, 15 with an owner's disposition, 0 open. Machine PASS 380 (FAIL 6); seen on screen 385 (367 live, 18 replay).
 
-**Cards** (accounted, from the card-to-group register): 33935 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 33903 of 33966 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 76 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 77 | 76 | 77 | 76 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 59 | 59 |
 | 3 | EF | D (8083) | 76 | 76 | 76 | 76 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 66 | 66 | 66 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 97 | 97 | 97 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 74 | 71 | 73 | 71 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 113 | 98 | 100 | 98 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
-| ACT | 2 | 2 | 2 | 2 |
+| ACT | 3 | 2 | 3 | 2 |
 | BASE | 18 | 18 | 18 | 18 |
 | CH | 28 | 28 | 28 | 28 |
 | CNT | 8 | 8 | 8 | 8 |
@@ -26,14 +26,14 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 11 | 11 | 11 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 28 |
-| MECH | 36 | 29 | 29 | 29 |
+| MECH | 38 | 30 | 31 | 30 |
 | RP | 14 | 14 | 14 | 14 |
-| SA | 25 | 25 | 25 | 25 |
+| SA | 32 | 30 | 32 | 30 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 12 | 12 |
 | TGT | 10 | 10 | 10 | 10 |
 | TR | 22 | 21 | 21 | 21 |
-| ZM | 45 | 41 | 41 | 41 |
+| ZM | 46 | 41 | 42 | 41 |
 | ZMALL | 29 | 27 | 27 | 27 |
 
 ## Every group
@@ -429,3 +429,14 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-387 | ZMALL:Several>Hand | Move every card of a kind: several zones to hand | 5 | PASS | groups-5 | SEEN (live) | Cantankerous Keepers | verified |  |
 | BG-388 | ZMALL:Several>Library | Move every card of a kind: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Day's Undoing | verified |  |
 | BG-389 | ZMALL:Stack>Exile | Move every card of a kind: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Summary Dismissal | verified |  |
+| BG-390 | SA-VOTE-OPTIONAL | You may vote an additional time | 4 | PASS | groups-4 | SEEN (live) | Ballot Broker | verified |  |
+| BG-391 | SA-VOTE-EXTRA | You get an additional vote (not a choice) | 4 | PASS | groups-4 | SEEN (live) | Brago's Representative | verified |  |
+| BG-392 | SA-VOTE-CONTROL | You choose how each player votes | 4 | PASS | groups-4 | SEEN (live) | Illusion of Choice | verified |  |
+| BG-393 | SA-VILLAIN-EXTRA | An opponent faces each villainous choice an additional time | 4 | PASS | groups-4 | SEEN (live) | The Valeyard | verified |  |
+| BG-394 | SA-IGNORE-COST | Pay a cost to ignore a permanent's effect until end of turn | 4 | FAIL | worked-cards | SEEN (live) | Damping Engine | defect |  |
+| BG-395 | SA-SEARCH-CONTROL | You control opponents while they search their libraries | 4 | FAIL | worked-cards | SEEN (live) | Opposition Agent | defect |  |
+| BG-396 | SA-LETHAL-POWER | Lethal damage to your creatures is read from their power | 4 | PASS | groups-4 | SEEN (live) | Zilortha, Strength Incarnate | verified |  |
+| BG-397 | ZM-OUTSIDE-REVEAL | Reveal exactly so many different cards from outside the game; an opponent chooses which you keep | 5 | FAIL | worked-cards | SEEN (live) | Extrapolate the Impossible | defect |  |
+| BG-398 | MECH-COOLNESS | Coolness: a score only this card reads, gained by attacking and reset by its ability | 5 | FAIL | worked-cards | SEEN (live) | Rainbow Dash | defect |  |
+| BG-399 | MECH-PLANAR-IDLE | A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a) | 5 | PASS | groups-5 | SEEN (live) | Path of the Animist | verified |  |
+| BG-400 | ACT-OTHER-PLAYER | An ability or action a player other than its controller may use (any player, only an opponent, its owner) | 1 | FAIL | worked-cards | SEEN (live) | Oona's Prowler | defect |  |
