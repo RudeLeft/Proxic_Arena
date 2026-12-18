@@ -11,7 +11,6 @@ import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.application.log
 import io.ktor.server.request.httpMethod
-import io.ktor.server.request.path
 import io.ktor.server.response.ApplicationSendPipeline
 import io.ktor.server.response.respond
 import io.ktor.util.AttributeKey
@@ -22,6 +21,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.respondError
+import net.barnflix.proxic.routedPath
 import net.barnflix.proxic.warnCoded
 import java.io.File
 
@@ -156,8 +156,15 @@ fun Application.installSignedInGate(
     }
 
     intercept(ApplicationCallPipeline.Plugins) {
-        val path = call.request.path()
+        // Spec 0241: as the routes read it, never as it was sent.
+        val path = call.routedPath()
         when {
+            // Codes nobody can read: an address of nothing.
+            path == null -> {
+                call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
+                finish()
+            }
+
             // The build's manifest and anything else hidden: never served.
             path.split('/').any { it.startsWith(".") && it.length > 1 } -> {
                 call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
@@ -227,7 +234,7 @@ fun Application.installSignedInGate(
  */
 private fun Application.keepOnlySuccesses() {
     sendPipeline.intercept(ApplicationSendPipeline.After) { subject ->
-        if (!call.request.path().startsWith("/assets/")) return@intercept
+        if (call.routedPath()?.startsWith("/assets/") != true) return@intercept
         if (call.response.headers.contains(HttpHeaders.CacheControl)) return@intercept
         val status = (subject as? OutgoingContent)?.status ?: call.response.status() ?: HttpStatusCode.OK
         when {

@@ -16,7 +16,6 @@ import io.ktor.server.plugins.compression.gzip
 import io.ktor.server.plugins.compression.matchContentType
 import io.ktor.server.plugins.compression.minimumSize
 import io.ktor.server.request.httpMethod
-import io.ktor.server.request.path
 import io.ktor.server.response.ApplicationSendPipeline
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
@@ -73,7 +72,7 @@ fun Application.installHttpEfficiency() {
                 ContentType.Application.Json,
                 ContentType.Image.SVG,
             )
-            condition { compressible(request.httpMethod, request.path()) }
+            condition { compressible(request.httpMethod, routedPath().orEmpty()) }
         }
     }
     keepNoApiAnswer()
@@ -81,7 +80,7 @@ fun Application.installHttpEfficiency() {
     // (Cloudflare) could hand a gzipped sign-in file to a browser that
     // didn't ask for gzip.
     sendPipeline.intercept(ApplicationSendPipeline.After) {
-        if (!compressible(call.request.httpMethod, call.request.path())) return@intercept
+        if (!compressible(call.request.httpMethod, call.routedPath().orEmpty())) return@intercept
         val vary = call.response.headers.values(HttpHeaders.Vary)
         if (vary.none { it.contains(HttpHeaders.AcceptEncoding, ignoreCase = true) }) {
             call.response.headers.append(HttpHeaders.Vary, HttpHeaders.AcceptEncoding)
@@ -98,7 +97,7 @@ fun Application.installHttpEfficiency() {
  */
 private fun Application.keepNoApiAnswer() {
     sendPipeline.intercept(ApplicationSendPipeline.After) {
-        val path = call.request.path()
+        val path = call.routedPath().orEmpty()
         if (path != "/api" && !path.startsWith("/api/")) return@intercept
         if (call.response.headers.contains(HttpHeaders.CacheControl)) return@intercept
         call.response.headers.append(HttpHeaders.CacheControl, "private, no-store")

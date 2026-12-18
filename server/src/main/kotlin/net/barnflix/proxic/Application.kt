@@ -443,7 +443,9 @@ private fun Application.installRoutes(
         // index.html would hand a client HTML where it expected JSON
         // and turn a typo'd endpoint into a silent, confusing success.
         get("{...}") {
-            val path = call.request.path()
+            // Spec 0241: as the gates read it (routing has already refused
+            // an address whose codes cannot be read).
+            val path = call.routedPath().orEmpty()
             if (path.startsWith("/api") || path.startsWith("/ws")) {
                 call.respondError(HttpStatusCode.NotFound, "NOT_FOUND", ErrorWords.NO_PAGE)
                 return@get
@@ -650,7 +652,7 @@ private fun Route.databaseRoutes(
         // authentication gates is one gate and one future
         // oversight.
         intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
-            val path = call.request.path()
+            val path = call.routedPath().orEmpty()
             // §5.31, §5.32 — /api/match-presets is in here too, and was
             // not at first. It answered 200 to anybody, which was
             // caught by probing the DEPLOYED server rather than by
