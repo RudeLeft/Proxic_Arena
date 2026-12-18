@@ -10,7 +10,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
 
 /** Kept while motion is off, each with its reason. Never grows without one. */
-const KEPT: readonly (readonly [RegExp, string])[] = [];
+const KEPT: readonly (readonly [RegExp, string])[] = [
+  [/^gs-coin-drain \.gs-coin-ring /, "a clock: the seconds left on the button"],
+];
 
 /** Every animation and transition that really changes a place, size or turn. */
 const recorder = () => {
