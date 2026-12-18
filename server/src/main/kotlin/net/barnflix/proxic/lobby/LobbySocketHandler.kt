@@ -363,73 +363,70 @@ class LobbyService(
         connectionId: String,
         user: User,
         outgoing: SendChannel<Frame>,
-    ): LobbySession = slowWork { opened(LobbyConnection(connectionId, user, outgoing)) }
+    ): LobbySession =
+        // Spec 0241 -- off the request threads: it reads the rooms, the accounts, the Hall and the chat.
+        slowWork {
+            val connection = LobbyConnection(connectionId, user, outgoing)
+            live[connectionId] = connection
+            presenceOf.take(user.userId) {
+                val wasAway = hub.entryFor(user.userId)?.awaySince
+                val firstConnection = hub.register(connection)
+                // Spec 0009 — a new tab is someone at the keyboard.
+                if (wasAway != null) hub.broadcast(awayMessage(user.userId, null))
 
-    /** Spec 0241 -- off the request threads ([open]): it reads the rooms, the accounts, the Hall and the chat. */
-    private suspend fun opened(connection: LobbyConnection): LobbySession {
-        val connectionId = connection.connectionId
-        val user = connection.user
-        val outgoing = connection.outgoing
-        live[connectionId] = connection
-        presenceOf.take(user.userId) {
-            val wasAway = hub.entryFor(user.userId)?.awaySince
-            val firstConnection = hub.register(connection)
-            // Spec 0009 — a new tab is someone at the keyboard.
-            if (wasAway != null) hub.broadcast(awayMessage(user.userId, null))
+                // Back inside the grace period: nothing of theirs ends.
+                goneSince.remove(user.userId)?.cancel()
 
-            // Back inside the grace period: nothing of theirs ends.
-            goneSince.remove(user.userId)?.cancel()
+                // This connection learns who is here, who could be, and which
+                // rooms are open (Amendment 11, §7.64)...
+                hub.sendTo(user.userId, presenceMessage(hub.online()))
+                hub.sendTo(user.userId, playersMessage(accounts()))
+                hub.sendTo(user.userId, listed())
+                // Spec 0056 — whether an update waits, on or off: a page that
+                // reconnects after the update hears it is over.
+                updateWaiting?.let { hub.sendTo(user.userId, updateWaitingMessage(it.on)) }
+                // Spec 0155 — the voice box and buttons, when Discord is set up.
+                voice()?.let { hub.sendTo(user.userId, voiceMessage(it)) }
+                // Spec 0156 — and, to them alone, where they are in voice (when linked).
+                voiceYou(user.userId)?.let { hub.sendTo(user.userId, voiceYouMessage(it)) }
+                standings()?.let { hub.sendTo(user.userId, standingsMessage(it)) }
+                // Spec 0041 Amendment 3 — renamed while away: told now, once.
+                renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }
+                // Spec 0128 — a game ended while their page was closed: told now, once.
+                untold.remove(user.userId)?.let { hub.sendTo(user.userId, it) }
+                // Spec 0158 — the kept chat, to this page alone (another tab of theirs
+                // has it already, with what it has seen). A failure costs the history,
+                // never the connection.
+                runCatching { chatDesk.history(user) }
+                    .onFailure {
+                        LoggerFactory
+                            .getLogger(
+                                LobbyService::class.java,
+                            ).warnCoded("CHAT_FAILED", "chat history not sent: {}", it.toString())
+                    }.getOrNull()
+                    ?.forEach { history -> runCatching { outgoing.send(Frame.Text(history.toString())) } }
 
-            // This connection learns who is here, who could be, and which
-            // rooms are open (Amendment 11, §7.64)...
-            hub.sendTo(user.userId, presenceMessage(hub.online()))
-            hub.sendTo(user.userId, playersMessage(accounts()))
-            hub.sendTo(user.userId, listed())
-            // Spec 0056 — whether an update waits, on or off: a page that
-            // reconnects after the update hears it is over.
-            updateWaiting?.let { hub.sendTo(user.userId, updateWaitingMessage(it.on)) }
-            // Spec 0155 — the voice box and buttons, when Discord is set up.
-            voice()?.let { hub.sendTo(user.userId, voiceMessage(it)) }
-            // Spec 0156 — and, to them alone, where they are in voice (when linked).
-            voiceYou(user.userId)?.let { hub.sendTo(user.userId, voiceYouMessage(it)) }
-            standings()?.let { hub.sendTo(user.userId, standingsMessage(it)) }
-            // Spec 0041 Amendment 3 — renamed while away: told now, once.
-            renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }
-            // Spec 0128 — a game ended while their page was closed: told now, once.
-            untold.remove(user.userId)?.let { hub.sendTo(user.userId, it) }
-            // Spec 0158 — the kept chat, to this page alone (another tab of theirs
-            // has it already, with what it has seen). A failure costs the history,
-            // never the connection.
-            runCatching { chatDesk.history(user) }
-                .onFailure {
-                    LoggerFactory
-                        .getLogger(
-                            LobbyService::class.java,
-                        ).warnCoded("CHAT_FAILED", "chat history not sent: {}", it.toString())
-                }.getOrNull()
-                ?.forEach { history -> runCatching { outgoing.send(Frame.Text(history.toString())) } }
-
-            // ...and everybody learns about it, but only if the user was
-            // not already here in another tab (§5.6).
-            if (firstConnection) {
-                hub.broadcastExcept(
-                    user.userId,
-                    presenceChange(
-                        PresenceEntry(user.userId, user.displayName),
-                        online = true,
-                    ),
-                )
+                // ...and everybody learns about it, but only if the user was
+                // not already here in another tab (§5.6).
+                if (firstConnection) {
+                    hub.broadcastExcept(
+                        user.userId,
+                        presenceChange(
+                            PresenceEntry(user.userId, user.displayName),
+                            online = true,
+                        ),
+                    )
+                }
             }
+
+            // A refresh should land you back where you were, not outside
+            // it (§5.119): the room survived, so send it.
+            rooms.roomOf(user.userId)?.let { hub.sendTo(user.userId, roomMessage(rooms.views.of(it, user.userId))) }
+            // ...and so should an invitation, either way round.
+            desk.resend(user.userId)
+
+            Session(connection)
         }
-
-        // A refresh should land you back where you were, not outside
-        // it (§5.119): the room survived, so send it.
-        rooms.roomOf(user.userId)?.let { hub.sendTo(user.userId, roomMessage(rooms.views.of(it, user.userId))) }
-        // ...and so should an invitation, either way round.
-        desk.resend(user.userId)
-
-        return Session(connection)
-    }
 
     override suspend fun close(
         connectionId: String,

@@ -92,7 +92,8 @@ class DecodedPathTest {
     @Test
     fun `a stranger is refused at every spelling of a signed-in address`() {
         val signedInOnly =
-            listOf("/api/version", "/api/system/status", "/api/match-presets", "/api/hall", "/api/decks", "/api/rooms") +
+            listOf("/api/version", "/api/system/status", "/api/match-presets") +
+                listOf("/api/hall", "/api/decks", "/api/rooms") +
                 listOf("/api/admin/overview", "/api/matches/current", "/api/auth/devices", "/ws/system")
         for (path in signedInOnly) {
             for (written in listOf(path) + spellings(path)) {

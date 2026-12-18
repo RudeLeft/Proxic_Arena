@@ -124,3 +124,16 @@ Run on the unfixed server first (a96ac92a) and then on this one.
 
 | ID | Test | On the unfixed server |
 |---|---|---|
+| F-0241-A (C26) | `DecodedPathTest`: a real server, the address as sent; every signed-in address coded whole, in part, in capitals, doubled, with dot parts and end slashes; every ordinary one still works. `RoutedPathTest`: no other code reads the raw address | a stranger got `/api/version` and a signed-in-only file; a POST route was reached with no form token; `/%zz/version` was a 500 |
+| F-0241-B (C4, C28) | `OneJobTest` (6 jobs whose last save fails), `TransactionsTest`, `AdminPurgeTest` "a fresh start that fails part way leaves everything" | all 7 jobs kept a half: the new password with the old sessions still signed in, a spent link, a half-deleted server |
+| F-0241-D (C29) | `RoomMaintenanceTest` "a room whose look fails ...", `SeatLinksTest` "a game whose look fails ..." | the error ended the sweep and the look |
+| F-0241-E (C31) | `DeckDepotPhase7ApiTest` "an icon request that cannot be read ..." | 200, and the icon gone |
+| F-0241-F (C30) | `AdminOverviewTest` "a busy day is counted whole ..." | 50 games for 60 |
+| F-0241-F (C5, C32) | `ForgeWorkerTest` "a probe that fails says why in the log", `CardCheckerSilenceTest` (2), `LoggedReasonsTest` (3) | nothing in the log |
+| F-0241-G (C33) | `MatchSetupServiceTest` (3), `ArtStoreTest` "the same picture sent many times at once ...", `AdminPurgeTest` "a game that starts while a fresh start is counting ..." | "checking" never ended; the room stayed prepared; "could not move picture"; the new game deleted |
+| F-0241-H (C27) | `SlowWorkTest`: a real server with one thread of each kind, a sign-in waiting on a held table, another request answered meanwhile | the other request timed out |
+| C6 | `check-doc-refs.py` and its self-test | named both stale numbers |
+
+Not made to fail first, being plain from the code: the log lines of `MatchPreflight`, `ReleaseCheck` and
+`LobbyService.sweep` (each dropped an exception), C23's sentence, and the sockets' `slowWork` (only that
+they call it is checked).

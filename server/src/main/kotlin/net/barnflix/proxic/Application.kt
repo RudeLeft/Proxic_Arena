@@ -427,6 +427,9 @@ private fun Application.installRoutes(
         // Its own function because detekt was right that
         // installRoutes had grown past readable -- for the third
         // time, which is the point at which the seam is real.
+        // Spec 0241 -- every route under /api, whoever adds it: no database
+        // query, password or deck check holds a request thread.
+        route("/api") { onSlowThreads() }
         dependencies.database?.let { databaseRoutes(config, it, health) }
 
         // §1.27 — production static serving. In development Vite
@@ -572,12 +575,7 @@ private fun Route.databaseRoutes(
     val accountChanges = AccountChanges() // spec 0006
 
     val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
-    route("/api") {
-        // Spec 0241 -- every route under /api, here and below: no database
-        // query, password or deck check holds a request thread.
-        onSlowThreads()
-        authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links)
-    }
+    route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links) }
 
     // §3.77-§3.82 — the authenticated WebSocket. Outside
     // /api, beside /ws/system, the infrastructure socket (§3.83),

@@ -70,7 +70,7 @@ class Invites(
     internal val dataSource: DataSource,
     private val accounts: Accounts,
     private val sessions: Sessions,
-    private val clock: () -> Instant = Instant::now,
+    internal val clock: () -> Instant = Instant::now,
 ) {
     /** A new invitation for [email], or null when the address is not one. */
     fun create(
@@ -79,52 +79,11 @@ class Invites(
         invitedBy: UUID,
     ): NewInvite? {
         val address = Emails.normalize(email) ?: return null
-        return dataSource.connection.use { connection -> insert(connection, address, role, invitedBy) }
-    }
-
-    private fun insert(
-        connection: Connection,
-        address: String,
-        role: Role,
-        invitedBy: UUID,
-    ): NewInvite {
-        val token = SessionTokens.generate()
-        val inviteId = UUID.randomUUID()
-        val expiresAt = clock().plus(LIFETIME)
-        connection
-            .prepareStatement(
-                "INSERT INTO account_invite " +
-                    "(invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, inviteId)
-                it.setString(2, SessionTokens.hash(token))
-                it.setString(3, address)
-                it.setString(4, role.name)
-                it.setObject(5, invitedBy)
-                it.setTimestamp(6, Timestamp.from(clock()))
-                it.setTimestamp(7, Timestamp.from(expiresAt))
-                it.executeUpdate()
-            }
-        return NewInvite(inviteId, address, token, expiresAt)
+        return dataSource.connection.use { connection -> insert(connection, address, role, invitedBy, clock()) }
     }
 
     /** Ends a waiting invitation. False when it had already ended. */
-    fun cancel(inviteId: UUID): Boolean = dataSource.connection.use { cancel(it, inviteId) }
-
-    private fun cancel(
-        connection: Connection,
-        inviteId: UUID,
-    ): Boolean =
-        connection
-            .prepareStatement(
-                "UPDATE account_invite SET cancelled_at = ? " +
-                    "WHERE invite_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-            ).use {
-                it.setTimestamp(1, Timestamp.from(clock()))
-                it.setObject(2, inviteId)
-                it.executeUpdate() == 1
-            }
+    fun cancel(inviteId: UUID): Boolean = dataSource.connection.use { cancel(it, inviteId, clock()) }
 
     /** A fresh link for the same address and role; the old one dies. Null when there is none to resend. */
     fun resend(
@@ -136,29 +95,13 @@ class Invites(
         val address = Emails.normalize(old.email) ?: return null
         // Spec 0241: the old link dies and the new one lives together, or neither.
         return dataSource.inTransaction { connection ->
-            cancel(connection, inviteId)
-            insert(connection, address, Role.valueOf(old.role), by)
+            cancel(connection, inviteId, clock())
+            insert(connection, address, Role.valueOf(old.role), by, clock())
         }
     }
 
     /** The latest invitations, newest first (the Admin page). */
     fun recent(): List<InviteView> = views("ORDER BY i.created_at DESC LIMIT $RECENT") {}
-
-    /** Spec 0241 -- every invitation still waiting, as [InviteView.state] has it; [recent] stops at [RECENT]. */
-    fun waiting(): Int =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "SELECT count(*) FROM account_invite " +
-                        "WHERE used_at IS NULL AND cancelled_at IS NULL AND expires_at > ?",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(clock()))
-                    it.executeQuery().use { rows ->
-                        rows.next()
-                        rows.getInt(1)
-                    }
-                }
-        }
 
     private fun find(inviteId: UUID): InviteView? {
         val found = views("WHERE i.invite_id = ?") { it.setObject(1, inviteId) }
@@ -335,3 +278,64 @@ object Emails {
         return trimmed.takeIf { it.length <= MAX && SHAPE.matches(it) }
     }
 }
+
+// Outside [Invites] because detekt counts its functions; each runs on a connection the caller holds.
+
+private fun insert(
+    connection: Connection,
+    address: String,
+    role: Role,
+    invitedBy: UUID,
+    now: Instant,
+): NewInvite {
+    val token = SessionTokens.generate()
+    val inviteId = UUID.randomUUID()
+    val expiresAt = now.plus(Invites.LIFETIME)
+    connection
+        .prepareStatement(
+            "INSERT INTO account_invite " +
+                "(invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ).use {
+            it.setObject(1, inviteId)
+            it.setString(2, SessionTokens.hash(token))
+            it.setString(3, address)
+            it.setString(4, role.name)
+            it.setObject(5, invitedBy)
+            it.setTimestamp(6, Timestamp.from(now))
+            it.setTimestamp(7, Timestamp.from(expiresAt))
+            it.executeUpdate()
+        }
+    return NewInvite(inviteId, address, token, expiresAt)
+}
+
+private fun cancel(
+    connection: Connection,
+    inviteId: UUID,
+    now: Instant,
+): Boolean =
+    connection
+        .prepareStatement(
+            "UPDATE account_invite SET cancelled_at = ? " +
+                "WHERE invite_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setTimestamp(1, Timestamp.from(now))
+            it.setObject(2, inviteId)
+            it.executeUpdate() == 1
+        }
+
+/** Spec 0241 -- every invitation still waiting, as [InviteView.state] has it; [Invites.recent] stops at 50. */
+fun Invites.waiting(): Int =
+    dataSource.connection.use { connection ->
+        connection
+            .prepareStatement(
+                "SELECT count(*) FROM account_invite " +
+                    "WHERE used_at IS NULL AND cancelled_at IS NULL AND expires_at > ?",
+            ).use {
+                it.setTimestamp(1, Timestamp.from(clock()))
+                it.executeQuery().use { rows ->
+                    rows.next()
+                    rows.getInt(1)
+                }
+            }
+    }

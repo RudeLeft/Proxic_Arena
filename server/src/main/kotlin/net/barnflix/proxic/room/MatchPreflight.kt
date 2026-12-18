@@ -150,8 +150,9 @@ class MatchPreflight(
         // Spec 0241 -- what it threw was dropped here, so the lines below said "no answer" with no reason.
         val ask = {
             runCatching { resolver.buildDeck(entries) }
-                .onFailure { log.warnCoded("DECK_CHECK_FAILED", "deck check failed: deck={} {}", deckId, it.toString()) }
-                .getOrNull()
+                .onFailure {
+                    log.warnCoded("DECK_CHECK_FAILED", "deck check failed: deck={} {}", deckId, it.toString())
+                }.getOrNull()
         }
         val first = ask()
         if (first != null && first.checked) return first

@@ -124,9 +124,10 @@ class SlowWorkTest {
     fun `every api route is mounted under the switch, and the sockets hand theirs over`() {
         val main = File("src/main/kotlin/net/barnflix/proxic")
         val application = File(main, "Application.kt").readText()
-        assertEquals(1, Regex("""onSlowThreads\(\)""").findAll(application).count())
+        assertTrue("""route("/api") { onSlowThreads() }""" in application)
         val lobby = File(main, "lobby/LobbySocketHandler.kt").readText()
-        assertTrue("LobbySession = slowWork {" in lobby && "= slowWork { act(type, message) }" in lobby)
+        assertTrue("        slowWork {\n            val connection = LobbyConnection(" in lobby)
+        assertTrue("= slowWork { act(type, message) }" in lobby)
         assertTrue("slowWork { matches.find(id) }" in File(main, "match/MatchSocket.kt").readText())
     }
 }

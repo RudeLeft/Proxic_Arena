@@ -162,7 +162,7 @@ class Accounts(
     // whatever Phase 6 adds), and an event attached to callers is
     // an event some caller forgets. Seven defects this phase were
     // that exact shape.
-    private val log: org.slf4j.Logger = org.slf4j.LoggerFactory.getLogger(Accounts::class.java)
+    internal val log: org.slf4j.Logger = org.slf4j.LoggerFactory.getLogger(Accounts::class.java)
 
     /**
      * A hash to verify against when no account has the email.
@@ -304,23 +304,6 @@ class Accounts(
         passwordChanged(userId, email, revoked)
     }
 
-    /**
-     * The one PASSWORD_CHANGED for every path (the Account page, a reset
-     * link, arena-admin), once it is saved; the Account page logged a
-     * second until 2026-11-04.
-     */
-    internal fun passwordChanged(
-        userId: UUID,
-        email: String?,
-        sessionsRevoked: Int,
-    ) = log.authEvent(
-        AuthEvent.PASSWORD_CHANGED,
-        AuthResult.SUCCESS,
-        account = email,
-        userId = userId,
-        detail = "sessionsRevoked=$sessionsRevoked",
-    )
-
     fun setStatus(
         userId: UUID,
         status: AccountStatus,
@@ -439,6 +422,23 @@ fun Accounts.passwordMatches(
     if (PasswordHasher.needsRehash(storedHash)) rehash(userId, storedHash, password)
     return true
 }
+
+/**
+ * The one PASSWORD_CHANGED for every path (the Account page, a reset link,
+ * arena-admin), once it is saved; the Account page logged a second until
+ * 2026-11-04.
+ */
+internal fun Accounts.passwordChanged(
+    userId: UUID,
+    email: String?,
+    sessionsRevoked: Int,
+) = log.authEvent(
+    AuthEvent.PASSWORD_CHANGED,
+    AuthResult.SUCCESS,
+    account = email,
+    userId = userId,
+    detail = "sessionsRevoked=$sessionsRevoked",
+)
 
 /**
  * §3.105 -- the same password stored again at today's cost, only while

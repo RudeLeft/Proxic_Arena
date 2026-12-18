@@ -231,13 +231,13 @@ class AdminOverviewTest {
                     )
                     statement.executeUpdate(
                         "INSERT INTO sign_in_event (kind, username) " +
-                            "SELECT CASE WHEN i % 2 = 0 THEN 'SIGNED_IN' ELSE 'FAILED' END, 'name' || i || '@example.test' " +
-                            "FROM generate_series(1, 240) i",
+                            "SELECT CASE WHEN i % 2 = 0 THEN 'SIGNED_IN' ELSE 'FAILED' END, " +
+                            "'name' || i || '@example.test' FROM generate_series(1, 240) i",
                     )
                     statement.executeUpdate(
                         "INSERT INTO account_invite (invite_id, token_hash, email, role, invited_by, expires_at) " +
-                            "SELECT gen_random_uuid(), 'hash' || i, 'guest' || i || '@example.test', 'PLAYER', $host, " +
-                            "now() + interval '1 day' FROM generate_series(1, 55) i",
+                            "SELECT gen_random_uuid(), 'hash' || i, 'guest' || i || '@example.test', 'PLAYER', " +
+                            "$host, now() + interval '1 day' FROM generate_series(1, 55) i",
                     )
                 }
             }

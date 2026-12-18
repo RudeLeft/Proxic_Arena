@@ -46,7 +46,10 @@ class LoggedReasonsTest {
         appender.list.filter { it.mdcPropertyMap[LogContext.ERROR_CODE] == code }.map { it.formattedMessage }
 
     private val who =
-        Principal(User(UUID.randomUUID(), "pat@example.test", "Pat", Role.PLAYER, AccountStatus.ACTIVE), UUID.randomUUID())
+        Principal(
+            User(UUID.randomUUID(), "pat@example.test", "Pat", Role.PLAYER, AccountStatus.ACTIVE),
+            UUID.randomUUID(),
+        )
 
     private fun linking() = DiscordLinking(DiscordLinks(PGSimpleDataSource()), "http://127.0.0.1/back")
 

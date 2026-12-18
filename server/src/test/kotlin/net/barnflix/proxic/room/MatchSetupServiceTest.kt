@@ -11,10 +11,10 @@ import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
-import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.createUser
@@ -492,7 +492,12 @@ class MatchSetupServiceTest {
     fun `deleting a deck in a prepared room opens the room again and the delete works`() {
         val room = readyRoom()
         assertIs<PrepareResult.Prepared>(setups().prepare(room.roomId, room.hostUserId))
-        val deckId = rooms().find(room.roomId)!!.members.first { it.isHost }.selectedDeckId!!
+        val deckId =
+            rooms()
+                .find(room.roomId)!!
+                .members
+                .first { it.isHost }
+                .selectedDeckId!!
         val before = rooms().find(room.roomId)!!.revision
 
         val watch = RoomDeckWatch(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
