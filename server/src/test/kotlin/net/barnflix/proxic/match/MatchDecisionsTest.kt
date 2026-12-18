@@ -249,7 +249,8 @@ class MatchDecisionsTest {
 
         decisions.handle(live, WorkerEvent.Refused(1, DecisionRefusal.STALE_STATE))
 
-        assertEquals(listOf("bob/REFUSED:STALE_STATE"), told)
+        // Spec 0239 (G1) -- asked again first: his page took the question away when it was accepted.
+        assertEquals(listOf("bob/ASK:1", "bob/REFUSED:STALE_STATE"), told)
     }
 
     /** §6.103 — an accepted answer closes the question. */

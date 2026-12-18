@@ -11,6 +11,7 @@
 // with this game's lines, as before. Spectators have no game chat; spec
 // 0067 gives them the public play log alone, read-only (`logOnly`).
 
+import { tabKeys } from "./tabKeys";
 import {
   Fragment,
   useCallback,
@@ -129,7 +130,7 @@ function openPopOut(name: string): { win: Window; root: HTMLElement } | null {
     copy.setAttribute("data-proxic-style", "");
     doc.head.appendChild(copy);
   }
-  doc.body.className = "gs-popout";
+  doc.body.className = "gs-chat-own";
   const root = doc.createElement("div");
   root.className = "gs-popout-root";
   doc.body.appendChild(root);
@@ -634,7 +635,13 @@ function ChatWindow({
           {POPUP_BLOCKED}
         </p>
       )}
-      <div className="gs-cw-tabs" role="tablist" aria-label="Game chat" hidden={logOnly}>
+      <div
+        className="gs-cw-tabs"
+        role="tablist"
+        aria-label="Game chat"
+        hidden={logOnly}
+        onKeyDown={tabKeys}
+      >
         <button
           type="button"
           role="tab"
@@ -666,11 +673,11 @@ function ChatWindow({
       </div>
       {/* Both stay mounted: a half-typed message survives a look at the log. */}
       {!logOnly && (
-        <div className="gs-cw-body" role="tabpanel" hidden={tab !== "chat"}>
+        <div className="gs-cw-body" role="tabpanel" aria-label="Chat" hidden={tab !== "chat"}>
           {chat}
         </div>
       )}
-      <div className="gs-cw-body" role="tabpanel" hidden={tab !== "log"}>
+      <div className="gs-cw-body" role="tabpanel" aria-label="Play log" hidden={tab !== "log"}>
         {log}
       </div>
       {mode === "floating" && (

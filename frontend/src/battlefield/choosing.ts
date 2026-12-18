@@ -259,13 +259,16 @@ export const WRONG_NOTE_MS = T[3600]; // not paced: a wait (spec 0106)
  * Decision 41 -- the window button a key presses: Enter the gold (main)
  * button when lit, Esc the decline or Start over (marked `data-key="esc"`).
  * Only in a window (`.gs-win`), never one being peeked through, and only
- * when exactly one is there (two would be a guess).
+ * when exactly one is there (two would be a guess). Spec 0239 (G4): only the
+ * question's own window: never the away or pause window (`.gs-away-win`),
+ * whose gold button is "End the game. You win."
  */
 export function keyButton(root: ParentNode, key: "Enter" | "Escape"): HTMLButtonElement | null {
+  const own = ".gs-win:not(.gs-win-peek):not(.gs-away-win)";
   const sel =
     key === "Enter"
-      ? ".gs-win:not(.gs-win-peek) .gs-win-btn-main:not(:disabled)"
-      : '.gs-win:not(.gs-win-peek) button[data-key="esc"]:not(:disabled)';
+      ? `${own} .gs-win-btn-main:not(:disabled)`
+      : `${own} button[data-key="esc"]:not(:disabled)`;
   const found = [...root.querySelectorAll<HTMLButtonElement>(sel)];
   return found.length === 1 ? found[0]! : null;
 }

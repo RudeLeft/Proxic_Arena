@@ -247,6 +247,14 @@ export interface DamageFight {
 
 /** Phase 9 W-07..W-10 — how a tray question is laid out (see Decision.arrange). */
 export interface DecisionArrange {
+  /**
+   * Spec 0239 (G3) -- an attack: what the creatures still offered can attack
+   * ("player:2", "card:9": players, planeswalkers and battles), the game's
+   * own answer. Null on any other question.
+   */
+  attack?: string[] | null;
+  /** Spec 0239 (G12) -- two piles: the card's own words for what happens to them. */
+  says?: string | null;
   /** Where the cards go: "top", "bottom" (of the library), "graveyard", … */
   to: string | null;
   /** Which end the FIRST pick lands at: "top", "bottom", or "first" in. */
@@ -1532,6 +1540,17 @@ export interface MatchState {
    * show an empty game if the gate refused.
    */
   awaiting: number | null;
+  /**
+   * Spec 0239 (G1) -- the question whose answer was on its way when the
+   * connection went: asked again by the same id, the answer never got there.
+   */
+  lostAnswer?: number | null;
+  /**
+   * Spec 0239 (G1) -- answers that did not take (refused, or lost with the
+   * connection), counted: the question on screen is the player's to answer
+   * again, and whatever the page still meant to answer after it is dropped.
+   */
+  untaken?: number;
   notice: string | null;
   /** The board, or null before the first snapshot arrives. */
   board: Snapshot | null;
@@ -1876,9 +1895,26 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
     case "DECISION_REQUEST": {
       const decision = asDecision(message);
       if (!decision) return state;
+      const { decisionId } = decision;
+      // Spec 0239 (G8) -- the same question again on the same connection
+      // (a full board asked for): its answer is still on its way, and the
+      // server replies to it.
+      if (state.awaiting === decisionId) return { ...state, decision };
       // A new question clears any answer still in flight: the
       // server only asks once the previous one was taken.
-      return { ...state, decision, awaiting: null, notice: null };
+      return {
+        ...state,
+        decision,
+        awaiting: null,
+        notice: null,
+        ...(state.lostAnswer == null
+          ? {}
+          : {
+              lostAnswer: null,
+              // Spec 0239 (G1) -- asked again: the answer never got there.
+              untaken: (state.untaken ?? 0) + (state.lostAnswer === decisionId ? 1 : 0),
+            }),
+      };
     }
 
     case "DECISION_ACCEPTED": {
@@ -1984,16 +2020,20 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
 
     case "DECISION_REFUSED": {
       const decisionId = asNumber(message["decisionId"]);
-      if (decisionId === null) return state;
+      // Spec 0239 (G8) -- about a question no longer on screen: it says
+      // nothing on the next one, and leaves that one's answer on its way.
+      if (decisionId === null || state.decision?.decisionId !== decisionId) return state;
+      const untaken = (state.untaken ?? 0) + 1;
       // Spec 0120 -- refused because the game is paused: quietly (the pause's
       // own look is the answer), and the question stays for when it goes on.
-      if (message["reason"] === "PAUSED") return { ...state, awaiting: null };
+      if (message["reason"] === "PAUSED") return { ...state, awaiting: null, untaken };
       // The question STAYS. A refusal means the answer did not
       // take, not that the game moved on — and if it did move on,
       // the next DECISION_REQUEST is what says so.
       return {
         ...state,
         awaiting: null,
+        untaken,
         notice: refusalText(asString(message["reason"])),
       };
     }
@@ -2048,22 +2088,27 @@ export function arrive(
     // Live again: a jump's tail is over.
     if (!active && !how.late && !how.jump) return queued?.tail ? { ...next, catchUp: null } : next;
     const now = active ? queued : (tail ?? beginCatchUp(state));
+    // Spec 0239 (G9) -- an update did not fit, and this is the whole board
+    // asked for instead: the missed ones before it never come (straight to now).
+    const whole = active && state.resync === true && type === "MATCH_SNAPSHOT";
     return {
       ...next,
       catchUp: {
         ...now,
         boards: [...now.boards, next.board],
-        missed: Math.max(0, now.missed - 1),
+        missed: whole ? 0 : Math.max(0, now.missed - 1),
         updates: now.updates + 1,
-        ...(how.jump || tail ? { jump: true } : {}),
+        ...(how.jump || tail || whole ? { jump: true } : {}),
       },
     };
   }
-  if (type === "MATCH_STEP" && queued && queued.missed > 0)
-    return {
-      ...next,
-      catchUp: { ...queued, missed: queued.missed - 1, updates: queued.updates + 1 },
-    };
+  if (type === "MATCH_STEP" && queued && queued.missed > 0) {
+    const missed = queued.missed - 1;
+    // Spec 0239 (G9) -- only steps were missed: nothing to draw, so it is
+    // over here (left open, the next one would start from this old board).
+    if (missed === 0 && queued.boards.length === 0) return { ...next, catchUp: null };
+    return { ...next, catchUp: { ...queued, missed, updates: queued.updates + 1 } };
+  }
   return next;
 }
 
@@ -3296,6 +3341,10 @@ function asArrange(value: unknown): DecisionArrange | null {
       })
     : null;
   return {
+    attack: Array.isArray(v["attack"])
+      ? v["attack"].filter((id): id is string => typeof id === "string")
+      : null,
+    says: asString(v["says"]),
     to: asString(v["to"]),
     first: asString(v["first"]),
     shuffle: v["shuffle"] === true,
@@ -3763,9 +3812,13 @@ export interface MatchSocket {
   answer(decisionId: number, actionId: string | null): void;
   /** P6-AG — search a searchable question. Results arrive as DECISION_OPTIONS. */
   search(decisionId: number, query: string): void;
-  /** §7.55 — concede. Nothing else is sent: who concedes is the session's. */
+  /**
+   * §7.55 — concede. Nothing else is sent: who concedes is the session's.
+   * Spec 0239 (G10) -- sent on no connection, or on one that goes before the
+   * server has replied: the state says UNREACHABLE.
+   */
   concede(): void;
-  /** Spec 0054 — end the game because the other player is away; the server checks. */
+  /** Spec 0054 — end the game because the other player is away; the server checks. (G10: as above.) */
   endForAway(): void;
   /**
    * Spec 0088 (Q3 C) — the report window was closed, showing reports up to
@@ -3823,6 +3876,25 @@ export function connectMatch(
   // P11-D6 (spec 0119) -- the board this page holds (its delta base), for a resume.
   let held: Record<string, unknown> | null = null;
   let opened = 0;
+  // Spec 0239 (G10) -- Concede or End the game sent, and not yet replied to.
+  const unheard = new Set<"concession" | "awayEnd">();
+  const notSent = (what: "concession" | "awayEnd") => {
+    unheard.delete(what);
+    onState((previous) => ({ ...previous, [what]: "UNREACHABLE" }));
+  };
+  /** Set aside until the server asks again: nothing is answered on a connection that is gone. */
+  const gone = (previous: MatchState): MatchState => ({
+    ...previous,
+    connection: "reconnecting",
+    stalled: false,
+    decision: null,
+    // Spec 0239 (G1) -- an answer still on its way may never have got there:
+    // the same question asked again says so.
+    lostAnswer: previous.awaiting ?? previous.lostAnswer ?? null,
+    awaiting: null,
+    // Spec 0002 — told again on reconnect; stale meanwhile.
+    asking: null,
+  });
 
   const open = () => {
     // P11-D6 -- a fresh page asks for nothing (a refresh starts fresh: owner
@@ -3838,6 +3910,7 @@ export function connectMatch(
     let skew: number | null = null;
     // P11-D6 -- the updates of a MATCH_CATCHUP still to come (their sentAt is old: not late).
     let catchingUp = 0;
+    let boardMissed = false;
     // P11-D6 -- a resumed connection that has not yet said what it needs.
     let unsure = resuming;
     let caughtUpSent = false;
@@ -3889,7 +3962,11 @@ export function connectMatch(
       current.send(JSON.stringify({ type: "MATCH_RESYNC", ...(have ? { have } : {}) }));
       resyncTimer = setTimeout(() => {
         resyncTimer = null;
-        if (resyncAsked && !closedByUs) current.close(4000, "no full board");
+        if (!resyncAsked || closedByUs) return;
+        current.close(4000, "no full board");
+        // Spec 0239 (G9) -- given up here, as a silent line is: the page's
+        // first connection may be the early one, which tells no close of its own.
+        lost(4000);
       }, MATCH_RESYNC_WAIT_MS);
     };
     current.onopen = () => {
@@ -3919,9 +3996,14 @@ export function connectMatch(
       if (type === "MATCH_CATCHUP") {
         unsure = false;
         catchingUp = Math.max(0, Number(parsed["count"]) || 0);
+        boardMissed = false;
       } else if (isBoard || type === "MATCH_STEP") {
-        if (catchingUp > 0) catchingUp -= 1;
-        else if (typeof parsed["sentAt"] === "number") {
+        if (catchingUp > 0) {
+          catchingUp -= 1;
+          if (isBoard) boardMissed = true;
+          // Spec 0239 (G9) -- only steps were missed: nothing to replay, live now.
+          if (catchingUp === 0 && !boardMissed) sayCaughtUp();
+        } else if (typeof parsed["sentAt"] === "number") {
           const gap = arrived - parsed["sentAt"];
           skew = skew === null ? gap : Math.min(skew, gap);
           if (isBoard && gap - skew > LATE_MS) how.late = true;
@@ -3941,7 +4023,10 @@ export function connectMatch(
         resyncAsked = false;
         if (resyncTimer !== null) clearTimeout(resyncTimer);
         resyncTimer = null;
+        catchingUp = 0; // Spec 0239 (G9): the missed updates before it never come.
       }
+      if (type === "CONCEDE_ACCEPTED" || type === "CONCEDE_REFUSED") unheard.delete("concession");
+      if (type === "AWAY_END_ACCEPTED" || type === "AWAY_END_REFUSED") unheard.delete("awayEnd");
       logLine("game", summarise("in", parsed)); // spec 0039
       onState((previous) => {
         const next = arrive(previous, parsed, how);
@@ -3963,7 +4048,8 @@ export function connectMatch(
       clearInterval(silence);
       if (resyncTimer !== null) clearTimeout(resyncTimer);
       resyncTimer = null;
-      if (dropped || closedByUs) return;
+      // Spec 0239 -- nor one another connection has already taken over from.
+      if (dropped || closedByUs || current !== socket) return;
       dropped = true;
       logLine("connection", `game connection closed (${code})`);
       // Spec 0067 -- closed after the game ended (a spectator's): no retry,
@@ -3975,21 +4061,14 @@ export function connectMatch(
       // A refresh closes it on the way out: not a lost connection, and
       // the game screen says nothing (owner 2026-10-24).
       if (pageIsLeaving()) return;
+      for (const what of [...unheard]) notSent(what);
       // 1008: not signed in, or not a player in this match. A retry
       // cannot fix either.
       if (code === 1008) {
         onState((previous) => ({ ...previous, connection: "closed" }));
         return;
       }
-      onState((previous) => ({
-        ...previous,
-        connection: "reconnecting",
-        stalled: false,
-        decision: null,
-        awaiting: null,
-        // Spec 0002 — told again on reconnect; stale meanwhile.
-        asking: null,
-      }));
+      onState(gone);
       const wait = delays[Math.min(attempt, delays.length - 1)] ?? 0;
       attempt += 1;
       timer = setTimeout(() => {
@@ -4002,7 +4081,12 @@ export function connectMatch(
   open();
   // Back from the browser's back/forward cache with the connection gone.
   const stopBack = onPageBack(() => {
-    if (!closedByUs && socket.readyState >= 2) open();
+    if (closedByUs || over || socket.readyState < 2) return;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    // Spec 0239 (G9) -- lost while it seemed to be leaving: nothing was said then.
+    onState(gone);
+    open();
   });
 
   return {
@@ -4020,11 +4104,13 @@ export function connectMatch(
       socket.send(JSON.stringify({ type: "DECISION_SEARCH", decisionId, query }));
     },
     concede() {
-      if (socket.readyState !== WebSocket.OPEN) return;
+      if (socket.readyState !== WebSocket.OPEN) return notSent("concession");
+      unheard.add("concession");
       socket.send(JSON.stringify({ type: "CONCEDE" }));
     },
     endForAway() {
-      if (socket.readyState !== WebSocket.OPEN) return;
+      if (socket.readyState !== WebSocket.OPEN) return notSent("awayEnd");
+      unheard.add("awayEnd");
       socket.send(JSON.stringify({ type: "END_FOR_AWAY" }));
     },
     reportsClosed(upTo) {

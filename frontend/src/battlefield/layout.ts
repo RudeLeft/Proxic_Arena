@@ -1831,14 +1831,23 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     return ta - tb || ia - ib;
   };
 
-  // Attachments ride with their host (§7.52a L7) when the host is here.
+  // Attachments ride with their host (§7.52a L7) when the host is here. Spec
+  // 0239 (G7) -- a chain (an Aura on an Equipment a creature wears) is all
+  // gathered onto the card at its foot: only that card has a place of its own.
+  const hostOf = (card: LayoutCard): LayoutCard | undefined =>
+    card.attachedTo !== null && card.attachedTo !== card.id ? byId.get(card.attachedTo) : undefined;
   const attachmentsOf = new Map<string, LayoutCard[]>();
   for (const card of input.battlefield) {
-    if (card.attachedTo !== null && byId.has(card.attachedTo) && card.attachedTo !== card.id) {
-      const list = attachmentsOf.get(card.attachedTo) ?? [];
-      list.push(card);
-      attachmentsOf.set(card.attachedTo, list);
+    let foot = hostOf(card);
+    // Two cards on each other can't be in a game; here they must not hang it.
+    for (let up = foot, n = 0; up && n < input.battlefield.length; n++) {
+      foot = up;
+      up = hostOf(up);
     }
+    if (!foot || foot === card) continue;
+    const list = attachmentsOf.get(foot.id) ?? [];
+    list.push(card);
+    attachmentsOf.set(foot.id, list);
   }
   for (const list of attachmentsOf.values()) list.sort(arrival);
   const hosts = new Set(attachmentsOf.keys());

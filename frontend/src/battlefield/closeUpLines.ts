@@ -18,7 +18,7 @@ import {
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
 import { stateCards } from "./stateCards";
-import { andList, capital, someWords } from "../words";
+import { andList, capital, someWords, withArticle } from "../words";
 
 /** One line of the "Power and toughness" table. */
 export interface PtRow {
@@ -146,7 +146,7 @@ export function givenAbilities(
     if (counter)
       return {
         words,
-        from: `from ${counter.count > 1 ? someWords(counter.count, `${title.toLowerCase().trim()} counter`) : `a ${title.toLowerCase().trim()} counter`}`,
+        from: `from ${counter.count > 1 ? someWords(counter.count, `${title.toLowerCase().trim()} counter`) : withArticle(`${title.toLowerCase().trim()} counter`)}`,
       };
     const sources: string[] = [];
     for (const g of card.givenBy ?? []) {

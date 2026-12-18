@@ -458,6 +458,12 @@ export function HiddenZoneTray(props: TrayProps) {
     zone === "hand" && decision.arrange?.owner != null
       ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
       : null;
+  const libraryOf =
+    zone === "library" &&
+    decision.arrange?.owner != null &&
+    decision.arrange.owner !== decision.actedForSeat
+      ? (board.players.find((p) => p.seat === decision.arrange?.owner)?.name ?? null)
+      : null;
   // Spec 0215 (Phase 12 Decision 90) -- the engine's companion question
   // before the opening hands (S2), and a wish reaching into your sideboard (S1 A).
   // Spec 0227 (Decision 98 S6 A): the companion title asks, from the card's name.
@@ -484,7 +490,10 @@ export function HiddenZoneTray(props: TrayProps) {
           : "Choose a card from their hand"
         : few
           ? (asked?.title ?? "Choose from these")
-          : "Search your library";
+          : // Spec 0239 (G13) -- Bribery searches theirs: whose, from the game.
+            libraryOf
+            ? `Search ${libraryOf}'s library`
+            : "Search your library";
   // Search and filters for a library; Spells / Lands only when there are both.
   const mixed =
     groups.some((g) => /\bLand\b/.test(g.card.types)) &&
@@ -659,10 +668,16 @@ export function SplitTray(props: TrayProps) {
     <Tray
       geometry={props.geometry}
       label="Split these into 2 piles"
-      from={caster ? `${name}, ${caster}'s spell` : name}
+      from={
+        caster
+          ? `${name}, ${caster}'s ${board.stack[0]?.kind === "spell" ? "spell" : "ability"}`
+          : name
+      }
       title="Split these into 2 piles"
       kind={decision.kind}
-      prompt={`Choose a card to move it to the other pile. ${caster ?? "The caster"} takes one pile; the other goes to their graveyard.`}
+      // Spec 0239 (G12) -- what becomes of the piles, in the card's own words:
+      // only Fact or Fiction puts them into a hand and a graveyard.
+      prompt={`Choose a card to move it to the other pile.${decision.arrange?.says ? ` ${decision.arrange.says}` : ""}`}
       actions={
         <MainButton
           busy={busy}
@@ -688,7 +703,7 @@ export function SplitTray(props: TrayProps) {
   );
 }
 
-/** W-10 -- choose a pile: both as pictures, "Take this pile" under each. */
+/** W-10 -- choose a pile: both as pictures, "Choose this pile" under each. */
 export function PilesTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
   const piles = decision.arrange?.piles ?? [];
@@ -701,7 +716,7 @@ export function PilesTray(props: TrayProps) {
       from={name}
       title="Choose a pile"
       kind={decision.kind}
-      prompt="You put that pile into your hand; the other goes to your graveyard."
+      prompt={decision.arrange?.says ?? null}
       actions={null}
     >
       <div className="gs-win-piles">
@@ -730,7 +745,7 @@ export function PilesTray(props: TrayProps) {
               </div>
               {option && (
                 <MainButton busy={busy} onClick={() => props.onAnswer(option.actionId)}>
-                  Take this pile
+                  Choose this pile
                 </MainButton>
               )}
             </div>

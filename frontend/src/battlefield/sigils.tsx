@@ -267,7 +267,7 @@ export const SIGILS = Object.freeze({
     5,
     "bone",
     "Ring-bearer",
-    "Your Ring-bearer: legendary, and creatures with greater power can't block it (more as the Ring grows).",
+    "Legendary, and creatures with greater power can't block it (more as the Ring grows).",
     "state",
   ),
   prepared: k(5, "bone", "Prepared", "A spell waits on it.", "state"),

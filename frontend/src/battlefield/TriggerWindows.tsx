@@ -10,6 +10,7 @@ import { ManaText } from "./ManaCost";
 import { PickGem } from "./PickGem";
 import { BigCard, Picture, cardOf, targetName } from "./windowParts";
 import { labelOf } from "./noLabel";
+import { doneOf, doneWords } from "./choosing";
 import { splitQuestion, targetWords } from "../matchText";
 import { allWord, andList, capitalNumber, timesWord } from "../words";
 import {
@@ -168,6 +169,7 @@ export function ConfirmWindow({
           <>
             <WindowButton
               look="quiet"
+              data-key="esc"
               disabled={busy}
               onClick={() => onSkipAll(copies, pair.no.actionId)}
             >
@@ -235,6 +237,7 @@ export function CopyTargetWindow({
   onEach,
   onAnswer,
   onDeclineAll,
+  onDone,
   onInspect = null,
 }: {
   decision: Decision;
@@ -250,6 +253,8 @@ export function CopyTargetWindow({
   onAnswer: (actionId: string) => void;
   /** "Don't ...": this copy declined, and every copy after it. */
   onDeclineAll: (actionId: string) => void;
+  /** Done with the targets chosen so far, or none (null: a pass). */
+  onDone: (actionId: string | null) => void;
   onInspect?: ((id: string) => void) | null;
 }) {
   const about = decision.about!;
@@ -259,6 +264,7 @@ export function CopyTargetWindow({
   // Spec 0055: what the card will do, and what to choose.
   const words = targetWords(decision.prompt, about.name, decision.arrange?.targets ?? null);
   const cancel = decision.arrange?.targets?.cancel ?? null;
+  const done = doneOf(decision);
   const action = words?.title ?? "Choose a target";
   const title = all ? `${action}, ${timesWord(count)}` : action;
   const choose = words?.choose ?? "Choose a target.";
@@ -297,6 +303,17 @@ export function CopyTargetWindow({
               onClick={() => (all ? onDeclineAll(cancel) : onAnswer(cancel))}
             >
               {words.decline}
+            </WindowButton>
+          )}
+          {/* Spec 0239 (G6) -- "up to": enough with none, the same Done as any target question. */}
+          {done && (
+            <WindowButton
+              look="main"
+              className="gs-targets-done"
+              disabled={busy}
+              onClick={() => onDone(done.actionId)}
+            >
+              {doneWords(done)}
             </WindowButton>
           )}
         </>

@@ -83,12 +83,18 @@ describe("what a selection can be pointed at", () => {
     ] as unknown as SnapshotCard[],
   } as unknown as Snapshot;
 
-  it("attacking: the other player and their planeswalkers, never your own", () => {
-    expect([...combatTargets("declareAttackers", board)].sort()).toEqual(["card:9", "player:2"]);
+  it("attacking: what the game's question names, nothing worked out from the board", () => {
+    const asks = (attack: string[] | null) =>
+      ({ kind: "declareAttackers", arrange: { attack } }) as unknown as Decision;
+    expect([...combatTargets(asks(["player:2", "card:11"]), board)]).toEqual([
+      "player:2",
+      "card:11",
+    ]);
+    expect([...combatTargets(asks(null), board)]).toEqual([]);
   });
 
   it("blocking: their attackers", () => {
-    expect([...combatTargets("declareBlockers", board)]).toEqual(["card:10"]);
+    expect([...combatTargets({ kind: "declareBlockers" } as Decision, board)]).toEqual(["card:10"]);
   });
 });
 

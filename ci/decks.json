@@ -196,6 +196,12 @@
       }
     },
     {
+      "why": "Spec 0239: the game screen's Gate 9 faults in one game (a lost answer asked again, known cards, your own Siege, Enter at the away window).",
+      "decks": {
+        "gate9-screen-deck.zip": ["protocol/fixtures/gate9-screen-deck"]
+      }
+    },
+    {
       "why": "Phase 9 W-11: the questions whose answer is a number (X, splitting damage, multikicker, energy).",
       "decks": {
         "numbers-deck.zip": ["protocol/fixtures/numbers-deck"]

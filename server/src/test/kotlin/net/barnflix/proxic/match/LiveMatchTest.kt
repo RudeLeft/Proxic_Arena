@@ -105,6 +105,27 @@ class LiveMatchTest {
         assertEquals(2, sent.size)
     }
 
+    /**
+     * Spec 0239 (G1) -- a page whose connection dropped as its answer left:
+     * asked again only while the server has not taken the answer.
+     */
+    @Test
+    fun `a question already answered is not asked again, unless the worker refuses the answer`() {
+        val live = live()
+        live.nowAsking(question())
+        assertEquals(7, live.unanswered?.decisionId)
+
+        assertNull(live.answer(alice, 7, "action:0:card:7"))
+        assertNull(live.unanswered, "asked again for an answer already on its way to the game")
+        assertEquals(7, live.pending()?.decisionId, "the question itself stands until the worker says")
+
+        live.release(7)
+        assertEquals(7, live.unanswered?.decisionId)
+        live.answered(7)
+        live.nowAsking(question(decisionId = 8))
+        assertEquals(8, live.unanswered?.decisionId)
+    }
+
     /** §6.102 — and nothing is forwarded to Forge. */
     @Test
     fun `the other player cannot answer`() {

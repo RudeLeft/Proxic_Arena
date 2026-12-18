@@ -100,6 +100,16 @@ class LiveMatch(
     fun pending(): DecisionRequest? = pending.get()
 
     /**
+     * Spec 0239 (G1) -- the question still waiting for its player's answer:
+     * null once one has gone to the worker. A page that comes back in the
+     * moment before the worker has read it is not asked again for an answer
+     * the server already took; if the worker refuses it, it is asked then
+     * (MatchDecisions).
+     */
+    val unanswered: DecisionRequest?
+        get() = pending.get()?.takeIf { forwarded.get() != it.decisionId }
+
+    /**
      * §6.111 — the latest state each seat was sent.
      *
      * Kept so a connection that arrives mid-game gets the board

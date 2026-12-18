@@ -1775,6 +1775,18 @@ interface Ghost extends Drawn {
 }
 
 /**
+ * Spec 0239 (G18) -- each leaving picture's own key: two of one card (it left,
+ * came back and left again at once) are two pictures, and both go.
+ */
+const ghostKeys = new WeakMap<Ghost, string>();
+let ghostCount = 0;
+function ghostKey(ghost: Ghost): string {
+  const key = ghostKeys.get(ghost) ?? `ghost:${ghost.id}:${++ghostCount}`;
+  ghostKeys.set(ghost, key);
+  return key;
+}
+
+/**
  * Spec 0074 (F · Struck by the beam) -- the countering spell's beam flaring,
  * the pulse running down it, and the ripple on the countered spell bursting.
  */
@@ -2003,6 +2015,8 @@ const SPLIT_LIFT_MS = paced(T[250]);
 
 /** A card a spell killed leaves once its crack has landed. */
 const SPELL_HIT_MS = paced(T[150]);
+/** Spec 0239 (G18) -- effects of one board run well inside this: no time has passed between them. */
+const SAME_BOARD_MS = 16; // not paced: a limit, one frame of the browser (spec 0239)
 
 /**
  * Spec 0084 (5 A) -- a library shuffled after a card came out of it (Rampant
@@ -3915,7 +3929,22 @@ export function Board({
     delay: number;
     /** Spec 0083 -- when each hit lands (its crack and number). */
     landed: Map<string, number>;
+    /** When they were worked out: the delays count from here (spec 0239, G18). */
+    at: number;
   } | null>(null);
+  /**
+   * Spec 0239 (G18) -- what is left of a wait a spell's hits gave, [ms] from
+   * when they came: a creature leaving turns later never waits for the old hit.
+   */
+  const hitLeft = useCallback((ms: number): number => {
+    const gone = performance.now() - (spellHits.current?.at ?? 0);
+    return gone < SAME_BOARD_MS ? ms : Math.max(0, ms - gone);
+  }, []);
+  /** How long a card leaving now waits for the spell that hit it. */
+  const struckLeft = useCallback(
+    (id: string): number => (spellHits.current?.ids.has(id) ? hitLeft(spellHits.current.delay) : 0),
+    [hitLeft],
+  );
   const fightGhosts = useRef(
     new Map<string, { frames: Keyframe[]; duration: number; delay: number; shatterAt: number }>(),
   );
@@ -4572,7 +4601,10 @@ export function Board({
         // Spec 0111 -- its soulbond partner, as this viewer may know it.
         lead.pairedWith ? `paired with ${lead.pairedName ?? "another creature"}` : "",
         flies(lead) ? "flying" : "",
-        sick(lead) ? "came in this turn: can attack next turn" : "",
+        // Spec 0239 (G17) -- on the other player's turn it may have come in turns ago.
+        sick(lead)
+          ? `${!turnSeat || turnSeat === lead.seat ? "came in this turn: " : ""}can attack next turn`
+          : "",
         ...counterWords(lead),
         lead.makes?.length ? `makes ${makesWords(lead.makes)}` : "",
         lead.sector ? `sector ${lead.sector}` : "",
@@ -4709,6 +4741,7 @@ export function Board({
     });
     return out;
   }, [
+    turnSeat,
     result,
     byId,
     onPick,
@@ -4902,8 +4935,9 @@ export function Board({
       ? was.box
       : undefined;
   };
-  // Spec 0088 (Q1 A) -- triggers waiting for their spell to land (cascade), by the spell's stack id.
-  const afterLanding = useRef(new Map<string, () => void>());
+  // Spec 0088 (Q1 A) -- triggers waiting for their spell to land (cascade), by the spell's stack id
+  // (spec 0239, G18: each of them, a spell can have two).
+  const afterLanding = useRef(new Map<string, (() => void)[]>());
   const [, setArrived] = useState(0);
   // Spec 0082 -- each card of copies made together is ONE element while it
   // lasts: on its way (beside the entry it copies), landing on the stack and
@@ -5111,11 +5145,9 @@ export function Board({
     wasHidden.current = hiddenStack;
     if (!was || was === hiddenStack) return;
     // Spec 0088 (Q1 A) -- the spell landed: its cascade trigger lifts off it now.
-    const lift = afterLanding.current.get(was);
-    if (lift) {
-      afterLanding.current.delete(was);
-      lift();
-    }
+    const lifts = afterLanding.current.get(was) ?? [];
+    afterLanding.current.delete(was);
+    for (const lift of lifts) lift();
     const done = () => {
       arriving.current.set(was, 0);
       setArrived((n) => n + 1);
@@ -5140,6 +5172,10 @@ export function Board({
   useLayoutEffect(() => {
     if (!result || !damage || damage.key === wave.current?.key) return;
     wave.current = { key: damage.key };
+    // Spec 0239 (G11) -- the first board drawn (a refresh, a spectator joining)
+    // carries moments already seen: noted as played, never played again. So the
+    // life changes, sizes, survivors and refused block below.
+    if (!previous.current) return;
     const g = result.geometry;
     const where = anchors(g);
     const still = reducedMotion();
@@ -5385,6 +5421,7 @@ export function Board({
       ids: new Set(totals.keys()),
       delay: lastLanding + SPELL_HIT_MS,
       landed,
+      at: performance.now(),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [damage, result, positions, viewerSeat]);
@@ -5883,13 +5920,15 @@ export function Board({
           duration: SPELL_WAIT_MS,
           id: "await-spell",
         });
-        afterLanding.current.set(spellOf.id, () => {
+        const lift = () => {
           if (unseen.playState !== "running") return;
           unseen.cancel();
           const off = railBox(s);
           if (off) riseOff(el, outOf(off), to, 0, arrived);
           else arrived();
-        });
+        };
+        const others = afterLanding.current.get(spellOf.id) ?? [];
+        afterLanding.current.set(spellOf.id, [...others, lift]);
         return;
       }
       riseOff(el, spellOf ? outOf(from) : from, to, hold, arrived, paid !== undefined);
@@ -5944,6 +5983,7 @@ export function Board({
   useLayoutEffect(() => {
     if (!result || !life || life.key === lifeRound.current) return;
     lifeRound.current = life.key;
+    if (!previous.current) return; // spec 0239 (G11)
     const root = ref.current;
     const changes = life.changes.filter((c) => !c.combat);
     if (changes.length === 0 || reducedMotion() || !root || typeof root.animate !== "function")
@@ -6139,6 +6179,7 @@ export function Board({
   useLayoutEffect(() => {
     if (!result || !sizes0078 || sizes0078.key === sizeRound.current) return;
     sizeRound.current = sizes0078.key;
+    if (!previous.current) return; // spec 0239 (G11)
     const root = ref.current;
     if (
       sizes0078.changes.length === 0 ||
@@ -6169,9 +6210,8 @@ export function Board({
       // Spec 0083 (13 B): a spell's damage shows on the card's number as its
       // crack and rising "−N" land (the spark arriving), not after.
       if (spellHits.current?.ids.has(card))
-        return Math.max(
-          0,
-          spellHits.current.landed.get(card) ?? spellHits.current.delay - SPELL_HIT_MS,
+        return hitLeft(
+          Math.max(0, spellHits.current.landed.get(card) ?? spellHits.current.delay - SPELL_HIT_MS),
         );
       return Math.max(0, hold - T[150]);
     };
@@ -6893,7 +6933,7 @@ export function Board({
     const refused = moments?.menaceRefused;
     if (!moments || !refused || menacePopped.current === moments.key) return;
     menacePopped.current = moments.key;
-    if (reducedMotion()) return;
+    if (!previous.current || reducedMotion()) return; // spec 0239 (G11)
     const at = holdLeft();
     for (const attacker of refused) {
       const p = positions.get(attacker);
@@ -6913,6 +6953,7 @@ export function Board({
   useLayoutEffect(() => {
     if (!result || !survive || survive.key === playedSurvive.current) return;
     playedSurvive.current = survive.key;
+    if (!previous.current) return; // spec 0239 (G11)
     const handled = fightSurvivors.current;
     fightSurvivors.current = new Set();
     if (reducedMotion()) return;
@@ -7223,7 +7264,7 @@ export function Board({
         const onStack = onTable ? undefined : before.stack.find((e) => e.s.card === id);
         if (!onTable && !onStack) continue;
         const back = newBacks.shift()!;
-        const struck = spellHits.current?.ids.has(id) ? spellHits.current.delay : 0;
+        const struck = struckLeft(id);
         handOver.set(id, back);
         flights.set(
           back.id,
@@ -8558,7 +8599,7 @@ export function Board({
           const end = fightEnds.current.get(lead);
           const fighting = hold > 0 && end !== undefined;
           const elapsed = Number(fightClock.current?.currentTime ?? 0);
-          const struck = spellHits.current?.ids.has(id) ? spellHits.current.delay : 0;
+          const struck = struckLeft(id);
           const [shown, delay0] =
             fate === "defeated" && !fighting
               ? shrinkFirst(id, look, Math.max(hold, struck))
@@ -8632,7 +8673,7 @@ export function Board({
         const fought = fightGhosts.current.get(id);
         fightGhosts.current.delete(id);
         const elapsed = Number(fightClock.current?.currentTime ?? 0);
-        const struck = spellHits.current?.ids.has(id) ? spellHits.current.delay : 0;
+        const struck = struckLeft(id);
         // Spec 0073: its pile fought on (the next of it drew the fight): it
         // peels off as that fight ends.
         const fightEnd = hold > 0 && !fought ? fightEnds.current.get(id) : undefined;
@@ -8730,7 +8771,7 @@ export function Board({
         const look = lead ? before.drawn.get(lead) : undefined;
         const at = before.at.get(id);
         if (!look?.table || !at) continue;
-        const struck = spellHits.current?.ids.has(id) ? spellHits.current.delay : 0;
+        const struck = struckLeft(id);
         returnGhost(id, ret, look, at, Math.max(hold, struck));
       }
       // A-17: a tab that moved to another host (Equipment re-equipped) is
@@ -9809,6 +9850,7 @@ export function Board({
       stack: (stack ?? []).slice(0, spots.length).map((s, i) => ({ s, box: spots[i]! })),
     };
   }, [
+    struckLeft,
     opening,
     openingDelay,
     restart,
@@ -10462,7 +10504,8 @@ export function Board({
               type="button"
               className="bf-split"
               data-split={split.attacker}
-              aria-label="Change split: how this attacker's damage is shared out"
+              // Spec 0239 (G22) -- by its attacker's name: two of them are two buttons.
+              aria-label={`Change split: how ${byId.get(split.attacker)?.name ?? "this attacker"}'s damage is shared out`}
               style={{
                 left: box.x + box.w / 2,
                 top: box.y + box.h + g.cardH * 0.12,
@@ -11134,9 +11177,23 @@ export function Board({
               done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
             />
           ))}
+        {/* Spec 0239 (G22) -- a fight's words are for a screen reader (spec 0107):
+            outside the drawn effects, which are hidden from it, in a live line
+            that is always there (one that comes with its words may go unread). */}
+        <div className="pa-visually-hidden" aria-live="polite">
+          {marks
+            .filter((m) => m.kind === "caption")
+            .map((m) => (
+              <FightMarkView
+                key={m.key}
+                mark={m}
+                done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
+              />
+            ))}
+        </div>
         <div className="bf-effects" style={{ zIndex: LEVEL.effectsBox }} aria-hidden="true">
           {marks
-            .filter((m) => m.kind !== "dim")
+            .filter((m) => m.kind !== "dim" && m.kind !== "caption")
             .map((m) => (
               <FightMarkView
                 key={m.key}
@@ -11259,7 +11316,7 @@ export function Board({
         ))}
         {ghosts.map((ghost) => (
           <GhostCard
-            key={`ghost:${ghost.id}${ghost.turn === "back" ? ":back" : ""}`}
+            key={ghostKey(ghost)}
             ghost={ghost}
             cardW={g.cardW}
             cardH={g.cardH}
@@ -11646,7 +11703,6 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
       data-fight={mark.kind}
       // Spec 0107 (owner: "remove any captions") -- a fight's words are for
       // screen readers only: never over the table.
-      aria-live={mark.kind === "caption" ? "polite" : undefined}
       data-of={mark.of}
       data-ghost-of={mark.ghostOf}
       data-impact={mark.impact}

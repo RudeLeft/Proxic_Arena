@@ -73,18 +73,17 @@ export function toggleSelected(
 }
 
 /**
- * What the selection can be pointed at: the other players and their
- * planeswalkers and battles when attacking; their attackers when blocking.
- * The game still decides which one each creature may take.
+ * What the selection can be pointed at. Attacking: what the game says can be
+ * attacked, sent with its question (spec 0239, G3) -- never worked out here: a
+ * Siege is attacked where its protector is the other player, so your own Siege
+ * can be and one you protect can't (CR 310.9b, 310.12a, 508.1b). Blocking: their
+ * attackers. The game still decides which one each creature may take.
  */
-export function combatTargets(kind: string, board: Snapshot): Set<string> {
+export function combatTargets(decision: Decision, board: Snapshot): Set<string> {
   const out = new Set<string>();
-  if (kind === "declareAttackers") {
-    for (const p of board.players) if (p.seat !== board.seat) out.add(`player:${p.seat}`);
-    for (const c of board.battlefield) {
-      if (c.seat !== board.seat && /\b(Planeswalker|Battle)\b/.test(c.types)) out.add(c.id);
-    }
-  } else if (kind === "declareBlockers") {
+  if (decision.kind === "declareAttackers") {
+    for (const id of decision.arrange?.attack ?? []) out.add(id);
+  } else if (decision.kind === "declareBlockers") {
     for (const c of board.battlefield) if (c.seat !== board.seat && c.attacking) out.add(c.id);
   }
   return out;

@@ -92,6 +92,8 @@ final class CombatChoices {
             LinkedHashMap<String, String> labels = new LinkedHashMap<>();
             LinkedHashMap<String, Card> takeBack = new LinkedHashMap<>();
             java.util.Map<String, String> why = new java.util.HashMap<>();
+            // Spec 0239 (G3) -- what the creatures offered can attack, for the page's clicks.
+            java.util.Set<GameEntity> attackable = new java.util.LinkedHashSet<>();
             for (Card creature : attacker.getCardsIn(ZoneType.Battlefield)) {
                 if (combat.isAttacking(creature)) {
                     String back = UNATTACK + creature.getId();
@@ -102,9 +104,9 @@ final class CombatChoices {
                 // FORGE decides whether it can attack anything at
                 // all. Re-asked every round because declaring one
                 // attacker can change the answer for another.
-                boolean canAttackSomething =
-                        defenders.stream().anyMatch(d -> CombatUtil.canAttack(creature, d));
-                if (!canAttackSomething) {
+                List<GameEntity> legal = attackableBy(creature, defenders);
+                attackable.addAll(legal);
+                if (legal.isEmpty()) {
                     if (creature.isCreature()) {
                         why.put("card:" + creature.getId(), WhyNot.attack(creature));
                     }
@@ -135,16 +137,22 @@ final class CombatChoices {
             offered.addAll(takeBack.keySet());
             host.offerUnavailable(why);
 
-            String choice =
-                    host.gate().ask(
-                            actedForSeat,
-                            authorisedSeat,
-                            "declareAttackers",
-                            offered,
-                            false,
-                            // Spec 0172 (proposal 3c row 13) -- one line everywhere.
-                            ATTACK_PROMPT,
-                            pending -> host.publishDecision(pending, labels));
+            com.google.gson.JsonObject before = host.arrange();
+            host.arranging(attackLayout(attackable));
+            String choice;
+            try {
+                choice = host.gate().ask(
+                        actedForSeat,
+                        authorisedSeat,
+                        "declareAttackers",
+                        offered,
+                        false,
+                        // Spec 0172 (proposal 3c row 13) -- one line everywhere.
+                        ATTACK_PROMPT,
+                        pending -> host.publishDecision(pending, labels));
+            } finally {
+                host.arranging(before);
+            }
 
             if (DecisionGate.PASS.equals(choice)) {
                 // Done attacking. Not an error and not a
@@ -180,6 +188,35 @@ final class CombatChoices {
             }
             combat.addAttacker(chosen, defender);
         }
+    }
+
+    /** What [creature] can attack: Forge's own answer for each of [defenders]. */
+    private static List<GameEntity> attackableBy(Card creature, List<GameEntity> defenders) {
+        List<GameEntity> legal = new ArrayList<>();
+        for (GameEntity defender : defenders) {
+            if (CombatUtil.canAttack(creature, defender)) {
+                legal.add(defender);
+            }
+        }
+        return legal;
+    }
+
+    /**
+     * Spec 0239 (G3) -- what can be attacked, by the board's ids ("player:SEAT",
+     * "card:N"): the page points the attackers by these and never works them
+     * out (a Siege is attacked through its protector, not its controller).
+     */
+    private com.google.gson.JsonObject attackLayout(java.util.Set<GameEntity> attackable) {
+        com.google.gson.JsonArray ids = new com.google.gson.JsonArray();
+        for (GameEntity each : attackable) {
+            String id = host.objectIdOf((each instanceof Card ? "defender:card:" : "defender:player:") + each.getId());
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+        com.google.gson.JsonObject layout = new com.google.gson.JsonObject();
+        layout.add("attack", ids);
+        return layout;
     }
 
     /** Spec 0172 (Phase 12 Standard 3, proposal 3c row 13) -- the attack question's one line. */
@@ -403,12 +440,7 @@ final class CombatChoices {
     /** Which player, planeswalker or battle this creature attacks. */
     private GameEntity chooseDefender(Card attacker, List<GameEntity> defenders)
             throws InterruptedException {
-        List<GameEntity> legal = new ArrayList<>();
-        for (GameEntity defender : defenders) {
-            if (CombatUtil.canAttack(attacker, defender)) {
-                legal.add(defender);
-            }
-        }
+        List<GameEntity> legal = attackableBy(attacker, defenders);
         if (legal.isEmpty()) {
             return null;
         }

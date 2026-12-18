@@ -238,7 +238,7 @@ describe("F-0107-G, H, I · the carry-on, the pop, no caption (a real round)", (
     const caption = c.querySelector<HTMLElement>('[data-fight="caption"]')!;
     expect(caption.textContent).toContain("Colossal Dreadmaw");
     expect(caption.classList.contains("pa-visually-hidden")).toBe(true);
-    expect(caption.getAttribute("aria-live")).toBe("polite");
+    expect(caption.closest("[aria-live]")!.getAttribute("aria-live")).toBe("polite");
   });
 
   it("deathtouch and trample: the shield's blow after the deathtouch hit, both squares pop", () => {

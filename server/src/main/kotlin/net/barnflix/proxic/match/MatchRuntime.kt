@@ -315,7 +315,7 @@ class MatchRuntime(
         userId: UUID,
     ): DecisionRequest? {
         val running = live[matchId] ?: return null
-        val question = running.pending() ?: return null
+        val question = running.unanswered ?: return null
         // Only to the user who may answer it. A pending decision
         // sent to the other seat is private information about what
         // their opponent is being asked (§6.39 onward).

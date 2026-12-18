@@ -270,6 +270,12 @@ export function useSigilPointing(): {
     },
     [pointed],
   );
+  // Spec 0239 (G18) -- its note goes with it: a browser says nothing when what
+  // is under the pointer is taken away. After every drawing of its card.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after EVERY drawing; it ends at null
+  useEffect(() => {
+    if (pointed && !pointed.el.isConnected) setPointed(null);
+  });
   return {
     pointed,
     on: (note) => ({

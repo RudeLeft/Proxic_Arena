@@ -31,8 +31,10 @@ export interface Dealing {
   /** The card the window points at in combat (the attacker), or null (the spell). */
   attacker: string | null;
   targets: DealTarget[];
-  /** Combat: the defending player's life ("player:N") when it may take any (trample / divides). */
+  /** Combat: what is attacked ("player:N", or "card:N") when it may take any (trample / divides). */
   player: string | null;
+  /** Spec 0239 -- [player] is the planeswalker or battle attacked, by this name. */
+  past?: string;
   trample: boolean;
   divides: boolean;
 }
@@ -59,6 +61,14 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
     const givenPlayer = soFar(decision.options.find((o) => o.actionId === DAMAGE_TO_PLAYER)?.label);
     const total = fight.damage - given.reduce((a, b) => a + b, 0) - givenPlayer;
     const defender = board.players.find((p) => p.seat !== board.seat);
+    // Spec 0239 (G18) -- what is past the blockers goes to what it attacks: a
+    // planeswalker or battle, not its player (CR 702.19b). One that tramples over
+    // planeswalkers has it among its targets, and the player after it.
+    const attacked = board.combat?.attackers.find((a) => a.id === fight.attacker)?.target;
+    const walker =
+      attacked && "object" in attacked && !fight.blockers.some((b) => b.card === attacked.object)
+        ? board.battlefield.find((c) => c.id === attacked.object)
+        : undefined;
     return {
       kind: "damage",
       decisionKind: decision.kind,
@@ -69,7 +79,10 @@ export function dealingOf(decision: Decision | null | undefined, board: Snapshot
         id: b.card,
         needs: Math.max(0, b.lethal - given[i]!),
       })),
-      player: (fight.trample || fight.divides) && defender ? `player:${defender.seat}` : null,
+      player: !(fight.trample || fight.divides)
+        ? null
+        : (walker?.id ?? (defender ? `player:${defender.seat}` : null)),
+      ...(walker ? { past: walker.name } : {}),
       trample: fight.trample,
       divides: fight.divides,
     };
@@ -143,7 +156,7 @@ export function dealWhy(d: Dealing, clicks: readonly string[]): string | null {
   if (toPlayer === 0 || d.divides) return null;
   return d.targets.every((t) => (counts.get(t.id) ?? 0) >= (t.needs ?? 0))
     ? null
-    : "Trample: each blocker needs enough to be destroyed before the player gets any.";
+    : `Trample: each blocker needs enough to be destroyed before ${d.past ?? "the player"} gets any.`;
 }
 
 /** Done lights: everything assigned, and nothing the rules forbid outright. */
@@ -187,7 +200,7 @@ export function dealLine(d: Dealing, clicks: readonly string[]): string {
       ? ""
       : d.kind === "damage"
         ? d.player
-          ? `Choose a blocker or the player to give it ${unit}. `
+          ? `Choose a blocker or ${d.past ?? "the player"} to give it ${unit}. `
           : `Choose a blocker to give it ${unit}. `
         : `Choose a target to give it ${unit}; each target gets at least 1. `;
   // Digits, as canvas 10 v4 ("3 left.") and spec 0172's numbers.

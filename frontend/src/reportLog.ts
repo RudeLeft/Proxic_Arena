@@ -40,7 +40,7 @@ export function recentLog(): string {
   return lines.map((line) => JSON.stringify(line)).join("\n") + (lines.length ? "\n" : "");
 }
 
-/** For tests. */
+/** Nothing kept: the person it was about signed out (spec 0239). */
 export function clearLog(): void {
   lines.length = 0;
 }

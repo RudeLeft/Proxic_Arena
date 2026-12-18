@@ -297,6 +297,7 @@ import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
 import { ThisTurnCounts } from "./thisTurn";
 import { KnownTop } from "./knownTop";
+import { tabKeys } from "./tabKeys";
 import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
 import {
   DECLARE_KINDS,
@@ -1167,14 +1168,18 @@ export function GameScreen({
   // Spec 0172 -- "Choose each one", for this first copy's question alone
   // (kept with its question, spec 0131).
   const [eachCopy, setEachCopy] = useQuestionState(asking, false);
-  // The last question answered, by the player or for them: never twice.
+  // The last question answered, by the player or for them: never twice
+  // (until its answer is known not to have taken: `untaken`, below).
   const answered = useRef<number | null>(null);
 
+  /** Whether it was sent: false while paused, or for a question already answered. */
   const answer = useCallback(
-    (actionId: string | null) => {
-      if (!decision) return;
+    (actionId: string | null): boolean => {
+      if (!decision) return false;
+      // Spec 0239 (G8) -- its answer is on the way: a second click is not another.
+      if (answered.current === decision.decisionId) return false;
       // Spec 0120 -- the game is paused: nothing is sent (the server would refuse it).
-      if (refusedWhilePaused()) return;
+      if (refusedWhilePaused()) return false;
       answered.current = decision.decisionId;
       // Amendment 13 (item 1): a pause lasts until the player passes --
       // resolving the spell, or moving on.
@@ -1208,6 +1213,7 @@ export function GameScreen({
       setSelected(null);
       setOffer(null);
       socketRef.current?.answer(decision.decisionId, actionId);
+      return true;
     },
     [decision, eachCopy, refusedWhilePaused, setSelected, setOffer],
   );
@@ -1885,6 +1891,15 @@ export function GameScreen({
   // for the few ms until the receipt the yes/no bubble was drawn again for
   // a question already answered yes.
   const [copyAnswered, setCopyAnswered] = useState<number | null>(null);
+  // Spec 0239 (G5) -- "Yes to all" and "No to all" are for the copies that were
+  // waiting: once none of yours is on the stack, what is left of it is spent.
+  useEffect(() => {
+    if (!board || !copies || copies.yesLeft + copies.noLeft <= 0) return;
+    const waiting = board.stack.some(
+      (s) => s.kind === "trigger" && s.name === copies.name && s.controller === board.seat,
+    );
+    if (!waiting) setCopies(null);
+  }, [board, copies]);
   useEffect(() => {
     if (!decision) return;
     // Whether a question ends the player's choice is decided once, as it
@@ -1897,6 +1912,8 @@ export function GameScreen({
       }
     }
     if (answered.current === decision.decisionId) return;
+    // Spec 0239 (G1) -- paused: no step is used up, they go on once the game does.
+    if (gamePaused) return;
     // W-07..W-10 -- the next answer the player's tray gave, if it fits.
     if (plan.length > 0) {
       const reply = stepAnswer(plan[0]!, decision);
@@ -1927,7 +1944,11 @@ export function GameScreen({
       } else {
         const [first, ...rest] = openingQueue.cards;
         const next = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
-        setOpeningQueue(rest.length > 0 ? { ...openingQueue, cards: rest } : null);
+        // Spec 0239 (G16) -- the last ticked card given, the empty queue stays:
+        // it is what answers "Any more?".
+        const more =
+          rest.length > 0 || (!!next && openingQueue.kind === "chooseSaToActivateFromOpeningHand");
+        setOpeningQueue(more ? { ...openingQueue, cards: rest } : null);
         // Beginning in play: once the ticked ones are in, no more.
         if (next) answer(next.actionId);
         else if (!first && openingQueue.kind === "chooseSaToActivateFromOpeningHand") answer(null);
@@ -1959,7 +1980,7 @@ export function GameScreen({
       setCopyAnswered(decision.decisionId);
       answer(auto);
     }
-  }, [decision, copies, orderQueue, modeQueue, openingQueue, plan, handOrder, answer]);
+  }, [decision, copies, orderQueue, modeQueue, openingQueue, plan, handOrder, answer, gamePaused]);
   // W-14 -- the plan the page is answering combat from (below).
   const planRef = useRef<CombatPlan | null>(null);
   const answeredForYou =
@@ -1986,8 +2007,9 @@ export function GameScreen({
     () => (board && !board.spectator && !answeredForYou ? dealingOf(decision, board) : null),
     [decision, board, answeredForYou],
   );
+  // Spec 0239 (G14) -- the step too: a double striker's two deals are two.
   const dealKey = dealing
-    ? `${board?.turn}:${dealing.kind}:${dealing.attacker ?? ""}:${[...dealIds(dealing)].join(",")}`
+    ? `${board?.turn}:${board?.phase}:${dealing.kind}:${dealing.attacker ?? ""}:${[...dealIds(dealing)].join(",")}`
     : "";
   const [dealt, setDealt] = useState<{ key: string; clicks: string[] }>({ key: "", clicks: [] });
   const dealClicks = useMemo(
@@ -1995,11 +2017,22 @@ export function GameScreen({
       dealing && dealt.key === dealKey && dealt.clicks.length <= dealing.total ? dealt.clicks : [],
     [dealing, dealt, dealKey],
   );
+  // Spec 0239 (G14) -- another question: that deal was taken, and its gems go
+  // with it. (Refused, the game asks the same question again, at once.)
+  const dealtKind = useRef<string | null>(null);
+  useEffect(() => {
+    if (!decision) return;
+    if (dealing) dealtKind.current = dealing.decisionKind;
+    else if (dealtKind.current !== null && decision.kind !== dealtKind.current) {
+      dealtKind.current = null;
+      setDealt({ key: "", clicks: [] });
+    }
+  }, [decision, dealing]);
   const dealGems = useMemo(() => (dealing ? dealtCounts(dealClicks) : null), [dealing, dealClicks]);
   const dealDone = useCallback(() => {
-    if (!dealing || !dealReady(dealing, dealClicks)) return;
+    if (!dealing || !dealReady(dealing, dealClicks) || refusedWhilePaused()) return;
     setPlan(dealSteps(dealing, dealClicks));
-  }, [dealing, dealClicks]);
+  }, [dealing, dealClicks, refusedWhilePaused]);
   // Spec 0069, items 5 and 7 -- while you choose targets the beam follows
   // your pointer from the card it is for (the card being cast, or the card
   // whose ability it is, or the front stack card); an Aura or Equipment
@@ -2035,7 +2068,7 @@ export function GameScreen({
   const [discardPicked, setDiscardPick] = useState<string[]>([]);
   const [combatNote, setCombatNote] = useState<string | null>(null);
   const planHandled = useRef<number | null>(null);
-  const declaring = decision && DECLARE_KINDS.has(decision.kind) ? decision.kind : null;
+  const declaring = decision && DECLARE_KINDS.has(decision.kind) ? decision : null;
   const aimAt = useMemo(
     () => (declaring && board && marked.length > 0 ? combatTargets(declaring, board) : null),
     [declaring, board, marked.length],
@@ -2137,18 +2170,20 @@ export function GameScreen({
     const [first, ...rest] = discardPick
       .map((id) => discarding.options.find((o) => o.objectId === id))
       .filter((o): o is DecisionOption => !!o);
-    if (!first) return;
+    // Paused, or on its way: the picks stay as they are.
+    if (!first || !answer(first.actionId)) return;
     setDiscardPick([]);
     // The game asks one card at a time: the rest as it asks for them.
     if (rest.length > 0) {
       setOpeningQueue({ kind: DISCARD_KIND, cards: rest.map((o) => o.objectId!) });
     }
-    answer(first.actionId);
   }, [discarding, discardPick, answer]);
 
   const lastTarget = useRef<string | null>(null);
   const pick = useCallback(
     (objectId: string, members?: readonly string[]) => {
+      // Spec 0239 (G8) -- the answer is on its way: the table holds too.
+      if (decision && answered.current === decision.decisionId) return;
       // Spec 0177 (Decision 38) -- dealing damage: a blocker, a target or a
       // life total clicked gets 1 more, while any is left.
       if (dealing) {
@@ -2204,6 +2239,8 @@ export function GameScreen({
         // Pointed at a target: the selection goes there.
         if (aimAt && ids.some((id) => aimAt.has(id))) {
           const targets = ids.filter((id) => aimAt.has(id));
+          // Spec 0239 (G1) -- paused, or the last answer still on its way: stay selected.
+          if (answered.current === decision.decisionId || refusedWhilePaused()) return;
           planRef.current = planFor(decision, marked, targets);
           planHandled.current = null;
           setMarked([]);
@@ -2307,6 +2344,7 @@ export function GameScreen({
       );
     },
     [
+      refusedWhilePaused,
       question,
       answer,
       decision,
@@ -2377,8 +2415,8 @@ export function GameScreen({
   // The plan answers each question the game asks next.
   useEffect(() => {
     const plan = planRef.current;
-    if (!plan || !decision || game.awaiting !== null) return;
-    // The same question back means the game refused the last answer: stop.
+    if (!plan || !decision || game.awaiting !== null || gamePaused) return;
+    // The same question back means the game refused the last answer (`untaken` stops the plan).
     if (planHandled.current === decision.decisionId) return;
     planHandled.current = decision.decisionId;
     const move = planAnswer(decision, plan);
@@ -2390,7 +2428,37 @@ export function GameScreen({
       );
     }
     if (move.answer) answer(move.answer);
-  }, [decision, game.awaiting, answer, board]);
+  }, [decision, game.awaiting, answer, board, gamePaused]);
+
+  // Spec 0239 (G1) -- an answer did not take (refused, or lost with the
+  // connection and asked again): the question is the player's, and what the
+  // page still meant to answer after it goes. Never sent again by itself.
+  const untaken = game.untaken ?? 0;
+  const untakenSeen = useRef(untaken);
+  const [, showAgain] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (untakenSeen.current === untaken) return;
+    untakenSeen.current = untaken;
+    answered.current = null;
+    planHandled.current = null;
+    setPlan([]);
+    setHandOrder([]);
+    setOrderQueue([]);
+    setModeQueue(null);
+    setOpeningQueue(null);
+    setOpeningHeld(null);
+    setCopies(null);
+    setCopyAnswered(null);
+    setResolveAll(null);
+    const left = planRef.current;
+    planRef.current = null;
+    // Combat: the creatures not yet sent are selected again, to be pointed again.
+    if (left && decision && DECLARE_KINDS.has(decision.kind)) {
+      const can = joinable(decision);
+      setMarked(left.steps.map((s) => s.creature).filter((id) => can.includes(id)));
+    }
+    showAgain();
+  }, [untaken, decision]);
 
   // Esc unselects everything -- last in the Escape order (spec 0170, Decision
   // 22, keys.ts): only when nothing above it is open.
@@ -2544,9 +2612,9 @@ export function GameScreen({
       if (!nameable?.has(objectId)) {
         if (board.battlefield.some((c) => c.id === objectId)) {
           const asker = decision.about?.name ?? "This card";
-          const what = /\bLand\b/.test(card.types) ? "a land" : "that card";
           setSelected(objectId);
-          setWhy({ objectId, text: `${asker} can't name ${what}.` });
+          // Spec 0239 (G17) -- the game says which cards, not why: no guess here.
+          setWhy({ objectId, text: `${asker} can't name that card.` });
         }
         return;
       }
@@ -2825,29 +2893,23 @@ export function GameScreen({
         busy={busy}
         artUrl={artUrl}
         onAnswer={(actionId) => {
-          if (decision.kind === "mulliganKeepHand")
+          if (answer(actionId) && decision.kind === "mulliganKeepHand")
             hold(actionId === "mulligan:again" ? "waiting" : "closing");
-          answer(actionId);
         }}
         onPutBack={(cards) => {
           const [first, ...rest] = cards;
           const now = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
-          if (!now) return;
+          if (!now || !answer(now.actionId)) return;
           if (rest.length > 0) setOpeningQueue({ kind: "tuckCardsViaMulligan", cards: rest });
           hold("waiting");
-          answer(now.actionId);
         }}
         onBegin={(cards) => {
           const [first, ...rest] = cards;
           const now = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
+          if (!answer(now?.actionId ?? null)) return;
           hold("closing");
-          if (!now) {
-            answer(null);
-            return;
-          }
           // The rest as asked, then "no more" (an empty queue).
-          setOpeningQueue({ kind: "chooseSaToActivateFromOpeningHand", cards: rest });
-          answer(now.actionId);
+          if (now) setOpeningQueue({ kind: "chooseSaToActivateFromOpeningHand", cards: rest });
         }}
       />
     );
@@ -2957,11 +3019,14 @@ export function GameScreen({
           key={decision.decisionId}
           {...common}
           onDone={(labels) => {
+            // Spec 0239 (G6) -- none of "any number": no more, at once.
+            if (labels.length === 0) {
+              answer(null);
+              return;
+            }
             const [first, ...rest] = labels;
             const now = decision.options.find((o) => o.label === first);
-            if (!now) return;
-            setModeQueue(rest);
-            answer(now.actionId);
+            if (now && answer(now.actionId)) setModeQueue(rest);
           }}
         />
       );
@@ -3018,7 +3083,9 @@ export function GameScreen({
         busy,
         artUrl,
         onAnswer: answer,
-        onPlan: setPlan,
+        onPlan: (steps: PlanStep[]) => {
+          if (!refusedWhilePaused()) setPlan(steps);
+        },
       };
       if (tray === "order") return <OrderCardsTray key={decision.decisionId} {...trayProps} />;
       if (tray === "rows") return <RowsTray key={decision.decisionId} {...trayProps} />;
@@ -3043,22 +3110,22 @@ export function GameScreen({
           onInspect={setInspecting}
           onAnswer={(id) => answer(id === PASS_ANSWER ? null : id)}
           onYesToAll={(count, actionId) => {
+            if (!answer(actionId === PASS_ANSWER ? null : actionId)) return;
             setCopies((previous) => ({
               name: decision.about?.name ?? "",
               target: previous?.target ?? null,
               yesLeft: count - 1,
               noLeft: 0,
             }));
-            answer(actionId === PASS_ANSWER ? null : actionId);
           }}
           onSkipAll={(count, actionId) => {
+            if (!answer(actionId === PASS_ANSWER ? null : actionId)) return;
             setCopies((previous) => ({
               name: decision.about?.name ?? "",
               target: previous?.target ?? null,
               yesLeft: 0,
               noLeft: count - 1,
             }));
-            answer(actionId === PASS_ANSWER ? null : actionId);
           }}
         />
       );
@@ -3077,6 +3144,7 @@ export function GameScreen({
           onEach={() => setEachCopy(true)}
           onAnswer={answer}
           onDeclineAll={answer}
+          onDone={answer}
           onInspect={setInspecting}
         />
       );
@@ -3091,8 +3159,7 @@ export function GameScreen({
           busy={busy}
           artUrl={artUrl}
           onDone={(order) => {
-            setOrderQueue(order.slice(1).map((o) => o.label ?? ""));
-            answer(order[0]!.actionId);
+            if (answer(order[0]!.actionId)) setOrderQueue(order.slice(1).map((o) => o.label ?? ""));
           }}
         />
       );
@@ -3424,8 +3491,7 @@ export function GameScreen({
                     windowPaused={windowPaused}
                     onPauseWindow={pauseWindow}
                     onResolveAll={() => {
-                      setResolveAll(new Set(board.stack.map((entry) => entry.id)));
-                      answer(null);
+                      if (answer(null)) setResolveAll(new Set(board.stack.map((e) => e.id)));
                     }}
                     resting={restingNow}
                     onView={setViewer}
@@ -5211,17 +5277,26 @@ function SeatBlockView({
             from an empty library loses the game (CR 704.5b). */}
         <div
           className={`gs-zone${libWarn ? ` gs-zone-${libWarn}` : ""}`}
-          {...noteAttrs(
-            `${whosePile}library`,
-            (libWarn &&
-              libraryWords(player.libraryCount, mine && !spectator ? null : player.name)) ||
-              `${countNote(player.libraryCount, "card")}.`,
-          )}
+          // Spec 0239 (G2) -- no note over the cards known on top: they open in
+          // its place, and the count is on the tile. A warning still shows.
+          {...(known.length > 0 && !libWarn
+            ? {}
+            : noteAttrs(
+                `${whosePile}library`,
+                (libWarn &&
+                  libraryWords(player.libraryCount, mine && !spectator ? null : player.name)) ||
+                  `${countNote(player.libraryCount, "card")}.`,
+              ))}
           aria-label={`${player.name}'s library, ${pileWords(player.libraryCount)}${libWarn ? `. ${libraryWords(player.libraryCount, mine && !spectator ? null : player.name)}` : ""}`}
           data-warning={libWarn ?? undefined}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:library`}
           onMouseEnter={mine && !spectator ? () => setPointingLibrary(true) : undefined}
           onMouseLeave={mine && !spectator ? () => setPointingLibrary(false) : undefined}
+          // Spec 0239 (G22) -- the cards you know on top, by keyboard too.
+          role={known.length > 0 ? "group" : undefined}
+          tabIndex={known.length > 0 ? 0 : undefined}
+          onFocus={known.length > 0 ? () => setPointingLibrary(true) : undefined}
+          onBlur={known.length > 0 ? () => setPointingLibrary(false) : undefined}
         >
           <ZoneIcon zone="library" />
           <span className="gs-zone-n">{player.libraryCount}</span>
@@ -6877,7 +6952,7 @@ export function Inspect({
             <InspectFacts card={card} />
             {/* Spec 0187 (Decision 50 D5) -- the fixed sections, one item per line. */}
             <CloseUpSections card={card} board={board} mySeat={mySeat} artUrl={artUrl} />
-            <InspectChips card={card} />
+            <InspectChips card={card} thisTurn={card.seat === board.activeSeat} />
           </>
         )}
         {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
@@ -6923,11 +6998,12 @@ function InspectFacts({ card }: { card: SnapshotCard }) {
 }
 
 /** Phase 9 W-19 -- its state now, as chips. */
-function InspectChips({ card }: { card: SnapshotCard }) {
+function InspectChips({ card, thisTurn }: { card: SnapshotCard; thisTurn: boolean }) {
   const chips = [
     // Spec 0187 -- tapped, attacking, blocking, the Ring, a sector and a
     // sprocket are sigils: the close-up's "Sigils on this card" says them.
-    card.sick && "New this turn: can't attack yet",
+    // Spec 0239 (G17) -- on the other player's turn it may have come in turns ago.
+    card.sick && (thisTurn ? "New this turn: can't attack yet" : "Can't attack yet"),
     card.token && "Token",
   ].filter((c): c is string => typeof c === "string");
   if (chips.length === 0) return null;
@@ -7206,7 +7282,7 @@ export function ZoneViewer({
           <CloseMark />
         </button>
       </div>
-      <div className="gs-ztray-tabs" role="tablist">
+      <div className="gs-ztray-tabs" role="tablist" aria-label={title} onKeyDown={tabKeys}>
         {tabs.map((t) => {
           const on = t.seat === seat && t.zone === zone;
           const n = pile(t.seat, t.zone).length;

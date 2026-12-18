@@ -3066,7 +3066,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-92);
 }
 /* The window of its own: this page's styles, the chat window filling it. */
-.gs-popout {
+.gs-chat-own {
   margin: 0;
   overflow: hidden;
   background: var(--c-slate-4);
@@ -5927,16 +5927,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: none;
 }
 /* The turn number and "whose turn" words roll over. */
-.gs-roll {
+.gs-turnword {
   position: relative;
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
 }
-.gs-roll-new {
+.gs-turnword-new {
   display: inline-block;
 }
-.gs-roll-old {
+.gs-turnword-old {
   position: absolute;
   left: 0;
   top: 0;
@@ -6830,6 +6830,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    focus-visible on a click too, so there the ring waits for the Tab key
    (`data-focus-by`, set by keys.ts). */
 .gs-screen :focus-visible:not(:where([role$="dialog"])) {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+/* Spec 0239 (G22) -- the same ring on a card marked for combat or a discard,
+   whose own rule is the stronger. */
+.gs-screen :is(.bf-marked, .bf-picked).bf-card:focus-visible {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);

@@ -126,7 +126,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       if (nonland) {
         await expect(mountain).not.toHaveAttribute("data-choosable", "true");
         await clickNow(mountain);
-        await expect(page.getByText(/can't name a land/)).toBeVisible({ timeout: 5_000 });
+        await expect(page.getByText(/can't name that card/)).toBeVisible({ timeout: 5_000 });
         // The pick is one of the server's results, and the game moves.
         await results.first().click({ timeout: 15_000 });
       } else {

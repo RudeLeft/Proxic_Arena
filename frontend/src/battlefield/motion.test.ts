@@ -692,6 +692,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   "Board.tsx": {
     // Spec 0120 (D10) -- the game's own rest again after a pause.
     REST_AGAIN_MS: "wait",
+    // Spec 0239 (G18) -- one frame: the same board drawn again.
+    SAME_BOARD_MS: "limit",
     ATTACK_MS: "move",
     ATTACK_BEAT_MS: "move",
     BLOCK_MS: "move",

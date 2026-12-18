@@ -3162,10 +3162,12 @@ public final class MatchController extends GeneratedControllerBase {
         com.google.gson.JsonObject how = null;
         if (sa != null && sa.getApi() == forge.game.ability.ApiType.TwoPiles) {
             how = layout("split", "piles");
+            pilesSay(sa, how);
         } else {
             String zone = hiddenZone(list);
             if (zone != null) {
                 how = layout("zone", zone);
+                whoseLibrary(zone, list, how);
             }
         }
         // Spec 0071 -- the picks so far stay in the window, signed, and can
@@ -3984,6 +3986,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("piles", piles);
+        pilesSay(sa, how);
         java.util.List<String> texts =
                 java.util.List.of(pile("Pile 1", pile1, firstShown), pile("Pile 2", pile2, secondShown));
         return shownNow(seen, how, () -> askIndex("chooseCardsPile", texts, true, asked(card, "choose a pile."))) == 0;
@@ -4834,6 +4837,30 @@ public final class MatchController extends GeneratedControllerBase {
             zone = here;
         }
         return zone;
+    }
+
+    /** Spec 0239 (G13) -- whose library is searched (Bribery: not your own), by seat. */
+    private void whoseLibrary(String zone, java.util.List<?> candidates, com.google.gson.JsonObject how) {
+        if ("library".equals(zone) && candidates.get(0) instanceof forge.game.card.Card card
+                && card.getOwner() != null) {
+            how.addProperty("owner", seatOfPlayer(card.getOwner()));
+        }
+    }
+
+    /**
+     * Spec 0239 (G12) -- what becomes of the two piles, in the card's own
+     * words (Liliana of the Veil's are sacrificed, Steam Augury's chosen by an
+     * opponent): the whole ability's sentence, as the card prints it.
+     */
+    private static void pilesSay(SpellAbility sa, com.google.gson.JsonObject how) {
+        if (sa == null || sa.getHostCard() == null) {
+            return;
+        }
+        String says = PlainWords.named(String.valueOf(sa.getRootAbility().getDescription()),
+                sa.getHostCard().getName()).trim();
+        if (!says.isEmpty() && !"null".equals(says)) {
+            how.addProperty("says", says);
+        }
     }
 
     /** The cards among [candidates], in their order. */
@@ -6606,6 +6633,7 @@ public final class MatchController extends GeneratedControllerBase {
         if (how != null && sa != null && sa.getApi() == forge.game.ability.ApiType.CompanionChoose) {
             how.addProperty("companion", true);
         }
+        whoseLibrary(zone, showing, how);
         if ("hand".equals(zone)) {
             alsoShown(showing, delayedReveal, sa, how);
         }

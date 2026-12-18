@@ -111,8 +111,8 @@ export function Rolling({ value, className }: { value: string; className?: strin
   useLayoutEffect(() => {
     const root = ref.current;
     if (!old || !root) return;
-    const out = root.querySelector<HTMLElement>(".gs-roll-old");
-    const now = root.querySelector<HTMLElement>(".gs-roll-new");
+    const out = root.querySelector<HTMLElement>(".gs-turnword-old");
+    const now = root.querySelector<HTMLElement>(".gs-turnword-new");
     if (typeof now?.animate !== "function") return;
     out?.animate(
       [
@@ -134,13 +134,13 @@ export function Rolling({ value, className }: { value: string; className?: strin
   }, [old]);
   useHurry(ref, old !== null);
   return (
-    <span ref={ref} className="gs-roll" data-rolling={old ? "true" : undefined}>
+    <span ref={ref} className="gs-turnword" data-rolling={old ? "true" : undefined}>
       {old && (
-        <span className="gs-roll-old" aria-hidden="true">
+        <span className="gs-turnword-old" aria-hidden="true">
           {old.text}
         </span>
       )}
-      <span className={`gs-roll-new${className ? ` ${className}` : ""}`}>{value}</span>
+      <span className={`gs-turnword-new${className ? ` ${className}` : ""}`}>{value}</span>
     </span>
   );
 }

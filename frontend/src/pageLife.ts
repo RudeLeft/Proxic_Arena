@@ -10,20 +10,38 @@
 // "pageshow"; anything that stood down while it was away is told, so
 // it can connect again.
 
+// Spec 0239 (G9) -- "beforeunload" is only a warning: a link handed to
+// another app (Discord's) can fire it and the page stays. A page still here
+// STAYED_MS later has not left; a real leave says "pagehide" as it goes.
+
 let leaving = false;
+let stayed: ReturnType<typeof setTimeout> | undefined;
 const back = new Set<() => void>();
+
+/** How long after "beforeunload" a page still here is taken to have stayed. */
+export const STAYED_MS = 3_000;
+
+const here = () => {
+  clearTimeout(stayed);
+  if (!leaving) return;
+  leaving = false;
+  for (const wake of back) wake();
+};
 
 if (typeof window !== "undefined") {
   const away = () => {
     leaving = true;
   };
-  window.addEventListener("pagehide", away);
-  window.addEventListener("beforeunload", away);
-  window.addEventListener("pageshow", () => {
-    if (!leaving) return;
-    leaving = false;
-    for (const wake of back) wake();
+  window.addEventListener("pagehide", () => {
+    clearTimeout(stayed);
+    away();
   });
+  window.addEventListener("beforeunload", () => {
+    away();
+    clearTimeout(stayed);
+    stayed = setTimeout(here, STAYED_MS);
+  });
+  window.addEventListener("pageshow", here);
 }
 
 /** True from the moment the page starts to unload. */

@@ -636,15 +636,15 @@ describe("a turn starts: the plate lights, the sweep only toward you (F-0086-E)"
   it("the turn number and the words roll over; with reduce motion they just change", () => {
     const view = render(<Rolling value="7" />);
     view.rerender(<Rolling value="8" />);
-    expect(view.container.querySelector(".gs-roll-old")!.textContent).toBe("7");
-    expect(view.container.querySelector(".gs-roll-new")!.textContent).toBe("8");
-    const roll = calls.find((c) => c.element.classList.contains("gs-roll-new"))!;
+    expect(view.container.querySelector(".gs-turnword-old")!.textContent).toBe("7");
+    expect(view.container.querySelector(".gs-turnword-new")!.textContent).toBe("8");
+    const roll = calls.find((c) => c.element.classList.contains("gs-turnword-new"))!;
     expect(roll.frames[0]!.transform).toBe("translateY(100%)");
     finish(roll);
-    expect(view.container.querySelector(".gs-roll-old")).toBeNull();
+    expect(view.container.querySelector(".gs-turnword-old")).toBeNull();
     still = true;
     view.rerender(<Rolling value="9" />);
-    expect(view.container.querySelector(".gs-roll-old")).toBeNull();
+    expect(view.container.querySelector(".gs-turnword-old")).toBeNull();
     expect(view.container.textContent).toBe("9");
   });
 });

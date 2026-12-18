@@ -154,6 +154,11 @@ class MatchDecisions(
                 // anybody else is stopped before the worker is
                 // troubled (§6.102).
                 live.authorisedUser()?.let { user ->
+                    // Spec 0239 (G1) -- asked again first: the page was told its
+                    // answer was taken (or came back since), so the question is gone there.
+                    live.unanswered?.takeIf { it.decisionId == event.decisionId }?.let { question ->
+                        tell { announcer.ask(live.match.matchId, user, question) }
+                    }
                     tell {
                         announcer.refused(
                             live.match.matchId,

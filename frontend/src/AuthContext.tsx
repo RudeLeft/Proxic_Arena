@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -22,6 +23,7 @@ import {
 } from "./auth";
 import { forgetAvatars } from "./knownAvatars";
 import { forgetKept } from "./kept";
+import { clearLog } from "./reportLog";
 import { endEarly, primedFetch, startEarly, whoAnswered } from "./early";
 
 interface AuthContextValue {
@@ -43,6 +45,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // §3.73 — "loading" is a real state. Starting as anonymous would
   // flash the login page at someone who is already signed in.
   const [state, setState] = useState<AuthState>({ status: "loading" });
+  // Spec 0239 (G21) -- whose clicks the bug-report log holds: somebody else
+  // signing in here never sends them.
+  const logOf = useRef<string | null>(null);
+  useEffect(() => {
+    if (state.status === "authenticated") logOf.current = state.user.userId;
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result.ok) {
       // P11-E8 — whoever signs in starts with nothing kept.
       forgetKept();
+      if (logOf.current !== null && logOf.current !== result.user.userId) clearLog();
       // P11-E5 — signed in, everybody lands in the lobby: its code, data
       // and connection start now, beside the shell's.
       startEarly("/play", { certain: true });
@@ -80,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     forgetAvatars();
     // P11-E7/E8 — the pages' kept data goes with the person.
     forgetKept();
+    clearLog(); // spec 0239 (G21)
     endEarly();
     setState({ status: "anonymous", ...(reason ? { reason } : {}) });
   }, []);

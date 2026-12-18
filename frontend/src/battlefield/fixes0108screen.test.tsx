@@ -171,12 +171,15 @@ function state(battlefield: unknown[], over: Record<string, unknown> = {}) {
   };
 }
 /** Alice is asked to choose a target: the Raven and its Pitchfork can be chosen. */
+/** Each a new question, as the server asks them. */
+let asked = 10;
 function askTarget() {
+  asked += 1;
   act(() =>
     socket.onState!((previous) =>
       reduceMatch(previous, {
         type: "DECISION_REQUEST",
-        decisionId: 11,
+        decisionId: asked,
         actedForSeat: 1,
         authorisedSeat: 1,
         kind: "chooseTargetsFor",

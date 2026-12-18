@@ -556,6 +556,7 @@ describe("W1 TriggerWindows", () => {
         onEach={vi.fn()}
         onAnswer={vi.fn()}
         onDeclineAll={vi.fn()}
+        onDone={vi.fn()}
       />,
     ).container;
     // Spec 0172 (Decision 32): one window for all of them, no tick box.

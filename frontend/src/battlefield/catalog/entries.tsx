@@ -1542,6 +1542,7 @@ const WINDOWS: EntryDef[] = [
             onEach={() => {}}
             onAnswer={() => {}}
             onDeclineAll={() => {}}
+            onDone={() => {}}
           />
         )}
       />

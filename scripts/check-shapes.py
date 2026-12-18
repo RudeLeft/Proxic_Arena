@@ -714,7 +714,12 @@ def battle():
             # Attackers only: a creature already attacking is offered to
             # take back ("unattack:"), and taking it back is not attacking.
             new = [o for o in f["options"] if o["actionId"].startswith("attacker:")]
-            if g.mine(1, name="Invasion of Zendikar") and new:
+            mine = g.mine(1, name="Invasion of Zendikar")
+            if mine and new:
+                # Spec 0239 (G3): the question says what can be attacked: the
+                # Siege is Alice's, and Bob, who protects it, defends it.
+                if sorted((f.get("arrange") or {}).get("attack") or []) != sorted(["player:2", mine[0]["id"]]):
+                    st["wrong"] = [mine[0]["id"], f.get("arrange")]
                 st["attacked"] += 1
                 return new[0]["actionId"]
             return None
@@ -742,6 +747,8 @@ def battle():
     problems = [found["stopped"]] if found["stopped"] else []
     if not skyclave:
         problems.append("the battle was never defeated and cast transformed")
+    if st.get("wrong"):
+        problems.append(f"the attack question doesn't name Bob and Alice's own Siege: {st['wrong']}")
     return result(problems, "a Siege entered, was attacked to defeat, and came back as Awakened Skyclave", found)
 
 

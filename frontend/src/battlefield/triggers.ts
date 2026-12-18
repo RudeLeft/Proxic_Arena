@@ -139,6 +139,8 @@ export function copiesOnStack(stack: readonly StackEntry[], name: string): numbe
   return stack.filter(
     (s) =>
       s.kind === "trigger" &&
+      // Spec 0239 (G5) -- one player's only: "Yes to all" never counts theirs.
+      s.controller === top.controller &&
       s.name === top.name &&
       copyWords(s.description) === words &&
       JSON.stringify(s.targets) === aim,

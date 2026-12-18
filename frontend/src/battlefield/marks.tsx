@@ -31,7 +31,7 @@ import {
   type Holds,
   type SigilId,
 } from "./sigils";
-import { andList, capital, capitalNumber, orList, someWords } from "../words";
+import { andList, capital, capitalNumber, orList, someWords, withArticle } from "../words";
 import type { GivenBy } from "../match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 
@@ -295,7 +295,7 @@ export function givenLine(sources: readonly GivenBy[]): string {
 
 /** Spec 0182 -- a keyword counter's line: "From a flying counter." "From 2 flying counters." */
 export function counterLine(kind: string, count: number): string {
-  return count > 1 ? `From ${count} ${kind} counters.` : `From a ${kind} counter.`;
+  return count > 1 ? `From ${count} ${kind} counters.` : `From ${withArticle(kind)} counter.`;
 }
 
 /** A keyword's sigil, keyed so the same kind keeps its key from board to board. */
@@ -325,7 +325,7 @@ function keywordMark(title: string, id: SigilId): CardMark {
     if (from) mark.meaning = from;
   }
   if (id === "mountainwalk" && t !== "mountainwalk")
-    mark.meaning = `Can't be blocked while the defending player controls a ${landOf(title)}.`;
+    mark.meaning = `Can't be blocked while the defending player controls ${withArticle(landOf(title))}.`;
   return mark;
 }
 

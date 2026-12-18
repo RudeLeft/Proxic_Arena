@@ -59,11 +59,13 @@ function stickerLine(st: StickerFacts) {
         : st.kind === "ability"
           ? (st.text ?? "").replace(/[.\s]+$/, "")
           : "art";
-  const kind = st.kind === "pt" ? "size" : st.kind;
+  // Spec 0239 (G17) -- an art sticker's face is its kind: never "art art sticker".
+  const kind = st.kind === "pt" ? "size" : st.kind === "art" ? "" : st.kind;
   const cost = st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
   return (
     <>
-      <span className="bf-name-sticker gs-cu-sticker">{face}</span> {kind} sticker{cost}
+      <span className="bf-name-sticker gs-cu-sticker">{face}</span> {kind && `${kind} `}sticker
+      {cost}
       {st.sheet ? <span className="gs-cu-sheet"> · {st.sheet}</span> : null}
     </>
   );

@@ -15,7 +15,7 @@
 //           tray naming the card asking -- never another card its words
 //           contain (2026-11-01: "Sensei's Divining Top" on a search).
 //   split   Fact or Fiction's split: a card clicked moves to pile 2, Done.
-//   piles   The caster's choice: the two piles as pictures, Take this pile.
+//   piles   The caster's choice: the two piles as pictures, Choose this pile.
 //
 // Both players use the card trays test deck (protocol/fixtures/
 // card-trays-deck). CI builds it; locally:
@@ -132,7 +132,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             await expect(tray.locator(".gs-win-pile"), "two piles").toHaveCount(2);
             seen.add("piles");
             await shot(page, "piles");
-            await click(tray.getByRole("button", { name: "Take this pile" }).last());
+            await click(tray.getByRole("button", { name: "Choose this pile" }).last());
             continue;
           }
           if (title === "Split these into 2 piles") {

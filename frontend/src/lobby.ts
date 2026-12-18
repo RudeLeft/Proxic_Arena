@@ -813,6 +813,8 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         return {
           ...state,
           match: late ? state.match : null,
+          // Spec 0239 (G20) -- the game's chat goes with it, as on leaving it.
+          gameChat: late ? state.gameChat : [],
           notice: {
             kind: "info",
             errorCode: failureCode ?? status,
@@ -829,6 +831,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         return {
           ...state,
           match: null,
+          gameChat: [],
           notice: {
             kind: "error",
             errorCode: failureCode ?? status,
@@ -840,6 +843,9 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return {
         ...state,
         match: { matchId, status, failureCode, participants, outcome: null },
+        // Spec 0239 (G20) -- another game: never the last one's lines. (A page
+        // just opened has no match yet, and its kept lines may have come first.)
+        gameChat: state.match && state.match.matchId !== matchId ? [] : state.gameChat,
         notice: null,
       };
     }

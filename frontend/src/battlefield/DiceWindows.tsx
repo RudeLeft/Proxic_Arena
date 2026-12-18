@@ -630,7 +630,8 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
   const canAdd = (i: number) =>
     modes.budget != null ? used + paws(i) <= modes.budget : count < modes.num;
   const title = modesTitle(modes, count, used, decision.options.length);
-  const enough = count >= modes.min && count > 0;
+  // Spec 0239 (G6) -- "any number" may be none, when the game lets the question pass.
+  const enough = count >= modes.min && (count > 0 || !decision.mandatory);
   const plan = () =>
     decision.options.flatMap(
       (o) => Array(ticked[o.label ?? ""] ?? 0).fill(o.label ?? "") as string[],
