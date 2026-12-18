@@ -4598,6 +4598,7 @@ export function libraryWords(count: number, whose: string | null): string | null
     return whose === null
       ? "Empty: you lose if you have to draw"
       : `Empty: ${whose} loses if they have to draw`;
+  // Decision 102 (spec 0232; checked by spec 0234): "3 cards left", "2 cards left", "One card left".
   if (count <= 3)
     return `${capital(countWords(count, "card"))} left. Drawing from an empty library loses the game.`;
   return null;

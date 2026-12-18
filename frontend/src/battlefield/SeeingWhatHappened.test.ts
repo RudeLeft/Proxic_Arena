@@ -42,6 +42,18 @@ describe("an empty library", () => {
     expect(libraryWords(1, null)).toBe(
       "One card left. Drawing from an empty library loses the game.",
     );
+    // Decision 102: a digit from 2 ("3 cards left"), "One card left" for one; never a number word.
+    expect(libraryWords(3, null)).toBe(
+      "3 cards left. Drawing from an empty library loses the game.",
+    );
+    expect(libraryWords(2, "Pat")).toBe(
+      "2 cards left. Drawing from an empty library loses the game.",
+    );
+    for (const n of [0, 1, 2, 3]) {
+      for (const whose of [null, "Pat"]) {
+        expect(libraryWords(n, whose)).not.toMatch(/\b(?:two|three)\b/i);
+      }
+    }
     expect(libraryWords(9, null)).toBeNull();
   });
 });

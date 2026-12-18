@@ -22,6 +22,7 @@
 // The control keeps its `aria-label`: a screen reader reads the same as before.
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
+import { capital, countWords } from "../words";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { focusByKey, plateNotePlace } from "./PlayerSigils";
@@ -47,11 +48,11 @@ export function noteAttrs(title: string, line?: string | null): NoteAttrs {
 }
 
 /**
- * A count in a note, in digits (Decision 102 S1 A): "No cards", "1 card",
- * "12 cards" -- [one] and [many] the thing's two forms.
+ * A count in a note, as the game's words write it (Decision 102 S1 A, words.ts):
+ * "No cards", "One card", "12 cards" -- [one] and [many] the thing's two forms.
  */
 export function countNote(n: number, one: string, many = `${one}s`): string {
-  return n <= 0 ? `No ${many}` : `${n} ${n === 1 ? one : many}`;
+  return capital(countWords(Math.max(0, n), one, many));
 }
 
 /** The noted control [target] is in, or null. Works across the chat's own window (no `instanceof`). */

@@ -38,7 +38,7 @@ theirs):
 
 | # | Control | Title | Line |
 |---|---|---|---|
-| 1 | Library tile | Your library / Pat's library | 40 cards. (nearly empty: Three cards left. Drawing from an empty library loses the game.) |
+| 1 | Library tile | Your library / Pat's library | 40 cards. (nearly empty: 3 cards left. Drawing from an empty library loses the game.; one: One card left. ...) |
 | 2 | Graveyard tile | Your graveyard / Pat's graveyard | 3 cards. Open it to look through them. (+ "You can play some of them from there." when it glows) |
 | 3 | Exile tile | Your exile / Pat's exile | as the graveyard |
 | 4 | Sideboard tile | Your sideboard | 15 cards. Open it to look at them; nothing to choose. |
@@ -156,7 +156,8 @@ component); that one is held by `fixes0234.test.tsx` instead.
 
 - **F-0234-A** (`frontend/src/battlefield/fixes0234.test.tsx`): pointing shows the title and line
   in the sigils' note window, leaving hides it; a press hides it until the pointer leaves; a touch
-  shows none; the Tab key's focus shows it, a click's does not; the words follow the control; digits.
+  shows none; the Tab key's focus shows it, a click's does not; the words follow the control; counts
+  as the game writes them ("No cards", "One card", "12 cards").
 - **F-0234-B**: no element in any catalog drawing has a `title` (the catalog's own labels aside);
   the plate, table and window pieces carry the note; poison and damage prevented keep their screen
   reader's words; Peek keeps its accessible name; the shared pieces keep their page title.
@@ -175,9 +176,16 @@ page before and after (`page-<view>-{before,after}.png`), each page's focus ring
 (`focus-<view>-{before,after}.png`, the Report window and "Reset the Belt" included), and the game
 notes from a real game on stack C (`game-*.png`).
 
+## Follow-up (2026-12-18, the coordinator's review)
+
+- The library warning (`libraryWords`, shared with the tile's `aria-label`) follows Decision 102:
+  "3 cards left", "2 cards left", "One card left" (through spec 0232's `countWords`); its tests
+  (`SeeingWhatHappened.test.ts`, `wording0113b.test.tsx`) hold the digits and no number word, and
+  `ci/check-words.mjs`'s self-test plants the old "Three cards left. ..." and the gate fails it.
+- A note's count is written by the same `countWords` (`countNote`): "No cards", "One card",
+  "12 cards" -- one thing in a word, as Decision 102 keeps it, every other count in digits.
+
 ## Not done
 
-- `libraryWords` (shared with the tile's `aria-label`) still writes "Three cards left"; numbers in
-  words are spec 0232's.
 - The pages' own `title` tooltips (lobby chat, plate pictures on the pages) stay: Decision 101 is
   the game screen's.

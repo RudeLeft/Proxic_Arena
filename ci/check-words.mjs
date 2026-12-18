@@ -481,6 +481,14 @@ function selfTest() {
     expect("number word, big", "At most twenty dice.", 1);
     expect("number word, lowercase run", " of five", 1);
     expect("number word, hyphened", "Open Format is a two-player game.", 1);
+    // Spec 0234 follow-up: the library warning's old form, and its form now.
+    expect(
+        "number word, library warning",
+        "Three cards left. Drawing from an empty library loses the game.",
+        1,
+    );
+    expect("clean library warning", "3 cards left. Drawing from an empty library loses the game.", 0);
+    expect("clean library warning, one", "One card left. Drawing from an empty library loses the game.", 0);
     expect("clean digits", "Draw 2 cards?", 0);
     expect("clean one", "Choose up to one more target", 0);
     expect("clean a", "Draw a card?", 0);

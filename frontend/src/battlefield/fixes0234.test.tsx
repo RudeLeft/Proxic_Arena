@@ -150,9 +150,9 @@ describe("F-0234-A · the game's note on a control", () => {
     expect(s.note()!.querySelector(".bf-sigil-note-words > span")!.textContent).toBe("4 cards.");
   });
 
-  it("counts in digits (Decision 102): no cards, 1 card, 12 cards", () => {
+  it("counts as the game writes them (Decision 102): no cards, one card, 12 cards", () => {
     expect(countNote(0, "card")).toBe("No cards");
-    expect(countNote(1, "card")).toBe("1 card");
+    expect(countNote(1, "card")).toBe("One card");
     expect(countNote(12, "card")).toBe("12 cards");
     expect(pileNote(3, false)).toBe("3 cards. Open it to look through them.");
     expect(pileNote(0, false)).toBe("No cards.");
