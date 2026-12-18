@@ -586,7 +586,7 @@
 .pa-admin-email-body .pa-load-failed,
 .pa-admin-records-box .pa-load-failed,
 .pa-step .pa-load-failed,
-.pa-admin > .pa-load-failed {
+.pa-admin-wrap > .pa-load-failed {
   padding: 4px 0;
 }
 .pa-admin-panel > .pa-load-failed,

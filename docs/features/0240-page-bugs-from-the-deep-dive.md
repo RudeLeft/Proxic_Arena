@@ -58,3 +58,21 @@ follow the approved patterns ("... could not be loaded.", "The server could not 
 | F-0240-D | Why you were signed out, and never for your own sign-out or a wrong password | `frontend/src/session0240.test.tsx` |
 | F-0240-E | One load piece, with a planted fault | `frontend/src/loadState0240.test.ts` |
 | F-0240-F | Real clicks on a stack, the page's own requests blocked, before and after | `local/notes/phase-12/shots/0240/` |
+
+## As built (2026-12-18)
+
+- **Failing first:** the new tests run over the tree before (21136bf0): 31 of 34 fail; the other 3
+  guard what must not change. After: the full suite, 3,174 tests, passes.
+- **Real clicks** on stack D (`local/notes/phase-12/shots/0240/tools/run.cjs`, the page's own
+  requests blocked or answered in the browser): 61 checks pass. The same script over the stack's
+  earlier build failed on every item; that build was 1.108.0, so its spelled-out numbers ("turn
+  five") are older than spec 0232, while "turn one" and the rest are as the deep dive saw on 1.110.0.
+- **Found on the way and fixed with the same piece:** the Lobby's deck list said "No decks yet" when
+  the list could not be read.
+- **The voice line** was placed on the page by the script (no Discord on the stack), with its own class.
+
+## Not done
+
+- Account's Discord box stays away when its state can't be read: the page can't tell that from "not
+  set up". It is in the choices file, with the update notice's margin in the room.
+- A room's idle warning in its last minute says "closes now" where it said "in one minute".
