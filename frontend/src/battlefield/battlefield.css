@@ -1538,10 +1538,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bf-stack-move-ring circle,
-  .bf-spark {
-    animation: none;
-  }
   .bf-spark {
     display: none;
   }
@@ -1636,6 +1632,12 @@
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
   animation: bf-countdown var(--clock-ms) linear forwards;
+}
+/* Spec 0238 -- here, after its own rule: written above it, it never won. */
+@media (prefers-reduced-motion: reduce) {
+  .bf-stack-move-ring circle {
+    animation: none;
+  }
 }
 /* Spec 0181 (Decision 46 E3 A) -- each strip says whose it is and what it
    aims at, on a dark band under its name bar (inside the part a strip
@@ -3910,6 +3912,11 @@ img.bf-makes-pip {
   transition:
     stroke-width calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
     opacity calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-mark-pair .bf-tile-glow {
+    transition: none;
+  }
 }
 .bf-card.bf-lifted .bf-mark-pair .bf-tile-glow,
 .bf-card[data-pair-pointed="true"] .bf-mark-pair .bf-tile-glow {

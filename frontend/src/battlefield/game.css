@@ -1870,6 +1870,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
   .gs-wrong-note {
     animation-delay: 0s;
+    /* Spec 0238 -- shown and gone at once, as .gs-nothing-note: no fade. */
+    animation-timing-function: var(--ease-steps-1-end);
   }
 }
 .bf-card.bf-unpayable {
@@ -4756,6 +4758,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     filter calc(var(--t-250) * var(--pa-pace, 1)),
     transform calc(var(--t-250) * var(--pa-pace, 1)),
     box-shadow calc(var(--t-250) * var(--pa-pace, 1));
+}
+/* Spec 0238 -- reduced motion: paid, it is simply lit, at its size. */
+@media (prefers-reduced-motion: reduce) {
+  .gs-cast-pip {
+    transition: none;
+  }
 }
 .gs-cast-pip-text {
   display: grid;

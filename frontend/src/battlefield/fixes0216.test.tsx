@@ -102,6 +102,8 @@ beforeEach(() => {
     },
   );
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: false }));
+  // Motion on: the casting card's movements obey the setting (spec 0238).
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
   Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
     animations.push({
       element: this,
@@ -156,7 +158,8 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
 
   it("F2: a stack card under its own flying copy switches at once: the slot eases only its place", () => {
     for (const body of rules(BOARD_CSS, ".bf-stack-slot"))
-      if (/transition/.test(body)) {
+      // Spec 0238 -- with reduced motion it goes to its place at once (`none`).
+      if (/transition/.test(body) && !/transition:\s*none/.test(body)) {
         expect(body).toMatch(/transition:\s*transform/);
         expect(body).not.toMatch(/opacity|\ball\b/);
       }

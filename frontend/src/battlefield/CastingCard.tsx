@@ -536,7 +536,8 @@ export function CastingCard({
       return;
     }
     onRisen?.();
-    if (!from) return;
+    // Spec 0238 -- reduced motion: it is simply there, in its place.
+    if (!from || reducedMotion()) return;
     const dx = from.x + from.w / 2 - (box.x + box.w / 2);
     const dy = from.y + from.h / 2 - (box.y + box.h / 2);
     // Spec 0216 (Decision 91 Q1 F3, F4) -- out of the hand, or out of its
@@ -619,6 +620,18 @@ export function CastingCard({
     // A step aside still under way is over: the journey starts where it is
     // (fromOffset), never back at its place first.
     stepRef.current?.cancel();
+    // Spec 0238 -- reduced motion: no journey, the card is simply in its new
+    // place; the other player's is face up at once, for as long as it is held.
+    if (reducedMotion()) {
+      if (!now.reveal || !faceRef.current || !backRef.current) {
+        done();
+        return undefined;
+      }
+      faceRef.current.style.transform = "none";
+      backRef.current.style.visibility = "hidden";
+      const held = window.setTimeout(done, HOLD_MS);
+      return () => window.clearTimeout(held);
+    }
     const moves: Animation[] = [];
     // It calms as it sets off (E1 A): the sway eases to straight from where
     // it is, the sparks die down, the cost folds into the card.
@@ -985,7 +998,9 @@ export function CastingFlight({
         turning?.cancel();
       };
     }
-    if (!el || (!to && !reveal && !gone) || typeof el.animate !== "function") {
+    // Spec 0238 -- reduced motion: it is simply back (the one card left to
+    // this drawing is the other player's back going home).
+    if (!el || (!to && !reveal && !gone) || typeof el.animate !== "function" || reducedMotion()) {
       onDone();
       return;
     }
