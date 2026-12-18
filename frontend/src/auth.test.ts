@@ -81,7 +81,7 @@ describe("login", () => {
       "wrong",
       respondWith(
         429,
-        { errorCode: "TOO_MANY_ATTEMPTS", detail: "Too many tries." },
+        { errorCode: "TOO_MANY_ATTEMPTS", detail: "Too many sign-in attempts." },
         { "Retry-After": "420" },
       ),
     );

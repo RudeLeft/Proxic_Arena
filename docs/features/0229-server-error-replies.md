@@ -2,7 +2,7 @@
 
 **Status:** **Under Phase 12 Decision 99** (owner, by prompt, 2026-12-17: "Code-written looks +
 server errors"; the server half, "one server error-reply helper with consistent wording"). Server
-only, plus the four tests that quoted the old throttle sentence. **Built (on main), not released.**
+only, plus two server tests that compared whole refusal bodies. **Built (on main), not released.**
 **Follows:** the second deep dive, `local/notes/phase-12/deep-dive-2/REPORT.md` finding 12 (on the
 owner's PC, git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` Decision 99; §1.41-§1.44 (log
 fields, request id, one error shape); `docs/architecture/PLAYER_WORDS.md`; AGENTS PROTO-006.
@@ -28,7 +28,7 @@ error log lines with no error code.
 2. **One sentence per situation.** The sentences more than one route says live in `ErrorWords`
    (`NO_DECK`, `NO_PAGE`, `NO_ROOM`, `NO_GAME`, `NO_PLAYER`, `NO_ACCOUNT`, `NO_PICTURE`,
    `SIGN_IN`, `NOT_VERIFIED`, `NOT_AN_EMAIL`, `DECK_OWNER_ONLY`, `INVITATION_ENDED`,
-   `NOT_ON_THIS_SERVER`, `ON_OR_OFF`, `TOO_MUCH`, `tooManyTries(seconds)`). A code says one
+   `NOT_ON_THIS_SERVER`, `ON_OR_OFF`, `TOO_MUCH`, `tooManyAttempts(seconds)`). A code says one
    sentence wherever it is answered, except the codes listed in `ErrorWords.MANY` with the reason
    their words differ by design (`INVALID_REQUEST` names what was missing; `NOT_FOUND` names the
    thing; a password or display-name rule's own reason; an administrator's and a player's version
@@ -68,7 +68,7 @@ the consistency.
 | 16 | `MATCH_NOT_RUNNING` | That match is already over. | That game is already over. | the game page, leaving a game that has ended | players |
 | 17 | `INVALID_ICON` | That is not one of the deck icons. | Choose one of the deck icons. | Deck Depot, the icon picker | players |
 | 18 | `INVALID_SINCE` | Say when the day began, as an instant. | That start time could not be read. Reload the page. | Admin, Overview | admin |
-| 19 | `TOO_MANY_ATTEMPTS` (sign-in, the Account page's password) | Too many sign-in attempts. Try again in about 15 minutes. | Too many tries. Try again in about 15 minutes. | Sign-in; Account, change password (joining and linking a computer already said "Too many tries.") | players |
+| 19 | `TOO_MANY_ATTEMPTS` (joining by invitation, linking a computer) | Too many tries. Try again in about 15 minutes. | Too many sign-in attempts. Try again in about 15 minutes. | Join; linking a computer from the Deck Builder (signing in and the Account page's password already said it: the owner's approved words, spec 0114 W2-114, kept) | players |
 | 20 | `INVALID_REQUEST` | Expected a current and new password. | Enter your current password and a new one. | Account, change password | players |
 | 21 | `INVALID_REQUEST` | Expected a deck name. | Enter a deck name. | Deck Depot, rename | players |
 | 22 | `INVALID_REQUEST` | Expected a display name and password. | Enter a display name and a password. | Join (an invitation) | new players |
@@ -85,7 +85,8 @@ the consistency.
 
 Rows 20-32 are answered only when a request's body cannot be read at all, which the pages never
 send; they read as page words now in case they are ever shown. Kept as they were: the owner's
-"The email or password you entered is incorrect." (spec 0154), "That password is not correct."
+"The email or password you entered is incorrect." (spec 0154), the owner's throttle words "Too many
+sign-in attempts. Try again in ..." (spec 0114, W2-114; now said by every throttle), "That password is not correct."
 (the Account page), and every other sentence. Admin wording was changed only where one code said two
 things (rows 7, 8, 14, 15) or the words were not page words (rows 4, 9, 18, 26, 29-31).
 
@@ -108,8 +109,9 @@ things (rows 7, 8, 14, 15) or the words were not page words (rows 4, 9, 18, 26, 
   (helper test red), `DECK_NOT_FOUND` saying "That deck is gone." (one-sentence test red, naming
   both sentences and lines), "No such deck." (developer-text test red), a bare `log.warn(` in
   `AdminActions.kt` (log test red); `check-wording.py`'s self-test red without the two log names.
-- `Words0114RoutesTest` (the real throttle), `auth.test.ts`, `wording0114pages.test.tsx` and
-  `frontend/e2e/match-wording-pages.spec.ts` read the new throttle words.
+- `AuthApiTest` and `DeviceLinkApiTest` compared two refusals' whole bodies ("a wrong password and an
+  unknown user give the same answer"); they now compare them without the request id, which differs
+  per request by design.
 
 ## Not done
 

@@ -284,7 +284,7 @@ internal fun User.view() =
  */
 internal suspend fun ApplicationCall.respondThrottled(seconds: Long) {
     response.headers.append("Retry-After", seconds.toString())
-    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyTries(seconds))
+    respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", ErrorWords.tooManyAttempts(seconds))
 }
 
 /**

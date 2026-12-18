@@ -139,7 +139,7 @@ class ErrorRepliesTest {
         if (e.startsWith("ErrorWords.") && constant.matches(Regex("[A-Z_]+"))) {
             return ErrorWords::class.java.getField(constant).get(null) as String
         }
-        // A call's arguments are not its words: tooManyTries(seconds) and tooManyTries(wait) say one thing.
+        // A call's arguments are not its words: tooManyAttempts(seconds) and tooManyAttempts(wait) say one thing.
         return e.replace(ARGUMENTS, "()").replace(Regex("\\s+"), " ")
     }
 

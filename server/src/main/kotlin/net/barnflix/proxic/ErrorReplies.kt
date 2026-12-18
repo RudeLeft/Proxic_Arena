@@ -67,8 +67,12 @@ object ErrorWords {
     const val ON_OR_OFF = "Choose on or off."
     const val TOO_MUCH = "That was too much to send at once."
 
-    /** §3.46's one answer to too many guesses: signing in, a password, an invitation, a linking code. */
-    fun tooManyTries(seconds: Long): String = "Too many tries. Try again in ${PlayerWords.waitWords(seconds)}."
+    /**
+     * §3.46's one answer to too many guesses: signing in, the Account page's password, an invitation, a
+     * linking code. The owner's approved words (spec 0114, W2-114), kept as they are.
+     */
+    fun tooManyAttempts(seconds: Long): String =
+        "Too many sign-in attempts. Try again in ${PlayerWords.waitWords(seconds)}."
 
     /**
      * The codes whose words differ by design, and why. Every other code

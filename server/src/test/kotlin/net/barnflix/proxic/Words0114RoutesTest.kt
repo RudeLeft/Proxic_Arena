@@ -151,6 +151,6 @@ class Words0114RoutesTest {
                 if (response.status == HttpStatusCode.TooManyRequests) throttled = response
             }
             val refusal = throttled!!.said()
-            assertEquals("TOO_MANY_ATTEMPTS" to "Too many tries. Try again in about 15 minutes.", refusal)
+            assertEquals("TOO_MANY_ATTEMPTS" to "Too many sign-in attempts. Try again in about 15 minutes.", refusal)
         }
 }
