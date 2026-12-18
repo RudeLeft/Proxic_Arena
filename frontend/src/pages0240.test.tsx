@@ -137,6 +137,7 @@ describe("Admin: reports", () => {
     summary: "It broke",
     displayName: "Pat",
     createdAt: inMinutes(-5),
+    attached: [],
     answers: {},
     context: {},
     matchId: null,
@@ -236,6 +237,10 @@ describe("Account, with the server out of reach", () => {
 });
 
 describe("an emailed link the server did not answer for", () => {
+  beforeEach(() => {
+    held.auth = { status: "anonymous" };
+  });
+
   it.each([
     ["Join", JoinPage, "This invitation is no longer valid"],
     ["Reset", ResetPage, "This reset link no longer works"],
