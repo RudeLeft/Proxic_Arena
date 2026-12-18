@@ -3,8 +3,9 @@
  * canvas's own sizes on a 900-pixel-high board and scaled with the real
  * board (--rail-scale), so the zones cards fly to are where they show. */
 
-/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css. */
-@import "./look-tokens.css";
+/* Spec 0223: every shadow, time and easing curve is named in look-tokens.css.
+ * Spec 0225: battlefield.css imports it, once for both sheets (every page with
+ * this sheet draws the Board, which brings battlefield.css). */
 
 .gs-screen {
   position: fixed;

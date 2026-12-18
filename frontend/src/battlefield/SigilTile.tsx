@@ -18,8 +18,9 @@
 // (colours.ts `ensureColourStyles`); a tile drawn before them falls back to
 // flat list colours (battlefield.css `.bf-tile`).
 
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { COLOUR } from "./colours";
+import { sameProps } from "./sameProps";
 import { protectionMana, sigilBody, type Holds, type SigilId } from "./sigils";
 
 /** The tile's box, in its own units (the canvas's 120). */
@@ -153,8 +154,9 @@ export function scratches(id: string): { d: string; o: number; w: number }[] {
 /**
  * One sigil tile. [id] (with [colours], [letter] and [holds], spec 0220) names the emblem;
  * [bare]: none (a prepared spell's picture, laid over the face by its sigil).
+ * Spec 0225 (fix 4): drawn again only when what it shows changed (`SigilTile`, below).
  */
-export function SigilTile({
+function SigilTileView({
   mode,
   id,
   colours,
@@ -244,3 +246,4 @@ export function SigilTile({
     </svg>
   );
 }
+export const SigilTile = memo(SigilTileView, sameProps);

@@ -23,6 +23,7 @@
 //     it is attached, else the card itself (`lightSources`).
 
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useState,
@@ -31,7 +32,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { actHandlers, type OnInspect, type OnPick } from "./cardClicks";
 import { type CardMark } from "./marks";
+import { sameProps } from "./sameProps";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
@@ -136,9 +139,10 @@ export function sigilClass(mark: Pick<CardMark, "sigil">): string {
 /**
  * One sigil: its tile (spec 0193, Decision 65: the card tile, the emblem 80%
  * of it), with an optional body over the face in place of its emblem (a
- * prepared spell's art).
+ * prepared spell's art). Spec 0225 (fix 4): drawn again only when its mark
+ * says something else (`Sigil`, below).
  */
-export function Sigil({
+function SigilView({
   mark,
   leaving,
   markOf,
@@ -179,6 +183,7 @@ export function Sigil({
     </span>
   );
 }
+export const Sigil = memo(SigilView, sameProps);
 
 /** What a note says: one sigil's title and line, or the "+N" list. */
 export interface NoteText {
@@ -397,26 +402,29 @@ export const TAPPED_MARK: CardMark = {
   meaning: SIGILS.tapped.meaning,
 };
 
+/** Spec 0225 -- what the tap mark's clicks are made of: the card's (actHandlers). */
+export interface TapPick {
+  id: string;
+  ids: readonly string[];
+  onPick: OnPick | undefined;
+  onInspect: OnInspect | undefined;
+}
+
 /**
  * Spec 0211 (Decision 85) -- the tap mark on a tapped card's top-left corner
  * (tapPlace), just right of the gem when one is there. It stands beside the
  * card (the card clips its edge, as the gem's), so a click or a right click
  * on it is the card's own (spec 0183's take-back works through it); pointing
- * at it shows its note.
+ * at it shows its note. Spec 0225 (fix 4): it makes its clicks from [pick],
+ * so a card drawn again with the same size, gem and pick keeps it as it was
+ * (`TapMark`, below).
  */
-export function TapMark({
-  h,
-  gem,
-  onClick,
-  onContextMenu,
-}: {
-  h: number;
-  gem: boolean;
-  onClick?: (() => void) | undefined;
-  onContextMenu?: ((event: { preventDefault: () => void }) => void) | undefined;
-}) {
+function TapMarkView({ h, gem, pick }: { h: number; gem: boolean; pick?: TapPick | undefined }) {
   const { pointed, on } = useSigilPointing();
   const at = tapPlace(h, gem);
+  const { onClick, onContextMenu } = pick
+    ? actHandlers(pick.id, pick.ids, pick.onPick, pick.onInspect)
+    : { onClick: undefined, onContextMenu: undefined };
   return (
     <span
       className="bf-tap"
@@ -435,6 +443,7 @@ export function TapMark({
     </span>
   );
 }
+export const TapMark = memo(TapMarkView, sameProps);
 
 /** Spec 0216 -- the "seen" sigil, as the seen mark wears it. */
 export const SEEN_MARK: CardMark = {

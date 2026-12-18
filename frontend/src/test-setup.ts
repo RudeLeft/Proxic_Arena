@@ -10,6 +10,8 @@
 
 // First, before react-dom loads: the browser's AnimationEvent (test-env.ts).
 import "./test-env";
+// Then React's DevTools hook, also before react-dom loads (spec 0225, test-renders.ts).
+import "./test-renders";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 

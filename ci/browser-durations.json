@@ -53,6 +53,7 @@
     "match-concede.spec.ts": 58,
     "match-wording.spec.ts": 58,
     "match-words-0221.spec.ts": 45,
+    "match-quiet-redraws-0225.spec.ts": 40,
     "match-multiface.spec.ts": 57,
     "match-pace-fan.spec.ts": 57,
     "match-picture-reuse.spec.ts": 57,

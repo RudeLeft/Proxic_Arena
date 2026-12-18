@@ -316,6 +316,7 @@ import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } fro
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
+import { actHandlers } from "./cardClicks";
 import {
   HasteSigil,
   lightGiven,
@@ -1208,7 +1209,8 @@ function CardFaceView({
           <BarName name={name} stickers={nameStickers} />
         ) : (
           <span className="bf-name">
-            <NameWords name={name} stickers={nameStickers} />
+            {/* Spec 0225 (fix 2): plain text unless a sticker is in the name. */}
+            {nameStickers?.length ? <NameWords name={name} stickers={nameStickers} /> : name}
           </span>
         )}
         {cost && !costFirst && <ManaCost cost={cost} change={costChange ?? null} />}
@@ -1367,7 +1369,8 @@ function BarName({ name, stickers }: { name: string; stickers?: readonly string[
   useFit(ref, name);
   return (
     <span ref={ref} className="bf-name" data-fit="true">
-      <NameWords name={name} stickers={stickers} />
+      {/* Spec 0225 (fix 2): plain text unless a sticker is in the name. */}
+      {stickers?.length ? <NameWords name={name} stickers={stickers} /> : name}
     </span>
   );
 }
@@ -2433,28 +2436,6 @@ function givenPointing(id: string) {
   };
 }
 
-/**
- * Spec 0096 -- what a click and a right-click on an object do: pick it (with
- * the whole pile, for "block with all of these"), or show it close up.
- */
-function actHandlers(
-  id: string,
-  ids: readonly string[],
-  onPick: ((objectId: string, members?: readonly string[]) => void) | undefined,
-  onInspect: ((objectId: string) => void) | undefined,
-) {
-  return {
-    // Spec 0037: and the whole stack, for "block with all of these".
-    onClick: onPick ? () => onPick(id, ids) : undefined,
-    onContextMenu: onInspect
-      ? (event: { preventDefault: () => void }) => {
-          event.preventDefault();
-          onInspect(id);
-        }
-      : undefined,
-  };
-}
-
 /** Spec 0096 -- an object's drawing as last made: its key, its maker, and the Item it was last in. */
 interface Drawing {
   key: unknown;
@@ -2758,7 +2739,9 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             {/* Spec 0178 (Decision 51 D8a) -- attacking or blocking as a state
               sigil in the middle strip: no word is written across the card.
               Tapped is the corner's tap mark since spec 0211. */}
-            <StateStrip marks={strip} h={sigilH(k.drawnH)} />
+            {/* Spec 0225 (fix 1): drawn only with a sigil to show; the
+              update that brings the first one mounts it. */}
+            {strip.length > 0 && <StateStrip marks={strip} h={sigilH(k.drawnH)} />}
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
             {/* Spec 0046 -- what a land makes, as mana symbols. */}
             {lead.makes && lead.makes.length > 0 && !lead.faceDown && (
@@ -2809,11 +2792,12 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             tapped sigil on the top-left corner, however the card was tapped;
             beside the card (which clips its edge), its clicks the card's. */}
           {tapMarked && (
+            // Spec 0225 (fix 4): what its clicks are made of, not new
+            // handlers, so a card drawn again keeps its tap mark as it was.
             <TapMark
               h={tapH}
               gem={Boolean(gemShown)}
-              onClick={handlers.onClick}
-              onContextMenu={handlers.onContextMenu}
+              pick={{ id: k.act.pickId, ids: k.ids, onPick: k.onPick, onInspect: k.onInspect }}
             />
           )}
           {/* Spec 0175 (Decision 36) -- chosen: the gold gem with its number,

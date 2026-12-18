@@ -14,11 +14,13 @@ const sheet = (name: string) => readFileSync(join(__dirname, name), "utf8");
 const SHEETS = ["battlefield.css", "game.css"];
 
 describe("F-0223-A · the sheets read the one list", () => {
-  it("each sheet imports look-tokens.css, and every name it uses is in the list", () => {
+  it("the list is imported once, and every name each sheet uses is in it", () => {
     const tokens = lookTokens();
+    // Spec 0225 (fix 5): battlefield.css only, so its block ships once (F-0225-E).
+    expect(sheet("battlefield.css")).toContain('@import "./look-tokens.css";');
+    expect(sheet("game.css")).not.toContain('@import "./look-tokens.css";');
     for (const name of SHEETS) {
       const css = sheet(name);
-      expect(css, name).toContain('@import "./look-tokens.css";');
       const used = [...css.matchAll(/var\((--(?:t|ease|shadow|text-shadow|drop)-[\w-]+)\)/g)];
       expect(used.length, name).toBeGreaterThan(100);
       for (const m of used) expect(tokens.has(m[1]!), `${name}: ${m[1]}`).toBe(true);
