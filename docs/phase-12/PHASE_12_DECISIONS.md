@@ -1187,3 +1187,17 @@ no words); a flipped Tok-Tok shows only words.
   only when the picture does not load.
 - **Roles in Deck Builder (recommended):** a brief to the Deck Builder session to send Scryfall's Role sheets as
   tokens (about 40 cards make Roles).
+
+## Decision 101 — Canvas 42: hover notes, lists, dates and the clock (buttons and numbers still open)
+
+**Owner, by prompt, 2026-12-17.** Canvas 42 (`local/notes/phase-12/canvases/canvas-42-buttons-notes-words/`).
+
+- **S2 A:** the game's own note on all 28 controls that show the browser's grey tooltip today, and one for the
+  companion card on the plate.
+- **S3a:** lists read "A, B and C" everywhere.
+- **S3b, open:** the owner asked for a better standard for numbers ("if something is talking about 10 lands shouldnt
+  it use the number. We need to work that out and set a standard for digits"). Canvas 43 section 1 proposes it.
+- **S3c and S3d:** dates read "Dec 17" and times "4:07 PM" everywhere, written by the game so every viewer sees the
+  same.
+- **S1, open:** the owner asked whether one button look everywhere (A) would break anything on the other pages.
+  Canvas 43 section 2 answers it, measured on the real pages.
