@@ -580,6 +580,19 @@
   font-size: var(--pa-size-base);
   color: #f4cdc6;
 }
+/* Inside a box that has its own padding, in line with what is in it. */
+.pa-account-body .pa-load-failed,
+.pa-admin-update-body .pa-load-failed,
+.pa-admin-email-body .pa-load-failed,
+.pa-admin-records-box .pa-load-failed,
+.pa-step .pa-load-failed,
+.pa-admin > .pa-load-failed {
+  padding: 4px 0;
+}
+.pa-admin-panel > .pa-load-failed,
+.pa-panel > .pa-load-failed {
+  padding: 14px 20px;
+}
 .pa-open-failed {
   color: #f4cdc6;
 }
@@ -3941,10 +3954,6 @@ main.pa-main.pa-account {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-/* Spec 0140 (1) -- the Hall could not be read: a body line under the tiles. */
-.pa-season-failed {
-  margin: 0 20px 14px;
 }
 .pa-season-tile {
   min-width: 0;

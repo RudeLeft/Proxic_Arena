@@ -397,6 +397,14 @@ stranger nothing (200 with a null user until 2026-10-24). Signed in, it
 (and signing in) names your avatar too (`UserView.avatar`, P11-E2), so
 your own face is right before the lobby connection's list arrives.
 
+**Why you were signed out** (spec 0240). The page knows a session ended
+from elsewhere by the CSRF cookie: signing out, signing out everywhere and
+changing your password clear it, a session revoked by another device
+leaves it. So a 204 with that cookie still there means "ended", and Sign In
+says "Your session ended. Please sign in again." Any API's 401 makes the
+page ask `/api/auth/me` once more before it believes it: a wrong current
+password answers 401 too, and that session lives.
+
 A **password change revokes every session, including the one making
 the request** (§3.36). That is the point: a password is changed
 because it may be compromised, and leaving other sessions alive would

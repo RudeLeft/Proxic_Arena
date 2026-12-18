@@ -142,7 +142,7 @@ describe("Admin: reports", () => {
     context: {},
     matchId: null,
     adminNote: "",
-    files: [file("page-log.json"), file("server.log"), file("worker.log")],
+    files: [file("browser-log.jsonl"), file("server-log.txt"), file("engine-errors.txt")],
   };
   const open = async () => {
     routes["/api/admin/reports"] = () => json({ reports: [report], emailReports: true });
@@ -153,30 +153,33 @@ describe("Admin: reports", () => {
   };
 
   it("a report that could not be read is not gone; Try again reads it", async () => {
+    const again = () => click("Try again", document.querySelector<HTMLElement>(".pa-report-view")!);
     await open();
     expect(has("The report could not be loaded.")).toBe(true);
     expect(has("That report is gone.")).toBe(false);
     expect(has("Reading the report…")).toBe(false);
     routes["/api/admin/reports/7"] = () => json({ detail: "busy" }, 500);
-    await click("Try again");
+    await again();
     expect(has("That report is gone.")).toBe(false);
     routes["/api/admin/reports/7"] = () => json({ detail: "no" }, 404);
-    await click("Try again");
+    await again();
     expect(has("That report is gone.")).toBe(true);
   });
 
   it("a log that could not be read is not empty, nor the other tab's", async () => {
     routes["/api/admin/reports/7"] = () => json(report);
-    routes["/api/admin/reports/7/files/server.log"] = () =>
+    routes["/api/admin/reports/7/files/server-log.txt"] = () =>
       Promise.resolve(new Response("server line"));
     await open();
-    const tabs = screen.getAllByRole("tab");
+    const tabs = within(document.querySelector<HTMLElement>(".pa-report-logtabs")!).getAllByRole(
+      "tab",
+    );
     const first = tabs.find((t) => /server/i.test(t.textContent))!;
     fireEvent.click(first);
     await settle();
     expect(document.querySelector(".pa-report-log")!.textContent).toBe("server line");
     let land: (r: Response) => void = () => {};
-    routes["/api/admin/reports/7/files/worker.log"] = () =>
+    routes["/api/admin/reports/7/files/engine-errors.txt"] = () =>
       new Promise((resolve) => (land = resolve));
     const second = tabs[tabs.indexOf(first) + 1]!;
     fireEvent.click(second);
@@ -272,45 +275,46 @@ describe("the Hall", () => {
   });
 });
 
+const lobby = (
+  over: Record<string, unknown>,
+  status = "OPEN",
+  waiting: boolean = true,
+): LobbyState => {
+  const seat = { userId: me.userId, displayName: me.displayName };
+  const room = {
+    roomId: "r",
+    name: "RudeLeft's room",
+    hostUserId: me.userId,
+    status,
+    revision: 1,
+    desiredPlayerCount: 2,
+    everyoneReady: false,
+    members: [{ ...seat, seatNumber: 1, isHost: true, ready: false, selectedDeckId: null }],
+  } as unknown as RoomView;
+  return {
+    ...EMPTY_LOBBY,
+    connection: "open",
+    players: [me],
+    presence: [me],
+    room,
+    updateWaiting: waiting,
+    rooms: [
+      {
+        roomId: "r",
+        name: "RudeLeft's room",
+        hostUserId: me.userId,
+        status,
+        desiredPlayerCount: 2,
+        seats: [{ ...seat, seatNumber: 1, ready: false, isHost: true }],
+        clearsAt: null,
+        held: null,
+        ...over,
+      },
+    ],
+  } as unknown as LobbyState;
+};
+
 describe("a room's closing time", () => {
-  const lobby = (
-    over: Record<string, unknown>,
-    status = "OPEN",
-    waiting: boolean = true,
-  ): LobbyState => {
-    const seat = { userId: me.userId, displayName: me.displayName };
-    const room = {
-      roomId: "r",
-      name: "RudeLeft's room",
-      hostUserId: me.userId,
-      status,
-      revision: 1,
-      desiredPlayerCount: 2,
-      everyoneReady: false,
-      members: [{ ...seat, seatNumber: 1, isHost: true, ready: false, selectedDeckId: null }],
-    } as unknown as RoomView;
-    return {
-      ...EMPTY_LOBBY,
-      connection: "open",
-      players: [me],
-      presence: [me],
-      room,
-      updateWaiting: waiting,
-      rooms: [
-        {
-          roomId: "r",
-          name: "RudeLeft's room",
-          hostUserId: me.userId,
-          status,
-          desiredPlayerCount: 2,
-          seats: [{ ...seat, seatNumber: 1, ready: false, isHost: true }],
-          clearsAt: null,
-          held: null,
-          ...over,
-        },
-      ],
-    } as unknown as LobbyState;
-  };
   const times = async (state: LobbyState) => {
     held.lobby = state;
     otherwise = () => json({ room: null, mine: [], sharedWithMe: [] });
@@ -339,6 +343,19 @@ describe("a room's closing time", () => {
 
   it("is not said while the game is starting", async () => {
     expect(await times(lobby({ clearsAt: inMinutes(30) }, "READY_FOR_MATCH", false))).toEqual([]);
+  });
+});
+
+describe("your room, when the deck list could not be read", () => {
+  it("does not say you have no decks", async () => {
+    held.lobby = lobby({ clearsAt: null }, "OPEN", false);
+    await page(<LobbyPage />, "/play");
+    expect(has("Your decks could not be loaded.")).toBe(true);
+    expect(has("No decks yet")).toBe(false);
+    expect(has("Go to the Deck Depot to add a deck")).toBe(false);
+    routes["/api/decks"] = () => json({ mine: [], sharedWithMe: [] });
+    await click("Try again");
+    expect(has("Go to the Deck Depot to add a deck")).toBe(true);
   });
 });
 

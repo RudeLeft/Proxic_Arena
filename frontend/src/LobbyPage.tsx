@@ -32,7 +32,7 @@ import { useAuth } from "./AuthContext";
 import { gameStarting } from "./early";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { EMPTY_LIBRARY, listDecks, type DeckLibrary } from "./decks";
-import { DECKS_KEY, useKept } from "./kept";
+import { DECKS_KEY, useKept, type KeptData } from "./kept";
 import {
   cancelPreparation,
   closeRoom,
@@ -83,12 +83,16 @@ import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
 import { capital, capitalNumber, numberWord, timesWord } from "./words";
+import { LoadFailed } from "./LoadState";
 import { usePageWindow } from "./pageWindow";
 import { useMinute } from "./useMinute";
 import { Hourglass } from "./Hourglass";
 
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
 const SETTLE_MS = 2200;
+
+/** The deck list as `useKept` reads it. */
+type DecksRead = Pick<KeptData<DeckLibrary>, "value" | "failed" | "refresh">;
 
 export default function LobbyPage() {
   const { state: auth } = useAuth();
@@ -354,6 +358,7 @@ export default function LobbyPage() {
             lobby={lobby}
             me={me.userId}
             library={library}
+            decksRead={decks}
             busy={busy}
             starting={starting}
             openRoomForm={openRoomForm}
@@ -613,6 +618,7 @@ function RoomsColumn({
   lobby,
   me,
   library,
+  decksRead,
   busy,
   starting,
   openRoomForm,
@@ -633,6 +639,8 @@ function RoomsColumn({
   lobby: LobbyState;
   me: string;
   library: DeckLibrary;
+  /** Spec 0240 — how the deck list's own read went: none is said only of a list that came. */
+  decksRead: DecksRead;
   busy: boolean;
   starting: boolean;
   /** Spec 0159 -- the room-name box and OPEN A ROOM, for the Open Rooms title row; null in a room. */
@@ -694,6 +702,7 @@ function RoomsColumn({
           me={me}
           now={now}
           library={library}
+          decksRead={decksRead}
           busy={busy}
           starting={starting}
           onSelectDeck={onSelectDeck}
@@ -1184,6 +1193,7 @@ function YourRoom({
   me,
   now,
   library,
+  decksRead,
   busy,
   starting,
   onSelectDeck,
@@ -1202,6 +1212,8 @@ function YourRoom({
   me: string;
   now: number;
   library: DeckLibrary;
+  /** Spec 0240 — how the deck list's own read went: none is said only of a list that came. */
+  decksRead: DecksRead;
   busy: boolean;
   starting: boolean;
   onSelectDeck: (deckId: string | null) => void;
@@ -1436,7 +1448,7 @@ function YourRoom({
                   {/* Spec 0019 — shown until a deck is chosen, never offered in the
                       open list: the only choices are decks. */}
                   <option value="" disabled hidden>
-                    {decks.length === 0 ? "No decks yet" : "Choose a deck"}
+                    {decksRead.value && decks.length === 0 ? "No decks yet" : "Choose a deck"}
                   </option>
                   {decks.map(({ deck, shared }) => (
                     <option key={deck.deckId} value={deck.deckId}>
@@ -1456,7 +1468,10 @@ function YourRoom({
                 </svg>
               </span>
               {/* Spec 0016 (1): no line under the dropdown, but the way to a deck stays. */}
-              {decks.length === 0 && (
+              {!decksRead.value && decksRead.failed && (
+                <LoadFailed text="Your decks could not be loaded." onRetry={decksRead.refresh} />
+              )}
+              {decksRead.value && decks.length === 0 && (
                 <span className="pa-step-note">
                   <Link to="/decks">Go to the Deck Depot to add a deck</Link>
                 </span>

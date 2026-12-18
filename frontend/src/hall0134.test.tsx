@@ -220,7 +220,7 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     const panel = document.querySelector(".pa-hp-podium-panel")!;
     const line = screen.getByTestId("hall-countdown");
     expect(line.textContent).toBe(
-      "Trophies are handed out in 16 days, then everyone starts again at 1000.",
+      "Trophies are handed out in 16 days, then everyone starts again at 1,000.",
     );
     // In the standings panel, after the podium.
     expect(line.parentElement).toBe(panel);
@@ -383,7 +383,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
     expect(screen.queryByRole("heading", { name: "December and January Standings" })).toBeNull();
     // 15 December noon to 1 February: 47 days and a half.
     expect(screen.getByTestId("hall-countdown").textContent).toBe(
-      "Trophies are handed out in 47 days, then everyone starts again at 1000.",
+      "Trophies are handed out in 47 days, then everyone starts again at 1,000.",
     );
     const belt = screen.getByRole("region", { name: "The Champion's Belt" });
     expect(belt.textContent).toContain(

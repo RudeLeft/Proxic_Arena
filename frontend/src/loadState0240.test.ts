@@ -1,0 +1,41 @@
+// Spec 0240 -- one piece says "could not be loaded" on every page: LoadState.tsx.
+// A list that writes its own, or never looks whether its read failed, is how
+// Admin came to say "No rooms are open." when the server had not answered.
+
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const pages = [".", "shell"].flatMap((folder) =>
+  readdirSync(join("src", folder))
+    .filter((name) => /\.tsx$/.test(name) && !name.includes(".test."))
+    .map((name) => ({ name, text: readFileSync(join("src", folder, name), "utf8") })),
+);
+
+/** What is wrong with a page's words for a failed read. */
+export function ownFailures(text: string): string[] {
+  return text
+    .split("\n")
+    .filter((line) => /could not be (loaded|read just now)/.test(line))
+    .filter((line) => !/^\s*(\/\/|\/?\*|\{\/\*)/.test(line))
+    .filter((line) => !/(failure|text)="/.test(line));
+}
+
+describe("what could not be loaded", () => {
+  it("is said by the one shared piece, with Try again", () => {
+    expect(pages.length).toBeGreaterThan(20);
+    for (const page of pages) expect([page.name, ownFailures(page.text)]).toEqual([page.name, []]);
+  });
+
+  it("the check bites: a page's own words are found", () => {
+    expect(ownFailures("<p>Your decks could not be loaded.</p>")).toHaveLength(1);
+    expect(ownFailures('<LoadFailed text="Your decks could not be loaded." />')).toHaveLength(0);
+  });
+
+  it("a page that draws kept data looks at whether the read failed", () => {
+    const users = pages.filter((page) => /\buseKept\(/.test(page.text));
+    expect(users.length).toBeGreaterThan(3);
+    for (const page of users)
+      expect([page.name, /\bfailed\b/.test(page.text)]).toEqual([page.name, true]);
+  });
+});

@@ -262,7 +262,7 @@ const lobbyWithRoom = (over: Partial<LobbyState> = {}): LobbyState => ({
       status: "OPEN",
       desiredPlayerCount: 2,
       seats: [{ seatNumber: 1, userId: me.userId, displayName: "Me", ready: false, isHost: true }],
-      clearsAt: new Date(NOW + 4.5 * 60_000).toISOString(),
+      clearsAt: new Date(NOW + 4.8 * 60_000).toISOString(),
       warnsAt: new Date(NOW - 30_000).toISOString(),
       held: { ...pat, asked: false },
     },
