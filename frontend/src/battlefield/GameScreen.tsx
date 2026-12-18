@@ -582,6 +582,11 @@ export function GameScreen({
   // back while the plates glide to their new ends (P10-R1: nothing jumps).
   const [turning, setTurning] = useState(0);
   const switchSides = useCallback(() => {
+    // Spec 0238 -- with reduced motion there is no fade to turn under: at once.
+    if (reducedMotion()) {
+      setFlipped((was) => !was);
+      return;
+    }
     setTurning((n) => n + 1);
     window.setTimeout(() => setFlipped((was) => !was), SWITCH_SIDES_MS / 2);
   }, []);

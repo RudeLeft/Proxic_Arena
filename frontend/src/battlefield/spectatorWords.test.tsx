@@ -265,6 +265,24 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     expect(ended).not.toMatch(PLAYER_WORDS);
   });
 
+  it("F-0238-A: Switch sides turns the table at once with reduced motion, under its fade without", () => {
+    const bottom = (c: HTMLElement) =>
+      c.querySelector(".gs-seat-viewer")?.getAttribute("data-seat");
+    for (const reduce of [false, true]) {
+      vi.stubGlobal("matchMedia", () => ({
+        matches: reduce,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      const view = render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />);
+      board({}, true);
+      fireEvent.click(view.getByRole("button", { name: "Switch sides" }));
+      expect(bottom(view.container)).toBe(reduce ? "2" : "1");
+      expect(view.container.querySelector(".gs-turning") !== null).toBe(!reduce);
+      view.unmount();
+    }
+  });
+
   it("a player's own screen still says you (the test bites)", () => {
     render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     heard.length = 0;

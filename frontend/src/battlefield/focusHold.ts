@@ -164,5 +164,5 @@ export function useHoldsFocus(
       if (open && !open.contains(back)) take(open);
       else back?.focus({ preventScroll: true });
     };
-  }, [ref, modal, active]);
+  }, [ref, modal, active, before]);
 }

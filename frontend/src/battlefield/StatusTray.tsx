@@ -40,13 +40,7 @@ import { useKeyOwner } from "./keys";
 import { ESCAPE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { ManaText, symbolUrl } from "./ManaCost";
-import {
-  CountBadge,
-  COUNT_LOOK,
-  countKind,
-  DungeonMap,
-  EmblemTile,
-} from "./playerMarks";
+import { CountBadge, COUNT_LOOK, countKind, DungeonMap, EmblemTile } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { heldPool, poolKey, usePoolHeld } from "./poolHeld";
 import { paced } from "./motion";

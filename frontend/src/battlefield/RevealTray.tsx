@@ -666,4 +666,3 @@ function ReportBody({
 
 /** Spec 0109, item 13 -- a click inside one of these is not a click on the table. */
 const WINDOWS = ".gs-reveal, .gs-win, [role='dialog'], [role='menu']";
-
