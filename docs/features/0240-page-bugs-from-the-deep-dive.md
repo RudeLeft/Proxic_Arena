@@ -65,7 +65,7 @@ follow the approved patterns ("... could not be loaded.", "The server could not 
   guard what must not change. After: the full suite, 3,174 tests, passes.
 - **Real clicks** on stack D (`local/notes/phase-12/shots/0240/tools/run.cjs`, the page's own
   requests blocked or answered in the browser): 61 checks pass. The same script over the stack's
-  earlier build failed on every item; that build was 1.108.0, so its spelled-out numbers ("turn
+  earlier build failed on every defect; that build was 1.108.0, so its spelled-out numbers ("turn
   five") are older than spec 0232, while "turn one" and the rest are as the deep dive saw on 1.110.0.
 - **Found on the way and fixed with the same piece:** the Lobby's deck list said "No decks yet" when
   the list could not be read.
