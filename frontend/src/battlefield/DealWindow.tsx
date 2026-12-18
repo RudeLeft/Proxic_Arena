@@ -5,7 +5,7 @@
 // lights only when everything is assigned (Enter).
 
 import type { Geometry } from "./layout";
-import { Bubble, type Anchor } from "./GameWindow";
+import { Bubble, WindowButton, type Anchor } from "./GameWindow";
 import { dealLine, dealReady, dealTitle, dealWhy, type Dealing } from "./dealing";
 
 export function DealWindow({
@@ -40,24 +40,22 @@ export function DealWindow({
       kind={dealing.decisionKind}
       actions={
         <>
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-quiet"
+          <WindowButton
+            look="quiet"
             data-key="esc"
             disabled={busy || clicks.length === 0}
             onClick={onStartOver}
           >
             Start over
-          </button>
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-main"
+          </WindowButton>
+          <WindowButton
+            look="main"
             data-deal-done=""
             disabled={busy || !dealReady(dealing, clicks)}
             onClick={onDone}
           >
             Done
-          </button>
+          </WindowButton>
         </>
       }
     >

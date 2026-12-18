@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
-import { Bubble, Tray, type Anchor } from "./GameWindow";
+import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
 import { PickGem } from "./PickGem";
@@ -114,15 +114,9 @@ export function ConfirmWindow({
     : pair.no.label || "No";
   // Spec 0176 (Decision 41) -- the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
-    <button
-      type="button"
-      className="gs-win-btn gs-win-btn-quiet"
-      data-key="esc"
-      disabled={busy}
-      onClick={() => onAnswer(id)}
-    >
+    <WindowButton look="quiet" data-key="esc" disabled={busy} onClick={() => onAnswer(id)}>
       {word}
-    </button>
+    </WindowButton>
   );
   return (
     <Bubble
@@ -149,75 +143,53 @@ export function ConfirmWindow({
         act ? (
           <>
             {quiet("Cancel", pair.no.actionId)}
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main gs-cost-act"
+            <WindowButton
+              look="main"
+              className="gs-cost-act"
               disabled={busy}
               onClick={() => onAnswer(pair.yes.actionId)}
             >
               <ManaText text={act} />
-            </button>
+            </WindowButton>
           </>
         ) : paying ? (
           <>
             {quiet("Don't pay", pair.no.actionId)}
             {many && (
-              <button
-                type="button"
-                className="gs-win-btn"
-                disabled={busy}
-                onClick={() => onSkipAll(copies, pair.no.actionId)}
-              >
+              <WindowButton disabled={busy} onClick={() => onSkipAll(copies, pair.no.actionId)}>
                 Don't pay for {allWord(copies)}
-              </button>
+              </WindowButton>
             )}
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
-              disabled={busy}
-              onClick={() => onAnswer(pair.yes.actionId)}
-            >
+            <WindowButton look="main" disabled={busy} onClick={() => onAnswer(pair.yes.actionId)}>
               Pay
-            </button>
+            </WindowButton>
           </>
         ) : many ? (
           <>
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-quiet"
+            <WindowButton
+              look="quiet"
               disabled={busy}
               onClick={() => onSkipAll(copies, pair.no.actionId)}
             >
               No to {allWord(copies)}
-            </button>
-            <button
-              type="button"
-              className="gs-win-btn gs-copies-each"
-              disabled={busy}
-              onClick={() => setEach(true)}
-            >
+            </WindowButton>
+            <WindowButton className="gs-copies-each" disabled={busy} onClick={() => setEach(true)}>
               Choose each one
-            </button>
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
+            </WindowButton>
+            <WindowButton
+              look="main"
               disabled={busy}
               onClick={() => onYesToAll(copies, pair.yes.actionId)}
             >
               Yes to {allWord(copies)}
-            </button>
+            </WindowButton>
           </>
         ) : (
           <>
             {quiet(noWord, pair.no.actionId)}
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
-              disabled={busy}
-              onClick={() => onAnswer(pair.yes.actionId)}
-            >
+            <WindowButton look="main" disabled={busy} onClick={() => onAnswer(pair.yes.actionId)}>
               {yesWord}
-            </button>
+            </WindowButton>
           </>
         )
       }
@@ -314,24 +286,18 @@ export function CopyTargetWindow({
       actions={
         <>
           {all && (
-            <button
-              type="button"
-              className="gs-win-btn gs-copies-each"
-              disabled={busy}
-              onClick={onEach}
-            >
+            <WindowButton className="gs-copies-each" disabled={busy} onClick={onEach}>
               Choose each one
-            </button>
+            </WindowButton>
           )}
           {words?.decline && cancel && (
-            <button
-              type="button"
-              className="gs-win-btn gs-win-decline"
+            <WindowButton
+              look="decline"
               disabled={busy}
               onClick={() => (all ? onDeclineAll(cancel) : onAnswer(cancel))}
             >
               {words.decline}
-            </button>
+            </WindowButton>
           )}
         </>
       }
@@ -418,23 +384,21 @@ export function OrderTray({
       }
       actions={
         <>
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-quiet"
+          <WindowButton
+            look="quiet"
             data-key="esc"
             disabled={busy || (picked !== null && picked.length === 0)}
             onClick={() => setPicked([])}
           >
             Start over
-          </button>
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-main"
+          </WindowButton>
+          <WindowButton
+            look="main"
             disabled={busy || !done}
             onClick={() => onDone(orderOf(groups, order))}
           >
             Done
-          </button>
+          </WindowButton>
         </>
       }
     >

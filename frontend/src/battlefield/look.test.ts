@@ -190,7 +190,9 @@ describe("F-0171-D one button set", () => {
     for (const f of readdirSync(dir).filter((n) => /\.tsx$/.test(n) && !/test|Dev/.test(n))) {
       expect(read(`./${f}`), f).not.toMatch(/className="pa-button/);
     }
-    expect(read("./RevealTray.tsx")).toContain('className="gs-win-btn gs-reveal-close"');
+    // Spec 0231 -- CLOSE is the shell's plain window button (WindowButton: gs-win-btn).
+    expect(read("./RevealTray.tsx")).toMatch(/<WindowButton className="gs-reveal-close"/);
+    expect(read("./GameWindow.tsx")).toMatch(/className=\{`gs-win-btn\$\{LOOKS\[look\]\}/);
   });
 });
 

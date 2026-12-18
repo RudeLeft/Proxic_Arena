@@ -113,6 +113,13 @@ spec (next number) once Gate 3 is approved.
     names)": each named by its value in the same list (`--space-8`, `--radius-round`, `--o-60`,
     `--weight-700`, `--lh-1-15`, `--border-1`), proved pixel-identical before and after; lengths
     that follow the card stay proportions (AGENTS UI-015).
+11. **One window shell (Decision 99, spec 0231):** "every game window is built from one shell ...
+    nothing visible changes". Built as `WindowShell` (`GameWindow.tsx`): the frame (one of
+    `FRAMES`), kicker and title, Peek, Tab held inside, Escape, a close-up's click-away and the
+    placement beside its card are drawn once; the question bubble and tray and the eleven windows
+    once built by hand are drawn by it, and every window button is `WindowButton` (where Decision
+    101's hover note and Decision 102's one button look attach). Proved pixel-identical before and
+    after; the game menu stays a menu (AGENTS UI-016, `ci/check-windows.mjs`).
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 

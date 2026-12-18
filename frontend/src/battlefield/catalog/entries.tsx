@@ -2340,7 +2340,6 @@ const WINDOWS: EntryDef[] = [
           side="viewer"
           who={undefined}
           spectating={false}
-          peek={false}
           mana={["R", "G"]}
           onClose={() => {}}
         />

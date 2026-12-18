@@ -12,7 +12,6 @@
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
 import { useFocusBy, useKeyOwner } from "./keys";
-import { useHoldsFocus } from "./focusHold";
 import { useGoneAfter } from "./goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
@@ -252,24 +251,8 @@ import {
   binaryTitle,
 } from "./DiceWindows";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
-import {
-  askOf,
-  FarMarks,
-  notchStyle,
-  PeekFoot,
-  useMeasuredHeight,
-  usePeek,
-  WindowFacts,
-  type Anchor,
-} from "./GameWindow";
-import {
-  handSubjectId,
-  placeWindow,
-  subjectOf,
-  tableFor,
-  windowAsk,
-  type PointAsk,
-} from "./pointing";
+import { PeekFoot, WindowButton, WindowFacts, WindowShell, type Anchor } from "./GameWindow";
+import { handSubjectId, subjectOf, windowAsk, type PointAsk } from "./pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
 import { orderSteps, stepAnswer, trayOf, type PlanStep } from "./cardPlans";
@@ -6329,17 +6312,14 @@ export function ResultBanner({
   onLeave: () => void;
   onAside: (() => void) | null;
 }) {
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  const self = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(self);
   return (
-    <div
-      ref={self}
-      className={`gs-over${over.won ? " gs-over-won" : ""}${onAside ? "" : " gs-over-alone"}`}
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="gs-over-title"
-      aria-describedby="gs-over-text"
+    <WindowShell
+      frame="over"
+      className={`${over.won ? "gs-over-won" : ""}${onAside ? "" : " gs-over-alone"}`.trim()}
+      modal={false}
+      labelledBy="gs-over-title"
+      describedBy="gs-over-text"
+      peek={false}
     >
       <h2 id="gs-over-title" className="gs-over-title">
         {over.word}
@@ -6351,16 +6331,16 @@ export function ResultBanner({
         {sentence}
       </p>
       <div className="gs-over-buttons">
-        <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onLeave}>
+        <WindowButton look="main" onClick={onLeave}>
           {over.leaveWord}
-        </button>
+        </WindowButton>
         {onAside && (
-          <button type="button" className="gs-win-btn gs-over-aside" onClick={onAside}>
+          <WindowButton className="gs-over-aside" onClick={onAside}>
             Look at the battlefield
-          </button>
+          </WindowButton>
         )}
       </div>
-    </div>
+    </WindowShell>
   );
 }
 
@@ -6496,21 +6476,8 @@ export function ActionPopup({
   onInspect: () => void;
   onClose: () => void;
 }) {
-  // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
-  const peek = usePeek(true);
-  // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the game menu and a plate pop-out.
-  useKeyOwner("Escape", ESCAPE_ORDER.actionPopup, true, onClose);
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
-  // Spec 0173 (Decision 43, replacing the owner's 2026-11-03 "centred over
-  // the card") -- a window like any other: beside its card by Decision 35's
-  // order, its notch at the card with the same gap, never off the table.
-  const [self, height] = useMeasuredHeight();
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  useHoldsFocus(self);
-  const ask = askOf(anchor);
-  const placed = placeWindow(ask, { w: POPUP_W, h: height }, tableFor(geometry));
-  const style = { left: placed.x, top: placed.y, ...notchStyle(placed) };
   const cost = (c: string | null, kind: string | null) =>
     c ? (
       <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`} aria-hidden="true">
@@ -6520,153 +6487,153 @@ export function ActionPopup({
       <span className="gs-ab-cost gs-ab-none" aria-hidden="true" />
     );
   return (
-    <>
-      <FarMarks placed={placed} card={ask.card} peek={peek} />
-      <div
-        ref={self}
-        className={`gs-popup${peek ? " gs-win-peek" : ""}`}
-        role="dialog"
-        aria-label={`${name}: what it can do`}
-        data-side={placed.side}
-        data-step={placed.step}
-        style={style}
-      >
-        <span className="gs-bubble-pointer" aria-hidden="true" />
-        <div className="gs-popup-head">
-          {card?.art && !(card.faceDown && !card.known) && (
-            <img className="gs-popup-pic" src={artUrl(card.art)} alt="" draggable={false} />
-          )}
-          <span>
-            <span className="gs-popup-name">{name}</span>
-            {card?.types && <span className="gs-popup-count">{card.types}</span>}
-          </span>
-        </div>
-        {why && (
-          <p className="gs-popup-why" role="status">
-            <b>Not now.</b> <ManaText text={why} />
-          </p>
+    // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
+    // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the
+    // game menu and a plate pop-out. Spec 0173 (Decision 43, replacing the
+    // owner's 2026-11-03 "centred over the card") -- a window like any other:
+    // beside its card by Decision 35's order, its notch at the card with the
+    // same gap, never off the table.
+    <WindowShell
+      frame="popup"
+      label={`${name}: what it can do`}
+      escape={{ rank: ESCAPE_ORDER.actionPopup, on: onClose }}
+      pointer=""
+      place={{ anchor, geometry, width: POPUP_W }}
+    >
+      <div className="gs-popup-head">
+        {card?.art && !(card.faceDown && !card.known) && (
+          <img className="gs-popup-pic" src={artUrl(card.art)} alt="" draggable={false} />
         )}
-        {(options.length > 0 || notNow.length > 0) && (
-          <ul className="gs-popup-actions">
-            {/* Spec 0061, item 1 -- the play this card can't make now, first and
+        <span>
+          <span className="gs-popup-name">{name}</span>
+          {card?.types && <span className="gs-popup-count">{card.types}</span>}
+        </span>
+      </div>
+      {why && (
+        <p className="gs-popup-why" role="status">
+          <b>Not now.</b> <ManaText text={why} />
+        </p>
+      )}
+      {(options.length > 0 || notNow.length > 0) && (
+        <ul className="gs-popup-actions">
+          {/* Spec 0061, item 1 -- the play this card can't make now, first and
               greyed, with why: its only choices throw it away. */}
-            {notNow
-              .filter((row) => row.use)
-              .map((row) => (
-                <li
-                  key={row.label}
-                  className="gs-ab-no gs-ab-use-no"
-                  data-use={row.use}
-                  aria-label={`${row.label}: ${row.why}`}
-                >
-                  <span className="gs-ab-words">
-                    <span className="gs-ab-said gs-ab-title">{row.label}</span>
-                    <em className="gs-ab-why">{row.why}</em>
-                  </span>
-                </li>
-              ))}
-            {playFirst(options).map((o, i) => {
-              const use = o.use ?? null;
-              if (use) {
-                // Spec 0057, item 5 -- play it (gold, the main choice), or
-                // throw it away for something (red: says what is lost).
-                const plays = use.kind === "land" || use.kind === "spell";
-                const price = use.cost ?? (plays ? o.cost : null);
-                return (
-                  <li key={o.actionId}>
-                    <button
-                      ref={i === 0 ? first : undefined}
-                      type="button"
-                      className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
-                        o.payable ? "" : " gs-option-unpayable"
-                      }`}
-                      data-use={use.kind}
-                      aria-label={`${use.title}${price ? ` ${price}` : ""}${use.line ? `. ${use.line}` : ""}${
-                        o.payable ? "" : ", not enough mana right now"
-                      }`}
-                      disabled={busy}
-                      onClick={() => onChoose(o.actionId)}
-                    >
-                      <span className="gs-ab-words">
-                        <span className="gs-ab-said gs-ab-title">
-                          <ManaText text={plays || !price ? use.title : `${use.title}: ${price}`} />
-                          {plays && price && (
-                            <span className="gs-ab-use-cost">
-                              <ManaText text={price} />
-                            </span>
-                          )}
-                        </span>
-                        {use.line && (
-                          <span className="gs-ab-line">
-                            <ManaText text={use.line} />
-                          </span>
-                        )}
-                        {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
-                      </span>
-                    </button>
-                  </li>
-                );
-              }
-              const parts = abilityParts(o.label ?? o.actionId, name);
+          {notNow
+            .filter((row) => row.use)
+            .map((row) => (
+              <li
+                key={row.label}
+                className="gs-ab-no gs-ab-use-no"
+                data-use={row.use}
+                aria-label={`${row.label}: ${row.why}`}
+              >
+                <span className="gs-ab-words">
+                  <span className="gs-ab-said gs-ab-title">{row.label}</span>
+                  <em className="gs-ab-why">{row.why}</em>
+                </span>
+              </li>
+            ))}
+          {playFirst(options).map((o, i) => {
+            const use = o.use ?? null;
+            if (use) {
+              // Spec 0057, item 5 -- play it (gold, the main choice), or
+              // throw it away for something (red: says what is lost).
+              const plays = use.kind === "land" || use.kind === "spell";
+              const price = use.cost ?? (plays ? o.cost : null);
               return (
                 <li key={o.actionId}>
                   <button
                     ref={i === 0 ? first : undefined}
                     type="button"
-                    className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
-                    aria-label={`${o.label ? manaTextWords(o.label) : labelOf(o, "getAbilityToPlay")}${o.payable ? "" : ", not enough mana right now"}`}
+                    className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
+                      o.payable ? "" : " gs-option-unpayable"
+                    }`}
+                    data-use={use.kind}
+                    aria-label={`${use.title}${price ? ` ${price}` : ""}${use.line ? `. ${use.line}` : ""}${
+                      o.payable ? "" : ", not enough mana right now"
+                    }`}
                     disabled={busy}
                     onClick={() => onChoose(o.actionId)}
                   >
-                    {cost(parts.cost, parts.kind)}
                     <span className="gs-ab-words">
-                      {/* Amendment 13 (item 4) -- one paragraph, symbols inline. */}
-                      <span className="gs-ab-said">
-                        <ManaText text={parts.text} />
+                      <span className="gs-ab-said gs-ab-title">
+                        <ManaText text={plays || !price ? use.title : `${use.title}: ${price}`} />
+                        {plays && price && (
+                          <span className="gs-ab-use-cost">
+                            <ManaText text={price} />
+                          </span>
+                        )}
                       </span>
+                      {use.line && (
+                        <span className="gs-ab-line">
+                          <ManaText text={use.line} />
+                        </span>
+                      )}
                       {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
                     </span>
                   </button>
                 </li>
               );
-            })}
-            {notNow
-              .filter((row) => !row.use)
-              .map((row) => {
-                const parts = abilityParts(row.label, name);
-                return (
-                  <li
-                    key={row.label}
-                    className="gs-ab gs-ab-no"
-                    aria-label={`${row.label}: ${row.why}`}
-                  >
-                    {cost(parts.cost, parts.kind)}
-                    <span className="gs-ab-words">
-                      <span className="gs-ab-said">
-                        <ManaText text={parts.text} />
-                      </span>
-                      <em className="gs-ab-why">{row.why}</em>
+            }
+            const parts = abilityParts(o.label ?? o.actionId, name);
+            return (
+              <li key={o.actionId}>
+                <button
+                  ref={i === 0 ? first : undefined}
+                  type="button"
+                  className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
+                  aria-label={`${o.label ? manaTextWords(o.label) : labelOf(o, "getAbilityToPlay")}${o.payable ? "" : ", not enough mana right now"}`}
+                  disabled={busy}
+                  onClick={() => onChoose(o.actionId)}
+                >
+                  {cost(parts.cost, parts.kind)}
+                  <span className="gs-ab-words">
+                    {/* Amendment 13 (item 4) -- one paragraph, symbols inline. */}
+                    <span className="gs-ab-said">
+                      <ManaText text={parts.text} />
                     </span>
-                  </li>
-                );
-              })}
-          </ul>
-        )}
-        <div className="gs-popup-foot">
-          <button
-            ref={options.length === 0 ? first : undefined}
-            type="button"
-            className="gs-link"
-            onClick={onInspect}
-          >
-            Look closer
-          </button>
-          <button type="button" className="gs-link" onClick={onClose}>
-            Close
-          </button>
-        </div>
+                    {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+          {notNow
+            .filter((row) => !row.use)
+            .map((row) => {
+              const parts = abilityParts(row.label, name);
+              return (
+                <li
+                  key={row.label}
+                  className="gs-ab gs-ab-no"
+                  aria-label={`${row.label}: ${row.why}`}
+                >
+                  {cost(parts.cost, parts.kind)}
+                  <span className="gs-ab-words">
+                    <span className="gs-ab-said">
+                      <ManaText text={parts.text} />
+                    </span>
+                    <em className="gs-ab-why">{row.why}</em>
+                  </span>
+                </li>
+              );
+            })}
+        </ul>
+      )}
+      <div className="gs-popup-foot">
+        <button
+          ref={options.length === 0 ? first : undefined}
+          type="button"
+          className="gs-link"
+          onClick={onInspect}
+        >
+          Look closer
+        </button>
+        <button type="button" className="gs-link" onClick={onClose}>
+          Close
+        </button>
       </div>
-    </>
+    </WindowShell>
   );
 }
 
@@ -6770,14 +6737,7 @@ export function Inspect({
   onClose: () => void;
 }) {
   const close = useRef<HTMLButtonElement | null>(null);
-  // Amendment 18 -- Space or Peek fades this window too.
-  const peek = usePeek(true);
-  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
-  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
-  const held = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(held, true);
   const hidden = card && card.faceDown && !card.known;
   // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, when its
   // deck brought that face's picture (`backArt`).
@@ -6790,107 +6750,102 @@ export function Inspect({
       ? (card.faces.find((f) => f !== card.name) ?? name)
       : name;
   return (
-    <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
-      <div
-        ref={held}
-        className="gs-inspect"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${name}, close up`}
-        onClick={(event) => event.stopPropagation()}
-      >
-        {shownArt && !hidden ? (
-          // The close-up copy (AMENDMENT 8): the table's copy is 384 px
-          // wide, and this is drawn at up to 300 px times the screen's
-          // scaling. The table's copy shows until it is whole (spec 0015).
-          <SharpCard
-            key={shownArt}
-            // Spec 0230 (Decision 100) -- a flipped card: its own card upside down (Turn over shows it unflipped).
-            className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
-            low={artUrl(shownArt)}
-            high={closeUpOf(artUrl(shownArt))}
-            alt=""
-          />
-        ) : (
-          <div
-            className={`gs-inspect-art gs-inspect-noart${card && !hidden ? " gs-inspect-words" : ""}`}
-          >
-            {hidden ? (
-              "Face down"
-            ) : !card ? (
-              "No picture"
-            ) : (
-              // Spec 0220 (Decision 95 S4 A) -- no picture: the card's name,
-              // type and rules text, with mana symbols, in the picture's place.
-              <>
-                <b className="gs-inspect-words-name">{shownName}</b>
-                <i className="gs-inspect-words-type">{card.types}</i>
-                {card.rulesText && <RulesWords text={card.rulesText} />}
-              </>
-            )}
-          </div>
-        )}
-        <div className="gs-inspect-text">
-          <h2 className="gs-inspect-name">
-            {shownName}
-            {card && !hidden && (costNow ?? card.manaCost) && (
-              <ManaCost
-                cost={(costNow ?? card.manaCost)!}
-                change={costChange(costNow, card.manaCost)}
-              />
-            )}
-          </h2>
-          {card && !hidden && (
+    // Amendment 18 -- Space or Peek fades this window too. Spec 0170 (Decision
+    // 22) -- a close-up owns Escape first. Spec 0222 (F-LAY-12) -- a close-up
+    // holds the keyboard: Tab stays inside it.
+    <WindowShell
+      frame="closeUp"
+      modal
+      label={`${name}, close up`}
+      holds="closeUp"
+      escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
+      backdrop={onClose}
+    >
+      {shownArt && !hidden ? (
+        // The close-up copy (AMENDMENT 8): the table's copy is 384 px
+        // wide, and this is drawn at up to 300 px times the screen's
+        // scaling. The table's copy shows until it is whole (spec 0015).
+        <SharpCard
+          key={shownArt}
+          // Spec 0230 (Decision 100) -- a flipped card: its own card upside down (Turn over shows it unflipped).
+          className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
+          low={artUrl(shownArt)}
+          high={closeUpOf(artUrl(shownArt))}
+          alt=""
+        />
+      ) : (
+        <div
+          className={`gs-inspect-art gs-inspect-noart${card && !hidden ? " gs-inspect-words" : ""}`}
+        >
+          {hidden ? (
+            "Face down"
+          ) : !card ? (
+            "No picture"
+          ) : (
+            // Spec 0220 (Decision 95 S4 A) -- no picture: the card's name,
+            // type and rules text, with mana symbols, in the picture's place.
             <>
-              <p className="gs-inspect-types">{card.types}</p>
-              {/* Spec 0058, item 2 -- why it costs what it does now. */}
-              {card.costWhy && (
-                <p className="gs-inspect-costwhy">
-                  <ManaText text={card.costWhy} />
-                </p>
-              )}
-              {/* Spec 0058, item 8 -- a mutated creature: the cards in it, top first. */}
-              {card.merged && card.merged.length > 1 && (
-                <>
-                  <p className="gs-inspect-merged">
-                    <b>Cards in this creature:</b>{" "}
-                    {card.merged.map((p, i) => (i === 0 ? `${p.name} (top)` : p.name)).join(", ")}
-                  </p>
-                  <p className="gs-inspect-merged-note">
-                    A mutated creature has every ability of its cards.
-                  </p>
-                </>
-              )}
-              <InspectFacts card={card} />
-              {/* Spec 0187 (Decision 50 D5) -- the fixed sections, one item per line. */}
-              <CloseUpSections card={card} board={board} mySeat={mySeat} artUrl={artUrl} />
-              <InspectChips card={card} />
+              <b className="gs-inspect-words-name">{shownName}</b>
+              <i className="gs-inspect-words-type">{card.types}</i>
+              {card.rulesText && <RulesWords text={card.rulesText} />}
             </>
           )}
-          {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
-          <PeekFoot className="gs-inspect-foot">
-            {card?.backArt && !hidden && (
-              <button
-                type="button"
-                className="gs-win-btn gs-inspect-turn"
-                aria-pressed={turned}
-                onClick={() => setTurned(!turned)}
-              >
-                Turn over
-              </button>
-            )}
-            <button
-              ref={close}
-              type="button"
-              className="gs-win-btn gs-inspect-close"
-              onClick={onClose}
-            >
-              Close
-            </button>
-          </PeekFoot>
         </div>
+      )}
+      <div className="gs-inspect-text">
+        <h2 className="gs-inspect-name">
+          {shownName}
+          {card && !hidden && (costNow ?? card.manaCost) && (
+            <ManaCost
+              cost={(costNow ?? card.manaCost)!}
+              change={costChange(costNow, card.manaCost)}
+            />
+          )}
+        </h2>
+        {card && !hidden && (
+          <>
+            <p className="gs-inspect-types">{card.types}</p>
+            {/* Spec 0058, item 2 -- why it costs what it does now. */}
+            {card.costWhy && (
+              <p className="gs-inspect-costwhy">
+                <ManaText text={card.costWhy} />
+              </p>
+            )}
+            {/* Spec 0058, item 8 -- a mutated creature: the cards in it, top first. */}
+            {card.merged && card.merged.length > 1 && (
+              <>
+                <p className="gs-inspect-merged">
+                  <b>Cards in this creature:</b>{" "}
+                  {card.merged.map((p, i) => (i === 0 ? `${p.name} (top)` : p.name)).join(", ")}
+                </p>
+                <p className="gs-inspect-merged-note">
+                  A mutated creature has every ability of its cards.
+                </p>
+              </>
+            )}
+            <InspectFacts card={card} />
+            {/* Spec 0187 (Decision 50 D5) -- the fixed sections, one item per line. */}
+            <CloseUpSections card={card} board={board} mySeat={mySeat} artUrl={artUrl} />
+            <InspectChips card={card} />
+          </>
+        )}
+        {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
+        <PeekFoot className="gs-inspect-foot">
+          {card?.backArt && !hidden && (
+            <WindowButton
+              className="gs-inspect-turn"
+              aria-pressed={turned}
+              onClick={() => setTurned(!turned)}
+            >
+              Turn over
+            </WindowButton>
+          )}
+          <WindowButton ref={close} className="gs-inspect-close" onClick={onClose}>
+            Close
+          </WindowButton>
+        </PeekFoot>
       </div>
-    </div>
+    </WindowShell>
   );
 }
 
@@ -6953,14 +6908,7 @@ export function StackInspect({
   onClose: () => void;
 }) {
   const close = useRef<HTMLButtonElement | null>(null);
-  // Amendment 18 -- Space or Peek fades this window too.
-  const peek = usePeek(true);
-  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
-  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
-  const held = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(held, true);
   const at = board.stack.findIndex((entry) => entry.id === id);
   const entry = board.stack[at]!;
   const source = entry.source ? cardOf(board, entry.source) : null;
@@ -6985,117 +6933,107 @@ export function StackInspect({
   const kind =
     entry.kind === "trigger" ? "Triggered ability" : entry.kind === "ability" ? "Ability" : "Spell";
   return (
-    <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
-      <div
-        ref={held}
-        className="gs-inspect"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${entry.name}, on the stack, close up`}
-        onClick={(event) => event.stopPropagation()}
-      >
-        {art ? (
-          <SharpCard
-            className="gs-inspect-art"
-            low={artUrl(art)}
-            high={closeUpOf(artUrl(art))}
-            alt=""
-          />
-        ) : (
-          <div className="gs-inspect-art gs-inspect-noart">{entry.name}</div>
-        )}
-        <div className="gs-inspect-text">
-          <h2 className="gs-inspect-name">
-            {entry.name}
-            {entry.manaCost && <ManaCost cost={entry.manaCost} />}
-          </h2>
-          <p className="gs-inspect-types">{kind}, on the stack</p>
-          <dl className="gs-inspect-facts">
-            {/* A trigger's and an ability's words are the game's own. */}
-            {entry.kind !== "spell" && (
-              <>
-                <dt>Does</dt>
-                <dd>
-                  <ManaText text={stackWords(entry.description, entry.name)} />
-                </dd>
-              </>
-            )}
-            {/* Spec 0100 -- a spell: what its caster chose (X, the modes,
+    // Amendment 18, spec 0170, spec 0222 -- as the card's close-up.
+    <WindowShell
+      frame="closeUp"
+      modal
+      label={`${entry.name}, on the stack, close up`}
+      holds="closeUp"
+      escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
+      backdrop={onClose}
+    >
+      {art ? (
+        <SharpCard
+          className="gs-inspect-art"
+          low={artUrl(art)}
+          high={closeUpOf(artUrl(art))}
+          alt=""
+        />
+      ) : (
+        <div className="gs-inspect-art gs-inspect-noart">{entry.name}</div>
+      )}
+      <div className="gs-inspect-text">
+        <h2 className="gs-inspect-name">
+          {entry.name}
+          {entry.manaCost && <ManaCost cost={entry.manaCost} />}
+        </h2>
+        <p className="gs-inspect-types">{kind}, on the stack</p>
+        <dl className="gs-inspect-facts">
+          {/* A trigger's and an ability's words are the game's own. */}
+          {entry.kind !== "spell" && (
+            <>
+              <dt>Does</dt>
+              <dd>
+                <ManaText text={stackWords(entry.description, entry.name)} />
+              </dd>
+            </>
+          )}
+          {/* Spec 0100 -- a spell: what its caster chose (X, the modes,
                 the extra costs), in words. */}
-            {entry.x !== undefined && (
-              <>
-                <dt>X</dt>
-                <dd data-close-x={entry.x}>X is {entry.x}</dd>
-              </>
-            )}
-            {entry.modes && entry.modes.length > 0 && (
-              <>
-                <dt>Modes</dt>
-                <dd>
-                  <ul className="gs-inspect-modes">
-                    {entry.modes.map((mode, i) => (
-                      <li
-                        key={i}
-                        className={mode.chosen ? "gs-mode-on" : "gs-mode-off"}
-                        data-mode={mode.chosen ? "chosen" : "not-chosen"}
-                      >
-                        {mode.chosen ? (
-                          ""
-                        ) : (
-                          <span className="pa-visually-hidden">Not chosen: </span>
-                        )}
-                        {mode.text}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </>
-            )}
-            {extraWords(entry.extra, entry.kicks).length > 0 && (
-              <>
-                <dt>Cast</dt>
-                <dd data-close-extra={entry.extra?.join(" ")}>
-                  {extraWords(entry.extra, entry.kicks).join(", ")}
-                </dd>
-              </>
-            )}
-            {entry.why && (
-              <>
-                <dt>Why</dt>
-                <dd>{entry.why}</dd>
-              </>
-            )}
-            {targets.length > 0 && (
-              <>
-                <dt>{targets.length === 1 ? "Target" : "Targets"}</dt>
-                <dd>{targets.join(", ")}</dd>
-              </>
-            )}
-            <dt>Whose</dt>
-            <dd>{whose}</dd>
-            <dt>Order</dt>
-            <dd>{at === 0 ? "Resolves next" : `Resolves ${ordinalWord(at + 1)}`}</dd>
-            {copies > 1 && (
-              <>
-                <dt>Copies</dt>
-                <dd>{capitalNumber(copies)} copies, resolving one after another</dd>
-              </>
-            )}
-          </dl>
-          {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
-          <PeekFoot className="gs-inspect-foot">
-            <button
-              ref={close}
-              type="button"
-              className="gs-win-btn gs-inspect-close"
-              onClick={onClose}
-            >
-              Close
-            </button>
-          </PeekFoot>
-        </div>
+          {entry.x !== undefined && (
+            <>
+              <dt>X</dt>
+              <dd data-close-x={entry.x}>X is {entry.x}</dd>
+            </>
+          )}
+          {entry.modes && entry.modes.length > 0 && (
+            <>
+              <dt>Modes</dt>
+              <dd>
+                <ul className="gs-inspect-modes">
+                  {entry.modes.map((mode, i) => (
+                    <li
+                      key={i}
+                      className={mode.chosen ? "gs-mode-on" : "gs-mode-off"}
+                      data-mode={mode.chosen ? "chosen" : "not-chosen"}
+                    >
+                      {mode.chosen ? "" : <span className="pa-visually-hidden">Not chosen: </span>}
+                      {mode.text}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
+          {extraWords(entry.extra, entry.kicks).length > 0 && (
+            <>
+              <dt>Cast</dt>
+              <dd data-close-extra={entry.extra?.join(" ")}>
+                {extraWords(entry.extra, entry.kicks).join(", ")}
+              </dd>
+            </>
+          )}
+          {entry.why && (
+            <>
+              <dt>Why</dt>
+              <dd>{entry.why}</dd>
+            </>
+          )}
+          {targets.length > 0 && (
+            <>
+              <dt>{targets.length === 1 ? "Target" : "Targets"}</dt>
+              <dd>{targets.join(", ")}</dd>
+            </>
+          )}
+          <dt>Whose</dt>
+          <dd>{whose}</dd>
+          <dt>Order</dt>
+          <dd>{at === 0 ? "Resolves next" : `Resolves ${ordinalWord(at + 1)}`}</dd>
+          {copies > 1 && (
+            <>
+              <dt>Copies</dt>
+              <dd>{capitalNumber(copies)} copies, resolving one after another</dd>
+            </>
+          )}
+        </dl>
+        {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
+        <PeekFoot className="gs-inspect-foot">
+          <WindowButton ref={close} className="gs-inspect-close" onClick={onClose}>
+            Close
+          </WindowButton>
+        </PeekFoot>
       </div>
-    </div>
+    </WindowShell>
   );
 }
 
@@ -7148,14 +7086,7 @@ export function ZoneViewer({
   onClose: () => void;
 }) {
   const close = useRef<HTMLButtonElement | null>(null);
-  // Amendment 18 -- Space or Peek fades this window too.
-  const peek = usePeek(true);
-  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
-  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  // Spec 0222 (F-LAY-12) -- a close-up holds the keyboard: Tab stays inside it.
-  const held = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(held, true);
   // Spec 0113 (W1-288): "Their graveyard" when the name is missing, never "Their's".
   const whose = (s: number) => {
     if (s === mySeat) return "Your";
@@ -7199,98 +7130,98 @@ export function ZoneViewer({
     tabs.push({ seat: mySeat, zone: "sideboard" });
   else if (zone === "sideboard") tabs.push({ seat, zone });
   return (
-    <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
-      <div
-        ref={held}
-        className="gs-viewer gs-ztray"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="gs-ztray-head">
-          <h2 className="gs-viewer-title">{title}</h2>
-          <span className="gs-ztray-count">
-            {count === 0 ? "Empty" : `${capital(countWords(count, "card"))}, ${sorted}`}
-          </span>
-          <button
-            ref={close}
-            type="button"
-            className="gs-ztray-close"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            <CloseMark />
-          </button>
-        </div>
-        <div className="gs-ztray-tabs" role="tablist">
-          {tabs.map((t) => {
-            const on = t.seat === seat && t.zone === zone;
-            const n = pile(t.seat, t.zone).length;
-            return (
-              <button
-                key={`${t.seat}:${t.zone}`}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                className={`gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
-                onClick={() => onZone(t)}
-              >
-                {t.zone === "hand" ? "Hand" : `${whose(t.seat)} ${t.zone}`} · {n}
-              </button>
-            );
-          })}
-        </div>
-        {cards.length === 0 && <p className="gs-viewer-empty">Nothing here.</p>}
-        <ul className={`gs-ztray-cards${zone === "hand" ? " board-other-hand" : ""}`}>
-          {cards.map(({ card, copies }) => {
-            const notes = zoneNotes(card, zone);
-            const naming = !!nameable?.has(card.id);
-            const casts = !naming && !!castable?.has(card.id) && !!onCast;
-            return (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  className={`gs-viewer-card gs-ztray-card${naming ? " gs-nameable" : ""}${casts ? " gs-castable" : ""}`}
-                  data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
-                  data-object-id={card.id}
-                  data-choosable={casts ? "true" : undefined}
-                  aria-label={[
-                    `${card.name}${copies > 1 ? `, ${numberWord(copies)} copies` : ""}`,
-                    card.types,
-                    ...notes,
-                    casts ? "you may play it now" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                  onClick={() =>
-                    naming && onName
-                      ? onName(card.id)
-                      : casts
-                        ? onCast?.(card.id)
-                        : onInspect(card.id)
-                  }
-                >
-                  {card.art && !(card.faceDown && !card.known) ? (
-                    <img src={artUrl(card.art)} alt="" draggable={false} />
-                  ) : (
-                    <span className="gs-ztray-plain">
-                      <b>{card.faceDown && !card.known ? "Face down" : card.name}</b>
-                      <span>{card.types}</span>
-                    </span>
-                  )}
-                  {copies > 1 && <span className="gs-ztray-many">×{copies}</span>}
-                  {aimed?.ids.has(card.id) && <TargetPointer theirs={aimed.theirs} />}
-                </button>
-                {notes.length > 0 && <span className="gs-ztray-note">{notes.join(", ")}</span>}
-              </li>
-            );
-          })}
-        </ul>
-        {/* Spec 0057, item 2 -- Peek and "or hold Space", clear of the close. */}
-        <PeekFoot className="gs-ztray-foot" />
+    // Amendment 18, spec 0170, spec 0222 -- as a close-up: Peek fades it,
+    // Escape and a click beside it close it, Tab stays inside it.
+    <WindowShell
+      frame="zone"
+      modal
+      label={title}
+      holds="closeUp"
+      escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
+      backdrop={onClose}
+    >
+      <div className="gs-ztray-head">
+        <h2 className="gs-viewer-title">{title}</h2>
+        <span className="gs-ztray-count">
+          {count === 0 ? "Empty" : `${capital(countWords(count, "card"))}, ${sorted}`}
+        </span>
+        <button
+          ref={close}
+          type="button"
+          className="gs-ztray-close"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <CloseMark />
+        </button>
       </div>
-    </div>
+      <div className="gs-ztray-tabs" role="tablist">
+        {tabs.map((t) => {
+          const on = t.seat === seat && t.zone === zone;
+          const n = pile(t.seat, t.zone).length;
+          return (
+            <button
+              key={`${t.seat}:${t.zone}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              className={`gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
+              onClick={() => onZone(t)}
+            >
+              {t.zone === "hand" ? "Hand" : `${whose(t.seat)} ${t.zone}`} · {n}
+            </button>
+          );
+        })}
+      </div>
+      {cards.length === 0 && <p className="gs-viewer-empty">Nothing here.</p>}
+      <ul className={`gs-ztray-cards${zone === "hand" ? " board-other-hand" : ""}`}>
+        {cards.map(({ card, copies }) => {
+          const notes = zoneNotes(card, zone);
+          const naming = !!nameable?.has(card.id);
+          const casts = !naming && !!castable?.has(card.id) && !!onCast;
+          return (
+            <li key={card.id}>
+              <button
+                type="button"
+                className={`gs-viewer-card gs-ztray-card${naming ? " gs-nameable" : ""}${casts ? " gs-castable" : ""}`}
+                data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
+                data-object-id={card.id}
+                data-choosable={casts ? "true" : undefined}
+                aria-label={[
+                  `${card.name}${copies > 1 ? `, ${numberWord(copies)} copies` : ""}`,
+                  card.types,
+                  ...notes,
+                  casts ? "you may play it now" : "",
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                onClick={() =>
+                  naming && onName
+                    ? onName(card.id)
+                    : casts
+                      ? onCast?.(card.id)
+                      : onInspect(card.id)
+                }
+              >
+                {card.art && !(card.faceDown && !card.known) ? (
+                  <img src={artUrl(card.art)} alt="" draggable={false} />
+                ) : (
+                  <span className="gs-ztray-plain">
+                    <b>{card.faceDown && !card.known ? "Face down" : card.name}</b>
+                    <span>{card.types}</span>
+                  </span>
+                )}
+                {copies > 1 && <span className="gs-ztray-many">×{copies}</span>}
+                {aimed?.ids.has(card.id) && <TargetPointer theirs={aimed.theirs} />}
+              </button>
+              {notes.length > 0 && <span className="gs-ztray-note">{notes.join(", ")}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      {/* Spec 0057, item 2 -- Peek and "or hold Space", clear of the close. */}
+      <PeekFoot className="gs-ztray-foot" />
+    </WindowShell>
   );
 }
 
@@ -7635,34 +7566,30 @@ export function SpectatorOver({
   onLeave: () => void;
   onAnother: (() => void) | null;
 }) {
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  const self = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(self);
   return (
-    <div
-      ref={self}
-      className="gs-spectator-over"
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="gs-spectator-over-title"
-      data-testid="spectator-over"
+    <WindowShell
+      frame="spectatorOver"
+      modal={false}
+      labelledBy="gs-spectator-over-title"
+      data={{ "data-testid": "spectator-over" }}
+      peek={false}
     >
       <h2 id="gs-spectator-over-title" className="gs-spectator-over-title">
         {over.word}
       </h2>
       <p className="gs-spectator-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-spectator-over-buttons">
-        <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onLeave}>
+        <WindowButton look="main" onClick={onLeave}>
           Back to the lobby
-        </button>
+        </WindowButton>
         {onAnother && (
-          <button type="button" className="gs-win-btn gs-spectate-another" onClick={onAnother}>
+          <WindowButton className="gs-spectate-another" onClick={onAnother}>
             {EYE}
             Spectate another game
-          </button>
+          </WindowButton>
         )}
       </div>
-    </div>
+    </WindowShell>
   );
 }
 

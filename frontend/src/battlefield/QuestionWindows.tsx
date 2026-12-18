@@ -17,7 +17,7 @@ import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard 
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { capital, countWords, numberWord, timesWord } from "../words";
-import { Bubble, Tray, type Anchor } from "./GameWindow";
+import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./ManaCost";
@@ -299,16 +299,16 @@ function DoneButton({
   const done = doneOf(decision);
   if (!done) return null;
   return (
-    <button
-      type="button"
-      className="gs-win-btn gs-win-btn-main gs-targets-done"
+    <WindowButton
+      look="main"
+      className="gs-targets-done"
       data-done={done.actionId ?? "pass"}
       disabled={busy}
       onClick={() => onAnswer(done.actionId)}
     >
       {/* Spec 0113 (W1-025): "Done with two targets", no " · ". */}
       {doneWords(done)}
-    </button>
+    </WindowButton>
   );
 }
 
@@ -352,14 +352,9 @@ export function PassButton({
 }) {
   if (!word) return null;
   return (
-    <button
-      type="button"
-      className={`gs-win-btn gs-win-btn-quiet ${className}`.trim()}
-      disabled={busy}
-      onClick={onPass}
-    >
+    <WindowButton look="quiet" className={className} disabled={busy} onClick={onPass}>
       {word}
-    </button>
+    </WindowButton>
   );
 }
 
@@ -541,15 +536,14 @@ export function TableQuestionWindow(props: Common) {
         <>
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
           {decline && (
-            <button
-              type="button"
-              className="gs-win-btn gs-win-decline"
+            <WindowButton
+              look="decline"
               data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(decline.id)}
             >
               {decline.word}
-            </button>
+            </WindowButton>
           )}
           <PassButton
             word={passUnlessDone(decision, props.passWord)}
@@ -942,9 +936,9 @@ export function ListTray(props: Common & { onClose: () => void }) {
             busy={busy}
             onPass={() => onAnswer(props.question.cancel ?? null)}
           />
-          <button type="button" className="gs-win-btn gs-win-btn-quiet" onClick={props.onClose}>
+          <WindowButton look="quiet" onClick={props.onClose}>
             Hide the list
-          </button>
+          </WindowButton>
         </>
       }
     >
@@ -1099,14 +1093,14 @@ export function NumberWindow(props: Common) {
       kind={decision.kind}
       actions={
         <>
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-main gs-dial-go"
+          <WindowButton
+            look="main"
+            className="gs-dial-go"
             disabled={busy || !option}
             onClick={() => option && onAnswer(option.actionId)}
           >
             {words.button(n)}
-          </button>
+          </WindowButton>
           <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
         </>
       }

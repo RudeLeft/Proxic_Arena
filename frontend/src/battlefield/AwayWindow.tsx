@@ -4,9 +4,8 @@
 // and End the game, and Peek. (It used to be a centred card of its own
 // look, never reviewed in Phase 9 -- found by the Phase 9 audit.)
 
-import { useRef, type ReactNode } from "react";
-import { PeekHint, usePeek } from "./GameWindow";
-import { useHoldsFocus } from "./focusHold";
+import type { ReactNode } from "react";
+import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { countWords } from "../words";
 
 export function AwayWindow({
@@ -37,26 +36,16 @@ export function AwayWindow({
   onWait: () => void;
   onEnd: () => void;
 }) {
-  const peek = usePeek(true);
-  // Spec 0222 (F-LAY-12) -- in front of every window, it holds the keyboard.
-  const self = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(self, true);
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
-    <div
-      ref={self}
-      className={`gs-win gs-bubble gs-away-win${peek ? " gs-win-peek" : ""}`}
-      role="alertdialog"
-      aria-label={title}
-    >
-      <span className="gs-bubble-pointer gs-away-pointer" aria-hidden="true" />
-      <div className="gs-win-head">
-        <div className="gs-win-picture gs-away-face">{face}</div>
-        <div className="gs-win-words">
-          <span className="gs-win-from">{name} · away</span>
-          <h2 className="gs-win-title">{title}</h2>
-        </div>
-      </div>
+    // Spec 0222 (F-LAY-12) -- in front of every window, it holds the keyboard.
+    <WindowShell frame="away" alert label={title} holds="closeUp" pointer="gs-away-pointer">
+      <WindowHead
+        picture={face}
+        pictureClass="gs-away-face"
+        from={`${name} · away`}
+        title={title}
+      />
       <p className="gs-win-prompt">
         {started
           ? `Ending the game counts as ${name} conceding: you win.`
@@ -67,20 +56,14 @@ export function AwayWindow({
           {note}
         </p>
       )}
-      <div className="gs-win-actions">
-        <PeekHint />
-        <button type="button" className="gs-win-btn gs-win-btn-quiet" onClick={onWait}>
+      <WindowActions>
+        <WindowButton look="quiet" onClick={onWait}>
           Keep waiting
-        </button>
-        <button
-          type="button"
-          className="gs-win-btn gs-win-btn-main"
-          disabled={sent}
-          onClick={onEnd}
-        >
+        </WindowButton>
+        <WindowButton look="main" disabled={sent} onClick={onEnd}>
           {started ? "End the game. You win." : "End the game"}
-        </button>
-      </div>
-    </div>
+        </WindowButton>
+      </WindowActions>
+    </WindowShell>
   );
 }

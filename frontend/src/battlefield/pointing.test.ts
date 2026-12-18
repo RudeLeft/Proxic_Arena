@@ -424,9 +424,12 @@ describe("one placement for every pointing window (F-0173-F)", () => {
   it("the window and the action pop-up both place by placeWindow; the old anchors are gone", () => {
     const windowSrc = read("GameWindow.tsx");
     const screenSrc = read("GameScreen.tsx");
-    expect(windowSrc).toMatch(/const ask = askOf\(anchor\)/);
-    expect(windowSrc).toMatch(/placeWindow\(ask, \{ w: width/);
-    expect(screenSrc).toMatch(/placeWindow\(ask, \{ w: POPUP_W/);
+    // Spec 0231 -- the one shell places them: the bubble and the pop-up hand it
+    // their card and width, and it places by placeWindow at the measured height.
+    expect(windowSrc).toMatch(/const ask = place \? askOf\(place\.anchor\)/);
+    expect(windowSrc).toMatch(/placeWindow\(ask, \{ w: place\.width, h: height \}/);
+    expect(windowSrc).toMatch(/place=\{\{ anchor, geometry, width, sized: true \}\}/);
+    expect(screenSrc).toMatch(/place=\{\{ anchor, geometry, width: POPUP_W \}\}/);
     for (const old of [
       "anchorByCard",
       "bubbleBox",

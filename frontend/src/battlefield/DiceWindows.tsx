@@ -19,7 +19,7 @@ import { cardOf } from "./windowParts";
 import { capitalNumber, numberWord } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
-import { Bubble } from "./GameWindow";
+import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "./ManaCost";
 import { labelOf } from "./noLabel";
 import { BigCard, PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
@@ -155,15 +155,15 @@ export function DiceWindow(props: Common) {
               ? `Toughness${dice.toughness != null ? ` (${dice.toughness})` : ""}`
               : labelOf(o, decision.kind);
           return (
-            <button
+            <WindowButton
               key={o.actionId}
-              type="button"
-              className="gs-win-btn gs-option"
+
+              className="gs-option"
               disabled={busy}
               onClick={() => onAnswer(o.actionId)}
             >
               {which}
-            </button>
+            </WindowButton>
           );
         })
       : null;
@@ -185,14 +185,9 @@ export function DiceWindow(props: Common) {
             <PassButton word={words.pass} busy={busy} onPass={() => onAnswer(null)} />
           )}
           {words.main && first && (
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
-              disabled={busy}
-              onClick={() => onAnswer(first.actionId)}
-            >
+            <WindowButton look="main" disabled={busy} onClick={() => onAnswer(first.actionId)}>
               <ManaText text={words.main} />
-            </button>
+            </WindowButton>
           )}
         </>
       }
@@ -414,14 +409,9 @@ export function CrankWindow(props: Common) {
         <>
           <PassButton word="Don't crank" busy={busy} onPass={() => onAnswer(null)} />
           {one && (
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
-              disabled={busy}
-              onClick={() => onAnswer(one.option.actionId)}
-            >
+            <WindowButton look="main" disabled={busy} onClick={() => onAnswer(one.option.actionId)}>
               Crank
-            </button>
+            </WindowButton>
           )}
         </>
       }
@@ -660,14 +650,14 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
         ) : null
       }
       actions={
-        <button
-          type="button"
-          className="gs-win-btn gs-win-btn-main gs-modes-done"
+        <WindowButton
+          look="main"
+          className="gs-modes-done"
           disabled={busy || !enough}
           onClick={() => onDone(plan())}
         >
           {enough ? "Done" : `Choose ${numberWord(Math.max(1, modes.min - count))} more`}
-        </button>
+        </WindowButton>
       }
     >
       {modes.chosen.length > 0 && (

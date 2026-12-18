@@ -2502,11 +2502,12 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/wording0113a.test.tsx",
-        "frontend/src/battlefield/pointing.test.ts"
+        "frontend/src/battlefield/pointing.test.ts",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 4 item 1",
       "decisions": "Decision 35",
-      "spec": "spec 0173"
+      "spec": "spec 0173, 0231"
     },
     {
       "id": "win-table-question",
@@ -2590,11 +2591,12 @@
       "tests": [
         "frontend/src/battlefield/clicks0177.test.tsx",
         "frontend/src/battlefield/fixes0058.test.tsx",
-        "frontend/src/battlefield/wording0113a.test.tsx"
+        "frontend/src/battlefield/wording0113a.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 4 item 5",
       "decisions": "Decision 42",
-      "spec": "spec 0177"
+      "spec": "spec 0177, 0231"
     },
     {
       "id": "win-modes",
@@ -2652,11 +2654,12 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/fixes0191.test.tsx",
-        "frontend/e2e/report-window.spec.ts"
+        "frontend/e2e/report-window.spec.ts",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 item 1",
       "decisions": "Decisions 30, 63",
-      "spec": "spec 0191"
+      "spec": "spec 0191, 0231"
     },
     {
       "id": "win-closeup",
@@ -2668,11 +2671,12 @@
         "frontend/src/battlefield/fixes0193.test.tsx",
         "frontend/e2e/match-closeup.spec.ts",
         "frontend/src/battlefield/fixes0213.test.tsx",
-        "frontend/src/battlefield/fixes0220.test.tsx"
+        "frontend/src/battlefield/fixes0220.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 6",
       "decisions": "Decisions 50-52, 87",
-      "spec": "specs 0186, 0187, 0213"
+      "spec": "specs 0186, 0187, 0213, 0231"
     },
     {
       "id": "win-stack-inspect",
@@ -2681,11 +2685,12 @@
       "checked": "2026-12-13",
       "tests": [
         "frontend/src/battlefield/fixes0057.test.tsx",
-        "frontend/src/battlefield/wording0113b.test.tsx"
+        "frontend/src/battlefield/wording0113b.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 5",
       "decisions": "Decisions 30, 35, 40, 59, 63",
-      "spec": "spec 0057"
+      "spec": "spec 0057, 0231"
     },
     {
       "id": "win-sigil-note",
@@ -2773,11 +2778,12 @@
       "checked": "2026-12-18",
       "tests": [
         "frontend/src/battlefield/fixes0222.test.tsx",
-        "frontend/src/battlefield/wording0113a.test.tsx"
+        "frontend/src/battlefield/wording0113a.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0054, 0128, 0222"
+      "spec": "specs 0054, 0128, 0222, 0231"
     },
     {
       "id": "win-pause",
@@ -2785,11 +2791,12 @@
       "meets": "yes",
       "checked": "2026-12-18",
       "tests": [
-        "frontend/src/battlefield/fixes0222.test.tsx"
+        "frontend/src/battlefield/fixes0222.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0120, 0222"
+      "spec": "specs 0120, 0222, 0231"
     },
     {
       "id": "win-game-over",
@@ -2798,11 +2805,12 @@
       "checked": "2026-12-18",
       "tests": [
         "frontend/src/battlefield/fixes0169screen.test.tsx",
-        "frontend/src/battlefield/fixes0089screen.test.tsx"
+        "frontend/src/battlefield/fixes0089screen.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0221, 0222"
+      "spec": "specs 0221, 0222, 0231"
     },
     {
       "id": "win-spectator-over",
@@ -2810,11 +2818,12 @@
       "meets": "yes",
       "checked": "2026-12-18",
       "tests": [
-        "frontend/src/battlefield/look.test.ts"
+        "frontend/src/battlefield/look.test.ts",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0067, 0222"
+      "spec": "specs 0067, 0222, 0231"
     },
     {
       "id": "win-action-popup",
@@ -2824,11 +2833,12 @@
       "tests": [
         "frontend/src/battlefield/fixes0057.test.tsx",
         "frontend/src/battlefield/fixes0061.test.tsx",
-        "frontend/src/battlefield/pointing.test.ts"
+        "frontend/src/battlefield/pointing.test.ts",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 35, 43",
-      "spec": "specs 0057, 0173"
+      "spec": "specs 0057, 0173, 0231"
     },
     {
       "id": "win-zone-viewer",
@@ -2837,11 +2847,12 @@
       "checked": "2026-12-18",
       "tests": [
         "frontend/src/battlefield/fixes0057.test.tsx",
-        "frontend/src/battlefield/wording0113b.test.tsx"
+        "frontend/src/battlefield/wording0113b.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0057, 0215, 0222"
+      "spec": "specs 0057, 0215, 0222, 0231"
     },
     {
       "id": "win-opening-hand",
@@ -2850,11 +2861,12 @@
       "checked": "2026-12-18",
       "tests": [
         "frontend/src/battlefield/OpeningHand.test.ts",
-        "frontend/src/battlefield/wording0113a.test.tsx"
+        "frontend/src/battlefield/wording0113a.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0089, 0221, 0222"
+      "spec": "specs 0089, 0221, 0222, 0231"
     },
     {
       "id": "win-status-list",
@@ -2864,11 +2876,12 @@
       "tests": [
         "frontend/src/battlefield/StatusTray.test.tsx",
         "frontend/src/battlefield/fixes0185.test.tsx",
-        "frontend/src/battlefield/fixes0222.test.tsx"
+        "frontend/src/battlefield/fixes0222.test.tsx",
+        "frontend/src/battlefield/fixes0231.test.tsx"
       ],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
-      "spec": "specs 0038, 0185, 0222"
+      "spec": "specs 0038, 0185, 0222, 0231"
     },
     {
       "id": "stack-card",

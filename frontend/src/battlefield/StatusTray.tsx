@@ -35,9 +35,8 @@ import {
   type ReactNode,
 } from "react";
 import type { CommandWords, Snapshot, SnapshotEmblem } from "../match";
-import { PeekFoot, usePeek } from "./GameWindow";
+import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { useKeyOwner } from "./keys";
-import { useHoldsFocus } from "./focusHold";
 import { ESCAPE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { ManaText, symbolUrl } from "./ManaCost";
@@ -180,7 +179,6 @@ function StatusTrayView({
       () => null,
     ) === player.seat;
   const toggle = () => setOpenSeat(open ? null : player.seat);
-  const peek = usePeek(open);
   const tray = useRef<HTMLDivElement | null>(null);
   // Spec 0170 -- the list is a pop-out (PopOut.tsx) over the table, placed
   // from the tray's rectangle; a click inside it is not a click away.
@@ -429,7 +427,6 @@ function StatusTrayView({
             side={side}
             who={who}
             spectating={spectating}
-            peek={peek}
             mana={mana}
             onClose={() => setOpenSeat(null)}
           />
@@ -499,7 +496,6 @@ export function StatusList({
   side,
   who,
   spectating,
-  peek,
   mana,
   onClose,
 }: {
@@ -507,7 +503,6 @@ export function StatusList({
   side: "opponent" | "viewer";
   who: Who | undefined;
   spectating: boolean;
-  peek: boolean;
   mana: readonly string[];
   onClose: () => void;
 }) {
@@ -522,16 +517,15 @@ export function StatusList({
   const counters = player.counters
     .filter((c) => c.name.toUpperCase() !== "POISON")
     .map((c) => countWords(c.name, c.count));
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open list.
-  const self = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(self);
   return (
-    <div
-      ref={self}
-      className={`gs-status-list gs-status-list-${side}${peek ? " gs-win-peek" : ""}`}
-      role="dialog"
-      aria-label={`${player.name}: in effect for ${yours ? "you" : "them"}`}
-      data-whose={yours ? "yours" : "theirs"}
+    // Spec 0222 (F-LAY-12) -- Tab stays inside the open list; Space or Peek
+    // fades it (Amendment 18). It is drawn only while open, so the shell's
+    // Peek is the tray's old usePeek(open).
+    <WindowShell
+      frame="status"
+      className={`gs-status-list-${side}`}
+      label={`${player.name}: in effect for ${yours ? "you" : "them"}`}
+      data={{ "data-whose": yours ? "yours" : "theirs" }}
     >
       <span className="gs-status-pointer" aria-hidden="true" />
       <div className="gs-status-body">
@@ -589,11 +583,11 @@ export function StatusList({
       </div>
       {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
       <PeekFoot className="gs-status-foot">
-        <button type="button" className="gs-win-btn gs-win-btn-quiet" onClick={onClose}>
+        <WindowButton look="quiet" onClick={onClose}>
           Close
-        </button>
+        </WindowButton>
       </PeekFoot>
-    </div>
+    </WindowShell>
   );
 }
 

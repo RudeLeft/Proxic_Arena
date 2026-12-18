@@ -15,7 +15,7 @@ import { lightOff, lightOn } from "./reportLight";
 import type { Geometry } from "./layout";
 import { BigCard } from "./QuestionWindows";
 import { ManaText, symbolUrl } from "./ManaCost";
-import { PeekFoot, usePeek } from "./GameWindow";
+import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
@@ -305,8 +305,6 @@ export function RevealTray({
   /** Spec 0172 -- the "N earlier · in the play log" link: opens the play log. */
   onEarlier?: (() => void) | null;
 }) {
-  // Amendment 18 -- Space or Peek fades this window too.
-  const peek = usePeek(true);
   // Spec 0088 (Q3 C) -- the older reports gathered with this one fold into
   // rows; the newest shows in full, unless a row was opened. A newer report
   // coming in shows in full again.
@@ -405,13 +403,15 @@ export function RevealTray({
   const scale = geometry.height / 1080;
   const earlier = reveal.earlier ?? 0;
   return (
-    <div
-      ref={trayRef}
-      className={`gs-reveal gs-report-column${peek ? " gs-win-peek" : ""}`}
-      role="region"
-      aria-label={full.said ?? full.title.replace(/:$/, "")}
-      data-by={full.by || undefined}
-      data-gathered={all.length - 1 || undefined}
+    // Amendment 18 -- Space or Peek fades this window too. Not a dialog: the
+    // column waits beside the game while you play on, so Tab stays the table's.
+    <WindowShell
+      frame="reports"
+      region
+      label={full.said ?? full.title.replace(/:$/, "")}
+      holds="none"
+      data={{ "data-by": full.by || undefined, "data-gathered": all.length - 1 || undefined }}
+      rootRef={trayRef}
       style={{
         // Spec 0172 (Decision 30) -- docked at the top left of the
         // battlefield, beside the GAME CHAT tab (the chat opens over it).
@@ -470,9 +470,9 @@ export function RevealTray({
           ) : null
         }
       >
-        <button type="button" className="gs-win-btn gs-reveal-close" onClick={onClose}>
+        <WindowButton className="gs-reveal-close" onClick={onClose}>
           Close
-        </button>
+        </WindowButton>
       </PeekFoot>
       {drainMs !== null && (
         <span
@@ -489,7 +489,7 @@ export function RevealTray({
           <BigCard card={readCard} artUrl={artUrl} />
         </div>
       )}
-    </div>
+    </WindowShell>
   );
 }
 

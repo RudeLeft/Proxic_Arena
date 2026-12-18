@@ -8,6 +8,16 @@
 // answer button; hold Space to peek at the table; Esc backs out where the
 // rules allow (the question's own business) and clicking away answers
 // nothing.
+//
+// Spec 0231 (Phase 12 Decision 99) -- ONE shell for every game window
+// (`WindowShell` below): the frame, the kicker and title (`WindowHead`), the
+// footer with Peek (`WindowActions`, `PeekFoot`) and its buttons
+// (`WindowButton`), the Tab hold (spec 0222), Escape and the click-away of a
+// close-up, and the placement (pointing.ts). The question windows, the
+// reports column, the close-ups, the zone viewer, the opening hand, the away,
+// pause and game-over windows and the status list are all drawn by it; a
+// window that draws its own frame fails `ci/check-windows.mjs` (AGENTS
+// UI-016).
 
 import {
   createContext,
@@ -17,14 +27,18 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
 import type { Box, Geometry, Rect } from "./layout";
 import { placeWindow, tableFor, windowWidth, type Placed, type PointAsk } from "./pointing";
 import { useKeyOwner } from "./keys";
 import { useHoldsFocus } from "./focusHold";
-import { SPACE_ORDER } from "./layers";
+import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./iconPaths";
@@ -111,9 +125,8 @@ export function usePeek(active: boolean): boolean {
  */
 export function PeekButton({ className = "" }: { className?: string }) {
   return (
-    <button
-      type="button"
-      className={`gs-win-btn gs-peek-btn ${className}`.trim()}
+    <WindowButton
+      className={`gs-peek-btn ${className}`.trim()}
       aria-label="Peek: hold to see the battlefield (or hold Space)"
       title="Hold to see the battlefield (or hold Space)"
       onPointerDown={(event) => {
@@ -131,7 +144,7 @@ export function PeekButton({ className = "" }: { className?: string }) {
         <circle cx="12" cy="12" r="3" />
       </svg>
       Peek
-    </button>
+    </WindowButton>
   );
 }
 
@@ -205,13 +218,20 @@ export function askOf(anchor: Anchor): PointAsk {
  * window is never placed as if it were short); the estimate until then and
  * where nothing is laid out (tests).
  */
-export function useMeasuredHeight(): [RefObject<HTMLDivElement | null>, number] {
-  const self = useRef<HTMLDivElement | null>(null);
+export function useMeasuredHeight(
+  /** Spec 0231 -- the window's own element, when its caller keeps one. */
+  given?: RefObject<HTMLDivElement | null>,
+  /** Spec 0231 -- measured only for a window that is placed by it (the shell's other frames are not). */
+  active = true,
+): [RefObject<HTMLDivElement | null>, number] {
+  const own = useRef<HTMLDivElement | null>(null);
+  const self = given ?? own;
   const [height, setHeight] = useState<number | null>(null);
   // Every render on purpose: the window's words change its height. Settles
   // at once -- it sets only a changed height.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
+    if (!active) return;
     const h = self.current?.offsetHeight ?? 0;
     if (h > 0 && (height === null || Math.abs(h - height) > 0.5)) setHeight(h);
   });
@@ -250,6 +270,293 @@ export function FarMarks({
 /** The notch's place along its edge, for the style sheet. */
 export function notchStyle(placed: Placed): Record<string, string> {
   return placed.notch === null ? {} : { ["--gs-notch" as string]: `${placed.notch}px` };
+}
+
+/**
+ * Spec 0231 (Phase 12 Decision 99) -- every game window's frame, by name: the
+ * classes its outside is drawn with, written here and nowhere else (the gate,
+ * `ci/check-windows.mjs`, reads this list and fails any of them written by
+ * hand). The look itself is game.css's, unchanged.
+ */
+export const FRAMES = {
+  /** A quick question beside its card (and the pointing window family, spec 0173). */
+  bubble: "gs-win gs-bubble",
+  /** A big question with many cards, rising from the bottom of the table. */
+  tray: "gs-win gs-tray",
+  /** The other player is away (Phase 9 W-26), beside their plate. */
+  away: "gs-win gs-bubble gs-away-win",
+  /** Their connection dropped (spec 0120): the away window's look and place. */
+  pause: "gs-win gs-bubble gs-away-win gs-pause-win",
+  /** What a card can do (the action pop-up), beside its card. */
+  popup: "gs-popup",
+  /** A card's or a stack card's close-up, over the dimmed screen. */
+  closeUp: "gs-inspect",
+  /** A graveyard, exile, sideboard or a shown hand, over the dimmed screen. */
+  zone: "gs-viewer gs-ztray",
+  /** The game is over (Phase 9 W-24), across the table. */
+  over: "gs-over",
+  /** The game is over, for a spectator (spec 0067). */
+  spectatorOver: "gs-spectator-over",
+  /** The opening hand, over the table (spec 0089). */
+  opening: "gs-opening",
+  /** A plate's status list, beside its tray (Phase 9 W-21). */
+  status: "gs-status-list",
+  /** The reports column at the top left (spec 0172). */
+  reports: "gs-reveal gs-report-column",
+} as const;
+
+export type Frame = keyof typeof FRAMES;
+
+/** The frames that name the side they point from (`gs-bubble-left` ...). */
+const SIDED: Partial<Record<Frame, string>> = { bubble: "gs-bubble-" };
+
+/**
+ * Who holds the keyboard (spec 0222): a window ("window"), a close-up before any
+ * other ("closeUp"), or nobody -- the reports column, which waits beside the
+ * game while you play on, and leaves Tab to the table.
+ */
+export type Holds = "window" | "closeUp" | "none";
+
+/** A window placed by Decision 35's order (pointing.ts), at its measured height. */
+export interface Placement {
+  anchor: Anchor;
+  geometry: Geometry;
+  /** The width it is placed at. */
+  width: number;
+  /** Whether that width is set on the frame too (else the style sheet's). */
+  sized?: boolean;
+}
+
+const NOTHING = () => {};
+const stay = (event: ReactMouseEvent) => event.stopPropagation();
+
+/**
+ * Spec 0231 (Phase 12 Decision 99) -- the one shell every game window is drawn
+ * in. It owns the frame (`FRAMES`), what a screen reader calls it, the Peek
+ * fade, the Tab hold (spec 0222), Escape at its place in the one order (spec
+ * 0170, `escape`), a close-up's dimmed backdrop and its click-away
+ * (`backdrop`), and the placement beside its card with the notch and the far
+ * spot's marks (`place`, spec 0173). What is inside -- the head, the body, the
+ * footer -- is the window's own, drawn with `WindowHead`, `WindowActions`,
+ * `PeekFoot` and `WindowButton`.
+ */
+export function WindowShell({
+  frame,
+  className,
+  alert = false,
+  region = false,
+  label,
+  labelledBy,
+  describedBy,
+  modal,
+  holds = "window",
+  peek: given,
+  escape,
+  backdrop,
+  pointer,
+  place,
+  style,
+  data,
+  rootRef,
+  children,
+}: {
+  frame: Frame;
+  /** More classes after the frame's: its state ("gs-over-won"), its side. */
+  className?: string | undefined;
+  /** An alert dialog (the away and pause windows): a screen reader says it at once. */
+  alert?: boolean;
+  /** Not a dialog: the reports column, which waits beside the game (a region). */
+  region?: boolean;
+  label?: string | undefined;
+  labelledBy?: string | undefined;
+  describedBy?: string | undefined;
+  /** `aria-modal`, where the window says it. */
+  modal?: boolean | undefined;
+  holds?: Holds;
+  /**
+   * Whether the windows are faded now, when the caller already knows (the
+   * status list's tray owns its Space); else the shell's own `usePeek`.
+   */
+  peek?: boolean | undefined;
+  /** Escape at [rank] in the one order (ESCAPE_ORDER) closes it. */
+  escape?: { rank: number; on: () => void } | undefined;
+  /** A close-up's backdrop: the screen dimmed behind it; a click on it does this. */
+  backdrop?: (() => void) | undefined;
+  /** The bubble's notch: "" for the plain one, or a class for its place ("gs-away-pointer"). */
+  pointer?: string | undefined;
+  place?: Placement | undefined;
+  style?: CSSProperties | undefined;
+  data?: { [key: `data-${string}`]: string | number | undefined } | undefined;
+  /** The frame's element, for a window that also measures or moves it. */
+  rootRef?: RefObject<HTMLDivElement | null> | undefined;
+  children?: ReactNode;
+}) {
+  const own = usePeek(given === undefined);
+  const peek = given ?? own;
+  const [self, height] = useMeasuredHeight(rootRef, place !== undefined);
+  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
+  useHoldsFocus(self, holds === "closeUp", holds !== "none");
+  // Spec 0170 (Decision 22) -- Escape's one owner at this window's place.
+  useKeyOwner("Escape", escape?.rank ?? ESCAPE_ORDER.closeUp, !!escape, escape?.on ?? NOTHING);
+  const ask = place ? askOf(place.anchor) : null;
+  const placed =
+    place && ask ? placeWindow(ask, { w: place.width, h: height }, tableFor(place.geometry)) : null;
+  const sided = placed && SIDED[frame] ? ` ${SIDED[frame]}${placed.side}` : "";
+  const faded = peek && !backdrop ? " gs-win-peek" : "";
+  const where =
+    placed && place
+      ? {
+          left: placed.x,
+          top: placed.y,
+          ...(place.sized ? { width: place.width } : {}),
+          ...notchStyle(placed),
+        }
+      : null;
+  const win = (
+    <div
+      ref={self}
+      className={`${FRAMES[frame]}${sided}${className ? ` ${className}` : ""}${faded}`}
+      role={region ? "region" : alert ? "alertdialog" : "dialog"}
+      aria-modal={modal}
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      {...data}
+      data-side={placed?.side}
+      data-step={placed?.step}
+      style={where || style ? { ...where, ...style } : undefined}
+      onClick={backdrop ? stay : undefined}
+    >
+      {pointer !== undefined && (
+        <span className={`gs-bubble-pointer${pointer ? ` ${pointer}` : ""}`} aria-hidden="true" />
+      )}
+      {children}
+    </div>
+  );
+  if (backdrop)
+    return (
+      <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={backdrop}>
+        {win}
+      </div>
+    );
+  return placed && ask ? (
+    <>
+      <FarMarks placed={placed} card={ask.card} peek={peek} />
+      {win}
+    </>
+  ) : (
+    win
+  );
+}
+
+/**
+ * Spec 0231 -- the small gold line (the card asking, whose it is) and the
+ * window's title, as every window writes them.
+ */
+export function WindowKicker({
+  from,
+  title,
+  titleClass,
+}: {
+  from: ReactNode;
+  title: ReactNode;
+  /** An extra class on the title (the scripted games read it). */
+  titleClass?: string | undefined;
+}) {
+  return (
+    <>
+      <span className="gs-win-from">{from}</span>
+      <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>{title}</h2>
+    </>
+  );
+}
+
+/** Spec 0231 -- a window's head: its picture (when it has one) beside the kicker and title. */
+export function WindowHead({
+  picture,
+  pictureClass,
+  from,
+  title,
+  titleClass,
+}: {
+  picture?: ReactNode;
+  /** An extra class on the picture's place (the away window's face). */
+  pictureClass?: string;
+  from: ReactNode;
+  title: ReactNode;
+  titleClass?: string | undefined;
+}) {
+  return (
+    <div className="gs-win-head">
+      {picture && (
+        <div className={`gs-win-picture${pictureClass ? ` ${pictureClass}` : ""}`}>{picture}</div>
+      )}
+      <div className="gs-win-words">
+        <WindowKicker from={from} title={title} titleClass={titleClass} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Spec 0231 -- a window's button row: Peek and "or hold Space" on the left,
+ * its own buttons (`WindowButton`) on the right.
+ */
+export function WindowActions({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={`gs-win-actions ${className}`.trim()}>
+      <PeekHint />
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Spec 0231 -- how a window's button looks: the main answer (gold), the quiet
+ * second one (outlined), a decline ("Don't ..."), or the plain window button.
+ */
+export type ButtonLook = "main" | "quiet" | "decline" | "plain";
+
+const LOOKS: Record<ButtonLook, string> = {
+  main: " gs-win-btn-main",
+  quiet: " gs-win-btn-quiet",
+  decline: " gs-win-decline",
+  plain: "",
+};
+
+/**
+ * Spec 0231 -- every button in a game window, drawn once: the one button set
+ * (Standard 2 item 3) by its look. The one place a window's buttons are made,
+ * so the game's own hover note on a button (Decision 101) and the button look
+ * the pages will share (Decision 102) are each added here once, for every
+ * window.
+ */
+export function WindowButton({
+  look = "plain",
+  className,
+  ref,
+  children,
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
+  look?: ButtonLook;
+  ref?: Ref<HTMLButtonElement>;
+}) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`gs-win-btn${LOOKS[look]}${className ? ` ${className}` : ""}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
 }
 
 /**
@@ -294,46 +601,26 @@ export function Bubble({
    */
   width?: number;
 }) {
-  const peek = usePeek(true);
   const width = wanted ?? windowWidth(geometry);
-  const [self, height] = useMeasuredHeight();
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  useHoldsFocus(self);
-  const ask = askOf(anchor);
-  const placed = placeWindow(ask, { w: width, h: height }, tableFor(geometry));
-  const side = placed.side;
   return (
-    <>
-      <FarMarks placed={placed} card={ask.card} peek={peek} />
-      <div
-        ref={self}
-        className={`gs-win gs-bubble gs-bubble-${side}${peek ? " gs-win-peek" : ""}`}
-        role="dialog"
-        data-kind={kind}
-        data-side={side}
-        data-step={placed.step}
-        aria-label={label}
-        style={{ left: placed.x, top: placed.y, width, ...notchStyle(placed) }}
-      >
-        <span className="gs-bubble-pointer" aria-hidden="true" />
-        {lead}
-        <div className="gs-win-head">
-          {picture && <div className="gs-win-picture">{picture}</div>}
-          <div className="gs-win-words">
-            <span className="gs-win-from">{from}</span>
-            <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
-              <ManaText text={title} />
-            </h2>
-          </div>
-        </div>
-        {children}
-        <WindowFactLines title={title} />
-        <div className="gs-win-actions">
-          <PeekHint />
-          {actions}
-        </div>
-      </div>
-    </>
+    <WindowShell
+      frame="bubble"
+      label={label}
+      data={{ "data-kind": kind }}
+      pointer=""
+      place={{ anchor, geometry, width, sized: true }}
+    >
+      {lead}
+      <WindowHead
+        picture={picture}
+        from={from}
+        title={<ManaText text={title} />}
+        titleClass={titleClass}
+      />
+      {children}
+      <WindowFactLines title={title} />
+      <WindowActions>{actions}</WindowActions>
+    </WindowShell>
   );
 }
 
@@ -393,7 +680,6 @@ export function Tray({
    */
   wide?: boolean;
 }) {
-  const peek = usePeek(true);
   // As wide as its cards need (owner 2026-10-30: no dead space), centred
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
@@ -402,8 +688,6 @@ export function Tray({
   // Report, List choices), which stay on top (rule 5): it then rises
   // just above them instead.
   const self = useRef<HTMLDivElement | null>(null);
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  useHoldsFocus(self);
   const [lift, setLift] = useState<number | null>(null);
   useLayoutEffect(() => {
     const tray = self.current?.getBoundingClientRect();
@@ -418,19 +702,15 @@ export function Tray({
     // equality above stops a loop.
   }, [geometry, children]);
   return (
-    <div
-      ref={self}
-      className={`gs-win gs-tray${peek ? " gs-win-peek" : ""}`}
-      role="dialog"
-      data-kind={kind}
-      aria-label={label}
+    <WindowShell
+      frame="tray"
+      label={label}
+      data={{ "data-kind": kind }}
+      rootRef={self}
       style={{ left: centre, maxWidth, ...liftedStyle(lift) }}
     >
       <div className="gs-win-words gs-tray-body">
-        <span className="gs-win-from">{from}</span>
-        <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
-          <ManaText text={title} />
-        </h2>
+        <WindowKicker from={from} title={<ManaText text={title} />} titleClass={titleClass} />
         {prompt && (
           <p className="gs-win-prompt gs-question-prompt decision-prompt">
             <ManaText text={prompt} />
@@ -439,10 +719,7 @@ export function Tray({
         {children}
         <WindowFactLines title={title} />
       </div>
-      <div className="gs-win-actions gs-tray-actions">
-        <PeekHint />
-        {actions}
-      </div>
-    </div>
+      <WindowActions className="gs-tray-actions">{actions}</WindowActions>
+    </WindowShell>
   );
 }

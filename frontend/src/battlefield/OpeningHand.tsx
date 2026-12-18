@@ -9,8 +9,7 @@ import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { headingFor } from "../matchText";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
-import { PeekHint, usePeek, WindowFactLines } from "./GameWindow";
-import { useHoldsFocus } from "./focusHold";
+import { PeekHint, WindowFactLines, WindowShell } from "./GameWindow";
 import {
   DEAL_FROM,
   DEAL_MS,
@@ -140,10 +139,6 @@ export function OpeningHand({
   const winRef = useRef<HTMLDivElement>(null);
   const leaving = useOpeningMotion(winRef, board, closing, delay);
   useHurry(winRef, true);
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  useHoldsFocus(winRef);
-  // Amendment 18 -- Space or Peek fades this window too.
-  const peek = usePeek(true);
   const hand = board.hand;
   const me = board.players.find((p) => p.seat === board.seat);
   const mulligans = me?.mulligans ?? 0;
@@ -272,15 +267,16 @@ export function OpeningHand({
 
   if (waiting || closing) buttons = [];
   return (
-    <div
-      ref={winRef}
-      className={`gs-opening${peek ? " gs-win-peek" : ""}${closing ? " gs-opening-closing" : ""}`}
-      data-kind={kind}
-      data-waiting={waiting ? "true" : undefined}
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="gs-opening-title"
+    // Spec 0222 (F-LAY-12) -- Tab stays inside the open window. Amendment 18
+    // -- Space or Peek fades this window too.
+    <WindowShell
+      frame="opening"
+      className={closing ? "gs-opening-closing" : undefined}
+      data={{ "data-kind": kind, "data-waiting": waiting ? "true" : undefined }}
+      modal={false}
+      labelledBy="gs-opening-title"
       style={{ left: area.x, width: area.w, height: area.h }}
+      rootRef={winRef}
     >
       <div className="gs-opening-head">
         {/* The game's own name for the question, for a screen reader (and
@@ -350,7 +346,7 @@ export function OpeningHand({
           </button>
         ))}
       </div>
-    </div>
+    </WindowShell>
   );
 }
 

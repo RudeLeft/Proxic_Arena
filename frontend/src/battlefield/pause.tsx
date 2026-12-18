@@ -26,8 +26,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SeatPaused } from "../match";
-import { PeekHint, usePeek } from "./GameWindow";
-import { useHoldsFocus } from "./focusHold";
+import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 
 /** The look shows this long after the pause began on this page (a refresh never shows it). */
 export const PAUSE_SETTLE_MS = 1_500; // not paced: a wait
@@ -253,35 +252,23 @@ export function PauseWindow({
   face: ReactNode;
   onOk: () => void;
 }) {
-  const peek = usePeek(true);
-  // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
-  const self = useRef<HTMLDivElement | null>(null);
-  useHoldsFocus(self);
   const title = `${name}'s connection dropped`;
   return (
-    <div
-      ref={self}
-      className={`gs-win gs-bubble gs-away-win gs-pause-win${peek ? " gs-win-peek" : ""}`}
-      role="alertdialog"
-      aria-label={title}
-    >
-      <span className="gs-bubble-pointer gs-away-pointer" aria-hidden="true" />
-      <div className="gs-win-head">
-        <div className="gs-win-picture gs-away-face">{face}</div>
-        <div className="gs-win-words">
-          <span className="gs-win-from">{name} · connection</span>
-          <h2 className="gs-win-title">{title}</h2>
-        </div>
-      </div>
+    <WindowShell frame="pause" alert label={title} pointer="gs-away-pointer">
+      <WindowHead
+        picture={face}
+        pictureClass="gs-away-face"
+        from={`${name} · connection`}
+        title={title}
+      />
       <p className="gs-win-prompt">
         The game is paused until {name} is back. You can look at cards, chat or concede.
       </p>
-      <div className="gs-win-actions">
-        <PeekHint />
-        <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onOk}>
+      <WindowActions>
+        <WindowButton look="main" onClick={onOk}>
           OK
-        </button>
-      </div>
-    </div>
+        </WindowButton>
+      </WindowActions>
+    </WindowShell>
   );
 }

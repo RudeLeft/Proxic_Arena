@@ -27,7 +27,7 @@
 
 import { useMemo, useState } from "react";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
-import { Tray } from "./GameWindow";
+import { Tray, WindowButton } from "./GameWindow";
 import { capital, countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
@@ -122,14 +122,9 @@ function MainButton({
   children: string;
 }) {
   return (
-    <button
-      type="button"
-      className="gs-win-btn gs-win-btn-main"
-      disabled={busy || disabled}
-      onClick={onClick}
-    >
+    <WindowButton look="main" disabled={busy || disabled} onClick={onClick}>
       {children}
-    </button>
+    </WindowButton>
   );
 }
 
@@ -143,9 +138,9 @@ function QuietButton({
   children: string;
 }) {
   return (
-    <button type="button" className="gs-win-btn gs-win-btn-quiet" disabled={busy} onClick={onClick}>
+    <WindowButton look="quiet" disabled={busy} onClick={onClick}>
       {children}
-    </button>
+    </WindowButton>
   );
 }
 
@@ -160,15 +155,9 @@ function StartOver({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className="gs-win-btn gs-win-btn-quiet"
-      data-key="esc"
-      disabled={busy || disabled}
-      onClick={onClick}
-    >
+    <WindowButton look="quiet" data-key="esc" disabled={busy || disabled} onClick={onClick}>
       Start over
-    </button>
+    </WindowButton>
   );
 }
 
@@ -537,46 +526,35 @@ export function HiddenZoneTray(props: TrayProps) {
         loneOption && lone ? (
           <>
             {!decision.mandatory && (
-              <button
-                type="button"
-                className="gs-win-btn gs-win-btn-quiet"
-                disabled={busy}
-                onClick={() => props.onAnswer(null)}
-              >
+              <WindowButton look="quiet" disabled={busy} onClick={() => props.onAnswer(null)}>
                 {passWord}
-              </button>
+              </WindowButton>
             )}
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-main"
+            <WindowButton
+              look="main"
               data-companion-use={lone.id}
               disabled={busy}
               onClick={() => props.onAnswer(loneOption.actionId)}
             >
               {`Use ${lone.name}`}
-            </button>
+            </WindowButton>
           </>
         ) : // Spec 0176 (Standard 4 item 3) -- once something is picked, the gold
         // Done with the count, as every question needing several picks.
         done ? (
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-main gs-targets-done"
+          <WindowButton
+            look="main"
+            className="gs-targets-done"
             data-done={done.actionId ?? "pass"}
             disabled={busy}
             onClick={() => props.onAnswer(done.actionId)}
           >
             {doneWords(done)}
-          </button>
+          </WindowButton>
         ) : !decision.mandatory ? (
-          <button
-            type="button"
-            className="gs-win-btn gs-win-btn-quiet"
-            disabled={busy}
-            onClick={() => props.onAnswer(null)}
-          >
+          <WindowButton look="quiet" disabled={busy} onClick={() => props.onAnswer(null)}>
             {passWord}
-          </button>
+          </WindowButton>
         ) : null
       }
     >
