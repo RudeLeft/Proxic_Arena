@@ -25,8 +25,8 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -109,10 +109,9 @@ test("attachments are drawn with what they modify, on either side of the table",
       (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
 
     let intent: "pacifism" | "goblin" | null = null;
-    const deadline = Date.now() + 1_000_000;
     let answered = 0;
-    const watch = watchGame([host, guest]);
-    while (Date.now() < deadline && !(await everything())) {
+    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 330_000 });
+    while (watch.running() && !(await everything())) {
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {

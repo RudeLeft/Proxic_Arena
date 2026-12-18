@@ -28,7 +28,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   cardCount,
   clearEverything,
   clickNow,
@@ -43,47 +42,23 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import {
+  choosableOn,
+  lit,
+  onBoard,
+  priorityHere,
+  stackCount,
+  stepOf,
+  still,
+  untapped,
+} from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
-
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  cardCount(
-    boardCards(page, side).and(page.locator('[data-tapped="false"]')).filter({ hasText: name }),
-  );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
-/** Once the page is still: the card back in the hand, the big card gone. */
-const still = (page: Page) =>
-  page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 4_000 },
-    )
-    .catch(() => undefined);
 
 /** The act button's Cancel: its sentence, whether any of it is cut off, and what it overlaps. */
 const cancelFit = (page: Page) =>
@@ -163,10 +138,9 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
       },
     });
 
-    const deadline = Date.now() + 800_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], { budgetMs: 800_000, stepMs: 90_000, seen: () => st });
 
-    while (!st.done && Date.now() < deadline) {
+    while (!st.done && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
@@ -179,7 +153,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
         if (isHost && (await modes.count()) > 0) {
           const listed = modes.locator("li button");
           await expect(panel.locator("button.gs-act-cancel")).toHaveCount(1, { timeout: 10_000 });
-          await still(host);
+          await still(host, 4_000, 0);
           if (!st.modes) {
             st.modes = {
               buttons: (await listed.allTextContents()).map((t) => t.trim()),
@@ -219,7 +193,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
               const wrong = cardById(host, id);
               await expect(wrong).toHaveAttribute("data-pay-picked", "TAP", { timeout: 15_000 });
               st.gems = Math.max(st.gems, await gemsOnMine(host));
-              await still(host);
+              await still(host, 4_000, 0);
               st.tapped = {
                 sign: await wrong.getAttribute("data-pay-picked"),
                 pips: await paidPips(host),
@@ -231,7 +205,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
               await realClick(host, wrong);
               await expect(wrong).toHaveAttribute("data-tapped", "false", { timeout: 15_000 });
               await expect.poll(() => paidPips(host), { timeout: 15_000 }).toBe(0);
-              await still(host);
+              await still(host, 4_000, 0);
               st.back = {
                 tapped: await wrong.getAttribute("data-tapped"),
                 sign: await wrong.getAttribute("data-pay-picked"),
@@ -253,7 +227,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
         if (st.back && (await stackCount(host)) === 0) {
           if ((await onBoard(host, "opponent", /Raging Goblin/).count()) === 0) {
             st.gems = Math.max(st.gems, await gemsOnMine(host));
-            await still(host);
+            await still(host, 4_000, 0);
             await host.screenshot({ path: join(SHOTS, "0183-4-abrade-resolved.png") });
             st.done = true;
             break;

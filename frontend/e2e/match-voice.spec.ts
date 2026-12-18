@@ -47,11 +47,10 @@ import {
   whoseTurn,
   yourRoom,
 } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
 test.describe.configure({ timeout: 600_000 });
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 const base = process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080";
 const shots = process.env.PROXIC_VOICE_SHOTS ?? null;

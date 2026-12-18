@@ -40,8 +40,8 @@ import {
   passCombat,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "step-aside-deck.zip");
 const ELVES = /^(Llanowar Elves|Elvish Mystic|Fyndhorn Elves)/;
@@ -178,9 +178,12 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
     let done = false;
     // The turn Llanowar Elves came down: Craw Wurm waits for a later one (it can tap then).
     let elvesTurn: string | null = null;
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ done }));
-    while (!done && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 480_000,
+      seen: () => ({ done }),
+    });
+    while (!done && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         if (done) break;

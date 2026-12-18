@@ -22,10 +22,10 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
   discardIfAsked,
   lifeSettled,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 /** The windows the loop reads first, by name; its catch-all never answers one. */
 const READ_ABOVE = [
@@ -244,7 +244,6 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     const yesFor = new Set<string>();
     let lifeBefore = NaN;
     let actPage: Page | null = null;
-    const deadline = Date.now() + 780_000;
     // After "Yes to all", both players go on passing priority (each may
     // respond between the triggers) until every copy has hit, or the
     // opponent is dead; the page must not ask yes again.
@@ -260,8 +259,8 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         ...(await host.locator("#gs-over-text").allTextContents()),
         ...(await guest.locator("#gs-over-text").allTextContents()),
       ].join(" ");
-    const watch = watchGame([host, guest]);
-    while (Date.now() < deadline && !(await settled())) {
+    const watch = driveGame([host, guest], { budgetMs: 780_000, stepMs: 210_000 });
+    while (watch.running() && !(await settled())) {
       if (await ended()) break;
       await watch.check();
       // Spec 0131 -- a blink fails at once, with what was drawn.

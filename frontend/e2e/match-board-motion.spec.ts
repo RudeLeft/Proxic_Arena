@@ -25,9 +25,9 @@ import {
   passButton,
   sharedDeck,
   startAMatch,
-  watchGame,
   discardIfAsked,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
@@ -78,10 +78,9 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
     const seen = new Set<string>();
     /** Creatures seen with their z's, by id: they must lose them next turn. */
     const sickOn = new Map<string, { page: Page; turn: string }>();
-    const deadline = Date.now() + 780_000;
     const done = () => ["fly", "rest", "zz", "zz-gone"].every((k) => seen.has(k));
-    const watch = watchGame([host, guest]);
-    while (!done() && Date.now() < deadline) {
+    const watch = driveGame([host, guest], { budgetMs: 780_000, stepMs: 600_000 });
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

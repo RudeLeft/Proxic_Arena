@@ -51,6 +51,7 @@ import {
   startAMatch,
 } from "./match-helpers";
 import { WholeBoards } from "../src/delta";
+import { still } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -68,17 +69,6 @@ const DEALT = [
   // Spec 0227 (S5 A) -- long words and no picture.
   "Mountain Mover",
 ];
-
-async function still(page: Page) {
-  await page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 8_000 },
-    )
-    .catch(() => undefined);
-  await page.waitForTimeout(400);
-}
 
 /** The boards as the server sends them (whole), and a way to say one as the worker would. */
 function relay(page: Page) {

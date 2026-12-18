@@ -35,8 +35,8 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -88,11 +88,15 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
 
     let bolts = 0;
     let attacks = 0;
-    const deadline = Date.now() + 1_100_000;
-    const watch = watchGame([host, guest], () => ({ bolts, attacks }), { allowEnd: true });
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_100_000,
+      stepMs: 180_000,
+      seen: () => ({ bolts, attacks }),
+      allowEnd: true,
+    });
     const over = async () => (await host.locator(".gs-over").count()) > 0;
 
-    while (!(await over()) && Date.now() < deadline) {
+    while (!(await over()) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

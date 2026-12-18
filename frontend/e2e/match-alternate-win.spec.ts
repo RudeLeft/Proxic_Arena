@@ -24,8 +24,8 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -91,10 +91,13 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
 
     let mulligans = 0;
-    const deadline = Date.now() + 1_000_000;
     let answered = 0;
-    const watch = watchGame([host, guest], () => "", { allowEnd: true });
-    while (Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 510_000,
+      allowEnd: true,
+    });
+    while (watch.running()) {
       if ((await matchPanel(host).getByText(OVER).count()) > 0) break;
       await watch.check();
 

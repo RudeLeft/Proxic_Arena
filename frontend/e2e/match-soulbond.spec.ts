@@ -27,7 +27,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   clearEverything,
   clickNow,
   clickUnlessCombat,
@@ -41,34 +40,15 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "soulbond-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
-
-/** A hand card the page lights. */
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 
 type Seen = {
   /** The board card's id, by name (the host's two creatures). */
@@ -191,10 +171,13 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
       paired: false,
       landsClicked: 0,
     };
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => st,
+    });
 
-    while (!st.paired && Date.now() < deadline) {
+    while (!st.paired && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

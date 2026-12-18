@@ -46,7 +46,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   cardCount,
   choices,
   clearEverything,
@@ -62,8 +61,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 // Spec 0179 -- every painted frame is the evidence here, and Playwright's
@@ -75,30 +75,6 @@ test.use({ trace: "off" });
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  cardCount(
-    boardCards(page, side).and(page.locator('[data-tapped="false"]')).filter({ hasText: name }),
-  );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 const graveCount = async (page: Page, side: "viewer" | "opponent") =>
   Number(
     (await page.locator(`[data-zone-tile="${side}:graveyard"] .gs-zone-n`).allTextContents())[0] ??
@@ -500,10 +476,13 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
       },
     });
 
-    const deadline = Date.now() + 800_000;
-    const watch = watchGame([host, guest], () => ({ ...st, shockLanded: !!st.shockLanded }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 800_000,
+      stepMs: 90_000,
+      seen: () => ({ ...st, shockLanded: !!st.shockLanded }),
+    });
 
-    while (!st.done && Date.now() < deadline) {
+    while (!st.done && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

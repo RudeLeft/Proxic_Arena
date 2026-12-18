@@ -20,21 +20,11 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, pointAt, realClick, sharedDeck, startAMatch } from "./match-helpers";
 import { WholeBoards } from "../src/delta";
+import { still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0193");
 const QUICK = { timeout: 5_000 };
-
-async function still(page: Page) {
-  await page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 8_000 },
-    )
-    .catch(() => undefined);
-  await page.waitForTimeout(400);
-}
 
 function relay(page: Page) {
   const r = {

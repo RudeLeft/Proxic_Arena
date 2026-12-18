@@ -41,8 +41,8 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -440,24 +440,27 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
     let flashed = false;
     let q3 = false;
     let elvesTurn = Infinity;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], async () => ({
-      wurmCast,
-      q1,
-      agentId,
-      q2,
-      clicks,
-      flashed,
-      q3,
-      ...(clicks > 0
-        ? {
-            flash: [
-              await flashSeen(host).catch(() => "?"),
-              await flashSeen(guest).catch(() => "?"),
-            ],
-          }
-        : {}),
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 150_000,
+      seen: async () => ({
+        wurmCast,
+        q1,
+        agentId,
+        q2,
+        clicks,
+        flashed,
+        q3,
+        ...(clicks > 0
+          ? {
+              flash: [
+                await flashSeen(host).catch(() => "?"),
+                await flashSeen(guest).catch(() => "?"),
+              ],
+            }
+          : {}),
+      }),
+    });
     // Think Twice: in the guest's hand, then in its graveyard fan.
     const thinkInHand = guest
       .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
@@ -468,7 +471,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
     const thinkInFan = thinkAnyInFan.and(
       guest.locator('[data-choosable="true"]:not([data-unpayable="true"])'),
     );
-    while (!(q1 && q2 && q3) && Date.now() < deadline) {
+    while (!(q1 && q2 && q3) && watch.running()) {
       await watch.check();
       if (agentId && !q2) {
         q2 = q2Over(await samplesOf(host)) && q2Over(await samplesOf(guest));

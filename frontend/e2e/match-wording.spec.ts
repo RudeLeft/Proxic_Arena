@@ -45,9 +45,10 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { priorityHere } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -118,10 +119,6 @@ const pass = (page: Page) =>
   matchPanel(page).locator(
     "button.gs-act:not(.gs-act-discard):not(.gs-act-cancel):not(.gs-act-combat), button.gs-pass",
   );
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 /** Fabricate's cost window: the one whose yes is the cost's own action. */
 const costWindow = (page: Page) => matchPanel(page).locator(".gs-win:has(button.gs-cost-act)");
 /**
@@ -287,10 +284,13 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
       landsTapped: 0,
     };
     const done = () => seen.act && seen.dig && seen.cost && st.costPaid;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({ st, seen }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({ st, seen }),
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       // The dig's report comes before Fabricate's cost: once that is paid, it can never be read.
       if (st.costPaid && !seen.dig) {

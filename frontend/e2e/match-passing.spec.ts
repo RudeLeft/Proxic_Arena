@@ -30,8 +30,8 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const karnPackage = join(process.cwd(), "..", "Test Deck", "karn-deck.zip");
 const CLIPS = process.env.PASSING_CLIPS;
@@ -62,13 +62,12 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
   try {
     const deckName = await sharedDeck(host, guest, karnPackage);
     await startAMatch(host, guest, deckName);
-    const watch = watchGame([host, guest], () => "", { allowEnd: true });
+    const watch = driveGame([host, guest], { budgetMs: 600_000, stepMs: 300_000, allowEnd: true });
 
     // Each player plays a Plains when asked and passes otherwise -- a real
     // click on the offered choice -- until one of them is passed for.
     let seen: { page: Page; turn: number; words: string } | null = null;
-    const deadline = Date.now() + 600_000;
-    while (!seen && Date.now() < deadline) {
+    while (!seen && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         if ((await passing(page).count()) > 0) {
@@ -255,11 +254,14 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
     let after: string | null = null;
     let lastPassing: string | null = null;
     const done = () => after !== null && bolt === "done" && ante.host && ante.guest;
-    const watch = watchGame([host, guest], () => ({ ante, bolt, duringBolt, attackTurn, before }));
-    const deadline = Date.now() + 1_000_000;
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({ ante, bolt, duringBolt, attackTurn, before }),
+    });
 
     let said = 0;
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       if (Date.now() - said > 30_000) {
         said = Date.now();
@@ -508,15 +510,18 @@ test("spec 0124: passing up a playable card keeps Passing away for the rest of t
     const after: { step: string; passing: string }[] = [];
     let endLook: { passing: string | null; step: string; act: string } | null = null;
     let finished = false;
-    const watch = watchGame([host, guest], () => ({
-      passingEarlier,
-      declinedTurn,
-      declines,
-      after,
-    }));
-    const deadline = Date.now() + 1_000_000;
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({
+        passingEarlier,
+        declinedTurn,
+        declines,
+        after,
+      }),
+    });
 
-    while (!finished && Date.now() < deadline) {
+    while (!finished && watch.running()) {
       await watch.check();
       const now = await look(host);
       const turn = await turnOf(host);

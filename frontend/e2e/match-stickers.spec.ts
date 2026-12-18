@@ -35,6 +35,7 @@ import {
   watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
+import { reportText } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -47,8 +48,6 @@ const shoot = async (page: Page, name: string) => {
   await page.mouse.move(0, 0);
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 };
-const reportText = async (page: Page) =>
-  ((await page.locator(".gs-reveal").allTextContents()).join(" ") || "").replace(/\s+/g, " ");
 const stickerWindow = (page: Page) =>
   page.locator(".gs-win").filter({ has: page.locator("[data-sticker-sheets]") });
 

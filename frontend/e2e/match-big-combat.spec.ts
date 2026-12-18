@@ -25,8 +25,8 @@ import {
   passOrAct,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "swarm-deck.zip");
 const SPELLS =
@@ -65,9 +65,12 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
 
     let attacked = false;
     let blocked: number | null = null;
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ blocked }));
-    while (blocked === null && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: () => ({ blocked }),
+    });
+    while (blocked === null && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

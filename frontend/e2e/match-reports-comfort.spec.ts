@@ -47,8 +47,8 @@ import {
   realClickUnless,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -239,20 +239,23 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     let known: Record<string, unknown> | null = null;
     let bigger: Record<string, unknown> | null = null;
     let guestPlate: Record<string, unknown> | null = null;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({
-      cracked,
-      replayed: !!replayed,
-      brainstormCast,
-      putBack,
-      ordered,
-      known: !!known,
-      bigger: !!bigger,
-      deltaCracked,
-      pointed: !!pointed,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({
+        cracked,
+        replayed: !!replayed,
+        brainstormCast,
+        putBack,
+        ordered,
+        known: !!known,
+        bigger: !!bigger,
+        deltaCracked,
+        pointed: !!pointed,
+      }),
+    });
 
-    while (!(replayed && known && bigger && pointed) && Date.now() < deadline) {
+    while (!(replayed && known && bigger && pointed) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

@@ -44,6 +44,7 @@ import {
   watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const goblins = join(process.cwd(), "..", "Test Deck", "goblin-deck.zip");
@@ -333,9 +334,13 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     let filmed = 0;
     let runs = 0;
     let hits = 0;
-    const deadline = Date.now() + 1_350_000;
-    const watch = watchGame([host, guest], () => ({ filmed, hits }), { allowEnd: true });
-    while (Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_350_000,
+      stepMs: 690_000,
+      seen: () => ({ filmed, hits }),
+      allowEnd: true,
+    });
+    while (watch.running()) {
       if ((await viewer.getByTestId("spectator-over").count()) > 0) break;
       await watch.check();
 

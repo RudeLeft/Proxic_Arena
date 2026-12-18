@@ -38,8 +38,8 @@ import {
   isAsked,
   matchPanel,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -334,7 +334,6 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // spent its whole budget waiting while a perfectly healthy game
     // played on behind it: 1,200 "steps", four minutes, eleven
     // actual decisions answered.
-    const deadline = Date.now() + 600_000;
     let answered = 0;
     // Every title a question was asked under, for a failure that has to explain itself.
     const titles = new Set<string>();
@@ -343,8 +342,12 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // shown, instead of playing on for the rest of the ten minutes.
     let digAt: number | null = null;
 
-    const watch = watchGame([host, guest], () => [...seen]);
-    while (Date.now() < deadline && seen.size < questions.length) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 600_000,
+      stepMs: 150_000,
+      seen: () => [...seen],
+    });
+    while (watch.running() && seen.size < questions.length) {
       await watch.check();
       // --- is one of the questions under test on screen? --------
       let handled = false;

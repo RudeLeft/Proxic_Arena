@@ -35,8 +35,8 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -209,8 +209,11 @@ test("a drawn card lifts off its owner's Library tile, and the number drops as i
 
     let agentId: string | null = null;
     let sacrificed: number | null = null;
-    const deadline = Date.now() + 900_000;
-    const watch = watchGame([host, guest], () => Promise.resolve({ agentId, sacrificed }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 900_000,
+      stepMs: 90_000,
+      seen: () => Promise.resolve({ agentId, sacrificed }),
+    });
     const done = async () => {
       if (sacrificed === null) return false;
       // Village Rites' two cards seen on both pages, and a second after.
@@ -222,7 +225,7 @@ test("a drawn card lifts off its owner's Library tile, and the number drops as i
       const now = await guest.evaluate(() => performance.now());
       return g.length >= 2 && h.length >= 2 && now - Math.max(...g.map((n) => n.seen)) > 1500;
     };
-    while (!(await done()) && Date.now() < deadline) {
+    while (!(await done()) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

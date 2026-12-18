@@ -39,8 +39,8 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -142,10 +142,13 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
 
     // Bounded by the clock, as every match loop here is (see
     // match-loyalty.spec.ts for why not by a counter).
-    const deadline = Date.now() + 600_000;
     let answered = 0;
-    const watch = watchGame([host, guest], () => seen);
-    while (Date.now() < deadline && !(seen.any && seen.nonland)) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 600_000,
+      stepMs: 90_000,
+      seen: () => seen,
+    });
+    while (watch.running() && !(seen.any && seen.nonland)) {
       await watch.check();
       const asked = (await matchPanel(host).getByRole("heading", { name: naming }).count())
         ? host

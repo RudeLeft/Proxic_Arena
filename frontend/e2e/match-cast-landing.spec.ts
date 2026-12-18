@@ -39,8 +39,8 @@ import {
   PAYING,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
@@ -129,9 +129,12 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
     const deck = await sharedDeck(host, guest, pkg);
     await startAMatch(host, guest, deck);
     let landed = 0;
-    const deadline = Date.now() + 780_000;
-    const game = watchGame([host, guest], () => ({ landed }));
-    while (landed < 2 && Date.now() < deadline) {
+    const game = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: () => ({ landed }),
+    });
+    while (landed < 2 && game.running()) {
       await game.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

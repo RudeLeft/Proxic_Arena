@@ -44,8 +44,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit as inHand } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -65,11 +66,6 @@ const handTray = (page: Page) =>
     .filter({ hasText: /Look at .+'s hand/ });
 const windowSaying = (page: Page, words: RegExp) =>
   page.locator(".gs-reveal").filter({ hasText: words });
-const inHand = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-
 test("Appetite for Brains with one card that fits: the host clicks it; the guest's window stays past the turn line; a reveal with nothing to take stays until closed", async ({
   browser,
 }) => {
@@ -139,18 +135,21 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     // The caster's own windows about the exile (there must be none).
     const hostSaid: string[] = [];
     const done = () => toldClosed && revealClosed && killerDown;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({
-      casts,
-      tray: !!tray,
-      clicked,
-      told,
-      toldLater,
-      reveal,
-      revealLater,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({
+        casts,
+        tray: !!tray,
+        clicked,
+        told,
+        toldLater,
+        reveal,
+        revealLater,
+      }),
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

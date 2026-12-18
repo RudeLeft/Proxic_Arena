@@ -28,9 +28,9 @@ import {
   passCombat,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "mana-colours-deck.zip");
 const SPELLS =
@@ -102,14 +102,17 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
       [guest, 0],
     ]);
     const cast = async () => ({ host: await spellsOut(host), guest: await spellsOut(guest) });
-    const game = watchGame([host, guest], async () => ({
-      ...(await cast()),
-      taps: [taps.get(host), taps.get(guest)],
-    }));
-    const deadline = Date.now() + 780_000;
+    const game = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: async () => ({
+        ...(await cast()),
+        taps: [taps.get(host), taps.get(guest)],
+      }),
+    });
     for (;;) {
       const now = await cast();
-      if ((now.host >= 2 && now.guest >= 2) || Date.now() > deadline) break;
+      if ((now.host >= 2 && now.guest >= 2) || !game.running()) break;
       await game.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

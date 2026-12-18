@@ -21,7 +21,6 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import {
   importPackage,
   secondPassword,
@@ -32,6 +31,7 @@ import {
   testUser,
 } from "./helpers";
 import { chooseDeck, expectReady, inviteIn, markReady, openRoom, seatOf } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
 // Importing resolves every card through Forge, and preparation
 // spawns a worker per deck. The file default of 45s is right for
@@ -42,9 +42,6 @@ import { chooseDeck, expectReady, inviteIn, markReady, openRoom, seatOf } from "
 // pool (96,916 cards) before it can resolve the first name. A later
 // import against the same warm stack took under forty seconds.
 test.describe.configure({ timeout: 600_000 });
-
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 
 /** The real export when a developer has one, else the CI fixture. */
 function anyPackage(): string | null {

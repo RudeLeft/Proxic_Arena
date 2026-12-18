@@ -42,9 +42,10 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit as inHand } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -53,10 +54,6 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
 const LANDS = /^(Island|Swamp)/;
-const inHand = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
 const fanCardsOf = (page: Page) => page.locator('[data-fan-side="viewer"][data-fan-card]');
 const moreOf = (page: Page) => page.locator('[data-fan-more="viewer"]');
 
@@ -125,10 +122,13 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
     let windowed = false;
     let onStack = false;
     const done = () => onStack;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({ glimpseCast, fanned, opened, castName }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({ glimpseCast, fanned, opened, castName }),
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       // Step 2 -- the fan past its places, once Glimpse has milled.
       if (glimpseCast && !fanned && (await moreOf(host).count()) > 0) {

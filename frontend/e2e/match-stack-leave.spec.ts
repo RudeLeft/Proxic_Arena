@@ -35,7 +35,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   cardCount,
   clearEverything,
   clickNow,
@@ -50,8 +49,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 // Spec 0179 -- Playwright's trace snapshots stall both pages; the game writes
@@ -60,31 +60,6 @@ test.use({ trace: "off" });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-leave-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
-
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  cardCount(
-    boardCards(page, side).and(page.locator('[data-tapped="false"]')).filter({ hasText: name }),
-  );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 
 type Box = { x: number; y: number; w: number; h: number };
 /** One drawn thing: its id, box and how solid it is (its own opacity times every parent's). */
@@ -393,8 +368,11 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
       },
     });
 
-    const deadline = Date.now() + 800_000;
-    const watch = watchGame([host, guest], () => ({ ...st, journeys: Object.keys(st.journeys) }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 800_000,
+      stepMs: 90_000,
+      seen: () => ({ ...st, journeys: Object.keys(st.journeys) }),
+    });
 
     /** The journey of a phase is over on both pages: read it from both seats' frames. */
     let stripping: Promise<void> = Promise.resolve();
@@ -422,7 +400,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
       (f: Frame): Box | undefined =>
         f.graves[`${who === owner ? "viewer" : "opponent"}:graveyard`];
 
-    while (st.phase !== "done" && Date.now() < deadline) {
+    while (st.phase !== "done" && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
@@ -462,7 +440,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             });
             st.phase = "shock";
             console.log(
-              `0184: shock on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+              `0184: shock on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
             );
             continue;
           }
@@ -480,7 +458,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             });
             st.phase = "counter";
             console.log(
-              `0184: counter on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+              `0184: counter on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
             );
             continue;
           }
@@ -499,7 +477,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             });
             st.phase = "goblin2";
             console.log(
-              `0184: goblin2 on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+              `0184: goblin2 on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
             );
             continue;
           }
@@ -558,7 +536,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             });
             st.phase = "done";
             console.log(
-              `0184: done on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+              `0184: done on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
             );
             break;
           }
@@ -762,7 +740,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             if ((await onBoard(host, "viewer", /Raging Goblin/).count()) > 0) {
               st.phase = "splitter";
               console.log(
-                `0184: splitter on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+                `0184: splitter on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
               );
               continue;
             } else if ((await lit(page, /Raging Goblin/).count()) > 0) {
@@ -773,7 +751,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             if ((await onBoard(host, "viewer", /Bonesplitter/).count()) > 0) {
               st.phase = "equip";
               console.log(
-                `0184: equip on ${await stepOf(host)} at ${Math.round((Date.now() - (deadline - 800_000)) / 1000)} s`,
+                `0184: equip on ${await stepOf(host)} at ${Math.round(watch.elapsed() / 1000)} s`,
               );
               continue;
             } else if ((await lit(page, /Bonesplitter/).count()) > 0) {

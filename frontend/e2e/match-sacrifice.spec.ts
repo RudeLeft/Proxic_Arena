@@ -49,9 +49,9 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "sacrifice-deck.zip");
 const SACRIFICE = '[data-kind="choosePermanentsToSacrifice"]';
@@ -81,9 +81,12 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
 
     let sacrificed = 0;
     // Bounded by the clock, as every match loop here is.
-    const deadline = Date.now() + 600_000;
-    const watch = watchGame([host, guest], () => ({ sacrificed }));
-    while (sacrificed < 2 && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 600_000,
+      stepMs: 540_000,
+      seen: () => ({ sacrificed }),
+    });
+    while (sacrificed < 2 && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
@@ -344,14 +347,17 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
       hostWhileGuest: null as Seen | null,
       landsClicked: 0,
     };
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({ ...st, guestWhileHost: undefined }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({ ...st, guestWhileHost: undefined }),
+    });
     const creaturesOf = async (page: Page, side: "viewer" | "opponent") =>
       boardCards(page, side)
         .filter({ hasText: /Typhoid Rats|Walking Corpse/ })
         .count();
 
-    while (st.guestPicks.length < 2 && Date.now() < deadline) {
+    while (st.guestPicks.length < 2 && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

@@ -45,34 +45,23 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { DAMAGE_KIND, kindOf, lit as inHand, reportText } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
-const DAMAGE_KIND = '.gs-win[data-kind="assignCombatDamage"]:has(.gs-deal-left)';
 const pkg = join(process.cwd(), "..", "Test Deck", "trample-walkers-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const THRASTA = /^Thrasta, Tempest's Roar/;
 const LILIANA = /^Liliana of the Veil/;
 const BEARS = /^Grizzly Bears/;
 
-const inHand = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
 const lifeOf = async (page: Page, side: "viewer" | "opponent") => {
   await lifeSettled(page);
   return Number(await page.locator(`.gs-seat-${side} .gs-life`).first().getAttribute("data-life"));
 };
-const kindOf = async (page: Page) =>
-  (await matchPanel(page)
-    .locator(".gs-combat")
-    .getAttribute("data-kind", { timeout: 200 })
-    .catch(() => null)) ?? "";
-const reportText = async (page: Page) =>
-  ((await page.locator(".gs-reveal").allTextContents()).join(" ") || "").replace(/\s+/g, " ");
 const stepOf = async (page: Page) =>
   (
     (await page
@@ -136,11 +125,14 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
     let cast = false;
     let attacking = false;
     let atStop = false;
-    const deadline = Date.now() + 1_000_000;
     const done = () => combats.length >= 2 && combats[1]!.lifeAfter !== undefined;
-    const watch = watchGame([host, guest], () => ({ cast, combats }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 180_000,
+      seen: () => ({ cast, combats }),
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       const now = combats[combats.length - 1];
       if (now && now.lifeAfter === undefined && attacking && !atStop) {

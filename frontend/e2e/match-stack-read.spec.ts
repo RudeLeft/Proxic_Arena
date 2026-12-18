@@ -36,7 +36,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   cardCount,
   clearEverything,
   clickNow,
@@ -49,36 +48,15 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit, onBoard, priorityHere, stackCount, stepOf, untapped } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  cardCount(
-    boardCards(page, side).and(page.locator('[data-tapped="false"]')).filter({ hasText: name }),
-  );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 /** Nothing on its way: no casting card, every stack card landed and solid. */
 const settled = async (page: Page) =>
   (await page.locator(".gs-cast").count()) === 0 &&
@@ -265,9 +243,12 @@ test("four spells from both players: every strip readable, every arrow drawn, th
       ((await page.locator(".gs-seat-viewer .gs-seat-name").first().textContent()) ?? "").trim();
     st.names = { host: await nameOf(host), guest: await nameOf(guest) };
 
-    const deadline = Date.now() + 800_000;
-    const watch = watchGame([host, guest], () => ({ ...st, step: st.step }));
-    while (!st.resolved && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 800_000,
+      stepMs: 90_000,
+      seen: () => ({ ...st, step: st.step }),
+    });
+    while (!st.resolved && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

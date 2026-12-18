@@ -31,13 +31,13 @@ import {
   passButton,
   sharedDeck,
   startAMatch,
-  watchGame,
   discardIfAsked,
   castCentre,
   castRisen,
   realClick,
   shootWithPointer,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const ELVES = /^(Llanowar Elves|Elvish Mystic)/;
@@ -105,9 +105,12 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
     let withElves = 0;
     let shot = false;
     let coveredSeen = 0;
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ withElves }));
-    while (withElves < 2 && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: () => ({ withElves }),
+    });
+    while (withElves < 2 && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

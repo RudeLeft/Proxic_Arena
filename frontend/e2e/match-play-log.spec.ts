@@ -30,11 +30,10 @@ import {
   startAMatch,
   watchGame,
 } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 // Where the pictures for the owner go (PROXIC_E2E_SHOTS), else test-results.
 const shots = process.env["PROXIC_E2E_SHOTS"] ?? join("test-results", "seen", "play-log");

@@ -11,7 +11,6 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   clearEverything,
@@ -19,13 +18,12 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { ciFixture, realExport } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
 const turnOf = async (page: Page) =>
@@ -60,10 +58,9 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
 
     const askedAt: string[] = [];
     let skipSeen = 0;
-    const deadline = Date.now() + 600_000;
     let lastAction = Date.now();
-    const watch = watchGame([host, guest]);
-    while (Date.now() < deadline && (await turnOf(host)) < 6) {
+    const watch = driveGame([host, guest], { budgetMs: 600_000, stepMs: 300_000 });
+    while (watch.running() && (await turnOf(host)) < 6) {
       await watch.check();
       // A game nobody can act in is a finding, not a long wait.
       if (Date.now() - lastAction > 90_000) {

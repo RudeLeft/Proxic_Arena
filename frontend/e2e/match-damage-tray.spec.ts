@@ -30,12 +30,11 @@ import {
   passButton,
   sharedDeck,
   startAMatch,
-  watchGame,
   discardIfAsked,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { DAMAGE_KIND } from "./game-kit";
 
-/** The damage window: a step reads and answers it; no catch-all may. */
-const DAMAGE_KIND = '.gs-win[data-kind="assignCombatDamage"]:has(.gs-deal-left)';
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
   /^(Birds of Paradise|Grizzly Bears|Llanowar Elves|Elvish Mystic|Centaur Courser|Giant Spider|Craw Wurm|Kalonian Tusker|Leatherback Baloth)/;
@@ -90,9 +89,12 @@ test("two blockers: the damage is one window, dealt by clicking the blockers", a
     });
     let trays = 0;
     let onePointAsked = 0;
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ trays }));
-    while (trays < 1 && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 240_000,
+      seen: () => ({ trays }),
+    });
+    while (trays < 1 && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

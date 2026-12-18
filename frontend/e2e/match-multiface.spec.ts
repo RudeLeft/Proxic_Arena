@@ -30,8 +30,8 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -79,9 +79,8 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 guest: ${(await matchPanel(guest).innerText()).slice(0, 600)}`;
     let quietSince = Date.now();
     let mulligans = 0;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest]);
-    while (Date.now() < deadline) {
+    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 90_000 });
+    while (watch.running()) {
       if ((await back.count()) > 0) break;
       await watch.check();
 

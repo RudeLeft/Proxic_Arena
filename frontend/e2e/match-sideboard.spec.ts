@@ -44,6 +44,7 @@ import {
   watchGame,
 } from "./match-helpers";
 import { freshDeck } from "./groups-driver";
+import { reportText } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -58,9 +59,6 @@ const shoot = async (page: Page, name: string) => {
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 };
 const windowTitle = (page: Page) => page.locator(".gs-win .gs-win-title").first();
-const reportText = async (page: Page) =>
-  ((await page.locator(".gs-reveal").allTextContents()).join(" ") || "").replace(/\s+/g, " ");
-
 /**
  * Spec 0215 (S2 B, the overlap fix) -- what on [page]'s table meets a
  * companion block, as the browser draws it: every card (the table's, the

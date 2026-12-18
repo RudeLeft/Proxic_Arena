@@ -45,8 +45,8 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "numbers-deck.zip");
 const SPELLS =
@@ -107,7 +107,6 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
       top: ["Mountain", "Everflowing Chalice", "Mountain", "Fireball", "Mountain", "Mountain"],
     };
     await startAMatch(host, guest, deck, { deal: { host: dealt, guest: dealt } });
-    const deadline = Date.now() + 780_000;
     // A game that has ended shows nothing more: stop and say how it ended,
     // instead of watching a finished table until the deadline.
     const ended = async () =>
@@ -116,8 +115,12 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
         ...(await guest.locator("#gs-over-text").allTextContents()),
       ].join(" ");
 
-    const watch = watchGame([host, guest], () => [...seen.keys()]);
-    while (seen.size < KINDS.length && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 90_000,
+      seen: () => [...seen.keys()],
+    });
+    while (seen.size < KINDS.length && watch.running()) {
       if (await ended()) break;
       await watch.check();
       for (const page of [host, guest]) {

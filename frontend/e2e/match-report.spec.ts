@@ -9,13 +9,11 @@
 
 import { test, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { gunzipSync, inflateRawSync } from "node:zlib";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
 /** A zip's files by name, read from its central directory. */

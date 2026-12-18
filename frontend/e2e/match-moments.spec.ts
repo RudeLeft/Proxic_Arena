@@ -32,7 +32,6 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
   attackWithAll,
-  boardCards,
   clearEverything,
   clickNow,
   clickUnlessCombat,
@@ -46,9 +45,10 @@ import {
   settle,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_500_000 });
 
@@ -56,11 +56,6 @@ const pkg = join(process.cwd(), "..", "Test Deck", "moments-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const SCREEN = { width: 1920, height: 1080 };
 
-/** A hand card the page lights (castable now). */
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
 /** A card in the fan beside the viewer's plate, from [pile], that the page lights. */
 const fanLit = (page: Page, pile: "graveyard" | "exile", name: RegExp) =>
   page
@@ -68,24 +63,8 @@ const fanLit = (page: Page, pile: "graveyard" | "exile", name: RegExp) =>
       `.bf-fan-card[data-fan-side="viewer"] button[data-zone="viewer:${pile}"][data-choosable="true"]:not([data-unpayable="true"])`,
     )
     .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
 const onStack = (page: Page, name: RegExp) =>
   page.locator('button[data-zone="stack"]').filter({ hasText: name });
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 const paying = (page: Page) => matchPanel(page).locator('[data-kind="applyManaToCost"]');
 /** The number on a pile's tile (the live one, not one counting away). */
 const pileCount = async (page: Page, side: "viewer" | "opponent", pile: string) =>
@@ -236,8 +215,11 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
     };
     const done = () =>
       st.knightCast && st.levelResolved && st.treasureGone && st.flashbackDone && st.bearBack;
-    const deadline = Date.now() + 1_300_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_300_000,
+      stepMs: 90_000,
+      seen: () => st,
+    });
     const shots = new Set<string>();
     /** Which page has shown which moment's card on the stack (each page on its own clock). */
     const seenOnStack = new Set<string>();
@@ -247,7 +229,7 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
       await shoot(host, guest, name);
     };
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
 
       // --- what has happened, read off both pages.

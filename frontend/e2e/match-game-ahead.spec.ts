@@ -13,7 +13,6 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
   clearEverything,
@@ -26,9 +25,8 @@ import {
   markReady,
   seatOf,
 } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
 /** The common symbols (manaPictures.ts `COMMON_SYMBOLS`): fifteen pictures. */

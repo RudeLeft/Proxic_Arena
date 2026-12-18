@@ -43,8 +43,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { choosableOn, lit, onBoard, priorityHere, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -64,27 +65,8 @@ const CLIPS = process.env.PROXIC_CLIPS;
 // Spec 0172 (Decision 31): the instruction keeps "target".
 const SHORT = "Choose a target creature that isn't a Vampire, Werewolf or Zombie.";
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 const untappedLands = async (page: Page) =>
   cardCount(
     boardCards(page, "viewer")
@@ -242,10 +224,13 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
       },
     };
     const done = () => st.victim && st.bearsDead && st.corpseHome && st.report;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => st,
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

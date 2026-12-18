@@ -28,20 +28,15 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { kindOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "words-0221-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0221");
 const REFUSED = "Mogg Flunkies can't attack alone. Choose another attacker with it.";
-
-const kindOf = async (page: Page) =>
-  (await matchPanel(page)
-    .locator(".gs-combat")
-    .getAttribute("data-kind", { timeout: 200 })
-    .catch(() => null)) ?? "";
 
 test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ browser }) => {
   test.skip(!existsSync(pkg), "no words-0221 deck package (CI builds it)");
@@ -70,8 +65,11 @@ test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", asyn
     });
 
     const seen = { refused: false, attacked: false, asked: false };
-    const deadline = Date.now() + 720_000;
-    const watch = watchGame([host, guest], () => seen);
+    const watch = driveGame([host, guest], {
+      budgetMs: 720_000,
+      stepMs: 90_000,
+      seen: () => seen,
+    });
     const mine = (page: Page, name: RegExp) =>
       page
         .locator(
@@ -79,7 +77,7 @@ test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", asyn
         )
         .filter({ hasText: name });
 
-    while (!(seen.refused && seen.asked) && Date.now() < deadline) {
+    while (!(seen.refused && seen.asked) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

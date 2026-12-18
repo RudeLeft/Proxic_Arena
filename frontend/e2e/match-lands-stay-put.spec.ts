@@ -31,9 +31,9 @@ import {
   PAYING,
   sharedDeck,
   startAMatch,
-  watchGame,
   cardsAtRest,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "sacrifice-deck.zip");
 const CLIPS = process.env.LANDS_CLIPS;
@@ -136,9 +136,12 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
     await startAMatch(host, guest, deck);
     let paying: { x: number; y: number } | null = null;
     let paidAt = 0;
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ done: tidied }));
-    while (!tidied && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: () => ({ done: tidied }),
+    });
+    while (!tidied && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         if (tidied) break;

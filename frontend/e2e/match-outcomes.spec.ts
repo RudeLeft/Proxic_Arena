@@ -42,8 +42,8 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -167,20 +167,23 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
     let stifleTold: { host: Seen; guest: Seen } | null = null;
     let murdered = false;
     let shielded: { host: Seen; guest: Seen; agent: number } | null = null;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({
-      attacked,
-      blocked,
-      atAttack: !!atAttack,
-      afterCombat,
-      pinged,
-      stifled,
-      stifleTold: !!stifleTold,
-      murdered,
-      shielded: !!shielded,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({
+        attacked,
+        blocked,
+        atAttack: !!atAttack,
+        afterCombat,
+        pinged,
+        stifled,
+        stifleTold: !!stifleTold,
+        murdered,
+        shielded: !!shielded,
+      }),
+    });
 
-    while (!(atAttack && afterCombat && stifleTold && shielded) && Date.now() < deadline) {
+    while (!(atAttack && afterCombat && stifleTold && shielded) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
@@ -788,24 +791,27 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
         } else await host.waitForTimeout(40);
       }
     })().catch(() => undefined);
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({
-      attacked,
-      blocked,
-      refused: !!refused,
-      tookBack,
-      afterCombat,
-      bolted,
-      salves,
-      shown: !!shown,
-      ticked: !!ticked,
-      axed,
-      partial: !!partial,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 120_000,
+      seen: () => ({
+        attacked,
+        blocked,
+        refused: !!refused,
+        tookBack,
+        afterCombat,
+        bolted,
+        salves,
+        shown: !!shown,
+        ticked: !!ticked,
+        axed,
+        partial: !!partial,
+      }),
+    });
     const life = (page: Page, side: "viewer" | "opponent") =>
       page.locator(`.gs-seat-${side} .gs-life-n`).first().textContent();
 
-    while (!partial && Date.now() < deadline) {
+    while (!partial && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

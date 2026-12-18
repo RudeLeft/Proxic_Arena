@@ -24,8 +24,8 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -106,9 +106,8 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         ...(await guest.locator("#gs-over-text").allTextContents()),
       ].join(" ");
 
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest]);
-    while (Date.now() < deadline && !(await everything())) {
+    const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 180_000 });
+    while (watch.running() && !(await everything())) {
       if (await ended()) break;
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;

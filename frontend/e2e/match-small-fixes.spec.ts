@@ -57,8 +57,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit, onBoard, priorityHere, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -72,12 +73,6 @@ const SLAYER_SAYS = "you may destroy target Vampire, Werewolf, or Zombie.";
 
 const handCard = (page: Page, name: RegExp) =>
   page.locator('[data-zone="viewer:hand"]').filter({ hasText: name });
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
 /**
  * One of the viewer's creatures that can attack now: untapped and not
  * summoning sick (since spec 0113 the board says "came in this turn" in its
@@ -91,13 +86,6 @@ const canAttack = (page: Page, name: RegExp) =>
   onBoard(page, "viewer", name).and(
     page.locator('[data-tapped="false"]:not([aria-label*="came in this turn"])'),
   );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
 const untapped = async (page: Page, name: RegExp) =>
   cardCount(onBoard(page, "viewer", name).and(page.locator('[data-tapped="false"]')));
 const tileN = async (page: Page, tile: string) =>
@@ -109,11 +97,6 @@ const slayerTrigger = (page: Page) =>
   );
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
-
 /** F-0108-H -- every fight caption the page adds, and whether it could be seen. */
 async function watchCaptions(page: Page) {
   await page.evaluate(() => {
@@ -303,10 +286,13 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
       damage: null as null | { host: unknown[]; guest: unknown[]; lifeBefore: number },
     };
     const done = () => st.notLit && st.bearsDead && st.plates && st.tab && st.damage;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 120_000,
+      seen: () => st,
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
@@ -840,10 +826,9 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
       // The cards cast (their own flights are not milled cards).
       cast: [] as string[],
     };
-    const deadline = Date.now() + 900_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], { budgetMs: 900_000, stepMs: 90_000, seen: () => st });
     let settledAt = 0;
-    while (!(st.skaabDone && st.scourDone && Date.now() > settledAt) && Date.now() < deadline) {
+    while (!(st.skaabDone && st.scourDone && Date.now() > settledAt) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

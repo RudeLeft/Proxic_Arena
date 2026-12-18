@@ -29,9 +29,9 @@ import {
   passCombat,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CLIPS = process.env.READING_CLIPS;
@@ -170,9 +170,12 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
   try {
     const deck = await sharedDeck(host, guest, pkg);
     await startAMatch(host, guest, deck);
-    const deadline = Date.now() + 780_000;
-    const watch = watchGame([host, guest], () => ({ slid, cast }));
-    while (!cast && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 390_000,
+      seen: () => ({ slid, cast }),
+    });
+    while (!cast && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         if (cast) break;

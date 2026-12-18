@@ -50,8 +50,9 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -59,27 +60,6 @@ const pkg = join(process.cwd(), "..", "Test Deck", "cast-at-stack-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
-/** A hand card the page lights (its text starts with its cost's digits: no ^ in [name]). */
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 /** Untapped Swamps: identical lands stack, so a pile counts its members (cardCount). */
 const untappedSwamps = (page: Page) =>
   cardCount(
@@ -239,8 +219,11 @@ test("the card being cast waits big at its stack spot through target and payment
       swampsClicked: 0,
     };
     const done = () => st.resolved;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 120_000,
+      seen: () => st,
+    });
 
     /** The guest's view of the host's cast: the back at its place, once risen. */
     const guestSees = async (): Promise<Place | null> => {
@@ -254,7 +237,7 @@ test("the card being cast waits big at its stack spot through target and payment
       return ok ? placeOf(guest, NAMES) : null;
     };
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

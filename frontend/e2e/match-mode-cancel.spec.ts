@@ -24,7 +24,6 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
-  boardCards,
   cardCount,
   choices,
   clearEverything,
@@ -40,38 +39,24 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import {
+  choosableOn,
+  lit,
+  onBoard,
+  priorityHere,
+  stackCount,
+  stepOf,
+  still,
+  untapped,
+} from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const onBoard = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  boardCards(page, side).filter({ hasText: name });
-const choosableOn = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  onBoard(page, side, name).and(page.locator('[data-choosable="true"]'));
-const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) =>
-  cardCount(
-    boardCards(page, side).and(page.locator('[data-tapped="false"]')).filter({ hasText: name }),
-  );
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
 /** Hand cards of [name] drawn on the page (not faded out while being cast). */
 const drawnInHand = (page: Page, name: RegExp) =>
   page
@@ -82,16 +67,6 @@ const drawnInHand = (page: Page, name: RegExp) =>
         els.filter((e) => Number(getComputedStyle(e.closest(".bf-slot") ?? e).opacity) > 0.05)
           .length,
     );
-/** Once the page is still: the card back in the hand, the big card gone. */
-const still = (page: Page) =>
-  page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 4_000 },
-    )
-    .catch(() => undefined);
-
 test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast again", async ({
   browser,
 }) => {
@@ -144,10 +119,9 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
       },
     });
 
-    const deadline = Date.now() + 800_000;
-    const watch = watchGame([host, guest], () => st);
+    const watch = driveGame([host, guest], { budgetMs: 800_000, stepMs: 90_000, seen: () => st });
 
-    while (!st.done && Date.now() < deadline) {
+    while (!st.done && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;
@@ -161,7 +135,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
           const cancel = panel.locator("button.gs-act-cancel");
           if (!st.cancelled) {
             await expect(cancel).toHaveCount(1, { timeout: 10_000 });
-            await still(host);
+            await still(host, 4_000, 0);
             st.asked = {
               word: ((await cancel.textContent()) ?? "").trim(),
               sub: (await cancel.getAttribute("title")) ?? "",
@@ -176,7 +150,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
               // Back in the hand, the question gone: read the board as it stands.
               await expect.poll(() => lit(host, /Abrade/).count(), { timeout: 15_000 }).toBe(1);
               await expect(modes).toHaveCount(0, { timeout: 10_000 });
-              await still(host);
+              await still(host, 4_000, 0);
               st.back = {
                 handAbrade: await drawnInHand(host, /Abrade/),
                 lit: await lit(host, /Abrade/).count(),
@@ -225,7 +199,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
         // --- the end: Abrade resolved, the Goblin gone.
         if (st.aimed && (await stackCount(host)) === 0) {
           if ((await onBoard(host, "opponent", /Raging Goblin/).count()) === 0) {
-            await still(host);
+            await still(host, 4_000, 0);
             await host.screenshot({ path: join(SHOTS, "0180-3-abrade-cast-again-resolved.png") });
             st.done = true;
             break;

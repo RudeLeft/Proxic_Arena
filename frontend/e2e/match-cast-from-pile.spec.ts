@@ -34,9 +34,9 @@ import {
   passCombat,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -103,10 +103,13 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
     let castSeen = false;
     let sawDim = false;
     let mulligans = 0;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({ clicked, castSeen }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 120_000,
+      seen: () => ({ clicked, castSeen }),
+    });
 
-    while (Date.now() < deadline) {
+    while (watch.running()) {
       await watch.check();
       if (clicked && (await onStack.count()) > 0) castSeen = true;
       // Flashback exiles it as it resolves: out of the fan, into Exile.

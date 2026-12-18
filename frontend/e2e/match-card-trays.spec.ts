@@ -36,9 +36,9 @@ import {
   passOrAct,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "card-trays-deck.zip");
 const SPELLS =
@@ -94,10 +94,13 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
     };
     await startAMatch(host, guest, deck, { deal: { host: dealt, guest: dealt } });
     const required = ["order", "rows", "hidden", "split", "piles"];
-    const deadline = Date.now() + 780_000;
 
-    const watch = watchGame([host, guest], () => [...seen]);
-    while (!required.every((k) => seen.has(k)) && Date.now() < deadline) {
+    const watch = driveGame([host, guest], {
+      budgetMs: 780_000,
+      stepMs: 90_000,
+      seen: () => [...seen],
+    });
+    while (!required.every((k) => seen.has(k)) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

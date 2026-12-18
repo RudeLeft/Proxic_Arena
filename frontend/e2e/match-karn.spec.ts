@@ -32,9 +32,9 @@ import {
   matchPanel,
   sharedDeck,
   startAMatch,
-  watchGame,
   discardIfAsked,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -130,11 +130,14 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     // Bounded by the clock: the host needs seven lands, then three
     // of its own turns with Karn out.
     let mulligans = 0;
-    const deadline = Date.now() + 1_000_000;
     let answered = 0;
-    const watch = watchGame([host, guest], () => "", { allowEnd: true });
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 510_000,
+      allowEnd: true,
+    });
     let held = false;
-    while (Date.now() < deadline) {
+    while (watch.running()) {
       // The ladder's game number, not its words (PROTO-006, spec 0113).
       if ((await matchPanel(host).locator('[data-game="2"]').count()) > 0) break;
       // Spec 0102 -- the window holds the guest's table: look, then close it.

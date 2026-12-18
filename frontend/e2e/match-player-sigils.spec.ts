@@ -39,30 +39,15 @@ import {
   realClickIf,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit, priorityHere, stackCount, stepOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "player-sigils-deck.zip");
 const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0185");
 
-const lit = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
-const priorityHere = async (page: Page) =>
-  (await matchPanel(page)
-    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
-    .count()) > 0;
-const stepOf = async (page: Page) =>
-  (
-    (await page
-      .locator(".gs-steps")
-      .getAttribute("data-step")
-      .catch(() => "")) ?? ""
-  ).trim();
-const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
 const untappedPlains = (page: Page) =>
   cardCount(
     boardCards(page, "viewer")
@@ -136,10 +121,9 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
       heartGone: false,
     };
     const done = () => st.heartGone && st.lockGone;
-    const watch = watchGame([host, guest], () => st);
-    const deadline = Date.now() + 700_000;
+    const watch = driveGame([host, guest], { budgetMs: 700_000, stepMs: 90_000, seen: () => st });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
 
       // --- what the plates show, read on both pages each round, and

@@ -31,8 +31,8 @@ import {
   passOrAct,
   sharedDeck,
   startAMatch,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "surveil-deck.zip");
 const ROWS = ".gs-win.gs-tray:has(.gs-win-rows)";
@@ -63,15 +63,14 @@ test("surveil and scry show their cards to the player looking, and are answered 
     const seen = new Set<string>();
     let sentAway = 0;
     let askedAgain = 0;
-    const deadline = Date.now() + 600_000;
     const done = () =>
       ["arrangeForSurveil-one", "arrangeForSurveil-away", "arrangeForSurveil-order"].every((s) =>
         seen.has(s),
       ) &&
       [...seen].some((s) => s.startsWith("arrangeForScry") || s.startsWith("willPutCardOnTop"));
 
-    const watch = watchGame([host, guest]);
-    while (!done() && Date.now() < deadline) {
+    const watch = driveGame([host, guest], { budgetMs: 600_000, stepMs: 480_000 });
+    while (!done() && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);

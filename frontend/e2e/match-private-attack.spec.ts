@@ -29,10 +29,11 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 import { WholeBoards } from "../src/delta";
+import { kindOf } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -75,12 +76,6 @@ function attacking(board: Frame, id: string): boolean {
   return !!card?.["attacking"] || !!combat?.attackers?.some((a) => a.id === id);
 }
 
-const kindOf = async (page: Page) =>
-  (await matchPanel(page)
-    .locator(".gs-combat")
-    .getAttribute("data-kind", { timeout: 200 })
-    .catch(() => null)) ?? "";
-
 test("0177: the attacker chosen and not yet sent is not on the other player's board", async ({
   browser,
 }) => {
@@ -114,14 +109,17 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
       hostSees: boolean;
       seenAfter?: boolean;
     } | null = null;
-    const deadline = Date.now() + 720_000;
-    const watch = watchGame([host, guest], () => ({ cast, proven }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 720_000,
+      stepMs: 90_000,
+      seen: () => ({ cast, proven }),
+    });
     const inHand = (page: Page, name: RegExp) =>
       page
         .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
         .filter({ hasText: name });
 
-    while (!proven?.seenAfter && Date.now() < deadline) {
+    while (!proven?.seenAfter && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

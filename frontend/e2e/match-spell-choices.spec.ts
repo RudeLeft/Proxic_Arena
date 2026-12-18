@@ -52,8 +52,8 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -178,19 +178,22 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
     let reanimateCast = false;
     let reanimate: Record<string, unknown> | null = null;
     let hostOgre = "";
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], async () => ({
-      hostSaid: await saidOf(host).catch(() => []),
-      arcCast,
-      arc: !!arc,
-      boltCast,
-      skiteClicked,
-      swung: !!swung,
-      reanimateCast,
-      reanimate: !!reanimate,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: async () => ({
+        hostSaid: await saidOf(host).catch(() => []),
+        arcCast,
+        arc: !!arc,
+        boltCast,
+        skiteClicked,
+        swung: !!swung,
+        reanimateCast,
+        reanimate: !!reanimate,
+      }),
+    });
 
-    while (!(arc && swung && reanimate) && Date.now() < deadline) {
+    while (!(arc && swung && reanimate) && watch.running()) {
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

@@ -21,7 +21,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, extname } from "node:path";
 import {
   importPackage,
   secondPassword,
@@ -39,6 +39,7 @@ import {
   startAMatch,
   whoseTurn,
 } from "./match-helpers";
+import { ciFixture, realExport } from "./game-kit";
 
 // Forge loads its whole card pool before the first game, and the
 // import ahead of it resolves every card the same way. Measured on
@@ -49,9 +50,6 @@ import {
 // until the test's own limit, which was 15 minutes. Every click and the page
 // load below have their own limit, and a test six minutes.
 test.describe.configure({ timeout: 360_000 });
-
-const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
-const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 
 function anyPackage(): string | null {
   if (existsSync(realExport)) return realExport;

@@ -48,9 +48,10 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
-  watchGame,
   SOON,
 } from "./match-helpers";
+import { driveGame } from "./game-driver";
+import { lit as inHand } from "./game-kit";
 
 test.describe.configure({ timeout: 1_200_000 });
 
@@ -76,10 +77,6 @@ const REST_MS = 2500;
 const ARRIVE_SPELL_MS = 3400;
 /** How late a page may draw a board (the whole-rest check below allows 400). */
 const DRAWN_MS = 100;
-const inHand = (page: Page, name: RegExp) =>
-  page
-    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
-    .filter({ hasText: name });
 const lifeOf = async (page: Page, side: "viewer" | "opponent") => {
   await lifeSettled(page);
   return Number((await page.locator(`.gs-seat-${side} .gs-life`).first().textContent()) ?? "0");
@@ -148,16 +145,19 @@ test("a creature nobody can answer rests on the stack with its ring on both page
     let shockDone = false;
     let hostLifeBefore: number | null = null;
     const done = () => goblinDown && shockDone;
-    const deadline = Date.now() + 1_000_000;
-    const watch = watchGame([host, guest], () => ({
-      goblinCast,
-      goblinDown,
-      rings,
-      shockCast,
-      asked,
-    }));
+    const watch = driveGame([host, guest], {
+      budgetMs: 1_000_000,
+      stepMs: 90_000,
+      seen: () => ({
+        goblinCast,
+        goblinDown,
+        rings,
+        shockCast,
+        asked,
+      }),
+    });
 
-    while (!done() && Date.now() < deadline) {
+    while (!done() && watch.running()) {
       await watch.check();
       // Step 1 -- each page's ring, once, while the Goblin rests.
       if (goblinCast && !goblinDown) {
