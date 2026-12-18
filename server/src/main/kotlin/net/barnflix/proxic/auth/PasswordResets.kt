@@ -160,9 +160,12 @@ class PasswordResets(
         var revoked = 0
         val done =
             dataSource.inTransaction { connection ->
+                // Read here and held, account first as a password change takes
+                // them: it may have been disabled since the look above.
+                val active = lockedStatus(connection, user.userId) == AccountStatus.ACTIVE.name
                 val userId = claim(connection, token) ?: return@inTransaction ResetResult.Invalid
                 // Spent either way; a disabled account gets nothing for it.
-                if (user.status != AccountStatus.ACTIVE) return@inTransaction ResetResult.Invalid
+                if (!active) return@inTransaction ResetResult.Invalid
                 // Ends every session (§3.36) and any other reset link.
                 revoked = savePassword(connection, userId, hash)
                 val (sessionId, sessionToken) = sessions.open(connection, userId)
@@ -183,6 +186,15 @@ class PasswordResets(
                     it.setTimestamp(2, Timestamp.from(clock()))
                     it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
                 }
+        }
+
+    private fun lockedStatus(
+        connection: Connection,
+        userId: UUID,
+    ): String? =
+        connection.prepareStatement("SELECT status FROM app_user WHERE user_id = ? FOR UPDATE").use {
+            it.setObject(1, userId)
+            it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
         }
 
     private fun claim(
