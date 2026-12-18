@@ -10,10 +10,16 @@
 //     sway and turn) that
 //       - transitions `opacity` (or `all`),
 //       - runs an animation whose keyframes change `opacity`, or
-//       - sets an `opacity` under 1 (a dim);
+//       - sets an `opacity` under 1 (a dim), written out, as a percentage or
+//         by its name in look-tokens.css (`var(--o-60)`: spec 0238, deep dive
+//         3 B3 -- since spec 0226 that is how a dim is written), or a value
+//         this script cannot work out; or `filter: opacity(...)` under 1;
 //   - in CastingCard.tsx, a Web Animation on the casting card itself
 //     (`el.animate(...)`) with a keyframe at an opacity other than 1 or
-//     `FLIGHT_END_OPACITY`, or `FLIGHT_END_OPACITY` other than 1.
+//     `FLIGHT_END_OPACITY`, or `FLIGHT_END_OPACITY` other than 1;
+//   - in any of the battlefield's code (spec 0238), a stack card or the
+//     casting card, found by its class, given an opacity other than 1: in its
+//     `style`, by `.style.opacity =` or in a Web Animation's keyframes.
 //
 // Allowed, by name (the standard's own exceptions):
 //   - the see-through over a card you can choose (spec 0068, narrowed by
@@ -22,7 +28,9 @@
 //   - the countered card's grey ash (Decision 46 E5 A) and the embers, cost
 //     line and turning flash are parts round the card, not the card, and are
 //     not selected here (`.bf-mote*`, `.gs-cast-embers`, `.gs-cast-cost`,
-//     `.gs-cast-flash`).
+//     `.gs-cast-flash`);
+//   - a stack card whose own flying copy is the one drawn (Board.tsx
+//     `hiddenStack`, opacity 0): one card, never two.
 //
 // PENDING lists what the scan found on the tree when it was written (spec
 // 0209, 2026-12-15), reported to the owner and not yet decided: each is
@@ -34,18 +42,27 @@
 // tile). The self-test plants each of the six as it was and fails unless it
 // is caught, so none comes back.
 //
-// Not scanned: the Web Animations in Board.tsx (the stack's own leave and
-// land); fixes0174screen, fixes0179screen and the match-stack browser specs
-// hold those frame by frame.
+// Not seen: a Web Animation on an element this script cannot follow back to
+// its class (Board.tsx's leave and land, started from a ref); fixes0174screen,
+// fixes0179screen and the match-stack browser specs hold those frame by frame.
 //
 //   node ci/check-stack-fades.mjs              over the repository
+//   node ci/check-stack-fades.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-stack-fades.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withLookTokens } from "./check-look-tokens.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const here = join(dirname(fileURLToPath(import.meta.url)), "..");
+const atRoot = process.argv.indexOf("--root");
+const root = atRoot > 0 ? process.argv[atRoot + 1] : here;
+const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
+
+/** Where the names' list is read: this checkout's own. */
+const LIST = join(here, "frontend", "src", "battlefield");
 
 /** A selector's subject is a stack card or the casting card. */
 const CARD =
@@ -55,6 +72,14 @@ const ALLOWED = new Set([
     ".gs-cast.gs-cast-see | dim",
     ".gs-cast | transition",
 ]);
+/** Allowed in the code, by name: "<file> | <class> | <the value as written>". */
+const ALLOWED_CODE = new Set(["Board.tsx | bf-stack-slot | 0"]);
+
+/** The opacity a sheet's value says, or null when it cannot be worked out. */
+export function opacityOf(value) {
+    const m = /^([\d.]+)(%?)$/.exec(value.replace(/!important/, "").trim());
+    return m ? Number(m[1]) / (m[2] ? 100 : 1) : null;
+}
 /**
  * Found 2026-12-15 (spec 0209), reported, awaiting the owner: "<file> |
  * <selector or marker> | <kind>". Empty since spec 0216 (Decision 91): it
@@ -80,7 +105,7 @@ export function fadingKeyframes(sheets) {
                 i += 1;
             }
             if (
-                /(?:^|[;{\s])opacity\s*:/.test(
+                /(?:^|[;{\s])opacity\s*:|\bopacity\(/.test(
                     t.slice(m.index + m[0].length, i),
                 )
             )
@@ -93,7 +118,7 @@ export function fadingKeyframes(sheets) {
 /** The faults of one sheet: [{ file, line, selector, kind, why }]. */
 export function checkSheet(file, text, fading) {
     const faults = [];
-    const t = strip(text).replace(
+    const t = strip(withLookTokens(text, LIST)).replace(
         /@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
         (m) => m.replace(/[^\n]/g, " "),
     );
@@ -130,12 +155,17 @@ export function checkSheet(file, text, fading) {
                         `animation ${name}`,
                         `"${selector}" runs ${name}, which changes opacity: no fade-in, no vanish`,
                     );
-        const op = /(?:^|[;\s])opacity\s*:\s*([\d.]+)/.exec(body);
-        if (op && Number(op[1]) < 1)
-            add(
-                "dim",
-                `"${selector}" sets opacity ${op[1]}: a stack or casting card is never dimmed`,
-            );
+        for (const op of [
+            ...body.matchAll(/(?:^|[;\s])opacity\s*:\s*([^;}]+)/g),
+            ...body.matchAll(/\bopacity\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g),
+        ]) {
+            const v = opacityOf(op[1]);
+            if (v === null || v < 1)
+                add(
+                    "dim",
+                    `"${selector}" sets opacity ${op[1].trim()}: a stack or casting card is never dimmed`,
+                );
+        }
     }
     return faults;
 }
@@ -199,6 +229,95 @@ export function checkCastingCard(file, text) {
     return faults;
 }
 
+/**
+ * Spec 0238 -- a stack card or the casting card faded by the code: its
+ * `style`, `.style.opacity =`, or the keyframes of `.animate()` on it. The
+ * card is known by a class in the text: the JSX element's own className, or
+ * the selector the element was found with (followed through one `const`).
+ */
+export function checkCode(file, text) {
+    const src = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const faults = [];
+    const consts = new Map();
+    const gather = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name))
+            consts.set(n.name.text, n.initializer);
+        ts.forEachChild(n, gather);
+    };
+    gather(src);
+    const CLASS = /(?<![\w-])(bf-stack-(?:slot|card|top|whole)|gs-cast(?:-(?:sway|turn|back|picture|plain))?)(?![\w-])/;
+    /** The card class the LAST selector in this text names, if any. */
+    const cardOf = (expr) => {
+        let found = null;
+        const look = (n, deep) => {
+            if (ts.isStringLiteralLike(n)) {
+                const last = n.text.trim().split(/[\s>+~]+/).pop() ?? "";
+                found = CLASS.exec(last)?.[1] ?? found;
+            } else if (ts.isIdentifier(n) && !deep && consts.has(n.text)) look(consts.get(n.text), true);
+            else ts.forEachChild(n, (c) => look(c, deep));
+        };
+        look(expr, false);
+        return found;
+    };
+    const solid = (v) => /^(?:1|"1"|FLIGHT_END_OPACITY)$/.test(v) || /^Number\(el\.style\.opacity/.test(v);
+    const name = file.split("/").pop();
+    const add = (node, card, value, how) => {
+        if (solid(value) || ALLOWED_CODE.has(`${name} | ${card} | ${value}`)) return;
+        faults.push({
+            file,
+            line: src.getLineAndCharacterOfPosition(node.getStart(src)).line + 1,
+            selector: card,
+            kind: `${how} opacity ${value}`,
+            why: `.${card} ${how} to opacity ${value} in the code: a stack or casting card is never dimmed`,
+        });
+    };
+    /** Every `opacity` (and `filter: opacity()`) written in an object inside [expr]. */
+    const opacities = (expr, card, how, deep = false) => {
+        const look = (n) => {
+            if (ts.isPropertyAssignment(n)) {
+                const key = n.name.getText(src).replace(/["']/g, "");
+                if (key === "opacity") add(n, card, n.initializer.getText(src), how);
+                if (key === "filter") {
+                    const f = /\bopacity\(([^)]*)\)/.exec(n.initializer.getText(src));
+                    if (f) add(n, card, f[1], how);
+                }
+            }
+            if (ts.isIdentifier(n) && !deep && consts.has(n.text) && !ts.isPropertyAssignment(n.parent))
+                opacities(consts.get(n.text), card, how, true);
+            ts.forEachChild(n, look);
+        };
+        look(expr);
+    };
+    const visit = (n) => {
+        if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+            const attr = (k) => n.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(src) === k);
+            const card = CLASS.exec(attr("className")?.initializer?.getText(src) ?? "")?.[1];
+            const style = attr("style")?.initializer;
+            if (card && style) opacities(style, card, "is set");
+        }
+        if (
+            ts.isCallExpression(n) &&
+            ts.isPropertyAccessExpression(n.expression) &&
+            n.expression.name.text === "animate" &&
+            n.arguments[0]
+        ) {
+            const card = cardOf(n.expression.expression);
+            if (card) opacities(n.arguments[0], card, "animates");
+        }
+        if (
+            ts.isBinaryExpression(n) &&
+            n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+            /\.style\.opacity$/.test(n.left.getText(src))
+        ) {
+            const card = cardOf(n.left.expression);
+            if (card) add(n, card, n.right.getText(src), "is set");
+        }
+        ts.forEachChild(n, visit);
+    };
+    visit(src);
+    return faults;
+}
+
 const rel = (p) => relative(root, p).replace(/\\/g, "/");
 
 export function checkRepo() {
@@ -213,6 +332,14 @@ export function checkRepo() {
     );
     const cast = join(BATTLEFIELD, "CastingCard.tsx");
     faults.push(...checkCastingCard(rel(cast), readFileSync(cast, "utf8")));
+    for (const n of readdirSync(BATTLEFIELD))
+        if (/\.tsx?$/.test(n) && !/\.test\.tsx?$|\.d\.ts$/.test(n))
+            faults.push(
+                ...checkCode(
+                    rel(join(BATTLEFIELD, n)),
+                    readFileSync(join(BATTLEFIELD, n), "utf8"),
+                ),
+            );
     const key = (f) => `${f.file} | ${f.selector} | ${f.kind}`;
     return {
         faults: faults.filter((f) => !PENDING.includes(key(f))),
@@ -288,6 +415,28 @@ function selfTest() {
         "the floating card fading",
     );
     expect(sheet("/* .bf-stack-slot { opacity: 0; } */\n"), 0, "a comment");
+    // Spec 0238 (deep dive 3 B3): the dim as it is really written today.
+    const dim = (v) => sheet(`.bf-stack-card {\n  ${v};\n}\n`);
+    expect(dim("opacity: var(--o-60)"), 1, "a dim by its name");
+    expect(dim("opacity: 60%"), 1, "a dim as a percentage");
+    expect(dim("opacity: calc(1 - 0.4)"), 1, "a dim by a sum");
+    expect(dim("opacity: var(--not-in-the-list)"), 1, "a name this script does not know");
+    expect(dim("filter: opacity(60%)"), 1, "a dim by a filter");
+    expect(dim("filter: brightness(1.2) opacity(var(--o-60))"), 1, "a filter by its name");
+    expect(dim("opacity: 1"), 0, "solid");
+    expect(dim("opacity: 100%"), 0, "solid, as a percentage");
+    expect(dim("filter: grayscale(1)"), 0, "a filter that does not fade");
+    const code = (body) => checkCode("Board.tsx", body);
+    expect(code('const a = <div className="bf-card bf-stack-card" style={{ opacity: O[60] }} />;'), 1, "a dim in a style");
+    expect(code("const a = <div className={`gs-cast${x}`} style={{ opacity: see ? 0.4 : 1 }} />;"), 1, "a chosen dim in a style");
+    expect(code('const a = <div className="bf-stack-card" style={{ ...(off ? { filter: "opacity(40%)" } : {}) }} />;'), 1, "a filter in a style");
+    expect(code('const a = <div className="bf-stack-aim" style={{ opacity: 0.4 }} />;'), 0, "a part of the card");
+    expect(code('const a = <div className={`bf-slot bf-stack-slot${w}`} style={{ ...(hiddenStack === s.id ? { opacity: 0 } : {}) }} />;'), 0, "hidden under its own flying copy, by name");
+    expect(code("root.querySelector('.bf-stack-card')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 9 });"), 1, "a stack card faded in by the code");
+    expect(code("const c = root.querySelector('.bf-stack .bf-stack-card');\nc.animate([{ opacity: O[40] }], 9);"), 1, "found first, faded after");
+    expect(code("const c = root.querySelector('.bf-stack-card');\nc.style.opacity = '0.4';"), 1, "a dim set by hand");
+    expect(code("root.querySelector('.bf-stack-card .bf-stack-aim')?.animate([{ opacity: 0 }], 9);"), 0, "a part of the card, by the code");
+    expect(code("root.querySelector('.bf-stack-card')?.animate([{ transform: 'x' }, { transform: 'y' }], 9);"), 0, "a stack card that only moves");
     const tsx = (body) =>
         checkCastingCard(
             "c.tsx",
