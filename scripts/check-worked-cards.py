@@ -345,6 +345,29 @@ game("opposition-agent-own-search", ["Opposition Agent"],
       count(1, "Grizzly Bears", 1, "hand")], 3)
 
 
+def only_named(name):
+    """Nothing but cards of this name is offered."""
+    def check(game, frame):
+        other = sorted({x for x in game.labels(frame) if name not in x})
+        return f"also offered {other}" if other else None
+    return check
+
+
+# The same rule under a whole turn's control (CR 724.4): what Alice, playing Bob's turn, is offered of his cards
+# outside the game. A Wish and learn offer none; Wizened Arbiter's choice (ChoiceZone Sideboard) does.
+SLAVER = dict(battlefield=["Mindslaver", *lands(4, "Mountain")], fill="Mountain")
+SLAVED = [("do", 1, "Mindslaver"), ("ask", 1, AIM, "Bob"), STACKED, DONE, turn(2)]
+game("mindslaver-wish", [], SLAVER,
+     dict(hand=["Burning Wish"], battlefield=lands(3, "Mountain"), fill="Mountain", sideboard=["Duress"]),
+     [*SLAVED, ("do", 1, "Burning Wish"), STACKED, DONE, hand(2, 7), turn(3)], 4)
+game("mindslaver-learn", [], SLAVER,
+     dict(hand=["Cram Session"], battlefield=lands(3, "Swamp"), fill="Swamp", sideboard=["Environmental Sciences"]),
+     [*SLAVED, ("do", 1, "Cram Session"), STACKED, ("ask", 1, ONE, "Swamp", only_named("Swamp")), DONE, turn(3)], 4)
+game("mindslaver-arbiter", [], SLAVER,
+     dict(hand=["Wizened Arbiter"], battlefield=lands(3, "Plains"), fill="Plains", sideboard=["Savannah Lions"]),
+     [*SLAVED, ("do", 1, "Wizened Arbiter"), STACKED, DONE, turn(3)], 4, defect="P12-G9-AGENT-SIDEBOARD")
+
+
 def no_sideboard_shown(game, frame):
     """CR 724.4: a controlled player's cards outside the game are theirs alone to see."""
     names = {c.get("name") for c in (frame.get("looking") or [])} | set(game.labels(frame))

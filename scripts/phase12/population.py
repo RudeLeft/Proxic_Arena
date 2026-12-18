@@ -35,7 +35,7 @@ KEEP = ("ValidTgts", "TgtPrompt", "TargetMin", "TargetMax", "TgtZone", "TargetTy
         "ValidCard", "ReplaceWith", "Layer", "Produced", "Amount", "NumCards", "NumDmg", "AILogic",
         "StaticAbilities", "Triggers", "ReplacementEffects", "Abilities", "RememberObjects", "Reveal",
         "Mandatory", "DestinationZone", "LibraryPosition", "NewController", "GainControl", "Tapped",
-        "AtRandom", "Random", "ValidDescription", "Activation", "ActivationZone", "ActivationLimit",
+        "AtRandom", "Random", "ValidDescription", "Activation", "Activator", "ActivationZone", "ActivationLimit",
         "SorcerySpeed", "PlayerTurn", "RepeatSubAbility", "RepeatOptional", "ChoosePlayer", "Object",
         "ChangeValid", "Valid", "ValidSA", "Type", "ChoiceTitle", "AnyNumber", "Min", "Max", "UpTo",
         "Secondary", "Static", "CantHappen", "EffectZone", "OptionalCost", "StackDescription",

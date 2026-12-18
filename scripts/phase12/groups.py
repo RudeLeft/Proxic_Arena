@@ -409,7 +409,7 @@ PLANAR_APIS = {"Abandon", "Planeswalk", "RollPlanarDice", "ChaosEnsues", "RunCha
 # Gate 9, the last 24 cards worked through by hand (Decision 8; scripts/check-worked-cards.py plays each).
 # Numbered after every other group, so the ids of the first 389 (and the evidence on them) never move: add at the end.
 LATE = ["SA-VOTE-OPTIONAL", "SA-VOTE-EXTRA", "SA-VOTE-CONTROL", "SA-VILLAIN-EXTRA", "SA-IGNORE-COST", "SA-SEARCH-CONTROL",
-        "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE"]
+        "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE", "ACT-OTHER-PLAYER"]
 g("SA-VOTE-OPTIONAL", "You may vote an additional time", "chooseNumber (how many additional votes), then one vote question each", "", "vote tally", "")
 g("SA-VOTE-EXTRA", "You get an additional vote (not a choice)", "chooseSpellAbilitiesForEffect, once for each vote", "", "vote tally", "")
 g("SA-VOTE-CONTROL", "You choose how each player votes", "chooseSpellAbilitiesForEffect, asked of you for the other player's vote", "", "vote tally", "")
@@ -421,6 +421,8 @@ g("ZM-OUTSIDE-REVEAL", "Reveal exactly so many different cards from outside the 
   "chooseSingleEntityForEffect for each card, then the opponent's choice among them", "", "reveal window", "")
 g("MECH-COOLNESS", "Coolness: a score only this card reads, gained by attacking and reset by its ability", "", "coolness not sent", "", "")
 g("MECH-PLANAR-IDLE", "A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a)", "", "", "", "")
+g("ACT-OTHER-PLAYER", "An ability or action a player other than its controller may use (any player, only an opponent, its owner)",
+  "chooseSpellAbilityToPlay (the opponent's permanent or spell clicked), its cost", "playable", "", "")
 IDLE_OF = {"MECH:Planeswalk", "MECH:ChaosEnsues", "MECH:RollPlanarDice"}
 PLANAR_TRIGGERS = "ChaosEnsues PlaneswalkedTo PlaneswalkedFrom PlanarDice SetInMotion Abandoned".split()
 
@@ -643,6 +645,8 @@ def line_groups(line, face_types, unknown):
         if line.get("form") == "AB":
             if p.get("ActivationZone", "Battlefield") != "Battlefield":
                 out.add("ACT-ZONE")
+            if not p.get("Activator", "You").startswith("You"):
+                out.add("ACT-OTHER-PLAYER")  # who may activate: the script's Activator$, the controller when it names none
             if any(k in keys for k in ("ActivationLimit", "SorcerySpeed", "PlayerTurn", "ActivationPhases", "GameActivationLimit", "OpponentTurn")):
                 out.add("ACT-LIMIT")
         if "Exhaust" in p or "PowerUp" in p or "Boast" in p or "Forecast" in p:
@@ -780,6 +784,8 @@ def line_groups(line, face_types, unknown):
                                 ("LethalDamageByPower", "SA-LETHAL-POWER")):
                     if k in keys:
                         out.add(code)
+                if "IgnoreEffectCost" in keys:
+                    out.add("ACT-OTHER-PLAYER")  # "that player may ...": whoever the effect binds
                 if line.get("name") == "STCoolness":
                     out.add("MECH-COOLNESS")
                 if line.get("name") == "ETBTappedDesc":
