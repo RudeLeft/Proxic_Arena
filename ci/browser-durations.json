@@ -131,6 +131,7 @@
     "pages0140.spec.ts": 4,
     "probe-frozen.spec.ts": 1,
     "production.spec.ts": 1,
+    "reduced-motion.spec.ts": 90,
     "report-window.spec.ts": 12,
     "security-headers.spec.ts": 2,
     "sharing.spec.ts": 15

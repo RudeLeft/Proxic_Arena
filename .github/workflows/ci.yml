@@ -264,27 +264,6 @@ jobs:
       - run: node ci/ci-decks.mjs --self-test
       - run: node ci/check-browser-skips.mjs --self-test
       - run: node ci/preflight.mjs --self-test
-      # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
-      # screen is a name from frontend/src/battlefield/layers.ts; a bare number fails.
-      - run: node ci/check-layers.mjs --self-test && node ci/check-layers.mjs
-      # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
-      # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
-      - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
-      # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
-      # curve in the battlefield sheets is a name from look-tokens.css, one name per value.
-      - run: node ci/check-look-tokens.mjs --self-test && node ci/check-look-tokens.mjs
-      # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
-      # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
-      - run: node ci/check-sigils.mjs --self-test && node ci/check-sigils.mjs
-      # Spec 0209 (AGENTS UI-013, Standard 5): no stack card or casting card fades; the
-      # fades found when it was written are listed as pending the owner and only shrink.
-      - run: node ci/check-stack-fades.mjs --self-test && node ci/check-stack-fades.mjs
-      # Spec 0231 (Phase 12 Decision 99, AGENTS UI-016): every game window is drawn by the
-      # one shell (WindowShell); none builds its frame, Peek, Tab hold or buttons by hand.
-      - run: node ci/check-windows.mjs --self-test && node ci/check-windows.mjs
-      # Spec 0234 (Phase 12 Decision 101 S2 A, AGENTS UI-017): a game-screen control explains
-      # itself with the game's own note (ControlNote.tsx), never the browser's title tooltip.
-      - run: node ci/check-notes.mjs --self-test && node ci/check-notes.mjs
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py
@@ -307,6 +286,32 @@ jobs:
       # dot); beside check-colours in spirit, here because it reads the pages
       # through TypeScript (after npm ci).
       - run: node ci/check-words.mjs --self-test && node ci/check-words.mjs
+      # Spec 0238: the looks checks read the code through TypeScript too (ci/game-scope.mjs),
+      # so they run after npm ci.
+      # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
+      # screen is a name from frontend/src/battlefield/layers.ts; a bare number fails.
+      - run: node ci/check-layers.mjs --self-test && node ci/check-layers.mjs
+      # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
+      # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
+      - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
+      # Spec 0223 (Phase 12 Decision 95 S8 B, AGENTS UI-015): every shadow, time and easing
+      # curve in the battlefield sheets is a name from look-tokens.css, one name per value.
+      - run: node ci/check-look-tokens.mjs --self-test && node ci/check-look-tokens.mjs
+      # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
+      # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
+      - run: node ci/check-sigils.mjs --self-test && node ci/check-sigils.mjs
+      # Spec 0209 (AGENTS UI-013, Standard 5): no stack card or casting card fades; the
+      # fades found when it was written are listed as pending the owner and only shrink.
+      - run: node ci/check-stack-fades.mjs --self-test && node ci/check-stack-fades.mjs
+      # Spec 0231 (Phase 12 Decision 99, AGENTS UI-016): every game window is drawn by the
+      # one shell (WindowShell); none builds its frame, Peek, Tab hold or buttons by hand.
+      - run: node ci/check-windows.mjs --self-test && node ci/check-windows.mjs
+      # Spec 0234 (Phase 12 Decision 101 S2 A, AGENTS UI-017): a game-screen control explains
+      # itself with the game's own note (ControlNote.tsx), never the browser's title tooltip.
+      - run: node ci/check-notes.mjs --self-test && node ci/check-notes.mjs
+      # Spec 0238 (Phase 12 Decision 103, AGENTS UI-018): every movement on the game screen
+      # obeys the player's reduced-motion setting, read by one helper (reducedMotion.ts).
+      - run: node ci/check-motion.mjs --self-test && node ci/check-motion.mjs
       - run: npx tsc --noEmit
         working-directory: frontend
       # P11-B5: the browser tests and tools type-check too (they had 11

@@ -90,7 +90,7 @@
     {
       "why": "the battlefield (the whole game screen): every spec that draws a board",
       "paths": ["frontend/src/battlefield/**"],
-      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts"],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts", "reduced-motion.spec.ts"],
       "measures": ["@board"]
     },
     {
@@ -136,13 +136,13 @@
         "frontend/src/GamePage.tsx",
         "frontend/src/WatchPage.tsx"
       ],
-      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts"],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts", "reduced-motion.spec.ts"],
       "measures": ["@board", "timeline"]
     },
     {
       "why": "the styles every page and the board share",
       "paths": ["frontend/src/styles.css", "frontend/src/shell/*.css"],
-      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts"],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts", "catalog.spec.ts", "reduced-motion.spec.ts"],
       "measures": ["@board"]
     },
     {
