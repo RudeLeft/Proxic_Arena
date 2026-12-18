@@ -189,7 +189,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   await panel.getByRole("radio", { name: "Games before a date" }).click();
   await panel.getByLabel("Games that ended before").fill("2026-11-01");
   await expect(preview).toHaveText(
-    "Delete 112 games that ended before 1 Nov and their recordings.",
+    "Delete 112 games that ended before Nov 1 and their recordings.",
   );
 
   // A fresh start: the server's real counts (nothing is deleted here).

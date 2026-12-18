@@ -35,11 +35,11 @@ Each scenario is its own small game against Forge.
              pause at each step passed for: Main 1, Main 2, ...).
   drew       F-0124-B (spec 0124, owner Q1 "Every step"): Alice's turn
              passes from Main 1 (three Islands, only Air Elementals in
-             hand: "Three lands; no land in hand"); her Scroll Thief hits
+             hand: "3 lands; no land in hand"); her Scroll Thief hits
              Bob and draws an Island. At Main 2 she is asked to play it,
              and the boards sent with that question no longer say
              `passing`; once it is played and nothing else can be, it comes
-             back that turn with the reason as it is now ("Four lands; no
+             back that turn with the reason as it is now ("4 lands; no
              land in hand"). Bob's boards never say it.
              On 1.76.0 the first reason stayed all turn.
   declined   Spec 0124, owner answer 2026-11-28 ("Ordinary button",
@@ -466,11 +466,11 @@ def drew():
     if turn is None or not st["asked_main2"]:
         return "inconclusive", "the Thief never drew the Island mid-turn, or Alice was never asked at Main 2", found
     problems = [found["stopped"]] if found["stopped"] else []
-    if st["main1"] != "Three lands; no land in hand":
-        problems.append(f"Main 1 should pass for her with 'Three lands; no land in hand': {st['main1']!r}")
+    if st["main1"] != "3 lands; no land in hand":
+        problems.append(f"Main 1 should pass for her with '3 lands; no land in hand': {st['main1']!r}")
     if st["asked_board"]:
         problems.append(f"asked at Main 2 (an Island to play), her board still says passing: {st['asked_board']}")
-    if st["after"] != "Four lands; no land in hand":
+    if st["after"] != "4 lands; no land in hand":
         problems.append(f"once played, passing should come back with the reason as it is now: {st['after']!r}")
     if bob:
         problems.append(f"Bob's boards must never say Alice's turn is passing: turns {bob}")

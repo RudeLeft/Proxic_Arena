@@ -559,7 +559,7 @@ def gush():
         problems.append("the opponent was asked to pay seat 1's Gush")
     if st["asked"][0][1] != st["islands"]:
         problems.append(f"offered {st['asked'][0][1]}, not exactly the Islands {st['islands']}")
-    if "two Islands" not in (st["asked"][0][2] or ""):
+    if "2 Islands" not in (st["asked"][0][2] or ""):
         problems.append(f"the question should say what it takes: {st['asked'][0][2]!r}")
     after = st["after"]
     if any(i not in after["hand"] or i in after["islands"] for i in st["picked"]):
@@ -1276,7 +1276,7 @@ def forage():
         problems.append(f"three picks, all seat 1's: {st['asked']}")
     # Amendment 13 (item 3): the card's name, what it takes, and that it is a cost.
     if not (st["asked"][0][2] or "").startswith(
-            "Bushy Bodyguard: exile three cards from your graveyard to pay its cost."):
+            "Bushy Bodyguard: exile 3 cards from your graveyard to pay its cost."):
         problems.append(f"the question should say what forage takes: {st['asked'][0][2]!r}")
     if st["after"]["exile"] != sorted(st["picked"]):
         problems.append(f"exactly the three picked {st['picked']} exiled: {st['after']['exile']}")
@@ -2131,7 +2131,7 @@ def golem():
     if not st["asked"] or st["after"] is None:
         return "inconclusive", "Clay Golem's die roll was never asked", found
     problems = []
-    if st["asked"][0] != (1, "Roll an eight-sided die for Clay Golem?"):
+    if st["asked"][0] != (1, "Roll an 8-sided die for Clay Golem?"):
         problems.append(f"the question says what it costs: {st['asked'][0]}")
     if not 1 <= (st["after"].get("P1P1") or 0) <= 8:
         problems.append(f"monstrous: 1 to 8 +1/+1 counters, got {st['after']}")

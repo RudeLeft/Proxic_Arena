@@ -286,7 +286,7 @@ class MatchPreflightTest {
         val check = MatchPreflight(database!!.dataSource(), CardResolver(withWorker)).validate(deckId)
         assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
         assertEquals(
-            "These cards are not supported yet: Not A Card One, Not A Card Two, Not A Card Three and two more.",
+            "These cards are not supported yet: Not A Card One, Not A Card Two, Not A Card Three and 2 more.",
             check.detail,
         )
     }

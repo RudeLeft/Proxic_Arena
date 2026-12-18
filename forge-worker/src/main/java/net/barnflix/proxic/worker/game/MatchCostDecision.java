@@ -1466,7 +1466,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         } catch (RuntimeException e) {
             return amount == 1 ? "a d" + sides + " die" : PlainWords.number(amount) + " d" + sides + " dice";
         }
-        return amount == 1 ? "a " + faces + "-sided die" : PlainWords.number(amount) + " dice with " + faces + " sides";
+        // "an 8-sided die": the article by the number's sound (PlainWords.article).
+        return amount == 1 ? PlainWords.withArticle(faces + "-sided die")
+                : PlainWords.number(amount) + " dice with " + faces + " sides";
     }
 
     /**

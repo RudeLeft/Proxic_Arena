@@ -426,7 +426,7 @@ def trample(change):
                             f"Bears has lethal: {t.questions}")
         if lost != 0:
             problems.append(f"every point on the Bears: the player loses nothing, lost {lost}")
-        want = "Alice put all six on your Grizzly Bears; none trampled over."
+        want = "Alice put all 6 on your Grizzly Bears; none trampled over."
         if t.kept(2) != [want]:
             problems.append(f"seat 2 is told {want!r}: {t.reports[2]}")
         if t.kept(1):

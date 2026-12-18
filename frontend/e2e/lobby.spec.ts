@@ -184,7 +184,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
       chat(page)
         .locator(".pa-chat-line")
         .filter({ has: page.locator(".pa-chat-msg", { hasText: line }) });
-    await expect(run(one).locator(".pa-chat-meta .pa-chat-at")).toHaveText(/^\d\d:\d\d$/);
+    await expect(run(one).locator(".pa-chat-meta .pa-chat-at")).toHaveText(/^\d{1,2}:\d\d [AP]M$/); // spec 0232: "4:07 PM"
     await expect(run(one)).toHaveClass(/pa-chat-mine/);
     await expect(run(two)).not.toHaveClass(/pa-chat-mine/);
 

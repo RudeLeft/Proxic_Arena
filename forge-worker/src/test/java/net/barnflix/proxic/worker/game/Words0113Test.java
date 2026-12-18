@@ -405,6 +405,9 @@ class Words0113Test {
         assertEquals("your graveyard", PlainWords.yourZone("graveyard"));
         assertEquals("a 6-sided die", MatchCostDecision.diceWords(1, "6"));
         assertEquals("2 dice with 6 sides", MatchCostDecision.diceWords(2, "6"));
+        // Spec 0232 (CI found "Roll a 8-sided die"): the article by the number's sound.
+        assertEquals("an 8-sided die", MatchCostDecision.diceWords(1, "8"));
+        assertEquals("a 20-sided die", MatchCostDecision.diceWords(1, "20"));
         assertEquals("blood token", PlainWords.counterName("BLOOD_TOKEN"));
     }
 

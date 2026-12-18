@@ -353,7 +353,7 @@ def walker_all():
         problems.append(f"all 7 on Liliana: seat 2 loses nothing, lost {lost}")
     if st["walker"] not in st["after"]["grave"]:
         problems.append(f"Liliana took 7 and should be in the graveyard: {st['after']}")
-    want = "Alice put all seven on your Liliana of the Veil; none trampled over."
+    want = "Alice put all 7 on your Liliana of the Veil; none trampled over."
     if s.kept(2) != [want]:
         problems.append(f"seat 2 is told {want!r}: {s.reports[2]}")
     if s.kept(1):

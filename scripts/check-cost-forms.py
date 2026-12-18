@@ -207,10 +207,10 @@ def top_library():
     if not st["asked"]:
         return "inconclusive", "Arc-Slogger's cost was never asked", found
     problems = []
-    if st["asked"][0][0] != "Exile the top ten cards of your library?":
+    if st["asked"][0][0] != "Exile the top 10 cards of your library?":
         problems.append(f"the question should be Forge's yes or no in our words: {st['asked'][0]}")
-    if st["asked"][0][1] != "Exile ten":
-        problems.append(f"the yes button reads 'Exile ten' (Canvas 32 v2): {st['asked'][0]}")
+    if st["asked"][0][1] != "Exile 10":
+        problems.append(f"the yes button reads 'Exile 10' (Canvas 32 v2, spec 0232 digits): {st['asked'][0]}")
     a, b = st["after"], st["before"]
     if not a:
         problems.append("the Bears never died")
@@ -219,7 +219,7 @@ def top_library():
             problems.append(f"ten cards should leave the library for exile: before {b}, after {a}")
         if a["bears_grave"] != 1:
             problems.append(f"2 damage should kill the Bears: {a}")
-    return outcome(problems, "Arc-Slogger: asked 'Exile the top ten cards of your library?', ten cards exiled, "
+    return outcome(problems, "Arc-Slogger: asked 'Exile the top 10 cards of your library?', ten cards exiled, "
                              "the Bears dealt 2 and died, the game went on", found)
 
 

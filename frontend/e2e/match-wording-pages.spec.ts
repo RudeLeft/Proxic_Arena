@@ -258,7 +258,8 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
     await still(notice, "lobby-five-copies.png");
     await still(host, "lobby-five-copies-page.png");
     expect(said).toContain(WORDS.copies);
-    expect(said).not.toMatch(/; |\b4 copies|has 5\b/);
+    // Spec 0232: digits now; the old words never come back.
+    expect(said).not.toMatch(/; |\bfour copies|has five\b/);
   } finally {
     await clearEverything(host);
     await clearEverything(guest);

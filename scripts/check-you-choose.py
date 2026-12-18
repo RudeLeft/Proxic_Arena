@@ -1497,7 +1497,7 @@ def thirst(artifact):
     if any(seat != 1 for seat, _, _ in st["asked"]):
         problems.append("the opponent was asked what seat 1 discards")
     # Spec 0113 (W1-200): counts in words.
-    if st["asked"][0][2] != "Discard two cards, or one artifact card.":
+    if st["asked"][0][2] != "Discard 2 cards, or one artifact card.":
         problems.append(f"the question should say both ways out: {st['asked'][0][2]!r}")
     discarded = sorted(c for c in st["after"] if c not in (st["grave"] or []))
     want = 1 if artifact else 2
@@ -1917,7 +1917,7 @@ def serpent(pay):
     if not st["asked"] or not st["after"]:
         return "inconclusive", "The Serpent Society's ward was never asked", found
     problems = []
-    if st["asked"] != [(1, "The Serpent Society: get five poison counters?")]:
+    if st["asked"] != [(1, "The Serpent Society: get 5 poison counters?")]:
         problems.append(f"the Bolt's caster, asked once, plainly: {st['asked']}")
     after = st["after"]
     if pay and (after["poison"] != 5 or after["damage"] != 3):
