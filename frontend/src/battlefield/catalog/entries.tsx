@@ -66,6 +66,7 @@ import { AbilityPaying } from "../AbilityPaying";
 import { CastingCard, castingStackBox } from "../CastingCard";
 import { CloseMark } from "../CloseMark";
 import {
+  ActionPopup,
   ATTACK_ALL_WORDS,
   CAST_PLACE,
   companionSides,
@@ -74,10 +75,19 @@ import {
   Inspect,
   NothingNote,
   Rail,
+  ResultBanner,
   SPECTATE_LOADING_WORDS,
+  SpectatorOver,
   StackInspect,
   WrongNote,
+  ZoneViewer,
 } from "../GameScreen";
+import { AwayWindow } from "../AwayWindow";
+import { PauseWindow } from "../pause";
+import { OpeningHand } from "../OpeningHand";
+import { StatusList } from "../StatusTray";
+import { Avatar } from "../../avatars";
+import { PICTURE_M } from "../../pictureSizes";
 import { RESTING_WORDS } from "../stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
 import { NO_LABEL } from "../QuestionWindows";
@@ -2094,6 +2104,247 @@ const WINDOWS: EntryDef[] = [
           />
         )}
       />
+    ),
+  },
+  // Spec 0231 (Decision 99) -- the windows that were built by hand before the
+  // one shell, each drawn here so the shell's move is proved on every one.
+  {
+    id: "win-away",
+    name: "The other player is away",
+    what: "Phase 9 W-26: the other player gone the away time -- beside their plate, Keep waiting and End the game, with Peek.",
+    file: "battlefield/AwayWindow.tsx",
+    component: "<AwayWindow>",
+    example: "Pat has been gone five minutes",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <AwayWindow
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            minutes={5}
+            note={null}
+            sent={false}
+            onWait={() => {}}
+            onEnd={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-pause",
+    name: "The connection dropped",
+    what: "Spec 0120: the other player's connection dropped -- the away window's look and place, OK to close it.",
+    file: "battlefield/pause.tsx",
+    component: "<PauseWindow>",
+    example: "Pat's connection dropped",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-pause-win"
+        win={() => (
+          <PauseWindow
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            onOk={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-game-over",
+    name: "The game is over",
+    what: "Phase 9 W-24: the result across the table, said once; Back to the lobby and Look at the battlefield.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<ResultBanner>",
+    example: "You won",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-over-why"
+        height={560}
+        win={() => (
+          <ResultBanner
+            over={{
+              word: "You won",
+              sub: "Pat conceded.",
+              turn: "Turn 7",
+              won: true,
+              aside: false,
+              leaveWord: "Back to the lobby",
+              onShow: () => {},
+            }}
+            sentence="You won: Pat conceded on turn 7."
+            onLeave={() => {}}
+            onAside={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-spectator-over",
+    name: "The game is over, for a spectator",
+    what: "Spec 0067 (item 9, B): one slim card over the final board -- who won and why, Back to the lobby, Spectate another game.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<SpectatorOver>",
+    example: "RudeLeft won",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-spectator-over"
+        win={() => (
+          <SpectatorOver
+            over={{
+              word: "RudeLeft won",
+              sub: "Pat's life reached 0.",
+              turn: "Turn 9",
+              won: false,
+              aside: false,
+              leaveWord: "Back to the lobby",
+              onShow: () => {},
+            }}
+            onLeave={() => {}}
+            onAnother={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-action-popup",
+    name: "What a card can do",
+    what: "The action pop-up: a card's abilities, each with its cost first, beside its card with the pointing notch (Decision 43); Look closer and Close.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<ActionPopup>",
+    example: "Grizzly Bears: a pump, and a mana ability it can't pay for now",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-popup"
+        win={(a, ctx) => (
+          <ActionPopup
+            anchor={a}
+            geometry={ctx.g}
+            name="Grizzly Bears"
+            card={snapCard("card:101", "Grizzly Bears")}
+            artUrl={asIs}
+            options={[
+              option("act:1", { label: "Grizzly Bears — {1}{G}: Grizzly Bears gets +1/+1." }),
+              option("act:2", {
+                label: "Grizzly Bears — {T}: Add {G}.",
+                payable: false,
+              }),
+            ]}
+            notNow={[]}
+            why={null}
+            busy={false}
+            onChoose={() => {}}
+            onInspect={() => {}}
+            onClose={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-zone-viewer",
+    name: "A graveyard or exile, opened",
+    what: "Phase 9 W-18: a pile as the card tray -- pictures newest first, copies as one, a tab for each player's graveyard and exile.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<ZoneViewer>",
+    example: "your graveyard: two Shocks and a Grizzly Bears",
+    same: true,
+    draw: () => (
+      <ScreenStage height={520}>
+        <ZoneViewer
+          board={snapshot({
+            graveyard: [
+              snapCard("card:501", "Shock", { kind: "instant", types: "Instant", seat: 1 }),
+              snapCard("card:502", "Shock", { kind: "instant", types: "Instant", seat: 1 }),
+              snapCard("card:503", "Grizzly Bears", { seat: 1 }),
+            ],
+          })}
+          seat={1}
+          zone="graveyard"
+          mySeat={1}
+          artUrl={asIs}
+          onZone={() => {}}
+          onInspect={() => {}}
+          onClose={() => {}}
+        />
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-opening-hand",
+    name: "Your opening hand",
+    what: "The opening hand over the table: Keep these seven or Mulligan, how many lands, the other player's mulligans.",
+    file: "battlefield/OpeningHand.tsx",
+    component: "<OpeningHand>",
+    example: "Keep this hand?",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-opening-head"
+        height={620}
+        win={(_, ctx) => (
+          <OpeningHand
+            area={{ x: ctx.g.play.x, w: ctx.g.play.w, h: ctx.g.height }}
+            decision={decision({
+              kind: "mulliganKeepHand",
+              options: [
+                option("mulligan:keep", { label: "Keep" }),
+                option("mulligan:again", { label: "Mulligan" }),
+              ],
+            })}
+            board={snapshot({
+              hand: [
+                snapCard("card:601", "Forest", { kind: "land", types: "Basic Land - Forest" }),
+                snapCard("card:602", "Mountain", { kind: "land", types: "Basic Land - Mountain" }),
+                snapCard("card:603", "Grizzly Bears"),
+                snapCard("card:604", "Shock", { kind: "instant", types: "Instant" }),
+                snapCard("card:605", "Hill Giant"),
+                snapCard("card:606", "Forest", { kind: "land", types: "Basic Land - Forest" }),
+                snapCard("card:607", "Giant Growth", { kind: "instant", types: "Instant" }),
+              ],
+            })}
+            busy={false}
+            artUrl={asIs}
+            onAnswer={() => {}}
+            onPutBack={() => {}}
+            onBegin={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-status-list",
+    name: "In effect for a player",
+    what: "Phase 9 W-21: a plate's status list -- floating mana, counters, what they hold, the command zone -- with Peek and Close.",
+    file: "battlefield/StatusTray.tsx",
+    component: "<StatusList>",
+    example: "your mana and an energy counter",
+    same: true,
+    draw: () => (
+      <ScreenStage height={320}>
+        <StatusList
+          player={player(1, {
+            manaPool: { R: 2, G: 1 },
+            counters: [{ name: "ENERGY", count: 3 }],
+          })}
+          side="viewer"
+          who={undefined}
+          spectating={false}
+          peek={false}
+          mana={["R", "G"]}
+          onClose={() => {}}
+        />
+      </ScreenStage>
     ),
   },
 ];

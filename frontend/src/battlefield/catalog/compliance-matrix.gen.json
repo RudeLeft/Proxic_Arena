@@ -137,7 +137,7 @@
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
    "decisions": "Decisions 30, 35, 40, 59, 63",
    "spec": "specs 0172, 0173, 0176, 0189, 0191",
-   "note": "21 of 21 entries meet their standard."
+   "note": "29 of 29 entries meet their standard."
   },
   {
    "id": "stack",
@@ -2764,6 +2764,110 @@
    "decisions": "Decision 90",
    "spec": "spec 0215",
    "note": "Its title is a statement (\"Lurrus of the Dream-Den can be your companion\"), where Decision 95 S6 makes titles questions or commands: an owner question (second analysis, finding 11)."
+  },
+  {
+   "id": "win-away",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/fixes0222.test.tsx",
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0054, 0128, 0222"
+  },
+  {
+   "id": "win-pause",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/fixes0222.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0120, 0222"
+  },
+  {
+   "id": "win-game-over",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/fixes0169screen.test.tsx",
+    "frontend/src/battlefield/fixes0089screen.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0221, 0222"
+  },
+  {
+   "id": "win-spectator-over",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0067, 0222"
+  },
+  {
+   "id": "win-action-popup",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/pointing.test.ts"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 35, 43",
+   "spec": "specs 0057, 0173"
+  },
+  {
+   "id": "win-zone-viewer",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/wording0113b.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0057, 0215, 0222"
+  },
+  {
+   "id": "win-opening-hand",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/OpeningHand.test.ts",
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0089, 0221, 0222"
+  },
+  {
+   "id": "win-status-list",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-18",
+   "tests": [
+    "frontend/src/battlefield/StatusTray.test.tsx",
+    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/fixes0222.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+   "decisions": "Decisions 24, 95 S9",
+   "spec": "specs 0038, 0185, 0222"
   },
   {
    "id": "stack-card",

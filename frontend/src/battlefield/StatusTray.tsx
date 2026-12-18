@@ -494,7 +494,7 @@ function Leaving({ children, onGone }: { children: ReactNode; onGone: () => void
 }
 
 /** W-21 -- the list: grouped, each thing once, with what it does. */
-function StatusList({
+export function StatusList({
   player,
   side,
   who,

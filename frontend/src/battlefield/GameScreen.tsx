@@ -6318,7 +6318,7 @@ const ALL_ATTACK = "attackers:all";
  * button leaves instead. The full sentence is what a screen reader hears.
  * `onAside` null: no table to look at.
  */
-function ResultBanner({
+export function ResultBanner({
   over,
   sentence,
   onLeave,
@@ -6365,7 +6365,7 @@ function ResultBanner({
 }
 
 /** W-24 — the end of the game, as the banner and the column say it. */
-interface GameOver {
+export interface GameOver {
   word: string;
   sub: string;
   turn: string;
@@ -7626,7 +7626,7 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
  * over the final board -- who won and why, Back to the lobby, and Spectate
  * another game when one is running.
  */
-function SpectatorOver({
+export function SpectatorOver({
   over,
   onLeave,
   onAnother,
