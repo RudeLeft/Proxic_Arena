@@ -1,7 +1,7 @@
 # 0234 — One hover note, one button look
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt; Phase 12 Decision 101 S2 A and Decision
-102 S2 A).** **Built (on main), not released.**
+102 S2 A).** **Built (on main), released in 1.110.0.**
 **Follows:** spec 0231 (one window shell: `WindowButton` is where both decisions attach), spec 0185
 (the plate's sigil note), spec 0171 (one window look), specs 0223 and 0226 (the look list,
 `look-tokens.css`), spec 0132 (the pages' button family).

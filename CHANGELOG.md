@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.110.0 — 2026-12-18
+
+One look for windows, notes and buttons, and numbers as digits.
+
+- **Numbers are digits.** Our own words now write "Draw 3 cards", "the top 10 cards" and "2 more" (a card's own printed text stays as printed). "One" stays for a single thing.
+- **Lists and dates read one way.** "A, B and C" everywhere; dates read "Dec 17" and times "4:07 PM".
+- **"An 8-sided die".** Clay Golem's question no longer says "a 8-sided die".
+- **The game's own hover note.** Pointing at a pile, a plate mark, the gear, the chat's buttons, Peek, Cancel, power and toughness, the companion and more shows the game's dark note instead of the browser's small grey box. The Tab key shows it too.
+- **One button look.** Every page's buttons and the game chat's wear the game's gold buttons, with the same white ring when you use the keyboard.
+- **One window frame.** Every game window uses the same frame and buttons.
+- **Words when a picture fails, in the Deck Depot.** A card, token or close-up whose picture doesn't load shows the card's name, type and rules text.
+- **Behind the scenes.** Spacing, and the times and shadows of every movement, now come from one named list, with nothing on screen changed (checked picture by picture and movement by movement).
+
 ## 1.109.0 — 2026-12-18
 
 Pictures for every half of a card, and clearer windows.

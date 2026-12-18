@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-18 (1.109.0 released 2026-12-18: specs 0184d, 0225 and 0227-0230; spec 0226 being built). Earlier: 2026-12-17 (spec 0224, after the second analysis Decision 95 S8 asks for: 1.108.0 released 2026-12-17 (specs 0220-0224); Decisions 1-95 and Canvases 1-40 recorded; Gate 9's 389 groups all accounted for); 2026-12-12 (1.99.0 = specs 0189-0193, Decisions 57-65; Gate 9 in progress); 2026-12-10 (1.94.0 = spec 0171; Gate 5, Decisions 29-34; spec 0172 in 1.95.0).
+Last updated: 2026-12-18 (1.110.0 released 2026-12-18: specs 0226 and 0231-0235; Decisions to 102; Canvases to 43). Earlier: 2026-12-18 (1.109.0 = specs 0184d, 0225, 0227-0230); 2026-12-17 (spec 0224, after the second analysis Decision 95 S8 asks for: 1.108.0 released 2026-12-17 (specs 0220-0224); Decisions 1-95 and Canvases 1-40 recorded; Gate 9's 389 groups all accounted for); 2026-12-12 (1.99.0 = specs 0189-0193, Decisions 57-65; Gate 9 in progress); 2026-12-10 (1.94.0 = spec 0171; Gate 5, Decisions 29-34; spec 0172 in 1.95.0).
 
 ## The files
 
@@ -62,8 +62,8 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   95 S8 asks for is in `local/notes/phase-12/second-analysis/REPORT.md` (on the owner's PC); spec
   0224 did its items that need no owner choice.
 - **Gate history:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2). Gate 5 approved (Decisions 29-34, Standard 3). Gate 6 approved 2026-12-11 (Decision 44, Standard 4); Gate 7a approved (Decision 48, Standard 5); Gate 7 approved 2026-12-11 (Decisions 49-52, Standard 6). Gate 8 (build plan and specs) done by specs 0169-0193. Gate 9 (evidence) from 2026-12-12: Decisions 66-95, Canvases 22-40, specs 0194-0224.
-- **Code state:** 1.109.0 released 2026-12-18 (specs 0184d, 0225 and 0227-0230). Phase 12 releases: 1.92.0 (0169), 1.93.0 (0170), 1.94.0 (0171), 1.95.0 (0172), 1.96.0 (0173), 1.97.0 (0174-0187), 1.98.0 (0188), 1.99.0 (0189-0193), 1.100.0 (0194, 0196, 0197), 1.101.0 (0195, 0198-0203), 1.102.0 (0204-0206), 1.103.0 (0207-0210b), 1.104.0 (0211, 0212), 1.105.0 (0213, 0214), 1.106.0 (0215-0217), 1.107.0 (0218, 0219), 1.108.0 (0220-0224), 1.109.0 (0184d, 0225, 0227-0230). Built, not released: 0226 (spacing and the look list named, the sweep). Forge pin forge-2.0.16 (583714b8) with patches 0001 and 0003 (spec 0217).
-- **Next numbers:** spec 0231; Canvas 44; Decision 103.
+- **Code state:** 1.110.0 released 2026-12-18 (specs 0226 and 0231-0235). Phase 12 releases: 1.92.0 (0169), 1.93.0 (0170), 1.94.0 (0171), 1.95.0 (0172), 1.96.0 (0173), 1.97.0 (0174-0187), 1.98.0 (0188), 1.99.0 (0189-0193), 1.100.0 (0194, 0196, 0197), 1.101.0 (0195, 0198-0203), 1.102.0 (0204-0206), 1.103.0 (0207-0210b), 1.104.0 (0211, 0212), 1.105.0 (0213, 0214), 1.106.0 (0215-0217), 1.107.0 (0218, 0219), 1.108.0 (0220-0224), 1.109.0 (0184d, 0225, 0227-0230), 1.110.0 (0226, 0231-0235). Forge pin forge-2.0.16 (583714b8) with patches 0001 and 0003 (spec 0217).
+- **Next numbers:** spec 0236; Canvas 44; Decision 103.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.

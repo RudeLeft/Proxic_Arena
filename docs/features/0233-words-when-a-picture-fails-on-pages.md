@@ -1,7 +1,7 @@
 # 0233 — Words when a picture fails, outside the game
 
 **Status:** **Approved** 2026-12-18 (owner, by prompt: "Show words when a picture fails in Deck Depot
-and the lobby, not just in the game"; under Phase 12 Decision 100). **Built (on main), not released.**
+and the lobby, not just in the game"; under Phase 12 Decision 100). **Built (on main), released in 1.110.0.**
 **Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decision 100 ("Words when a picture fails");
 specs 0008 (the Deck Depot's close-up and Turn over), 0022 (a deck's tokens), 0220 (words on a card
 with no picture), 0227 (cut words end in "…"), 0230 (words when a picture fails, in the game:

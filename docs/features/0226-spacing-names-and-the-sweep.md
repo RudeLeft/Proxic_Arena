@@ -1,7 +1,7 @@
 # 0226 — Spacing and the rest of the look list named, and the sweep: dead code, doc drift, one `cardOf`, the replay guard
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt; Phase 12 Decision 98 S2 A, Canvas 41,
-and Decision 99, the second deep dive's tidy-up).** **Built (on main), not released.**
+and Decision 99, the second deep dive's tidy-up).** **Built (on main), released in 1.110.0.**
 **Follows:** spec 0223 (the look list, AGENTS UI-015); the second analysis
 (`local/notes/phase-12/second-analysis/REPORT.md`, on the owner's PC: finding 5, L-15's paddings;
 finding 7, the replay groups; its sweep and doc-drift lists) and the second deep dive

@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt; Phase 12 Decision 99, "the code-written
 looks moved onto the shared names (proved by recording every animation's keyframes and options
-before and after)").** **Built (on main), not released.**
+before and after)").** **Built (on main), released in 1.110.0.**
 **Follows:** spec 0223 (the look list: shadows, times, easing curves; AGENTS UI-015) and spec 0226
 (spacing, corner radii, opacity, weights, line heights, border widths); the second deep dive's
 finding 9 (`local/notes/phase-12/deep-dive-2/REPORT.md`, on the owner's PC: "159 `.animate()`

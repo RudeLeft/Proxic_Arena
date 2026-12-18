@@ -1,7 +1,7 @@
 # 0231 — One window shell: every game window drawn by `WindowShell`
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt; Phase 12 Decision 99, the second deep
-dive's finding 4).** **Built (on main), not released.**
+dive's finding 4).** **Built (on main), released in 1.110.0.**
 **Follows:** spec 0171 (one window look), spec 0173 (one placement for every pointing window),
 spec 0222 (Tab held inside the open window; the window helpers written once, `windowParts.tsx`),
 spec 0224 (every window in the catalog), and the second deep dive
