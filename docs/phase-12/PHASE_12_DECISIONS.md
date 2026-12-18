@@ -1247,3 +1247,21 @@ found so far".
   stored data or changes what is kept.
 - Tidying that changes nothing for players (duplicates, splitting big files) comes after the faults.
 - Specs: 0236-0239 (Decision 103), 0240 (pages), 0241 (server).
+
+## Decision 105 — Canvas 44: six of the nine Gate 9 choices
+
+**Owner, by prompt, 2026-12-18** (Canvas 44, `local/notes/phase-12/canvases/canvas-44-gate-9-choices/`):
+
+- **S1 A:** the Champion's Belt shares a line with the hand count (a cards picture and a number); "Dropped" or "Away"
+  takes the place of the this-turn counts while the game is paused; long names shrink to fit.
+- **S2 A:** Concede and Abandon ask in the normal game window beside the gear: Esc, Enter and the gold button keep playing.
+- **S4 A:** faint small words get the smallest lift that passes 4.5 to 1.
+- **S5 B:** the pile tabs take the game's button look with the open tab softly tinted. List choices, Stop, Switch sides
+  and the card pop-up's Look closer and Close take the look Decision 102 already chose.
+- **S6 A:** Rainbow Dash's coolness shows as "60% cool" in the player's status row, for both players.
+- **S9 B:** with Opposition Agent: "Controls you while you search your library.", then what was found and where it went,
+  until closed. Owner: "Option B is a great example of how to explain whats happening".
+
+**Questioned, so asked again on Canvas 44 v2:** S3 (owner: "shouldnt pay 1 life and sacrifice be the same move?"), S7
+("does it make more sense to say Playing for Pat", and why option A has no number counter) and S8 ("if the card is really
+a 7/7 ... wouldnt it make sense to show the card as a 7/7").
