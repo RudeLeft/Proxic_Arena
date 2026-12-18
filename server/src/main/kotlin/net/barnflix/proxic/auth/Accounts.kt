@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.inTransaction
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.sql.Connection
@@ -263,9 +264,10 @@ class Accounts(
         email: String,
         password: String,
     ): User? =
-        dataSource.connection.use { connection ->
-            val row = findForLogin(connection, SignInNames.normalize(email))
-
+        // Spec 0241: the connection goes back before the password is
+        // checked. The check is slow on purpose, and held one of the
+        // server's ten connections for as long as it took.
+        dataSource.connection.use { findForLogin(it, SignInNames.normalize(email)) }.let { row ->
             // §3.44 — do the same work either way. The result is
             // discarded; the TIME is the point.
             val storedHash = row?.passwordHash ?: dummyHash
@@ -276,9 +278,7 @@ class Accounts(
             if (row == null || !passwordMatches || row.user.status != AccountStatus.ACTIVE) return null
 
             // §3.105 — the only moment the plaintext is available.
-            if (PasswordHasher.needsRehash(storedHash)) {
-                updatePasswordHash(connection, row.user.userId, PasswordHasher.hash(password))
-            }
+            if (PasswordHasher.needsRehash(storedHash)) rehash(row.user.userId, storedHash, password)
             row.user
         }
 
@@ -288,6 +288,10 @@ class Accounts(
      * Revoking is the point: a password change is what someone does
      * when they think a session is compromised, and leaving the old
      * sessions alive would make the change cosmetic.
+     *
+     * Spec 0241: one job. The password, the reset links, the computers and
+     * the sessions were four saves, so a failure between them could set the
+     * new password and leave the old sessions signed in.
      */
     fun changePassword(
         userId: UUID,
@@ -295,48 +299,45 @@ class Accounts(
         email: String? = null,
     ) {
         PasswordHasher.rejectionReason(newPassword)?.let { throw IllegalArgumentException(it) }
-        dataSource.connection.use { connection ->
-            updatePasswordHash(connection, userId, PasswordHasher.hash(newPassword))
-            // Spec 0026 — a reset link sent before this change is dead now.
-            connection
-                .prepareStatement(
-                    "UPDATE password_reset SET cancelled_at = now() " +
-                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-                ).use {
-                    it.setObject(1, userId)
-                    it.executeUpdate()
-                }
-        }
-        val revoked = sessions.revokeAllForUser(userId)
-        // The one PASSWORD_CHANGED for every path (the Account page, a
-        // reset link, arena-admin); the Account page logged a second
-        // until 2026-11-04.
-        log.authEvent(
-            AuthEvent.PASSWORD_CHANGED,
-            AuthResult.SUCCESS,
-            account = email,
-            userId = userId,
-            detail = "sessionsRevoked=$revoked",
-        )
+        val hash = PasswordHasher.hash(newPassword)
+        val revoked = dataSource.inTransaction { savePassword(it, userId, hash) }
+        passwordChanged(userId, email, revoked)
     }
+
+    /**
+     * The one PASSWORD_CHANGED for every path (the Account page, a reset
+     * link, arena-admin), once it is saved; the Account page logged a
+     * second until 2026-11-04.
+     */
+    internal fun passwordChanged(
+        userId: UUID,
+        email: String?,
+        sessionsRevoked: Int,
+    ) = log.authEvent(
+        AuthEvent.PASSWORD_CHANGED,
+        AuthResult.SUCCESS,
+        account = email,
+        userId = userId,
+        detail = "sessionsRevoked=$sessionsRevoked",
+    )
 
     fun setStatus(
         userId: UUID,
         status: AccountStatus,
     ) {
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement("UPDATE app_user SET status = ? WHERE user_id = ?")
-                .use {
-                    it.setString(1, status.name)
-                    it.setObject(2, userId)
-                    it.executeUpdate()
-                }
-        }
-        // §3.37 — a disabled account's sessions end immediately,
-        // not whenever they happen to expire.
         val revoked =
-            if (status == AccountStatus.DISABLED) sessions.revokeAllForUser(userId) else 0
+            dataSource.inTransaction { connection ->
+                connection
+                    .prepareStatement("UPDATE app_user SET status = ? WHERE user_id = ?")
+                    .use {
+                        it.setString(1, status.name)
+                        it.setObject(2, userId)
+                        it.executeUpdate()
+                    }
+                // §3.37 — a disabled account's sessions end immediately,
+                // not whenever they happen to expire.
+                if (status == AccountStatus.DISABLED) revokeAllFor(connection, userId) else 0
+            }
         log.authEvent(
             if (status == AccountStatus.DISABLED) AuthEvent.USER_DISABLED else AuthEvent.USER_ENABLED,
             AuthResult.SUCCESS,
@@ -419,9 +420,9 @@ class Accounts(
 fun Accounts.passwordMatches(
     userId: UUID,
     password: String,
-): Boolean =
-    dataSource.connection.use { connection ->
-        val row =
+): Boolean {
+    val row =
+        dataSource.connection.use { connection ->
             connection
                 .prepareStatement("SELECT password_hash, status FROM app_user WHERE user_id = ?")
                 .use {
@@ -430,14 +431,38 @@ fun Accounts.passwordMatches(
                         if (rows.next()) rows.getString(1) to rows.getString(2) else null
                     }
                 }
-        val storedHash = row?.first ?: dummyHash
-        val matches = PasswordHasher.verify(password, storedHash)
-        if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
-        if (PasswordHasher.needsRehash(storedHash)) {
-            updatePasswordHash(connection, userId, PasswordHasher.hash(password))
         }
-        true
+    // Spec 0241: checked with no connection held, as [Accounts.verifiedUser] does.
+    val storedHash = row?.first ?: dummyHash
+    val matches = PasswordHasher.verify(password, storedHash)
+    if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
+    if (PasswordHasher.needsRehash(storedHash)) rehash(userId, storedHash, password)
+    return true
+}
+
+/**
+ * §3.105 -- the same password stored again at today's cost, only while
+ * [old] is still what is stored: changed meanwhile, the new one stands.
+ */
+private fun Accounts.rehash(
+    userId: UUID,
+    old: String,
+    password: String,
+) {
+    val hash = PasswordHasher.hash(password)
+    dataSource.connection.use { connection ->
+        connection
+            .prepareStatement(
+                "UPDATE app_user SET password_hash = ?, password_changed_at = now() " +
+                    "WHERE user_id = ? AND password_hash = ?",
+            ).use {
+                it.setString(1, hash)
+                it.setObject(2, userId)
+                it.setString(3, old)
+                it.executeUpdate()
+            }
     }
+}
 
 private data class LoginRow(
     val user: User,
@@ -523,17 +548,54 @@ private const val LOGIN_COLUMNS = "SELECT user_id, email, display_name, role, st
 private const val ONLY_ONE =
     "(SELECT count(*) FROM app_user o WHERE lower(trim(o.email)) = lower(trim(app_user.email))) = 1"
 
-private fun updatePasswordHash(
+/**
+ * A new password and everything that ends with it, on the caller's
+ * transaction: any reset link still out (spec 0026), every linked computer
+ * and every session (§3.36). Returns the sessions ended.
+ */
+internal fun savePassword(
     connection: Connection,
     userId: UUID,
     hash: String,
-) {
+): Int {
     connection
         .prepareStatement(
             "UPDATE app_user SET password_hash = ?, password_changed_at = now() WHERE user_id = ?",
         ).use {
             it.setString(1, hash)
             it.setObject(2, userId)
+            it.executeUpdate()
+        }
+    connection
+        .prepareStatement(
+            "UPDATE password_reset SET cancelled_at = now() " +
+                "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+        ).use {
+            it.setObject(1, userId)
+            it.executeUpdate()
+        }
+    return revokeAllFor(connection, userId)
+}
+
+/** [Sessions.revokeAllForUser] on the caller's transaction. */
+internal fun revokeAllFor(
+    connection: Connection,
+    userId: UUID,
+): Int {
+    connection
+        .prepareStatement(
+            "UPDATE device_link SET revoked_at = now() " +
+                "WHERE user_id = ? AND revoked_at IS NULL",
+        ).use {
+            it.setObject(1, userId)
+            it.executeUpdate()
+        }
+    return connection
+        .prepareStatement(
+            "UPDATE user_session SET revoked_at = now() " +
+                "WHERE user_id = ? AND revoked_at IS NULL",
+        ).use {
+            it.setObject(1, userId)
             it.executeUpdate()
         }
 }
@@ -629,68 +691,46 @@ class Sessions(
      * all come through here, and each must end a device token as surely
      * as a session. Returns the sessions ended, as before.
      */
-    fun revokeAllForUser(userId: UUID): Int =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE device_link SET revoked_at = now() " +
-                        "WHERE user_id = ? AND revoked_at IS NULL",
-                ).use {
-                    it.setObject(1, userId)
-                    it.executeUpdate()
-                }
-            connection
-                .prepareStatement(
-                    "UPDATE user_session SET revoked_at = now() " +
-                        "WHERE user_id = ? AND revoked_at IS NULL",
-                ).use {
-                    it.setObject(1, userId)
-                    it.executeUpdate()
-                }
-        }
+    fun revokeAllForUser(userId: UUID): Int = dataSource.inTransaction { revokeAllFor(it, userId) }
 
     /** §3.90 — sessions that can never be used again. */
     fun purgeExpiredSessions(): Int =
-        dataSource.connection.use { connection ->
+        dataSource.inTransaction { connection ->
             // Spec 0144 -- keep when they were last here before the rows go.
-            connection.autoCommit = false
-            try {
-                LastSeen.keepSessions(connection, PURGEABLE)
-                connection
-                    .prepareStatement("DELETE FROM user_session s WHERE $PURGEABLE")
-                    .use { it.executeUpdate() }
-                    .also { connection.commit() }
-            } catch (failed: java.sql.SQLException) {
-                connection.rollback()
-                throw failed
-            } finally {
-                connection.autoCommit = true
-            }
+            LastSeen.keepSessions(connection, PURGEABLE)
+            connection
+                .prepareStatement("DELETE FROM user_session s WHERE $PURGEABLE")
+                .use { it.executeUpdate() }
         }
 
     /**
-     * Open a session and return the token. Called only by [Accounts.login],
-     * [Invites.join] and [PasswordResets.redeem].
+     * Open a session and return the token. Called only by [Accounts.login]
+     * and [Invites.join]; a reset link opens one on its own transaction.
      */
-    internal fun open(userId: UUID): Pair<UUID, String> {
+    internal fun open(userId: UUID): Pair<UUID, String> =
+        dataSource.connection.use { connection -> open(connection, userId) }
+
+    /** [open] on the caller's transaction. */
+    internal fun open(
+        connection: Connection,
+        userId: UUID,
+    ): Pair<UUID, String> {
         val token = SessionTokens.generate()
         val sessionId = UUID.randomUUID()
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at) " +
-                        "VALUES (?, ?, ?, ?)",
-                ).use { statement ->
-                    statement.setObject(1, sessionId)
-                    statement.setObject(2, userId)
-                    statement.setString(3, SessionTokens.hash(token))
-                    statement.setTimestamp(
-                        4,
-                        Timestamp.from(Instant.now().plus(SessionPolicy.ABSOLUTE)),
-                    )
-                    statement.executeUpdate()
-                }
-        }
+        connection
+            .prepareStatement(
+                "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at) " +
+                    "VALUES (?, ?, ?, ?)",
+            ).use { statement ->
+                statement.setObject(1, sessionId)
+                statement.setObject(2, userId)
+                statement.setString(3, SessionTokens.hash(token))
+                statement.setTimestamp(
+                    4,
+                    Timestamp.from(Instant.now().plus(SessionPolicy.ABSOLUTE)),
+                )
+                statement.executeUpdate()
+            }
         return sessionId to token
     }
 }

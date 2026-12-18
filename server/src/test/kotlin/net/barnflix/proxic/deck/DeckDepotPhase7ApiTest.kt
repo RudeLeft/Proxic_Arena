@@ -453,4 +453,21 @@ class DeckDepotPhase7ApiTest {
             assertEquals(HttpStatusCode.OK, iconAs(owner, deck, """{"icon":null}""").status)
             assertFalse(getAs(owner, "/api/decks").bodyAsText().contains("\"icon\":\""))
         }
+
+    /** F-0241-E (C31) -- what can't be read is refused; it used to count as "none" and clear the icon. */
+    @Test
+    fun `an icon request that cannot be read is refused and the icon stays`() =
+        testApplication {
+            val deck = insertDeck("Goblin Rush", "Pat")
+            application { module(config()) }
+            val owner = signIn("Pat")
+            assertEquals(HttpStatusCode.OK, iconAs(owner, deck, """{"icon":"goblin"}""").status)
+
+            for (body in listOf("{", "", "[]", "{}", """{"icno":"fire"}""", """{"icon":{"name":"fire"}}""")) {
+                val answer = iconAs(owner, deck, body)
+                assertEquals(HttpStatusCode.BadRequest, answer.status, "$body: ${answer.bodyAsText()}")
+                assertTrue(answer.bodyAsText().contains("INVALID_REQUEST"), answer.bodyAsText())
+                assertTrue(getAs(owner, "/api/decks").bodyAsText().contains("\"icon\":\"goblin\""), body)
+            }
+        }
 }

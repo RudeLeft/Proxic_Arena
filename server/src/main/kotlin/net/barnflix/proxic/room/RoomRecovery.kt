@@ -1,6 +1,7 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.deck.DeckAccessListener
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.util.UUID
@@ -44,25 +45,20 @@ class RoomRecovery(
     private val log: Logger,
 ) {
     fun recover() {
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val setups = invalidatePreparedRooms(connection)
-                val ready = clearReadiness(connection)
-                connection.commit()
-                if (setups > 0 || ready > 0) {
-                    log.info("room recovery: $setups prepared setup(s) invalidated, $ready seat(s) un-readied")
+        try {
+            val (setups, ready) =
+                dataSource.inTransaction { connection ->
+                    invalidatePreparedRooms(connection) to clearReadiness(connection)
                 }
-            } catch (e: Exception) {
-                connection.rollback()
-                // A restart must not be stopped by this. The rooms
-                // are still there and the worst case is a lobby
-                // showing stale ticks, which is better than a
-                // server that refuses to come up.
-                log.warnCoded("RECOVERY_FAILED", "room recovery failed; continuing", e)
-            } finally {
-                connection.autoCommit = true
+            if (setups > 0 || ready > 0) {
+                log.info("room recovery: $setups prepared setup(s) invalidated, $ready seat(s) un-readied")
             }
+        } catch (e: Exception) {
+            // A restart must not be stopped by this. The rooms
+            // are still there and the worst case is a lobby
+            // showing stale ticks, which is better than a
+            // server that refuses to come up.
+            log.warnCoded("RECOVERY_FAILED", "room recovery failed; continuing", e)
         }
     }
 

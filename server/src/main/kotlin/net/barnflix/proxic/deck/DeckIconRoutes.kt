@@ -18,9 +18,10 @@ import javax.sql.DataSource
 // sees the owner's choice and may not change it; a stranger learns
 // nothing, as with rename and delete (§4.65, §4.66).
 
+/** Spec 0241 -- no default: "none" is asked for with `"icon": null`, never by leaving it out. */
 @Serializable
 data class IconRequest(
-    val icon: String? = null,
+    val icon: String?,
 )
 
 @Serializable
@@ -57,19 +58,24 @@ fun Route.iconRoute(
             }
         }
 
+        // Spec 0241 -- a request that can't be read is refused; it used to
+        // count as "none" and take the chosen icon away.
         val icon =
-            runCatching { call.receive<IconRequest>() }
-                .getOrNull()
-                ?.icon
-                .also { chosen ->
-                    if (chosen != null && chosen !in DeckIcons.NAMES) {
-                        return@put call.respondError(
-                            HttpStatusCode.UnprocessableEntity,
-                            "INVALID_ICON",
-                            "Choose one of the deck icons.",
-                        )
-                    }
-                }
+            (
+                runCatching { call.receive<IconRequest>() }.getOrNull()
+                    ?: return@put call.respondError(
+                        HttpStatusCode.BadRequest,
+                        "INVALID_REQUEST",
+                        "Choose one of the deck icons.",
+                    )
+            ).icon
+        if (icon != null && icon !in DeckIcons.NAMES) {
+            return@put call.respondError(
+                HttpStatusCode.UnprocessableEntity,
+                "INVALID_ICON",
+                "Choose one of the deck icons.",
+            )
+        }
 
         dataSource.connection.use { connection ->
             connection.prepareStatement("UPDATE imported_deck SET icon = ? WHERE deck_id = ?").use {

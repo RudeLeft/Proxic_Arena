@@ -2,6 +2,8 @@ package net.barnflix.proxic.discord
 
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.auth.Principal
+import net.barnflix.proxic.warnCoded
+import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
@@ -74,6 +76,7 @@ class DiscordLinking(
         val clientId: String,
     )
 
+    private val log = LoggerFactory.getLogger(DiscordLinking::class.java)
     private val pending = ConcurrentHashMap<String, Pending>()
     private val random = SecureRandom()
 
@@ -205,19 +208,32 @@ class DiscordLinking(
                 .build(),
         )
 
-    /** The answer when it was a 2xx JSON object; null otherwise (never the secret in a log). */
+    /**
+     * The answer when it was a 2xx JSON object; null otherwise, and the log
+     * says which call and why (spec 0241): the address's path and the status
+     * or the failure's kind. Never a body, a header or the rest of the
+     * address: they hold the secret, the code or the token.
+     */
     private fun send(request: HttpRequest): JsonObject? =
         try {
-            client
-                .send(request, HttpResponse.BodyHandlers.ofString())
-                .takeIf { it.statusCode() in OK }
-                ?.let { parseJson(it.body()) as? JsonObject }
+            val answer = client.send(request, HttpResponse.BodyHandlers.ofString())
+            val body = if (answer.statusCode() in OK) parseJson(answer.body()) as? JsonObject else null
+            if (body == null && answer.statusCode() !in OK) {
+                failed(request, "status ${answer.statusCode()}")
+            }
+            body
         } catch (failure: IOException) {
+            failed(request, failure.javaClass.simpleName)
             null
         } catch (failure: InterruptedException) {
             Thread.currentThread().interrupt()
             null
         }
+
+    private fun failed(
+        request: HttpRequest,
+        why: String,
+    ) = log.warnCoded("DISCORD_LINK_FAILED", "linking Discord: {} gave {}", request.uri().path, why)
 
     private companion object {
         const val STATE_BYTES = 32

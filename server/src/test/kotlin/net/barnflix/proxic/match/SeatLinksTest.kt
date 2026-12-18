@@ -323,6 +323,33 @@ class SeatLinksTest {
         assertEquals(listOf(true, true, true), tries, "taken: not again")
     }
 
+    /** F-0241-D (C29) -- one game whose look fails keeps no other game paused. */
+    @Test
+    fun `a game whose look fails does not hold up the other paused games, and is tried again`() {
+        val pauses = MatchPauses({ emptyList() }, { now }, ticker = null, gone = { false })
+        val asked = mutableListOf<String>()
+        var looking = false
+        // Both workers take the HOLD on the second look; the first one asked breaks.
+        for (name in listOf("one", "two")) {
+            val live = liveMatch(match = MATCH.copy(matchId = UUID.randomUUID()))
+            val hold = { _: Boolean ->
+                if (looking) {
+                    asked += name
+                    check(asked.size > 1) { "this game cannot be told" }
+                }
+                looking
+            }
+            pauses.opened(live, 2, "b", hold)
+            pauses.closed(live, 2, "b", hold)
+        }
+        looking = true
+        pauses.look()
+        assertEquals(setOf("one", "two"), asked.toSet(), "both games were looked at")
+        pauses.look()
+        assertEquals(asked[0], asked[2], "the one that failed is tried again")
+        assertEquals(3, asked.size, "and the other was already told")
+    }
+
     @Test
     fun `a seat's other connection the hub still has keeps it, even one opened before the match was live`() {
         val links = links()
@@ -371,10 +398,11 @@ class SeatLinksTest {
 
     private fun liveMatch(
         links: SeatLinks? = null,
+        match: Match = MATCH,
         sender: (Long) -> Unit = {},
     ): LiveMatch {
         // The match's own links run on this test's clock.
-        return LiveMatch(MATCH, worker = NO_WORKER, links = links ?: links()) { decisionId, _, _, _ ->
+        return LiveMatch(match, worker = NO_WORKER, links = links ?: links()) { decisionId, _, _, _ ->
             sender(decisionId)
             true
         }

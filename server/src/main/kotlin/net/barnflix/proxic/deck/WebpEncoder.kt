@@ -77,7 +77,7 @@ class CwebpEncoder(
         if (!available) throw EncoderMissing("$command is not installed")
         target.parentFile.mkdirs()
         val pixels = Files.createTempFile("proxic-picture-", ".ppm").toFile()
-        val partial = File(target.parentFile, "${target.name}.part")
+        val partial = partialOf(target)
         try {
             writePpm(image, pixels)
             val arguments =
@@ -96,7 +96,7 @@ class CwebpEncoder(
             check(process.exitValue() == 0) { "$command failed (exit ${process.exitValue()})" }
             check(partial.isFile && partial.length() > 0) { "$command wrote nothing" }
             // Whole or not at all: a half-written copy must never be served.
-            check(partial.renameTo(target)) { "could not move the copy into place" }
+            check(movedInto(partial, target)) { "could not move the copy into place" }
         } finally {
             pixels.delete()
             partial.delete()

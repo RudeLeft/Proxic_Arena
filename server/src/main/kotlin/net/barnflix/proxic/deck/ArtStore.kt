@@ -4,6 +4,7 @@ import net.barnflix.proxic.PlayerWords
 import java.awt.image.BufferedImage
 import java.io.File
 import java.security.MessageDigest
+import java.util.UUID
 
 // Validated, de-duplicated card art — PHASE_02 §2.53, §2.57, §2.134,
 // §2.135.
@@ -173,6 +174,9 @@ class ArtStore(
     /**
      * A new picture's original, kept as it came (spec 0165: always a WebP),
      * through a partial file, so a half-written original is never served.
+     * Spec 0241 -- a partial of this send's own: two sends of one picture at
+     * once shared a name, so one could move the other's half-written file
+     * into place, or fail because it had gone.
      */
     private fun keep(
         source: File,
@@ -180,9 +184,13 @@ class ArtStore(
     ): File {
         val target = originalPath(sha)
         target.parentFile.mkdirs()
-        val partial = File(target.parentFile, "${target.name}.part")
-        source.copyTo(partial, overwrite = true)
-        check(partial.renameTo(target)) { "could not move picture $sha into place" }
+        val partial = partialOf(target)
+        try {
+            source.copyTo(partial)
+            check(movedInto(partial, target)) { "could not move picture $sha into place" }
+        } finally {
+            partial.delete()
+        }
         return target
     }
 
@@ -289,3 +297,16 @@ class ArtStore(
         fun sha256Of(file: File): String = ArtStore(File(".")).sha256(file)
     }
 }
+
+/** Spec 0241 -- where this one write of [target] is made before it is moved into place. */
+internal fun partialOf(target: File): File = File(target.parentFile, "${target.name}.${UUID.randomUUID()}.part")
+
+/**
+ * [partial] moved to [target], or [target] there already: the name is the
+ * picture's hash, so whoever was first wrote the same picture (Windows
+ * refuses to replace it).
+ */
+internal fun movedInto(
+    partial: File,
+    target: File,
+): Boolean = partial.renameTo(target) || target.isFile

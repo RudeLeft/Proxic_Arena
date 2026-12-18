@@ -14,6 +14,7 @@ plugins {
 
 allprojects {
     group = "net.barnflix.proxic"
+    // Not the release number, and never shown: that is the VERSION file.
     version = "1.0.0"
 
     repositories {

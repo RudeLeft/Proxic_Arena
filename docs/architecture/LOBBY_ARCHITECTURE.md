@@ -263,7 +263,8 @@ they can see (`lobby/ChatDesk.kt`, `lobby/ChatStore.kt`).
    OPEN ──────────────────────────► READY_FOR_MATCH
       ◄──────────────────────────
              cancel-preparation, or a guest leaves / is removed / is away,
-             or a member unticks ready
+             a member unticks ready, or a chosen deck is deleted or no
+             longer shared
       │                                    │
       │ host closes / host leaves          │ restart
       ▼                                    ▼
@@ -290,6 +291,10 @@ and ends the setup (owner 2026-11-04: before then Start match could
 seat a player who had left). Unticking ready ends it the same way
 (owner 2026-11-04); the page greys the tick out while the game is
 prepared, so this is the server's guard for a request from elsewhere.
+A chosen deck that is deleted, or no longer shared with the player who
+chose it, ends it too (spec 0241, `RoomDeckWatch`): the room used to stay
+prepared with a game that could not start, and the prepared seat kept the
+deck from being deleted.
 
 ---
 

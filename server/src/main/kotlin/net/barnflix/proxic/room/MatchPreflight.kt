@@ -147,10 +147,16 @@ class MatchPreflight(
         deckId: UUID,
         entries: List<DeckEntry>,
     ): ForgeDeckBuild? {
-        val first = runCatching { resolver.buildDeck(entries) }.getOrNull()
+        // Spec 0241 -- what it threw was dropped here, so the lines below said "no answer" with no reason.
+        val ask = {
+            runCatching { resolver.buildDeck(entries) }
+                .onFailure { log.warnCoded("DECK_CHECK_FAILED", "deck check failed: deck={} {}", deckId, it.toString()) }
+                .getOrNull()
+        }
+        val first = ask()
         if (first != null && first.checked) return first
         log.warnCoded("DECK_CHECK_SILENT", "deck check gave no answer: deck={}; asking once more", deckId)
-        val second = runCatching { resolver.buildDeck(entries) }.getOrNull()
+        val second = ask()
         val answered = second != null && second.checked
         log.warnCoded(
             "DECK_CHECK_SILENT",

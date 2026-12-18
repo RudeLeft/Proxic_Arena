@@ -2,6 +2,7 @@ package net.barnflix.proxic.lobby
 
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.sql.ResultSet
 import java.sql.Timestamp
@@ -208,33 +209,24 @@ class DatabaseChat(
         messageId: UUID,
         at: Instant,
     ): Boolean =
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val gone =
-                    connection
-                        .prepareStatement(
-                            "UPDATE chat_message SET text = NULL, edited_at = NULL, deleted_at = ? " +
-                                "WHERE message_id = ? AND deleted_at IS NULL",
-                        ).use {
-                            it.setTimestamp(1, Timestamp.from(at))
-                            it.setObject(2, messageId)
-                            it.executeUpdate() == 1
-                        }
-                if (gone) {
-                    connection.prepareStatement("DELETE FROM chat_reaction WHERE message_id = ?").use {
-                        it.setObject(1, messageId)
-                        it.executeUpdate()
+        dataSource.inTransaction { connection ->
+            val gone =
+                connection
+                    .prepareStatement(
+                        "UPDATE chat_message SET text = NULL, edited_at = NULL, deleted_at = ? " +
+                            "WHERE message_id = ? AND deleted_at IS NULL",
+                    ).use {
+                        it.setTimestamp(1, Timestamp.from(at))
+                        it.setObject(2, messageId)
+                        it.executeUpdate() == 1
                     }
+            if (gone) {
+                connection.prepareStatement("DELETE FROM chat_reaction WHERE message_id = ?").use {
+                    it.setObject(1, messageId)
+                    it.executeUpdate()
                 }
-                connection.commit()
-                gone
-            } catch (e: java.sql.SQLException) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
             }
+            gone
         }
 
     override fun react(

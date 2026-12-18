@@ -8,6 +8,8 @@ import net.barnflix.proxic.auth.AuthResult
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.authEvent
+import net.barnflix.proxic.auth.revokeAllFor
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -133,6 +135,7 @@ class AdminAccounts(
         userId: UUID,
         status: AccountStatus,
     ): AdminChange {
+        var revoked = 0
         val change =
             guarded(userId, losesAdmin = status == AccountStatus.DISABLED) { connection ->
                 connection.prepareStatement("UPDATE app_user SET status = ? WHERE user_id = ?").use {
@@ -140,9 +143,10 @@ class AdminAccounts(
                     it.setObject(2, userId)
                     it.executeUpdate()
                 }
+                // Spec 0241: with the change, never after it: a disabled account has no session left.
+                if (status == AccountStatus.DISABLED) revoked = revokeAllFor(connection, userId)
             }
         if (change !is AdminChange.Done) return change
-        val revoked = if (status == AccountStatus.DISABLED) sessions.revokeAllForUser(userId) else 0
         log.authEvent(
             if (status == AccountStatus.DISABLED) AuthEvent.USER_DISABLED else AuthEvent.USER_ENABLED,
             AuthResult.SUCCESS,
@@ -203,36 +207,27 @@ class AdminAccounts(
         losesAdmin: Boolean,
         change: (Connection) -> Unit,
     ): AdminChange =
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                // Locks every active administrator's row first, so a
-                // concurrent change to another one waits for this.
-                val admins = activeAdmins(connection, lock = true)
-                val account = namesOf(connection, userId, lock = true)
-                val result =
-                    when {
-                        account == null -> {
-                            AdminChange.NotFound
-                        }
+        dataSource.inTransaction { connection ->
+            // Locks every active administrator's row first, so a
+            // concurrent change to another one waits for this.
+            val admins = activeAdmins(connection, lock = true)
+            val account = namesOf(connection, userId, lock = true)
+            when {
+                account == null -> {
+                    AdminChange.NotFound
+                }
 
-                        losesAdmin && admins == listOf(userId) -> {
-                            AdminChange.Refused(
-                                "LAST_ADMIN",
-                                "${account.name} is the only active administrator. Make somebody else one first.",
-                            )
-                        }
+                losesAdmin && admins == listOf(userId) -> {
+                    AdminChange.Refused(
+                        "LAST_ADMIN",
+                        "${account.name} is the only active administrator. Make somebody else one first.",
+                    )
+                }
 
-                        else -> {
-                            change(connection)
-                            account
-                        }
-                    }
-                connection.commit()
-                result
-            } catch (e: java.sql.SQLException) {
-                connection.rollback()
-                throw e
+                else -> {
+                    change(connection)
+                    account
+                }
             }
         }
 

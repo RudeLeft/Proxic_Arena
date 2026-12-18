@@ -78,6 +78,25 @@ class CardCheckerSilenceTest {
         assertTrue(line.contains("stderr tail: (none)"), line)
     }
 
+    /** F-0241-F (C5) -- a deck import asks its own way, and its silent checker used to say nothing. */
+    @Test
+    fun `a checker that dies while a deck is imported is logged the same`() {
+        val cards = resolver("exit").resolve(deck)
+
+        assertEquals(CardResolution.Status.UNAVAILABLE, cards.single().status)
+        val line = silences().single()
+        assertTrue(line.contains("request=RESOLVE_CARDS"), line)
+        assertTrue(line.contains("exited with code 3"), line)
+        assertTrue(line.contains("out of memory, giving up"), line)
+    }
+
+    @Test
+    fun `a wrong answer to a deck import names what came`() {
+        resolver("built").resolve(deck)
+        val said = appender.list.map { it.formattedMessage }
+        assertTrue(said.any { it.contains("reply type DECK_BUILT") }, "$said")
+    }
+
     @Test
     fun `only the last few KB of stderr are kept`() {
         resolver("loud").buildDeck(deck)

@@ -1,6 +1,8 @@
 package net.barnflix.proxic.auth
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.inTransaction
+import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
@@ -77,42 +79,52 @@ class Invites(
         invitedBy: UUID,
     ): NewInvite? {
         val address = Emails.normalize(email) ?: return null
+        return dataSource.connection.use { connection -> insert(connection, address, role, invitedBy) }
+    }
+
+    private fun insert(
+        connection: Connection,
+        address: String,
+        role: Role,
+        invitedBy: UUID,
+    ): NewInvite {
         val token = SessionTokens.generate()
         val inviteId = UUID.randomUUID()
         val expiresAt = clock().plus(LIFETIME)
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "INSERT INTO account_invite " +
-                        "(invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                ).use {
-                    it.setObject(1, inviteId)
-                    it.setString(2, SessionTokens.hash(token))
-                    it.setString(3, address)
-                    it.setString(4, role.name)
-                    it.setObject(5, invitedBy)
-                    it.setTimestamp(6, Timestamp.from(clock()))
-                    it.setTimestamp(7, Timestamp.from(expiresAt))
-                    it.executeUpdate()
-                }
-        }
+        connection
+            .prepareStatement(
+                "INSERT INTO account_invite " +
+                    "(invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ).use {
+                it.setObject(1, inviteId)
+                it.setString(2, SessionTokens.hash(token))
+                it.setString(3, address)
+                it.setString(4, role.name)
+                it.setObject(5, invitedBy)
+                it.setTimestamp(6, Timestamp.from(clock()))
+                it.setTimestamp(7, Timestamp.from(expiresAt))
+                it.executeUpdate()
+            }
         return NewInvite(inviteId, address, token, expiresAt)
     }
 
     /** Ends a waiting invitation. False when it had already ended. */
-    fun cancel(inviteId: UUID): Boolean =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE account_invite SET cancelled_at = ? " +
-                        "WHERE invite_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(clock()))
-                    it.setObject(2, inviteId)
-                    it.executeUpdate() == 1
-                }
-        }
+    fun cancel(inviteId: UUID): Boolean = dataSource.connection.use { cancel(it, inviteId) }
+
+    private fun cancel(
+        connection: Connection,
+        inviteId: UUID,
+    ): Boolean =
+        connection
+            .prepareStatement(
+                "UPDATE account_invite SET cancelled_at = ? " +
+                    "WHERE invite_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+            ).use {
+                it.setTimestamp(1, Timestamp.from(clock()))
+                it.setObject(2, inviteId)
+                it.executeUpdate() == 1
+            }
 
     /** A fresh link for the same address and role; the old one dies. Null when there is none to resend. */
     fun resend(
@@ -121,12 +133,32 @@ class Invites(
     ): NewInvite? {
         val old = find(inviteId) ?: return null
         if (old.state == "JOINED") return null
-        cancel(inviteId)
-        return create(old.email, Role.valueOf(old.role), by)
+        val address = Emails.normalize(old.email) ?: return null
+        // Spec 0241: the old link dies and the new one lives together, or neither.
+        return dataSource.inTransaction { connection ->
+            cancel(connection, inviteId)
+            insert(connection, address, Role.valueOf(old.role), by)
+        }
     }
 
     /** The latest invitations, newest first (the Admin page). */
     fun recent(): List<InviteView> = views("ORDER BY i.created_at DESC LIMIT $RECENT") {}
+
+    /** Spec 0241 -- every invitation still waiting, as [InviteView.state] has it; [recent] stops at [RECENT]. */
+    fun waiting(): Int =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT count(*) FROM account_invite " +
+                        "WHERE used_at IS NULL AND cancelled_at IS NULL AND expires_at > ?",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(clock()))
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        rows.getInt(1)
+                    }
+                }
+        }
 
     private fun find(inviteId: UUID): InviteView? {
         val found = views("WHERE i.invite_id = ?") { it.setObject(1, inviteId) }

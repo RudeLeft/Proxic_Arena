@@ -5,6 +5,7 @@ import org.bouncycastle.crypto.params.Argon2Parameters
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import java.util.concurrent.Semaphore
 
 // Password hashing — PHASE_03 §3.11–§3.17.
 //
@@ -60,6 +61,14 @@ object PasswordHasher {
     /** §3.15 — length only. No composition rules. */
     const val MIN_PASSWORD_LENGTH = 12
     const val MAX_PASSWORD_LENGTH = 1024
+
+    /**
+     * Spec 0241 -- how many passwords are worked out at once. Each takes
+     * [MEMORY_KIB], and since sign-in left the request threads nothing else
+     * bounds how many arrive together (64 at once would be 4 GB); the rest
+     * wait their turn. One per core as the request threads had it, at most 8.
+     */
+    private val atOnce = Semaphore(Runtime.getRuntime().availableProcessors().coerceIn(2, 8), true)
 
     private val random = SecureRandom()
     private val encoder: Base64.Encoder = Base64.getEncoder().withoutPadding()
@@ -162,7 +171,12 @@ object PasswordHasher {
                 .build()
         val generator = Argon2BytesGenerator().apply { init(parameters) }
         val out = ByteArray(HASH_BYTES)
-        generator.generateBytes(password.toCharArray(), out)
+        atOnce.acquire()
+        try {
+            generator.generateBytes(password.toCharArray(), out)
+        } finally {
+            atOnce.release()
+        }
         return out
     }
 

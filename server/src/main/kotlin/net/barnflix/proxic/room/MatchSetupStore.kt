@@ -1,5 +1,6 @@
 package net.barnflix.proxic.room
 
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant
@@ -16,20 +17,7 @@ import javax.sql.DataSource
 internal class MatchSetupStore(
     private val dataSource: DataSource,
 ) {
-    fun <T> inTransaction(body: (Connection) -> T): T =
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val result = body(connection)
-                connection.commit()
-                result
-            } catch (e: Exception) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
-            }
-        }
+    fun <T> inTransaction(body: (Connection) -> T): T = dataSource.inTransaction(body)
 
     /** The live setup for a room, if there is one (§5.114). */
     fun readySetup(

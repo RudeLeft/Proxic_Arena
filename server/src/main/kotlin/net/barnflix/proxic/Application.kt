@@ -478,11 +478,13 @@ private fun Application.installRoutes(
                 call.respondPage(indexHtml)
             } else {
                 // Honest about WHY, per §1.71: the frontend was never
-                // built, which is not the same as a missing route.
+                // built, which is not the same as a missing route. Where it
+                // was looked for is the owner's to know (spec 0241).
+                log.warnCoded("FRONTEND_NOT_BUILT", "no built frontend at {}", config.staticRoot)
                 call.respondError(
                     HttpStatusCode.ServiceUnavailable,
                     "FRONTEND_NOT_BUILT",
-                    "No built frontend at ${config.staticRoot}.",
+                    "This page isn't working right now. Try again in a moment.",
                 )
             }
         }
@@ -570,7 +572,12 @@ private fun Route.databaseRoutes(
     val accountChanges = AccountChanges() // spec 0006
 
     val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
-    route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links) }
+    route("/api") {
+        // Spec 0241 -- every route under /api, here and below: no database
+        // query, password or deck check holds a request thread.
+        onSlowThreads()
+        authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links)
+    }
 
     // §3.77-§3.82 — the authenticated WebSocket. Outside
     // /api, beside /ws/system, the infrastructure socket (§3.83),

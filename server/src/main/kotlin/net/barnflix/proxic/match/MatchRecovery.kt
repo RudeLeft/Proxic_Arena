@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import javax.sql.DataSource
@@ -33,34 +34,28 @@ class MatchRecovery(
     private val log: Logger,
 ) {
     fun recover() {
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val matches = failRunningMatches(connection)
-                // Readiness BEFORE the release, because the only
-                // thing identifying the affected rooms is that
-                // they are still IN_MATCH, and the release is
-                // what stops them being.
-                val ready = clearReadiness(connection)
-                val rooms = releaseRooms(connection)
-                connection.commit()
-                if (matches > 0) {
-                    log.warnCoded(
-                        "MATCHES_LOST_IN_RESTART",
-                        "match recovery: $matches match(es) could not survive the restart, " +
-                            "$rooms room(s) reopened, $ready seat(s) un-readied",
-                    )
+        try {
+            val (matches, ready, rooms) =
+                dataSource.inTransaction { connection ->
+                    // Readiness BEFORE the release, because the only
+                    // thing identifying the affected rooms is that
+                    // they are still IN_MATCH, and the release is
+                    // what stops them being.
+                    Triple(failRunningMatches(connection), clearReadiness(connection), releaseRooms(connection))
                 }
-            } catch (e: Exception) {
-                connection.rollback()
-                // Loud, and NOT fatal. A server that refuses to
-                // start because of stale rows is worse than one
-                // that starts and says what it could not clean:
-                // the second can still be used to look.
-                log.errorCoded("RECOVERY_FAILED", "match recovery failed; stale matches may remain", e)
-            } finally {
-                connection.autoCommit = true
+            if (matches > 0) {
+                log.warnCoded(
+                    "MATCHES_LOST_IN_RESTART",
+                    "match recovery: $matches match(es) could not survive the restart, " +
+                        "$rooms room(s) reopened, $ready seat(s) un-readied",
+                )
             }
+        } catch (e: Exception) {
+            // Loud, and NOT fatal. A server that refuses to
+            // start because of stale rows is worse than one
+            // that starts and says what it could not clean:
+            // the second can still be used to look.
+            log.errorCoded("RECOVERY_FAILED", "match recovery failed; stale matches may remain", e)
         }
     }
 

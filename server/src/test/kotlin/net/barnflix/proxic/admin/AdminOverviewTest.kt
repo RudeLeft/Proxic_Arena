@@ -173,4 +173,73 @@ class AdminOverviewTest {
             assertEquals(HttpStatusCode.BadRequest, overview(cookies, csrf, "").status)
             assertEquals(HttpStatusCode.BadRequest, overview(cookies, csrf, "?since=yesterday").status)
         }
+
+    /** F-0241-F (C30) -- a busy day: more than the lists hold (50 games, 200 sign-ins, 50 invitations). */
+    @Test
+    fun `a busy day is counted whole, not only as far as the lists go`() =
+        testApplication {
+            application { module(config()) }
+            val admin = signIn("RudeLeft")
+
+            fun cookie(name: String) =
+                admin.headers
+                    .getAll(HttpHeaders.SetCookie)!!
+                    .first { it.startsWith("$name=") }
+                    .substringAfter("=")
+                    .substringBefore(";")
+            val csrf = cookie(CSRF_COOKIE)
+            val cookies = "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf"
+            fill()
+
+            val n = numbers(overview(cookies, csrf, "?since=${Instant.now().minusSeconds(3600)}").bodyAsText())
+            val expected =
+                mapOf(
+                    "gamesToday" to "60",
+                    "didNotStart" to "20",
+                    // 240 made up and RudeLeft's own.
+                    "signInNames" to "241",
+                    "signedInToday" to "121",
+                    "failedToday" to "120",
+                    "invitesWaiting" to "55",
+                    // The tab's own count is the list it opens.
+                    "games" to "50",
+                )
+            for ((key, value) in expected) assertEquals(value, n[key].toString(), key)
+        }
+
+    /** 60 games (20 never started), 240 sign-in attempts by 240 names (half refused), 55 invitations. */
+    private fun fill() =
+        database().use { db ->
+            db.dataSource().connection.use { connection ->
+                connection.createStatement().use { statement ->
+                    val room = "(SELECT room_id FROM room LIMIT 1)"
+                    val host = "(SELECT host_user_id FROM room LIMIT 1)"
+                    statement.executeUpdate(
+                        """
+                        WITH made AS (
+                            INSERT INTO match_setup (setup_id, room_id, status, preset_id, source_room_revision)
+                            SELECT gen_random_uuid(), $room, 'CONSUMED', 'OPEN_FORMAT_1V1', 1
+                              FROM generate_series(1, 60) RETURNING setup_id)
+                        INSERT INTO match (match_id, setup_id, room_id, status, preset_id, ended_at,
+                                           forge_commit, forge_release, worker_protocol_version,
+                                           public_protocol_version)
+                        SELECT gen_random_uuid(), setup_id, $room,
+                               CASE WHEN row_number() OVER () <= 20 THEN 'FAILED_STARTUP' ELSE 'ENDED' END,
+                               'OPEN_FORMAT_1V1', now(), 'x', 'x', 1, 1
+                          FROM made
+                        """.trimIndent(),
+                    )
+                    statement.executeUpdate(
+                        "INSERT INTO sign_in_event (kind, username) " +
+                            "SELECT CASE WHEN i % 2 = 0 THEN 'SIGNED_IN' ELSE 'FAILED' END, 'name' || i || '@example.test' " +
+                            "FROM generate_series(1, 240) i",
+                    )
+                    statement.executeUpdate(
+                        "INSERT INTO account_invite (invite_id, token_hash, email, role, invited_by, expires_at) " +
+                            "SELECT gen_random_uuid(), 'hash' || i, 'guest' || i || '@example.test', 'PLAYER', $host, " +
+                            "now() + interval '1 day' FROM generate_series(1, 55) i",
+                    )
+                }
+            }
+        }
 }

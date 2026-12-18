@@ -13,10 +13,15 @@ import java.time.Instant
 //
 // The page used to read all seven lists (about 76 KB) on every visit and
 // every 30 s, just to draw the five tiles and the tab counts. Now it reads
-// the open tab's list and this: the same numbers, counted here from the same
-// lists by the same rules as the page counted them (admin.ts `overview`,
-// `signInsByPerson`), plus the server's state (the Server tab and the alert
-// on its tab) and how long game records are kept.
+// the open tab's list and this: the same numbers, by the same rules as the
+// page counted them (admin.ts `overview`, `signInsByPerson`), plus the
+// server's state (the Server tab and the alert on its tab) and how long game
+// records are kept.
+//
+// Spec 0241 -- what is counted over time (games and sign-ins today, names in
+// 24 hours, invitations waiting) is counted in the database. It was counted
+// from the lists, which stop at 50 games, 200 sign-ins and 50 invitations, so
+// a busy day's tiles stopped there too.
 //
 // "Today" is the viewer's own day: the page says when it began (`since`,
 // an instant), as it did when it counted for itself.
@@ -54,22 +59,20 @@ fun adminOverview(
     val accounts = admin.adminAccounts.list()
     val rooms = admin.rooms.list()
     val matches = admin.records.matches.list()
-    val signIns = admin.records.signIns.recent()
+    val today = admin.records.matches.countSince(since)
+    val signIns = admin.records.signIns.countSince(since)
     val reports = admin.reports?.list()
-    val today = { at: String -> !Instant.parse(at).isBefore(since) }
-    val gamesToday = matches.filter { today(it.createdAt) }
-    val signInsToday = signIns.filter { today(it.at) }
     return AdminOverview(
         accounts = accounts.count { it.status == "ACTIVE" },
         disabled = accounts.count { it.status == "DISABLED" },
         rooms = rooms.size,
         playing = rooms.count { it.room.status == "IN_MATCH" },
         games = matches.size,
-        gamesToday = gamesToday.size,
-        didNotStart = gamesToday.count { it.status == "FAILED_STARTUP" },
-        signInNames = signIns.map { it.email.lowercase() }.toSet().size,
-        signedInToday = signInsToday.count { it.kind == "SIGNED_IN" },
-        failedToday = signInsToday.count { it.kind != "SIGNED_IN" },
+        gamesToday = today.all,
+        didNotStart = today.didNotStart,
+        signInNames = signIns.names,
+        signedInToday = signIns.signedIn,
+        failedToday = signIns.failed,
         reports = reports?.reports?.size ?: 0,
         newReports = reports?.newCount ?: 0,
         computers = admin.computers?.list()?.size ?: 0,
@@ -79,8 +82,7 @@ fun adminOverview(
         invitesWaiting =
             admin.inviteDesk
                 ?.invites
-                ?.recent()
-                ?.count { it.state == "WAITING" } ?: 0,
+                ?.waiting() ?: 0,
     )
 }
 

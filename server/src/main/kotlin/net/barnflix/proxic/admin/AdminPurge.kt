@@ -1,6 +1,7 @@
 package net.barnflix.proxic.admin
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.match.GameRecords
 import java.io.File
 import java.sql.Connection
@@ -93,24 +94,20 @@ class AdminPurge(
     fun purge(scope: PurgeScope): PurgeCounts? {
         val before = preview(scope)
         if (before.refused != null) return null
-        val gone: List<UUID>
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                gone =
-                    if (scope == PurgeScope.Everything) {
-                        everything(connection)
-                    } else {
-                        deleteMatches(connection, matchesOf(connection, scope))
-                    }
-                connection.commit()
-            } catch (e: java.sql.SQLException) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
-            }
-        }
+        val gone =
+            dataSource.inTransaction { connection ->
+                if (scope == PurgeScope.Everything) {
+                    // Spec 0241: no game starts while the rows go. The launcher
+                    // takes a setup and its room before it writes a game, so
+                    // the tables are held in that order; then it is asked again,
+                    // because one may have started since the count above.
+                    connection.createStatement().use { it.execute(HOLD_GAMES) }
+                    if (refusedNow(connection) != null) return@inTransaction null
+                    everything(connection)
+                } else {
+                    deleteMatches(connection, matchesOf(connection, scope))
+                }
+            } ?: return null
         gone.forEach(::removeFilesOf)
         if (scope == PurgeScope.Everything) {
             listOf("art", "bug-reports", "match-logs", "match-records").forEach { folder ->
@@ -231,6 +228,9 @@ class AdminPurge(
 
         /** A game that is over, whatever its ending (never LAUNCHING or RUNNING). */
         private const val FINISHED = "m.status NOT IN ('LAUNCHING', 'RUNNING')"
+
+        /** Readers go on; whoever would start, join or end a game waits until the rows are gone. */
+        private const val HOLD_GAMES = "LOCK TABLE match_setup, room, match IN EXCLUSIVE MODE"
 
         /** Games before rooms (RESTRICT), rooms before decks, decks before pictures. */
         private val FRESH_START =

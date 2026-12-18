@@ -193,7 +193,7 @@ class ReleaseCheck(
     fun start() {
         log.info("release check: every {} minute(s); this server is {}", every.toMinutes(), ownVersion)
         executor.scheduleWithFixedDelay(::checkQuietly, FIRST_ASK_SECONDS, every.seconds, TimeUnit.SECONDS)
-        desk?.let { executor.scheduleWithFixedDelay({ runCatching { it.tellIfSafe() } }, 1, 1, TimeUnit.MINUTES) }
+        desk?.let { executor.scheduleWithFixedDelay({ tellQuietly(it) }, 1, 1, TimeUnit.MINUTES) }
     }
 
     fun stop() {
@@ -228,6 +228,12 @@ class ReleaseCheck(
                 false
             }
         }
+    }
+
+    /** Spec 0241 -- a failure to tell was dropped: the update waited on and the log said nothing. */
+    private fun tellQuietly(desk: UpdateDesk) {
+        runCatching { desk.tellIfSafe() }
+            .onFailure { log.warnCoded("RELEASE_CHECK_FAILED", "safe-to-update check failed; will try again", it) }
     }
 
     private fun checkQuietly() {

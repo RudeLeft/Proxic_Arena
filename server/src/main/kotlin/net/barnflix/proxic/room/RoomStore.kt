@@ -1,5 +1,6 @@
 package net.barnflix.proxic.room
 
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
@@ -19,20 +20,7 @@ import javax.sql.DataSource
 internal class RoomStore(
     private val dataSource: DataSource,
 ) {
-    fun <T> inTransaction(body: (Connection) -> T): T =
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val result = body(connection)
-                connection.commit()
-                result
-            } catch (e: Exception) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
-            }
-        }
+    fun <T> inTransaction(body: (Connection) -> T): T = dataSource.inTransaction(body)
 
     fun <T> withConnection(body: (Connection) -> T): T = dataSource.connection.use(body)
 

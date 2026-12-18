@@ -525,6 +525,17 @@ the lifetime of the process.
   check is a query plus a commit of `last_active_at`: on a slow disk the
   lobby sockets' 30-second re-checks once held both seats' game sockets
   silent for 10 s.
+- **So does every `/api` route** (spec 0241): the whole handler runs on
+  the IO threads (`SlowWork.kt` `onSlowThreads`, mounted once on `/api`;
+  `SlowWorkTest`), and the lobby socket hands its queries over the same
+  way (`slowWork`). Passwords are worked out a few at a time
+  (`PasswordHasher`: one per core, at most 8, 64 MB each) and with no
+  database connection held.
+- **A change of several saves is one job** (spec 0241): a new password,
+  the reset links it cancels, the computers and the sessions it ends are
+  saved together or not at all, as are disabling an account and spending
+  a reset link (`Transactions.kt` `inTransaction`, the server's only
+  transaction; `OneJobTest`, `TransactionsTest`).
 - Logs carry connection id, session id and user id. Never the token:
   logs are copied, shipped and kept.
 

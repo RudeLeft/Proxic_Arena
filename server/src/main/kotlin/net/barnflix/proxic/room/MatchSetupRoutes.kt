@@ -6,6 +6,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.respondError
 
@@ -70,7 +72,15 @@ fun Route.matchSetupRoutes(
         val checking = rooms.find(roomId)?.takeIf { it.isHost(callerId()) }
         checking?.let { announcer.roomChecking(it, true) }
 
-        when (val result = setups.prepare(roomId, callerId(), expected)) {
+        val answer =
+            try {
+                setups.prepare(roomId, callerId(), expected)
+            } catch (failed: Exception) {
+                // Spec 0241 -- a check that broke ends too: both pages kept "Checking decks" up.
+                withContext(NonCancellable) { checking?.let { announcer.roomChecking(it, false) } }
+                throw failed
+            }
+        when (val result = answer) {
             is PrepareResult.Refused -> {
                 checking?.let { announcer.roomChecking(it, false) }
                 respondRefusal(result.error)

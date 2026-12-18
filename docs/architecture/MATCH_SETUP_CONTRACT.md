@@ -162,6 +162,7 @@ A setup is `READY` until something ends it:
 |---|---|---|
 | host cancels (§5.117) | `INVALIDATED` | `OPEN`, readiness reset |
 | a guest leaves, is removed, or is taken out for being away, or a member unticks ready (owner 2026-11-04) | `INVALIDATED` | `OPEN`, readiness reset |
+| a chosen deck is deleted, or no longer shared with the player who chose it (spec 0241, `RoomDeckWatch`) | `INVALIDATED` | `OPEN`, readiness reset |
 | host closes the room (§5.79), or leaves it (corrected 2026-11-18: `RoomService` closes a room its host leaves) | `INVALIDATED` | `CLOSED` |
 | the room closes idle or with its host away (spec 0054; was §5.125's expiry) | `INVALIDATED` | `CLOSED` (`EXPIRED` before spec 0054) |
 | an administrator closes the room (Admin page) | `INVALIDATED` | `CLOSED` |

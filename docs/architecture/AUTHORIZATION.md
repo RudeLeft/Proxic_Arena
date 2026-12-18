@@ -51,6 +51,14 @@ to `/login` itself.
 
 ## Route protection
 
+Every check below reads the address as the router will: decoded once,
+doubled slashes dropped (`RoutedPath.kt` `routedPath`, spec 0241). Before
+that the checks read it as it was sent, so `/%61pi/version` or
+`//assets/…` went past them and still reached its route. An address whose
+codes can't be read is a 404 for everyone. No other code reads the raw
+address to decide anything (`RoutedPathTest`; `DecodedPathTest` asks a
+real server).
+
 | Route | Who |
 |---|---|
 | the app's page (any address that is not a file) | anyone -- it is the sign-in screen |

@@ -1,6 +1,11 @@
 package net.barnflix.proxic
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
@@ -71,6 +76,29 @@ class ForgeWorkerTest {
         val result = worker.probe(timeoutSeconds = 20)
         assertTrue(result is ForgeWorker.Result.Unreachable, "got $result")
         assertEquals("unreachable", worker.state())
+    }
+
+    /** F-0241-F (C5) -- why the worker can't be used is in the log, with what it wrote as it went. */
+    @Test
+    fun `a probe that fails says why in the log`() {
+        val logger = LoggerFactory.getLogger(ForgeWorker::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().also { it.start() }
+        logger.addAppender(appender)
+        try {
+            val junk = File("build/not-a-worker-either.jar")
+            junk.parentFile.mkdirs()
+            ZipOutputStream(junk.outputStream()).use { it.putNextEntry(ZipEntry("nothing.txt")) }
+            ForgeWorker(config(junk.path, null)).probe(timeoutSeconds = 20)
+            ForgeWorker(config("/no/such/worker.jar", null)).probe()
+            ForgeWorker(config(null, null)).probe()
+        } finally {
+            logger.detachAppender(appender)
+        }
+        val warned = appender.list.filter { it.level == Level.WARN }.map { it.formattedMessage }
+        assertEquals(2, warned.size, "none for a server with no worker set: $warned")
+        assertTrue(warned[0].contains("worker exited (code 1) before handshake"), warned[0])
+        assertTrue(warned[0].contains("stderr tail: Error: "), "java's own words: ${warned[0]}")
+        assertTrue(warned[1].contains("no file at /no/such/worker.jar"), warned[1])
     }
 
     // --- failures that need the real worker jar ---------------------

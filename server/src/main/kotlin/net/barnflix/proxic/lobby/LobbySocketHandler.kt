@@ -19,6 +19,7 @@ import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.directoryEntry
+import net.barnflix.proxic.slowWork
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.time.Duration
@@ -362,8 +363,13 @@ class LobbyService(
         connectionId: String,
         user: User,
         outgoing: SendChannel<Frame>,
-    ): LobbySession {
-        val connection = LobbyConnection(connectionId, user, outgoing)
+    ): LobbySession = slowWork { opened(LobbyConnection(connectionId, user, outgoing)) }
+
+    /** Spec 0241 -- off the request threads ([open]): it reads the rooms, the accounts, the Hall and the chat. */
+    private suspend fun opened(connection: LobbyConnection): LobbySession {
+        val connectionId = connection.connectionId
+        val user = connection.user
+        val outgoing = connection.outgoing
         live[connectionId] = connection
         presenceOf.take(user.userId) {
             val wasAway = hub.entryFor(user.userId)?.awaySince
@@ -477,8 +483,10 @@ class LobbyService(
     fun sweep() {
         chat.evictIdle()
         // Spec 0158 — a game's chat is kept through its end screen, then deleted for good.
-        val gone = runCatching { chatDesk.sweep() }.getOrDefault(0)
-        if (gone > 0) LoggerFactory.getLogger(LobbyService::class.java).info("game chat lines deleted: {}", gone)
+        val log = LoggerFactory.getLogger(LobbyService::class.java)
+        runCatching { chatDesk.sweep() }
+            .onSuccess { if (it > 0) log.info("game chat lines deleted: {}", it) }
+            .onFailure { log.warnCoded("CHAT_FAILED", "game chat lines not deleted; will retry", it) }
     }
 
     private inner class Session(
@@ -487,6 +495,12 @@ class LobbyService(
         override fun handles(type: String?): Boolean = type in HANDLED
 
         override suspend fun handle(
+            type: String,
+            message: JsonObject,
+        ) = slowWork { act(type, message) }
+
+        /** Spec 0241 -- off the request threads ([handle]); still one message after another, as they came. */
+        private suspend fun act(
             type: String,
             message: JsonObject,
         ) {

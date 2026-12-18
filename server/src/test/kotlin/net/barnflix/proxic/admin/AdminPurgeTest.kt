@@ -1,6 +1,7 @@
 package net.barnflix.proxic.admin
 
 import net.barnflix.proxic.Database
+import net.barnflix.proxic.FailingDataSource
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
@@ -16,6 +17,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -260,6 +262,36 @@ class AdminPurgeTest {
         assertEquals(3, count("SELECT count(*) FROM app_user"), "accounts stay")
         assertFalse(File(root, "art/original/ab/picture.png").exists(), "the pictures are gone")
         assertTrue(File(root, "match-records").listFiles().orEmpty().isEmpty(), "the recordings are gone")
+    }
+
+    /** F-0241-B (C28) -- a purge that breaks part way, whatever broke it, deletes nothing. */
+    @Test
+    fun `a fresh start that fails part way leaves everything`() {
+        seedPeople()
+        val match = game(pat, rude)
+        val source = FailingDataSource(db.dataSource(), "DELETE FROM belt_reset")
+        val broken = AdminPurge(source, records, root.path, { false }) { 0 }
+        assertFailsWith<FailingDataSource.Broke> { broken.purge(PurgeScope.Everything) }
+        assertTrue(exists(match), "the game is still there")
+        assertEquals(1, count("SELECT count(*) FROM room"))
+        assertTrue(records.fileFor(match).exists(), "and its record")
+    }
+
+    /** F-0241-G (C33) -- asked again with the tables held: a game begun after the first look stops it. */
+    @Test
+    fun `a game that starts while a fresh start is counting is not deleted`() {
+        seedPeople()
+        game(pat, rude)
+        var started: UUID? = null
+        // The first look finds nothing playing; a game begins just after it.
+        val purge =
+            AdminPurge(db.dataSource(), records, root.path, { false }) {
+                if (started == null) started = game(rude, ash, status = "LAUNCHING")
+                0
+            }
+        assertNull(purge.purge(PurgeScope.Everything), "refused, as any game being played does")
+        assertTrue(exists(started!!), "the new game is still there")
+        assertEquals(2, count("SELECT count(*) FROM match"))
     }
 
     @Suppress("unused")

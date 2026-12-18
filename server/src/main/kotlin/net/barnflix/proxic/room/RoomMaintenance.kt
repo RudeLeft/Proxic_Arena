@@ -82,23 +82,34 @@ class RoomMaintenance(
         var closed = 0
         val now = clock()
         for (room in idle.lobbyRooms()) {
-            // Spec 0146 — an update is coming and this room's 10 minutes are up.
-            if (updateCloses(room.roomId, now)?.isAfter(now) == false) {
-                closed += closeForUpdate(room)
-                continue
-            }
-            for (step in idleSteps(room, now, presence::offlineSince, timeouts())) {
-                closed += apply(room, step)
-            }
+            // Spec 0241 -- each room on its own: one that failed used to end
+            // the sweep, so the rooms after it stayed open, and the hourly
+            // work below never ran, for as long as it kept failing.
+            runCatching { sweep(room, now) }
+                .onSuccess { closed += it }
+                .onFailure {
+                    log.warnCoded("SWEEP_FAILED", "room ${room.roomId} could not be looked at; will retry", it)
+                }
         }
         if (ticks++ % HOURLY_TICKS == 0L) {
             // Never allowed to fail the room sweep: this is
             // housekeeping riding along, and the rooms matter more.
             runCatching { alsoSweep() }.onFailure { log.warnCoded("SWEEP_FAILED", "lobby sweep failed", it) }
-            val purged = expiry.purgeFinished(retention)
-            if (purged > 0) log.info("purged $purged finished room record(s)")
+            runCatching { expiry.purgeFinished(retention) }
+                .onSuccess { if (it > 0) log.info("purged $it finished room record(s)") }
+                .onFailure { log.warnCoded("SWEEP_FAILED", "finished rooms not purged; will retry", it) }
         }
         return closed
+    }
+
+    /** One room against the rules: 1 when it closed. */
+    private fun sweep(
+        room: Room,
+        now: Instant,
+    ): Int {
+        // Spec 0146 — an update is coming and this room's 10 minutes are up.
+        if (updateCloses(room.roomId, now)?.isAfter(now) == false) return closeForUpdate(room)
+        return idleSteps(room, now, presence::offlineSince, timeouts()).sumOf { apply(room, it) }
     }
 
     /**

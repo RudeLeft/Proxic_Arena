@@ -131,6 +131,24 @@ def live_docs(root):
     return sorted(n for n in names if not n.startswith("docs/history/") and not n.startswith("frontend/zz-canvas/"))
 
 
+MIGRATION = re.compile(r"^V(\d{3})__\w+\.sql$")
+
+
+def migration_problems(text, files):
+    """Spec 0241: database/README.md names the last migration and the next number.
+
+    It said V048 and V049 for two migrations after V048: whoever follows it
+    makes a file Flyway refuses, or one that repeats a number.
+    """
+    numbered = sorted((int(m.group(1)), f) for f in files if (m := MIGRATION.match(f)))
+    if not numbered:
+        return ["database/README.md: no migrations found to compare it with"]
+    number, last = numbered[-1]
+    flat = " ".join(text.split())
+    wanted = [f"the last is `{last}`", f"the next is `V{number + 1:03d}__...`"]
+    return [f"database/README.md: should say \"{w}\"" for w in wanted if w not in flat]
+
+
 def self_test():
     good = (
         "The beam's tone is set in `Board.tsx`, `studAt`'s stack pass.\n\n"
@@ -160,6 +178,13 @@ def self_test():
     if {n for n, _ in b} != want or len(b) < 9:
         print("SELF-TEST FAIL: bad text not fully flagged:", b)
         ok = False
+    said = "the last is `V002__b.sql`, so\n   the next is `V003__...` (x)"
+    if migration_problems(said, ["V001__a.sql", "V002__b.sql"]):
+        print("SELF-TEST FAIL: a right migration line flagged")
+        ok = False
+    if len(migration_problems(said, ["V001__a.sql", "V002__b.sql", "V003__c.sql"])) != 2:
+        print("SELF-TEST FAIL: a migration line fallen behind not flagged")
+        ok = False
     print("self-test OK" if ok else "self-test FAILED")
     return 0 if ok else 1
 
@@ -180,13 +205,20 @@ def main():
         for number, hit in problems_in(text):
             total += 1
             print(f"{name}:{number}: names code by line number: {hit}")
+    folder = os.path.join(root, "server", "src", "main", "resources", "db", "migration")
+    with open(os.path.join(root, "database", "README.md"), encoding="utf-8") as f:
+        behind = migration_problems(f.read(), os.listdir(folder))
+    for hit in behind:
+        print(hit)
     if total:
         print(f"\n{total} line-number reference(s) in live docs. Name the code by file and symbol "
               "(function, class, selector, constant, test) instead -- EVID-006. A line number may stay "
               "only in dated or commit-pinned evidence: put the commit sha in the same sentence, or "
               "mark it <!-- pinned -->.")
         return 1
-    print(f"doc refs OK: no line-number references in {len(names)} live docs")
+    if behind:
+        return 1
+    print(f"doc refs OK: no line-number references in {len(names)} live docs; the migrations' README is current")
     return 0
 
 

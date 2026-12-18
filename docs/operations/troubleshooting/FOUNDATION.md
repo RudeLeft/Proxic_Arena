@@ -26,7 +26,9 @@ mismatch", "Data files missing" (the readiness words `ok`,
 also checks `dataRoot`, so a 503 while the Status page shows Database
 and Rules engine "Ready" means `/data` is not writable (see
 `DECK_IMPORT.md`, "`dataRoot` is not `ok`"). The Forge worker's state
-is also in the server log: `forge worker probe: <state>`.
+is also in the server log: `forge worker probe: <state>`, and when it
+can't be used a warning `WORKER_PROBE_FAILED` follows with the reason and
+the last of what the worker wrote (spec 0241).
 
 ---
 
@@ -135,9 +137,11 @@ development, reset the volume (README, *Database reset*).
 
 ## Ktor is not serving the frontend
 
-**Every page returns `FRONTEND_NOT_BUILT` with a 503** (`/api` still
+**Every page returns `FRONTEND_NOT_BUILT` with a 503** ("This page isn't
+working right now. Try again in a moment."; `/api` still
 answers). The server is
-looking at `PROXIC_STATIC_ROOT` and finding no `index.html`. Either
+looking at `PROXIC_STATIC_ROOT` and finding no `index.html`; the log's
+`FRONTEND_NOT_BUILT` line names the folder (spec 0241). Either
 the frontend was never built (`cd frontend && npm run build`) or the
 path is wrong. The error is deliberate: an unbuilt frontend is a
 different problem from a missing route, and a 404 would have told you

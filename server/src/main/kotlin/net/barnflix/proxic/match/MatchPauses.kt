@@ -5,6 +5,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.LogContext
+import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -98,16 +99,32 @@ class MatchPauses internal constructor(
     /** The matches paused now, looked at for the resume rule. */
     private val paused = ConcurrentHashMap<UUID, PausedMatch>()
 
+    /** Spec 0241 -- the last look as a whole failed: said once, not ten times a second. */
+    private var lookFailed = false
+
     internal class PausedMatch(
         val live: LiveMatch,
         val hold: (Boolean) -> Boolean,
         var held: Boolean = false,
         /** What the worker was last told and took (HOLD true, GO false). */
         var told: Boolean = false,
+        /** Spec 0241 -- its last look failed: said once until one works again. */
+        var failing: Boolean = false,
     )
 
     init {
-        ticker?.scheduleWithFixedDelay({ runCatching { look() } }, LOOK_MS, LOOK_MS, TimeUnit.MILLISECONDS)
+        // scheduleWithFixedDelay stops for good if the task throws.
+        ticker?.scheduleWithFixedDelay(
+            {
+                runCatching { look() }
+                    .onSuccess { lookFailed = false }
+                    .onFailure { if (!lookFailed) log.warnCoded(PAUSE_FAILED, "paused games not looked at", it) }
+                    .onFailure { lookFailed = true }
+            },
+            LOOK_MS,
+            LOOK_MS,
+            TimeUnit.MILLISECONDS,
+        )
     }
 
     /** A player's connection opened. */
@@ -135,9 +152,19 @@ class MatchPauses internal constructor(
             // One ticker thread for every game: each game's turn names it in the log.
             val game = p.live.match
             LogContext.withFields(LogContext.MATCH_ID to game.matchId.toString()) {
-                apply(p.live, p.live.links.tick(), p.hold)
-                // A HOLD the worker could not take yet (still starting): again.
-                synchronized(p) { tellWorker(p) }
+                // Spec 0241 -- each game on its own: one whose look failed
+                // kept every game after it paused, and said nothing.
+                runCatching {
+                    apply(p.live, p.live.links.tick(), p.hold)
+                    // A HOLD the worker could not take yet (still starting): again.
+                    synchronized(p) { tellWorker(p) }
+                }.onSuccess { p.failing = false }
+                    .onFailure {
+                        if (!p.failing) {
+                            log.warnCoded(PAUSE_FAILED, "match ${game.matchId}: its pause could not be looked at", it)
+                        }
+                        p.failing = true
+                    }
             }
         }
     }
@@ -196,6 +223,8 @@ class MatchPauses internal constructor(
     companion object {
         /** How often a paused match's resume rule is looked at. */
         const val LOOK_MS = 100L
+
+        private const val PAUSE_FAILED = "PAUSE_LOOK_FAILED"
 
         private fun defaultTicker(): ScheduledExecutorService =
             Executors.newSingleThreadScheduledExecutor { r ->

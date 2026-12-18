@@ -1,6 +1,8 @@
 # Protocol
 
-The wire contract between the browser and the Arena Server.
+The wire contract between the browser and the Arena Server. The messages
+between the server and a game's worker are in
+[`docs/architecture/FORGE_WORKER_RUNTIME.md`](../docs/architecture/FORGE_WORKER_RUNTIME.md).
 
 `PHASE_01` §1.31–§1.33. Phase 1 defines **infrastructure messages
 only** — no Magic concepts. Game messages arrive in Phase 6.

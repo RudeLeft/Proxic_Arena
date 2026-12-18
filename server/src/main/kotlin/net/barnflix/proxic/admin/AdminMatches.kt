@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 import net.barnflix.proxic.hall.HallGame
 import net.barnflix.proxic.match.GameRecords
 import net.barnflix.proxic.respondError
+import java.sql.Timestamp
+import java.time.Instant
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -56,6 +58,12 @@ data class AdminMatchView(
 data class AdminMatchesResponse(
     val matches: List<AdminMatchView>,
     val keepDays: Long,
+)
+
+/** Spec 0241 -- [AdminMatches.countSince]. */
+data class GamesBegun(
+    val all: Int,
+    val didNotStart: Int,
 )
 
 class AdminMatches(
@@ -109,6 +117,22 @@ class AdminMatches(
                                 )
                             }
                         }
+                    }
+                }
+        }
+
+    /** Spec 0241 -- every game begun since [since], and those that never started: counted, not listed. */
+    fun countSince(since: Instant): GamesBegun =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT count(*), count(*) FILTER (WHERE status = 'FAILED_STARTUP') " +
+                        "FROM match WHERE created_at >= ?",
+                ).use { statement ->
+                    statement.setTimestamp(1, Timestamp.from(since))
+                    statement.executeQuery().use { rows ->
+                        rows.next()
+                        GamesBegun(rows.getInt(1), rows.getInt(2))
                     }
                 }
         }

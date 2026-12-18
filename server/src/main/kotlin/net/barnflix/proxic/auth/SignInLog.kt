@@ -1,9 +1,12 @@
 package net.barnflix.proxic.auth
 
 import kotlinx.serialization.Serializable
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
+import java.sql.Timestamp
 import java.time.Duration
+import java.time.Instant
 import javax.sql.DataSource
 
 // Sign-in activity an administrator can read — PHASE_07 §7.67,
@@ -35,6 +38,13 @@ data class SignInView(
      * matched one; null when it matched none (the page then shows what was typed).
      */
     val displayName: String? = null,
+)
+
+/** [SignInLog.countSince]: the names tried in 24 hours, and the attempts since the day began. */
+data class SignInCounts(
+    val names: Int,
+    val signedIn: Int,
+    val failed: Int,
 )
 
 class SignInLog(
@@ -114,26 +124,40 @@ class SignInLog(
                 }
         }
 
+    /**
+     * Spec 0241 -- the Admin page's sign-in numbers, counted over every
+     * attempt of the last 24 hours, the same window [recent] lists.
+     */
+    fun countSince(since: Instant): SignInCounts =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT count(DISTINCT lower(username)), " +
+                        "count(*) FILTER (WHERE at >= ? AND kind = 'SIGNED_IN'), " +
+                        "count(*) FILTER (WHERE at >= ? AND kind <> 'SIGNED_IN') " +
+                        "FROM sign_in_event WHERE at > now() - interval '24 hours'",
+                ).use { statement ->
+                    statement.setTimestamp(1, Timestamp.from(since))
+                    statement.setTimestamp(2, Timestamp.from(since))
+                    statement.executeQuery().use { rows ->
+                        rows.next()
+                        SignInCounts(rows.getInt(1), rows.getInt(2), rows.getInt(3))
+                    }
+                }
+        }
+
     /** Forget attempts older than [retention]; a diagnostics window, not an archive. */
     fun purge(retention: Duration = Duration.ofDays(30)): Int =
-        dataSource.connection.use { connection ->
+        dataSource.inTransaction { connection ->
             val older = "${retention.seconds} seconds"
             // Spec 0144 -- keep when they last signed in before the rows go.
-            connection.autoCommit = false
-            try {
-                LastSeen.keepSignIns(connection, "e.at + ?::interval < now()") { it.setString(1, older) }
-                connection
-                    .prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval")
-                    .use {
-                        it.setString(1, older)
-                        it.executeUpdate()
-                    }.also { connection.commit() }
-            } catch (failed: java.sql.SQLException) {
-                connection.rollback()
-                throw failed
-            } finally {
-                connection.autoCommit = true
-            }
+            LastSeen.keepSignIns(connection, "e.at + ?::interval < now()") { it.setString(1, older) }
+            connection
+                .prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval")
+                .use {
+                    it.setString(1, older)
+                    it.executeUpdate()
+                }
         }
 
     private companion object {

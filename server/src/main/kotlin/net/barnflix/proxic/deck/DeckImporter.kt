@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.errorCoded
+import net.barnflix.proxic.inTransaction
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.Locale
@@ -408,10 +409,11 @@ class DeckImporter(
         return problems
     }
 
-    private fun persist(prepared: PreparedImport): ImportResult {
-        // Named access rather than destructuring: seven positional
-        // names is exactly the readability problem the value type
-        // was introduced to solve.
+    /** Every row of one deck, on the caller's transaction: all of them or none. */
+    private fun saveDeck(
+        connection: java.sql.Connection,
+        prepared: PreparedImport,
+    ) {
         val deckId = prepared.deckId
         val displayName = prepared.displayName
         val originalFilename = prepared.sourceFilename
@@ -419,100 +421,108 @@ class DeckImporter(
         val deck = prepared.deck
         val resolutions = prepared.resolutions
         val art = prepared.art
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO imported_deck
+                  (deck_id, display_name, source_filename, package_sha256,
+                   total_cards, distinct_cards, import_schema_version, owner_user_id,
+                   faces_checked, colors, words_checked)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, TRUE)
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.setString(2, displayName)
+                statement.setString(3, originalFilename)
+                statement.setString(4, checksum)
+                statement.setInt(5, deck.totalCards)
+                statement.setInt(6, deck.entries.size)
+                statement.setInt(7, manifestSchemaVersion)
+                statement.setObject(8, prepared.ownerUserId)
+                // Spec 0012 — for the icon the Deck Depot suggests.
+                // Spec 0215 -- the deck's own cards: a sideboard's do not colour it.
+                statement.setString(
+                    9,
+                    DeckIcons.deckColors(deck.entries.mapNotNull { resolutions[it.resolutionKey] }),
+                )
+                statement.executeUpdate()
+            }
+
+        for (stored in (art.values + prepared.crops.values).distinctBy { it.sha256 }) {
+            // Another deck may already have this art, which
+            // is the point of content addressing.
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO art_asset (content_sha256, byte_size)
+                    VALUES (?, ?) ON CONFLICT (content_sha256) DO NOTHING
+                    """.trimIndent(),
+                ).use {
+                    it.setString(1, stored.sha256)
+                    it.setLong(2, stored.byteSize)
+                    it.executeUpdate()
+                }
+        }
+
+        for (entry in deck.allEntries) {
+            val resolution = resolutions[entry.resolutionKey]
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                      (deck_id, line_number, quantity, card_name, set_code,
+                       collector_number, source_text, resolution_status,
+                       resolved_set, resolved_number, art_sha256, card_category,
+                       back_face_name, section, type_line, rules_text)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.setInt(2, entry.lineNumber)
+                    statement.setInt(3, entry.quantity)
+                    statement.setString(4, entry.name)
+                    statement.setString(5, entry.setCode)
+                    statement.setString(6, entry.collectorNumber)
+                    statement.setString(7, entry.sourceText)
+                    statement.setString(8, resolution?.status?.name ?: "UNAVAILABLE")
+                    statement.setString(9, resolution?.actualSet)
+                    statement.setString(10, resolution?.actualNumber)
+                    statement.setString(11, pictureFor(art, entry)?.sha256)
+                    statement.setString(12, resolution?.category)
+                    statement.setString(13, resolution?.backFace)
+                    // Spec 0215 -- the deck's own line, or its sideboard's.
+                    statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
+                    // Spec 0233 -- Forge's words for the card, for the Deck Depot's
+                    // words when its picture fails to load.
+                    statement.setString(15, resolution?.typeLine)
+                    statement.setString(16, resolution?.rulesText)
+                    statement.executeUpdate()
+                }
+        }
+
+        insertFaceArt(connection, deckId, deck, art)
+        insertTokens(connection, deckId, deck.tokens, art)
+        insertCrops(connection, deckId, prepared.crops)
+    }
+
+    private fun persist(prepared: PreparedImport): ImportResult {
+        // Named access rather than destructuring: seven positional
+        // names is exactly the readability problem the value type
+        // was introduced to solve.
+        val deckId = prepared.deckId
+        val displayName = prepared.displayName
+        val checksum = prepared.checksum
+        val deck = prepared.deck
+        val art = prepared.art
+        val taken =
             try {
-                DeckNames.lockOwner(connection, prepared.ownerUserId)
-                if (DeckNames.taken(connection, prepared.ownerUserId, displayName)) {
-                    connection.rollback()
-                    return ImportResult.NameTaken(displayName)
+                dataSource.inTransaction { connection ->
+                    DeckNames.lockOwner(connection, prepared.ownerUserId)
+                    if (DeckNames.taken(connection, prepared.ownerUserId, displayName)) return@inTransaction true
+                    saveDeck(connection, prepared)
+                    false
                 }
-                connection
-                    .prepareStatement(
-                        """
-                        INSERT INTO imported_deck
-                          (deck_id, display_name, source_filename, package_sha256,
-                           total_cards, distinct_cards, import_schema_version, owner_user_id,
-                           faces_checked, colors, words_checked)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, TRUE)
-                        """.trimIndent(),
-                    ).use { statement ->
-                        statement.setObject(1, deckId)
-                        statement.setString(2, displayName)
-                        statement.setString(3, originalFilename)
-                        statement.setString(4, checksum)
-                        statement.setInt(5, deck.totalCards)
-                        statement.setInt(6, deck.entries.size)
-                        statement.setInt(7, manifestSchemaVersion)
-                        statement.setObject(8, prepared.ownerUserId)
-                        // Spec 0012 — for the icon the Deck Depot suggests.
-                        // Spec 0215 -- the deck's own cards: a sideboard's do not colour it.
-                        statement.setString(
-                            9,
-                            DeckIcons.deckColors(deck.entries.mapNotNull { resolutions[it.resolutionKey] }),
-                        )
-                        statement.executeUpdate()
-                    }
-
-                for (stored in (art.values + prepared.crops.values).distinctBy { it.sha256 }) {
-                    // Another deck may already have this art, which
-                    // is the point of content addressing.
-                    connection
-                        .prepareStatement(
-                            """
-                            INSERT INTO art_asset (content_sha256, byte_size)
-                            VALUES (?, ?) ON CONFLICT (content_sha256) DO NOTHING
-                            """.trimIndent(),
-                        ).use {
-                            it.setString(1, stored.sha256)
-                            it.setLong(2, stored.byteSize)
-                            it.executeUpdate()
-                        }
-                }
-
-                for (entry in deck.allEntries) {
-                    val resolution = resolutions[entry.resolutionKey]
-                    connection
-                        .prepareStatement(
-                            """
-                            INSERT INTO deck_entry
-                              (deck_id, line_number, quantity, card_name, set_code,
-                               collector_number, source_text, resolution_status,
-                               resolved_set, resolved_number, art_sha256, card_category,
-                               back_face_name, section, type_line, rules_text)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                            """.trimIndent(),
-                        ).use { statement ->
-                            statement.setObject(1, deckId)
-                            statement.setInt(2, entry.lineNumber)
-                            statement.setInt(3, entry.quantity)
-                            statement.setString(4, entry.name)
-                            statement.setString(5, entry.setCode)
-                            statement.setString(6, entry.collectorNumber)
-                            statement.setString(7, entry.sourceText)
-                            statement.setString(8, resolution?.status?.name ?: "UNAVAILABLE")
-                            statement.setString(9, resolution?.actualSet)
-                            statement.setString(10, resolution?.actualNumber)
-                            statement.setString(11, pictureFor(art, entry)?.sha256)
-                            statement.setString(12, resolution?.category)
-                            statement.setString(13, resolution?.backFace)
-                            // Spec 0215 -- the deck's own line, or its sideboard's.
-                            statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
-                            // Spec 0233 -- Forge's words for the card, for the Deck Depot's
-                            // words when its picture fails to load.
-                            statement.setString(15, resolution?.typeLine)
-                            statement.setString(16, resolution?.rulesText)
-                            statement.executeUpdate()
-                        }
-                }
-
-                insertFaceArt(connection, deckId, deck, art)
-                insertTokens(connection, deckId, deck.tokens, art)
-                insertCrops(connection, deckId, prepared.crops)
-
-                connection.commit()
             } catch (e: Exception) {
-                connection.rollback()
                 // A unique violation here is the duplicate rule
                 // winning a race: two uploads of one package by the
                 // SAME owner, both past the earlier check. The
@@ -531,7 +541,7 @@ class DeckImporter(
                     emptyList(),
                 )
             }
-        }
+        if (taken) return ImportResult.NameTaken(displayName)
 
         return ImportResult.Imported(
             deckId = deckId,

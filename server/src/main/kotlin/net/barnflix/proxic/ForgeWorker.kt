@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.deck.StderrTail
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -89,15 +90,34 @@ class ForgeWorker(
      * it is not a diagnostic.
      */
     fun probe(timeoutSeconds: Long = 60): Result {
+        var said: StderrTail? = null
         val result =
-            runCatching { doProbe(timeoutSeconds) }
-                .getOrElse { Result.Unreachable(it.javaClass.simpleName) }
+            runCatching { doProbe(timeoutSeconds) { said = it } }
+                .getOrElse { Result.Unreachable(it.toString()) }
         cached = result
         log.info("forge worker probe: {}", state())
+        // Spec 0241 -- why, not only that: the state alone left the owner
+        // guessing between a wrong jar, missing files and no memory.
+        why(result)?.let { why ->
+            val tail = said?.text().orEmpty().ifEmpty { "(none)" }
+            log.warnCoded("WORKER_PROBE_FAILED", "forge worker {}: {}; stderr tail: {}", state(), why, tail)
+        }
         return result
     }
 
-    private fun doProbe(timeoutSeconds: Long): Result {
+    private fun why(result: Result): String? =
+        when (result) {
+            is Result.Unconfigured, is Result.Ready -> null
+            is Result.Missing -> "no file at ${config.forgeWorkerJar}"
+            is Result.Unreachable -> result.detail
+            is Result.Incompatible -> result.detail
+            is Result.ResourcesMissing -> result.detail
+        }
+
+    private fun doProbe(
+        timeoutSeconds: Long,
+        stderr: (StderrTail) -> Unit,
+    ): Result {
         val jarPath = config.forgeWorkerJar
         if (jarPath.isNullOrBlank()) return Result.Unconfigured
         val jar = File(jarPath)
@@ -114,11 +134,11 @@ class ForgeWorker(
         val process =
             ProcessBuilder(command)
                 // Forge logs to stderr in the worker (it redirects its
-                // own stdout away from the protocol stream). Discarding
-                // it here keeps a 33,980-script load out of our log;
-                // a match's worker keeps it per match (MatchWorker).
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                // own stdout away from the protocol stream). Only the
+                // tail is kept, so a 33,980-script load stays out of our
+                // log; a match's worker keeps it per match (MatchWorker).
                 .start()
+        stderr(StderrTail(process.errorStream))
 
         try {
             val reader = process.inputStream.bufferedReader()

@@ -8,6 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.patch
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorWords
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
@@ -110,28 +111,18 @@ private fun rename(
     deckId: UUID,
     name: String,
 ): RenameResult =
-    dataSource.connection.use { connection ->
-        connection.autoCommit = false
-        try {
-            DeckNames.lockOwner(connection, owner)
-            if (DeckNames.taken(connection, owner, name, except = deckId)) {
-                connection.rollback()
-                return@use RenameResult.Taken
-            }
-            val updated =
-                connection
-                    .prepareStatement(
-                        "UPDATE imported_deck SET display_name = ? WHERE deck_id = ? AND owner_user_id = ?",
-                    ).use {
-                        it.setString(1, name)
-                        it.setObject(2, deckId)
-                        it.setObject(3, owner)
-                        it.executeUpdate()
-                    }
-            connection.commit()
-            if (updated == 0) RenameResult.Gone else RenameResult.Renamed
-        } catch (e: java.sql.SQLException) {
-            connection.rollback()
-            throw e
-        }
+    dataSource.inTransaction { connection ->
+        DeckNames.lockOwner(connection, owner)
+        if (DeckNames.taken(connection, owner, name, except = deckId)) return@inTransaction RenameResult.Taken
+        val updated =
+            connection
+                .prepareStatement(
+                    "UPDATE imported_deck SET display_name = ? WHERE deck_id = ? AND owner_user_id = ?",
+                ).use {
+                    it.setString(1, name)
+                    it.setObject(2, deckId)
+                    it.setObject(3, owner)
+                    it.executeUpdate()
+                }
+        if (updated == 0) RenameResult.Gone else RenameResult.Renamed
     }

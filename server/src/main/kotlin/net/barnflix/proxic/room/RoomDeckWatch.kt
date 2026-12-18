@@ -1,6 +1,7 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.deck.DeckAuthorization
+import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -72,6 +73,7 @@ class RoomDeckWatch(
                     }
 
             roomIds.mapNotNull { roomId ->
+                val room = store.lockedRoom(connection, roomId)
                 connection
                     .prepareStatement(
                         "UPDATE room_member SET ready = FALSE, selected_deck_id = NULL " +
@@ -81,10 +83,29 @@ class RoomDeckWatch(
                         it.setObject(2, deckId)
                         it.executeUpdate()
                     }
-                store.touch(connection, roomId)
-                store.load(connection, roomId)
+                changed(connection, roomId, room?.status)
             }
         }
+
+    /**
+     * A selection went, so a game prepared with it can't start: the room is
+     * OPEN again, as when a player leaves one. Spec 0241 -- it stayed
+     * READY_FOR_MATCH with a setup holding the deck: Start match was offered
+     * and refused, and the prepared seat's hold on the deck (ON DELETE
+     * RESTRICT) made deleting it fail.
+     */
+    private fun changed(
+        connection: Connection,
+        roomId: UUID,
+        status: RoomStatus?,
+    ): Room? {
+        if (status == RoomStatus.READY_FOR_MATCH) {
+            reopenAfterLeaving(connection, roomId)
+        } else {
+            store.touch(connection, roomId)
+        }
+        return store.load(connection, roomId)
+    }
 
     /** PHASE_07 §7.65 — the active rooms where somebody has this deck selected, unchanged. */
     fun roomsHolding(deckId: UUID): List<Room> =
@@ -140,11 +161,6 @@ class RoomDeckWatch(
                 changed = true
             }
 
-            if (!changed) {
-                null
-            } else {
-                store.touch(connection, roomId)
-                store.load(connection, roomId)
-            }
+            if (changed) changed(connection, roomId, room.status) else null
         }
 }

@@ -3,7 +3,11 @@ package net.barnflix.proxic.deck
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
@@ -70,5 +74,38 @@ class ArtStoreTest {
         val result = store.store(card, "Card.webp")
         assertIs<ArtResult.Ok>(result)
         assertEquals(745 to 1040, result.art.width to result.art.height)
+    }
+
+    /**
+     * F-0241-G (C33) -- one picture sent many times at once: every send
+     * stores it. They shared the name of the half-written file, so one could
+     * move another's into place, or find its own gone.
+     */
+    @Test
+    fun `the same picture sent many times at once is stored by all of them`() {
+        val senders = 8
+        val pool = Executors.newFixedThreadPool(senders)
+        try {
+            repeat(12) { round ->
+                val card = TestWebp.write(file("at-once-$round.webp"), 300 + round, 420)
+                val together = CyclicBarrier(senders)
+                val results =
+                    (1..senders)
+                        .map {
+                            pool.submit<ArtResult> {
+                                together.await(20, TimeUnit.SECONDS)
+                                store.store(card, "Card.webp")
+                            }
+                        }.map { it.get(60, TimeUnit.SECONDS) }
+                results.forEach { assertIs<ArtResult.Ok>(it) }
+                val sha = (results.first() as ArtResult.Ok).art.sha256
+                val kept = store.originalPath(sha)
+                assertContentEquals(card.readBytes(), kept.readBytes())
+                assertEquals(emptyList(), kept.parentFile.listFiles()!!.filter { it.name.endsWith(".part") })
+                kept.delete()
+            }
+        } finally {
+            pool.shutdownNow()
+        }
     }
 }

@@ -421,4 +421,33 @@ class RoomMaintenanceTest {
                 }
         }
     }
+
+    /** F-0241-D (C29) -- one room that can't be looked at keeps nobody else's open, and the hourly work still runs. */
+    @Test
+    fun `a room whose look fails does not stop the rooms after it`() {
+        val rooms = rooms()
+        for (name in listOf("RudeLeft", "Pat")) check(rooms.create(userId(name)) is RoomResult.Ok)
+        val recorder = Recorder()
+        var looked = 0
+        var hourly = 0
+        val now = Instant.now()
+        val maintenance =
+            RoomMaintenance(
+                database!!.dataSource(),
+                recorder,
+                log,
+                timeouts = { noTime },
+                clock = { now },
+                alsoSweep = { hourly++ },
+                updateCloses = { _, _ ->
+                    if (looked++ == 0) error("this room cannot be looked at")
+                    null
+                },
+            )
+
+        assertEquals(1, maintenance.sweep(), "the other room closed")
+        assertEquals(1, recorder.closed.size)
+        assertEquals(1, hourly, "and the hourly work ran")
+        assertEquals(1, maintenance.sweep(), "the one that failed is tried again")
+    }
 }

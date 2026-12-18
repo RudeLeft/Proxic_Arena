@@ -1,7 +1,9 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.warnCoded
+import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
@@ -84,7 +86,8 @@ class PasswordResets(
         val token = SessionTokens.generate()
         val now = clock()
         val expiresAt = now.plus(LIFETIME)
-        dataSource.connection.use { connection ->
+        // Spec 0241: the old link dies and the new one lives together, or neither.
+        dataSource.inTransaction { connection ->
             connection
                 .prepareStatement(
                     "UPDATE password_reset SET cancelled_at = ? " +
@@ -138,6 +141,9 @@ class PasswordResets(
      * Sets the password and spends the link. The link is claimed in one
      * statement, so two tabs racing for it cannot both win. A weak password
      * is refused before the claim, so the player can try again.
+     *
+     * Spec 0241: the claim, the password and the new session are one job, so
+     * a failure part way leaves the link good and the old password working.
      */
     fun redeem(
         token: String,
@@ -145,14 +151,25 @@ class PasswordResets(
     ): ResetResult {
         if (token.isBlank()) return ResetResult.Invalid
         PasswordHasher.rejectionReason(password)?.let { return ResetResult.Refused("WEAK_PASSWORD", it) }
-        val userId = claim(token) ?: return ResetResult.Invalid
+        // A dead link is turned away before the slow part: the password is
+        // worked out with no connection held, so ahead of the claim.
         val user =
-            addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }
+            live(token)?.let { addresses.user(it) }
                 ?: return ResetResult.Invalid
-        // Ends every session (§3.36) and any other reset link.
-        accounts.changePassword(userId, password, user.email)
-        val (sessionId, sessionToken) = sessions.open(userId)
-        return ResetResult.Done(user, sessionId, sessionToken)
+        val hash = PasswordHasher.hash(password)
+        var revoked = 0
+        val done =
+            dataSource.inTransaction { connection ->
+                val userId = claim(connection, token) ?: return@inTransaction ResetResult.Invalid
+                // Spent either way; a disabled account gets nothing for it.
+                if (user.status != AccountStatus.ACTIVE) return@inTransaction ResetResult.Invalid
+                // Ends every session (§3.36) and any other reset link.
+                revoked = savePassword(connection, userId, hash)
+                val (sessionId, sessionToken) = sessions.open(connection, userId)
+                ResetResult.Done(user, sessionId, sessionToken)
+            }
+        if (done is ResetResult.Done) accounts.passwordChanged(user.userId, user.email, revoked)
+        return done
     }
 
     private fun live(token: String): UUID? =
@@ -168,20 +185,21 @@ class PasswordResets(
                 }
         }
 
-    private fun claim(token: String): UUID? =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE password_reset SET used_at = ? " +
-                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
-                        "RETURNING user_id",
-                ).use {
-                    it.setTimestamp(1, Timestamp.from(clock()))
-                    it.setString(2, SessionTokens.hash(token))
-                    it.setTimestamp(3, Timestamp.from(clock()))
-                    it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-                }
-        }
+    private fun claim(
+        connection: Connection,
+        token: String,
+    ): UUID? =
+        connection
+            .prepareStatement(
+                "UPDATE password_reset SET used_at = ? " +
+                    "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                    "RETURNING user_id",
+            ).use {
+                it.setTimestamp(1, Timestamp.from(clock()))
+                it.setString(2, SessionTokens.hash(token))
+                it.setTimestamp(3, Timestamp.from(clock()))
+                it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+            }
 
     companion object {
         /** How long a link works. */

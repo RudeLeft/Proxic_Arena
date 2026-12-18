@@ -2,6 +2,7 @@ package net.barnflix.proxic.match
 
 import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.inTransaction
 import net.barnflix.proxic.room.RoomStatus
 import java.sql.Connection
 import java.time.Instant
@@ -61,7 +62,7 @@ class MatchLauncher(
         setupId: UUID,
         requesterId: UUID,
     ): LaunchResult =
-        inTransaction { connection ->
+        dataSource.inTransaction { connection ->
             val setup =
                 lockedSetup(connection, setupId)
                     ?: return@inTransaction refuse(LaunchError.SetupNotFound)
@@ -411,19 +412,4 @@ class MatchLauncher(
             }
 
     private fun refuse(error: LaunchError): LaunchResult = LaunchResult.Refused(error)
-
-    private fun <T> inTransaction(body: (Connection) -> T): T =
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val result = body(connection)
-                connection.commit()
-                result
-            } catch (e: Exception) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
-            }
-        }
 }

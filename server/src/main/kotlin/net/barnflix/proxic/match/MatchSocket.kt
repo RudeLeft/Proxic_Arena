@@ -16,6 +16,7 @@ import kotlinx.serialization.json.long
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.socketPrincipal
+import net.barnflix.proxic.slowWork
 import net.barnflix.proxic.warnCoded
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
@@ -61,7 +62,7 @@ fun Route.matchSocket(
 
         val matchId =
             call.parameters[MATCH_ID]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-        val match = matchId?.let { matches.find(it) }
+        val match = matchId?.let { id -> slowWork { matches.find(id) } }
         val userId = principal.user.userId
         val seat = match?.participants?.firstOrNull { it.userId == userId }?.seatNumber
 

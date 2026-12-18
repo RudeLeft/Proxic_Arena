@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.inTransaction
 import java.security.SecureRandom
 import java.sql.Timestamp
 import java.time.Duration
@@ -70,32 +71,23 @@ class DeviceLinks(
                 }
             }
         val expiresAt = clock().plus(DevicePolicy.CODE_LIFETIME)
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                connection
-                    .prepareStatement(
-                        "DELETE FROM device_code WHERE user_id = ? AND used_at IS NULL",
-                    ).use {
-                        it.setObject(1, userId)
-                        it.executeUpdate()
-                    }
-                connection
-                    .prepareStatement(
-                        "INSERT INTO device_code (code_hash, user_id, expires_at) VALUES (?, ?, ?)",
-                    ).use {
-                        it.setString(1, SessionTokens.hash(code))
-                        it.setObject(2, userId)
-                        it.setTimestamp(3, Timestamp.from(expiresAt))
-                        it.executeUpdate()
-                    }
-                connection.commit()
-            } catch (e: java.sql.SQLException) {
-                connection.rollback()
-                throw e
-            } finally {
-                connection.autoCommit = true
-            }
+        dataSource.inTransaction { connection ->
+            connection
+                .prepareStatement(
+                    "DELETE FROM device_code WHERE user_id = ? AND used_at IS NULL",
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    "INSERT INTO device_code (code_hash, user_id, expires_at) VALUES (?, ?, ?)",
+                ).use {
+                    it.setString(1, SessionTokens.hash(code))
+                    it.setObject(2, userId)
+                    it.setTimestamp(3, Timestamp.from(expiresAt))
+                    it.executeUpdate()
+                }
         }
         return DeviceCode("${code.take(4)}-${code.drop(4)}", expiresAt)
     }
@@ -113,7 +105,8 @@ class DeviceLinks(
     ): NewDeviceLink? {
         val code = normalize(typed) ?: return null
         val name = deviceName.trim().take(DevicePolicy.MAX_NAME).ifBlank { "Deck Builder" }
-        dataSource.connection.use { connection ->
+        // Spec 0241: the code is spent and the computer linked together, or neither.
+        return dataSource.inTransaction { connection ->
             val userId =
                 connection
                     .prepareStatement(
@@ -123,8 +116,8 @@ class DeviceLinks(
                         it.setString(1, SessionTokens.hash(code))
                         it.setTimestamp(2, Timestamp.from(clock()))
                         it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-                    } ?: return null
-            val user = activeUser(connection, userId) ?: return null
+                    } ?: return@inTransaction null
+            val user = activeUser(connection, userId) ?: return@inTransaction null
             val token = SessionTokens.generate()
             connection
                 .prepareStatement(
@@ -136,7 +129,7 @@ class DeviceLinks(
                     it.setString(4, SessionTokens.hash(token))
                     it.executeUpdate()
                 }
-            return NewDeviceLink(user, token)
+            NewDeviceLink(user, token)
         }
     }
 

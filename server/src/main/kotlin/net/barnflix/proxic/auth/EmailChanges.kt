@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Duration
@@ -75,7 +76,8 @@ class EmailChanges(
     ): String {
         val token = SessionTokens.generate()
         val now = clock()
-        dataSource.connection.use { connection ->
+        // Spec 0241: the old link dies and the new one lives together, or neither.
+        dataSource.inTransaction { connection ->
             cancelWaiting(connection, userId, now)
             connection
                 .prepareStatement(

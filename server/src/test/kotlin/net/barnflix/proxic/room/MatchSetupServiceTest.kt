@@ -1,10 +1,21 @@
 package net.barnflix.proxic.room
 
+import io.ktor.client.request.post
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
+import io.ktor.server.application.install
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.respond
+import io.ktor.server.routing.routing
+import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -467,4 +478,86 @@ class MatchSetupServiceTest {
             "a closed room must not leave a setup Phase 6 could launch",
         )
     }
+
+    private fun delete(deckId: UUID) =
+        database!!.dataSource().connection.use { connection ->
+            connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?").use {
+                it.setObject(1, deckId)
+                it.executeUpdate()
+            }
+        }
+
+    /** F-0241-G (C33) -- the deck of a prepared game goes: the game can't start, so the room is open again. */
+    @Test
+    fun `deleting a deck in a prepared room opens the room again and the delete works`() {
+        val room = readyRoom()
+        assertIs<PrepareResult.Prepared>(setups().prepare(room.roomId, room.hostUserId))
+        val deckId = rooms().find(room.roomId)!!.members.first { it.isHost }.selectedDeckId!!
+        val before = rooms().find(room.roomId)!!.revision
+
+        val watch = RoomDeckWatch(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
+        val after = watch.releaseDeck(deckId).single()
+
+        assertEquals(RoomStatus.OPEN, after.status)
+        assertTrue(after.revision > before, "the pages refresh")
+        assertTrue(after.members.none { it.ready }, "nobody stays ready")
+        assertNull(setups().readySetup(room.roomId), "the prepared game is gone")
+        assertEquals(1, delete(deckId), "and its hold on the deck with it")
+    }
+
+    /** F-0241-G -- the same when the deck is no longer shared with the player who chose it. */
+    @Test
+    fun `a deck no longer shared opens a prepared room again`() {
+        val room = readyRoom()
+        val host = room.hostUserId
+        val guest = room.members.first { !it.isHost }.userId
+        val lent = insertDeck(host, "lent")
+        val sharing =
+            net.barnflix.proxic.deck
+                .DeckSharing(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
+        sharing.share(lent, host, guest)
+        check(rooms().selectDeck(room.roomId, guest, lent) is RoomResult.Ok)
+        check(rooms().setReady(room.roomId, guest, true) is RoomResult.Ok)
+        assertIs<PrepareResult.Prepared>(setups().prepare(room.roomId, host))
+
+        database!!.dataSource().connection.use { connection ->
+            connection.createStatement().use { it.executeUpdate("DELETE FROM deck_share WHERE deck_id = '$lent'") }
+        }
+        val watch = RoomDeckWatch(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
+        val after = assertNotNull(watch.revalidateUser(guest))
+
+        assertEquals(RoomStatus.OPEN, after.status)
+        assertNull(setups().readySetup(room.roomId))
+        assertNull(after.members.first { it.userId == guest }.selectedDeckId)
+    }
+
+    /** F-0241-G -- a check that breaks tells the room it is over, as one that finds a problem does. */
+    @Test
+    fun `a deck check that breaks still ends the checking note on both pages`() =
+        testApplication {
+            val room = readyRoom()
+            val told = mutableListOf<Boolean>()
+            val announcer =
+                object : RoomAnnouncer by SilentAnnouncer {
+                    override suspend fun roomChecking(
+                        room: Room,
+                        checking: Boolean,
+                    ) {
+                        told += checking
+                    }
+                }
+            val host = Accounts(database!!.dataSource()).findByName("RudeLeft")!!
+            application {
+                install(StatusPages) {
+                    exception<Throwable> { call, _ -> call.respond(HttpStatusCode.InternalServerError) }
+                }
+                intercept(ApplicationCallPipeline.Plugins) {
+                    call.attributes.put(PRINCIPAL_KEY, Principal(host, UUID.randomUUID()))
+                }
+                routing { matchSetupRoutes(setups({ error("the check broke") }), rooms(), announcer) }
+            }
+            val answer = client.post("/rooms/${room.roomId}/prepare-match")
+            assertEquals(HttpStatusCode.InternalServerError, answer.status)
+            assertEquals(listOf(true, false), told)
+        }
 }

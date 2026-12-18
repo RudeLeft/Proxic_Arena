@@ -203,7 +203,7 @@ class CardResolver(
 
         return runCatching { ask(distinct, File(jar), timeoutSeconds) }
             .getOrElse { failure ->
-                log.warnCoded("CARD_CHECK_FAILED", "card resolution failed: {}", failure.javaClass.simpleName)
+                log.warnCoded("CARD_CHECK_FAILED", "card resolution failed: {}", failure.toString())
                 unavailable(distinct, "the card checker could not be reached")
             }.asked(distinct)
     }
@@ -318,9 +318,11 @@ class CardResolver(
             }
         val reply =
             runCatching { exchange(request, File(jar), timeoutSeconds) }
-                .onFailure { log.warnCoded("CARD_POOL_FAILED", "card pool failed: {}", it.javaClass.simpleName) }
+                .onFailure { log.warnCoded("CARD_POOL_FAILED", "card pool failed: {}", it.toString()) }
                 .getOrNull() ?: return null
-        return reply.takeIf { it["type"]?.jsonPrimitive?.content == "CARD_POOL" }
+        val type = reply["type"]?.jsonPrimitive?.content
+        if (type != "CARD_POOL") log.warnCoded("CARD_POOL_FAILED", "card pool failed: reply type {}", type)
+        return reply.takeIf { type == "CARD_POOL" }
     }
 
     /**
@@ -372,33 +374,41 @@ class CardResolver(
         jar: File,
         timeoutSeconds: Long,
     ): List<CardResolution> {
-        val process =
-            ProcessBuilder(command(jar))
-                // Forge logs its 33,980-script load to stderr. Discarded
-                // here; a match's worker keeps its own, in match-logs/
-                // (MatchWorker.kt's stderrTarget).
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start()
+        // Spec 0241: watched as [exchange] watches its checker (spec 0126);
+        // this one's stderr was still thrown away, so a deck import that got
+        // no answer never said why.
+        val request = resolveCardsRequest(entries, UUID.randomUUID().toString())
+        val run =
+            CheckerRun(
+                request = request["type"]?.jsonPrimitive?.content ?: "?",
+                process = ProcessBuilder(command(jar)).start(),
+                timeoutSeconds = timeoutSeconds,
+            )
+        val process = run.process
+        val silent = { step: String -> log.warnCoded("CARD_CHECKER_SILENT", run.silence(step)) }
 
         try {
             val reader = process.inputStream.bufferedReader()
             val writer = process.outputStream.bufferedWriter()
 
             // The worker announces WORKER_READY unprompted.
-            readLine(reader, process, timeoutSeconds)
-                ?: return unavailable(entries, "the card checker did not start")
+            if (readLine(reader, process, timeoutSeconds) == null) {
+                silent("WORKER_READY")
+                return unavailable(entries, "the card checker did not start")
+            }
 
-            val messageId = UUID.randomUUID().toString()
-            writer.write(json.encodeToString(JsonObject.serializer(), resolveCardsRequest(entries, messageId)))
+            writer.write(json.encodeToString(JsonObject.serializer(), request))
             writer.write("\n")
             writer.flush()
 
             // The first load of the card database is ~2.8 s, and a
             // cold filesystem on the Unraid array is slower, so the
             // timeout is generous rather than tight.
-            val reply =
-                readLine(reader, process, timeoutSeconds)
-                    ?: return unavailable(entries, "the card checker did not answer in time")
+            val reply = readLine(reader, process, timeoutSeconds)
+            if (reply == null) {
+                silent("reply")
+                return unavailable(entries, "the card checker did not answer in time")
+            }
 
             return parse(reply, entries)
         } finally {
@@ -414,8 +424,9 @@ class CardResolver(
             runCatching { json.parseToJsonElement(reply).jsonObject }.getOrNull()
                 ?: return unavailable(entries, "the card checker sent an unreadable reply")
 
-        if (frame["type"]?.jsonPrimitive?.content != "CARDS_RESOLVED") {
-            return unavailable(entries, "the card checker could not resolve the deck")
+        val type = frame["type"]?.jsonPrimitive?.content
+        if (type != "CARDS_RESOLVED") {
+            return unavailable(entries, "the card checker could not resolve the deck: reply type $type")
         }
 
         val cards: JsonArray =
