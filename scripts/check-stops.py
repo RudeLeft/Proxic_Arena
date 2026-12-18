@@ -44,12 +44,11 @@ Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
 import collections
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -223,6 +222,7 @@ def bolt_game(name, seat2, wait_for_answer=False):
                 bolt = g.option(f, name="Lightning Bolt", zone="hand", land=False)
                 if bolt:
                     st["cast"] = True
+                    st["life"] = (g.player(1, 2) or {}).get("life")
                     st["cast_turn"] = turn
                     return bolt
             return None
@@ -235,6 +235,7 @@ def bolt_game(name, seat2, wait_for_answer=False):
         return st["cast"] and g.turn >= max(5, st.get("cast_turn", 0) + 2)
 
     g.run(policy, until=until, max_turn=14)
+    st["life_after"] = (g.player(1, 2) or {}).get("life")
     return g, st
 
 
@@ -259,6 +260,10 @@ def nothing():
     problems = [found["stopped"]] if found["stopped"] else []
     if st["seat2_on_stack"]:
         problems.append(f"seat 2 had nothing to respond with and was asked {st['seat2_on_stack']} time(s)")
+    # Not asked means nothing unless the Bolt did resolve: nobody attacks, so
+    # Bob's life says so.
+    if None in (st.get("life"), st["life_after"]) or st["life"] - st["life_after"] != 3:
+        problems.append(f"the Bolt should have resolved, 3 damage to Bob: {st.get('life')} -> {st['life_after']}")
     return result(problems, "seat 2, holding only creatures and lands, was passed for while the Bolt resolved", found)
 
 
@@ -571,14 +576,4 @@ SCENARIOS = {"quiet": quiet, "respond": respond, "nothing": nothing,
              "ninjutsu": ninjutsu}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        status, text, found = run()
-        print(f"--- {name}")
-        print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
-        print(f"{status.upper()}: {text}")
-        code = {"ok": 0, "wrong": 1, "inconclusive": 2}[status]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

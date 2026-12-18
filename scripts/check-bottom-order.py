@@ -105,8 +105,6 @@ g = Game(ALICE, BOB, jar=JAR, res=RES, trace=TRACE, deal=DEAL)
 g.run(policy, until=watch, max_turn=16)
 found = {"castOnTurn": st["turn"], "asked": st["asked"], "picked": st["picked"], "drawnNext": st["drawn"],
          "stopped": g.stopped_badly()}
-if g.stopped_badly():
-    verdict(found, [g.stopped_badly()], "")
 if not st["asked"] or not st["drawn"] or "many" in st["drawn"]:
     verdict(found, [], "", inconclusive="Alice never put cards on the bottom and then drew one card")
 

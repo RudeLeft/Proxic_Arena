@@ -28,12 +28,11 @@ with menace.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -147,8 +146,7 @@ def menace():
     # The lone block IS shown while it is being declared (the defender
     # sees their own draft); what must not happen is that it stands --
     # which the damage below decides.
-    if st["life_before"] is not None and st["life_after"] is not None \
-            and st["life_before"] - st["life_after"] != 3:
+    if None not in (st["life_before"], st["life_after"]) and st["life_before"] - st["life_after"] != 3:
         problems.append(f"the Brute's 3 damage should reach the player: life {st['life_before']} -> "
                         f"{st['life_after']}")
     # Spec 0125, item 1 -- the refusal on both seats' next board, once, with
@@ -167,10 +165,10 @@ def menace():
     if all(len(st["refusals"][s]) == 1 for s in (1, 2)) and \
             st["refusals"][1][0]["rev"] != st["refusals"][2][0]["rev"]:
         problems.append("both seats are told on the same round's board")
-    if problems:
-        return "wrong", "; ".join(problems), found
-    return "ok", "a lone block of a menace creature is refused with Forge's reason, told once to both boards " \
-                 "(blockRefused, the block still standing); 3 damage to the player", found
+    return settle(problems, "a lone block of a menace creature is refused with Forge's reason, told once to both "
+                            "boards (blockRefused, the block still standing); 3 damage to the player", found,
+                  None if None not in (st["life_before"], st["life_after"])
+                  else "the life total after the damage was never seen, so whether the lone block stood is not known")
 
 
 def reasons():
@@ -231,14 +229,4 @@ def reasons():
 SCENARIOS = {"menace": menace, "reasons": reasons}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        status, text, found = scenario()
-        print(f"--- {name}")
-        print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
-        print(f"{status.upper()}: {text}")
-        code = {"ok": 0, "wrong": 1, "inconclusive": 2}[status]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

@@ -98,13 +98,29 @@ function importIndex() {
   return users;
 }
 
+let specTexts = null; // every browser spec's text, read once
+let folders = null;
+
+/** Every fixture folder ci/decks.json builds a deck from: folder -> its zips. */
+export function deckFolders() {
+  if (folders) return folders;
+  folders = new Map();
+  for (const d of ciDecks()) {
+    const folder = d.args.find((a) => a.startsWith("protocol/fixtures/"));
+    if (folder) folders.set(folder, [...(folders.get(folder) ?? []), d.zip]);
+  }
+  return folders;
+}
+
 /** The specs that read a deck CI builds (ci/decks.json) from this fixture folder (by the deck's file name). */
 function deckUsers(fixtureDir, all) {
-  const zips = ciDecks()
-    .filter((d) => d.args[1] === fixtureDir)
-    .map((d) => d.zip);
-  const texts = all.map((f) => [f, readFileSync(join(e2e, f), "utf8")]);
-  return { zips, specs: texts.filter(([, t]) => zips.some((z) => t.includes(z))).map(([f]) => f) };
+  const zips = deckFolders().get(fixtureDir) ?? [];
+  specTexts ??= all.map((f) => [f, readFileSync(join(e2e, f), "utf8")]);
+  // A group deck is named by its batch, not by its zip: the specs that drive a group's
+  // recipe (groups-driver.ts) or build the zip's name from the recipe's fixture.
+  const byBatch = zips.some((z) => /^groups-/.test(z));
+  const plays = (t) => zips.some((z) => t.includes(z)) || (byBatch && /groups-driver|\}-deck\.zip/.test(t));
+  return { zips, specs: specTexts.filter(([, t]) => plays(t)).map(([f]) => f) };
 }
 
 /**
@@ -115,7 +131,14 @@ function deckUsers(fixtureDir, all) {
 export function select(changed, map = loadMap()) {
   const { all, game } = specFiles();
   const board = Object.keys(map.measures).filter((m) => map.measures[m].board);
-  const rules = map.rules.map((r) => ({ ...r, res: r.paths.map(globToRegExp) }));
+  // "@deck-folders" (spec 0237): the folders ci/decks.json names, whatever they are called.
+  const paths = (r) =>
+    r.paths.flatMap((p) => (p === "@deck-folders" ? [...deckFolders().keys()].map((f) => `${f}/**`) : [p]));
+  const rules = map.rules.map((r) => ({ ...r, res: paths(r).map(globToRegExp) }));
+  for (const r of map.rules)
+    for (const s of r.specs)
+      if (!s.startsWith("@") && !all.includes(s))
+        throw new Error(`touch-map.json names a spec that does not exist: ${s} (${r.why})`);
   let importers = null;
   const out = { files: [], specs: {}, measures: {}, unmapped: [], docsOnly: false, browser: true };
   const add = (bag, names, why) => {
@@ -153,7 +176,7 @@ export function select(changed, map = loadMap()) {
       }
       measures = rule.measures.flatMap((m) => (m === "@board" ? board : [m]));
     }
-    // A spec that was deleted, or a rule naming one that does not exist, selects nothing.
+    // A spec file this change deleted selects nothing (a rule naming a missing one is refused above).
     specs = [...new Set(specs)].filter((s) => all.includes(s));
     const known = measures.filter((m) => m in map.measures);
     if (known.length !== measures.length)
@@ -258,6 +281,20 @@ function selfTest() {
 
   // 6. A deck fixture: the specs that play its deck.
   expect("green-deck fixture: match-speed", has(select(["protocol/fixtures/green-deck/decklist.txt"]), ["match-speed.spec.ts"]));
+  // Spec 0237: every deck folder ci/decks.json builds from, the group decks too, selects its players.
+  const groupDecks = readFileSync(join(root, "ci", "decks.json"), "utf8").match(/"groups-[^"]+-deck\.zip"/g) ?? [];
+  expect("deck folders: every group deck", groupDecks.length >= 9 && [...deckFolders().keys()].filter((f) => /\/groups-/.test(f)).length === groupDecks.length);
+  for (const [folder, zips] of deckFolders())
+    expect(`${folder}: the specs that play ${zips.join(", ")}`, Object.keys(select([`${folder}/decklist.txt`]).specs).length > 0);
+  expect("groups-3: match-groups", has(select(["protocol/fixtures/groups-3/decklist.txt"]), ["match-groups.spec.ts"]));
+  expect("groups-3: its players, not every game spec", Object.keys(select(["protocol/fixtures/groups-3/decklist.txt"]).specs).length < 10);
+  let refused = false;
+  try {
+    select(["x"], { ...map, rules: [{ why: "planted", paths: ["y"], specs: ["no-such.spec.ts"], measures: [] }] });
+  } catch {
+    refused = true;
+  }
+  expect("a rule naming a missing spec is refused", refused);
   // Spec 0228: the deck list itself is how every deck is built: every game spec.
   expect("ci/decks.json: every game spec", Object.keys(select(["ci/decks.json"]).specs).length === specFiles().game.length);
 

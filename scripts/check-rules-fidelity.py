@@ -288,6 +288,12 @@ def rd_entries(text):
 def check_discrepancies(text):
     faults = []
     entries = rd_entries(text)
+    if not entries:
+        return ["RULES_DISCREPANCIES.md: no '## RD-NNN' entry found: nothing was checked"]
+    # A heading this check can't read would leave its entry unchecked (spec 0237).
+    for line in text.splitlines():
+        if re.match(r"#+\s*\W*RD\b", line, re.I) and not RD_HEAD.match(line):
+            faults.append(f"RULES_DISCREPANCIES.md: a heading not written '## RD-NNN', so its entry is not checked: {line!r}")
     numbers = [n for _, n, _ in entries]
     if len(set(numbers)) != len(numbers):
         faults.append("RULES_DISCREPANCIES.md: an RD number is used twice (RD numbers are never reused)")
@@ -329,6 +335,8 @@ def check(fidelity, discrepancies, specs, index_text):
     faults = []
     if not known:
         return [f"{INDEX}: empty"]
+    if not specs:
+        return [f"{FEATURES}: no spec found: nothing was checked"]
     if version and version not in fidelity:
         faults.append(f"RULES_FIDELITY.md: its rules version is not the index's ({version}); regenerate one or the other")
     if version and version not in discrepancies:

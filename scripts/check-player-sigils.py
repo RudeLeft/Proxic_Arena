@@ -27,7 +27,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -201,13 +201,4 @@ def teferi():
 SCENARIOS = {"leyline": leyline, "grace": grace, "teferi": teferi}
 
 if __name__ == "__main__":
-    report = {}
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict, words, found = run()
-        report[name] = {"verdict": verdict, "words": words, "found": found}
-        print(f"== {name}: {verdict.upper()}: {words}")
-    print(json.dumps(report, indent=2, ensure_ascii=False, default=str))
-    sys.exit(1 if any(r["verdict"] == "wrong" for r in report.values())
-             else 2 if any(r["verdict"] == "inconclusive" for r in report.values()) else 0)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

@@ -130,7 +130,10 @@ def main():
     found = {k: (sorted(v) if isinstance(v, set) else v) for k, v in st.items()}
     found["stopped"] = g.stopped_badly()
     if st["known"] is None or st["afterDraw"] is None or st["shuffled"] is None or st["afterOpt"] is None:
-        verdict(found, [found["stopped"]] if found["stopped"] else [], "",
+        # What Bob may never be sent is wrong however far the game got.
+        leaked = [f"Bob was sent a knownTop in {st['bobKnown']} boards"] if st["bobKnown"] else []
+        leaked += [f"Bob's boards name {sorted(st['bobLeaks'])}"] if st["bobLeaks"] else []
+        verdict(found, leaked, "",
                 inconclusive="the game never reached Brainstorm, the draw, the shuffle and Opt")
     problems = [found["stopped"]] if found["stopped"] else []
     if st["known"]["names"] != [BOLT, FOREST]:

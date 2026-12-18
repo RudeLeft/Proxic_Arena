@@ -166,14 +166,12 @@ class SessionMaintenanceTest {
         val maintenance = SessionMaintenance(sessions, LoginThrottle(), log)
         database.close()
 
-        // start() wraps every sweep; the wrapper must swallow this.
-        maintenance.start()
-        Thread.sleep(200)
-        maintenance.stop()
-
-        // The real assertion is that nothing above threw out of the
-        // scheduler, which would have failed this test.
-        assertTrue(true)
+        // The sweep itself does fail here, so there is something to swallow...
+        assertTrue(runCatching { maintenance.sweep() }.isFailure, "a sweep of a closed database should fail")
+        // ...and what the scheduler runs lets none of it out. (It used to
+        // start the scheduler and wait 200 ms for a first run that is five
+        // minutes away: nothing ran, and it could not fail. Spec 0237.)
+        maintenance.sweepQuietly()
     }
 
     @Test

@@ -41,9 +41,13 @@ Exit 0 when every property held, 1 when one did not, 2 when no
 Delver transformed in time.
 """
 import json
+import os
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -82,7 +86,7 @@ seen_2 = set()
 stop_at = None                    # the revision at which seat 1 saw the back
 delver_id = None
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -186,26 +190,15 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 front, back = found["front"], found["back"]
 if front is None:
-    print("INCONCLUSIVE: Delver never reached the battlefield")
-    sys.exit(2)
-if back is None:
-    print(f"INCONCLUSIVE: Delver never transformed ({found['reveal_questions']} reveal questions)")
-    sys.exit(2)
+    verdict(found, [], "", "Delver never reached the battlefield")
 problems = []
 if front.get("face") != "Original" or front.get("faces") != [FRONT, BACK]:
     problems.append(f"the front does not say which face it is: {front}")
 if (front.get("power"), front.get("toughness")) != (1, 1):
     problems.append(f"the front is not a 1/1: {front}")
-if back.get("id") != front.get("id"):
-    problems.append(f"transforming made a different object: {front['id']} -> {back['id']}")
-if back.get("face") != "Backside" or back.get("faces") != [FRONT, BACK]:
-    problems.append(f"the back does not say which face it is: {back}")
-if (back.get("power"), back.get("toughness")) != (3, 2) or "Insect" not in str(back.get("types")):
-    problems.append(f"the back's characteristics are not Insectile Aberration's: {back}")
 looked = [n for n in found["seen_when_asked"] if n]
 if len(looked) != found["reveal_questions"]:
     problems.append(f"asked to reveal a card it was not shown: {found['seen_when_asked']}")
@@ -213,9 +206,17 @@ if found["looking_lines"]:
     problems.append(f"no 'Looking at ...' line repeats a reveal window (spec 0075): {found['looking_lines']}")
 revealed = [looked for looked, yes in found["answered"] if yes]
 told = found["opponent_told"]
+if back is None:
+    # The game stopped at its turn limit: the last reveal may not be told yet.
+    if told not in (revealed, revealed[:-1]):
+        problems.append(f"seat 2 was told {told}, and seat 1 revealed exactly {revealed}")
+    verdict(found, problems, "", f"Delver never transformed ({found['reveal_questions']} reveal questions)")
+if back.get("id") != front.get("id"):
+    problems.append(f"transforming made a different object: {front['id']} -> {back['id']}")
+if back.get("face") != "Backside" or back.get("faces") != [FRONT, BACK]:
+    problems.append(f"the back does not say which face it is: {back}")
+if (back.get("power"), back.get("toughness")) != (3, 2) or "Insect" not in str(back.get("types")):
+    problems.append(f"the back's characteristics are not Insectile Aberration's: {back}")
 if told != revealed:
     problems.append(f"seat 2 was told {told}, and seat 1 revealed exactly {revealed}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: one object, Forge's other face, with the back face's characteristics")
+verdict(found, problems, "one object, Forge's other face, with the back face's characteristics")

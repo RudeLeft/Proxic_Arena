@@ -39,7 +39,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -179,16 +179,15 @@ def run(name, seat1, answer, done, seat2=BEARS, max_turn=24):
     return g, watch, trace
 
 
-def verdict_of(g, watch, trace, problems, ok):
+def verdict_of(g, watch, trace, problems, ok, missing=None):
+    """`missing`: what the scenario compares and never saw (the draw)."""
     found = {"questions": [(p, o, [(c.get("id"), c.get("name")) for c in lk]) for p, o, lk in watch.questions],
              "drawn": watch.drawn, "graveyard": [(c["id"], c.get("name")) for c in g.zone(1, "graveyard", owner=1)],
              "stopped": g.stopped_badly()}
     if not watch.questions:
         return "inconclusive", "the surveil was never asked", found
     problems = watch.shown_problems() + leaks(trace, watch.looked) + problems
-    if found["stopped"]:
-        problems.append(found["stopped"])
-    return ("wrong", "; ".join(problems), found) if problems else ("ok", ok, found)
+    return settle(problems, ok, found, missing, [g])
 
 
 CONSIDER = [("Island", 40), ("Consider", 20)]
@@ -203,7 +202,8 @@ def consider(keep):
     g, watch, trace = run(f"consider-{'top' if keep else 'graveyard'}", CONSIDER, answer,
                           lambda g, w: w.answered and len(w.drawn) >= 1)
     if not watch.questions or len(watch.drawn) < 1:
-        return verdict_of(g, watch, trace, [], "")
+        return verdict_of(g, watch, trace, [], "",
+                          "the draw after it never came, so nothing was compared")
     looked = watch.questions[0][2][0]["id"]
     grave = {c["id"] for c in g.zone(1, "graveyard", owner=1)}
     problems = []
@@ -241,7 +241,8 @@ def fame(order):
     g, watch, trace = run(f"fame-{'order' if order else 'away'}", FAME, answer,
                           lambda g, w: w.answered and len(w.drawn) >= need)
     if not watch.questions or len(watch.drawn) < need:
-        return verdict_of(g, watch, trace, [], "")
+        return verdict_of(g, watch, trace, [], "",
+                          "the draw after it never came, so nothing was compared")
     shown = [c["id"] for c in watch.questions[0][2]]
     grave = {c["id"] for c in g.zone(1, "graveyard", owner=1)}
     problems = []
@@ -278,7 +279,8 @@ def preordain():
     g, watch, trace = run("preordain-order", [("Island", 40), ("Preordain", 20)], answer,
                           lambda g, w: w.answered and len(w.drawn) >= 1)
     if not watch.questions or not watch.drawn:
-        return verdict_of(g, watch, trace, [], "")
+        return verdict_of(g, watch, trace, [], "",
+                          "the draw after it never came, so nothing was compared")
     problems = []
     if picks["top"] is None:
         problems.append("the order was never asked")
@@ -296,7 +298,8 @@ def opt(top):
     g, watch, trace = run(f"opt-{'top' if top else 'bottom'}", [("Island", 40), ("Opt", 20)], answer,
                           lambda g, w: w.answered and len(w.drawn) >= 1)
     if not watch.questions or not watch.drawn:
-        return verdict_of(g, watch, trace, [], "")
+        return verdict_of(g, watch, trace, [], "",
+                          "the draw after it never came, so nothing was compared")
     looked = watch.questions[0][2][0]["id"]
     problems = []
     if [q[0] for q in watch.questions if "top or the bottom" not in q[0]]:
@@ -314,15 +317,4 @@ SCENARIOS = {"consider-top": lambda: consider(True), "consider-graveyard": lambd
              "opt-top": lambda: opt(True), "opt-bottom": lambda: opt(False)}
 
 if __name__ == "__main__":
-    codes = []
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        result, message, found = scenario()
-        codes.append({"ok": 0, "inconclusive": 2, "wrong": 1}[result])
-        print(f"{name}: {result.upper()}: {message}")
-        if result != "ok":
-            print("  " + json.dumps(found, default=str)[:1200])
-        sys.stdout.flush()
-    # A wrong answer outranks a game that never got there.
-    sys.exit(1 if 1 in codes else max(codes, default=0))
+    play_scenarios(SCENARIOS, ONLY, show=1200)

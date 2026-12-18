@@ -72,7 +72,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, verdict  # noqa: E402
+from lab import DEFAULT, Game, chosen, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -279,9 +279,8 @@ def run(name):
 
 def main():
     found, problems, inconclusive = {}, [], []
-    for name, sc in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
+    for name in chosen(SCENARIOS, ONLY):
+        sc = SCENARIOS[name]
         g, st, seen = run(name)
         bad = g.stopped_badly()
         if bad:

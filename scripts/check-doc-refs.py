@@ -170,7 +170,11 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     total = 0
-    for name in live_docs(root):
+    names = live_docs(root)
+    if not names:
+        print(f"WRONG: no live doc found under {root}: nothing was checked")
+        return 1
+    for name in names:
         with open(os.path.join(root, name), encoding="utf-8") as f:
             text = f.read()
         for number, hit in problems_in(text):
@@ -182,7 +186,7 @@ def main():
               "only in dated or commit-pinned evidence: put the commit sha in the same sentence, or "
               "mark it <!-- pinned -->.")
         return 1
-    print("doc refs OK: no line-number references in live docs")
+    print(f"doc refs OK: no line-number references in {len(names)} live docs")
     return 0
 
 

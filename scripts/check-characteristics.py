@@ -27,10 +27,14 @@ Exit 0 when every property held, 1 when one did not, 2 when a card
 never reached the battlefield.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -83,7 +87,7 @@ def done():
     return all(found[k] for k in ("serra_after", "wilds_after", "wilds_actions_after"))
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -184,27 +188,24 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 if not found["serra_before"] or not found["wilds_before"]:
-    print("INCONCLUSIVE: a card never reached the battlefield")
-    sys.exit(2)
-if not done():
-    print("INCONCLUSIVE: Humility or Blood Moon never resolved")
-    sys.exit(2)
+    verdict(found, [], "", "a card never reached the battlefield")
 problems = []
 before, after = found["serra_before"], found["serra_after"]
 if (before["power"], before["toughness"]) != (4, 4) or set(before.get("keywords") or []) != {"Flying", "Vigilance"}:
     problems.append(f"Serra Angel was not printed-correct before Humility: {before}")
+wb, wa = found["wilds_before"], found["wilds_after"]
+if "Mountain" in str(wb["types"]):
+    problems.append(f"Evolving Wilds was a Mountain before Blood Moon: {wb}")
+if not done():
+    verdict(found, problems, "", "Humility or Blood Moon never resolved")
 if (after["power"], after["toughness"]) != (1, 1):
     problems.append(f"Humility did not make it 1/1: {after}")
 if after.get("keywords"):
     problems.append(f"Humility did not remove its keywords: {after}")
 if after["id"] != before["id"]:
     problems.append("Serra Angel changed identity")
-wb, wa = found["wilds_before"], found["wilds_after"]
-if "Mountain" in str(wb["types"]):
-    problems.append(f"Evolving Wilds was a Mountain before Blood Moon: {wb}")
 if "Mountain" not in str(wa["types"]):
     problems.append(f"Blood Moon did not make Evolving Wilds a Mountain: {wa}")
 if not any("Search" in a or "Sacrifice" in a for a in found["wilds_actions_before"]):
@@ -213,7 +214,4 @@ if any("Search" in a or "Sacrifice" in a for a in found["wilds_actions_after"]):
     problems.append(f"the Wilds kept its ability under Blood Moon: {found['wilds_actions_after']}")
 if not any("Add {R}" in a for a in found["wilds_actions_after"]):
     problems.append(f"as a Mountain it did not tap for red: {found['wilds_actions_after']}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: the snapshot and the actions follow Forge's current characteristics, not printed text")
+verdict(found, problems, "the snapshot and the actions follow Forge's current characteristics, not printed text")

@@ -38,7 +38,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -574,11 +574,11 @@ def afford():
     g.run(policy, until=until, max_turn=40)
     found = {"checked": st["checked"], "wrong": st["wrong"][:6], "stopped": g.stopped_badly()}
     c = st["checked"]
-    if not all(c[name][0] >= 1 and c[name][1] >= 1 for name in c):
-        return "inconclusive", "never saw each card both affordable and not", found
     problems = [found["stopped"]] if found["stopped"] else []
     if st["wrong"]:
         problems.append(f"payable should be exactly what the costs allow: {st['wrong'][:4]}")
+    if not all(c[name][0] >= 1 and c[name][1] >= 1 for name in c):
+        return settle(problems, "", found, "never saw each card both affordable and not")
     return result(problems, f"Shivan Dragon dimmed below six Mountains, Fling dimmed without a creature to "
                             f"sacrifice or two Mountains -- exactly, on {sum(sum(v) for v in c.values())} offers", found)
 
@@ -589,13 +589,13 @@ def options_everywhere():
     wrong = [x for w in WATCHES for x in w.objects_wrong]
     prio = [x for w in WATCHES for x in w.priority_wrong]
     found = {"objects_checked": checked, "objects_wrong": wrong[:6], "priority_wrong": prio[:6]}
-    if checked < 100:
-        return "inconclusive", f"too few options checked: {checked}", found
     problems = []
     if wrong:
         problems.append(f"each option names its object (players by seat): {wrong[:4]}")
     if prio:
         problems.append(f"prioritySeat is the seat asked: {prio[:4]}")
+    if checked < 100:
+        return settle(problems, "", found, f"too few options checked: {checked}")
     return result(problems, f"objectId right on {checked} options in every scenario", found)
 
 
@@ -603,15 +603,4 @@ SCENARIOS = {"combat": combat, "stack": stack, "tokens": tokens, "facedown": fac
              "afford": afford, "options": options_everywhere}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:2000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=2000)

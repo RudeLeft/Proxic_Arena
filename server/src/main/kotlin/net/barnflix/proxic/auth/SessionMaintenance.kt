@@ -71,7 +71,8 @@ class SessionMaintenance(
         return purged
     }
 
-    private fun sweepQuietly() {
+    /** What the scheduler runs. Internal for the same reason as [sweep]. */
+    internal fun sweepQuietly() {
         // scheduleWithFixedDelay STOPS RESCHEDULING if the task
         // throws -- silently. A transient database error during one
         // sweep must not end cleanup for the lifetime of the

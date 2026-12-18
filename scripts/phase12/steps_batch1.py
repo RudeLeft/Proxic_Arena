@@ -17,7 +17,8 @@ question open, before it answers.
     {"custom": "answer-any", "pick": "first" | "last" | "none" | "<label part>"}
 
 The standard "answer" step; the browser half also answers a yes/no window (a "may" trigger),
-whose buttons are no listed choices.
+whose buttons are no listed choices ("first" is its Yes). "asks": the question must hold these
+words (Lab only, spec 0237).
 
     {"custom": "settle"}   {"custom": "stacked"}
 
@@ -70,7 +71,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from lab import DEFAULT  # noqa: E402
 from lab_groups import NOT_MINE, ROUTINE  # noqa: E402
 
 
@@ -87,33 +87,21 @@ def cast_from(runner, game, frame, step):
 def answer_kind(runner, game, frame, step):
     if frame.get("kind") != step["kind"] or frame["authorisedSeat"] != step.get("seat", 1):
         return NOT_MINE
-    runner.done(step)
-    if step.get("pick", "first") == "none":
-        return None
-    options = frame.get("options") or []
-    return options[0]["actionId"] if options else None
+    return runner.answer(frame, step.get("pick", "first"))
 
 
 def answer_any(runner, game, frame, step):
     """The standard "answer" step (the Lab has no yes/no buttons: a binary is two options)."""
     if frame.get("kind") in ROUTINE or frame["authorisedSeat"] != step.get("seat", 1):
         return NOT_MINE
-    options = frame.get("options", [])
-    want = step.get("pick", "first")
-    runner.done(step)
-    if want == "first":
-        return options[0]["actionId"] if options else None
-    if want == "last":
-        return options[-1]["actionId"] if options else None
-    if want == "none":
-        return None
-    return next((o["actionId"] for o in options if want in (o.get("label") or "")), DEFAULT)
+    if step.get("asks", "").lower() not in (frame.get("prompt") or "").lower():
+        runner.miss(f"asked {frame.get('prompt')!r}, not about {step['asks']!r}")
+    return runner.answer(frame, step.get("pick", "first"))
 
 
 def pay_asked(runner, game, frame, step):
     """A browser step before a target: done here, and this frame goes to the next step (the target)."""
-    runner.done(step)
-    return runner.policy(game, frame)
+    return runner.page_step(game, frame, step)
 
 
 def settle(runner, game, frame, step):
@@ -136,16 +124,10 @@ def turn_over(runner, game, frame, step):
 def declare(kind):
     """attack-with / block-with: the step's cards, by name, then done (as the Lab's attack/block)."""
     def handler(runner, game, frame, step):
-        if frame.get("kind") != kind or frame["authorisedSeat"] != step.get("seat", 1):
+        kinds = ("declareAttackers",) if kind == "declareAttackers" else ("declareBlockers", "chooseBlockTarget")
+        if frame.get("kind") not in kinds or frame["authorisedSeat"] != step.get("seat", 1):
             return NOT_MINE
-        left = runner.mark.setdefault(runner.i, {"left": [c for i, c in enumerate(step["cards"])
-                                                           if kind == "declareAttackers" or i % 2 == 0]})["left"]
-        while left:
-            o = runner.pick_named(game, frame, left.pop(0))
-            if o:
-                return o
-        runner.done(step)
-        return None
+        return (runner.attack if kind == "declareAttackers" else runner.block)(game, frame, step["cards"])
     return handler
 
 

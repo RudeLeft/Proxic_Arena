@@ -203,11 +203,26 @@ def compare(found, text):
     return problems
 
 
+# The files versions are read from. One that gives none is one this check no
+# longer reads (moved, emptied, or written another way), and its rows in the
+# index would go unchecked without a word (spec 0237).
+SOURCES = ("gradle.properties", "build.gradle.kts", "server/build.gradle.kts", "gradle-wrapper.properties",
+           "frontend/package.json", ".nvmrc", "Dockerfile", "docker-compose", "forge-worker/pom.xml",
+           "forge-pin.properties", ".github/workflows/")
+
+
+def silent_sources(found):
+    origins = {origin for values in found.values() for origin in values.values()}
+    return [f"{s}: no version read from it (missing, empty, or no longer written the way this check reads)"
+            for s in SOURCES if not any(o.startswith(s) for o in origins)]
+
+
 def check(root):
     text = read(root, INDEX)
     if not text:
         return [f"{INDEX} is missing"]
-    return compare(code_versions(root), text)
+    found = code_versions(root)
+    return silent_sources(found) + compare(found, text)
 
 
 def self_test():
@@ -225,6 +240,11 @@ def self_test():
                                    "      - uses: actions/checkout@v7.0.1\n"
                                    "      - uses: actions/setup-java@v6.3.0\n        with:\n"
                                    "          java-version: |\n            25\n            17\n",
+        "server/build.gradle.kts": "kotlin { jvmToolchain(25) }\n",
+        "gradle/wrapper/gradle-wrapper.properties": "distributionUrl=https\\://x/gradle-9.1.0-bin.zip\n",
+        ".nvmrc": "24.23.0\n",
+        "forge-worker/pom.xml": "<artifactId>gson</artifactId>\n<version>2.14.0</version>\n",
+        "forge-pin.properties": "forge.release=2.0.16\n",
     }
     index = """| Software | Version we use | Where it's set |
 | --- | --- | --- |
@@ -240,6 +260,11 @@ def self_test():
 | checkout | `v7.0.1` | `actions/checkout` |
 | setup-java | `v6.3.0` | `actions/setup-java` |
 | Java | `25`, `17` | `java-version` |
+| Toolchain | `25` | `jvmToolchain` |
+| Gradle | `9.1.0` | `distributionUrl` |
+| Node | `24.23.0` | `.nvmrc` |
+| Gson | `2.14.0` | `gson` |
+| Forge | `2.0.16` | `forge.release` |
 """
     cases = [
         ("agrees", {}, index, 0),
@@ -254,6 +279,9 @@ def self_test():
             "            17\n", "")}, index, 1),
         ("a row missing from the index", {}, index.replace("| Vite | `8.4.1` | `vite` |\n", ""), 1),
         ("a stale second version left in the index", {}, index.replace("`19.3.1`", "`19.3.1`, `19.2.0`"), 1),
+        ("the pom emptied: nothing read from it", {"forge-worker/pom.xml": ""}, index, 1),
+        ("build.gradle.kts emptied", {"build.gradle.kts": ""}, index, 1),
+        ("package.json emptied", {"frontend/package.json": ""}, index, 1),
         ("a version only in a fenced block does not count", {},
          index.replace("| Vite | `8.4.1` | `vite` |\n", "") + "```\n| Vite | `8.4.1` | `vite` |\n```\n", 1),
     ]

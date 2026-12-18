@@ -33,7 +33,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -130,7 +130,7 @@ def public():
     found["problems"] = st["problems"][:6]
     found["stopped"] = g.stopped_badly()
     if not st["watched"] or st["frames"] == 0 or not st["morph"]:
-        return "inconclusive", "no face-down creature while watched", found
+        return settle(st["problems"], "", found, "no face-down creature while watched")
     problems = st["problems"] + ([found["stopped"]] if found["stopped"] else [])
     if st["early"]:
         problems.append(f"{st['early']} public frames before anybody watched")
@@ -147,17 +147,6 @@ def public():
 SCENARIOS = {"public": public}
 
 if __name__ == "__main__":
-    codes = []
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        for _ in range(3):
-            verdict_, message, found = run()
-            if verdict_ != "inconclusive":
-                break
-        codes.append({"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_])
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:1500])
-        sys.stdout.flush()
-    sys.exit(1 if 1 in codes else max(codes, default=0))
+    # A game that never reached its moment is played again, a fresh shuffle each;
+    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    play_scenarios(SCENARIOS, ONLY, tries=3)

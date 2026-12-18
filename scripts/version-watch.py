@@ -95,6 +95,12 @@ def pinned_images(root):
     return found
 
 
+def unread(root):
+    """What this tool reads its pins from and found none in (spec 0237)."""
+    return ([] if pinned_images(root) else ["no image pinned by digest"]) + \
+        ([] if semver(pinned_playwright(root)) else ["no Playwright version"])
+
+
 def files_holding(root, digest):
     """Every file the software index check reads images from that holds this
     digest (TestPostgres.kt pins the database image by digest alone)."""
@@ -425,9 +431,15 @@ def self_test():
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
+        ok = len(unread(root)) == 2
+        failed += not ok
+        print(("PASS " if ok else "FAIL ") + "a folder with no pins is refused, not called current")
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
+        ok = not unread(root)
+        failed += not ok
+        print(("PASS " if ok else "FAIL ") + "the pins are read")
         for label, net, kwargs, want in cases:
             issues, lookups, _ = watch(root, net, log=lambda _line: None, **kwargs)
             got = [title for title, _ in issues]
@@ -477,6 +489,10 @@ def main(argv):
         print(f"--playwright must look like 1.64.1, got {args['--playwright']!r}", file=sys.stderr)
         return 2
     root = pathlib.Path(args["--root"] or pathlib.Path(__file__).resolve().parent.parent)
+    blind = unread(root)
+    if blind:
+        print(f"WRONG: {root} holds {' and '.join(blind)}: nothing to watch, so \"every pin is current\" would mean nothing")
+        return 1
     issues, failed, summary = watch(root, Net(), args["--image"], args["--playwright"])
     if args["--out"]:
         write_out(pathlib.Path(args["--out"]), issues)

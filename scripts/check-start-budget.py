@@ -18,10 +18,14 @@ Exit 0 when it started, 1 when the wait was counted against it, 2 when
 no pregame question came.
 """
 import json
+import os
 import subprocess
 import sys
 import time
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 BUDGET, HOLD = 3, 8
@@ -40,7 +44,7 @@ def send(obj):
 
 held = None
 outcome = None
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -74,11 +78,9 @@ for line in proc.stdout:
           "actionId": options[0]["actionId"] if options else None})
 
 proc.kill()
-print(json.dumps({"held": held, "held_seconds": HOLD, "budget_seconds": BUDGET, "outcome": outcome}))
-if held is None:
-    print("INCONCLUSIVE: no pregame question to hold")
-    sys.exit(2)
-if outcome != "started":
-    print(f"WRONG: a player's {HOLD}s on '{held}' was counted against Forge's {BUDGET}s start budget: {outcome}")
-    sys.exit(1)
-print(f"OK: held '{held}' for {HOLD}s against a {BUDGET}s start budget, and the game still started")
+found = {"held": held, "held_seconds": HOLD, "budget_seconds": BUDGET, "outcome": outcome}
+problems = []
+if held is not None and outcome != "started":
+    problems.append(f"a player's {HOLD}s on '{held}' was counted against Forge's {BUDGET}s start budget: {outcome}")
+verdict(found, problems, f"held '{held}' for {HOLD}s against a {BUDGET}s start budget, and the game still started",
+        "no pregame question to hold" if held is None else None)

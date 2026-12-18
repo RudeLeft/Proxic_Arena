@@ -38,10 +38,14 @@ Exit 0 when every property held, 1 when one did not, 2 when control
 was never taken.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -98,7 +102,7 @@ told = {1: [], 2: []}             # spec 0102: each seat's "playing your turn" w
 seat2_during = 0                  # snapshots seat 2 got while controlled
 controlled_turn = None
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -214,21 +218,19 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
-if not found["controlled"]:
-    print("INCONCLUSIVE: Mindslaver never took control" + (f" (used on turn {found['activated']})" if found["activated"] else ""))
-    sys.exit(2)
 problems = []
-if found["wrong_seat"] != "WRONG_SEAT":
-    problems.append(f"seat 2 answering its controlled decision: {found['wrong_seat']}")
-if not found["seen_during"]:
-    problems.append("seat 1 controlled seat 2 and never saw seat 2's hand")
 if found["seen_before"]:
     problems.append(f"seat 1 saw seat 2's hand BEFORE control: {found['seen_before']}")
 doubled = {k: n for k, n in per_revision.items() if n > 1}
 if doubled:
     problems.append(f"a seat got more than one snapshot in a round: {list(doubled)[:3]}")
+if not found["controlled"]:
+    verdict(found, problems, "", "Mindslaver never took control" + (f" (used on turn {found['activated']})" if found["activated"] else ""))
+if found["wrong_seat"] != "WRONG_SEAT":
+    problems.append(f"seat 2 answering its controlled decision: {found['wrong_seat']}")
+if not found["seen_during"]:
+    problems.append("seat 1 controlled seat 2 and never saw seat 2's hand")
 if seat2_during == 0:
     problems.append("the controlled player received no snapshots of their own during control")
 if not found["after"]:
@@ -253,8 +255,5 @@ elif not any(c.get("name") == SLAVER for c in told[2][0].get("cards") or []):
     problems.append(f"seat 2: the window shows Mindslaver: {said[2]}")
 if told[1]:
     problems.append(f"seat 1: Alice is the one playing it: no window for her: {said[1]}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: Forge's controller answers, the controlled player cannot, and sight follows control; "
+verdict(found, problems, "Forge's controller answers, the controlled player cannot, and sight follows control; "
       "controlledBy and the window (spec 0102) to the controlled player only")

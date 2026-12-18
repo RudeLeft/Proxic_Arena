@@ -41,7 +41,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -238,11 +238,11 @@ def targeted(name, card, kind, seat1_deck):
     g.run(policy, until=until, max_turn=24)
     found = {"cast": done["cast"], "asked": [{k: (sorted(v) if isinstance(v, set) else v) for k, v in q.items()}
                                              for q in asked.log], "stopped": g.stopped_badly()}
-    if not asked.by(2):
-        return "inconclusive", f"{card} never reached seat 2's choice", found
     problems = wrong_offers(asked.log) + unnamed(asked.log, card)
     if asked.by(1):
         problems.append(f"the caster was asked: {card} is the opponent's choice")
+    if not asked.by(2):
+        return settle(problems, "", found, f"{card} never reached seat 2's choice")
     if any(q["kind"] != kind for q in asked.log):
         problems.append(f"the question was {[q['kind'] for q in asked.log]}, not {kind}")
     if asked.by(2)[0]["picked"] not in graveyard_ids(g, 2):
@@ -295,9 +295,9 @@ def innocent_blood():
     g.run(policy, until=until, max_turn=24)
     found = {"cast": done["cast"], "asked": [{k: (sorted(v) if isinstance(v, set) else v) for k, v in q.items()}
                                              for q in asked.log], "stopped": g.stopped_badly()}
-    if not (asked.by(1) and asked.by(2)):
-        return "inconclusive", "Innocent Blood never asked both players", found
     problems = wrong_offers(asked.log) + unnamed(asked.log, "Innocent Blood")
+    if not (asked.by(1) and asked.by(2)):
+        return settle(problems, "", found, "Innocent Blood never asked both players")
     for seat in (1, 2):
         if asked.by(seat)[0]["picked"] not in graveyard_ids(g, seat):
             problems.append(f"seat {seat}'s pick was not sacrificed")
@@ -482,16 +482,4 @@ SCENARIOS = {"monument": monument, "monument-alone": monument_alone, "edict": ed
              "barter-none-first": barter_none_first, "innocent": innocent}
 
 if __name__ == "__main__":
-    import json
-    codes = []
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        result, message, found = scenario()
-        codes.append({"ok": 0, "inconclusive": 2, "wrong": 1}[result])
-        print(f"{name}: {result.upper()}: {message}")
-        if result != "ok":
-            print("  " + json.dumps(found, default=str)[:900])
-        sys.stdout.flush()
-    # A wrong answer outranks a game that never got there.
-    sys.exit(1 if 1 in codes else max(codes, default=0))
+    play_scenarios(SCENARIOS, ONLY, show=900)

@@ -212,7 +212,7 @@ def confirm(runner, game, frame, step):
     if frame["authorisedSeat"] != step.get("seat", 1):
         return _not_mine()
     if "kind" not in step:
-        return _done_and_hand_on(runner, game, frame, step)
+        return runner.page_step(game, frame, step)
     if frame.get("kind") != step["kind"]:
         return _not_mine()
     want = step["label"].lower()

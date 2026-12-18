@@ -301,6 +301,9 @@ def main(argv):
         bad += [f"{f.name}: {p}" for p in problems]
     print(f"{len(files)} traces, {total} boards, {total_deltas} sent as deltas, {total_resumes} resumes "
           f"({total_caught} catch-up boards), rebuilt as the page does to {dst}")
+    if not total:
+        print(f"WRONG: no board in {src}: nothing was compared")
+        return 1
     if bad:
         print(f"WRONG: {len(bad)} problem(s); first: {bad[0]}")
         return 1

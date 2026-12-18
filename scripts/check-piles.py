@@ -48,7 +48,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -435,6 +435,7 @@ def suspend():
         return "inconclusive", "Ancestral Vision was never suspended", found
     problems = [found["stopped"]] if found["stopped"] else []
     card = st["card"]
+    was_cast = bool([c for c in g.zone(1, "graveyard") if c["id"] == card])
     for seat in (1, 2):
         counts = []
         for b in w.boards(seat):
@@ -448,14 +449,15 @@ def suspend():
                 if not counts or counts[-1] != n:
                     counts.append(n)
         found[f"time, seat {seat}"] = counts
-        if counts != [4, 3, 2, 1, 0]:
+        # Never cast, it may still be counting: what was seen must be the count so far.
+        if counts != [4, 3, 2, 1, 0][:None if was_cast else len(counts)]:
             problems.append(f"seat {seat}: time counters went {counts}, not 4, 3, 2, 1, 0")
         moved = any(m.get("card") == card and m.get("from", {}).get("zone") == "exile"
                     and m.get("to", {}).get("zone") == "stack" for b in w.boards(seat) for m in b.get("moves") or [])
-        if not moved:
+        if was_cast and not moved:
             problems.append(f"seat {seat}: never told it went from exile to the stack")
-    if not [c for c in g.zone(1, "graveyard") if c["id"] == card]:
-        return "inconclusive", "it was never cast at zero", found
+    if not was_cast:
+        return settle(problems, "", found, "it was never cast at zero")
     # Its suspend cost ({U}) was paid from the hand; nothing after it left exile.
     a = w.boards(1)
     went = next((i for i, b in enumerate(a) if any(m.get("card") == card and m.get("to", {}).get("zone") == "stack"
@@ -679,7 +681,7 @@ def hideaway():
     for seat in (1, 2):
         seen = [c for b in w.boards(seat) for c in hidden(b)]
         if not seen:
-            return "inconclusive", f"seat {seat} never saw the Bridge hide a card", found
+            return settle(problems, "", found, f"seat {seat} never saw the Bridge hide a card")
         found[f"seat {seat}"] = seen[-1]
         if seat == 1 and not seen[-1].get("known"):
             problems.append("seat 1: Alice may look at the card she hid (the look the list is made of)")
@@ -692,15 +694,4 @@ SCENARIOS = {"stage": stage, "giant": giant, "think-twice": think_twice, "forete
              "unearth": unearth, "gonti": gonti, "plot": plot, "hideaway": hideaway}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        result_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[result_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {result_.upper()}: {message}")
-        if result_ != "ok":
-            print("  " + json.dumps(found, default=str)[:1500])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY)

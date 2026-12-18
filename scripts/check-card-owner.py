@@ -24,10 +24,14 @@ Exit 0 when every property held, 1 when one did not, 2 when nothing was
 ever stolen.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 DECK = [("Mountain", 24), ("Raging Goblin", 16), ("Act of Treason", 20)]
 GOBLIN, TREASON = "Raging Goblin", "Act of Treason"
@@ -137,7 +141,7 @@ stolen = {}           # viewer seat -> [(card id, seat, owner)]
 problems = []
 stack_owners = 0
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -207,16 +211,12 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps({"stolen": stolen, "stack entries with an owner": stack_owners}, indent=2))
+found = {"stolen": stolen, "stack entries with an owner": stack_owners}
 
 if not stolen:
-    print("INCONCLUSIVE: nothing was ever stolen")
-    sys.exit(2)
+    verdict(found, problems, "", "nothing was ever stolen")
 if not (stolen.get(1) and stolen.get(2)):
     problems.append(f"only seat(s) {sorted(stolen)} saw a stolen card")
 if stack_owners == 0:
     problems.append("no spell on the stack ever named its owner")
-if problems:
-    print("WRONG:", "; ".join(dict.fromkeys(problems)))
-    sys.exit(1)
-print("OK: a stolen creature names its owner to both seats, and every card says whose it is")
+verdict(found, problems, "a stolen creature names its owner to both seats, and every card says whose it is")

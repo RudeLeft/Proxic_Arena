@@ -2663,17 +2663,28 @@
    },
    "seat2": {
     "battlefield": [
-     "Craw Wurm"
+     "Black Knight",
+     "Swamp"
     ],
-    "fill": "Forest"
+    "fill": "Swamp"
    },
+   "fixture": "groups-0213",
    "screen": "live",
    "steps": [
     {
      "cast": "Mind Bend"
     },
     {
-     "target": "Craw Wurm"
+     "target": "Black Knight"
+    },
+    {
+     "answer": "Change color"
+    },
+    {
+     "answer": "white"
+    },
+    {
+     "answer": "red"
     },
     {
      "pass": "resolved"
@@ -2683,11 +2694,24 @@
     },
     {
      "shoot": "bent"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "next-turn"
     }
    ],
    "witness": {
-    "stack": "stack+targets"
-   }
+    "card": "Black Knight",
+    "field": "states:changed",
+    "changed": {
+     "was": "White",
+     "now": "Red",
+     "keyword": "Protection from red"
+    }
+   },
+   "notes": "Spec 0237: played on Craw Wurm, which has no color word, this proved nothing. Protection from white is protection from red on both seats' boards, and still on the next turn (the rest of the game)."
   },
   {
    "group": "ST-ATTR-PLOTTED",

@@ -31,6 +31,7 @@
     "moved": {"type": "string", "description": "with move: the card that itself moves so, after the deal (lab_groups.py moved_in_play; Lab only, on top of the credited M fact; \"*\": any card, for a hidden zone, where the trace names none)"},
     "card": {"type": "string"},
     "hidden": {"enum": ["seat1", "seat2"], "description": "this seat is never asked the question and sees the report's cards nameless"},
+    "changed": {"type": "object", "required": ["was", "now", "keyword"], "additionalProperties": false, "properties": {"was": {"type": "string"}, "now": {"type": "string"}, "keyword": {"type": "string"}}, "description": "spec 0237: on both seats' last board the card says its word was and is now this, for the game, and has the keyword"},
     "secret": {"type": "string", "description": "with hidden: a card the hidden seat is never told the name of (not on its boards, in its report windows or its play log), while the other seat's play log names it (spec 0200, B5-D1)"}
    }
   },
@@ -64,8 +65,8 @@
     "target": {"type": "string", "description": "pick this card (by name) or 'opponent' / 'you' as the target"},
     "answer": {"type": "string", "description": "the next question that is not routine: 'first', 'last', 'none', or a label it contains"},
     "pay": {"const": true, "description": "pay the cost the usual way (the harness's default)"},
-    "attack": {"type": "array", "items": {"type": "string"}},
-    "block": {"type": "array", "items": {"type": "string"}},
+    "attack": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "the attackers, by name; one never offered is WRONG"},
+    "block": {"type": "array", "minItems": 2, "items": {"type": "string"}, "description": "pairs, [blocker, attacker, ...]; the blocks made must be these"},
     "pass": {"enum": ["resolved", "turn"], "description": "pass until the stack is empty / until the next turn"},
     "shoot": {"type": "string", "description": "a moment to shoot: the Lab records both boards (the replay source); the browser takes the shot"},
     "custom": {"type": "string", "description": "a batch's own step, by name"}

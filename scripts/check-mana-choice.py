@@ -19,10 +19,14 @@ Exit 0 when it held, 1 when the match failed or the spell did not
 resolve, 2 when the question never came up.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -59,7 +63,7 @@ def card_of(action_id):
 state = {}
 found = {"declined": 0, "ability_options": None, "resolved": False, "failed": None}
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -132,15 +136,12 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
+problems = []
 if found["failed"]:
-    print(f"WRONG: declining a mana ability ended the match: {found['failed']}")
-    sys.exit(1)
-if found["declined"] < DECLINES:
-    print(f"INCONCLUSIVE: the ability question came up {found['declined']} times")
-    sys.exit(2)
-if not found["resolved"]:
-    print("WRONG: after the declines, the spell never resolved")
-    sys.exit(1)
-print(f"OK: declined {DECLINES} times, the game went on, and the spell was paid for after")
+    problems.append(f"declining a mana ability ended the match: {found['failed']}")
+enough = found["declined"] >= DECLINES
+if enough and not found["resolved"]:
+    problems.append("after the declines, the spell never resolved")
+verdict(found, problems, f"declined {DECLINES} times, the game went on, and the spell was paid for after",
+        None if enough else f"the ability question came up {found['declined']} times")

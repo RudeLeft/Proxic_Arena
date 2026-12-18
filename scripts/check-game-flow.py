@@ -56,7 +56,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of  # noqa: E402
+from lab import DEFAULT, HOLD, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -395,7 +395,10 @@ def extra(name, deck, deal, card, cast_main2=None):
                      if (a.get("said") or "").startswith("Extra combat")}.values())
         found[f"reports{seat}"] = told
         if second_combat(seat) is None:
-            return "inconclusive", f"seat {seat} never reached the extra combat", found
+            if second_combat(3 - seat) is None:
+                return settle(problems, "", found, "neither seat's boards reached the extra combat")
+            problems.append(f"seat {seat}: its boards never showed the extra combat the other seat's did")
+            continue
         # Amendment 1 (owner 2026-11-15): Alice played the card; she is not told.
         if words is None:
             if told:
@@ -497,7 +500,10 @@ def umbra():
         surv = [x for x in w.listed(seat, "survived") if x.get("how") == "umbra"]
         found[f"survived{seat}"] = surv
         if not resolved(seat):
-            return "inconclusive", f"seat {seat} never saw the Wrath resolve (cast {st['wrath']})", found
+            if not resolved(3 - seat):
+                return settle(problems, "", found, f"the Wrath never resolved (cast {st['wrath']})")
+            problems.append(f"seat {seat}: never shown the Wrath resolve, though the other seat was")
+            continue
         if not surv:
             problems.append(f"seat {seat}: the Wrath resolved and no umbra was told destroyed instead")
             continue
@@ -637,15 +643,4 @@ SCENARIOS = {"bolt": bolt, "poison": poison_, "concede": concede, "mulligan": mu
              "relentless": relentless, "umbra": umbra, "krenko": krenko, "scute": scute}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=3000)

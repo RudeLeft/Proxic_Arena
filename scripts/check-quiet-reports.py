@@ -47,13 +47,12 @@ loses its window and fails here.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -307,7 +306,7 @@ def run(name):
     d1, d2 = sc["decks"]
     g = game(name, d1, d2, sc["deal"])
     w = Watch(g)
-    st = {"card": None, "done": None, "control": None}
+    st = {"card": None, "done": None, "control": set()}
     frm = sc.get("from", "battlefield")
 
     def until(g):
@@ -328,10 +327,11 @@ def run(name):
             done = all(any(m.get("why") == "fizzled" for m in w.moves(s)) for s in (1, 2))
         elif sc.get("control"):
             bears = st["card"]
-            done = bool(bears) and any(c.get("id") == bears and c.get("controller", c.get("seat")) == 2
-                                       for c in g.zone(1, "battlefield"))
-            if done and st["control"] is None:
-                st["control"] = g.turn
+            for s in (1, 2):
+                if bears and any(c.get("id") == bears and c.get("controller", c.get("seat")) == 2
+                                 for c in g.zone(s, "battlefield")):
+                    st["control"].add(s)
+            done = bool(st["control"])
         else:
             done = bool(st["card"]) and all(moved(w, s, st["card"], frm, sc["to"]) for s in (1, 2))
         if done and st["done"] is None:
@@ -348,7 +348,18 @@ def judge(name, g, w, st):
     sc = SCENARIOS[name]
     found = {"card": st["card"], "done": st["done"], "stopped": g.stopped_badly()}
     problems = [found["stopped"]] if found["stopped"] else []
+    if sc.get("control"):
+        found["controlled on the board of seat"] = sorted(st["control"])
     if st["done"] is None:
+        # One seat told of the move and the other never: a fault, not a game to play again.
+        if sc.get("fizzle"):
+            told = [s for s in (1, 2) if any(m.get("why") == "fizzled" for m in w.moves(s))]
+        elif sc.get("control"):
+            told = []
+        else:
+            told = [s for s in (1, 2) if st["card"] and moved(w, s, st["card"], sc.get("from", "battlefield"), sc["to"])]
+        if told:
+            return "wrong", f"{sc['card']}'s move was told to seat {told[0]} alone", found
         return "inconclusive", f"{sc['card']} never did its move (card {st['card']})", found
     for seat in (1, 2):
         told = [r for r in w.reports(seat) if r.get("source") == sc["card"]]
@@ -364,7 +375,10 @@ def judge(name, g, w, st):
             if not any(re.search(sc["logged"], line) for line in log):
                 problems.append(f"seat {seat}: the play log says {sc['logged']!r}: {found[f'log{seat}']}")
             # F-0109-E: the move is on this seat's own board, somewhere it may see.
-            if not sc.get("control"):
+            if sc.get("control"):
+                if seat not in st["control"]:
+                    problems.append(f"seat {seat}: its board never showed the Bears under Bob's control")
+            else:
                 shown = moved(w, seat, st["card"], sc.get("from", "battlefield"), sc["to"])
                 found[f"move{seat}"] = shown[:1]
                 if not shown:
@@ -390,14 +404,5 @@ def judge(name, g, w, st):
 
 
 if __name__ == "__main__":
-    worst = 0
-    for name in SCENARIOS:
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = judge(name, *run(name))
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios({name: (lambda name=name: judge(name, *run(name))) for name in SCENARIOS}, ONLY,
+                   show=3000, evidence=True)

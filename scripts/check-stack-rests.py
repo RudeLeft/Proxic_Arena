@@ -47,7 +47,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -521,14 +521,4 @@ SCENARIOS = {"victim-unanswered": victim_unanswered, "victim-stops-off": victim_
              "let-it-all-resolve": let_it_all_resolve, "no-stack": no_stack, "victim-held": victim_held}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        status, text, found = run()
-        print(f"--- {name}")
-        print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
-        print(f"{status.upper()}: {text}")
-        code = {"ok": 0, "wrong": 1, "inconclusive": 2}[status]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

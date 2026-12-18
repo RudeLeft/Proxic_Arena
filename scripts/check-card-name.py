@@ -37,10 +37,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the game
 never reached the scenario.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -105,7 +109,7 @@ def search(frame, query):
 
 
 turn = 0
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -243,12 +247,10 @@ proc.kill()
 if trace:
     trace.close()
 found.pop("_wilds_id", None)
-print(json.dumps(found, indent=2, ensure_ascii=False))
 
 q = found["question"]
 if not q:
-    print("INCONCLUSIVE: no Pithing Needle was cast")
-    sys.exit(2)
+    verdict(found, [], "", "no Pithing Needle was cast")
 problems = []
 if not q["searchable"] or q["options_sent"] != 0:
     problems.append(f"the question was not sent searchable and empty: {q}")
@@ -277,11 +279,9 @@ if not found["wilds_ability_before"]:
     problems.append("the Wilds' ability was never offered before naming (no control)")
 after = found["wilds_ability_after"]
 if after is None or after["questions"] < 3:
-    print(f"INCONCLUSIVE: too few chances to offer the Wilds' ability after naming it: {after}")
-    sys.exit(2)
+    if after and after["offered"]:
+        problems.append(f"Evolving Wilds was named, and its ability was still offered: {after['offered'][:2]}")
+    verdict(found, problems, "", f"too few chances to offer the Wilds' ability after naming it: {after}")
 if after["offered"]:
     problems.append(f"Evolving Wilds was named, and its ability was still offered: {after['offered'][:2]}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: the name was searched for, picked from Forge's list, and Forge applied it")
+verdict(found, problems, "the name was searched for, picked from Forge's list, and Forge applied it")

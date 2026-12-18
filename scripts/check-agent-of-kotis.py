@@ -34,10 +34,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the
 game never reached the scenario (which proves nothing either way).
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -107,7 +111,7 @@ def respond(frame, option):
 
 
 turn = 0
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -255,7 +259,6 @@ proc.kill()
 if trace:
     trace.close()
 
-print(json.dumps(found, indent=2, default=str))
 
 # --- the source half of P6-AA: nothing knows this card -----------
 #
@@ -276,18 +279,18 @@ for folder in ("frontend/src", "server/src/main", "forge-worker/src/main"):
 print("source naming Kotis or Renew:", named or "none")
 
 problems = []
-if not found["creature_on_battlefield"]:
-    problems.append("never seen on the battlefield as a creature")
 if found["battlefield_offers"]:
     problems.append(f"actions offered for it on the battlefield: {found['battlefield_offers'][:3]}")
-if not found["renew_offered"] and found["in_graveyard"]:
+if not found["renew_offered"] and found["in_graveyard"] and any(
+        c.get("name") == AGENT for s in state for c in mine(s, "battlefield")):
     problems.append("in the graveyard, but Renew was never offered")
 if named:
     problems.append(f"source names the card: {named}")
 
 if not found["in_graveyard"] or not found["renew_offered"]:
-    print("INCONCLUSIVE: the scenario was not reached" + (f" ({problems})" if problems else ""))
-    sys.exit(2)
+    verdict(found, problems, "", "no Agent of Kotis reached the graveyard with another one out")
+if not found["creature_on_battlefield"]:
+    problems.append("never seen on the battlefield as a creature")
 if not found["in_graveyard"].get("known") or found["in_graveyard"].get("name") != AGENT:
     problems.append("not identifiable in the graveyard")
 if found["renew_offered"]["actionId"] in found["renew_offered"]["cast_ids_seen_for_agents"]:
@@ -302,7 +305,4 @@ if "CARDNAME" in renew_label:
     problems.append(f"the label shows Forge's placeholder: {renew_label!r}")
 if not found["renewed"]:
     problems.append("Renew was chosen but Forge's effect was not seen")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: Renew is offered from the graveyard only, chosen, and resolved by Forge")
+verdict(found, problems, "Renew is offered from the graveyard only, chosen, and resolved by Forge")

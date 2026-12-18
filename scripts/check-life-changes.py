@@ -25,12 +25,11 @@ kind, amount, source?, combat?}]}, protocol/README.md), never inferred:
 Both seats are sent the same changes (life is public). Exit 0 when every
 scenario held, 1 when one did not, 2 when one never reached its point.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -279,15 +278,4 @@ def infect():
 SCENARIOS = {"bolt": bolt, "sign": sign, "warden": warden, "merchant": merchant, "infect": infect}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=3000)

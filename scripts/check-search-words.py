@@ -102,11 +102,7 @@ def policy(g, f):
 g = Game(ALICE, BOB, jar=JAR, res=RES, trace=TRACE, deal=DEAL)
 g.run(policy, until=lambda g: len(searches) == len(SEARCHERS), max_turn=16)
 found = {who: {"prompt": p, "tray": tray_line(p, who)} for who, p in searches.items()}
-if g.stopped_badly():
-    verdict(found, [g.stopped_badly()], "")
 missing = [n for n in SEARCHERS if n not in searches]
-if missing:
-    verdict(found, [], "", inconclusive=f"no search question from {', '.join(missing)}")
 
 problems = []
 for who, seen in found.items():
@@ -117,4 +113,5 @@ for who, seen in found.items():
         problems.append(f"{who}: the cards are not said as 'You are looking at ...': {prompt!r}")
     if not tray or re.search(r":\.?$", tray) or any(tray.rstrip(".").endswith(n) for n in SEARCHERS):
         problems.append(f"{who}: the tray's line ends on a name or a colon: {tray!r}")
-verdict(found, problems, "every search is asked in plain words, and the tray's line is a whole sentence")
+verdict(found, problems, "every search is asked in plain words, and the tray's line is a whole sentence",
+        inconclusive=f"no search question from {', '.join(missing)}" if missing else None)

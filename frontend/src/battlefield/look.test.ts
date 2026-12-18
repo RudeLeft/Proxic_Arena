@@ -119,7 +119,8 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
     for (const m of text.matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/g)) {
       const sel = m[1]!.trim();
       // The gold buttons brighten their own gold; the act pill is gold already.
-      if (/gs-win-btn|gs-act\b|gs-act:|gs-ab-play|bf-/.test(sel) && !/bf-split/.test(sel)) continue;
+      // (The whole battlefield sheet was skipped here until spec 0237.)
+      if (/gs-win-btn|gs-act\b|gs-act:|gs-ab-play/.test(sel)) continue;
       expect(m[2], sel).not.toMatch(/--c-gold/);
     }
   });

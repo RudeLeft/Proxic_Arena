@@ -26,7 +26,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 BUDGET = float(sys.argv[3]) if len(sys.argv) > 3 else 75.0
@@ -72,17 +72,14 @@ def policy(g, f):
 
 
 g.run(policy, until=lambda g: st["done"], max_turn=80)
+found = {"timings": st["timings"], "budget_s": BUDGET}
+problems = []
 if not st["done"] and st["started"] is not None and time.time() - st["started"] > BUDGET:
     # Still making tokens when the worker went quiet: over the budget.
-    print(f"WRONG: an activation was still making tokens after {round(time.time() - st['started'])} s "
-          f"(budget {BUDGET} s); {st['timings']}")
-    sys.exit(1)
-if not st["done"]:
-    print("INCONCLUSIVE: never reached", TARGET, "Goblins;", g.stopped_badly(), st["timings"])
-    sys.exit(2)
-last = st["timings"][-1][1]
-if last > BUDGET:
-    print(f"WRONG: making 2,048 Goblin tokens took {last} s, over the {BUDGET} s budget")
-    sys.exit(1)
-print(f"OK: 2,048 Goblin tokens made in {last} s (budget {BUDGET} s)")
-sys.exit(0)
+    problems.append(f"an activation was still making tokens after {round(time.time() - st['started'])} s "
+                    f"(budget {BUDGET} s)")
+last = st["timings"][-1][1] if st["timings"] else None
+if st["done"] and last > BUDGET:
+    problems.append(f"making 2,048 Goblin tokens took {last} s, over the {BUDGET} s budget")
+verdict(found, problems, f"2,048 Goblin tokens made in {last} s (budget {BUDGET} s)",
+        None if st["done"] else f"never reached {TARGET} Goblins")

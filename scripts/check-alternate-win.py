@@ -29,10 +29,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the game
 never got there.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -63,7 +67,7 @@ state = {}
 found = {"ended": None, "maniac_out": False, "last_board": None, "final_board_sent": []}
 board_since_question = set()
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -134,12 +138,10 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 ended, board = found["ended"], found["last_board"]
 if not ended or not found["maniac_out"]:
-    print("INCONCLUSIVE: the game did not end with the Maniac out")
-    sys.exit(2)
+    verdict(found, [], "", "the game did not end with the Maniac out")
 problems = []
 if ended["outcome"] != "WINNER" or ended["winningSeat"] != 1:
     problems.append(f"not a seat-1 win: {ended}")
@@ -154,7 +156,4 @@ if board and sorted(board) != [1, 2]:
     problems.append(f"the loser's final board does not show both players: {board}")
 if board and board.get(1, {}).get("library") != 0:
     problems.append(f"seat 1's library was not empty: {board}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: Forge declared the alternate win, and said why, with both players on 20 life")
+verdict(found, problems, "Forge declared the alternate win, and said why, with both players on 20 life")

@@ -40,10 +40,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the game
 never reached the scenario.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -115,7 +119,7 @@ def loyalty(card):
     return 0
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -289,12 +293,10 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 u, after = found["ultimate"], found["after"]
 if u is None:
-    print("INCONCLUSIVE: Karn's -14 was never reached")
-    sys.exit(2)
+    verdict(found, [], "", "Karn's -14 was never reached")
 problems = []
 if after is None:
     problems.append("no game-2 board was ever sent")
@@ -334,8 +336,5 @@ if found["stale_answer"] in (None, "ACCEPTED"):
     problems.append(f"game 1's last answer was accepted in game 2: {found['stale_answer']}")
 if found["stale_action"] in (None, "ACCEPTED"):
     problems.append(f"a game-1 action id was accepted for a game-2 question: {found['stale_action']}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: Forge restarted the game, game 2 is a new epoch, nothing from game 1 can act in it, "
+verdict(found, problems, "Forge restarted the game, game 2 is a new epoch, nothing from game 1 can act in it, "
       "and game 1's open reports are gone (spec 0102)")

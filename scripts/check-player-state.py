@@ -30,10 +30,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the game
 never produced them all.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -89,7 +93,7 @@ def mine(seat, name=None):
             if c.get("seat") == seat and (name is None or c.get("name") == name)]
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -194,23 +198,14 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
-if found["failed"]:
-    print(f"WRONG: the match failed: {found['failed']}")
-    sys.exit(1)
 missing = [k for k in ("energy", "poison", "monarch", "dayTime") if not found[k]]
-if missing:
-    print(f"INCONCLUSIVE: never saw {missing}")
-    sys.exit(2)
 problems = []
-if found["poisoned_life"] != 20:
+if found["poison"] and found["poisoned_life"] != 20:
     problems.append(f"infect damage took life instead of only giving poison: life {found['poisoned_life']}")
 # The first daybound permanent makes it DAY (rule 726.2). Checking only
 # "day or night" let an inverted reading of Forge's flag through.
-if found["dayTime"] != "day":
+if found["dayTime"] and found["dayTime"] != "day":
     problems.append(f"a daybound permanent entering should make it day, not {found['dayTime']!r}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: energy, poison, the monarch and day/night all reach the board as Forge state")
+verdict(found, problems, "energy, poison, the monarch and day/night all reach the board as Forge state",
+        f"never saw {missing}" if missing else None)

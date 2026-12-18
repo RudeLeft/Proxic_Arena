@@ -36,13 +36,12 @@ never inferred:
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
 """
-import json
 import os
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of  # noqa: E402
+from lab import DEFAULT, HOLD, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -395,8 +394,9 @@ def lasting(name, card, lands, check, act=None, keep_turns=0, max_turn=20, extra
         return "inconclusive", f"{card}'s ability was never used", found
     problems = [found["stopped"]] if found["stopped"] else []
     if st["held"] is None:
-        if not found["stopped"] and g.turn > max_turn and not act:
-            return "inconclusive", f"{card}'s state never came by turn {max_turn}", found
+        # Cast (and its ability used), and the game played on to its limit:
+        # a state that never showed is the fault looked for, not a game to
+        # play again.
         problems.append(f"{card}: the state never showed on both seats")
     elif keep_turns:
         for seat in (1, 2):
@@ -467,15 +467,4 @@ SCENARIOS = {
 }
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=3000)

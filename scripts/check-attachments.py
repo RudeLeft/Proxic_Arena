@@ -28,10 +28,14 @@ Exit 0 when every property held, 1 when one did not, 2 when a card
 never got as far as its attachment.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -125,7 +129,7 @@ def done():
             and found["battery"])
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -259,28 +263,22 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 missing = [k for k in ("pacifism", "control_magic", "battery") if not found[k]]
 if len(found["bonesplitter_hosts"]) < 2:
     missing.append("bonesplitter moved")
-if missing:
-    print("INCONCLUSIVE: never got as far as", ", ".join(missing))
-    sys.exit(2)
 problems = []
 if found["dangling"]:
     problems.append(f"an attachment names a card the viewer does not have: {found['dangling'][:3]}")
 pac = found["pacifism"]
-if pac["aura_seat"] != 1 or pac["host_seat"] != 2:
+if pac and (pac["aura_seat"] != 1 or pac["host_seat"] != 2):
     problems.append(f"Pacifism is not seat 1's Aura on seat 2's creature: {pac}")
 cm = found["control_magic"]
-if cm["aura_seat"] != 1 or cm["host_seat_after"] != 1 or cm["host_seat_before"] != 2:
+if cm and (cm["aura_seat"] != 1 or cm["host_seat_after"] != 1 or cm["host_seat_before"] != 2):
     problems.append(f"Control Magic's creature did not move from seat 2 to seat 1, as the same object: {cm}")
 bat = found["battery"]
-if bat["kind"] == "creature" or "Equipment" not in str(bat["types"]):
+if bat and (bat["kind"] == "creature" or "Equipment" not in str(bat["types"])):
     problems.append(f"a reconfigured Rabbit Battery is still shown as a creature: {bat}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: equipment moved, Auras sit across the table and on a stolen creature, and a reconfigured "
-      "creature became Equipment -- each from Forge's own state, in both seats' views")
+verdict(found, problems, "equipment moved, Auras sit across the table and on a stolen creature, and a reconfigured "
+      "creature became Equipment -- each from Forge's own state, in both seats' views",
+        "never got as far as " + ", ".join(missing) if missing else None)

@@ -26,12 +26,11 @@ builds a board, Bob does too, then Alice wipes it:
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -279,7 +278,9 @@ def judgment():
             for c in s.get("battlefield") or []:
                 names[c["id"]] = c.get("name")
         gone = [names.get(m.get("card")) for m in got[seat]]
-        if "Holy Strength" not in gone and not any(m["to"]["zone"] == "graveyard" for m in got[seat]):
+        # The Aura by its own name: the dead creatures go to the graveyard
+        # too, so any card going there says nothing about it (spec 0237).
+        if not any(names.get(m.get("card")) == "Holy Strength" and m["to"]["zone"] == "graveyard" for m in got[seat]):
             problems.append(f"seat {seat}: the Aura should go with its creature: {gone}")
         split = [c for c in g.zone(seat, "battlefield") if c.get("name") == "Bonesplitter"]
         if not split or split[0].get("attachedTo"):
@@ -335,15 +336,4 @@ SCENARIOS = {"wrath": wrath, "pyroclasm": pyroclasm, "pestilence": pestilence, "
              "infest": infest, "evacuation": evacuation}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:2000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=2000)

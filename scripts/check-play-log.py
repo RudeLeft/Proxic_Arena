@@ -149,9 +149,6 @@ DEAL = {1: {"hand": ["Mountain", "Island", "Mountain", "Willbender", "Lightning 
 g = Logged(SEAT1, SEAT2, jar=JAR, res=RES, trace=TRACE, deal=DEAL).run(policy, max_turn=16)
 
 problems, found = [], {}
-bad = g.stopped_badly()
-if bad:
-    problems.append(bad)
 
 for seat in (1, 2):
     found[f"seat {seat} lines"] = len(logs[seat])
@@ -202,22 +199,27 @@ else:
         if "Willbender" in names(line) or "Willbender" in text(line):
             problems.append(f"Bob was told about Willbender while it was face down: {text(line)!r}")
 
-# The Bolt, named for both.
-for seat in (1, 2):
+# The Bolt, named for both. Never cast, its line is not missing: it was never due.
+for seat in (1, 2) if st["bolted"] else ():
     bolt = [text(line) for line in logs[seat] if "cast [Lightning Bolt] targeting Bob's [Grizzly Bears]" in text(line)]
     found[f"bolt, seat {seat}"] = bolt[:2]
-    if st["bolted"] and not bolt:
+    if not bolt:
         problems.append(f"seat {seat} never read that Alice cast Lightning Bolt")
 
 # Combat: an attack, and damage carrying a life total, for both.
-for seat in (1, 2):
+for seat in (1, 2) if st["attacked"] else ():
     attacks = [text(line) for line in logs[seat] if " attacked " in text(line)]
     hits = [line for line in logs[seat] if line.get("kind") == "damage" and line.get("life")]
     found[f"attacks, seat {seat}"] = attacks[:3]
-    if st["attacked"] and not attacks:
+    if not attacks:
         problems.append(f"seat {seat} never read an attack")
-    if st["attacked"] and not hits:
+    if not hits:
         problems.append(f"seat {seat} never read damage with a life total")
+
+if not st["bolted"]:
+    problems.append("INCONCLUSIVE: the Lightning Bolt was never cast")
+if not st["attacked"]:
+    problems.append("INCONCLUSIVE: Alice never attacked")
 
 # HID-005: every line came in the snapshot of its own revision.
 found["lines delivered in another revision's snapshot"] = len(timing)
@@ -230,10 +232,12 @@ if TRACE:
     checked = subprocess.run([sys.executable, "-I", os.path.join(here, "check-hidden-log.py"), TRACE],
                              capture_output=True, text=True, encoding="utf-8")
     found["check-hidden-log"] = checked.stdout.strip().splitlines()[-1:] if checked.stdout else checked.stderr
-    if checked.returncode == 1:
-        problems.append("check-hidden-log found a leak: " + checked.stdout[-800:])
+    if checked.returncode == 2:
+        problems.append("INCONCLUSIVE: check-hidden-log had no play log to check")
+    elif checked.returncode:
+        problems.append("check-hidden-log: " + (checked.stdout or checked.stderr)[-800:])
 
 inconclusive = [p for p in problems if p.startswith("INCONCLUSIVE")]
 problems = [p for p in problems if not p.startswith("INCONCLUSIVE")]
 verdict(found, problems, "each seat's play log named only what that seat may see, from both seats",
-        inconclusive[0] if inconclusive and not problems else None)
+        "; ".join(p[len("INCONCLUSIVE: "):] for p in inconclusive) or None)

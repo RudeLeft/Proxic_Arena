@@ -31,7 +31,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 # A trace DIRECTORY, or a trace FILE path as CI passes every check one
@@ -192,7 +192,9 @@ def dismember():
 
     def until(g):
         if done["cast"] and resolved(g):
-            done["turn"] = done["turn"] or g.turn
+            if done["turn"] is None:
+                done["turn"] = g.turn
+                done["swamps_tapped"] = [c.get("tapped") for c in g.mine(1, name="Swamp")]
             return len(graveyard(g, 2, "Grizzly Bears")) > done["bears_before"] or g.turn > done["turn"] + 1
         return False
 
@@ -200,7 +202,7 @@ def dismember():
     found = {"life_before": done["life_before"], "life_after": g.player(1, 1).get("life"),
              "bears_dead": len(graveyard(g, 2, "Grizzly Bears")) - done.get("bears_before", 0),
              "dismember_resolved": resolved(g),
-             "lands_tapped": [c.get("tapped") for c in g.mine(1, name="Swamp")]}
+             "swamps_tapped": done.get("swamps_tapped")}
     if not done["cast"]:
         return "inconclusive", "Dismember was never cast", found
     problems = []
@@ -208,6 +210,8 @@ def dismember():
         problems.append("Dismember never resolved")
     if found["bears_dead"] < 1:
         problems.append("the creature did not die to -5/-5")
+    if found["swamps_tapped"] != [True]:
+        problems.append(f"one Swamp should have paid the {{1}}: tapped {found['swamps_tapped']}")
     if found["life_before"] - found["life_after"] != 4:
         problems.append(f"4 life should have paid {{B/P}}{{B/P}}: {found['life_before']} -> {found['life_after']}")
     return ("wrong", "; ".join(problems), found) if problems else \
@@ -270,6 +274,8 @@ def force_of_will():
         problems.append(f"the alternative cost is 1 life: {found['life']}")
     if found["alt_payable"] is not True:
         problems.append("the alternative cost can be paid with no lands, so it must not be dimmed (P7-S)")
+    if not found["mana_payable"]:
+        problems.append("the mana cost was never offered beside it, so its dimming was not seen (P7-S)")
     if any(found["mana_payable"] or []):
         problems.append(f"with no lands the mana cost cannot be paid, so it is dimmed: {found['mana_payable']}")
     if found["exiled"] < 1:
@@ -326,15 +332,18 @@ def delve():
     g.run(policy, until=until, max_turn=40)
     restore(g)
     found = {"before": done["before"], "delved": done["delved"],
+             "islands_tapped": sum(1 for c in g.mine(1, name="Island") if c.get("tapped")),
              "after": {"grave": len(graveyard(g, 1)), "hand": g.player(1, 1).get("handCount"),
                        "exile": len(g.zone(1, "exile", owner=1))}}
     found["strays"], found["offers"] = asks.strays, asks.offers
     if not done["cast"]:
-        return "inconclusive", "the graveyard never held four cards with four Islands up", found
+        return settle(asks.problems("delve"), "", found, "the graveyard never held four cards with four Islands up")
     b, a = found["before"], found["after"]
     problems = asks.problems("delve")
     if not problems and not asks.both_seen():
         return "inconclusive", f"delve was never offered both payable and not: {asks.offers[:6]}", found
+    if found["islands_tapped"] != 4:
+        problems.append(f"four Islands should have paid the rest: {found['islands_tapped']} tapped")
     if done["delved"] != 4:
         problems.append(f"delve was offered {done['delved']} times, not 4")
     if a["exile"] - b["exile"] != 4:
@@ -414,7 +423,7 @@ def convoke():
              "lions": {i: {"tapped": c.get("tapped"), "counters": c.get("counters")} for i, c in lions.items()}}
     found["strays"], found["offers"] = asks.strays, asks.offers
     if not done["card"]:
-        return "inconclusive", "never had three Lions and two Plains", found
+        return settle(asks.problems("convoke"), "", found, "never had three Lions and two Plains")
     problems = asks.problems("convoke")
     if not problems and not asks.both_seen():
         return "inconclusive", f"convoke was never offered both payable and not: {asks.offers[:6]}", found
@@ -493,7 +502,7 @@ def improvise():
              "resolved": bool(done["card"] and resolved(g))}
     found["strays"], found["offers"] = asks.strays, asks.offers
     if not done["card"]:
-        return "inconclusive", "never had three Ornithopters and two Islands", found
+        return settle(asks.problems("improvise"), "", found, "never had three Ornithopters and two Islands")
     problems = asks.problems("improvise")
     if not problems and not asks.both_seen():
         return "inconclusive", f"improvise was never offered both payable and not: {asks.offers[:6]}", found
@@ -605,17 +614,17 @@ def warchief():
 
     g.run(policy, until=until, max_turn=24)
     found = {k: st[k] for k in st} | {"stopped": g.stopped_badly()}
+    problems = ["seat 2 was sent a cost for a card in seat 1's hand"] if st["leak"] else []
     if st["mine"] is None or st["theirs_turn"] is None:
-        return "inconclusive", "never had a Goblin Warchief out and a Goblin Piker in hand", found
-    problems = []
+        return settle(problems, "", found, "never had a Goblin Warchief out and a Goblin Piker in hand")
     for when in ("mine", "theirs_turn"):
         c = st[when]
         if c.get("costNow") != "{R}" or c.get("costWhy") != "Costs {1} less (Goblin Warchief)":
             problems.append(f"{when}: Piker should cost {{R}} because of the Warchief: {c}")
-    if st["before"] is not None and st["before"].get("costNow"):
+    if st["before"] is None:
+        problems.append("the Piker in hand before the Warchief was never seen, so there is no printed cost to compare")
+    elif st["before"].get("costNow"):
         problems.append(f"before the Warchief the Piker costs what it says: {st['before']}")
-    if st["leak"]:
-        problems.append("seat 2 was sent a cost for a card in seat 1's hand")
     if st["cast"] is None or not until(g):
         problems.append("the Piker was not cast for {R}")
     return ("wrong", "; ".join(problems), found) if problems else \
@@ -626,16 +635,4 @@ SCENARIOS = {"dismember": dismember, "force-of-will": force_of_will, "delve": de
              "convoke": convoke, "improvise": improvise, "affinity": affinity, "warchief": warchief}
 
 if __name__ == "__main__":
-    import json
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        result, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[result]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {result.upper()}: {message}")
-        if result != "ok":
-            print("  " + json.dumps(found, default=str)[:600])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=600)

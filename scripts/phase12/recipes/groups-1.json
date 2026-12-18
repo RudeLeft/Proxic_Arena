@@ -2985,7 +2985,8 @@
     },
     {
      "custom": "answer-any",
-     "pick": "Panglacial"
+     "asks": "play Panglacial Wurm",
+     "pick": "first"
     },
     {
      "pass": "resolved"

@@ -30,12 +30,11 @@ never inferred: a concession is a real loss, and only Forge says who won.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game  # noqa: E402
+from lab import DEFAULT, HOLD, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -191,6 +190,7 @@ def discard():
 
 def mulligan():
     g = game("mulligan")
+    g.expected_error = "CONCEDE_REFUSED"
     st = {"sent": False}
 
     def policy(g, f):
@@ -289,14 +289,4 @@ SCENARIOS = {"own-move": own_move, "waiting": waiting, "targeting": targeting, "
              "mindslaver-controlled": slaver_controlled}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        status, text, found = run()
-        print(f"--- {name}")
-        print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
-        print(f"{status.upper()}: {text}")
-        code = {"ok": 0, "wrong": 1, "inconclusive": 2}[status]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

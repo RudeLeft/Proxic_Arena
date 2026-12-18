@@ -50,7 +50,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -452,14 +452,5 @@ def judge(name, g, w, st):
 
 
 if __name__ == "__main__":
-    worst = 0
-    for name in SCENARIOS:
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = judge(name, *run(name))
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios({name: (lambda name=name: judge(name, *run(name))) for name in SCENARIOS}, ONLY,
+                   show=3000, evidence=True)

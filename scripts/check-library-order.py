@@ -41,7 +41,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Game  # noqa: E402
+from lab import Game, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -110,8 +110,6 @@ g.run(policy, until=watch, max_turn=60)
 if g.ended:
     print("game ended:", g.ended.get("outcome"), "turn", g.ended.get("turn"),
           "stubs", g.ended.get("stubsReached"))
-if g.stopped_badly():
-    print(g.stopped_badly())
 
 print(f"\norderings asked: {st['asked']}, draws of more than one skipped: {st['skipped']}")
 print("\nput closest to the top -> next card drawn")
@@ -121,11 +119,7 @@ for expected, drawn, ok in results:
     if not ok:
         wrong.append((expected, drawn))
 
-print()
-if wrong:
-    print(f"WRONG: {len(wrong)} of {len(results)} draws were not the card put on top")
-    sys.exit(1)
-if not results:
-    print("INCONCLUSIVE: no ordering was followed by a single draw")
-    sys.exit(2)
-print(f"OK: all {len(results)} draws were the card put closest to the top")
+verdict({"orderings": st["asked"], "draws compared": len(results)},
+        [f"{len(wrong)} of {len(results)} draws were not the card put on top: {wrong}"] if wrong else [],
+        f"all {len(results)} draws were the card put closest to the top",
+        None if results else "no ordering was followed by a single draw")

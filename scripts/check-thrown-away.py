@@ -53,14 +53,13 @@ Each scenario is its own small game against Forge.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
 """
-import json
 import os
 import re
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -164,7 +163,7 @@ def cave():
              "about": st["paid_about"], "seat1": to_graveyard(w, 1, st["cave"]),
              "seat2": to_graveyard(w, 2, st["cave"]), "told1": g.notices.get(1), "told2": g.notices.get(2),
              "stopped": g.stopped_badly()}
-    if not st["cave"] or not found["seat1"]:
+    if not st["cave"]:
         return "inconclusive", "never held Forgotten Cave with the land drop used and a Mountain", found
     problems = [found["stopped"]] if found["stopped"] else []
     if st["offered"] != ["cycling"]:
@@ -555,15 +554,4 @@ SCENARIOS = {"cave": cave, "handsize": handsize, "countered": countered, "passed
              "declined": declined}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:2000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=2000)

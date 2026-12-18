@@ -93,11 +93,11 @@ def policy(g, f):
 g.run(policy, until=lambda g: st["done"], max_turn=40)
 found = dict(st)
 found["opponent life now"] = g.player(1, 2).get("life")
-if not st["done"]:
-    verdict(found, [], "", inconclusive=g.stopped_badly() or "Pyroclasm never killed the Goblins")
 problems = []
 if st["order"]:
     problems.append(f"asked to order {st['order']} time(s): copies of one trigger are not a choice")
+if not st["done"]:
+    verdict(found, problems, "", inconclusive="Pyroclasm never killed the Goblins")
 if st["targets"] != st["died"]:
     problems.append(f"{st['targets']} target questions for {st['died']} triggers")
 # Phase 9 W-06: each target question says which copy it is, of how many.

@@ -55,7 +55,9 @@ def ids(node):
 
 
 def looks(state):
-    return [e for e in state.get("stack") or [] if e.get("name") == TOP and e.get("kind") == "ability"]
+    """The abilities waiting on the stack: the two looks, once the Top has
+    gone home. Not picked by name -- that they keep it is checked."""
+    return [e for e in state.get("stack") or [] if e.get("kind") == "ability"]
 
 
 def main():

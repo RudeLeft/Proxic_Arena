@@ -33,7 +33,8 @@ test is by id:
               (spectator) view carries no otherHands and no `seen` at all;
               and a seat's own hand card carries `seen` exactly when another
               seat's board of that round shows it seen
-  questions   no option offered to this seat names such a card -- except
+  questions   no option offered to this seat names such a card, by its
+              action, its object, or its id as text in its label -- except
               one Forge has revealed to it (Blackmail: Bob's hand shown,
               then "choose one of them"): a card in this seat's otherHands
   events      no notice to this seat names a card that is ONLY in an
@@ -181,7 +182,10 @@ def check(path, totals, leaks):
                 continue
             hand = {c["id"]: c.get("name") for c in theirs.get("hand", [])}
             for option in frame.get("options", []):
-                for n in CARD.findall(option.get("actionId") or ""):
+                # Spec 0237: the object it lights and Forge's own wording too.
+                named = CARD.findall(f"{option.get('actionId') or ''} {option.get('objectId') or ''}") \
+                    + TEXT_ID.findall(option.get("label") or "")
+                for n in dict.fromkeys(named):
                     card = f"card:{n}"
                     if card in hand and card not in allowed:
                         leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "

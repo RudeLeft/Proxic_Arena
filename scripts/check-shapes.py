@@ -56,7 +56,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -419,7 +419,9 @@ def rooms():
                     st["locks"].add((seat, c.get("name"), tuple(c.get("locked") or ())))
         return len(st["unlocked"]) == 2 and calm(g) and all(
             second in str([c.get("name") for c in g.mine(1) if c["id"] == st["room"].get(room)])
-            for room, (_, _, second, _) in doors.items())
+            for room, (_, _, second, _) in doors.items()) and all(
+            # Seat 2's board of the round comes after seat 1's: wait for it too.
+            any((s, n) == (seat, room) for s, n, _ in st["locks"]) for seat in (1, 2) for room in doors)
 
     g.run(policy, until=until, max_turn=46)
     found = {"rooms": {room: [c.get("name") for c in g.mine(1) if c["id"] == st["room"].get(room)] for room in doors},
@@ -440,7 +442,9 @@ def rooms():
             seen = {name: locked for s, name, locked in st["locks"] if s == seat}
             if seen.get(first) != (second,):
                 problems.append(f"{room}, seat {seat}: with {first} open, {second} should be locked: {seen.get(first)}")
-            if seen.get(room, ()) != ():
+            if room not in seen:
+                problems.append(f"{room}, seat {seat}: never seen with both doors open")
+            elif seen[room] != ():
                 problems.append(f"{room}, seat {seat}: both doors open, nothing is locked: {seen.get(room)}")
     return result(problems, "each Room cast by one door at its own cost, and the other unlocked for its own cost", found)
 
@@ -935,7 +939,7 @@ def daybound():
     later = st["sides"][st["sides"].index(night[0]):]
     if not any(s[0] == "day" for s in later):
         if not twice:
-            return "inconclusive", f"two spells were never cast in one night turn (by turn {g.turn})", found
+            return settle(problems, "", found, f"two spells were never cast in one night turn (by turn {g.turn})")
         problems.append(f"two spells were cast at night on turn {twice[0]}, yet day never returned "
                         f"(stopped on turn {g.turn}): {st['sides']}")
     elif not any("Reckless Stormseeker" in s[1] for s in later if s[0] == "day"):
@@ -947,16 +951,4 @@ SCENARIOS = {"adventure": adventure, "split": split, "aftermath": aftermath, "fu
              "mutate": mutate, "mutate-under": lambda: mutate(under=True), "mutate-two": mutate_two, "meld": meld, "battle": battle, "prepare": prepare, "daybound": daybound}
 
 if __name__ == "__main__":
-    import json
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:800])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=800)

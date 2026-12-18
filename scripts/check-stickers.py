@@ -430,6 +430,10 @@ def main(argv):
     trace = argv[3] if len(argv) > 3 else os.path.join(os.getcwd(), "stickers.jsonl")
     stem = trace[: -len(".jsonl")] if trace.endswith(".jsonl") else trace
     only = os.environ.get("STICKERS_ONLY")
+    unknown = [n for n in (only or "").split(",") if n and n not in [g[0] for g in GAMES]]
+    if unknown:
+        print(f"WRONG: STICKERS_ONLY names no such game: {', '.join(unknown)} ({', '.join(g[0] for g in GAMES)})")
+        return 1
     statuses = []
     for name, recipe, check in GAMES:
         if only and name not in only.split(","):

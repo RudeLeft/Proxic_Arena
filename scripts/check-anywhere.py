@@ -50,7 +50,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -727,15 +727,4 @@ SCENARIOS = {"solemn": solemn, "cascade": cascade, "cycling": cycling, "unearth"
              "fetch": fetch, "courser": courser, "citadel": citadel}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        result_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[result_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {result_.upper()}: {message}")
-        if result_ != "ok":
-            print("  " + json.dumps(found, default=str)[:1500])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY)

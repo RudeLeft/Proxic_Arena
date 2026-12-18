@@ -11,6 +11,10 @@ popped in or faded in on the spot, blinked out, changed form with no
 animation, or moved without being shown at all. Writes
 <recordings>/report2.json and prints a summary by kind of move.
 
+Exit 1 when anything was found (but for the player's own cast, which a replay
+can't click: the summary says so), or when there was no recorded board to
+judge; 0 when every recorded board held (spec 0237).
+
 Each kind found was confirmed by eye at a tenth of the speed in A-01 (the
 spec's JUMPS_CLIPS mode); a new kind needs the same look before it is
 believed."""
@@ -310,3 +314,11 @@ json.dump({"boards": report, "summary": {k: dict(v) for k, v in summary.items()}
           open(os.path.join(REC, "report2.json"), "w", encoding="utf-8"), indent=1)
 for k, v in sorted(summary.items(), key=lambda kv: -kv[1]["boards"]):
     print(f"{k:44} {dict(v)}")
+faults = sum(n for k, v in summary.items() if "replay can't click" not in k for what, n in v.items() if what != "boards")
+if not report:
+    print(f"WRONG: no recorded board in {REC}: nothing was judged")
+elif faults:
+    print(f"WRONG: {faults} finding(s) in {len(report)} recorded boards; a new kind needs a look before it is believed")
+else:
+    print(f"OK: {len(report)} recorded boards, nothing found")
+sys.exit(1 if faults or not report else 0)

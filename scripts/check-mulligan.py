@@ -59,11 +59,11 @@ def until(g):
 
 g.run(policy, until=until, max_turn=3)
 found = {"tucks": st["tucks"], "hand_after": st["hand_after"], "stopped": g.stopped_badly()}
-if not st["tucks"] or st["hand_after"] is None:
-    verdict(found, [], "", inconclusive="the mulligan's put-back was never asked, or the game never began")
 problems = []
 if any(t["seat"] != 1 for t in st["tucks"]):
     problems.append("seat 2 was asked to put a card back, and it never mulliganed")
+if not st["tucks"] or st["hand_after"] is None:
+    verdict(found, problems, "", inconclusive="the mulligan's put-back was never asked, or the game never began")
 first = st["tucks"][0]
 if first["offered"] != first["hand"]:
     problems.append(f"offered {first['offered']}, but the hand was {first['hand']}")
@@ -73,7 +73,5 @@ if first["picked"] in st["hand_after"]:
 drawn = [c for c in st["hand_after"] if c not in first["hand"]]
 if len(st["hand_after"]) - len(drawn) != 6:
     problems.append(f"of the seven drawn, {len(st['hand_after']) - len(drawn)} were kept, not six")
-if found["stopped"]:
-    problems.append(found["stopped"])
 verdict(found, problems, "a mulligan: seat 1 alone was asked, offered exactly its hand, and the card it "
                          "picked went back -- six kept")

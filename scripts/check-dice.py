@@ -36,13 +36,12 @@ games in all (a fresh shuffle each); a wrong answer is final.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -341,7 +340,9 @@ def ignore():
     if st["after"]["power"] != st["kept"]:
         problems.append(f"the last roll ignored, so the Fly is {st['kept']}, got {st['after']['power']}")
     problems += dice_facts(g, st, "ignore", "chooseRollToIgnore")
-    return outcome(problems, f"Bamboozling Beeble: rolled {rolls}, the last ignored -- the Fly is {st['kept']}", found)
+    return settle(problems, f"Bamboozling Beeble: rolled {rolls}, the last ignored -- the Fly is {st['kept']}", found,
+                  f"both dice came up {rolls[0]}: which one was ignored shows nothing"
+                  if len(rolls) == 2 and rolls[0] == rolls[1] else None)
 
 
 def planar():
@@ -399,20 +400,6 @@ def planar():
 SCENARIOS = {"reroll": reroll, "nudge": nudge, "swap": swap, "ignore": ignore, "planar": planar}
 
 if __name__ == "__main__":
-    codes = []
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        # A game that never reached its moment proves nothing either way:
-        # up to two more, each a fresh shuffle. A WRONG answer is final.
-        for _ in range(3):
-            verdict_, message, found = scenario()
-            if verdict_ != "inconclusive":
-                break
-        codes.append({"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_])
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:1200])
-        sys.stdout.flush()
-    # A wrong answer outranks a game that never got there.
-    sys.exit(1 if 1 in codes else max(codes, default=0))
+    # A game that never reached its moment is played again, a fresh shuffle each;
+    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    play_scenarios(SCENARIOS, ONLY, tries=3, show=1200)

@@ -33,10 +33,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the
 game never reached the scenario.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -92,7 +96,7 @@ def respond(frame, option):
 
 
 turn = 0
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -219,12 +223,10 @@ proc.kill()
 if trace:
     trace.close()
 
-print(json.dumps(found, indent=2))
 print("order:", events)
 
 if not found["cracked_by"]:
-    print("INCONCLUSIVE: nobody reached seven Forests and an Evolving Wilds")
-    sys.exit(2)
+    verdict(found, [], "", "nobody reached seven Forests and an Evolving Wilds")
 problems = []
 offer, resumed = found["offer"], found["search_resumed"]
 if not offer:
@@ -240,7 +242,4 @@ if offer and resumed and resumed["decisionId"] < offer["decisionId"]:
     problems.append("the land was chosen before the offer")
 if offer and resumed and not found["wurm_on_battlefield"]:
     problems.append("the Wurm never reached the battlefield")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: the Wurm was offered, cast and paid for inside the search, and the search went on")
+verdict(found, problems, "the Wurm was offered, cast and paid for inside the search, and the search went on")

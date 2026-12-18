@@ -143,6 +143,10 @@ def main(argv):
     if "--self-test" in argv:
         return self_test()
     only = int(argv[argv.index("--batch") + 1]) if "--batch" in argv else None
+    if only is not None and only not in evidence.BATCHES:
+        # --batch 0 used to mean every batch, and with --write --force overwrote them all.
+        print(f"WRONG: no batch {only}; they are {', '.join(map(str, evidence.BATCHES))}")
+        return 1
     local = evidence.local_root(ROOT) / "notes" / "phase-12" / "register"
     members = candidates(local / "coverage-register.jsonl", local / "population.jsonl")
     corpus = corpus_names(evidence.local_root(ROOT).parent) or corpus_names(ROOT)
@@ -150,7 +154,7 @@ def main(argv):
     picked = 0
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if only and data["batch"] != only:
+        if only is not None and data["batch"] != only:
             continue
         for code, entry in data["groups"].items():
             rep, why, spots = pick(code, members.get(code, []), corpus)

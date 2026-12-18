@@ -33,10 +33,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the
 creature never went face down and came back up.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -115,7 +119,7 @@ def check_opponent_frame(frame):
             found["leaks"].append(f"prompt names it: {frame.get('prompt')!r}")
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -221,11 +225,10 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 if not found["controller_view"] or not found["opponent_view"] or not found["turned_up_for_opponent"]:
-    print("INCONCLUSIVE: the creature did not go face down, get seen, and come back up")
-    sys.exit(2)
+    # A leak seen on the way is wrong, however far the creature got.
+    verdict(found, found["leaks"], "", "the creature did not go face down, get seen, and come back up")
 problems = list(found["leaks"])
 ctl = found["controller_view"]
 opp = found["opponent_view"]
@@ -241,8 +244,5 @@ labels = found["controller_labels"]
 # down) — 2/2" is a take-back, offered since spec 0042.
 if not labels or any(f"{NAME} (face down)" not in label for label in labels):
     problems.append(f"the controller's own questions do not name it: {labels}")
-if problems:
-    print("WRONG:", "; ".join(problems[:5]))
-    sys.exit(1)
-print(f"OK: the controller sees {NAME} face down; the opponent sees only 'Face-down' "
+verdict(found, problems, f"the controller sees {NAME} face down; the opponent sees only 'Face-down' "
       f"across {found['opponent_frames_checked']} frames, then {NAME} under the same id once Forge turns it up")

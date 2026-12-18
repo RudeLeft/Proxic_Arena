@@ -24,13 +24,12 @@ must not be sent.
 Exit 0 when it held, 1 when it did not, 2 when the game never reached
 its moment.
 """
-import json
 import os
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -143,9 +142,9 @@ def duress():
              "drawn": sorted(st["drawn"]), "bounced back": st["bounced"] if st["back"] else None,
              "rounds checked": st["checked"], "stopped": g.stopped_badly()}
     if st["revealed"] is None:
-        return "inconclusive", "Duress never revealed Bob's hand", found
+        return settle(st["problems"], "", found, "Duress never revealed Bob's hand")
     if not st["left"] or not st["drawn"] or not st["back"]:
-        return "inconclusive", "no revealed card left Bob's hand and came back, or he drew none", found
+        return settle(st["problems"], "", found, "no revealed card left Bob's hand and came back, or he drew none")
     problems = st["problems"] + ([found["stopped"]] if found["stopped"] else [])
     return ("wrong", "; ".join(problems[:6]), found) if problems else (
         "ok", f"Duress: Alice kept seeing Bob's {len(st['revealed'])} revealed cards, eye on both sides, only "
@@ -156,15 +155,4 @@ def duress():
 SCENARIOS = {"duress": duress}
 
 if __name__ == "__main__":
-    results, worst = {}, 0
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, words, found = run()
-        results[name] = {"verdict": verdict_, "says": words, "found": found}
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    print(json.dumps(results, indent=2, ensure_ascii=False, default=str))
-    for name, r in results.items():
-        print(f"{name}: {r['verdict'].upper()} -- {r['says']}")
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

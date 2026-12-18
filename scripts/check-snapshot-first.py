@@ -22,11 +22,16 @@ checks what the seat it went to had already been sent:
                   Checked by moving one snapshot after its question
                   in a real trace: ">=" let it through, ">" does not.)
   every object    each card the question's options name (card:N in
-                  an actionId) is in that snapshot -- or, when it is
-                  in a zone the seat cannot see (a library being
-                  searched, cards being revealed), the option says
-                  what it is in its label, so the question carries
-                  the state itself
+                  an actionId) is in that snapshot: a card in any of
+                  its lists, or the source of something on its stack
+                  -- or, when it is in a zone the seat cannot see (a
+                  library being searched, cards being revealed), the
+                  question carries the card itself (`looking`). One
+                  kind has neither: putting triggers in order
+                  (orderSimultaneousAbilities) may name a storm
+                  copy's card, which is on no board yet; there the
+                  label must start with the name of a card the seat
+                  was sent. A label alone is not state (spec 0237)
 
 A question about card:57 that arrives before the seat has heard of
 card:57 is a button the player cannot read. Exit 0 when every
@@ -50,6 +55,9 @@ def ids_in(state):
             value = node.get("id")
             if isinstance(value, str) and CARD.fullmatch(value):
                 found.add(value)
+            # What a spell or ability on the stack comes from.
+            if str(value).startswith("stack:") and CARD.fullmatch(str(node.get("source"))):
+                found.add(node["source"])
             for child in node.values():
                 walk(child)
         elif isinstance(node, list):
@@ -58,6 +66,14 @@ def ids_in(state):
 
     walk(state)
     return found
+
+
+def names_in(state):
+    """Every card name the seat has been shown."""
+    if isinstance(state, dict):
+        own = {state["name"]} if isinstance(state.get("name"), str) else set()
+        return own.union(*map(names_in, state.values()))
+    return set().union(*map(names_in, state)) if isinstance(state, list) else set()
 
 
 def check(path, totals, problems):
@@ -86,19 +102,23 @@ def check(path, totals, problems):
             problems.append(f"{where}: seat {seat} held revision {state.get('stateRevision')}, "
                             f"published before the question at {frame.get('stateVersion')}")
         known = ids_in(state)
+        carried = ids_in(frame.get("looking") or [])
         for option in frame.get("options", []):
             for number_ in CARD.findall(option.get("actionId") or ""):
                 card = f"card:{number_}"
                 totals["references"] += 1
                 if card in known:
                     continue
-                if (option.get("label") or "").strip():
-                    # Hidden from the board, named by the question.
-                    totals["carried by the label"] += 1
-                    totals[f"  carried by the label: {frame.get('kind')}"] += 1
+                if card in carried:
+                    totals["carried by the question"] += 1
+                    totals[f"  carried by the question: {frame.get('kind')}"] += 1
                     continue
-                problems.append(f"{where}: {card} is in no snapshot seat {seat} was sent, "
-                                f"and the option does not say what it is")
+                name = (option.get("label") or "").split(" · ")[0].strip()
+                if frame.get("kind") == "orderSimultaneousAbilities" and name in names_in(state):
+                    totals["a trigger of a card on no board yet, named"] += 1
+                    continue
+                problems.append(f"{where}: {card} ({option.get('label')!r}) is in no snapshot seat {seat} was "
+                                f"sent, and the question does not carry it")
 
 
 def main():

@@ -2972,9 +2972,13 @@
     "lab": "groups-4",
     "recipe": "DUR-PERMANENT",
     "witness": {
-     "type": "K",
-     "key": "stack+targets",
-     "card": "Mind Bend"
+     "type": "F",
+     "key": "states:changed",
+     "card": "Black Knight",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
@@ -3007,7 +3011,7 @@
    "proposedDisposition": null,
    "decisionRef": "Decision 87",
    "defectRef": null,
-   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json)."
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts. Spec 0213 (Decision 87, built on main, not released): the mark is built and seen in a real game on stack E (shots in gate-9-groups/0213/, played by scripts/phase12/recipes/groups-0213.json). Spec 0237: the Lab recipe is now Mind Bend on Black Knight (white to red), held on both seats' boards into the next turn; on Craw Wurm, which has no color word, it proved nothing."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",

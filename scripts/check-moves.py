@@ -42,12 +42,11 @@ carries `moves`: where from, where to, and why a card left the battlefield.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios, settle  # noqa: E402
 
 SELF_TEST = sys.argv[1:2] == ["--self-test"]
 JAR, RES = ("", "") if SELF_TEST else (sys.argv[1], sys.argv[2])
@@ -450,9 +449,9 @@ def hidden():
                             their_draws[seat] += 1 if "card" not in m else 0
     found = {"checked": checked, "wrong": wrong[:6], "own_draws": own_draws, "their_draws": their_draws,
              "taken back into a hand, unnamed": taken_back}
-    if checked < 50 or not all(own_draws.values()) or not all(their_draws.values()):
-        return "inconclusive", f"too few moves seen: {found}", found
     problems = [f"{x[0]} (seat {x[1]}): {x[2]}" for x in wrong[:4]]
+    if checked < 50 or not all(own_draws.values()) or not all(their_draws.values()):
+        return settle(problems, "", found, f"too few moves seen: {found}")
     return result(problems, f"{checked} moves: the other player's draws never named, every visible move named",
                   found)
 
@@ -513,15 +512,4 @@ SCENARIOS = {"destroy": destroy, "sacrifice": sacrifice, "bounce": bounce, "top"
 if __name__ == "__main__":
     if SELF_TEST:
         sys.exit(self_test())
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:2000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=2000)

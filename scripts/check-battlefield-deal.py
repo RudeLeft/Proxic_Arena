@@ -38,7 +38,7 @@ deal = {1: {"battlefield": ["Grizzly Bears", "Island"], "hand": ["Island"] * 7},
         2: {"battlefield": ["Llanowar Elves"], "hand": ["Forest"] * 7}}
 seat1 = [("Island", 56), ("Grizzly Bears", 4)]
 seat2 = [("Forest", 56), ("Llanowar Elves", 4)]
-seen = {"first": {}, "attackers": None, "asked_before_turn": []}
+seen = {"first": {}, "attackers": None, "attack_turn": None, "asked_before_turn": []}
 
 
 def policy(game, frame):
@@ -47,9 +47,11 @@ def policy(game, frame):
         seen["asked_before_turn"].append(kind)
     if kind == "chooseStartingPlayer":
         # Seat 1 plays first, so its turn 1 has the attack step.
-        return game.option(frame, contains="play") or DEFAULT
+        # Whoever is asked: seat 1 plays first, or seat 2 draws first.
+        return game.option(frame, contains="Play first" if frame["authorisedSeat"] == 1 else "Draw first")
     if kind == "declareAttackers" and frame["authorisedSeat"] == 1 and seen["attackers"] is None:
         seen["attackers"] = [o.get("label") or "" for o in frame.get("options", [])]
+        seen["attack_turn"] = game.turn
         return None
     return DEFAULT
 
@@ -64,7 +66,7 @@ def until(game):
 
 
 g = Game(seat1, seat2, jar=JAR, res=RES, trace=TRACE, deal=deal).run(policy, until=until, max_turn=3)
-found["dealt"] = {"first_boards": seen["first"], "attack_options": seen["attackers"],
+found["dealt"] = {"first_boards": seen["first"], "attack_options": seen["attackers"], "attack_turn": seen["attack_turn"],
                   "asked_before_turn": seen["asked_before_turn"], "stopped": g.stopped_badly()}
 if g.stopped_badly():
     problems.append(f"dealt game: {g.stopped_badly()}")
@@ -79,8 +81,8 @@ for viewer in (1, 2):
         problems.append(f"seat {viewer}'s first battlefield is {got}, not {want}")
     if any(c["tapped"] for c in board):
         problems.append(f"seat {viewer}: a dealt permanent came in tapped")
-if seen["attackers"] is None:
-    problems.append("seat 1 was never asked to attack on turn 1")
+if seen["attack_turn"] != 1:
+    problems.append(f"seat 1 was never asked to attack on turn 1 (first on turn {seen['attack_turn']})")
 elif not any("Grizzly Bears" in label for label in seen["attackers"]):
     problems.append(f"the dealt Bears could not attack on turn 1 (summoning sick?): {seen['attackers']}")
 

@@ -12,6 +12,17 @@ to lab.py's DEFAULT, then reads the trace back with check-group-witness.py's fac
 A "shoot" step records both seats' boards at that moment in <trace>.moments.json: the
 recorded Lab board a replay shot pushes into the real game page (Decision 67).
 
+Every step must really match (spec 0237): an attacker, blocker, attacker to block or answer a
+step names and the game does not offer is a problem ("step 3: ..."), and the recipe is WRONG
+however well its witness holds. A "block" step is pairs, [blocker, attacker, blocker, attacker...],
+and the blocks on the board must be those pairs. A cast, use or target never offered leaves its
+step waiting, so the recipe ends INCONCLUSIVE at it.
+
+Page steps are the one exception, on purpose: a window only the real page opens (an
+"answerButton" with "browser": true, "pay-asked", a "confirm" with no "kind"). The Lab's worker
+has no such window, so the step is passed by (page_step) and counted as "pageSteps" in the
+result: the browser half (groups-driver.ts) is what proves it.
+
 A batch's own step kinds (about 15% of groups need one) live in
 scripts/phase12/steps_batchN.py as STEPS = {"name": fn}; fn(runner, game, frame, step)
 returns an actionId / None to answer, or NOT_MINE to leave the question alone, and sets
@@ -50,8 +61,7 @@ def answer_button(runner, game, frame, step):
     "Pay 2 life?" offer), which the Lab's worker answers by itself: the step is done here.
     Made standard from Batch 3's own step (frontend/e2e/groups-driver.ts has the browser half)."""
     if step.get("browser"):
-        runner.done(step)
-        return runner.policy(game, frame)  # this question belongs to the next step
+        return runner.page_step(game, frame, step)
     if frame["authorisedSeat"] != step.get("seat", 1):
         return NOT_MINE
     want = step["label"].lower()
@@ -115,11 +125,19 @@ def validate(recipe, custom=()):
             out.append(f"step {i + 1}: not exactly one step kind: {step}")
         elif kind == "custom" and step["custom"] not in custom:
             out.append(f"step {i + 1}: custom step {step['custom']!r} is in no steps_batchN.py")
+        for key in ("attack", "block"):
+            if key in step and not step[key]:
+                out.append(f"step {i + 1}: {key} names nobody")
+        pairs = step.get("block") or (step.get("cards") if step.get("custom") == "block-with" else None) or []
+        if len(pairs) % 2:
+            out.append(f"step {i + 1}: a block is pairs, [blocker, attacker, ...]: {pairs}")
     w = recipe.get("witness") or {}
     if not any(w.get(k) for k in ("question", "report", "field", "stack", "player", "move")):
         out.append("the witness names nothing to find")
     out += [f"witness: unknown field {k}" for k in w if k not in ("question", "report", "field", "stack", "player",
-                                                                  "move", "moved", "card", "hidden", "secret")]
+                                                                  "move", "moved", "card", "hidden", "secret", "changed")]
+    if "changed" in w and set(w["changed"] or {}) != {"was", "now", "keyword"}:
+        out.append("witness changed needs the word that was, the word it is now and the keyword that says so")
     if w.get("secret") and not w.get("hidden"):
         out.append("witness secret names a card the hidden seat is never told: it needs hidden")
     if w.get("moved") and not w.get("move"):
@@ -196,6 +214,8 @@ class Runner:
         self.moments = []
         self.mark = {}      # per-step bookkeeping (pass: the turn it started, whether it passed)
         self.log = []
+        self.missed = []    # what a step named and the game never offered: the recipe is WRONG
+        self.page_steps = 0
 
     @property
     def step(self):
@@ -204,6 +224,16 @@ class Runner:
     def done(self, step=None):
         self.log.append(step or self.step)
         self.i += 1
+
+    def miss(self, what):
+        self.missed.append(f"step {self.i + 1}: {what}")
+
+    def page_step(self, game, frame, step):
+        """A step only the page can do: passed by here, its question going to the next step."""
+        self.page_steps += 1
+        self.done(step)
+        self.on_board(game)  # a shot that follows is of this moment
+        return self.policy(game, frame)
 
     def finished(self):
         return self.i >= len(self.steps)
@@ -259,6 +289,73 @@ class Runner:
                 return o["actionId"]
         return None
 
+    def answer(self, frame, want):
+        """"first", "last", "none" or words in a choice's label. The step is over either way; an
+        answer the question does not offer is a miss, left to DEFAULT to play on."""
+        options = frame.get("options") or []
+        if want == "none":
+            if frame.get("mandatory"):
+                self.miss(f"{frame.get('kind')} cannot be passed ({frame.get('prompt')})")
+            self.done()
+            return None
+        pick = (options[:1] if want == "first" else options[-1:] if want == "last"
+                else [o for o in options if want in (o.get("label") or "")])
+        if not pick:
+            self.miss(f"{frame.get('kind')} ({frame.get('prompt')}) offers no {want!r}: "
+                      f"{[o.get('label') for o in options][:8]}")
+        self.done()
+        return pick[0]["actionId"] if pick else DEFAULT
+
+    def offered(self, game, frame, prefix, name):
+        """The option that puts this card in the fight ("attacker:card:1"), by the card's name."""
+        options = [o for o in frame.get("options") or [] if str(o.get("actionId")).startswith(prefix)]
+        return self.pick_named(game, dict(frame, options=options), name)
+
+    def attack(self, game, frame, names):
+        """Each named card attacks: offered as an attacker, and attacking when the attack is made."""
+        mark = self.mark.setdefault(self.i, {"left": list(names), "sent": []})
+        while mark["left"]:
+            name = mark["left"].pop(0)
+            o = self.offered(game, frame, "attacker:", name)
+            if o:
+                mark["sent"].append((name, o.split(":", 1)[1]))
+                return o
+            self.miss(f"{name} is not offered as an attacker")
+        there = {o["actionId"].split(":", 1)[1] for o in frame.get("options") or []
+                 if o["actionId"].startswith("unattack:")}
+        for name, card in mark["sent"]:
+            if card not in there:
+                self.miss(f"{name} was chosen and is not attacking")
+        self.done()
+        return None
+
+    def block(self, game, frame, cards):
+        """Each pair blocks: the blocker is offered, the attacker is the one it is told to block (or
+        the only one there, which the game pairs by itself), and the board's blocks are the pairs."""
+        seat = frame["authorisedSeat"]
+        mark = self.mark.setdefault(self.i, {"left": list(zip(cards[::2], cards[1::2])), "now": None})
+        names = self.names(game, seat)
+        if frame["kind"] == "chooseBlockTarget":
+            blocker, attacker = mark["now"]
+            o = self.offered(game, frame, "blocked:", attacker)
+            if o is None:
+                self.miss(f"{blocker} may not block {attacker}")
+            return o or DEFAULT
+        while mark["left"]:
+            mark["now"] = mark["left"].pop(0)
+            o = self.offered(game, frame, "blocker:", mark["now"][0])
+            if o:
+                return o
+            self.miss(f"{mark['now'][0]} is not offered as a blocker")
+        blocks = ((game.state.get(seat) or {}).get("combat") or {}).get("blocks") or []
+        made = sorted((names.get(b.get("blocker"), "?"), names.get(b.get("attacker"), "?")) for b in blocks)
+        # A name may be the start of the card's ("Zilortha"), as everywhere in a recipe.
+        want = sorted(zip(cards[::2], cards[1::2]))
+        if len(made) != len(want) or not all(m.startswith(w) for a, b in zip(made, want) for m, w in zip(a, b)):
+            self.miss(f"the blocks should be {want}; the board has {made}")
+        self.done()
+        return None
+
     def policy(self, game, frame):
         step = self.step
         kind = frame.get("kind")
@@ -306,32 +403,11 @@ class Runner:
             self.done()
             return DEFAULT
         if sk == "attack" and mine and kind == "declareAttackers":
-            left = self.mark.setdefault(self.i, {"left": list(step["attack"])})["left"]
-            while left:
-                o = self.pick_named(game, frame, left.pop(0))
-                if o:
-                    return o
-            self.done()
-            return None
-        if sk == "block" and mine and kind == "declareBlockers":
-            left = self.mark.setdefault(self.i, {"left": list(step["block"])})["left"]
-            while left:
-                o = self.pick_named(game, frame, left.pop(0))
-                if o:
-                    return o
-            self.done()
-            return None
+            return self.attack(game, frame, step["attack"])
+        if sk == "block" and mine and kind in ("declareBlockers", "chooseBlockTarget"):
+            return self.block(game, frame, step["block"])
         if sk == "answer" and mine and kind not in ROUTINE:
-            options = frame.get("options", [])
-            want = step["answer"]
-            self.done()
-            if want == "first":
-                return options[0]["actionId"] if options else None
-            if want == "last":
-                return options[-1]["actionId"] if options else None
-            if want == "none":
-                return None
-            return next((o["actionId"] for o in options if want in (o.get("label") or "")), DEFAULT)
+            return self.answer(frame, step["answer"])
         if sk == "pass" and kind == "chooseSpellAbilityToPlay":
             self.mark.setdefault(self.i, {"turn": game.turn, "passed": False})["passed"] = True
             return None
@@ -393,8 +469,31 @@ def witness_problems(recipe, trace):
                 if named:
                     out.append(f"seat {hidden} saw the report's private cards: {named}")
                     break
+    if w.get("changed"):
+        out += changed_problems(trace, card, w["changed"])
     if w.get("secret") and w.get("hidden"):
         out += secret_problems(trace, w["secret"], int(w["hidden"][-1]))
+    return out
+
+
+def changed_problems(trace, name, want):
+    """Spec 0237 -- the witness's `changed`: on the LAST board of both seats the card [name] says its
+    word was `was` and is `now` (states.changed), for the rest of the game, and its own rules follow:
+    `keyword` is among its keywords."""
+    last = {}
+    for line in open(trace, encoding="utf-8"):
+        frame = (json.loads(line).get("frame") or {})
+        if frame.get("type") == "MATCH_SNAPSHOT":
+            last[(frame.get("state") or {}).get("seat")] = frame["state"]
+    out = []
+    for seat in (1, 2):
+        cards = [c for c in (last.get(seat) or {}).get("battlefield") or [] if c.get("name") == name]
+        told = [(c.get("states") or {}).get("changed") or {} for c in cards]
+        if not any({"was": want["was"], "now": want["now"]} in (t.get("words") or []) and t.get("how") == "game"
+                   for t in told):
+            out.append(f"seat {seat}: {name} should say {want['was']} became {want['now']} for the game: {told}")
+        if not any(want["keyword"] in (c.get("keywords") or []) for c in cards):
+            out.append(f"seat {seat}: {name} should have {want['keyword']}: {[c.get('keywords') for c in cards]}")
     return out
 
 
@@ -540,7 +639,7 @@ def play(recipe, jar, res, trace=None, custom=None):
                 sideboards=sideboards)
     game.run(runner.policy, until=runner.on_board, max_turn=recipe.get("maxTurn", 8))
     result = {"group": recipe["group"], "card": recipe["card"], "trace": trace, "stepsDone": runner.i,
-              "steps": len(runner.steps), "asked": len(game.asked)}
+              "steps": len(runner.steps), "asked": len(game.asked), "pageSteps": runner.page_steps}
     if trace and runner.moments:
         moments = trace[: -len(".jsonl")] + ".moments.json" if trace.endswith(".jsonl") else trace + ".moments.json"
         with open(moments, "w", encoding="utf-8") as fh:
@@ -549,7 +648,9 @@ def play(recipe, jar, res, trace=None, custom=None):
         result["moments"] = moments
     bad = game.stopped_badly()
     if bad:
-        result.update(status="WRONG", problems=[bad])
+        result.update(status="WRONG", problems=[bad, *runner.missed])
+    elif runner.missed:
+        result.update(status="WRONG", problems=runner.missed)
     elif not runner.finished():
         result.update(status="INCONCLUSIVE",
                       problems=[f"reached step {runner.i + 1} of {len(runner.steps)}: {runner.step}"])
@@ -558,6 +659,66 @@ def play(recipe, jar, res, trace=None, custom=None):
         facts = _witness_module().facts_of(trace) if trace and os.path.exists(trace) else None
         result.update(status="WRONG" if problems else "PASS", problems=problems, witness=witness_of(recipe, facts))
     return result
+
+
+def strict_self_test(good):
+    """Spec 0237 -- a step that matches nothing is a problem, and a true one is not."""
+    class Lab:
+        turn = 1
+
+        def __init__(self, blocks=()):
+            self.state = {s: {"battlefield": [{"id": "card:1", "name": "Craw Wurm"}, {"id": "card:2", "name": "Memnite"},
+                                              {"id": "card:3", "name": "Ornithopter"}],
+                              "combat": {"blocks": [{"blocker": b, "attacker": a} for b, a in blocks]}} for s in (1, 2)}
+
+    def ask(kind, *ids, **more):
+        return dict({"kind": kind, "authorisedSeat": 1, "options": [
+            {"actionId": i, "objectId": i.split(":", 1)[1], "label": i} for i in ids]}, **more)
+
+    def missed(step, game, *frames):
+        runner = Runner(dict(good, steps=[step]))
+        for f in frames:
+            runner.policy(game, f)
+        assert runner.finished(), f"{step} never ended"
+        return runner.missed
+    att, unatt = ask("declareAttackers", "attacker:card:1"), ask("declareAttackers", "unattack:card:1")
+    assert not missed({"attack": ["Craw Wurm"]}, Lab(), att, unatt)
+    assert missed({"attack": ["Memnite"]}, Lab(), att), "an attacker never offered passed"
+    assert missed({"attack": ["Craw Wurm"]}, Lab(), unatt), "Stop attacking was taken for an attack"
+    assert missed({"attack": ["Craw Wurm"]}, Lab(), att, ask("declareAttackers")), "an attack that did not happen passed"
+    blk, done = ask("declareBlockers", "blocker:card:1"), ask("declareBlockers", "unblock:card:1")
+    which = ask("chooseBlockTarget", "blocked:card:2", "blocked:card:3")
+    step = {"block": ["Craw Wurm", "Ornithopter"]}
+    assert not missed(step, Lab([("card:1", "card:3")]), blk, which, done)
+    assert not missed(step, Lab([("card:1", "card:3")]), blk, done), "the only attacker, paired by the game"
+    assert missed(step, Lab([("card:1", "card:2")]), blk, done), "the wrong attacker blocked passed"
+    assert missed({"block": ["Memnite", "Ornithopter"]}, Lab(), blk), "a blocker never offered passed"
+    assert missed({"block": ["Craw Wurm", "Craw Wurm"]}, Lab([("card:1", "card:3")]), blk, which, done)
+    runner = Runner(dict(good, steps=[step]))
+    assert [runner.policy(Lab(), f) for f in (blk, which)] == ["blocker:card:1", "blocked:card:3"]
+    q = ask("confirmAction", "confirm:yes", "confirm:no")
+    assert not missed({"answer": "yes"}, Lab(), q)
+    assert missed({"answer": "Panglacial"}, Lab(), q), "an answer never offered passed"
+    assert missed({"answer": "first"}, Lab(), ask("x")), "the first of no choices passed"
+    assert missed({"answer": "none"}, Lab(), dict(q, mandatory=True)), "a required question passed on"
+    assert validate(dict(good, steps=[{"block": ["Craw Wurm"]}])), "a blocker with nobody to block passed"
+    import tempfile
+    want = {"was": "White", "now": "Red", "keyword": "Protection from red"}
+
+    def board(seat, words, keyword, how="game"):
+        return json.dumps({"frame": {"type": "MATCH_SNAPSHOT", "state": {"seat": seat, "battlefield": [
+            {"name": "Black Knight", "keywords": [keyword], "states": {"changed": {"words": words, "how": how}}}]}}})
+    right = [{"was": "White", "now": "Red"}]
+    with tempfile.TemporaryDirectory() as tmp:
+        t = os.path.join(tmp, "changed.jsonl")
+        for label, two, n in (("right", (right, "Protection from red"), 0),
+                              ("another word", ([{"was": "White", "now": "Blue"}], "Protection from red"), 1),
+                              ("its rules unchanged", (right, "Protection from white"), 1),
+                              ("this turn only", (right, "Protection from red", "turn"), 1)):
+            with open(t, "w", encoding="utf-8") as fh:
+                fh.write(board(1, right, "Protection from red") + "\n" + board(2, *two) + "\n")
+            got = changed_problems(t, "Black Knight", want)
+            assert len(got) == n, f"changed, {label}: {got}"
 
 
 def self_test():
@@ -653,6 +814,7 @@ def self_test():
         # An unshown roll (to visit Attractions) is a planned die the boards skip.
         assert not dice_problems(dict(fixed, seat1={"dice": ["d6:3", "d6:6", "d20:1"]}), t)
         bites["dice not as fixed"] = True
+    strict_self_test(good)
     print(f"lab_groups self-test passed: {len(bites)} bad recipes refused")
 
 

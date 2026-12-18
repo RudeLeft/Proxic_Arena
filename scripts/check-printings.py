@@ -27,9 +27,13 @@ Exit 0 when every property held, 1 when one did not, 2 when not every
 printing came up within the turn limit.
 """
 import json
+import os
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -79,7 +83,7 @@ def every_printing_seen():
     return asked[1] <= set(seen[1].values())
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -136,12 +140,12 @@ proc.kill()
 if trace:
     trace.close()
 from collections import Counter
-print(json.dumps({
+found = {
     "seat 1 printings": dict(Counter(f"{n} {p}" for n, p in seen[1].values())),
     "seat 2 printings": dict(Counter(f"{n} {p}" for n, p in seen[2].values())),
     "seat 1 battlefield as seat 2 sees it": dict(Counter(public.values())),
     "shown without a printing": missing[:5],
-}, indent=2))
+}
 
 problems = []
 for viewer in (1, 2):
@@ -153,11 +157,7 @@ if missing:
 for card, printing in public.items():
     if card in own_view and own_view[card] != printing:
         problems.append(f"{card}: seat 1 sees {own_view[card]}, seat 2 sees {printing}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-if not every_printing_seen() or not public:
-    print(f"INCONCLUSIVE: not every printing came up: {sorted(asked[1] - set(seen[1].values()))}")
-    sys.exit(2)
-print("OK: every card is the exact printing its deck asked for -- two sets, and two collector "
-      "numbers in one set -- and the opponent is shown the same printing")
+verdict(found, problems, "every card is the exact printing its deck asked for -- two sets, and two collector "
+      "numbers in one set -- and the opponent is shown the same printing",
+        None if every_printing_seen() and public
+        else f"not every printing came up: {sorted(asked[1] - set(seen[1].values()))}")

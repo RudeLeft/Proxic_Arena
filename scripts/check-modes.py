@@ -48,7 +48,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import CANCEL, DEFAULT, Game, card_of  # noqa: E402
+from lab import CANCEL, DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 # A trace DIRECTORY, or a trace FILE path as CI passes every check one
@@ -472,6 +472,7 @@ def cancel_then_cast(name, deck, hand, top, card, lands, picks, target=None, wat
                 st["phase"] = "recast"
                 st["grave"] = len(g.zone(1, "graveyard", owner=1, name=card))
                 st["recast_hand"] = g.player(1, 1).get("handCount")
+                st["recast_library"] = g.player(1, 1).get("libraryCount")
                 return o
             if st["phase"] != "wait":
                 return None
@@ -508,6 +509,7 @@ def cancel_then_cast(name, deck, hand, top, card, lands, picks, target=None, wat
     found = {"before": st["before"], "after": st["after"], "asked": st["asked"], "picked": st["picked"],
              "offered_again": st["offered_again"], "stopped": g.stopped_badly(),
              "hand": [st.get("recast_hand"), g.player(1, 1).get("handCount")],
+             "library": [st.get("recast_library"), g.player(1, 1).get("libraryCount")],
              "resolved": bool(st["id"]) and any(c.get("id") == st["id"] for c in g.mine(1, "graveyard"))}
     if st["before"] is None:
         return g, st, found, ["inconclusive"]
@@ -536,6 +538,15 @@ def cancel_then_cast(name, deck, hand, top, card, lands, picks, target=None, wat
     return g, st, found, problems
 
 
+def drew(found, count):
+    """The recast did draw: that many cards off the library (the hand says
+    less, both cards here discard after they draw)."""
+    before, after = found["library"]
+    if None in (before, after) or before - after != count:
+        return [f"cast again, it should draw {count}: library {before} -> {after}"]
+    return []
+
+
 def cancel_abrade():
     g, st, found, problems = cancel_then_cast(
         "cancel-abrade", [("Mountain", 34), ("Abrade", 13), ("Monastery Swiftspear", 13)],
@@ -556,6 +567,7 @@ def cancel_charm():
         card="Izzet Charm", lands=2, picks=["Draw two"])
     if problems == ["inconclusive"]:
         return "inconclusive", "never cast Izzet Charm", found
+    problems += drew(found, 2)
     return result(problems, "Izzet Charm: Cancel at Choose one changed nothing; cast again it drew two", found)
 
 
@@ -576,7 +588,7 @@ def cancel_escalate():
     if not g.zone(1, "graveyard", owner=2, name="Grizzly Bears"):
         problems.append("the one mode (-2/-2) killed the Bears")
     before, after = found["hand"]
-    if before is not None and after != before - 1:  # the spell alone: no escalate discard
+    if None in (before, after) or after != before - 1:  # the spell alone: no escalate discard
         problems.append(f"no escalate discard with one mode: hand {before} -> {after}")
     return result(problems, "Collective Brutality: Cancel at the first pick changed nothing; cast again, one mode "
                             "then Pass -- no Cancel there, no escalate cost", found)
@@ -589,8 +601,9 @@ def cancel_spree():
         card="Three Steps Ahead", lands=3, picks=["Draw two"], one_then_pass=True)
     if problems == ["inconclusive"]:
         return "inconclusive", "never cast Three Steps Ahead", found
+    problems += drew(found, 2)
     return result(problems, "Three Steps Ahead: Cancel at the first mode changed nothing, no mode cost charged; "
-                            "cast again with one mode", found)
+                            "cast again with one mode, it drew two", found)
 
 
 def trigger_modes(name, deck, hand, top, cast_first, lands, trigger_of, pick_text, seat2=BEARS, spell=None,
@@ -745,16 +758,4 @@ SCENARIOS = {"escalate": escalate, "cryptic": cryptic, "entwine": entwine, "spre
              "chooser-lat-nam": lat_nam, "upto": up_to}
 
 if __name__ == "__main__":
-    import json
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:700])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=700)

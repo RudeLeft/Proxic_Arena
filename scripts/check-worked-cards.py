@@ -21,13 +21,13 @@ A game marked `defect` says what the rules ask and fails TODAY: the card is not 
 (docs/phase-12/register/group-evidence, disposition "defect"). CI does not play those; it names
 them. --defects plays them and says which are still wrong: when one passes, take its mark off.
 
-Exit 0 all right, 1 something is wrong. (--defects: 0 when every one still fails, 1 when one passes.)
+Exit 0 all right, 1 something is wrong. (--defects: 0 when every one still fails, 1 when one passes or crashes.)
 """
 import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, chosen, verdict  # noqa: E402
 
 ROUTINE = {"mulliganKeepHand", "applyManaToCost", "confirmPayment", "chooseManaAbility", "declareAttackers",
            "declareBlockers", "chooseCardsToDiscardToMaximumHandSize", "chooseStartingPlayer",
@@ -716,10 +716,10 @@ def main(argv):
     argv = [a for a in argv if a != "--defects"]
     jar, res, trace = argv[1], argv[2], argv[3] if len(argv) > 3 else None
     base = trace[: -len(".jsonl")] if trace and trace.endswith(".jsonl") else trace
-    only = {x for x in os.environ.get("WORKED_ONLY", "").split(",") if x}
-    names = [n for n, g in GAMES.items() if bool(g["defect"]) == defects and (not only or n in only)]
-    if not names:
-        print(f"WRONG: no game to play ({sorted(only)})")
+    only = [x for x in os.environ.get("WORKED_ONLY", "").split(",") if x]
+    names = [n for n in chosen(GAMES, only) if bool(GAMES[n]["defect"]) == defects]
+    if not names or (only and len(names) < len(set(only))):
+        print(f"WRONG: not all of these are {'recorded defects' if defects else 'games CI plays'}: {', '.join(only)}")
         return 1
     wrong = {}
     for name in names:
@@ -733,13 +733,12 @@ def main(argv):
                 print(f"       asked {str(q)[:300]}")
     held = {n: g["defect"] for n, g in GAMES.items() if g["defect"]}
     if defects:
-        fixed = [n for n in names if n not in wrong]
-        print(f"{len(wrong)} of {len(names)} recorded defects still there"
-              + (f"; now right, take the mark off: {', '.join(fixed)}" if fixed else ""))
-        return 1 if fixed else 0
+        # A crash is never the recorded defect: verdict (lab.py) asks every game whether it stopped badly.
+        fixed = [f"{n} is now right, take the mark off" for n in names if n not in wrong]
+        verdict({"still wrong": sorted(wrong)}, fixed, f"{len(wrong)} of {len(names)} recorded defects still there")
     print("Not played, each a recorded defect (--defects): " + ", ".join(f"{n} ({d})" for n, d in held.items()))
-    print(f"WRONG: {', '.join(wrong)}" if wrong else f"OK: {len(names)} games")
-    return 1 if wrong else 0
+    # Strict: a step never reached is wrong too, so this check is never "inconclusive" and never replayed.
+    verdict({"wrong": wrong}, [f"{n}: {p[0][:300]}" for n, p in wrong.items()], f"{len(names)} games")
 
 
 if __name__ == "__main__":

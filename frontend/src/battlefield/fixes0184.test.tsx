@@ -434,7 +434,8 @@ describe("F-0184-E · paid: its stack card rises from the paying card, solid, a 
     };
     view.rerender(draw([equipper()], { stack: [equip] }));
     const rise = runOf(slotOf(view.container, equip.id));
-    if (rise) expect(Number(rise.frames[0]!.opacity)).toBe(0);
+    expect(rise, "it must move in at all").toBeTruthy();
+    expect(Number(rise!.frames[0]!.opacity)).toBe(0);
   });
 });
 

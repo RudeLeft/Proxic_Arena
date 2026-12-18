@@ -49,6 +49,10 @@ def cancels_cast(frame):
 # worker's own log is kept beside the trace.
 SILENCE_S = 120
 CARD = re.compile(r"card:(\d+)")
+# Spec 0237 -- every Game this process made, in order: the verdict asks each
+# one whether it stopped badly, so no scenario has to remember to.
+PLAYED = []
+CODES = {"ok": 0, "wrong": 1, "inconclusive": 2}
 
 
 def now_ms():
@@ -64,6 +68,7 @@ def card_of(action_id):
 class Game:
     def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
                  sideboards=None):
+        PLAYED.append(self)
         self.jar = jar or sys.argv[1]
         self.res = res or sys.argv[2]
         trace = trace if trace is not None else (sys.argv[3] if len(sys.argv) > 3 else None)
@@ -91,6 +96,9 @@ class Game:
         self.state = {}            # seat -> latest snapshot, that seat's view
         self.ended = None          # the GAME_ENDED frame
         self.error = None          # an ERROR frame that stopped the game
+        # The one errorCode this scenario means the worker to stop with (a deck it
+        # must refuse): not a crash (spec 0237). The scenario still checks it came.
+        self.expected_error = None
         self.notices = {1: [], 2: []}
         self.asked = []            # (seat, kind, prompt, labels) for every question
         self.refused = 0           # answers the worker refused (DECISION_REFUSED)
@@ -388,14 +396,126 @@ class Game:
         return None
 
 
-def verdict(found, problems, ok, inconclusive=None):
-    """Print the evidence and exit 0 / 1 / 2, as every check does."""
-    print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
+# --- the verdict (spec 0237) -------------------------------------------------
+#
+# One order, decided here and nowhere else:
+#   1. a game that crashed or stopped badly      WRONG (exit 1)
+#   2. anything seen to be wrong                 WRONG (exit 1)
+#   3. the moment was never reached              INCONCLUSIVE (exit 2)
+#   4. otherwise                                 OK (exit 0)
+# CI plays an inconclusive scenario once more (exit 2) and never a wrong one,
+# so a crash or a wrong answer reported as 2 would be replayed away.
+
+def crashes(games=None):
+    """Why each of these games (every one played, by default) stopped badly."""
+    def meant(g):
+        code = getattr(g, "expected_error", None)
+        return code is not None and (g.error or {}).get("errorCode") == code
+    return [why for why in (g.stopped_badly() for g in (PLAYED if games is None else games) if not meant(g)) if why]
+
+
+def settle(problems, ok, found, inconclusive=None, games=()):
+    """(status, text, found) in the one order. `problems` is everything seen
+    to be wrong so far, also when the moment itself was never reached;
+    `inconclusive` says what was missing, or is None."""
+    wrong = list(dict.fromkeys([f"the game stopped: {c}" for c in crashes(games)] + [p for p in problems if p]))
+    if wrong:
+        return "wrong", "; ".join(wrong), found
     if inconclusive:
-        print("INCONCLUSIVE:", inconclusive)
-        sys.exit(2)
-    if problems:
-        print("WRONG:", "; ".join(problems))
+        return "inconclusive", inconclusive, found
+    return "ok", ok, found
+
+
+def verdict(found, problems, ok, inconclusive=None):
+    """Print the evidence and exit 0 / 1 / 2, for a script that is one
+    scenario: every game it played is asked whether it stopped badly."""
+    print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
+    status, text, _ = settle(problems, ok, found, inconclusive, PLAYED)
+    print(f"{status.upper()}: {text}")
+    sys.exit(CODES[status])
+
+
+def chosen(scenarios, only):
+    """The scenarios to play: all, or those named. A name that is not one
+    (or a trace folder that does not exist) ends the check with exit 1: it
+    used to play nothing and say OK."""
+    unknown = [n for n in only if n not in scenarios]
+    if unknown:
+        print(f"WRONG: no such scenario, or no such trace folder: {', '.join(unknown)}\n"
+              f"  scenarios: {', '.join(scenarios)}")
         sys.exit(1)
-    print("OK:", ok)
-    sys.exit(0)
+    return [n for n in scenarios if not only or n in only]
+
+
+def play_scenario(name, scenario, tries=1):
+    """One scenario's (status, text, found), over every game it played. Only
+    an inconclusive game is played again (up to `tries`), and says so."""
+    for attempt in range(1, tries + 1):
+        first = len(PLAYED)
+        status, text, found = scenario()
+        if status not in CODES:
+            raise ValueError(f"{name}: a scenario answers ok, wrong or inconclusive, not {status!r}")
+        stopped = crashes(PLAYED[first:])
+        if stopped:
+            # First whatever the scenario made of it: a game that died early
+            # is no "never reached its moment", and no OK either.
+            said = "" if status == "ok" else f" ({status}: {text})"
+            return "wrong", f"the game stopped: {'; '.join(dict.fromkeys(stopped))}{said}", found
+        if status != "inconclusive":
+            break
+        if attempt < tries:
+            print(f"REPLAYED {name}: game {attempt} never reached its moment ({text}); one more game", flush=True)
+    return status, text, found
+
+
+def play_scenarios(scenarios, only=(), tries=1, show=1500, evidence=False):
+    """Every scenario ({name: function}) played and judged; exits 0 / 1 / 2.
+    One wrong answer makes the whole check wrong, whatever else was
+    inconclusive. `evidence` prints what an OK scenario saw as well."""
+    codes = []
+    for name in chosen(scenarios, only):
+        print(f"{name}: playing", flush=True)  # so a run killed from outside says which
+        status, text, found = play_scenario(name, scenarios[name], tries)
+        codes.append(CODES[status])
+        print(f"{name}: {status.upper()}: {text}")
+        if status != "ok" or evidence:
+            print("  " + json.dumps(found, ensure_ascii=False, default=str)[:show])
+        sys.stdout.flush()
+    sys.exit(worst_of(codes))
+
+
+def worst_of(codes):
+    """Wrong (1) outranks inconclusive (2) outranks OK (0); nothing played is wrong."""
+    return 1 if 1 in codes or not codes else max(codes)
+
+
+# --- a check that drives its own worker ------------------------------------------
+
+class Frames:
+    """The output of a worker the script started itself, line by line:
+    `for line in Frames(proc):`. It counts as a game played, so `verdict`
+    asks it too: a worker whose output ended with no GAME_ENDED, a match that
+    FAILED, or an ERROR as the last thing said (a refused answer is followed
+    by the question again) stopped badly."""
+
+    def __init__(self, proc):
+        self.proc, self.last, self.ran_out = proc, {}, False
+        PLAYED.append(self)
+
+    def __iter__(self):
+        for line in self.proc.stdout:
+            if line.lstrip().startswith("{"):
+                try:
+                    self.last = json.loads(line)
+                except ValueError:
+                    pass
+            yield line
+        self.ran_out = True
+
+    def stopped_badly(self):
+        kind = self.last.get("type")
+        if kind == "GAME_ENDED":
+            return f"the match failed: {self.last.get('detail')}" if self.last.get("outcome") == "FAILED" else None
+        if kind == "ERROR" and (self.ran_out or self.last.get("errorCode") != "DECISION_REFUSED"):
+            return f"worker error {self.last.get('errorCode')}: {self.last.get('detail')}"
+        return "the worker exited without ending the game" if self.ran_out else None

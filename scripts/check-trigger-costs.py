@@ -19,12 +19,11 @@ games in all (a fresh shuffle each); a wrong answer is final.
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game  # noqa: E402
+from lab import DEFAULT, Game, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -147,17 +146,6 @@ def scenario(name):
 SCENARIOS = {"pay": lambda: scenario("pay"), "skip": lambda: scenario("skip"), "broke": lambda: scenario("broke")}
 
 if __name__ == "__main__":
-    codes = []
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        for _ in range(3):
-            verdict_, message, found = run()
-            if verdict_ != "inconclusive":
-                break
-        codes.append({"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_])
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:1200])
-        sys.stdout.flush()
-    sys.exit(1 if 1 in codes else max(codes, default=0))
+    # A game that never reached its moment is played again, a fresh shuffle each;
+    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    play_scenarios(SCENARIOS, ONLY, tries=3, show=1200)

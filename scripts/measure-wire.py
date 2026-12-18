@@ -492,6 +492,12 @@ def main(argv):
             ),
             encoding="utf-8",
         )
+    if not numbers["boardBytesLargest"]:
+        print(f"WRONG: no board in {folder}: nothing was measured", file=sys.stderr)
+        return 1
+    if numbers["historyMismatches"] or numbers["deltaMismatches"]:
+        print("WRONG: a board rebuilt from what is sent is not the worker's: both mismatch counts must be 0", file=sys.stderr)
+        return 1
     return 0
 
 

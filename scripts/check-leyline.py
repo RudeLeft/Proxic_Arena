@@ -55,10 +55,14 @@ Exit 0 when every property held, 1 when one did not, 2 when the game
 never reached the scenario.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Frames, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -116,7 +120,7 @@ def player(seat, who):
     return next((p for p in state.get(seat, {}).get("players", []) if p.get("seat") == who), {})
 
 
-for line in proc.stdout:
+for line in Frames(proc):
     line = line.strip()
     if not line.startswith("{"):
         continue
@@ -210,12 +214,10 @@ for line in proc.stdout:
 proc.kill()
 if trace:
     trace.close()
-print(json.dumps(found, indent=2))
 
 start = found["at_start"]
 if not found["asked"][1] or start is None:
-    print("INCONCLUSIVE: no opening-hand question, or the game never started")
-    sys.exit(2)
+    verdict(found, [], "", "no opening-hand question, or the game never started")
 problems = []
 first_labels, first_prompt = found["asked"][1][0]
 if not all(LEYLINE in (label or "") for label in first_labels):
@@ -226,8 +228,7 @@ if "begin the game" not in (first_labels[0] or "").lower():
 if len(found["asked"][1]) != len(found["chosen"]) + 1:
     problems.append(f"seat 1 made {len(found['chosen'])} picks in {len(found['asked'][1])} questions")
 if not found["chosen"]:
-    print("INCONCLUSIVE: seat 1 was dealt fewer than two Leylines")
-    sys.exit(2)
+    verdict(found, problems, "", "seat 1 was dealt fewer than two Leylines")
 if not found["asked"][2]:
     problems.append("seat 2 was never asked")
 if sorted(start["1"]["battlefield"]) != sorted(found["chosen"]):
@@ -242,8 +243,7 @@ if any(k in ("applyManaToCost", "payManaCost") for k in found["pregame_kinds"]):
     problems.append(f"mana was asked for before the game began: {found['pregame_kinds']}")
 discard = found["discard"]
 if discard is None:
-    print("INCONCLUSIVE: seat 2 never discarded" + (f" ({problems})" if problems else ""))
-    sys.exit(2)
+    verdict(found, problems, "", "seat 2 never discarded")
 if acted:
     problems.append("somebody acted before the discard, so this run did not test the patched case")
 if discard["graveyard_after"] != discard["graveyard_before"]:
@@ -259,8 +259,5 @@ if len(found["chosen"]) >= 2:
         if not any(sorted(p.get("cards", [])) == sorted(found["chosen"]) for p in found["pulses"][who]):
             problems.append(f"spec 0083: seat {who} should be sent a pulse naming both Leylines "
                             f"{found['chosen']}: {found['pulses'][who]}")
-if problems:
-    print("WRONG:", "; ".join(problems))
-    sys.exit(1)
-print("OK: chosen from the opening hand, begun on the battlefield uncast, and Forge's replacement "
+verdict(found, problems, "chosen from the opening hand, begun on the battlefield uncast, and Forge's replacement "
       "applies even before anyone has acted (patch 0001)")

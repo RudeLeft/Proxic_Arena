@@ -240,6 +240,9 @@ jobs:
       # Phase 12 Decision 8: the 24 cards the register could not place, one strict
       # Lab game (or more) each; every game's checks fail a planted bad result.
       - run: python3 -I -X utf8 scripts/check-worked-cards.py --self-test
+      # Spec 0237: every Lab scenario script judges in lab.py's one order (a crash,
+      # then a wrong answer, then "never reached"), so neither can be played again.
+      - run: python3 -I scripts/check-lab-verdicts.py
       # AGENTS EVID-006: live docs name code by file and symbol, never by line number.
       - run: python3 -I scripts/check-doc-refs.py --self-test && python3 -I scripts/check-doc-refs.py
       # AGENTS ENV-005 (owner 2026-12-02): every version the code sets is the one
@@ -597,7 +600,9 @@ jobs:
                if [ $s = 2 ]; then
                  echo "== $0 never reached its moment: one more game, fresh shuffle";
                  cp "$traces/$0.log" "$traces/$0.first-try.log"; run; s=$?;
+                 echo "- Lab replay: $0 never reached its moment ($(grep -m 1 INCONCLUSIVE "$traces/$0.first-try.log" | cut -c1-300)); one more game, exit $s" >> "$GITHUB_STEP_SUMMARY";
                fi;
+               cat "$traces/$0.first-try.log" "$traces/$0.log" 2>/dev/null | sed -n "s/^REPLAYED /- Lab replay inside $0: /p" | cut -c1-300 >> "$GITHUB_STEP_SUMMARY";
                [ $s = 124 ] && echo "== $0 HUNG: no result in $((limit / 60)) minutes";
                echo "== $0 (exit $s)"; cat "$traces/$0.log"; exit $s'
           # P6-L, over every game above: no question reaches a seat before
@@ -624,7 +629,9 @@ jobs:
           # and a report card's `table` link only to a card the board shows.
           # Spec 0105: a stack entry's `rest` is {ms, arriveMs} only, on the
           # top, the same on every seat's board.
-          python3 -I scripts/check-hidden-tops.py "$traces"/*.jsonl || [ $? = 2 ]
+          # (Spec 0237: "nothing to check", exit 2, is a failure here too: 38 of the
+          # 96 scenarios hold something, so a machine with none has gone blind.)
+          python3 -I scripts/check-hidden-tops.py "$traces"/*.jsonl
           # Spec 0089, over the same games: before the first turn the other
           # player's deal, mulligan and put-back are told as backs only.
           python3 -I scripts/check-hidden-mulligans.py "$traces"/*.jsonl

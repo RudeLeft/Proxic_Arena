@@ -35,7 +35,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -508,16 +508,4 @@ def delve():
 SCENARIOS = {"voice": voice, "fireblast": fireblast, "escape": escape, "delve": delve}
 
 if __name__ == "__main__":
-    results = {}
-    worst = 0
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, words, found = run()
-        results[name] = {"verdict": verdict_, "says": words, "found": found}
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-    print(json.dumps(results, indent=2, ensure_ascii=False, default=str))
-    for name, r in results.items():
-        print(f"{name}: {r['verdict'].upper()} -- {r['says']}")
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=4000, evidence=True)

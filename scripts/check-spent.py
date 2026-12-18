@@ -42,12 +42,11 @@ snapshots both seats were sent (protocol/README.md), never inferred:
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -440,7 +439,7 @@ def copter():
 
     def until(g):
         w.see()
-        return st["turn"] is not None and g.turn >= st["turn"] + 1 and not alive(g, 1) \
+        return st["turn"] is not None and g.turn >= st["turn"] + 1 and not alive(g, 1) and not alive(g, 2) \
             and any(x.get("card") == st["copter"] for x in w.crewed(2))
 
     g.run(policy, until=until, max_turn=12)
@@ -458,8 +457,8 @@ def copter():
                  for s in w.boards(seat)]
         if 3 not in sizes:
             problems.append(f"seat {seat}: the Copter was never a 3/3: {sizes}")
-    if alive(g, 1):
-        problems.append("the Copter is still a creature the next turn")
+        if alive(g, seat):
+            problems.append(f"seat {seat}: the Copter is still a creature the next turn")
     return result(problems, "the Elves crewed the Copter (`crewed`, both seats); a 3/3, then not", found)
 
 
@@ -501,7 +500,8 @@ def mutavault():
 
     def until(g):
         w.see()
-        return st["turn"] is not None and g.turn >= st["turn"] + 1 and power(g.state.get(1, {})) is None
+        return st["turn"] is not None and g.turn >= st["turn"] + 1 \
+            and all(power(g.state.get(s, {})) is None for s in (1, 2))
 
     g.run(policy, until=until, max_turn=10)
     w.see()
@@ -511,7 +511,7 @@ def mutavault():
         return "inconclusive", "never animated Mutavault", found
     problems = [found["stopped"]] if found["stopped"] else []
     for seat in (1, 2):
-        if 2 not in sizes[seat] or (seat == 1 and sizes[seat][-1] is not None):
+        if 2 not in sizes[seat] or sizes[seat][-1] is not None:
             problems.append(f"seat {seat}: a 2/2, then a land again: {sizes[seat]}")
     return result(problems, "Mutavault a 2/2 for the turn, a land again after, both seats", found)
 
@@ -635,8 +635,8 @@ def edict():
     w.see()
     found = {"moves1": [m for m in w.moves(1) if m.get("why") == "sacrificed"],
              "moves2": [m for m in w.moves(2) if m.get("why") == "sacrificed"], "stopped": g.stopped_badly()}
-    if not st["cast"] or not found["moves2"]:
-        return "inconclusive", "Diabolic Edict never made Bob sacrifice a Bear", found
+    if not st["cast"]:
+        return "inconclusive", "never cast Diabolic Edict at a Bear of Bob's", found
     problems = [found["stopped"]] if found["stopped"] else []
     for seat in (1, 2):
         ms = [m for m in w.moves(seat) if m.get("why") == "sacrificed"]
@@ -767,15 +767,4 @@ SCENARIOS = {"treasures": treasures, "wilds": wilds, "clue": clue, "rampant": ra
              "rites": rites, "elfpay": elfpay}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:2500])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=2500)

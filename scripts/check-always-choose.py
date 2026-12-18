@@ -49,7 +49,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, HOLD, Game, card_of  # noqa: E402
+from lab import DEFAULT, HOLD, Game, card_of, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -199,7 +199,8 @@ def appetite(which):
     found = {"stopped": g.stopped_badly(), "cast": st["cast"], "asked": st["asked"]}
     problems = []
     if st["cast"] is None:
-        return "inconclusive", "Appetite for Brains was never cast", found
+        return settle([f"seat 2 was asked a card choice: {q}" for q in st["asked"] if q.get("seat") == 2], "", found,
+                      "Appetite for Brains was never cast")
     hand = [q for q in st["asked"] if q.get("seat") is None and (q.get("arrange") or {}).get("zone") == "hand"]
     if [q for q in st["asked"] if q.get("seat") == 2]:
         problems.append(f"seat 2 was asked a card choice: {[q for q in st['asked'] if q.get('seat') == 2]}")
@@ -209,7 +210,7 @@ def appetite(which):
         if hand:
             problems.append(f"nothing fits: no question, but Alice was asked {hand}")
         if not after:
-            return "inconclusive", "the game ended before the next turn", found
+            return settle(problems, "", found, "the game ended before the next turn")
         cast_turn = [b for b in boards1 if b.get("turn") == st["cast"] and b.get("reveal")]
         if not cast_turn:
             problems.append("Alice was never shown Bob's hand (no reveal on her board)")
@@ -524,15 +525,4 @@ SCENARIOS = {"appetite-one": lambda: appetite("one"), "appetite-two": lambda: ap
              "adventure": adventure}
 
 if __name__ == "__main__":
-    worst = 0
-    for name, scenario in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        verdict_, message, found = scenario()
-        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
-        worst = 1 if 1 in (worst, code) else max(worst, code)
-        print(f"{name}: {verdict_.upper()}: {message}")
-        if verdict_ != "ok":
-            print("  " + json.dumps(found, default=str)[:3000])
-        sys.stdout.flush()
-    sys.exit(worst)
+    play_scenarios(SCENARIOS, ONLY, show=3000)

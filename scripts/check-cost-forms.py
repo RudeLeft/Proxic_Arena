@@ -76,7 +76,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -1075,25 +1075,7 @@ SCENARIOS = {
 }
 
 
-def main():
-    names_ = ONLY or list(SCENARIOS)
-    unknown = [n for n in names_ if n not in SCENARIOS]
-    if unknown:
-        print(f"unknown scenario(s): {unknown}")
-        return 1
-    worst = 0
-    for name in names_:
-        for attempt in range(3):
-            status, said, found = SCENARIOS[name]()
-            if status != "inconclusive":
-                break
-        mark = {"ok": "OK", "wrong": "WRONG", "inconclusive": "INCONCLUSIVE"}[status]
-        print(f"{mark:13} {name}: {said}")
-        if status != "ok":
-            print(f"              {found}")
-        worst = max(worst, {"ok": 0, "inconclusive": 2, "wrong": 1}[status])
-    return 1 if worst == 1 else worst
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    # A game that never reached its moment is played again, a fresh shuffle each;
+    # a wrong answer or a stopped game is final (lab.py, spec 0237).
+    play_scenarios(SCENARIOS, ONLY, tries=3, show=4000)

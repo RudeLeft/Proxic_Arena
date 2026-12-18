@@ -34,7 +34,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, verdict  # noqa: E402
+from lab import DEFAULT, Game, card_of, play_scenarios  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -414,21 +414,5 @@ SCENARIOS = {"nekrataal": nekrataal, "sol-ring": sol_ring, "phyrexian": phyrexia
              "floating": floating, "ability": ability}
 
 
-def main():
-    results, problems, inconclusive = {}, [], []
-    for name, run in SCENARIOS.items():
-        if ONLY and name not in ONLY:
-            continue
-        status, text, found = run()
-        results[name] = {"status": status, "says": text, "found": found}
-        print(f"== {name}: {status.upper()}: {text}", flush=True)
-        if status == "wrong":
-            problems.append(f"{name}: {text}")
-        elif status == "inconclusive":
-            inconclusive.append(f"{name}: {text}")
-    verdict(results, problems, "every payment step told what each mana paid, to both seats",
-            "; ".join(inconclusive) if inconclusive and not problems else None)
-
-
 if __name__ == "__main__":
-    main()
+    play_scenarios(SCENARIOS, ONLY)
