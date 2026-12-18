@@ -33,6 +33,8 @@ class AskingWordsTest {
         assertEquals("Choosing a sector", doingWord(question("chooseSector")))
         assertEquals("Choosing a sticker", doingWord(question("chooseSticker")))
         assertEquals("Choosing a sticker", doingWord(question("chooseStickerNamePosition")))
+        // Spec 0238: who plays first is nobody's opening hand.
+        assertEquals("Making a choice", doingWord(question("chooseStartingPlayer")))
         assertNull(doingWord(question("chooseSpellAbilityToPlay")))
         assertEquals("Choosing", doingWord(question("chooseEntitiesForEffect")))
     }
