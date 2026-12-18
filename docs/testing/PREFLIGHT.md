@@ -49,9 +49,9 @@ everything ran and passed.
      (spectator deltas on, every delta checked). Stack A (`proxic-arena`,
      8080) is the owner's and is never touched; `ci/local-stack.sh` refuses
      the letter a.
-   - **The decks.** Every `make-ci-deck` line of `.github/workflows/ci.yml`,
-     read from the file itself (`ci/ci-decks.mjs`), so a deck CI gains is
-     built here at once. A deck that cannot be built stops the browser run.
+   - **The decks.** Every deck of `ci/decks.json`, the one list CI's
+     browser machines build from too (`ci/ci-decks.mjs`; spec 0228), so a
+     deck CI gains is built here at once. A deck that cannot be built stops the browser run.
    - **The gate.** The worker tests in both orders; ktlint, detekt and a
      compile, then the server tests in CI's three parts at once
      (`-PtestShard=1|2|3`, each with its own results, `-PtestResults`),
@@ -96,7 +96,8 @@ pages) still runs it.
 
 ## Keeping it true
 
-- A new deck: add its `make-ci-deck` line to `ci.yml`; the preflight reads it.
+- A new deck: add it to `ci/decks.json` (its fixture, any switches, and why);
+  CI and the preflight both build from that list.
 - A new browser spec: nothing; it is in `other` or the game specs by name.
   A new test helper or page: if no rule of `touch-map.json` fits, it
   selects every game spec until one does.

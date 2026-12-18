@@ -1,7 +1,8 @@
 // Every test deck CI builds, built here the same way (spec 0152).
 //
-// The list is read from .github/workflows/ci.yml itself: every
-// `node scripts/make-ci-deck.mjs "Test Deck/<name>.zip" ...` line in it, so
+// The list is ci/decks.json (spec 0228): CI's browser machines build every
+// deck in it with this script (one ci.yml step, where there were 56), its
+// engines job two of them with --only, and the preflight all of them, so
 // there is one list of decks and a deck CI gains is built here at once. (In
 // 0150, four battlefield game specs skipped silently because their decks had
 // never been built on the PC that ran them.)
@@ -19,56 +20,32 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const deckDir = join(root, "Test Deck");
 
-/** Split one shell command line into its words: plain, "double" or 'single' quoted. */
-export function words(line) {
-  const out = [];
-  let word = null;
-  let quote = null;
-  for (const ch of line) {
-    if (quote) {
-      if (ch === quote) quote = null;
-      else word += ch;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-      word ??= "";
-    } else if (/\s/.test(ch)) {
-      if (word !== null) out.push(word);
-      word = null;
-    } else word = (word ?? "") + ch;
-  }
-  if (quote) throw new Error(`unclosed quote in: ${line}`);
-  if (word !== null) out.push(word);
-  return out;
-}
-
 /**
- * The make-ci-deck commands in a workflow's text: [{ zip, args }], one per
- * deck (a deck built by two jobs, as the green deck is, once). args are
- * make-ci-deck.mjs's own arguments, the zip's path first.
+ * The decks of a deck list (ci/decks.json's text): [{ zip, args }], one per
+ * deck, in the list's order. args are make-ci-deck.mjs's own arguments, the
+ * zip's path ("Test Deck/<zip>") first.
  */
-export function deckCommands(workflowText) {
+export function deckList(jsonText) {
+  const list = JSON.parse(jsonText);
+  if (!Array.isArray(list.groups)) throw new Error("the deck list has no groups");
   const seen = new Map();
-  for (const raw of workflowText.split("\n")) {
-    const line = raw.trim();
-    if (line.startsWith("#") || !line.includes("scripts/make-ci-deck.mjs")) continue;
-    const w = words(line);
-    const at = w.indexOf("scripts/make-ci-deck.mjs");
-    if (w[0] !== "node" || at !== 1) throw new Error(`a make-ci-deck line this script cannot read: ${line}`);
-    const args = w.slice(at + 1);
-    const zip = args[0];
-    if (!zip || !zip.startsWith("Test Deck/") || !zip.endsWith(".zip"))
-      throw new Error(`a make-ci-deck line without a "Test Deck/<name>.zip": ${line}`);
-    const name = zip.slice("Test Deck/".length);
-    const before = seen.get(name);
-    if (before && before.args.join("\u0000") !== args.join("\u0000"))
-      throw new Error(`${name} is built two different ways in ci.yml`);
-    seen.set(name, { zip: name, args });
+  for (const group of list.groups) {
+    if (typeof group.why !== "string" || !group.why.trim()) throw new Error("a deck group without its why");
+    for (const [zip, args] of Object.entries(group.decks ?? {})) {
+      if (!/^[A-Za-z0-9._-]+\.zip$/.test(zip)) throw new Error(`not a deck file name: ${zip}`);
+      if (!Array.isArray(args) || args.some((a) => typeof a !== "string"))
+        throw new Error(`${zip}: its arguments are not a list of words`);
+      if (seen.has(zip)) throw new Error(`${zip} is in the deck list twice`);
+      seen.set(zip, { zip, args: [`Test Deck/${zip}`, ...args] });
+    }
   }
   return [...seen.values()];
 }
 
+export const deckListFile = join(root, "ci", "decks.json");
+
 export function ciDecks() {
-  return deckCommands(readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8"));
+  return deckList(readFileSync(deckListFile, "utf8"));
 }
 
 /** The decks that are not in Test Deck/. */
@@ -106,32 +83,43 @@ export async function buildDecks(decks = ciDecks(), parallel = Math.max(2, Math.
 }
 
 function selfTest() {
-  const text = [
-    "      - run: |",
-    '          node scripts/make-ci-deck.mjs "Test Deck/ci-deck.zip"',
-    "          # node scripts/make-ci-deck.mjs \"Test Deck/commented.zip\" x",
-    '          node scripts/make-ci-deck.mjs "Test Deck/a-deck.zip" protocol/fixtures/a-deck --crops',
-    '          node scripts/make-ci-deck.mjs "Test Deck/bad.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"',
-    '          node scripts/make-ci-deck.mjs "Test Deck/a-deck.zip" protocol/fixtures/a-deck --crops',
-  ].join("\n");
-  const got = deckCommands(text);
+  const fails = [];
+  const list = (groups) => JSON.stringify({ groups });
+  const got = deckList(
+    list([
+      { why: "the gate deck", decks: { "ci-deck.zip": [] } },
+      {
+        why: "two from one fixture",
+        decks: {
+          "a-deck.zip": ["protocol/fixtures/a-deck", "--crops"],
+          "bad.zip": ["protocol/fixtures/pages-deck", "--not-a-picture=Lightning Bolt"],
+        },
+      },
+    ]),
+  );
   const want = [
     { zip: "ci-deck.zip", args: ["Test Deck/ci-deck.zip"] },
     { zip: "a-deck.zip", args: ["Test Deck/a-deck.zip", "protocol/fixtures/a-deck", "--crops"] },
     { zip: "bad.zip", args: ["Test Deck/bad.zip", "protocol/fixtures/pages-deck", "--not-a-picture=Lightning Bolt"] },
   ];
-  const fails = [];
   if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(`parsed ${JSON.stringify(got)}`);
-  let threw = false;
-  try {
-    deckCommands(text + '\n node scripts/make-ci-deck.mjs "Test Deck/a-deck.zip" protocol/fixtures/other');
-  } catch {
-    threw = true;
-  }
-  if (!threw) fails.push("one deck built two ways was not refused");
-  // The real workflow: every deck has a fixture folder that exists, and there are many.
+  const refused = (what, groups) => {
+    try {
+      deckList(list(groups));
+      fails.push(`${what} was not refused`);
+    } catch {
+      /* refused, as it should be */
+    }
+  };
+  refused("one deck listed twice", [
+    { why: "x", decks: { "a.zip": [] } },
+    { why: "y", decks: { "a.zip": ["protocol/fixtures/other"] } },
+  ]);
+  refused("a group without its why", [{ why: "", decks: { "a.zip": [] } }]);
+  refused("a deck name that is a path", [{ why: "x", decks: { "../a.zip": [] } }]);
+  // The real list: every deck has a fixture folder that exists, and there are many.
   const real = ciDecks();
-  if (real.length < 40) fails.push(`only ${real.length} decks read from ci.yml`);
+  if (real.length < 40) fails.push(`only ${real.length} decks in ci/decks.json`);
   for (const d of real)
     if (d.args[1] && !d.args[1].startsWith("--") && !existsSync(join(root, d.args[1])))
       fails.push(`${d.zip}: ${d.args[1]} does not exist`);
@@ -139,18 +127,33 @@ function selfTest() {
   // shots only (docs/testing/GATE_9_REAL_PICTURES.md), never a CI deck (GIT-001).
   for (const d of real)
     if (d.args.some((a) => a === "--pictures" || a.startsWith("--pictures=")))
-      fails.push(`${d.zip}: --pictures is local only, never in ci.yml`);
+      fails.push(`${d.zip}: --pictures is local only, never in ci/decks.json`);
+  // One list (spec 0228): ci.yml builds its decks with this script and names
+  // no deck of its own, and every deck an --only there names is in the list.
+  const workflow = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  for (const line of workflow.split("\n"))
+    if (!line.trim().startsWith("#") && line.includes("scripts/make-ci-deck.mjs"))
+      fails.push(`ci.yml builds a deck itself, not from ci/decks.json: ${line.trim()}`);
+  if (!/^\s+node ci\/ci-decks\.mjs\s*$/m.test(workflow)) fails.push("ci.yml never builds the whole deck list");
+  for (const m of workflow.matchAll(/node ci\/ci-decks\.mjs --only (\S+)/g))
+    for (const zip of m[1].split(","))
+      if (!real.some((d) => d.zip === zip)) fails.push(`ci.yml's --only names ${zip}, which ci/decks.json lacks`);
   if (fails.length) {
     console.error(`ci-decks self-test FAILED:\n  ${fails.join("\n  ")}`);
     process.exit(1);
   }
-  console.log(`ci-decks self-test passed (${real.length} decks in ci.yml)`);
+  console.log(`ci-decks self-test passed (${real.length} decks in ci/decks.json)`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2);
   const only = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null;
   const decks = ciDecks().filter((d) => !only || only.includes(d.zip));
+  const unknown = (only ?? []).filter((zip) => !decks.some((d) => d.zip === zip));
+  if (unknown.length) {
+    console.error(`not in ci/decks.json: ${unknown.join(", ")}`);
+    process.exit(1);
+  }
   if (args.includes("--self-test")) selfTest();
   else if (args.includes("--list")) for (const d of decks) console.log(`${d.zip}\t${d.args.slice(1).join(" ")}`);
   else if (args.includes("--check")) {

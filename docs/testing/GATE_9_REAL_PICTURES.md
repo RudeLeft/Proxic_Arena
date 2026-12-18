@@ -44,7 +44,7 @@ on the stack and the real Island in the scry window and on the battlefield
   (git-ignored) and are never committed (AGENTS.md GIT-001), never written
   into `protocol/fixtures/` or `Test Deck/`.
 - No CI deck uses `--pictures`: `node ci/ci-decks.mjs --self-test` fails if a
-  `ci.yml` line does.
+  deck of `ci/decks.json` does.
 - Without `--pictures` the script builds exactly what it built before: all
   of `ci.yml`'s decks were built with the old and new script and compared
   byte for byte when the option was added.

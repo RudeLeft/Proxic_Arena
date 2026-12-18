@@ -10,8 +10,8 @@
 //      origin/main, uncommitted and new files included). Documentation alone needs no browser.
 //   2. At once: builds the image ONCE and starts the lettered test stacks from it (default
 //      b, c, d, e on 8081-8084, each with its own database and CI's test accounts; the
-//      owner's stack A on 8080 is never touched); builds every deck CI builds (read from
-//      ci.yml); and runs the gate: the worker tests in both orders, the server's
+//      owner's stack A on 8080 is never touched); builds every deck CI builds (the list in
+//      ci/decks.json); and runs the gate: the worker tests in both orders, the server's
 //      ktlint/detekt and its tests in CI's three parts at once (with the Forge worker and
 //      resources taken from the image just built, as CI does), npm ci only when
 //      package-lock.json changed, tsc, eslint, prettier, vitest, the vite build, and every
@@ -507,7 +507,7 @@ function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResu
   L.push(`- Speed comparisons this change needs (node ci/measure.mjs touched): ${Object.keys(selection.measures).join(", ") || "none"}`, "");
   L.push("## Image, stacks, decks", "");
   L.push(`- image: ${stacksResult.imageOk ? `built once, ${stacksResult.buildSeconds} s` : "FAILED"}; stacks: ${plan.runs.length ? (stacksResult.ok ? `up, ${stacksResult.seconds} s in all` : `NOT up ${stacksResult.note ?? ""}`) : "not needed"}`);
-  L.push(`- decks: ${decks.results.length - decks.failed.length}/${decks.results.length} built from ci.yml${decks.failed.length ? `; FAILED ${decks.failed.join(", ")}` : ""}${decks.missing.length ? `; MISSING ${decks.missing.join(", ")}` : ""}`, "");
+  L.push(`- decks: ${decks.results.length - decks.failed.length}/${decks.results.length} built from ci/decks.json${decks.failed.length ? `; FAILED ${decks.failed.join(", ")}` : ""}${decks.missing.length ? `; MISSING ${decks.missing.join(", ")}` : ""}`, "");
   L.push("## Gate", "", "| step | result | s | at |", "|---|---|---|---|");
   for (const r of gate) L.push(`| ${r.name} | ${r.ok ? (r.note ? `pass (${r.note})` : "pass") : r.skipped ? r.note : "**FAIL**"} | ${r.seconds ?? ""} | ${r.at ?? ""} |`);
   L.push("");
@@ -592,7 +592,7 @@ function selfTest() {
   expect("--all: match-speed alone", full.speed.includes("match-speed.spec.ts") && !fullDealt.includes("match-speed.spec.ts"));
   expect("--all: four stacks used", full.runs.every((r) => r.files.length > 0));
   // The decks: every one CI builds.
-  expect("decks from ci.yml", ciDecks().length >= 40);
+  expect("decks from ci/decks.json", ciDecks().length >= 40);
   expect("weights", weightOf("match-speed.spec.ts") > 60);
   if (fails.length) {
     console.error(`preflight self-test FAILED:\n  ${fails.join("\n  ")}`);

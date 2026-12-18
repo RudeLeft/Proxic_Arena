@@ -1,0 +1,354 @@
+{
+  "_comment": "Every test deck CI builds, one list (spec 0228; until then 56 \"Build the X deck package\" steps of .github/workflows/ci.yml). Each deck: its zip in Test Deck/ and scripts/make-ci-deck.mjs's arguments after it (its fixture folder, then any switches); each group says why its decks exist. node ci/ci-decks.mjs builds them all, several at once (CI's browser machines, the preflight); --only a.zip,b.zip some (CI's engines job). A new deck: add it here, and the spec that plays it reads Test Deck/<zip>. Never --pictures (local only, GIT-001: ci/ci-decks.mjs --self-test).",
+  "groups": [
+    {
+      "why": "The real Deck Builder export is gitignored because it carries Wizards of the Coast artwork, so CI builds a legal stand-in: 65 basic lands and five generated PNGs. Without it every import test would skip and the gate would pass having tested no deck at all.",
+      "decks": {
+        "ci-deck.zip": []
+      }
+    },
+    {
+      "why": "And a deck that can CAST something. The gate deck above is basics only on purpose, so it can never reach a decision that only a spell asks for -- a planeswalker ability, its loyalty cost, or which kind of counter it puts. Without this, match-loyalty.spec.ts skips itself and the gate passes having tested none of that.",
+      "decks": {
+        "loyalty-deck.zip": ["protocol/fixtures/planeswalker-deck"]
+      }
+    },
+    {
+      "why": "And one that names cards (P6-AG): without it match-card-name.spec.ts skips and the search is never seen.",
+      "decks": {
+        "card-name-deck.zip": ["protocol/fixtures/card-name-deck"]
+      }
+    },
+    {
+      "why": "And Leylines (P6-AC): a pregame action that is not a cast.",
+      "decks": {
+        "leyline-deck.zip": ["protocol/fixtures/leyline-deck"]
+      }
+    },
+    {
+      "why": "And Karn Liberated (P6-AD): the game restarting inside a match.",
+      "decks": {
+        "karn-deck.zip": ["protocol/fixtures/karn-deck"]
+      }
+    },
+    {
+      "why": "And passing at every step, the Bolt and the ante window (spec 0124).",
+      "decks": {
+        "passing-deck.zip": ["protocol/fixtures/passing-deck"]
+      }
+    },
+    {
+      "why": "And a two-faced card (P6-BF): Delver of Secrets turning over.",
+      "decks": {
+        "delver-deck.zip": ["protocol/fixtures/delver-deck"]
+      }
+    },
+    {
+      "why": "And Mindslaver (P6-U): one player answering for another.",
+      "decks": {
+        "mindslaver-deck.zip": ["protocol/fixtures/mindslaver-deck"]
+      }
+    },
+    {
+      "why": "And a stolen creature (spec 0049): its picture from its owner's deck.",
+      "decks": {
+        "treason-deck.zip": ["protocol/fixtures/treason-deck"],
+        "goblin-deck.zip": ["protocol/fixtures/goblin-deck"]
+      }
+    },
+    {
+      "why": "And art crops (spec 0051): the art window shows a card's crop.",
+      "decks": {
+        "crop-deck.zip": ["protocol/fixtures/crop-deck", "--crops"]
+      }
+    },
+    {
+      "why": "And WebP pictures (spec 0121): a hand, the stack, an art crop and a close-up.",
+      "decks": {
+        "webp-deck.zip": ["protocol/fixtures/webp-deck", "--crops"]
+      }
+    },
+    {
+      "why": "And printings (spec 0053): each printing wears its own picture.",
+      "decks": {
+        "printings-deck.zip": ["protocol/fixtures/printings-deck", "--printings"]
+      }
+    },
+    {
+      "why": "And player state (P6-AO): poison, energy, the monarch.",
+      "decks": {
+        "state-deck.zip": ["protocol/fixtures/state-deck"]
+      }
+    },
+    {
+      "why": "And an alternate win (P6-AP): Laboratory Maniac.",
+      "decks": {
+        "maniac-deck.zip": ["protocol/fixtures/maniac-deck"]
+      }
+    },
+    {
+      "why": "And attachments (P6-AK): equipment, Auras across the table.",
+      "decks": {
+        "attachment-deck.zip": ["protocol/fixtures/attachment-deck"]
+      }
+    },
+    {
+      "why": "And a swarm of identical Goblin tokens (specs 0036, 0037): big combats.",
+      "decks": {
+        "swarm-deck.zip": ["protocol/fixtures/swarm-deck"]
+      }
+    },
+    {
+      "why": "And many triggers at once (PHASE_09 group 1): Boggart Shenanigans.",
+      "decks": {
+        "triggers-deck.zip": ["protocol/fixtures/triggers-deck"]
+      }
+    },
+    {
+      "why": "And a printing Forge does not have (spec 0024): kept as picked.",
+      "decks": {
+        "own-printing-deck.zip": ["protocol/fixtures/own-printing-deck"]
+      }
+    },
+    {
+      "why": "And a face-down creature (P6-I): morph.",
+      "decks": {
+        "morph-deck.zip": ["protocol/fixtures/morph-deck"]
+      }
+    },
+    {
+      "why": "And the Ring and a dungeon (P6-AO): the Ring-bearer, the room.",
+      "decks": {
+        "ring-deck.zip": ["protocol/fixtures/ring-deck"]
+      }
+    },
+    {
+      "why": "And spec 0221's words (match-words-0221.spec.ts): Mogg Flunkies' refusal, Consecrated Sphinx's \"Draw two cards?\".",
+      "decks": {
+        "words-0221-deck.zip": ["protocol/fixtures/words-0221-deck"]
+      }
+    },
+    {
+      "why": "And clicking on the board (PHASE_07 P7-G, P7-H): creatures with nothing to activate, and burn that needs a target.",
+      "decks": {
+        "interaction-deck.zip": ["protocol/fixtures/interaction-deck"]
+      }
+    },
+    {
+      "why": "And the card being cast (spec 0044): docked for a target, face down to the opponent, shown for an optional cost.",
+      "decks": {
+        "casting-deck.zip": ["protocol/fixtures/casting-deck"]
+      }
+    },
+    {
+      "why": "And seeing what happened (spec 0045): counters' origins, a trigger close up, Goblin Ringleader's reveal.",
+      "decks": {
+        "what-happened-deck.zip": ["protocol/fixtures/what-happened-deck"]
+      }
+    },
+    {
+      "why": "And sacrificing (spec 0001, F-0001-H): Innocent Blood, answered by clicking your own creature on the board.",
+      "decks": {
+        "sacrifice-deck.zip": ["protocol/fixtures/sacrifice-deck"]
+      }
+    },
+    {
+      "why": "And spec 0099's real-click game (F-0099-G): Panglacial Wurm cast out of the library, Agent of Kotis sacrificed for Village Rites, and (Amendment 1) Think Twice's flashback. \"-2\": the deck gained Think Twice; a stack holding the old package's deck reuses it by name.",
+      "decks": {
+        "last-jumps-deck-2.zip": ["protocol/fixtures/last-jumps-deck"]
+      }
+    },
+    {
+      "why": "And spec 0100's real-click game (F-0100-G): Arc Lightning split 2 / 1, Spellskite taking a Bolt, Reanimate at a card in a graveyard.",
+      "decks": {
+        "spell-choices-deck.zip": ["protocol/fixtures/spell-choices-deck"]
+      }
+    },
+    {
+      "why": "And spec 0104's real-click game (F-0104-I): Appetite for Brains with one card that fits, really clicked; the victim's window.",
+      "decks": {
+        "always-choose-deck-2.zip": ["protocol/fixtures/always-choose-deck"]
+      }
+    },
+    {
+      "why": "And spec 0101's real-click game (F-0101-F): printed combat squares, a Stifled ping crumbling, a shield counter's silver shield. Spec 0125's game is its second (F-0125-E): menace's pop at a refused lone block, a player's \"prevent the next 3\" badge.",
+      "decks": {
+        "outcomes-deck.zip": ["protocol/fixtures/outcomes-deck"],
+        "menace-prevention-deck.zip": ["protocol/fixtures/menace-prevention-deck"]
+      }
+    },
+    {
+      "why": "And spec 0103's real-click game (F-0103-G): a fetch land's report replayed, Brainstorm's put back known on top, \"Bigger text\".",
+      "decks": {
+        "reports-comfort-deck.zip": ["protocol/fixtures/reports-comfort-deck"]
+      }
+    },
+    {
+      "why": "And looking at your library (spec 0001, F-0001-H, D3): surveil and scry, the cards as pictures to the player looking, alone.",
+      "decks": {
+        "surveil-deck.zip": ["protocol/fixtures/surveil-deck"]
+      }
+    },
+    {
+      "why": "And the card trays (PHASE_09 group 3, W-07..W-10): putting cards in order, scry, searching, Fact or Fiction's piles.",
+      "decks": {
+        "card-trays-deck.zip": ["protocol/fixtures/card-trays-deck"]
+      }
+    },
+    {
+      "why": "Phase 9 W-11: the questions whose answer is a number (X, splitting damage, multikicker, energy).",
+      "decks": {
+        "numbers-deck.zip": ["protocol/fixtures/numbers-deck"]
+      }
+    },
+    {
+      "why": "And a creature nobody can answer (owner 2026-11-01, item 2; spec 0105): the cast card goes by the stack, and the creature is drawn once.",
+      "decks": {
+        "landing-deck.zip": ["protocol/fixtures/landing-deck"]
+      }
+    },
+    {
+      "why": "And spec 0106's real-click game (F-0106-I): Glimpse the Unthinkable mills the host's flashback cards, more than the fan's seven places.",
+      "decks": {
+        "pace-fan-deck.zip": ["protocol/fixtures/pace-fan-deck"]
+      }
+    },
+    {
+      "why": "Spec 0092 -- every land a two-colour gain land: a colour tapped for is never a report window for the other player.",
+      "decks": {
+        "mana-colours-deck.zip": ["protocol/fixtures/mana-colours-deck"]
+      }
+    },
+    {
+      "why": "Spec 0107 -- a trampler for the host and 1/1 Elves for the guest, for the real-click trample game (match-trample.spec.ts).",
+      "decks": {
+        "trample-deck.zip": ["protocol/fixtures/trample-deck"]
+      }
+    },
+    {
+      "why": "Spec 0162 -- Thrasta, Tempest's Roar (trample over planeswalkers) and Ornithopters for the host, Liliana of the Veil and Grizzly Bears for the guest (match-trample-walkers.spec.ts).",
+      "decks": {
+        "trample-walkers-deck.zip": ["protocol/fixtures/trample-walkers-deck"]
+      }
+    },
+    {
+      "why": "Spec 0185 -- Leyline of Sanctity, Angel's Grace and Teferi's Protection, for the plate's player sigils (match-player-sigils.spec.ts).",
+      "decks": {
+        "player-sigils-deck.zip": ["protocol/fixtures/player-sigils-deck"]
+      }
+    },
+    {
+      "why": "Spec 0108 -- Rebuke, Slayer of the Wicked, Mist Raven with Sharpened Pitchfork, and the two mills, for the real-click games (match-small-fixes.spec.ts).",
+      "decks": {
+        "small-fixes-deck.zip": ["protocol/fixtures/small-fixes-deck"]
+      }
+    },
+    {
+      "why": "Spec 0109 -- Victim of Night, Mist Raven and Griptide, for the real-click game (match-quiet-windows.spec.ts).",
+      "decks": {
+        "quiet-windows-deck.zip": ["protocol/fixtures/quiet-windows-deck"]
+      }
+    },
+    {
+      "why": "Spec 0110 -- Victim of Night and Disfigure at Gryff Vanguard and Elite Vanguard, for the real-click game (match-cast-at-stack.spec.ts).",
+      "decks": {
+        "cast-at-stack-deck.zip": ["protocol/fixtures/cast-at-stack-deck"]
+      }
+    },
+    {
+      "why": "Spec 0174 -- Shock, Counterspell and Abrade at a Raging Goblin, for the real-click game (match-stack-hand-off.spec.ts).",
+      "decks": {
+        "stack-hand-off-deck.zip": ["protocol/fixtures/stack-hand-off-deck"]
+      }
+    },
+    {
+      "why": "Spec 0184 -- Shock resolves, Counterspell counters a Raging Goblin, a Raging Goblin lands, Bonesplitter's Equip is paid like a spell, for the real-click game (match-stack-leave.spec.ts).",
+      "decks": {
+        "stack-leave-deck.zip": ["protocol/fixtures/stack-leave-deck"]
+      }
+    },
+    {
+      "why": "Spec 0110 -- thirteen different green creatures, so a line reaches the casting card at the stack spot, for match-cast-step-aside.spec.ts (spec 0091's real-click game, dealt since 0110).",
+      "decks": {
+        "step-aside-deck.zip": ["protocol/fixtures/step-aside-deck"]
+      }
+    },
+    {
+      "why": "Spec 0111 -- Elder Cathar and Tandem Lookout, for the real-click soulbond game (match-soulbond.spec.ts).",
+      "decks": {
+        "soulbond-deck.zip": ["protocol/fixtures/soulbond-deck"]
+      }
+    },
+    {
+      "why": "Spec 0112 -- Barter in Blood and two creatures each, for the real-click \"you choose next\" game (match-sacrifice.spec.ts, its second test).",
+      "decks": {
+        "barter-deck.zip": ["protocol/fixtures/barter-deck"]
+      }
+    },
+    {
+      "why": "Spec 0113 -- Nagging Thoughts and Weaponcraft Enthusiast (Fabricate 2), for the real-click wording game (match-wording.spec.ts).",
+      "decks": {
+        "wording-deck.zip": ["protocol/fixtures/wording-deck"]
+      }
+    },
+    {
+      "why": "Spec 0114 -- Mountains and Lightning Bolts, for the real-click test of the player pages' words (match-wording-pages.spec.ts): one package as is, one whose Lightning Bolt picture is not a picture, and (spec 0165) one with PNG pictures, as Deck Builders before 1.4.8 sent, refused whole.",
+      "decks": {
+        "pages-deck.zip": ["protocol/fixtures/pages-deck"],
+        "pages-bad-picture-deck.zip": ["protocol/fixtures/pages-deck", "--not-a-picture=Lightning Bolt"],
+        "pages-old-pictures-deck.zip": ["protocol/fixtures/pages-deck", "--old-pictures"]
+      }
+    },
+    {
+      "why": "Phase 11 P11-B6 -- Ranger Class, Deadly Dispute, Palace Jailer, Lingering Souls and Smitten Swordmaster, for the real-click game of the moments no browser game had clicked (match-moments.spec.ts).",
+      "decks": {
+        "moments-deck.zip": ["protocol/fixtures/moments-deck"]
+      }
+    },
+    {
+      "why": "Phase 12 Gate 9 (Decisions 66, 67) -- one deck per behaviour-group batch, holding every card its recipes deal (match-groups.spec.ts, PROXIC_GROUP_BATCH).",
+      "decks": {
+        "groups-1-deck.zip": ["protocol/fixtures/groups-1"],
+        "groups-2-deck.zip": ["protocol/fixtures/groups-2"],
+        "groups-3-deck.zip": ["protocol/fixtures/groups-3"],
+        "groups-4-deck.zip": ["protocol/fixtures/groups-4"],
+        "groups-5-deck.zip": ["protocol/fixtures/groups-5"],
+        "groups-5b-deck.zip": ["protocol/fixtures/groups-5b"],
+        "groups-5c-deck.zip": ["protocol/fixtures/groups-5c"],
+        "groups-5d-deck.zip": ["protocol/fixtures/groups-5d"],
+        "groups-5e-deck.zip": ["protocol/fixtures/groups-5e"]
+      }
+    },
+    {
+      "why": "Spec 0215 -- the optional sideboard: a deck whose wish and companion use it, and one whose sideboard nothing uses (left out), for match-sideboard.spec.ts.",
+      "decks": {
+        "sideboard-deck.zip": ["protocol/fixtures/sideboard-deck"],
+        "sideboard-unused-deck.zip": ["protocol/fixtures/sideboard-unused-deck"]
+      }
+    },
+    {
+      "why": "Spec 0218 -- a deck with _____ Goblin (a card that uses stickers), for match-stickers.spec.ts.",
+      "decks": {
+        "stickers-deck.zip": ["protocol/fixtures/stickers-deck"]
+      }
+    },
+    {
+      "why": "Spec 0220 -- hexproof from black, protection from creatures, artifacts and everything, and Llanowar Elves sent with no picture, for match-card-words.spec.ts; spec 0227: Mountain Mover with no picture (its long words cut with \"…\") and Doomskar to foretell.",
+      "decks": {
+        "card-words-deck.zip": ["protocol/fixtures/card-words-deck", "--no-picture=Llanowar Elves", "--no-picture=Mountain Mover"]
+      }
+    },
+    {
+      "why": "Spec 0230 -- Bonecrusher Giant (Stomp), Fire // Ice, Akki Lavarunner (Tok-Tok) and Blazing Firesinger (prepare), their pictures as Deck Builder sends them (Fire // Ice's one picture under \"Fire\", none for Ice), for match-halves.spec.ts.",
+      "decks": {
+        "halves-deck.zip": ["protocol/fixtures/halves-deck", "--no-picture=Ice"]
+      }
+    },
+    {
+      "why": "Spec 0095 -- the owner's mono-green deck on both seats, for the real-game speed test (match-speed.spec.ts).",
+      "decks": {
+        "green-deck.zip": ["protocol/fixtures/green-deck"]
+      }
+    }
+  ]
+}

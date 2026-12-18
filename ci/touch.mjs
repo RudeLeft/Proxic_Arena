@@ -98,7 +98,7 @@ function importIndex() {
   return users;
 }
 
-/** The specs that read a deck ci.yml builds from this fixture folder (by the deck's file name). */
+/** The specs that read a deck CI builds (ci/decks.json) from this fixture folder (by the deck's file name). */
 function deckUsers(fixtureDir, all) {
   const zips = ciDecks()
     .filter((d) => d.args[1] === fixtureDir)
@@ -144,7 +144,7 @@ export function select(changed, map = loadMap()) {
           const folder = file.split("/").slice(0, 3).join("/");
           const found = deckUsers(folder, all);
           if (found.zips.length === 0) {
-            why += ` (${folder} is no deck ci.yml builds)`;
+            why += ` (${folder} is no deck ci/decks.json builds)`;
           } else if (found.specs.length === 0) {
             why += ` (no spec names ${found.zips.join(", ")}: every game spec)`;
             specs.push(...game);
@@ -258,6 +258,8 @@ function selfTest() {
 
   // 6. A deck fixture: the specs that play its deck.
   expect("green-deck fixture: match-speed", has(select(["protocol/fixtures/green-deck/decklist.txt"]), ["match-speed.spec.ts"]));
+  // Spec 0228: the deck list itself is how every deck is built: every game spec.
+  expect("ci/decks.json: every game spec", Object.keys(select(["ci/decks.json"]).specs).length === specFiles().game.length);
 
   // 7. Tests and tools outside the browser: no browser specs.
   for (const f of ["server/src/test/kotlin/X.kt", "frontend/src/battlefield/layout.test.ts", "scripts/check-moves.py", "ci/flaky-report.mjs"])
