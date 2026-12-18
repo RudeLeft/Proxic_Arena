@@ -137,3 +137,8 @@ Run on the unfixed server first (a96ac92a) and then on this one.
 Not made to fail first, being plain from the code: the log lines of `MatchPreflight`, `ReleaseCheck` and
 `LobbyService.sweep` (each dropped an exception), C23's sentence, and the sockets' `slowWork` (only that
 they call it is checked).
+
+`RoutedPathTest` and `TransactionsTest` test code this spec adds, so they had nothing to fail against.
+
+Not tested on the PC it was built on: anything that needs the real `cwebp` (among it `CwebpEncoder`'s
+half-written file, now named as `ArtStore`'s is, and real deck sends with pictures). CI's server tests have it.
