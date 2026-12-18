@@ -264,7 +264,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     await expect(pt.locator(".dmg")).toHaveText("5");
     const orange = await pt.locator(".dmg").evaluate((e) => getComputedStyle(e).color);
     expect(orange).toBe("rgb(255, 106, 42)");
-    await expect(pt).toHaveAttribute("title", "7/7 with 2 damage");
+    await expect(pt).toHaveAttribute("data-hover-note-line", "7/7 with 2 damage");
     // A rare kind's word; the battle's defense in its bar; the flying counter once.
     await expect(card(guest, QUESTER).locator(".bf-badge-word")).toHaveText("quest");
     await expect(card(guest, BATTLE).locator(".bf-pt")).toHaveText("5");
@@ -284,7 +284,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     await expect(pt).toHaveText("7/7", { timeout: 8_000 });
     await still(guest);
     await expect(pt.locator(".dmg")).toHaveCount(0);
-    await expect(pt).toHaveAttribute("title", "7/7");
+    await expect(pt).toHaveAttribute("data-hover-note-line", "7/7");
     expect(await pt.evaluate((e) => e.querySelectorAll("span").length)).toBe(0);
     await shot(guest, "6-pridemate-after-cleanup-7-7.png");
 

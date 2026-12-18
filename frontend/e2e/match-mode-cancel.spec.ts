@@ -138,7 +138,11 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
             await still(host, 4_000, 0);
             st.asked = {
               word: ((await cancel.textContent()) ?? "").trim(),
-              sub: (await cancel.getAttribute("title")) ?? "",
+              // Spec 0234: the game's own note carries the line, with "(Esc)" after it.
+              sub: ((await cancel.getAttribute("data-hover-note-line")) ?? "").replace(
+                / \(Esc\)$/,
+                "",
+              ),
               passes: await panel.locator("button.gs-pass").count(),
               // Drawn in the hand: the big casting card stands for it (spec 0174).
               handAbrade: await drawnInHand(host, /Abrade/),
