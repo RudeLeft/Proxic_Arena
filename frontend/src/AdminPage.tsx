@@ -15,6 +15,8 @@
 // administrator can change accounts; that was decided, not missed.
 
 import { gameDateTime, gameTime } from "./dates";
+import { arrowKeys } from "./arrowKeys";
+import { LoadFailed, NotLoaded } from "./LoadState";
 import { AdminOnlyNotice } from "./AdminOnly";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -168,11 +170,11 @@ export default function AdminPage() {
   const overviewData = useKept(user, KEY.overview, fetchOverview);
   const counted = overviewData.value;
   const accounts = accountsData.value ?? null;
-  const rooms = roomsData.value ?? [];
+  const rooms = roomsData.value ?? null;
   const matches = matchesData.value ?? null;
   const reports = reportsData.value ?? null;
-  const signIns = signInsData.value ?? [];
-  const computers = computersData.value ?? [];
+  const signIns = signInsData.value ?? null;
+  const computers = computersData.value ?? null;
   const server = counted?.server ?? null;
 
   const lists = [accountsData, roomsData, matchesData, reportsData, signInsData, computersData];
@@ -262,22 +264,29 @@ export default function AdminPage() {
     lobby.presence.filter((p) => p.awaySince).length,
   );
   const started = Math.max(0, numbers.gamesToday - numbers.didNotStart);
+  // Spec 0240: a number nobody has counted yet is "—", never 0.
+  const unread = counted === undefined;
+  const NONE = { value: "—", sub: "\u00a0" };
   // Spec 0139: plainer words ("4 games, and 15 that never started").
-  const tiles = [
+  const tiles: { key: string; value: number | string; sub: string }[] = [
     {
       key: "Online now",
       value: numbers.online,
       sub: numbers.away ? `${numbers.away} away` : "nobody away",
+      // You are on the list yourself: an empty one has not arrived yet.
+      ...(numbers.online === 0 ? NONE : {}),
     },
     {
       key: "Accounts",
       value: numbers.active,
       sub: numbers.disabled ? `${numbers.disabled} disabled` : "none disabled",
+      ...(unread ? NONE : {}),
     },
     {
       key: "Rooms in use",
       value: numbers.rooms,
       sub: numbers.playing ? `${plural(numbers.playing, "game")} running` : "no games running",
+      ...(unread ? NONE : {}),
     },
     {
       key: "Games today",
@@ -287,11 +296,13 @@ export default function AdminPage() {
         : started
           ? "every one started"
           : "none yet",
+      ...(unread ? NONE : {}),
     },
     {
       key: "Sign-ins today",
       value: numbers.signedIn,
       sub: numbers.failed ? `${numbers.failed} failed` : "none failed",
+      ...(unread ? NONE : {}),
     },
   ];
   const invitesWaiting = counted?.invitesWaiting ?? 0;
@@ -300,13 +311,13 @@ export default function AdminPage() {
     accounts:
       invitesWaiting > 0
         ? { text: `${plural(invitesWaiting, "invite")} waiting`, gold: true }
-        : { text: String(numbers.active) },
-    "sign-ins": { text: plural(counted?.signInNames ?? 0, "name") },
-    computers: { text: String(counted?.computers ?? 0) },
-    rooms: { text: String(numbers.rooms) },
-    games: { text: String(counted?.gamesStarted ?? counted?.games ?? 0) },
+        : { text: counted ? String(numbers.active) : "" },
+    "sign-ins": { text: counted ? plural(counted.signInNames, "name") : "" },
+    computers: { text: counted ? String(counted.computers) : "" },
+    rooms: { text: counted ? String(numbers.rooms) : "" },
+    games: { text: counted ? String(counted.gamesStarted ?? counted.games) : "" },
     records: { text: "" },
-    reports: { text: String(counted?.reports ?? 0) },
+    reports: { text: counted ? String(counted.reports) : "" },
     server: { text: "" },
     email: { text: "" },
   };
@@ -322,7 +333,7 @@ export default function AdminPage() {
           </div>
           {/* Spec 0139: the server's health, seen from every section. */}
           <div className="pa-page-actions">
-            <HealthWord server={server} />
+            <HealthWord server={server} failed={overviewData.failed} />
           </div>
         </header>
 
@@ -339,6 +350,12 @@ export default function AdminPage() {
           </div>
         )}
 
+        {overviewData.failed && (
+          <LoadFailed
+            text="The server's state and these numbers could not be loaded."
+            onRetry={refresh}
+          />
+        )}
         <dl className="pa-admin-tiles">
           {tiles.map((tile) => (
             <div key={tile.key} className="pa-admin-tile">
@@ -352,7 +369,7 @@ export default function AdminPage() {
         </dl>
 
         <div className="pa-admin-layout">
-          <nav className="pa-admin-side" aria-label="Admin sections">
+          <nav className="pa-admin-side" aria-label="Admin sections" onKeyDown={arrowKeys("down")}>
             {GROUPS.map((group) => (
               <div key={group.label} className="pa-admin-side-group">
                 <div className="pa-group pa-admin-side-label" id={`${tabsId}-${group.label}`}>
@@ -412,13 +429,31 @@ export default function AdminPage() {
             aria-busy={busy}
           >
             {tab === "accounts" && (
-              <AccountsPanel accounts={accounts} me={me.userId} now={now} run={run} />
+              <AccountsPanel
+                accounts={accounts}
+                failed={accountsData.failed}
+                refresh={refresh}
+                me={me.userId}
+                now={now}
+                run={run}
+              />
             )}
-            {tab === "rooms" && <RoomsPanel rooms={rooms} now={now} run={run} />}
-            {tab === "games" && <GamesPanel matches={matches} />}
+            {tab === "rooms" && (
+              <RoomsPanel
+                rooms={rooms}
+                failed={roomsData.failed}
+                refresh={refresh}
+                now={now}
+                run={run}
+              />
+            )}
+            {tab === "games" && (
+              <GamesPanel matches={matches} failed={matchesData.failed} refresh={refresh} />
+            )}
             {tab === "reports" && (
               <ReportsPanel
                 list={reports}
+                failed={reportsData.failed}
                 open={params.get("report") ? Number(params.get("report")) : null}
                 onOpen={(n) =>
                   setParams(
@@ -431,10 +466,14 @@ export default function AdminPage() {
                 refresh={refresh}
               />
             )}
-            {tab === "sign-ins" && <SignInsPanel events={signIns} />}
+            {tab === "sign-ins" && (
+              <SignInsPanel events={signIns} failed={signInsData.failed} refresh={refresh} />
+            )}
             {tab === "computers" && (
               <ComputersPanel
                 computers={computers}
+                failed={computersData.failed}
+                refresh={refresh}
                 only={params.get("player")}
                 showAll={() => choose("computers")}
                 now={now}
@@ -443,13 +482,19 @@ export default function AdminPage() {
             )}
             {tab === "email" && <EmailPanel />}
             {tab === "records" && (
-              <BeltRecordsPanel accounts={accounts ?? []} onChanged={() => void refresh()} />
+              <BeltRecordsPanel
+                accounts={accounts}
+                failed={accountsData.failed}
+                refresh={refresh}
+                onChanged={() => void refresh()}
+              />
             )}
             {tab === "server" && (
               <div className="pa-admin-server-grid">
                 <div className="pa-admin-stack">
                   <ServerPanel
                     server={server}
+                    failed={overviewData.failed}
                     keepDays={counted?.keepDays ?? null}
                     live={lobby.connection}
                   />
@@ -482,7 +527,9 @@ function serverHealthy(server: ServerState): boolean {
  * while the rules engine is not checked yet, red for any other problem, in
  * the same words as before), "Version 1.82.1" and "Up 1 hour".
  */
-function HealthWord({ server }: { server: ServerState | null }) {
+function HealthWord({ server, failed }: { server: ServerState | null; failed: boolean }) {
+  // Spec 0240: the line above the numbers says so, with Try again.
+  if (!server && failed) return null;
   if (!server) return <span className="pa-status-word pa-admin-health">Reading the server…</span>;
   const version = versionParts(server.version);
   const healthy = serverHealthy(server);
@@ -512,6 +559,12 @@ function HealthWord({ server }: { server: ServerState | null }) {
 }
 
 // --- accounts ---------------------------------------------------------------------
+
+/** Spec 0240 — what a section needs to say its list is loading, or could not be loaded. */
+interface Loading {
+  failed: boolean;
+  refresh: () => Promise<void>;
+}
 
 /** Spec 0139 — "Find a player": by display name or email address. */
 function matchesFind(account: AdminAccount, find: string): boolean {
@@ -559,10 +612,12 @@ function BeforeEmailSignIn({ accounts }: { accounts: AdminAccount[] | null }) {
 
 function AccountsPanel({
   accounts,
+  failed,
+  refresh,
   me,
   now,
   run,
-}: {
+}: Loading & {
   accounts: AdminAccount[] | null;
   me: string;
   now: number;
@@ -617,8 +672,15 @@ function AccountsPanel({
           <span>Computers</span>
           <span>Actions</span>
         </div>
+        {accounts === null && (
+          <NotLoaded
+            loading="Loading accounts…"
+            failed={failed}
+            failure="The accounts could not be loaded."
+            onRetry={refresh}
+          />
+        )}
         <ul className="pa-admin-account-list">
-          {accounts === null && <li className="pa-group-empty">Loading accounts…</li>}
           {activeShown.map((account) => (
             <AccountRow key={account.userId} account={account} me={me} now={now} run={run} />
           ))}
@@ -705,6 +767,7 @@ function AccountRow({
   const email = account.email ?? null;
   const computers = account.computers ?? 0;
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const manageRef = useRef<HTMLButtonElement | null>(null);
   const name = account.displayName;
   const on = account.status === "ACTIVE";
   const admin = account.role === "ADMIN";
@@ -719,6 +782,18 @@ function AccountRow({
     };
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
+  }, [menuOpen]);
+
+  // Spec 0240: an open menu has the keyboard (arrow keys, Escape), and
+  // closing it gives the keyboard back to Manage.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const manage = manageRef.current;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    return () => {
+      const at = document.activeElement;
+      if (at === null || at === document.body) manage?.focus();
+    };
   }, [menuOpen]);
 
   const act = (what: () => Promise<AdminOutcome>, done: (detail: string) => string) => {
@@ -783,22 +858,31 @@ function AccountRow({
             </span>
           </span>
         </span>
-        <div className="pa-admin-manage" ref={menuRef}>
+        <div
+          className="pa-admin-manage"
+          ref={menuRef}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setMenuOpen(false);
+          }}
+        >
           <button
+            ref={manageRef}
             type="button"
             className="pa-btn pa-btn-sm"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label={`Manage ${name}`}
             onClick={() => setMenuOpen((open) => !open)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setMenuOpen(false);
-            }}
           >
             Manage ▾
           </button>
           {menuOpen && (
-            <div className="pa-admin-menu" role="menu" aria-label={`Manage ${name}`}>
+            <div
+              className="pa-admin-menu"
+              role="menu"
+              aria-label={`Manage ${name}`}
+              onKeyDown={arrowKeys("down")}
+            >
               {/* Spec 0145 (10): grouped, each item with a small icon and no
                   "…"; the actions and their confirmations are unchanged. */}
               <div role="group" aria-labelledby={`${menuId}-profile`}>
@@ -1089,10 +1173,13 @@ const LIVE_WORDS: Record<string, [string, Tone]> = {
  */
 function ServerPanel({
   server,
+  failed,
   keepDays,
   live,
 }: {
   server: ServerState | null;
+  /** Spec 0240 — the overview (where [server] comes from) could not be read. */
+  failed: boolean;
   keepDays: number | null;
   live: string;
 }) {
@@ -1130,25 +1217,28 @@ function ServerPanel({
     : CHECK_WORDS[snap.forgeRuntime][1];
   const engineWord = server ? workerText(server) : CHECK_WORDS[snap.forgeRuntime][0];
 
+  // Spec 0240: "Reading…" only while it is being read; then what is not known is "—".
+  const unread = failed ? "—" : "Reading…";
+  const unchecked = snap.server === "loading" ? "Reading…" : "—";
   const rows: { key: string; value: string; state?: [string, Tone] }[] = [
     {
       key: "Version",
-      value: version ? `${version.proxicVersion}${build}` : (parts?.full ?? "Reading…"),
+      value: version ? `${version.proxicVersion}${build}` : (parts?.full ?? unchecked),
     },
     {
       key: "Server",
-      value: server ? `Up ${upText(server.uptimeSeconds).slice(3)}` : "Reading…",
+      value: server ? `Up ${upText(server.uptimeSeconds).slice(3)}` : unread,
       state: [serverWord, serverTone],
     },
     {
       key: "Database",
-      value: server?.database ?? "Reading…",
+      value: server?.database ?? unread,
       state: [dbWord, dbTone],
     },
     { key: "Live connection", value: "Lobby and games", state: [liveWord, liveTone] },
     {
       key: "Rules engine",
-      value: version?.javaVersion ? `Java ${version.javaVersion}` : "Reading…",
+      value: version?.javaVersion ? `Java ${version.javaVersion}` : unchecked,
       state: [engineWord, engineTone],
     },
   ];
@@ -1200,16 +1290,32 @@ function ServerPanel({
 
 // --- rooms ------------------------------------------------------------------------
 
-function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run: Run }) {
+function RoomsPanel({
+  rooms: list,
+  failed,
+  refresh,
+  now,
+  run,
+}: Loading & { rooms: AdminRoom[] | null; now: number; run: Run }) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const rooms = list ?? [];
+  const heading = useRef<HTMLHeadingElement | null>(null);
   return (
     <section className="pa-admin-panel" aria-labelledby="admin-rooms-heading">
       <div className="pa-panel-head">
-        <h2 id="admin-rooms-heading" className="pa-panel-title">
+        <h2 id="admin-rooms-heading" className="pa-panel-title" ref={heading} tabIndex={-1}>
           Rooms
         </h2>
       </div>
-      {rooms.length === 0 && <p className="pa-group-empty">No rooms are open.</p>}
+      {list === null && (
+        <NotLoaded
+          loading="Loading the rooms…"
+          failed={failed}
+          failure="The rooms could not be loaded."
+          onRetry={refresh}
+        />
+      )}
+      {list?.length === 0 && <p className="pa-group-empty">No rooms are open.</p>}
       <ul className="pa-admin-rooms">
         {rooms.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
@@ -1253,6 +1359,8 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
                     className="pa-btn pa-btn-sm pa-btn-danger"
                     onClick={() => {
                       setConfirming(null);
+                      // Spec 0240: the row is going; the focus goes to the section's title.
+                      heading.current?.focus();
                       void run(
                         () => forceClose(room.roomId),
                         () => forceClosedText(room.name, playing),
@@ -1264,7 +1372,16 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
                   <button
                     type="button"
                     className="pa-btn pa-btn-sm"
-                    onClick={() => setConfirming(null)}
+                    // Spec 0240: the question takes the keyboard, on its "no",
+                    // and gives it back to Force close.
+                    autoFocus
+                    onClick={(event) => {
+                      const row = event.currentTarget.closest("li");
+                      setConfirming(null);
+                      requestAnimationFrame(() =>
+                        row?.querySelector<HTMLElement>(".pa-btn-danger")?.focus(),
+                      );
+                    }}
                   >
                     Keep
                   </button>
@@ -1302,7 +1419,7 @@ const when = (at: string) => gameDateTime(at);
  * list already read is filtered; nothing is read again), a Lasted column, and
  * a concession in the result.
  */
-function GamesPanel({ matches }: { matches: AdminMatches | null }) {
+function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatches | null }) {
   const [all, setAll] = useState(false);
   const [hideUnstarted, setHideUnstarted] = useState(true);
   const switchId = useId();
@@ -1328,7 +1445,15 @@ function GamesPanel({ matches }: { matches: AdminMatches | null }) {
           </label>
         </div>
       </div>
-      {list.length === 0 && (
+      {matches === null && (
+        <NotLoaded
+          loading="Loading the games…"
+          failed={failed}
+          failure="The games could not be loaded."
+          onRetry={refresh}
+        />
+      )}
+      {matches !== null && list.length === 0 && (
         <p className="pa-group-empty">
           {every.length === 0 ? "No matches yet." : "No game here started."}
         </p>
@@ -1403,9 +1528,9 @@ const clock = (at: string) => gameTime(at);
  * Spec 0139 (review #19): the account's own name; what was typed, in grey,
  * only when no account matches.
  */
-function SignInsPanel({ events }: { events: SignInEvent[] }) {
+function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEvent[] | null }) {
   const [open, setOpen] = useState<string | null>(null);
-  const people = signInsByPerson(events);
+  const people = signInsByPerson(events ?? []);
   return (
     <section className="pa-admin-panel" aria-labelledby="signins-heading">
       <div className="pa-panel-head">
@@ -1413,7 +1538,17 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
           Sign-Ins
         </h2>
       </div>
-      {people.length === 0 && <p className="pa-group-empty">Nobody has tried to sign in today.</p>}
+      {events === null && (
+        <NotLoaded
+          loading="Loading the sign-ins…"
+          failed={failed}
+          failure="The sign-ins could not be loaded."
+          onRetry={refresh}
+        />
+      )}
+      {events !== null && people.length === 0 && (
+        <p className="pa-group-empty">Nobody has tried to sign in today.</p>
+      )}
       <ul className="pa-admin-signins">
         {people.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.

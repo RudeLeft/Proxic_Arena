@@ -16,6 +16,7 @@ import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
+import { minutesLeft } from "./dates";
 import { countWords } from "./words";
 
 /** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
@@ -433,14 +434,19 @@ export const EMPTY_LOBBY: LobbyState = {
  */
 export const UPDATE_WAITING_ROOM = "An update is coming. New games start again in a few minutes.";
 
+/** Spec 0240 — "in 5 minutes", "in one minute", "now": a room's closing time, in its sentences. */
+export function closesIn(at: string, now: number): string {
+  const left = minutesLeft(at, now);
+  return left === 0 ? "now" : `in ${countWords(left, "minute")}`;
+}
+
 /**
  * Spec 0146 — what a room with no game says once the update hold has given
  * it a closing time: the minutes left, as the idle warning counts them.
  */
 export function updateClosesText(closesAt: string | null | undefined, now: number): string | null {
   if (!closesAt) return null;
-  const left = Math.max(1, Math.ceil((Date.parse(closesAt) - now) / 60_000));
-  return `This room closes in ${countWords(left, "minute")} for the update.`;
+  return `This room closes ${closesIn(closesAt, now)} for the update.`;
 }
 
 /** Spec 0056 — what a room waiting in the lobby says while an update waits; null otherwise. */

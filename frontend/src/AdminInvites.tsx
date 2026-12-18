@@ -9,7 +9,10 @@
 // database keeps every invitation.
 
 import { gameDay, gameTime } from "./dates";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { arrowKeys } from "./arrowKeys";
+import { NotLoaded } from "./LoadState";
+import { usePageWindow } from "./pageWindow";
 import {
   cancelInvite,
   fetchInvites,
@@ -47,7 +50,7 @@ export function Invitations({
   // P11-E7 — kept for the tab, drawn at once on a revisit and read again.
   const { state } = useAuth();
   const user = state.status === "authenticated" ? state.user.userId : null;
-  const { value, refresh } = useKept(user, "admin/invites", fetchInvites);
+  const { value, failed, refresh } = useKept(user, "admin/invites", fetchInvites);
   const list = value ?? null;
   /** The link just made (by Invite or Send again), shown once. */
   const [sent, setSent] = useState<InviteSent | null>(null);
@@ -70,14 +73,16 @@ export function Invitations({
     <>
       {open && (
         <InviteDialog
-          emailReady={list?.emailReady ?? false}
+          emailReady={list?.emailReady ?? null}
           onClose={onClosed}
           onSend={async (email, role) => answered(await sendInvite(email, role))}
         />
       )}
       {sent && <SentDialog sent={sent} onClose={() => setSent(null)} />}
       <InvitationList
-        invites={shown}
+        invites={list ? shown : null}
+        failed={failed}
+        refresh={refresh}
         now={now}
         problem={problem}
         onResend={async (invite) => {
@@ -95,12 +100,17 @@ export function Invitations({
 
 function InvitationList({
   invites,
+  failed,
+  refresh,
   now,
   problem,
   onResend,
   onCancel,
 }: {
-  invites: Invite[];
+  /** Null until they are read. */
+  invites: Invite[] | null;
+  failed: boolean;
+  refresh: () => Promise<void>;
   now: number;
   problem: string | null;
   onResend: (invite: Invite) => Promise<void>;
@@ -118,7 +128,14 @@ function InvitationList({
           {problem}
         </p>
       )}
-      {invites.length === 0 ? (
+      {invites === null ? (
+        <NotLoaded
+          loading="Loading the invitations…"
+          failed={failed}
+          failure="The invitations could not be loaded."
+          onRetry={refresh}
+        />
+      ) : invites.length === 0 ? (
         <p className="pa-group-empty">
           No invitations waiting. Invite someone to give them an account.
         </p>
@@ -186,13 +203,18 @@ function InvitationList({
 function Dialog({
   label,
   onClose,
+  first,
   children,
 }: {
   label: string;
   onClose: () => void;
+  /** What takes the focus. */
+  first: RefObject<HTMLElement | null>;
   children: React.ReactNode;
 }) {
   const id = useId();
+  const box = useRef<HTMLElement | null>(null);
+  usePageWindow(box, onClose, first);
   return (
     <div
       className="pa-dialog-backdrop"
@@ -201,13 +223,11 @@ function Dialog({
       }}
     >
       <section
+        ref={box}
         className="pa-dialog pa-admin-new"
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
       >
         <section aria-labelledby={id}>
           <h2 id={id} className="pa-admin-new-title">
@@ -225,7 +245,8 @@ function InviteDialog({
   onClose,
   onSend,
 }: {
-  emailReady: boolean;
+  /** Spec 0240 — null while the server has not said. */
+  emailReady: boolean | null;
   onClose: () => void;
   onSend: (email: string, role: "ADMIN" | "PLAYER") => Promise<boolean>;
 }) {
@@ -234,9 +255,6 @@ function InviteDialog({
   const [busy, setBusy] = useState(false);
   const id = useId();
   const first = useRef<HTMLInputElement | null>(null);
-  useEffect(() => {
-    first.current?.focus();
-  }, []);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -247,7 +265,7 @@ function InviteDialog({
   };
 
   return (
-    <Dialog label="Invite someone" onClose={onClose}>
+    <Dialog label="Invite someone" onClose={onClose} first={first}>
       <form className="pa-form" onSubmit={(event) => void submit(event)}>
         <label className="pa-label" htmlFor={`${id}-email`}>
           Their email address
@@ -265,7 +283,12 @@ function InviteDialog({
         <span className="pa-label" id={`${id}-role`}>
           They will be
         </span>
-        <div className="pa-admin-invite-role" role="radiogroup" aria-labelledby={`${id}-role`}>
+        <div
+          className="pa-admin-invite-role"
+          role="radiogroup"
+          aria-labelledby={`${id}-role`}
+          onKeyDown={arrowKeys("both")}
+        >
           {(["PLAYER", "ADMIN"] as const).map((choice) => (
             <button
               key={choice}
@@ -280,13 +303,21 @@ function InviteDialog({
           ))}
         </div>
         <p className="pa-admin-invite-note">
-          {emailReady
-            ? "They get an email with a link that works once, for 48 hours. They choose a display name and password."
-            : "Email isn't set up on this server yet, so you'll get the link to send yourself. It works once, for 48 hours."}
+          {emailReady === null
+            ? "The link works once, for 48 hours. They choose a display name and password."
+            : emailReady
+              ? "They get an email with a link that works once, for 48 hours. They choose a display name and password."
+              : "Email isn't set up on this server yet, so you'll get the link to send yourself. It works once, for 48 hours."}
         </p>
         <div className="pa-btn-row">
           <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
-            {busy ? "Sending…" : emailReady ? "Send invitation" : "Make the link"}
+            {busy
+              ? "Sending…"
+              : emailReady === null
+                ? "Invite"
+                : emailReady
+                  ? "Send invitation"
+                  : "Make the link"}
           </button>
           <button type="button" className="pa-btn" onClick={onClose}>
             Cancel
@@ -300,6 +331,7 @@ function InviteDialog({
 function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
+  const copyButton = useRef<HTMLButtonElement | null>(null);
   const copy = () => {
     navigator.clipboard.writeText(sent.link).then(
       () => setCopied(true),
@@ -307,7 +339,11 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
     );
   };
   return (
-    <Dialog label={sent.emailed ? "Invitation sent" : "Invitation link"} onClose={onClose}>
+    <Dialog
+      label={sent.emailed ? "Invitation sent" : "Invitation link"}
+      onClose={onClose}
+      first={copyButton}
+    >
       <p className="pa-admin-invite-note" role="status">
         {sent.emailed
           ? `Emailed to ${sent.email}. If it doesn't arrive, send them this link yourself.`
@@ -326,7 +362,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
           aria-label="The link to send"
           onFocus={(event) => event.target.select()}
         />
-        <button type="button" className="pa-btn" onClick={copy}>
+        <button ref={copyButton} type="button" className="pa-btn" onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </button>
       </div>

@@ -570,8 +570,8 @@
   flex: 0 1 340px;
 }
 
-/* Spec 0008 — what did not work says so. */
-.pa-library-failed {
+/* Spec 0008 — what did not work says so (spec 0240: every page's, LoadState.tsx). */
+.pa-load-failed {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2900,7 +2900,8 @@
     padding-left: 14px;
     padding-right: 14px;
   }
-  .pa-steps {
+  .pa-steps,
+  .pa-room-mine .pa-room-voice-line {
     margin-left: 14px;
     margin-right: 14px;
   }
@@ -5918,7 +5919,7 @@ main.pa-main.pa-account {
   pointer-events: none;
 }
 .pa-hp-face:hover .pa-hp-face-tip,
-.pa-hp-face:focus .pa-hp-face-tip {
+.pa-hp-face:focus-visible .pa-hp-face-tip {
   display: block;
 }
 .pa-hp-medal-none {
@@ -6352,8 +6353,9 @@ main.pa-main.pa-account {
 .pa-voice-btn.pa-voice-btn-in .pa-voice-dot {
   background: #5fd38a;
 }
+/* Spec 0240: in line with the room's title and seats (their 24px, 14px when narrow). */
 .pa-room-voice-line {
-  margin: 0 0 8px;
+  margin: 0 24px 8px;
   font-size: var(--pa-size-sm);
   color: var(--pa-muted);
 }

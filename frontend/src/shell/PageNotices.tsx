@@ -178,7 +178,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
           {
             label: "Sign in again",
             primary: true,
-            run: () => void signOut().then(() => navigate("/login", { replace: true })),
+            // Spec 0240: Sign in then says the session ended.
+            run: () => void signOut("expired").then(() => navigate("/login", { replace: true })),
           },
         ],
       });

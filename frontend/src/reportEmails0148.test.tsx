@@ -19,7 +19,9 @@ afterEach(() => {
 });
 
 function draw(shown: ReportsList | null, refresh = vi.fn(() => Promise.resolve())) {
-  render(<ReportsPanel list={shown} open={null} onOpen={() => {}} refresh={refresh} />);
+  render(
+    <ReportsPanel list={shown} failed={false} open={null} onOpen={() => {}} refresh={refresh} />,
+  );
   return screen.getByRole("switch", { name: "Email new reports" });
 }
 
@@ -34,7 +36,13 @@ describe("Email new reports (spec 0148)", () => {
 
   it("is not shown until the list says how it is set, so it never flips on load", () => {
     render(
-      <ReportsPanel list={null} open={null} onOpen={() => {}} refresh={() => Promise.resolve()} />,
+      <ReportsPanel
+        list={null}
+        failed={false}
+        open={null}
+        onOpen={() => {}}
+        refresh={() => Promise.resolve()}
+      />,
     );
     expect(screen.queryByRole("switch", { name: "Email new reports" })).toBeNull();
   });

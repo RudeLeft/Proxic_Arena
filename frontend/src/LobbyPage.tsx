@@ -36,6 +36,7 @@ import { DECKS_KEY, useKept } from "./kept";
 import {
   cancelPreparation,
   closeRoom,
+  closesIn,
   keepRoomOpen,
   createRoom,
   fetchCurrentMatch,
@@ -59,6 +60,7 @@ import {
 import {
   avatarOf,
   closesSoon,
+  updateClosesFirst,
   ICON,
   SEAT_AVATAR,
   holdsBelt,
@@ -80,7 +82,8 @@ import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
-import { capital, capitalNumber, countWords, numberWord, timesWord } from "./words";
+import { capital, capitalNumber, numberWord, timesWord } from "./words";
+import { usePageWindow } from "./pageWindow";
 import { useMinute } from "./useMinute";
 import { Hourglass } from "./Hourglass";
 
@@ -888,7 +891,11 @@ export function RoomCard({
   onCancelAsk: () => void;
 }) {
   const headingId = useId();
-  const closes = closesSoon(room.clearsAt, now);
+  // Spec 0240: the update's closing time when it comes first, and none while the game starts.
+  const closes =
+    room.status === "READY_FOR_MATCH"
+      ? null
+      : closesSoon(updateClosesFirst(room) ? room.updateClosesAt : room.clearsAt, now);
   const line = roomLine(room);
   const action = roomAction(room, lobby, me);
   const host = room.seats.find((seat) => seat.isHost)?.displayName ?? "The host";
@@ -1222,7 +1229,6 @@ function YourRoom({
   // two steps) starts from here too: Start match then only launches.
   // Spec 0056 — and not while an update waits: the room says why.
   const updating = updateReason(lobby, room);
-  const updateCloses = updating ? updateClosesText(listed.updateClosesAt, now) : null;
   const canStart = iHost && room.everyoneReady && !busy && !starting && !updating;
   const decks = [
     ...library.mine.map((deck) => ({ deck, shared: false })),
@@ -1231,11 +1237,10 @@ function YourRoom({
   const chosen = decks.find(({ deck }) => deck.deckId === myMember?.selectedDeckId)?.deck ?? null;
   const invited = lobby.outgoing?.roomId === room.roomId ? lobby.outgoing.to : null;
   const askedBy = iHost && lobby.askedBy?.roomId === room.roomId ? lobby.askedBy.from : null;
-  const closes = closesSoon(listed.clearsAt, now);
   // Spec 0054 — minutes left once the warning time has come; null before.
   const warning =
     !playing && listed.warnsAt && listed.clearsAt && now >= Date.parse(listed.warnsAt)
-      ? Math.max(1, Math.ceil((Date.parse(listed.clearsAt) - now) / 60_000))
+      ? closesIn(listed.clearsAt, now)
       : null;
   const full = room.members.length >= room.desiredPlayerCount;
   const deckDone = !!myMember?.selectedDeckId;
@@ -1257,6 +1262,12 @@ function YourRoom({
           : "Waiting for the host";
   // Spec 0019 — the other player sees the check too, from the moment Start is pressed.
   const checking = preparing || starting || lobby.checking === room.roomId;
+  // Spec 0240 — one closing time, the first to come: the update's, said with its
+  // reason, or the room's own. None while the game is starting.
+  const updateFirst = !!updating && updateClosesFirst(listed);
+  const updateCloses =
+    updateFirst && !checking ? updateClosesText(listed.updateClosesAt, now) : null;
+  const closes = updateFirst || checking ? null : closesSoon(listed.clearsAt, now);
 
   return (
     <article className="pa-panel pa-room pa-room-mine" aria-labelledby={headingId}>
@@ -1299,13 +1310,11 @@ function YourRoom({
             : voice.line}
         </p>
       )}
-      {warning !== null && (
+      {warning !== null && !updateFirst && (
         // Spec 0054 — 5 minutes before an idle room closes, everybody in
         // it is told, and one click starts its clock again.
         <div className="pa-room-warning" role="alert">
-          <span>
-            This room closes in {countWords(warning, "minute")} because nothing has happened.
-          </span>
+          <span>This room closes {warning} because nothing has happened.</span>
           <button type="button" className="pa-btn pa-btn-main" disabled={busy} onClick={onKeepOpen}>
             Keep it open
           </button>
@@ -1561,18 +1570,9 @@ function Dialog({
 }) {
   const titleId = useId();
   const primaryRef = useRef<HTMLButtonElement | null>(null);
-  const returnTo = useRef<Element | null>(null);
-
-  useEffect(() => {
-    returnTo.current = document.activeElement;
-    primaryRef.current?.focus();
-    const back = returnTo.current;
-    return () => {
-      if (back instanceof HTMLElement) back.focus();
-    };
-  }, []);
-
+  const box = useRef<HTMLDivElement | null>(null);
   const escape = onDismiss ?? onSecondary;
+  usePageWindow(box, escape, primaryRef);
   return (
     <div className="pa-dialog-backdrop" onClick={escape}>
       <div
@@ -1580,10 +1580,8 @@ function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         className="pa-dialog"
+        ref={box}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && escape) escape();
-        }}
       >
         {onDismiss && (
           <button

@@ -7,7 +7,8 @@
 // them to the Deck Depot. Below it, the computers already linked, each
 // with Remove.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { LoadFailed, useRead } from "./LoadState";
 import {
   clockTime,
   listDevices,
@@ -23,18 +24,7 @@ export function DeckBuilderLink() {
   const [devices, setDevices] = useState<LinkedDevice[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const refresh = async () => {
-    const list = await listDevices();
-    if (list === null) {
-      setProblem("Your linked computers could not be loaded. Reload the page to try again.");
-    } else {
-      setDevices(list);
-    }
-  };
-
-  useEffect(() => {
-    void refresh();
-  }, []);
+  const { failed, again: refresh } = useRead(listDevices, setDevices);
 
   const link = async () => {
     setProblem(null);
@@ -50,7 +40,9 @@ export function DeckBuilderLink() {
     setProblem(null);
     if (!(await removeDevice(device.deviceId))) {
       setProblem(`${device.name} could not be removed. Try again.`);
+      return;
     }
+    setDevices((was) => was?.filter((d) => d.deviceId !== device.deviceId) ?? null);
     await refresh();
   };
 
@@ -86,6 +78,9 @@ export function DeckBuilderLink() {
               {clockTime(code.expiresAt)}.
             </span>
           </div>
+        )}
+        {devices === null && failed && (
+          <LoadFailed text="Your linked computers could not be loaded." onRetry={refresh} />
         )}
         {devices !== null && devices.length > 0 && (
           <ul className="pa-device-list" aria-label="Linked computers">

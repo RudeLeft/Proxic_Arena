@@ -4,7 +4,7 @@
 // any of this, every time (§3.19); these functions only ask, and turn
 // each answer into words a person can act on.
 
-import { gameDate } from "./dates";
+import { gameDate, minutesLeft } from "./dates";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
@@ -376,7 +376,7 @@ export function updateHeadline(state: UpdateWaitingState): { text: string; safe:
 export function waitingRoomText(room: WaitingRoom, now: number): string {
   const who = room.players ? `${room.name} · ${room.players}` : room.name;
   if (!room.closesAt) return who;
-  const left = Math.max(0, Math.ceil((Date.parse(room.closesAt) - now) / 60_000));
+  const left = minutesLeft(room.closesAt, now);
   return left === 0 ? `${who} · closing now` : `${who} · closes in ${countWords(left, "minute")}`;
 }
 
@@ -645,8 +645,9 @@ export function idleText(lastActivityAt: string, now: number): string {
  * in 2h", "closes in 15m", and "closes now", never "closes in now".
  */
 export function closesText(now: number, clearsAt: string): string {
-  const left = idleText(new Date(now).toISOString(), Date.parse(clearsAt));
-  return left === "now" ? "closes now" : `closes in ${left}`;
+  const left = minutesLeft(clearsAt, now);
+  if (left === 0) return "closes now";
+  return `closes in ${left >= 60 ? `${Math.floor(left / 60)}h` : `${left}m`}`;
 }
 
 /**

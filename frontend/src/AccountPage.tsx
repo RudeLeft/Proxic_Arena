@@ -33,12 +33,29 @@ import { AVATARS, Avatar } from "./avatars";
 import { fetchHall, ratingText, seasonFacts, type SeasonFacts } from "./hall";
 import { BadgeChips } from "./hallChips";
 import { HallSymbols } from "./hallSymbols";
+import { LoadFailed } from "./LoadState";
 import { HALL_KEY, useKept } from "./kept";
 import { learnAvatars } from "./knownAvatars";
 import { PICTURE_L, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "./sounds";
 import { countWords, ordinalNumber } from "./words";
+
+/** Spec 0240 -- no reply at all: said in the words Email has always used. */
+const NOT_REACHED = "The server could not be reached. Try again.";
+
+/** A change sent to the server; null when it did not answer. */
+async function change(path: string, body: unknown): Promise<Response | null> {
+  try {
+    return await apiFetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return null;
+  }
+}
 
 /** The role in words (PHASE_07 §7.66), never the server's enum. */
 const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
@@ -111,28 +128,27 @@ function ProfilePanel() {
     const before = chosen;
     setChosen(avatar);
     setAvatarMessage(null);
-    const response = await apiFetch("/api/auth/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ avatar }),
-    });
-    if (response.ok) {
+    const response = await change("/api/auth/avatar", { avatar });
+    if (response?.ok) {
       if (me) learnAvatars([[me, avatar]]);
       setOpen(false);
       setAvatarMessage({ ok: true, text: "Avatar saved." });
     } else {
       setChosen(before);
-      setAvatarMessage({ ok: false, text: "That avatar could not be saved. Try again." });
+      setAvatarMessage({
+        ok: false,
+        text: response ? "That avatar could not be saved. Try again." : NOT_REACHED,
+      });
     }
   };
 
   const saveDisplayName = async (event: FormEvent) => {
     event.preventDefault();
-    const response = await apiFetch("/api/auth/display-name", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ displayName }),
-    });
+    const response = await change("/api/auth/display-name", { displayName });
+    if (!response) {
+      setNameMessage({ ok: false, text: NOT_REACHED });
+      return;
+    }
     if (response.ok) {
       const body = (await response.json()) as { user: typeof user };
       setUser(body.user);
@@ -251,7 +267,11 @@ function ProfilePanel() {
 function SeasonPanel() {
   const { state } = useAuth();
   const me = state.status === "authenticated" ? state.user.userId : null;
-  const { value: hall, failed } = useKept(me, HALL_KEY, fetchHall, { onlyIfMissing: true });
+  const {
+    value: hall,
+    failed,
+    refresh,
+  } = useKept(me, HALL_KEY, fetchHall, { onlyIfMissing: true });
   const facts = hall ? seasonFacts(hall, me) : null;
   return (
     <section className="pa-panel" aria-labelledby="season-head">
@@ -276,9 +296,7 @@ function SeasonPanel() {
       {/* Spec 0140 (1): the panel note is gone; a failed read still says so,
           as a body line. */}
       {failed && !facts && (
-        <p className="pa-account-sub pa-season-failed" role="status">
-          The Hall could not be read just now.
-        </p>
+        <LoadFailed text="The Hall could not be read just now." onRetry={refresh} />
       )}
     </section>
   );
@@ -400,11 +418,12 @@ function PasswordPanel() {
 
   const changePassword = async (event: FormEvent) => {
     event.preventDefault();
-    const response = await apiFetch("/api/auth/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
+    const response = await change("/api/auth/password", { currentPassword, newPassword });
+    if (!response) {
+      // What was typed stays: nothing was changed, and Change password tries again.
+      setPasswordMessage({ ok: false, text: NOT_REACHED });
+      return;
+    }
     setCurrentPassword("");
     setNewPassword("");
     setNewAgain("");

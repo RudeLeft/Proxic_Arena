@@ -6,26 +6,30 @@
 // old address is told when it changes (no password asked since owner
 // 2026-10-28).
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { LoadFailed, useRead } from "./LoadState";
 import { apiFetch } from "./auth";
+
+/** The address in use, or null when it could not be read (spec 0240: never told as "no address"). */
+async function readEmail(): Promise<{ email: string | null } | null> {
+  try {
+    const response = await apiFetch("/api/auth/email");
+    return response.ok ? ((await response.json()) as { email: string | null }) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function AccountEmail() {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  useEffect(() => {
-    void apiFetch("/api/auth/email")
-      .then(async (response) =>
-        response.ok ? ((await response.json()) as { email: string | null }) : null,
-      )
-      .catch(() => null)
-      .then((body) => {
-        setEmail(body?.email ?? null);
-        // Not over what was typed before the address arrived.
-        setDraft((typed) => typed || (body?.email ?? ""));
-      });
-  }, []);
+  const { failed, again } = useRead(readEmail, (body) => {
+    setEmail(body.email ?? null);
+    // Not over what was typed before the address arrived.
+    setDraft((typed) => typed || (body.email ?? ""));
+  });
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -103,6 +107,9 @@ export function AccountEmail() {
               ? "Password resets are sent here."
               : "You have no email address yet. Add one so a forgotten password can be reset."}
         </p>
+        {email === undefined && failed && (
+          <LoadFailed text="Your email address could not be loaded." onRetry={again} />
+        )}
         {message && (
           <div
             role={message.ok ? "status" : "alert"}

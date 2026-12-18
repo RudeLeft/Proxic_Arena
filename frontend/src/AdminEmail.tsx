@@ -6,7 +6,9 @@
 // page knows only that one is saved). A test email says whether it works,
 // and if not, why.
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { arrowKeys } from "./arrowKeys";
+import { NotLoaded, useRead } from "./LoadState";
 import {
   fetchMailSettings,
   removeMailSettings,
@@ -52,11 +54,7 @@ export function EmailPanel() {
     setPassword("");
   };
 
-  useEffect(() => {
-    void fetchMailSettings().then((next) => {
-      if (next) adopt(next);
-    });
-  }, []);
+  const { failed, again } = useRead(fetchMailSettings, adopt);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -120,7 +118,14 @@ export function EmailPanel() {
         )}
         {/* Not before the saved settings have come: typing first and then
             having the load overwrite it lost what was typed. */}
-        {!view && <p className="pa-group-empty">Loading the email settings…</p>}
+        {!view && (
+          <NotLoaded
+            loading="Loading the email settings…"
+            failed={failed}
+            failure="The email settings could not be loaded."
+            onRetry={again}
+          />
+        )}
 
         {notice && (
           <div
@@ -177,6 +182,7 @@ export function EmailPanel() {
                     className="pa-admin-invite-role"
                     role="radiogroup"
                     aria-labelledby={`${id}-security`}
+                    onKeyDown={arrowKeys("both")}
                   >
                     {(
                       [

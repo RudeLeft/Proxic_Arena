@@ -81,3 +81,14 @@ export function gameDateTime(at: string | number | Date, style: DateStyle = {}):
   const date = gameDate(at, style);
   return date ? `${date}, ${gameTime(at, style)}` : "";
 }
+
+/**
+ * Spec 0240 -- whole minutes left until [at], to the nearest: the one rounding
+ * for "closes in N minutes". The page's clock moves every 15 seconds and may
+ * be a few behind the server's; rounded up, a room that had just been given
+ * 30 minutes said 31. Under a minute is 0, "now".
+ */
+export function minutesLeft(at: string, now: number): number {
+  const ms = Date.parse(at) - now;
+  return ms < 60_000 ? 0 : Math.round(ms / 60_000);
+}

@@ -15,6 +15,7 @@ import {
   login as loginRequest,
   logout as logoutRequest,
   logoutEverywhere,
+  onRefused,
   type AuthState,
   type AuthUser,
   type LoginFailure,
@@ -27,7 +28,8 @@ interface AuthContextValue {
   state: AuthState;
   /** null on success; the server's refusal otherwise (code AND its sentence). */
   signIn: (email: string, password: string) => Promise<LoginFailure | null>;
-  signOut: () => Promise<void>;
+  /** "expired" (spec 0240): the session had ended already, and Sign in says so. */
+  signOut: (reason?: "expired") => Promise<void>;
   /** §3.34 — sign out everywhere. Returns the count, or null if it failed. */
   signOutEverywhere: () => Promise<number | null>;
   /** Called when any API answers 401 while the page is open (§3.74). */
@@ -73,13 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return result.failure;
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (reason?: "expired") => {
     await logoutRequest();
     forgetAvatars();
     // P11-E7/E8 — the pages' kept data goes with the person.
     forgetKept();
     endEarly();
-    setState({ status: "anonymous" });
+    setState({ status: "anonymous", ...(reason ? { reason } : {}) });
   }, []);
 
   const signOutEverywhere = useCallback(async () => {
@@ -97,6 +99,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     endEarly();
     setState({ status: "anonymous", reason: "expired" });
   }, []);
+
+  // §3.74, reached since spec 0240: an API said 401. Asked once more before
+  // anybody is sent away -- "who am I" is the one answer that settles it (a
+  // wrong current password is a 401 too, and the session lives).
+  const signedIn = state.status === "authenticated";
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    let asking = false;
+    let gone = false;
+    const stop = onRefused(() => {
+      if (asking) return;
+      asking = true;
+      void fetchAuthState().then((now) => {
+        asking = false;
+        if (!gone && now.status === "anonymous" && now.reason === "expired") sessionExpired();
+      });
+    });
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, [signedIn, sessionExpired]);
 
   const setUser = useCallback((user: AuthUser) => {
     setState({ status: "authenticated", user });

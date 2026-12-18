@@ -9,6 +9,7 @@
 // would not honour whatever the button looked like; these make the
 // button say so before anybody presses it.
 
+import { minutesLeft } from "./dates";
 import { knownAvatar } from "./knownAvatars";
 import { PICTURE_M, PICTURE_S, PICTURE_XS } from "./pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
@@ -228,14 +229,23 @@ export function hoursWords(hours: number): string {
   return hours === 1 ? "an hour" : countWords(hours, "hour");
 }
 
+/** Spec 0240 — an update will close the room before its own idle time does. */
+export function updateClosesFirst(
+  room: Pick<DirectoryRoom, "clearsAt" | "updateClosesAt">,
+): room is { clearsAt: string | null; updateClosesAt: string } {
+  if (!room.updateClosesAt) return false;
+  return !room.clearsAt || Date.parse(room.updateClosesAt) <= Date.parse(room.clearsAt);
+}
+
 /** "Closes in two hours", "Closes in 45 minutes", "Closes now" — or null while it is not soon (D3). */
 export function closesSoon(clearsAt: string | null, now: number): string | null {
   if (!clearsAt) return null;
   const ms = Date.parse(clearsAt) - now;
   if (Number.isNaN(ms) || ms > CLOSES_SOON_MS) return null;
-  if (ms <= 60_000) return "Closes now";
-  const hours = Math.floor(ms / 3_600_000);
-  return `Closes in ${hours >= 1 ? hoursWords(hours) : minutesWords(Math.ceil(ms / 60_000))}`;
+  const minutes = minutesLeft(clearsAt, now);
+  if (minutes === 0) return "Closes now";
+  const hours = Math.floor(minutes / 60);
+  return `Closes in ${hours >= 1 ? hoursWords(hours) : minutesWords(minutes)}`;
 }
 
 // --- online, away, offline (spec 0009) -----------------------------------------

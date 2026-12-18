@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { lastUsedText, removeComputer, type AdminComputer, type AdminOutcome } from "./admin";
+import { NotLoaded } from "./LoadState";
 import { Avatar } from "./avatars";
 import { shortDate } from "./devices";
 import { ICON, avatarOf, presenceOf } from "./lobbyView";
@@ -19,12 +20,17 @@ type Run = (
 
 export function ComputersPanel({
   computers,
+  failed,
+  refresh,
   only,
   showAll,
   now,
   run,
 }: {
-  computers: AdminComputer[];
+  /** Null until they are read. */
+  computers: AdminComputer[] | null;
+  failed: boolean;
+  refresh: () => Promise<void>;
   /** One player's computers, from their Manage menu; null for everyone's. */
   only: string | null;
   showAll: () => void;
@@ -33,7 +39,8 @@ export function ComputersPanel({
 }) {
   const { lobby } = useLobbyConnection();
   const [confirming, setConfirming] = useState<string | null>(null);
-  const shown = only ? computers.filter((c) => c.userId === only) : computers;
+  const all = computers ?? [];
+  const shown = only ? all.filter((c) => c.userId === only) : all;
 
   return (
     <section className="pa-admin-panel" aria-labelledby="computers-heading">
@@ -49,7 +56,15 @@ export function ComputersPanel({
           </div>
         )}
       </div>
-      {shown.length === 0 && (
+      {computers === null && (
+        <NotLoaded
+          loading="Loading the computers…"
+          failed={failed}
+          failure="The computers could not be loaded."
+          onRetry={refresh}
+        />
+      )}
+      {computers !== null && shown.length === 0 && (
         <p className="pa-group-empty">
           {only ? "No computers are linked to this account." : "No computers are linked yet."}
         </p>

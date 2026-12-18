@@ -41,7 +41,7 @@
 //   (`takeEarlyGame`), and applied only once its hello names the page's game;
 //   otherwise the page opens its own connection, as before.
 
-import { csrfToken, type AuthUser } from "./auth";
+import { csrfToken, heard, type AuthUser } from "./auth";
 import { earlyPageFor, type EarlyFiles } from "./earlyPages";
 
 /** How long a primed answer may wait for its reader. */
@@ -319,10 +319,10 @@ export const primedFetch: typeof fetch = (input, init) => {
     const kept = primed.get(input);
     if (kept) {
       primed.delete(input);
-      if (Date.now() - kept.at <= FRESH_MS) return kept.answer;
+      if (Date.now() - kept.at <= FRESH_MS) return kept.answer.then(heard);
     }
   }
-  return fetch(input, init);
+  return fetch(input, init).then(heard);
 };
 
 // --- the lobby connection ---------------------------------------------------

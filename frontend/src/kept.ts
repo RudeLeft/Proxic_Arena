@@ -157,6 +157,8 @@ export function useKept<T>(
   const skipIfKept = useRef(onlyIfMissing);
   skipIfKept.current = onlyIfMissing;
   useEffect(() => {
+    // Spec 0240 -- a failure is this visit's: coming back to it loads, it has not failed yet.
+    setFailed(false);
     if (skipIfKept.current && key && keptFor<T>(user, key) !== undefined) return;
     void refresh();
   }, [refresh, key, user]);

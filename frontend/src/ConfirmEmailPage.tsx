@@ -11,11 +11,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "./AuthContext";
 import { apiFetch } from "./auth";
+import { LinkNotChecked, type NotChecked } from "./LinkNotChecked";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
 type Stage =
   | { kind: "checking" }
+  | { kind: "unchecked"; why: NotChecked }
   | { kind: "dead"; detail?: string | undefined }
   | { kind: "done"; email: string };
 
@@ -26,6 +28,8 @@ export function ConfirmEmailPage() {
   // The link works once: a second run of the effect (React's strict mode)
   // must not spend it again and read "no longer works".
   const sent = useRef(false);
+  /** Try again, after a check the server did not answer. */
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -46,14 +50,15 @@ export function ConfirmEmailPage() {
         } | null;
         if (response.ok && body?.email) {
           setStage({ kind: "done", email: body.email });
+        } else if (response.status >= 500 || response.status === 429) {
+          // Spec 0240: the link was not tried, so it is not dead.
+          setStage({ kind: "unchecked", why: { reached: true, detail: body?.detail } });
         } else {
           setStage({ kind: "dead", detail: response.status === 410 ? undefined : body?.detail });
         }
       })
-      .catch(() =>
-        setStage({ kind: "dead", detail: "The server could not be reached. Try again." }),
-      );
-  }, [token]);
+      .catch(() => setStage({ kind: "unchecked", why: { reached: false } }));
+  }, [token, tries]);
 
   // Signed in here as the same player: the page's own copy of you changes too.
   const me = state.status === "authenticated" ? state.user : null;
@@ -73,6 +78,15 @@ export function ConfirmEmailPage() {
           <p className="pa-visually-hidden" role="status">
             Confirming your email…
           </p>
+        ) : stage.kind === "unchecked" ? (
+          <LinkNotChecked
+            why={stage.why}
+            onRetry={() => {
+              sent.current = false;
+              setStage({ kind: "checking" });
+              setTries((n) => n + 1);
+            }}
+          />
         ) : stage.kind === "dead" ? (
           <section className="pa-join-card" aria-labelledby="confirm-dead">
             <h2 id="confirm-dead" className="pa-join-title">

@@ -9,7 +9,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
+import { arrowKeys } from "./arrowKeys";
 import { apiFetch } from "./auth";
+import { usePageWindow } from "./pageWindow";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
 import { COLOUR, ensureColourStyles } from "./battlefield/colours";
@@ -150,6 +152,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
   const [open, setOpen] = useState(false);
   const [picture, setPicture] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const button = useRef<HTMLButtonElement | null>(null);
   const press = async () => {
     if (busy) return;
     setBusy(true);
@@ -179,6 +182,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
     <>
       {place === "header" ? (
         <button
+          ref={button}
           type="button"
           className="pa-btn pa-btn-sm pa-btn-second pa-report-button"
           disabled={busy}
@@ -191,6 +195,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
         </button>
       ) : (
         <button
+          ref={button}
           type="button"
           className="pa-report-coin"
           disabled={busy}
@@ -211,6 +216,11 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
             onClose={() => {
               setOpen(false);
               setPicture(null);
+              // Spec 0240: the button was off while the picture was taken, which
+              // drops the focus, so the window cannot give it back by itself.
+              requestAnimationFrame(() => {
+                if (document.activeElement === document.body) button.current?.focus();
+              });
             }}
           />,
         )}
@@ -305,20 +315,15 @@ export function ReportDialog({
   const [sent, setSent] = useState<number | null>(null);
   const first = useRef<HTMLButtonElement | null>(null);
 
+  const box = useRef<HTMLDivElement | null>(null);
+  // Spec 0240: Tab stays in the window, Escape closes it, and Report has the focus again after.
+  usePageWindow(box, onClose, first);
   useEffect(() => {
-    first.current?.focus({ preventScroll: true });
     void fetch("/api/version")
       .then((r) => (r.ok ? (r.json() as Promise<{ proxicVersion?: string }>) : null))
       .then((v) => setVersion(v?.proxicVersion ?? ""))
       .catch(() => undefined);
   }, []);
-  useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [onClose]);
 
   const addPicture = (file: File | null | undefined) => {
     if (!file || !/^image\/(png|jpeg)$/.test(file.type)) return;
@@ -413,7 +418,7 @@ export function ReportDialog({
   if (sent !== null) {
     return (
       <div className="pa-report-backdrop" data-report-skip="true">
-        <div className="pa-report-sent" role="status">
+        <div className="pa-report-sent" role="status" ref={box}>
           <span className="pa-report-sent-title">Thanks. Your report was sent.</span>
           <span>
             It went to the admins
@@ -435,8 +440,10 @@ export function ReportDialog({
   return (
     <div className="pa-report-backdrop" data-report-skip="true">
       <div
+        ref={box}
         className="pa-report"
         role="dialog"
+        aria-modal="true"
         aria-label="Report a problem or an idea"
         onPaste={(event) => addPicture(event.clipboardData.files[0])}
       >
@@ -457,7 +464,7 @@ export function ReportDialog({
             </button>
           </div>
         </div>
-        <div className="pa-report-tabs" role="tablist">
+        <div className="pa-report-tabs" role="tablist" onKeyDown={arrowKeys("across")}>
           <button
             ref={first}
             type="button"

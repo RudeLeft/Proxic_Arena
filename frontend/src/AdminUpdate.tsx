@@ -13,6 +13,7 @@
 // with the CSRF token).
 
 import { useCallback, useEffect, useId, useState } from "react";
+import { LoadFailed } from "./LoadState";
 import {
   fetchUpdateWaiting,
   runningGameText,
@@ -29,6 +30,8 @@ const IDLE_MS = 30_000;
 export function UpdateWaitingPanel() {
   const [state, setState] = useState<UpdateWaitingState | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Spec 0240 — the latest read failed. */
+  const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // When the panel last read the server: the rooms' "closes in" counts from it.
   const [now, setNow] = useState(0);
@@ -36,6 +39,7 @@ export function UpdateWaitingPanel() {
 
   const read = useCallback(async () => {
     const fresh = await fetchUpdateWaiting();
+    setFailed(fresh === null);
     if (fresh) {
       setState(fresh);
       setNow(Date.now());
@@ -108,7 +112,7 @@ export function UpdateWaitingPanel() {
               disabled={busy || state === null}
               onChange={() => void toggle()}
             />
-            <span>{on ? "On" : "Off"}</span>
+            <span>{state === null ? "—" : on ? "On" : "Off"}</span>
           </label>
         </div>
         {problem && (
@@ -117,7 +121,12 @@ export function UpdateWaitingPanel() {
             <span className="pa-notice-text">{problem}</span>
           </p>
         )}
-        {state === null && <p className="pa-admin-update-state">Reading the games…</p>}
+        {state === null &&
+          (failed ? (
+            <LoadFailed text="The games and rooms could not be loaded." onRetry={read} />
+          ) : (
+            <p className="pa-admin-update-state">Reading the games…</p>
+          ))}
         {headline && (
           <p className="pa-admin-update-state" role="status">
             <span

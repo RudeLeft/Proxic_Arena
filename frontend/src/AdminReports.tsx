@@ -6,7 +6,9 @@
 // report holds both players' hidden cards).
 
 import { gameDateTime } from "./dates";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { arrowKeys } from "./arrowKeys";
+import { LoadFailed, NotLoaded } from "./LoadState";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import "./report.css";
@@ -115,11 +117,13 @@ const EMAIL_HELP =
 
 export function ReportsPanel({
   list,
+  failed,
   open,
   onOpen,
   refresh,
 }: {
   list: ReportsList | null;
+  failed: boolean;
   /** The report on screen, or null for the list. */
   open: number | null;
   onOpen: (number: number | null) => void;
@@ -203,7 +207,15 @@ export function ReportsPanel({
           </button>
         ))}
       </div>
-      {shown.length === 0 && <p className="pa-group-empty">No reports here.</p>}
+      {list === null && (
+        <NotLoaded
+          loading="Loading the reports…"
+          failed={failed}
+          failure="The reports could not be loaded."
+          onRetry={refresh}
+        />
+      )}
+      {list !== null && shown.length === 0 && <p className="pa-group-empty">No reports here.</p>}
       <ul className="pa-reports">
         {shown.map((r) => (
           <li key={r.number}>
@@ -246,15 +258,22 @@ const LOG_TABS = [
 ] as const;
 const LOG_SHOWN = 300;
 
-/** A log file as lines to read: the page's log made readable, the record unzipped. */
-async function logLines(number: number, name: string): Promise<string[]> {
-  const response = await apiFetch(`/api/admin/reports/${number}/files/${name}`);
-  if (!response.ok) return [];
+/**
+ * A log file as lines to read: the page's log made readable, the record
+ * unzipped. Null when it could not be read (spec 0240: never as "Empty.").
+ */
+async function logLines(number: number, name: string): Promise<string[] | null> {
   let text: string;
-  if (name.endsWith(".gz") && typeof DecompressionStream !== "undefined" && response.body) {
-    text = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text();
-  } else {
-    text = await response.text();
+  try {
+    const response = await apiFetch(`/api/admin/reports/${number}/files/${name}`);
+    if (!response.ok) return null;
+    if (name.endsWith(".gz") && typeof DecompressionStream !== "undefined" && response.body) {
+      text = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text();
+    } else {
+      text = await response.text();
+    }
+  } catch {
+    return null;
   }
   const raw = text.split("\n").filter(Boolean);
   if (name !== "browser-log.jsonl") return raw;
@@ -282,17 +301,32 @@ function ReportView({
   const [missing, setMissing] = useState(false);
   const [note, setNote] = useState("");
   const [logTab, setLogTab] = useState<string>("browser-log.jsonl");
-  const [lines, setLines] = useState<string[] | null>(null);
+  /** Spec 0240 — the report was not read: the server did not answer, or could not say. */
+  const [failed, setFailed] = useState(false);
+  /** The log read last and its tab, so one tab's lines are never shown under another. */
+  const [log, setLog] = useState<{ tab: string; lines: string[] | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const response = await apiFetch(`/api/admin/reports/${number}`);
-    if (!response.ok) {
-      setMissing(true);
+    let body: ReportDetail;
+    try {
+      const response = await apiFetch(`/api/admin/reports/${number}`);
+      if (response.status === 404) {
+        setMissing(true);
+        return;
+      }
+      if (!response.ok) {
+        setFailed(true);
+        return;
+      }
+      body = (await response.json()) as ReportDetail;
+    } catch {
+      setFailed(true);
       return;
     }
-    const body = (await response.json()) as ReportDetail;
+    setFailed(false);
     setReport(body);
     setNote(body.adminNote);
     setLogTab((current) =>
@@ -310,13 +344,10 @@ function ReportView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report?.number]);
   useEffect(() => {
-    if (!report || !report.files.some((f) => f.name === logTab)) {
-      setLines(null);
-      return;
-    }
+    if (!report || !report.files.some((f) => f.name === logTab)) return undefined;
     let alive = true;
     void logLines(number, logTab).then((got) => {
-      if (alive) setLines(got);
+      if (alive) setLog({ tab: logTab, lines: got });
     });
     return () => {
       alive = false;
@@ -328,8 +359,8 @@ function ReportView({
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(change),
-    });
-    if (response.ok) {
+    }).catch(() => null);
+    if (response?.ok) {
       setReport((await response.json()) as ReportDetail);
       if (change.adminNote !== undefined) setMessage("Note saved.");
       await refresh();
@@ -338,8 +369,10 @@ function ReportView({
     }
   };
   const remove = async () => {
-    const response = await apiFetch(`/api/admin/reports/${number}`, { method: "DELETE" });
-    if (response.ok) {
+    const response = await apiFetch(`/api/admin/reports/${number}`, {
+      method: "DELETE",
+    }).catch(() => null);
+    if (response?.ok) {
       await refresh();
       onBack();
     } else setMessage("That could not be deleted. Try again.");
@@ -355,9 +388,21 @@ function ReportView({
       </section>
     );
   }
+  if (!report && failed) {
+    return (
+      <section className="pa-admin-panel pa-report-view">
+        <button type="button" className="pa-report-link" onClick={onBack}>
+          ‹ All reports
+        </button>
+        <LoadFailed text="The report could not be loaded." onRetry={load} />
+      </section>
+    );
+  }
   if (!report) return <p className="pa-group-empty">Reading the report…</p>;
   const has = (name: string) => report.files.some((f) => f.name === name);
   const shot = ["screen.jpg", "screen.png"].find(has) ?? null;
+  const readLog = log?.tab === logTab ? log : null;
+  const lines = readLog?.lines ?? null;
   const shownLines = lines ? lines.slice(-LOG_SHOWN) : null;
   return (
     <section className="pa-admin-panel pa-report-view" aria-labelledby="report-heading">
@@ -403,12 +448,22 @@ function ReportView({
             <button type="button" className="pa-btn pa-btn-danger" onClick={() => void remove()}>
               Delete
             </button>{" "}
-            <button type="button" className="pa-btn pa-btn-sm" onClick={() => setConfirming(false)}>
+            {/* Spec 0240: the question takes the keyboard, on its "no". */}
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm"
+              autoFocus
+              onClick={() => {
+                setConfirming(false);
+                requestAnimationFrame(() => deleteButton.current?.focus());
+              }}
+            >
               Keep
             </button>
           </span>
         ) : (
           <button
+            ref={deleteButton}
             type="button"
             className="pa-btn pa-btn-danger"
             onClick={() => setConfirming(true)}
@@ -477,7 +532,7 @@ function ReportView({
       </div>
       {LOG_TABS.some((t) => has(t.id)) && (
         <div className="pa-report-logs">
-          <div className="pa-report-logtabs" role="tablist">
+          <div className="pa-report-logtabs" role="tablist" onKeyDown={arrowKeys("across")}>
             {LOG_TABS.filter((t) => has(t.id)).map((t) => (
               <button
                 type="button"
@@ -497,9 +552,21 @@ function ReportView({
                 : ""}
             </span>
           </div>
-          <pre className="pa-report-log">
-            {shownLines ? shownLines.join("\n") || "Empty." : "Reading…"}
-          </pre>
+          {readLog && !lines ? (
+            <LoadFailed
+              text="The log could not be loaded."
+              onRetry={async () => {
+                const tab = logTab;
+                const got = await logLines(number, tab);
+                // Not over another tab's log, opened meanwhile.
+                setLog((now) => (now?.tab === tab ? { tab, lines: got } : now));
+              }}
+            />
+          ) : (
+            <pre className="pa-report-log">
+              {shownLines ? shownLines.join("\n") || "Empty." : "Reading…"}
+            </pre>
+          )}
         </div>
       )}
     </section>

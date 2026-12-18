@@ -11,7 +11,8 @@
 // Discord line (Connected / Not set up / Problem with Discord's reason),
 // which this box carries instead of a row of its own in the checks above.
 
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { NotLoaded, useRead } from "./LoadState";
 import {
   discordLine,
   fetchDiscordSettings,
@@ -38,6 +39,7 @@ export function DiscordPanel() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const offButton = useRef<HTMLButtonElement | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const adopt = (next: DiscordSettingsView) => {
@@ -54,11 +56,7 @@ export function DiscordPanel() {
     if (next) setView((was) => (was ? { ...was, status: next.status } : next));
   }, []);
 
-  useEffect(() => {
-    void fetchDiscordSettings().then((next) => {
-      if (next) adopt(next);
-    });
-  }, []);
+  const { failed, again } = useRead(fetchDiscordSettings, adopt);
 
   const connecting = view?.status.state === "CONNECTING";
   const loaded = view !== null;
@@ -123,7 +121,14 @@ export function DiscordPanel() {
       </div>
 
       <div className="pa-admin-email-body">
-        {!view && <p className="pa-group-empty">Loading the Discord settings…</p>}
+        {!view && (
+          <NotLoaded
+            loading="Loading the Discord settings…"
+            failed={failed}
+            failure="The Discord settings could not be loaded."
+            onRetry={again}
+          />
+        )}
         {line && (
           <p className="pa-admin-email-hint pa-admin-email-source" data-testid="discord-line">
             {line.value}
@@ -263,6 +268,7 @@ export function DiscordPanel() {
               </button>
               {set && !confirming && (
                 <button
+                  ref={offButton}
                   type="button"
                   className="pa-btn pa-btn-danger"
                   disabled={busy}
@@ -284,10 +290,15 @@ export function DiscordPanel() {
                 >
                   Turn off
                 </button>
+                {/* Spec 0240: the question takes the keyboard, on its "no". */}
                 <button
                   type="button"
                   className="pa-btn pa-btn-sm"
-                  onClick={() => setConfirming(false)}
+                  autoFocus
+                  onClick={() => {
+                    setConfirming(false);
+                    requestAnimationFrame(() => offButton.current?.focus());
+                  }}
                 >
                   Keep it on
                 </button>

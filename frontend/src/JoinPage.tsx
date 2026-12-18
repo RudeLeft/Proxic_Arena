@@ -22,6 +22,7 @@ import {
   passwordOk,
   passwordRule,
 } from "./fieldChecks";
+import { LinkNotChecked, notChecked, type NotChecked } from "./LinkNotChecked";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
@@ -30,7 +31,11 @@ interface Peek {
   invitedBy: string;
 }
 
-type Stage = { kind: "checking" } | { kind: "dead" } | { kind: "ready"; peek: Peek };
+type Stage =
+  | { kind: "checking" }
+  | { kind: "dead" }
+  | { kind: "unchecked"; why: NotChecked }
+  | { kind: "ready"; peek: Peek };
 
 async function post(path: string, body: unknown): Promise<Response | null> {
   try {
@@ -56,6 +61,8 @@ export function JoinPage() {
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Try again, after a check the server did not answer. */
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -64,13 +71,15 @@ export function JoinPage() {
     }
     void post("/api/auth/join/peek", { token }).then(async (response) => {
       if (!response?.ok) {
-        setStage({ kind: "dead" });
+        // Spec 0240: no answer is not a dead link.
+        const why = await notChecked(response);
+        setStage(why ? { kind: "unchecked", why } : { kind: "dead" });
         return;
       }
       const peek = (await response.json()) as Peek;
       setStage({ kind: "ready", peek });
     });
-  }, [token]);
+  }, [token, tries]);
 
   // Spec 0041: every box says whether it's right, and the button what's missing.
   const nameTaken = takenName !== null && takenName === displayName.trim().toLowerCase();
@@ -131,6 +140,14 @@ export function JoinPage() {
           <p className="pa-visually-hidden" role="status">
             Checking your invitation…
           </p>
+        ) : stage.kind === "unchecked" ? (
+          <LinkNotChecked
+            why={stage.why}
+            onRetry={() => {
+              setStage({ kind: "checking" });
+              setTries((n) => n + 1);
+            }}
+          />
         ) : stage.kind === "dead" ? (
           <section className="pa-join-card" aria-labelledby="join-dead">
             <h2 id="join-dead" className="pa-join-title">

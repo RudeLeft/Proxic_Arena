@@ -5,6 +5,7 @@
 // deck view, not a pop-up: it opens under the deck's name.
 
 import { useId, useState } from "react";
+import { arrowKeys } from "./arrowKeys";
 import { DeckIcon, ICON_SHEETS, iconWords } from "./deckIcons";
 import { PICTURE_L } from "./pictureSizes";
 
@@ -44,7 +45,12 @@ export function DeckIconPicker({
         <h4 id={headingId}>{title}</h4>
         <span className="pa-icon-picker-chosen">{iconWords(picked)}</span>
       </div>
-      <div className="pa-icon-sheets" role="tablist" aria-label="Icon sheets">
+      <div
+        className="pa-icon-sheets"
+        role="tablist"
+        aria-label="Icon sheets"
+        onKeyDown={arrowKeys("across")}
+      >
         {ICON_SHEETS.map((s, index) => (
           <button
             key={s.name}

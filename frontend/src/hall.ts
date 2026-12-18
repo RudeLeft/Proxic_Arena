@@ -251,8 +251,7 @@ export function remindHolder(defendBy: string | null | undefined, now: number): 
 export const ratingText = (rating: number) => rating.toLocaleString("en");
 
 /** "won 9 of 12", "won 3 of 5" */
-export const wonText = (wins: number, games: number) =>
-  `won ${numberWord(wins)} of ${numberWord(games)}`;
+export const wonText = (wins: number, games: number) => `won ${wins} of ${games}`;
 
 /** Win share, whole percent; draws count as games. */
 export function winPercent(row: Pick<HallRow, "wins" | "losses" | "draws">): number {
@@ -267,7 +266,7 @@ export function latestText(
   idleDays: number = BELT_DAYS,
 ): string {
   const [first = "", second = ""] = item.players;
-  const turn = item.turn ? ` on turn ${numberWord(item.turn)}` : "";
+  const turn = item.turn ? ` on turn ${item.turn}` : "";
   switch (item.kind) {
     case "draw":
       return `${name(first)} and ${name(second)} drew${turn}`;
@@ -284,12 +283,12 @@ export function latestText(
 }
 
 /**
- * Spec 0141 — a rivalry card's last line: "Last: Pat won on turn nine · Dec 3",
+ * Spec 0141 — a rivalry card's last line: "Last: Pat won on turn 9 · Dec 3",
  * "Last: a draw on turn 15 · Nov 29"; empty when the server does not say.
  */
 export function rivalryLast(rivalry: HallRivalry, name: (userId: string) => string): string {
   if (!rivalry.lastAt) return "";
-  const turn = rivalry.lastTurn ? ` on turn ${numberWord(rivalry.lastTurn)}` : "";
+  const turn = rivalry.lastTurn ? ` on turn ${rivalry.lastTurn}` : "";
   const what = rivalry.lastWinner ? `${name(rivalry.lastWinner)} won${turn}` : `a draw${turn}`;
   return `Last: ${what} · ${dayText(rivalry.lastAt)}`;
 }
@@ -297,7 +296,7 @@ export function rivalryLast(rivalry: HallRivalry, name: (userId: string) => stri
 /**
  * Spec 0141 — a Latest card's words: the headline ("Pat beat RudeLeft",
  * "Dana and Bree drew", "Ash took over the Belt") and the line under it
- * ("turn nine", "takes the Belt", "RudeLeft hadn't played for three days"),
+ * ("turn 9", "takes the Belt", "RudeLeft hadn't played for three days"),
  * without the time, which the card adds.
  */
 export function latestCard(
@@ -306,7 +305,7 @@ export function latestCard(
   idleDays: number = BELT_DAYS,
 ): { head: string; line: string[] } {
   const [first = "", second = ""] = item.players;
-  const turn = item.turn ? [`turn ${numberWord(item.turn)}`] : [];
+  const turn = item.turn ? [`turn ${item.turn}`] : [];
   switch (item.kind) {
     case "draw":
       return { head: `${name(first)} and ${name(second)} drew`, line: turn };
@@ -441,7 +440,7 @@ export function recordValue(record: Pick<HallRecord, "key" | "value">): string {
 }
 
 /**
- * Spec 0134 — a qualifying row's last line: "Last: beat Cole on turn nine ·
+ * Spec 0134 — a qualifying row's last line: "Last: beat Cole on turn 9 ·
  * yesterday", "Last: lost to Pat on turn 14 · three days ago", "Last: drew
  * with Ash".
  */
@@ -451,7 +450,7 @@ export function lastGameText(
   ago: (at: string) => string,
 ): string {
   const other = last.opponent ? name(last.opponent) : "a former player";
-  const turn = last.turn ? ` on turn ${numberWord(last.turn)}` : "";
+  const turn = last.turn ? ` on turn ${last.turn}` : "";
   const what =
     last.result === "win"
       ? `beat ${other}`
@@ -533,6 +532,6 @@ export function standingText(
     };
   }
   const q = hall.qualifying.find((r) => r.userId === me);
-  if (q) return { main: "Playing your way in", sub: `${numberWord(q.games)} of 5 games` };
+  if (q) return { main: "Playing your way in", sub: `${q.games} of 5 games` };
   return { main: "Not ranked yet", sub: "5 games to be ranked" };
 }

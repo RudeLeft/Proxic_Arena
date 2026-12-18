@@ -58,7 +58,22 @@ export async function apiFetch(
     const token = csrfToken();
     if (token) headers.set("X-CSRF-Token", token);
   }
-  return fetchFn(input, { ...init, headers, credentials: "same-origin" });
+  return heard(await fetchFn(input, { ...init, headers, credentials: "same-origin" }));
+}
+
+/** Told when any API answers 401 (spec 0240: §3.74's message was written and never reached). */
+const refusedTo = new Set<() => void>();
+
+/** Hear every 401; returns how to stop. */
+export function onRefused(listener: () => void): () => void {
+  refusedTo.add(listener);
+  return () => refusedTo.delete(listener);
+}
+
+/** [response], having told the page when it says nobody is signed in. */
+export function heard(response: Response): Response {
+  if (isSessionExpired(response)) for (const tell of [...refusedTo]) tell();
+  return response;
 }
 
 /** §3.72 — authoritative state, asked of the server. */
@@ -67,6 +82,12 @@ export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<Aut
     const response = await fetchFn("/api/auth/me", { credentials: "same-origin" });
     // 204: not signed in -- the server tells a stranger nothing more
     // (owner 2026-10-24).
+    //
+    // Spec 0240 -- with the CSRF cookie still here, somebody WAS signed in and
+    // the session has ended since: signing out takes both cookies away
+    // (AUTHENTICATION.md "Cookies"). Sign in then says why.
+    if (response.status === 204 && csrfToken() !== null)
+      return { status: "anonymous", reason: "expired" };
     if (!response.ok || response.status === 204) return { status: "anonymous" };
     const body = (await response.json()) as { authenticated: boolean; user?: AuthUser };
     if (!body.authenticated || !body.user) return { status: "anonymous" };

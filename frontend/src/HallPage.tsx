@@ -17,6 +17,8 @@
 // STANDINGS message says so). Every face it draws is one the Hall's own
 // `avatars` names (Phase 11: no new pictures).
 
+import { arrowKeys } from "./arrowKeys";
+import { NotLoaded } from "./LoadState";
 import { gameDate } from "./dates";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -72,7 +74,7 @@ import {
 } from "./hall";
 import type { LobbyState } from "./lobby";
 import { ICON, SEAT_AVATAR, agoText, avatarOf, type Rank } from "./lobbyView";
-import { countWords, numberWord, timesWord } from "./words";
+import { countWords, timesWord } from "./words";
 import type { CSSProperties, RefObject } from "react";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useMinute } from "./useMinute";
@@ -149,9 +151,12 @@ export default function HallPage() {
           )}
         </header>
         {!hall ? (
-          <p className="pa-group-empty">
-            {failed ? "The Hall of Champions could not be loaded. Try again shortly." : "Loading…"}
-          </p>
+          <NotLoaded
+            loading="Loading…"
+            failed={failed}
+            failure="The Hall of Champions could not be loaded."
+            onRetry={kept.refresh}
+          />
         ) : (
           <>
             <div className="pa-hp-hero-row">
@@ -280,7 +285,7 @@ function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: numb
           podium (it was the page's sub-line). The days in gold. */}
       <p className="pa-hp-left" data-testid="hall-countdown">
         Trophies are handed out in <b>{timeLeft(hall.season.endsAt, now)}</b>, then everyone starts
-        again at 1000.
+        again at 1,000.
       </p>
     </section>
   );
@@ -423,9 +428,9 @@ function RatingHelp() {
                 : { top: 0, left: 0, visibility: "hidden" }
             }
           >
-            A season is 2 months, and everyone starts it at 1000. A win adds points and a loss takes
-            them away; beating a higher-rated player is worth more (up to 32), a lower-rated one
-            less. A draw changes nothing. You need 5 games in a season to be ranked.
+            A season is 2 months, and everyone starts it at 1,000. A win adds points and a loss
+            takes them away; beating a higher-rated player is worth more (up to 32), a lower-rated
+            one less. A draw changes nothing. You need 5 games in a season to be ranked.
           </span>,
           document.body,
         )}
@@ -671,7 +676,7 @@ function QualifyingRow({
         <span className="pa-hp-bar" aria-hidden="true">
           <i style={{ width: `${Math.min(1, q.games / 5) * 100}%` }} />
         </span>
-        {numberWord(q.games)} of 5
+        {q.games} of 5
       </td>
       <td className="pa-hp-rec">
         <b>{q.wins}</b> · <i>{q.losses ?? 0}</i> · {q.draws ?? 0}
@@ -888,7 +893,12 @@ function Side({
   const name = (userId: string | null | undefined) => nameIn(lobby, userId);
   return (
     <section className="pa-panel pa-hp-side" aria-label="Records and rivalries">
-      <div className="pa-hp-tabs" role="tablist" aria-label="Records and rivalries">
+      <div
+        className="pa-hp-tabs"
+        role="tablist"
+        aria-label="Records and rivalries"
+        onKeyDown={arrowKeys("across")}
+      >
         {TABS.map((t) => (
           <button
             key={t}

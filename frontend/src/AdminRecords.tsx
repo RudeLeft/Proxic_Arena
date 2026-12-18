@@ -7,6 +7,8 @@
 // the admin has typed the word (RESET for the Belt, PURGE for a purge).
 
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { arrowKeys } from "./arrowKeys";
+import { LoadFailed, NotLoaded, useRead } from "./LoadState";
 import {
   fetchAdminBelt,
   previewPurge,
@@ -44,11 +46,19 @@ function NoticeLine({ notice }: { notice: Notice }) {
   );
 }
 
+interface AccountsRead {
+  /** Null until they are read. */
+  accounts: AdminAccount[] | null;
+  failed: boolean;
+  refresh: () => Promise<void>;
+}
+
 export function BeltRecordsPanel({
   accounts,
+  failed,
+  refresh,
   onChanged,
-}: {
-  accounts: AdminAccount[];
+}: AccountsRead & {
   /** After a reset or purge: the page's other lists are out of date. */
   onChanged: () => void;
 }) {
@@ -62,7 +72,7 @@ export function BeltRecordsPanel({
       </div>
       <div className="pa-admin-records-body">
         <BeltBox onChanged={onChanged} />
-        <PurgeBox accounts={accounts} onChanged={onChanged} />
+        <PurgeBox accounts={accounts} failed={failed} refresh={refresh} onChanged={onChanged} />
       </div>
     </section>
   );
@@ -76,9 +86,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
   const [notice, setNotice] = useState<Notice>(null);
   const now = Date.now();
 
-  useEffect(() => {
-    void fetchAdminBelt().then(setBelt);
-  }, []);
+  const { failed, again } = useRead(fetchAdminBelt, setBelt);
 
   const reset = async (event: FormEvent) => {
     event.preventDefault();
@@ -99,7 +107,12 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
     <div className="pa-admin-records-box" aria-labelledby={`${id}-belt`} role="group">
       <h3 id={`${id}-belt`}>The Champion&apos;s Belt</h3>
       {!belt ? (
-        <p className="pa-group-empty">Loading the Belt…</p>
+        <NotLoaded
+          loading="Loading the Belt…"
+          failed={failed}
+          failure="The Belt could not be loaded."
+          onRetry={again}
+        />
       ) : belt.holder ? (
         <p className="pa-admin-records-line" data-testid="admin-belt">
           <b>{belt.holder}</b> holds it · {heldFor(belt.since, now)}
@@ -144,13 +157,23 @@ function today(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged: () => void }) {
+function PurgeBox({
+  accounts: list,
+  failed,
+  refresh,
+  onChanged,
+}: AccountsRead & { onChanged: () => void }) {
+  const accounts = list ?? [];
   const id = useId();
   const [kind, setKind] = useState<Kind>("player");
   const [userId, setUserId] = useState("");
   const [before, setBefore] = useState(today);
   // The counts, with the choice they were read for: never shown under another.
   const [read, setRead] = useState<{ key: string; round: number; counts: PurgeCounts } | null>(
+    null,
+  );
+  /** Spec 0240 — why it could not be counted, for the choice it was asked for. */
+  const [uncounted, setUncounted] = useState<{ key: string; round: number; why: string } | null>(
     null,
   );
   const [typed, setTyped] = useState("");
@@ -171,6 +194,8 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
         : { scope: "everything" };
   const key = JSON.stringify(scope);
   const who = accounts.find((a) => a.userId === userId)?.displayName ?? "This player";
+  const why =
+    uncounted && uncounted.key === key && uncounted.round === round ? uncounted.why : null;
   const counts = read && read.key === key && read.round === round ? read.counts : null;
 
   // What it would delete, read again whenever the choice changes.
@@ -180,7 +205,7 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
     void previewPurge(scope).then((outcome) => {
       if (!current) return;
       if (outcome.ok) setRead({ key, round, counts: outcome.value });
-      else setNotice({ ok: false, text: outcome.message });
+      else setUncounted({ key, round, why: outcome.message });
     });
     return () => {
       current = false;
@@ -218,7 +243,12 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
   return (
     <div className="pa-admin-records-box" aria-labelledby={`${id}-purge`} role="group">
       <h3 id={`${id}-purge`}>Delete records</h3>
-      <div className="pa-admin-invite-role" role="radiogroup" aria-labelledby={`${id}-purge`}>
+      <div
+        className="pa-admin-invite-role"
+        role="radiogroup"
+        aria-labelledby={`${id}-purge`}
+        onKeyDown={arrowKeys("both")}
+      >
         {KINDS.map((k) => (
           <button
             key={k.kind}
@@ -277,7 +307,11 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
         </div>
       )}
 
-      {scope && (
+      {kind === "player" && list === null && failed && (
+        <LoadFailed text="The accounts could not be loaded." onRetry={refresh} />
+      )}
+      {scope && why && <LoadFailed text={why} onRetry={() => setRound((n) => n + 1)} />}
+      {scope && !why && (
         <p className="pa-admin-records-what" data-testid="purge-preview" aria-live="polite">
           {counts ? purgeText(scope, counts, who) : "Counting…"}
         </p>

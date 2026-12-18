@@ -19,10 +19,15 @@ import {
   passwordOk,
   passwordRule,
 } from "./fieldChecks";
+import { LinkNotChecked, notChecked, type NotChecked } from "./LinkNotChecked";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
-type Stage = { kind: "checking" } | { kind: "dead" } | { kind: "ready"; email: string };
+type Stage =
+  | { kind: "checking" }
+  | { kind: "dead" }
+  | { kind: "unchecked"; why: NotChecked }
+  | { kind: "ready"; email: string };
 
 async function post(path: string, body: unknown): Promise<Response | null> {
   try {
@@ -45,6 +50,8 @@ export function ResetPage() {
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Try again, after a check the server did not answer. */
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -55,13 +62,15 @@ export function ResetPage() {
     // they know whose password it is.
     void post("/api/auth/reset/peek", { token }).then(async (response) => {
       if (!response?.ok) {
-        setStage({ kind: "dead" });
+        // Spec 0240: no answer is not a dead link.
+        const why = await notChecked(response);
+        setStage(why ? { kind: "unchecked", why } : { kind: "dead" });
         return;
       }
       const peek = (await response.json().catch(() => null)) as { email?: string } | null;
       setStage({ kind: "ready", email: peek?.email ?? "" });
     });
-  }, [token]);
+  }, [token, tries]);
 
   const missing = passwordMissing(password, again);
 
@@ -97,6 +106,14 @@ export function ResetPage() {
           <p className="pa-visually-hidden" role="status">
             Checking your link…
           </p>
+        ) : stage.kind === "unchecked" ? (
+          <LinkNotChecked
+            why={stage.why}
+            onRetry={() => {
+              setStage({ kind: "checking" });
+              setTries((n) => n + 1);
+            }}
+          />
         ) : stage.kind === "dead" ? (
           <section className="pa-join-card" aria-labelledby="reset-dead">
             <h2 id="reset-dead" className="pa-join-title">

@@ -495,7 +495,7 @@ export function filterWall(entries: WallEntry[], filter: WallFilter): WallEntry[
 
 /** Spec 0135 — "31 of 100", "4 of 5" (digits, as everywhere: spec 0232). */
 export function progressText(progress: { have: number; need: number; next?: string }): string {
-  const count = `${numberWord(progress.have)} of ${numberWord(progress.need)}`;
+  const count = `${progress.have} of ${progress.need}`;
   return progress.next ? `${count} to ${progress.next}` : count;
 }
 

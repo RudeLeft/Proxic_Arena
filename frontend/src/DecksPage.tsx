@@ -14,6 +14,7 @@
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
 // refusal is the protection (§4.71, §4.80).
 
+import { LoadFailed } from "./LoadState";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -586,13 +587,16 @@ function OpenDeck({
                       setConfirming(false);
                       setDeleteFailed(false);
                       void onDelete(detail.deckId).then((gone) => {
-                        if (!gone) setDeleteFailed(true);
+                        if (gone) return;
+                        setDeleteFailed(true);
+                        requestAnimationFrame(() => deleteButton.current?.focus());
                       });
                     }}
                   >
                     Delete
                   </button>
-                  <button type="button" className="pa-btn" onClick={keep}>
+                  {/* Spec 0240: the question takes the keyboard, on its "no". */}
+                  <button type="button" className="pa-btn" onClick={keep} autoFocus>
                     Keep
                   </button>
                 </div>
@@ -1001,6 +1005,7 @@ export default function DecksPage() {
   // dropped, so two quick clicks always show the second (spec 0008).
   const asked = useRef<string | null>(null);
   const mainRef = useRef<HTMLDivElement | null>(null);
+  const libraryHeading = useRef<HTMLHeadingElement | null>(null);
   const findId = useId();
 
   const refresh = kept.refresh;
@@ -1048,7 +1053,12 @@ export default function DecksPage() {
             aria-labelledby="library-heading"
           >
             <div className="pa-panel-head">
-              <h2 id="library-heading" className="pa-panel-title">
+              <h2
+                id="library-heading"
+                className="pa-panel-title"
+                ref={libraryHeading}
+                tabIndex={-1}
+              >
                 Library
               </h2>
               <button
@@ -1066,12 +1076,7 @@ export default function DecksPage() {
             {/* Spec 0140 (6) -- first in the library, where people see it. */}
             {total > 0 && <AddLine />}
             {library === "failed" ? (
-              <div className="pa-library-failed" role="alert">
-                <span>Your decks could not be loaded.</span>
-                <button type="button" className="pa-btn pa-btn-sm" onClick={() => void refresh()}>
-                  Try again
-                </button>
-              </div>
+              <LoadFailed text="Your decks could not be loaded." onRetry={refresh} />
             ) : (
               <div className="pa-library-groups">
                 {total > FIND_FROM && (
@@ -1142,6 +1147,8 @@ export default function DecksPage() {
                   const gone = await deleteDeck(deckId);
                   if (gone) {
                     setOpen((current) => (current?.deckId === deckId ? null : current));
+                    // Spec 0240: the deck's buttons have gone; the focus goes to the library.
+                    libraryHeading.current?.focus();
                     await refresh();
                   }
                   return gone;

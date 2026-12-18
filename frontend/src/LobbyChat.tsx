@@ -335,7 +335,14 @@ export function ChatPanel({
         </div>
       )}
 
-      <form className="pa-chat-form" onSubmit={submit}>
+      <form
+        className="pa-chat-form"
+        onSubmit={submit}
+        // Escape closes the emoji, from the box or from their own button (spec 0240).
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && pickerOpen) setPickerOpen(false);
+        }}
+      >
         <label className="pa-visually-hidden" htmlFor={inputId}>
           {inputLabel}
         </label>
@@ -348,9 +355,6 @@ export function ChatPanel({
           placeholder="Type a message…"
           autoComplete="off"
           onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && pickerOpen) setPickerOpen(false);
-          }}
         />
         <button
           type="button"

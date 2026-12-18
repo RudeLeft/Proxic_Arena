@@ -20,17 +20,31 @@ export interface LinkedDevice {
   lastUsedAt: string | null;
 }
 
+/** The reply, or null when the server did not answer (spec 0240: no reply is said, not thrown). */
+async function ask(
+  path: string,
+  method: "GET" | "POST" | "DELETE",
+  fetchFn: typeof fetch,
+): Promise<Response | null> {
+  try {
+    const response = await apiFetch(path, { method }, fetchFn);
+    return response.ok ? response : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A fresh code, or null when the server would not make one. */
 export async function makeDeviceCode(fetchFn: typeof fetch = fetch): Promise<DeviceCode | null> {
-  const response = await apiFetch("/api/auth/device-codes", { method: "POST" }, fetchFn);
-  if (!response.ok) return null;
+  const response = await ask("/api/auth/device-codes", "POST", fetchFn);
+  if (!response) return null;
   return (await response.json()) as DeviceCode;
 }
 
 /** Your linked computers, newest first; null when the list could not be read. */
 export async function listDevices(fetchFn: typeof fetch = fetch): Promise<LinkedDevice[] | null> {
-  const response = await apiFetch("/api/auth/devices", {}, fetchFn);
-  if (!response.ok) return null;
+  const response = await ask("/api/auth/devices", "GET", fetchFn);
+  if (!response) return null;
   const body = (await response.json()) as { devices: LinkedDevice[] };
   return body.devices;
 }
@@ -40,12 +54,9 @@ export async function removeDevice(
   deviceId: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<boolean> {
-  const response = await apiFetch(
-    `/api/auth/devices/${encodeURIComponent(deviceId)}`,
-    { method: "DELETE" },
-    fetchFn,
+  return (
+    (await ask(`/api/auth/devices/${encodeURIComponent(deviceId)}`, "DELETE", fetchFn)) !== null
   );
-  return response.ok;
 }
 
 /** "Oct 27" this year, "Oct 27, 2025" otherwise. */
