@@ -1155,3 +1155,20 @@ analysis Decision 95 S8 asked for (`local/notes/phase-12/second-analysis/REPORT.
 - **S6 A:** the companion window asks "Use Lurrus of the Dream-Den as your companion?"
 - **S7 B:** a card's question too long for a title gets a short title made from it ("Choose a permanent card") with
   the rest below; "Choose from these" only when no short title can be made.
+
+## Decision 99 — The second deep dive's tidy-up (behind the scenes) and Canvas 42's subjects
+
+**Owner, by prompt, 2026-12-17.** The owner asked for "another deep dive to check for other things we can standardize or
+tidy up"; its findings are in `local/notes/phase-12/deep-dive-2/REPORT.md`.
+
+- **Built, with nothing visible changing (proved before and after):**
+  - one window shell for the about 12 hand-built windows, with the catalog-completeness test seeing every window and a
+    check that each keeps Tab inside and respects Peek;
+  - the test and check-run tidy: one shared bounded game driver for the e2e specs (no 11-minute hangs), one deck list
+    instead of 56 CI steps, and fresh shard timings;
+  - the sweep: dead code, doc drift after 1.108.0, one `cardOf`, and names for corner radii, opacity, font weights, line
+    heights and border widths (with the spacing names, Decision 98 S2);
+  - the code-written looks moved onto the shared names (proved by recording every animation's keyframes and options
+    before and after) and one server error-reply helper with consistent wording.
+- **Canvas 42, for the owner's pick:** one button look across the pages and the game; one hover note in place of the
+  browser's tooltip; words and dates ("A, B and C", number words, one date style, the 12- or 24-hour clock).
