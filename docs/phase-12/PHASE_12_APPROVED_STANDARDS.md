@@ -152,6 +152,12 @@ later spec.
    "both" for two.
    - **Titles (Decision 95 S6 A, Canvas 40, spec 0221):** "label titles become a question or a
      command ('Heads or tails?', 'Keep this hand?')."
+   - **Long questions (Decision 98 S7 B, Canvas 41, spec 0227):** "a card's question too long for a
+     title gets a short title made from it ('Choose a permanent card') with the rest below; 'Choose
+     from these' only when no short title can be made." The title is the question's own command
+     verb and the card it asks for, never a word the question doesn't say.
+   - **The companion window (Decision 98 S6 A, spec 0227):** "the companion window asks 'Use Lurrus
+     of the Dream-Den as your companion?'"
    - **The later words work, now (Decision 95 S7 A, not the recommended B):** done inside Phase 12:
      "Mogg Flunkies' refusal explained, the play log, a card's own yes/no sentences, missed moves
      into the play log" (spec 0221).
@@ -393,7 +399,10 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    mark on the top-left corner of every tapped card, however it was tapped, just right of the gem
    when both are there, never over another mark; no gold TAP sign on a table card. **The "seen" eye
    (Decision 91 Q4 A, spec 0216):** "the 'seen' eye sits on the cut-corner mark tile like every other
-   card mark, no ring (Decision 65)."
+   card mark, no ring (Decision 65)." **The pile fan's marks (Decision 98 S4 A, Canvas 41, spec
+   0227; were spec 0087's gold-rimmed squares):** "the foretold, plotted and usable-from-there marks
+   in the pile fan move ... to the sigil tile every other card mark uses": the bone rim, the seen
+   eye's size; the suspend teal count stays.
 9. **Blocks** (D8b): blockers line up with their attacker. **The blue tether (Decision 56, Canvas 14
    A, spec 0188; was "a blue clasp ties each pair, forked for two blockers"):** a short blue line from
    the foot of each blocker curving to its attacker, the lines of one fight meeting at one small blue
@@ -408,7 +417,9 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
     wording and duration; the close-up says what attachments give.
     **A card with no picture (Decision 95 S4 A, closes Canvas 12 sub-question 5b, spec 0220):** "a
     card or token with no picture shows its name, type and rules text, with mana symbols, in the
-    picture's place; cards with pictures do not change."
+    picture's place; cards with pictures do not change." **Cut words (Decision 98 S5 A, spec 0227):**
+    "rules text on a card with no picture keeps its table size and ends in an ellipsis when cut; the
+    close-up shows it all."
 11. **Safety:** the game alone decides what a card has; no source is inferred; nothing stale after an
     effect ends; hidden cards stay hidden (a face-down card shows only what the rules make public);
     new per-snapshot data only on change and measured (Phase 11); nothing jumps (Phase 10); Standards

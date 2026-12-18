@@ -1,4 +1,6 @@
-36 Plains
+28 Plains
+4 Mountain Mover
+4 Doomskar
 4 Knight of Grace
 4 Beloved Chaplain
 4 Tel-Jilad Chosen

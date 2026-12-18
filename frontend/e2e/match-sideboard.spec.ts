@@ -106,7 +106,7 @@ const companionMeets = (page: Page) =>
 const companionWindow = (page: Page) =>
   page
     .locator(".gs-win")
-    .filter({ has: page.locator(".gs-win-title", { hasText: "can be your companion" }) });
+    .filter({ has: page.locator(".gs-win-title", { hasText: "as your companion?" }) });
 
 test("the optional sideboard: a companion chosen and paid for, the Sideboard tile, a wish, and a sideboard left out", async ({
   browser,
@@ -209,13 +209,13 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
         for (const p of [page, other]) {
           await expect(p.locator(".gs-loading")).toHaveCount(0, { timeout: 15_000 });
         }
-        await expect(windowTitle(page)).toHaveText(`${LURRUS} can be your companion`);
+        await expect(windowTitle(page)).toHaveText(`Use ${LURRUS} as your companion?`);
         await shoot(page, `01-companion-window-${who}`);
         // The other seat waits, told only that a choice is being made.
         if ((await companionWindow(other).count()) === 0) {
           await shoot(other, `01-companion-window-${who}--other-seat-waiting`);
           // The window is the chooser's alone: the other seat is not shown it.
-          expect(await other.locator("body").innerText()).not.toContain("can be your companion");
+          expect(await other.locator("body").innerText()).not.toContain("as your companion?");
         }
         if (who === "host")
           await realClick(page, page.getByRole("button", { name: `Use ${LURRUS}` }));

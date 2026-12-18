@@ -45,11 +45,11 @@
    "standard": "Standard 6 items 2-4, 8",
    "decisions": "Decisions 49-51, 65, 69",
    "spec": "specs 0178, 0193",
-   "note": "80 of 80 entries meet their standard."
+   "note": "83 of 83 entries meet their standard."
   },
   {
    "id": "card-marks",
-   "meets": "not yet",
+   "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
     "ci/check-sigils.mjs",
@@ -80,7 +80,7 @@
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
    "spec": "specs 0175, 0177, 0182",
-   "note": "17 of 18 entries meet their standard. Not yet: the pile fan's marks (marks-pile-fan), an owner question."
+   "note": "18 of 18 entries meet their standard."
   },
   {
    "id": "arrows",
@@ -2079,6 +2079,51 @@
    "spec": "specs 0193, 0216"
   },
   {
+   "id": "sigil-foretold",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-17",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/fixes0227.test.tsx",
+    "ci/check-sigils.mjs"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 98",
+   "spec": "spec 0227"
+  },
+  {
+   "id": "sigil-plotted",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-17",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/fixes0227.test.tsx",
+    "ci/check-sigils.mjs"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 98",
+   "spec": "spec 0227"
+  },
+  {
+   "id": "sigil-usable",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-17",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/fixes0227.test.tsx",
+    "ci/check-sigils.mjs"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 98",
+   "spec": "spec 0227"
+  },
+  {
    "id": "sigil-column",
    "family": "sigils",
    "meets": "yes",
@@ -2381,16 +2426,19 @@
   {
    "id": "marks-pile-fan",
    "family": "card-marks",
-   "meets": "not yet",
+   "meets": "yes",
    "checked": "2026-12-17",
    "tests": [
     "frontend/src/battlefield/fixes0087.test.tsx",
-    "frontend/src/battlefield/fixes0087screen.test.tsx"
+    "frontend/src/battlefield/fixes0087screen.test.tsx",
+    "frontend/src/battlefield/fixes0227.test.tsx",
+    "frontend/e2e/match-card-words.spec.ts",
+    "ci/check-sigils.mjs"
    ],
    "standard": "Standard 2 item 4; Standard 6 items 1-3",
-   "decisions": "Decisions 26, 49-51, 65",
-   "spec": "spec 0087",
-   "note": "Spec 0224 (second analysis, finding 9): the foretold, plotted and ability squares are still spec 0087's gold-rimmed squares, and the suspend badge a round teal one; they never moved to the sigil tile (Decision 65), and gold means \"you can click or choose it\" (Decision 26). Which look they take is the owner's question."
+   "decisions": "Decisions 26, 49-51, 65, 98",
+   "spec": "specs 0087, 0227",
+   "note": "Spec 0227 (Decision 98 S4 A, Canvas 41): the foretold, plotted and usable-from-there marks are the mark tile with the bone rim at the seen eye's size, no longer spec 0087's gold-rimmed squares; the suspend badge stays the round teal count, as both options drew it."
   },
   {
    "id": "attack-blade",

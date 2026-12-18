@@ -953,7 +953,74 @@ export function askedTitle(decision: {
   prompt?: string | null;
 }): { title: string; rest: string | null } | null {
   if (!ASKED_KINDS.has(decision.kind)) return null;
-  return splitQuestion(decision.prompt);
+  return splitQuestion(decision.prompt) ?? shortQuestion(decision.prompt);
+}
+
+/**
+ * Spec 0227 (Phase 12 Decision 98 S7 B, Canvas 41) -- the verbs a card's
+ * question asks you to do to a card, in its own words. "draw", "mill" and
+ * "gain" are left out: you never choose the card you draw or mill.
+ */
+const SHORT_VERBS =
+  /\b(you may )?(choose|search|exile|return|put|reveal|sacrifice|discard|cast)\b/gi;
+/** The noun a card's object ends on: "a permanent card", "an instant or sorcery card". */
+const CARD_NOUN = /\b(?:cards?|permanents?|creatures?)(?: cards?)?\b/i;
+
+/**
+ * Spec 0227 (Phase 12 Decision 98 S7 B, Canvas 41) -- a card's question too
+ * long for a title gets a short one made from its own words: its command
+ * verb and the card it asks for ("You may choose a permanent card with mana
+ * value 3 or less to put on the battlefield (up to one, or pass)" is
+ * "Choose a permanent card"), the rest below with that card said as "one"
+ * ("You may choose one with mana value 3 or less to put on the battlefield
+ * (up to one, or pass).") and any later sentences after it.
+ *
+ * The verb is one the question says (a "you may" one first, then "choose",
+ * then the first), outside any parenthesis (reminder text), and its card is
+ * "a" or "an" something ending on card, permanent or creature, inside the
+ * same clause (before a full stop, a semicolon or "then"). Nothing is added
+ * but a capital, the "one" and a full stop. Null when no short title can be
+ * made: the window keeps "Choose from these".
+ */
+export function shortQuestion(
+  prompt: string | null | undefined,
+): { title: string; rest: string } | null {
+  const said = prompt?.trim();
+  if (!said) return null;
+  // Reminder text in brackets is blanked (same length, so places still match),
+  // before the first sentence is found: a full stop inside brackets ends none.
+  const blank = said.replace(/\([^)]*\)/g, (m) => " ".repeat(m.length));
+  const end = /[.?!](?=\s+\S)/.exec(blank);
+  const first = end ? said.slice(0, end.index + 1) : said;
+  const later = end ? said.slice(end.index + 1).trim() : "";
+  const plain = blank.slice(0, first.length);
+  type Found = { may: boolean; verb: string; at: number; object: number; stop: number };
+  const found: Found[] = [];
+  for (const m of plain.matchAll(SHORT_VERBS)) {
+    const at = m.index + (m[1]?.length ?? 0);
+    const clause = /^[^.;?!]*?(?=[.;?!]|,? then\b|$)/i.exec(plain.slice(at))![0];
+    const noun = CARD_NOUN.exec(clause);
+    if (!noun) continue;
+    const head = clause.slice(0, noun.index);
+    const article = [...head.matchAll(/\b(?:an?)\s/gi)].pop();
+    if (!article) continue;
+    found.push({
+      may: m[1] !== undefined,
+      verb: m[2]!.toLowerCase(),
+      at,
+      object: at + article.index,
+      stop: at + noun.index + noun[0].length,
+    });
+  }
+  const pick =
+    found.find((f) => f.may) ?? found.find((f) => f.verb === "choose") ?? found[0] ?? null;
+  if (!pick) return null;
+  const words = first.slice(pick.at, pick.stop);
+  const title = words.charAt(0).toUpperCase() + words.slice(1);
+  if (title.length >= ASKED_MOST) return null;
+  let line = `${first.slice(0, pick.object)}one${first.slice(pick.stop)}`.trim();
+  if (!/[.?!]$/.test(line)) line = `${line}.`;
+  return { title, rest: later ? `${line} ${later}` : line };
 }
 
 /**

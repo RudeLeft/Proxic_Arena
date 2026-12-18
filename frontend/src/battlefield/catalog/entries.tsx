@@ -616,7 +616,8 @@ const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) =>
 // id: "sigil-monstrous" id: "sigil-renowned" id: "sigil-suspected" id: "sigil-saddled"
 // id: "sigil-casesolved" id: "sigil-harnessed" id: "sigil-used" id: "sigil-protector"
 // id: "sigil-sector" id: "sigil-sprocket" id: "sigil-more" id: "sigil-attacking"
-// id: "sigil-blocking" id: "sigil-tapped" id: "sigil-seen"
+// id: "sigil-blocking" id: "sigil-tapped" id: "sigil-seen" id: "sigil-foretold"
+// id: "sigil-plotted" id: "sigil-usable"
 
 const SIGILS_FAMILY: EntryDef[] = [
   ...SIGIL_ENTRIES,
@@ -975,7 +976,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-pile-fan",
     name: "Cards in the pile fan, and their marks",
-    what: "Spec 0087: a card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, the gold-rimmed square (foretold an eye, plotted a clock-hand, an ability from there a bolt) or a suspended card's round time badge.",
+    what: "Spec 0087: a card you may still use from a graveyard or an exile stands in a small fan beside its plate, with its pile's corner sign (tombstone or exile star) and, where it has one, its mark on the mark tile with the bone rim, the seen eye's size (foretold an eye, plotted a clock, an ability usable from there a bolt; spec 0227, Decision 98 S4 A, was the gold-rimmed square) or a suspended card's round time badge.",
     file: "battlefield/FanCards.tsx",
     component: "<FanCardView> (Board fans)",
     example: "Think Twice (flashback), a foretold, a plotted, an unearth and a suspended card",

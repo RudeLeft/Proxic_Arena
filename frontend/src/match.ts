@@ -260,8 +260,9 @@ export interface DecisionArrange {
   zone: string | null;
   /**
    * Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
-   * before the opening hands: the page asks "Lurrus can be your companion"
-   * (Use Lurrus / Not this game). Sent to the chooser only.
+   * before the opening hands: the page asks "Use Lurrus of the Dream-Den as
+   * your companion?" (spec 0227; Use Lurrus / Not this game). Sent to the
+   * chooser only.
    */
   companion?: boolean;
   /** Spec 0104 -- another player's hand: whose (their seat). */

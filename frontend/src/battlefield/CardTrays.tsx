@@ -471,6 +471,7 @@ export function HiddenZoneTray(props: TrayProps) {
       : null;
   // Spec 0215 (Phase 12 Decision 90) -- the engine's companion question
   // before the opening hands (S2), and a wish reaching into your sideboard (S1 A).
+  // Spec 0227 (Decision 98 S6 A): the companion title asks, from the card's name.
   const companion = zone === "sideboard" && decision.arrange?.companion === true;
   const lone = companion && offered.length === 1 ? offered[0] : null;
   const loneOption = lone ? decision.options.find((o) => o.objectId === lone.id) : undefined;
@@ -484,7 +485,7 @@ export function HiddenZoneTray(props: TrayProps) {
       : null;
   const title = companion
     ? lone
-      ? `${lone.name} can be your companion`
+      ? `Use ${lone.name} as your companion?`
       : "Choose your companion"
     : zone === "sideboard"
       ? "Choose a card from your sideboard"

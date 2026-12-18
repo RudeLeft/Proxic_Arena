@@ -355,6 +355,25 @@ export const SIGILS = Object.freeze({
   // round pay sign ringed in white, spec 0070 Amendment 1). Hand and reading
   // cards only (SigilParts `SeenMark`), never the left column.
   seen: k(null, "bone", "Seen", "The other player has seen this card.", "state"),
+  // Spec 0227 (Phase 12 Decision 98 S4 A, Canvas 41) -- a pile-fan card's
+  // marks, on the mark tile with the bone rim at the seen eye's size (were
+  // spec 0087's gold-rimmed squares: gold means "you can choose"). The pile
+  // fan only (SigilParts `FanMark`), never the left column.
+  foretold: k(
+    null,
+    "bone",
+    "Foretold",
+    "It was foretold: face down in exile until it is cast.",
+    "state",
+  ),
+  plotted: k(null, "bone", "Plotted", "It was plotted: it can be cast on a later turn.", "state"),
+  usable: k(
+    null,
+    "bone",
+    "Usable from there",
+    "One of its abilities can be used from where it is.",
+    "state",
+  ),
 } satisfies Record<string, SigilKind>);
 
 export type SigilId = keyof typeof SIGILS;

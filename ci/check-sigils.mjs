@@ -57,6 +57,13 @@
 //     draws a ring (a border or a round radius).
 //   The "seen" sigil wears the bone rim (it is a state of a hand card, the
 //   only state sigil not in the middle strip or the corner's tap mark).
+//   THE PILE FAN'S MARKS ON THE MARK TILE (spec 0227, Decision 98 S4 A, Canvas 41)
+//   - spec 0087's gold-rimmed square comes back: FanCards.tsx reads a gold
+//     or theirs colour or draws `bf-fan-square`, a style rule for
+//     `.bf-fan-square` is there again, or the fan draws no `<FanMark`;
+//   - `.bf-fan-mark` (a sigil rule, so never gold and never under 20 px)
+//     draws a rim of its own (a border).
+//   The foretold, plotted and usable sigils wear the bone rim, as the seen eye.
 //   WHAT IT NAMES, AND HOW MANY (spec 0220, Decision 95 S1 A and S2 A, Canvas 40)
 //   - marks.tsx's `keywordMark` stops giving hexproof its colours ("hexproof
 //     from black" holds the black symbol, as protection from red holds red)
@@ -107,7 +114,13 @@ export const GROUP_RIMS = Object.freeze({
     null: ["orange", "block", "tapped"],
 });
 /** Spec 0216 -- a state sigil with its own rim outside the middle strip's: the seen eye, bone. */
-export const STATE_RIMS = Object.freeze({ seen: ["bone"] });
+export const STATE_RIMS = Object.freeze({
+    seen: ["bone"],
+    // Spec 0227 (Decision 98 S4 A) -- the pile fan's three marks, on the mark tile as the seen eye.
+    foretold: ["bone"],
+    plotted: ["bone"],
+    usable: ["bone"],
+});
 const SIGIL_FILES = [
     "sigils.tsx",
     "SigilTile.tsx",
@@ -117,7 +130,7 @@ const SIGIL_FILES = [
 ];
 /** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
 const SIGIL_SELECTOR =
-    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
+    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-fan-mark\b|bf-fan-square\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
 const GOLD_OR_THEIRS = /\bCOLOUR\.(?:gold|theirs)\w*|--c-(?:gold|theirs)[\w-]*/;
 const STATE_WORDS =
     "ATTACKING|BLOCKING|BLOCKED|TAPPED|UNTAPPED|TARGET|TARGETED|CHOSEN|GOADED|DETAINED|EXERTED|BORROWED|MONSTROUS|RENOWNED|SUSPECTED|SADDLED|SICK|PHASED|FACE DOWN|ATTACKS|BLOCKS";
@@ -556,6 +569,55 @@ export function checkSeenMark(board, paySign, sheet) {
 }
 
 /**
+ * Spec 0227 (Decision 98 S4 A, Canvas 41) -- the pile fan's foretold, plotted
+ * and usable-from-there marks are the mark tile (`<FanMark`, the bone rim),
+ * never spec 0087's gold-rimmed square.
+ */
+export function checkFanMarks(fan, sheet) {
+    const faults = [];
+    const f = stripCode(fan.text);
+    f.split("\n").forEach((line, i) => {
+        const g = GOLD_OR_THEIRS.exec(line);
+        if (g)
+            faults.push({
+                file: fan.file,
+                line: i + 1,
+                why: `the pile fan reads ${g[0]}: its marks are the mark tile, never gold (Decision 98 S4 A)`,
+            });
+        if (/bf-fan-square/.test(line))
+            faults.push({
+                file: fan.file,
+                line: i + 1,
+                why: "the pile fan draws spec 0087's gold-rimmed square: its marks are <FanMark> (Decision 98 S4 A)",
+            });
+    });
+    if (!/<FanMark\b/.test(f))
+        faults.push({
+            file: fan.file,
+            line: 1,
+            why: "no <FanMark>: a foretold, plotted or usable-from-there card wears its mark on the mark tile (Decision 98 S4 A)",
+        });
+    for (const r of cssRules(sheet.text)) {
+        if (/\.bf-fan-square\b/.test(r.selector))
+            faults.push({
+                file: sheet.file,
+                line: r.line,
+                why: `"${r.selector}": spec 0087's gold-rimmed square is gone; the fan's marks are .bf-fan-mark (Decision 98 S4 A)`,
+            });
+        if (
+            /\.bf-fan-mark\b/.test(r.selector) &&
+            /(?:^|[;\s])border(?:-width|-color)?\s*:/.test(r.body)
+        )
+            faults.push({
+                file: sheet.file,
+                line: r.line,
+                why: `"${r.selector}" draws a rim of its own: the mark tile's rim is its group's (Decision 98 S4 A)`,
+            });
+    }
+    return faults;
+}
+
+/**
  * Spec 0220 (Decision 95 S1 A, S2 A) -- a protection or hexproof sigil holds
  * what it names (a colour's mana symbol, a claw, a gear, a star), and several
  * regeneration shields carry their count.
@@ -700,6 +762,15 @@ export function checkRepo() {
         ...checkSeenMark(
             { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
             { file: rel(join(BATTLEFIELD, "PaySign.tsx")), text: read("PaySign.tsx") },
+            {
+                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                text: read("battlefield.css"),
+            },
+        ),
+    );
+    faults.push(
+        ...checkFanMarks(
+            { file: rel(join(BATTLEFIELD, "FanCards.tsx")), text: read("FanCards.tsx") },
             {
                 file: rel(join(BATTLEFIELD, "battlefield.css")),
                 text: read("battlefield.css"),
@@ -1091,6 +1162,58 @@ function selfTest() {
         checkSigilsSource("s", sigils.replace('seen: k(null, "bone"', 'seen: k(null, "violet"')),
         1,
         "the seen eye on another rim",
+    );
+    // Spec 0227 -- the pile fan's marks on the mark tile, never the gold square.
+    const fanText = read("FanCards.tsx");
+    const fanCase = (fan, css) =>
+        checkFanMarks({ file: "FanCards.tsx", text: fan }, { file: "battlefield.css", text: css });
+    expect(fanCase(fanText, sheet), 0, "the pile fan's marks as they are");
+    expect(
+        fanCase(
+            fanText.replace(
+                "{square && <FanMark kind={square} h={sigilH(box.h)} />}",
+                '{square && (\n        <span className="bf-fan-square" data-square={square}>\n          <svg viewBox="0 0 24 24"><circle r="3" fill={COLOUR.gold} /></svg>\n        </span>\n      )}',
+            ),
+            sheet,
+        ),
+        3,
+        "spec 0087's gold square back in the fan (the square, its gold, no FanMark)",
+    );
+    expect(
+        fanCase(
+            fanText,
+            sheet +
+                "\n.bf-fan-square {\n  border: 1.5px solid var(--c-gold-81);\n}\n",
+        ),
+        1,
+        "the gold square's style rule back",
+    );
+    expect(
+        checkSheet(
+            "battlefield.css",
+            ".bf-fan-mark {\n  border: 1.5px solid var(--c-gold-81);\n}\n",
+        ),
+        1,
+        "a gold rim on the fan's mark tile",
+    );
+    expect(
+        fanCase(
+            fanText,
+            sheet.replace(
+                "  bottom: calc(var(--card-h) * 0.2);\n  z-index: var(--inside-mid);",
+                "  bottom: calc(var(--card-h) * 0.2);\n  border: 1px solid var(--c-bone);\n  z-index: var(--inside-mid);",
+            ),
+        ),
+        1,
+        "a rim of its own on the fan's mark",
+    );
+    expect(
+        checkSigilsSource(
+            "s",
+            sigils.replace(/foretold: k\(\s*null,\s*"bone"/, 'foretold: k(null, "violet"'),
+        ),
+        1,
+        "the foretold mark on another rim",
     );
     // Spec 0220 -- what a sigil holds, and the shields' count.
     const holdsCase = (mk, sg, em) =>

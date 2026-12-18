@@ -217,10 +217,11 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         // Spec 0221 (Decision 95 S7) -- a few cards take the game's own question as the
         // title, but only a first sentence under 90 characters (matchText ASKED_MOST).
         // Elspeth's is "You may choose a permanent card with mana value 3 or less to
-        // put on the battlefield (up to one, or pass)", 103, so the title stays "Choose
-        // from these" and the question is the line under it (CI 50113861484: the
-        // spec looked for the question as the title and played on for ten minutes).
-        heading: /^Choose from these$|mana value 3 or less/i,
+        // put on the battlefield (up to one, or pass)", 103 (CI 50113861484: the spec
+        // looked for the question as the title and played on for ten minutes). Spec
+        // 0227 (Decision 98 S7 B): too long for a title, it gets a short one from its
+        // own words, "Choose a permanent card", the rest under it.
+        heading: /^Choose a permanent card$/,
         shot: "test-results/seen/library-search.png",
         check: async (panel: Locator) => {
           // Elspeth's -3. The options are cards out of a hidden
@@ -233,13 +234,18 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           expect(offered.length).toBeGreaterThan(0);
           expect(offered.every((label) => label.length > 0 && !/\(\d+\)/.test(label))).toBe(true);
 
-          // Elspeth's own question, said once (the title or the line under it).
-          await expect(
-            panel
-              .locator(".gs-win")
-              .getByText(/mana value 3 or less/i)
-              .first(),
-          ).toBeVisible();
+          // Spec 0227 (S7 B) -- the short title, and the rest of Elspeth's question
+          // under it with the card said as "one".
+          await expect(panel.locator(".gs-win .gs-win-title")).toHaveText(
+            "Choose a permanent card",
+          );
+          await expect(panel.locator(".gs-win .gs-win-prompt")).toHaveText(
+            /^You may choose one with mana value 3 or less to put on the battlefield \(up to one, or pass\)\.$/,
+          );
+          await panel
+            .locator(".gs-win")
+            .first()
+            .screenshot({ path: "test-results/seen/0227-elspeth-title.png" });
 
           // Forge's own wording for what the dig is FOR, and the
           // count this adds to it. Elspeth's -3 is "you may put a

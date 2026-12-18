@@ -126,13 +126,13 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
       "Don't take a card",
     );
   });
-  it("a companion: Lurrus can be your companion, Use Lurrus or Not this game", () => {
+  it("a companion: Use Lurrus as your companion?, Use Lurrus or Not this game", () => {
     const onAnswer = vi.fn();
     const d = asking({ zone: "sideboard", companion: true }, [
       card("card:61", "Lurrus of the Dream-Den", { kind: "creature" }),
     ]);
     const c = render(<HiddenZoneTray {...tray(d)} onAnswer={onAnswer} />).container;
-    expect(text(c, ".gs-win-title")).toBe("Lurrus of the Dream-Den can be your companion");
+    expect(text(c, ".gs-win-title")).toBe("Use Lurrus of the Dream-Den as your companion?");
     expect(text(c, ".gs-win-from")).toBe("Before the opening hands");
     expect(text(c, ".gs-win-prompt")).toBe(
       "Your deck meets Lurrus of the Dream-Den's condition. It starts outside the game, shown to both players; once per game, pay {3} any time you could cast a sorcery to put it into your hand.",

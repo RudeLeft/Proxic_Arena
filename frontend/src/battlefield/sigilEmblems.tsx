@@ -621,6 +621,30 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <circle className="d" cx="13.2" cy="10.8" r="1" />
     </>
   ),
+  // Spec 0227 (Decision 98 S4 A, Canvas 41) -- the pile fan's marks as ivory
+  // emblems: foretold the seen eye, plotted a clock, an ability usable from
+  // there its bolt (spec 0087's pictures, off the gold square).
+  foretold: (
+    <>
+      <path
+        className="f"
+        d="M1.5 12S5.3 5.5 12 5.5 22.5 12 22.5 12 18.7 18.5 12 18.5 1.5 12 1.5 12z"
+      />
+      <circle className="kf" cx="12" cy="12" r="3.6" strokeWidth=".4" />
+      <circle className="d" cx="13.2" cy="10.8" r="1" />
+    </>
+  ),
+  plotted: (
+    <>
+      <circle className="s" cx="12" cy="12" r="8.6" />
+      <path className="s" d="M12 6.6V12l3.8 2.6" />
+    </>
+  ),
+  usable: (
+    <>
+      <path className="f" strokeWidth="1" d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z" />
+    </>
+  ),
 };
 
 /** Protection from a name or everything: the shield with a dark ring. */

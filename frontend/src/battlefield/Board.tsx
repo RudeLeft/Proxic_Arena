@@ -1227,7 +1227,7 @@ function CardFaceView({
           <img className="bf-art" src={art} alt="" decoding="async" draggable={false} />
         ) : text ? (
           // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
-          <RulesWords text={text} className="bf-window-words" />
+          <RulesWords text={text} className="bf-window-words" fit />
         ) : (
           <Glyph look={look} className="bf-glyph" />
         )}

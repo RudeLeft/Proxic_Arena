@@ -498,6 +498,48 @@ export function SeenMark({ h, corner }: { h: number; corner: "top-left" | "botto
   );
 }
 
+/** Spec 0227 -- the pile fan's three marks, as the fan card wears them. */
+export const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
+  foretold: {
+    key: "foretold",
+    sigil: "foretold",
+    words: SIGILS.foretold.name,
+    meaning: SIGILS.foretold.meaning,
+  },
+  plotted: {
+    key: "plotted",
+    sigil: "plotted",
+    words: SIGILS.plotted.name,
+    meaning: SIGILS.plotted.meaning,
+  },
+  ability: {
+    key: "usable",
+    sigil: "usable",
+    words: SIGILS.usable.name,
+    meaning: SIGILS.usable.meaning,
+  },
+};
+
+/**
+ * Spec 0227 (Phase 12 Decision 98 S4 A, Canvas 41) -- a pile-fan card's mark
+ * (foretold an eye, plotted a clock, an ability usable from there a bolt):
+ * the mark tile with the bone rim, the seen eye's size (`sigilH` of the fan
+ * card), where spec 0087's gold-rimmed square stood (battlefield.css
+ * `.bf-fan-mark`). Not pointable: the card's own words say it.
+ */
+export function FanMark({ kind, h }: { kind: keyof typeof FAN_MARKS; h: number }) {
+  return (
+    <span
+      className="bf-fan-mark"
+      data-square={kind}
+      aria-hidden="true"
+      style={{ ["--sigil-h" as string]: h.toFixed(4) }}
+    >
+      <Sigil mark={FAN_MARKS[kind]} />
+    </span>
+  );
+}
+
 /** Haste, on the turn it matters: where the zZz would be (bone rim, the bolt). */
 export const HASTE_MARK: CardMark = {
   key: "haste",

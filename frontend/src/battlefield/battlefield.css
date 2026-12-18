@@ -3748,28 +3748,17 @@ img.bf-makes-pip {
 .bf-fan-sign-graveyard {
   background: var(--c-grey-43);
 }
-/* Amendment 1 -- the gold-rimmed square (0076's look): foretold, plotted, an ability. */
-.bf-fan-square {
+/* Amendment 1 -- foretold, plotted, an ability usable from there. Spec 0227
+   (Phase 12 Decision 98 S4 A, Canvas 41): the mark tile with the bone rim
+   (SigilParts FanMark), the seen eye's size, where 0087's gold-rimmed square
+   stood (left 0.04, bottom 0.2 of the card); gold is for what you can click. */
+.bf-fan-mark {
   position: absolute;
   left: calc(var(--card-h) * 0.04);
   bottom: calc(var(--card-h) * 0.2);
-  width: calc(var(--card-h) * 0.24);
-  height: calc(var(--card-h) * 0.24);
-  box-sizing: border-box;
-  border-radius: calc(var(--card-h) * 0.05);
-  border: 1.5px solid var(--c-gold-81);
-  background: radial-gradient(circle at 40% 35%, var(--c-gold-19), var(--c-gold-6));
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.07) rgb(var(--c-gold-81-rgb) / 40%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
-  display: grid;
-  place-items: center;
   z-index: var(--inside-mid);
+  display: block;
   pointer-events: none;
-}
-.bf-fan-square svg {
-  width: 78%;
-  height: 78%;
 }
 /* Spec 0087 (3) -- a suspended card's round time badge (the canvas's teal). */
 .bf-fan-time {

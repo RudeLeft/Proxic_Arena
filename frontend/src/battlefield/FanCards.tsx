@@ -1,9 +1,10 @@
 // Spec 0087 (owner 2026-11-13, A · glow and a fan beside the plate; canvas
 // gaps-marks-1113 sections 6-9, Amendment 1) -- one card standing in a fan
 // beside a plate: the card, its pile's corner sign (graveyard or exile, the
-// canvas's), the gold-rimmed square it wears (foretold: an eye; plotted: a
-// clock-hand; Amendment 1's ability from a graveyard: its own small mark),
-// and a suspended card's round time badge. It is drawn where pileFan.ts
+// canvas's), the mark it wears (foretold: an eye; plotted: a clock;
+// Amendment 1's ability from a graveyard: a bolt) -- since spec 0227
+// (Decision 98 S4 A, Canvas 41) on the mark tile with the bone rim, no longer
+// spec 0087's gold-rimmed square -- and a suspended card's round time badge. It is drawn where pileFan.ts
 // puts it; Board.tsx moves it (rising out of its tile, back into it, closing
 // the gap) on the board's clock, so a click hurries it (A-00).
 
@@ -16,6 +17,7 @@ import { paced } from "./motion";
 import { capitalNumber, countWords } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR } from "./colours";
+import { FanMark, sigilH } from "./SigilParts";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */
 const SIGN: Record<FanZone, ReactNode> = {
@@ -26,40 +28,6 @@ const SIGN: Record<FanZone, ReactNode> = {
     />
   ),
   graveyard: <path d="M5 18 V8 A5 5 0 0 1 15 8 V18 Z" fill={COLOUR.grey94} />,
-};
-
-/** Amendment 1 -- the gold-rimmed squares (0076's look): what the card is, there. */
-const SQUARE: Record<"foretold" | "plotted" | "ability", ReactNode> = {
-  // An eye: foretold, face down until it is cast.
-  foretold: (
-    <>
-      <path
-        d="M2 12S5.6 6 12 6 22 12 22 12 18.4 18 12 18 2 12 2 12z"
-        fill="none"
-        stroke={COLOUR.gold}
-        strokeWidth="1.9"
-      />
-      <circle cx="12" cy="12" r="3.1" fill={COLOUR.gold} />
-    </>
-  ),
-  // A clock-hand: plotted, cast on a later turn.
-  plotted: (
-    <>
-      <circle cx="12" cy="12" r="8.6" fill="none" stroke={COLOUR.gold} strokeWidth="1.9" />
-      <path
-        d="M12 6.6V12l3.8 2.6"
-        fill="none"
-        stroke={COLOUR.gold}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </>
-  ),
-  // An ability used from here (Unearth, Scavenge, Embalm, Encore):
-  // the activation's bolt.
-  ability: (
-    <path d="M13.5 2.5 6 13.2h5.2L9.8 21.5 18 10.2h-5.3z" fill={COLOUR.gold} stroke="none" />
-  ),
 };
 
 export function FanCardView({
@@ -131,11 +99,7 @@ export function FanCardView({
       >
         <svg viewBox="0 0 20 20">{SIGN[card.zone]}</svg>
       </span>
-      {square && (
-        <span className="bf-fan-square" data-square={square} aria-hidden="true">
-          <svg viewBox="0 0 24 24">{SQUARE[square]}</svg>
-        </span>
-      )}
+      {square && <FanMark kind={square} h={sigilH(box.h)} />}
       {card.how === "suspended" && card.time !== null && (
         <span className="bf-fan-time" data-time={card.time} aria-hidden="true">
           <span className="bf-fan-time-g">

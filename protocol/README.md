@@ -1782,8 +1782,8 @@ snapshot.companions       each player's chosen companion waiting in the command
                           zone, face up, to every viewer (left out of
                           `command`); a move from there names it
 decision.arrange.companion true on Forge's companion question before the opening
-                          hands (zone "sideboard"): "Lurrus of the Dream-Den
-                          can be your companion", Use / Not this game
+                          hands (zone "sideboard"): "Use Lurrus of the Dream-Den
+                          as your companion?" (spec 0227), Use / Not this game
 decision zone "sideboard" a wish's choice from the chooser's own sideboard, only
                           the cards it may take (R6); the other seat's waiting
                           line reads "Choosing a card from outside the game"
