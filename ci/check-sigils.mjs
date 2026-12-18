@@ -17,13 +17,15 @@
 //   - a `.bf-rim-<rim>` rule sets `--rim` to another colour;
 //   - a sigil file (sigils.tsx, SigilTile.tsx, SigilParts.tsx,
 //     sigilEmblems.tsx, PlayerSigils.tsx) or a sigil rule in a style sheet
-//     reads a gold or theirs colour.
+//     reads a gold or theirs colour, by that name or by another: the main
+//     button's gold (`--c-main-*`), or a name with the same value (spec 0238).
 //   SIZE (they grow with the card, never under 20 px)
 //   - `SIGIL_MIN_PX` (SigilParts.tsx) is under 20, or `sigilH` does not
 //     floor the share with it;
 //   - `.bf-mark` is not sized by `--sigil-h`, or a `--sigil-h` is set in the
 //     code from anything but `sigilH(...)` (or a value it made);
-//   - a sigil rule sizes a sigil under 20 px.
+//   - a sigil rule sizes a sigil under 20 px, or shrinks one after it was
+//     sized (`scale`, `transform: scale(...)` or `zoom` under 1; spec 0238).
 //   THE TILE (Decision 65)
 //   - SigilTile.tsx's card or full tile lacks its frame, face or rim light,
 //     drawn on the cut-corner `oct()` shapes, or the card emblem is not 80%;
@@ -34,11 +36,14 @@
 //   - a file draws a card sigil (`bf-mark bf-sigil`) without `<SigilTile`.
 //   NO WORDS ACROSS A CARD (Decision 51 D8a)
 //   - a string or JSX text in the battlefield code is a state word in
-//     capitals (ATTACKING, BLOCKING, TAPPED, TARGET, CHOSEN ...), a style
+//     capitals (ATTACKING, BLOCKING, TAPPED, TARGET, CHOSEN ...) or, as the
+//     whole text of a `bf-` piece, in any letters ("Attacking"), a style
 //     sheet writes one with `content:`, or the old word tags (`bf-state`,
 //     `bf-zone`) come back.
 //   FROM THE GAME (Standard 6 item 11)
-//   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`).
+//   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`);
+//   - any battlefield file looks for words IN a card's rules text (a pattern
+//     tried on `rulesText` / `oracleText`; showing it is fine; spec 0238).
 //   ONE TAP MARK (spec 0211, Decision 85, Canvas 34 A)
 //   - the card's middle strip may hold tapped again: Board.tsx draws the
 //     strip from anything but `middleSigils(...)`, or marks.tsx's
@@ -83,13 +88,14 @@
 //   node ci/check-sigils.mjs              over the repository
 //   node ci/check-sigils.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 // Spec 0223: the sheets name their shadows from look-tokens.css; a sigil rule is read
 // with the values put back, so a gold shadow behind a name is still seen.
 import { withLookTokens } from "./check-look-tokens.mjs";
+import { rootOf } from "./game-scope.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
 const SKIP =
     /(?:\.test\.tsx?|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
@@ -131,7 +137,25 @@ const SIGIL_FILES = [
 /** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
 const SIGIL_SELECTOR =
     /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-fan-mark\b|bf-fan-square\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
-const GOLD_OR_THEIRS = /\bCOLOUR\.(?:gold|theirs)\w*|--c-(?:gold|theirs)[\w-]*/;
+/** The gold and theirs names (the main button is gold too), and every other name with one's value. */
+function goldNames() {
+    const named = "\\bCOLOUR\\.(?:gold|theirs|main[A-Z])\\w*|--c-(?:gold|theirs|main)[\\w-]*";
+    const list = [
+        ...readFileSync(join(BATTLEFIELD, "colours.ts"), "utf8").matchAll(/^  (\w+): "(#[0-9a-f]{6})",/gm),
+    ];
+    const gold = (name) => /^(?:gold|theirs|main[A-Z])/.test(name);
+    const values = new Set(list.filter((m) => gold(m[1])).map((m) => m[2]));
+    const twins = list.filter((m) => values.has(m[2]) && !gold(m[1])).map((m) => m[1]);
+    const css = twins.map((n) =>
+        n.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1"),
+    );
+    return new RegExp(
+        twins.length
+            ? `${named}|\\bCOLOUR\\.(?:${twins.join("|")})\\b|--c-(?:${css.join("|")})(?![\\w-])`
+            : named,
+    );
+}
+const GOLD_OR_THEIRS = goldNames();
 const STATE_WORDS =
     "ATTACKING|BLOCKING|BLOCKED|TAPPED|UNTAPPED|TARGET|TARGETED|CHOSEN|GOADED|DETAINED|EXERTED|BORROWED|MONSTROUS|RENOWNED|SUSPECTED|SADDLED|SICK|PHASED|FACE DOWN|ATTACKS|BLOCKS";
 
@@ -266,6 +290,17 @@ export function checkSheet(file, text) {
                         why: `sigil rule "${r.selector}" sets ${m[1]} ${m[2]}px (never under ${MIN_PX} px)`,
                     });
         }
+        if (sigil)
+            for (const m of r.body.matchAll(
+                /(?:^|[;\s])(?:scale|zoom)\s*:\s*([\d.]+)(%?)|\bscale(?:X|Y|3d)?\(\s*([\d.]+)(%?)/g,
+            )) {
+                const n = Number(m[1] ?? m[3]) / (m[2] || m[4] ? 100 : 1);
+                if (n > 0 && n < 1)
+                    faults.push({
+                        ...at,
+                        why: `sigil rule "${r.selector}" shrinks a sigil to ${n} of its size (never under ${MIN_PX} px: --sigil-h sizes it)`,
+                    });
+            }
         const rim = /^\.bf-rim-([a-z]+)$/.exec(r.selector);
         if (rim) {
             const want = RIMS[rim[1]];
@@ -431,6 +466,25 @@ export function checkCode(file, text) {
             file,
             line: lineOf(code, m.index),
             why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
+        });
+    // Spec 0238 -- in any letters, when it is the whole text of a piece on the battlefield
+    // (the type line of a face-down card's bar says what it is: `bf-type`).
+    for (const m of code.matchAll(
+        new RegExp(`className="(?!bf-type")[^"]*\\bbf-[^"]*"[^>]*>\\s*(${STATE_WORDS})\\s*<`, "gi"),
+    ))
+        if (m[1] !== m[1].toUpperCase())
+            faults.push({
+                file,
+                line: lineOf(code, m.index),
+                why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
+            });
+    for (const m of code.matchAll(
+        /\/[a-z]*\.(?:test|exec)\(\s*[\w.?!]*\b(?:rulesText|oracleText)\b|\b(?:rulesText|oracleText)\)?[?!]?\.(?:match|matchAll|includes|search|indexOf|startsWith)\(/g,
+    ))
+        faults.push({
+            file,
+            line: lineOf(code, m.index),
+            why: "looks for words in a card's rules text: what a card is or does comes from what the game sent",
         });
     for (const m of code.matchAll(/\bbf-(?:state|zone)\b/g))
         faults.push({
@@ -818,6 +872,20 @@ function selfTest() {
     expect(checkTile("t", tile), 0, "SigilTile.tsx as it is");
     expect(checkEmblems("e", emblems, sigils), 0, "sigilEmblems.tsx as it is");
     // ... and each planted fault is caught.
+    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    const rule = (body) => checkSheet("a.css", `.bf-sigil-x {\n  ${body};\n}\n`);
+    expect(rule("transform: scale(0.5)"), 1, "a sigil shrunk by its transform");
+    expect(rule("scale: 0.5"), 1, "a sigil shrunk by scale");
+    expect(rule("scale: 60%"), 1, "a sigil shrunk by a percentage");
+    expect(rule("transform: scale(1.2)"), 0, "a sigil grown");
+    expect(rule("color: var(--c-main-top)"), 1, "the main button's gold");
+    expect(rule("color: var(--c-sigil-ink)"), 0, "the sigils' own ink");
+    const piece = (text) => checkCode("x.tsx", text);
+    expect(piece('const a = <span className="bf-across">Attacking</span>;'), 1, "a state word across a card");
+    expect(piece('const a = <span className="gs-note">Attacking</span>;'), 0, "a state word in a note");
+    expect(piece("const f = (c) => /flying/i.test(c.rulesText);"), 1, "flying read from the rules text");
+    expect(piece('const f = (c) => c.rulesText?.includes("flying");'), 1, "flying looked for in the rules text");
+    expect(piece("const a = <p>{c.rulesText}</p>;"), 0, "the rules text shown");
     // Spec 0223: a gold shadow named from look-tokens.css is still seen (read with its value).
     expect(
         checkSheet(

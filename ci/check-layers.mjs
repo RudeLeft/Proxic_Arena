@@ -9,21 +9,28 @@
 //     `calc(var(--layer-<name>) + N)` where a sibling offset is documented,
 //     `var(--inside-<name>)` for order inside one piece (never a screen
 //     layer), `var(--screen-over-page)` for the screen itself, or `auto`;
-//   - inline `zIndex` in the code must not be a numeric literal (it reads
-//     LAYER, LEVEL or INSIDE, or a box's `z` that layout.ts made from them);
+//   - inline `zIndex` in the code must not be a number, however it is given:
+//     written out, as text, on one side of a choice, in a constant of the file
+//     or by `setProperty("z-index", ...)` (it reads LAYER, LEVEL or INSIDE, or
+//     a box's `z` that layout.ts made from them);
 //   - a `z-index: N` inside a template string counts as a style rule.
+//
+// Spec 0238: the shared pieces the game draws from outside the folder are read
+// too, and the page sheets' rules for the game's own pieces (game-scope.mjs).
 //
 // The check is static: it sees the name, not where the piece is mounted.
 // The unit tests (layers.test.ts) hold the list itself monotonic and
 // complete, and the real-screen measurements in the spec hold the order.
 //
 //   node ci/check-layers.mjs            over the repository
+//   node ci/check-layers.mjs --root <dir>  over another checkout (the bite check)
 //   node ci/check-layers.mjs --self-test   planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
 
 /** The names layers.ts exports: LAYER and INSIDE keys (as CSS: kebab-case). */
@@ -52,49 +59,88 @@ export function checkText(file, text, names) {
     const faults = [];
     const lines = text.split(/\r?\n/);
     const isCss = /\.css$/.test(file);
-    lines.forEach((line, i) => {
-        const at = { file, line: i + 1, text: line.trim() };
-        // Comments are not rules.
-        const code = isCss
-            ? line.replace(/\/\*.*?\*\//g, "")
-            : line.replace(/^\s*\/\/.*$/, "");
-        for (const m of code.matchAll(
-            /z-index\s*:\s*([^;}"'`]+?)\s*(?:;|$|["'`}])/g,
-        )) {
-            const value = m[1].trim();
-            const ok = CSS_OK.exec(value);
-            if (!ok)
-                faults.push({
-                    ...at,
-                    why: `z-index is not a layer name: "${value}"`,
-                });
-            else if (ok[1] && !names.layers.has(ok[1]))
-                faults.push({ ...at, why: `no layer "${ok[1]}" in layers.ts` });
-            else if (ok[2] && !names.layers.has(ok[2]))
-                faults.push({ ...at, why: `no layer "${ok[2]}" in layers.ts` });
-            else if (ok[3] && !names.inside.has(ok[3]))
-                faults.push({
-                    ...at,
-                    why: `no inside order "${ok[3]}" in layers.ts`,
-                });
-        }
-        if (!isCss) {
-            // zIndex: 7 / zIndex = 7 / zIndex: -1 / zIndex: 10 + 3 (a sum of literals is still a number)
-            for (const m of code.matchAll(
-                /zIndex\s*[:=]\s*(-?\d[\d\s+*-]*)\b(?![\w.])/g,
-            )) {
-                faults.push({
-                    ...at,
-                    why: `zIndex is a bare number: ${m[1].trim()}`,
-                });
-            }
-            for (const m of code.matchAll(
-                /zIndex\s*=\s*String\(\s*(-?\d+)\s*\)/g,
-            )) {
-                faults.push({ ...at, why: `zIndex is a bare number: ${m[1]}` });
-            }
-        }
-    });
+    const spaces = (m) => m.replace(/[^\n]/g, " ");
+    // Comments are not rules. A sheet is read whole, so a value may sit on the next line.
+    const code = isCss
+        ? text.replace(/\/\*[\s\S]*?\*\//g, spaces)
+        : text.replace(/^[ \t]*\/\/.*$/gm, spaces);
+    const rule = isCss
+        ? /(?<![\w-])z-index\s*:\s*([^;}]+?)\s*(?=[;}]|$)/g
+        : /z-index[ \t]*:\s*([^;}"'`\n]+?)[ \t]*(?:;|$|["'`}])/gm;
+    for (const m of code.matchAll(rule)) {
+        const line = code.slice(0, m.index).split("\n").length;
+        const at = { file, line, text: lines[line - 1].trim() };
+        const value = m[1].replace(/\s+/g, " ").trim();
+        const ok = CSS_OK.exec(value);
+        if (!ok) faults.push({ ...at, why: `z-index is not a layer name: "${value}"` });
+        else if ((ok[1] ?? ok[2]) && !names.layers.has(ok[1] ?? ok[2]))
+            faults.push({ ...at, why: `no layer "${ok[1] ?? ok[2]}" in layers.ts` });
+        else if (ok[3] && !names.inside.has(ok[3]))
+            faults.push({ ...at, why: `no inside order "${ok[3]}" in layers.ts` });
+    }
+    if (!isCss) faults.push(...codeNumbers(file, text, lines));
+    return faults;
+}
+
+/** The numbers the code gives a layer (spec 0238: read by the compiler, so a choice or a constant is seen). */
+function codeNumbers(file, text, lines) {
+    const faults = [];
+    const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+    const src = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+    const K = ts.SyntaxKind;
+    const consts = new Map();
+    const gather = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name))
+            consts.set(n.name.text, n.initializer);
+        ts.forEachChild(n, gather);
+    };
+    gather(src);
+    const either = [K.QuestionQuestionToken, K.BarBarToken, K.AmpersandAmpersandToken];
+    /** Is this a number someone typed? (`z + 1`, a step from a named layer, is not.) */
+    const typed = (n, deep = false) => {
+        if (ts.isNumericLiteral(n)) return true;
+        if (ts.isStringLiteralLike(n)) return /^\s*-?\d+\s*$/.test(n.text);
+        if (ts.isPrefixUnaryExpression(n)) return typed(n.operand, deep);
+        if (ts.isParenthesizedExpression(n) || ts.isAsExpression(n)) return typed(n.expression, deep);
+        if (ts.isConditionalExpression(n)) return typed(n.whenTrue, deep) || typed(n.whenFalse, deep);
+        if (ts.isBinaryExpression(n))
+            return either.includes(n.operatorToken.kind)
+                ? typed(n.left, deep) || typed(n.right, deep)
+                : typed(n.left, deep) && typed(n.right, deep);
+        if (ts.isCallExpression(n) && n.expression.getText(src) === "String" && n.arguments[0])
+            return typed(n.arguments[0], deep);
+        if (ts.isTemplateExpression(n)) return n.templateSpans.every((s) => typed(s.expression, deep));
+        if (ts.isIdentifier(n) && !deep && consts.has(n.text)) return typed(consts.get(n.text), true);
+        return false;
+    };
+    const judge = (node, value) => {
+        if (!value || !typed(value)) return;
+        const line = src.getLineAndCharacterOfPosition(node.getStart(src)).line;
+        faults.push({
+            file,
+            line: line + 1,
+            text: lines[line].trim(),
+            why: `zIndex is a bare number: ${value.getText(src)}`,
+        });
+    };
+    const visit = (n) => {
+        if (ts.isPropertyAssignment(n) && /^["']?(?:zIndex|z-index)["']?$/.test(n.name.getText(src)))
+            judge(n, n.initializer);
+        if (
+            ts.isBinaryExpression(n) &&
+            n.operatorToken.kind === K.EqualsToken &&
+            /\.zIndex$/.test(n.left.getText(src))
+        )
+            judge(n, n.right);
+        if (
+            ts.isCallExpression(n) &&
+            /\.setProperty$/.test(n.expression.getText(src)) &&
+            n.arguments[0]?.getText(src).replace(/["'`]/g, "") === "z-index"
+        )
+            judge(n, n.arguments[1]);
+        ts.forEachChild(n, visit);
+    };
+    visit(src);
     return faults;
 }
 
@@ -119,12 +165,18 @@ export function checkRepo() {
             ),
         );
     }
-    return faults;
+    const src = join(root, "frontend", "src");
+    for (const f of sharedPieces(src))
+        faults.push(...checkText(`frontend/src/${f}`, readFileSync(join(src, f), "utf8"), names));
+    const page = gameSheets(root).flatMap((s) => checkText(s.file, s.text, names));
+    return [...faults, ...ratchet(page, pageLooks("layers"), (f) => f.why)];
 }
 
 function selfTest() {
     const names = namesOf(readFileSync(join(BATTLEFIELD, "layers.ts"), "utf8"));
+    let cases = 0;
     const expectFaults = (file, text, n, what) => {
+        cases += 1;
         const got = checkText(file, text, names);
         if (got.length !== n) {
             console.error(
@@ -195,12 +247,25 @@ function selfTest() {
         "a bare number inside a template string",
     );
     expectFaults("a.tsx", "// zIndex: 7\n", 0, "a code comment");
+    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    const css = (text, n, what) => expectFaults("a.css", text, n, what);
+    const code = (text, n, what) => expectFaults("a.tsx", text, n, what);
+    css(".x {\n  z-index:\n    9999;\n}\n", 1, "a number on the next line");
+    css("/* a\n z-index: 7 */\n.x {\n  z-index:\n    var(--layer-chat);\n}\n", 0, "a name on the next line");
+    code("const s = { zIndex: open ? 9999 : 1 };\n", 1, "a chosen number");
+    code("const s = { zIndex: open ? LEVEL.fight : 1 };\n", 1, "a number on one side of a choice");
+    code("const TOP = 9999;\nconst s = { zIndex: TOP };\n", 1, "a number in a constant");
+    code("const TOP = LEVEL.fight;\nconst s = { zIndex: TOP };\n", 0, "a name in a constant");
+    code("el.style.setProperty('z-index', '9999');\n", 1, "a number by setProperty");
+    code("el.style.setProperty('z-index', String(LEVEL.fight));\n", 0, "a name by setProperty");
+    code("const s = { zIndex: -1 };\nconst t = { zIndex: 10 + 3 };\n", 2, "a negative and a sum");
+    cases += scopeSelfTest();
     const live = checkRepo();
     if (live.length > 0) {
         console.error("self-test: the repository itself has faults:", live);
         process.exit(1);
     }
-    console.log("check-layers self-test: OK (11 cases, repository clean)");
+    console.log(`check-layers self-test: OK (${cases} cases, repository clean)`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

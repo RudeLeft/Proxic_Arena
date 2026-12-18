@@ -18,9 +18,17 @@
 //     passes;
 //   - writes role="dialog" or role="alertdialog", or aria-modal (the shell
 //     says what a window is: `alert`, `region`, `modal`);
+//     (spec 0238) however the role is given: in a constant, on one side of a
+//     choice, in an object, or by the browser's own <dialog>;
+//   - (spec 0238) draws an element named as a window (a class ending in win,
+//     window, dialog, popup, modal or overlay) with a button in it: a
+//     window without a role is a window all the same;
 //   - calls useHoldsFocus, usePeek, useMeasuredHeight or placeWindow, or
 //     draws <FarMarks (the shell holds the keyboard, fades, measures and
 //     places).
+//
+// The shared pieces the game draws from outside the folder are held for roles
+// and windows too (game-scope.mjs). ALLOW lists each exception with its reason.
 //
 // And it holds the shell to its job: WindowShell draws FRAMES[frame] and
 // calls usePeek, useHoldsFocus, useKeyOwner("Escape" ...) and placeWindow;
@@ -33,6 +41,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -57,6 +66,20 @@ export const PARTS = Object.freeze([
     "gs-win-btn-quiet",
     "gs-win-decline",
 ]);
+
+/** Documented exceptions: [file, pattern on the fault, reason]. Each must match, or it is stale. */
+export const ALLOW = [
+    [
+        "frontend/src/LobbyChat.tsx",
+        /^role="dialog"/,
+        "the chat's emoji panel: a list of emoji in the chat box itself, the same on the lobby page (spec 0007); no title, buttons or Peek",
+    ],
+    [
+        "frontend/src/ReportDialog.tsx",
+        /^role="dialog"/,
+        "the report window belongs to every page, not to the table (spec 0171 reads its colours)",
+    ],
+];
 
 /** The hooks and pieces only the shell uses. */
 const SHELL_CALLS = /(?<!function\s+)\b(useHoldsFocus|usePeek|useMeasuredHeight|placeWindow)\s*\(|<FarMarks\b/g;
@@ -108,12 +131,7 @@ export function checkText(text, forbidden, file = "<text>") {
                 });
         }
     }
-    for (const m of code.matchAll(/(?<![[\w-])role=\{?\s*["'`](dialog|alertdialog)["'`]/g))
-        faults.push({
-            file,
-            line: lineOf(code, m.index),
-            why: `role="${m[1]}" written by hand: draw the window with <WindowShell> (alert for an alert dialog)`,
-        });
+    faults.push(...handWindows(text, file));
     for (const m of code.matchAll(/\baria-modal\b/g))
         faults.push({
             file,
@@ -126,6 +144,71 @@ export function checkText(text, forbidden, file = "<text>") {
             line: lineOf(code, m.index),
             why: `${m[1] ?? "<FarMarks"} outside the shell: the shell holds the keyboard, fades and places every window`,
         });
+    return faults;
+}
+
+/** Spec 0238 -- windows drawn by hand, read by the compiler: by their role, however given, or their name. */
+export function handWindows(text, file = "<text>") {
+    const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const faults = [];
+    const add = (n, why) =>
+        faults.push({ file, line: src.getLineAndCharacterOfPosition(n.getStart(src)).line + 1, why });
+    const consts = new Map();
+    const gather = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name))
+            consts.set(n.name.text, n.initializer);
+        ts.forEachChild(n, gather);
+    };
+    gather(src);
+    /** The dialog role this expression can give, if any (a string only compared is not given). */
+    const roleIn = (n, deep = false) => {
+        if (ts.isStringLiteralLike(n)) return /^(?:alert)?dialog$/.test(n.text) ? n.text : null;
+        if (ts.isBinaryExpression(n) && /^[=!]==?$/.test(n.operatorToken.getText(src))) return null;
+        if (ts.isIdentifier(n)) return !deep && consts.has(n.text) ? roleIn(consts.get(n.text), true) : null;
+        let got = null;
+        ts.forEachChild(n, (c) => {
+            got = got ?? roleIn(c, deep);
+        });
+        return got;
+    };
+    const hasButton = (n) => {
+        let got = false;
+        const look = (c) => {
+            if (
+                (ts.isJsxOpeningElement(c) || ts.isJsxSelfClosingElement(c)) &&
+                /^(?:button|WindowButton)$/.test(c.tagName.getText(src))
+            )
+                got = true;
+            if (!got) ts.forEachChild(c, look);
+        };
+        look(n);
+        return got;
+    };
+    const WINDOW = /(?<![\w-])(?:gs|bf|pa)-[\w-]*(?:win|window|dialog|popup|modal|overlay)(?![\w-])/;
+    const visit = (n) => {
+        if (
+            (ts.isJsxAttribute(n) || ts.isPropertyAssignment(n)) &&
+            n.name.getText(src).replace(/["']/g, "") === "role" &&
+            n.initializer
+        ) {
+            const role = roleIn(n.initializer);
+            if (role)
+                add(n, `role="${role}" written by hand: draw the window with <WindowShell> (alert for an alert dialog)`);
+        }
+        if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) {
+            const open = ts.isJsxElement(n) ? n.openingElement : n;
+            const tag = open.tagName.getText(src);
+            const cls = open.attributes.properties.find(
+                (a) => ts.isJsxAttribute(a) && a.name.getText(src) === "className",
+            );
+            const name = WINDOW.exec(cls?.initializer?.getText(src) ?? "")?.[0];
+            if (tag === "dialog") add(open, "the browser's own <dialog>: draw the window with <WindowShell>");
+            else if (/^(?!button$)[a-z]/.test(tag) && name && name !== "gs-win" && hasButton(n))
+                add(open, `"${name}" is a window built by hand (it has buttons): draw it with <WindowShell>`);
+        }
+        ts.forEachChild(n, visit);
+    };
+    visit(src);
     return faults;
 }
 
@@ -201,6 +284,20 @@ export function checkRepo(root = here) {
         faults.push(...checkText(text, forbidden, relative(root, path).replace(/\\/g, "/")));
     }
     faults.push(...checkShell(shellText, frames, used));
+    const src = join(root, "frontend", "src");
+    for (const f of sharedPieces(src))
+        faults.push(...handWindows(readFileSync(join(src, f), "utf8"), `frontend/src/${f}`));
+    const allowed = new Set();
+    for (let i = faults.length - 1; i >= 0; i--) {
+        const a = ALLOW.findIndex(([f, re]) => f === faults[i].file && re.test(faults[i].why));
+        if (a < 0 || allowed.has(a)) continue; // one fault each: a second is a new one
+        allowed.add(a);
+        faults.splice(i, 1);
+    }
+    if (root === here)
+        ALLOW.forEach(([f, re], i) => {
+            if (!allowed.has(i)) faults.push({ file: f, line: 0, why: `ALLOW entry ${re} matches nothing: remove it` });
+        });
     return { faults, scanned, frames: frames ? frames.size : 0, used };
 }
 
@@ -247,6 +344,15 @@ function selfTest() {
     );
     expect('<span className="gs-win-prompt gs-bubble-left gs-win-picture-open" />', 0, "the window's own body classes");
     expect("export function usePeek(active: boolean) {}", 0, "a definition is not a call");
+    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    expect('const kind = "dialog" as const;\nconst a = <div role={kind} />;', 1, "a role in a constant");
+    expect('const a = <div role={open ? "dialog" : undefined} />;', 1, "a chosen role");
+    expect('const p = { role: "alertdialog" };\nconst a = <div {...p} />;', 1, "a role in an object");
+    expect('const a = <div role={kind === "dialog" ? "note" : "status"} />;', 0, "a role only compared");
+    expect("const a = <dialog open />;", 1, "the browser's own dialog");
+    expect('const a = <div className="gs-mywin"><h2>Choose a card</h2><button>Close</button></div>;', 1, "a window with no role");
+    expect('const a = <span className="gs-my-win">2</span>;', 0, "a name with no button is not a window");
+    cases += scopeSelfTest();
     // The shell's own checks.
     const good = readFileSync(join(here, "frontend", "src", "battlefield", "GameWindow.tsx"), "utf8");
     const frames = framesOf(good);

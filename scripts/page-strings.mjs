@@ -11,6 +11,10 @@
 // holds the string, so the checker can leave out what no player reads:
 // "console.log", "new Error", an import, or a JSX attribute such as
 // "className", "data-testid" or "href".
+//
+// With `--held` first (check-words.mjs, spec 0238) "where" says two things
+// more: "attr-set:<name>" for the value of setAttribute("<name>", ...), and
+// "shown" for a string that is an element's own text ({open ? "a" : "b"}).
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -20,8 +24,19 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ts = createRequire(join(root, "frontend", "package.json"))("typescript");
 
+const held = process.argv[2] === "--held";
+
 /** What holds [node]: a call's name, a JSX attribute's name, or "". */
 function holder(node) {
+  if (held) {
+    let at = node;
+    while ((ts.isConditionalExpression(at.parent) && at.parent.condition !== at) || ts.isParenthesizedExpression(at.parent))
+      at = at.parent;
+    const up = at.parent;
+    if (ts.isJsxExpression(up) && !ts.isJsxAttribute(up.parent)) return "shown";
+    if (ts.isCallExpression(up) && up.arguments[1] === at && /setAttribute$/.test(up.expression.getText())
+        && ts.isStringLiteralLike(up.arguments[0])) return `attr-set:${up.arguments[0].text}`;
+  }
   for (let at = node.parent; at; at = at.parent) {
     if (ts.isJsxAttribute(at)) return `attr:${at.name.getText()}`;
     if (ts.isImportDeclaration(at) || ts.isExportDeclaration(at) || ts.isImportTypeNode?.(at)) return "import";
@@ -64,6 +79,6 @@ function strings(file) {
   return out;
 }
 
-for (const file of process.argv.slice(2)) {
+for (const file of process.argv.slice(held ? 3 : 2)) {
   for (const s of strings(file)) process.stdout.write(JSON.stringify(s) + "\n");
 }

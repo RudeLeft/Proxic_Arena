@@ -50,16 +50,23 @@
 // back on every run. The rules, the exceptions and the bite check (`--dir <old tree>`)
 // are with the code pass below.
 //
+// Spec 0238 -- the page sheets' rules for the game's chat and the Belt mark are read
+// too (game-scope.mjs): what they write today is counted in page-looks.json, a new value
+// fails. An opacity may be a percentage (`opacity: 60%`). Not a family, so not read: a
+// place (top, left, translate), a letter spacing, an outline's offset; an unpaced
+// movement in a sheet (motion.test.ts holds the code's).
+//
 // Not counted: comments, url() pictures, quoted strings. The dev catalog's own sheet
 // (catalog/) is not the game screen.
 //
 //   node ci/check-look-tokens.mjs              over the repository
 //   node ci/check-look-tokens.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest } from "./game-scope.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
 const LIST_NAME = "look-tokens.css";
 
@@ -108,7 +115,11 @@ export function familyFaults(prop, v) {
     }
     if (BORDER_PROP.test(prop))
         for (const m of pxIn(v)) out.push(`${m[0]} in ${prop} ${named("border")}`);
-    if (prop === "opacity" && /^-?\d*\.?\d+$/.test(v) && +v !== 0 && +v !== 1)
+    if (
+        prop === "opacity" &&
+        /^-?\d*\.?\d+%?$/.test(v) &&
+        ![0, 1].includes(parseFloat(v) / (v.endsWith("%") ? 100 : 1))
+    )
         out.push(`opacity: ${v} ${named("o")}`);
     if (prop === "font-weight" && /^\d+$/.test(v)) out.push(`font-weight: ${v} ${named("weight")}`);
     if (prop === "line-height" && LENGTH_OR_NUMBER.test(v))
@@ -810,6 +821,17 @@ export function check(dir = BATTLEFIELD) {
     return out;
 }
 
+/** Spec 0238: the faults in the page sheets' rules for the game's pieces, past those counted. */
+export function pageFaults() {
+    const tokens = tokensOf(readFileSync(join(BATTLEFIELD, LIST_NAME), "utf8"));
+    const page = gameSheets(root).flatMap((s) =>
+        sheetFaults(s.text, tokens).map((f) => ({ file: s.file, line: f.line, why: f.what })),
+    );
+    return ratchet(page, pageLooks("looks"), (f) => f.why.split(" -- ")[0]).map(
+        (f) => `${f.file}:${f.line}: ${f.why}`,
+    );
+}
+
 /** Spec 0235: write lookValues.ts from the list. */
 function writeMirror(dir = BATTLEFIELD) {
     const tokens = tokensOf(readFileSync(join(dir, LIST_NAME), "utf8"));
@@ -1058,6 +1080,11 @@ function selfTest() {
         listFaults(withT300, [clean], ["const x = paced(T[3000])"]).some((f) => f.startsWith("--t-300 ")),
         true,
     );
+    // Spec 0238: a percentage is an opacity too; the game's rules in the page sheets are read.
+    expect("opacity: 60%", familyFaults("opacity", "60%").length, 1);
+    expect("opacity: 100%", familyFaults("opacity", "100%").length, 0);
+    scopeSelfTest();
+    expect("the page sheets' game rules", pageFaults().join("\n"), "");
     if (failed) process.exit(1);
     const n =
         planted.length +
@@ -1092,7 +1119,7 @@ function familyOf(fault) {
 function runRepo() {
     // `--dir <battlefield folder>`: run over another tree (the bite check: the tree before 0235).
     const at = process.argv.indexOf("--dir");
-    const faults = at > 0 ? check(process.argv[at + 1]) : check();
+    const faults = at > 0 ? check(process.argv[at + 1]) : [...check(), ...pageFaults()];
     if (faults.length) {
         for (const f of faults) console.error(f);
         const families = {};

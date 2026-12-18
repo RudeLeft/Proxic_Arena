@@ -5,7 +5,8 @@
 // naming one from the list:
 //
 //   - in a style sheet: a hex colour (#abc, #aabbcc, #aabbccdd), an rgb() /
-//     rgba() / hsl() / hsla() with numbers in it, or a CSS colour keyword
+//     rgba() / hsl() / hsla() / hwb() / lab() / lch() / oklab() / oklch() /
+//     color() with numbers in it, or a CSS colour keyword
 //     (white, black, red ...) in a declaration's value. Names are
 //     `var(--c-<name>)`, with transparency `rgb(var(--c-<name>-rgb) / 40%)`;
 //     `var(--c-<name>)` must be a name the list has. `transparent`,
@@ -21,22 +22,29 @@
 // DevBenchPage) and their made-up cards (fixture.ts) are not the game screen.
 //
 // Scope: frontend/src/battlefield (its code and both sheets), the report
-// dialog (ReportDialog.tsx, report.css) and the hourglass the game screen
-// shows (Hourglass.tsx).
+// dialog (ReportDialog.tsx, report.css), every shared piece the game draws
+// from outside the folder, and the page sheets' rules for the game's chat and
+// the Belt mark (spec 0238, game-scope.mjs: what those write today is counted
+// in page-looks.json; a new one fails).
 //
+// Not seen: a listed name used for another meaning (block's blue on an
+// attacker); look.test.ts and the catalog hold the meanings.
+//
+//   node ci/check-colours.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-colours.mjs              over the repository
 //   node ci/check-colours.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const LIST = join(BATTLEFIELD, "colours.ts");
-const EXTRA = ["ReportDialog.tsx", "report.css", "Hourglass.tsx"].map((f) =>
-    join(SRC, f),
-);
+const EXTRA = [
+    ...new Set(["ReportDialog.tsx", "report.css", "Hourglass.tsx", ...sharedPieces(SRC)]),
+].map((f) => join(SRC, f));
 const SKIP =
     /(?:\.test\.tsx?|[\\/]colours\.ts|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
 
@@ -65,7 +73,7 @@ const KEYWORDS = new Set(
 
 const HEX =
     /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g;
-const FUNC = /\b(?:rgba?|hsla?)\(/g;
+const FUNC = /(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/g;
 const WORD = /(?<![\w-])([a-zA-Z]+)(?![\w-])/g;
 const COLOUR_PROPS =
     /(?:\b(?:fill|stroke|color|stopColor|floodColor|lightingColor|background|backgroundColor|borderColor|outlineColor|caretColor|textDecorationColor|"stop-color"|"flood-color")\s*[:=]\s*\{?\s*)(["'`])([a-zA-Z]+)\1/g;
@@ -295,7 +303,8 @@ export function checkRepo() {
             ),
         );
     }
-    return faults;
+    const page = gameSheets(root).flatMap((s) => checkText(s.file, s.text, names));
+    return [...faults, ...ratchet(page, pageLooks("colours"), (f) => f.why.split(": ").pop())];
 }
 
 function selfTest() {
@@ -385,6 +394,25 @@ function selfTest() {
         1,
         "a keyword inside a CSS template string",
     );
+    // Spec 0238 (deep dive 3, finding 12): the newer ways to write a colour.
+    for (const c of [
+        "oklch(70% 0.2 30)",
+        "hwb(12 50% 0%)",
+        "color(srgb 1 0 0)",
+        "lab(50% 40 59)",
+        "lch(52% 72 50)",
+        "oklab(59% 0.1 0.1)",
+    ]) {
+        expectFaults("a.css", `.x {\n  color: ${c};\n}\n`, 1, `${c} in CSS`);
+        expectFaults("a.tsx", `const s = { color: "${c}" };\n`, 1, `${c} in code`);
+    }
+    expectFaults(
+        "a.css",
+        `.x {\n  color: color-mix(in srgb, var(--c-${any}) 70%, transparent);\n}\n`,
+        0,
+        "a mix of names",
+    );
+    cases += scopeSelfTest();
     const live = checkRepo();
     if (live.length > 0) {
         console.error(

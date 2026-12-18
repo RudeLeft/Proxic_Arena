@@ -19,7 +19,16 @@
 //     (`{...(x ? {} : { title: ... })}`);
 //   - sets one by hand: `setAttribute("title", ...)`, or `el.title = ...`
 //     (the page's own `document.title` is the tab's name, and passes);
-//   - draws an SVG `<title>` (the browser shows it as the same grey box).
+//   - draws an SVG `<title>` (the browser shows it as the same grey box);
+//   - (spec 0238) hands one over out of sight: an object with a `title` key
+//     kept in a constant and spread onto an element, or
+//     `createElement("span", { title })`;
+//   - (spec 0238) draws a button that says nothing at all: no words in it, no
+//     aria-label and no note.
+//
+// Every folder under battlefield/ is read but catalog/, and every shared piece
+// the game draws from outside it (game-scope.mjs), so a new one is read without
+// being named here.
 //
 // ALLOW lists each place that may still write one, with the reason: the
 // shared components the pages use too, whose `title` is the pages' (the game
@@ -32,6 +41,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { scopeSelfTest, sharedPieces, ts } from "./game-scope.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -68,6 +78,11 @@ export const ALLOW = [
         "frontend/src/avatars.tsx",
         /title=\{statusLabel \?\? status\}/,
         "the presence dot, drawn only on the pages (the game never gives a face a status)",
+    ],
+    [
+        "frontend/src/ReportDialog.tsx",
+        /title="Report a problem or an idea"/,
+        "the report coin in the corner of the pages; the game's own report button says its words (found by spec 0238)",
     ],
 ];
 
@@ -132,9 +147,81 @@ export function faultsOf(text) {
         out.push({ at: m.index, what: ".title = ...: the browser's grey box -- use the game's note" });
     for (const m of src.matchAll(/<title[\s>]/g))
         out.push({ at: m.index, what: "an SVG <title>: the browser shows it as the grey box -- use the game's note" });
+    out.push(...hiddenTitles(text));
     return out
         .sort((a, b) => a.at - b.at)
         .map((f) => ({ line: lineOf(src, f.at), what: f.what, text: src.slice(f.at, f.at + 80).split("\n")[0] }));
+}
+
+/** Spec 0238 -- what the text patterns above can't follow, read by the compiler. */
+function hiddenTitles(text) {
+    const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const out = [];
+    const titled = (o) =>
+        ts.isObjectLiteralExpression(o) &&
+        o.properties.some((p) => p.name && p.name.getText(src).replace(/["']/g, "") === "title");
+    const consts = new Set();
+    const gather = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name)) {
+            const init = ts.isAsExpression(n.initializer) ? n.initializer.expression : n.initializer;
+            if (titled(init)) consts.add(n.name.text);
+        }
+        ts.forEachChild(n, gather);
+    };
+    gather(src);
+    const openOf = (n) => (ts.isJsxElement(n) ? n.openingElement : n);
+    const isTag = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n);
+    /** Does this part of a button say something, or may it (a value, another component)? */
+    const says = (n) => {
+        if (ts.isJsxText(n)) return n.text.trim() !== "";
+        if (ts.isJsxExpression(n)) return !!n.expression;
+        if (ts.isJsxFragment(n)) return n.children.some(says);
+        if (!isTag(n)) return false;
+        const open = openOf(n);
+        if (/^[A-Z]/.test(open.tagName.getText(src))) return true;
+        const alt = open.attributes.properties.find(
+            (a) => ts.isJsxAttribute(a) && /^(?:alt|aria-label)$/.test(a.name.getText(src)),
+        );
+        if (alt?.initializer && alt.initializer.getText(src) !== '""') return true;
+        return ts.isJsxElement(n) && n.children.some(says);
+    };
+    const visit = (n) => {
+        if (ts.isJsxSpreadAttribute(n) && ts.isIdentifier(n.expression) && consts.has(n.expression.text)) {
+            const tag = n.parent.parent.tagName.getText(src);
+            if (/^[a-z]/.test(tag) || FORWARDS.includes(tag))
+                out.push({
+                    at: n.getStart(src),
+                    what: `<${tag} {...${n.expression.text}}>: it holds a title, the browser's grey box -- use the game's note`,
+                });
+        }
+        if (
+            ts.isCallExpression(n) &&
+            /(?:^|\.)createElement$/.test(n.expression.getText(src)) &&
+            n.arguments[0] &&
+            ts.isStringLiteralLike(n.arguments[0]) &&
+            n.arguments[1] &&
+            (titled(n.arguments[1]) || (ts.isIdentifier(n.arguments[1]) && consts.has(n.arguments[1].text)))
+        )
+            out.push({
+                at: n.getStart(src),
+                what: "createElement with a title: the browser's grey box -- use the game's note",
+            });
+        if (isTag(n) && openOf(n).tagName.getText(src) === "button") {
+            const named = openOf(n).attributes.properties.some(
+                (a) =>
+                    ts.isJsxSpreadAttribute(a) ||
+                    /^(?:aria-label(?:ledby)?|data-hover-note|title)$/.test(a.name.getText(src)),
+            );
+            if (!named && !(ts.isJsxElement(n) && n.children.some(says)))
+                out.push({
+                    at: openOf(n).getStart(src),
+                    what: "a button that says nothing: give it words, or an aria-label and the game's note (noteAttrs)",
+                });
+        }
+        ts.forEachChild(n, visit);
+    };
+    visit(src);
+    return out;
 }
 
 function filesIn(dir, base) {
@@ -142,7 +229,10 @@ function filesIn(dir, base) {
     if (!existsSync(dir)) return out;
     for (const f of readdirSync(dir).sort()) {
         const p = join(dir, f);
-        if (statSync(p).isDirectory()) continue; // catalog/ is the dev page
+        if (statSync(p).isDirectory()) {
+            if (f !== "catalog") out.push(...filesIn(p, base)); // catalog/ is the dev page
+            continue;
+        }
         if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !/^Dev\w*Page\.tsx$/.test(f))
             out.push(relative(base, p).replace(/\\/g, "/"));
     }
@@ -153,7 +243,7 @@ export function checkRepo(root = here) {
     const src = join(root, "frontend", "src");
     const files = [
         ...SCOPE.dirs.flatMap((d) => filesIn(join(src, d), root)),
-        ...SCOPE.files.map((f) => `frontend/src/${f}`).filter((f) => existsSync(join(root, f))),
+        ...[...new Set([...SCOPE.files, ...sharedPieces(src)])].map((f) => `frontend/src/${f}`).filter((f) => existsSync(join(root, f))),
     ];
     const faults = [];
     const used = new Set();
@@ -209,6 +299,17 @@ function selfTest() {
     expect("<p>Choose a title= for it</p>", 0, "words in the text");
     expect("{cards.map((c) => <Card key={c.id} title={c.name} />)}", 0, "a component prop in a map");
     expect("{open && <span>{n}</span>} title={x}", 0, "not inside a tag");
+    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
+    expect('const p = { title: "Graveyard" };\nconst a = <span {...p}>G</span>;', 1, "a title kept in a constant");
+    expect('const p = { title: "Graveyard" } as const;\nconst a = <Tray {...p} />;', 0, "a window's title, kept");
+    expect('const a = createElement("span", { title: "Graveyard" });', 1, "createElement with a title");
+    expect('const a = createElement(Tray, { title: "Graveyard" });', 0, "createElement of a window");
+    expect('const a = <button type="button"><svg /></button>;', 1, "a button that says nothing");
+    expect('const a = <button type="button"><img src={x} alt="" /></button>;', 1, "a button with a nameless picture");
+    expect('const a = <button type="button" aria-label="Close"><svg /></button>;', 0, "a labelled button");
+    expect('const a = <button type="button"><span>Close</span></button>;', 0, "a button with words");
+    expect('const a = <button type="button">{words}</button>;', 0, "a button with a value");
+    cases += scopeSelfTest();
     // The repository.
     const live = checkRepo();
     if (live.faults.length > 0 || live.stale.length > 0) {

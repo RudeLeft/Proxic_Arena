@@ -18,7 +18,8 @@
 //     (spec 0221, Phase 12 Decision 95 S5; spec 0172 had retired it, and
 //     four hints still said it, N-1);
 //   - "see the table", "left the table", "at the board", "your table": the
-//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09);
+//     zone is "the battlefield" (spec 0221, Decision 95 S5, F-WIN-09); "play
+//     area", "playing field" and "stack pile" are no zone either (spec 0238);
 //   - a number word ("two" to "ten", "twenty", "hundred" ...) in our own
 //     words: every number is a digit, "Draw 2 cards?" (spec 0232, Phase 12
 //     Decision 102 S1 A). Quoted text ("…you may draw two cards") is a card's
@@ -28,11 +29,16 @@
 // What is read:
 //
 //   - page strings: every string, template and JSX text in the game
-//     screen's code (frontend/src/battlefield, and matchText.tsx), through
+//     screen's code (frontend/src/battlefield, every component the game draws
+//     from outside it, and the shared words and dates: words.ts, dates.ts;
+//     spec 0238), through
 //     scripts/page-strings.mjs (the frontend's own TypeScript, so comments
 //     are never read). A JSX attribute that no player reads (className,
 //     data-*, href, key ...), an import, a type, a compared or indexed
-//     string, a case label, a console call or an Error are not player text;
+//     string, a case label, a console call or an Error are not player text.
+//     A label set by hand (`setAttribute("aria-label", ...)`), a sentence put
+//     into state (`useState("Pick a card")`) and one lowercase word shown as
+//     an element's own text (`{open ? "picked" : "chosen"}`) are (spec 0238);
 //   - worker sentence templates: the string literals in every worker file
 //     (workerFiles below, by rule: the whole worker source except the Lab's
 //     test-only Lab*.java; spec 0224, the second analysis found six player-text
@@ -47,16 +53,19 @@
 // documented exception with its reason.
 //
 //   node ci/check-words.mjs              over the repository
+//   node ci/check-words.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-words.mjs --self-test  planted faults are caught, the clean text passes
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const here = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
-const EXTRA = ["matchText.tsx"].map((f) => join(SRC, f));
+const EXTRA = [...sharedPieces(SRC), "words.ts", "dates.ts"].map((f) => join(SRC, f));
 // Spec 0198: the component catalog (battlefield/catalog/) is a dev page like
 // /dev/board and /dev/bench: its describing lines and made-up cards are not
 // player text (the pieces it draws are the game's own, checked where they live).
@@ -152,6 +161,11 @@ export const RULES = [
         "say the thing itself, not where it sits on the screen",
     ],
     ["in play", /\bin play\b/i, 'the zone is "the battlefield"'],
+    [
+        "zone name",
+        /\b(?:play(?:ing)? (?:area|field)|stack pile)\b/i,
+        'the zones are "the battlefield" and "the stack"',
+    ],
     ["seat", /\bSeat (?:\d|\$\{)/, 'the player\'s name, or "your opponent"'],
     ["curly apostrophe", /\u2019/, "a straight apostrophe"],
     ["three dots", /\.\.\.(?!\})/, 'an ellipsis "…"'],
@@ -177,6 +191,26 @@ const WHO_CARD =
  * Every entry must still match something, so a stale one fails too.
  */
 export const ALLOW = [
+    // Spec 0238 read the report window for the first time. Its words are every
+    // page's, not the table's; changing them is the owner's to say.
+    [
+        "frontend/src/ReportDialog.tsx",
+        "curly apostrophe",
+        /^(?:Couldn\u2019t do what I meant|I\u2019d (?:use it every game|play more with it)|(?:\$\{\.\.\.\}|the other player)\u2019s turn|with your page\u2019s log|and this game\u2019s record|For example: I cast Lightning Bolt at Pat\u2019s Goblin Guide and it went to the wrong target\.|This game\u2019s full record: every move and choice both of you made\. Only the admins see it\.)$/,
+        "found by spec 0238, for the owner: the report window's curly apostrophes",
+    ],
+    [
+        "frontend/src/ReportDialog.tsx",
+        "middle dot",
+        /^· \$\{\.\.\.\}$/,
+        "found by spec 0238, for the owner: the report window's picture line",
+    ],
+    [
+        "frontend/src/ReportDialog.tsx",
+        "pick",
+        /^: pick from this game, or type a name$/,
+        "found by spec 0238, for the owner: the report window's card field",
+    ],
     [
         "frontend/src/battlefield/RevealTray.tsx",
         "middle dot",
@@ -251,7 +285,11 @@ function walk(dir, out = []) {
 }
 
 /** Not player text: where a string sits that no player reads. */
-function silent(where, text = "") {
+export function silent(where, text = "") {
+    // Spec 0238 -- words all the same: a label set by hand, an element's own text, a sentence kept in state.
+    if (/^(?:attr-set:(?:aria-label|title)|shown)$/.test(where))
+        return /^\s*(?:bf|gs|pa)-/.test(text);
+    if (/useState$/.test(where)) return !/[A-Za-z]\S* \S/.test(text);
     // A class name or one lowercase word (a state's or a kind's name) is code, not words.
     if (
         /^\s*(?:bf|gs|pa)-[\w-]+(?:\s|$)/.test(text) ||
@@ -280,7 +318,7 @@ function pageStrings() {
     const files = [...walk(BATTLEFIELD), ...EXTRA];
     const out = execFileSync(
         process.execPath,
-        [join(root, "scripts", "page-strings.mjs"), ...files],
+        [join(here, "scripts", "page-strings.mjs"), "--held", ...files],
         {
             encoding: "utf8",
             maxBuffer: 64 * 1024 * 1024,
@@ -290,6 +328,7 @@ function pageStrings() {
         .split("\n")
         .filter(Boolean)
         .map((line) => JSON.parse(line))
+        .map((s) => ({ ...s, file: s.file.slice(s.file.indexOf("frontend/src/")) }))
         .filter((s) => !silent(s.where, s.text));
 }
 
@@ -499,6 +538,25 @@ function selfTest() {
     expect("clean quoted card text", 'Card: "…you may draw two cards."', 0);
     expect("clean format name", "Two-Headed Giant", 0);
     expect("words inside", "often, Tenth District, attention", 0);
+    // Spec 0238 (deep dive 3, finding 12): the zone's other names, and where words hide.
+    expect("play area", "Put it onto the play area", 1);
+    expect("stack pile", "It goes on top of the stack pile", 1);
+    expect("clean play", "Play a land", 0);
+    for (const [where, text, skip] of [
+        ["attr-set:aria-label", "Pick a card", false],
+        ["useState", "Pick a card", false],
+        ["useState", "idle", true],
+        ["shown", "picked", false],
+        ["", "picked", true],
+        ["attr:className", "gs-win picked", true],
+    ]) {
+        cases += 1;
+        if (silent(where, text) !== skip) {
+            process.stderr.write(`self-test: "${text}" in ${where || "nothing"}: read wrongly\n`);
+            process.exit(1);
+        }
+    }
+    cases += scopeSelfTest();
     // The Java reader: comments and log lines are left out, strings kept.
     cases += 1;
     const java = javaStrings(

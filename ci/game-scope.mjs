@@ -1,0 +1,122 @@
+// Spec 0238 (Phase 12 Decision 103, deep dive 3 finding 12) -- what the game
+// screen draws that is NOT under frontend/src/battlefield, for the checks that
+// hold its words, colours, looks, layers, windows and notes:
+//
+//   - sharedPieces: every component outside the folder that the battlefield's
+//     code imports (the chat panel, the Belt mark, a fitted name, a face ...),
+//     read from the imports, so a new one is held without being named here;
+//   - gamePart: the rules of a page sheet (frontend/src/shell/*.css) that style
+//     a piece of the game screen: the game's chat (.pa-chat*, .pa-react*,
+//     .pa-emoji*), the Belt mark, and anything named .gs- or .bf-;
+//   - ratchet: those rules are the lobby chat's look too, written before the
+//     lists (specs 0007, 0019, 0158). page-looks.json counts each value they
+//     write now; one more, or a new one, fails, and one fewer says so too, so
+//     the counts only shrink. Naming them from the lists is the owner's call:
+//     the game's colour list merges near twins, so some would change.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const ts = createRequire(join(here, "frontend", "package.json"))("typescript");
+
+/** The repository the check reads: this one, or `--root <dir>` (the bite check). */
+export function rootOf(argv = process.argv) {
+    const at = argv.indexOf("--root");
+    return at > 0 ? argv[at + 1] : here;
+}
+
+const SKIP = /\.test\.tsx?$|\.d\.ts$|^Dev\w*Page\.tsx$/;
+
+/** The .tsx outside battlefield/ that its code imports, relative to frontend/src, sorted. */
+export function sharedPieces(src) {
+    const out = new Set();
+    for (const n of readdirSync(join(src, "battlefield"))) {
+        if (!/\.tsx?$/.test(n) || SKIP.test(n)) continue;
+        const text = readFileSync(join(src, "battlefield", n), "utf8");
+        for (const m of text.matchAll(/\bfrom "\.\.\/([\w/]+)";/g))
+            if (existsSync(join(src, `${m[1]}.tsx`))) out.add(`${m[1]}.tsx`);
+    }
+    return [...out].sort();
+}
+
+const GAME_PIECE = /\.(?:pa-chat|pa-react|pa-emoji|pa-belt-mark|gs-|bf-)/;
+const blank = (s) => s.replace(/[^\n]/g, " ");
+
+/** A page sheet with every rule blanked but those of the game's pieces (line numbers kept). */
+export function gamePart(text) {
+    const t = text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@import[^;]*;/g, blank);
+    // Innermost rules only: an @media wrapper's own text goes, each rule in it is judged.
+    let out = "";
+    let last = 0;
+    for (const m of t.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
+        out += blank(t.slice(last, m.index));
+        out += GAME_PIECE.test(m[1]) ? m[0] : blank(m[0]);
+        last = m.index + m[0].length;
+    }
+    return out + blank(t.slice(last));
+}
+
+/** The page sheets' game parts: [{ file, text }]. */
+export function gameSheets(root) {
+    const dir = join(root, "frontend", "src", "shell");
+    return readdirSync(dir)
+        .filter((n) => n.endsWith(".css"))
+        .sort()
+        .map((n) => ({
+            file: `frontend/src/shell/${n}`,
+            text: gamePart(readFileSync(join(dir, n), "utf8")),
+        }));
+}
+
+/** The counted values of one check (`colours`, `looks`, `layers`). */
+export function pageLooks(check) {
+    return JSON.parse(readFileSync(join(here, "ci", "page-looks.json"), "utf8"))[check];
+}
+
+/**
+ * The faults left once the counted values are taken out: those past their
+ * count, and one more for each count that is now too high. [key] says a
+ * fault's value.
+ */
+export function ratchet(faults, counts, key) {
+    const seen = new Map();
+    const over = faults.filter((f) => {
+        const k = key(f);
+        seen.set(k, (seen.get(k) ?? 0) + 1);
+        return seen.get(k) > (counts[k] ?? 0);
+    });
+    for (const [k, n] of Object.entries(counts))
+        if ((seen.get(k) ?? 0) < n)
+            over.push({
+                file: "ci/page-looks.json",
+                line: 0,
+                text: k,
+                why: `counts ${n} of "${k}", found ${seen.get(k) ?? 0}: lower it (the counts only shrink)`,
+            });
+    return over;
+}
+
+/** The self-test of these parts, run by every check that reads them: how many cases it made. */
+export function scopeSelfTest() {
+    const bad = (what) => {
+        console.error(`self-test: ${what}`);
+        process.exit(1);
+    };
+    const text =
+        "/* .pa-chat { } */\n.pa-btn { color: red; }\n@media (max-width: 9px) {\n  .pa-lobby .pa-chat { color: blue; }\n}\n.pa-belt-mark { top: 0; }\n";
+    const part = gamePart(text);
+    if (/red/.test(part) || !/blue/.test(part) || !/pa-belt-mark/.test(part) || part.length !== text.length)
+        bad(`gamePart keeps the wrong rules: ${JSON.stringify(part)}`);
+    const of = (...v) => v.map((x) => ({ v: x }));
+    const left = (faults) => ratchet(faults, { a: 2 }, (x) => x.v).length;
+    if (left(of("a", "a")) !== 0) bad("a counted value fails");
+    if (left(of("a", "a", "b")) !== 1) bad("a new value passes the counts");
+    if (left(of("a", "a", "a")) !== 1) bad("one more of a value passes the counts");
+    if (left(of("a")) !== 1) bad("a count too high is not said");
+    const shared = sharedPieces(join(here, "frontend", "src"));
+    for (const need of ["LobbyChat.tsx", "BeltMark.tsx", "matchText.tsx", "FitName.tsx"])
+        if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);
+    return 6;
+}
