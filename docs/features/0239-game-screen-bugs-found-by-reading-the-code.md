@@ -83,10 +83,12 @@ Those findings came from reading the code: here each one was first made to fail 
 
 ## As built (2026-12-18)
 
-- **Checks:** `tsc`, `eslint`, `prettier`, the full `vitest` (252 files), the server's `ktlint`,
-  `detekt`, `LiveMatchTest`, `MatchDecisionsTest` and `AskingWordsTest`, every `ci/check-*.mjs` with
-  its self-test, `check-wording --source`, `check-doc-refs`, `check-rules-fidelity`, and
-  `check-shapes.py battle` against the packed worker.
+- **Checks**, on main with specs 0237, 0238, 0240 and 0241 in: `tsc`, `eslint`, `prettier`, the full
+  `vitest` (255 files, 3,266 tests), the server's `ktlint`, `detekt` and match tests, the worker's unit
+  tests, every `ci/check-*.mjs` with its self-test, `check-wording --source`, `check-doc-refs`,
+  `check-rules-fidelity`, and (before that merge) `check-shapes.py battle` against the packed worker.
+- **Tabs** use the pages' one arrow-key piece (spec 0240's `arrowKeys.ts`), which now reads its own
+  document, so it works in the chat's own window too.
 - **The real game** (stack D, two browsers): the line was cut as Ponder's second answer left; the same
   question was asked again, shown and answered, and no question reached the server answered twice. The
   2 known cards stood whole. Grizzly Bears attacked the host's own Invasion of Zendikar by two clicks
