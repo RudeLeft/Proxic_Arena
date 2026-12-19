@@ -194,7 +194,7 @@ test("deck import: an old Deck Builder's pictures are refused whole, in one sent
     await page.reload();
     await panel.getByRole("button", { name: `Remove ${computer}` }).click();
     // Spec 0244: it asks first.
-    await panel.getByRole("alert").getByRole("button", { name: "Remove", exact: true }).click();
+    await panel.locator(".pa-ask").getByRole("button", { name: "Remove", exact: true }).click();
     await expect(panel.getByText(computer)).toHaveCount(0);
     await deckBuilder.dispose();
   }

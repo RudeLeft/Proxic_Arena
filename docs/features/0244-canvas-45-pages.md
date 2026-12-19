@@ -39,6 +39,10 @@ engine change, no migration, no new stored data.
 - **The words** are held by `scripts/check-wording.py --source`: "match" as a noun, "cannot" and the
   curly apostrophe fail it on the pages, in Admin and in the server's sentences.
 
+- **Nothing new is hidden or read aloud** (owner, Decision 109): the questions that were announced
+  before still are; the ones that are new are not. The tests this spec adds find things by what a
+  player sees.
+
 ## What replaced each `/status` check
 
 | Was read on `/status` | Now |
@@ -56,6 +60,8 @@ engine change, no migration, no new stored data.
 - Admin's "Sign out everywhere" for a player asks too (the canvas missed it; same action).
 - A report's log keeps its seconds: "4:07:32 PM". The canvas's table says "4:07 PM"; a log is read
   by the second.
+- Admin's two boxes under Belt and Records ("The Champion's Belt", "Delete Records") take the title
+  lettering too; the canvas didn't draw them.
 - A news line ends with a full stop; the headings of problems ("That didn't work") stay headings.
 
 ## Proof

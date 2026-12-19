@@ -1352,6 +1352,7 @@ function RoomsPanel({
               </span>
               {confirming === room.roomId ? (
                 <Ask
+                  role="alert"
                   ask={`Close ${room.name}?`}
                   why={
                     playing

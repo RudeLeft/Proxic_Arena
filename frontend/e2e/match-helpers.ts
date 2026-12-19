@@ -450,7 +450,7 @@ export async function inviteIn(host: Page, guest: Page, guestName: string) {
  * "the option that says the name" is not enough on its own.
  */
 export async function chooseDeck(page: Page, deckName: string, sharedBy?: string) {
-  const select = page.getByLabel("Your deck for this match");
+  const select = page.getByLabel("Your deck for this game");
   await expect(select.locator("option", { hasText: deckName }).first()).toBeAttached();
   const value = await select.locator("option").evaluateAll(
     (options, [name, owner]) =>

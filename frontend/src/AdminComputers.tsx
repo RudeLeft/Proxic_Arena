@@ -124,27 +124,29 @@ export function ComputersPanel({
                   </span>
                 </div>
                 {asking && (
-                  <Ask
-                    ask={`Remove ${computer.name}?`}
-                    why={
-                      <>
-                        The Deck Builder on that computer stops sending decks to{" "}
-                        {computer.displayName}&apos;s Deck Depot until {computer.displayName} links
-                        it again. Their decks already on Arena stay.
-                      </>
-                    }
-                    no="Keep it linked"
-                    yes="Remove computer"
-                    back={asked}
-                    onNo={() => setConfirming(null)}
-                    onYes={() => {
-                      setConfirming(null);
-                      void run(
-                        () => removeComputer(computer.deviceId),
-                        () => `${computer.name} is no longer linked to ${computer.displayName}.`,
-                      );
-                    }}
-                  />
+                  <div role="group" aria-label="Remove computer">
+                    <Ask
+                      ask={`Remove ${computer.name}?`}
+                      why={
+                        <>
+                          The Deck Builder on that computer stops sending decks to{" "}
+                          {computer.displayName}&apos;s Deck Depot until {computer.displayName}{" "}
+                          links it again. Their decks already on Arena stay.
+                        </>
+                      }
+                      no="Keep it linked"
+                      yes="Remove computer"
+                      back={asked}
+                      onNo={() => setConfirming(null)}
+                      onYes={() => {
+                        setConfirming(null);
+                        void run(
+                          () => removeComputer(computer.deviceId),
+                          () => `${computer.name} is no longer linked to ${computer.displayName}.`,
+                        );
+                      }}
+                    />
+                  </div>
                 )}
               </li>
             );

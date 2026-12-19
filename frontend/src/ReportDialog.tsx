@@ -696,7 +696,7 @@ export function ReportDialog({
               )}
               <span className="pa-report-note">
                 Also: what your screen did in the last 15 minutes (clicks, messages and errors), the
-                Proxic version, and your browser and screen size.
+                Proxic Arena version, and your browser and screen size.
               </span>
             </div>
           ) : (

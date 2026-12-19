@@ -571,6 +571,7 @@ function OpenDeck({
           <div className="pa-deck-head-actions">
             {confirming ? (
               <Ask
+                role="alert"
                 ask={`Delete ${detail.displayName}?`}
                 why="This can't be undone, and everyone it is shared with loses it."
                 no="Keep deck"

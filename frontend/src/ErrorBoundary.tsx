@@ -55,13 +55,11 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <main className="pa-signin pa-signin-steady">
         <div className="pa-signin-column">
-          <h1 className="pa-signin-logo">
-            <img src={logo} alt="Proxic Arena" width={420} height={140} />
-          </h1>
-          <section className="pa-signin-form" aria-labelledby="page-failed">
-            <h2 id="page-failed" className="pa-page-title pa-signin-title">
-              Something went wrong
-            </h2>
+          <div className="pa-signin-logo">
+            <img src={logo} alt="" width={420} height={140} />
+          </div>
+          <section className="pa-signin-form">
+            <h2 className="pa-page-title pa-signin-title">Something went wrong</h2>
             <p className="pa-join-sub">
               This can happen when Proxic Arena is updated while the page is open. Reloading usually
               fixes it. Your decks and games are kept.

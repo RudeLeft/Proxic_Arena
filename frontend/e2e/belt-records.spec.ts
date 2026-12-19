@@ -169,7 +169,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   await player.selectOption(pat);
   const preview = panel.getByTestId("purge-preview");
   await expect(preview).toHaveText(
-    "Delete 37 games (Pat played them all; 31 were against RudeLeft, 6 against Ash) and their recordings.",
+    "Delete 37 games (Pat played them all; 31 were against RudeLeft and 6 against Ash) and their recordings.",
   );
   const remove = panel.getByRole("button", { name: "Delete", exact: true });
   await expect(remove).toBeDisabled();

@@ -3536,7 +3536,7 @@
 }
 /* Spec 0244: asked under the row, in line with it. */
 .pa-admin-account > .pa-ask,
-.pa-admin-computer > .pa-ask {
+.pa-admin-computer .pa-ask {
   margin: 0 18px 12px;
 }
 /* Spec 0145 (9) -- no computer linked: a grey 0. */

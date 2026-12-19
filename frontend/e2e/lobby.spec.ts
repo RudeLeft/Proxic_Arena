@@ -138,7 +138,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     // §5.18 — the host closes, and the guest finds out without
     // touching anything.
     // Spec 0244: Pat is in it, so it asks first; "Keep it open" keeps it.
-    const ask = yourRoom(host).getByRole("alert").filter({ hasText: "is sent back to the lobby." });
+    const ask = yourRoom(host).locator(".pa-ask");
     await host.getByRole("button", { name: "Close room" }).click();
     await ask.getByRole("button", { name: "Keep it open" }).click();
     await expect(yourRoom(guest)).toBeVisible();

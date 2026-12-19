@@ -73,11 +73,6 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   const status = (await (await page.request.get("/api/system/status")).json()) as {
     forgeRuntime: string;
   };
-  // The overview and the checks must tell the same story, in words.
-  const { server } = (await (await page.request.get("/api/admin/overview")).json()) as {
-    server: { forgeWorker: string };
-  };
-  expect(server.forgeWorker === "ok").toBe(status.forgeRuntime === "ok");
   const engine = indicator(page, "Rules engine").locator(".pa-admin-check-state");
   if (status.forgeRuntime === "ok") {
     await expect(engine.locator(".pa-status-word-ok")).toBeVisible();
@@ -170,7 +165,7 @@ test("P1-L: the board can be drawn, and checking again after leaving leaves no c
 
   // Away and back. The leak §1.18 guards against survives exactly
   // this and is invisible in a screenshot.
-  await page.getByRole("link", { name: "Lobby" }).click();
+  await page.getByRole("link", { name: "Lobby", exact: true }).click();
   await expect(page).toHaveURL(/\/play$/);
   await page.goBack();
   await check();

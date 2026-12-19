@@ -44,8 +44,7 @@ describe("ErrorBoundary", () => {
     // The heading proves the page is still a page, not an empty body.
     expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeDefined();
     // Spec 0244: the sign-in pages' look, with the logo.
-    expect(screen.getByRole("img", { name: /proxic arena/i })).toBeDefined();
-    expect(document.querySelector(".pa-signin")).not.toBeNull();
+    expect(document.querySelector(".pa-signin .pa-signin-logo img")).not.toBeNull();
   });
 
   it("logs the error rather than swallowing it", () => {

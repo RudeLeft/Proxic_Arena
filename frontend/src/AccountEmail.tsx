@@ -142,8 +142,7 @@ export function AccountEmail() {
         </p>
         {waiting && (
           <p className="pa-email-waiting">
-            <span aria-hidden="true">✉ </span>
-            Waiting for you to open the link we sent to <strong>{waiting.email}</strong>. Until
+            ✉ Waiting for you to open the link we sent to <strong>{waiting.email}</strong>. Until
             then, you sign in with your old email.
           </p>
         )}

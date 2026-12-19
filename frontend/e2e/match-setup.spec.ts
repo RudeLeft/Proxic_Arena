@@ -220,7 +220,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await host.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(host.getByRole("button", { name: "I'm ready" })).toBeEnabled();
     await expect(seatOf(host, secondUser)).toContainText(/not ready/i);
-    await expect(host.getByLabel("Your deck for this match")).not.toHaveValue("");
+    await expect(host.getByLabel("Your deck for this game")).not.toHaveValue("");
   } finally {
     await clearEverything(host);
     await clearEverything(guest);

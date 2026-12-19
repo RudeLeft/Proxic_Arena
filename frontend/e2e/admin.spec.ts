@@ -560,7 +560,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
 const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
 const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
 
-test("force closing a room mid-game ends the match with no winner, for both players", async ({
+test("force closing a room mid-game ends the game with no winner, for both players", async ({
   browser,
 }) => {
   // The riskiest path: the worker is stopped, the match recorded

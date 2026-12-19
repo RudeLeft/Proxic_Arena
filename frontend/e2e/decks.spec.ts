@@ -427,14 +427,14 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
     await expect(host.getByRole("heading", { name: renamed })).toBeVisible();
 
     // Pat, still in the room, sees the new name on the deck chosen there.
-    const patsChoice = guest.getByLabel("Your deck for this match");
+    const patsChoice = guest.getByLabel("Your deck for this game");
     // Spec 0019: "Name (60 cards) · shared by …".
     await expect(patsChoice.locator("option:checked")).toHaveText(new RegExp(`^${renamed} \\(`), {
       timeout: 15_000,
     });
     // And the room still holds the deck: nobody had to choose again.
     await host.goto("/play");
-    await expect(host.getByLabel("Your deck for this match").locator("option:checked")).toHaveText(
+    await expect(host.getByLabel("Your deck for this game").locator("option:checked")).toHaveText(
       new RegExp(`^${renamed} \\(`),
     );
 

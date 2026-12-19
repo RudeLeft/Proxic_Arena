@@ -53,7 +53,7 @@ test("a code from the Account page links a computer, and Remove unlinks it", asy
   await panel.getByRole("button", { name: "Keep it linked" }).click();
   await expect(panel.getByText("Browser test PC")).toBeVisible();
   await panel.getByRole("button", { name: "Remove Browser test PC" }).click();
-  await panel.getByRole("alert").getByRole("button", { name: "Remove", exact: true }).click();
+  await panel.locator(".pa-ask").getByRole("button", { name: "Remove", exact: true }).click();
   await expect(row).toHaveCount(0);
   const after = await deckBuilder.get("/api/deck-rules", {
     headers: { Authorization: `Bearer ${token}` },

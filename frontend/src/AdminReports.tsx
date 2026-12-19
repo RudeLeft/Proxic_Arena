@@ -457,6 +457,7 @@ function ReportView({
       </div>
       {confirming && (
         <Ask
+          role="alert"
           ask={`Delete #${number}?`}
           why="Its files go too. This can't be undone."
           no="Keep report"

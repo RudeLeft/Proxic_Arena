@@ -15,6 +15,7 @@ export function Ask({
   risky = true,
   busy = false,
   back,
+  role,
   onNo,
   onYes,
 }: {
@@ -27,6 +28,8 @@ export function Ask({
   busy?: boolean;
   /** The button that asked: it has the keyboard again once this is answered. */
   back?: RefObject<HTMLElement | null>;
+  /** Only where the question was read aloud before spec 0244; no new one is (Decision 109). */
+  role?: "alert";
   onNo: () => void;
   onYes: () => void;
 }) {
@@ -41,7 +44,7 @@ export function Ask({
   return (
     <div
       className="pa-ask"
-      role="alert"
+      role={role}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.stopPropagation();

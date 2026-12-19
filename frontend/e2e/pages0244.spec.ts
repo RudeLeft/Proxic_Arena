@@ -29,6 +29,13 @@ async function still(target: Page | Locator, name: string): Promise<void> {
   await target.screenshot({ path: join(STILLS, `${name}.png`) });
 }
 
+/** The panel under the title [title], as it is written on the page. */
+const panelOf = (page: Page, title: string) =>
+  page
+    .locator("section")
+    .filter({ has: page.getByText(title, { exact: true }) })
+    .first();
+
 async function csrf(page: Page): Promise<Record<string, string>> {
   const cookies = await page.context().cookies();
   return { "X-CSRF-Token": cookies.find((c) => c.name === "proxicarena_csrf")?.value ?? "" };
@@ -91,7 +98,7 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
       }),
     );
     await pat.goto("/account");
-    const devices = pat.getByRole("region", { name: "Sign Out Everywhere" });
+    const devices = panelOf(pat, "Sign Out Everywhere");
     await asks(
       pat,
       devices,
@@ -104,11 +111,11 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
       },
       "s1-signout",
     );
-    const computers = pat.getByRole("region", { name: "Deck Builder" });
+    const computers = panelOf(pat, "Deck Builder Computers");
     await asks(
       pat,
       computers,
-      () => computers.getByRole("button", { name: "Remove Living room PC" }).click(),
+      () => computers.getByText("Remove", { exact: true }).click(),
       { ask: "Remove Living room PC?", no: "Keep it linked", yes: "Remove", risky: true },
       "s1-computer",
     );
@@ -118,28 +125,28 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
     const row = admin
       .locator(".pa-admin-account")
       .filter({ has: admin.getByText("pat@proxic.test", { exact: true }) });
-    const choose = (item: RegExp) => async () => {
-      await row.getByRole("button", { name: /^Manage/ }).click();
-      await row.getByRole("menuitem", { name: item }).click();
+    const choose = (item: string) => async () => {
+      await row.getByText("Manage").click();
+      await row.locator(".pa-admin-menu").getByText(item, { exact: true }).click();
     };
     await asks(
       admin,
       row,
-      choose(/^Make .* an administrator$/),
+      choose("Make admin"),
       { ask: "Make Pat an administrator?", no: "Keep as player", yes: "Make admin", risky: true },
       "s1-make-admin",
     );
     await asks(
       admin,
       row,
-      choose(/^Disable/),
+      choose("Disable account"),
       { ask: "Disable Pat's account?", no: "Keep active", yes: "Disable account", risky: true },
       "s1-disable",
     );
     await asks(
       admin,
       row,
-      choose(/everywhere/i),
+      choose("Sign out everywhere"),
       {
         ask: "Sign Pat out everywhere?",
         no: "Keep signed in",
@@ -164,7 +171,7 @@ test("S1: every risky button asks first, and no keeps everything", async ({ brow
         : route.abort(),
     );
     await admin.goto("/admin?tab=email");
-    const email = admin.getByRole("region", { name: "Email Account" });
+    const email = panelOf(admin, "Email Account");
     await asks(
       admin,
       email,
@@ -261,8 +268,8 @@ test("S3: Make admin asks; a role taken away while Admin is open lands in the Lo
     .filter({ has: admin.getByText("pat@proxic.test", { exact: true }) });
   try {
     await admin.goto("/admin?tab=accounts");
-    await row.getByRole("button", { name: /^Manage/ }).click();
-    await row.getByRole("menuitem", { name: /^Make .* an administrator$/ }).click();
+    await row.getByText("Manage").click();
+    await row.getByText("Make admin", { exact: true }).click();
     await row.locator(".pa-ask").getByRole("button", { name: "Make admin" }).click();
     await expect(row.getByText("Admin", { exact: true })).toBeVisible();
 
@@ -271,8 +278,8 @@ test("S3: Make admin asks; a role taken away while Admin is open lands in the Lo
     await expect(pat.getByRole("heading", { name: "Server and Checks" })).toBeVisible();
     await expect(pat).toHaveTitle(/Admin - Proxic Arena$/);
 
-    await row.getByRole("button", { name: /^Manage/ }).click();
-    await row.getByRole("menuitem", { name: /^Make .* a player$/ }).click();
+    await row.getByText("Manage").click();
+    await row.getByText("Make player", { exact: true }).click();
     await expect(row.getByText("Admin", { exact: true })).toHaveCount(0);
     // Admin reads the server by itself: its next read is refused, and nothing
     // of Admin stays. Nobody clicks anything on Pat's page.
@@ -321,7 +328,7 @@ test("S5: an email change that waits has one line, after a reload too", async ({
   };
   await page.route("**/api/auth/email", (route) => route.fulfill(reply(waiting)));
   await page.goto("/account");
-  const panel = page.getByRole("region", { name: "Email", exact: true });
+  const panel = panelOf(page, "Email");
   const words =
     "Waiting for you to open the link we sent to pat.new@example.com. Until then, you sign in with your old email.";
   await expect(panel.getByText(words)).toBeVisible();
@@ -346,20 +353,22 @@ test("S6: the chosen one is softly gold, one look on every page", async ({ page 
   await page.goto("/hall");
   const tab = page.locator(".pa-hp-tabs .pa-choice");
   await expect(tab.first()).toBeVisible();
-  seen.hall = await look(page.locator('.pa-hp-tabs .pa-choice[aria-selected="true"]'));
-  const other = await look(page.locator('.pa-hp-tabs .pa-choice[aria-selected="false"]').first());
+  seen.hall = await look(tab.filter({ hasText: "Records" }));
+  const other = await look(tab.filter({ hasText: "Rivalries" }));
   expect(other).not.toBe(seen.hall);
   await still(page.locator(".pa-hp-tabs"), "s6-hall");
-  await page.getByRole("button", { name: /^Report/ }).click();
+  await page.locator(".pa-header").getByText("Report", { exact: true }).click();
   const report = page.locator(".pa-report");
-  seen.report = await look(report.locator('.pa-report-tabs .pa-choice[aria-selected="true"]'));
+  seen.report = await look(
+    report.locator(".pa-report-tabs .pa-choice").filter({ hasText: "Report a problem" }),
+  );
   await still(report, "s6-report");
   await page.keyboard.press("Escape");
   await page.goto("/admin?tab=accounts");
   await page.getByRole("button", { name: "+ Invite" }).first().click();
   const role = page.locator(".pa-admin-invite-role");
   await expect(role.locator(".pa-choice")).toHaveText(["Player", "Admin"]);
-  seen.role = await look(role.locator('.pa-choice[aria-checked="true"]'));
+  seen.role = await look(role.locator(".pa-choice").filter({ hasText: "Player" }));
   await still(role, "s6-role");
   expect(new Set(Object.values(seen)).size, JSON.stringify(seen)).toBe(1);
 });

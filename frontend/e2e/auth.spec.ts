@@ -187,7 +187,7 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
   await page.getByRole("button", { name: "Stay signed in" }).click();
   expect((await otherPage.request.get("/api/decks")).status()).toBe(200);
   await page.getByRole("button", { name: "Sign out everywhere" }).click();
-  await page.getByRole("alert").getByRole("button", { name: "Sign out everywhere" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Sign out everywhere" }).click();
   // Spec 0114 (W2-014): "Signed out of two sessions.", the count in words.
   await expect(page.getByText(/Signed out of [a-z0-9]+ sessions?\./)).toBeVisible();
 

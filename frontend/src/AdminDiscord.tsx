@@ -281,6 +281,7 @@ export function DiscordPanel() {
             </div>
             {confirming && (
               <Ask
+                role="alert"
                 ask="Turn Discord off?"
                 why="Voice hides for everyone. Channels already made stay in Discord."
                 no="Keep it on"
