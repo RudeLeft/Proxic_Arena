@@ -193,8 +193,15 @@ class UploadCleanupTest {
                     out.write(body, from, minOf(step, body.size - from))
                     out.flush()
                     Thread.sleep(SHORT.toMillis() / 5)
+                    // Windows does not delete an open file: a closed one written to at the same moment shows
+                    // there too what the check makes of it.
+                    val coming = File(root, "temp/uploads").listFiles().orEmpty().firstOrNull { it.name != left.name }
+                    val twin = File(root, "temp/deck-imports/twin").apply { parentFile.mkdirs() }
+                    twin.writeText("x")
+                    coming?.let { twin.setLastModified(it.lastModified()) }
                     check.run { throw it }
-                    if (File(root, "temp/uploads").list().orEmpty().any { it != left.name }) seen++
+                    assertTrue(twin.exists(), "the check would take a send in progress")
+                    if (coming?.exists() == true) seen++
                 }
                 val answer = socket.getInputStream().readBytes().toString(Charsets.UTF_8)
                 // Opened and read to its end (a zip's table of contents), and refused for its 40 cards alone.

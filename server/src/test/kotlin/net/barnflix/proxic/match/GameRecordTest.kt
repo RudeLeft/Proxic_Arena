@@ -100,7 +100,7 @@ class GameRecordTest {
             age(records.fileFor(id), days)
         }
         val (both, played, kept) = List(3) { UUID.randomUUID() }
-        val (alone, fresh) = List(2) { UUID.randomUUID() }
+        val (alone, fresh, unrecorded) = List(3) { UUID.randomUUID() }
         recordOf(both, 31)
         recordOf(played, 31)
         recordOf(kept, 29)
@@ -108,6 +108,8 @@ class GameRecordTest {
         val stays =
             listOf(
                 logOf(played, 31),
+                // Being played, and its record could not be written.
+                logOf(unrecorded, 31),
                 // Its record is still kept: both go on a later sweep.
                 logOf(kept, 31),
                 logOf(fresh, 29),
@@ -124,7 +126,7 @@ class GameRecordTest {
                 ),
             )
 
-        net.barnflix.proxic.sweepGameFiles(records, log, { it == played }, now)
+        net.barnflix.proxic.sweepGameFiles(records, log, { it in setOf(played, unrecorded) }, now)
 
         assertEquals(emptyList(), gone.filter { it.exists() })
         assertEquals(emptyList(), stays.filterNot { it.exists() })
