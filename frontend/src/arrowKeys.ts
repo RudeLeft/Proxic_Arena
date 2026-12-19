@@ -15,7 +15,8 @@ export function arrowKeys(way: "across" | "down" | "both") {
     const items = [...event.currentTarget.querySelectorAll<HTMLElement>(ITEMS)].filter(
       (item) => !(item instanceof HTMLButtonElement && item.disabled),
     );
-    const from = items.indexOf(document.activeElement as HTMLElement);
+    // Its own document's: the game chat can stand in a window of its own (spec 0239).
+    const from = items.indexOf(event.currentTarget.ownerDocument.activeElement as HTMLElement);
     if (from < 0) return;
     const key = event.key;
     const next =

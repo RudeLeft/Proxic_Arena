@@ -297,7 +297,7 @@ import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
 import { ThisTurnCounts } from "./thisTurn";
 import { KnownTop } from "./knownTop";
-import { tabKeys } from "./tabKeys";
+import { arrowKeys } from "../arrowKeys";
 import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
 import {
   DECLARE_KINDS,
@@ -7282,7 +7282,12 @@ export function ZoneViewer({
           <CloseMark />
         </button>
       </div>
-      <div className="gs-ztray-tabs" role="tablist" aria-label={title} onKeyDown={tabKeys}>
+      <div
+        className="gs-ztray-tabs"
+        role="tablist"
+        aria-label={title}
+        onKeyDown={arrowKeys("across")}
+      >
         {tabs.map((t) => {
           const on = t.seat === seat && t.zone === zone;
           const n = pile(t.seat, t.zone).length;

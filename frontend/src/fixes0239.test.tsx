@@ -19,7 +19,7 @@ const { AuthProvider, useAuth } = await import("./AuthContext");
 const { clearLog, logLine, recentLines } = await import("./reportLog");
 const { EMPTY_LOBBY, reduceLobby } = await import("./lobby");
 const { useSigilPointing } = await import("./battlefield/SigilParts");
-const { tabKeys } = await import("./battlefield/tabKeys");
+const { arrowKeys } = await import("./arrowKeys");
 
 describe("F-0239-V · G20: the last game's chat goes with its game", () => {
   const line = { id: "l-1", from: { userId: "u-2", displayName: "Bob" }, text: "gg", sentAt: "" };
@@ -110,21 +110,24 @@ describe("F-0239-X · G18: a sigil's note goes with its sigil", () => {
 });
 
 describe("F-0239-Y · G22: tabs by the arrow keys", () => {
-  it("right and left go round, Home and End to the ends; each is chosen as it is reached", () => {
+  it("in the chat's own window too: the keyboard is that document's", () => {
+    const frame = document.body.appendChild(document.createElement("iframe"));
+    const own = frame.contentDocument!;
     const chosen: string[] = [];
     const view = render(
-      <div role="tablist" onKeyDown={tabKeys}>
+      <div role="tablist" onKeyDown={arrowKeys("across")}>
         {["a", "b", "c"].map((t) => (
           <button key={t} role="tab" onClick={() => chosen.push(t)}>
             {t}
           </button>
         ))}
       </div>,
+      { container: own.body.appendChild(own.createElement("div")) },
     );
-    view.getByText("a").focus();
-    for (const key of ["ArrowRight", "ArrowLeft", "ArrowLeft", "Home", "End", "x"])
-      fireEvent.keyDown(document.activeElement!, { key });
-    expect(chosen).toEqual(["b", "a", "c", "a", "c"]);
-    expect(document.activeElement).toBe(view.getByText("c"));
+    view.container.querySelector("button")!.focus();
+    for (const key of ["ArrowRight", "ArrowLeft", "End"])
+      fireEvent.keyDown(own.activeElement!, { key });
+    expect(chosen).toEqual(["b", "a", "c"]);
+    frame.remove();
   });
 });

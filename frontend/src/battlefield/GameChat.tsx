@@ -11,7 +11,7 @@
 // with this game's lines, as before. Spectators have no game chat; spec
 // 0067 gives them the public play log alone, read-only (`logOnly`).
 
-import { tabKeys } from "./tabKeys";
+import { arrowKeys } from "../arrowKeys";
 import {
   Fragment,
   useCallback,
@@ -640,7 +640,7 @@ function ChatWindow({
         role="tablist"
         aria-label="Game chat"
         hidden={logOnly}
-        onKeyDown={tabKeys}
+        onKeyDown={arrowKeys("across")}
       >
         <button
           type="button"
