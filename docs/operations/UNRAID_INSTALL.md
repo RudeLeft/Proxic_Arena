@@ -261,6 +261,20 @@ those files no longer matter; the `v2/` level stays.)
 **Moving an existing install from PostgreSQL 16 to 18** is not an
 ordinary update: `POSTGRES_18_UPGRADE.md`.
 
+### What the server deletes by itself
+
+Never accounts, decks, results, the Hall, linked computers or Admin's
+record of who did what. Each job says in the log how many went, and one
+that fails stops nothing else.
+
+| What | Where | When |
+|---|---|---|
+| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS`). Never a game being played; a log goes only once its record has |
+| Password reset links, email changes, invitations and computer codes that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite`, `device_code` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
+| Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
+| What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
+| Pictures no deck has held for 30 days (spec 0052) | `data/art/` | Weekly |
+
 ## Everyday commands
 
 From the project folder, where `.env` sets `COMPOSE_FILE`:

@@ -86,7 +86,7 @@ const account = (over: Record<string, unknown>) => ({
   sessions: 2,
   lastSignInAt: null,
   lastAdmin: false,
-  email: null,
+  email: "someone@example.com",
   computers: 0,
   ...over,
 });
@@ -469,7 +469,7 @@ describe("spec 0145: Admin's accounts and health", () => {
           .map((b) => b.querySelector(".pa-admin-menu-text")!.textContent),
       );
       expect(items).toEqual([
-        ["Change display name", "Add email address"],
+        ["Change display name", "Change email address"],
         ["Send password reset", "Linked computers", "Sign out everywhere"],
         ["Make admin", "Disable account"],
       ]);

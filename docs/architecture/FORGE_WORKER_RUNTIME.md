@@ -162,7 +162,8 @@ match's **game record** (`<dataRoot>/match-records/<matchId>.jsonl.gz`,
 PHASE_07 §7.56), with the server's own refusals as notes. It holds both
 players' hidden information, so only an administrator can download it
 (`GET /api/admin/matches/{id}/record`); records are deleted after
-`PROXIC_MATCH_RECORD_DAYS` (30 by default).
+`PROXIC_MATCH_RECORD_DAYS` (30 by default), and the worker's own log with
+them (spec 0246).
 
 `START_GAME` carries each seat's display name and its deck as **card
 names and printings**, resolved by the server from the stored import;

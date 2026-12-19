@@ -47,8 +47,8 @@ services:
       # one test that wants Discord (e2e/match-voice.spec.ts); down
       # otherwise. NEVER in production (scripts/check-test-switch.py).
       PROXIC_TEST_DISCORD_URL: "http://host.docker.internal:9080"
-      # P11-D4 -- spectators' deltas, off in production until owner decision 2
-      # turns them on, are on here so the gate covers the spectators' view too
-      # (match-watching, match-history). Off is today's whole boards, which the
-      # server's tests hold (BoardDeltaTest).
+      # P11-D4 -- spectators' deltas, the server's default since spec 0246, so
+      # the gate covers the spectators' view too (match-watching,
+      # match-history). Off sends whole boards, which the server's tests hold
+      # (BoardDeltaTest).
       PROXIC_SPECTATOR_DELTAS: "true"

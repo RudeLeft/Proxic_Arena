@@ -8,7 +8,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import net.barnflix.proxic.ErrorWords
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 
 // Spec 0056 — "Update waiting", from the Admin page's Server tab; spec 0146
@@ -34,7 +33,7 @@ internal fun Route.adminUpdateRoutes(admin: AdminServices) {
         if (admin.updates.hold.set(on)) {
             admin.records.actions.record(
                 by.user.userId,
-                by.user.label,
+                by.user.email,
                 if (on) AdminAction.UPDATE_WAITING_ON else AdminAction.UPDATE_WAITING_OFF,
                 "server",
                 "gamesRunning=${admin.updates.view().games.size}" +

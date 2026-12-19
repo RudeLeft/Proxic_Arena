@@ -483,28 +483,132 @@ class BoardDeltaTest {
             }
         }
 
+    /** One spectator's connection and page; what it was sent, and every board its page showed. */
+    private inner class Watching(
+        hub: MatchHub,
+        matchId: UUID,
+        resume: Resume = Resume.Whole,
+        /** The public board now, as a page just opened is sent it; null before the first. */
+        now: JsonObject? = null,
+        /** The board a page that comes back still holds. */
+        holds: JsonObject? = null,
+    ) {
+        val sent = mutableListOf<JsonObject>()
+        val shown = mutableListOf<JsonObject>()
+        private val page = Page()
+        private val out = Channel<Frame>(Channel.UNLIMITED)
+
+        init {
+            holds?.let { page.take(BoardStream().step(it, DiffMemo())) }
+            val opened = hub.spectators.open(matchId, UUID.randomUUID(), "w", out, hub.deltas.spectators)
+            firstBoards(opened, resume) { now }
+        }
+
+        /** Read whatever has arrived. */
+        fun look() {
+            while (true) {
+                val frame = out.tryReceive().getOrNull() ?: return
+                val message = Json.parseToJsonElement((frame as Frame.Text).readText()).jsonObject
+                val type = message.getValue("type").jsonPrimitive.content
+                if (type != SNAPSHOT_TYPE && type != DELTA_TYPE) continue
+                sent += message
+                val body = if (type == DELTA_TYPE) message else message.getValue("state").jsonObject
+                shown += assertNotNull(page.take(BoardStream.Step(type, body, "")), "a delta its page could not use")
+            }
+        }
+
+        val deltas get() = sent.count { it.getValue("type").jsonPrimitive.content == DELTA_TYPE }
+    }
+
+    /** A recorded game watched live by four people, spectators' deltas [on] or off. */
+    private suspend fun watched(
+        boards: List<JsonObject>,
+        on: Boolean,
+    ): List<Watching> {
+        val hub = MatchHub(DeltaSettings(spectators = on))
+        val matchId = UUID.randomUUID()
+        val middle = boards.size / 2
+        val replay = SeatReplay()
+        val everyone = mutableListOf(Watching(hub, matchId), Watching(hub, matchId))
+        boards.forEachIndexed { i, public ->
+            if (i == middle) {
+                everyone += Watching(hub, matchId, now = boards[i - 1])
+                val held = boards[i - MISSED - 1]
+                val point = ResumePoint(number(held, "gameEpoch"), number(held, "stateRevision"))
+                everyone += Watching(hub, matchId, replay.resume(PUBLIC_SEAT, point), holds = held)
+            }
+            val message = snapshotMessage(public)
+            replay.keep(PUBLIC_SEAT, message)
+            hub.spectate(matchId, message)
+            // The second one's line is so slow that nothing is read until the end.
+            everyone.filterIndexed { n, _ -> n != 1 }.forEach { it.look() }
+        }
+        everyone[1].look()
+        return everyone
+    }
+
+    private fun number(
+        board: JsonObject,
+        key: String,
+    ) = board.getValue(key).jsonPrimitive.long
+
+    /**
+     * Spec 0246: what live spectators are sent now against what they were
+     * sent before, over the recorded games: the same changes through the same
+     * hub, for one there from the start, one whose line is slow, one who
+     * arrives in the middle and one whose line broke and who is caught up.
+     * Whichever way the boards came, each page shows the same boards, the
+     * public ones; and no card id arrives that the whole boards did not show.
+     */
     @Test
-    fun `the switches -- players on and spectators off unless set, the test check off unless set`() {
+    fun `spectators sent only what changed see exactly what whole boards show, after every change`() =
+        runBlocking {
+            for (name in names) {
+                val boards = boardsOf(name)
+                val middle = boards.size / 2
+                val (early, slow, late, back) = watched(boards, on = true)
+                val whole = watched(boards, on = false)
+                assertEquals(boards, early.shown, "$name: from the start")
+                assertEquals(boards, slow.shown, "$name: a slow line")
+                assertEquals(boards.drop(middle - 1), late.shown, "$name: arriving late")
+                assertEquals(boards.drop(middle - MISSED), back.shown, "$name: back after a break")
+                listOf(early, slow, late, back).zip(whole).forEach { (changed, before) ->
+                    assertEquals(before.shown, changed.shown, "$name: the same as whole boards")
+                    assertTrue(changed.deltas > 0, "$name: deltas were sent")
+                    assertEquals(0, before.deltas, "$name: switched back, whole boards only")
+                    assertTrue((ids(JsonArray(changed.sent)) - ids(JsonArray(before.sent))).isEmpty(), name)
+                }
+                // Each change on its own, not only all of them together.
+                early.sent.forEachIndexed { i, message ->
+                    val seen = ids(boards[i]) + ids(boards.getOrNull(i - 1))
+                    assertTrue((ids(message) - seen).isEmpty(), "$name board $i names ${ids(message) - seen}")
+                }
+            }
+        }
+
+    @Test
+    fun `the switches -- players and spectators on unless set, the test check off unless set`() {
         val none =
             net.barnflix.proxic.ServerConfig
                 .fromEnvironment { null }
         assertTrue(none.matchDeltas)
-        assertFalse(none.spectatorDeltas)
+        assertTrue(none.spectatorDeltas, "spec 0246: the live default")
+        assertEquals(DeltaSettings(), DeltaSettings(none.matchDeltas, none.spectatorDeltas))
         assertFalse(none.testDeltaCheck)
         val set =
             net.barnflix.proxic.ServerConfig.fromEnvironment {
                 mapOf(
                     "PROXIC_MATCH_DELTAS" to "false",
-                    "PROXIC_SPECTATOR_DELTAS" to "true",
+                    "PROXIC_SPECTATOR_DELTAS" to "false",
                     "PROXIC_TEST_DELTA_CHECK" to "true",
                 )[it]
             }
         // A page that asks (`?deltas=1`) gets them as the switches allow; one that does not, never.
-        assertEquals(DeltaSettings(players = true, spectators = false), DeltaSettings().asked("1"))
-        assertEquals(DeltaSettings(players = false, spectators = false), DeltaSettings(spectators = true).asked(null))
+        assertEquals(DeltaSettings(players = true, spectators = true), DeltaSettings().asked("1"))
+        assertEquals(DeltaSettings(players = false, spectators = false), DeltaSettings().asked(null))
         assertEquals(DeltaSettings(players = false, spectators = true), DeltaSettings(false, true).asked("1"))
         assertFalse(set.matchDeltas)
-        assertTrue(set.spectatorDeltas)
+        assertFalse(set.spectatorDeltas, "and it can be switched back")
         assertTrue(set.testDeltaCheck)
     }
 
@@ -521,5 +625,8 @@ class BoardDeltaTest {
 
     private companion object {
         val TYPED = Regex("^(card|stack|known|copying):.*")
+
+        /** The boards a page that comes back has missed. */
+        const val MISSED = 2
     }
 }

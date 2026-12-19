@@ -10,7 +10,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.discord.DiscordSave
 import net.barnflix.proxic.discord.DiscordSettingsInput
 import net.barnflix.proxic.respondError
@@ -50,7 +49,7 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
                         if (result.secretReplaced) ", client secret replaced" else ""
                 admin.records.actions.record(
                     by.user.userId,
-                    by.user.label,
+                    by.user.email,
                     AdminAction.DISCORD_SETTINGS_SAVED,
                     "discord",
                     detail,
@@ -70,7 +69,7 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
                 result.detail,
             )
         }
-        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.DISCORD_TURNED_OFF, "discord")
+        admin.records.actions.record(by.user.userId, by.user.email, AdminAction.DISCORD_TURNED_OFF, "discord")
         call.respond(withContext(Dispatchers.IO) { discord.settingsView() })
     }
 }

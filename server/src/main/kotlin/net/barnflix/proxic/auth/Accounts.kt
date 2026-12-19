@@ -24,11 +24,8 @@ enum class AccountStatus { ACTIVE, DISABLED }
 
 data class User(
     val userId: UUID,
-    /**
-     * Spec 0154 — what the account signs in with. Null only for an account
-     * with no email before the switch (V045), which Admin lists to fix.
-     */
-    val email: String?,
+    /** Spec 0154 — what the account signs in with; also its name in Admin's records and the log. */
+    val email: String,
     val displayName: String,
     val role: Role,
     val status: AccountStatus,
@@ -50,9 +47,6 @@ data class Principal(
 object SignInNames {
     fun normalize(typed: String): String = typed.trim().lowercase(Locale.ROOT)
 }
-
-/** For the Admin records and the log: the account's email, or its display name before it has one. */
-val User.label: String get() = email ?: displayName
 
 /**
  * Spec 0041 (owner 2026-10-30) — what other players see: required, and at
@@ -334,9 +328,7 @@ class Accounts(
 
     /**
      * The account that signs in with [email] (any capitals, spaces round it
-     * ignored). Before the switch (V045) an account with no email is also
-     * found by the name it signed in with before, so nobody is locked out
-     * while Admin's list is worked through ([EmailSwitch]).
+     * ignored).
      */
     fun findByEmail(email: String): User? =
         dataSource.connection.use { connection ->
@@ -396,9 +388,7 @@ class Accounts(
 
 /**
  * The Account page's "current password" (§3.35): whether [password] is
- * [userId]'s, for an active account. By id rather than by email, so an
- * account with no email yet (before the switch) can still change its
- * password. Takes the same time whether or not the account exists.
+ * [userId]'s, for an active account. Takes the same time whether or not the account exists.
  */
 fun Accounts.passwordMatches(
     userId: UUID,
@@ -503,27 +493,12 @@ private fun uniqueRefusal(e: java.sql.SQLException): Exception =
 // Plain queries on a connection the caller holds; outside [Accounts]
 // because they use nothing of it (and detekt counts its functions).
 
-/**
- * The account [normalized] signs in as, or null.
- *
- * Spec 0154: by its email. Before the switch (V045, [EmailSwitch]) an
- * email two accounts share matches neither (which one would it be?), and
- * a name with no "@" is looked up as the username it was, so an account
- * Admin has not given an email yet still signs in. After the switch the
- * username column is gone and only the email is asked.
- */
+/** The account [normalized] signs in as, or null: by its email, and nothing else (spec 0154). */
 private fun findForLogin(
     connection: Connection,
     normalized: String,
-): LoginRow? {
-    val switched = EmailSwitch.switched(connection)
-    val sql =
-        when {
-            switched -> "$LOGIN_COLUMNS WHERE email = ?"
-            '@' in normalized -> "$LOGIN_COLUMNS WHERE lower(trim(email)) = ? AND $ONLY_ONE"
-            else -> "$LOGIN_COLUMNS WHERE username_normalized = ?"
-        }
-    return connection.prepareStatement(sql).use { statement ->
+): LoginRow? =
+    connection.prepareStatement(FOR_LOGIN).use { statement ->
         statement.setString(1, normalized)
         statement.executeQuery().use { rows ->
             if (!rows.next()) return null
@@ -540,13 +515,9 @@ private fun findForLogin(
             )
         }
     }
-}
 
-private const val LOGIN_COLUMNS = "SELECT user_id, email, display_name, role, status, password_hash FROM app_user"
-
-/** Before the switch: the typed email is on this account and no other. */
-private const val ONLY_ONE =
-    "(SELECT count(*) FROM app_user o WHERE lower(trim(o.email)) = lower(trim(app_user.email))) = 1"
+private const val FOR_LOGIN =
+    "SELECT user_id, email, display_name, role, status, password_hash FROM app_user WHERE email = ?"
 
 /**
  * A new password and everything that ends with it, on the caller's

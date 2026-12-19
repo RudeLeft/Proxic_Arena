@@ -1,6 +1,7 @@
 package net.barnflix.proxic.auth
 
 import net.barnflix.proxic.LogContext
+import net.barnflix.proxic.hiddenAccount
 import org.slf4j.Logger
 import java.util.UUID
 
@@ -58,10 +59,10 @@ enum class AuthEvent {
 /**
  * Write one event.
  *
- * [account] is the NORMALIZED email that was used or tried (§3.95;
- * the username until spec 0154), and §3.96 explicitly permits
- * recording it on a failure — the attempted name is what makes a
- * brute-force attempt legible, and it is not a secret.
+ * [account] is the email that was used or tried (§3.95, §3.96), and
+ * spec 0246 writes it hidden ([hiddenAccount], "p***@example.com"):
+ * enough to see one account being tried again and again. The whole
+ * address is on Admin → Sign-ins, with where it came from.
  *
  * [userId] and [sessionId] are null where they are not known, which
  * is the honest state for a failed login: there may be no such user
@@ -92,7 +93,7 @@ fun Logger.authEvent(
             "auth event={} result={} account={}{}",
             event.name,
             result.name,
-            account ?: "-",
+            account?.let(::hiddenAccount) ?: "-",
             detail?.let { " detail=$it" } ?: "",
         )
     }

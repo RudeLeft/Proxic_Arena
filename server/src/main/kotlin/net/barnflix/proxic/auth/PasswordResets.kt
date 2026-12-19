@@ -127,14 +127,13 @@ class PasswordResets(
 
     /**
      * Whether a link works: the account's email, which the page shows above
-     * the boxes so they know whose password it is (spec 0154; the account's
-     * label before the switch, for one with no email yet); null for any
-     * link that won't work.
+     * the boxes so they know whose password it is (spec 0154); null
+     * for any link that won't work.
      */
     fun peek(token: String): String? {
         if (token.isBlank()) return null
         val userId = live(token) ?: return null
-        return addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }?.label
+        return addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }?.email
     }
 
     /**
@@ -319,6 +318,7 @@ class ResetDesk(
         oldEmail: String,
         newEmail: String,
     ) {
+        if (NoEmailYet.isOne(oldEmail)) return
         notify(oldEmail, AccountEmails.emailChanged(newEmail, clock(), publicOrigin))
     }
 

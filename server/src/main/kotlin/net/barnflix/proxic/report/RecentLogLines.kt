@@ -3,6 +3,7 @@ package net.barnflix.proxic.report
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.AppenderBase
 import net.barnflix.proxic.LogContext
+import net.barnflix.proxic.hideAddresses
 import java.time.Instant
 import java.util.ArrayDeque
 
@@ -23,14 +24,17 @@ class RecentLogLines : AppenderBase<ILoggingEvent>() {
                 at = event.timeStamp,
                 matchId = mdc[LogContext.MATCH_ID],
                 playerId = mdc[LogContext.PLAYER_ID],
+                // Spec 0246 — no whole address in a report either.
                 text =
-                    buildString {
-                        append(Instant.ofEpochMilli(event.timeStamp)).append(' ')
-                        append(event.level).append(' ')
-                        append(event.loggerName.substringAfterLast('.')).append(" - ")
-                        append(event.formattedMessage)
-                        event.throwableProxy?.let { append(" [${it.className}: ${it.message}]") }
-                    },
+                    hideAddresses(
+                        buildString {
+                            append(Instant.ofEpochMilli(event.timeStamp)).append(' ')
+                            append(event.level).append(' ')
+                            append(event.loggerName.substringAfterLast('.')).append(" - ")
+                            append(event.formattedMessage)
+                            event.throwableProxy?.let { append(" [${it.className}: ${it.message}]") }
+                        },
+                    ),
             )
         synchronized(lines) {
             lines.addLast(line)

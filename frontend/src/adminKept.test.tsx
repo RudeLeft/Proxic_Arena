@@ -38,7 +38,7 @@ const account = (userId: string, displayName: string, status = "ACTIVE") => ({
   sessions: 1,
   lastSignInAt: null,
   lastAdmin: userId === "u-me",
-  email: null,
+  email: "someone@example.com",
   computers: 0,
 });
 

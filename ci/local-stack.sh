@@ -16,7 +16,7 @@
 # The accounts are the same test accounts CI creates (ci.yml, "Create the
 # test accounts"); creating one that exists already fails harmlessly.
 # Any PROXIC_* setting docker-compose.local.yml passes through (for example
-# PROXIC_SPECTATOR_DELTAS=true, as CI runs) is taken from this shell.
+# PROXIC_SPECTATOR_DELTAS=false, whole boards) is taken from this shell.
 set -euo pipefail
 # Git Bash on Windows would turn /app/bin/... into a Windows path.
 export MSYS_NO_PATHCONV=1
@@ -51,14 +51,9 @@ done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null)" = "healthy" ] \
   || { echo "stack $letter did not become healthy in 5 minutes" >&2; exit 1; }
 server() { compose exec -T arena-server "$@"; }
-# Spec 0154: each account signs in with its email. A stack made before
-# then has these accounts with no email: set-email gives each its address
-# first, naming it by its old sign-in name (it fails harmlessly anywhere
-# else), and once nothing else blocks it the switch to email sign-in
-# happens there and then. Accounts other runs left behind may still block
-# it; the stack keeps working, and these accounts sign in by email anyway.
+# Spec 0154: each account signs in with its email. "create" is refused,
+# harmlessly, for one that exists.
 account() { # <name> <email> <password> [--admin]
-  server /app/bin/arena-admin set-email "$1" "$2" >/dev/null 2>&1 || true
   printf '%s' "$3" \
     | server /app/bin/arena-admin create "$2" --name "$1" ${4:-} --password-stdin >/dev/null 2>&1 || true
 }

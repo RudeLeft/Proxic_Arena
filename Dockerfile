@@ -159,8 +159,8 @@ COPY --from=server  /src/server/build/install/server/ /app/
 COPY --from=frontend /src/dist/ /app/frontend/dist/
 
 # The worker jar and Forge's own data files (~430 MB of card
-# scripts, editions and token definitions — no artwork). Forge is
-# GPL. CI publishes this image to ghcr.io/rudeleft/proxic_arena, and
+# scripts, editions and token definitions — no artwork).
+# CI publishes this image to ghcr.io/rudeleft/proxic_arena, and
 # the host pulls it from there (docs/operations/UPDATING.md).
 COPY --from=worker /build/forge-worker/target/forge-worker-0.1.0.jar /app/forge/forge-worker.jar
 COPY --from=worker /forge/forge-gui/res/ /app/forge/res/
@@ -193,7 +193,7 @@ ENV PROXIC_BUILD_ID=${PROXIC_BUILD_ID}
 # OCI labels, so `docker inspect` answers the same question without
 # the server running at all. (PROXIC_REVISION is declared above, at the
 # `apk upgrade`.)
-LABEL org.opencontainers.image.title="Proxic Arena"       org.opencontainers.image.source="https://github.com/RudeLeft/Proxic_Arena"       org.opencontainers.image.revision="${PROXIC_REVISION}"       org.opencontainers.image.licenses="NOASSERTION"
+LABEL org.opencontainers.image.title="Proxic Arena"       org.opencontainers.image.source="https://github.com/RudeLeft/Proxic_Arena"       org.opencontainers.image.revision="${PROXIC_REVISION}"
 
 # Unraid's Docker tab, from the IMAGE rather than the compose file.
 #

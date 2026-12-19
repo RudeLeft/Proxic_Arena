@@ -24,9 +24,9 @@ export interface AdminAccount {
   lastAdmin: boolean;
   /**
    * Spec 0026 — where a password reset goes; spec 0154 — what the account
-   * signs in with, shown where the username was. Null only before the switch.
+   * signs in with.
    */
-  email: string | null;
+  email: string;
   /** Spec 0027 — computers linked to the Deck Builder. */
   computers?: number;
   /** P11-E2 — an active account's avatar name; absent for the default (and for a disabled one). */
@@ -128,7 +128,7 @@ export interface AdminMatches {
 export interface SignInEvent {
   at: string;
   kind: "SIGNED_IN" | "FAILED" | "THROTTLED";
-  /** Spec 0154 — the email used or tried (the old sign-in name on rows from before the switch). */
+  /** Spec 0154 — the email used or tried. */
   email: string;
   known: boolean;
   address: string | null;
@@ -166,12 +166,7 @@ export const fetchAccounts = (fetchFn: typeof fetch = primedFetch) =>
       learnAvatars(
         accounts.filter((a) => a.status === "ACTIVE").map((a) => [a.userId, a.avatar] as const),
       );
-      // Spec 0154 decision 2 — the accounts to fix before email sign-in ride
-      // with the list (absent once switched), so the page reads nothing more.
-      const waiting = b["beforeEmailSignIn"] as SwitchBlocker[] | null | undefined;
-      return waiting && waiting.length > 0
-        ? Object.assign(accounts, { beforeEmailSignIn: waiting })
-        : accounts;
+      return accounts;
     },
     fetchFn,
   );
@@ -237,8 +232,8 @@ export const fetchSignIns = (fetchFn: typeof fetch = primedFetch) =>
 export interface AdminComputer {
   deviceId: string;
   userId: string;
-  /** Spec 0154 — the account's email (null only before the switch). */
-  email?: string | null;
+  /** Spec 0154 — the account's email. */
+  email: string;
   displayName: string;
   /** The name the player gave it when linking. */
   name: string;
@@ -539,38 +534,6 @@ export const signOutEverywhere = (userId: string, fetchFn: typeof fetch = fetch)
 
 export const forceClose = (roomId: string, fetchFn: typeof fetch = fetch) =>
   act(`/api/admin/rooms/${roomId}/close`, "POST", undefined, fetchFn);
-
-// --- before email sign-in (spec 0154 decision 2) -------------------------------
-
-/** One account that keeps the switch to email sign-in waiting, for one reason. */
-export interface SwitchBlocker {
-  userId: string;
-  displayName: string;
-  email?: string | null;
-  status: "ACTIVE" | "DISABLED";
-  reason: "NO_EMAIL" | "SHARED_EMAIL" | "SHARED_NAME";
-  /** The display names of the accounts it shares the email or the name with. */
-  with: string[];
-}
-
-/** The accounts as fetched, with the list to fix before email sign-in when there is one. */
-export function switchBlockers(accounts: AdminAccount[] | null): SwitchBlocker[] {
-  if (!accounts || !("beforeEmailSignIn" in accounts)) return [];
-  return (accounts as { beforeEmailSignIn: SwitchBlocker[] }).beforeEmailSignIn;
-}
-
-/** What to fix, in words: "No email", "Shares an email with Pat". */
-export function blockerWords(blocker: SwitchBlocker): string {
-  const others = blocker.with.join(", ");
-  switch (blocker.reason) {
-    case "NO_EMAIL":
-      return "No email";
-    case "SHARED_EMAIL":
-      return `Shares an email with ${others}`;
-    default:
-      return `Shares a display name with ${others}`;
-  }
-}
 
 /**
  * Consecutive attempts of the same kind, on the same name, from the

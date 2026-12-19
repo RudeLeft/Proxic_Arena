@@ -24,7 +24,8 @@
     <property name="service" value="arena-server"/>
 
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
+        <!-- Spec 0246: no whole email address leaves in a line. -->
+        <encoder class="net.barnflix.proxic.AddressHidingEncoder">
             <pattern>%d{HH:mm:ss.SSS} %-5level ${service} [req=%X{requestId:-} conn=%X{connectionId:-} sess=%X{sessionId:-} match=%X{matchId:-} player=%X{playerId:-} err=%X{errorCode:-}] %logger{24} - %msg%n</pattern>
         </encoder>
     </appender>

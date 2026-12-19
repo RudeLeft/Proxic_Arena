@@ -219,7 +219,7 @@ describe("spec 0154: Admin", () => {
     ...over,
   });
 
-  const admin = (beforeEmailSignIn: unknown) => {
+  const admin = () => {
     held.auth = {
       status: "authenticated",
       user: { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" },
@@ -229,9 +229,8 @@ describe("spec 0154: Admin", () => {
         json({
           accounts: [
             account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN", lastAdmin: true }),
-            account({ userId: "u-pat", displayName: "Pat", email: null }),
+            account({ userId: "u-pat", displayName: "Pat" }),
           ],
-          beforeEmailSignIn,
         }),
       "/api/admin/invites": () => json({ invites: [], emailReady: true }),
     });
@@ -242,34 +241,8 @@ describe("spec 0154: Admin", () => {
     );
   };
 
-  it("lists the accounts to fix before email sign-in, and nothing once switched", async () => {
-    admin([
-      { userId: "u-pat", displayName: "Pat", status: "ACTIVE", reason: "NO_EMAIL", with: [] },
-      {
-        userId: "u-sam",
-        displayName: "Sam",
-        email: "s@example.com",
-        status: "DISABLED",
-        reason: "SHARED_EMAIL",
-        with: ["Kim"],
-      },
-    ]);
-    await settle();
-    const list = screen.getByRole("region", { name: "Before Email Sign-In" });
-    expect(within(list).getByText("No email", { selector: ".pa-admin-switch-why" })).toBeTruthy();
-    expect(within(list).getByText("Shares an email with Kim")).toBeTruthy();
-    expect(within(list).getByText("Disabled")).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/username/i);
-    document.body.innerHTML = "";
-    forgetKept();
-
-    admin(null);
-    await settle();
-    expect(screen.queryByRole("region", { name: "Before Email Sign-In" })).toBeNull();
-  });
-
   it("the invitation hint is the owner's: They choose a display name and password.", async () => {
-    admin(null);
+    admin();
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "+ Invite" }));
     expect(

@@ -57,7 +57,7 @@ fun Route.accountRoutes(
         // email) limit as signing in (2026-11-18: through login()
         // it was neither, so a session could guess without limit).
         val source = call.clientSource()
-        val key = principal.user.email ?: principal.user.userId.toString()
+        val key = principal.user.email
         throttle.retryAfter(source, key)?.let { seconds ->
             call.application.log.authEvent(
                 AuthEvent.LOGIN_THROTTLED,

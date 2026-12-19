@@ -24,7 +24,6 @@ import net.barnflix.proxic.Refusal
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 import net.barnflix.proxic.warnCoded
 
@@ -131,7 +130,7 @@ private fun Route.adminReportEmailRoutes(admin: AdminServices) {
         if (switch.set(on, by.user.userId)) {
             admin.records.actions.record(
                 by.user.userId,
-                by.user.label,
+                by.user.email,
                 if (on) AdminAction.REPORT_EMAILS_ON else AdminAction.REPORT_EMAILS_OFF,
                 "server",
             )

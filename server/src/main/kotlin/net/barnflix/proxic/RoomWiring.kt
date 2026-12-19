@@ -21,6 +21,8 @@ internal fun Route.startRoomMaintenance(
     presence: net.barnflix.proxic.room.Presence,
     /** Spec 0146 — rooms with no game close 10 minutes into an update hold. */
     hold: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    /** Whether a game is being played on this server now: its files stay (spec 0246). */
+    played: (java.util.UUID) -> Boolean,
 ) {
     net.barnflix.proxic.room.RoomTimeouts.active = config.roomTimeouts
     val roomMaintenance =
@@ -35,9 +37,9 @@ internal fun Route.startRoomMaintenance(
             // owning a second scheduled executor.
             alsoSweep = {
                 lobby.sweep()
-                // §7.56 — game records are kept for a bounded time.
-                val gone = config.gameRecords().sweep()
-                if (gone > 0) application.log.info("deleted $gone game record(s) past their keep date")
+                // §7.56 — game records are kept for a bounded time; spec
+                // 0246: and each game's engine log as long, after them.
+                sweepGameFiles(config.gameRecords(), application.log, played)
             },
             updateCloses = { roomId, now -> hold?.roomClosesAt(roomId, now) },
         )
@@ -45,4 +47,23 @@ internal fun Route.startRoomMaintenance(
     application.monitor.subscribe(ApplicationStopped) {
         roomMaintenance.stop()
     }
+}
+
+/**
+ * §7.56, spec 0246 -- the hourly clean-up's games: records past their keep
+ * date, then the engine logs of the same age. Each on its own: one that
+ * fails is logged and tried again in an hour, and stops nothing else.
+ */
+internal fun sweepGameFiles(
+    records: net.barnflix.proxic.match.GameRecords,
+    log: org.slf4j.Logger,
+    played: (java.util.UUID) -> Boolean,
+    now: java.time.Instant = java.time.Instant.now(),
+) {
+    runCatching { records.sweep(now, played) }
+        .onSuccess { if (it > 0) log.info("deleted $it game record(s) past their keep date") }
+        .onFailure { log.warnCoded("SWEEP_FAILED", "old game records not deleted; will retry", it) }
+    runCatching { records.sweepLogs(now, played) }
+        .onSuccess { if (it > 0) log.info("deleted $it game log(s) past their keep date") }
+        .onFailure { log.warnCoded("SWEEP_FAILED", "old game logs not deleted; will retry", it) }
 }

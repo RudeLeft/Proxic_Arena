@@ -89,7 +89,7 @@ fun Route.resetRoutes(
                 }
 
                 is ResetResult.Done -> {
-                    signIns?.record(SignInKind.SIGNED_IN, result.user.label, call.clientSource(), result.user.userId)
+                    signIns?.record(SignInKind.SIGNED_IN, result.user.email, call.clientSource(), result.user.userId)
                     call.application.launch(Dispatchers.IO) { desk.passwordChanged(result.user) }
                     call.issueSession(
                         config,

@@ -58,8 +58,8 @@ back in the match (§6.114).
 /ws/matches/watch/{roomId}?deltas=1
                                  spec 0122: a page load of /watch/<room>: the
                                  game that room is playing, as a spectator
-                                 (deltas only while PROXIC_SPECTATOR_DELTAS
-                                 is on, default off)
+                                 (deltas unless PROXIC_SPECTATOR_DELTAS
+                                 is off, default on)
 ```
 
 **The early addresses (spec 0122, P11-E12).** On a reload or a new tab of
@@ -334,7 +334,7 @@ only the entries that connection's page lacks, and `kept` says how many of
 its own to keep; the page rebuilds the whole board before reading it
 (`protocol/README.md`, `kept`; `BoardHistory.kt`, `history.ts`). Since
 P11-D4 a page that asks (`?deltas=1`) is sent each board as a `MATCH_DELTA`
-(a spectator's only while `PROXIC_SPECTATOR_DELTAS` is on, default off)
+(a spectator's too, unless `PROXIC_SPECTATOR_DELTAS` is off; default on since spec 0246)
 from the board that connection was last sent (`BoardStream.kt`,
 `BoardDelta.kt`; the page `delta.ts`): whole on a connection's first board,
 a new game, every new turn (the checkpoint), a resync, and whenever the

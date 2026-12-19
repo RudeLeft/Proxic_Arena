@@ -1511,8 +1511,8 @@ MATCH_RESYNC  browser -> server: {have?: {gameEpoch, stateRevision}}
   is logged ("asked for a full board (had e/r, sent e/r)").
 - Hidden information (P11-R4): a delta is made from the connection's own last
   board and its new one only, so every id it names is in one of them.
-- Switches: `PROXIC_MATCH_DELTAS` (default true) and `PROXIC_SPECTATOR_DELTAS`
-  (default false, owner decision 2) are production settings; both off mean
+- Switches: `PROXIC_MATCH_DELTAS` and `PROXIC_SPECTATOR_DELTAS` (both default
+  true, the second since spec 0246) are production settings; both off mean
   today's whole boards. `PROXIC_TEST_DELTA_CHECK=true` (TEST ONLY: the local
   and CI overrides; `scripts/check-test-switch.py` keeps it out of the
   production files) adds `whole` to every delta; the page compares it with

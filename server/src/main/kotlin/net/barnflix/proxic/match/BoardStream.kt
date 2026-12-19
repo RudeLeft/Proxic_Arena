@@ -280,13 +280,13 @@ internal suspend fun Connection.deliver(
 /**
  * P11-D4 -- the switches. [players] (PROXIC_MATCH_DELTAS, default on): a
  * player's page that asks for deltas gets them. [spectators]
- * (PROXIC_SPECTATOR_DELTAS, default OFF until owner decision 2 turns it on).
+ * (PROXIC_SPECTATOR_DELTAS, default on since spec 0246): a spectator's the same.
  * [check] (TEST ONLY, PROXIC_TEST_DELTA_CHECK): every delta carries the
  * whole board as well, for the page to compare (never in production).
  */
 data class DeltaSettings(
     val players: Boolean = true,
-    val spectators: Boolean = false,
+    val spectators: Boolean = true,
     val check: Boolean = false,
     /**
      * P11-D6 (spec 0119, PROXIC_SPECTATOR_CATCHUP, default OFF until owner

@@ -274,7 +274,7 @@ From the D4 row, checked against the code at 6b31d0fa (SOURCE):
 ## Decisions only the owner can make
 
 **Answered 2026-11-23 (owner, by prompt):** 1. the once-per-turn checkpoint stays, every turn (A); 2. spectators: built in this spec, switched off, switched on in the next release once the players' version has run live with no resync lines in the server log (A); 3. a re-sent table shows nothing to the player (A).
-*(2026-12-07, a documentation check: spectator deltas are still off in production; no release from 1.78.0 to 1.88.1 switched them on. `ServerConfig.kt` `spectatorDeltas` reads `PROXIC_SPECTATOR_DELTAS` and defaults to false; `docker-compose.local.yml` keeps it false by default and only `docker-compose.ci.yml` sets it to "true".)*
+*(2026-12-07, a documentation check: spectator deltas are still off in production; no release from 1.78.0 to 1.88.1 switched them on. `ServerConfig.kt` `spectatorDeltas` reads `PROXIC_SPECTATOR_DELTAS` and defaults to false; `docker-compose.local.yml` keeps it false by default and only `docker-compose.ci.yml` sets it to "true".)* *(2026-12-18: on by default since spec 0246.)*
 
 Asked as prompts (ESC-001), each with a game example. The technical choices are made above, with reasons: the message shape, the per-connection base, card-level items, the resync's answer, the switches' names, the test-only send-both check, and the "never bigger than the board" rule.
 
@@ -374,7 +374,7 @@ real game, per seat (seat 1 / seat 2)          before                  after    
 ### For the owner
 
 - **What a player could notice: nothing** (RUN: the jump check identical, the gate's 0 mismatches). A resync, which only a bug can cause, shows nothing (decision 3); at worst one move arrives without its glide.
-- **Spectators stay on whole boards** in production until `PROXIC_SPECTATOR_DELTAS` defaults to true (decision 2): when the players' deltas have shipped, CI has stayed green, and the live server's log shows no "asked for a full board" lines over the owner's games in that release. The Unraid compose file needs nothing.
+- **Spectators stay on whole boards** in production until `PROXIC_SPECTATOR_DELTAS` defaults to true (decision 2): when the players' deltas have shipped, CI has stayed green, and the live server's log shows no "asked for a full board" lines over the owner's games in that release. The Unraid compose file needs nothing. *(2026-12-18, spec 0246, owner "Send only what changed": the default is now true, everywhere; `PROXIC_SPECTATOR_DELTAS=false` in `.env` goes back to whole boards.)*
 - **Proposed edit to a locked rule (P11-R4), for the owner to approve, not made:** P11-R4's gate lists five hidden checks; it should also name `check-hidden-information.py` (P11-B4's board-shape check), which CI now runs over the rebuilt boards with the other five. Suggested text: "...the existing hidden checks (`check-hidden-hands.py`, `check-hidden-log.py`, `check-hidden-tops.py`, `check-hidden-mulligans.py`, `check-snapshot-first.py`, `check-hidden-information.py`) must pass over it."
   *As of 2026-11-28 (a documentation check):* the owner approved this edit on 2026-11-25 ("Add it"); it is P11-R4's amendment in `docs/history/phases/phase-11/PHASE_11_EFFICIENCY_LOCKED.md`.
 

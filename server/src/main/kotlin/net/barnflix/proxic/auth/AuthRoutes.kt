@@ -40,8 +40,7 @@ data class LoginRequest(
 data class UserView(
     val userId: String,
     /**
-     * Spec 0154 — the account's own email (null for one with none yet,
-     * before the switch). Only ever sent to the account itself: "who am I",
+     * Spec 0154 — the account's own email. Only ever sent to the account itself: "who am I",
      * signing in, joining, a reset link and its own display-name change
      * (a linked computer gets [DeviceUserView], which has none). Never to
      * another player.

@@ -1,7 +1,6 @@
 package net.barnflix.proxic.admin
 
 import net.barnflix.proxic.auth.User
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.lobby.StoredLine
 import javax.sql.DataSource
 
@@ -28,14 +27,14 @@ class ChatDeletions(
         val where = line.matchId?.let { "game chat (game $it)" } ?: "lobby chat"
         actions.record(
             admin.userId,
-            admin.label,
+            admin.email,
             AdminAction.CHAT_MESSAGE_DELETED,
             authorOf(line),
             "$where, message ${line.messageId} sent ${line.sentAt}",
         )
     }
 
-    /** The author's email, or their display name for an account without one (User.label). */
+    /** The author's email, or the name on the line when the account is gone. */
     private fun authorOf(line: StoredLine): String =
         dataSource.connection.use { connection ->
             connection.prepareStatement("SELECT email FROM app_user WHERE user_id = ?").use {

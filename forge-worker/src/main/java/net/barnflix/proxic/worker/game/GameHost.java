@@ -162,10 +162,9 @@ public final class GameHost {
         for (Seat seat : seats) {
             LobbyPlayer lobby = new WorkerLobbyPlayer(seat.displayName, seat.seatNumber, this);
             // Identity, not equality. Two seats may carry the same
-            // display name -- Arena only makes usernames unique --
-            // and a map keyed on the name would collapse them into
-            // one seat, which is how an answer reaches the wrong
-            // player.
+            // display name as far as the worker knows, and a map keyed
+            // on the name would collapse them into one seat, which is
+            // how an answer reaches the wrong player.
             seatOf.put(lobby, seat.seatNumber);
             registered.add(new RegisteredPlayer(seat.deck).setPlayer(lobby));
         }

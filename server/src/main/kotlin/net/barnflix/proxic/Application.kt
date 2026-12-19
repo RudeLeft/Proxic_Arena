@@ -22,6 +22,7 @@ import net.barnflix.proxic.admin.adminRoutes
 import net.barnflix.proxic.auth.AccountChanges
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.LoginThrottle
+import net.barnflix.proxic.auth.OldLinks
 import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Renames
 import net.barnflix.proxic.auth.Role
@@ -42,6 +43,7 @@ import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
+import net.barnflix.proxic.deck.startUploadCleanup
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
@@ -99,6 +101,7 @@ fun main() {
         problems.forEach { System.err.println("  - $it") }
         exitProcess(78) // EX_CONFIG
     }
+    logStrayFailures()
 
     embeddedServer(
         Netty,
@@ -569,7 +572,7 @@ private fun Route.databaseRoutes(
     val throttle = LoginThrottle()
     // PHASE_07 §7.67 — sign-in attempts an administrator can read.
     val signIns = SignInLog(database.dataSource())
-    startSessionMaintenance(sessions, throttle, signIns)
+    startSessionMaintenance(sessions, throttle, signIns, OldLinks(database.dataSource()))
     // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
     application.installSignedInGate(sessions, File(config.staticRoot))
     val accountChanges = AccountChanges() // spec 0006
@@ -698,9 +701,10 @@ private fun Route.databaseRoutes(
 
         startCategoryFill(config, database, lobby.hall)
 
-        startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting)
+        startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime::isLive)
         val discord = startDiscord(roomService, lobby, config, database) // spec 0155
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
+        startUploadCleanup(File(config.dataRoot)) // spec 0246
 
         // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The
         // lobby is the announcer: an HTTP response reaches

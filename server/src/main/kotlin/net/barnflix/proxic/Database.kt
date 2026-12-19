@@ -2,7 +2,7 @@ package net.barnflix.proxic
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import net.barnflix.proxic.auth.EmailSwitch
+import net.barnflix.proxic.auth.NoEmailYet
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
 import org.flywaydb.core.api.exception.FlywayValidateException
@@ -96,11 +96,10 @@ class Database private constructor(
          * create, alter or drop a table: a schema that two mechanisms
          * can change is a schema nobody can reason about.
          *
-         * Spec 0154: the switch to email sign-in (V045) is held back
-         * while any account would be locked out by it -- everything
-         * before it is applied, the server starts, and Admin lists the
-         * accounts to fix ([EmailSwitch]). Migrations after it wait with
-         * it.
+         * Spec 0246: an account with no email (only in a database older
+         * than V045, which refuses one) is given a stand-in address first,
+         * so V045 and everything after it run and the server starts
+         * ([NoEmailYet]).
          */
         fun migrate(dataSource: DataSource): Int {
             fun flyway(target: String? = null) =
@@ -119,22 +118,19 @@ class Database private constructor(
             val everything = flyway()
             var applied = 0
             // Compared as versions, not as text: Flyway names this one
-            // "045", from its file name (RUN 2026-12-05, EmailSwitchTest:
-            // a text comparison with "45" never matched, and the hold never held).
-            val switchVersion = MigrationVersion.fromVersion(EmailSwitch.VERSION)
-            val switchWaiting = everything.info().pending().any { it.version == switchVersion }
-            if (switchWaiting) {
-                val before = flyway(EmailSwitch.PREPARE).migrate()
-                applied += before.migrationsExecuted
-                val blockers = EmailSwitch.blockers(dataSource)
-                if (blockers.isNotEmpty()) {
-                    log.warnCoded("EMAIL_SWITCH_HELD", EmailSwitch.heldWords(blockers))
-                    log.info(
-                        "flyway applied={} target={} (held before the email switch)",
-                        applied,
-                        before.targetSchemaVersion,
+            // "045", from its file name (spec 0154, RUN 2026-12-05).
+            val everyoneHasAnEmail = MigrationVersion.fromVersion("45")
+            if (everything.info().pending().any { it.version == everyoneHasAnEmail }) {
+                applied += flyway("44").migrate().migrationsExecuted
+                val without = NoEmailYet.fill(dataSource)
+                if (without > 0) {
+                    log.warnCoded(
+                        "ACCOUNT_WITHOUT_EMAIL",
+                        "{} had no email and cannot sign in until given one on the Admin page, or with " +
+                            "arena-admin set-email: their stand-in addresses end in {}",
+                        PlayerWords.count(without, "account"),
+                        NoEmailYet.ENDING,
                     )
-                    return applied
                 }
             }
             val result = everything.migrate()

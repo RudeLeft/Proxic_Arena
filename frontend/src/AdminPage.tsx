@@ -24,9 +24,7 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "./AuthContext";
 import {
   closesText,
-  blockerWords,
   fetchAccounts,
-  switchBlockers,
   fetchAdminMatches,
   fetchAdminRooms,
   fetchComputers,
@@ -570,44 +568,7 @@ interface Loading {
 function matchesFind(account: AdminAccount, find: string): boolean {
   const q = find.trim().toLowerCase();
   if (!q) return true;
-  return [account.displayName, account.email ?? ""].some((s) => s.toLowerCase().includes(q));
-}
-
-/**
- * Spec 0154 decision 2 — the accounts to fix before everyone signs in with
- * their email: no email, an email another account has, or a display name
- * another account has. Fixed with each row's own Manage menu; the switch
- * happens on the server the moment the list is empty. The list comes with
- * the accounts, so a fix takes its line away when they are read again. Not
- * shown once switched.
- */
-function BeforeEmailSignIn({ accounts }: { accounts: AdminAccount[] | null }) {
-  const blockers = switchBlockers(accounts);
-  if (blockers.length === 0) return null;
-  return (
-    <section className="pa-admin-panel pa-admin-switch" aria-labelledby="switch-heading">
-      <div className="pa-panel-head">
-        <h2 id="switch-heading" className="pa-panel-title">
-          Before Email Sign-In
-        </h2>
-      </div>
-      <p className="pa-admin-switch-lead">
-        Everyone will sign in with their email. Fix these accounts first: each needs an email of its
-        own and a display name of its own. Use Manage on the account&apos;s row. Sign-in switches by
-        itself once this list is empty; until then, everyone signs in as they do now.
-      </p>
-      <ul className="pa-admin-switch-list">
-        {blockers.map((blocker) => (
-          <li key={`${blocker.userId}-${blocker.reason}`} className="pa-admin-switch-item">
-            <span className="pa-admin-switch-name">{blocker.displayName}</span>
-            <span className="pa-admin-account-email">{blocker.email ?? "No email"}</span>
-            {blocker.status !== "ACTIVE" && <span className="pa-tag">Disabled</span>}
-            <span className="pa-admin-switch-why">{blockerWords(blocker)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return [account.displayName, account.email].some((s) => s.toLowerCase().includes(q));
 }
 
 function AccountsPanel({
@@ -633,7 +594,6 @@ function AccountsPanel({
   const disabledShown = disabled.filter((a) => matchesFind(a, find));
   return (
     <div className="pa-admin-stack">
-      <BeforeEmailSignIn accounts={accounts} />
       <section className="pa-admin-panel" aria-labelledby="accounts-heading">
         <div className="pa-panel-head">
           <h2 id="accounts-heading" className="pa-panel-title">
@@ -764,7 +724,7 @@ function AccountRow({
   const [renaming, setRenaming] = useState(false);
   const emailId = useId();
   const menuId = useId();
-  const email = account.email ?? null;
+  const email = account.email;
   const computers = account.computers ?? 0;
   const menuRef = useRef<HTMLDivElement | null>(null);
   const manageRef = useRef<HTMLButtonElement | null>(null);
@@ -821,11 +781,7 @@ function AccountRow({
               {account.userId === me && <span className="pa-admin-username"> (you)</span>}
             </span>
             {/* Spec 0026: where a password reset goes; spec 0154: what they sign in with. */}
-            <span
-              className={`pa-admin-account-email${email ? "" : " pa-admin-account-email-none"}`}
-            >
-              {email ?? "No email"}
-            </span>
+            <span className="pa-admin-account-email">{email}</span>
           </span>
         </span>
         {/* A table cell each on a wide screen; one wrapped line on a phone. */}
@@ -905,20 +861,16 @@ function AccountRow({
                 <button
                   type="button"
                   role="menuitem"
-                  aria-label={
-                    email ? `Change ${name}'s email address` : `Add an email address for ${name}`
-                  }
+                  aria-label={`Change ${name}'s email address`}
                   onClick={() => {
                     setMenuOpen(false);
                     setRenaming(false);
-                    setEmailDraft(email ?? "");
+                    setEmailDraft(email);
                     setEditingEmail(true);
                   }}
                 >
                   <MenuIcon name="mail" />
-                  <span className="pa-admin-menu-text">
-                    {email ? "Change email address" : "Add email address"}
-                  </span>
+                  <span className="pa-admin-menu-text">Change email address</span>
                 </button>
               </div>
               <div className="pa-admin-menu-sep" role="separator" />

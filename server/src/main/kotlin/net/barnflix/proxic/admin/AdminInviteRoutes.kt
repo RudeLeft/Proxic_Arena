@@ -18,7 +18,6 @@ import net.barnflix.proxic.auth.InviteView
 import net.barnflix.proxic.auth.NewInvite
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.hasAccount
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 import java.util.UUID
 
@@ -86,7 +85,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                     ErrorWords.NOT_AN_EMAIL,
                 )
         val actions = admin.records.actions
-        actions.record(by.user.userId, by.user.label, AdminAction.INVITE_SENT, invite.email, "role=$role")
+        actions.record(by.user.userId, by.user.email, AdminAction.INVITE_SENT, invite.email, "role=$role")
         call.respond(HttpStatusCode.Created, sent(desk, invite))
     }
 
@@ -100,7 +99,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                     "INVITE_NOT_FOUND",
                     ErrorWords.INVITATION_ENDED,
                 )
-        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_RESENT, invite.email)
+        admin.records.actions.record(by.user.userId, by.user.email, AdminAction.INVITE_RESENT, invite.email)
         call.respond(sent(desk, invite))
     }
 
@@ -110,7 +109,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
         if (id == null || !desk.invites.cancel(id)) {
             return@post call.respondError(HttpStatusCode.NotFound, "INVITE_NOT_FOUND", ErrorWords.INVITATION_ENDED)
         }
-        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_CANCELLED, id.toString())
+        admin.records.actions.record(by.user.userId, by.user.email, AdminAction.INVITE_CANCELLED, id.toString())
         call.respond(HttpStatusCode.NoContent)
     }
 }

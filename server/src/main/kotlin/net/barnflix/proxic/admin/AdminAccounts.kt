@@ -39,10 +39,9 @@ data class AdminAccountView(
     val lastAdmin: Boolean = false,
     /**
      * Spec 0026 — where a password reset goes; spec 0154 — what the account
-     * signs in with, shown where the username was. Null only before the
-     * switch, for an account Admin's list asks to give one.
+     * signs in with.
      */
-    val email: String? = null,
+    val email: String,
     /** Spec 0027 — computers linked to the Deck Builder. */
     val computers: Int = 0,
     /**
@@ -62,9 +61,9 @@ data class AdminAccountView(
 
 /** What an account change came to. */
 sealed interface AdminChange {
-    /** [label] names the account in the records (its email); [name] is its display name, for the sentence. */
+    /** [email] names the account in the records; [name] is its display name, for the sentence. */
     data class Done(
-        val label: String,
+        val email: String,
         val name: String,
     ) : AdminChange
 
@@ -150,7 +149,7 @@ class AdminAccounts(
         log.authEvent(
             if (status == AccountStatus.DISABLED) AuthEvent.USER_DISABLED else AuthEvent.USER_ENABLED,
             AuthResult.SUCCESS,
-            account = change.label,
+            account = change.email,
             userId = userId,
             detail = "sessionsRevoked=$revoked",
         )
@@ -173,7 +172,7 @@ class AdminAccounts(
                 log.authEvent(
                     AuthEvent.ROLE_CHANGED,
                     AuthResult.SUCCESS,
-                    account = change.label,
+                    account = change.email,
                     userId = userId,
                     detail = "role=$role",
                 )
@@ -187,7 +186,7 @@ class AdminAccounts(
         log.authEvent(
             AuthEvent.SESSION_REVOKED,
             AuthResult.SUCCESS,
-            account = account.label,
+            account = account.email,
             userId = userId,
             detail = "sessionsRevoked=$revoked",
         )
@@ -231,7 +230,7 @@ class AdminAccounts(
             }
         }
 
-    /** The account's email (its display name before it has one) and display name. */
+    /** The account's email and display name. */
     private fun namesOf(
         connection: Connection,
         userId: UUID,
@@ -239,7 +238,7 @@ class AdminAccounts(
     ): AdminChange.Done? =
         connection
             .prepareStatement(
-                "SELECT coalesce(email, display_name), display_name FROM app_user WHERE user_id = ?" +
+                "SELECT email, display_name FROM app_user WHERE user_id = ?" +
                     if (lock) " FOR UPDATE" else "",
             ).use {
                 it.setObject(1, userId)

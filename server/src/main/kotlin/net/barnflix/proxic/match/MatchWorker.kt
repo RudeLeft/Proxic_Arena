@@ -479,7 +479,8 @@ private fun isWindows(): Boolean = System.getProperty("os.name").orEmpty().start
  * to discarding if the directory cannot be made: a worker
  * that refused to start because a log file could not be
  * opened would be a worse failure than the one this exists
- * to diagnose.
+ * to diagnose. Deleted with the game's record ([GameRecords.sweepLogs],
+ * spec 0246).
  */
 private fun stderrTarget(
     dataRoot: String,
@@ -487,7 +488,7 @@ private fun stderrTarget(
     log: org.slf4j.Logger,
 ): ProcessBuilder.Redirect =
     runCatching {
-        val directory = File(dataRoot, "match-logs")
+        val directory = File(dataRoot, GameRecords.LOGS)
         directory.mkdirs()
         ProcessBuilder.Redirect.to(File(directory, "$matchId.log"))
     }.getOrElse {

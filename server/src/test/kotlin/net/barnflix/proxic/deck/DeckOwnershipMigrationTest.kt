@@ -70,11 +70,11 @@ class DeckOwnershipMigrationTest {
 
     /**
      * Every migration. Spec 0154: the accounts made before V045 had no email,
-     * so this does what the owner does on Admin before the switch -- gives
+     * so this does what the owner did on Admin before V045 -- gives
      * each one (its old name at example.test) -- and then lets V045 run.
      */
     private fun migrateAll(dataSource: DataSource) {
-        migrateTo(dataSource, net.barnflix.proxic.auth.EmailSwitch.PREPARE)
+        migrateTo(dataSource, "44")
         withConnection(dataSource) { connection ->
             connection.createStatement().use {
                 it.executeUpdate(

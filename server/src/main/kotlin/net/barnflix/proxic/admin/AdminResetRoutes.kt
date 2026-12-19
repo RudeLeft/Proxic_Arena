@@ -19,7 +19,6 @@ import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.ResetSend
 import net.barnflix.proxic.auth.authEvent
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 
 // Spec 0026 — password resets and email addresses, from the Admin page.
@@ -60,9 +59,9 @@ fun Route.adminResetRoutes(admin: AdminServices) {
                 // Who and to which account; never the link (§7.67, spec 0026).
                 admin.records.actions.record(
                     by.user.userId,
-                    by.user.label,
+                    by.user.email,
                     AdminAction.PASSWORD_RESET_SENT,
-                    user?.label.orEmpty(),
+                    user?.email.orEmpty(),
                     "to=${sent.to}",
                 )
                 call.respond(DoneResponse(user?.displayName.orEmpty(), "Reset email sent to ${sent.to}."))
@@ -100,7 +99,7 @@ fun Route.adminResetRoutes(admin: AdminServices) {
         }
         admin.records.actions.record(
             by.user.userId,
-            by.user.label,
+            by.user.email,
             AdminAction.EMAIL_CHANGED,
             email,
             "was=${old ?: "none"}",
@@ -110,14 +109,12 @@ fun Route.adminResetRoutes(admin: AdminServices) {
             AuthResult.SUCCESS,
             account = email,
             userId = userId,
-            detail = "by=${by.user.label}",
+            detail = "by=${by.user.email}",
         )
         // The old address is told, as when the player changes it.
         if (old != null && old != email) {
             call.application.launch(Dispatchers.IO) { desk.emailChanged(old, email) }
         }
         call.respond(DoneResponse(user.displayName, "Email address saved."))
-        // Decision 2 — the fix may be the last one the switch was waiting for.
-        admin.emailSwitch?.let { withContext(Dispatchers.IO) { it.afterFix() } }
     }
 }

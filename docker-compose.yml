@@ -147,6 +147,9 @@ services:
       # (0: no wait; keep stop_grace_period above a little longer).
       PROXIC_RELEASE_CHECK_MINUTES: ${PROXIC_RELEASE_CHECK_MINUTES:-10}
       PROXIC_STOP_WAIT_MINUTES: ${PROXIC_STOP_WAIT_MINUTES:-120}
+      # Spec 0246 — somebody watching a game is sent only what changed;
+      # "false" sends the whole table after every change, as before.
+      PROXIC_SPECTATOR_DELTAS: ${PROXIC_SPECTATOR_DELTAS:-true}
     volumes:
       - app-data:/data
     networks:

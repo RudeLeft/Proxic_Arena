@@ -96,6 +96,13 @@ a read-only root filesystem and `/tmp` on a tmpfs — extracting there
 would consume RAM rather than disk, and a 150 MB package would be
 150 MB of memory.
 
+Each send deletes its own when it ends. What a killed server leaves is
+cleared by a daily check (`UploadCleanup.kt`, spec 0246; the first run 7
+minutes after every start): anything in these two folders, and any
+half-written `<hash>….part` picture under `art/original`, `art/display`
+and `art/zoom`, that nothing has written to for 24 hours. A send in
+progress is always younger than that.
+
 ### Archive validation
 
 Everything is decided from the archive's central directory, before

@@ -165,7 +165,7 @@ class AdminTool(
                 .createStatement()
                 .executeQuery(
                     """
-                    SELECT coalesce(u.email, '(no email)'), u.display_name, u.role, u.status,
+                    SELECT u.email, u.display_name, u.role, u.status,
                            (SELECT count(*) FROM user_session s
                             WHERE s.user_id = u.user_id
                               AND s.revoked_at IS NULL AND s.expires_at > now())
@@ -248,9 +248,9 @@ class AdminTool(
 
     /**
      * Spec 0154 decision 2, from the host: give an account its email, the
-     * Admin page's "Change email" for an operator at a terminal. Before the
-     * switch the account can be named by the name it signed in with.
-     * Nobody is emailed from here.
+     * Admin page's "Change email" for an operator at a terminal. An account
+     * that had none is named by its stand-in address, as [list] shows it
+     * ([NoEmailYet], spec 0246). Nobody is emailed from here.
      */
     private fun setEmail(args: List<String>): AdminResult {
         val (user, refused) = accounts.named(args, "set-email <email> <new email>")
@@ -267,30 +267,7 @@ class AdminTool(
             userId = user.userId,
             detail = "by=arena-admin",
         )
-        // The switch, if this was the last account it waited for. Safe with
-        // the server running: it asks the database which way sign-in works
-        // on every attempt until the switch has happened (Accounts).
-        val switched = runCatching { EmailSwitch.tryNow(dataSource) }.getOrDefault(false)
-        val left =
-            if (switched) {
-                0
-            } else {
-                EmailSwitch
-                    .blockers(dataSource)
-                    .map { it.userId }
-                    .distinct()
-                    .size
-            }
-        val after =
-            when {
-                switched -> " Everyone signs in with their email now."
-
-                else -> " ${PlayerWords.count(
-                    left,
-                    "account",
-                )} still to fix before email sign-in starts (Admin, Accounts)."
-            }
-        return AdminResult.ok("${user.displayName} now signs in with $address.$after")
+        return AdminResult.ok("${user.displayName} now signs in with $address.")
     }
 
     private fun revokeSessions(args: List<String>): AdminResult {
@@ -403,8 +380,7 @@ class AdminTool(
 }
 
 /**
- * The account [args]' first word names: its email (before the switch, also
- * the name it signed in with), or the words that say there is none.
+ * The account [args]' first word names: its email, or the words that say there is none.
  */
 private fun Accounts.named(
     args: List<String>,

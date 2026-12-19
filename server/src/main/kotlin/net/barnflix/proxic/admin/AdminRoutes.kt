@@ -23,7 +23,6 @@ import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SignInLog
 import net.barnflix.proxic.auth.SignInView
 import net.barnflix.proxic.auth.csrfOk
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.auth.requireAdmin
 import net.barnflix.proxic.auth.signedOutWords
 import net.barnflix.proxic.report.adminReportRoutes
@@ -71,12 +70,6 @@ data class AccountEmailRequest(
 @Serializable
 data class AccountsResponse(
     val accounts: List<AdminAccountView>,
-    /**
-     * Spec 0154 decision 2 — the accounts to fix before everyone signs in
-     * with their email; null once switched (and without a database). With
-     * the accounts, so the page reads nothing more for it.
-     */
-    val beforeEmailSignIn: List<net.barnflix.proxic.auth.SwitchBlocker>? = null,
 )
 
 @Serializable
@@ -135,8 +128,6 @@ class AdminServices(
      * start), the games and rooms it waits for, and the email when it is safe.
      */
     val updates: UpdateDesk = UpdateDesk(UpdateWaiting()),
-    /** Spec 0154 decision 2 — the accounts to fix before email sign-in; none without a database. */
-    val emailSwitch: AdminEmailSwitch? = null,
     /** Spec 0155 Amendment 1 — the Discord box (Server and Checks); none without a database. */
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
 )
@@ -145,10 +136,7 @@ fun Route.adminRoutes(admin: AdminServices) {
     route("/admin") {
         get("/accounts") {
             call.asAdmin(admin) ?: return@get
-            val waiting = admin.emailSwitch?.let { withContext(Dispatchers.IO) { it.view() } }
-            call.respond(
-                AccountsResponse(admin.adminAccounts.list(), waiting?.takeUnless { it.switched }?.accounts),
-            )
+            call.respond(AccountsResponse(admin.adminAccounts.list()))
         }
         post("/accounts") { createAccount(admin) }
         put("/accounts/{userId}/status") { changeStatus(admin) }
@@ -257,7 +245,7 @@ internal suspend fun ApplicationCall.answer(
         }
 
         is AdminChange.Done -> {
-            admin.records.actions.record(by.user.userId, by.user.label, action, change.label, detail)
+            admin.records.actions.record(by.user.userId, by.user.email, action, change.email, detail)
             respond(DoneResponse(change.name, said(change.name)))
             if (action in LIST_CHANGES) admin.accountsChanged()
         }
@@ -288,9 +276,9 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
         }
     admin.records.actions.record(
         by.user.userId,
-        by.user.label,
+        by.user.email,
         AdminAction.CREATE_ACCOUNT,
-        created.label,
+        created.email,
         "role=$role",
     )
     call.respond(HttpStatusCode.Created, DoneResponse(created.displayName, "Account created."))
@@ -346,7 +334,7 @@ private suspend fun io.ktor.server.routing.RoutingContext.forceClose(admin: Admi
             ?: return call.respondError(HttpStatusCode.NotFound, "ROOM_NOT_FOUND", ErrorWords.NO_ROOM)
     admin.records.actions.record(
         by.user.userId,
-        by.user.label,
+        by.user.email,
         AdminAction.FORCE_CLOSE_ROOM,
         roomId.toString(),
         "name=${closed.name}; matchEnded=${closed.matchEnded}",

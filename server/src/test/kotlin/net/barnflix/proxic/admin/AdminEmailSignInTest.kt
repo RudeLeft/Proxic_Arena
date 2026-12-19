@@ -18,7 +18,7 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
-import net.barnflix.proxic.auth.EmailSwitch
+import net.barnflix.proxic.auth.NoEmailYet
 import net.barnflix.proxic.auth.PasswordHasher
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.module
@@ -36,9 +36,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Spec 0154 on the Admin page, through the real server: decision 2's list
- * and the switch it waits for, started from a database as a live server
- * holds it before the switch; an administrator's email change (decision 3)
+ * Spec 0154 on the Admin page, through the real server, started from a
+ * database as a live server held it before V045: an account without an
+ * email (spec 0246); an administrator's email change (decision 3)
  * and the uniqueness of emails and display names (decision 1).
  */
 class AdminEmailSignInTest {
@@ -55,14 +55,14 @@ class AdminEmailSignInTest {
             "SKIPPED: Docker is not available (ADR 0001)",
         )
         container = TestPostgres.fresh(migrated = false)
-        // Up to V044, with the accounts a live server has before the switch:
+        // Up to V044, with the accounts a live server had before V045:
         // the owner has an email; Pat has none; Sam has one, and a name.
         val source = source()
         Flyway
             .configure()
             .dataSource(source)
             .locations("classpath:db/migration")
-            .target(MigrationVersion.fromVersion(EmailSwitch.PREPARE))
+            .target(MigrationVersion.fromVersion("44"))
             .load()
             .migrate()
         val hash = PasswordHasher.hash(password)
@@ -166,37 +166,29 @@ class AdminEmailSignInTest {
     }
 
     @Test
-    fun `Admin lists what to fix, the server switches when the last one is fixed, and nobody is locked out`() =
+    fun `an account without an email stops nobody, the server starts, and Admin gives it one`() =
         testApplication {
-            // The server starts: V045 is held back, and still everyone signs in.
             application { module(config()) }
             startApplication()
-            assertFalse(EmailSwitch.switched(source()), "held while Pat has no email")
             val admin = session("Owner@Example.com")
-            assertEquals(HttpStatusCode.OK, signIn("pat").status, "Pat still signs in, with the old name")
+            assertEquals(HttpStatusCode.OK, signIn("sam@example.com").status, "everyone else signs in")
+            val refused = signIn("pat")
+            val stranger = signIn("nobody@example.com")
+            assertEquals(HttpStatusCode.Unauthorized, refused.status)
+            val words = "The email or password you entered is incorrect."
+            assertTrue(refused.bodyAsText().contains(words), refused.bodyAsText())
+            assertTrue(stranger.bodyAsText().contains(words), "the same as for no account at all")
 
-            val before = call(admin, "GET", "/api/admin/accounts").bodyAsText()
-            val list = before.substringAfter("\"beforeEmailSignIn\":")
-            assertTrue(list.contains("\"displayName\":\"Pat\"") && list.contains("\"reason\":\"NO_EMAIL\""), before)
-            assertFalse(list.contains("\"displayName\":\"Sam\""), "Sam has nothing to fix: $before")
+            val list = call(admin, "GET", "/api/admin/accounts").bodyAsText()
+            assertTrue(list.contains("\"email\":\"${NoEmailYet.addressFor(pat)}\""), list)
+            assertFalse(list.contains("beforeEmailSignIn") || list.contains("username"), list)
+            // Nowhere to send a reset until it has an address.
+            val reset = call(admin, "POST", "/api/admin/accounts/$pat/password-reset")
+            assertTrue(reset.bodyAsText().contains("NO_EMAIL"), reset.bodyAsText())
 
-            // An address in use is refused even before the switch.
-            val taken = call(admin, "PUT", "/api/admin/accounts/$pat/email", """{"email":"SAM@example.com"}""")
-            assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
-            assertFalse(EmailSwitch.switched(source()))
-
-            // The fix: the switch runs at once, no restart.
             val fixed = call(admin, "PUT", "/api/admin/accounts/$pat/email", """{"email":" Pat@Example.com "}""")
             assertEquals(HttpStatusCode.OK, fixed.status, fixed.bodyAsText())
-            assertTrue(EmailSwitch.switched(source()), "the last fix switched it on")
-            val after = call(admin, "GET", "/api/admin/accounts").bodyAsText()
-            assertTrue(after.contains("\"beforeEmailSignIn\":null"), after)
-            assertFalse(after.contains("username"), "no usernames on Admin: $after")
-
-            // Everyone signs in with their email now; the old names do not.
             assertEquals(HttpStatusCode.OK, signIn("PAT@example.com").status)
-            assertEquals(HttpStatusCode.Unauthorized, signIn("pat").status)
-            assertEquals(HttpStatusCode.OK, call(admin, "GET", "/api/admin/accounts").status, "sessions survive")
         }
 
     @Test
@@ -209,7 +201,6 @@ class AdminEmailSignInTest {
             }
             application { module(config()) }
             startApplication()
-            assertTrue(EmailSwitch.switched(source()), "nothing to fix: switched at start")
             val admin = session("owner@example.com")
 
             val taken = call(admin, "PUT", "/api/admin/accounts/$pat/email", """{"email":"OWNER@example.com"}""")

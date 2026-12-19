@@ -14,13 +14,27 @@ internal fun Route.startSessionMaintenance(
     sessions: net.barnflix.proxic.auth.Sessions,
     throttle: net.barnflix.proxic.auth.LoginThrottle,
     signIns: net.barnflix.proxic.auth.SignInLog,
+    oldLinks: net.barnflix.proxic.auth.OldLinks,
 ) {
     val maintenance =
         net.barnflix.proxic.auth.SessionMaintenance(
             sessions,
             throttle,
             application.log,
-            alsoSweep = { signIns.purge() },
+            alsoSweep =
+                mapOf(
+                    "old sign-in records" to { signIns.purge() },
+                    // Spec 0246 — links that ended over 30 days ago; counts only, never an address.
+                    "ended links" to {
+                        val gone = oldLinks.purge()
+                        if (gone.isNotEmpty()) {
+                            application.log.info(
+                                "deleted links that ended over 30 days ago: {}",
+                                gone,
+                            )
+                        }
+                    },
+                ),
         )
     maintenance.start()
     application.monitor.subscribe(ApplicationStopped) {
@@ -217,10 +231,6 @@ internal fun adminServices(
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
         // Spec 0056, 0146 — the hold, and the games and rooms it waits for.
         updates = parts.updates,
-        // Spec 0154 — the accounts to fix before email sign-in, and the switch.
-        emailSwitch =
-            net.barnflix.proxic.admin
-                .AdminEmailSwitch(database.dataSource()),
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
         // Spec 0155 Amendment 1 — the Discord box.

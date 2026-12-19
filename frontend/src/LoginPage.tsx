@@ -92,9 +92,9 @@ export function LoginPage() {
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
           <h2 className="pa-page-title pa-signin-title">Sign In</h2>
           {/* Spec 0154: the email is what you sign in with, labelled just
-              "Email" (owner's wording). type="email" would refuse an old
-              sign-in name with no "@" before the switch, so it is text with
-              the email keyboard and autofill. */}
+              "Email" (owner's wording). Text with the email keyboard and
+              autofill; the server answers a typo, in one sentence for
+              every reason. */}
           <label className="pa-label" htmlFor="email">
             Email
           </label>

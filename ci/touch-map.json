@@ -246,7 +246,7 @@
     },
     {
       "why": "repository housekeeping",
-      "paths": [".gitignore", ".gitattributes", ".env.example", "LICENSE", ".editorconfig"],
+      "paths": [".gitignore", ".gitattributes", ".env.example", ".editorconfig"],
       "specs": [],
       "measures": []
     }

@@ -7,8 +7,6 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.auth.AuthEvent
 import net.barnflix.proxic.auth.AuthResult
@@ -16,7 +14,6 @@ import net.barnflix.proxic.auth.DisplayNameRequest
 import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.Renames
 import net.barnflix.proxic.auth.authEvent
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 
 // Spec 0041 Amendment 3 — an administrator renames a player (owner
@@ -55,22 +52,20 @@ fun Route.adminRenameRoutes(admin: AdminServices) {
             } ?: return@put call.respondError(HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND", ErrorWords.NO_ACCOUNT)
         admin.records.actions.record(
             by.user.userId,
-            by.user.label,
+            by.user.email,
             AdminAction.DISPLAY_NAME_CHANGED,
-            renamed.label,
+            renamed.email,
             "from=${renamed.was}; to=$name",
         )
         call.application.log.authEvent(
             AuthEvent.DISPLAY_NAME_CHANGED,
             AuthResult.SUCCESS,
-            account = renamed.label,
+            account = renamed.email,
             userId = userId,
-            detail = "by=${by.user.label}",
+            detail = "by=${by.user.email}",
         )
         call.respond(DoneResponse(name, "${renamed.was} is now $name."))
         admin.accountsChanged()
         admin.renamed(userId)
-        // Spec 0154 decision 2 — the fix may be the last one the switch was waiting for.
-        admin.emailSwitch?.let { withContext(Dispatchers.IO) { it.afterFix() } }
     }
 }

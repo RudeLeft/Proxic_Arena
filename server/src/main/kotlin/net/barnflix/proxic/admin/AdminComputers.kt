@@ -8,7 +8,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.Refusal
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 import java.util.UUID
 import javax.sql.DataSource
@@ -28,8 +27,8 @@ import javax.sql.DataSource
 data class AdminComputerView(
     val deviceId: String,
     val userId: String,
-    /** Spec 0154 — the account's email, where the username was (null only before the switch). */
-    val email: String? = null,
+    /** Spec 0154 — the account's email. */
+    val email: String,
     val displayName: String,
     /** The name the player gave the computer when linking it. */
     val name: String,
@@ -94,7 +93,7 @@ class AdminComputers(
                     UPDATE device_link d SET revoked_at = now()
                       FROM app_user u
                      WHERE d.device_id = ? AND d.revoked_at IS NULL AND u.user_id = d.user_id
-                    RETURNING coalesce(u.email, u.display_name), u.display_name, d.name
+                    RETURNING u.email, u.display_name, d.name
                     """.trimIndent(),
                 ).use {
                     it.setObject(1, deviceId)
@@ -126,7 +125,7 @@ fun Route.adminComputerRoutes(admin: AdminServices) {
         // computer's name, never anything that could use the link.
         admin.records.actions.record(
             by.user.userId,
-            by.user.label,
+            by.user.email,
             AdminAction.COMPUTER_REMOVED,
             label,
             "computer=$name",

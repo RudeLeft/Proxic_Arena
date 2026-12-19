@@ -1,5 +1,6 @@
 package net.barnflix.proxic.match
 
+import net.barnflix.proxic.SweptFolder
 import net.barnflix.proxic.warnCoded
 import org.slf4j.Logger
 import java.io.File
@@ -27,25 +28,72 @@ import java.util.zip.GZIPOutputStream
 // One gzip file per match. Each line is flushed as it is written, so a
 // match whose server died still has its record up to that moment.
 
-/** Where match records live, and how long they are kept. */
+/**
+ * Where match records live, and how long they are kept. Spec 0246: the
+ * engine's own log of a game (match-logs, MatchWorker.kt) goes with it.
+ */
 class GameRecords(
-    dataRoot: String,
+    private val dataRoot: String,
     /** §7.56 — "a bounded, configurable period" (PROXIC_MATCH_RECORD_DAYS). */
     val keep: Duration = Duration.ofDays(DEFAULT_DAYS),
 ) {
-    val directory = File(dataRoot, "match-records")
+    val directory = File(dataRoot, RECORDS)
 
-    fun fileFor(matchId: UUID): File = File(directory, "$matchId.jsonl.gz")
+    fun fileFor(matchId: UUID): File = File(directory, "$matchId$RECORD_ENDING")
 
-    /** Records older than [keep], deleted. Returns how many went. */
-    fun sweep(now: Instant = Instant.now()): Int {
-        val cutoff = now.minus(keep).toEpochMilli()
-        val old = directory.listFiles { file -> file.name.endsWith(".jsonl.gz") && file.lastModified() < cutoff }
-        return old.orEmpty().count { it.delete() }
+    /**
+     * Records older than [keep], deleted. Returns how many went. Never one
+     * of a game being [played], however long it has waited on its players.
+     */
+    fun sweep(
+        now: Instant = Instant.now(),
+        played: (UUID) -> Boolean = { false },
+    ): Int = deleteOld(RECORDS, RECORD_ENDING, now) { !played(it) }
+
+    /**
+     * Spec 0246 (owner 2026-12-18) -- the engine's logs older than [keep],
+     * deleted. Returns how many went. Never one of a game being [played], nor
+     * one whose record is still kept: the two go together, so this runs after
+     * [sweep]. A log whose game has no record goes by its own age.
+     */
+    fun sweepLogs(
+        now: Instant = Instant.now(),
+        played: (UUID) -> Boolean = { false },
+    ): Int = deleteOld(LOGS, LOG_ENDING, now) { !played(it) && !fileFor(it).exists() }
+
+    /** The files in [folder] named `<match id><ending>`, last written before [keep] ago, that [may] go. */
+    private fun deleteOld(
+        folder: String,
+        ending: String,
+        now: Instant,
+        may: (UUID) -> Boolean,
+    ): Int {
+        val cutoff = now.minus(keep)
+        return SweptFolder(File(dataRoot), folder)
+            .entries()
+            .filter { file ->
+                val match = matchOf(file.fileName.toString(), ending)
+                match != null && SweptFolder.isFile(file) && may(match)
+            }.count { file -> SweptFolder.lastWritten(file)?.isBefore(cutoff) == true && SweptFolder.delete(file) }
     }
+
+    /** The match a file is named after, or null for a name this server does not write. */
+    private fun matchOf(
+        name: String,
+        ending: String,
+    ): UUID? =
+        runCatching { UUID.fromString(name.removeSuffix(ending)) }
+            .getOrNull()
+            ?.takeIf { "$it$ending" == name }
 
     companion object {
         const val DEFAULT_DAYS = 30L
+
+        /** Under the data folder: the records here, the engine's logs (MatchWorker.kt) there. */
+        private const val RECORDS = "match-records"
+        const val LOGS = "match-logs"
+        private const val RECORD_ENDING = ".jsonl.gz"
+        private const val LOG_ENDING = ".log"
     }
 }
 

@@ -451,7 +451,8 @@ docker compose --profile edge logs -f cloudflared
 
 A worker's stdout is the protocol channel, and its stderr never reaches
 the server's log: a match worker's goes to
-`<dataRoot>/match-logs/<matchId>.log`; the deck-check worker keeps the
+`<dataRoot>/match-logs/<matchId>.log` (kept 30 days, as the game's
+record is); the deck-check worker keeps the
 last few KB of it and logs them only when it gives no answer (spec 0126,
 `deck/CheckerProcess.kt`, `StderrTail`); the probe's and the name
 lookup's is discarded. `docker compose logs arena-server` shows no

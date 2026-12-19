@@ -66,7 +66,7 @@ When it fails, it is almost always one of these:
 | `No database configured. Set PROXIC_DATABASE_URL.` | The container has no database setting at all. |
 | `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters. |
 | `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account (spec 0154). `list` will show it. |
-| `No account with the email "...".` | The other commands name the account by its email. Before the switch to email sign-in (spec 0154), an account with no email yet is named by the name it signed in with; `set-email <that name> <email>` gives it one. |
+| `No account with the email "...".` | The other commands name the account by its email, as `list` shows it. |
 | the usage text (`arena-admin <command>` and the command list) | The command was not recognised. The argument order is `create <email> --name <display name> [--admin] --password-stdin`. |
 | nothing happens, no output | `docker compose exec` without `-T` gives the tool no stdin to read. |
 
@@ -100,9 +100,8 @@ The page says the same thing for every failure:
 That wording is deliberate (§3.44). An unknown user, a wrong
 password and a disabled account are **indistinguishable from the
 outside**, because telling them apart tells an attacker which
-emails are accounts here. (Spec 0154: you sign in with your email; until
-the switch has happened, an account with no email yet signs in with the
-name it had — see *Email sign-in waiting* below.)
+emails are accounts here. (Spec 0154: you sign in with your email; for an
+account that has none, see *An account without an email* below.)
 
 Work through it in this order:
 
@@ -111,27 +110,29 @@ Work through it in this order:
    first section.)
 3. Reset the password (below) and try the new one immediately.
 4. Only then look at the server log. A failed sign-in logs the
-   email tried (`LOGIN_FAILURE ... account=`), not why it failed; the
-   password is never logged.
+   email tried, hidden (`LOGIN_FAILURE ... account=p***@example.com`),
+   not why it failed; the password is never logged. Admin's Sign-ins page
+   shows the whole email.
 
 ---
 
-## Email sign-in waiting (spec 0154)
+## An account without an email (spec 0246)
 
-The server log says `email sign-in is not switched on yet: ... to fix on
-the Admin page first: ...`, and Admin → Accounts shows **Before Email
-Sign-In**. Some account has no email, or shares an email or a display
-name with another, so the switch (migration V045) is held back; nothing
-is broken and everyone signs in as before. Give each listed account its
-own email (Manage → Change email address) or its own display name
-(Manage → Change display name), or from the host:
+Only with a database from before email sign-in (spec 0154), such as an old
+backup. The server log says `N accounts had no email and cannot sign in
+until given one` (`err=ACCOUNT_WITHOUT_EMAIL`); everyone else signs in as
+always. Admin, Accounts and `arena-admin list` show such an account with
+an address like `no-email-<id>@proxic.invalid`. Give it a real one
+(Manage, Change email address), or from the host:
 
 ```bash
-docker compose exec arena-server /app/bin/arena-admin set-email <old name or email> <new email>
+docker compose exec arena-server /app/bin/arena-admin set-email no-email-<id>@proxic.invalid <new email>
 ```
 
-The switch runs by itself the moment the list is empty; no restart.
-Migrations after V045 wait with it.
+If the server doesn't start and the log names
+`V045__email_sign_in_switch.sql`, two accounts in that old database share
+an email or a display name. Start version 1.110.0 on it once, fix the
+accounts its Admin page lists, then update.
 
 ---
 
@@ -322,10 +323,7 @@ http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
 The everyday way (spec 0026): on the Admin page, open the player's
 **Manage** menu and choose **Send password reset**. Arena emails them a
 link that works once, for an hour, and they choose their own password.
-It needs an email account set up on the Admin page's Email Account tab. Every
-account has an email address once the switch to email sign-in has run
-(spec 0154); before it, an account without one gets it from Manage →
-Add email address.
+It needs an email account set up on the Admin page's Email Account tab.
 If the page says why it can't send, that is what to fix.
 
 For an account with no working email (an administrator who has lost

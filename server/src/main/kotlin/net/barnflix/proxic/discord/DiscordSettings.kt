@@ -122,7 +122,6 @@ class DiscordSettings(
         if (clientSecret != null && (clientSecret.any(Char::isWhitespace) || clientSecret.length > MAX_KEY)) {
             return DiscordSave.Refused(BAD_CLIENT_SECRET)
         }
-        if (!ready()) return DiscordSave.Refused(HELD)
         val sealer = box ?: return DiscordSave.Refused(NO_SECRET)
         val secretSealer = secretBox ?: return DiscordSave.Refused(NO_SECRET)
         val sealed: ByteArray =
@@ -142,30 +141,9 @@ class DiscordSettings(
 
     /** "Turn Discord off": all emptied (spec 0156's Client Secret too), and the settings file no longer counts. */
     fun turnOff(by: UUID): DiscordSave {
-        if (!ready()) return DiscordSave.Refused(HELD)
         write(by, null, null, null, null)
         return DiscordSave.Saved(keyReplaced = false)
     }
-
-    /**
-     * The table is there. Spec 0154's email switch (V045) holds back every
-     * migration after it while an account would be locked out, V046
-     * included: until then the settings file's settings are used, and the
-     * box cannot be saved (found by AdminEmailSignInTest: a held server
-     * would not start).
-     */
-    private fun ready(): Boolean =
-        dataSource.connection.use { connection ->
-            connection.createStatement().use { statement ->
-                // Spec 0156: V047 (the Client Secret's column, discord_link) with it.
-                val both =
-                    "SELECT to_regclass('public.discord_settings') IS NOT NULL " +
-                        "AND to_regclass('public.discord_link') IS NOT NULL"
-                statement.executeQuery(both).use { rows ->
-                    rows.next() && rows.getBoolean(1)
-                }
-            }
-        }
 
     private fun keptKey(sealer: SecretBox): ByteArray? {
         val row = stored()
@@ -234,13 +212,6 @@ class DiscordSettings(
     }
 
     private fun stored(): Row? =
-        if (!ready()) {
-            null
-        } else {
-            storedRow()
-        }
-
-    private fun storedRow(): Row? =
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
                 statement
@@ -269,9 +240,6 @@ class DiscordSettings(
         const val MAX_KEY = 200
         val SERVER_ID = Regex("[0-9]{17,20}")
         val INVITE = Regex("https://(discord\\.gg/|discord\\.com/invite/)[A-Za-z0-9-]{2,64}/?")
-        const val HELD =
-            "The Discord box can be saved once this server has switched to email sign-in (Admin → Accounts " +
-                "lists what to fix first). Until then the settings file's Discord settings are used."
         const val NO_KEY = "Paste the bot's key: Discord Developer Portal → your app → Bot → Reset Token → Copy."
         const val NO_SECRET =
             "This server isn't set up to keep keys safely yet, so the bot's key can't be saved. " +

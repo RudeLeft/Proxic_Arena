@@ -13,8 +13,8 @@ class Renames(
 ) {
     /** Who was renamed, and from what. */
     data class Renamed(
-        /** The account's email (its display name before it has one), for the records. */
-        val label: String,
+        /** The account's email, for the records. */
+        val email: String,
         val was: String,
     )
 
@@ -39,7 +39,7 @@ class Renames(
                            renamed_notice = CASE WHEN ? THEN ? ELSE u.renamed_notice END
                       FROM (SELECT user_id, display_name FROM app_user WHERE user_id = ? FOR UPDATE) old
                      WHERE u.user_id = old.user_id
-                    RETURNING coalesce(u.email, u.display_name), old.display_name
+                    RETURNING u.email, old.display_name
                     """.trimIndent(),
                 ).use {
                     it.setString(1, name)

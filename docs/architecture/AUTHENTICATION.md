@@ -65,30 +65,27 @@ true under a race.
 is `"ı"`, so the server's locale would otherwise decide whether two
 addresses collide.
 
-### The switch to email sign-in (spec 0154 decision 2)
+### An account without an email (spec 0246)
 
-V045 is the switch. It refuses — raising before anything changes, so
-PostgreSQL rolls it back and Flyway records nothing — while any account
-has no email, shares an email with another, or shares a display name
-with another (the view `email_sign_in_blocker`, made by V044). Disabled
-accounts count: the NOT NULL and unique indexes cover every row.
+Every account has had an email since V045 (spec 0154), which refuses to
+run while one has none. The server once held V045 back for such a
+database and let people sign in with their old names meanwhile; the
+owner's server has long been past it, and spec 0246 removed that.
 
-`Database.migrate` holds V045 back rather than let it fail: it applies
-everything up to V044, asks `EmailSwitch.blockers`, and while the list
-has a row logs one line ("email sign-in is not switched on yet: …",
-display names and reasons, never an email) and starts the server
-anyway. Admin's Accounts tab then shows the list (the `beforeEmailSignIn`
-field of `GET /api/admin/accounts`). Until the switch nobody is locked
-out: `findForLogin` (`auth/Accounts.kt`) matches a typed email only when
-exactly one account has it, and a name with no "@" as the username it
-was. Each fix on Admin (change email, change display name), and
-`arena-admin set-email`, calls `EmailSwitch.tryNow`, which runs the
-switch the moment the list is empty — no restart. `EmailSwitch.switched`
-asks the database on every sign-in until it has seen the switch, so a
-switch made by `arena-admin` is picked up by a running server. When it
-runs, V045 also rewrites Admin's old sign-in rows and account-targeted
-action rows from usernames to the account's email (decision 4); rows
-naming no account keep their text.
+What is left is a fail-safe, for a database from before V045 (an old
+backup, say). `Database.migrate` stops at V044, gives each account
+without an email a stand-in, `no-email-<user id>@proxic.invalid`
+(`auth/NoEmailYet.kt`), warns in the log how many
+(`err=ACCOUNT_WITHOUT_EMAIL`), and goes on. Nobody else is affected and
+the server starts. That person cannot sign in: they read the same "The
+email or password you entered is incorrect." as anybody, until an
+administrator gives the account an address (Admin, Manage, Change email
+address) or the host does (`arena-admin set-email <the stand-in>
+<email>`; `list` shows it). Nothing is ever emailed to a stand-in.
+
+Two old accounts that share an email or a display name still stop V045,
+and the server does not start: which of the two keeps it is for a person
+to say. That takes version 1.110.0 once, whose Admin page lists them.
 
 ### Changing an email (spec 0154 decision 3)
 
@@ -464,11 +461,9 @@ passphrase's own spaces are kept as signing in keeps them (owner
   that user. `set-password` is the break-glass for whoever runs the
   server, for an account with no working email; the everyday reset is
   spec 0026's emailed link (below).
-- Spec 0154: an account is named by its email. Before the switch an
-  account with no email yet can be named by the name it signed in with;
-  `set-email` gives it one (decision 2's fix from the host; nobody is
-  emailed) and runs the switch if that was the last account it waited
-  for (`EmailSwitch.tryNow`).
+- Spec 0154: an account is named by its email. `set-email` changes it
+  (nobody is emailed), and gives a real one to an account that has only a
+  stand-in ("An account without an email", above).
 - The **last active administrator cannot be disabled** (§3.110).
   Locking everyone out of account management would otherwise require
   a database session to undo.
@@ -632,7 +627,7 @@ tell it apart from a bad token without a second query on every request.
 One line, fixed shape, so it greps:
 
 ```text
-auth event=LOGIN_FAILURE result=FAILURE account=pat@example.com
+auth event=LOGIN_FAILURE result=FAILURE account=p***@example.com
 ```
 
 The request id, connection id, session id and user id ride in the
@@ -644,9 +639,20 @@ raw session token, the CSRF token, the password hash. The session
 **id** is fine and is logged; the **token** is not.
 
 §3.96 permits recording the attempted name on a failure, and it is
-recorded — a brute-force attempt is illegible without it. Since spec
-0154 that is the normalized email typed (`account=`; it was `username=`),
-which only whoever runs the server reads.
+recorded — a brute-force attempt is illegible without it. In the log it
+is hidden like every address (below): its first letter and where it is
+from, or the first letter alone when what was typed is not an address.
+Admin's Sign-ins page shows the whole of what was typed.
+
+**No whole email address is in the log (spec 0246, owner 2026-12-18).**
+`LogAddresses.kt` writes every one as `p***@example.com`, on every line
+the server puts out: its own, an exception's message and stack trace (the
+database and the mail library name addresses in theirs), an error nothing
+caught, and the lines a player's report carries
+(`report/RecentLogLines.kt`). It is done where lines leave
+(`AddressHidingEncoder` in `logback.xml`), so a new log line cannot forget
+it. `LogAddressesTest` runs every flow that handles an address and reads
+what came out. Lines written before the update are as they were.
 
 The account-changing events (created, disabled, enabled, password
 changed) are emitted by `Accounts`, not by the routes, so the admin CLI

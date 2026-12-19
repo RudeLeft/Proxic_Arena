@@ -140,7 +140,7 @@ class AuthEventsTest {
             // §3.96 — the attempted email IS recorded, which is
             // what makes a brute-force attempt legible.
             assertTrue(
-                recorded.any { it.contains("event=LOGIN_FAILURE") && it.contains("rudeleft") },
+                recorded.any { it.contains("event=LOGIN_FAILURE") && it.contains("account=r***@") },
                 "a failed login did not name the attempted user: $recorded",
             )
 

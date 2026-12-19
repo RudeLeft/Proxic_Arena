@@ -12,14 +12,15 @@ import javax.sql.DataSource
 class EmailAddresses(
     private val dataSource: DataSource,
 ) {
-    /** The address, or null when the account has none. */
+    /** The address, or null when the account has none to write to ([NoEmailYet]) or there is no such account. */
     fun of(userId: UUID): String? =
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("SELECT email FROM app_user WHERE user_id = ?").use {
-                it.setObject(1, userId)
-                it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
-            }
-        }
+        dataSource.connection
+            .use { connection ->
+                connection.prepareStatement("SELECT email FROM app_user WHERE user_id = ?").use {
+                    it.setObject(1, userId)
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
+                }
+            }?.takeUnless(NoEmailYet::isOne)
 
     /**
      * [email] already normalised ([Emails.normalize]). Spec 0154: false, and
@@ -57,18 +58,19 @@ class EmailAddresses(
     /**
      * Spec 0146 — every active administrator's address, for "update ready,
      * safe to update now" (and spec 0148's report emails). Accounts with no
-     * address are left out.
+     * address to write to ([NoEmailYet]) are left out.
      */
     fun administrators(): List<String> =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "SELECT email FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' " +
-                        "AND email IS NOT NULL AND email <> '' ORDER BY email",
-                ).use {
-                    it.executeQuery().use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
-                }
-        }
+        dataSource.connection
+            .use { connection ->
+                connection
+                    .prepareStatement(
+                        "SELECT email FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' " +
+                            "ORDER BY email",
+                    ).use {
+                        it.executeQuery().use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+                    }
+            }.filterNot(NoEmailYet::isOne)
 
     /** The account, by id: the Admin page and a reset link know the id. */
     fun user(userId: UUID): User? =
@@ -97,9 +99,7 @@ class EmailAddresses(
 
         /**
          * Whether an account other than [except] has [email] (normalised),
-         * compared as sign-in compares it. Before the switch an address
-         * could be stored with other capitals, so it is compared trimmed
-         * and in lower case.
+         * compared as sign-in compares it.
          */
         fun taken(
             connection: Connection,
@@ -108,7 +108,7 @@ class EmailAddresses(
         ): Boolean =
             connection
                 .prepareStatement(
-                    "SELECT 1 FROM app_user WHERE lower(trim(email)) = ? " +
+                    "SELECT 1 FROM app_user WHERE email = ? " +
                         "AND (?::uuid IS NULL OR user_id <> ?::uuid) LIMIT 1",
                 ).use {
                     it.setString(1, email)

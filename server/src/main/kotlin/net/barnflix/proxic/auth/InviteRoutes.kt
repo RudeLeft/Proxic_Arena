@@ -126,7 +126,7 @@ fun Route.joinRoutes(
                 is JoinResult.Joined -> {
                     signIns?.record(
                         SignInKind.SIGNED_IN,
-                        result.user.email.orEmpty(),
+                        result.user.email,
                         call.clientSource(),
                         result.user.userId,
                     )

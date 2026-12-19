@@ -17,7 +17,6 @@ import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.MailSave
 import net.barnflix.proxic.auth.MailSettingsInput
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.respondError
 
 // The Email tab — spec 0014 amendment 1 (owner 2026-10-25). Administrators
@@ -62,7 +61,7 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
                 // What changed, never the password: only whether one was set.
                 val detail = "host=${input.host.trim()} password=${if (input.password == null) "kept" else "changed"}"
                 val actions = admin.records.actions
-                actions.record(by.user.userId, by.user.label, AdminAction.EMAIL_SETTINGS_SAVED, "email", detail)
+                actions.record(by.user.userId, by.user.email, AdminAction.EMAIL_SETTINGS_SAVED, "email", detail)
                 call.respond(settings.view())
             }
         }
@@ -71,7 +70,7 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
     delete("/email") {
         val by = call.asAdmin(admin) ?: return@delete
         settings.clear()
-        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.EMAIL_SETTINGS_REMOVED, "email")
+        admin.records.actions.record(by.user.userId, by.user.email, AdminAction.EMAIL_SETTINGS_REMOVED, "email")
         call.respond(settings.view())
     }
 

@@ -22,13 +22,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 0154 — the switch to signing in with an email (V045), its refusal
- * (decision 2) and its rewrite of the old records (decision 4).
+ * Spec 0154 — V045, after which everyone signs in with an email: its refusal
+ * (decision 2) and its rewrite of the old records (decision 4). Spec 0246:
+ * the server starts all the same when an account has no email.
  *
  * Every test starts from a database migrated to V044 with accounts as a
  * live server holds them before the switch: usernames, and emails that
@@ -53,7 +53,7 @@ class EmailSwitchTest {
                 user = container!!.username
                 password = container!!.password
             }
-        flyway(EmailSwitch.PREPARE).migrate()
+        flyway(BEFORE).migrate()
     }
 
     @AfterTest
@@ -131,7 +131,7 @@ class EmailSwitchTest {
             generateSequence<Throwable>(refused) { it.cause }.any { it.message.orEmpty().contains(expectedInMessage) },
             "the refusal names it: ${refused.message}",
         )
-        assertEquals(EmailSwitch.PREPARE, version(), "Flyway recorded nothing")
+        assertEquals(BEFORE, version(), "Flyway recorded nothing")
         assertTrue(hasUsername(), "the usernames are still there")
         assertEquals(before, snapshot(), "no row changed")
         assertEquals(
@@ -172,72 +172,61 @@ class EmailSwitchTest {
         assertRefusedUnchanged("Gone (no email)")
     }
 
-    // --- decision 2: the hold, so the server still starts ------------------------
+    // --- spec 0246: an account without an email, and nobody else affected ----------
 
     @Test
-    fun `the server holds the switch back, says why, still signs everyone in, and switches once fixed`() {
-        val owner = legacy("RudeLeft", null)
-        val pat = legacy("Pat", "pat@example.com")
-        val sam = legacy("Sam", "shared@example.com")
-        val kim = legacy("Kim", "SHARED@example.com ", displayName = "kim")
-        legacy("Kim2", "kim2@example.com", displayName = " KIM")
+    fun `an account without an email is given a stand-in, everyone else is untouched, and the tool gives it one`() {
+        val owner = legacy("RudeLeft", "owner@example.com")
+        val pat = legacy("Pat", null)
+        val blank = legacy("Blank", "  ", status = "DISABLED")
+        val sam = legacy("Sam", "sam@example.com")
+        val others = "SELECT user_id || display_name || password_hash || role || status FROM app_user ORDER BY user_id"
+        val before = rows(others)
 
         val appender = ListAppender<ILoggingEvent>().also { it.start() }
         val logger = LoggerFactory.getLogger(Database::class.java) as Logger
         logger.addAppender(appender)
+        val pending = flyway().info().pending().size
         try {
-            Database.migrate(source)
+            assertEquals(pending, Database.migrate(source), "V045 and every one after it")
         } finally {
             logger.detachAppender(appender)
         }
-        assertEquals(EmailSwitch.PREPARE, version(), "held before V045")
-        assertFalse(EmailSwitch.switched(source))
-        val said = appender.list.map { it.formattedMessage }.single { it.contains("not switched on yet") }
-        assertTrue(said.contains("RudeLeft (no email)") && said.contains("Sam (shares an email with kim)"), said)
-        assertFalse(said.contains("@"), "the log line names no email: $said")
+        val said = appender.list.map { it.formattedMessage }.single { it.contains("had no email") }
+        assertTrue(said.startsWith("2 accounts had no email"), said)
+        assertFalse(said.contains("Pat"), "no names: $said")
+        assertEquals(before, rows(others), "only the missing emails changed")
+        assertEquals(0, Database.migrate(source), "a later start has nothing to do")
 
-        // Admin's list: the same accounts, with what to fix.
-        val list = EmailSwitch.blockers(source)
-        assertEquals(
-            setOf(
-                "RudeLeft" to "NO_EMAIL",
-                "Sam" to "SHARED_EMAIL",
-                "kim" to "SHARED_EMAIL",
-                "kim" to "SHARED_NAME",
-                " KIM" to "SHARED_NAME",
-            ),
-            list.map { it.displayName to it.reason }.toSet(),
-        )
-        assertEquals(listOf("kim"), list.single { it.displayName == "Sam" }.with)
-
-        // Nobody is locked out while it waits: the owner with no email signs in
-        // with the name they had; a unique email signs in; a shared one does not.
+        // Everybody else signs in; Pat reads what a stranger reads.
         val accounts = Accounts(source)
-        assertIs<LoginResult.Success>(accounts.login("rudeleft", password))
-        assertIs<LoginResult.Success>(accounts.login("PAT@example.com", password))
-        assertEquals(LoginResult.Failed, accounts.login("shared@example.com", password), "which of two accounts?")
-        assertIs<LoginResult.Success>(accounts.login("sam", password))
-
-        // The owner fixes them (Admin's Change email and Change display name).
-        val addresses = EmailAddresses(source)
-        assertFalse(addresses.set(owner, "pat@example.com"), "an address in use is refused")
-        assertTrue(addresses.set(owner, "owner@example.com"))
-        assertFalse(EmailSwitch.tryNow(source), "still waiting for the shared ones")
-        assertTrue(addresses.set(kim, "kim@example.com"))
-        assertNotNull(Renames(source).rename(kim, "Kimberly", tell = false))
-        assertTrue(EmailSwitch.tryNow(source), "the last fix switches it")
-
-        assertTrue(EmailSwitch.switched(source))
-        assertFalse(hasUsername(), "usernames are gone")
-        assertTrue(EmailSwitch.blockers(source).isEmpty())
         assertIs<LoginResult.Success>(accounts.login(" Owner@Example.com", password))
-        assertEquals(LoginResult.Failed, accounts.login("rudeleft", password), "the old name no longer signs in")
-        assertIs<LoginResult.Success>(
-            accounts.login("shared@example.com", password),
-            "Sam's address is Sam's alone now",
-        )
-        assertEquals(sam, accounts.findByEmail("shared@example.com")!!.userId)
-        assertEquals(pat, accounts.findByEmail("pat@example.com")!!.userId)
+        assertIs<LoginResult.Success>(accounts.login("sam@example.com", password))
+        assertEquals(LoginResult.Failed, accounts.login("pat", password))
+        assertEquals(LoginResult.Failed, accounts.login("", password))
+
+        // Nothing is emailed to a stand-in.
+        val addresses = EmailAddresses(source)
+        assertNull(addresses.of(pat))
+        assertNull(addresses.of(blank))
+        assertEquals("sam@example.com", addresses.of(sam))
+        source.connection.use { c ->
+            c.createStatement().use {
+                it.executeUpdate("UPDATE app_user SET role = 'ADMIN' WHERE user_id IN ('$owner', '$pat')")
+            }
+        }
+        assertEquals(listOf("owner@example.com"), addresses.administrators())
+
+        // The command-line tool lists it and gives it an email of its own.
+        val tool = AdminTool(accounts, Sessions(source), source)
+        val standIn = NoEmailYet.addressFor(pat)
+        assertTrue(tool.run(listOf("list")).message.contains(standIn), tool.run(listOf("list")).message)
+        val given = tool.run(listOf("set-email", standIn, "Pat@Example.com"))
+        assertEquals(0, given.exitCode, given.message)
+        assertEquals("Pat now signs in with pat@example.com.", given.message)
+        val signedIn = assertIs<LoginResult.Success>(accounts.login("pat@example.com", password))
+        assertEquals(pat, signedIn.principal.user.userId, "the same account, with the password it had")
+        assertEquals("pat@example.com", addresses.of(pat))
     }
 
     // --- a clean database, and decision 4's rewrite ------------------------------
@@ -268,7 +257,6 @@ class EmailSwitchTest {
         val pending = flyway().info().pending().size
         assertTrue(pending >= 1, "V045 is still to run")
         assertEquals(pending, Database.migrate(source))
-        assertTrue(EmailSwitch.switched(source))
         assertFalse(hasUsername())
         assertEquals(
             listOf("nobody", "owner@example.com", "pat@example.com"),
@@ -296,5 +284,10 @@ class EmailSwitchTest {
         // And it is done: a later start applies nothing more.
         assertEquals(0, Database.migrate(source))
         assertNull(Accounts(source).findByEmail("rudeleft"))
+    }
+
+    private companion object {
+        /** V044: everything before V045. */
+        const val BEFORE = "44"
     }
 }

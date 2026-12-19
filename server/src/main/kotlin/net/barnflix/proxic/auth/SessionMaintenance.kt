@@ -33,8 +33,11 @@ class SessionMaintenance(
     private val throttle: LoginThrottle,
     private val log: Logger,
     private val intervalHours: Long = DEFAULT_INTERVAL_HOURS,
-    /** PHASE_07 §7.67 — old sign-in records ride this tick too. */
-    private val alsoSweep: () -> Unit = {},
+    /**
+     * More rows past their time, each kind by its name for the log:
+     * PHASE_07 §7.67's sign-in records, spec 0246's ended links.
+     */
+    private val alsoSweep: Map<String, () -> Unit> = emptyMap(),
 ) {
     private val executor: ScheduledExecutorService =
         Executors.newSingleThreadScheduledExecutor { runnable ->
@@ -59,15 +62,31 @@ class SessionMaintenance(
     }
 
     /**
-     * One sweep.
+     * One sweep; the expired sessions it removed. Every part runs whatever
+     * became of the ones before it (spec 0246): the sign-in records used to
+     * stay for as long as the sessions could not be deleted. The first
+     * failure is thrown once all have run.
      *
      * Internal so a test can run it directly rather than waiting
      * hours for the scheduler to prove anything.
      */
     internal fun sweep(): Int {
-        val purged = sessions.purgeExpiredSessions()
-        throttle.evictExpired()
-        alsoSweep()
+        val failed = mutableListOf<Throwable>()
+
+        fun part(
+            what: String,
+            body: () -> Unit,
+        ) {
+            runCatching(body).onFailure { failed += IllegalStateException("$what not cleared", it) }
+        }
+        var purged = 0
+        part("expired sessions") { purged = sessions.purgeExpiredSessions() }
+        part("old sign-in attempts in memory") { throttle.evictExpired() }
+        alsoSweep.forEach { (what, body) -> part(what, body) }
+        failed.firstOrNull()?.let { first ->
+            failed.drop(1).forEach(first::addSuppressed)
+            throw first
+        }
         return purged
     }
 

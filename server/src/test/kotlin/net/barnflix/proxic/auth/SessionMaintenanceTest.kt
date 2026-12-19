@@ -191,4 +191,26 @@ class SessionMaintenanceTest {
             "ten failures should still be throttled after a sweep",
         )
     }
+
+    /** Spec 0246: one part that fails stops neither the others nor the next sweep. */
+    @Test
+    fun `every part runs whatever became of the one before it`() {
+        val database = database()
+        seedUser(database)
+        val ran = mutableListOf<String>()
+        val maintenance =
+            SessionMaintenance(
+                Sessions(database.dataSource()),
+                LoginThrottle(),
+                log,
+                alsoSweep = mapOf("first" to { error("no") }, "second" to { ran += "second" }),
+            )
+        val failed = runCatching { maintenance.sweep() }.exceptionOrNull()
+        assertEquals("first not cleared", failed?.message)
+        assertEquals(listOf("second"), ran)
+        // The sessions themselves failing (no database) does not stop the rest either.
+        database.close()
+        maintenance.sweepQuietly()
+        assertEquals(listOf("second", "second"), ran)
+    }
 }

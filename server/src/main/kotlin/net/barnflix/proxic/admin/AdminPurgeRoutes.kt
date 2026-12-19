@@ -9,7 +9,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
-import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.respondError
@@ -64,7 +63,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         val request = call.receive<PurgeRequest>()
         if (request.confirm != "RESET") return@post call.refuse("TYPE_TO_CONFIRM", "Type RESET to reset the Belt.")
         val at = desk.belt.reset(by.user.userId)
-        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.BELT_RESET, "belt", "at=$at")
+        admin.records.actions.record(by.user.userId, by.user.email, AdminAction.BELT_RESET, "belt", "at=$at")
         admin.accountsChanged()
         call.respond(beltView(desk))
     }
@@ -87,7 +86,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         val done = desk.purge.purge(scope) ?: return@post call.refuse("GAME_RUNNING", AdminPurge.GAME_RUNNING)
         admin.records.actions.record(
             by.user.userId,
-            by.user.label,
+            by.user.email,
             AdminAction.PURGE,
             request.scope,
             "userId=${request.userId}; before=${request.before}; games=${done.games}; decks=${done.decks}; " +

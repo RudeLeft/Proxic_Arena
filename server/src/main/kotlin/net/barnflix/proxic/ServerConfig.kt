@@ -106,11 +106,11 @@ data class ServerConfig(
      */
     val matchDeltas: Boolean = true,
     /**
-     * P11-D4 -- PROXIC_SPECTATOR_DELTAS, default FALSE: spectators the same
-     * way, switched on in a later release once the players' deltas are proven
-     * live (owner decision 2, 2026-11-23).
+     * P11-D4 -- PROXIC_SPECTATOR_DELTAS, default true: spectators the same
+     * way (spec 0246, owner 2026-12-18; off until then). False sends them
+     * every board whole again, with no new build.
      */
-    val spectatorDeltas: Boolean = false,
+    val spectatorDeltas: Boolean = true,
     /**
      * Phase 11 P11-D6 (spec 0119) -- PROXIC_SPECTATOR_CATCHUP, default FALSE:
      * a spectator's page that comes back is caught up from the public view's
@@ -233,7 +233,7 @@ data class ServerConfig(
                 testMailDir = getenv("PROXIC_TEST_MAIL_DIR")?.takeIf { it.isNotBlank() },
                 testTiming = getenv("PROXIC_TEST_TIMING")?.toBooleanStrictOrNull() ?: false,
                 matchDeltas = getenv("PROXIC_MATCH_DELTAS")?.toBooleanStrictOrNull() ?: true,
-                spectatorDeltas = getenv("PROXIC_SPECTATOR_DELTAS")?.toBooleanStrictOrNull() ?: false,
+                spectatorDeltas = getenv("PROXIC_SPECTATOR_DELTAS")?.toBooleanStrictOrNull() ?: true,
                 spectatorCatchup = getenv("PROXIC_SPECTATOR_CATCHUP")?.toBooleanStrictOrNull() ?: false,
                 testDeltaCheck = getenv("PROXIC_TEST_DELTA_CHECK")?.toBooleanStrictOrNull() ?: false,
                 matchRecordDays =

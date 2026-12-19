@@ -51,8 +51,8 @@ import java.util.function.Consumer;
  *
  * They are SEAT NUMBERS, not names. Forge identifies a player by
  * `getName()`, which in Arena is a display name — and display
- * names are not unique (only `username_normalized` is). Routing an
- * answer on a name would, for two players who chose the same one,
+ * names can change and are nothing the worker checks. Routing an
+ * answer on a name would, for two seats with the same one,
  * authorise the wrong human.
  */
 public final class DecisionGate {

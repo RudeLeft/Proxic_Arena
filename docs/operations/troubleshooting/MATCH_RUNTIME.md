@@ -9,7 +9,7 @@ is `docs/architecture/MATCH_RUNTIME.md`.
 # the server: launches, failures, restarts
 docker logs proxic-arena-arena-server-1 2>&1 | tail -200
 
-# one match's Forge log (its stderr), by match id
+# one match's Forge log (its stderr), by match id; kept 30 days (spec 0246)
 docker exec proxic-arena-arena-server-1 ls -t /data/match-logs | head
 docker exec proxic-arena-arena-server-1 tail -100 /data/match-logs/<matchId>.log
 

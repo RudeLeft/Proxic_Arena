@@ -3354,10 +3354,6 @@
   font-size: var(--pa-size-md);
   color: var(--pa-sub);
 }
-.pa-admin-account-email-none {
-  color: var(--pa-muted);
-  font-style: italic;
-}
 .pa-admin-account-meta {
   font-size: var(--pa-size-md);
   color: var(--pa-sub);

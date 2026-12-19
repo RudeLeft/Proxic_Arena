@@ -74,6 +74,78 @@ class GameRecordTest {
         assertTrue(records.fileFor(recent).exists())
     }
 
+    /** Spec 0246: the engine's log of a game goes with its record. */
+    @Test
+    fun `a game's log goes with its record, and never a played, kept or unknown one`() {
+        val root = Files.createTempDirectory("logs").toFile()
+        val records = GameRecords(root.path, Duration.ofDays(30))
+        val now = Instant.now()
+        val logs = java.io.File(root, "match-logs").apply { mkdirs() }
+
+        fun age(
+            file: java.io.File,
+            days: Long,
+        ) = file.apply { assertTrue(setLastModified(now.minus(Duration.ofDays(days)).toEpochMilli())) }
+
+        fun logOf(
+            id: UUID,
+            days: Long,
+        ) = age(java.io.File(logs, "$id.log").apply { writeText("engine") }, days)
+
+        fun recordOf(
+            id: UUID,
+            days: Long,
+        ) {
+            GameRecord.open(records, id, log).close()
+            age(records.fileFor(id), days)
+        }
+        val (both, played, kept, alone, fresh) = List(5) { UUID.randomUUID() }
+        recordOf(both, 31)
+        recordOf(played, 31)
+        recordOf(kept, 29)
+        val gone = listOf(logOf(both, 31), logOf(alone, 31))
+        val stays =
+            listOf(
+                logOf(played, 31),
+                // Its record is still kept: both go on a later sweep.
+                logOf(kept, 31),
+                logOf(fresh, 29),
+                age(java.io.File(logs, "notes.log").apply { writeText("mine") }, 400),
+                age(java.io.File(logs, "$alone.log.gz").apply { writeText("mine") }, 400),
+                // Everything a player keeps is elsewhere, however old.
+                age(java.io.File(root, "${UUID.randomUUID()}.log").apply { writeText("x") }, 400),
+                age(
+                    java.io.File(root, "art/original/ab/$alone.log").apply {
+                        parentFile.mkdirs()
+                        writeText("x")
+                    },
+                    400,
+                ),
+            )
+
+        net.barnflix.proxic.sweepGameFiles(records, log, { it == played }, now)
+
+        assertEquals(emptyList(), gone.filter { it.exists() })
+        assertEquals(emptyList(), stays.filterNot { it.exists() })
+        assertFalse(records.fileFor(both).exists())
+        assertTrue(records.fileFor(played).exists(), "a game still played keeps its record, however old")
+        assertTrue(records.fileFor(kept).exists())
+        // The kept one's day comes: both go.
+        net.barnflix.proxic.sweepGameFiles(records, log, { it == played }, now.plus(Duration.ofDays(2)))
+        assertFalse(java.io.File(logs, "$kept.log").exists() || records.fileFor(kept).exists())
+    }
+
+    @Test
+    fun `a match-logs folder that leads elsewhere is not swept`() {
+        val root = Files.createTempDirectory("logs").toFile()
+        val elsewhere = Files.createTempDirectory("elsewhere").toFile()
+        val old = java.io.File(elsewhere, "${UUID.randomUUID()}.log").apply { writeText("not ours") }
+        old.setLastModified(0)
+        net.barnflix.proxic.linkFolder(java.io.File(root, "match-logs"), elsewhere)
+        assertEquals(0, GameRecords(root.path, Duration.ofDays(30)).sweepLogs())
+        assertTrue(old.exists())
+    }
+
     @Test
     fun `a record that cannot be written stays silent and never throws`() {
         val blocked = Files.createTempFile("not-a-directory", "")
