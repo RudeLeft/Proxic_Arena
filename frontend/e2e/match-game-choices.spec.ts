@@ -252,7 +252,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       // (The host rolled away from rest meanwhile: what is added rolls it back, gliding.)
       await overTheStrips(host);
       for (let i = 0; i < 4; i += 1) await host.mouse.wheel(0, -100);
-      expect(await markSays(host, "below")).toBe(4);
+      await expect.poll(() => markSays(host, "below")).toBe(4);
       await realClick(
         guest,
         guest.locator('[data-zone="viewer:hand"]').filter({ hasText: "Counterspell" }).first(),
@@ -273,6 +273,9 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       }
       await still(guest);
       await shot(guest, "s8-5-rolled-to-the-one-it-can-counter");
+      // Decision 110: the card being cast stands clear of the mark.
+      const cast = (await guest.locator(".gs-cast").first().boundingBox())!;
+      expect(cast.x + cast.width).toBeLessThan((await mark(guest, "below").boundingBox())!.x);
       const bottom = guest
         .locator('button[data-zone="stack"]')
         .filter({ hasText: "Teferi's Protection" });

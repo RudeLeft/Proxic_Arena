@@ -64,7 +64,10 @@ export function castingStackBox(g: Geometry, stack: number, seen: number = STACK
     // its number badges, by one gap, its middle on the front card's.
     const spots = stackSpotBoxes(g, n, seen);
     const front = spots[0]!;
-    const left = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
+    const badges = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
+    // Spec 0245 (Decision 110) -- a stack longer than fits has its arrow marks
+    // there too ("12 more"): left of them.
+    const left = n > spots.length ? badges - STACK_MARK_W * g.cardH : badges;
     const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
     // Spec 0212 (Decision 86 F-A) -- the plaque now stands beside the
     // stack's foot: the card and its pay row (the cost pips under it) wait
@@ -79,6 +82,9 @@ export function castingStackBox(g: Geometry, stack: number, seen: number = STACK
   const x = Math.max(g.play.x + g.inset, slot.x + slot.w - w);
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
 }
+
+/** The room a long stack's arrow mark takes beside its badges, in card heights. */
+const STACK_MARK_W = 0.88;
 
 /** Spec 0174 (E0 0.3) -- the room between the waiting card and the readable stack's badges. */
 export const BESIDE_GAP = 12;

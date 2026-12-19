@@ -178,7 +178,8 @@ spec (next number) once Gate 3 is approved.
 19. **A long stack (Decision 107 S8, Canvas 45, spec 0245):** "no '+N' button. The mouse wheel rolls
     the name strips; the front card, the next to happen, stays." A drag and a click on an arrow mark
     ("8 more") roll too; the mark is gold while one out of sight there can be chosen; it rolls back
-    by itself when the stack changes, never under a pressed pointer; strips glide.
+    by itself when the stack changes, never under a pressed pointer; strips glide. The card being cast stands
+    left of the marks, clear of them (Decision 110).
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 

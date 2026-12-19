@@ -86,7 +86,10 @@ export function useStackRoll(ids: readonly string[], most: number): StackRoll {
   const to = useCallback((wanted: number) => {
     const { list: at, most: far, roll: from } = now.current;
     const next = Math.max(0, Math.min(far, wanted));
-    if (next !== from) setHeld({ list: at, roll: next, mine: true });
+    if (next === from) return;
+    // At once, not at the next draw: a quick turn of the wheel sends several notches between two.
+    now.current.roll = next;
+    setHeld({ list: at, roll: next, mine: true });
   }, []);
   const by = useCallback((strips: number) => to(now.current.roll + strips), [to]);
 

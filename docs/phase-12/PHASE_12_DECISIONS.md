@@ -1333,3 +1333,11 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
   checks what a player sees, never a hidden word or sentence; spec 0247 writes this into AGENTS's TEST rules. Phase 14
   also removes the hidden words that only repeat the screen and are kept for tests alone (such as "Costs one generic and
   2 red"), and moves their tests to the visible screen. Plain button names ("Close") stay.
+
+## Decision 110 — the long stack: all three ways to roll; the card being cast clear of the mark
+
+**Owner, by prompt, 2026-12-19**, on pictures from a real game (`local/notes/phase-12/shots/0245/`); spec 0245:
+
+- The name strips roll by the mouse wheel, by dragging them and by a click on the "8 more" mark: all three stay.
+- While the stack is longer than fits, the card being cast and its window stand further left, so the mark never lies
+  over the card (option C). It may cover more of the table; with a stack that fits, nothing moves.

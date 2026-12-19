@@ -121,6 +121,15 @@ describe("F-0245-C · a long stack rolls", () => {
     expect(marks(c)).toEqual({ above: out });
   });
 
+  it("a quick turn of the wheel, several notches between two draws, loses none", () => {
+    const c = render(table(stack)).container;
+    overTheStack(c);
+    act(() => {
+      for (let i = 0; i < 4; i += 1) wheel(c, -100);
+    });
+    expect(marks(c).below).toBe(4);
+  });
+
   it("the wheel elsewhere, or over a stack that fits, does nothing", () => {
     const c = render(table(stack)).container;
     overTheStack(c);

@@ -10,7 +10,7 @@
 // TEST-007: each size really changes the box. TEST-008: each count moves it.
 
 import { describe, expect, it } from "vitest";
-import { STACK_SCALE, stackSpotBoxes } from "./effects";
+import { STACK_READ_SCALE, STACK_SCALE, stackMarkAt, stackSpotBoxes } from "./effects";
 import { geometry, type Box } from "./layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, paced } from "./motion";
@@ -148,4 +148,21 @@ describe("spec 0091 with spec 0106's pace: the casting card holds until the last
       expect(run.holdUntil, `${balls} balls`).toBeGreaterThanOrEqual(lastPopped);
     }
   });
+});
+
+describe("spec 0245 (Decision 110) · a stack longer than fits", () => {
+  for (const [width, height] of SIZES)
+    it(`${width}x${height}: the card waits left of the "N more" mark; with no mark, where it was`, () => {
+      const g = geometry({ width, height });
+      const fits = stackSpotBoxes(g, 60, STACK_READ_SCALE);
+      const fit = fits.length;
+      const full = castingStackBox(g, fit, STACK_READ_SCALE);
+      expect(castingStackBox(g, 3, STACK_READ_SCALE).x).toBeCloseTo(full.x, 6);
+      const card = castingStackBox(g, fit + 20, STACK_READ_SCALE);
+      const mark = stackMarkAt(fits[1]!, g, (40 * height) / 1080, 0);
+      // "20 more" is at most 5.5 letters of its size wide (real one: match-game-choices).
+      expect(card.x + card.w).toBeLessThan(mark.right - 5.5 * 0.15 * g.cardH);
+      expect(card.x).toBeLessThan(full.x);
+      expect(card.x).toBeGreaterThan(g.play.x);
+    });
 });
