@@ -306,11 +306,6 @@ html:has(main.pa-frame) {
   color: var(--pa-sub);
   cursor: default;
 }
-.pa-input:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: 1px;
-  border-color: var(--pa-button-line);
-}
 /* --- one button family (spec 0132, review #15; canvas 0, section C) ------
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
@@ -402,6 +397,73 @@ html:has(main.pa-frame) {
 .pa-btn-quiet.pa-btn-sm {
   padding: 0 8px;
 }
+/* --- choosing one of a few (spec 0244, Canvas 45 section 6 A) ------------
+   Card size, deck icon groups, who an invitation is for, the report form's
+   tabs and answers, the Hall's tabs and filters, Admin's kinds and filters:
+   each choice a button, the chosen one softly gold, as the game's graveyard
+   and exile tabs are (Canvas 44). */
+.pa-choice {
+  appearance: none;
+  box-sizing: border-box;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--pa-ink);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pa-choice:hover {
+  background: #1a212a;
+  color: var(--pa-ink-bright);
+}
+.pa-choice:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+  border-color: var(--c-gold-line);
+  background: rgb(var(--c-gold-line-rgb) / 18%);
+  color: var(--c-gold-86);
+}
+
+/* One keyboard ring everywhere: the buttons' white one (Canvas 45 section 6). */
+.pa-choice:focus-visible,
+.pa-input:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+
+/* --- "Are you sure?" (spec 0244, Ask.tsx; Canvas 45 section 1) ---------- */
+.pa-ask {
+  flex: 1 1 100%;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #6b3a33;
+  border-radius: 8px;
+  background: rgb(229 89 78 / 8%);
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink);
+}
+.pa-ask p {
+  flex: 1 1 260px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pa-ask .pa-btn-row {
+  margin: 0;
+}
+
 /* Full width (Sign in, Create your account). */
 .pa-btn-wide {
   display: flex;
@@ -731,26 +793,33 @@ html:has(main.pa-frame) {
   color: var(--pa-muted);
 }
 
-/* Spec 0014 — Create your account, beside Sign in. */
-.pa-join-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.pa-join-title {
-  margin: 0;
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-xl);
-  font-weight: 700;
-  color: var(--pa-ink-bright);
+/* Spec 0244 (Decision 107 S3 A) -- every page outside the app wears Sign In's
+   card: Create Your Account, Choose a New Password, an emailed link's answer
+   and the page that says something went wrong. The line under the title sits
+   close to it, centred; the buttons stand one above the other. */
+.pa-signin-under {
+  margin: -12px 0 18px;
+  text-align: center;
 }
 .pa-join-sub {
-  margin: 0;
   font-size: var(--pa-size-base);
   color: var(--pa-sub);
 }
+.pa-join-sub:not(.pa-signin-under) {
+  margin: 0 0 18px;
+}
+.pa-signin-form .pa-notice {
+  margin-bottom: 18px;
+}
+.pa-signin-slot .pa-notice {
+  margin-bottom: 0;
+}
+.pa-signin-buttons {
+  display: grid;
+  gap: 10px;
+}
 /* Under its own box: the box's 18px below gives way to the hint. */
-.pa-join-card .pa-signin-form .pa-input {
+.pa-signin-checked .pa-input {
   margin-bottom: 6px;
 }
 .pa-join-hint {
@@ -868,35 +937,4 @@ html:has(main.pa-frame) {
   .pa-check-mark {
     transition: none;
   }
-}
-/* --- the /status developer page (spec 0139) ---------------------------------
- * Unlinked, outside the shell, in its look: the title row, panels with the
- * shared panel top, and each state as a status word. It still hosts the
- * renderer lifecycle check (BATTLEFIELD_RENDERING.md §1). */
-main.pa-main.pa-status-page {
-  max-width: 900px;
-  margin: 0 auto;
-}
-.pa-status-page .canvas-host {
-  max-width: 640px;
-  margin: 0 auto;
-}
-.pa-status-panel {
-  margin-bottom: 18px;
-  border: 1px solid var(--pa-line);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
-}
-.pa-status-panel .row {
-  padding: 10px 20px;
-  border-bottom-color: var(--pa-line-soft);
-}
-.pa-status-panel .name {
-  color: var(--pa-muted);
-}
-.pa-status-body {
-  padding: 14px 20px 16px;
-}
-.pa-status-foot {
-  margin-top: 4px;
 }

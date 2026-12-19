@@ -96,7 +96,7 @@ export function ResetPage() {
   };
 
   return (
-    <main className="pa-signin">
+    <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
           <img src={logo} alt="Proxic Arena" width={420} height={140} />
@@ -115,8 +115,8 @@ export function ResetPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-join-card" aria-labelledby="reset-dead">
-            <h2 id="reset-dead" className="pa-join-title">
+          <section className="pa-signin-form" aria-labelledby="reset-dead">
+            <h2 id="reset-dead" className="pa-page-title pa-signin-title">
               This reset link no longer works
             </h2>
             <p className="pa-join-sub">
@@ -128,74 +128,78 @@ export function ResetPage() {
             </Link>
           </section>
         ) : (
-          <section className="pa-join-card" aria-labelledby="reset-title">
-            <h2 id="reset-title" className="pa-join-title">
-              Choose a new password
+          <form
+            className="pa-signin-form pa-signin-checked"
+            aria-labelledby="reset-title"
+            onSubmit={(event) => void submit(event)}
+          >
+            <h2 id="reset-title" className="pa-page-title pa-signin-title">
+              Choose a New Password
             </h2>
-            {stage.email && <p className="pa-join-sub pa-reset-email">{stage.email}</p>}
+            {stage.email && (
+              <p className="pa-join-sub pa-signin-under pa-reset-email">{stage.email}</p>
+            )}
             {problem && (
               <div role="alert" className="pa-notice pa-notice-bad">
                 <span aria-hidden="true" className="pa-notice-mark" />
                 <span className="pa-notice-text">{problem}</span>
               </div>
             )}
-            <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
-              <label className="pa-label" htmlFor="reset-password">
-                New password
-              </label>
-              <CheckedInput
-                ok={passwordOk(password)}
-                id="reset-password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                aria-describedby="reset-password-check"
-                required
-              />
-              <CheckRule id="reset-password-check" ok={passwordOk(password)}>
-                {passwordRule(password)}
-              </CheckRule>
+            <label className="pa-label" htmlFor="reset-password">
+              New password
+            </label>
+            <CheckedInput
+              ok={passwordOk(password)}
+              id="reset-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-describedby="reset-password-check"
+              required
+            />
+            <CheckRule id="reset-password-check" ok={passwordOk(password)}>
+              {passwordRule(password)}
+            </CheckRule>
 
-              <label className="pa-label" htmlFor="reset-again">
-                Confirm password
-              </label>
-              <CheckedInput
-                ok={againOk(password, again)}
-                id="reset-again"
-                type="password"
-                autoComplete="new-password"
-                value={again}
-                onChange={(event) => setAgain(event.target.value)}
-                aria-describedby="reset-again-check"
-                required
-              />
-              <CheckRule
-                id="reset-again-check"
-                ok={againOk(password, again)}
-                wrong={again.length > 0}
-              >
-                {again.length === 0
-                  ? "The same password again"
-                  : againOk(password, again)
-                    ? "Matches"
-                    : "Doesn't match yet"}
-              </CheckRule>
+            <label className="pa-label" htmlFor="reset-again">
+              Confirm password
+            </label>
+            <CheckedInput
+              ok={againOk(password, again)}
+              id="reset-again"
+              type="password"
+              autoComplete="new-password"
+              value={again}
+              onChange={(event) => setAgain(event.target.value)}
+              aria-describedby="reset-again-check"
+              required
+            />
+            <CheckRule
+              id="reset-again-check"
+              ok={againOk(password, again)}
+              wrong={again.length > 0}
+            >
+              {again.length === 0
+                ? "The same password again"
+                : againOk(password, again)
+                  ? "Matches"
+                  : "Doesn't match yet"}
+            </CheckRule>
 
-              <button
-                type="submit"
-                className="pa-btn pa-btn-main pa-btn-wide"
-                disabled={busy || missing.length > 0}
-              >
-                {busy ? "Saving…" : "Save password and sign in"}
-              </button>
-              <StillMissing lead="To save your new password, add:" items={missing} />
-              <p className="pa-join-hint">
-                Every other device signed in as you is signed out, and computers linked to the Deck
-                Builder are unlinked.
-              </p>
-            </form>
-          </section>
+            <button
+              type="submit"
+              className="pa-btn pa-btn-main pa-btn-wide"
+              disabled={busy || missing.length > 0}
+            >
+              {busy ? "Saving…" : "Save password and sign in"}
+            </button>
+            <StillMissing lead="To save your new password, add:" items={missing} />
+            <p className="pa-join-hint">
+              Every other device signed in as you is signed out, and computers linked to the Deck
+              Builder are unlinked.
+            </p>
+          </form>
         )}
       </div>
     </main>

@@ -27,6 +27,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { Ask } from "./Ask";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { gameStarting } from "./early";
@@ -414,6 +415,7 @@ export default function LobbyPage() {
             setRemoving(null);
             void run(() => removeMember(room.roomId, userId, room.revision));
           }}
+          risky
           secondary="Keep them"
           onSecondary={() => setRemoving(null)}
           onDismiss={() => setRemoving(null)}
@@ -1229,6 +1231,10 @@ function YourRoom({
 }) {
   const headingId = useId();
   const deckId = useId();
+  // Spec 0244: Close room asks about the guest who would be sent away; the
+  // guest leaving puts the question away.
+  const [closing, setClosing] = useState<string | null>(null);
+  const closeButton = useRef<HTMLButtonElement | null>(null);
   // Spec 0156 -- your own table's voice: the bot moves you in after your click, when it can.
   const voice = useOwnVoice(lobby, room.roomId, room.name);
   const myMember = room.members.find((m) => m.userId === me) ?? null;
@@ -1406,15 +1412,15 @@ function YourRoom({
             {askedBy && (
               // Spec 0016 R3 — answered right on the seat as well as in the pop-up.
               <span className="pa-seat-answer">
+                <button type="button" className="pa-btn" onClick={() => onAnswerAsk(false)}>
+                  Decline
+                </button>
                 <button
                   type="button"
                   className="pa-btn pa-btn-main"
                   onClick={() => onAnswerAsk(true)}
                 >
                   Accept
-                </button>
-                <button type="button" className="pa-btn" onClick={() => onAnswerAsk(false)}>
-                  Decline
                 </button>
               </span>
             )}
@@ -1524,36 +1530,54 @@ function YourRoom({
             </li>
           </ol>
 
-          <div className="pa-room-actions">
-            {iHost ? (
-              <>
-                {/* With the other host actions (owner, 2026-10-22): it had sat at the
+          {guest && closing === guest.userId ? (
+            <Ask
+              ask={`Close ${room.name}?`}
+              why={`${guest.displayName} is sent back to the lobby.`}
+              no="Keep it open"
+              yes="Close room"
+              busy={busy}
+              back={closeButton}
+              onNo={() => setClosing(null)}
+              onYes={() => {
+                setClosing(null);
+                onClose();
+              }}
+            />
+          ) : (
+            <div className="pa-room-actions">
+              {iHost ? (
+                <>
+                  {/* With the other host actions (owner, 2026-10-22): it had sat at the
                     end of the help sentence, where it read as part of the note. */}
-                {guest && !preparing && !starting && (
+                  {guest && !preparing && !starting && (
+                    <button
+                      type="button"
+                      className="pa-btn"
+                      disabled={busy}
+                      onClick={() => onRemove(guest.userId)}
+                    >
+                      Remove {guest.displayName}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className="pa-btn"
+                    ref={closeButton}
+                    className="pa-btn pa-btn-danger"
                     disabled={busy}
-                    onClick={() => onRemove(guest.userId)}
+                    // Spec 0244: asked first only when somebody else would be sent away.
+                    onClick={() => (guest ? setClosing(guest.userId) : onClose())}
                   >
-                    Remove {guest.displayName}
+                    Close room
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-danger"
-                  disabled={busy}
-                  onClick={onClose}
-                >
-                  Close room
+                </>
+              ) : (
+                <button type="button" className="pa-btn" disabled={busy} onClick={onLeave}>
+                  Leave seat
                 </button>
-              </>
-            ) : (
-              <button type="button" className="pa-btn" disabled={busy} onClick={onLeave}>
-                Leave seat
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </article>
@@ -1571,6 +1595,7 @@ function Dialog({
   secondary,
   onSecondary,
   onDismiss,
+  risky = false,
 }: {
   label: string;
   title: string;
@@ -1582,12 +1607,14 @@ function Dialog({
   onSecondary?: () => void;
   /** Present when closing it is "later", not an answer. */
   onDismiss?: () => void;
+  /** Something is lost by "yes". */
+  risky?: boolean;
 }) {
   const titleId = useId();
-  const primaryRef = useRef<HTMLButtonElement | null>(null);
+  const firstRef = useRef<HTMLButtonElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const escape = onDismiss ?? onSecondary;
-  usePageWindow(box, escape, primaryRef);
+  usePageWindow(box, escape, firstRef);
   return (
     <div className="pa-dialog-backdrop" onClick={escape}>
       <div
@@ -1614,14 +1641,25 @@ function Dialog({
         </h2>
         {sub && <p className="pa-dialog-sub">{sub}</p>}
         <div className="pa-dialog-buttons">
-          <button ref={primaryRef} type="button" className="pa-btn pa-btn-main" onClick={onPrimary}>
-            {primary}
-          </button>
+          {/* Spec 0244: "no" first; a risky "yes" is red, and the keyboard starts on "no". */}
           {secondary && onSecondary && (
-            <button type="button" className="pa-btn" onClick={onSecondary}>
+            <button
+              ref={risky ? firstRef : undefined}
+              type="button"
+              className="pa-btn"
+              onClick={onSecondary}
+            >
               {secondary}
             </button>
           )}
+          <button
+            ref={risky ? undefined : firstRef}
+            type="button"
+            className={`pa-btn ${risky ? "pa-btn-danger" : "pa-btn-main"}`}
+            onClick={onPrimary}
+          >
+            {primary}
+          </button>
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@
 // each answer into words a person can act on.
 
 import { gameDate, minutesLeft } from "./dates";
-import { apiFetch } from "./auth";
+import { apiFetch, heard } from "./auth";
 import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
@@ -149,7 +149,7 @@ async function read<T>(
   fetchFn: typeof fetch,
 ): Promise<T | null> {
   try {
-    const response = await fetchFn(path, { credentials: "same-origin" });
+    const response = heard(await fetchFn(path, { credentials: "same-origin" }));
     if (!response.ok) return null;
     return pick((await response.json()) as Record<string, unknown>);
   } catch {
@@ -638,7 +638,7 @@ export function workerText(state: ServerState): string {
       return "Missing";
     case "unprobed":
       return `Not checked${games}`;
-    // Spec 0115 (W3-002): the /status page's words (App.tsx DETAIL_LABEL), never the raw state.
+    // Spec 0115 (W3-002): words, never the raw state.
     case "unreachable":
       return `Unreachable${games}`;
     case "incompatible":

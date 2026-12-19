@@ -66,8 +66,8 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
 };
 
 /**
- * Spec 0139 -- "Server and Checks" also reads what /status reads (App
- * `fetchStatus`): the version and build, and the server's own checks. Once per
+ * Spec 0139 -- "Server and Checks" also reads what `fetchStatus` reads
+ * (status.ts): the version and build, and the server's own checks. Once per
  * opening of that section, never on a timer.
  */
 export const ADMIN_STATUS_READS = ["/api/version", "/api/system/status"] as const;
@@ -151,14 +151,6 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
         ? { path: `/ws/matches/watch/${encodeURIComponent(room)}?deltas=1`, watching: true }
         : null;
     },
-  },
-  {
-    path: "/status",
-    modules: ["App.tsx"],
-    shell: false,
-    data: none,
-    // App `fetchStatus`; the page is the administrators' (spec 0114).
-    adminData: () => [...ADMIN_STATUS_READS],
   },
 ];
 

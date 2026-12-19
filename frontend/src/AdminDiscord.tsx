@@ -12,6 +12,7 @@
 // which this box carries instead of a row of its own in the checks above.
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Ask } from "./Ask";
 import { NotLoaded, useRead } from "./LoadState";
 import {
   discordLine,
@@ -279,30 +280,15 @@ export function DiscordPanel() {
               )}
             </div>
             {confirming && (
-              <div className="pa-admin-confirm" role="alert">
-                <span>
-                  Turn Discord off? Voice hides for everyone. Channels already made stay in Discord.
-                </span>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm pa-btn-danger"
-                  onClick={() => void off()}
-                >
-                  Turn off
-                </button>
-                {/* Spec 0240: the question takes the keyboard, on its "no". */}
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm"
-                  autoFocus
-                  onClick={() => {
-                    setConfirming(false);
-                    requestAnimationFrame(() => offButton.current?.focus());
-                  }}
-                >
-                  Keep it on
-                </button>
-              </div>
+              <Ask
+                ask="Turn Discord off?"
+                why="Voice hides for everyone. Channels already made stay in Discord."
+                no="Keep it on"
+                yes="Turn off"
+                back={offButton}
+                onNo={() => setConfirming(false)}
+                onYes={() => void off()}
+              />
             )}
           </form>
         )}

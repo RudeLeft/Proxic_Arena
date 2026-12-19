@@ -17,6 +17,7 @@
 import { LoadFailed } from "./LoadState";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Ask } from "./Ask";
 import { Link } from "react-router";
 import {
   bandsOf,
@@ -503,11 +504,6 @@ function OpenDeck({
     closeIcons();
   };
 
-  const keep = () => {
-    setConfirming(false);
-    requestAnimationFrame(() => deleteButton.current?.focus());
-  };
-
   const sent = sentOn(detail.importedAt);
 
   return (
@@ -574,33 +570,23 @@ function OpenDeck({
         {owned && !renaming && (
           <div className="pa-deck-head-actions">
             {confirming ? (
-              <div className="pa-deck-confirm" role="alert">
-                <p className="pa-deck-confirm-text">
-                  <span className="pa-deck-confirm-ask">Delete {detail.displayName}?</span>
-                  <span>This can’t be undone, and everyone it is shared with loses it.</span>
-                </p>
-                <div className="pa-btn-row">
-                  <button
-                    type="button"
-                    className="pa-btn pa-btn-danger"
-                    onClick={() => {
-                      setConfirming(false);
-                      setDeleteFailed(false);
-                      void onDelete(detail.deckId).then((gone) => {
-                        if (gone) return;
-                        setDeleteFailed(true);
-                        requestAnimationFrame(() => deleteButton.current?.focus());
-                      });
-                    }}
-                  >
-                    Delete
-                  </button>
-                  {/* Spec 0240: the question takes the keyboard, on its "no". */}
-                  <button type="button" className="pa-btn" onClick={keep} autoFocus>
-                    Keep
-                  </button>
-                </div>
-              </div>
+              <Ask
+                ask={`Delete ${detail.displayName}?`}
+                why="This can't be undone, and everyone it is shared with loses it."
+                no="Keep deck"
+                yes="Delete deck"
+                back={deleteButton}
+                onNo={() => setConfirming(false)}
+                onYes={() => {
+                  setConfirming(false);
+                  setDeleteFailed(false);
+                  void onDelete(detail.deckId).then((gone) => {
+                    if (gone) return;
+                    setDeleteFailed(true);
+                    requestAnimationFrame(() => deleteButton.current?.focus());
+                  });
+                }}
+              />
             ) : (
               <>
                 <button
@@ -868,7 +854,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
               <button
                 key={option.value}
                 type="button"
-                className="pa-size-option"
+                className="pa-choice"
                 aria-pressed={size === option.value}
                 onClick={() => choose(option.value)}
               >

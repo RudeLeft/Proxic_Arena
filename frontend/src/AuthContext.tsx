@@ -113,24 +113,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // §3.74, reached since spec 0240: an API said 401. Asked once more before
   // anybody is sent away -- "who am I" is the one answer that settles it (a
   // wrong current password is a 401 too, and the session lives).
-  const signedIn = state.status === "authenticated";
+  //
+  // Spec 0244 -- a 403 may mean an administrator's role was taken away while a
+  // page was open: the role is read again, and Admin goes from the header and
+  // the page at once (AdminOnly.tsx). Nobody else's 403 asks anything.
+  const role = state.status === "authenticated" ? state.user.role : null;
   useEffect(() => {
-    if (!signedIn) return undefined;
+    if (role === null) return undefined;
     let asking = false;
     let gone = false;
-    const stop = onRefused(() => {
-      if (asking) return;
+    const stop = onRefused((status) => {
+      if (asking || (status === 403 && role !== "ADMIN")) return;
       asking = true;
       void fetchAuthState().then((now) => {
         asking = false;
-        if (!gone && now.status === "anonymous" && now.reason === "expired") sessionExpired();
+        if (gone) return;
+        if (now.status === "anonymous" && now.reason === "expired") sessionExpired();
+        if (now.status === "authenticated" && now.user.role !== role) {
+          forgetKept((key) => key.startsWith("admin/"));
+          setState(now);
+        }
       });
     });
     return () => {
       gone = true;
       stop();
     };
-  }, [signedIn, sessionExpired]);
+  }, [role, sessionExpired]);
 
   const setUser = useCallback((user: AuthUser) => {
     setState({ status: "authenticated", user });

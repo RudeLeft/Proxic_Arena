@@ -548,6 +548,14 @@ function ChatMessage({
         {confirming && !line.deleted && (
           <div className="pa-chat-confirm" role="group" aria-label="Delete this message?">
             <span>Delete this message?</span>
+            {/* Spec 0244: "no" first, as every question. */}
+            <button
+              type="button"
+              className={look === "game" ? "gs-win-btn" : "pa-btn pa-btn-sm"}
+              onClick={() => onConfirming(false)}
+            >
+              Keep it
+            </button>
             <button
               type="button"
               className={
@@ -556,13 +564,6 @@ function ChatMessage({
               onClick={onDelete}
             >
               Delete
-            </button>
-            <button
-              type="button"
-              className={look === "game" ? "gs-win-btn" : "pa-btn pa-btn-sm"}
-              onClick={() => onConfirming(false)}
-            >
-              Cancel
             </button>
           </div>
         )}

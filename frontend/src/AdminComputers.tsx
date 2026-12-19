@@ -5,7 +5,8 @@
 // first, in the row (no popups, owner 2026-10-24), and ends the link as the
 // player's own Remove on the Account page does.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Ask } from "./Ask";
 import { lastUsedText, removeComputer, type AdminComputer, type AdminOutcome } from "./admin";
 import { NotLoaded } from "./LoadState";
 import { Avatar } from "./avatars";
@@ -39,6 +40,7 @@ export function ComputersPanel({
 }) {
   const { lobby } = useLobbyConnection();
   const [confirming, setConfirming] = useState<string | null>(null);
+  const asked = useRef<HTMLButtonElement | null>(null);
   const all = computers ?? [];
   const shown = only ? all.filter((c) => c.userId === only) : all;
 
@@ -112,40 +114,37 @@ export function ComputersPanel({
                       className="pa-btn pa-btn-sm"
                       aria-label={`Remove ${computer.name} from ${computer.displayName}`}
                       aria-expanded={asking}
-                      onClick={() => setConfirming(asking ? null : computer.deviceId)}
+                      onClick={(event) => {
+                        asked.current = event.currentTarget;
+                        setConfirming(asking ? null : computer.deviceId);
+                      }}
                     >
                       Remove
                     </button>
                   </span>
                 </div>
                 {asking && (
-                  <div
-                    className="pa-admin-computer-confirm"
-                    role="group"
-                    aria-label="Remove computer"
-                  >
-                    <p>
-                      <strong>Remove {computer.name}?</strong> The Deck Builder on that computer
-                      stops sending decks to {computer.displayName}&apos;s Deck Depot until{" "}
-                      {computer.displayName} links it again. Their decks already on Arena stay.
-                    </p>
-                    <button
-                      type="button"
-                      className="pa-btn pa-btn-danger"
-                      onClick={() => {
-                        setConfirming(null);
-                        void run(
-                          () => removeComputer(computer.deviceId),
-                          () => `${computer.name} is no longer linked to ${computer.displayName}.`,
-                        );
-                      }}
-                    >
-                      Remove computer
-                    </button>
-                    <button type="button" className="pa-btn" onClick={() => setConfirming(null)}>
-                      Cancel
-                    </button>
-                  </div>
+                  <Ask
+                    ask={`Remove ${computer.name}?`}
+                    why={
+                      <>
+                        The Deck Builder on that computer stops sending decks to{" "}
+                        {computer.displayName}&apos;s Deck Depot until {computer.displayName} links
+                        it again. Their decks already on Arena stay.
+                      </>
+                    }
+                    no="Keep it linked"
+                    yes="Remove computer"
+                    back={asked}
+                    onNo={() => setConfirming(null)}
+                    onYes={() => {
+                      setConfirming(null);
+                      void run(
+                        () => removeComputer(computer.deviceId),
+                        () => `${computer.name} is no longer linked to ${computer.displayName}.`,
+                      );
+                    }}
+                  />
                 )}
               </li>
             );

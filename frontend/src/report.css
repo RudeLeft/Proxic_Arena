@@ -59,31 +59,10 @@
 .pa-report-tabs {
   display: flex;
   flex: none;
-  gap: 4px;
-  padding: 0 20px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--c-slate-18);
-}
-.pa-report-tabs button {
-  height: 44px;
-  margin: 0;
-  padding: 0 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--c-slate-72);
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-md);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.pa-report-tabs button:hover {
-  color: var(--c-white);
-}
-.pa-report-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--c-gold-edge);
-  color: var(--c-sand-94);
 }
 .pa-report-body {
   display: flex;
@@ -141,6 +120,25 @@
   padding: 8px 10px;
   resize: vertical;
 }
+/* Spec 0244 (Canvas 45 section 6): the pages' one little arrow instead of the
+   browser's, and the one white keyboard ring. */
+.pa-report-field select {
+  appearance: none;
+  padding-right: 32px;
+  background: var(--c-slate-4)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' fill='none' stroke='%23c9b27c' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1 L5.5 5.5 L10 1'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+}
+.pa-report-field :is(select, input, textarea):focus-visible,
+.pa-report-cards:has(input:focus-visible),
+.pa-report-answers textarea:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
+}
+.pa-report-cards input:focus-visible {
+  outline: none;
+}
 /* Spec 0132 (review #16) -- an example, plainly not typed text: dim, in
    italics, and it starts "For example:". */
 .pa-report-field textarea::placeholder,
@@ -193,22 +191,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.pa-report-pill {
-  margin: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--c-slate-35);
-  border-radius: 14px;
-  background: none;
-  color: var(--c-slate-92);
-  font: inherit;
-  font-size: var(--pa-size-sm);
-  cursor: pointer;
-}
-.pa-report-pill-on {
-  border-color: var(--c-gold-edge);
-  background: var(--c-sand-13);
-  color: var(--c-gold-86);
 }
 .pa-report-picture {
   display: flex;
@@ -307,10 +289,14 @@
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 9px;
-  background: var(--c-red-47);
+  /* White on a darker red (spec 0244): 6.3 to 1. */
+  background: #a93a30;
   color: var(--c-white);
-  font-size: var(--pa-size-xs);
+  flex: none;
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-sm);
   font-weight: 700;
+  white-space: nowrap;
 }
 .pa-reports-filters {
   display: flex;
@@ -436,9 +422,6 @@
   align-items: center;
   text-decoration: none;
 }
-.pa-report-confirm {
-  font-size: var(--pa-size-md);
-}
 .pa-report-view-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -499,26 +482,11 @@
 .pa-report-logtabs {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
   border-bottom: 1px solid var(--c-slate-18);
   background: var(--c-slate-7);
-}
-.pa-report-logtabs button {
-  height: 38px;
-  margin: 0;
-  padding: 0 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--c-slate-81);
-  font: inherit;
-  font-size: var(--pa-size-sm);
-  cursor: pointer;
-}
-.pa-report-logtabs button[aria-selected="true"] {
-  border-bottom-color: var(--c-gold-edge);
-  color: var(--c-gold-86);
 }
 .pa-report-logtabs .pa-report-note {
   margin-left: auto;

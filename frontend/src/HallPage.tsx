@@ -480,7 +480,7 @@ function Board({
           <span className="pa-hp-seg" role="group" aria-label="Which games">
             <button
               type="button"
-              className={`pa-btn pa-btn-sm ${scope === "season" ? "pa-btn-second" : "pa-btn-quiet"}`}
+              className="pa-choice"
               aria-pressed={scope === "season"}
               onClick={() => onScope("season")}
             >
@@ -488,7 +488,7 @@ function Board({
             </button>
             <button
               type="button"
-              className={`pa-btn pa-btn-sm ${scope === "all" ? "pa-btn-second" : "pa-btn-quiet"}`}
+              className="pa-choice"
               aria-pressed={scope === "all"}
               onClick={() => onScope("all")}
             >
@@ -905,6 +905,7 @@ function Side({
             type="button"
             role="tab"
             aria-selected={tab === t}
+            className="pa-choice"
             onClick={() => onTab(t)}
           >
             {t}
@@ -1013,7 +1014,7 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
             <button
               key={f.value}
               type="button"
-              className={`pa-btn pa-btn-sm ${filter === f.value ? "pa-btn-second" : "pa-btn-quiet"}`}
+              className="pa-choice"
               aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
             >

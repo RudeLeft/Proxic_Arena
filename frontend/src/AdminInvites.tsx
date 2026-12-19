@@ -295,7 +295,7 @@ function InviteDialog({
               type="button"
               role="radio"
               aria-checked={role === choice}
-              className="pa-admin-invite-role-option"
+              className="pa-choice"
               onClick={() => setRole(choice)}
             >
               {choice === "PLAYER" ? "A player" : "An administrator"}
@@ -310,6 +310,9 @@ function InviteDialog({
               : "Email isn't set up on this server yet, so you'll get the link to send yourself. It works once, for 48 hours."}
         </p>
         <div className="pa-btn-row">
+          <button type="button" className="pa-btn" onClick={onClose}>
+            Cancel
+          </button>
           <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
             {busy
               ? "Sending…"
@@ -318,9 +321,6 @@ function InviteDialog({
                 : emailReady
                   ? "Send invitation"
                   : "Make the link"}
-          </button>
-          <button type="button" className="pa-btn" onClick={onClose}>
-            Cancel
           </button>
         </div>
       </form>

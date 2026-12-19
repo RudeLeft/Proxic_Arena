@@ -258,7 +258,7 @@ function Choice({
             type="button"
             key={option}
             aria-pressed={value === option}
-            className={value === option ? "pa-report-pill pa-report-pill-on" : "pa-report-pill"}
+            className="pa-choice"
             onClick={() => onChange(value === option ? "" : option)}
           >
             {option}
@@ -470,6 +470,7 @@ export function ReportDialog({
             type="button"
             role="tab"
             aria-selected={kind === "PROBLEM"}
+            className="pa-choice"
             onClick={() => setKind("PROBLEM")}
           >
             Report a problem
@@ -478,6 +479,7 @@ export function ReportDialog({
             type="button"
             role="tab"
             aria-selected={kind === "IDEA"}
+            className="pa-choice"
             onClick={() => setKind("IDEA")}
           >
             Suggest an idea

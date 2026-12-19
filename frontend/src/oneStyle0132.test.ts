@@ -34,11 +34,10 @@ const PAGE_FILES = [
 /** The controls that are not a button kind, and why. */
 const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-chip-button": "a filter chip",
-  "pa-report-pill": "one of a choice's answers",
+  "pa-choice": "one of a few to choose from (spec 0244)",
   "pa-report-card": "a chosen card, pressed to remove it",
   "pa-report-link": "a link inside a sentence",
   "pa-report-coin": "the game screen's report coin",
-  "pa-size-option": "one side of a two-way switch",
   "pa-icon-choice": "a picture to pick",
   "pa-avatar-choice": "a face to pick",
   "pa-emoji": "an emoji to add",

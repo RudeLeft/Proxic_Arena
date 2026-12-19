@@ -7,6 +7,7 @@
 
 import { gameDateTime } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";
 import { LoadFailed, NotLoaded } from "./LoadState";
 import { apiFetch } from "./auth";
@@ -200,7 +201,7 @@ export function ReportsPanel({
             type="button"
             key={f.id}
             aria-pressed={filter === f.id}
-            className={filter === f.id ? "pa-report-pill pa-report-pill-on" : "pa-report-pill"}
+            className="pa-choice"
             onClick={() => setFilter(f.id)}
           >
             {f.label}
@@ -442,26 +443,7 @@ function ReportView({
         >
           Download (.zip)
         </a>
-        {confirming ? (
-          <span className="pa-report-confirm" role="alert">
-            Delete #{number} and its files?{" "}
-            <button type="button" className="pa-btn pa-btn-danger" onClick={() => void remove()}>
-              Delete
-            </button>{" "}
-            {/* Spec 0240: the question takes the keyboard, on its "no". */}
-            <button
-              type="button"
-              className="pa-btn pa-btn-sm"
-              autoFocus
-              onClick={() => {
-                setConfirming(false);
-                requestAnimationFrame(() => deleteButton.current?.focus());
-              }}
-            >
-              Keep
-            </button>
-          </span>
-        ) : (
+        {!confirming && (
           <button
             ref={deleteButton}
             type="button"
@@ -472,6 +454,17 @@ function ReportView({
           </button>
         )}
       </div>
+      {confirming && (
+        <Ask
+          ask={`Delete #${number}?`}
+          why="Its files go too. This can't be undone."
+          no="Keep report"
+          yes="Delete report"
+          back={deleteButton}
+          onNo={() => setConfirming(false)}
+          onYes={() => void remove()}
+        />
+      )}
       {message && (
         <p className="pa-report-note" role="status">
           {message}
@@ -539,6 +532,7 @@ function ReportView({
                 role="tab"
                 key={t.id}
                 aria-selected={logTab === t.id}
+                className="pa-choice"
                 onClick={() => setLogTab(t.id)}
               >
                 {t.label}

@@ -15,9 +15,10 @@
 // administrator can change accounts; that was decided, not missed.
 
 import { gameDateTime, gameTime } from "./dates";
+import { andList } from "./words";
 import { arrowKeys } from "./arrowKeys";
+import { Ask } from "./Ask";
 import { LoadFailed, NotLoaded } from "./LoadState";
-import { AdminOnlyNotice } from "./AdminOnly";
 import { ReportsPanel, fetchReports } from "./AdminReports";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
@@ -244,7 +245,8 @@ export default function AdminPage() {
   );
 
   if (!me) return null;
-  if (me.role !== "ADMIN") return <AdminOnlyNotice title="Admin" />;
+  // The route sends anybody else to the Lobby (AdminOnly.tsx).
+  if (me.role !== "ADMIN") return null;
 
   const byList: Partial<Record<AdminList, KeptData<unknown>>> = {
     accounts: accountsData,
@@ -722,6 +724,7 @@ function AccountRow({
   const [editingEmail, setEditingEmail] = useState(false);
   const [emailDraft, setEmailDraft] = useState("");
   const [renaming, setRenaming] = useState(false);
+  const [asking, setAsking] = useState<"out" | "admin" | "off" | null>(null);
   const emailId = useId();
   const menuId = useId();
   const email = account.email;
@@ -760,6 +763,41 @@ function AccountRow({
     setMenuOpen(false);
     void run(what, done);
   };
+
+  /** Spec 0244 (Decision 107 S1) -- the risky ones ask first, under the row. */
+  const askFirst = (what: "out" | "admin" | "off") => {
+    setMenuOpen(false);
+    setAsking(what);
+  };
+  const question =
+    asking === "out"
+      ? {
+          ask: `Sign ${name} out everywhere?`,
+          why: `Every device of theirs is signed out, and their Deck Builder computers are unlinked.`,
+          no: "Keep signed in",
+          yes: "Sign out everywhere",
+          run: () => signOutEverywhere(account.userId),
+          done: `${name} is signed out everywhere.`,
+        }
+      : asking === "admin"
+        ? {
+            ask: `Make ${name} an administrator?`,
+            why: "They can manage every account and change this server.",
+            no: "Keep as player",
+            yes: "Make admin",
+            run: () => setRole(account.userId, "ADMIN"),
+            done: `${name} is now an administrator.`,
+          }
+        : asking === "off"
+          ? {
+              ask: `Disable ${name}'s account?`,
+              why: `${name} is signed out now and can't sign in until you enable it again.`,
+              no: "Keep active",
+              yes: "Disable account",
+              run: () => setStatus(account.userId, "DISABLED"),
+              done: `${name} is disabled and signed out everywhere.`,
+            }
+          : null;
 
   const submitEmail = async (event: FormEvent) => {
     event.preventDefault();
@@ -913,12 +951,7 @@ function AccountRow({
                   role="menuitem"
                   aria-label={`Sign ${name} out everywhere`}
                   disabled={account.sessions === 0}
-                  onClick={() =>
-                    act(
-                      () => signOutEverywhere(account.userId),
-                      () => `${name} is signed out everywhere.`,
-                    )
-                  }
+                  onClick={() => askFirst("out")}
                 >
                   <MenuIcon name="out" />
                   <span className="pa-admin-menu-text">Sign out everywhere</span>
@@ -944,11 +977,12 @@ function AccountRow({
                       role="menuitem"
                       aria-label={admin ? `Make ${name} a player` : `Make ${name} an administrator`}
                       onClick={() =>
-                        act(
-                          () => setRole(account.userId, admin ? "PLAYER" : "ADMIN"),
-                          () =>
-                            admin ? `${name} is now a player.` : `${name} is now an administrator.`,
-                        )
+                        admin
+                          ? act(
+                              () => setRole(account.userId, "PLAYER"),
+                              () => `${name} is now a player.`,
+                            )
+                          : askFirst("admin")
                       }
                     >
                       <MenuIcon name={admin ? "person" : "crown"} />
@@ -962,13 +996,12 @@ function AccountRow({
                       className={on ? "pa-admin-menu-warn" : undefined}
                       aria-label={on ? `Disable ${name}` : `Enable ${name}`}
                       onClick={() =>
-                        act(
-                          () => setStatus(account.userId, on ? "DISABLED" : "ACTIVE"),
-                          () =>
-                            on
-                              ? `${name} is disabled and signed out everywhere.`
-                              : `${name} can sign in again.`,
-                        )
+                        on
+                          ? askFirst("off")
+                          : act(
+                              () => setStatus(account.userId, "ACTIVE"),
+                              () => `${name} can sign in again.`,
+                            )
                       }
                     >
                       <MenuIcon name={on ? "stop" : "person"} />
@@ -983,6 +1016,21 @@ function AccountRow({
           )}
         </div>
       </div>
+      {question && (
+        <Ask
+          key={asking}
+          ask={question.ask}
+          why={question.why}
+          no={question.no}
+          yes={question.yes}
+          back={manageRef}
+          onNo={() => setAsking(null)}
+          onYes={() => {
+            setAsking(null);
+            void run(question.run, () => question.done);
+          }}
+        />
+      )}
       {renaming && (
         <RenameForm account={account} me={me} run={run} onDone={() => setRenaming(false)} />
       )}
@@ -1098,13 +1146,12 @@ type Tone = "ok" | "warn" | "bad" | "plain";
 const toneClass = (tone: Tone) =>
   tone === "plain" ? "pa-status-word" : `pa-status-word pa-status-word-${tone}`;
 
-/** A check's state as /status says it (App.tsx), and its tone. */
+/** A check's state in words, and its tone. */
 const CHECK_WORDS: Record<ServiceState, [string, Tone]> = {
   loading: ["Checking…", "plain"],
   ready: ["Ready", "ok"],
   degraded: ["Not configured", "warn"],
   unavailable: ["Unavailable", "bad"],
-  disconnected: ["Disconnected", "bad"],
   "version-mismatch": ["Version mismatch", "bad"],
 };
 
@@ -1116,8 +1163,8 @@ const LIVE_WORDS: Record<string, [string, Tone]> = {
 };
 
 /**
- * The Status page's rows, in the Server section: what /status reads
- * (`fetchStatus`: the version and the server's checks), read once when the
+ * The Server section's rows: the version and the server's checks
+ * (`fetchStatus`, GET /api/version and /api/system/status), read once when the
  * section opens, never on a timer; the live connection is the page's own
  * (the lobby's), and the server's state and uptime come with the overview.
  * The board-drawing check loads only on "Run check" (a dynamic import), so
@@ -1135,7 +1182,7 @@ function ServerPanel({
   keepDays: number | null;
   live: string;
 }) {
-  const [snap, setSnap] = useState<Omit<Snapshot, "websocket">>(INITIAL_SNAPSHOT);
+  const [snap, setSnap] = useState<Snapshot>(INITIAL_SNAPSHOT);
   const [board, setBoard] = useState<BoardCheck | "running" | null>(null);
   const host = useRef<HTMLDivElement | null>(null);
 
@@ -1250,6 +1297,8 @@ function RoomsPanel({
   run,
 }: Loading & { rooms: AdminRoom[] | null; now: number; run: Run }) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const lastAsked = useRef<string | null>(null);
+  const asked = useRef<HTMLButtonElement | null>(null);
   const rooms = list ?? [];
   const heading = useRef<HTMLHeadingElement | null>(null);
   return (
@@ -1302,48 +1351,43 @@ function RoomsPanel({
                 {room.clearsAt && ` · ${closesText(now, room.clearsAt)}`}
               </span>
               {confirming === room.roomId ? (
-                <span className="pa-admin-confirm" role="alert">
-                  <span>
-                    Close {room.name}?{playing ? " The match ends with no winner." : ""}
-                  </span>
-                  <button
-                    type="button"
-                    className="pa-btn pa-btn-sm pa-btn-danger"
-                    onClick={() => {
-                      setConfirming(null);
-                      // Spec 0240: the row is going; the focus goes to the section's title.
-                      heading.current?.focus();
-                      void run(
-                        () => forceClose(room.roomId),
-                        () => forceClosedText(room.name, playing),
-                      );
-                    }}
-                  >
-                    Close it
-                  </button>
-                  <button
-                    type="button"
-                    className="pa-btn pa-btn-sm"
-                    // Spec 0240: the question takes the keyboard, on its "no",
-                    // and gives it back to Force close.
-                    autoFocus
-                    onClick={(event) => {
-                      const row = event.currentTarget.closest("li");
-                      setConfirming(null);
-                      requestAnimationFrame(() =>
-                        row?.querySelector<HTMLElement>(".pa-btn-danger")?.focus(),
-                      );
-                    }}
-                  >
-                    Keep
-                  </button>
-                </span>
+                <Ask
+                  ask={`Close ${room.name}?`}
+                  why={
+                    playing
+                      ? "The game ends with no winner, and both players are sent back to the lobby."
+                      : room.seats.length > 0
+                        ? `${andList(room.seats.map((seat) => seat.displayName))} ${
+                            room.seats.length === 1 ? "is" : "are"
+                          } sent back to the lobby.`
+                        : undefined
+                  }
+                  no="Keep it open"
+                  yes="Close room"
+                  back={asked}
+                  onNo={() => setConfirming(null)}
+                  onYes={() => {
+                    setConfirming(null);
+                    // Spec 0240: the row is going; the focus goes to the section's title.
+                    heading.current?.focus();
+                    void run(
+                      () => forceClose(room.roomId),
+                      () => forceClosedText(room.name, playing),
+                    );
+                  }}
+                />
               ) : (
                 <button
+                  ref={(button) => {
+                    if (button && lastAsked.current === room.roomId) asked.current = button;
+                  }}
                   type="button"
                   className="pa-btn pa-btn-sm pa-btn-danger"
                   aria-label={`Force close ${room.name}`}
-                  onClick={() => setConfirming(room.roomId)}
+                  onClick={() => {
+                    lastAsked.current = room.roomId;
+                    setConfirming(room.roomId);
+                  }}
                 >
                   Force close
                 </button>

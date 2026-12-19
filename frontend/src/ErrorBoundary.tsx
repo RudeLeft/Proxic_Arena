@@ -11,6 +11,8 @@
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { looksLikeUpdate, reloadForUpdate } from "./updateReload";
+import logo from "./assets/logo-840.webp";
+import "./shell/base.css";
 
 interface Props {
   children: ReactNode;
@@ -51,25 +53,33 @@ export class ErrorBoundary extends Component<Props, State> {
     // the raw message and "check ... docker compose logs arena-server").
     // The details are in the browser console (above) for whoever runs it.
     return (
-      <main>
-        <h1>PROXIC ARENA</h1>
-        <section className="panel">
-          <p>Something went wrong on this page.</p>
-          <p className="hint">
-            This can happen when Proxic Arena is updated while the page is open. Reloading the page
-            usually fixes it; your decks and games are kept.
-          </p>
-          <button
-            type="button"
-            className="pa-btn pa-btn-main"
-            onClick={() => window.location.reload()}
-          >
-            Reload the page
-          </button>{" "}
-          <button type="button" className="pa-btn" onClick={this.reset}>
-            Try again
-          </button>
-        </section>
+      <main className="pa-signin pa-signin-steady">
+        <div className="pa-signin-column">
+          <h1 className="pa-signin-logo">
+            <img src={logo} alt="Proxic Arena" width={420} height={140} />
+          </h1>
+          <section className="pa-signin-form" aria-labelledby="page-failed">
+            <h2 id="page-failed" className="pa-page-title pa-signin-title">
+              Something went wrong
+            </h2>
+            <p className="pa-join-sub">
+              This can happen when Proxic Arena is updated while the page is open. Reloading usually
+              fixes it. Your decks and games are kept.
+            </p>
+            <div className="pa-signin-buttons">
+              <button
+                type="button"
+                className="pa-btn pa-btn-main pa-btn-wide"
+                onClick={() => window.location.reload()}
+              >
+                Reload the page
+              </button>
+              <button type="button" className="pa-btn pa-btn-wide" onClick={this.reset}>
+                Try again
+              </button>
+            </div>
+          </section>
+        </div>
       </main>
     );
   }

@@ -61,18 +61,22 @@ export async function apiFetch(
   return heard(await fetchFn(input, { ...init, headers, credentials: "same-origin" }));
 }
 
-/** Told when any API answers 401 (spec 0240: §3.74's message was written and never reached). */
-const refusedTo = new Set<() => void>();
+/**
+ * Told when any API answers 401 (spec 0240: §3.74's message was written and
+ * never reached) or 403 (spec 0244: the role may have been taken away).
+ */
+const refusedTo = new Set<(status: number) => void>();
 
-/** Hear every 401; returns how to stop. */
-export function onRefused(listener: () => void): () => void {
+/** Hear every 401 and 403; returns how to stop. */
+export function onRefused(listener: (status: number) => void): () => void {
   refusedTo.add(listener);
   return () => refusedTo.delete(listener);
 }
 
-/** [response], having told the page when it says nobody is signed in. */
+/** [response], having told the page when it says nobody is signed in, or that this is not yours. */
 export function heard(response: Response): Response {
-  if (isSessionExpired(response)) for (const tell of [...refusedTo]) tell();
+  if (isSessionExpired(response) || response.status === 403)
+    for (const tell of [...refusedTo]) tell(response.status);
   return response;
 }
 

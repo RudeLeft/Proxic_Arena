@@ -5,19 +5,18 @@
 // is deliberately UI-free so the rules can be tested without a browser
 // — the status logic is where the lying would happen, not the pixels.
 
-import { PROTOCOL_VERSION, parseEnvelope, makeEnvelope } from "./protocol";
+import { PROTOCOL_VERSION } from "./protocol";
 import { primedFetch } from "./early";
 
-/** §1.70 — the six states that must be distinguishable. */
-export type ServiceState =
-  "loading" | "ready" | "degraded" | "unavailable" | "disconnected" | "version-mismatch";
+/** §1.70 — the states that must be distinguishable. */
+export type ServiceState = "loading" | "ready" | "degraded" | "unavailable" | "version-mismatch";
 
 export interface VersionInfo {
   proxicVersion: string;
   protocolVersion: number;
   /**
    * The rules engine's version: sent to an administrator only (spec
-   * 0114, /status is theirs); absent for a player.
+   * 0114); absent for a player.
    */
   forgeCommit?: string;
   forgeRelease?: string;
@@ -91,7 +90,6 @@ export interface Snapshot {
   server: ServiceState;
   database: ServiceState;
   forgeRuntime: ServiceState;
-  websocket: ServiceState;
   version: VersionInfo | null;
   /**
    * The raw backend check values, kept so the UI can say what the
@@ -112,15 +110,12 @@ export const INITIAL_SNAPSHOT: Snapshot = {
   server: "loading",
   database: "loading",
   forgeRuntime: "loading",
-  websocket: "loading",
   version: null,
   checks: {},
 };
 
 /** Fetch the server's checks + version. Never throws; failure is a state. */
-export async function fetchStatus(
-  fetchFn: typeof fetch = primedFetch,
-): Promise<Omit<Snapshot, "websocket">> {
+export async function fetchStatus(fetchFn: typeof fetch = primedFetch): Promise<Snapshot> {
   let version: VersionInfo | null = null;
   let readiness: { checks: Record<string, string> } | null = null;
 
@@ -169,63 +164,5 @@ export async function fetchStatus(
     forgeRuntime: checkState(readiness.checks["forgeWorker"]),
     version,
     checks: readiness.checks,
-  };
-}
-
-/**
- * A /ws/system connection reduced to a state.
- *
- * Returns a disposer. Callers MUST call it — §1.18's lifecycle test
- * exists because an undisposed socket or loop is the classic React
- * leak.
- */
-export function connectSystemSocket(
-  url: string,
-  onState: (s: ServiceState) => void,
-  WebSocketImpl: typeof WebSocket = WebSocket,
-): () => void {
-  let closedByUs = false;
-  const ws = new WebSocketImpl(url);
-
-  // A handle for the end-to-end test that asserts a DROPPED socket
-  // stops showing "Ready" (§1.80). A browser gives a test no other
-  // way to reach a socket the page owns. Registration is harmless
-  // (it exposes no data and grants nothing a page script could not
-  // already do) and the array is cleaned up on dispose, so it
-  // cannot become a leak of closed sockets.
-  // `window` is absent in the unit-test environment, and the unit
-  // tests caught that immediately -- this module is deliberately
-  // UI-free and must stay runnable without a DOM.
-  const registry: { __proxicSockets?: WebSocket[] } =
-    typeof window === "undefined" ? {} : (window as unknown as { __proxicSockets?: WebSocket[] });
-  (registry.__proxicSockets ??= []).push(ws);
-
-  ws.addEventListener("open", () => onState("ready"));
-  ws.addEventListener("message", (ev: MessageEvent) => {
-    const parsed = parseEnvelope(String(ev.data));
-    if (!parsed.ok) {
-      onState(parsed.errorCode === "PROTOCOL_VERSION_MISMATCH" ? "version-mismatch" : "degraded");
-      return;
-    }
-    if (parsed.envelope.type === "HELLO") {
-      onState("ready");
-      ws.send(JSON.stringify(makeEnvelope("PING")));
-    }
-  });
-  ws.addEventListener("error", () => onState("unavailable"));
-  ws.addEventListener("close", () => {
-    if (!closedByUs) onState("disconnected");
-  });
-
-  return () => {
-    closedByUs = true;
-    // `?? []` rather than a possibly-undefined assignment:
-    // exactOptionalPropertyTypes makes the difference explicit.
-    registry.__proxicSockets = (registry.__proxicSockets ?? []).filter((s) => s !== ws);
-    try {
-      ws.close();
-    } catch {
-      /* already closed */
-    }
   };
 }

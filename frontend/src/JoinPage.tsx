@@ -119,7 +119,7 @@ export function JoinPage() {
   };
 
   return (
-    <main className="pa-signin">
+    <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
           <img src={logo} alt="Proxic Arena" width={420} height={140} />
@@ -149,8 +149,8 @@ export function JoinPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-join-card" aria-labelledby="join-dead">
-            <h2 id="join-dead" className="pa-join-title">
+          <section className="pa-signin-form" aria-labelledby="join-dead">
+            <h2 id="join-dead" className="pa-page-title pa-signin-title">
               This invitation is no longer valid
             </h2>
             <p className="pa-join-sub">
@@ -162,108 +162,106 @@ export function JoinPage() {
             </Link>
           </section>
         ) : (
-          <section className="pa-join-card" aria-labelledby="join-title">
-            <h2 id="join-title" className="pa-join-title">
-              Create your account
+          <form
+            className="pa-signin-form pa-signin-checked"
+            aria-labelledby="join-title"
+            onSubmit={(event) => void submit(event)}
+          >
+            <h2 id="join-title" className="pa-page-title pa-signin-title">
+              Create Your Account
             </h2>
-            <p className="pa-join-sub">Invited by {stage.peek.invitedBy}</p>
+            <p className="pa-join-sub pa-signin-under">Invited by {stage.peek.invitedBy}</p>
             {problem && (
               <div role="alert" className="pa-notice pa-notice-bad">
                 <span aria-hidden="true" className="pa-notice-mark" />
                 <span className="pa-notice-text">{problem}</span>
               </div>
             )}
-            <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
-              {/* Spec 0154: the invited address, what they sign in with. Filled
-                  in, not editable here; no Username box any more. */}
-              <label className="pa-label" htmlFor="join-email">
-                Email
-              </label>
-              <input
-                className="pa-input pa-input-readonly"
-                id="join-email"
-                type="email"
-                autoComplete="username"
-                value={stage.peek.email}
-                readOnly
-              />
+            {/* Spec 0154: the invited address, what they sign in with. Filled
+                in, not editable here; no Username box any more. */}
+            <label className="pa-label" htmlFor="join-email">
+              Email
+            </label>
+            <input
+              className="pa-input pa-input-readonly"
+              id="join-email"
+              type="email"
+              autoComplete="username"
+              value={stage.peek.email}
+              readOnly
+            />
 
-              <label className="pa-label" htmlFor="join-name">
-                Display name
-              </label>
-              <CheckedInput
-                ok={displayNameOk(displayName) && !nameTaken}
-                id="join-name"
-                autoComplete="nickname"
-                value={displayName}
-                maxLength={MAX_DISPLAY_NAME}
-                placeholder="What other players see"
-                onChange={(event) => setDisplayName(event.target.value)}
-                aria-describedby="join-name-hint"
-                required
-              />
-              <CheckRule
-                id="join-name-hint"
-                ok={displayNameOk(displayName) && !nameTaken}
-                wrong={nameTaken}
-              >
-                {nameTaken
-                  ? "Someone already uses that name. Try another."
-                  : `What other players see, up to ${MAX_DISPLAY_NAME} characters. You can change it later.`}
-              </CheckRule>
+            <label className="pa-label" htmlFor="join-name">
+              Display name
+            </label>
+            <CheckedInput
+              ok={displayNameOk(displayName) && !nameTaken}
+              id="join-name"
+              autoComplete="nickname"
+              value={displayName}
+              maxLength={MAX_DISPLAY_NAME}
+              placeholder="What other players see"
+              onChange={(event) => setDisplayName(event.target.value)}
+              aria-describedby="join-name-hint"
+              required
+            />
+            <CheckRule
+              id="join-name-hint"
+              ok={displayNameOk(displayName) && !nameTaken}
+              wrong={nameTaken}
+            >
+              {nameTaken
+                ? "Someone already uses that name. Try another."
+                : `What other players see, up to ${MAX_DISPLAY_NAME} characters. You can change it later.`}
+            </CheckRule>
 
-              <label className="pa-label" htmlFor="join-password">
-                Password
-              </label>
-              <CheckedInput
-                ok={passwordOk(password)}
-                id="join-password"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                aria-describedby="join-password-check"
-                required
-              />
-              <CheckRule id="join-password-check" ok={passwordOk(password)}>
-                {passwordRule(password)}
-              </CheckRule>
+            <label className="pa-label" htmlFor="join-password">
+              Password
+            </label>
+            <CheckedInput
+              ok={passwordOk(password)}
+              id="join-password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-describedby="join-password-check"
+              required
+            />
+            <CheckRule id="join-password-check" ok={passwordOk(password)}>
+              {passwordRule(password)}
+            </CheckRule>
 
-              <label className="pa-label" htmlFor="join-again">
-                Confirm password
-              </label>
-              <CheckedInput
-                ok={againOk(password, again)}
-                id="join-again"
-                type="password"
-                autoComplete="new-password"
-                value={again}
-                onChange={(event) => setAgain(event.target.value)}
-                aria-describedby="join-again-check"
-                required
-              />
-              <CheckRule
-                id="join-again-check"
-                ok={againOk(password, again)}
-                wrong={again.length > 0}
-              >
-                {again.length === 0
-                  ? "The same password again"
-                  : againOk(password, again)
-                    ? "Matches"
-                    : "Doesn't match yet"}
-              </CheckRule>
+            <label className="pa-label" htmlFor="join-again">
+              Confirm password
+            </label>
+            <CheckedInput
+              ok={againOk(password, again)}
+              id="join-again"
+              type="password"
+              autoComplete="new-password"
+              value={again}
+              onChange={(event) => setAgain(event.target.value)}
+              aria-describedby="join-again-check"
+              required
+            />
+            <CheckRule id="join-again-check" ok={againOk(password, again)} wrong={again.length > 0}>
+              {again.length === 0
+                ? "The same password again"
+                : againOk(password, again)
+                  ? "Matches"
+                  : "Doesn't match yet"}
+            </CheckRule>
 
-              <button
-                type="submit"
-                className="pa-btn pa-btn-main pa-btn-wide"
-                disabled={busy || missing.length > 0}
-              >
-                {busy ? "Creating…" : "Create account"}
-              </button>
-              <StillMissing lead="To create your account, add:" items={missing} />
-            </form>
-          </section>
+            <button
+              type="submit"
+              className="pa-btn pa-btn-main pa-btn-wide"
+              disabled={busy || missing.length > 0}
+            >
+              {busy ? "Creating…" : "Create account"}
+            </button>
+            <StillMissing lead="To create your account, add:" items={missing} />
+          </form>
         )}
       </div>
     </main>

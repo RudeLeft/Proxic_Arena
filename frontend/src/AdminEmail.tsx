@@ -6,7 +6,8 @@
 // page knows only that one is saved). A test email says whether it works,
 // and if not, why.
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded, useRead } from "./LoadState";
 import {
@@ -76,6 +77,10 @@ export function EmailPanel() {
       setNotice({ ok: false, text: outcome.message });
     }
   };
+
+  /** Spec 0244 -- asked first. */
+  const [asking, setAsking] = useState(false);
+  const removeButton = useRef<HTMLButtonElement | null>(null);
 
   const remove = async () => {
     const outcome = await removeMailSettings();
@@ -195,7 +200,7 @@ export function EmailPanel() {
                         type="button"
                         role="radio"
                         aria-checked={security === value}
-                        className="pa-admin-invite-role-option"
+                        className="pa-choice"
                         onClick={() => {
                           setSecurity(value);
                           setPort(value === "ssl" ? "465" : "587");
@@ -267,12 +272,31 @@ export function EmailPanel() {
                 <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
                   {busy ? "Saving…" : "Save"}
                 </button>
-                {view?.source === "ADMIN" && (
-                  <button type="button" className="pa-btn" onClick={() => void remove()}>
+                {view?.source === "ADMIN" && !asking && (
+                  <button
+                    ref={removeButton}
+                    type="button"
+                    className="pa-btn pa-btn-danger"
+                    onClick={() => setAsking(true)}
+                  >
                     Remove these settings
                   </button>
                 )}
               </div>
+              {asking && (
+                <Ask
+                  ask="Remove these email settings?"
+                  why="Arena can't send invitations or password resets until you set up email again."
+                  no="Keep settings"
+                  yes="Remove settings"
+                  back={removeButton}
+                  onNo={() => setAsking(false)}
+                  onYes={() => {
+                    setAsking(false);
+                    void remove();
+                  }}
+                />
+              )}
             </form>
 
             <form className="pa-admin-email-test" onSubmit={(event) => void test(event)}>

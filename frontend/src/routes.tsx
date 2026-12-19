@@ -6,8 +6,8 @@
 // in -- and shows nothing of its own (owner 2026-10-24: no developer
 // placeholder for a stranger to read).
 
-import { lazy, Suspense, type ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { lazy, Suspense, useLayoutEffect, type ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { LoginPage } from "./LoginPage";
 // Spec 0014 — loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.
@@ -17,11 +17,11 @@ import { ResetPage } from "./ResetPage";
 import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { RequireAuth, useAuth } from "./AuthContext";
 import { RequireAdmin } from "./AdminOnly";
+import { pageTitleOf, setTitlePage } from "./tabTitle";
 
 // Every signed-in page is its own download, fetched after signing in
 // and refused by the server to anybody without a session (owner
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
-const App = lazy(() => import("./App"));
 const AdminPage = lazy(() => import("./AdminPage"));
 const DecksPage = lazy(() => import("./DecksPage"));
 const LobbyPage = lazy(() => import("./LobbyPage"));
@@ -56,25 +56,12 @@ function Home() {
 }
 
 export function AppRoutes() {
+  // Spec 0244: the browser tab names the open page first, then the app.
+  const { pathname } = useLocation();
+  useLayoutEffect(() => setTitlePage(pageTitleOf(pathname)), [pathname]);
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      {/* The Phase 1 foundation page: the server's own health, kept as
-          a diagnostic now that "/" is the way into the app, and the home
-          of PixiJS's lifecycle check (BATTLEFIELD_RENDERING.md §1).
-          Signed-in only since 2026-10-22: a stranger has no use for the
-          server's version and state, and an administrator has them on
-          the Admin page too. Administrators only since spec 0114: a
-          player is shown the Admin page's notice, and the server sends
-          a player no engine version. */}
-      <Route
-        path="/status"
-        element={
-          <RequireAuth>
-            <RequireAdmin title="Server check">{page(<App />)}</RequireAdmin>
-          </RequireAuth>
-        }
-      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/reset" element={<ResetPage />} />
@@ -95,9 +82,10 @@ export function AppRoutes() {
         <Route path="/watch/:roomId" element={page(<WatchPage />)} />
         <Route path="/decks" element={page(<DecksPage />)} />
         <Route path="/account" element={page(<AccountPage />)} />
-        {/* PHASE_07 §7.67 — the page says so to a player; the API
-            refuses them whatever they do. */}
-        <Route path="/admin" element={page(<AdminPage />)} />
+        {/* Administrators only (spec 0244, Decision 107 S3): anybody else
+            lands in the Lobby, with nothing of Admin fetched or shown; the
+            API refuses them whatever they do (PHASE_07 §7.67). */}
+        <Route path="/admin" element={<RequireAdmin>{page(<AdminPage />)}</RequireAdmin>} />
       </Route>
       {/* Unlinked, signed-in only, and labelled synthetic on screen
           (BATTLEFIELD_RENDERING.md §6). Not a game: no match, no

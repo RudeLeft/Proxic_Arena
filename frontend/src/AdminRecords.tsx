@@ -255,7 +255,7 @@ function PurgeBox({
             type="button"
             role="radio"
             aria-checked={kind === k.kind}
-            className="pa-admin-invite-role-option"
+            className="pa-choice"
             onClick={() => {
               setKind(k.kind);
               setTyped("");

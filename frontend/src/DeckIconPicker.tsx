@@ -57,7 +57,7 @@ export function DeckIconPicker({
             type="button"
             role="tab"
             aria-selected={index === sheet}
-            className="pa-icon-sheet"
+            className="pa-choice"
             onClick={() => setSheet(index)}
           >
             {s.name}

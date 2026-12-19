@@ -7,7 +7,8 @@
 // them to the Deck Depot. Below it, the computers already linked, each
 // with Remove.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Ask } from "./Ask";
 import { LoadFailed, useRead } from "./LoadState";
 import {
   clockTime,
@@ -35,6 +36,11 @@ export function DeckBuilderLink() {
     }
     setCode(made);
   };
+
+  /** Spec 0244 -- the computer being asked about, and its button, which gets the keyboard back. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const lastAsked = useRef<string | null>(null);
+  const asked = useRef<HTMLButtonElement | null>(null);
 
   const remove = async (device: LinkedDevice) => {
     setProblem(null);
@@ -95,14 +101,35 @@ export function DeckBuilderLink() {
                       : " · not used yet"}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm pa-btn-danger"
-                  aria-label={`Remove ${device.name}`}
-                  onClick={() => void remove(device)}
-                >
-                  Remove
-                </button>
+                {asking === device.deviceId ? (
+                  <Ask
+                    ask={`Remove ${device.name}?`}
+                    why="It can't send decks until you link it again."
+                    no="Keep it linked"
+                    yes="Remove"
+                    back={asked}
+                    onNo={() => setAsking(null)}
+                    onYes={() => {
+                      setAsking(null);
+                      void remove(device);
+                    }}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="pa-btn pa-btn-sm pa-btn-danger"
+                    aria-label={`Remove ${device.name}`}
+                    ref={(button) => {
+                      if (button && lastAsked.current === device.deviceId) asked.current = button;
+                    }}
+                    onClick={() => {
+                      lastAsked.current = device.deviceId;
+                      setAsking(device.deviceId);
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
               </li>
             ))}
           </ul>

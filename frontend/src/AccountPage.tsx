@@ -11,9 +11,10 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
+import { Ask } from "./Ask";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
 import { DeckBuilderLink } from "./DeckBuilderLink";
@@ -547,6 +548,8 @@ function PasswordPanel() {
 function SignOutEverywhere() {
   const { signOut, signOutEverywhere } = useAuth();
   const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const button = useRef<HTMLButtonElement | null>(null);
 
   const everywhere = async () => {
     const revoked = await signOutEverywhere();
@@ -577,10 +580,31 @@ function SignOutEverywhere() {
             Ends every session on every device, this one included, and unlinks your Deck Builder
             computers. Use it after a shared computer, or if someone else may know your password.
           </div>
-          <button type="button" className="pa-btn pa-btn-danger" onClick={() => void everywhere()}>
-            Sign out everywhere
-          </button>
+          {!asking && (
+            <button
+              ref={button}
+              type="button"
+              className="pa-btn pa-btn-danger"
+              onClick={() => setAsking(true)}
+            >
+              Sign out everywhere
+            </button>
+          )}
         </div>
+        {asking && (
+          <Ask
+            ask="Sign out everywhere?"
+            why="Every device is signed out, this one too, and your Deck Builder computers are unlinked."
+            no="Stay signed in"
+            yes="Sign out everywhere"
+            back={button}
+            onNo={() => setAsking(false)}
+            onYes={() => {
+              setAsking(false);
+              void everywhere();
+            }}
+          />
+        )}
         {sessionMessage && <Message {...sessionMessage} />}
       </div>
     </section>

@@ -68,7 +68,7 @@ export function ConfirmEmailPage() {
   }, [stage, me, setUser]);
 
   return (
-    <main className="pa-signin">
+    <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
           <img src={logo} alt="Proxic Arena" width={420} height={140} />
@@ -88,8 +88,8 @@ export function ConfirmEmailPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-join-card" aria-labelledby="confirm-dead">
-            <h2 id="confirm-dead" className="pa-join-title">
+          <section className="pa-signin-form" aria-labelledby="confirm-dead">
+            <h2 id="confirm-dead" className="pa-page-title pa-signin-title">
               This link no longer works
             </h2>
             <p className="pa-join-sub">
@@ -101,8 +101,8 @@ export function ConfirmEmailPage() {
             </Link>
           </section>
         ) : (
-          <section className="pa-join-card" aria-labelledby="confirm-done">
-            <h2 id="confirm-done" className="pa-join-title">
+          <section className="pa-signin-form" aria-labelledby="confirm-done">
+            <h2 id="confirm-done" className="pa-page-title pa-signin-title">
               Your email is changed
             </h2>
             <p className="pa-join-sub">Your Proxic Arena email is now {stage.email}.</p>

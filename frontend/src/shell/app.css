@@ -24,8 +24,9 @@
 }
 .pa-chip-button:focus-visible,
 .pa-select:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: 1px;
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-field-problem {
   margin: 8px 0 0;
@@ -120,20 +121,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.pa-icon-sheet {
-  margin: 0;
-  padding: 5px 10px;
-  border: 1px solid var(--pa-line-strong);
-  background: transparent;
-  color: var(--pa-sub);
-  font: 600 var(--pa-size-md) var(--pa-text);
-  cursor: pointer;
-}
-.pa-icon-sheet[aria-selected="true"] {
-  border-color: var(--pa-brass);
-  background: var(--pa-brass);
-  color: #1b1408;
-}
 /* Spec 0168 (Q1) -- five L 80 icons a row, no longer stretched to the box. */
 .pa-icon-grid {
   display: grid;
@@ -164,7 +151,7 @@
     0 0 0 5px var(--pa-brass);
 }
 .pa-icon-choice:focus-visible {
-  outline: 2px solid var(--pa-brass);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 4px;
 }
 .pa-icon-suggested {
@@ -280,7 +267,7 @@
   margin-top: -3px;
   pointer-events: none;
   fill: none;
-  stroke: var(--pa-muted);
+  stroke: #c9b27c;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -346,8 +333,9 @@
   border-color: var(--pa-button-line);
 }
 .pa-card-art:focus-visible {
-  outline: 2px solid var(--pa-brass);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 /* Spec 0022 -- a token picture is shown, not zoomed. */
 .pa-token-art,
@@ -517,7 +505,6 @@
    button; these sit in grids and rows where it pushed them off their
    column (a card's picture overhung its name by 8 px). */
 .pa-card-art,
-.pa-size-option,
 .pa-zoom-step,
 .pa-zoom-close,
 .pa-react-pick,
@@ -537,34 +524,11 @@
 .pa-card-grid[data-size="large"] figcaption {
   font-size: var(--pa-size-md);
 }
-/* Spec 0137 -- the size switch in the Cards panel's top, in the button
-   family's look: the size shown gold-outlined, the others quiet. */
+/* Spec 0137 -- the size switch in the Cards panel's top (.pa-choice, base.css). */
 .pa-size-switch {
   display: flex;
   gap: 6px;
 }
-.pa-size-option {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: #aeb6c1;
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-md);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.pa-size-option:hover {
-  color: var(--pa-ink-bright);
-}
-.pa-size-option[aria-pressed="true"] {
-  border-color: #5a4a30;
-  color: var(--pa-brass-hi);
-}
-
 /* The share list's box: as wide as a name needs, not the whole panel. */
 .pa-share-form .pa-select-wrap {
   flex: 0 1 340px;
@@ -685,8 +649,9 @@
   background: var(--pa-raised);
 }
 .pa-deck-row:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: 1px;
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 /* The deck that is open: the gold edge. */
 .pa-deck-row-open,
@@ -929,23 +894,6 @@
 /* Delete deck, red and set apart from the buttons used often. */
 .pa-deck-delete {
   margin-left: 26px;
-}
-.pa-deck-confirm {
-  max-width: 420px;
-}
-.pa-deck-confirm-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-}
-.pa-deck-confirm-ask {
-  overflow-wrap: anywhere;
-  font-size: var(--pa-size-base);
-  font-weight: 600;
-  color: var(--pa-bad);
 }
 .pa-deck-delete-failed {
   flex-basis: 100%;
@@ -1292,8 +1240,9 @@
   font-size: var(--pa-size-base);
   font-weight: 600;
 }
+/* Bright enough to read at a glance (spec 0244): 6.7 to 1 and 6.0 to 1. */
 .pa-player-offline {
-  color: var(--pa-faint);
+  color: #98a1ad;
 }
 .pa-player-where {
   display: flex;
@@ -1306,7 +1255,7 @@
   color: #a9b0ba;
 }
 .pa-where-offline {
-  color: #5d6470;
+  color: #8f98a4;
 }
 .pa-where-invited {
   color: #f0dcb6;
@@ -1497,9 +1446,11 @@
 }
 .pa-dialog-title {
   margin: 10px 40px 0 0;
-  font-size: var(--pa-size-lg);
-  font-weight: 600;
-  line-height: 1.4;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-panel);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--pa-ink-hi);
 }
 .pa-dialog-sub {
   margin: 9px 0 0;
@@ -1812,7 +1763,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  margin: 10px 0 4px;
+  /* In line with the seats (spec 0244, Canvas 45 section 7). */
+  margin: 0 24px 12px;
   padding: 10px 14px;
   border: 1px solid #e8a87c;
   border-radius: 8px;
@@ -2016,6 +1968,10 @@
   font-size: var(--pa-size-md);
   line-height: 1.45;
   color: var(--pa-sub);
+}
+/* The question in the actions' place (spec 0244, Ask.tsx). */
+.pa-room-mine > .pa-ask {
+  margin: 16px 24px 20px;
 }
 .pa-room-actions {
   display: flex;
@@ -3112,14 +3068,14 @@
   box-shadow: inset 3px 0 0 var(--pa-brass);
 }
 .pa-admin-tab:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: -2px;
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-admin-tab-name {
   min-width: 0;
 }
-.pa-admin-tab-count,
-.pa-admin-tab-new {
+.pa-admin-tab-count {
   flex: none;
   font-family: var(--pa-display);
   font-weight: 700;
@@ -3131,9 +3087,6 @@
 /* Anything waiting for you is in gold. */
 .pa-admin-tab-gold {
   color: var(--pa-brass-hi);
-}
-.pa-admin-tab-new {
-  color: var(--pa-bad);
 }
 .pa-admin-tab-alert {
   flex: none;
@@ -3461,10 +3414,11 @@
 }
 .pa-admin-new-title {
   margin: 0 0 14px;
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-xl);
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-panel);
   font-weight: 700;
-  color: var(--pa-ink-bright);
+  line-height: 1.25;
+  color: var(--pa-ink-hi);
 }
 .pa-admin-new .pa-input {
   margin-bottom: 14px;
@@ -3512,15 +3466,6 @@
 .pa-admin-record-who {
   font-weight: 600;
   color: var(--pa-ink);
-}
-.pa-admin-confirm {
-  grid-column: 1 / -1;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--pa-size-base);
-  color: #f4cdc6;
 }
 .pa-admin-outcome {
   font-size: var(--pa-size-base);
@@ -3589,19 +3534,10 @@
 .pa-admin-computer-label {
   display: none;
 }
-.pa-admin-computer-confirm {
+/* Spec 0244: asked under the row, in line with it. */
+.pa-admin-account > .pa-ask,
+.pa-admin-computer > .pa-ask {
   margin: 0 18px 12px;
-  padding: 12px 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  border: 1px solid #6b3a33;
-  background: rgba(229, 89, 78, 0.08);
-}
-.pa-admin-computer-confirm p {
-  margin: 0;
-  flex: 1 1 320px;
 }
 /* Spec 0145 (9) -- no computer linked: a grey 0. */
 .pa-admin-account-meta .pa-admin-zero {
@@ -3870,6 +3806,14 @@ main.pa-main.pa-account {
   align-items: center;
   gap: 16px;
 }
+/* Spec 0244: a computer's question takes the rest of its row. */
+.pa-device-row:has(> .pa-ask) {
+  flex-wrap: wrap;
+}
+.pa-device-row > .pa-ask {
+  flex: 1 1 340px;
+  margin: 0;
+}
 .pa-account-line-text {
   flex: 1;
   min-width: 0;
@@ -4127,8 +4071,9 @@ main.pa-main.pa-account {
   left: 23px;
 }
 .pa-sound-switch input:focus-visible {
-  outline: 2px solid var(--pa-brass);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 
 /* Deck Builder computers (specs 0021 and 0022). */
@@ -4208,8 +4153,9 @@ main.pa-main.pa-account {
   background: none;
 }
 .pa-avatar-choice:focus-visible {
-  outline: 2px solid var(--pa-ink-bright);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-avatar-chosen,
 .pa-avatar-chosen:hover {
@@ -4318,24 +4264,10 @@ main.pa-main.pa-account {
   margin: 0;
 }
 .pa-admin-invite-role {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-self: flex-start;
-  border: 1px solid var(--pa-line-strong);
-}
-.pa-admin-invite-role-option {
-  margin: 0;
-  padding: 8px 14px;
-  border: 0;
-  background: transparent;
-  color: var(--pa-sub);
-  font: inherit;
-  font-size: var(--pa-size-base);
-  cursor: pointer;
-}
-.pa-admin-invite-role-option[aria-checked="true"] {
-  background: #222b36;
-  color: var(--pa-ink-bright);
-  box-shadow: inset 0 -2px 0 var(--pa-brass);
+  gap: 6px;
 }
 .pa-admin-invite-note {
   margin: 4px 0;
@@ -4654,8 +4586,9 @@ main.pa-main.pa-account {
 }
 .pa-note-button:focus-visible,
 .pa-note-close:focus-visible {
-  outline: 2px solid var(--pa-brass);
+  outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
+  box-shadow: var(--shadow-focus-visible);
 }
 .pa-note-bar {
   position: absolute;
@@ -5396,32 +5329,10 @@ main.pa-main.pa-account {
 .pa-hp-tabs {
   flex: none;
   display: flex;
-  gap: 4px;
-  padding: 0 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--pa-line-soft);
-}
-.pa-hp-tabs button {
-  appearance: none;
-  margin: 0;
-  padding: 14px 12px 12px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--pa-muted);
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-md);
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.pa-hp-tabs button:hover {
-  color: var(--pa-ink);
-}
-.pa-hp-tabs button[aria-selected="true"] {
-  color: var(--pa-ink-hi);
-  border-bottom-color: var(--pa-brass);
 }
 /* Spec 0149 (2) -- record cards stay narrow: six to a row at 1920. */
 .pa-hp-rec-cards {
