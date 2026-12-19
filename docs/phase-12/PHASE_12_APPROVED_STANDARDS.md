@@ -41,7 +41,9 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
    goes to its own card.
 7. **One key, one owner (Decision 22):** Escape closes only the top-most thing: close-up, game
    menu, plate pop-out, action pop-up, cancel a target or payment, unselect attackers. Space: typing
-   in chat, then "resolve now", then Peek.
+   in chat, then "resolve now", then Peek. Enter: the Concede or Abandon question, then the game's
+   window (Decision 105 S2 A, Canvas 44, spec 0242: they ask in the normal game window beside the
+   gear; Escape, Enter and the gold "Keep playing" all keep playing).
 8. **Behind-the-scenes fixes (Decision 95 S9 A, Canvas 40 section 9):** "the seven
    behind-the-scenes problems are fixed in one small spec" (built as spec 0222: Tab stays inside an
    open window; a pointed-at attacker that leaves combat lets go; marks end in their own time; the
@@ -140,7 +142,17 @@ spec (next number) once Gate 3 is approved.
     px)." The page family (`pa-btn` in `shell/base.css`) reads the game's own names
     (`look-tokens.css`, `colours.ts`), one source for game and pages; the game chat's buttons are
     the game's `gs-win-btn`. Re-measured on 17 page views and 84 buttons: nothing wraps, clips,
-    overlaps or changes height.
+    overlaps or changes height. **The last old ones (Decision 105 S5 B, Canvas 44, spec 0242):**
+    the pile tabs take it "with the open tab softly tinted", never solid gold; List choices, Stop,
+    Switch sides and the card pop-up's Look closer and Close are the outlined button.
+14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242):** the hand count (a cards
+    picture and a number) and the Champion's Belt share one line; "Dropped" or "Away 12 min" takes
+    the place of the this-turn counts while the game is paused; a long name shrinks and is never
+    cut. The plate never changes size and nothing on it overlaps, with Bigger text too
+    (`plate-lines.spec.ts`).
+15. **Faint small words (Decision 105 S4 A, Canvas 44, spec 0242):** "the smallest lift that passes
+    4.5 to 1": the colour `quiet` in `colours.ts`, for passed and skipped steps, zero counts, the
+    waiting button's second line and the chat's step lines (`look.test.ts`).
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
