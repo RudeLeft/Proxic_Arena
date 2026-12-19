@@ -481,34 +481,21 @@ Release-blocking. Treat every rule here as security, not presentation.
   (`getBoundingClientRect`, `clientX`) with the screen's own divides by
   `screenZoom`; a viewport unit in the game's style sheets is divided by
   `--ui-scale`. Gate: `fixes0212.test.tsx` F-0212-C. _AUTO._
-- **UI-007 — MUST:** Build and test for the supported browsers (owner
-  2026-11-19, Phase 11 decision 9), on the screens UI-006 names:
-  - **Supported** (tested; a problem is a defect): Chrome, Edge, Firefox,
-    and Safari on a Mac, each in its current and previous version.
-  - **Best effort, checked by hand** before a phase is accepted (Phase
-    11's P11-F2 checklist): Brave, Opera and Vivaldi. They share Chrome's
-    engine, so the engine is tested; their own shields, savers and
-    settings are what the hand check covers.
-  - **Best effort, untested**, as UI-006 says: phones and tablets,
-    including Safari on iPhone and iPad.
+- **UI-007 — MUST:** Confirm the game works in the main browsers before a
+  release, on the screens UI-006 names *(amended 2026-12-19, owner, in
+  chat: Phase 12 Decision 113; was Phase 11 decision 9)*:
+  - **Main** (tested; a problem is a defect): Chrome, Edge and Firefox,
+    each in its current and previous version.
+  - **Best effort:** Safari, Brave, Opera, Vivaldi and anything else. A
+    problem is written down, and never holds a release.
 
   The engines stand for the brands: Playwright's bundled Chromium for
-  Chrome and Edge, its Firefox for Firefox, its WebKit for Safari. **Gate:**
-  CI's engine smoke set (P11-F1: sign-in, every page loads, a game and
-  spectate, plus the loading measure's subset) in Firefox and WebKit,
-  beside the full Chromium suite. **Owed until P11-F1 lands:** today CI
-  runs Chromium only; WebKit runs locally (the loading measure,
-  `frontend/tools/measure/`); Firefox does not start on the owner's PC
-  (side-by-side activation of its "mozglue" fails with the Visual C++
-  runtimes installed, 2026-11-21), so its runs are CI's (Linux).
-  *(As of 2026-11-28, a documentation check:* P11-F1's CI part landed
-  2026-11-21: ci.yml's "Other engines" job runs the loading measure, the
-  hidden tab and the WebP pictures in Firefox and WebKit, but it is
-  `continue-on-error` and `publish` does not need it, so it is not yet the
-  gate; still owed: a short game played to its end there.)
-  **It stays a note** *(owner, by prompt, 2026-12-19, Phase 12 Decision
-  113)*: a Firefox or WebKit failure is recorded and fixed, and never holds
-  a release. _AUTO, not a release gate._
+  Chrome and Edge, its Firefox for Firefox, its WebKit for Safari. Firefox
+  does not start on the owner's PC, so its runs are CI's. **Gate:** CI's
+  full browser suite in Chromium and its "Other engines (firefox)" job:
+  every page loads, a hidden tab keeps its connection, WebP pictures draw,
+  and a game is played to its end. `publish` needs both. The same job in
+  WebKit stops nothing. _AUTO._
 - **UI-008 — MUST:** Size every player picture (avatar) and deck icon
   anywhere in the frontend, a new page or window included, at one of the
   five standard sizes (owner 2026-12-07, spec 0168): **XS 28** (chat,

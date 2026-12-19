@@ -1373,8 +1373,10 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 
 **Owner, by prompt, 2026-12-19:**
 
-- **Firefox and Safari's engine: "No, keep it as a note".** A failure there is recorded and fixed, and never holds a
-  release (AGENTS UI-007).
+- **Browsers.** By prompt: "No, keep it as a note", for a failure in Firefox or Safari's engine. Then in chat, the same
+  evening: "The main browser function and testing rule should be confirmation chrome, Firefox, edge. The others are best
+  effort." The later answer holds: a failure in Firefox stops a release, as one in Chrome or Edge does; Safari and
+  the rest are best effort (AGENTS UI-007). It changes Phase 11 decision 9, which named Safari too.
 - **Leftovers: "Yes, make the list".** The small things Gates 4 to 7 left unsaid are in ROADMAP, "Left over from Phase 12".
   None is approved by being there.
 - **AGENTS's line of every approved spec: "Yes, shorten it".** It points to ROADMAP. Each entry was compared with ROADMAP, its

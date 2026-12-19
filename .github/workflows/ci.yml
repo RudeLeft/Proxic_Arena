@@ -994,15 +994,15 @@ jobs:
   # measure (frontend/tools/measure/loading.spec.ts) on the local and slow-4G
   # links: its numbers are printed and kept, not enforced (P11-R6: off CI).
   # Firefox runs only here: it does not start on the owner's PC (2026-11-21).
-  # Not yet part of the release gate (publish does not need it, and a failure
-  # here does not fail the run): it joins the gate once it has been green on
-  # main, with F1's game played to its end (UI-007, owed until then).
+  # Firefox is a main browser (AGENTS UI-007, owner 2026-12-19): its failure
+  # fails the run, and publish waits for it. WebKit (Safari) is best effort: its
+  # failure shows here and stops nothing.
   engines:
     name: Other engines (${{ matrix.engine }})
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
-    continue-on-error: true
+    continue-on-error: ${{ matrix.engine != 'firefox' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -1052,10 +1052,10 @@ jobs:
             node -e 'process.stdout.write(require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).password)' "$name" \
               | server /app/bin/arena-admin create "$(node -p 'require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).email' "$name")" --name "$name" --password-stdin
           done
-      # Two decks of ci/decks.json (spec 0228): the speed game's and the WebP pictures'.
-      - name: Build the green and WebP deck packages
+      # Three decks of ci/decks.json (spec 0228): the speed game's, the WebP pictures' and the whole game's.
+      - name: Build the three deck packages
         run: |
-          node ci/ci-decks.mjs --only green-deck.zip,webp-deck.zip
+          node ci/ci-decks.mjs --only green-deck.zip,webp-deck.zip,menace-prevention-deck.zip
       - run: npm ci
         working-directory: frontend
       - name: Which Playwright
@@ -1111,12 +1111,20 @@ jobs:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
           PROXIC_E2E_JSON: playwright-report/webp-pictures.json
         run: npx playwright test --project=${{ matrix.engine }} match-webp-pictures.spec.ts
+      # A real game clicked through until a player is at 0 life (UI-007).
+      - name: A game played to its end in ${{ matrix.engine }}
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PROXIC_E2E_ENGINES: ${{ matrix.engine }}
+          PROXIC_E2E_JSON: playwright-report/whole-game.json
+        run: npx playwright test --project=${{ matrix.engine }} match-game-numbers.spec.ts
       # As in the browser tests: a test that passed only on its retry is listed.
       - name: Tests that passed only on their retry
         if: ${{ !cancelled() }}
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
-        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json
+        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
@@ -1154,7 +1162,7 @@ jobs:
   publish:
     name: Promote to main
     runs-on: ubuntu-26.04
-    needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, group-witness, browser-tests]
+    needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, group-witness, browser-tests, engines]
     # Only main publishes. A pull request gets the full gate and
     # changes nothing anyone can deploy. A documentation-only push tests
     # no image, so it promotes none; success() keeps a skipped or failed

@@ -279,8 +279,8 @@ Every library and base image version is pinned exactly, and listed in
 exception is the app's own image, which the compose files take as
 `ghcr.io/rudeleft/proxic_arena:latest`: `latest` moves only when a
 version is released (spec 0146), to the image CI built and tested on
-that release's commit after every required check passed (the Firefox and
-WebKit "Other engines" machines are not yet part of the gate); every
+that release's commit after every required check passed (Firefox's included;
+Safari's engine is checked too, but stops nothing); every
 green push to main moves `main` instead.
 
 ## Project locations
