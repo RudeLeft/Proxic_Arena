@@ -1231,7 +1231,7 @@ def piles():
     if seat != 1:
         problems.append("the separating player was asked to choose the pile")
     if len(labels) != 2 or not labels[0].startswith("Pile 1: ") or not labels[1].startswith("Pile 2: ") \
-            or len(labels[1].split(", ")) != 4 or "(" in "".join(labels):
+            or len(re.split(", | and ", labels[1])) != 4 or "(" in "".join(labels):
         problems.append(f"two answers naming one card and four cards, no internal numbers: {labels}")
     pile2 = [c for c in st["five"] if c not in st["pile1"]]
     if any(c not in st["after"]["hand"] for c in pile2) or len(st["after"]["hand"]) != len(st["hand"]) + 4:
