@@ -960,9 +960,11 @@ export function splitQuestion(
 export function promptOf(decision: {
   kind: string;
   prompt?: string | null;
-  about?: { title?: string | null; line?: string | null } | null;
+  about?: { title?: string | null; line?: string | null; vote?: unknown } | null;
 }): string | null {
   if (decision.kind === "chooseModeForAbility") return null;
+  // Spec 0243 -- a vote's title is whose it is, so its question is always said under it.
+  if (decision.about?.vote != null) return decision.prompt ?? null;
   // Spec 0221 -- a prompt that is the title is not said again under it.
   const asked = askedTitle(decision);
   if (asked) return asked.rest;

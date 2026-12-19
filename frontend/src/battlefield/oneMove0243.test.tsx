@@ -83,6 +83,15 @@ describe("whose vote it is (S7 A)", () => {
     expect(voteTitle(ask({ about: { name: "Opt" } }), board)).toBeNull();
   });
 
+  it("a vote for a card on the battlefield still says what is asked (Council's Judgment)", () => {
+    const vote = ask({
+      kind: "chooseSingleEntityForEffect",
+      prompt: "Council's Judgment: vote for one.",
+      about: { name: "Council's Judgment", vote: "1" },
+    });
+    expect(promptOf(vote)).toBe("Council's Judgment: vote for one.");
+  });
+
   it("two or more extra votes: the counter says why and the button says what", () => {
     const says = "Your two Ballot Brokers let you vote up to two additional times.";
     const d = ask({
