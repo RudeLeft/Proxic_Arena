@@ -1278,3 +1278,27 @@ a 7/7 ... wouldnt it make sense to show the card as a 7/7").
   vote is a yes or no ("Vote one more time?"); two or more show the counter.
 - **S8 D:** while Zilortha is out, a creature of yours whose power and toughness differ shows its true size and the
   damage it takes: "7/3 7 to kill", then "4 to kill" after 3 damage. The card's details say "Dies at 7 damage (its power)".
+
+## Decision 107 — Canvas 45: pages and small game choices
+
+**Owner, by prompt, 2026-12-18** (Canvas 45, `local/notes/phase-12/canvases/canvas-45-page-choices/`). Pages are spec
+0244, the game is spec 0245:
+
+- **S1 A:** six buttons ask first: Sign out everywhere, Remove a computer, Make admin, Disable account, Remove email
+  settings, and Close room when somebody else is in it. "No" comes first and says what you keep; "yes" comes last and
+  says what it does, red when risky, gold when not. The game's Concede window keeps its Canvas 44 look.
+- **S2 A:** all nine emails in the one look, dark words on the gold button, a darker bottom line.
+- **S3:** every page matches the others: the error page and all three sign-in titles get today's look, and tabs are named
+  page first. The Server check page (`/status`) is deleted; Admin must keep working. Admin is no option for a player: one
+  who types its address lands in the Lobby, with no notice.
+- **S4 A:** "game", never "match", and the whole list of small words; this changes "End this match for both players?" and
+  "End the match" of Decision 105.
+- **S5 A:** one line stays while an email change waits. **S6 A:** the chosen one is a softly gold button, with one keyboard
+  ring, one drop-down arrow, brighter faint words and one title lettering. **S7 A:** the room's orange line keeps the
+  margin.
+- **S8, B changed:** no "+N" button. The mouse wheel rolls the name strips; the front card, the next to happen, stays.
+  The owner sees real pictures before it is released.
+- **S9 B:** a seen hand stays as it was seen, with a "Since then" line of what everybody saw.
+- **S10:** "Choosing who goes first", the pile window's right player, and the "A-" names. Not the spoken damage.
+- **Screen readers were never an owner requirement.** No new work for them. What exists stays until the owner has read a
+  full analysis of it and decided.
