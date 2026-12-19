@@ -191,14 +191,6 @@ const WHO_CARD =
  * Every entry must still match something, so a stale one fails too.
  */
 export const ALLOW = [
-    // Spec 0238 read the report window for the first time. Its words are every
-    // page's, not the table's; changing them is the owner's to say.
-    [
-        "frontend/src/ReportDialog.tsx",
-        "middle dot",
-        /^· \$\{\.\.\.\}$/,
-        "found by spec 0238, for the owner: the report window's picture line",
-    ],
     [
         "frontend/src/battlefield/RevealTray.tsx",
         "middle dot",

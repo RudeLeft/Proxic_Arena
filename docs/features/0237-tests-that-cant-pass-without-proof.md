@@ -1,7 +1,7 @@
 # 0237 — Tests that can't pass without proof
 
 **Status:** **Approved by the owner 2026-12-18 (in chat; Phase 12 Decision 103, "Fix all of the issue
-found for gate 9").** **Built (on main), not released.**
+found for gate 9").** **Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's findings D-18 to D-23 and D-29 (`local/notes/phase-12/deep-dive-3/`,
 on the owner's PC); AGENTS TEST-013 and EVID-004.
 

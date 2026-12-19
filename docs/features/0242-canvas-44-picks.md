@@ -1,7 +1,7 @@
 # 0242 — Canvas 44's picks
 
 **Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 105).** **Built
-(parts 1 and 2), not released.**
+(parts 1 and 2), released in 1.111.0.**
 **Follows:** Canvas 44 (`local/notes/phase-12/canvases/canvas-44-gate-9-choices/`, on the owner's
 PC); spec 0231 (one window shell); spec 0234 (one hover note, one button look); spec 0120 (the
 paused game); spec 0171 (one colour list).

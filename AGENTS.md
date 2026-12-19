@@ -70,8 +70,8 @@ catch-up after a stall and a hard pause while a player is away) was
 accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0235 since (and spec 0184's fix d), in
-1.78.0-1.110.0 (the latest, 2026-12-18). **Phase 12 (Battlefield Standardization: one design,
+released 2026-11-29, and specs 0129-0247 since (and spec 0184's fix d), in
+1.78.0-1.111.0 (the latest, 2026-12-19). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is LOCKED and ACTIVE** since
 2026-12-08: `PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`; read
@@ -1034,8 +1034,11 @@ Release-blocking. Treat every rule here as security, not presentation.
      ROADMAP's flake list with its failing line, and fix it or quarantine
      it with a reason — never just rerun it and move on. *(amended
      2026-11-28, owner, by prompt: "Sweep + one logged retry".)* CI gives
-     a browser test ONE retry; locally it gets none, and the Lab and unit
-     tests get none. Every pass on the retry is a flake, never a pass: CI
+     a browser test ONE retry; locally it gets none, and unit tests get
+     none. A Lab game that never reached its moment proves nothing, so CI
+     plays that scenario once more on a fresh shuffle and lists it in the
+     job summary; a crash or a wrong answer is never replayed *(amended
+     2026-12-19, owner, by prompt: Phase 12 Decision 111)*. Every pass on the retry is a flake, never a pass: CI
      lists it in the job summary and as a warning at its failing line,
      with the first attempt's error, and uploads that attempt's trace and
      screenshot. The coordinator records it in ROADMAP's flake list with

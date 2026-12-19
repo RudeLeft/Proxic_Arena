@@ -492,14 +492,13 @@ export function ReportDialog({
                 {game && <span>In a game with {game.opponent}</span>}
                 {game && (
                   <span>
-                    Turn {game.turn} · {game.whose}
-                    {game.step ? ` · ${game.step}` : ""}
+                    Turn {game.turn}, {game.whose.replace(/^Your /, "your ")}
+                    {game.step ? `, ${game.step.toLowerCase()}` : ""}
                   </span>
                 )}
-                {/* Spec 0113 (W1-139): no " · " after the version. */}
                 <span>
                   {version ? `Proxic Arena ${version}, ` : ""}
-                  {browser} · {screen}
+                  {browser}, {screen}
                 </span>
               </div>
               <div className="pa-report-pair">

@@ -66,7 +66,7 @@ test("a report from a real game reaches the administrator, with everything in it
     // The board's own button, beside the gear (the title bar's sits under the board).
     await guest.locator("button.pa-report-coin").click();
     const form = guest.getByRole("dialog", { name: "Report a problem or an idea" });
-    await expect(form.getByText(/^Turn \d+ · /)).toBeVisible();
+    await expect(form.getByText(/^Turn \d+, /)).toBeVisible();
     await expect(form.getByLabel("Add a picture of my screen as it is now")).toBeChecked();
     await form.getByLabel(/What happened\?/).fill(`The ${stamp} did nothing`);
     await form.getByRole("button", { name: "Small thing", exact: true }).click();

@@ -1,7 +1,7 @@
 # 0246 — The server choices
 
 **Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 108).**
-**Built (on main), not released.**
+**Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's server report (its C3, C7, C9, C16, C20, C34 and C41). It replaces
 spec 0117's choice for spectators, and ends the waiting state of spec 0154's decision 2.
 

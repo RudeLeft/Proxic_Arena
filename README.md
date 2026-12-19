@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.110.0 (2026-12-18).** The main build was completed in 1.1.0,
+**Version 1.111.0 (2026-12-19).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -134,7 +134,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.107.0 plays Unfinity's sticker decks;
 1.108.0 brings clearer card marks and plainer words, and opens the play log at the moves you missed;
 1.109.0 shows the whole card's picture for card halves and flipped cards, and its words when a picture fails;
-1.110.0 brings one look for windows, hover notes and buttons, and numbers written as digits.
+1.110.0 brings one look for windows, hover notes and buttons, and numbers written as digits;
+1.111.0 makes Cancel always free, lets a long stack roll, and fixes what the last check of every card found.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -151,7 +152,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.110.0; no
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.111.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
 2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`).
 

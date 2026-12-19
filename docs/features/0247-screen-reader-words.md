@@ -1,7 +1,7 @@
 # 0247 — Screen reader words: tidy up once, add no more
 
 **Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 109).**
-**Built, not released.**
+**Built, released in 1.111.0.**
 **Follows:** the count in `local/notes/phase-12/screen-reader-analysis/`. It changes spec 0107's hidden
 fight words and spec 0113's F-0113-D.
 

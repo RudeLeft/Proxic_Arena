@@ -1,7 +1,7 @@
 # 0241 — Server bugs found by the deep dive
 
 **Status:** **Approved by the owner 2026-12-18 (in chat; Phase 12 Decision 104, "Lets work on fixing
-what we have found so far").** **Built (on main), not released.**
+what we have found so far").** **Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's server report (`local/notes/phase-12/deep-dive-3/C-server.md`, on the
 owner's PC), whose numbers (C4, C26 ...) are used below. C1 and C2 are spec 0236's, the pages are
 spec 0240's.

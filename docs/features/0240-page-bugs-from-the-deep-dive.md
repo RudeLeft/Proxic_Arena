@@ -1,7 +1,7 @@
 # 0240 — Page bugs found by the deep dive
 
-**Status:** **Approved by the owner 2026-12-18 (Phase 12 Decision 104).** **Built (on main), not
-released.**
+**Status:** **Approved by the owner 2026-12-18 (Phase 12 Decision 104).** **Built (on main), released
+in 1.111.0.**
 **Follows:** the third deep dive, area A (`local/notes/phase-12/deep-dive-3/A-pages.md`, on the
 owner's PC), findings 1-6 and N1-N7; spec 0008 ("Your decks could not be loaded." and Try again);
 spec 0231 (one shell for the game's windows); spec 0232 (digits).

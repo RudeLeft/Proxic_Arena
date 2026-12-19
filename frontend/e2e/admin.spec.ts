@@ -312,7 +312,11 @@ test("the server's health is on the title row, seen from every section", async (
   try {
     const head = admin.locator(".pa-page-head");
     const chips = head.locator(".pa-admin-health .pa-admin-chip");
-    await expect(chips).toHaveText(["Healthy", /^Version \d+\.\d+\.\d+/, /^Up \d+ /]);
+    await expect(chips).toHaveText([
+      "Healthy",
+      /^Version \d+\.\d+\.\d+/,
+      /^Up (\d+ |less than 1 minute$)/,
+    ]);
     await expect(head.getByTestId("health-state")).toHaveClass(/pa-admin-chip-ok/);
     await expect(admin.getByRole("img", { name: "Server problem" })).toHaveCount(0);
     await openTab(admin, "Rooms");

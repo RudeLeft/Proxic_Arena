@@ -4,6 +4,26 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.111.0 — 2026-12-19
+
+Cancel is always free, a long stack rolls, and many fixes from checking every kind of card.
+
+- **Cancel never costs you anything.** The game now asks for the whole cost before it takes any of it: "Pay 1 life and sacrifice Polluted Delta?". Cancel, and you've paid nothing.
+- **More ways to pay.** Elvish and Simian Spirit Guide from your hand, Channel, and K'rrik's 2 life for black mana.
+- **"You must" means must.** Standstill, Dark Depths, Plague Boiler and others sacrifice themselves without asking you.
+- **Use what the other player's cards offer you.** Click Leonin Arbiter, Oona's Prowler, Lightning Storm and about 50 others to use the ability they give you.
+- **A long stack.** When the stack is longer than fits, a mark says "8 more". Roll through it with the mouse wheel, by dragging, or by clicking the mark. The next card to happen stays in front.
+- **A hand you've seen.** Once a card leaves it in a way you can't be sure of, you see card backs again, with the list as you saw it and what has happened since.
+- **Votes say whose they are**, and with Zilortha out a creature shows how much damage it takes to kill it ("7 to kill").
+- **Conceding always works, and asks first** in the game's own window. So do the buttons that are hard to undo: Sign out everywhere, Remove a computer, Close room with someone in it.
+- **Your own Siege.** Click a creature, then your Siege, to attack it.
+- **After a lost connection** the question you were on can be answered again, and the table never goes back to an older one. A quick second click no longer answers the next question.
+- **Hidden cards stay hidden.** An open window no longer follows a card into a hidden hand, and nobody playing your turn or searching for you sees your sideboard.
+- **Clearer words.** Who is choosing who goes first, what each of two piles is for, and the real names of MTG Arena's rebalanced cards. "Game" everywhere, never "match".
+- **Pages that can't load say so** and offer Try again, instead of showing an empty list. An email change that's waiting shows on your Account page.
+- **One look for emails, the error page and browser tabs.** The old server check page is gone; its checks are on the Admin page, which only administrators can open.
+- **For whoever runs the server.** Every day the server deletes game engine logs over 30 days old that belong to no recorded game, links that ended over 30 days ago, and half-finished uploads untouched for a day. Accounts, decks, results, the Hall and linked computers are never touched. Email addresses are hidden in the server's log.
+
 ## 1.110.0 — 2026-12-18
 
 One look for windows, notes and buttons, and numbers as digits.

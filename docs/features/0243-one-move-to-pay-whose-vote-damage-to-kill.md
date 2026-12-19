@@ -1,7 +1,7 @@
 # 0243 — One move to pay, whose vote, damage to kill
 
 **Status:** **Approved by the owner 2026-12-18 (Phase 12 Decision 106: Canvas 44 v2, S3 C, S7 A,
-S8 D).** **Built (on main), not released.**
+S8 D).** **Built (on main), released in 1.111.0.**
 **Follows:** specs 0236 (E6, E7, E9: every one of its fixes and tests stands), 0198-0208 (costs),
 0201 and 0204 (numbers), 0077 and 0078 (a creature's numbers).
 **No engine patch.**

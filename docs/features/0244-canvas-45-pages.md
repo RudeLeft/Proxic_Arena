@@ -1,7 +1,7 @@
 # 0244 — Canvas 45: the pages
 
 **Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 107, S1 to S7).**
-**Built, not released.**
+**Built, released in 1.111.0.**
 **Follows:** Canvas 45 (`local/notes/phase-12/canvases/canvas-45-page-choices/`, on the owner's
 PC). The canvas's game half, S8 to S10, is spec 0245. Page, server and emails; no game, worker or
 engine change, no migration, no new stored data.

@@ -1,7 +1,7 @@
 # 0238 — Game screen defects found at Gate 9
 
 **Status:** **Approved by the owner 2026-12-18 (in chat; Phase 12 Decision 103, "Fix all of the
-issue found for gate 9 provide a canvas if needed").** **Built (on main), not released.**
+issue found for gate 9 provide a canvas if needed").** **Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's game part (`local/notes/phase-12/deep-dive-3/B-game.md` findings
 2, 3, 5, 6, 7, 11, 12 and 14, and `G-game-code.md` G23, on the owner's PC); spec 0170 (one key, one
 owner), 0216 (no stack card fades), 0222 (Tab stays in the window), 0231 (one window shell), 0235

@@ -1,7 +1,7 @@
 # 0239 — Game screen bugs found by reading the code
 
 **Status:** **Approved by the owner 2026-12-18 (in chat; Phase 12 Decision 103, "Fix all of the
-issue found for gate 9 provide a canvas if needed").** **Built (on main), not released.**
+issue found for gate 9 provide a canvas if needed").** **Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's game code part (`local/notes/phase-12/deep-dive-3/G-game-code.md`,
 on the owner's PC), items G1-G22; spec 0238 (the same screen's motion, keyboard and words, G23).
 Those findings came from reading the code: here each one was first made to fail in a test, then fixed.

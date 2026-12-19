@@ -1,7 +1,7 @@
 # 0245 — Long stacks, seen hands and small game words
 
 **Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 107, S8 to S10).**
-**Built, not released: the owner sees real pictures of the long stack first.**
+**Built, released in 1.111.0.**
 **Follows:** Canvas 45 (`local/notes/phase-12/canvases/canvas-45-page-choices/`, on the owner's PC),
 sections 8, 9 and 10; spec 0070 Amendment 1 (the seen eye); spec 0181 (the stack's strips); specs
 0173 and 0207 (a card's own words). Worker, server and page; no engine patch.

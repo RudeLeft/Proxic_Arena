@@ -614,7 +614,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
         "Also: what your screen did in the last 15 minutes (clicks, messages and errors), the Proxic Arena version, and your browser and screen size.",
       ),
     ).toBeTruthy();
-    expect(screen.getByText("Turn 3 · Sam's turn")).toBeTruthy();
+    expect(screen.getByText("Turn 3, Sam's turn")).toBeTruthy();
     expect(whoseTurnWords(false, null)).toBe("the other player's turn");
     expect(whoseTurnWords(true, "Me")).toBe("Your turn");
   });

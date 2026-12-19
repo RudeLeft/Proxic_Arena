@@ -1341,3 +1341,20 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 - The name strips roll by the mouse wheel, by dragging them and by a click on the "8 more" mark: all three stay.
 - While the stack is longer than fits, the card being cast and its window stand further left, so the mark never lies
   over the card (option C). It may cover more of the table; with a stack that fits, nothing moves.
+
+## Decision 111 — release 1.111.0, and three small answers
+
+**Owner, by prompt, 2026-12-19:**
+
+- **Release 1.111.0** (specs 0236 to 0247), told first that the daily clean-up of Decision 108 starts with it and that what
+  it deletes can't be brought back.
+- **Lab replays (spec 0237's open question), A:** a Lab game that never reached its moment gets one more game, listed in
+  the job summary; a crash or a wrong answer never does. Written into AGENTS TEST-013 item 4. Still to bring into line:
+  16 Lab scripts play such a game up to three times themselves.
+- **Three scripts nothing runs are deleted:** `phase5-acceptance.mjs` (it would have deleted every deck of the account it
+  signed in with), `trace-excerpt.py` and `layout-preview.ts`.
+- **The report window's facts take commas**, not middle dots ("Turn 5, your turn, combat"). Spec 0238's other leftovers
+  need no answer: its curly apostrophes and "pick from this game" are gone already (spec 0244), and the browser's own
+  tooltip is what the pages use.
+- "Which applies first?" is not asked in a real game: the engine asks it only about cost reductions, which are settled
+  without a question. Its words stay as they are.

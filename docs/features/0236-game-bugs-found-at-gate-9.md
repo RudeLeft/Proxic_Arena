@@ -1,7 +1,7 @@
 # 0236 — Game bugs found at Gate 9
 
 **Status:** **Approved by the owner 2026-12-18 (Phase 12 Decision 103: fix everything found while
-closing Gate 9).** **Built (on main), not released.**
+closing Gate 9).** **Built (on main), released in 1.111.0.**
 **Follows:** the third deep dive's worker list (`local/notes/phase-12/deep-dive-3/E-worker.md`, on
 the owner's PC), each item first made to happen in a real game
 (`local/notes/phase-12/deep-dive-3/F-repro.md`); the five card defects of the last 24 unknown cards
