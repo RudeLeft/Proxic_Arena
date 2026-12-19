@@ -845,6 +845,7 @@ describe("player and global state", () => {
           counters: [{ name: "POISON", count: 3 }],
           command: ["Undercity (room: Lost Well)", "The Ring"],
           ringTempted: 2,
+          coolness: 60,
           dungeonsCompleted: ["Undercity"],
         },
       ],
@@ -865,6 +866,9 @@ describe("player and global state", () => {
     expect(bob?.ringTempted).toBe(2);
     expect(bob?.dungeonsCompleted).toEqual(["Undercity"]);
     expect(alice?.ringTempted).toBe(0);
+    // Spec 0242: Rainbow Dash's score, absent at 0.
+    expect(bob?.coolness).toBe(60);
+    expect(alice?.coolness).toBeUndefined();
     expect(alice?.dungeonsCompleted).toEqual([]);
   });
 

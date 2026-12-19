@@ -913,6 +913,8 @@ export interface SnapshotPlayer {
   commandWords?: CommandWords[] | undefined;
   /** How many times the Ring has tempted this player; 0 for never. */
   ringTempted: number;
+  /** Spec 0242 (Decision 105 S6 A) -- how cool this player is, in percent (Rainbow Dash); absent at 0. */
+  coolness?: number | undefined;
   /** Dungeons this player has completed, one entry each time. */
   dungeonsCompleted: string[];
   /** §7.61 B6 — floating mana by colour ({"R": 1}); empty when there is none. Public. */
@@ -2555,6 +2557,7 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
       command: asNotices(row["command"]),
       commandWords: asCommandWords(row["commandWords"]),
       ringTempted: asNumber(row["ringTempted"]) ?? 0,
+      coolness: asNumber(row["coolness"]) ?? undefined,
       dungeonsCompleted: asNotices(row["dungeonsCompleted"]),
       manaPool: asManaPool(row["manaPool"]),
       manaFrom: asManaFrom(row["manaFrom"]),

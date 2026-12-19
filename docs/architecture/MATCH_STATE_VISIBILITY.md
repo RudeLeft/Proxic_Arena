@@ -246,7 +246,8 @@ for both players. Forge's internal effect pieces are not shown as
 command-zone cards. Also public: "prevent the next N" waiting on a player
 (`preventNext`, spec 0101), who controls a player under Mindslaver
 (`controlledBy`, and `controlledFrom` -- the card's id, stripped like any
-id once that card is hidden; spec 0102), and what each player did this
+id once that card is hidden; spec 0102), how cool a player is (`coolness`,
+Rainbow Dash's score; spec 0242), and what each player did this
 turn (`thisTurn`: spells cast, life gained, a permanent left the
 battlefield; spec 0103).
 Spec 0185: a player's `states` (can't be targeted, can't lose, life can't

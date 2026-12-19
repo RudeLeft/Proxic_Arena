@@ -95,6 +95,11 @@ export const HELD_WORDS: Record<string, string> = {
   "city's blessing": "Yours for the rest of the game: cards with ascend count it.",
 };
 
+/** Spec 0242 (Decision 105 S6 A) -- "60% cool", and what it means: Rainbow Dash's own rule. */
+const coolWords = (percent: number) => `${percent}% cool`;
+const coolnessSays = (yours: boolean) =>
+  `Each attack by a creature of ${yours ? "yours" : "theirs"} with flying or haste makes ${yours ? "you" : "them"} 20% cooler. At 100%, Sonic Rainboom is ready.`;
+
 /** W-21 -- the Ring's four abilities (rule 701.54c), earned one per temptation. */
 export const RING_WORDS = [
   "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.",
@@ -303,6 +308,16 @@ function StatusTrayView({
           },
         ]
       : []),
+    // Spec 0242 (Decision 105 S6 A) -- Rainbow Dash's score, the player's own: it stays when she leaves.
+    ...(player.coolness
+      ? [
+          {
+            key: "coolness",
+            width: itemWidth(coolWords(player.coolness), false),
+            node: chip("coolness", "gs-chip-zone", coolWords(player.coolness)),
+          },
+        ]
+      : []),
     ...player.command.flatMap((thing, i) => {
       // Spec 0086 -- the Ring is its badge now.
       if (thing === "The Ring") return [];
@@ -380,6 +395,7 @@ function StatusTrayView({
   const said = [
     [...counters, ...player.designations.map((d) => `the ${d.toLowerCase()}`)].join(", "),
     mana.length > 0 ? `Floating mana: ${poolWords(player.manaPool)}` : "",
+    player.coolness ? coolWords(player.coolness) : "",
     player.command.length > 0
       ? `Command zone: ${player.command.join(", ")}${player.ringTempted > 0 ? `; the Ring has tempted them ${timesWord(player.ringTempted)}` : ""}`
       : "",
@@ -561,9 +577,15 @@ export function StatusList({
             ))}
           </section>
         )}
-        {player.command.length > 0 && (
+        {(player.command.length > 0 || !!player.coolness) && (
           <section>
             <h3 className="gs-status-sec">Command zone</h3>
+            {!!player.coolness && (
+              <div className="gs-status-thing">
+                <b>{coolWords(player.coolness)}</b>
+                <p className="gs-status-says">{coolnessSays(yours)}</p>
+              </div>
+            )}
             {player.command.map((thing, i) => (
               <CommandThing
                 key={`${i}:${thing}`}

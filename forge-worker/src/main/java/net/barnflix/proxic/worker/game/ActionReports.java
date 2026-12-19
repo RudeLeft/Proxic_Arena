@@ -73,6 +73,8 @@ final class ActionReports {
         Player chooser;
         /** The moved cards, by id, for their names. */
         final java.util.Map<Integer, Card> cards = new java.util.HashMap<>();
+        /** Spec 0242 -- who reads this effect in a SEARCHED_FOR report of their own: never told it twice. */
+        final java.util.Set<Player> toldAlready = new java.util.HashSet<>();
         /**
          * Spec 0075 -- what Forge told each reader of choices and coin flips
          * while it resolved (or, outside a resolution, as it happened); a
@@ -224,6 +226,20 @@ final class ActionReports {
          * controlled player only, with the card that did it.
          */
         CONTROL,
+        /**
+         * Spec 0242 (Phase 12 Decision 105 S9 B) -- another player controls
+         * this one while they search their library (Opposition Agent): "Bob
+         * controls you while you search your library.", with the card that did
+         * it, told to the searching player only, and gone when the search is
+         * over, closed or not.
+         */
+        SEARCH_CONTROL,
+        /**
+         * Spec 0242 (S9 B) -- and then what came of it: "Bob searched your
+         * library for you and exiled Grizzly Bears." ("... and found
+         * nothing."), told to the player whose library it was, until closed.
+         */
+        SEARCHED_FOR,
         /**
          * Spec 0102, item 3 -- an end-the-turn effect resolved (Time Stop,
          * Sundial of the Infinite): "Bob ended the turn: the spells on the
@@ -489,6 +505,8 @@ final class ActionReports {
             } else if (event instanceof forge.game.event.GameEventPlayerControl) {
                 // Spec 0102, item 2 -- control that came once the turn began.
                 controlled();
+                // Spec 0242 (S9 B) -- or for one search.
+                searchControlled(playerOf(((forge.game.event.GameEventPlayerControl) event).player()));
             }
             noteDungeons();
             if (event instanceof forge.game.event.GameEventSpellAbilityCast
@@ -813,6 +831,10 @@ final class ActionReports {
         values.clear();
         phasedOut.clear();
         skipEffects.clear();
+        for (SearchedFor each : searches) {
+            endSearch(each);
+        }
+        searches.clear();
     }
 
     private Player playerOf(forge.game.player.PlayerView view) {
@@ -836,6 +858,13 @@ final class ActionReports {
             noteExtraCombats(sa);
             noteControls(sa);
             Report report = build(sa);
+            // Spec 0242 (S9 B) -- each search another player controlled: its own words, once.
+            for (Report each : searchedFor(sa)) {
+                if (report != null && report.kind == Kind.SEARCH && report.subject == each.subject) {
+                    report.toldAlready.add(each.subject);
+                }
+                tell(each);
+            }
             // Spec 0109, item 7 (owner, canvas "7" A) -- no window for what the
             // animation already showed: the arrow pointed at the card, it
             // landed in sight, nothing was hidden. The play log keeps its line
@@ -1330,6 +1359,169 @@ final class ActionReports {
      */
     boolean controlledForASearch(Player player) {
         return player.getControlledWhileSearching() != null && controlToldFor != player;
+    }
+
+    /** Spec 0242 (S9 B) -- one player's searches another player controlled, while one effect resolves. */
+    private static final class SearchedFor {
+        final Player searcher;
+        final Player controller;
+        final String source;
+        /** How many cards this effect had moved as the first search began: only later ones were found. */
+        final int before;
+        /** The "controls you" report while the search lasts, or 0. */
+        long key;
+        boolean over;
+
+        SearchedFor(Player searcher, Player controller, String source, int before) {
+            this.searcher = searcher;
+            this.controller = controller;
+            this.source = source;
+            this.before = before;
+        }
+    }
+
+    private final List<SearchedFor> searches = new ArrayList<>();
+
+    /**
+     * Spec 0242 (Phase 12 Decision 105 S9 B) -- [player]'s control changed
+     * while an effect resolves. Forge gives whoever has Opposition Agent
+     * control as the search begins and takes it back as it ends
+     * (ChangeZoneEffect), a GameEventPlayerControl each time. A player already
+     * told "Bob is playing your turn." is not told this too.
+     */
+    private void searchControlled(Player player) {
+        if (player == null || !game.getStack().isResolving()) {
+            return;
+        }
+        for (SearchedFor each : searches) {
+            if (each.searcher == player && !each.over) {
+                endSearch(each);
+                return;
+            }
+        }
+        java.util.Map.Entry<Long, Player> control = player.getControlledWhileSearching();
+        Player controller = player.getControllingPlayer();
+        if (control == null || controller == null || controller == player || controller != control.getValue()) {
+            return;
+        }
+        noteResolving();
+        for (SpellAbility each = resolving; each != null; each = each.getSubAbility()) {
+            if (each.getApi() == ApiType.ControlPlayer) {
+                return;
+            }
+        }
+        Card host = searchController(controller, player);
+        SearchedFor search = new SearchedFor(player, controller, host == null ? "" : host.getName(), moves.size());
+        if (controlToldFor != player) {
+            List<Move> shown = host == null ? List.of() : List.of(new Move(host.getId(), host.getOwner(),
+                    ZoneType.Battlefield, ZoneType.Battlefield, host.isFaceDown()));
+            Report report = new Report(keys.incrementAndGet(), controller, search.source, Kind.SEARCH_CONTROL,
+                    player, 0, shown, new java.util.HashMap<>(), false, -1, 0);
+            report.chooser = controller;
+            if (host != null) {
+                report.cards.put(host.getId(), host);
+            }
+            search.key = report.key;
+            // Not tell(): an effect's choices never merge into it.
+            book.add(report.key, null, report);
+        }
+        searches.add(search);
+    }
+
+    private void endSearch(SearchedFor search) {
+        search.over = true;
+        if (search.key > 0) {
+            book.remove(search.key);
+            search.key = 0;
+        }
+    }
+
+    /** The permanent whose static ability gives [controller] [player]'s searches (Opposition Agent), or null. */
+    private Card searchController(Player controller, Player player) {
+        for (Card card : controller.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+            for (forge.game.staticability.StaticAbility st : card.getStaticAbilities()) {
+                if (st.hasParam("ControlOpponentsSearchingLibrary") && st.checkConditions()
+                        && st.matchesValidParam("Affected", player)) {
+                    return card;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The zones this effect searched, its library among them: a tutor may look through a graveyard too. */
+    private static java.util.Set<ZoneType> searched(SpellAbility root) {
+        java.util.Set<ZoneType> out = java.util.EnumSet.of(ZoneType.Library);
+        for (SpellAbility each = root; each != null; each = each.getSubAbility()) {
+            if (each.getApi() == ApiType.ChangeZone && each.hasParam("Origin")) {
+                List<ZoneType> from = ZoneType.listValueOf(each.getParam("Origin"));
+                if (from.contains(ZoneType.Library)) {
+                    out.addAll(from);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Spec 0242 (S9 B) -- what each player whose search another controlled is told, now that it is over. */
+    private List<Report> searchedFor(SpellAbility root) {
+        List<Report> out = new ArrayList<>();
+        java.util.Set<Player> done = new java.util.HashSet<>();
+        for (SearchedFor search : searches) {
+            endSearch(search);
+            if (!done.add(search.searcher)) {
+                continue;
+            }
+            java.util.Set<ZoneType> zones = searched(root);
+            // A card drawn or milled by the same effect was not found: then only what was exiled was.
+            boolean others = false;
+            for (SpellAbility each = root; each != null; each = each.getSubAbility()) {
+                others |= each.getApi() != null && switch (each.getApi()) {
+                    case Draw, Dig, DigUntil, Mill, Surveil, Discover -> true;
+                    default -> false;
+                };
+            }
+            java.util.Map<Integer, Move> found = new java.util.LinkedHashMap<>();
+            for (Move move : moves.subList(Math.min(search.before, moves.size()), moves.size())) {
+                if (move.owner() == search.searcher && zones.contains(move.from())
+                        && (!others || move.to() == ZoneType.Exile)) {
+                    found.putIfAbsent(move.cardId(), move);
+                }
+            }
+            java.util.Map<Integer, String> where = new java.util.HashMap<>();
+            List<Move> all = List.copyOf(found.values());
+            for (Move move : all) {
+                where.put(move.cardId(), whereIs(move.cardId(), all));
+            }
+            Report report = new Report(keys.incrementAndGet(), search.controller, search.source, Kind.SEARCHED_FOR,
+                    search.searcher, all.size(), all, where, false, -1, 0);
+            report.chooser = search.controller;
+            for (Move move : all) {
+                Card card = game.findById(move.cardId());
+                if (card != null) {
+                    report.cards.put(move.cardId(), card);
+                }
+            }
+            out.add(report);
+        }
+        return out;
+    }
+
+    /** Spec 0242 (S9 B) -- "Bob controls you while you search your library." */
+    static String searchControlWords(String controller) {
+        return controller + " controls you while you search your library.";
+    }
+
+    /**
+     * Spec 0242 (S9 B) -- "Bob searched your library for you and exiled
+     * Grizzly Bears.", "... and found nothing.", or, where a found card went
+     * elsewhere ([putting]), "Bob searched your library for you, putting
+     * Grizzly Bears into your hand."
+     */
+    static String searchedForWords(String controller, String exiled, String putting) {
+        String words = controller + " searched your library for you";
+        return words + (putting != null ? ", " + putting : exiled != null ? " and exiled " + exiled
+                : " and found nothing") + ".";
     }
 
     private void noteControls(SpellAbility root) {
@@ -2265,6 +2457,9 @@ final class ActionReports {
             main = true;
             told = List.of();
         }
+        if (report.toldAlready.contains(reader)) {
+            main = false;
+        }
         if (!main && told.isEmpty()) {
             return null;
         }
@@ -2472,6 +2667,7 @@ final class ActionReports {
             // face up in the command zone -- shown as it was.
             // Spec 0218: the stickered permanent, on the table as it is now.
             if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL || report.kind == Kind.COMPANION
+                    || report.kind == Kind.SEARCH_CONTROL
                     || report.kind == Kind.STICKER) {
                 card = report.cards.get(move.cardId());
                 wasPublic = card != null;
@@ -2479,6 +2675,11 @@ final class ActionReports {
             }
             boolean visible = card != null
                     && (move.owner() == reader || publicZone(to) || wasPublic || revealedTo.test(move.cardId()));
+            // Spec 0242: what another player found for this reader, only where the reader
+            // sees it now: a public place face up, or their own hand.
+            if (report.kind == Kind.SEARCHED_FOR) {
+                visible = card != null && (publicZone(to) ? !card.isFaceDown() : "hand".equals(to));
+            }
             JsonObject entry;
             if (visible) {
                 entry = shown.apply(card);
@@ -2628,6 +2829,11 @@ final class ActionReports {
             case COUNTER_ABILITY -> abilityCounteredWords(who, r.retargeted, r.source);
             // Spec 0102, items 2 and 3, the spec's words.
             case CONTROL -> controlWords(r.actor == w.reader ? null : r.actor.getName());
+            // Spec 0242 (S9 B), the canvas's words.
+            case SEARCH_CONTROL -> searchControlWords(r.actor.getName());
+            case SEARCHED_FOR -> searchedForWords(r.actor.getName(), r.moves.isEmpty() ? null : cards,
+                    hidden == 0 && r.moves.stream().allMatch(m -> "exile".equals(r.where.get(m.cardId())))
+                            ? null : putting(went(r, w, visible), 0));
             case END_TURN -> endTurnWords(who,
                     r.moves.stream().anyMatch(m -> m.from() == ZoneType.Stack && m.cardId() != r.hostId));
             case SKIP -> skipWords(r.actor.getName(), r.source, r.subject == w.reader ? null : r.subject.getName(),
@@ -2784,7 +2990,7 @@ final class ActionReports {
             // Spec 0101, item 2 (owner, missed Q5 A): the countered ability's controller only.
             case COUNTER_ABILITY -> reader == subject && reader != actor;
             // Spec 0102, item 2 (owner, missed Q7 A): the controlled player only.
-            case CONTROL -> reader == subject && reader != actor;
+            case CONTROL, SEARCH_CONTROL, SEARCHED_FOR -> reader == subject && reader != actor;
             // Spec 0102, item 3 (owner, missed Q8 A): every player but the one who did it.
             case END_TURN, SKIP -> reader != actor;
             // Spec 0104 (owner 2026-11-19): the hand's owner only, never the one who chose.

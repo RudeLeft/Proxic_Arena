@@ -207,6 +207,22 @@ class ActionReportsTest {
     }
 
     @Test
+    void aControlledSearchIsToldToTheSearcherOnly() {
+        // F-0242-D: Alice casts Demonic Tutor, Bob has Opposition Agent -- Alice only.
+        for (ActionReports.Kind kind : java.util.List.of(ActionReports.Kind.SEARCH_CONTROL, ActionReports.Kind.SEARCHED_FOR)) {
+            assertTrue(ActionReports.tells(kind, ALICE, BOB, ALICE, BOB));
+            assertFalse(ActionReports.tells(kind, BOB, BOB, ALICE, BOB));
+        }
+        assertEquals("Bob controls you while you search your library.", ActionReports.searchControlWords("Bob"));
+        assertEquals("Bob searched your library for you and exiled Grizzly Bears.",
+                ActionReports.searchedForWords("Bob", "Grizzly Bears", null));
+        assertEquals("Bob searched your library for you and found nothing.",
+                ActionReports.searchedForWords("Bob", null, null));
+        assertEquals("Bob searched your library for you, putting Grizzly Bears into your hand.",
+                ActionReports.searchedForWords("Bob", "Grizzly Bears", "putting Grizzly Bears into your hand"));
+    }
+
+    @Test
     void anEndedTurnIsToldToEveryoneButWhoEndedIt() {
         // F-0102-D: Bob's Time Stop on Alice's Bolt -- Alice only.
         assertTrue(ActionReports.tells(ActionReports.Kind.END_TURN, ALICE, BOB, BOB, BOB));

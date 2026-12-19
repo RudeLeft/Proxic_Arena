@@ -31,6 +31,7 @@ import java.util.Map;
  *   emblem     an emblem in a command zone with the card that made it
  *              (Forge's Card#getEffectSource: Chandra, Torch of Defiance for
  *              her emblem), so its tile wears its planeswalker's picture.
+ *   coolness   a player's coolness in percent (Rainbow Dash, spec 0242).
  *
  * All public: a mana pool, the command zone and the stack are on the table.
  * Every id is an id only -- HiddenIds.strip removes it, per seat, when that
@@ -82,6 +83,22 @@ final class PlayerMarks {
             }
         }
         return out;
+    }
+
+    /** The effect Forge keeps in the command zone for each 20% (Rainbow Dash's own count reads this name). */
+    private static final String COOLNESS_BADGE = "Coolness Badge";
+
+    /**
+     * Spec 0242 (Phase 12 Decision 105 S6 A) -- how cool [player] is, in
+     * percent (Rainbow Dash): 20 for each of Forge's badges they have, as her
+     * own ability counts them. The player's, not the card's: it stays when
+     * she leaves. 0 when there is none.
+     */
+    static int coolness(Player player) {
+        return 20 * (int) player.getCardsIn(forge.game.zone.ZoneType.Command).stream()
+                .filter(card -> card.isImmutable() && COOLNESS_BADGE.equals(card.getName())
+                        && card.getController() == player)
+                .count();
     }
 
     /** [player]'s floating mana by colour and source, or null when the pool is empty. */

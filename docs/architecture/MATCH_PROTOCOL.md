@@ -455,7 +455,8 @@ countered is an `action` report (COUNTER_ABILITY). Spec 0125: a lone block
 refused because the attacker has menace is told to every board once
 (`blockRefused`). Spec 0102: a player
 controlled by another says so (`controlledBy`, `controlledFrom`), with
-`action` reports CONTROL, END_TURN and SKIP, and a restart forgets every
+`action` reports CONTROL, END_TURN and SKIP (and, spec 0242, SEARCH_CONTROL
+and SEARCHED_FOR for a search another player controls), and a restart forgets every
 open report first. Spec 0103: each player's `thisTurn` (spells cast, life
 gained, whether a permanent of theirs left the battlefield); `knownTop`,
 the cards a viewer itself put on top of its own library in a known order,

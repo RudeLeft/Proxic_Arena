@@ -9,7 +9,11 @@
 //           Enter and the gold button keep playing; it says who wins.
 // F-0242-C  the last old buttons wear the game's button look; the open pile
 //           tab is softly tinted.
-// (S4's quiet words: look.test.ts.)
+// F-0242-D  Rainbow Dash's coolness: "60% cool" in the status row, what it
+//           means in the list, on either player's plate; gone at 0.
+// F-0242-E  Opposition Agent's two sentences as the window says them.
+// (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
+// scripts/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -19,6 +23,9 @@ import { CtxContext, ctxOf } from "./catalog/stage";
 import { EndAsk } from "./GameScreen";
 import { resetKeyOwners, useKeyOwner } from "./keys";
 import { ENTER_ORDER } from "./layers";
+import { saidWithoutWho } from "./reports";
+import { StatusTray } from "./StatusTray";
+import { player } from "./catalog/madeUp";
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -173,5 +180,49 @@ describe("F-0242-C · the last old buttons", () => {
     const foot = [...c.querySelectorAll(".gs-popup-foot button")];
     expect(foot.map((b) => b.textContent)).toEqual(["Look closer", "Close"]);
     for (const b of foot) expect(b.className).toContain("gs-win-btn");
+  });
+});
+
+describe("F-0242-D · Rainbow Dash's coolness", () => {
+  const tray = (coolness: number | undefined, side: "viewer" | "opponent") =>
+    render(<StatusTray player={player(side === "viewer" ? 1 : 2, { coolness })} side={side} />);
+  const list = () => document.querySelector(".gs-status-list")!.textContent;
+
+  it("a chip in the row; a click says what it means, to whoever looks", () => {
+    const mine = tray(60, "viewer");
+    const chip = mine.container.querySelector<HTMLElement>(".gs-chip")!;
+    expect(chip.textContent).toBe("60% cool");
+    expect(mine.container.querySelector(".pa-visually-hidden")!.textContent).toContain("60% cool");
+    fireEvent.click(chip);
+    expect(list()).toContain("Command zone60% cool");
+    expect(list()).toContain(
+      "Each attack by a creature of yours with flying or haste makes you 20% cooler. At 100%, Sonic Rainboom is ready.",
+    );
+    mine.unmount();
+    const theirs = tray(120, "opponent");
+    fireEvent.click(theirs.container.querySelector(".gs-chip")!);
+    expect(list()).toContain("120% cool");
+    expect(list()).toContain("a creature of theirs with flying or haste makes them 20% cooler");
+  });
+
+  it("nothing in the row at 0", () => {
+    const c = tray(undefined, "viewer").container;
+    expect(c.querySelector(".gs-chip")).toBeNull();
+    expect(c.querySelector(".gs-status-on")).toBeNull();
+  });
+});
+
+describe("F-0242-E · a search another player controls", () => {
+  it("the window's title names the player, so the sentence starts after it", () => {
+    expect(
+      saidWithoutWho("RudeLeft controls you while you search your library.", "RudeLeft", "Opposition Agent"),
+    ).toBe("Controls you while you search your library.");
+    expect(
+      saidWithoutWho(
+        "RudeLeft searched your library for you and exiled Grizzly Bears.",
+        "RudeLeft",
+        "Opposition Agent",
+      ),
+    ).toBe("Searched your library for you and exiled Grizzly Bears.");
   });
 });

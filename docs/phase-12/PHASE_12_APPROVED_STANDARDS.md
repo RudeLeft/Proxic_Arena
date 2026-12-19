@@ -153,6 +153,9 @@ spec (next number) once Gate 3 is approved.
 15. **Faint small words (Decision 105 S4 A, Canvas 44, spec 0242):** "the smallest lift that passes
     4.5 to 1": the colour `quiet` in `colours.ts`, for passed and skipped steps, zero counts, the
     waiting button's second line and the chat's step lines (`look.test.ts`).
+16. **Coolness (Decision 105 S6 A, Canvas 44, spec 0242):** Rainbow Dash's coolness shows "as '60%
+    cool' in the player's status row, for both players"; a click says what it means. It is the
+    player's, so it stays when she leaves.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -191,6 +194,10 @@ later spec.
    - **Nothing found outside the game (Decision 88 Q2, spec 0214):** "a card that reaches outside
      the game and finds nothing says so in the standard report window (e.g. 'Burning Wish found
      nothing: this deck has no sideboard')".
+   - **Another player searches for you (Decision 105 S9 B, Canvas 44, spec 0242):** with Opposition
+     Agent the searching player reads "Controls you while you search your library." while the search
+     lasts, "then what was found and where it went, until closed" ("Searched your library for you
+     and exiled Grizzly Bears.", or "... and found nothing.").
    - **Stickers (Decision 92 Q6 A, spec 0218):** "the other player gets a report for every sticker
      put on, art stickers included."
 4. **Target windows (Decision 31).** No card sentence when the card is big on screen; never repeat

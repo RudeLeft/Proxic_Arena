@@ -329,6 +329,41 @@ def agent_sees(game, frame):
     return "Bob is shown Alice's hand" if game.state[2].get("otherHands") else None
 
 
+HELD = "Alice controls you while you search your library."
+FOR_YOU = "Alice searched your library for you"
+
+
+def open_now(game, seat):
+    """Every sentence in this seat's open report window."""
+    told = (game.state.get(seat) or {}).get("action") or {}
+    return [x["said"] for x in (*(told.get("gathered") or []), told) if x.get("said")]
+
+
+def held(game, frame):
+    """Spec 0242: while Alice searches for Bob, Bob is told so, and Alice is not."""
+    p = agent_sees(game, frame)
+    if p:
+        return p
+    if open_now(game, 2).count(HELD) != 1:
+        return f"Bob is not told once that Alice controls his search: {open_now(game, 2)}"
+    return f"Alice is told it too: {open_now(game, 1)}" if HELD in open_now(game, 1) else None
+
+
+def searched_for(ending, cards=()):
+    """Spec 0242: the search is over. Bob is told once what came of it, with the cards; "controls you" is gone."""
+    def check(game):
+        mine = [x for x in open_now(game, 2) if x.startswith((FOR_YOU, HELD))]
+        if mine != [FOR_YOU + ending]:
+            return f"Bob is told {open_now(game, 2)}, not once {FOR_YOU + ending!r}"
+        told = game.state[2]["action"]
+        one = next(x for x in (*(told.get("gathered") or []), told) if x.get("said") == mine[0])
+        if [c.get("name") for c in one.get("cards") or []] != list(cards):
+            return f"Bob is shown {one.get('cards')}, not {cards}"
+        hers = [x for x in open_now(game, 1) if "for you" in x or "controls you" in x]
+        return f"Alice is told {hers}" if hers else None
+    return ("check", check)
+
+
 def sight_over(game):
     for seat in (1, 2):
         for key in ("otherHands", "libraryTop"):
@@ -340,14 +375,33 @@ def sight_over(game):
 game("opposition-agent", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent", "Swamp", "Swamp"], fill="Swamp"),
      dict(hand=["Demonic Tutor"], battlefield=["Swamp", "Swamp"], fill="Swamp", also={"Grizzly Bears": 4}),
-     [turn(2), ("do", 2, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", agent_sees), DONE,
-      ("check", sight_over), count(2, "Grizzly Bears", 1, "exile"),
+     [turn(2), ("do", 2, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", held), DONE,
+      ("check", sight_over), searched_for(" and exiled Grizzly Bears.", ["Grizzly Bears"]), count(2, "Grizzly Bears", 1, "exile"),
       turn(3), ("do", 1, "Grizzly Bears"), STACKED, DONE, count(1, "Grizzly Bears", 1)], 5)
 game("opposition-agent-own-search", ["Opposition Agent"],
      dict(hand=["Demonic Tutor"], battlefield=["Opposition Agent", "Swamp", "Swamp"], fill="Swamp",
           also={"Grizzly Bears": 4}), BOB,
      [("do", 1, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", acted_for(1)), DONE, hand(1, 7),
-      count(1, "Grizzly Bears", 1, "hand")], 3)
+      count(1, "Grizzly Bears", 1, "hand"), ("never", 1, "controls you"), ("never", 2, "controls you")], 3)
+# A search may find nothing (CR 701.23b): the window says so and shows no card.
+game("opposition-agent-nothing", ["Opposition Agent"],
+     dict(battlefield=["Opposition Agent"], fill="Swamp"),
+     dict(hand=["Rampant Growth"], battlefield=["Forest", "Forest"], fill="Forest"),
+     [turn(2), ("do", 2, "Rampant Growth"), ("ask", 1, ONE, lambda game, frame: None, held), DONE,
+      searched_for(" and found nothing."), count(2, "Forest", 0, "exile"), turn(3)], 3)
+# Bob searches because of Alice's own spell: the same words, and what else the spell did is told apart.
+game("opposition-agent-path", ["Opposition Agent"],
+     dict(hand=["Path to Exile"], battlefield=["Opposition Agent", "Plains"], fill="Plains"),
+     dict(battlefield=["Grizzly Bears"], fill="Forest"),
+     [("do", 1, "Path to Exile"), ("ask", 1, AIM, "Grizzly Bears"), STACKED,
+      ("ask", 2, "confirmAction", "Yes"), ("ask", 1, ONE, "Forest", held), DONE,
+      searched_for(" and exiled Forest.", ["Forest"]), count(2, "Forest", 1, "exile"), turn(2)], 3)
+game("opposition-agent-quarter", ["Opposition Agent"],
+     dict(battlefield=["Opposition Agent", "Ghost Quarter"], fill="Plains"),
+     dict(battlefield=["Forest"], fill="Forest"),
+     [("do", 1, "Ghost Quarter", "estroy"), ("ask", 1, AIM, "Forest"), STACKED,
+      ("ask", 2, "confirmAction", "Yes"), ("ask", 1, ONE, "Forest", held), DONE,
+      searched_for(" and exiled Forest.", ["Forest"]), count(2, "Forest", 1, "exile"), turn(2)], 3)
 
 
 def only_named(name):
@@ -392,8 +446,13 @@ game("opposition-agent-sideboard", ["Opposition Agent"],
 game("opposition-agent-words", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent"], fill="Swamp"),
      dict(hand=["Demonic Tutor"], battlefield=["Swamp", "Swamp"], fill="Swamp", also={"Grizzly Bears": 4}),
-     [turn(2), ("do", 2, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", agent_sees), DONE, turn(3),
+     [turn(2), ("do", 2, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", held), DONE, turn(3),
       ("never", 2, "is playing your turn")], 3)
+# Alice already plays Bob's whole turn (Mindslaver): he was told that, and is not told it again for one search.
+game("mindslaver-agent", [], dict(battlefield=["Mindslaver", "Opposition Agent", *lands(4, "Mountain")], fill="Mountain"),
+     dict(hand=["Demonic Tutor"], battlefield=["Swamp", "Swamp"], fill="Swamp", also={"Grizzly Bears": 4}),
+     [*SLAVED, ("do", 1, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears"), DONE,
+      searched_for(" and exiled Grizzly Bears.", ["Grizzly Bears"]), ("never", 2, "controls you"), turn(3)], 4)
 
 # --- lethal damage by power ---------------------------------------------------------------
 
@@ -508,15 +567,32 @@ MADE = ("until", lambda g: player(g, 1).get("manaPool"))
 DASH = dict(battlefield=["Rainbow Dash", CROW, CROW, CROW, CROW], fill="Plains")
 
 
+def cool(percent):
+    """Spec 0242: Alice's coolness as both players are sent it, absent at 0; Bob has none."""
+    def check(game):
+        for viewer in (1, 2):
+            got = {p["seat"]: p.get("coolness") for p in game.state[viewer]["players"]}
+            if got != {1: percent or None, 2: None}:
+                return f"seat {viewer} is sent coolness {got}, not {percent} for seat 1"
+        return None
+    return ("check", check)
+
+
 def dash():
-    return [("declareAttackers", 1, ["Rainbow Dash", CROW]), turn(3), MAIN1, ("do", 1, "Rainbow Dash"), DASHED,
-            pool({}), hand(1, 8), ("declareAttackers", 1, [CROW] * 4), turn(5), MAIN1, hand(1, 8),
-            ("do", 1, "Rainbow Dash"), MADE, pool(RAINBOW), hand(1, 9), turn(7), MAIN1, hand(1, 8),
+    return [("declareAttackers", 1, ["Rainbow Dash", CROW]), turn(3), MAIN1, cool(40), ("do", 1, "Rainbow Dash"),
+            DASHED, pool({}), hand(1, 8), cool(40), ("declareAttackers", 1, [CROW] * 4), turn(5), MAIN1, hand(1, 8), cool(120),
+            ("do", 1, "Rainbow Dash"), MADE, pool(RAINBOW), hand(1, 9), cool(0), turn(7), MAIN1, hand(1, 8), cool(0),
             ("do", 1, "Rainbow Dash"), DASHED, pool({}), hand(1, 8)]
 
 
 # Resetting coolness has nothing to choose: the six badges it takes off are one number, not six cards in an order.
 game("rainbow-dash", ["Rainbow Dash"], DASH, BOB, dash(), 8)
+# The score is the player's, not hers: it stays when she is gone.
+game("rainbow-dash-leaves", ["Rainbow Dash"],
+     dict(hand=["Swords to Plowshares"], battlefield=["Rainbow Dash", CROW, CROW, "Plains"], fill="Plains"), BOB,
+     [cool(0), ("declareAttackers", 1, ["Rainbow Dash", CROW, CROW]), ("until", lambda g: g.state[1]["phase"] == "MAIN2"),
+      cool(60), ("do", 1, "Swords to Plowshares"), ("ask", 1, AIM, "Rainbow Dash"), STACKED, DONE,
+      count(1, "Rainbow Dash", 0), cool(60), turn(3), cool(60)], 4)
 
 # --- Planechase parts with no planar deck (CR 701.31a, 901; 116.2i) ------------------------------
 

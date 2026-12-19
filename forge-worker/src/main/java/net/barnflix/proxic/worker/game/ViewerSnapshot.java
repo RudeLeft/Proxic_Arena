@@ -262,6 +262,11 @@ final class ViewerSnapshot {
             if (player.getNumRingTemptedYou() > 0) {
                 entry.addProperty("ringTempted", player.getNumRingTemptedYou());
             }
+            // Spec 0242 (Decision 105 S6 A) -- Rainbow Dash's score, public.
+            int coolness = PlayerMarks.coolness(player);
+            if (coolness > 0) {
+                entry.addProperty("coolness", coolness);
+            }
             JsonArray completed = new JsonArray();
             for (Card dungeon : player.getCompletedDungeons()) {
                 completed.add(dungeon.getName());

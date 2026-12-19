@@ -281,6 +281,10 @@ Snapshot additions:
 ```text
 player.ringTempted        how many times the Ring has tempted the
                           player; absent for never
+player.coolness           spec 0242: how cool the player is, in percent
+                          (Rainbow Dash: 20 for each of Forge's badges in
+                          their command zone); the player's, so it stays
+                          when she leaves; absent at 0. Public
 player.dungeonsCompleted  one dungeon name per completion; public. Spec
                           0220 (Decision 95 S3 A): the plate's map sigil,
                           its count, and its note naming them
@@ -429,6 +433,20 @@ action (CONTROL)          spec 0102, item 2: a player's turn began (or
                           told to the controlled player only, once per
                           controlled turn; its card: the card that did it
                           as it was. Public
+action (SEARCH_CONTROL)   spec 0242: another player controls this one while
+                          they search their library (Opposition Agent):
+                          "Bob controls you while you search your library.",
+                          told to the searching player only, while the
+                          search lasts: it is on no later board, closed or
+                          not. Not told to a player already told CONTROL;
+                          its card: the card that did it. Public
+action (SEARCHED_FOR)     spec 0242: and what came of it, once the spell has
+                          resolved: "Bob searched your library for you and
+                          exiled Grizzly Bears.", "... and found nothing."
+                          (no card), or "..., putting Grizzly Bears into your
+                          hand.", told to the player whose library it was
+                          only, until closed; its cards: what was found,
+                          named only where that player sees it now
 action (END_TURN)         spec 0102, item 3: an end-the-turn effect resolved
                           (ApiType.EndTurn: Time Stop, Sundial of the
                           Infinite): "Bob ended the turn: the spells on the

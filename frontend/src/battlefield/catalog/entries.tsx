@@ -2440,6 +2440,23 @@ const WINDOWS: EntryDef[] = [
         />
       </ScreenStage>
     ),
+    states: [
+      {
+        label: "Rainbow Dash's coolness",
+        draw: () => (
+          <ScreenStage height={320}>
+            <StatusList
+              player={player(1, { coolness: 60 })}
+              side="viewer"
+              who={undefined}
+              spectating={false}
+              mana={[]}
+              onClose={() => {}}
+            />
+          </ScreenStage>
+        ),
+      },
+    ],
   },
 ];
 

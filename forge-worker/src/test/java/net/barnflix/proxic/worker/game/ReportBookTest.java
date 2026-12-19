@@ -115,4 +115,15 @@ class ReportBookTest {
         assertEquals(ReportBook.KEPT, book.size());
         assertEquals("r" + (10 + 5), open(book, BOB).get(0));
     }
+
+    @Test
+    void aReportThatIsOverGoesForEveryone() {
+        // F-0242-D: "Bob controls you while you search your library." when the search ends.
+        ReportBook<String, String> book = new ReportBook<>();
+        book.add(1, null, "an older one");
+        book.add(2, null, "while the search lasts");
+        book.remove(2);
+        assertEquals(1, book.openFor("Alice").size());
+        assertEquals("an older one", book.openFor("Alice").get(0).report());
+    }
 }

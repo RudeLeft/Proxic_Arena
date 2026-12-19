@@ -106,6 +106,11 @@ final class ReportBook<P, R> {
         entries.removeIf(each -> each.key() <= upTo);
     }
 
+    /** Spec 0242 -- the report [key] is over, closed by its reader or not (a search another player controlled). */
+    synchronized void remove(long key) {
+        entries.removeIf(each -> each.key() == key);
+    }
+
     /**
      * Spec 0102, item 1 (owner, Decided 1) -- the game restarted (Karn
      * Liberated): every report is forgotten, for every reader. What each
