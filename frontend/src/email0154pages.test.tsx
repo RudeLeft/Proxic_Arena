@@ -5,8 +5,7 @@
 // off the rendered page: the Email box, "Confirm password" wherever a
 // password is typed a second time, the sign-in error and the taken-name
 // words, the reset page's email above its boxes, the Account page's Email
-// line, the confirmation link's page, and on Admin the invitation hint and
-// the list of accounts to fix before the switch.
+// line, the confirmation link's page, and on Admin the invitation hint.
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
