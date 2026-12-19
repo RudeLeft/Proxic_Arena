@@ -517,7 +517,7 @@ describe("F-0239-C · G10: Concede and End the game say so when they can't be se
     act(() => line().drop());
     fireEvent.click(c.querySelector<HTMLElement>('[aria-label="Game menu"]')!);
     press(c, "Concede");
-    press(c, "Yes, concede");
+    press(c.querySelector<HTMLElement>(".gs-end-ask")!, "Concede");
     expect(c.querySelector(".gs-menu-failure")?.textContent).toBe(
       "The game did not receive that. It may have stopped.",
     );
@@ -527,7 +527,7 @@ describe("F-0239-C · G10: Concede and End the game say so when they can't be se
     const c = open();
     fireEvent.click(c.querySelector<HTMLElement>('[aria-label="Game menu"]')!);
     press(c, "Concede");
-    press(c, "Yes, concede");
+    press(c.querySelector<HTMLElement>(".gs-end-ask")!, "Concede");
     expect(c.querySelector(".gs-menu-failure")).toBeNull();
     act(() => line().drop());
     expect(c.querySelector(".gs-menu-failure")?.textContent).toBe(
