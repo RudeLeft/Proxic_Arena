@@ -106,6 +106,11 @@ const asked = (page: Page, words: RegExp) => async () =>
   (await win(page).count()) > 0 && words.test((await win(page).textContent()) ?? "");
 const quiet = (page: Page) => async () =>
   (await stackCount(page)) === 0 && (await win(page).count()) === 0 && (await priorityHere(page));
+/** A cast just clicked, through to its end; until it begins the table is still quiet. */
+async function castThrough(pages: Page[], page: Page) {
+  await expect.poll(quiet(page), WAIT).toBe(false);
+  await onTo(pages, quiet(page));
+}
 
 test("0243: a cost is one move, and the damage that kills is on the card", async ({ browser }) => {
   const { host, guest, cleanUp } = await seats(browser, {
@@ -198,7 +203,7 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
     await click(host, lit(host, /^Lightning Bolt/));
     await expect(title(host)).toHaveText("Deal 3 damage", WAIT);
     await click(host, mine(/^Zilortha/));
-    await onTo([host, guest], quiet(host));
+    await castThrough([host, guest], host);
     for (const [page, side] of [
       [host, "viewer"],
       [guest, "opponent"],
@@ -253,7 +258,7 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
 
     // Illusion of Choice, and a second Broker: the number, and Pat's vote is yours to choose.
     await click(host, lit(host, /^Illusion of Choice/));
-    await onTo(pages, quiet(host));
+    await castThrough(pages, host);
     await click(host, lit(host, /^Ballot Broker/));
     await onTo(
       pages,
