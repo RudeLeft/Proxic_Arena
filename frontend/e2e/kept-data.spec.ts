@@ -129,7 +129,8 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
       if (new URL(r.url()).pathname.startsWith("/api/admin/")) adminAsked.push(r.url());
     });
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+    await expect(page).toHaveURL(/\/play$/); // spec 0244: a player lands in the Lobby
+    await expect(page.getByRole("heading", { name: "Lobby", level: 1 })).toBeVisible();
     await page.waitForTimeout(500);
     expect(adminAsked).toEqual([]);
   } finally {
