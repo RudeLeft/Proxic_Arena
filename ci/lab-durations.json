@@ -1,5 +1,5 @@
 {
-  "_comment": "Seconds each Mechanics Lab scenario takes on a CI Lab machine, three at a time: from when it started (the step began, or the scenario before it in its machine's order finished) to when it finished, read from the job logs of the green run 50143550111 (Version 1.108.0, 2026-12-17; spec 0228). Until then the Gate 9 group scenarios weighed 5-10 s from before they played whole games (groups-1 and groups-4, 7 min each, shared Lab 1/4: 19.7 min). Used ONLY to balance the Lab machines (ci/lab-shard.py); a scenario missing here still runs, weighted as defaultSeconds. worked-cards (2026-12-18: its 48 games at groups-4's rate) and deep-dive-3 (45 games, 232 s on the owner's PC beside two others) are estimates, not yet measured on CI. Refresh when a scenario's time changes a lot.",
+  "_comment": "Seconds each Mechanics Lab scenario takes on a CI Lab machine, three at a time: from when it started (the step began, or the scenario before it in its machine's order finished) to when it finished, read from the job logs of the green run 50143550111 (Version 1.108.0, 2026-12-17; spec 0228). Until then the Gate 9 group scenarios weighed 5-10 s from before they played whole games (groups-1 and groups-4, 7 min each, shared Lab 1/4: 19.7 min). Used ONLY to balance the Lab machines (ci/lab-shard.py); a scenario missing here still runs, weighted as defaultSeconds. worked-cards (2026-12-18: its 55 games at groups-4's rate) and deep-dive-3 (45 games, 232 s on the owner's PC beside two others) are estimates, not yet measured on CI. Refresh when a scenario's time changes a lot.",
   "defaultSeconds": 120,
   "seconds": {
     "groups-5": 738,
@@ -9,7 +9,7 @@
     "you-choose": 406,
     "groups-3": 313,
     "groups-2": 287,
-    "worked-cards": 380,
+    "worked-cards": 435,
     "deep-dive-3": 300,
     "combat-choices": 260,
     "stops": 237,
