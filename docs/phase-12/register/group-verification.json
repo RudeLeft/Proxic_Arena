@@ -3,12 +3,12 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 400,
-  "verified": 380,
-  "defect": 5,
+  "verified": 384,
+  "defect": 1,
   "dispositions": 15,
   "open": 0,
-  "machinePass": 380,
-  "machineFail": 6,
+  "machinePass": 384,
+  "machineFail": 2,
   "seen": 385,
   "seenLive": 367,
   "seenReplay": 18
@@ -25,9 +25,9 @@
    ],
    "stack": "B (8081)",
    "groups": 77,
-   "machinePass": 76,
+   "machinePass": 77,
    "seen": 77,
-   "verified": 76
+   "verified": 77
   },
   "2": {
    "families": [
@@ -62,9 +62,9 @@
    ],
    "stack": "E (8084)",
    "groups": 74,
-   "machinePass": 71,
+   "machinePass": 73,
    "seen": 73,
-   "verified": 71
+   "verified": 73
   },
   "5": {
    "families": [
@@ -74,17 +74,17 @@
    ],
    "stack": "B (8081), in turns with batch 1",
    "groups": 113,
-   "machinePass": 98,
+   "machinePass": 99,
    "seen": 100,
-   "verified": 98
+   "verified": 99
   }
  },
  "byFamily": {
   "ACT": {
    "groups": 3,
-   "machinePass": 2,
+   "machinePass": 3,
    "seen": 3,
-   "verified": 2
+   "verified": 3
   },
   "BASE": {
    "groups": 18,
@@ -154,9 +154,9 @@
   },
   "SA": {
    "groups": 32,
-   "machinePass": 30,
+   "machinePass": 32,
    "seen": 32,
-   "verified": 30
+   "verified": 32
   },
   "SPELL": {
    "groups": 1,
@@ -184,9 +184,9 @@
   },
   "ZM": {
    "groups": 46,
-   "machinePass": 41,
+   "machinePass": 42,
    "seen": 42,
-   "verified": 41
+   "verified": 42
   },
   "ZMALL": {
    "groups": 29,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "f389512ac5ac902d824a453a028f68253b1292a3bd3eb353f1245a417910fe12",
+  "evidenceDigest": "8f5b47f145c9743b2a1793f2b9a1b3b47144612fd36463f8f58c4a11509b9170",
   "accounted": 33966,
-  "verified": 33903,
+  "verified": 33958,
   "byStatus": {
    "accounted": 33966,
    "excluded": 406,
@@ -7288,16 +7288,16 @@
    "batch": 4,
    "family": "SA",
    "noChoice": false,
-   "machine": "FAIL",
-   "lab": "worked-cards",
+   "machine": "PASS",
+   "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 5,
+   "shots": 4,
    "representative": "Damping Engine",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "SA-SEARCH-CONTROL",
@@ -7306,16 +7306,16 @@
    "batch": 4,
    "family": "SA",
    "noChoice": false,
-   "machine": "FAIL",
-   "lab": "worked-cards",
+   "machine": "PASS",
+   "lab": "groups-4",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 6,
+   "shots": 3,
    "representative": "Opposition Agent",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "SA-LETHAL-POWER",
@@ -7342,16 +7342,16 @@
    "batch": 5,
    "family": "ZM",
    "noChoice": false,
-   "machine": "FAIL",
-   "lab": "worked-cards",
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 8,
+   "shots": 5,
    "representative": "Extrapolate the Impossible",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "MECH-COOLNESS",
@@ -7396,16 +7396,16 @@
    "batch": 1,
    "family": "ACT",
    "noChoice": false,
-   "machine": "FAIL",
-   "lab": "worked-cards",
+   "machine": "PASS",
+   "lab": "groups-1",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 3,
    "representative": "Oona's Prowler",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   }
  ]
 }

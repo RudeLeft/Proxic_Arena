@@ -176,7 +176,18 @@ def reported(runner, game, frame, step):
     return runner.policy(game, frame)
 
 
-STEPS = {"cast-from": cast_from, "answer-kind": answer_kind, "answer-any": answer_any, "settle": settle, "stacked": settle,
+def click(runner, game, frame, step):
+    """Spec 0236: a card on the table clicked for what it offers this seat, whoever controls it."""
+    if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    option = game.option(frame, name=step["name"], zone="battlefield", land=False)
+    if not option:
+        return NOT_MINE
+    runner.done(step)
+    return option
+
+
+STEPS = {"click": click, "cast-from": cast_from, "answer-kind": answer_kind, "answer-any": answer_any, "settle": settle, "stacked": settle,
          "pay-asked": pay_asked, "turn-over": turn_over,
          "attack-with": declare("declareAttackers"), "block-with": declare("declareBlockers"),
          "refunded": refunded, "became": became, "close-up": settle, "reported": reported}

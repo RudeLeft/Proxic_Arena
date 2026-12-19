@@ -157,7 +157,8 @@ final class CombatChoices {
             if (DecisionGate.PASS.equals(choice)) {
                 // Done attacking. Not an error and not a
                 // failure: most turns end here -- once Forge agrees.
-                if (attacksAccepted(combat)) {
+                // Spec 0236 (E3) -- or the game is over: nobody can make it legal.
+                if (host.gate().closed() || attacksAccepted(combat)) {
                     return;
                 }
                 continue;
@@ -277,7 +278,7 @@ final class CombatChoices {
                 continue;
             }
             for (forge.game.combat.AttackRestrictionType type : restriction.getViolation(attackers)) {
-                String words = restrictionWords(each.getKey().getName(), type);
+                String words = restrictionWords(PlainWords.said(each.getKey()), type);
                 if (words != null) {
                     return words;
                 }
@@ -348,10 +349,10 @@ final class CombatChoices {
                 continue;
             }
             if (c.isGoaded()) {
-                return new String[] {c.getName(), "goaded"};
+                return new String[] {PlainWords.said(c), "goaded"};
             }
             if (!forge.game.staticability.StaticAbilityMustAttack.entitiesMustAttack(c).isEmpty()) {
-                return new String[] {c.getName(), "must"};
+                return new String[] {PlainWords.said(c), "must"};
             }
         }
         return null;
@@ -466,7 +467,7 @@ final class CombatChoices {
                         "chooseDefender",
                         new ArrayList<>(byId.keySet()),
                         true,
-                        "What does " + attacker.getName() + " attack?",
+                        "What does " + PlainWords.said(attacker) + " attack?",
                         pending -> host.publishDecision(pending, labels));
         return byId.get(choice);
     }
@@ -542,7 +543,7 @@ final class CombatChoices {
                             pending -> host.publishDecision(pending, labels));
 
             if (DecisionGate.PASS.equals(choice)) {
-                if (blocksAccepted(combat, defender)) {
+                if (host.gate().closed() || blocksAccepted(combat, defender)) {
                     return;
                 }
                 continue;
@@ -624,7 +625,7 @@ final class CombatChoices {
                         "chooseBlockTarget",
                         new ArrayList<>(byId.keySet()),
                         true,
-                        "What does " + blocker.getName() + " block?",
+                        "What does " + PlainWords.said(blocker) + " block?",
                         pending -> host.publishDecision(pending, labels));
         return byId.get(choice);
     }
@@ -1032,7 +1033,7 @@ final class CombatChoices {
                             new ArrayList<>(labels.keySet()),
                             true,
                             "Assign damage " + (point + 1) + " of " + damage
-                                    + " from " + attacker.getName() + ".",
+                                    + " from " + PlainWords.said(attacker) + ".",
                             pending -> host.publishDecision(pending, labels));
 
             if ("damage:defender".equals(choice)) {

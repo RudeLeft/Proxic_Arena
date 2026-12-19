@@ -5,7 +5,7 @@
 // real clicks, so the next "shoot" takes it. Each returns true when its step is over.
 
 import type { Page } from "@playwright/test";
-import { shoot, type Ctx, type Step, type StepHandler } from "./groups-driver";
+import { shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
 import { PAYING, answer, choices, matchPanel, realClick } from "./match-helpers";
 
 type Batch4Step = Step & {
@@ -291,7 +291,18 @@ const giveDamage: StepHandler = async (ctx: Ctx, step: Step) => {
   return (await waitFor(async () => (await done.count()) > 0, 3_000, page)) && answer(done.first());
 };
 
+/**
+ * Spec 0236 -- {"custom": "click", "name": <card>}: that card on the table clicked, whoever controls
+ * it, once this seat may act: what a player does to use an ability another player's card offers them.
+ */
+export const click: StepHandler = async (ctx, step) => {
+  const page = ctx.pages[step.seat ?? 1];
+  if ((await askedKind(page)) !== "chooseSpellAbilityToPlay") return false;
+  return realClick(page, tableCard(page, (step as Batch4Step).name!));
+};
+
 export const STEPS: Record<string, StepHandler> = {
+  click,
   changeSplit,
   giveDamage,
   expect: expectStep,

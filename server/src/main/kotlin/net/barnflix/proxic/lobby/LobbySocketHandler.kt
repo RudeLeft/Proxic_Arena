@@ -45,6 +45,8 @@ interface LobbySocketHandler {
         connectionId: String,
         user: User,
         outgoing: SendChannel<Frame>,
+        /** Spec 0236 -- this page stopped reading: nothing more is sent on it; close it. */
+        behind: (waiting: Int, oldestMillis: Long) -> Unit = { _, _ -> },
     ): LobbySession
 
     suspend fun close(
@@ -363,10 +365,11 @@ class LobbyService(
         connectionId: String,
         user: User,
         outgoing: SendChannel<Frame>,
+        behind: (waiting: Int, oldestMillis: Long) -> Unit,
     ): LobbySession =
         // Spec 0241 -- off the request threads: it reads the rooms, the accounts, the Hall and the chat.
         slowWork {
-            val connection = LobbyConnection(connectionId, user, outgoing)
+            val connection = LobbyConnection(connectionId, user, outgoing, behind)
             live[connectionId] = connection
             presenceOf.take(user.userId) {
                 val wasAway = hub.entryFor(user.userId)?.awaySince
@@ -404,7 +407,7 @@ class LobbyService(
                                 LobbyService::class.java,
                             ).warnCoded("CHAT_FAILED", "chat history not sent: {}", it.toString())
                     }.getOrNull()
-                    ?.forEach { history -> runCatching { outgoing.send(Frame.Text(history.toString())) } }
+                    ?.forEach { history -> connection.offer(history.toString()) }
 
                 // ...and everybody learns about it, but only if the user was
                 // not already here in another tab (§5.6).
@@ -571,9 +574,7 @@ class LobbyService(
             }
         }
 
-        private suspend fun reply(message: JsonObject) {
-            runCatching { connection.outgoing.send(Frame.Text(message.toString())) }
-        }
+        private fun reply(message: JsonObject) = connection.offer(message.toString())
     }
 
     private companion object {

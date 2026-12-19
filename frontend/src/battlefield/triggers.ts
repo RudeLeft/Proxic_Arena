@@ -24,6 +24,13 @@ export interface Copies {
    * spec 0172, "No to both" / "No to all 3": how many more trigger questions.
    */
   noLeft: number;
+  /**
+   * Spec 0236 (D-26) -- the stack objects "Yes to all" / "No to all" was said
+   * about. Nothing else is answered by it: not the same card's other trigger
+   * (Dire Undercurrents has two), and not the same trigger later, when one of
+   * these never asked (countered, or its target gone).
+   */
+  on?: readonly string[];
   /** Spec 0172 (Decision 32) -- "Don't ...": every copy's target question declined. */
   decline?: boolean;
 }
@@ -124,27 +131,20 @@ export function sameTrigger(a: StackEntry, b: StackEntry): boolean {
 }
 
 /**
- * How many copies of the trigger now resolving are on the stack, this one
- * included: triggers of the same card (or other copies of it) with the
- * same words and the same targets -- only what caused each is allowed to
- * differ. What "Yes to all N" counts.
+ * The copies of the trigger now resolving that are on the stack, this one
+ * first: triggers of the same player and card (or other copies of it) with
+ * the same words and the same targets (sameTrigger) -- only what caused each
+ * is allowed to differ. Something else may resolve between two of them; it
+ * is asked on its own (`Copies.on`, spec 0236).
  */
-export function copiesOnStack(stack: readonly StackEntry[], name: string): number {
+export function copiesOf(stack: readonly StackEntry[], name: string): StackEntry[] {
   const top = stack.find((s) => s.kind === "trigger" && s.name === name);
-  if (!top) return 0;
-  const words = copyWords(top.description);
-  // Spec 0108, item 12 -- told apart by what they aim at (`targets`), as
-  // sameTrigger does: the worker strips Forge's "(Targeting: ...)" words.
-  const aim = JSON.stringify(top.targets);
-  return stack.filter(
-    (s) =>
-      s.kind === "trigger" &&
-      // Spec 0239 (G5) -- one player's only: "Yes to all" never counts theirs.
-      s.controller === top.controller &&
-      s.name === top.name &&
-      copyWords(s.description) === words &&
-      JSON.stringify(s.targets) === aim,
-  ).length;
+  return top ? stack.filter((s) => sameTrigger(top, s)) : [];
+}
+
+/** How many there are: what "Yes to all N" counts; one player's only (spec 0239, G5). */
+export function copiesOnStack(stack: readonly StackEntry[], name: string): number {
+  return copiesOf(stack, name).length;
 }
 
 /**
@@ -153,7 +153,11 @@ export function copiesOnStack(stack: readonly StackEntry[], name: string): numbe
  * for the same card's copies, and only while the remembered target is
  * still one of the choices -- otherwise the player is asked.
  */
-export function autoAnswer(decision: Decision, copies: Copies | null): string | null {
+export function autoAnswer(
+  decision: Decision,
+  copies: Copies | null,
+  stack: readonly StackEntry[] = [],
+): string | null {
   if (!copies || decision.about?.name !== copies.name) return null;
   if (isCopyTarget(decision) && (decision.about.copy ?? 1) > 1) {
     // Spec 0172 (Decision 32) -- "Don't ..." declined them all.
@@ -163,6 +167,11 @@ export function autoAnswer(decision: Decision, copies: Copies | null): string | 
       return decision.options.find((o) => o.objectId === copies.target)?.actionId ?? null;
     }
     return null;
+  }
+  // Spec 0236 (D-26) -- a yes or no asked by something else is the player's to answer.
+  if (copies.on) {
+    const asking = stack.find((s) => s.kind === "trigger" && s.name === copies.name);
+    if (!asking || !copies.on.includes(asking.id)) return null;
   }
   if (decision.kind === "confirmTrigger" && copies.yesLeft > 0) {
     return yesNo(decision)?.yes.actionId ?? null;

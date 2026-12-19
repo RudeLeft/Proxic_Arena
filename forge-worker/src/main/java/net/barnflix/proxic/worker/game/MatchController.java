@@ -340,7 +340,7 @@ public final class MatchController extends GeneratedControllerBase {
         boolean wasChecking = CHECKING.get();
         CHECKING.set(true);
         try {
-            return forge.ai.ComputerUtilMana.canPayManaCost(sa, payer, 0, false)
+            return (forge.ai.ComputerUtilMana.canPayManaCost(sa, payer, 0, false) || payableWithLife(sa, payer))
                     && forge.game.cost.CostPayment.canPayAdditionalCosts(sa.getPayCosts(), sa, false, payer);
         } catch (RuntimeException e) {
             System.err.println("proxic: payment check failed for " + sa + ": " + e);
@@ -348,6 +348,27 @@ public final class MatchController extends GeneratedControllerBase {
         } finally {
             CHECKING.set(wasChecking);
         }
+    }
+
+    /**
+     * Spec 0236 (E9) -- payable once K'rrik pays some of its {B} with 2 life
+     * each, which Forge's test payment leaves out. (Phyrexian symbols it
+     * counts itself.)
+     */
+    private static boolean payableWithLife(SpellAbility sa, Player payer) {
+        if (!ManaPayment.lifeForBlack(payer)) {
+            return false;
+        }
+        forge.game.mana.ManaCostBeingPaid cost =
+                forge.ai.ComputerUtilMana.calculateManaCost(sa.getPayCosts(), sa, payer, true, 0, false);
+        int black = cost.getUnpaidShards(forge.card.mana.ManaCostShard.BLACK);
+        for (int n = 1; n <= black && payer.canPayLife(2 * n, false, sa); n++) {
+            cost.decreaseShard(forge.card.mana.ManaCostShard.BLACK, 1);
+            if (cost.isPaid() || forge.ai.ComputerUtilMana.canPayManaCost(cost, sa, payer, false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -490,6 +511,20 @@ public final class MatchController extends GeneratedControllerBase {
         return names;
     }
 
+    /** Spec 0236 -- an activated ability of this permanent names somebody besides its controller ("Activator$ Player"). */
+    private static boolean forOthers(forge.game.card.Card card) {
+        for (SpellAbility sa : card.getSpellAbilities()) {
+            // "Ignore this effect" is Forge's own ability, whose canPlay holds the
+            // players it is for (StaticAbilityContinuous.buildIgnoreEffectAbility).
+            if (sa.getApi() == forge.game.ability.ApiType.InternalIgnoreEffect
+                    || sa.isActivatedAbility() && sa.getRestrictions() != null
+                    && !"You".equals(sa.getRestrictions().getActivator())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         // THE RUNNING MILESTONE. Reaching this means the game is
@@ -579,6 +614,16 @@ public final class MatchController extends GeneratedControllerBase {
                 cards.add(alien);
             }
         }
+        // Spec 0236 (IGNORE) -- and the other players' permanents, and their
+        // spells on the stack (Lightning Storm), with an ability this player may activate (CR 602.2: "any player may
+        // activate", "that player may sacrifice a permanent to ignore this
+        // effect"). Forge's script says who may; its canPlay decides.
+        for (forge.game.card.Card theirs : player.getGame().getCardsIn(java.util.List.of(
+                forge.game.zone.ZoneType.Battlefield, forge.game.zone.ZoneType.Stack))) {
+            if (theirs.getController() != player && forOthers(theirs) && !cards.contains(theirs)) {
+                cards.add(theirs);
+            }
+        }
         for (forge.game.card.Card card : cards) {
             for (SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
                 // Owner decision 2026-10-20: do not offer what the RULES
@@ -614,9 +659,9 @@ public final class MatchController extends GeneratedControllerBase {
                 // graveyard could land where its cast from hand had been
                 // (a Mechanics Lab check, CI 2026-10-21).
                 // (The card stays last: the board reads the object from it.)
-                String key = "action:" + sa.getId() + ":card:" + card.getId();
+                String key = "action:" + sa.getId() + ":" + ViewerSnapshot.choiceId(card);
                 if (byId.containsKey(key)) {
-                    key = "action:" + sa.getId() + "-" + byId.size() + ":card:" + card.getId();
+                    key = "action:" + sa.getId() + "-" + byId.size() + ":" + ViewerSnapshot.choiceId(card);
                 }
                 byId.put(key, sa);
             }
@@ -2060,6 +2105,9 @@ public final class MatchController extends GeneratedControllerBase {
         try {
             String choice = askArranged(how, "divideAsYouChoose", new java.util.ArrayList<>(labels.keySet()),
                     true, prompt, labels);
+            if (DecisionGate.PASS.equals(choice)) {
+                return false; // the game is over
+            }
             ability.addDividedAllocation(target, Integer.parseInt(choice.substring("divide:".length())));
             return true;
         } catch (InterruptedException e) {
@@ -3149,6 +3197,15 @@ public final class MatchController extends GeneratedControllerBase {
         if (optionList == null || optionList.isEmpty()) {
             return new java.util.ArrayList<>();
         }
+        if (optionList.anyMatch(this::outsideTheirGame)) {
+            forge.util.collect.FCollection<T> inside = new forge.util.collect.FCollection<>();
+            optionList.forEach(one -> {
+                if (!outsideTheirGame(one)) {
+                    inside.add(one);
+                }
+            });
+            return chooseEntities(inside, Math.min(min, inside.size()), max, delayedReveal, sa, title, pay);
+        }
         // Shown with the first question only. Repeating seven card
         // names above every pick is noise, and the player has
         // already read them.
@@ -3690,10 +3747,7 @@ public final class MatchController extends GeneratedControllerBase {
                     actedForSeat, authorisedSeat, kind,
                     new java.util.ArrayList<>(labels.keySet()), mandatory, prompt,
                     pending -> host.publishDecision(pending, labels));
-            if (choice == null || DecisionGate.PASS.equals(choice)) {
-                return -1;
-            }
-            return Integer.parseInt(choice.substring(kind.length() + 1));
+            return DecisionGate.index(choice, kind);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return -1;
@@ -4002,7 +4056,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
         java.util.List<String> names = new java.util.ArrayList<>();
         cards.forEach(c -> names.add(ViewerSnapshot.nameFor(c, player.getView())));
-        return title + ": " + String.join(", ", names);
+        return title + ": " + PlainWords.and(names);
     }
 
     /**
@@ -4710,8 +4764,12 @@ public final class MatchController extends GeneratedControllerBase {
             String under = toTop.isEmpty() ? ""
                     : ", under " + ViewerSnapshot.nameFor(toTop.get(toTop.size() - 1), player.getView());
             java.util.List<forge.game.card.Card> left = remaining;
-            toTop.add(looking(left, () -> pickSeveral(kind, left, 1, 1,
-                    "Which goes on top of your library" + under + "?", "")).get(0));
+            java.util.List<forge.game.card.Card> next = looking(left, () -> pickSeveral(kind, left, 1, 1,
+                    "Which goes on top of your library" + under + "?", ""));
+            if (next.isEmpty()) {
+                break; // spec 0236 (E5) -- the game ended while this was asked: the rest stay as they are
+            }
+            toTop.add(next.get(0));
             remaining.remove(toTop.get(toTop.size() - 1));
         }
         toTop.addAll(remaining);
@@ -5402,6 +5460,13 @@ public final class MatchController extends GeneratedControllerBase {
                 && source.getApi() == forge.game.ability.ApiType.ReorderZone;
         if (!deliberate && destinationZone == forge.game.zone.ZoneType.Graveyard
                 && !player.getGame().isGraveyardOrdered(player)) {
+            return cards;
+        }
+
+        // Spec 0236 (COOLNESS) -- effects, not cards, leaving the command zone
+        // (Rainbow Dash's badges when the score starts again): no order to choose.
+        if (destinationZone == forge.game.zone.ZoneType.Exile
+                && cards.stream().allMatch(forge.game.card.Card::isImmutable)) {
             return cards;
         }
 
@@ -6517,7 +6582,27 @@ public final class MatchController extends GeneratedControllerBase {
                 || !zones.contains(forge.game.zone.ZoneType.Sideboard)) {
             return;
         }
+        // Spec 0236 (FOUND-NOTHING, AGENT-SIDEBOARD) -- only of this player's own
+        // look outside the game. Not the second step, where a player chooses
+        // among the cards just found (Turtles Forever, Extrapolate the
+        // Impossible: "An opponent chooses ..."), and not while another player
+        // controls this one: nobody looked there (CR 724.4).
+        if (sa.hasParam("Chooser") || sa.getParamOrDefault("ChangeType", "").contains("IsRemembered")
+                || actedForSeat != authorisedSeat) {
+            return;
+        }
         host.foundNothing(player, sa.getHostCard());
+    }
+
+    /**
+     * Spec 0236 (AGENT-SIDEBOARD) -- a card outside the game while somebody
+     * else answers for this player (Opposition Agent, Mindslaver): only the
+     * player themself may see it (CR 724.4), so it is never offered, named or
+     * shown to the one who controls them.
+     */
+    private boolean outsideTheirGame(Object candidate) {
+        return actedForSeat != authorisedSeat && candidate instanceof forge.game.card.Card card
+                && card.isInZone(forge.game.zone.ZoneType.Sideboard);
     }
 
     /** Spec 0214 -- the zones an effect's ChoiceZone names (ChooseCardEffect: Wizened Arbiter's Sideboard). */
@@ -6592,6 +6677,7 @@ public final class MatchController extends GeneratedControllerBase {
         // offered: the engine's own test, a name starting "--"
         // (ChooseSourceEffect.hasSourceLeft).
         candidates.removeIf(MatchController::isListHeading);
+        candidates.removeIf(this::outsideTheirGame);
         if (candidates.isEmpty()) {
             return null;
         }
@@ -6738,6 +6824,8 @@ public final class MatchController extends GeneratedControllerBase {
             for (String option : options) {
                 labels.put("choice:" + labels.size(), option);
             }
+            // Spec 0236 (E16) -- the engine's words put plainly, as every yes/no question's are.
+            String asked = PlainWords.forgeWords(message);
             try {
                 String choice =
                         host.gate().ask(
@@ -6746,7 +6834,7 @@ public final class MatchController extends GeneratedControllerBase {
                                 "confirmAction",
                                 new java.util.ArrayList<>(labels.keySet()),
                                 true,
-                                message,
+                                asked,
                                 pending -> host.publishDecision(pending, labels));
                 // Forge's own convention: the FIRST option is the
                 // affirmative one.

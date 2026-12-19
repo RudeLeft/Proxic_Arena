@@ -43,6 +43,7 @@
 //     Spec 0199: `what`'s close-up opened on each seat's page (a right click on the table
 //     card), shot as `moment`, then shut.
 
+import { click } from "./groups-steps-4";
 import { expect, type Page } from "@playwright/test";
 import {
   answer,
@@ -423,6 +424,7 @@ const closeUp: StepHandler = async (ctx: Ctx, step: Step) => {
 };
 
 export const STEPS: Record<string, StepHandler> = {
+  click,
   "pay-asked": payAskedStep,
   "cast-from": castFrom,
   "answer-kind": answerKind,

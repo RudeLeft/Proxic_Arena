@@ -659,26 +659,12 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 player.getCardsIn(forge.game.zone.ZoneType.Graveyard),
                 forge.game.card.CardPredicates.canExiledBy(ability, isEffect()));
         int total = forge.game.ability.AbilityUtils.calculateAmount(source, cost.getAmount(), ability);
-        forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
-        final forge.game.card.CardCollection grave = new forge.game.card.CardCollection(left);
-        while (!left.isEmpty()) {
-            int have = forge.game.card.CardLists.getTotalCMC(chosen);
-            boolean enough = have >= total;
-            Pick next = pick(left, chosen, CostPicks.EXILE, "CostCollectEvidence", "Collect evidence " + total
-                    + ": exile cards from your graveyard with total mana value " + total + " or more ("
-                    + have + " so far)" + (enough ? ", or choose Done." : "."), enough);
-            if (next.back() != null) {
-                chosen.remove(next.back());
-                left = notPicked(grave, chosen);
-                continue;
-            }
-            if (next.card() == null) {
-                break;
-            }
-            chosen.add(next.card());
-            left.remove(next.card());
-        }
-        return forge.game.card.CardLists.getTotalCMC(chosen) >= total ? PaymentDecision.card(chosen) : null;
+        return paid(pickUntilDone(left, CostPicks.EXILE, "CostCollectEvidence",
+                chosen -> forge.game.card.CardLists.getTotalCMC(chosen) >= total,
+                (chosen, enough) -> "Collect evidence " + total
+                        + ": exile cards from your graveyard with total mana value " + total + " or more ("
+                        + forge.game.card.CardLists.getTotalCMC(chosen) + " so far)"
+                        + (enough ? ", or choose Done." : ".")));
     }
 
     /**
@@ -1425,7 +1411,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             String choice = host.gate().ask(actedForSeat, authorisedSeat, kind,
                     new java.util.ArrayList<>(labels.keySet()), false, prompt,
                     pending -> host.publishDecision(pending, labels));
-            return choice == null ? -1 : Integer.parseInt(choice.substring(kind.length() + 1));
+            return DecisionGate.index(choice, kind);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return -1;
@@ -1577,28 +1563,14 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
 
         if (power != null) {
             // Crew and its kin: any of them, until their power is enough.
-            forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
-            forge.game.card.CardCollection left = new forge.game.card.CardCollection(list);
-            while (!left.isEmpty()) {
-                int have = forge.game.card.CardLists.getTotalPower(chosen, ability);
-                boolean enough = have >= power;
-                // Spec 0113 (W1-240) -- "Crew 3: tap creatures with total power 3 or more (2 so far), or choose Done."
-                Pick next = pick(left, chosen, CostPicks.TAP, "CostTapType", (ability.isCrew()
-                        ? "Crew " + power + ": tap" : "Tap") + " creatures with total power " + power + " or more ("
-                        + have + " so far)" + (enough ? ", or choose Done." : "."), enough);
-                if (next.back() != null) {
-                    chosen.remove(next.back());
-                    left = notPicked(list, chosen);
-                    continue;
-                }
-                if (next.card() == null) {
-                    break;
-                }
-                chosen.add(next.card());
-                left.remove(next.card());
-            }
-            return forge.game.card.CardLists.getTotalPower(chosen, ability) >= power
-                    ? PaymentDecision.card(chosen) : null;
+            final int least = power;
+            return paid(pickUntilDone(list, CostPicks.TAP, "CostTapType",
+                    chosen -> forge.game.card.CardLists.getTotalPower(chosen, ability) >= least,
+                    // Spec 0113 (W1-240) -- "Crew 3: tap creatures with total power 3 or more (2 so far), or choose Done."
+                    (chosen, enough) -> (ability.isCrew() ? "Crew " + least + ": tap" : "Tap")
+                            + " creatures with total power " + least + " or more ("
+                            + forge.game.card.CardLists.getTotalPower(chosen, ability) + " so far)"
+                            + (enough ? ", or choose Done." : ".")));
         }
         if (sameType) {
             final forge.game.card.CardCollection candidates = list;
@@ -1644,24 +1616,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
         }
         if (needed == null) {
-            forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
-            forge.game.card.CardCollection left = new forge.game.card.CardCollection(list);
-            while (!left.isEmpty()) {
-                Pick next = pick(left, chosen, CostPicks.TAP, "CostTapType", "Tap any number of "
-                        + PlainWords.counted(2, what).replaceFirst("^two ", "") + " (" + chosen.size()
-                        + " so far), or choose Done.", true);
-                if (next.back() != null) {
-                    chosen.remove(next.back());
-                    left = notPicked(list, chosen);
-                    continue;
-                }
-                if (next.card() == null) {
-                    break;
-                }
-                chosen.add(next.card());
-                left.remove(next.card());
-            }
-            return PaymentDecision.card(chosen);
+            return paid(pickUntilDone(list, CostPicks.TAP, "CostTapType", chosen -> true,
+                    (chosen, enough) -> "Tap any number of " + PlainWords.counted(2, what).replaceFirst("^(two|2) ", "")
+                            + " (" + chosen.size() + " so far), or choose Done."));
         }
         if (needed > list.size()) {
             return null;
@@ -1678,6 +1635,34 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     private record Pick(Card card, Card back, boolean done) {
         Pick(Card card, Card back) {
             this(card, back, false);
+        }
+    }
+
+    /**
+     * Spec 0236 (E7, Decision 37) -- cards of [list] one at a time until they
+     * are [enough], then more or Done (crew, collect evidence, "tap any
+     * number"). Null when the player backs out, at any point: Cancel never
+     * pays. The last card left is no Done either: several picked wait for it,
+     * and only the one card there ever was is answered by its click.
+     */
+    private java.util.List<Card> pickUntilDone(forge.game.card.CardCollectionView list, CostPicks.Pay pay,
+            String kind, java.util.function.Predicate<java.util.List<Card>> enough,
+            java.util.function.BiFunction<java.util.List<Card>, Boolean, String> prompt) {
+        java.util.List<Card> chosen = new java.util.ArrayList<>();
+        while (true) {
+            forge.game.card.CardCollection left = notPicked(list, chosen);
+            boolean pays = enough.test(chosen);
+            if (left.isEmpty() && !(pays && CostPicks.waitsForDone(list.size(), chosen.size(), true))) {
+                return pays ? chosen : null;
+            }
+            Pick next = pick(left, chosen, pay, kind, prompt.apply(chosen, pays), pays);
+            if (next.back() != null) {
+                chosen.remove(next.back());
+            } else if (next.card() != null) {
+                chosen.add(next.card());
+            } else {
+                return next.done() ? chosen : null;
+            }
         }
     }
 
@@ -1741,10 +1726,10 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         try {
             String choice = host.gate().ask(
                     actedForSeat, authorisedSeat, kind, CostPicks.answers(labels.keySet(), picked),
-                    // NOT mandatory: Forge allows a cancel here, and
-                    // cancelling a cost cancels the spell, which is a
-                    // legal answer.
-                    false, prompt, pending -> host.publishDecision(pending, labels));
+                    // Forge allows a cancel here, and cancelling a cost
+                    // cancels the spell, which is a legal answer -- but not
+                    // of a cost that must be paid (Cost#isMandatory).
+                    mandatory() && !labels.isEmpty(), prompt, pending -> host.publishDecision(pending, labels));
             Card back = CostPicks.taken(choice, chosen);
             if (back != null) {
                 return new Pick(null, back);
@@ -1784,7 +1769,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     @Override
     public PaymentDecision visit(forge.game.cost.CostPayLife cost) {
         int amount = cost.getAbilityAmount(ability);
-        if (ability.getPayCosts() != null && ability.getPayCosts().isMandatory()) {
+        if (mandatory()) {
             return PaymentDecision.number(amount);
         }
         if (player.canPayLife(amount, isEffect(), ability)
@@ -1938,7 +1923,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         if (type.equals("Hand")) {
             return confirm("Discard your hand (" + PlainWords.count(hand.size(), "card") + ")?")
-                    ? PaymentDecision.card(hand) : null;
+                    ? PaymentDecision.card(inGraveyardOrder(hand)) : null;
         }
         if (type.equals("LastDrawn")) {
             Card last = player.getLastDrawnCard();
@@ -1946,7 +1931,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         int count = cost.getAbilityAmount(ability);
         if (type.equals("Random")) {
-            return PaymentDecision.card(new forge.game.card.CardCollection(forge.util.Aggregates.random(hand, count)));
+            return PaymentDecision.card(inGraveyardOrder(
+                    new forge.game.card.CardCollection(forge.util.Aggregates.random(hand, count))));
         }
         if (type.contains("+WithSameName")) {
             // Spec 0208 (Decision 81) -- Sphinx of the Chimes: Forge's human
@@ -2003,6 +1989,26 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
+     * Spec 0236 (E6) -- a cost that must be paid: "When you cast a spell,
+     * sacrifice Standstill. If you do, ..." (CR 118.12; Forge's
+     * Cost#isMandatory, as its own human path reads it). Nothing to agree to,
+     * and no Cancel on which card pays it.
+     */
+    private boolean mandatory() {
+        return ability != null && ability.getPayCosts() != null && ability.getPayCosts().isMandatory();
+    }
+
+    /**
+     * Cards about to be discarded together, in the order their owner puts them
+     * into the graveyard (CR 404.3; spec 0236, E10): asked only in a game where
+     * the order matters (orderMoveToZoneList), as Forge's human path does.
+     */
+    private forge.game.card.CardCollectionView inGraveyardOrder(forge.game.card.CardCollectionView cards) {
+        return cards.size() < 2 ? cards : player.getController().orderMoveToZoneList(
+                cards, forge.game.zone.ZoneType.Graveyard, ability);
+    }
+
+    /**
      * A yes/no the player actually answers.
      *
      * Spec 0057, item 3 -- by the card, with what the ability does as its
@@ -2010,6 +2016,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      * the page's "Cancel".
      */
     private boolean confirm(String prompt) {
+        if (mandatory()) {
+            return true;
+        }
         String act = PlainWords.costAct(prompt);
         host.offerSubject(ability);
         Card card = ability == null ? null : ability.getHostCard();

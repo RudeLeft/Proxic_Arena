@@ -114,15 +114,24 @@ internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
     waiting: Int,
     oldestMillis: Long,
 ) {
+    connection.queue.stop()
+    fellBehind("match $matchId: connection ${connection.connectionId}", waiting, oldestMillis, matchId)
+}
+
+/** The same for any of the player's sockets ([who]: which, for the log); spec 0236 gives the lobby's its own queue. */
+internal fun io.ktor.server.websocket.DefaultWebSocketServerSession.fellBehind(
+    who: String,
+    waiting: Int,
+    oldestMillis: Long,
+    matchId: UUID? = null,
+) {
     socketLog.warnCoded(
         "CONNECTION_BEHIND",
-        "match $matchId: connection ${connection.connectionId} fell behind " +
-            "($waiting waiting, the oldest for $oldestMillis ms): closed",
+        "$who fell behind ($waiting waiting, the oldest for $oldestMillis ms): closed",
         match = matchId,
     )
     val session = this
     launch {
-        connection.queue.stop()
         withTimeoutOrNull(BEHIND_CLOSE_MS) {
             session.close(CloseReason(BEHIND_CODE, "behind"))
             session.closeReason.await()

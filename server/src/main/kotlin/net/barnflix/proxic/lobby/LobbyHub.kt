@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.match.SendQueue
 import net.barnflix.proxic.room.Presence
 import java.time.Instant
 import java.util.UUID
@@ -42,12 +43,40 @@ data class PresenceEntry(
     val lastSeenAt: String? = null,
 )
 
-/** A live connection. The hub writes to [outgoing] and nothing else. */
+/**
+ * A live connection. The hub writes to it through [offer] and nothing else.
+ *
+ * Spec 0236 -- as a game's connection does (spec 0119, SendQueue): each has its
+ * own queue, emptied in order into [outgoing], so a page that stops reading
+ * holds up nobody else's lobby. One that falls far behind is told to [behind]
+ * (the socket closes it, and its page comes back to a fresh lobby).
+ */
 class LobbyConnection(
     val connectionId: String,
     val user: User,
-    val outgoing: SendChannel<Frame>,
+    outgoing: SendChannel<Frame>,
+    behind: (waiting: Int, oldestMillis: Long) -> Unit = { _, _ -> },
 ) {
+    /**
+     * One message, one FRAME, made as it leaves: a Frame is backed by a buffer
+     * the writer CONSUMES, so one given to two connections reaches the second
+     * empty. Found by a chat test where the message reached nobody but the
+     * sender, and it would have reached a player's second tab the same way.
+     */
+    private val queue =
+        SendQueue<String> { text ->
+            outgoing.send(Frame.Text(text))
+            true
+        }.also { it.start(SendQueue.DIRECT, behind) }
+
+    /** Put [text] behind everything before it. Never waits for the page. */
+    fun offer(text: String) {
+        queue.offer(text)
+    }
+
+    /** The connection is gone: what is still queued is never sent. */
+    fun stop() = queue.stop()
+
     /** Spec 0009 — when this tab went idle, as its page reported; null while active. */
     @Volatile var awaySince: Instant? = null
 }
@@ -107,6 +136,7 @@ class LobbyHub(
             }
         }
         if (last) offline.left(connection.user.userId)
+        connection.stop()
         return last
     }
 
@@ -142,23 +172,6 @@ class LobbyHub(
     // --- sending ---------------------------------------------------------
 
     /**
-     * One connection, one FRAME.
-     *
-     * Not an optimisation left on the table: a Frame is backed by a
-     * buffer the writer CONSUMES, so handing the same instance to
-     * two connections gives the second one an empty frame. Found by
-     * a chat test where the message reached nobody but the sender,
-     * and it would have reached a player's second tab the same way.
-     *
-     * A connection that has gone away mid-send is not an error worth
-     * failing the sender for; the socket's own close handling
-     * removes it.
-     */
-    private suspend fun LobbyConnection.deliver(text: String) {
-        runCatching { outgoing.send(Frame.Text(text)) }
-    }
-
-    /**
      * Send to every connection a user has.
      *
      * All of them, not one: §5.6 says several sessions are one
@@ -170,7 +183,7 @@ class LobbyHub(
         message: JsonObject,
     ) {
         val text = message.toString()
-        connections[userId]?.forEach { it.deliver(text) }
+        connections[userId]?.forEach { it.offer(text) }
     }
 
     /**
@@ -190,12 +203,12 @@ class LobbyHub(
             .filterKeys { it != userId }
             .values
             .flatten()
-            .forEach { it.deliver(text) }
+            .forEach { it.offer(text) }
     }
 
     suspend fun broadcast(message: JsonObject) {
         val text = message.toString()
-        connections.values.flatten().forEach { it.deliver(text) }
+        connections.values.flatten().forEach { it.offer(text) }
     }
 
     suspend fun sendToAll(

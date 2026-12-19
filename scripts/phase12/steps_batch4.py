@@ -263,5 +263,16 @@ def change_split(runner, game, frame, step):
     return NOT_MINE
 
 
-STEPS = {"changeSplit": change_split, "giveDamage": settled, "mustTarget": must_target, "wrongClick": wrong_click, "askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
+def click(runner, game, frame, step):
+    """Spec 0236: a card on the table clicked for what it offers this seat, whoever controls it."""
+    if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    option = game.option(frame, name=step["name"], zone="battlefield", land=False)
+    if not option:
+        return NOT_MINE
+    runner.done(step)
+    return option
+
+
+STEPS = {"click": click, "changeSplit": change_split, "giveDamage": settled, "mustTarget": must_target, "wrongClick": wrong_click, "askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
          "offered": offered, "whyNot": why_not, "neverPhase": never_phase}

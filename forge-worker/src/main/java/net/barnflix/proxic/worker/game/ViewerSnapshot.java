@@ -231,8 +231,7 @@ final class ViewerSnapshot {
                 // The Ring is one of those pieces to Forge, but to the
                 // rules it is an emblem the player has (701.54a), and
                 // it is public (Call of the Ring, 2026-10-20).
-                if (card.isImmutable() && !card.isEmblem() && !card.getType().isDungeon()
-                        && card != player.getTheRing()) {
+                if (effectPiece(card)) {
                     continue;
                 }
                 // Spec 0215 (Phase 12 Decision 90, S2 B) -- a chosen companion
@@ -718,6 +717,24 @@ final class ViewerSnapshot {
     }
 
     /**
+     * One of Forge's own EFFECT pieces in the command zone (what Channel leaves
+     * for the turn): no player put it there and no board shows it. Not an
+     * emblem, a dungeon or The Ring, which are shown.
+     */
+    static boolean effectPiece(Card card) {
+        return card.isImmutable() && !card.isEmblem() && !card.getType().isDungeon()
+                && (card.getOwner() == null || card != card.getOwner().getTheRing());
+    }
+
+    /**
+     * How an answer's id ends: "card:N", the card to click (GameHost#objectIdOf),
+     * or "effect:N" for a piece no board shows, so the choice is its words alone.
+     */
+    static String choiceId(Card card) {
+        return (effectPiece(card) ? "effect:" : "card:") + card.getId();
+    }
+
+    /**
      * A card's name as [viewer] may know it, for question labels --
      * P6-I. Face up, its name. Face down, its real name and how it
      * lies for a viewer Forge lets identify it (its controller), and
@@ -725,6 +742,10 @@ final class ViewerSnapshot {
      * a snapshot.
      */
     static String nameFor(Card card, PlayerView viewer) {
+        // An effect piece is named by the card that made it: "Channel".
+        if (effectPiece(card) && card.getEffectSource() != null) {
+            return nameFor(card.getEffectSource(), viewer);
+        }
         if (!card.isFaceDown()) {
             return cardName(card);
         }

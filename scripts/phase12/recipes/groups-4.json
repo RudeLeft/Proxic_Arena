@@ -3153,6 +3153,121 @@
    },
    "notes": "7/3: three damage does not kill it (toughness would), and with three marked the split of the Wurm's fifteen gives it four and eleven trample over. scripts/check-worked-cards.py (zilortha) holds both numbers, the deaths, and a 0-power Wall of Frost dying to 2. CR 120.6, 702.19b, 704.5g. The changeSplit step is the check here: it waits for a split that gives its blocker 4.",
    "first": 2
+  },
+  {
+   "group": "SA-IGNORE-COST",
+   "card": "Damping Engine",
+   "seat1": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Ornithopter",
+     "Forest",
+     "Forest",
+     "Forest"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Damping Engine"
+    ]
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "steps": [
+    {
+     "shoot": "held"
+    },
+    {
+     "custom": "click",
+     "name": "Damping Engine"
+    },
+    {
+     "shoot": "cost"
+    },
+    {
+     "answer": "Ornithopter"
+    },
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "seat": 1,
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "CostSacrifice",
+    "card": "Damping Engine"
+   },
+   "notes": "Alice, who controls more permanents, clicks Bob's Engine, sacrifices one (a special action, CR 116.2d) and casts again. scripts/check-worked-cards.py (damping-engine, leonin-arbiter, volraths-curse, lost-in-thought) holds the rest."
+  },
+  {
+   "group": "SA-SEARCH-CONTROL",
+   "card": "Opposition Agent",
+   "seat1": {
+    "battlefield": [
+     "Opposition Agent",
+     "Swamp",
+     "Swamp"
+    ]
+   },
+   "seat2": {
+    "hand": [
+     "Demonic Tutor"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "top": [
+     "Forest",
+     "Grizzly Bears"
+    ]
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "first": 2,
+   "steps": [
+    {
+     "seat": 2,
+     "cast": "Demonic Tutor"
+    },
+    {
+     "shoot": "search"
+    },
+    {
+     "seat": 2,
+     "shoot": "search"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "seat": 1,
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "card": "Demonic Tutor"
+   },
+   "notes": "Alice makes Bob's search (CR 724); nobody is told she plays his turn. scripts/check-worked-cards.py (opposition-agent*, mindslaver-*) holds what she may see."
   }
  ]
 }

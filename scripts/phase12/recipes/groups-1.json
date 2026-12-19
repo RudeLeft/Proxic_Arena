@@ -3005,6 +3005,59 @@
     "stack": "stack"
    },
    "notes": "While searching the library, Panglacial Wurm may be cast from it."
+  },
+  {
+   "group": "ACT-OTHER-PLAYER",
+   "card": "Oona's Prowler",
+   "seat1": {
+    "hand": [
+     "Colossal Dreadmaw",
+     "Forest"
+    ],
+    "battlefield": [
+     "Forest"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Oona's Prowler"
+    ]
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "steps": [
+    {
+     "custom": "click",
+     "name": "Oona's Prowler"
+    },
+    {
+     "shoot": "cost"
+    },
+    {
+     "answer": "Colossal Dreadmaw"
+    },
+    {
+     "custom": "settle"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "settle"
+    },
+    {
+     "seat": 1,
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Any player may activate it (CR 602.2, 602.5): Alice clicks Bob's Prowler, discards a card, and it gets -2/-0. scripts/check-worked-cards.py (oonas-prowler) holds the power; check-deep-dive-3.py others_* the cards only an opponent may use (Clergy and Knight of the Holy Nimbus, Oft-Nabbed Goat) and Lightning Storm on the stack."
   }
  ]
 }

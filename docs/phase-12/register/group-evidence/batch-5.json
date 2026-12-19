@@ -4773,11 +4773,15 @@
     "Turtles Forever"
    ],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
-    "lab": "worked-cards",
-    "recipe": "extrapolate-words",
-    "witness": null,
+    "lab": "groups-5",
+    "recipe": "ZM-OUTSIDE-REVEAL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Extrapolate the Impossible"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -4786,60 +4790,42 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--question--seat1.png",
-      "sha256": "f923697151d902347eb2c836c578759ac5353795e8d7186a243c1d3a0d3c2751",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ZM-OUTSIDE-REVEAL--question--seat1.png",
+      "sha256": "dadf4f56b22fe1d320a6454d5a7d56f731402726a46d5e3bc0a0d2e81049e14c",
       "seat": 1,
-      "line": "The first card from the sideboard."
+      "line": "'Choose a card from your sideboard', its four cards, 'Don't take a card'."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--second-card--seat1.png",
-      "sha256": "0539c1838faad275a9e7756652d49b654b4a17819fed90ac756914cb851217af",
-      "seat": 1,
-      "line": "The second, of another name."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--which-opponent--seat1.png",
-      "sha256": "d645d6195d5fc1c370acb9b332d8c394462b27dc6a64c8b974273d53da2f1fd7",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ZM-OUTSIDE-REVEAL--which-opponent--seat1.png",
+      "sha256": "e870a671340b641e524f4960447c4d6f6b7e31ee16581bffe185762e3ec986e2",
       "seat": 1,
       "line": "'Choose one': the only opponent is asked for."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--opponent-chooses--seat2.png",
-      "sha256": "318900119bd540537c0e758c66836d3acdfb36b6aa92185a84a5cff9b15b81ac",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ZM-OUTSIDE-REVEAL--opponent-chooses--seat2.png",
+      "sha256": "36dd28377a724666ccbe9cc41e06e1b405cf226abcf6bb693c969db98fe0c377",
       "seat": 2,
-      "line": "Pat chooses which of the two RudeLeft keeps."
+      "line": "Pat chooses which of Naturalize and Opt RudeLeft keeps."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--result--seat1.png",
-      "sha256": "21e9c7c9b716b470b01a5639e0a9b36df1311199a0c6d4159fee89407f862af3",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ZM-OUTSIDE-REVEAL--result--seat1.png",
+      "sha256": "ce72b41cf027530b4393990e86c254c1cbdf828ad2685283fbcd7f0e90263251",
       "seat": 1,
       "line": "Opt in RudeLeft's hand; the sideboard went from 4 to 3."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL--result--seat2.png",
-      "sha256": "60658fcdd4b0922cda8252442720f02326b93287c17474afb52f13afc7d4aead",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ZM-OUTSIDE-REVEAL--result--seat2.png",
+      "sha256": "c6d8130033ff667345825b96234db09f1b4234ab66d76bb42e595e3d5063469f",
       "seat": 2,
-      "line": "The same on Pat's page."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL-SHORT--told--seat2.png",
-      "sha256": "2bf6c4e8c0179ece6cf7652545ef85c6c563197b4fad024a86af422d3ea15366",
-      "seat": 2,
-      "line": "DEFECT: RudeLeft took nothing, and Pat is told 'your sideboard has no card it can take'."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM-OUTSIDE-REVEAL-SHORT--told--seat1.png",
-      "sha256": "031b527672e0118c634ce64373f6d945098c3c3fd7c4e54ddccdfc149afe0327",
-      "seat": 1,
-      "line": "RudeLeft, who cast it, is told nothing."
+      "line": "The same on Pat's page, with the report."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "P12-G9-FOUND-NOTHING",
-   "notes": "DEFECT P12-G9-FOUND-NOTHING: when too few are found, the opponent is told about their own sideboard (MatchController.foundNothingOutside runs for the chooser of the second step). Games extrapolate-words, turtles-forever-words (--defects). What the cards do is right in the other extrapolate-* and turtles-forever-* games."
+   "defectRef": null,
+   "notes": "Fixed by spec 0236 (was P12-G9-FOUND-NOTHING): 'your sideboard has no card it can take' is said only when that is so, not when the player chose to stop. Lab: scripts/check-worked-cards.py extrapolate*, turtles-forever*."
   },
   "MECH-COOLNESS": {
    "bg": "BG-398",
@@ -4878,7 +4864,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": "P12-G9-COOLNESS",
-   "notes": "DEFECT P12-G9-COOLNESS: the score is never sent (ViewerSnapshot skips immutable effect cards), and her reset asks the player to order identical Coolness Badges. The questions are proved in the Lab (rainbow-dash, --defects), not seen on screen. The amounts are right: nothing at 40%, mana and a card at 120%, nothing after the reset. The only card of the group."
+   "notes": "DEFECT P12-G9-COOLNESS: the score is never sent (ViewerSnapshot skips immutable effect cards); how it looks waits for the owner's pick on Canvas 44. Spec 0236 fixed the other half: her reset no longer asks the player to order identical badges (Lab: rainbow-dash, coolness_order). The amounts are right: nothing at 40%, mana and a card at 120%, nothing after the reset. The only card of the group."
   }
  }
 }

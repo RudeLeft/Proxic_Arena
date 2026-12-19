@@ -260,6 +260,7 @@ import { orderSteps, stepAnswer, trayOf, type PlanStep } from "./cardPlans";
 import {
   afterAuto,
   autoAnswer,
+  copiesOf,
   endsCopies,
   isCopyTarget,
   PASS_ANSWER,
@@ -1974,18 +1975,29 @@ export function GameScreen({
       return;
     }
     if (decision.kind !== "orderSimultaneousAbilities" && orderQueue.length > 0) setOrderQueue([]);
-    const auto = autoAnswer(decision, copies);
+    const auto = autoAnswer(decision, copies, board?.stack);
     if (auto !== null && copies) {
       setCopies(afterAuto(decision, copies));
       setCopyAnswered(decision.decisionId);
       answer(auto);
     }
-  }, [decision, copies, orderQueue, modeQueue, openingQueue, plan, handOrder, answer, gamePaused]);
+  }, [
+    decision,
+    copies,
+    board?.stack,
+    orderQueue,
+    modeQueue,
+    openingQueue,
+    plan,
+    handOrder,
+    answer,
+    gamePaused,
+  ]);
   // W-14 -- the plan the page is answering combat from (below).
   const planRef = useRef<CombatPlan | null>(null);
   const answeredForYou =
     !!decision &&
-    (autoAnswer(decision, copies) !== null ||
+    (autoAnswer(decision, copies, board?.stack) !== null ||
       (copyAnswered === decision.decisionId && game.awaiting === decision.decisionId) ||
       (decision.kind === "orderSimultaneousAbilities" && orderQueue.length > 0) ||
       (decision.kind === "chooseModeForAbility" &&
@@ -3116,6 +3128,7 @@ export function GameScreen({
               target: previous?.target ?? null,
               yesLeft: count - 1,
               noLeft: 0,
+              on: copiesOf(board.stack, decision.about?.name ?? "").map((s) => s.id),
             }));
           }}
           onSkipAll={(count, actionId) => {
@@ -3125,6 +3138,7 @@ export function GameScreen({
               target: previous?.target ?? null,
               yesLeft: 0,
               noLeft: count - 1,
+              on: copiesOf(board.stack, decision.about?.name ?? "").map((s) => s.id),
             }));
           }}
         />

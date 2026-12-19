@@ -128,7 +128,10 @@ final class ManaPayment {
         while (!toPay.isPaid()) {
             LinkedHashMap<String, Card> sources = usableSources(toPay, paidFor);
             LinkedHashMap<String, Byte> floating = usableFloating(toPay, paidFor);
-            boolean lifeForMana = toPay.containsPhyrexianMana()
+            // Spec 0236 (E9) -- K'rrik: "for each {B} in a cost, you may pay 2
+            // life", as Forge's own input offers it, after Phyrexian symbols.
+            boolean lifeForBlack = lifeForBlack(player) && toPay.hasAnyKind(ManaAtom.BLACK);
+            boolean lifeForMana = (toPay.containsPhyrexianMana() || lifeForBlack)
                     && player.canPayLife(lifeToLose + 2, effect, paidFor);
             if (sources.isEmpty() && floating.isEmpty() && !lifeForMana) {
                 // Nothing left that could pay. Not an error: it is
@@ -144,7 +147,8 @@ final class ManaPayment {
             // buttons say only what each one does.
             floating.forEach((id, kind) -> labels.put(id, "Use {" + id.substring(POOL.length())
                     + "} you already made (" + PlainWords.number(player.getManaPool().getAmountOfColor(kind)) + " left)"));
-            sources.forEach((id, card) -> labels.put(id, card.getName()));
+            sources.forEach((id, card) -> labels.put(id, ViewerSnapshot.effectPiece(card)
+                    ? abilityLabel(card, manaAbilitiesOf(card).get(0)) : card.getName()));
             if (lifeForMana) {
                 labels.put(PHYREXIAN, "Pay 2 life instead (you have " + (player.getLife() - lifeToLose) + ")");
             }
@@ -213,8 +217,13 @@ final class ManaPayment {
             }
             if (PHYREXIAN.equals(choice)) {
                 List<String> before = Payments.shards(toPay);
-                if (toPay.payPhyrexian()) {
+                boolean phyrexian = toPay.payPhyrexian();
+                if (phyrexian) {
                     paidFor.setSpendPhyrexianMana(true);
+                } else if (lifeForBlack) {
+                    toPay.decreaseShard(forge.card.mana.ManaCostShard.BLACK, 1);
+                }
+                if (phyrexian || lifeForBlack) {
                     lifeToLose += 2;
                     lastRemaining = toPay.toString();
                     stalled = 0;
@@ -258,8 +267,22 @@ final class ManaPayment {
         return true;
     }
 
+    /** K'rrik, Son of Yawgmoth: 2 life for a {B} in a cost (Forge's keyword for it). */
+    static boolean lifeForBlack(Player player) {
+        return player.hasKeyword("PayLifeInsteadOf:B");
+    }
+
     /**
-     * Every permanent that could pay some part of what is left.
+     * Where a mana ability may be used from while paying (CR 605.3a): the
+     * battlefield first, then a card in hand (Elvish Spirit Guide), a
+     * graveyard or exile, and an effect of the player's own in the command
+     * zone (Channel). Forge's canPlay says which of them works where.
+     */
+    private static final List<ZoneType> MANA_FROM = List.of(
+            ZoneType.Battlefield, ZoneType.Hand, ZoneType.Graveyard, ZoneType.Exile, ZoneType.Command);
+
+    /**
+     * Everything that could pay some part of what is left.
      *
      * FORGE decides "could pay": `isManaAbilityFor` against the
      * colours the remaining cost can accept. Nothing here reasons
@@ -275,12 +298,12 @@ final class ManaPayment {
         if (canUse == 0) {
             return sources;
         }
-        for (Card card : player.getCardsIn(ZoneType.Battlefield)) {
+        for (Card card : player.getCardsIn(MANA_FROM)) {
             for (SpellAbility ability : manaAbilitiesOf(card)) {
                 if (ability.isManaAbilityFor(paidFor, canUse)) {
                     // §6.46 — typed, because a card id and a
                     // player id share a number space.
-                    sources.put("mana:card:" + card.getId(), card);
+                    sources.put("mana:" + ViewerSnapshot.choiceId(card), card);
                     break;
                 }
             }
@@ -494,6 +517,11 @@ final class ManaPayment {
         host.offerPurpose(words[0], words[1]);
     }
 
+    /** "Channel · Pay 1 life: Add {C}." */
+    private String abilityLabel(Card card, SpellAbility ability) {
+        return ViewerSnapshot.nameFor(card, player.getView()) + " · " + ability;
+    }
+
     /**
      * Which of this card's abilities — asked, never guessed.
      *
@@ -508,9 +536,9 @@ final class ManaPayment {
         LinkedHashMap<String, SpellAbility> byId = new LinkedHashMap<>();
         LinkedHashMap<String, String> labels = new LinkedHashMap<>();
         for (SpellAbility ability : usable) {
-            String id = "mana:ability:" + byId.size() + ":card:" + card.getId();
+            String id = "mana:ability:" + byId.size() + ":" + ViewerSnapshot.choiceId(card);
             byId.put(id, ability);
-            labels.put(id, card.getName() + " · " + ability);
+            labels.put(id, abilityLabel(card, ability));
         }
         host.offerSubject(paidFor);
         host.dressPayment(paidFor);

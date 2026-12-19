@@ -457,12 +457,15 @@ final class States {
         Player owner = card.getOwner();
         Player controller = card.getController();
         if (owner == null || controller == null || owner == controller) {
+            // Spec 0236 (E16) -- back with its owner: that loan is over, and the next has its own card to name.
+            Lends.of(card.getGame()).forget(card.getId());
             return null;
         }
         JsonObject out = new JsonObject();
-        Lend lend = Lends.of(card.getGame()).now(card);
+        // A lasting effect holding it now (Control Magic) outlasts an earlier "until end of turn".
+        Lend lend = byStatic(card);
         if (lend == null) {
-            lend = byStatic(card);
+            lend = Lends.of(card.getGame()).now(card);
         }
         if (lend != null) {
             if (!lend.until().isEmpty()) {

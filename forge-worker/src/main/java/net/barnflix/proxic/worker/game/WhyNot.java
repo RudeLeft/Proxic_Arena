@@ -52,8 +52,10 @@ final class WhyNot {
      */
     static String ability(forge.game.spellability.SpellAbility sa, Card card, Player player) {
         if (sa.isPwAbility()) {
-            if (card.getPlaneswalkerAbilityActivated() > 0) {
-                return "Only once each turn, and you've used it.";
+            // Spec 0236 (E16) -- twice, where a card says so (The Chain Veil's kin); Forge's own answer.
+            boolean twice = forge.game.staticability.StaticAbilityNumLoyaltyAct.limitIncrease(card);
+            if (card.getPlaneswalkerAbilityActivated() >= (twice ? 2 : 1)) {
+                return twice ? "Only twice each turn, and you've used both." : "Only once each turn, and you've used it.";
             }
             if (!player.canCastSorcery()) {
                 return "Only in your main phase, with nothing on the stack.";
@@ -163,8 +165,11 @@ final class WhyNot {
     /** A card in hand with nothing offered for it. */
     static String play(Card card, Player player) {
         if (card.isLand()) {
-            if (player.getLandsPlayedThisTurn() >= player.getMaxLandPlays()) {
-                return "You've already played a land this turn.";
+            int played = player.getLandsPlayedThisTurn();
+            if (!player.getMaxLandPlaysInfinite() && played >= player.getMaxLandPlays()) {
+                return played == 1 ? "You've already played a land this turn."
+                        : played == 0 ? "You can't play lands this turn."
+                        : "You've already played " + PlainWords.number(played) + " lands this turn.";
             }
             if (!player.canCastSorcery()) {
                 return "Lands are played in your main phase, with nothing on the stack.";

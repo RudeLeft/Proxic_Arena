@@ -3441,11 +3441,15 @@
     "Damping Engine"
    ],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
-    "lab": "worked-cards",
-    "recipe": "oonas-prowler",
-    "witness": null,
+    "lab": "groups-1",
+    "recipe": "ACT-OTHER-PLAYER",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Oona's Prowler"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3454,24 +3458,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--engine-clicked--seat1.png",
-      "sha256": "b12d56fe4fad0dd36b398233ae36849eefcc765581021638ccb2be396798f8f1",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ACT-OTHER-PLAYER--cost--seat1.png",
+      "sha256": "3882573efb3b59c324f28504d61a01b1bec2839c9017c93aa13db7f4f06358c0",
       "seat": 1,
-      "line": "The opponent's Damping Engine clicked: nothing is offered."
+      "line": "RudeLeft clicked Pat's Oona's Prowler: 'Choose what to discard', the hand lit, 'Cancel Oona's Prowler'."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-VOLRATH--curse-clicked--seat1.png",
-      "sha256": "fa218486d4b30f1a6523f61bbf794bca8f0bda03cef26eb5897d601a1e606e9c",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ACT-OTHER-PLAYER--result--seat1.png",
+      "sha256": "586c7536110de396bd37063903e501232785954ef235de1520033e97e129d4c8",
       "seat": 1,
-      "line": "The opponent's Volrath's Curse: nothing to pay."
+      "line": "The Prowler is 1/1 (was 3/1) and one card is in RudeLeft's graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/ACT-OTHER-PLAYER--result--seat2.png",
+      "sha256": "d8fa679289f239280538775e0a719b78bf73100fc385285f045f3cd009b36633",
+      "seat": 2,
+      "line": "The same on Pat's page: their own Prowler 1/1."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "P12-G9-IGNORE",
-   "notes": "DEFECT P12-G9-IGNORE, 52 cards (48 with an Activator$ other than 'You', 4 with IgnoreEffectCost$): a player other than the controller is never offered the use. Strict games: oonas-prowler, leonin-arbiter, damping-engine, volraths-curse, lost-in-thought. In a probe of 46 of the cards, 38 were offered to the controller and none to the other player; Lightning Storm the same on the stack; Detention Vortex, Soul Ransom and Merseine read, not played. The shots are of two of the group's cards; no activated ability (Oona's Prowler) has a shot."
+   "defectRef": null,
+   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE). 52 cards: 48 whose Activator$ names another player, 4 with IgnoreEffectCost$. An ordinary ability of another player's permanent played live by real clicks. Lab: scripts/check-worked-cards.py oonas-prowler (the power), damping-engine, leonin-arbiter, volraths-curse, lost-in-thought; scripts/check-deep-dive-3.py others_clergy, others_knight, others_goat (only an opponent may; its controller is never offered it), others_lightning_storm (on the stack), others_pace (stops only in one's own main phases). Detention Vortex, Soul Ransom and Merseine read, not played."
   }
  }
 }

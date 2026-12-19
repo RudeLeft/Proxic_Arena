@@ -5,6 +5,7 @@ import {
   abilityWords,
   afterAuto,
   autoAnswer,
+  copiesOf,
   copiesOnStack,
   endsCopies,
   isCopyTarget,
@@ -157,6 +158,67 @@ describe("many copies of one trigger (W-06)", () => {
     expect(copiesOnStack([entry(1), entry(2)], BOGGART)).toBe(2);
     expect(copiesOnStack(stack, "Blood Artist")).toBe(1);
     expect(copiesOnStack(stack, "Zulaport Cutthroat")).toBe(0);
+  });
+});
+
+// Spec 0236 (D-26). The stack and questions of a real game (scripts/check-deep-dive-3.py
+// d26_two_triggers): Dimir Guildmage (blue and black) entered, and Brineborn Cutthroat in answer.
+describe("Yes to both answers only the copies it was said about (spec 0236)", () => {
+  const DIRE = "Dire Undercurrents";
+  const trigger = (id: string, does: "draw" | "discard", controller = 1): StackEntry => ({
+    id,
+    description: `Whenever a ${does === "draw" ? "blue" : "black"} creature you control enters, you may have target player ${does} a card.`,
+    source: "card:6",
+    name: DIRE,
+    controller,
+    kind: "trigger",
+    targets: [{ player: 1 }],
+    art: null,
+    manaCost: null,
+  });
+  const asks = (effect: string): Decision => ({
+    ...confirm(),
+    about: { ...confirm().about!, name: DIRE, effect },
+  });
+  const draw = asks("You may have target player draw a card.");
+  const discard = asks("You may have target player discard a card.");
+  const stack = [
+    trigger("stack:9", "draw"),
+    trigger("stack:5", "discard"),
+    trigger("stack:4", "draw"),
+  ];
+  const yesToBoth: Copies = {
+    name: DIRE,
+    target: null,
+    yesLeft: 1,
+    noLeft: 0,
+    on: copiesOf(stack, DIRE).map((s) => s.id),
+  };
+
+  it("is said about the two draws", () => {
+    expect(yesToBoth.on).toEqual(["stack:9", "stack:4"]);
+  });
+
+  it("asks about the discard between them, then answers the second draw", () => {
+    expect(autoAnswer(discard, yesToBoth, stack.slice(1))).toBeNull();
+    expect(autoAnswer(draw, yesToBoth, stack.slice(2))).toBe("confirm:yes");
+  });
+
+  it("leaves nothing over for a later trigger, when a copy never asked", () => {
+    expect(autoAnswer(draw, yesToBoth, [trigger("stack:20", "draw")])).toBeNull();
+    expect(autoAnswer(draw, yesToBoth, [])).toBeNull();
+  });
+
+  it("does not count the other player's copy of the same card", () => {
+    expect(copiesOnStack([trigger("stack:9", "draw"), trigger("stack:8", "draw", 2)], DIRE)).toBe(
+      1,
+    );
+  });
+
+  it("holds for No to both too", () => {
+    const no = { ...yesToBoth, yesLeft: 0, noLeft: 1 };
+    expect(autoAnswer(discard, no, stack.slice(1))).toBeNull();
+    expect(autoAnswer(draw, no, stack.slice(2))).toBe("confirm:no");
   });
 });
 

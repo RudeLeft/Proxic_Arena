@@ -959,7 +959,8 @@ card.preventNext          spec 0101: "prevent the next N damage" waiting on
 players[i].controlledBy   spec 0102, item 2: another player controls this one
                           now (Mindslaver; Forge's
                           Player#getControllingPlayer): that seat; absent
-                          otherwise. Public
+                          otherwise, and for a control that lasts only for
+                          one search (Opposition Agent, spec 0236). Public
 players[i].controlledFrom spec 0102, item 2: with controlledBy, the card that
                           made it so ("card:N", where it lies now); stripped
                           like any id of a card the viewer cannot see now
@@ -1514,6 +1515,7 @@ ever holds up the game or another page.
 ```
 
 - Nothing else on the wire changes: no new message, no `protocolVersion` bump.
+  The lobby's connections close the same way for the same reason (spec 0236).
   The page treats 4002 as any lost connection (not 1008): it reconnects
   (`MATCH_RECONNECT_DELAYS`) and its new connection's first board is whole.
 - If even the close cannot be written within 2 s (a page that stopped
@@ -1677,7 +1679,8 @@ resolves. Nothing else on the wire changes: no new message, no
   message's real arrival time.
 
 Close codes private to Proxic, together: `4000` "no full board" (P11-D4),
-`4001` "silent" (P11-D6), `4002` "behind" (P11-D6), `4003` "no game"
+`4001` "silent" (P11-D6), `4002` "behind" (P11-D6; the lobby too, spec
+0236), `4003` "no game"
 (this section).
 
 ## Test-only: the Lab's deal (worker START_GAME, 2026-11-08)

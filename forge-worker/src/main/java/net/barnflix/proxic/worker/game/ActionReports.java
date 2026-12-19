@@ -130,6 +130,11 @@ final class ActionReports {
          * never in the game, so drawn from the printing alone.
          */
         List<forge.item.PaperCard> ante;
+        /**
+         * Spec 0236 (E11, HID-001) -- what each reader was told of the cards,
+         * fixed the first time it is told (see {@link AsTold}).
+         */
+        final java.util.Map<Player, AsTold> asTold = new java.util.concurrent.ConcurrentHashMap<>();
 
         Report(long key, Player actor, String source, Kind kind, Player subject, int count, List<Move> moves,
                 java.util.Map<Integer, String> where, boolean shuffled, int top, int bottom) {
@@ -145,6 +150,25 @@ final class ActionReports {
             this.top = top;
             this.bottom = bottom;
         }
+    }
+
+    /**
+     * Spec 0236 (E11, HID-001) -- a report's cards and sentence as one reader
+     * was told them. A report says what happened, and it happened once: read
+     * again from the game at every board it would follow its cards into places
+     * the reader can't see (a fizzled Bolt's Serra Angel, shuffled away and
+     * tutored a turn later: "in Bob's hand"). So they are read once and kept.
+     * Two things are still the game's now: {@code ids}, for the link to the card on
+     * the reader's own board (an entry's card, or -1), and the place of a
+     * fizzled spell that had not left the stack yet.
+     */
+    private static final class AsTold {
+        final JsonArray cards = new JsonArray();
+        final List<Integer> ids = new ArrayList<>();
+        /** The sentence, or null when only the values are this reader's news. */
+        String said;
+        /** A fizzled spell's card, while it is still on its way off the stack; else -1. */
+        int leaving = -1;
     }
 
     enum Kind { SEARCH, DIG, REVEAL_TOP, REORDER, SCRY, SURVEIL, PUT_BACK, LOOK_HAND, CHOOSE_DISCARD, DISCARD, MILL,
@@ -302,6 +326,8 @@ final class ActionReports {
     private int scryBottom;
     private int surveilKept = -1;
     private int surveilAway;
+    /** Spec 0236 -- who scried or surveilled: not always the one who acted, nor the spell's target (Thought Erasure). */
+    private Player looked;
     /** Spec 0075 -- the values Forge told each reader while this effect resolved. */
     private final java.util.Map<Player, List<Value>> values = new java.util.LinkedHashMap<>();
     /** Spec 0080 -- the permanents this effect phased out, as Forge did it. */
@@ -365,6 +391,12 @@ final class ActionReports {
      */
     private SpellAbility lastTop;
 
+    /**
+     * Spec 0236 (E11) -- the cards in a hand that came there out of a library
+     * or from outside the game: nobody but their owner knows they are there.
+     */
+    private final java.util.Set<Integer> drawnUnseen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** Forge's events, as it fires them (on the game thread). */
     final class Listener {
         @com.google.common.eventbus.Subscribe
@@ -376,6 +408,7 @@ final class ActionReports {
                 }
             }
             if (event instanceof forge.game.event.GameEventCardChangeZone moved) {
+                noteUnseen(moved);
                 noteResolving();
                 if (resolving != null && moved.from() != null && moved.to() != null) {
                     Card card = game.findById(moved.card().getId());
@@ -411,10 +444,12 @@ final class ActionReports {
                 noteResolving();
                 scryTop = scry.toTop();
                 scryBottom = scry.toBottom();
+                looked = playerOf(scry.player());
             } else if (event instanceof forge.game.event.GameEventSurveil surveil) {
                 noteResolving();
                 surveilKept = surveil.toLibrary();
                 surveilAway = surveil.toGraveyard();
+                looked = playerOf(surveil.player());
             } else if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
                 // Spec 0100, item 8 -- a change-targets effect: whose target moved.
                 retargeted(Copies.resolved(game, resolved));
@@ -774,6 +809,7 @@ final class ActionReports {
         scryBottom = 0;
         surveilKept = -1;
         surveilAway = 0;
+        looked = null;
         values.clear();
         phasedOut.clear();
         skipEffects.clear();
@@ -846,6 +882,10 @@ final class ActionReports {
     }
 
     /** Spec 0109, item 7, test 2 -- a place every player sees a card land in, face up. */
+    /** All that a report's face-down card may carry (check-hidden-tops.py HIDDEN_KEYS). */
+    private static final java.util.Set<String> BACK = java.util.Set.of(
+            "faceDown", "known", "seat", "owner", "id", "enteredAt", "tapped", "name");
+
     /**
      * Spec 0200 -- a card returned out of a graveyard, or out of exile while
      * face up there, was public as it left. Asked of the move as it happened
@@ -934,7 +974,8 @@ final class ActionReports {
     }
 
     private Report build(SpellAbility root) {
-        Player actor = root.getActivatingPlayer();
+        // Spec 0236 (E16) -- a scry or a surveil is told of the one who did it.
+        Player actor = looked != null ? looked : root.getActivatingPlayer();
         Card host = root.getHostCard();
         List<SpellAbility> chain = new ArrayList<>();
         for (SpellAbility each = root; each != null; each = each.getSubAbility()) {
@@ -967,7 +1008,7 @@ final class ActionReports {
         if (kind == null) {
             return null;
         }
-        Player subject = subjectOf(which == null ? root : which, actor);
+        Player subject = looked != null ? looked : subjectOf(which == null ? root : which, actor);
         List<Move> mine = relevant(kind, subject, host);
         // Spec 0074, Amendment 1 -- a counter or a return is about whose
         // cards they were (Counterspell on your spell; Reanimate on theirs).
@@ -1027,7 +1068,7 @@ final class ActionReports {
         for (Move move : mine) {
             // Put back together: each is "on top" (or "on the bottom", or
             // shuffled in), wherever in the pile, as the ability says.
-            String place = kind == Kind.PUT_BACK ? putBack : whereIs(move.cardId());
+            String place = kind == Kind.PUT_BACK ? putBack : whereIs(move.cardId(), mine);
             // Spec 0075 -- bounced into a library that was then shuffled (Chaos Warp).
             if (kind == Kind.BOUNCE && place != null && move.to() == ZoneType.Library && shuffled.contains(move.owner())) {
                 place = "shuffled";
@@ -1280,7 +1321,16 @@ final class ActionReports {
      * controlled turn: Forge gives control as the turn changes hands, a moment
      * before the turn's number moves on and GameEventTurnBegan fires).
      */
-    private Player controlToldFor;
+    private volatile Player controlToldFor;
+
+    /**
+     * Spec 0236 (AGENT-WORDS) -- [player] is controlled only while searching
+     * (Opposition Agent), not for a turn: the chain round the plate, "X is
+     * playing this turn", isn't theirs.
+     */
+    boolean controlledForASearch(Player player) {
+        return player.getControlledWhileSearching() != null && controlToldFor != player;
+    }
 
     private void noteControls(SpellAbility root) {
         for (SpellAbility each = root; each != null; each = each.getSubAbility()) {
@@ -1325,6 +1375,11 @@ final class ActionReports {
             return;
         }
         if (controlToldFor == active) {
+            return;
+        }
+        if (active.getControlledWhileSearching() != null && game.getStack().isResolving()) {
+            // Spec 0236 (AGENT-WORDS) -- Opposition Agent controls this one search
+            // (CR 724.2): nobody else plays the turn, so nobody is told so.
             return;
         }
         controlToldFor = active;
@@ -2051,7 +2106,9 @@ final class ActionReports {
                         && (host == null || move.cardId() != host.getId());
                 case SEARCH, DIG, REVEAL_TOP -> move.from() == ZoneType.Library;
                 case PUT_BACK -> move.from() == ZoneType.Hand && move.to() == ZoneType.Library;
-                case CHOOSE_DISCARD, DISCARD -> move.from() == ZoneType.Hand && move.to() == ZoneType.Graveyard;
+                // Spec 0236 (E16) -- or exiled instead (Rest in Peace, madness): it was discarded all the same.
+                case CHOOSE_DISCARD, DISCARD -> move.from() == ZoneType.Hand
+                        && (move.to() == ZoneType.Graveyard || move.to() == ZoneType.Exile);
                 case MILL, SURVEIL -> move.from() == ZoneType.Library && move.to() == ZoneType.Graveyard;
                 // Spec 0102, item 3: every spell exiled off the stack (Time Stop itself too).
                 case END_TURN -> move.from() == ZoneType.Stack && move.to() == ZoneType.Exile;
@@ -2105,8 +2162,25 @@ final class ActionReports {
         };
     }
 
+    private void noteUnseen(forge.game.event.GameEventCardChangeZone moved) {
+        if (moved.card() == null || moved.to() == null) {
+            return;
+        }
+        if (moved.to().zoneType() == ZoneType.Hand && moved.from() != null
+                && (moved.from().zoneType() == ZoneType.Library || moved.from().zoneType() == ZoneType.Sideboard)) {
+            drawnUnseen.add(moved.card().getId());
+        } else {
+            drawnUnseen.remove(moved.card().getId());
+        }
+    }
+
     /** Where a card is now, as the tray says it: a zone, or a library's top or bottom. */
     private String whereIs(int id) {
+        return whereIs(id, List.of());
+    }
+
+    /** The same; spec 0236 (E16) -- of cards moved together ([with]), each with only those above it is on top. */
+    private String whereIs(int id, List<Move> with) {
         Card card = game.findById(id);
         if (card == null || card.getZone() == null) {
             return null;
@@ -2115,7 +2189,8 @@ final class ActionReports {
         if (zone == ZoneType.Library) {
             List<Card> library = new ArrayList<>(card.getZone().getCards());
             int at = library.indexOf(card);
-            if (at == 0) {
+            if (library.subList(0, at).stream()
+                    .allMatch(above -> with.stream().anyMatch(move -> move.cardId() == above.getId()))) {
                 return "top";
             }
             return at == library.size() - 1 || at > library.size() / 2 ? "bottom" : "library";
@@ -2226,10 +2301,84 @@ final class ActionReports {
         out.addProperty("stamp", report.key);
         out.addProperty("by", seatOf.applyAsInt(report.actor));
         out.addProperty("source", report.source);
+        // Spec 0236 (E11) -- the cards and the sentence as this reader was first told them.
+        final boolean says = main;
+        AsTold once = report.asTold.computeIfAbsent(reader,
+                who -> readOnce(report, says, who, w, revealedTo, shown, seatOf));
+        out.add("cards", cardsNow(once, shown));
+        // Spec 0075 -- the pictures that are not cards: a colour chosen, a coin flipped.
+        JsonArray marks = new JsonArray();
+        List<String> words = new ArrayList<>();
+        if (once.said != null && !once.said.isEmpty()) {
+            words.add(once.said);
+        }
+        for (Value value : told) {
+            words.add(value.sentence());
+            if (value.mark() != null) {
+                JsonObject mark = new JsonObject();
+                mark.addProperty("kind", value.mark());
+                if ("coin".equals(value.mark())) {
+                    mark.addProperty("won", "won".equals(value.detail()));
+                } else if (value.detail() != null) {
+                    mark.addProperty(value.mark(), value.detail());
+                }
+                marks.add(mark);
+            }
+        }
+        if (words.isEmpty()) {
+            return null;
+        }
+        // Spec 0086 (8) -- a completed dungeon's picture is its map.
+        if (main && report.kind == Kind.DUNGEON) {
+            JsonObject mark = new JsonObject();
+            mark.addProperty("kind", "dungeon");
+            mark.addProperty("dungeon", report.source);
+            marks.add(mark);
+        }
+        if (!marks.isEmpty()) {
+            out.add("marks", marks);
+        }
+        out.addProperty("said", String.join(" ", words));
+        return out;
+    }
+
+    /**
+     * Spec 0236 (E11) -- the cards as they were told, and what may still be
+     * read from the game: the link to the card on the reader's own board
+     * (spec 0103; only one the reader can identify now: a card this report
+     * named that lies face down today stays a back), and where a fizzled
+     * spell went once it has left the stack.
+     */
+    private JsonArray cardsNow(AsTold once, java.util.function.Function<Card, JsonObject> shown) {
+        if (once.leaving >= 0) {
+            String place = whereIs(once.leaving);
+            if (!"stack".equals(place)) {
+                if (place != null) {
+                    once.cards.get(0).getAsJsonObject().addProperty("to", place);
+                }
+                once.leaving = -1;
+            }
+        }
+        JsonArray cards = once.cards.deepCopy();
+        for (int i = 0; i < once.ids.size(); i++) {
+            Card now = once.ids.get(i) < 0 ? null : game.findById(once.ids.get(i));
+            JsonObject live = now == null ? null : shown.apply(now);
+            if (live != null && live.has("known") && live.get("known").getAsBoolean()) {
+                cards.get(i).getAsJsonObject().addProperty("table", "card:" + now.getId());
+            }
+        }
+        return cards;
+    }
+
+    /** Spec 0236 (E11) -- [report]'s cards and sentence for [reader], read from the game once. */
+    private AsTold readOnce(Report report, boolean main, Player reader, Words w,
+            java.util.function.Predicate<Integer> revealedTo,
+            java.util.function.Function<Card, JsonObject> shown, java.util.function.ToIntFunction<Player> seatOf) {
+        AsTold once = new AsTold();
         List<String> named = new ArrayList<>();
         java.util.Set<Integer> visibleIds = new java.util.HashSet<>();
         int hidden = 0;
-        JsonArray cards = new JsonArray();
+        JsonArray cards = once.cards;
         int n = 0;
         for (Move move : report.moves) {
             Card card = game.findById(move.cardId());
@@ -2248,22 +2397,16 @@ final class ActionReports {
                         ? !move.faceDown() && (move.owner() == reader || publicZone(place))
                         : spell ? !move.faceDown()
                         : move.owner() == reader || publicZone(place)
-                        || ("hand".equals(place) && !move.faceDown()));
+                        || ("hand".equals(place) && !move.faceDown() && !drawnUnseen.contains(move.cardId())));
                 if (!spell && !visible) {
                     continue;
                 }
                 JsonObject entry;
                 if (visible) {
                     entry = shown.apply(shownCard);
+                    withoutCardIds(entry);
                     named.add(shownCard.getName());
                     visibleIds.add(move.cardId());
-                    // Spec 0103, items 1-2 (owner option A, 2026-11-18): the card
-                    // on the table this one is -- kept only while the reader's
-                    // own board shows it (HiddenIds.keepTableLinks).
-                    // Only a card the reader may identify (a face-down card stays a back).
-                    if (entry.has("known") && entry.get("known").getAsBoolean()) {
-                        entry.addProperty("table", "card:" + move.cardId());
-                    }
                 } else {
                     entry = new JsonObject();
                     entry.addProperty("faceDown", true);
@@ -2272,6 +2415,10 @@ final class ActionReports {
                     hidden++;
                 }
                 entry.addProperty("id", "action:" + report.key + ":" + n++);
+                once.ids.add(visible ? move.cardId() : -1);
+                if (spell && "stack".equals(place)) {
+                    once.leaving = move.cardId();
+                }
                 if (spell && place != null && !"stack".equals(place)) {
                     entry.addProperty("to", place);
                 } else if (!spell && place != null) {
@@ -2335,19 +2482,17 @@ final class ActionReports {
             JsonObject entry;
             if (visible) {
                 entry = shown.apply(card);
-                // Spec 0218 -- the stickered permanent is shown as it is now: a
-                // merged (mutated) one's cards, what it is attached to, its pair
-                // are other cards' ids, which a report never carries (spec 0045).
-                if (report.kind == Kind.STICKER) {
-                    withoutCardIds(entry);
+                // Spec 0218 -- a merged (mutated) permanent's cards, what it is
+                // attached to, its pair are other cards' ids, which a report
+                // never carries (spec 0045; spec 0236: every report's cards).
+                withoutCardIds(entry);
+                // Returned in sight but face down (Missy): a plain back, as
+                // every hidden card of a report is.
+                if (entry.has("known") && !entry.get("known").getAsBoolean()) {
+                    entry.keySet().retainAll(BACK);
                 }
                 named.add(card.getName());
                 visibleIds.add(move.cardId());
-                // Spec 0103, items 1-2 (owner option A, 2026-11-18): see above.
-                // Only a card the reader may identify (a face-down card stays a back).
-                if (entry.has("known") && entry.get("known").getAsBoolean()) {
-                    entry.addProperty("table", "card:" + move.cardId());
-                }
             } else {
                 entry = new JsonObject();
                 entry.addProperty("faceDown", true);
@@ -2360,6 +2505,7 @@ final class ActionReports {
             if (to != null) {
                 entry.addProperty("to", to);
             }
+            once.ids.add(visible ? move.cardId() : -1);
             cards.add(entry);
         }
         // Looks that moved nothing still show what was looked at, as backs.
@@ -2384,44 +2530,10 @@ final class ActionReports {
             entry.addProperty("to", to);
             cards.add(entry);
         }
-        out.add("cards", cards);
-        // Spec 0075 -- the pictures that are not cards: a colour chosen, a coin flipped.
-        JsonArray marks = new JsonArray();
-        List<String> words = new ArrayList<>();
         if (main) {
-            String said = sentence(report, w, named, hidden, visibleIds);
-            if (!said.isEmpty()) {
-                words.add(said);
-            }
+            once.said = sentence(report, w, named, hidden, visibleIds);
         }
-        for (Value value : told) {
-            words.add(value.sentence());
-            if (value.mark() != null) {
-                JsonObject mark = new JsonObject();
-                mark.addProperty("kind", value.mark());
-                if ("coin".equals(value.mark())) {
-                    mark.addProperty("won", "won".equals(value.detail()));
-                } else if (value.detail() != null) {
-                    mark.addProperty(value.mark(), value.detail());
-                }
-                marks.add(mark);
-            }
-        }
-        if (words.isEmpty()) {
-            return null;
-        }
-        // Spec 0086 (8) -- a completed dungeon's picture is its map.
-        if (main && report.kind == Kind.DUNGEON) {
-            JsonObject mark = new JsonObject();
-            mark.addProperty("kind", "dungeon");
-            mark.addProperty("dungeon", report.source);
-            marks.add(mark);
-        }
-        if (!marks.isEmpty()) {
-            out.add("marks", marks);
-        }
-        out.addProperty("said", String.join(" ", words));
-        return out;
+        return once;
     }
 
     private static boolean publicZone(String to) {
@@ -2547,7 +2659,7 @@ final class ActionReports {
      */
     private static String phasedWords(Report r, Words w, List<String> named, int hidden) {
         String whose = r.subject == w.reader ? "your" : r.subject.getName() + "'s";
-        String what = r.count < 0 ? "permanents" : cardWords(named, hidden);
+        String what = r.count < 0 ? "permanents" : owned(cardWords(named, hidden));
         String until = " until " + whose + " next turn.";
         if (r.actor == r.subject) {
             return capital(whose) + " " + what + " phased out" + until;
@@ -2714,7 +2826,10 @@ final class ActionReports {
             }
             // Spec 0113 (W1-150) -- out of exile it is only "exiled" again, never "from exile".
             return exiledWords(who, cardWords(named, hidden),
-                    r.moves.get(0).from() == ZoneType.Exile ? null : w.whose(r.subject) + " graveyard");
+                    r.moves.get(0).from() == ZoneType.Exile ? null
+                            // Spec 0236 (E16) -- every graveyard emptied (Relic of Progenitus): never only one player's.
+                            : r.moves.stream().map(Move::owner).distinct().count() > 1 ? "both graveyards"
+                            : w.whose(r.subject) + " graveyard");
         }
         List<Went> went = new ArrayList<>();
         for (Move move : r.moves) {
@@ -2838,6 +2953,9 @@ final class ActionReports {
                 what.add(hiddenWords(n, !names.isEmpty(), false));
             }
             String whose = n == 0 ? bits[1] + " " : "";
+            if (n == 0) {
+                what.replaceAll(ActionReports::owned);
+            }
             said.add(bits[0] + " " + whose + PlainWords.and(what) + (bits[2].isEmpty() ? "" : " " + bits[2]));
         }
         return who + " " + PlainWords.and(said) + ".";
@@ -3034,6 +3152,11 @@ final class ActionReports {
         List<String> out = new ArrayList<>();
         counts.forEach((name, n) -> out.add(named(name, n)));
         return out;
+    }
+
+    /** Spec 0236 (E16) -- words after "your" or "Bob's": "an Island" is "your Island", "a card" "your card". */
+    static String owned(String words) {
+        return words.replaceFirst("^an? ", "");
     }
 
     /** The basic lands' names: said with "a" / "an" ("an Island"), as a kind of card, not one card's name. */

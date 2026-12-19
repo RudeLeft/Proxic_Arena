@@ -70,6 +70,8 @@ final class Causes {
         final java.util.List<Integer> cards;
         /** Where each card went, fixed once the revealing effect finished. */
         java.util.Map<Integer, String> settled;
+        /** Spec 0236 -- each card's face as this seat was first shown it. */
+        java.util.Map<Integer, JsonObject> faces;
 
         /** Spec 0057, item 7 -- who revealed them and why, for a reveal paid as a cost. */
         final Told told;
@@ -183,7 +185,7 @@ final class Causes {
             return null;
         }
         SpellAbility sa = game.getStack().peekAbility();
-        return sa == null || sa.getHostCard() == null ? null : sa.getHostCard().getName();
+        return sa == null || sa.getHostCard() == null ? null : PlainWords.said(sa.getHostCard());
     }
 
     private void noteCounter(forge.game.event.GameEventCardCounters counted) {
@@ -191,7 +193,7 @@ final class Causes {
         if (game.getStack().isResolving() && !game.getStack().isEmpty()) {
             SpellAbility sa = game.getStack().peekAbility();
             if (sa != null && sa.getHostCard() != null) {
-                String host = sa.getHostCard().getName();
+                String host = PlainWords.said(sa.getHostCard());
                 String what = sa.isSpell() ? host : host + (sa.isTrigger() ? "'s trigger" : "'s ability");
                 String why = why(sa);
                 from = why == null ? what : what + ": " + why;
@@ -331,22 +333,22 @@ final class Causes {
                         String to = sa.getTrigger().getParam("Destination");
                         String from = sa.getTrigger().getParam("Origin");
                         if ("Battlefield".equals(to)) {
-                            return moved.getName() + " entered the battlefield";
+                            return PlainWords.capital(PlainWords.said(moved)) + " entered the battlefield";
                         }
                         if ("Graveyard".equals(to) && "Battlefield".equals(from)) {
-                            return moved.getName() + " died";
+                            return PlainWords.capital(PlainWords.said(moved)) + " died";
                         }
                     }
                 }
                 case Attacks -> {
                     Object attacker = sa.getTriggeringObject(AbilityKey.Attacker);
                     if (attacker instanceof Card attacking) {
-                        return attacking.getName() + " attacked";
+                        return PlainWords.capital(PlainWords.said(attacking)) + " attacked";
                     }
                 }
                 case SpellCast, SpellCastOrCopy -> {
                     if (card instanceof Card cast) {
-                        return cast.getName() + " was cast";
+                        return PlainWords.capital(PlainWords.said(cast)) + " was cast";
                     }
                 }
                 case Drawn -> {
@@ -740,12 +742,27 @@ final class Causes {
         boolean inPlace = reveal.told != null && reveal.told.inPlace();
         JsonArray cards = new JsonArray();
         int n = 0;
+        // Spec 0236 (E11, HID-001) -- the faces as they were SHOWN, read once:
+        // read again at every board, they would follow the cards (one put back
+        // and played face down, or changed, since).
+        if (reveal.faces == null) {
+            java.util.Map<Integer, JsonObject> faces = new java.util.HashMap<>();
+            for (int id : reveal.cards) {
+                Card card = game.findById(id);
+                if (card != null) {
+                    JsonObject face = shown.apply(card);
+                    ActionReports.withoutCardIds(face);
+                    faces.put(id, face);
+                }
+            }
+            reveal.faces = faces;
+        }
         for (int id : reveal.cards) {
-            Card card = game.findById(id);
-            if (card == null) {
+            JsonObject face = reveal.faces.get(id);
+            if (face == null) {
                 continue;
             }
-            JsonObject entry = shown.apply(card);
+            JsonObject entry = face.deepCopy();
             // NOT the card's own id: a revealed card can go back into a hand,
             // and its id there would let this viewer follow that very card
             // (the hidden-hand gate caught it, 2026-10-31). The tray needs

@@ -57,7 +57,9 @@ public final class GameHost {
     public void setWatched(boolean on) {
         watched = on;
         if (on) {
-            publishSnapshots();
+            // Spec 0236 (E1) -- on Forge's thread, at the question it waits on:
+            // this is the reader's, and the board must not be read while it changes.
+            gate().interject(this::publishSnapshots);
         }
     }
 
@@ -308,6 +310,11 @@ public final class GameHost {
     void recordCrash(Throwable t) {
         if (failure.compareAndSet(null, t)) {
             failedWhere.compareAndSet(null, whereNow());
+            // Spec 0236 (E12) -- the record keeps one line; the log keeps where
+            // in the code (admins only). Not for a game a player conceded.
+            if (!gate().closed()) {
+                t.printStackTrace();
+            }
         }
     }
 
@@ -1881,6 +1888,10 @@ public final class GameHost {
                 if (seats.getOrDefault(player, 0) != seat) {
                     continue;
                 }
+                if (reports.controlledForASearch(player)) {
+                    entry.remove("controlledBy");
+                    continue;
+                }
                 forge.game.card.Card source = reports.controlSource(player);
                 if (source != null) {
                     entry.addProperty("controlledFrom", "card:" + source.getId());
@@ -2745,7 +2756,8 @@ public final class GameHost {
         }
         forge.game.card.Card card = sa.getHostCard();
         com.google.gson.JsonObject about = new com.google.gson.JsonObject();
-        about.addProperty("name", viewer == null ? card.getName() : ViewerSnapshot.nameFor(card, viewer));
+        about.addProperty("name", viewer == null && !ViewerSnapshot.effectPiece(card)
+                ? card.getName() : ViewerSnapshot.nameFor(card, viewer));
         // Spec 0172 (Decision 31) -- by the root ability: a modal spell's chosen
         // mode (Abrade) and a spell's second part (Arc Trail's "another
         // target") are the spell's, so their windows sit short beside its big
@@ -2847,8 +2859,11 @@ public final class GameHost {
             forge.game.card.Card from = paid.getHostCard();
             if (paid.isUndoable()) {
                 untap = true;
-            } else if (from != null && !kept.contains(from.getName())) {
-                kept.add(from.getName());
+            } else if (from != null) {
+                String name = ViewerSnapshot.effectPiece(from) ? ViewerSnapshot.nameFor(from, null) : from.getName();
+                if (!kept.contains(name)) {
+                    kept.add(name);
+                }
             }
         }
         if (untap) {

@@ -4289,6 +4289,83 @@
     "question": "chooseSpellAbilitiesForEffect"
    },
    "notes": "Planeswalk wins 2-0 with no planar deck: the lands are there, nothing else happens, and Bob's turn begins. scripts/check-worked-cards.py plays all ten cards of the group, each vote both ways. CR 701.31a."
+  },
+  {
+   "group": "ZM-OUTSIDE-REVEAL",
+   "card": "Extrapolate the Impossible",
+   "seat1": {
+    "hand": [
+     "Extrapolate the Impossible"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "sideboard": [
+     "Isamaru, Hound of Konda",
+     "Kiki-Jiki, Mirror Breaker",
+     "Naturalize",
+     "Opt"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Extrapolate the Impossible"
+    },
+    {
+     "seat": 1,
+     "shoot": "question"
+    },
+    {
+     "answer": "Naturalize"
+    },
+    {
+     "seat": 1,
+     "shoot": "second-card"
+    },
+    {
+     "answer": "Opt"
+    },
+    {
+     "seat": 1,
+     "shoot": "which-opponent"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "seat": 2,
+     "shoot": "opponent-chooses"
+    },
+    {
+     "seat": 2,
+     "answer": "Opt"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "seat": 1,
+     "shoot": "result"
+    },
+    {
+     "seat": 2,
+     "shoot": "result"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "card": "Extrapolate the Impossible"
+   },
+   "notes": "Two cards of different names from the sideboard, then the opponent picks the one kept. scripts/check-worked-cards.py (extrapolate-*, turtles-forever-*) holds the numbers and that nobody is told the sideboard holds nothing when the player chose to stop."
   }
  ]
 }

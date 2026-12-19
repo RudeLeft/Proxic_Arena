@@ -377,7 +377,7 @@ final class PlayLog {
         List<String> each = new ArrayList<>();
         results.forEach(n -> each.add(String.valueOf(n)));
         String kind = PlainWords.number(sides) + "-sided";
-        return " rolled " + PlainWords.and(each) + (results.size() > 1 ? " on " + kind + " dice" : " on a " + kind + " die");
+        return " rolled " + PlainWords.and(each) + (results.size() > 1 ? " on " + kind + " dice" : " on " + PlainWords.withArticle(kind + " die"));
     }
 
     /**
@@ -1290,6 +1290,12 @@ final class PlayLog {
                 if (!countered(id)) {
                     return; // resolved, or cast from somewhere: the cast line said it
                 }
+                if ("stack-exile".equals(route) && !countering()) {
+                    // Spec 0236 (E16) -- Time Stop, Mindbreak Trap, Spell Queller exile it; nothing is countered.
+                    fact.phrase = actor != null ? (s, items) -> lead(player(actor), " exiled ", items)
+                            : (s, items) -> tail(items, " was exiled", " were exiled");
+                    break;
+                }
                 setKind(fact, "death");
                 // Spec 0221 -- countered by the spell or ability resolving: its player did it.
                 fact.phrase = actor != null
@@ -1420,6 +1426,17 @@ final class PlayLog {
 
     private static void setKind(Fact fact, String kind) {
         fact.kind = kind;
+    }
+
+    /** Spec 0236 -- what is resolving counters (any part of it says so). */
+    private boolean countering() {
+        for (forge.game.spellability.SpellAbility part = game.getStack().peekAbility(); part != null;
+                part = part.getSubAbility()) {
+            if (part.getApi() == forge.game.ability.ApiType.Counter) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

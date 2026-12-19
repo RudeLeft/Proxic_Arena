@@ -20,6 +20,11 @@ class TidyTest {
         assertEquals("Pay for Monitor Monitor", PlainWords.tidy("Pay for Monitor Monitor (38)\n"));
         assertEquals("Change the target of Lightning Bolt?", PlainWords.tidy("Change the target of Lightning Bolt (9)?"));
         assertEquals("Hazmat Suit (Used) enters.", PlainWords.tidy("Hazmat Suit (Used) enters."));
+        // Spec 0236: a kept name at either end (it became "0").
+        assertEquals("Hazmat Suit (Used) · {2}",
+                PlainWords.tidy(" Hazmat Suit (Used) · {2}", java.util.List.of("Hazmat Suit (Used)")));
+        assertEquals("Crew Hazmat Suit (Used)",
+                PlainWords.tidy("Crew Hazmat Suit (Used) ", java.util.List.of("Hazmat Suit (Used)")));
         // A number in brackets after a word that is not a name is a value, not a card number.
         assertEquals("Exchange the roll of 5 with power (5) or toughness (3)?",
                 PlainWords.tidy("Exchange the roll of 5 with power (5) or toughness (3)?"));

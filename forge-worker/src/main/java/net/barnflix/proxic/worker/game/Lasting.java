@@ -65,6 +65,8 @@ final class Lasting {
     static final class Book {
         /** card id -> the card that made it block (null: unnamed). */
         final Map<Integer, String> mustBlockFrom = new java.util.concurrent.ConcurrentHashMap<>();
+        /** The turn [mustBlockFrom] is about. */
+        volatile int mustBlockTurn = -1;
         /** card id -> the words it changed, and from what and how long. */
         final Map<Integer, Text> text = new java.util.concurrent.ConcurrentHashMap<>();
         /** a perpetual change's timestamp -> the card that made it ("" unnamed). */
@@ -144,6 +146,12 @@ final class Lasting {
         }
         String from = said(sa.getHostCard());
         Book book = of(game);
+        // Spec 0236 (E16) -- Forge clears "must block" at cleanup: last turn's card is not this turn's.
+        int turn = game.getPhaseHandler().getTurn();
+        if (mustBlock && book.mustBlockTurn != turn) {
+            book.mustBlockFrom.clear();
+            book.mustBlockTurn = turn;
+        }
         if (mustBlock || !textParts.isEmpty()) {
             String how = textHow(textParts);
             for (Card card : game.getCardsIn(ZoneType.Battlefield)) {

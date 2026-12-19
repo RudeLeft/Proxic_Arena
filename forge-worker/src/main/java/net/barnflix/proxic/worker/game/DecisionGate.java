@@ -141,6 +141,33 @@ public final class DecisionGate {
         interjections.add(task);
     }
 
+    /** Questions asked since {@link #close}. */
+    private int askedAfterClose;
+
+    /** More than any effect asks once while a conceded game unwinds. */
+    private static final int MOST_AFTER_CLOSE = 200;
+
+    /**
+     * Spec 0236 (E3) -- some loops ask again until the answer is legal (Forge's
+     * own: a creature that must attack, menace's one blocker, a search for
+     * exactly two cards), and "no" never is: a conceded game then never ended.
+     * After so many questions the game's thread is unwound instead; GameHost
+     * reads any exception after a concession as that concession's end.
+     */
+    private void stopAsking() {
+        if (++askedAfterClose > MOST_AFTER_CLOSE) {
+            throw new IllegalStateException("the game is over and still asking");
+        }
+    }
+
+    /**
+     * The index in an answer "kind:3", or -1 for a pass -- the player's, or
+     * the gate's own once the game is over.
+     */
+    static int index(String choice, String kind) {
+        return choice == null || PASS.equals(choice) ? -1 : Integer.parseInt(choice.substring(kind.length() + 1));
+    }
+
     /** Nothing more is asked: the game is over (§7.55). */
     public void close() {
         closed = true;
@@ -204,6 +231,7 @@ public final class DecisionGate {
             throws InterruptedException {
         runInterjections();
         if (closed) {
+            stopAsking();
             return PASS;
         }
         long id = nextDecisionId.getAndIncrement();

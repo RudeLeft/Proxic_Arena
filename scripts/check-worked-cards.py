@@ -370,7 +370,7 @@ game("mindslaver-learn", [], SLAVER,
      [*SLAVED, ("do", 1, "Cram Session"), STACKED, ("ask", 1, ONE, "Swamp", only_named("Swamp")), DONE, turn(3)], 4)
 game("mindslaver-arbiter", [], SLAVER,
      dict(hand=["Wizened Arbiter"], battlefield=lands(3, "Plains"), fill="Plains", sideboard=["Savannah Lions"]),
-     [*SLAVED, ("do", 1, "Wizened Arbiter"), STACKED, DONE, turn(3)], 4, defect="P12-G9-AGENT-SIDEBOARD")
+     [*SLAVED, ("do", 1, "Wizened Arbiter"), STACKED, DONE, turn(3)], 4)
 
 
 def no_sideboard_shown(game, frame):
@@ -388,12 +388,12 @@ game("opposition-agent-sideboard", ["Opposition Agent"],
           sideboard=["Isamaru, Hound of Konda"]),
      [turn(2), ("do", 2, "Turtles Forever"), ("ask", 1, ONE, "Kiki", no_sideboard_shown), ("ask", 1, ONE, "Krenko"),
       ("ask", 1, ONE, "Rhys"), ("ask", 1, ONE, "Thalia"), ("ask", 2, ONE, "Alice"),
-      ("ask", 1, MANY, "Kiki"), ("ask", 1, MANY, "Krenko"), DONE], 3, defect="P12-G9-AGENT-SIDEBOARD")
+      ("ask", 1, MANY, "Kiki"), ("ask", 1, MANY, "Krenko"), DONE], 3)
 game("opposition-agent-words", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent"], fill="Swamp"),
      dict(hand=["Demonic Tutor"], battlefield=["Swamp", "Swamp"], fill="Swamp", also={"Grizzly Bears": 4}),
      [turn(2), ("do", 2, "Demonic Tutor"), ("ask", 1, ONE, "Grizzly Bears", agent_sees), DONE, turn(3),
-      ("never", 2, "is playing your turn")], 3, defect="P12-G9-AGENT-WORDS")
+      ("never", 2, "is playing your turn")], 3)
 
 # --- lethal damage by power ---------------------------------------------------------------
 
@@ -434,8 +434,7 @@ game("extrapolate-nothing", ["Extrapolate the Impossible"], EXTRA, BOB,
 # A search that came up short, told to the opponent as "this deck has no sideboard": both decks have what it denies.
 SHORT = [("never", 2, "this deck has no sideboard")]
 game("extrapolate-words", ["Extrapolate the Impossible"], dict(EXTRA, sideboard=["Opt", "Opt"]), BOB,
-     [("do", 1, "Extrapolate the Impossible"), ("ask", 1, ONE, "Opt"), ("ask", 1, ONE, "Bob"), DONE, turn(2), *SHORT], 3,
-     defect="P12-G9-FOUND-NOTHING")
+     [("do", 1, "Extrapolate the Impossible"), ("ask", 1, ONE, "Opt"), ("ask", 1, ONE, "Bob"), DONE, turn(2), *SHORT], 3)
 TURTLES = dict(hand=["Turtles Forever"], battlefield=lands(4, "Plains"), fill="Plains")
 FOUR = ["Isamaru, Hound of Konda", "Kiki-Jiki, Mirror Breaker", "Rhys the Redeemed", "Thalia, Guardian of Thraben"]
 game("turtles-forever", ["Turtles Forever"],
@@ -457,7 +456,7 @@ game("turtles-forever-three", ["Turtles Forever"],
 game("turtles-forever-words", ["Turtles Forever"],
      dict(TURTLES, also={FOUR[2]: 1, FOUR[3]: 1}, sideboard=FOUR[:1]), BOB,
      [("do", 1, "Turtles Forever"), ("ask", 1, ONE, "Isamaru"), ("ask", 1, ONE, "Rhys"), ("ask", 1, ONE, "Thalia"),
-      ("ask", 1, ONE, "Bob"), DONE, turn(2), *SHORT], 3, defect="P12-G9-FOUND-NOTHING")
+      ("ask", 1, ONE, "Bob"), DONE, turn(2), *SHORT], 3)
 
 # --- Alchemy and My Little Pony ----------------------------------------------------------------
 
@@ -503,21 +502,21 @@ RAINBOW = {"W": 1, "U": 1, "B": 1, "R": 1, "G": 1}
 
 
 DASHED = ("until", lambda g: have(g, 1, "Rainbow Dash")[0]["tapped"])
+# Nothing is asked as it resolves, so the board waited for is the one with her mana.
+MADE = ("until", lambda g: player(g, 1).get("manaPool"))
 # 40% on turn 1: nothing. 120% on turn 5: the mana and the card. Reset: nothing on turn 7.
 DASH = dict(battlefield=["Rainbow Dash", CROW, CROW, CROW, CROW], fill="Plains")
 
 
-def dash(order):
+def dash():
     return [("declareAttackers", 1, ["Rainbow Dash", CROW]), turn(3), MAIN1, ("do", 1, "Rainbow Dash"), DASHED,
             pool({}), hand(1, 8), ("declareAttackers", 1, [CROW] * 4), turn(5), MAIN1, hand(1, 8),
-            ("do", 1, "Rainbow Dash"), *order, DASHED, pool(RAINBOW), hand(1, 9), turn(7), MAIN1, hand(1, 8),
+            ("do", 1, "Rainbow Dash"), MADE, pool(RAINBOW), hand(1, 9), turn(7), MAIN1, hand(1, 8),
             ("do", 1, "Rainbow Dash"), DASHED, pool({}), hand(1, 8)]
 
 
 # Resetting coolness has nothing to choose: the six badges it takes off are one number, not six cards in an order.
-game("rainbow-dash", ["Rainbow Dash"], DASH, BOB, dash([]), 8, defect="P12-G9-COOLNESS")
-# The same game with that question answered: the numbers are right. Its place in CI goes when the defect does.
-game("rainbow-dash-numbers", ["Rainbow Dash"], DASH, BOB, dash([("ask", 1, "orderMoveToZoneList", 0)] * 5), 8)
+game("rainbow-dash", ["Rainbow Dash"], DASH, BOB, dash(), 8)
 
 # --- Planechase parts with no planar deck (CR 701.31a, 901; 116.2i) ------------------------------
 
@@ -618,7 +617,7 @@ game("damping-engine", ["Damping Engine"],
      dict(battlefield=["Damping Engine"], fill="Plains"),
      [("offers", 1, engine_holds),
       ("do", 1, "Damping Engine"), ("ask", 1, "CostSacrifice", "Ornithopter"), ("do", 1, "Grizzly Bears"), STACKED, DONE,
-      count(1, "Grizzly Bears", 1), count(2, "Damping Engine", 1), count(1, "Ornithopter", 0)], 3, defect=DEFECT)
+      count(1, "Grizzly Bears", 1), count(2, "Damping Engine", 1), count(1, "Ornithopter", 0)], 3)
 TIM = "Prodigal Sorcerer"
 
 
@@ -649,16 +648,16 @@ def thought(own):
 
 
 game("volraths-curse-own", ["Volrath's Curse"], *curse(True))
-game("volraths-curse", ["Volrath's Curse"], *curse(False), defect=DEFECT)
+game("volraths-curse", ["Volrath's Curse"], *curse(False))
 game("lost-in-thought-own", ["Lost in Thought"], *thought(True))
-game("lost-in-thought", ["Lost in Thought"], *thought(False), defect=DEFECT)
+game("lost-in-thought", ["Lost in Thought"], *thought(False))
 # Two of the many cards beyond the 24 the same hole takes in.
 game("leonin-arbiter", [], dict(hand=["Demonic Tutor"], battlefield=lands(4, "Swamp"), fill="Swamp"),
      dict(battlefield=["Leonin Arbiter"], fill="Plains"), 
-     [("do", 1, "Leonin Arbiter"), ("do", 1, "Demonic Tutor"), ("ask", 1, ONE, "Swamp"), DONE, hand(1, 7)], 3, defect=DEFECT)
+     [("do", 1, "Leonin Arbiter"), ("do", 1, "Demonic Tutor"), ("ask", 1, ONE, "Swamp"), DONE, hand(1, 7)], 3)
 game("oonas-prowler", [], dict(hand=["Shock"]), dict(battlefield=["Oona's Prowler"], fill="Swamp"),
      [("do", 1, "Oona's Prowler"), ("ask", 1, "CostDiscard", "Shock"), STACKED, DONE,
-      is_("the Prowler's power", [1], lambda g: [c["power"] for c in have(g, 2, "Oona's Prowler")])], 3, defect=DEFECT)
+      is_("the Prowler's power", [1], lambda g: [c["power"] for c in have(g, 2, "Oona's Prowler")])], 3)
 
 
 CARDS = {"Ballot Broker", "Tivit, Seller of Secrets", "The Valeyard", "Brago's Representative", "Illusion of Choice",

@@ -3436,11 +3436,15 @@
     "Leonin Arbiter"
    ],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
-    "lab": "worked-cards",
-    "recipe": "damping-engine",
-    "witness": null,
+    "lab": "groups-4",
+    "recipe": "SA-IGNORE-COST",
+    "witness": {
+     "type": "Q",
+     "key": "CostSacrifice",
+     "card": "Damping Engine"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3449,42 +3453,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--held--seat1.png",
-      "sha256": "5d146d91fff31ae8942da5227d3e6a3673aeb77e7f01d14798f5d30a8f84579b",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-IGNORE-COST--held--seat1.png",
+      "sha256": "de12361762ed688de430a7b7c326b5e0791d56646ff22f048140c3a6dfdebe9b",
       "seat": 1,
-      "line": "Pat's Damping Engine holds RudeLeft, who has more permanents."
+      "line": "RudeLeft has more permanents than Pat, whose Damping Engine is lit: it can be clicked."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--engine-clicked--seat1.png",
-      "sha256": "b12d56fe4fad0dd36b398233ae36849eefcc765581021638ccb2be396798f8f1",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-IGNORE-COST--cost--seat1.png",
+      "sha256": "f04b7796238a1a45f6931a25cbabbb0ffb810dbca2383e256192b2935af2020a",
       "seat": 1,
-      "line": "The Engine clicked: no way to sacrifice a permanent is offered."
+      "line": "The Engine clicked: 'Choose what to sacrifice', RudeLeft's own permanents lit."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST--bears-clicked--seat1.png",
-      "sha256": "ad7e1614cae13c5286b330080b43ae1f3f476fb56a0ee6316183cd10de055089",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-IGNORE-COST--result--seat1.png",
+      "sha256": "086f8f77e2afdd3517e78771fa78c3c909c659a8cd13cbb4437883086d50c5e1",
       "seat": 1,
-      "line": "The Bears in hand clicked: they can't be cast."
+      "line": "Ornithopter in the graveyard, and Grizzly Bears cast the same turn."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-OWN--pays--seat1.png",
-      "sha256": "5df904f78043eb99e1219388c7ad17c4ae8b81ba95cff8e9e66e16a68929bbe5",
-      "seat": 1,
-      "line": "The same card under your own control: 'Choose what to sacrifice'."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-IGNORE-COST-VOLRATH--curse-clicked--seat1.png",
-      "sha256": "fa218486d4b30f1a6523f61bbf794bca8f0bda03cef26eb5897d601a1e606e9c",
-      "seat": 1,
-      "line": "Pat's Volrath's Curse on RudeLeft's Prodigal Sorcerer: 'It can't be used right now', nothing to pay."
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-IGNORE-COST--result--seat2.png",
+      "sha256": "d00b4b263e7b6c1c1d5856816a7c0661162c48e8318bb6b0ddfba74173e67036",
+      "seat": 2,
+      "line": "The same on Pat's page."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "P12-G9-IGNORE",
-   "notes": "DEFECT P12-G9-IGNORE: the player the effect binds is never offered the cost when an opponent controls the permanent (CR 116.2d). MatchController.chooseSpellAbilityToPlay gathers the player's own cards and the opponents' piles, never their battlefield. Games damping-engine, volraths-curse, lost-in-thought, leonin-arbiter (--defects); the *-own games pass."
+   "defectRef": null,
+   "notes": "Fixed by spec 0236 (was P12-G9-IGNORE): the player the effect binds is offered the cost whoever controls the permanent (CR 116.2d). Lab: scripts/check-worked-cards.py damping-engine, volraths-curse, lost-in-thought, leonin-arbiter and the *-own games."
   },
   "SA-SEARCH-CONTROL": {
    "bg": "BG-395",
@@ -3493,11 +3491,15 @@
    "reason": "worked through by hand (Decision 8)",
    "spotChecks": [],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
-    "lab": "worked-cards",
-    "recipe": "opposition-agent-sideboard",
-    "witness": null,
+    "lab": "groups-4",
+    "recipe": "SA-SEARCH-CONTROL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Demonic Tutor"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3506,48 +3508,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--search--seat1.png",
-      "sha256": "4a233ad89fffeeae32791c77bd0fb09fe13c9a37c7502899806e56e73b7ebbe4",
-      "seat": 1,
-      "line": "Pat's Demonic Tutor: RudeLeft makes the search, 'Playing for Pat'."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--search--seat2.png",
-      "sha256": "0aae4b672fdc51f7b34c9a87ff8241c1154ff1829de28e7218af274a25f6cd5b",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--search--seat2.png",
+      "sha256": "507744d08e7518ef474004e3d719686b18b1472454941a909650503a251226d2",
       "seat": 2,
-      "line": "DEFECT: Pat is told 'RudeLeft is playing your turn.'"
+      "line": "Pat's Demonic Tutor: 'RudeLeft is choosing'; nothing says RudeLeft plays Pat's turn."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--result--seat1.png",
-      "sha256": "a63ab2eae866ffaec63fdeb83f68d2affc0eba59cb588fa5ec276f33d926c102",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--result--seat1.png",
+      "sha256": "b24be95adca4d8887f8921ffa2378294bd9aecd8ade67aa03271e34888c28831",
       "seat": 1,
-      "line": "The Grizzly Bears found are exiled, shown beside Opposition Agent."
+      "line": "Grizzly Bears exiled, shown beside Opposition Agent."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL--result--seat2.png",
-      "sha256": "9d394006e95339bb17f5e279ef8369785df449ae873178de6f148d87aa6b73c9",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--result--seat2.png",
+      "sha256": "8b115b86ed9b7df3ebd35e31f4aee7600bf4274f269a3999a8d376028750355c",
       "seat": 2,
       "line": "The same on Pat's page."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL-SIDEBOARD--search--seat1.png",
-      "sha256": "237341d5e6c3897ad8510e1c143c5eca8eb5e8938990e715844c6b2f6929e579",
-      "seat": 1,
-      "line": "DEFECT: Pat's Turtles Forever offers RudeLeft Isamaru and Kiki-Jiki out of Pat's sideboard."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-SEARCH-CONTROL-SIDEBOARD--search--seat2.png",
-      "sha256": "2de9943c7c105255d79dc9ed59b20d649ad6dc0153706419bc85324ec558b7cb",
-      "seat": 2,
-      "line": "Pat's page meanwhile."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "P12-G9-AGENT-SIDEBOARD, P12-G9-AGENT-WORDS",
-   "notes": "DEFECTS: P12-G9-AGENT-SIDEBOARD (an opponent's cards outside the game are shown, CR 724.4; ChangeZoneEffect drops them only for a player controlled before the search) and P12-G9-AGENT-WORDS (CR 724.2). The same leak under Mindslaver with Wizened Arbiter: mindslaver-arbiter. The search itself is right (the Opposition Agent games that pass). The only card of the group."
+   "defectRef": null,
+   "notes": "Fixed by spec 0236 (was P12-G9-AGENT-SIDEBOARD and P12-G9-AGENT-WORDS). The search is made by Opposition Agent's player (CR 724.3); a card outside the game is never shown to them (724.4) and nobody is told they play the turn (724.2). Lab: scripts/check-worked-cards.py opposition-agent*, mindslaver-*; scripts/check-deep-dive-3.py outside_arbiter, outside_huntmaster (the same under Mindslaver), outside_own. A sentence of its own for this control waits for the owner's pick on Canvas 44 (S9)."
   }
  }
 }

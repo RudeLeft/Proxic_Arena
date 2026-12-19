@@ -950,6 +950,14 @@ public final class PlainWords {
         return forge.util.Lang.startsWithVowel(w) ? "an" : "a";
     }
 
+    /**
+     * Spec 0236 (E16) -- a card in a sentence both players may read: its name,
+     * or "the face-down creature" for one that has none to say.
+     */
+    static String said(forge.game.card.Card card) {
+        return card.isFaceDown() || card.getName().isBlank() ? "the face-down creature" : card.getName();
+    }
+
     /** "an Island", "a Forest". */
     public static String withArticle(String word) {
         return article(word) + " " + word;
@@ -1075,7 +1083,9 @@ public final class PlainWords {
         s = maybePlurals(s);
         s = dashes(s);
         s = s.replaceAll("[ \\t\\u00a0]{2,}", " ").replaceAll(" +\\n", "\n").replaceAll("\\n +", "\n")
-                .replaceAll(" +([.,;:?!])(?=\\s|$)", "$1").trim();
+                .replaceAll(" +([.,;:?!])(?=\\s|$)", "$1")
+                // Never trim(): it also cuts the marks above, and a name at either end with them.
+                .strip();
         for (int i = 0; i < hidden.size(); i++) {
             s = s.replace("\u0000" + i + "\u0001", hidden.get(i));
         }

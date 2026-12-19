@@ -18,6 +18,7 @@ import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.lobby.LobbySocketHandler
+import net.barnflix.proxic.match.fellBehind
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
@@ -101,7 +102,10 @@ fun Route.userSocket(
             // Presence begins once the client has been greeted, so
             // a joining announcement never arrives before the
             // connection knows who it is.
-            val session = lobby?.open(connectionId, principal.user, outgoing)
+            val session =
+                lobby?.open(connectionId, principal.user, outgoing) { waiting, oldest ->
+                    fellBehind("lobby connection $connectionId", waiting, oldest)
+                }
 
             while (true) {
                 // The timeout IS the revalidation clock: a quiet

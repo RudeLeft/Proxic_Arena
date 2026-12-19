@@ -9,6 +9,7 @@ import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
+import net.barnflix.proxic.errorCoded
 import net.barnflix.proxic.warnCoded
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -115,6 +116,9 @@ class MatchWorker(
     @Volatile private var lastHeard = System.nanoTime()
 
     @Volatile private var waitingOnPlayer = false
+
+    /** The game started: a failure from here on ends a game, not a start. */
+    @Volatile private var begun = false
 
     /**
      * Spawn, handshake, and start the game.
@@ -264,8 +268,11 @@ class MatchWorker(
         if (!line.trimStart().startsWith("{")) return
         // P11-D0 (test only): 0 while timing is off.
         val read = MatchTiming.now()
-        val frame =
-            runCatching { json.parseToJsonElement(line) as JsonObject }.getOrNull() ?: return
+        val frame = runCatching { json.parseToJsonElement(line) as JsonObject }.getOrNull()
+        if (frame == null) {
+            brokenFrame(line)?.let { lostFrame(it, "not whole") }
+            return
+        }
         val parsed = MatchTiming.now()
         record.fromWorker(line.trim())
 
@@ -280,28 +287,12 @@ class MatchWorker(
         }
         when (type) {
             "GAME_STARTED" -> {
+                begun = true
                 startResult.offer(WorkerStart.Running(frame["turn"]?.jsonPrimitive?.int ?: 0))
             }
 
-            "DECISION_REQUEST" -> {
-                readDecisionFrame(frame)?.let { raise(WorkerEvent.Decision(it)) }
-            }
-
-            // A board for one seat, or (AMENDMENT 13) a step for everyone.
-            "MATCH_SNAPSHOT", "MATCH_STEP" -> {
-                readState(frame)?.let { raise(it) }
-            }
-
-            "GAME_ENDED" -> {
-                readOutcomeFrame(frame)?.let { raise(WorkerEvent.Ended(it)) }
-            }
-
-            "DECISION_ACCEPTED" -> {
-                readDecisionId(frame)?.let { raise(WorkerEvent.Answered(it)) }
-            }
-
-            "DECISION_OPTIONS" -> {
-                readOptionsFrame(frame)?.let { raise(it) }
+            in READ_AS_EVENTS -> {
+                readEvent(type, frame)?.let(raise) ?: lostFrame(type.orEmpty(), UNREADABLE_FIELD)
             }
 
             "ERROR" -> {
@@ -361,6 +352,23 @@ class MatchWorker(
                     match = matchId,
                 )
             }
+    }
+
+    /**
+     * Spec 0236 (STUB-002: loud, never silent) -- a message from the game that
+     * can't be read (its type, and why). A question or a result lost would
+     * leave the game waiting for ever with nobody asked: the match fails,
+     * saying so. The next board or search replaces a lost one, so those are
+     * only logged. A value, as [raise] is.
+     */
+    private val lostFrame: (String, String) -> Unit = { type, why ->
+        log.errorCoded("WORKER_MESSAGE_UNREADABLE", "match $matchId: $type from the worker: $why", match = matchId)
+        val detail = "the worker's $type could not be read: $why"
+        when {
+            type !in NEEDED -> Unit
+            begun -> raise(WorkerEvent.Ended(GameOutcome(GameOutcome.FAILED, null, 0, detail = detail)))
+            else -> startResult.offer(WorkerStart.Failed("WORKER_MESSAGE_UNREADABLE", detail))
+        }
     }
 
     /**
@@ -491,20 +499,6 @@ private fun stderrTarget(
         )
         ProcessBuilder.Redirect.DISCARD
     }
-
-/** §6.40 — one seat's view, carried through unchanged. */
-private fun readState(frame: JsonObject): WorkerEvent? =
-    if (frame["type"]?.jsonPrimitive?.content == "MATCH_STEP") {
-        (frame["state"] as? JsonObject)?.let { WorkerEvent.Step(it) }
-    } else {
-        readSnapshot(frame)
-    }
-
-private fun readSnapshot(frame: JsonObject): WorkerEvent.Snapshot? {
-    val seat = frame["seat"]?.jsonPrimitive?.content?.toIntOrNull() ?: return null
-    val state = frame["state"] as? JsonObject ?: return null
-    return WorkerEvent.Snapshot(seat, state)
-}
 
 /** §6.100 — forward an answer the server authorised. */
 fun MatchWorker.answer(

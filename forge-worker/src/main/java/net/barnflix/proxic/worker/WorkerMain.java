@@ -79,13 +79,28 @@ public final class WorkerMain {
             if (line.isBlank()) {
                 continue;
             }
-            if (!handle(line, resRoot)) {
+            if (!handled(line, resRoot)) {
                 break;
             }
         }
         // Clean shutdown (§1.64): fall off the end of main so the JVM
         // exits normally and buffers flush.
         protocol.flush();
+    }
+
+    /**
+     * Spec 0236 (E2) -- one message this worker can't act on (a field missing,
+     * or of the wrong kind) is refused; it never ends the worker, and with it
+     * a game two people are playing.
+     */
+    private static boolean handled(String line, File resRoot) {
+        try {
+            return handle(line, resRoot);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            send(error("MALFORMED_MESSAGE", e.getClass().getSimpleName()));
+            return true;
+        }
     }
 
     /**

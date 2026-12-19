@@ -133,6 +133,32 @@ public final class PriorityStops {
         return true;
     }
 
+    /** Spec 0236 -- an ability of another player's permanent that this player may activate (Leonin Arbiter). */
+    private static boolean theirs(SpellAbility sa) {
+        forge.game.card.Card host = sa.getHostCard();
+        return host != null && host.isInPlay() && host.getController() != sa.getActivatingPlayer();
+    }
+
+    /**
+     * Spec 0236 (IGNORE) -- it is there at every priority, so on its own it is
+     * a reason to stop only where it is used: the player's own main phases (to
+     * ignore Damping Engine before playing a card), and a combat its permanent
+     * is in (Oona's Prowler attacking). Anywhere else it is offered whenever
+     * the player is asked for another reason, and the pace is as before.
+     */
+    private static boolean theirsMattersNow(SpellAbility sa, boolean stackFull, PhaseType phase) {
+        if (stackFull || phase == null) {
+            return false;
+        }
+        Player player = sa.getActivatingPlayer();
+        Game game = player.getGame();
+        if (phase.isMain()) {
+            return game.getPhaseHandler().isPlayerTurn(player);
+        }
+        Combat combat = game.getCombat();
+        return combat != null && (combat.isAttacking(sa.getHostCard()) || combat.isBlocking(sa.getHostCard()));
+    }
+
     /**
      * 0 when nothing offered is worth stopping for, 1 when something is, 2
      * when one of those works only in this step.
@@ -142,6 +168,9 @@ public final class PriorityStops {
         int todo = 0;
         for (Map.Entry<String, SpellAbility> option : options.entrySet()) {
             SpellAbility sa = option.getValue();
+            if (theirs(sa) && !theirsMattersNow(sa, stackFull, phase)) {
+                continue;
+            }
             if (sa.isManaAbility()) {
                 // Tapping a land with nothing to spend the mana on is never
                 // a reason to stop: mana empties between steps. Sacrificing

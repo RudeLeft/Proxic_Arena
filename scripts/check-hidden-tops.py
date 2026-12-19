@@ -119,27 +119,15 @@ def board_ids(state):
     return {c.get("id") for z in BOARD for c in (state.get(z) or []) if isinstance(c, dict)}
 
 
-def public_face(card):
-    """What a card shows, without which card it is or where the report says it went.
-
-    A face-down permanent shows everyone its face-down size and types (CR 708.2a: Missy brings a
-    creature back as a 2/2 Cyberman). A report may say exactly that of it, and nothing the board doesn't.
-    """
-    return {k: v for k, v in card.items() if k not in ("id", "to", "toSaid", "table")}
-
-
 def report_problems(state, r):
     """What is wrong with one report's cards in [state] (a reader's snapshot)."""
     problems = []
     shown = board_ids(state)
-    lying = [public_face(c) for c in state.get("battlefield") or []
-             if c.get("known") is False and c.get("name") == "Face-down"]
     for c in r.get("cards") or []:
         if not str(c.get("id", "")).startswith(f"{r.get('key')}:"):
             problems.append(f"report card id {c.get('id')} is not the report's")
-        if c.get("known") is False and public_face(c) not in lying and (
-                set(c) - HIDDEN_KEYS or c.get("name", "Face-down") != "Face-down"
-                or c.get("kind", "unknown") != "unknown"):
+        if c.get("known") is False and (set(c) - HIDDEN_KEYS or c.get("name", "Face-down") != "Face-down"
+                                        or c.get("kind", "unknown") != "unknown"):
             problems.append(f"a hidden report card carries {sorted(set(c) - HIDDEN_KEYS)} name {c.get('name')!r}")
         # Spec 0103 (owner option A): `table` only to a card this board shows.
         link = c.get("table")
@@ -226,25 +214,12 @@ def self_test():
     kept_ok, _ = trample_problems(2, {"action": said})
     kept_bad, _ = trample_problems(1, {"action": said})
     plan_bad, _ = trample_problems(2, {"battlefield": [], "x": {"usual": {"blockers": [2], "player": 4}}})
-    # A face-down creature on the table: its face-down size is everyone's to see; anything more is not.
-    lies = {"id": "card:8", "known": False, "faceDown": True, "name": "Face-down", "kind": "creature", "seat": 1,
-            "power": 2, "toughness": 2, "types": "Artifact Creature - Cyberman"}
-    told = dict(lies, id="action:2:0", to="battlefield")
-    down = {"battlefield": [lies]}
-    down_ok = report_problems(down, {"key": "action:2", "cards": [told]})
-    down_bad = [report_problems(down, {"key": "action:2", "cards": [dict(told, **more)]})
-                for more in ({"power": 4}, {"name": "Grizzly Bears"}, {"manaCost": "{1}{G}"})]
-    down_gone = report_problems({"battlefield": []}, {"key": "action:2", "cards": [told]})
     results = {"a kept split told the defender passes": not kept_ok,
                "a kept split told its chooser fails": bool(kept_bad), "a plan on a board fails": bool(plan_bad),
                "a plain rest passes": not rest_ok, "a rest naming a card fails": bool(rest_card),
                "a rest told to one seat fails": bool(rest_one),
                "on the table passes": not good, "a library card fails": bool(library),
-               "a hidden card's link fails": bool(hidden),
-               "a face-down creature's public size passes": not down_ok,
-               "more than its public size fails": all(down_bad),
-               "a size the board doesn't show fails": bool(down_gone),
-               "a stack source fails": bool(stack),
+               "a hidden card's link fails": bool(hidden), "a stack source fails": bool(stack),
                "a reason for a shown card passes": not shown_ok, "a reason for an unshown card fails": bool(unshown)}
     print(json.dumps(results, indent=1))
     return 0 if all(results.values()) else 1
