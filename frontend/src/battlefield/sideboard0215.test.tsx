@@ -126,6 +126,19 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
       "Don't take a card",
     );
   });
+  it("cards from several places: each a picture to click, and never called a library or private", () => {
+    const onAnswer = vi.fn();
+    const many = Array.from({ length: 9 }, (_, i) => card(`card:${i + 1}`, `Card ${i + 1}`));
+    for (const cards of [many.slice(0, 2), many]) {
+      const d = asking({ zone: "other" }, cards);
+      const c = render(<HiddenZoneTray {...tray(d)} onAnswer={onAnswer} />).container;
+      expect(text(c, ".gs-win-title")).not.toMatch(/library/i);
+      expect(c.textContent).not.toContain("only you can see");
+      expect(c.querySelectorAll("[data-object-id]").length).toBe(cards.length);
+      c.querySelector<HTMLElement>('[data-object-id="card:2"]')!.click();
+      expect(onAnswer).toHaveBeenLastCalledWith("pick:card:2");
+    }
+  });
   it("a companion: Use Lurrus as your companion?, Use Lurrus or Not this game", () => {
     const onAnswer = vi.fn();
     const d = asking({ zone: "sideboard", companion: true }, [
