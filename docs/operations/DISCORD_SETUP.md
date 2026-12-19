@@ -179,7 +179,8 @@ number, name and picture. Only that player sees which Discord account is
 linked; **Unlink** on their Account page deletes it.
 
 If the redirect address the box shows is not the address players use to
-reach the Arena, set `PUBLIC_BASE_URL` to it (as for the email links).
+reach the Arena, add `PUBLIC_BASE_URL` with that address to the compose
+file's `environment` list (as for the email links).
 
 ---
 

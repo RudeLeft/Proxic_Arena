@@ -127,7 +127,7 @@ window is revoked.
 ### Where the two halves of deck validation live
 
 ```text
-Open Format bounds   →  PROXIC          60-100, max 4, no sideboard
+Open Format bounds   →  PROXIC          60-100, max 4, sideboard 0-15 (spec 0215)
 deck construction    →  FORGE           BUILD_DECK, no game started
 everything in play   →  FORGE           exclusively
 ```

@@ -11,7 +11,7 @@
 // only (§7.34, §7.35) -- a wrong guess costs a glide in the wrong
 // direction, never a wrong board, because the board is the snapshot.
 
-import type { LifeChanges, Snapshot, SnapshotCard, SurviveHow } from "../match";
+import type { LifeChanges, Snapshot, SnapshotCard, StackEntry, SurviveHow } from "../match";
 import type { StatePeople } from "../cardStates";
 import { stateCards } from "./stateCards";
 import { sameContent } from "./sameProps";
@@ -823,6 +823,32 @@ function withLeavers(
  * The board for this snapshot. [previous] is the snapshot drawn before
  * it, or null on the first one (nothing animates in from anywhere).
  */
+/**
+ * Spec 0043 (owner 2026-10-31) -- the stack as it is drawn: the same trigger
+ * many times over (nine Skirk Drill Sergeants' "may pay {2}{R}") is one card,
+ * "×9" -- the object that resolves next leads, and the order stays Forge's.
+ */
+export function stackGroups(
+  list: readonly StackEntry[],
+): { entry: StackEntry; ids: string[]; things: string[] }[] {
+  const groups: { entry: StackEntry; ids: string[]; things: string[] }[] = [];
+  for (const entry of list) {
+    const last = groups[groups.length - 1];
+    // Spec 0079 (Q3 B): a storm's copies aimed at the same thing, the same.
+    // Spec 0082: and the one of its batch being aimed now joins them.
+    if (
+      last &&
+      (sameTrigger(last.entry, entry) ||
+        sameCopy(last.entry, entry) ||
+        joinsAimed(last.entry, entry))
+    ) {
+      last.ids.push(entry.id);
+      last.things.push(copyThing(entry));
+    } else groups.push({ entry, ids: [entry.id], things: [copyThing(entry)] });
+  }
+  return groups;
+}
+
 export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null): BoardData {
   // Spec 0102, item 1 -- the restart's sweep: game 1's table to the empty one
   // between the games. Nothing is inferred across it (ids are kept across a
@@ -841,26 +867,8 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
   // A stack object's line starts at its source only when that source is
   // a permanent on the board (an activated ability); a spell's starts at
   // the stack itself.
-  // Spec 0043 (owner 2026-10-31): the same trigger many times over (nine
-  // Skirk Drill Sergeants' "may pay {2}{R}") is one card, "×9" -- the
-  // object that resolves next leads, and the order stays Forge's.
-  type Entry = (typeof snapshot.stack)[number];
-  const grouped = (list: readonly Entry[]) => {
-    const groups: { entry: Entry; ids: string[]; things: string[] }[] = [];
-    for (const entry of list) {
-      const last = groups[groups.length - 1];
-      // Spec 0079 (Q3 B): a storm's copies aimed at the same thing, the same.
-      // Spec 0082: and the one of its batch being aimed now joins them.
-      if (
-        last &&
-        (sameTrigger(last.entry, entry) ||
-          sameCopy(last.entry, entry) ||
-          joinsAimed(last.entry, entry))
-      ) {
-        last.ids.push(entry.id);
-        last.things.push(copyThing(entry));
-      } else groups.push({ entry, ids: [entry.id], things: [copyThing(entry)] });
-    }
+  const grouped = (list: readonly StackEntry[]) => {
+    const groups = stackGroups(list);
     // Spec 0082 -- a group of copies keeps one key while it lasts: on its
     // way, on the stack, ticking down (never its first member's id).
     const used = new Map<string, number>();

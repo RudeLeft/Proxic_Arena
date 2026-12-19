@@ -30,7 +30,8 @@ production code — it carries the architectural facts Phase 0A
 established.
 
 **One play mode only: Open Format** — 60-100 card deck, max 4
-copies of a specific card, unrestricted card pool, 2 players.
+copies of a specific card, an optional sideboard of up to 15 (kept only
+when a card uses it), unrestricted card pool, 2 players.
 
 Commander and Two-Headed Giant are **not built and not offered**,
 but they are on the ROADMAP (owner decision 2026-10-17), so the

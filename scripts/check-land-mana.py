@@ -109,6 +109,6 @@ def run(name):
 SCENARIOS = {"lands": lambda: run("lands"), "blood-moon": lambda: run("blood-moon")}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3)
+    play_scenarios(SCENARIOS, ONLY, tries=2)

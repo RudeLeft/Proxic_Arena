@@ -22,6 +22,7 @@ import {
   STACK_READ_SCALE,
   STACK_SCALE,
   stackBadgeRects,
+  stackManyW,
   stackPlaqueBox,
   stackSpotBoxes,
 } from "./effects";
@@ -47,9 +48,15 @@ export const UNDER = 66;
  * column, kept inside the play area: under the turn track, its cost pips
  * above the hand, never right of the stack column (so never under the
  * rail, which holds the act panel). A pure function of the board's size
- * and the stack's count (UI-003).
+ * and the stack's count (UI-003). [many]: the digits of the stack's biggest
+ * "×N" (0: none), so the place is the same whichever card is rolled into view.
  */
-export function castingStackBox(g: Geometry, stack: number, seen: number = STACK_SCALE): Box {
+export function castingStackBox(
+  g: Geometry,
+  stack: number,
+  seen: number = STACK_SCALE,
+  many: number = 0,
+): Box {
   const h = castCardH(g);
   const w = (h * g.cardW) / g.cardH;
   // Spec 0215 -- and between the two players' companions, when any waits.
@@ -66,8 +73,9 @@ export function castingStackBox(g: Geometry, stack: number, seen: number = STACK
     const front = spots[0]!;
     const badges = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
     // Spec 0245 (Decision 110) -- a stack longer than fits has its arrow marks
-    // there too ("12 more"): left of them.
-    const left = n > spots.length ? badges - STACK_MARK_W * g.cardH : badges;
+    // there too ("12 more"): left of them, and of a "×N" that pushes one out (spec 0248).
+    const mark = STACK_MARK_W * g.cardH + stackManyW(g, many);
+    const left = n > spots.length ? badges - mark : badges;
     const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
     // Spec 0212 (Decision 86 F-A) -- the plaque now stands beside the
     // stack's foot: the card and its pay row (the cost pips under it) wait

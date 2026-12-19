@@ -137,6 +137,10 @@ def code_versions(root):
         if m:
             add(found, m.group(1), short(m.group(2)), "forge-pin.properties")
 
+    patches = len(list((root / "forge_patches").glob("*.patch")))
+    if patches:
+        add(found, "forge_patches", str(patches), "forge_patches/")
+
     for workflow in sorted((root / ".github/workflows").glob("*.yml")):
         rel = ".github/workflows/" + workflow.name
         text = workflow.read_text(encoding="utf-8")

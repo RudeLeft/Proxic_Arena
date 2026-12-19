@@ -164,5 +164,10 @@ describe("spec 0245 (Decision 110) · a stack longer than fits", () => {
       expect(card.x + card.w).toBeLessThan(mark.right - 5.5 * 0.15 * g.cardH);
       expect(card.x).toBeLessThan(full.x);
       expect(card.x).toBeGreaterThan(g.play.x);
+      // Spec 0248 -- a "×12" beside the mark pushes the mark left, and the card with it.
+      const clear = castingStackBox(g, fit + 20, STACK_READ_SCALE, 2);
+      const pushed = stackMarkAt(fits[1]!, g, (40 * height) / 1080, 2);
+      expect(clear.x + clear.w).toBeLessThan(pushed.right - 5.5 * 0.15 * g.cardH);
+      expect(clear.x).toBeGreaterThan(g.play.x);
     });
 });

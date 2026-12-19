@@ -38,11 +38,11 @@ exactly ONE option for it, "Lightning Bolt on the stack" (target:stack:),
 and no target question offers a card that is on the stack (target:card: of
 a stack entry's source) -- that card entry did nothing when picked.
 
-Each scenario that never reaches its moment is played again, up to three
-games in all (a fresh shuffle each); a wrong answer is final.
+Each scenario that never reaches its moment is played once
+more, on a fresh shuffle; a wrong answer is final.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import os
 import sys
@@ -575,6 +575,6 @@ SCENARIOS = {"kicked": kicked, "overload": overload, "evoke": evoke, "curse": cu
              "counter": counter, "remand": remand, "unsubstantiate": unsubstantiate}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3, show=2500)
+    play_scenarios(SCENARIOS, ONLY, tries=2, show=2500)

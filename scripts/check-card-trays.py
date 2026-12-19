@@ -29,9 +29,9 @@ Each scenario is a small game that reaches the question and checks it:
   piles       Fact or Fiction: the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
 
-A scenario whose game never reached its question is played again, up to
-three games in all; a wrong answer is final. Exit 0 when every scenario
-held, 1 when one was wrong, 2 when one never reached its question.
+A scenario whose game never reached its question is played once
+more, on a fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
+1 when one was wrong or never reached its question.
 """
 import os
 import re
@@ -337,6 +337,6 @@ SCENARIOS = {
 }
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3)
+    play_scenarios(SCENARIOS, ONLY, tries=2)

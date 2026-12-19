@@ -120,7 +120,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | Forge (the rules engine) | `forge-2.0.16` | `forge-pin.properties` `forge.release` | Yes | Current (the newest release, 2026-11-11). Moves only by owner decision (AGENTS VEND-005); `forge-watch.yml` opens an issue when Forge releases. |
 | Forge commit | `583714b8bfbd` | `forge-pin.properties` `forge.commit` | Yes | The image build refuses any other commit. |
 | Forge's Maven version | `2.0.16` | `forge-pin.properties` `forge.maven.version` | Yes | With the pin. |
-| Forge patches | 1 (`0001-leyline-last-known-state.patch`) | `forge_patches/` | Yes | Owner-approved (VEND-002). |
+| Forge patches | `2` | `forge_patches/` `forge_patches` | Yes | Owner-approved (VEND-002): 0001 (a leyline's last known state), 0003 (a declined attack or block tax is refunded). |
 | Gson (the worker's message format) | `2.15.0` | `forge-worker/pom.xml` `gson` | Yes | Current. |
 | Java level of the worker's compiled code | `25` | `forge-worker/pom.xml` `maven.compiler.release` | Yes | Current. Forge's own jars stay Java 17 code. |
 | Worker build image (Maven 3.10.2, Temurin 25.0.5.1+2, Ubuntu 26.04, git 2.53.0) | `3.10.2-eclipse-temurin-25` @ `b4410cb65ff3` | `Dockerfile` `worker` stage, `maven` image | Build | Current. |

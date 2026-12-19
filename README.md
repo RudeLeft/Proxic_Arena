@@ -201,7 +201,8 @@ An administrator has no privileged access. See
 `docs/architecture/DECK_DEPOT.md` and `DECK_AUTHORIZATION.md`.
 
 **One play mode: Open Format** — 60–100 cards, at most 4 copies of any
-one card (basic lands unlimited), no sideboard, 2 players. Commander
+one card (basic lands unlimited), a sideboard of up to 15 only when
+a card uses it, 2 players. Commander
 and Two-Headed Giant are not built and not offered; both are planned on
 the ROADMAP (owner, 2026-10-17). See
 `docs/architecture/OPEN_FORMAT.md`.
@@ -242,10 +243,10 @@ Three rules shape all of it:
 1. **The server is never a second rules engine.** It owns HTTP,
    WebSocket, sessions and worker lifecycle. It does not depend on
    Forge at all — the worker does, behind a process boundary.
-2. **Forge is pinned by commit and not edited in place.** One small
-   owner-approved patch (0001; 0002 was dropped with Forge 2.0.16, spec
-   0129) is applied to a fresh clone of the pin when the image is
-   built; the vendored checkout stays unmodified. See
+2. **Forge is pinned by commit and not edited in place.** Two small
+   owner-approved patches (0001 and 0003; 0002 was dropped with Forge
+   2.0.16, spec 0129) are applied to a fresh clone of the pin when the
+   image is built; the vendored checkout stays unmodified. See
    `forge_patches/README.md`.
 3. **Never send a viewer data they are not entitled to.** Filtering
    in the UI is not filtering.

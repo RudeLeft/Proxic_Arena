@@ -239,7 +239,7 @@ canFaceDownBeShownTo  identity      -- governs a face-down permanent
 
 Asking only the first leaks face-down identities. Asking only the
 second blanks the card for its own controller, who may look
-(CR 713.4a). **Both halves are requirements.**
+(CR 708.5). **Both halves are requirements.**
 
 `Card.getName()` returns the **current** state's name, which for a
 face-down card is the **empty string**, not null. Fall back to the
@@ -275,6 +275,7 @@ therefore carry both identities. Runtime verification is Phase 0B
 Open Format is the ONLY supported mode.
   60-65 cards, max 4 copies of a card, basic lands unlimited,
   no sideboard, 2 players, unrestricted card pool.
+  (Amended since: 60-100 cards, spec 0049; an optional sideboard, spec 0215.)
 
 Commander             REMOVED from scope by owner decision.
 Two-Headed Giant      REMOVED, and UNSUPPORTED by Forge at this pin

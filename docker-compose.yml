@@ -88,9 +88,8 @@ services:
     # It skipped the last step more than once, which is how a host
     # ran old code while reporting success.
     #
-    # Now GitHub Actions builds on every push to main that changes
-    # code (a documentation-only push runs the checks alone) and
-    # publishes here, so a server only ever PULLS. That also makes the Unraid
+    # Now GitHub Actions builds each release and publishes it here
+    # as `:latest`, so a server only ever PULLS. That also makes the Unraid
     # Compose plugin's "Check for Updates" work on this service: it
     # reads registries, and said "not checked" for a locally built
     # image because there was nothing to read.
@@ -120,7 +119,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PROXIC_SESSION_SECRET: ${PROXIC_SESSION_SECRET:?set PROXIC_SESSION_SECRET in .env}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # Specs 0014, 0026 — invitation and reset email. All optional, and
       # only the fallback: the Admin page's Email tab, once saved, wins.
       # With neither, invitations are links an administrator sends by hand.

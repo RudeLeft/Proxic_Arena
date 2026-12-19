@@ -214,8 +214,8 @@ short build id.
 {"proxicVersion":"1.41.0", ..., "buildId":"6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a"}
 ```
 
-`buildId` is the commit. Compare it with the latest commit on
-`main`; if they match, that is what is running.
+`proxicVersion` is the release that is running and `buildId` its commit.
+Compare them with the latest release on GitHub: `main` can be ahead of it.
 
 **Three places say the same thing**, so you are never reduced to
 comparing bundle hashes again:

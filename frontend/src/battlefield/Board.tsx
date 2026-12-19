@@ -844,12 +844,14 @@ interface BoardBaseProps {
   /**
    * Spec 0091 -- the casting card is up: a spent card under it waits
    * ASIDE_MS, while it steps aside, before it folds and goes. Spec 0110: it
-   * is up at the stack's next slot; this is how many stack entries it waits
+   * is up at the stack's next slot; this is how many stack cards it waits
    * over (GameScreen.tsx stackUnder), or null when nothing is being cast.
    */
   castCover?: number | null;
   /** Spec 0174 (E0 0.3) -- the stack size the casting card is placed for (castingStackBox's `seen`). */
   castCoverSeen?: number;
+  /** Spec 0248 -- the digits of the biggest "×N" among them (castingStackBox's `many`). */
+  castCoverMany?: number;
   /**
    * Spec 0091 Amendment 1 -- the card just cast, held aside, flies to this
    * stack entry's spot as its spell leaves the stack: the stack card waits,
@@ -3851,6 +3853,7 @@ export function Board({
   overlay,
   castCover = null,
   castCoverSeen,
+  castCoverMany,
   landingOnStack = null,
 }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -7036,6 +7039,8 @@ export function Board({
   castCoverRef.current = castCover;
   const castCoverSeenRef = useRef(castCoverSeen);
   castCoverSeenRef.current = castCoverSeen;
+  const castCoverManyRef = useRef(castCoverMany);
+  castCoverManyRef.current = castCoverMany;
   const landingRef = useRef(landingOnStack);
   landingRef.current = landingOnStack;
   // After each commit, before paint: start what should move.
@@ -8546,7 +8551,14 @@ export function Board({
       // Spec 0091 -- the casting card covers it: it waits for the step aside.
       const cover =
         castCoverRef.current !== null && !reducedMotion()
-          ? castCoverBox(castingStackBox(g, castCoverRef.current, castCoverSeenRef.current))
+          ? castCoverBox(
+              castingStackBox(
+                g,
+                castCoverRef.current,
+                castCoverSeenRef.current,
+                castCoverManyRef.current,
+              ),
+            )
           : null;
       const asideWait = (box: Box) => (cover && covers(cover, box) ? ASIDE_MS : 0);
       for (const [lead, ids] of before.piles) {

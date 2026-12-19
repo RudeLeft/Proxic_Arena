@@ -251,7 +251,7 @@ describe("the casting card stays in its one place (F-0068-A, the place as spec 0
   it("for an optional cost asked while it is still in the hand", () => {
     const c = open();
     board({ hand: [wurm] });
-    ask("chooseOptionalCosts", wurm.id, { about: { name: "Craw Wurm" } });
+    ask("chooseOptionalCosts", wurm.id, { about: { name: "Craw Wurm", card: wurm.id } });
     expect(castCard(c)).not.toBeNull();
     expectNearPx(centreOf(castCard(c)!), placeCentre(1920, 947));
   });

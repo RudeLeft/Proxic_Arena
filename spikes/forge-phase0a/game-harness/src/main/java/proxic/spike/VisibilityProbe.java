@@ -34,7 +34,7 @@ import java.util.Set;
  * records BOTH answers per card, so a test can assert the asymmetry in
  * both directions (AGENTS HID-003): blanking everything is just as
  * wrong as blanking nothing, because a player may look at their own
- * face-down permanents (CR 713.4a).
+ * face-down permanents (CR 708.5).
  */
 final class VisibilityProbe {
     private VisibilityProbe() {}
@@ -61,7 +61,7 @@ final class VisibilityProbe {
                     // face-down card's current state HAS NO NAME -- it comes
                     // back as the empty string. A serializer that trusts
                     // getName() therefore blanks the card for its own
-                    // controller too, who is entitled to look (CR 713.4a).
+                    // controller too, who is entitled to look (CR 708.5).
                     // The real identity lives on the original state. This is
                     // the exact over-correction the old project shipped after
                     // fixing the leak, and it is why H4 has two halves.

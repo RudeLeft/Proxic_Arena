@@ -476,7 +476,8 @@ def play_scenarios(scenarios, only=(), tries=1, show=1500, evidence=False):
     for name in chosen(scenarios, only):
         print(f"{name}: playing", flush=True)  # so a run killed from outside says which
         status, text, found = play_scenario(name, scenarios[name], tries)
-        codes.append(CODES[status])
+        # It has had its one more game (AGENTS TEST-013): failed, so CI plays none after it.
+        codes.append(1 if status == "inconclusive" and tries > 1 else CODES[status])
         print(f"{name}: {status.upper()}: {text}")
         if status != "ok" or evidence:
             print("  " + json.dumps(found, ensure_ascii=False, default=str)[:show])

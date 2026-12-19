@@ -73,6 +73,7 @@ import {
   type MatchState,
   type NotNowRow,
   type Snapshot,
+  type StackEntry,
   type SnapshotPassing,
   type SnapshotCard,
   type SnapshotPlayer,
@@ -95,7 +96,13 @@ import {
   targetTitle,
 } from "../matchText";
 import { Board, type PiledCard } from "./Board";
-import { boardFromSnapshot, exilePile, keepCards, type BoardData } from "./fromSnapshot";
+import {
+  boardFromSnapshot,
+  exilePile,
+  keepCards,
+  stackGroups,
+  type BoardData,
+} from "./fromSnapshot";
 import { fanCards, pileGlows } from "./pileFan";
 import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
@@ -1471,9 +1478,10 @@ export function GameScreen({
         g,
         castingStackBox(
           g,
-          stackUnder(board, shown.id),
+          stackUnder(board, shown.id).count,
           // Spec 0179 -- where it is drawn: beside the readable stack (CAST_PLACE).
           CAST_PLACE,
+          stackUnder(board, shown.id).many,
         ),
         acting,
       );
@@ -1619,8 +1627,10 @@ export function GameScreen({
   // others are on the stack (an answer: Counterspell at Pat's Shock) waits
   // beside it, never over the spell it answers or its caption; onto an empty
   // stack it waits at the next slot, where it will land.
-  const castBox = (geometry: Geometry, card: SnapshotCard): Box =>
-    castingStackBox(geometry, stackUnder(board, card.id), CAST_PLACE);
+  const castBox = (geometry: Geometry, card: SnapshotCard): Box => {
+    const under = stackUnder(board, card.id);
+    return castingStackBox(geometry, under.count, CAST_PLACE, under.many);
+  };
   const castingAt = (geometry: Geometry): Box | null =>
     casting ? castBox(geometry, casting) : null;
   // Spec 0072 -- the other player's spell (to a spectator, either
@@ -3300,7 +3310,8 @@ export function GameScreen({
                   (!!openingHeld && (board.turn === 0 || openingHeld.mode === "closing")))
               }
               moments={data.moments}
-              castCover={casting ? stackUnder(board, casting.id) : null}
+              castCover={casting ? stackUnder(board, casting.id).count : null}
+              castCoverMany={casting ? stackUnder(board, casting.id).many : 0}
               castCoverSeen={CAST_PLACE}
               landingOnStack={
                 asideCut.current?.board === board
@@ -4503,16 +4514,19 @@ const StepLadder = memo(StepLadderView, sameProps);
 const FREE_RISE_CAP_MS = 1_800; // not paced: a limit (spec 0106)
 
 /**
- * Spec 0110 -- how many stack entries the card being cast ([card]) waits
+ * Spec 0110 -- how many stack cards the card being cast ([card]) waits
  * over: everything on the stack but its own spell (which is there already
  * once it is cast, while it lingers or settles), so its place stays the same
- * slot from the hand to the stack.
+ * slot from the hand to the stack. Spec 0248 -- as they are drawn (nine of one
+ * trigger are one card), and the digits of the biggest "×N" among them.
  */
 export function stackUnder(
-  board: { stack: readonly { source?: string | null; kind?: string }[] } | null | undefined,
+  board: { stack: readonly StackEntry[] } | null | undefined,
   card: string,
-): number {
-  return (board?.stack ?? []).filter((entry) => !spellOf(entry, card)).length;
+): { count: number; many: number } {
+  const groups = stackGroups((board?.stack ?? []).filter((entry) => !spellOf(entry, card)));
+  const most = Math.max(1, ...groups.map((g) => g.ids.length));
+  return { count: groups.length, many: most > 1 ? String(most).length : 0 };
 }
 
 /**

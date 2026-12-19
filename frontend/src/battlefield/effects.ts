@@ -1093,12 +1093,16 @@ export function stackMarkAt(
   many: number,
 ): { right: number; top: number; h: number } {
   const h = 0.15 * g.cardH * 1.5;
-  const chip = many > 0 ? (0.08 + 0.065 * (many + 1)) * g.cardH * 1.5 + 6 : 0;
   return {
-    right: box.x - 4 * box.scale - h - 6 - faceW - 6 - chip - 4,
+    right: box.x - 4 * box.scale - h - 6 - faceW - 6 - stackManyW(g, many) - 4,
     top: box.y + box.h * 0.01,
     h,
   };
+}
+
+/** The room a "×N" of [many] digits takes among a stack card's badges, in board px (0: there is none). */
+export function stackManyW(g: Geometry, many: number): number {
+  return many > 0 ? (0.08 + 0.065 * (many + 1)) * g.cardH * 1.5 + 6 : 0;
 }
 
 /**

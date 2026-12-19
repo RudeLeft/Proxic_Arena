@@ -21,11 +21,11 @@
 The cross-game check-hidden-hands.py reads these recordings too, and
 compares seat 0's frames with each player's hand round by round.
 
-Each scenario that never reaches its moment is played again, up to three
-games in all (a fresh shuffle each); a wrong answer is final.
+Each scenario that never reaches its moment is played once
+more, on a fresh shuffle; a wrong answer is final.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import json
 import os
@@ -147,6 +147,6 @@ def public():
 SCENARIOS = {"public": public}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3)
+    play_scenarios(SCENARIOS, ONLY, tries=2)

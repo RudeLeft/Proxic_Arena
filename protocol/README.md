@@ -985,6 +985,13 @@ players[i].thisTurn       spec 0103, item 5: {spells, lifeGained,
 player.mulligans          how many times the player has mulliganed, for every
                           viewer (public, as in paper Magic; Phase 9 W-15)
 card.ringBearer           true on the Ring-bearer, for every viewer
+card.manaCost             the printed mana cost of the face that is up
+                          ("{1}{R}"); a stack entry has its own
+card.counterFrom          spec 0045: where its counters came from, oldest
+                          first; absent when not known
+card.harnessed            true on a harnessed permanent
+card.protector            on a battle, the seat that protects it
+card.onceOnly             its once-only abilities, and whether each is used
 card.pairedWith           spec 0111: on a soulbond-paired permanent, its
                           partner's id ("card:N", the snapshot's own id,
                           PROTO-001), from Forge's current pair

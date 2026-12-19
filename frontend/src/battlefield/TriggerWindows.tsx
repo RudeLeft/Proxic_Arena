@@ -22,14 +22,16 @@ import {
   yesNo,
 } from "./triggers";
 
-/** The card a question is about: on the stack, else on the battlefield, by name. */
+/** The card a question is about: on the stack by name, else on the battlefield, itself ([id]) before its namesakes. */
 function sourceOf(
   board: Snapshot,
   name: string,
+  id: string | null | undefined,
 ): { card: SnapshotCard | null; art: string | null } {
   const entry = board.stack.find((s) => s.name === name);
   const card =
     (entry?.source ? board.battlefield.find((c) => c.id === entry.source) : undefined) ??
+    board.battlefield.find((c) => c.id === id) ??
     board.battlefield.find((c) => c.name === name) ??
     null;
   return { card, art: entry?.art ?? card?.art ?? null };
@@ -93,7 +95,7 @@ export function ConfirmWindow({
       : 0;
   const many = copies > 1 && !each;
   const top = name ? board.stack.find((s) => s.kind === "trigger" && s.name === name) : undefined;
-  const source = name ? sourceOf(board, name) : null;
+  const source = name ? sourceOf(board, name, decision.about?.card) : null;
   // Spec 0172 -- a trigger's title is its action ("Deal 1 damage?"). Spec
   // 0221 (Decision 95 S7): otherwise the worker's question for its kind,
   // sent as the prompt ("Draw two cards?", "Use this triggered ability?"),
@@ -258,7 +260,7 @@ export function CopyTargetWindow({
   onInspect?: ((id: string) => void) | null;
 }) {
   const about = decision.about!;
-  const source = sourceOf(board, about.name);
+  const source = sourceOf(board, about.name, about.card);
   const count = about.copies ?? 1;
   const all = (about.copy ?? 1) === 1 && !each;
   // Spec 0055: what the card will do, and what to choose.

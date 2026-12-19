@@ -30,11 +30,11 @@ cards letting the player change the roll and the price), the nudge's
 (`rolls`: who, with which card, the sides, the final result) so each page
 tumbles the same die.
 
-Each scenario that never reaches its moment is played again, up to three
-games in all (a fresh shuffle each); a wrong answer is final.
+Each scenario that never reaches its moment is played once
+more, on a fresh shuffle; a wrong answer is final.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import os
 import re
@@ -400,6 +400,6 @@ def planar():
 SCENARIOS = {"reroll": reroll, "nudge": nudge, "swap": swap, "ignore": ignore, "planar": planar}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3, show=1200)
+    play_scenarios(SCENARIOS, ONLY, tries=2, show=1200)

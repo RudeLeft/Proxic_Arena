@@ -9,7 +9,7 @@
 // his hidden cards it was is never known, never asked: all backs look
 // alike, so it leaves from the middle of his fan.
 
-import type { Snapshot, SnapshotCard } from "../match";
+import type { Snapshot, SnapshotCard, StackEntry } from "../match";
 import type { Side } from "./layout";
 
 export type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";
@@ -148,40 +148,53 @@ export function freeCast(now: Snapshot, previous: Snapshot | null): SnapshotCard
         : move.from.zone === "exile"
           ? previous.exile
           : [];
-    const lay = pile.find((c) => c.id === id);
-    const down = entry.name === "Face-down";
-    return {
-      ...(lay ?? {
-        tapped: false,
-        kind: "other",
-        types: "",
-        power: null,
-        toughness: null,
-        damage: 0,
-        sick: false,
-        attacking: false,
-        blocking: false,
-        counters: [],
-        keywords: [],
-        attachedTo: null,
-        ringBearer: false,
-        sector: null,
-        sprocket: null,
-        enteredAt: null,
-        token: false,
-      }),
+    return entryCard(
+      entry,
       id,
       seat,
-      // As the stack shows it now (it is public there).
-      name: entry.name,
-      art: entry.art,
-      crop: entry.crop ?? null,
-      manaCost: entry.manaCost,
-      faceDown: down,
-      known: !down,
-    };
+      pile.find((c) => c.id === id),
+    );
   }
   return null;
+}
+
+/** The card a stack entry is, as the stack shows it (it is public there); [lay]: what is known of it besides. */
+export function entryCard(
+  entry: StackEntry,
+  id: string,
+  seat: number,
+  lay?: SnapshotCard,
+): SnapshotCard {
+  const down = entry.name === "Face-down";
+  return {
+    ...(lay ?? {
+      tapped: false,
+      kind: "other",
+      types: "",
+      power: null,
+      toughness: null,
+      damage: 0,
+      sick: false,
+      attacking: false,
+      blocking: false,
+      counters: [],
+      keywords: [],
+      attachedTo: null,
+      ringBearer: false,
+      sector: null,
+      sprocket: null,
+      enteredAt: null,
+      token: false,
+    }),
+    id,
+    seat,
+    name: entry.name,
+    art: entry.art,
+    crop: entry.crop ?? null,
+    manaCost: entry.manaCost,
+    faceDown: down,
+    known: !down,
+  };
 }
 
 /**

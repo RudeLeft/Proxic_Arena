@@ -106,7 +106,8 @@ Open Format allows at most four copies of "Fiery Temper". This deck has five.
 ```
 
 Open Format is 60–100 cards, at most 4 of any card, basic lands
-unlimited, no sideboard. Contraptions and Attractions are the one
+unlimited, and a sideboard of up to 15 only when a card in the deck uses
+it (OPEN_FORMAT.md §4.2a). Contraptions and Attractions are the one
 exception: they go in their own small deck (at least 15 Contraptions
 or 10 Attractions, one copy of each) and do not count toward the
 60–100.

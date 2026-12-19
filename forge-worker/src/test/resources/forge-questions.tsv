@@ -162,7 +162,7 @@ Q getGame()	NOT-A-QUESTION		A property: the game	-	-
 Q getLobbyPlayer()	NOT-A-QUESTION		A property: the lobby player	-	-
 Q getMatch()	NOT-A-QUESTION		A property: the match	-	-
 Q getPlayer()	NOT-A-QUESTION		A property: the player	-	-
-Q getSideboardingReport()	UNREACHABLE		What a computer player changed when it sideboarded by itself, for the game log (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match, no sideboard in Open Format; Forge's own default (nothing to report) is kept	-	UnreachableQuestionsTest
+Q getSideboardingReport()	UNREACHABLE		What a computer player changed when it sideboarded by itself, for the game log (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (nothing to report) is kept	-	UnreachableQuestionsTest
 Q helpPayForAssistSpell(ManaCostBeingPaid,SpellAbility,int,int)	ASKS	chooseNumber	Assist, the helper: how much of the generic mana to pay (0 is none), then a normal mana payment	the same 16	scripts/check-you-choose.py
 Q isAI()	NOT-A-QUESTION		A property: is this the computer	-	-
 Q isFullControl(FullControlFlag)	NOT-A-QUESTION		A property: 'full control' flags	-	-
@@ -191,8 +191,8 @@ Q reveal(List,ZoneType,PlayerView,String,boolean)	TELLS		Shows a player cards: "
 Q revealAISkipCards(String,Map)	UNREACHABLE		Forge's warning about cards its computer player cannot play: sent only with cards a controller complained about, and the worker's never complains	-	UnreachableQuestionsTest
 Q revealAnte(String,Multimap)	TELLS		Tells a player every copy of their ante cards was taken out before the game: ante is not played (was a loud stop -- such a deck could not start); spec 0124: in the report window, to that player only, from the first turn	Contract from Below, Darkpact, Jeweled Bird, Amulet of Quoz, Demonic Attorney, Rebirth, Timmerian Fiends	scripts/check-unreachable.py
 Q revealUnsupported(Map)	UNREACHABLE		Forge's notice of cards it has no rules for: only a card its files do not have, and a deck naming one is refused before the game	-	scripts/check-unreachable.py
-Q sideboard(Deck,GameType,String)	UNREACHABLE		Sideboarding between games: one game per match, no sideboard in Open Format	-	UnreachableQuestionsTest
-Q sideboardsByItself()	UNREACHABLE		Whether a computer player sideboards by itself between games (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match, no sideboard in Open Format; Forge's own default (no) is kept	-	UnreachableQuestionsTest
+Q sideboard(Deck,GameType,String)	UNREACHABLE		Sideboarding between games: one game per match	-	UnreachableQuestionsTest
+Q sideboardsByItself()	UNREACHABLE		Whether a computer player sideboards by itself between games (spec 0129) -- read only while sideboarding between games, as sideboard is: one game per match; Forge's own default (no) is kept	-	UnreachableQuestionsTest
 Q specifyManaCombo(SpellAbility,ColorSet,int,boolean)	ASKS	specifyManaCombo	Add N mana in any combination of colours: which colour, one mana at a time	88 cards: Manamorphose, Firebrand Archer-style combination mana	scripts/check-cost-kinds.py
 Q tempShowCards(Iterable)	NOT-A-QUESTION		Show cards for a moment (Forge's desktop)	-	-
 Q tuckCardsViaMulligan(CardCollectionView,int)	ASKS	tuckCardsViaMulligan	After a mulligan: which cards go to the bottom	every mulligan	scripts/check-mulligan.py

@@ -38,8 +38,8 @@ the next payment question either takes it back or finds the reason:
               convoke, then a Mountain: the Mountain is taken back; each
               Goblin is no pick and says it was tapped for convoke.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import os
 import sys
@@ -338,6 +338,6 @@ SCENARIOS = {"basic": basic, "dual": dual, "creature": creature, "hybrid": hybri
              "x": x_cost, "pain": pain, "sacrificed": sacrificed, "convoke": convoke}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3, show=900)
+    play_scenarios(SCENARIOS, ONLY, tries=2, show=900)

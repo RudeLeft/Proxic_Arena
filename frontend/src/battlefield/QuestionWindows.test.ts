@@ -83,6 +83,30 @@ describe("group 2 windows", () => {
     const d = { about: { name: "Sinew Sliver" }, prompt: null } as unknown as Decision;
     expect(sourceOf(b, d)?.id).toBe("card:9");
   });
+
+  it("shows the other player's card, never yours of the same name (spec 0248)", () => {
+    const mine = { id: "card:1", name: "Barter in Blood", art: "mine" };
+    const b = {
+      ...board([]),
+      seat: 1,
+      hand: [mine],
+      stack: [{ id: "stack:4", name: mine.name, source: "card:9", controller: 2, art: "theirs" }],
+    } as unknown as Snapshot;
+    const named = { about: { name: mine.name }, prompt: null } as unknown as Decision;
+    const worded = { about: null, prompt: `Sacrifice for ${mine.name}.` } as unknown as Decision;
+    for (const d of [named, worded])
+      expect(sourceOf(b, d)).toMatchObject({ id: "card:9", art: "theirs", seat: 2, known: true });
+    // Gone from the stack: no picture, rather than yours.
+    expect(sourceOf({ ...b, stack: [] }, named)).toBeNull();
+    // Your own second copy, asked about its kicker in your hand, is yours.
+    expect(sourceOf(b, { ...worded, kind: "chooseOptionalCosts" })?.id).toBe("card:1");
+  });
+
+  it("shows the card the game gives by its id, not the first of its name (spec 0248)", () => {
+    const b = board(["card:1", "card:2"], { "card:1": "Sinew Sliver", "card:2": "Sinew Sliver" });
+    const d = { about: { name: "Sinew Sliver", card: "card:2" } } as unknown as Decision;
+    expect(sourceOf(b, d)?.id).toBe("card:2");
+  });
 });
 
 // W-11 (Amendment 14): the dial's words, as the owner approved them.

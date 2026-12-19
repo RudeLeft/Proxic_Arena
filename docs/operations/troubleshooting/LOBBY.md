@@ -291,7 +291,7 @@ Per-player reasons:
 | `NOT_READY` | they have not ticked |
 | `NOT_CONNECTED` | their socket is gone — they should reload |
 | `ACCESS_REVOKED` | their deck is no longer theirs to use |
-| `INVALID_FOR_PRESET` | Open Format: 60–100 cards, max 4 copies, no sideboard |
+| `INVALID_FOR_PRESET` | Open Format: 60–100 cards, max 4 copies, at most 15 in the sideboard |
 | `FORGE_RESOLUTION_ERROR` | Forge could not build the deck |
 
 ---
@@ -325,7 +325,8 @@ Causes, most likely first:
 
 Server log: `forge worker probe:` at startup. Since spec 0126 a check
 that got no answer is asked once more by itself before the player sees
-"could not be checked", and the log says why it was silent:
+"could not be checked" (a deck import too, when the checker died without
+an answer: spec 0248), and the log says why it was silent:
 
 ```text
 card checker gave no answer: request=BUILD_DECK step=reply after=6120ms checker exited with code 1; stderr tail: ...

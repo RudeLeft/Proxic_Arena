@@ -47,7 +47,7 @@ import java.util.Map;
  *
  * So both are asked, per card, per viewer, and the NAME is read
  * only after they both pass. A player may look at their own
- * face-down permanents (CR 713.4a), which the second check
+ * face-down permanents (CR 708.5), which the second check
  * already encodes — that is precisely why it is Forge's job and
  * not ours.
  */

@@ -126,8 +126,7 @@ arena-server   pulls ghcr.io/rudeleft/proxic_arena:latest, then starts
 ```
 
 - **`pull_policy: always`** is why there is no build step. GitHub
-  Actions builds on every push to `main` that changes code (a
-  documentation-only push publishes nothing); the host only ever pulls.
+  Actions publishes `:latest` with each release; the host only ever pulls.
   Updates afterwards are two clicks — `UPDATING.md`.
 - **`init-data`** is why there is no `chown` step. Docker creates a
   missing bind-mount source as `root`, the server runs as uid 100,
@@ -370,8 +369,9 @@ empty and nothing about Discord shows.
 Spec 0156 adds players' **Link Discord** (Account page), so Join Room Voice
 Chat at a table (Join voice in the game menu) moves a player in Lobby voice into the table's voice: the box's
 **Client Secret** field, and the **Redirect address** it shows pasted into
-the Discord Developer Portal (DISCORD_SETUP.md, step 10). `PUBLIC_BASE_URL`
-must be the address players use, as for the email links.
+the Discord Developer Portal (DISCORD_SETUP.md, step 10). The server
+uses `https://proxic.barnflix.net`, as for the email links; at any other
+address, add `PUBLIC_BASE_URL` to the compose file's `environment` list.
 
 (Advanced: `PROXIC_DISCORD_BOT_TOKEN`, `PROXIC_DISCORD_SERVER_ID` and
 `PROXIC_DISCORD_INVITE_URL` in `.env` still work while the box has never

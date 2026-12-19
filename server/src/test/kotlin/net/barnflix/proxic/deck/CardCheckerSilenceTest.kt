@@ -84,10 +84,28 @@ class CardCheckerSilenceTest {
         val cards = resolver("exit").resolve(deck)
 
         assertEquals(CardResolution.Status.UNAVAILABLE, cards.single().status)
-        val line = silences().single()
+        assertEquals(2, silences().size, "asked once more, and only once")
+        val line = silences().first()
         assertTrue(line.contains("request=RESOLVE_CARDS"), line)
         assertTrue(line.contains("exited with code 3"), line)
         assertTrue(line.contains("out of memory, giving up"), line)
+    }
+
+    @Test
+    fun `0248 a deck import whose checker crashed is asked once more, and the deck comes in`() {
+        val cards = resolver("crash,words").resolve(deck)
+
+        assertEquals(CardResolution.Status.RESOLVED, cards.single().status)
+        assertEquals("2", state.readText())
+        assertTrue(silences().single().contains("step=unreadable reply"), "${silences()}")
+    }
+
+    @Test
+    fun `0248 a checker silent to the end of its time is not asked again`() {
+        val cards = resolver("hang,words").resolve(deck, timeoutSeconds = 2)
+
+        assertEquals(CardResolution.Status.UNAVAILABLE, cards.single().status)
+        assertEquals("1", state.readText())
     }
 
     @Test

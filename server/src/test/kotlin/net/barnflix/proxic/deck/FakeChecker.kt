@@ -11,6 +11,8 @@ import java.io.File
  *
  * - `exit`: write two lines to stderr and exit with code 3 before saying
  *   WORKER_READY (a checker that died).
+ * - `crash`: say WORKER_READY, then what Java prints as it crashes, where the
+ *   answer belongs, and exit with code 134 (spec 0248).
  * - `loud`: write ~100 KB to stderr, then exit with code 4 (the tail is kept, not all of it).
  * - `hang`: say WORKER_READY, read the request, then say nothing (a silent checker).
  * - `built`: answer DECK_BUILT with nothing unresolved.
@@ -35,6 +37,13 @@ object FakeChecker {
                 System.err.println("fake checker: out of memory, giving up")
                 System.err.flush()
                 kotlin.system.exitProcess(3)
+            }
+
+            "crash" -> {
+                say("""{"type":"WORKER_READY"}""")
+                readlnOrNull()
+                say("#\n# A fatal error has been detected by the Java Runtime Environment:")
+                kotlin.system.exitProcess(134)
             }
 
             "loud" -> {

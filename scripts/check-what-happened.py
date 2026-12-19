@@ -15,11 +15,11 @@
               rest to the bottom. The caster chose the bottom order and is
               sent no reveal for it (PHASE_09 Amendment 13, item 7)
 
-Each scenario that never reaches its moment is played again, up to three
-games in all (a fresh shuffle each); a wrong answer is final.
+Each scenario that never reaches its moment is played once
+more, on a fresh shuffle; a wrong answer is final.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import os
 import sys
@@ -170,6 +170,6 @@ def ringleader():
 SCENARIOS = {"counters": counters, "decking": decking, "ringleader": ringleader}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3)
+    play_scenarios(SCENARIOS, ONLY, tries=2)

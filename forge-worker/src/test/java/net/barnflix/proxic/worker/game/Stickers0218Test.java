@@ -282,7 +282,7 @@ class Stickers0218Test {
         assertFalse(json.contains("Minotaur") || json.contains("Goblin") || json.contains("sticker"),
                 "Bob is told nothing about it: " + json);
         JsonObject mine = ViewerSnapshot.describeShown(goblin, alice.getView(), seats);
-        assertTrue(mine.toString().contains("Goblin"), "Alice may look at her own (CR 713.4a): " + mine);
+        assertTrue(mine.toString().contains("Goblin"), "Alice may look at her own (CR 708.5): " + mine);
     }
 
     /**

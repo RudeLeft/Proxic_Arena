@@ -18,8 +18,8 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
    list: a module (`layers.ts`) that also writes CSS custom properties (`--layer-...`) on the game
    screen. The screen's tree stays as it is: no new stacking context on any card, no bands. A CI
    check fails the build on any game-screen `z-index` or `zIndex` that is not a name from the list.
-2. **The list** (bottom to top, from the proposal's section 1): table, rail, cards, table light,
-   raised cards, arrows, stack, flights and effects, pile fans, hand, player marks, rail pop-outs,
+2. **The list** (bottom to top, as `layers.ts` has it): table, rail, cards, table light,
+   raised cards, stack, pile fans, hand, arrows, flights and effects, player marks, rail pop-outs,
    casting, notices, prompts, replay, report windows, decision windows, game-state windows (result,
    pause, away), gear, chat, close-ups, loading, dev-only. Marks on a card are part of the card.
 3. **The six moves:** the aiming beam joins the settled arrows (one drawing); the plate pop-outs
@@ -65,8 +65,7 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
 
 ## Standard 2 — The look of the game screen (Gate 3; Decisions 24-26, 2026-12-10)
 
-Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. To be built as one
-spec (next number) once Gate 3 is approved.
+Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. Built.
 
 1. **One window family, today's green (Decision 24).** Every game window uses today's question
    window: green surface `#121a17`, 1 px `#3a4a42` edge, 12 px corners, the thin gold inner line,
@@ -183,9 +182,8 @@ spec (next number) once Gate 3 is approved.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
-Source: `standards/GATE_5_WORDS_PROPOSAL.md` (research), Canvas 9 v1, v2 and v3. To be built as
-spec 0172 once Gate 5 is approved; engine-text mapping (proposal 3d rules 1 and 3 in full) is a
-later spec.
+Source: `standards/GATE_5_WORDS_PROPOSAL.md` (research), Canvas 9 v1, v2 and v3. Built, first as
+spec 0172. Number words became digits since: Decision 102, spec 0232.
 
 1. **Say what the card says, and no more (Decision 23).** Card-printed headers are titles as
    printed; a sentence or two only where the choices are confusing. **Trigger text (Decision 74,
@@ -209,7 +207,7 @@ later spec.
    1920 x 1080 (Decision 63). **Decision 86 F-C (Canvas 35, kept as it is):** "It can stay the way
    it is. It should only be open long enough for the player to read it then close it." A report
    may cover the other player's land row while it is open; Peek (or holding Space) shows the table
-   under it, and Close or the next turn ends it.
+   under it, and only Close ends it.
    - **A card that changes into another (Decision 76, Canvas 31 c31-window A, spec 0207):** when a
      card specializes, the other player gets the standard report window ("Skanos, Dragon Vassal
      specialized into Skanos, White Dragon Vassal.", the new card and the chosen colour's plate, no

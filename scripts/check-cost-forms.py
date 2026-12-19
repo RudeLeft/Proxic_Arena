@@ -69,9 +69,9 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  Without the patch it stays tapped (WRONG).
 
 Only the paying player is asked; the cross-game checks read these traces
-in CI. A scenario whose game never reached its moment is played again, up
-to three games in all; a wrong answer is final. Exit 0 when every scenario
-held, 1 when one did not, 2 when one never reached its moment.
+in CI. A scenario whose game never reached its moment is played once more, on a
+fresh shuffle; a wrong answer is final. Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import os
 import sys
@@ -1077,6 +1077,6 @@ SCENARIOS = {
 
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3, show=4000)
+    play_scenarios(SCENARIOS, ONLY, tries=2, show=4000)

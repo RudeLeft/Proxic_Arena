@@ -13,7 +13,15 @@
 // buttons `gs-option`, a "Pass" button) are kept on purpose.
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
+import type {
+  Decision,
+  DecisionEarlier,
+  DecisionOption,
+  Snapshot,
+  SnapshotCard,
+  StackEntry,
+} from "../match";
+import { entryCard } from "./theirCast";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { andList, capital, countWords, numberWord, timesWord } from "../words";
@@ -89,12 +97,12 @@ export function fitsBubble(options: readonly DecisionOption[], board: Snapshot):
 }
 
 /**
- * The card a question is about: by the name the game gives (on the stack,
- * in hand, on the battlefield), or, when it gives none ("Choose a mode for
- * Fiery Confluence."), the card its words name.
+ * The card a question is about: the one the game gives by its id, else by its
+ * name (on the stack, then where everybody sees it), or, when it gives neither
+ * ("Choose a mode for Fiery Confluence."), the card its words name. Never a
+ * card of that name in your hand: yours is another card (spec 0248).
  */
 export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | null {
-  const cards = [...board.hand, ...board.battlefield];
   // Spec 0203 (Decision 72) -- a tax's window shows its (first) source, by id.
   const source = decision.about?.source;
   if (source) return cardOf(board, source);
@@ -103,26 +111,30 @@ export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | nu
   // payment showed the first one, already on the battlefield.
   const cast = board.casting.find((c) => !name || c.name === name);
   if (cast) return cast;
+  const itself = cardOf(board, decision.about?.card);
+  if (itself) return itself;
+  const onStack = (entry: StackEntry) =>
+    cardOf(board, entry.source) ??
+    entryCard(entry, entry.source ?? entry.id, entry.controller ?? board.seat);
   if (name) {
     const entry = board.stack.find((s) => s.name === name);
-    return (
-      (entry?.source ? cardOf(board, entry.source) : null) ??
-      cards.find((c) => c.name === name) ??
-      null
-    );
+    if (entry) return onStack(entry);
+    const seen = [...board.battlefield, ...board.graveyard, ...board.exile];
+    return seen.find((c) => c.name === name) ?? null;
   }
   const prompt = decision.prompt ?? "";
   // Phase 9 group 3 (2026-11-01): a spell on the stack the words name
   // first -- a search's words list the library, and the first card name
   // in them ("Sensei's Divining Top") was shown as the card asking.
-  const named = board.stack.find((s) => s.name && prompt.includes(s.name));
-  if (named) {
-    const card = named.source ? cardOf(board, named.source) : null;
-    if (card) return card;
-  }
+  // An optional cost is asked about a card still in your hand, never the stack's.
+  const named =
+    decision.kind === "chooseOptionalCosts"
+      ? undefined
+      : board.stack.find((s) => s.name && prompt.includes(s.name));
+  if (named) return onStack(named);
   return (
-    cards
-      .filter((c) => c.name && prompt.includes(c.name) && (!named || c.name === named.name))
+    [...board.hand, ...board.battlefield]
+      .filter((c) => c.name && prompt.includes(c.name))
       .sort((a, b) => b.name.length - a.name.length)[0] ?? null
   );
 }

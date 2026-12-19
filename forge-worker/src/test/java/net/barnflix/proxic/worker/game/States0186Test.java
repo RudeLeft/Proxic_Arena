@@ -326,7 +326,7 @@ class States0186Test {
         assertFalse(theirs.toString().contains("Serra"), "Bob is never told what it is: " + theirs);
         assertEquals("Face-down", theirs.get("name").getAsString());
         JsonObject mine = ViewerSnapshot.describeShown(angel, alice.getView(), seats);
-        assertEquals("Serra Angel", mine.get("name").getAsString(), "Alice may look at her own (CR 713.4a)");
+        assertEquals("Serra Angel", mine.get("name").getAsString(), "Alice may look at her own (CR 708.5)");
     }
 
     /**

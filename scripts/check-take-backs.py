@@ -34,11 +34,11 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 again, nothing chosen), and the spell on the stack targets
                 the two others, not the one taken back.
 
-Each scenario that never reaches its moment is played again, up to three
-games in all (a fresh shuffle each); a wrong answer is final.
+Each scenario that never reaches its moment is played once
+more, on a fresh shuffle; a wrong answer is final.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Exit 0 when every scenario held,
+1 when one did not or never reached its moment.
 """
 import json
 import os
@@ -419,6 +419,6 @@ SCENARIOS = {"recast": recast, "retarget": retarget, "attack-one": attack_one, "
              "untarget": untarget}
 
 if __name__ == "__main__":
-    # A game that never reached its moment is played again, a fresh shuffle each;
+    # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=3, show=1200)
+    play_scenarios(SCENARIOS, ONLY, tries=2, show=1200)
