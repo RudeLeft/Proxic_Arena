@@ -771,6 +771,9 @@ def cumulative():
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
+        if k == "chooseStartingPlayer":
+            # Seat 1 first, whoever won the toss: the Grunt's first upkeep is turn 2, after the mill.
+            return g.option(f, contains="Play first" if seat == 1 else "Draw first")
         if seat == 1 and k == "chooseTargetsFor":
             return me(f) or DEFAULT
         if seat == 2 and g.turn == 2 and k not in ("chooseSpellAbilityToPlay", "declareAttackers", "declareBlockers"):
