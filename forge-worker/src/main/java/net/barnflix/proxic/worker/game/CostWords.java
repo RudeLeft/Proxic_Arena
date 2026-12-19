@@ -20,6 +20,8 @@ final class CostWords {
 
     /** "Yawgmoth: draw a card" -- a name in front of the act. */
     private static final Pattern NAMED = Pattern.compile("^[^:?]{1,80}: (?=[a-z])");
+    /** "Remove 10 oil counters (2 more): from which permanent?" -- one click at a time. */
+    private static final Pattern MORE = Pattern.compile("(?: \\([^)]* more\\))?: from which");
     private static final Pattern ONE = Pattern.compile(" (?:an?|another) (?=[^ ])");
     private static final Pattern SEVERAL = Pattern.compile("^(\\w+) (\\d+) ");
     /** Where "the creature" ends in "which creature you control", "which card from your hand". */
@@ -40,7 +42,8 @@ final class CostWords {
     /** What a part asks, from its instruction: "Sacrifice another creature." is "sacrifice which creature". */
     static String which(String instruction) {
         String q = instruction == null ? "" : instruction.trim();
-        q = NAMED.matcher(q).replaceFirst("").replace(": from which", " from which");
+        q = MORE.matcher(q).replaceFirst(" from which");
+        q = NAMED.matcher(q).replaceFirst("");
         q = q.endsWith(".") || q.endsWith("?") ? q.substring(0, q.length() - 1) : q;
         q = lower(q);
         if (q.contains(" which ")) {
@@ -59,6 +62,13 @@ final class CostWords {
         if (last != null) {
             all.add(last);
         }
+        // "Sacrifice Swamp and which creature?": one verb for parts that share it.
+        for (int i = all.size() - 1; i > 0; i--) {
+            String verb = all.get(i).split(" ", 2)[0];
+            if (VERBS.contains(verb) && all.get(i - 1).startsWith(verb + " ")) {
+                all.set(i, all.get(i).substring(verb.length() + 1));
+            }
+        }
         return PlainWords.capital(PlainWords.and(all)) + "?";
     }
 
@@ -74,7 +84,9 @@ final class CostWords {
      */
     static String line(String which, int needed, boolean last, int parts, boolean mana) {
         String click;
-        if (needed == 1) {
+        if (which != null && which.contains(" counters from which ")) {
+            click = "Click a permanent for each counter.";
+        } else if (needed == 1) {
             int at = which == null ? -1 : which.indexOf(" which ");
             String noun = at < 0 ? "card" : which.substring(at + " which ".length());
             Matcher end = NOUN_END.matcher(noun);

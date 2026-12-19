@@ -120,11 +120,29 @@ final class WhyNot {
                 continue;
             }
             TargetRestrictions restrictions = step.getTargetRestrictions();
-            if (restrictions != null && !restrictions.hasCandidates(step)) {
+            if (restrictions != null && !restrictions.hasCandidates(step) && !waitsForX(step, restrictions)) {
                 return step;
             }
         }
         return null;
+    }
+
+    /**
+     * Spec 0243 -- "target creature card with mana value X" where the player
+     * chooses X as the cost is paid (Forge's own count, {@code Count$xPaid}):
+     * before that X is 0, so Forge finds nothing and the ability was never
+     * offered (Chthonian Nightmare, HELIOS One, Blighted Nightmare).
+     */
+    static boolean waitsForX(SpellAbility step, TargetRestrictions restrictions) {
+        if (!"Count$xPaid".equals(step.getSVar("X"))) {
+            return false;
+        }
+        for (String valid : restrictions.getValidTgts()) {
+            if (valid.matches(".*(?:EQ|LE|GE|LT|GT)X\\b.*")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

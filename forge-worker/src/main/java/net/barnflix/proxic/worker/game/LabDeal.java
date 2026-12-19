@@ -107,9 +107,24 @@ public final class LabDeal {
      */
     public final List<LabDice.Die> dice;
 
+    /** Spec 0243 -- cards in the seat's graveyard before turn 1, by name: costs that exile from it. */
+    public final List<String> graveyard;
+
+    /** Spec 0243 -- counters there before turn 1: "Ior Ruin Expedition:QUEST:3"; "me:ENERGY:4" on the seat. */
+    public final List<String> counters;
+
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
             List<String> stickerSheets, List<String> contraptions, List<String> attractions,
             List<LabDice.Die> dice) {
+        this(hand, top, battlefield, cantPayYet, stickerSheets, contraptions, attractions, dice,
+                List.of(), List.of());
+    }
+
+    public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet,
+            List<String> stickerSheets, List<String> contraptions, List<String> attractions,
+            List<LabDice.Die> dice, List<String> graveyard, List<String> counters) {
+        this.graveyard = List.copyOf(graveyard);
+        this.counters = List.copyOf(counters);
         this.hand = List.copyOf(hand);
         this.top = List.copyOf(top);
         this.battlefield = List.copyOf(battlefield);
@@ -142,7 +157,7 @@ public final class LabDeal {
         }
         return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"),
                 names(deal, "cantPayYet"), names(deal, "stickerSheets"), names(deal, "contraptions"),
-                names(deal, "attractions"), dice);
+                names(deal, "attractions"), dice, names(deal, "graveyard"), names(deal, "counters"));
     }
 
     private static List<String> names(JsonObject deal, String key) {
@@ -169,6 +184,9 @@ public final class LabDeal {
             wanted.merge(name, 1, Integer::sum);
         }
         for (String name : top) {
+            wanted.merge(name, 1, Integer::sum);
+        }
+        for (String name : graveyard) {
             wanted.merge(name, 1, Integer::sum);
         }
         for (String name : battlefield) {
@@ -200,6 +218,11 @@ public final class LabDeal {
      */
     public <T> List<T> takeBattlefield(List<T> library, Function<T, String> nameOf) {
         return take(library, battlefield, nameOf);
+    }
+
+    /** Spec 0243 -- the cards to put into the graveyard, the same way. */
+    public <T> List<T> takeGraveyard(List<T> library, Function<T, String> nameOf) {
+        return take(library, graveyard, nameOf);
     }
 
     /**

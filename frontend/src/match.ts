@@ -598,6 +598,13 @@ export interface DecisionAbout {
   card?: string | null;
   /** Spec 0057, item 3 -- a cost you chose to pay: its action ("Sacrifice"). */
   act?: string | null;
+  /**
+   * Spec 0243 (Decision 106, S3 C) -- one choice of a cost with several parts:
+   * the question naming them all ("Pay 1 life and sacrifice which creature?")
+   * and the line under it ("Click the creature. That pays both.").
+   */
+  title?: string | null;
+  line?: string | null;
   /** Spec 0057, item 3 -- what the ability does. */
   effect?: string | null;
   /**
@@ -3693,6 +3700,8 @@ function asAbout(value: unknown): DecisionAbout | null {
     // Spec 0057, items 3 and 6 -- only when the game sent them.
     ...(pairs["card"] ? { card: pairs["card"] } : {}),
     ...(pairs["act"] ? { act: pairs["act"] } : {}),
+    ...(pairs["title"] ? { title: pairs["title"] } : {}),
+    ...(pairs["line"] ? { line: pairs["line"] } : {}),
     ...(pairs["effect"] ? { effect: pairs["effect"] } : {}),
     // Spec 0061, item 5.
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),

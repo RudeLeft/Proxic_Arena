@@ -56,6 +56,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     private String agreed;
     /** SCOUT: the last yes or no met, as it is asked when it is the only one. */
     private String lastConfirm;
+    /** SCOUT: [agreed] is asked by nothing of its own ("sacrifice all"): only named with the rest. */
+    private boolean quiet;
     /** ASK and SETTLE: the answers kept for the part asked now, in order, and how many are used. */
     private java.util.List<Object> kept = new java.util.ArrayList<>();
     private int used;
@@ -87,7 +89,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /** One part of the cost, and what it asks: a yes or no ([says]), a choice, or nothing. */
-    private record Asked(forge.game.cost.CostPart part, String says, NeedsChoice choice) {
+    private record Asked(forge.game.cost.CostPart part, String says, NeedsChoice choice, boolean quiet) {
     }
 
     /**
@@ -102,15 +104,16 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         java.util.List<Asked> asked = new java.util.ArrayList<>();
         for (forge.game.cost.CostPart part : parts) {
             agreed = null;
+            quiet = false;
             try {
                 PaymentDecision decided = in(Phase.SCOUT, part, new java.util.ArrayList<>());
                 if (decided == null) {
                     return false;
                 }
                 taken(part, decided);
-                asked.add(new Asked(part, agreed, null));
+                asked.add(new Asked(part, agreed, null, quiet));
             } catch (NeedsChoice choice) {
-                asked.add(new Asked(part, null, choice));
+                asked.add(new Asked(part, null, choice, false));
             }
         }
         java.util.List<Asked> choices = asked.stream().filter(one -> one.choice != null).toList();
@@ -122,7 +125,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         int named = says.size() + choices.size();
         if (choices.isEmpty()) {
-            if (named == 0) {
+            if (asked.stream().allMatch(one -> one.says == null || one.quiet)) {
                 return true;
             }
             return named == 1 ? confirmAsk(lastConfirm)
@@ -172,6 +175,12 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
         }
         return out;
+    }
+
+    /** "a land you control", "an artifact you control named Eye of Vecna". */
+    private static String controlled(int n, String type) {
+        String said = PlainWords.counted(n, type);
+        return said.contains("you control") ? said : said + " you control";
     }
 
     /** Every part's decision, from the answers kept, against the game as it is now. False: not payable, or backed out. */
@@ -260,13 +269,13 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (phase != Phase.ASK) {
             return live.get();
         }
-        host.costWords(words);
+        host.costWords(words, ability);
         try {
             T answer = live.get();
             kept.add(answer);
             return answer;
         } finally {
-            host.costWords(null);
+            host.costWords(null, null);
         }
     }
 
@@ -312,6 +321,15 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
         }
         return false;
+    }
+
+    /** Tell the mana payment what this cost taps. [parts]: those asked already, or null (one part). */
+    void tapsForCost(java.util.List<forge.game.cost.CostPart> parts) {
+        java.util.Set<Card> cards = new java.util.HashSet<>(parts == null ? java.util.Set.of() : tapping);
+        if (ability.getPayCosts() != null && ability.getPayCosts().hasTapCost()) {
+            cards.add(source);
+        }
+        host.tappedByCost(cards);
     }
 
     /** The card chosen to be exiled for this cost, for a mana cost that is that card's own. */
@@ -639,7 +657,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                         // Spec 0113 (W1-229) -- "Exile two cards from your hand.", "Exile two permanents you control."
                         pickCards(CostPicks.EXILE, list, needed, "CostExile", zone == forge.game.zone.ZoneType.Hand
                                 ? "Exile " + PlainWords.counted(needed, "card") + " from your hand."
-                                : "Exile " + PlainWords.counted(needed, "permanent") + " you control.");
+                                : "Exile " + controlled(needed, cost.getDescriptiveType()) + ".");
                 return chosen == null ? null : PaymentDecision.card(chosen);
             }
             if (zone == forge.game.zone.ZoneType.Library) {
@@ -703,18 +721,13 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             // card that shares no card type with the first one chosen.
             return exileSharingAType(list, needed);
         }
-        final forge.game.card.CardCollection offered = list;
         String said = "Exile " + PlainWords.counted(needed, cost.getDescriptiveType());
         if (cost.from.size() == 1 && !said.contains(" from ")) {
             said += " from " + PlainWords.yourZone(ActionReports.zoneWords(cost.from.get(0)));
         }
-        return paid(choice(CostWords.which(said), list, needed, true, () -> {
-            java.util.List<Card> chosen = player.getController().chooseCardsForZoneChange(
-                    forge.game.zone.ZoneType.Exile,
-                    new java.util.ArrayList<>(cost.from),
-                    ability, offered, 0, needed, null, cost.toString(needed), null);
-            return chosen == null || chosen.size() < needed ? null : new java.util.ArrayList<>(chosen);
-        }, stillIn(list)));
+        // Spec 0243 -- picked as every cost is: Cancel stays through Done (the
+        // window for an effect's picks takes a pass there as "that's all").
+        return paid(pickCards(CostPicks.EXILE, list, needed, "CostExile", said + "."));
     }
 
     /**
@@ -760,6 +773,11 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         list = free(forge.game.card.CardLists.getValidCards(list, validType.split(";"), player, source, ability));
 
         if ("All".equals(amount)) {
+            if (phase == Phase.SCOUT) {
+                // Spec 0243 -- nothing asked, as before, but named with the rest of the cost.
+                agreed = "sacrifice all " + many(cost.getDescriptiveType()) + " you control";
+                quiet = true;
+            }
             return PaymentDecision.card(list);
         }
         final int needed = cost.getAbilityAmount(ability);

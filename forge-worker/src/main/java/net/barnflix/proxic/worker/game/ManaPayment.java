@@ -63,6 +63,8 @@ final class ManaPayment {
     private final Player player;
     private final int actedForSeat;
     private final int authorisedSeat;
+    /** Spec 0243 -- what this same cost taps ({T}, or a creature picked to tap): no mana from tapping it. */
+    private java.util.Set<Card> tappedByCost = java.util.Set.of();
 
     ManaPayment(
             GameHost host,
@@ -113,6 +115,7 @@ final class ManaPayment {
             throws InterruptedException {
         String lastRemaining = toPay.toString();
         int stalled = 0;
+        tappedByCost = host.takeTappedByCost();
         // P6-AN, Dismember: a Phyrexian symbol may be paid with 2 life
         // instead of its colour -- a port of Forge's own human input,
         // where clicking your life total does it. The life is LOST only
@@ -372,7 +375,7 @@ final class ManaPayment {
         }
         all.removeIf(ability -> {
             ability.setActivatingPlayer(player);
-            return !ability.canPlay(true);
+            return !ability.canPlay(true) || tappedByCost.contains(card) && ability.getPayCosts().hasTapCost();
         });
         return all;
     }

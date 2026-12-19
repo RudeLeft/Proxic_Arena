@@ -748,8 +748,9 @@ export function targetWords(
   }
   optional ||= /\bmay\b/i.test(said);
   action = action.replace(/\.$/, "");
-  for (const cut of [" until ", " to "]) {
-    const at = action.indexOf(cut);
+  // Spec 0243 -- "up to one" is a count, not the end of the act ("Put a -1/-1 counter on up").
+  for (const cut of [/ until /, /(?<!\bup) to /]) {
+    const at = action.search(cut);
     if (at > 0 && action.slice(0, at).trim().includes(" ")) action = action.slice(0, at);
   }
   // Spec 0172 -- this part's own amount, when the game says it (Arc Trail's 2, then 1).
@@ -955,10 +956,16 @@ export function splitQuestion(
  * Abrade." said nothing the title and the options do not), the prompt for
  * every other kind.
  */
-export function promptOf(decision: { kind: string; prompt?: string | null }): string | null {
+export function promptOf(decision: {
+  kind: string;
+  prompt?: string | null;
+  about?: { title?: string | null; line?: string | null } | null;
+}): string | null {
   if (decision.kind === "chooseModeForAbility") return null;
   // Spec 0221 -- a prompt that is the title is not said again under it.
   const asked = askedTitle(decision);
   if (asked) return asked.rest;
+  // Spec 0243 -- a cost's question is its title, and its line says the rest.
+  if (decision.about?.title) return decision.about.line ?? null;
   return decision.prompt ?? null;
 }

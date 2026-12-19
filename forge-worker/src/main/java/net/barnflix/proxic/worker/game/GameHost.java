@@ -1789,9 +1789,12 @@ public final class GameHost {
                     List<forge.game.card.Card> now = new ArrayList<>(library.getCards());
                     // Spec 0195 -- the battlefield cards leave the library first.
                     List<forge.game.card.Card> onTable = deal.takeBattlefield(now, forge.game.card.Card::getName);
+                    List<forge.game.card.Card> dead = deal.takeGraveyard(now, forge.game.card.Card::getName);
                     library.setCards(deal.arrange(now, forge.game.card.Card::getName,
                             player.getStartingHandSize()));
                     putOntoBattlefield(onTable);
+                    putIntoGraveyard(dead);
+                    putCounters(player, deal.counters);
                     // Spec 0219 -- the Contraption and Attraction decks' tops
                     // (Player.initVariantsZones shuffled them already).
                     onTop(player.getZone(forge.game.zone.ZoneType.ContraptionDeck), deal.contraptions);
@@ -1835,6 +1838,36 @@ public final class GameHost {
                 }
             } finally {
                 triggers.setSuppressAllTriggers(false);
+            }
+        }
+
+        /** Spec 0243 -- the dealt cards into their owner's graveyard, with no trigger. */
+        private void putIntoGraveyard(List<forge.game.card.Card> cards) {
+            forge.game.trigger.TriggerHandler triggers = game.getTriggerHandler();
+            triggers.setSuppressAllTriggers(true);
+            try {
+                for (forge.game.card.Card card : cards) {
+                    game.getAction().moveTo(forge.game.zone.ZoneType.Graveyard, card, null, null);
+                }
+            } finally {
+                triggers.setSuppressAllTriggers(false);
+            }
+        }
+
+        /** Spec 0243 -- "Ior Ruin Expedition:QUEST:3" on the first such permanent, "me:ENERGY:4" on the player. */
+        private void putCounters(Player player, List<String> counters) {
+            for (String one : counters) {
+                String[] parts = one.split(":");
+                forge.game.card.CounterType type = forge.game.card.CounterType.getType(parts[1]);
+                int amount = Integer.parseInt(parts[2]);
+                if (parts[0].equals("me")) {
+                    player.setCounters(type, amount, player, false);
+                    continue;
+                }
+                forge.game.card.Card on = player.getCardsIn(forge.game.zone.ZoneType.Battlefield).stream()
+                        .filter(card -> card.getName().equals(parts[0])).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("labDeal: no " + parts[0] + " for " + one));
+                on.setCounters(type, amount);
             }
         }
     }
@@ -2826,9 +2859,29 @@ public final class GameHost {
      * creature?") and its line. To the asking seat only, with the question.
      */
     private volatile String[] costWords = null;
+    private volatile forge.game.spellability.SpellAbility costWordsFor = null;
 
-    void costWords(String[] titleAndLine) {
+    void costWords(String[] titleAndLine, forge.game.spellability.SpellAbility paidFor) {
         costWords = titleAndLine;
+        costWordsFor = paidFor;
+    }
+
+    /**
+     * Spec 0243 -- the permanents the cost being paid will tap: its own {T},
+     * and those picked to be tapped. They can't make mana for it (CR 601.2h: a
+     * tapped permanent can't be tapped to pay). Set as the mana of a cost is
+     * asked for, and read once by that payment.
+     */
+    private java.util.Set<forge.game.card.Card> tappedByCost = java.util.Set.of();
+
+    void tappedByCost(java.util.Set<forge.game.card.Card> cards) {
+        tappedByCost = java.util.Set.copyOf(cards);
+    }
+
+    java.util.Set<forge.game.card.Card> takeTappedByCost() {
+        java.util.Set<forge.game.card.Card> cards = tappedByCost;
+        tappedByCost = java.util.Set.of();
+        return cards;
     }
 
     /**
@@ -3353,6 +3406,9 @@ public final class GameHost {
         flushGameLog();
         // §6.48 — the state the question refers to, before it.
         publishSnapshots();
+        if (subject == null && costWords != null) {
+            offerSubject(costWordsFor); // a choice of a cost asked by one of the shared pickers
+        }
         publisher.accept(pending, labels);
         unpayable = java.util.Set.of(); // only for the question it was set for
         costs = java.util.Map.of();

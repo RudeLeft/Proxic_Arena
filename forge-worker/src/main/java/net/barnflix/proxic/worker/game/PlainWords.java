@@ -435,8 +435,25 @@ public final class PlainWords {
         if (colon > 0 && colon < 80 && !d.substring(0, colon).contains(".")) {
             d = d.substring(colon + 2).trim();
         }
-        return humanise(capital(d));
+        return articles(humanise(capital(d)));
     }
+
+    /**
+     * Spec 0243 -- the engine's list of a cost's parts inside a sentence:
+     * "Pay 1 life, Sacrifice another creature" is "pay 1 life, sacrifice
+     * another creature". Only the word that begins a part is lowered.
+     */
+    static String costInSentence(String cost) {
+        Matcher part = COST_PART.matcher(cost == null ? "" : cost.trim());
+        StringBuilder out = new StringBuilder();
+        while (part.find()) {
+            part.appendReplacement(out, Matcher.quoteReplacement(part.group().toLowerCase(Locale.ROOT)));
+        }
+        return part.appendTail(out).toString();
+    }
+
+    private static final Pattern COST_PART = Pattern.compile("(?:^|(?<=, )|(?<=, and ))(?:" + String.join("|", ACTS)
+            + "|Pay|Blight|Behold|Collect|Choose|Reveal|Gain|Draw|You|Have|Add|Promise|Any|Cast)\\b");
 
     /**
      * Spec 0057, item 5 -- what discarding a card for its cycling, landcycling
@@ -688,8 +705,19 @@ public final class PlainWords {
         return text.replaceAll("\\bElfs\\b", "Elves").replaceAll("\\belfs\\b", "elves")
                 .replaceAll("\\b(creature|card|permanent|artifact|land|token|enchantment|spell)ss\\b", "$1s")
                 .replaceAll("\\b([Aa]) this\\b", "this").replaceAll("\\b([Aa]) other\\b", "$1nother")
-                .replaceAll("\\b([Aa]) (?=[aeiouAEIOU][a-z])(?!one\\b|uni|use|eu|ur)", "$1n ")
-                .replaceAll("\\bspell from stack\\b", "spell from the stack");
+                .replaceAll("\\bspell from stack\\b", "spell from the stack")
+                .replaceAll(ARTICLE, "$1n ");
+    }
+
+    /**
+     * Spec 0243 -- "a Island" (Polluted Delta's own script), "a instant", "a
+     * Elf": an article the engine's words got wrong, by the sound ("a one",
+     * "a Unicorn", "a use" are right; the A of a name, "Enterprise-A", is none).
+     */
+    private static final String ARTICLE = "(?<![-\\w])([Aa]) (?=[aeiouAEIOU][a-z])(?!one\\b|[Uu]ni|use|eu|ur)";
+
+    static String articles(String text) {
+        return text == null ? null : text.replaceAll(ARTICLE, "$1n ");
     }
 
     /**
@@ -701,13 +729,23 @@ public final class PlainWords {
      * noun takes the plural.
      */
     public static String counted(int n, String type) {
-        String t = humanise(type == null ? "card" : type.trim());
+        String raw = type == null ? "card" : type.trim();
+        // Spec 0243 -- "Card.Other+YouOwn+namedSay Its Name": the name runs to the end.
+        Matcher name = NAMED_KIND.matcher(raw);
+        if (name.find()) {
+            return counted(n, name.group(1).replace("+YouOwn", "")) + " named " + name.group(2);
+        }
+        String t = humanise(raw);
         if (t.isEmpty()) {
             t = "card";
         }
         t = lowerType(t);
         if (n == 1) {
-            return t.startsWith("a ") || t.startsWith("an ") ? t : withArticle(t);
+            // Spec 0243 -- "another creature" has its article in it.
+            return t.startsWith("a ") || t.startsWith("an ") || t.startsWith("another ") ? t : withArticle(t);
+        }
+        if (t.startsWith("another ")) {
+            t = "other " + t.substring("another ".length());
         }
         Matcher tail = TYPE_TAIL.matcher(t);
         String head = tail.find() ? t.substring(0, tail.start()) : t;
@@ -717,6 +755,8 @@ public final class PlainWords {
         String many = last.endsWith("s") ? last : plural(last);
         return number(n) + " " + head.substring(0, space + 1) + many + rest;
     }
+
+    private static final Pattern NAMED_KIND = Pattern.compile("^([A-Z]\\w*(?:\\.\\w+(?:\\+\\w+)*)?)[.+]named([^/;]+)$");
 
     /** Where a cost's kind runs on past its noun: "creature[ you control]", "card[ with flying]". */
     private static final Pattern TYPE_TAIL = Pattern.compile(
@@ -1078,7 +1118,7 @@ public final class PlainWords {
                 }
             }
         }
-        s = CARD_NUMBER.matcher(s).replaceAll("$1");
+        s = articles(CARD_NUMBER.matcher(s).replaceAll("$1"));
         s = costFilters(s);
         s = maybePlurals(s);
         s = dashes(s);

@@ -43,6 +43,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     private String lastSignature = "";
     private String lastOffered;
+    /** Spec 0243 -- the ability the player last began. */
+    private SpellAbility lastBegun;
     /** The gate's count of player "no"s when lastOffered was chosen. */
     private long passesWhenOffered;
 
@@ -594,6 +596,14 @@ public final class MatchController extends GeneratedControllerBase {
             host.noteDeclinedAction();
         }
         lastOffered = null;
+        // Spec 0243 -- what was begun and backed out of still holds the targets
+        // it was given, and Forge counts a target already chosen as no
+        // candidate (TargetRestrictions#hasCandidates): with a single creature
+        // to target, the ability was "nothing it can target" after one Cancel.
+        if (lastBegun != null && !onStack(lastBegun)) {
+            lastBegun.clearTargets();
+        }
+        lastBegun = null;
 
         // §6.50 — THE OPTIONS COME FROM FORGE. Not from card type,
         // not from zone, not from mana cost, not from card text.
@@ -880,6 +890,7 @@ public final class MatchController extends GeneratedControllerBase {
             // Spec 0105 -- a seat played something: Forge counts passes afresh (CR 117.3c).
             host.rests().acted(StackRests.topOf(player.getGame()));
             SpellAbility chosen = byId.get(choice);
+            lastBegun = chosen;
             // The gate already refused a choice that was not on the
             // list, so null here means the list changed underneath
             // us. Passing is the safe answer; inventing one is not.
@@ -1237,7 +1248,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
         if (!cost.isEmpty() && choosesForCost(ability)) {
             cost = PlainWords.named(cost, name); // Spec 0205: "Sacrifice CARDNAME" (Sinister Concoction)
-            prompt += " Next, you'll pay its cost: " + Character.toLowerCase(cost.charAt(0)) + cost.substring(1) + ".";
+            prompt += " Next, you'll pay its cost: " + PlainWords.costInSentence(cost) + ".";
         }
         return prompt;
     }
@@ -2301,6 +2312,15 @@ public final class MatchController extends GeneratedControllerBase {
             paying = before;
             payingFor = beforeFor;
         }
+    }
+
+    private boolean onStack(SpellAbility begun) {
+        for (forge.game.spellability.SpellAbilityStackInstance entry : player.getGame().getStack()) {
+            if (entry.getSpellAbility() == begun) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -470,6 +470,13 @@ function wordsOf(decision: Decision, name: string | null) {
     : null;
 }
 
+/** The kind's hint; none under a cost named whole, whose own line says what to do (spec 0243). */
+function costHint(decision: Decision): string {
+  return decision.about?.title
+    ? ""
+    : plainHint(decision.kind, decision.options.length, mustChoose(decision));
+}
+
 /** Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own line. */
 function CostLine({ decision }: { decision: Decision }) {
   const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
@@ -562,12 +569,12 @@ export function TableQuestionWindow(props: Common) {
       <ChosenLine decision={decision} board={board} />
       {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
       {((short ? words.choose : words?.hint) ??
-        plainHint(decision.kind, decision.options.length, mustChoose(decision))) && (
+        costHint(decision)) && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
           <ManaText
             text={
               (short ? words.choose : words?.hint) ??
-              plainHint(decision.kind, decision.options.length, mustChoose(decision))
+              costHint(decision)
             }
           />
         </p>
@@ -696,7 +703,7 @@ export function ChoiceWindow(props: Common) {
       ? ""
       : words
         ? ""
-        : plainHint(decision.kind, decision.options.length, mustChoose(decision)),
+        : costHint(decision),
     question.onBoard.size > 0 ? "Or choose a highlighted card or player on the battlefield." : "",
   ]
     .filter(Boolean)
@@ -943,7 +950,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       {decision.kind !== "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">
           <ManaText
-            text={plainHint(decision.kind, decision.options.length, mustChoose(decision))}
+            text={costHint(decision)}
           />
         </p>
       )}
@@ -1288,7 +1295,7 @@ export function LookingWindow(props: Common) {
   const choosing = decision.looking.some((card) => byCard.has(card.id));
   const rest = decision.options.filter((o) => !o.objectId || !shown.has(o.objectId));
   const small = decision.looking.length > 4;
-  const hint = plainHint(decision.kind, decision.options.length, mustChoose(decision));
+  const hint = costHint(decision);
   return (
     <Tray
       geometry={props.geometry}

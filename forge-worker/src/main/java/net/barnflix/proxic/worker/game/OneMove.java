@@ -111,6 +111,7 @@ final class OneMove extends CostDecisionMakerBase {
             ability.addCostToHashList(forge.game.card.CardCopyService.getLKICopy(exiled), CostExile.HashLKIListKey, true);
             exiledCounted = true;
         }
+        inner.tapsForCost(parts);
         return cost.accept(inner);
     }
 
