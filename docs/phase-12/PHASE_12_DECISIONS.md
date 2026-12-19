@@ -1381,3 +1381,16 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
   None is approved by being there.
 - **AGENTS's line of every approved spec: "Yes, shorten it".** It points to ROADMAP. Each entry was compared with ROADMAP, its
   spec and the decisions first: nothing was written only there.
+
+## Decision 115 — one system for the player plate (Canvas 47)
+
+**Owner, by prompt, 2026-12-19.** Spec 0250. Asked for after Canvas 46: "a bunch of separate ideas merged together".
+- **D, large rows with a window for the rest:** every mark is a row on the plate; past 6 (5 while mana floats) the least
+  urgent go behind "See all". The owner's own idea was a window; not everything in it, so poison 7 is never behind a click.
+- **Rows as boxes:** picture, name and number share one box, the number in a shaded end ("make it easier to see which
+  numbers align to which emblem").
+- **The turn steps are a bar.**
+- **A Stickers row** for a player with sheets, opening them to both players. Replaces Decision 92 Q4 C.
+- **Replaces** the places, not the facts, of: the crown and initiative on the picture (0086), the poison ring (0077), the
+  prevention badge (0125), the top-edge signs (Decisions 50, 87, 95), the Curse tab (0100), coolness in words
+  (Decision 105 S6 A), and the three-line piles.
