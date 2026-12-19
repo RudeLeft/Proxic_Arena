@@ -2295,11 +2295,12 @@ function refusalText(reason: string | null): string {
   }
 }
 
-/** Spec 0213 -- a step skipped this turn: Forge's phase name ("UPKEEP"), and the card and its words when said. */
+/** Spec 0213 -- a step skipped this turn: Forge's phase name ("UPKEEP"), and the card that did it when said. */
 export interface SkippedStep {
   step: string;
   from?: string | undefined;
-  says?: string | undefined;
+  /** Spec 0250 -- that card's id, for its picture. */
+  card?: string | undefined;
 }
 
 /** Spec 0213 -- the wire's `skipped`, kept to its shape; undefined for none. */
@@ -2310,9 +2311,8 @@ export function asSkipped(value: unknown): SkippedStep[] | undefined {
     const step = asString(e["step"]);
     if (!step) return [];
     const from = asString(e["from"]) ?? undefined;
-    // Its words only with its card (never a card's words with no card).
-    const says = from ? (asString(e["says"]) ?? undefined) : undefined;
-    return [{ step, ...(from ? { from } : {}), ...(says ? { says } : {}) }];
+    const card = from ? (asString(e["card"]) ?? undefined) : undefined;
+    return [{ step, ...(from ? { from } : {}), ...(card ? { card } : {}) }];
   });
   return out.length > 0 ? out : undefined;
 }

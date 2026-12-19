@@ -311,7 +311,7 @@ class Lasting0213Test {
         assertNull(Lasting.skipped(game));
         game.getPhaseHandler().devModeSet(PhaseType.UPKEEP, alice, 3);
         Lasting.replaced(game, hub.getReplacementEffects().iterator().next());
-        assertEquals("[{\"step\":\"UPKEEP\",\"from\":\"Eon Hub\",\"says\":\"Players skip their upkeep steps.\"}]",
+        assertEquals("[{\"step\":\"UPKEEP\",\"from\":\"Eon Hub\",\"card\":\"card:" + hub.getId() + "\"}]",
                 Lasting.skipped(game).toString());
         // Once only, however often it is asked.
         Lasting.replaced(game, hub.getReplacementEffects().iterator().next());
