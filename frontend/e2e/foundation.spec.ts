@@ -175,8 +175,7 @@ test("P1-L: the board can be drawn, and checking again after leaving leaves no c
   await page.goBack();
   await check();
   const drawn = await page.evaluate(
-    () =>
-      (window as unknown as { __canvases: { width: number; height: number }[] }).__canvases,
+    () => (window as unknown as { __canvases: { width: number; height: number }[] }).__canvases,
   );
   expect(drawn, "one canvas a check, in the same page").toHaveLength(2);
   for (const canvas of drawn) {

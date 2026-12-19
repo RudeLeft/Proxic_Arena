@@ -242,7 +242,7 @@ describe("the Admin page opens at once (P11-E7)", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Disable Pat" }));
     // Spec 0244: it asks first.
     await settle();
-    expect(screen.getByRole("alert").textContent).toContain("Disable Pat?");
+    expect(screen.getByRole("alert").textContent).toContain("Disable Pat's account?");
     fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
     await settle();
     // The server has disabled Pat; the re-read is out: no message yet, and

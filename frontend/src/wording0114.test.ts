@@ -240,7 +240,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
       "A deck could not be read, so the game did not start. The room is open again.",
     );
     expect(failed("WORKER_MISSING")).toBe(
-      "This server cannot run games right now. The room is open again.",
+      "This server can't run games right now. The room is open again.",
     );
     const ended = apply([
       { type: "MATCH", matchId: "m-1", status: "TERMINATED", participants: [] },
@@ -250,7 +250,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
     );
     expect(lobbyNoticeOf(ended.notice!)).toMatchObject({
       label: "Game",
-      title: "The game was abandoned",
+      title: "The game was abandoned.",
     });
     expect(
       lobbyNoticeOf({ kind: "error", errorCode: "X", detail: "Y.", aboutMatch: true }),

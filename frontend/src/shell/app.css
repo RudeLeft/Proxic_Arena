@@ -4321,9 +4321,10 @@ main.pa-main.pa-account {
 }
 .pa-admin-records-box h3 {
   margin: 0;
+  font-family: var(--pa-card);
   font-size: var(--pa-size-lg);
-  font-weight: 600;
-  color: var(--pa-ink-bright);
+  font-weight: 700;
+  color: var(--pa-ink-hi);
 }
 .pa-admin-records-line,
 .pa-admin-records-what {

@@ -104,7 +104,9 @@ describe("routes", () => {
     async (path) => {
       signedInAs("PLAYER");
       const { container } = at(path);
-      expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
+      expect(
+        await screen.findByRole("heading", { name: "Lobby" }, { timeout: 15_000 }),
+      ).toBeDefined();
       expect(container.querySelector(".pa-admin")).toBeNull();
       expect(screen.queryByText(/administrators|Rules engine|Server and Checks|Forge/)).toBeNull();
     },

@@ -235,7 +235,7 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
     const opened = [...box.querySelectorAll(".pa-depot-steps > li")].map((li) => li.textContent);
     expect(opened).toEqual([
       "Install the Deck Builder on your computer with button 1.",
-      "Link your computer, once. On your Account page press Link a computer, then type the code it shows into the Deck Builder’s Proxic Arena Export window.",
+      "Link your computer, once. On your Account page press Link a computer, then type the code it shows into the Deck Builder's Proxic Arena Export window.",
       "Send a deck. In the Deck Builder press Proxic Arena Export. The deck lands here, card pictures and tokens included.",
     ]);
     expect(within(box).getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
@@ -338,7 +338,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     fireEvent.click(remove);
     const ask = screen.getByRole("alert");
     expect(ask.textContent).toContain("Delete green-deck?");
-    expect(ask.textContent).toContain("can’t be undone");
+    expect(ask.textContent).toContain("can't be undone");
     fireEvent.click(within(ask).getByRole("button", { name: "Keep deck" }));
     expect(asked.some((a) => a.startsWith("DELETE"))).toBe(false);
 
@@ -384,7 +384,7 @@ describe("spec 0137: an empty library, and many decks", () => {
     expect(screen.getByText("Decks come from the Proxic Deck Builder.")).toBeTruthy();
     // The Deck Builder's button is "Proxic Arena Export" (owner 2026-12-06).
     expect(screen.getByText(/Link your computer once on your Account page/).textContent).toBe(
-      "Link your computer once on your Account page. After that, the Deck Builder’s Proxic Arena Export button sends a deck here with its card pictures and tokens.",
+      "Link your computer once on your Account page. After that, the Deck Builder's Proxic Arena Export button sends a deck here with its card pictures and tokens.",
     );
     expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
       "/account",

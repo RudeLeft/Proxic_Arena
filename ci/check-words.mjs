@@ -195,21 +195,9 @@ export const ALLOW = [
     // page's, not the table's; changing them is the owner's to say.
     [
         "frontend/src/ReportDialog.tsx",
-        "curly apostrophe",
-        /^(?:Couldn\u2019t do what I meant|I\u2019d (?:use it every game|play more with it)|(?:\$\{\.\.\.\}|the other player)\u2019s turn|with your page\u2019s log|and this game\u2019s record|For example: I cast Lightning Bolt at Pat\u2019s Goblin Guide and it went to the wrong target\.|This game\u2019s full record: every move and choice both of you made\. Only the admins see it\.)$/,
-        "found by spec 0238, for the owner: the report window's curly apostrophes",
-    ],
-    [
-        "frontend/src/ReportDialog.tsx",
         "middle dot",
         /^· \$\{\.\.\.\}$/,
         "found by spec 0238, for the owner: the report window's picture line",
-    ],
-    [
-        "frontend/src/ReportDialog.tsx",
-        "pick",
-        /^: pick from this game, or type a name$/,
-        "found by spec 0238, for the owner: the report window's card field",
     ],
     [
         "frontend/src/battlefield/RevealTray.tsx",

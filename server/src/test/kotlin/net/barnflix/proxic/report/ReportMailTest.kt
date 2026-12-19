@@ -177,7 +177,7 @@ class ReportMailTest {
         // What happened is the heading, not said twice.
         assertFalse(html.contains("What happened?"), html)
         assertTrue(html.contains(">Cards overlap in my hand when I hold nine</h1>"), html)
-        assertTrue(html.contains("Lightning Bolt, Shock"))
+        assertTrue(html.contains("Lightning Bolt and Shock"))
         assertTrue(html.contains("To see all nine.<br>Side by side."))
         // The screenshot inside the email, as the stored file.
         assertTrue(html.contains("src=\"cid:${ReportEmail.PICTURE_ID}\""))

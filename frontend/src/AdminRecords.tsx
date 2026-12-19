@@ -242,7 +242,7 @@ function PurgeBox({
 
   return (
     <div className="pa-admin-records-box" aria-labelledby={`${id}-purge`} role="group">
-      <h3 id={`${id}-purge`}>Delete records</h3>
+      <h3 id={`${id}-purge`}>Delete Records</h3>
       <div
         className="pa-admin-invite-role"
         role="radiogroup"

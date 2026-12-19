@@ -346,7 +346,7 @@ class PasswordResetTest {
             suspend fun mine() =
                 client.get("/api/auth/email") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session") }.bodyAsText()
 
-            assertEquals("""{"email":"${emailOf("Pat")}","sentTo":null}""", mine())
+            assertEquals("""{"email":"${emailOf("Pat")}","sentTo":null,"waiting":null}""", mine())
             assertEquals(HttpStatusCode.UnprocessableEntity, change("""{"email":"no"}""").status)
             // Spec 0154 decision 3: another account's address is refused...
             val taken = change("""{"email":"${emailOf("RudeLeft").uppercase()}"}""")
@@ -357,7 +357,7 @@ class PasswordResetTest {
             assertEquals(HttpStatusCode.UnprocessableEntity, unsent.status, unsent.bodyAsText())
             assertTrue(unsent.bodyAsText().contains("EMAIL_NOT_SET_UP"), unsent.bodyAsText())
             assertEquals(
-                """{"email":"${emailOf("Pat")}","sentTo":null}""",
+                """{"email":"${emailOf("Pat")}","sentTo":null,"waiting":null}""",
                 mine(),
                 "nothing changes until the link is clicked",
             )

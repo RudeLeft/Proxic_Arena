@@ -594,7 +594,9 @@ test("force closing a room mid-game ends the match with no winner, for both play
     const rooms = admin.getByRole("region", { name: "Rooms" });
     const row = rooms.getByRole("listitem").filter({ hasText: "In a game" });
     await row.getByRole("button", { name: /^Force close/ }).click();
-    await expect(row.getByRole("alert")).toContainText("The game ends with no winner, and both players are sent back to the lobby.");
+    await expect(row.getByRole("alert")).toContainText(
+      "The game ends with no winner, and both players are sent back to the lobby.",
+    );
     await row.getByRole("button", { name: "Close room" }).click();
     // Spec 0115 (W3-009, W3-017): the page's sentence, the game said.
     await expect(admin.getByRole("status").and(admin.locator(".pa-admin-message"))).toContainText(

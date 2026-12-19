@@ -611,7 +611,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
     expect(screen.getByText(/or choose or paste a picture/)).toBeTruthy();
     expect(
       screen.getByText(
-        "Also: what your screen did in the last 15 minutes (clicks, messages and errors), the Proxic version, and your browser and screen size.",
+        "Also: what your screen did in the last 15 minutes (clicks, messages and errors), the Proxic Arena version, and your browser and screen size.",
       ),
     ).toBeTruthy();
     expect(screen.getByText("Turn 3 · Sam's turn")).toBeTruthy();

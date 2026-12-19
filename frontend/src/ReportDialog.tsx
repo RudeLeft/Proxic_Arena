@@ -702,7 +702,7 @@ export function ReportDialog({
           ) : (
             <span className="pa-report-note">
               Ideas send only what you write and any picture you add, with the page you were on and
-              the Proxic version.
+              the Proxic Arena version.
             </span>
           )}
           {failure && (

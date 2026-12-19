@@ -362,7 +362,10 @@ object ReportEmail {
         val html: String,
     )
 
-    /** "Pat reported a problem on Friday 4 December at 21:41 UTC, from a game (Proxic Arena 1.83.0, Chrome on Windows)." */
+    /**
+     * "Pat reported a problem on Friday 4 December at 21:41 UTC, from a game
+     * (Proxic Arena 1.83.0, Chrome on Windows)."
+     */
     private fun leadOf(report: ReportDetail): Lead {
         val problem = report.kind == "PROBLEM"
         val what = if (problem) "a problem" else "an idea"

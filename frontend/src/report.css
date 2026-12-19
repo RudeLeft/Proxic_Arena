@@ -290,7 +290,7 @@
   padding: 1px 7px;
   border-radius: 9px;
   /* White on a darker red (spec 0244): 6.3 to 1. */
-  background: #a93a30;
+  background: var(--c-red-43);
   color: var(--c-white);
   flex: none;
   font-family: var(--pa-display);

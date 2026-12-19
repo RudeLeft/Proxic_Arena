@@ -351,6 +351,7 @@ export const COLOUR = Object.freeze({
   red29: "#7a2a2a",
   red33: "#8f2620", // also #962822
   red35: "#8a3a30",
+  red43: "#a93a30",
   red45: "#d01a1a",
   red45b: "#a05449",
   red46: "#d3202a",
