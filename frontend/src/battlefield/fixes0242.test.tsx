@@ -151,8 +151,8 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
   it("while the match is being ended nothing in it answers", () => {
     const { log, button } = open("abandon", true);
     fireEvent.keyDown(document.body, { key: "Escape" });
-    expect((button("End the match") as HTMLButtonElement).disabled).toBe(true);
-    expect((button("Keep playing") as HTMLButtonElement).disabled).toBe(true);
+    expect(button("End the match").disabled).toBe(true);
+    expect(button("Keep playing").disabled).toBe(true);
     expect(log).toEqual([]);
   });
 });

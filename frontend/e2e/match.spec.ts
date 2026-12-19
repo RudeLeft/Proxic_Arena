@@ -347,7 +347,7 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
     // the trapped case is precisely the one where the host is gone.
     await guest.getByRole("button", { name: "Game menu" }).click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "Abandon match" }).click({ timeout: 30_000 });
-    await guest.getByRole("button", { name: "Yes, abandon the match" }).click({ timeout: 30_000 });
+    await guest.getByRole("button", { name: "End the match" }).click({ timeout: 30_000 });
 
     // §6.153 — nobody won it, and both are told so without
     // refreshing.

@@ -245,7 +245,10 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
         const menu = matchPanel(host);
         await menu.getByRole("button", { name: "Game menu" }).click();
         await menu.getByRole("button", { name: "Concede" }).click();
-        await menu.getByRole("button", { name: "Yes, concede" }).click();
+        await menu
+          .getByRole("dialog", { name: "Concede this game?" })
+          .getByRole("button", { name: "Concede", exact: true })
+          .click();
       }
       for (const page of [host, guest]) {
         const banner = page.locator(".gs-over");

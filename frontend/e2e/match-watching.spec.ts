@@ -245,7 +245,10 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     const menu = matchPanel(host);
     await menu.getByRole("button", { name: "Game menu" }).click();
     await menu.getByRole("button", { name: "Concede" }).click();
-    await menu.getByRole("button", { name: "Yes, concede" }).click();
+    await menu
+      .getByRole("dialog", { name: "Concede this game?" })
+      .getByRole("button", { name: "Concede", exact: true })
+      .click();
     const over = viewer.getByTestId("spectator-over");
     await expect(over).toBeVisible({ timeout: 60_000 });
     await expect(over.getByRole("heading")).toHaveText(/won$/);
