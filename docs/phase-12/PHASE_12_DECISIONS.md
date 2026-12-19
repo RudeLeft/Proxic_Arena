@@ -1368,3 +1368,14 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 - **What it found** (Decision 103) is fixed in specs 0236 to 0247, released in 1.111.0 on 2026-12-19 after a full green run.
   A handful of small leftovers go into spec 0248.
 - **Phase 12 stays open** (Decision 97) for Gate 10, the owner's play-through, and the jump check by hand.
+
+## Decision 113 — three housekeeping answers
+
+**Owner, by prompt, 2026-12-19:**
+
+- **Firefox and Safari's engine: "No, keep it as a note".** A failure there is recorded and fixed, and never holds a
+  release (AGENTS UI-007).
+- **Leftovers: "Yes, make the list".** The small things Gates 4 to 7 left unsaid are in ROADMAP, "Left over from Phase 12".
+  None is approved by being there.
+- **AGENTS's line of every approved spec: "Yes, shorten it".** It points to ROADMAP. Each entry was compared with ROADMAP, its
+  spec and the decisions first: nothing was written only there.

@@ -339,6 +339,26 @@ but the runtime is designed so they stay reachable without rework.
 AGENTS FMT-001 and FMT-005 draw that line — a seat model that can hold
 four is in scope; a game that seats four is not.
 
+## Left over from Phase 12
+
+Small things that came up in Gates 4 to 7 and were neither built nor dropped (owner, by prompt, 2026-12-19, Phase 12
+Decision 113). Nothing here is approved: the owner picks from it or drops from it. Check each is still so before
+starting.
+
+| What | From |
+|---|---|
+| Nothing says that a card lost only some of its abilities | Gate 7 |
+| An ability a card was given that is not a keyword (a sentence of its own) has no mark | Gate 7 |
+| About 30 rare counter kinds have no picture of their own | Gate 7 |
+| No mark for a player who can't gain life, can't cast spells or skips a turn | spec 0185 |
+| No mark for "sacrifice it at end of turn" set up by another card (Sneak Attack, Kiki-Jiki's copy) | spec 0186 |
+| The catching-up sign still says "Tap to skip"; this is a mouse game | Gate 5 |
+| Forage (exile three cards, or sacrifice a Food) doesn't ask with two plain buttons | spec 0172 |
+| A creature picked to attack while the day/night wash crosses the table: over it or under it is undecided | spec 0170 |
+| Contrast has never been measured across the whole game screen | Gate 6 |
+| The order of the layers was never checked on a touch screen, in Firefox or in Safari's engine | spec 0170 |
+| 19 scripted cards have no printing | Gate 6 |
+
 ## Flakes (AGENTS TEST-013)
 
 A test that fails at random is a defect. Each stays here, with its
