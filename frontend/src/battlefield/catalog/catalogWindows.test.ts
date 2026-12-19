@@ -22,14 +22,9 @@ const ENTRIES = readFileSync(join(__dirname, "entries.tsx"), "utf8");
 
 /** Windows with no catalog entry yet (2026-12-17); never added to. */
 export const PENDING: readonly string[] = [
-  "OrderCardsTray",
-  "RowsTray",
-  "SplitTray",
-  "PilesTray",
   "DealWindow",
   "SectorWindow",
   "SprocketWindow",
-  "CrankWindow",
   "DungeonWindow",
 ];
 

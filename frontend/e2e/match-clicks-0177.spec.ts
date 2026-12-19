@@ -213,7 +213,11 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     }
     expect(wrong, "a card that can't be chosen, really clicked").not.toBe("");
     const note = guest.locator("[data-wrong-note]");
-    await expect(note).toHaveText(hexproof, QUICK);
+    await expect(note.locator("b")).toHaveText("Hexproof", QUICK);
+    await expect(note.locator("b + span")).toHaveText(
+      "Your spells and abilities can't target it.",
+      QUICK,
+    );
     await expect(note).toHaveAttribute("data-placed", "true", QUICK);
     await guest.waitForTimeout(1_200);
     const noteBox = (await note.boundingBox())!;

@@ -194,7 +194,11 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     }
     await expect(card(guest, wrong)).toHaveClass(/bf-shake-/, QUICK);
     const note = guest.locator("[data-wrong-note]");
-    await expect(note).toHaveText(hexproof, QUICK);
+    await expect(note.locator("b")).toHaveText("Hexproof", QUICK);
+    await expect(note.locator("b + span")).toHaveText(
+      "Your spells and abilities can't target it.",
+      QUICK,
+    );
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1");
     expect(g.answers.length).toBe(0);
     // The note fades in after the shake and out after about three seconds:

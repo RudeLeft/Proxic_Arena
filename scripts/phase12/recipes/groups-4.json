@@ -1778,7 +1778,7 @@
     {
      "custom": "wrongClick",
      "name": "Grizzly Bears",
-     "contains": "You must choose Standard Bearer if you can."
+     "contains": "You must choose Standard Bearer if you can"
     },
     {
      "target": "Standard Bearer"
