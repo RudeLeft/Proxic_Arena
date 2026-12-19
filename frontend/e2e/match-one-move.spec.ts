@@ -41,25 +41,26 @@ async function seats(browser: Browser, deal: object) {
   test.skip(!existsSync(pkg), "no one-move deck package (CI builds it)");
   mkdirSync(SHOTS, { recursive: true });
   const viewport = { width: 1920, height: 1080 };
-  const host = await (await browser.newContext({ viewport })).newPage();
-  await signIn(host);
-  await clearEverything(host);
-  const guest = await (await browser.newContext({ viewport })).newPage();
-  await signInAs(guest, secondUser, secondPassword);
-  await clearEverything(guest);
-  await startAMatch(host, guest, await sharedDeck(host, guest, pkg), {
-    deal: deal,
-    settle: false,
-  });
-  // The host plays first, whoever won the roll.
-  await groupPregame(host, guest);
-  const end = async () => {
-    for (const page of [host, guest]) {
-      await clearEverything(page).catch(() => undefined);
-      await page.context().close();
-    }
+  const contexts = [await browser.newContext({ viewport }), await browser.newContext({ viewport })];
+  const host = await contexts[0]!.newPage();
+  const guest = await contexts[1]!.newPage();
+  const cleanUp = async () => {
+    for (const page of [host, guest]) await clearEverything(page).catch(() => undefined);
+    for (const context of contexts) await context.close();
   };
-  return { host, guest, end };
+  try {
+    await signIn(host);
+    await clearEverything(host);
+    await signInAs(guest, secondUser, secondPassword);
+    await clearEverything(guest);
+    await startAMatch(host, guest, await sharedDeck(host, guest, pkg), { deal, settle: false });
+    // The host plays first, whoever won the roll.
+    await groupPregame(host, guest);
+  } catch (failed) {
+    await cleanUp();
+    throw failed;
+  }
+  return { host, guest, cleanUp };
 }
 
 const shot = async (page: Page, name: string) => {
@@ -107,7 +108,7 @@ const quiet = (page: Page) => async () =>
   (await stackCount(page)) === 0 && (await win(page).count()) === 0 && (await priorityHere(page));
 
 test("0243: a cost is one move, and the damage that kills is on the card", async ({ browser }) => {
-  const { host, guest, end } = await seats(browser, {
+  const { host, guest, cleanUp } = await seats(browser, {
     host: {
       hand: ["Lightning Bolt", ...n("Island", 6)],
       top: n("Island", 6),
@@ -212,12 +213,12 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
     await expect(host.locator(".gs-inspect")).toContainText("Dies at 7 damage (its power)", WAIT);
     await shot(host, "s8-details");
   } finally {
-    await end();
+    await cleanUp();
   }
 });
 
 test("0243: whose vote it is, and how many extra", async ({ browser }) => {
-  const { host, guest, end } = await seats(browser, {
+  const { host, guest, cleanUp } = await seats(browser, {
     host: {
       hand: [
         "Plea for Power",
@@ -273,6 +274,6 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
     await vote(host, "Pat's vote", "s7-pats-vote");
     await onTo(pages, quiet(host));
   } finally {
-    await end();
+    await cleanUp();
   }
 });
