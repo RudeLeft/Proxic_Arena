@@ -364,6 +364,11 @@ def searched_for(ending, cards=()):
     return ("check", check)
 
 
+def hears(seat, *words):
+    """Exactly these sentences in this seat's open window."""
+    return is_(f"seat {seat}'s open window", sorted(words), lambda g: sorted(open_now(g, seat)))
+
+
 def sight_over(game):
     for seat in (1, 2):
         for key in ("otherHands", "libraryTop"):
@@ -387,7 +392,7 @@ game("opposition-agent-own-search", ["Opposition Agent"],
 game("opposition-agent-nothing", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent"], fill="Swamp"),
      dict(hand=["Rampant Growth"], battlefield=["Forest", "Forest"], fill="Forest"),
-     [turn(2), ("do", 2, "Rampant Growth"), ("ask", 1, ONE, lambda game, frame: None, held), DONE,
+     [turn(2), ("do", 2, "Rampant Growth"), ("ask", 1, ONE, lambda game, frame: None, held), ("ask", 1, "confirmAction", "Yes"), DONE,
       searched_for(" and found nothing."), count(2, "Forest", 0, "exile"), turn(3)], 3)
 # Bob searches because of Alice's own spell: the same words, and what else the spell did is told apart.
 game("opposition-agent-path", ["Opposition Agent"],
@@ -395,13 +400,23 @@ game("opposition-agent-path", ["Opposition Agent"],
      dict(battlefield=["Grizzly Bears"], fill="Forest"),
      [("do", 1, "Path to Exile"), ("ask", 1, AIM, "Grizzly Bears"), STACKED,
       ("ask", 2, "confirmAction", "Yes"), ("ask", 1, ONE, "Forest", held), DONE,
-      searched_for(" and exiled Forest.", ["Forest"]), count(2, "Forest", 1, "exile"), turn(2)], 3)
+      searched_for(" and exiled a Forest.", ["Forest"]), hears(1, "Bob searched their library, putting a Forest into exile, then shuffled."),
+      count(2, "Forest", 1, "exile"), turn(2)], 3)
 game("opposition-agent-quarter", ["Opposition Agent"],
      dict(battlefield=["Opposition Agent", "Ghost Quarter"], fill="Plains"),
      dict(battlefield=["Forest"], fill="Forest"),
      [("do", 1, "Ghost Quarter", "estroy"), ("ask", 1, AIM, "Forest"), STACKED,
       ("ask", 2, "confirmAction", "Yes"), ("ask", 1, ONE, "Forest", held), DONE,
-      searched_for(" and exiled Forest.", ["Forest"]), count(2, "Forest", 1, "exile"), turn(2)], 3)
+      searched_for(" and exiled a Forest.", ["Forest"]), count(2, "Forest", 1, "exile"), turn(2)], 3)
+
+
+# And with no Opposition Agent: Bob searched, so Alice is told, and never "Alice searched"; a "may" refused is no search.
+for word, found in (("Yes", True), ("No", False)):
+    game(f"path-to-exile-{word.lower()}", [], dict(hand=["Path to Exile"], battlefield=["Plains"], fill="Plains"),
+         dict(battlefield=["Grizzly Bears"], fill="Forest"),
+         [("do", 1, "Path to Exile"), ("ask", 1, AIM, "Grizzly Bears"), STACKED, ("ask", 2, "confirmAction", word),
+          *([("ask", 2, ONE, "Forest")] if found else []), DONE, ("never", 2, "searched"),
+          hears(1, *(["Bob searched their library, putting a Forest onto the battlefield, then shuffled."] if found else [])), turn(2)], 3)
 
 
 def only_named(name):

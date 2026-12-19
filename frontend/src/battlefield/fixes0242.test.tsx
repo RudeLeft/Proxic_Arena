@@ -215,7 +215,11 @@ describe("F-0242-D · Rainbow Dash's coolness", () => {
 describe("F-0242-E · a search another player controls", () => {
   it("the window's title names the player, so the sentence starts after it", () => {
     expect(
-      saidWithoutWho("RudeLeft controls you while you search your library.", "RudeLeft", "Opposition Agent"),
+      saidWithoutWho(
+        "RudeLeft controls you while you search your library.",
+        "RudeLeft",
+        "Opposition Agent",
+      ),
     ).toBe("Controls you while you search your library.");
     expect(
       saidWithoutWho(

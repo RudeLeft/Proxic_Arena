@@ -73,8 +73,6 @@ final class ActionReports {
         Player chooser;
         /** The moved cards, by id, for their names. */
         final java.util.Map<Integer, Card> cards = new java.util.HashMap<>();
-        /** Spec 0242 -- who reads this effect in a SEARCHED_FOR report of their own: never told it twice. */
-        final java.util.Set<Player> toldAlready = new java.util.HashSet<>();
         /**
          * Spec 0075 -- what Forge told each reader of choices and coin flips
          * while it resolved (or, outside a resolution, as it happened); a
@@ -860,9 +858,6 @@ final class ActionReports {
             Report report = build(sa);
             // Spec 0242 (S9 B) -- each search another player controlled: its own words, once.
             for (Report each : searchedFor(sa)) {
-                if (report != null && report.kind == Kind.SEARCH && report.subject == each.subject) {
-                    report.toldAlready.add(each.subject);
-                }
                 tell(each);
             }
             // Spec 0109, item 7 (owner, canvas "7" A) -- no window for what the
@@ -1004,7 +999,7 @@ final class ActionReports {
 
     private Report build(SpellAbility root) {
         // Spec 0236 (E16) -- a scry or a surveil is told of the one who did it.
-        Player actor = looked != null ? looked : root.getActivatingPlayer();
+        Player activator = looked != null ? looked : root.getActivatingPlayer();
         Card host = root.getHostCard();
         List<SpellAbility> chain = new ArrayList<>();
         for (SpellAbility each = root; each != null; each = each.getSubAbility()) {
@@ -1025,6 +1020,8 @@ final class ActionReports {
         } else if (surveilKept >= 0) {
             kind = Kind.SURVEIL;
         }
+        // Spec 0242 -- a search is told of the one who made it, not of whose spell it was (Path to Exile).
+        Player actor = kind == Kind.SEARCH && which != null ? searcherOf(which, activator) : activator;
         if (kind == null && !phasedOut.isEmpty()) {
             return phased(root, actor, host);
         }
@@ -1081,6 +1078,10 @@ final class ActionReports {
                 || kind == Kind.MILL || kind == Kind.PUT_BACK || kind == Kind.DIG || kind == Kind.REVEAL_TOP)) {
             // Searched and found nothing, or nothing moved: say the look.
             if (kind != Kind.SEARCH && kind != Kind.CHOOSE_DISCARD) {
+                return null;
+            }
+            // Spec 0242: a search they "may" make and did not is no search.
+            if (kind == Kind.SEARCH && which != null && which.hasParam("Optional") && !shuffled.contains(subject)) {
                 return null;
             }
         }
@@ -2174,7 +2175,8 @@ final class ActionReports {
             }
             // Spec 0074, Amendment 1: a mill, a counter, a return hide nothing Forge shows.
             if (kind != null && !toBoth(kind)) {
-                Player chooser = kind == Kind.DISCARD ? subjectOf(each, root.getActivatingPlayer()) : root.getActivatingPlayer();
+                Player chooser = kind == Kind.DISCARD ? subjectOf(each, root.getActivatingPlayer())
+                        : kind == Kind.SEARCH ? searcherOf(each, root.getActivatingPlayer()) : root.getActivatingPlayer();
                 return chooser == player;
             }
         }
@@ -2262,7 +2264,21 @@ final class ActionReports {
                 return each;
             }
         }
+        // Spec 0242: a search names its player so ("Its controller may search their library", Path to Exile).
+        if (sa.hasParam("DefinedPlayer")) {
+            List<Player> players = AbilityUtils.getDefinedPlayers(sa.getHostCard(), sa.getParam("DefinedPlayer"), sa);
+            return players.isEmpty() || players.contains(actor) ? actor : players.get(0);
+        }
         return actor;
+    }
+
+    /** Spec 0242 -- who makes a search: the card's chooser ("search target opponent's library"), else whose library it is. */
+    private static Player searcherOf(SpellAbility sa, Player activator) {
+        if (sa.hasParam("Chooser")) {
+            List<Player> choosers = AbilityUtils.getDefinedPlayers(sa.getHostCard(), sa.getParam("Chooser"), sa);
+            return choosers.isEmpty() || choosers.contains(activator) ? activator : choosers.get(0);
+        }
+        return sa.hasParam("DefinedPlayer") ? subjectOf(sa, activator) : activator;
     }
 
     private static int amount(SpellAbility sa, String param, int otherwise) {
@@ -2456,9 +2472,6 @@ final class ActionReports {
         if (personal) {
             main = true;
             told = List.of();
-        }
-        if (report.toldAlready.contains(reader)) {
-            main = false;
         }
         if (!main && told.isEmpty()) {
             return null;
