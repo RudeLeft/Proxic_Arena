@@ -246,7 +246,7 @@
    "blocking": "Yes",
    "dismissedBy": "Click a card; Done; 'Find nothing' or the game's own decline word",
    "covers": "Tray (wide for a hand)",
-   "anatomy": "Tray. Titles 'Search your library', 'Look at Bob's hand', 'Choose a card from their hand', 'Choose from these'. Filter chips and a search box; dimmed cards say why ('can't be chosen').",
+   "anatomy": "Tray. Titles 'Search your library', 'Look at Bob's hand', 'Choose a card from their hand', 'Choose from these'. Filter chips (All, Spells, Lands) and no search box (spec 0251): the cards scroll; dimmed cards say why ('can't be chosen').",
    "introducedBy": "Phase 9 W-09; spec 0104",
    "family": "question window",
    "evidence": "SOURCE"
@@ -3526,6 +3526,7 @@
   {
    "id": "T-0084",
    "text": "Search ${offered.length} cards…",
+   "gone": "spec 0251",
    "sourceFile": "frontend/src/battlefield/CardTrays.tsx",
    "symbol": "HiddenZoneTray",
    "group": "search",
@@ -3536,6 +3537,7 @@
   {
    "id": "T-0085",
    "text": "Search the cards",
+   "gone": "spec 0251",
    "sourceFile": "frontend/src/battlefield/CardTrays.tsx",
    "symbol": "HiddenZoneTray",
    "group": "search",

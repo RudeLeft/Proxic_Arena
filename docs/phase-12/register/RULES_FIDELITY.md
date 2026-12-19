@@ -130,6 +130,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0246 | The server choices (Decision 108): what is deleted and when, no whole address in the log, the old sign-in by name removed, spectators sent only what changed | Presentation only (files, accounts and how boards are sent; no game decision) | Faithful: no question, answer, option or state reaches the engine differently; a spectator's page shows the same public board after every change, compared over the recorded games, and is sent no card id the whole boards did not show |
 | 0247 | Words only a screen reader read, removed where nobody used them (Decision 109), and a check against new ones | Presentation only (words nobody saw; no rule applied or changed) | Faithful: no question, answer, option or state of a game changes, and the screen is the same picture before and after |
 | 0248 | Small fixes after Gate 9: the card shown for a question, a second try for a crashed card checker, the long stack's mark, Lab replays, documents | Presentation only (which picture is shown; no rule applied or changed) | Faithful |
+| 0251 | Message boxes: even margins, no search box over cards, the game's three short answers in the standard note | Presentation only (no rule applied or changed) | Faithful: every card the game offers is still in the window, by scrolling, and every word of a refusal is still said |
 
 ## Summary
 
