@@ -10913,7 +10913,7 @@ export function Board({
             }}
             onClick={() => rolled.by(m.side === "above" ? strips : -strips)}
           >
-            <svg viewBox="0 0 10 8" aria-hidden="true">
+            <svg viewBox="0 0 10 8">
               <path d={m.side === "above" ? "M5 0.5 L9.6 7.5 H0.4 Z" : "M5 7.5 L9.6 0.5 H0.4 Z"} />
             </svg>
             {m.count} more
