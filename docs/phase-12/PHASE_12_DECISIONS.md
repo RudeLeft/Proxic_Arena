@@ -1358,3 +1358,13 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
   tooltip is what the pages use.
 - "Which applies first?" is not asked in a real game: the engine asks it only about cost reductions, which are settled
   without a question. Its words stay as they are.
+
+## Decision 112 — Gate 9 is closed
+
+**Owner, in chat, 2026-12-19:** "go ahead and close gate 9", then "keep processing and close out gate 9".
+
+- **The evidence:** 400 behaviour groups: 385 checked by the machine and by eye, 15 settled by an owner decision, none
+  open (`scripts/phase12/evidence.py --check --shots`).
+- **What it found** (Decision 103) is fixed in specs 0236 to 0247, released in 1.111.0 on 2026-12-19 after a full green run.
+  A handful of small leftovers go into spec 0248.
+- **Phase 12 stays open** (Decision 97) for Gate 10, the owner's play-through, and the jump check by hand.
