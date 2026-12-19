@@ -475,7 +475,7 @@ export function HiddenZoneTray(props: TrayProps) {
   // hand"), not "Choose from these"; the rest of it stays the line.
   const said = plainPrompt(decision.prompt, name);
   const asked =
-    few && !companion && zone !== "sideboard" && zone !== "hand"
+    (few || zone === "other") && !companion && zone !== "sideboard" && zone !== "hand"
       ? askedTitle({ kind: decision.kind, prompt: said })
       : null;
   const title = companion
@@ -488,7 +488,7 @@ export function HiddenZoneTray(props: TrayProps) {
         ? ownerName
           ? `Look at ${ownerName}'s hand`
           : "Choose a card from their hand"
-        : few
+        : few || zone === "other"
           ? (asked?.title ?? "Choose from these")
           : // Spec 0239 (G13) -- Bribery searches theirs: whose, from the game.
             libraryOf
@@ -522,9 +522,12 @@ export function HiddenZoneTray(props: TrayProps) {
       from={
         companion
           ? "Before the opening hands"
-          : name
-            ? `${name}: only you can see these`
-            : "Only you can see these"
+          : zone === "other"
+            ? // Several places at once, and some were shown to everyone (Turtles Forever).
+              (name ?? "Choose")
+            : name
+              ? `${name}: only you can see these`
+              : "Only you can see these"
       }
       title={title}
       kind={decision.kind}

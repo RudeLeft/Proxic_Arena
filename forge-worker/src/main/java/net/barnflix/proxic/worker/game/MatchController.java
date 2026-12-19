@@ -3164,7 +3164,7 @@ public final class MatchController extends GeneratedControllerBase {
             how = layout("split", "piles");
             pilesSay(sa, how);
         } else {
-            String zone = hiddenZone(list);
+            String zone = zoneToShow(list);
             if (zone != null) {
                 how = layout("zone", zone);
                 whoseLibrary(zone, list, how);
@@ -4837,6 +4837,35 @@ public final class MatchController extends GeneratedControllerBase {
             zone = here;
         }
         return zone;
+    }
+
+    /**
+     * The zone the question's cards are shown from: {@link #hiddenZone}, or
+     * "other" when they share none but this player's board does not show every
+     * one of them -- cards in no zone yet (a spellbook's three: Cursebound
+     * Witch), another player's library or sideboard, several zones at once
+     * (Turtles Forever). The question must carry them, or the player chooses
+     * between bare names. Null: the board shows them all.
+     */
+    private String zoneToShow(java.util.List<?> candidates) {
+        String zone = hiddenZone(candidates);
+        if (zone != null || candidates.isEmpty()
+                || !candidates.stream().allMatch(c -> c instanceof forge.game.card.Card)) {
+            return zone;
+        }
+        return candidates.stream().anyMatch(c -> offThisBoard((forge.game.card.Card) c)) ? "other" : null;
+    }
+
+    /** Whether this player's board leaves [card] out. */
+    private boolean offThisBoard(forge.game.card.Card card) {
+        if (card.getZone() == null) {
+            return true;
+        }
+        return switch (card.getZone().getZoneType()) {
+            case Library -> true;
+            case Hand, Sideboard -> !player.equals(card.getOwner());
+            default -> false;
+        };
     }
 
     /** Spec 0239 (G13) -- whose library is searched (Bribery: not your own), by seat. */
@@ -6624,7 +6653,7 @@ public final class MatchController extends GeneratedControllerBase {
 
         // Phase 9 W-09 -- a search, the top few, another player's hand:
         // the cards as pictures in the tray.
-        String zone = hiddenZone(candidates);
+        String zone = zoneToShow(candidates);
         java.util.List<forge.game.card.Card> showing = cardsAmong(candidates);
         com.google.gson.JsonObject how = zone == null ? null : layout("zone", zone);
         // Spec 0215 (Phase 12 Decision 90, S2) -- the engine's companion choice
@@ -6646,7 +6675,7 @@ public final class MatchController extends GeneratedControllerBase {
                     !isOptional,
                     prompt,
                     pending -> host.publishDecision(pending, labels));
-            String choice = zone == null && !onNoBoard(candidates)
+            String choice = zone == null
                     ? asking.ask()
                     : shown(showing, how, asking);
             if (DecisionGate.PASS.equals(choice)) {
@@ -6664,16 +6693,6 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return isOptional ? null : candidates.get(0);
         }
-    }
-
-    /**
-     * Cards made for this question alone, in no zone yet (a spellbook's three
-     * to draft from: Cursebound Witch): no board shows them, so the question
-     * must carry them, or the player chooses between bare names.
-     */
-    static boolean onNoBoard(java.util.List<?> candidates) {
-        return !candidates.isEmpty() && candidates.stream()
-                .allMatch(c -> c instanceof forge.game.card.Card card && card.getZone() == null);
     }
 
     /** Spec 0206 -- one of the engine's list headings, a fake card named "--...". */

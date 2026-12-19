@@ -263,7 +263,8 @@ export interface DecisionArrange {
   shuffle: boolean;
   /**
    * The hidden zone the cards are in: "library", another player's "hand",
-   * or (spec 0215) the chooser's own "sideboard".
+   * (spec 0215) the chooser's own "sideboard", or "other": several places,
+   * or none yet (a spellbook's cards).
    */
   zone: string | null;
   /**

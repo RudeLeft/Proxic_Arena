@@ -586,6 +586,11 @@ playLog                   spec 0064: this round's play log lines for THIS
                           public); the id, a handle on the card wherever it
                           goes, does not (worker HiddenIds;
                           scripts/check-hidden-hands.py)
+decision.arrange.zone     "other" (2026-12-18): the cards offered share no one
+                          hidden zone and the asked player's board does not
+                          show them all (a spellbook's three, Turtles
+                          Forever's library and sideboard): all of them are
+                          in `looking`
 decision.arrange.owner    spec 0104, on a choice from another player's hand
                           (zone "hand"): whose hand (their seat). The server
                           reads it with `zone` for that seat's waiting line,
