@@ -496,6 +496,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-81);
   text-shadow: var(--text-shadow-mode);
 }
+.gs-zones:has([data-zone-tile$="sideboard"]) :is(.gs-zone-n, .gs-zone-key) {
+  left: 3px;
+}
 /* Spec 0045 -- a library nearly empty is marked; empty, violet (spec 0171, 0192: something you
    lose), and says so. Spec 0216 (Phase 12 Decision 91 Q2 A, Canvas 38) -- nearly empty (3 or
    fewer) is the first step of the same violet: a light violet edge and number, no gold (gold is
@@ -3282,6 +3285,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+  line-height: var(--lh-1-25);
 }
 .gs-mark-n {
   position: relative;

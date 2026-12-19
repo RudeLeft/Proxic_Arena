@@ -5038,8 +5038,8 @@ export function Board({
   // the stack spot.
   // Spec 0086, Amendment 1 -- a trigger whose card is not on the table but
   // drawn in the rail rises from its picture there: the monarch's draw from
-  // the crown, the initiative's venture from its token, a dungeon room's from
-  // the map card, an emblem's from its tile (each marked data-rise-from).
+  // the crown, the initiative's venture, a dungeon room's, an emblem's: each
+  // from its tile on the player's plate (marked data-rise-from).
   const railBox = (s: StackView): Box | undefined => {
     // Spec 0087 -- and an ability or trigger of a card in a pile: from the
     // card in its fan, else from its pile's tile (riseFrom "pile:...").

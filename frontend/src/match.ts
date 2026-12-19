@@ -950,7 +950,7 @@ export interface SnapshotPlayer {
   /**
    * Spec 0218 (Phase 12 Decision 92) -- the three sticker sheets the game
    * dealt this player, each sticker with whether it is used. Public (CR
-   * 123.2c). Shown only in the sticker window (Q4 C); absent when none.
+   * 123.2c): its Stickers row opens them (spec 0250); absent when none.
    */
   stickerSheets?: StickerSheet[] | undefined;
   /**
