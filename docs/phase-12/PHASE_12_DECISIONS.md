@@ -1265,3 +1265,16 @@ found so far".
 **Questioned, so asked again on Canvas 44 v2:** S3 (owner: "shouldnt pay 1 life and sacrifice be the same move?"), S7
 ("does it make more sense to say Playing for Pat", and why option A has no number counter) and S8 ("if the card is really
 a 7/7 ... wouldnt it make sense to show the card as a 7/7").
+
+## Decision 106 — Canvas 44 v2: fetch lands, votes and Zilortha
+
+**Owner, by prompt, 2026-12-18** (Canvas 44 v2, `local/notes/phase-12/canvases/canvas-44-gate-9-choices/v2/`); spec 0243:
+
+- **S3 C:** a cost is one move. Several parts with nothing to choose: one window naming them all ("Pay 1 life and
+  sacrifice Polluted Delta?", **Pay both**; three parts or more, **Pay all**). Parts and one choice: one question that
+  names the rest ("Pay 1 life and sacrifice which creature?"), and the pick pays everything. Two choices: one question
+  each, and the last pays everything. Cancel at any point has paid nothing (CR 602.2b, 601.2h).
+- **S7 A:** a vote's window says whose it is: "Your vote", or "Pat's vote" with "You choose how Pat votes." One extra
+  vote is a yes or no ("Vote one more time?"); two or more show the counter.
+- **S8 D:** while Zilortha is out, a creature of yours whose power and toughness differ shows its true size and the
+  damage it takes: "7/3 7 to kill", then "4 to kill" after 3 damage. The card's details say "Dies at 7 damage (its power)".
