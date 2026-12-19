@@ -1,7 +1,7 @@
 # 0248 — Small fixes after Gate 9
 
 **Status:** **Approved by the owner 2026-12-19 (in chat: "go ahead a correct the small fixes you stated").**
-**Built, not released.**
+**Built, released in 1.111.1.**
 
 Plain bugs, one fix each (Phase 12 Decision 4): no new look, word or option.
 

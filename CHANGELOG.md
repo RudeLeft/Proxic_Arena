@@ -4,6 +4,15 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.111.1 — 2026-12-19
+
+Small fixes: the right card's picture, a second try for a deck import, and a clearer long stack.
+
+- **The right card's picture.** When the other player's card asks you something, the window shows that card, never a copy of it from your own hand.
+- **Deck imports try again.** If the card check crashes while your deck is being read, the server tries once more by itself instead of refusing the deck.
+- **A long stack.** The card you're casting stays clear of the "8 more" mark, also with a "×12" beside it.
+- **For whoever runs the server.** The `LOG_LEVEL` setting never did anything and is gone. The set-up guide's command for the first account works again.
+
 ## 1.111.0 — 2026-12-19
 
 Cancel is always free, a long stack rolls, and many fixes from checking every kind of card.
