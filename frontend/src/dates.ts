@@ -37,6 +37,8 @@ export interface DateStyle {
   utc?: boolean;
   /** "Now", for whether the year is shown. */
   now?: Date;
+  /** Also the seconds, for a log's lines: "4:07:32 PM". */
+  seconds?: boolean;
 }
 
 function parts(at: string | number | Date, utc = false) {
@@ -49,6 +51,7 @@ function parts(at: string | number | Date, utc = false) {
     weekday: utc ? d.getUTCDay() : d.getDay(),
     hours: utc ? d.getUTCHours() : d.getHours(),
     minutes: utc ? d.getUTCMinutes() : d.getMinutes(),
+    seconds: d.getUTCSeconds(),
   };
 }
 
@@ -73,7 +76,8 @@ export function gameTime(at: string | number | Date, style: DateStyle = {}): str
   const p = parts(at, style.utc);
   if (!p) return "";
   const hour = p.hours % 12 === 0 ? 12 : p.hours % 12;
-  return `${hour}:${String(p.minutes).padStart(2, "0")} ${p.hours < 12 ? "AM" : "PM"}`;
+  const seconds = style.seconds ? `:${String(p.seconds).padStart(2, "0")}` : "";
+  return `${hour}:${String(p.minutes).padStart(2, "0")}${seconds} ${p.hours < 12 ? "AM" : "PM"}`;
 }
 
 /** "Dec 17, 4:07 PM". */

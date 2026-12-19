@@ -1,5 +1,6 @@
 package net.barnflix.proxic.admin
 
+import net.barnflix.proxic.auth.AccountEmails
 import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.Mailer
 import net.barnflix.proxic.room.Room
@@ -38,6 +39,8 @@ class UpdateDesk(
     private val mailReady: () -> Boolean = { false },
     /** Whether the release check runs at all (for the Admin page). */
     val releaseCheck: Boolean = false,
+    /** The server's own address, at the foot of the email. */
+    private val publicOrigin: String = "",
 ) {
     private val log = LoggerFactory.getLogger(UpdateDesk::class.java)
 
@@ -59,7 +62,7 @@ class UpdateDesk(
                     WaitingRoomView(
                         roomId = room.roomId.toString(),
                         name = room.displayName(),
-                        players = room.members.sortedBy { it.seatNumber }.joinToString(", ") { it.displayName },
+                        players = room.members.sortedBy { it.seatNumber }.joinToString(" and ") { it.displayName },
                         closesAt = hold.roomClosesAt(room.roomId)?.toString(),
                     )
                 }
@@ -88,9 +91,10 @@ class UpdateDesk(
         if (!safe() || !mailReady()) return false
         told += version
         val addresses = adminAddresses()
+        val email = AccountEmails.updateReady(version, publicOrigin)
         var sent = 0
         for (address in addresses) {
-            val delivery = mailer.send(address, subject(version), text(version), html(version), emptyList())
+            val delivery = mailer.send(address, email.subject, email.text, email.html, email.images)
             if (delivery ==
                 Delivery.Sent
             ) {
@@ -101,20 +105,5 @@ class UpdateDesk(
         }
         log.info("update {} is safe to install: told {} of {} administrator(s)", version, sent, addresses.size)
         return true
-    }
-
-    internal companion object {
-        fun subject(version: String) = "Proxic Arena: update $version is ready, safe to update now"
-
-        fun text(version: String) =
-            "Update $version is ready, and it is safe to update now: " +
-                "no games are being played and no rooms are open.\n\n" +
-                "New rooms and games wait until the update is done. On Unraid: Docker, Compose, " +
-                "Check for Updates, then Update Stack.\n"
-
-        fun html(version: String) =
-            "<p>Update <b>$version</b> is ready, and it is safe to update now: no games are being played " +
-                "and no rooms are open.</p><p>New rooms and games wait until the update is done. On Unraid: " +
-                "Docker, Compose, <b>Check for Updates</b>, then <b>Update Stack</b>.</p>"
     }
 }

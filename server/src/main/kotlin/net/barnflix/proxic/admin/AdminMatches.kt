@@ -146,7 +146,7 @@ class AdminMatches(
     ) {
         val file = records.fileFor(matchId)
         if (!file.isFile) {
-            call.respondError(HttpStatusCode.NotFound, "NO_RECORD", "No record is kept for that match.")
+            call.respondError(HttpStatusCode.NotFound, "NO_RECORD", "No record is kept for that game.")
             return
         }
         call.response.header(

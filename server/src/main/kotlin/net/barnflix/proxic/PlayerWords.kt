@@ -67,4 +67,8 @@ object PlayerWords {
         } else {
             "That file is no longer available. Reload the page."
         }
+
+    /** Spec 0244 -- "Pat, Ash and Bree": a list always ends with "and". */
+    fun andList(names: List<String>): String =
+        if (names.size < 2) names.joinToString() else "${names.dropLast(1).joinToString(", ")} and ${names.last()}"
 }

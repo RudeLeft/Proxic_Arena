@@ -118,10 +118,10 @@ fun Route.matchRoutes(
         post {
             val body =
                 runCatching { call.receive<LaunchRequest>() }.getOrNull()
-                    ?: return@post respondBadRequest("That match could not be started. Press Start match again.")
+                    ?: return@post respondBadRequest("That game could not be started. Press Start game again.")
             val setupId =
                 runCatching { UUID.fromString(body.setupId) }.getOrNull()
-                    ?: return@post respondBadRequest("That match could not be started. Press Start match again.")
+                    ?: return@post respondBadRequest("That game could not be started. Press Start game again.")
 
             when (val result = launcher.launch(setupId, callerId())) {
                 is LaunchResult.Refused -> {
@@ -243,7 +243,7 @@ private fun Route.watchRoute(
         val room = rooms?.find(roomId)
         val match = room?.let { matches.activeMatchOf(it.hostUserId) }?.takeIf { it.roomId == roomId }
         if (match == null || !mayWatch(match, assets)) {
-            return@get call.respondError(HttpStatusCode.NotFound, "NOT_WATCHABLE", "That game cannot be watched.")
+            return@get call.respondError(HttpStatusCode.NotFound, "NOT_WATCHABLE", "That game can't be watched.")
         }
         if (match.participants.any { it.userId == callerId() }) {
             return@get call.respondError(HttpStatusCode.Conflict, "YOUR_GAME", "This is your own game.")

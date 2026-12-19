@@ -2295,11 +2295,11 @@ const WINDOWS: EntryDef[] = [
   },
   {
     id: "win-abandon",
-    name: "End this match for both players?",
-    what: "Spec 0242 (Decision 105 S2 A): the same window for Abandon match; nobody wins.",
+    name: "End this game for both players?",
+    what: "Spec 0242 (Decision 105 S2 A): the same window for Abandon game; nobody wins.",
     file: "battlefield/GameScreen.tsx",
     component: "<EndAsk>",
-    example: "you clicked Abandon match in the gear's menu",
+    example: "you clicked Abandon game in the gear's menu",
     same: true,
     draw: () => (
       <ScreenStage height={280}>

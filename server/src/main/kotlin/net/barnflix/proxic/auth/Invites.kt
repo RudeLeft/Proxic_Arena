@@ -201,7 +201,7 @@ class Invites(
                 release(claimed.inviteId)
                 // An address that became an account after the invitation was
                 // sent: this link can never make one, so it says so plainly.
-                return JoinResult.Refused(e.code, e.message ?: "That account cannot be created.")
+                return JoinResult.Refused(e.code, e.message ?: "That account can't be created.")
             }
         dataSource.connection.use { connection ->
             connection.prepareStatement("UPDATE account_invite SET used_by = ? WHERE invite_id = ?").use {

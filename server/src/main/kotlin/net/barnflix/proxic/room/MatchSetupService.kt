@@ -269,7 +269,7 @@ class MatchSetupService(
             val stored =
                 setups.readySetup(connection, roomId)
                     ?: return@inTransaction PrepareResult.Refused(
-                        RoomError.InvalidConfiguration("The match setup could not be stored."),
+                        RoomError.InvalidConfiguration("The game setup could not be stored."),
                     )
             PrepareResult.Prepared(stored, rooms.load(connection, roomId)!!)
         }

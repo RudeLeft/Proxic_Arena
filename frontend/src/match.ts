@@ -2201,8 +2201,7 @@ export function awayEndText(
 const AWAY_END_GAME_REFUSALS = new Set(["GAME_OVER", "NO_SEAT", "NO_GAME"]);
 
 /** Spec 0127 -- where to leave a game that cannot be ended for the away player. */
-const LEAVE_FROM_MENU =
-  "You can leave it from the game menu: Abandon match ends it with no winner.";
+const LEAVE_FROM_MENU = "You can leave it from the game menu: Abandon game ends it with no winner.";
 
 /**
  * Spec 0127 (owner 2026-11-29, Option A) -- the game refused the concession

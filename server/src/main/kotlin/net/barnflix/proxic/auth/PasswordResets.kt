@@ -271,7 +271,7 @@ class ResetDesk(
             addresses.of(userId)
                 ?: return ResetSend.Refused("NO_EMAIL", "${user.displayName} has no email address. Add one first.")
         if (!emailReady()) {
-            return ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one on the Email tab.")
+            return ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one under Email Account.")
         }
         val now = clock()
         if (resets.sentSince(userId, now.minus(PasswordResets.SPACING)) > 0) {
@@ -298,7 +298,7 @@ class ResetDesk(
             }
 
             Delivery.NotSetUp -> {
-                ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one on the Email tab.")
+                ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one under Email Account.")
             }
 
             is Delivery.Failed -> {

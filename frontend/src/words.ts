@@ -308,3 +308,13 @@ export function pictureSymbol(symbol: string): string {
   if (s.includes("/") || /^\d+$/.test(s) || s.length < 2 || s === "CHAOS") return s;
   return s.split("").join("/");
 }
+
+/**
+ * Spec 0244 (Decision 107 S4) -- a length of time in a small space, one way
+ * everywhere: "29 min", "1 hour", "17 hours".
+ */
+export function shortTime(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return hours === 1 ? "1 hour" : `${hours} hours`;
+}

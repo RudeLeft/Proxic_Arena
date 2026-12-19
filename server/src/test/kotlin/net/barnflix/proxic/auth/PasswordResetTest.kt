@@ -390,7 +390,7 @@ class PasswordResetTest {
         val confirm = AccountEmails.confirmEmail("a.new@example.com", "https://x/confirm-email#c", "https://x")
         assertEquals("Confirm your new Proxic Arena email", confirm.subject)
         assertTrue(confirm.text.contains("Click to use a.new@example.com for your Proxic Arena account."))
-        assertTrue(confirm.text.contains("This link works once and runs out in one hour. Until then, nothing changes."))
+        assertTrue(confirm.text.contains("This link works once and expires in one hour. Until then, nothing changes."))
         assertTrue(confirm.html.contains("Confirm this email"))
     }
 }

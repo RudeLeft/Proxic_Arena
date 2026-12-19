@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.PlayerWords
 
 /**
  * Spec 0039 — a report's README.md: the report in plain words, written
@@ -40,7 +41,7 @@ internal object ReportReadme {
             appendLine()
             appendLine("## What their page knew")
             contextOf(report.context).forEach(::appendLine)
-            report.matchId?.let { appendLine("- **Match id:** $it") }
+            report.matchId?.let { appendLine("- **Game id:** $it") }
             if (report.adminNote.isNotBlank()) {
                 appendLine()
                 appendLine("## The admin's note")
@@ -96,7 +97,7 @@ internal object ReportReadme {
             "Turn" to c["turn"],
             "Whose turn" to c["whose"],
             "Step" to c["step"],
-            "Proxic" to c["version"],
+            "Proxic Arena" to c["version"],
             "Browser" to c["browser"],
             "Screen" to c["screen"],
         ).mapNotNull { (label, value) -> line(label, value) }
@@ -136,7 +137,7 @@ internal object ReportReadme {
     ): String? {
         val text =
             when (value) {
-                is JsonArray -> value.joinToString(", ") { it.jsonPrimitive.content }
+                is JsonArray -> PlayerWords.andList(value.map { it.jsonPrimitive.content })
                 is JsonPrimitive -> value.contentOrNull
                 else -> null
             }?.trim()

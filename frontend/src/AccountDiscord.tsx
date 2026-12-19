@@ -26,7 +26,7 @@ export interface DiscordLinkView {
 /** What Discord's return says, in words (`?discord=`). */
 export const LINK_WORDS: Record<string, { ok: boolean; text: string }> = {
   linked: { ok: true, text: "Discord linked." },
-  cancelled: { ok: false, text: "Linking was cancelled. Nothing changed." },
+  cancelled: { ok: false, text: "Linking was canceled. Nothing changed." },
   expired: {
     ok: false,
     text: "That took too long, or the link was already used. Press Link Discord again.",

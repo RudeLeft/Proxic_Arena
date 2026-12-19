@@ -11,7 +11,7 @@ import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";
-import { countWords } from "./words";
+import { andList, countWords, shortTime } from "./words";
 
 export interface AdminAccount {
   userId: string;
@@ -558,16 +558,6 @@ export function groupSignIns(events: SignInEvent[]): SignInLine[] {
   return lines;
 }
 
-/** "6d 02h", "3h 12m", "45m" — how long the server has been up. */
-export function uptimeText(seconds: number): string {
-  const days = Math.floor(seconds / 86_400);
-  const hours = Math.floor((seconds % 86_400) / 3_600);
-  const minutes = Math.floor((seconds % 3_600) / 60);
-  if (days > 0) return `${days}d ${String(hours).padStart(2, "0")}h`;
-  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
-  return `${minutes}m`;
-}
-
 /** Spec 0139 — "up 3 days", "up 5 hours", "up 12 min": the title row's health line. */
 export function upText(seconds: number): string {
   const days = Math.floor(seconds / 86_400);
@@ -575,7 +565,7 @@ export function upText(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   if (days >= 1) return days === 1 ? "up 1 day" : `up ${days} days`;
   if (hours >= 1) return hours === 1 ? "up 1 hour" : `up ${hours} hours`;
-  return `up ${minutes} min`;
+  return minutes >= 1 ? `up ${minutes} min` : "up less than 1 minute";
 }
 
 /**
@@ -595,22 +585,21 @@ export function lastSeenText(
   return seen ? `Last seen ${agoText(seen, now)}` : "Never signed in";
 }
 
-/** "3h", "15m", "now" — how long since anybody did anything in a room. */
+/** "3 hours", "15 min", "now" — how long since anybody did anything in a room. */
 export function idleText(lastActivityAt: string, now: number): string {
   const ms = now - Date.parse(lastActivityAt);
   if (Number.isNaN(ms) || ms < 60_000) return "now";
-  const hours = Math.floor(ms / 3_600_000);
-  return hours >= 1 ? `${hours}h` : `${Math.floor(ms / 60_000)}m`;
+  return shortTime(Math.floor(ms / 60_000));
 }
 
 /**
  * Spec 0054, 0115 (W3-035) — when an idle room closes on its own: "closes
- * in 2h", "closes in 15m", and "closes now", never "closes in now".
+ * in 2 hours", "closes in 15 min", and "closes now", never "closes in now".
  */
 export function closesText(now: number, clearsAt: string): string {
   const left = minutesLeft(clearsAt, now);
   if (left === 0) return "closes now";
-  return `closes in ${left >= 60 ? `${Math.floor(left / 60)}h` : `${left}m`}`;
+  return `closes in ${shortTime(left)}`;
 }
 
 /**
@@ -769,7 +758,7 @@ export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
   return { ...said, text, tone: text.startsWith("Draw") ? "plain" : "ok" };
 }
 
-/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · under a minute", "1 h 05 min"; "" when not known. */
+/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · less than 1 minute", "1 h 05 min"; "" when not known. */
 export function lastedText(match: AdminMatch): string {
   const turns =
     typeof match.turns === "number" && match.turns > 0
@@ -783,7 +772,7 @@ export function lastedText(match: AdminMatch): string {
     const minutes = Math.floor(ms / 60_000);
     time =
       minutes < 1
-        ? "under a minute"
+        ? "less than 1 minute"
         : minutes < 60
           ? `${minutes} min`
           : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
@@ -1146,12 +1135,12 @@ export function purgeText(scope: PurgeScope, counts: PurgeCounts, who = "This pl
   switch (scope.scope) {
     case "player": {
       if (counts.games === 0) return `${who} has no finished games to delete.`;
-      const against = Object.entries(counts.against)
-        .map(
+      const against = andList(
+        Object.entries(counts.against).map(
           ([name, games], i) =>
             `${games} ${i === 0 ? (games === 1 ? "was" : "were") + " " : ""}against ${name}`,
-        )
-        .join(", ");
+        ),
+      );
       return `Delete ${plural(counts.games, "game")} (${who} played them all${against ? `; ${against}` : ""}) and their recordings.`;
     }
     case "before":

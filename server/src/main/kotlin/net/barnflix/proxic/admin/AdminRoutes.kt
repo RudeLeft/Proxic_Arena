@@ -271,7 +271,7 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
             return call.respondError(
                 if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
                 e.code,
-                e.message ?: "That account cannot be created.",
+                e.message ?: "That account can't be created.",
             )
         }
     admin.records.actions.record(

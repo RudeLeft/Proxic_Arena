@@ -269,7 +269,7 @@ export default function LobbyPage() {
     refused(
       launched
         ? launched.failure
-        : { errorCode: "NOT_STARTED", detail: "The match could not be started. Try again." },
+        : { errorCode: "NOT_STARTED", detail: "The game could not be started. Try again." },
     );
     const reopened = await cancelPreparation(room.roomId);
     if (reopened.ok) setLobby((previous) => ({ ...previous, room: reopened.room }));
@@ -1430,7 +1430,7 @@ function YourRoom({
 
       {playing ? (
         <p className="pa-your-room-note">
-          The match is being played. Nothing here can change it. Closing a browser or leaving the
+          The game is being played. Nothing here can change it. Closing a browser or leaving the
           room does not concede.
         </p>
       ) : (
@@ -1442,7 +1442,7 @@ function YourRoom({
                 {/* Spec 0012 — the chosen deck's icon, inside the dropdown, shown only to you. */}
                 {chosen && <DeckIcon name={iconOf(chosen)} size={ICON} />}
                 <label className="pa-visually-hidden" htmlFor={deckId}>
-                  Your deck for this match
+                  Your deck for this game
                 </label>
                 <select
                   id={deckId}
@@ -1516,7 +1516,7 @@ function YourRoom({
                 </span>
               ) : iHost && canStart ? (
                 <button type="button" className="pa-btn pa-btn-main pa-start" onClick={onStart}>
-                  Start match
+                  Start game
                 </button>
               ) : (
                 // Spec 0013 — shaped like a button, plainly not one: dashed,
@@ -1524,7 +1524,7 @@ function YourRoom({
                 // what it is waiting for. Spec 0157: hourglass B, "glass only".
                 <span className="pa-start-box pa-start-wait" role="status">
                   <Hourglass size={17} />
-                  {iHost && room.everyoneReady && !updating ? "Start match" : waitingFor}
+                  {iHost && room.everyoneReady && !updating ? "Start game" : waitingFor}
                 </span>
               )}
             </li>

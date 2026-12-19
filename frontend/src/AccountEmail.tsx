@@ -6,15 +6,26 @@
 // old address is told when it changes (no password asked since owner
 // 2026-10-28).
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { LoadFailed, useRead } from "./LoadState";
 import { apiFetch } from "./auth";
 
+/** Spec 0244 (Decision 107 S5) — a change that waits for its link to be opened. */
+interface Waiting {
+  email: string;
+  expiresAt: string;
+}
+
+interface EmailAnswer {
+  email: string | null;
+  waiting?: Waiting | null;
+}
+
 /** The address in use, or null when it could not be read (spec 0240: never told as "no address"). */
-async function readEmail(): Promise<{ email: string | null } | null> {
+async function readEmail(): Promise<EmailAnswer | null> {
   try {
     const response = await apiFetch("/api/auth/email");
-    return response.ok ? ((await response.json()) as { email: string | null }) : null;
+    return response.ok ? ((await response.json()) as EmailAnswer) : null;
   } catch {
     return null;
   }
@@ -24,12 +35,30 @@ export function AccountEmail() {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+
+  // The line goes when the link runs out.
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const left = Date.parse(waiting.expiresAt) - Date.now();
+    const timer = setTimeout(() => setWaiting(null), Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, [waiting]);
 
   const { failed, again } = useRead(readEmail, (body) => {
     setEmail(body.email ?? null);
-    // Not over what was typed before the address arrived.
-    setDraft((typed) => typed || (body.email ?? ""));
+    setWaiting(body.waiting ?? null);
+    // Not over what was typed; an address not touched follows a change confirmed elsewhere.
+    setDraft((typed) => (!typed || typed === email ? (body.email ?? "") : typed));
   });
+
+  // The link may have been opened in another tab: look again on coming back.
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const look = () => void again();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, [waiting, again]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -50,7 +79,9 @@ export function AccountEmail() {
       detail?: string;
     } | null;
     if (response.status === 202 && body?.sentTo) {
-      // Nothing changed yet: the box goes back to the address in use.
+      // Nothing changed yet: the box goes back to the address in use. The
+      // message says it now; the waiting line says it after a reload.
+      setWaiting(null);
       setDraft(email ?? "");
       setMessage({
         ok: true,
@@ -62,6 +93,8 @@ export function AccountEmail() {
       setMessage({ ok: true, text: "That is already your email." });
     } else {
       setMessage({ ok: false, text: body?.detail ?? "That email address could not be saved." });
+      // An earlier link may have ended with this try: say only what still waits.
+      if (waiting) void again();
     }
   };
 
@@ -107,6 +140,13 @@ export function AccountEmail() {
               ? "Password resets are sent here."
               : "You have no email address yet. Add one so a forgotten password can be reset."}
         </p>
+        {waiting && (
+          <p className="pa-email-waiting">
+            <span aria-hidden="true">✉ </span>
+            Waiting for you to open the link we sent to <strong>{waiting.email}</strong>. Until
+            then, you sign in with your old email.
+          </p>
+        )}
         {email === undefined && failed && (
           <LoadFailed text="Your email address could not be loaded." onRetry={again} />
         )}

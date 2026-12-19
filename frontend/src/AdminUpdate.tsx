@@ -157,7 +157,7 @@ export function UpdateWaitingPanel() {
         )}
         {state !== null && !state.releaseCheck && (
           <p className="pa-admin-update-state">
-            This server does not check for new releases (PROXIC_RELEASE_CHECK_MINUTES is 0).
+            This server doesn't check for new releases. That's switched off in its settings.
           </p>
         )}
       </div>

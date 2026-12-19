@@ -578,7 +578,7 @@ function ChatMessage({
                   className={`pa-reaction${mineOn(emoji) ? " pa-reaction-mine" : ""}`}
                   {...hint(
                     look,
-                    who.map(nameOf).join(", "),
+                    andList(who.map(nameOf)),
                     `${emoji} from ${andList(who.map(nameOf))}`,
                   )}
                   aria-label={`${emoji} from ${andList(who.map(nameOf))}`}

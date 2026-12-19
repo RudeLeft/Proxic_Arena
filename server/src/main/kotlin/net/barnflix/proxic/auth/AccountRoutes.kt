@@ -149,6 +149,8 @@ data class EmailView(
      * to; the email itself has not changed (null when nothing was sent).
      */
     val sentTo: String? = null,
+    /** Spec 0244 (Decision 107 S5) -- the change still waiting for its link, for this account's own page only. */
+    val waiting: EmailWaiting? = null,
 )
 
 @Serializable
@@ -176,7 +178,8 @@ private fun Route.accountEmailRoutes(
     val addresses = resets.addresses
     get("/email") {
         val principal = call.requireAuth(sessions) ?: return@get
-        call.respond(EmailView(addresses.of(principal.user.userId)))
+        val userId = principal.user.userId
+        call.respond(EmailView(addresses.of(userId), waiting = resets.changes.waiting(userId)))
     }
 
     post("/email") {

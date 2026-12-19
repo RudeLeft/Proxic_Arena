@@ -122,6 +122,7 @@ private fun updateDesk(
                 .mailerFor(config.testMailDir, mail::current, log),
         mailReady = { mail.current().configured },
         releaseCheck = config.releaseCheckMinutes > 0,
+        publicOrigin = config.publicOrigin,
     )
 }
 

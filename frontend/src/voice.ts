@@ -85,7 +85,7 @@ export function ownVoiceLine(
 ): string | null {
   const own = ownVoice(lobby, roomId);
   if (!own || !lobby.voiceYou?.linked) return null;
-  if (own.mode === "in" || moved) return `You're in ${roomName}'s voice.`;
+  if (own.mode === "in" || moved) return `You're in the voice chat for ${roomName}.`;
   if (lobby.voiceYou.where === "LOBBY") return "You're still in Lobby voice.";
   return null;
 }

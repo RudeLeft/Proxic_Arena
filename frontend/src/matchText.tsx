@@ -341,7 +341,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // IS (Phase 9 Amendment 13, item 9).
       return "Tap a land or another mana source, or use mana you already made. Cancel (or Esc) takes back the whole spell.";
     case "chooseCardsToDiscardToMaximumHandSize":
-      return "You are over your maximum hand size. This cannot be skipped.";
+      return "You are over your maximum hand size. This can't be skipped.";
     case "declareAttackers":
       // Spec 0221 (Decision 95 S5, F-WIN-24) -- the act button's own words.
       return "Choose attackers, then what they attack.";
@@ -383,7 +383,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // hand size and not the consequence.
       return "A mulligan draws a new hand of 7. Each time, you put one more card back.";
     case "tuckCardsViaMulligan":
-      return "These go to the bottom of your library. This cannot be skipped.";
+      return "These go to the bottom of your library. This can't be skipped.";
     case "chooseStartingPlayer":
       return "On the play you are a turn ahead; on the draw you are a card ahead.";
     case "chooseSaToActivateFromOpeningHand":

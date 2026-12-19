@@ -1,10 +1,13 @@
 package net.barnflix.proxic.auth
 
+import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
@@ -25,7 +28,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -126,7 +131,7 @@ class EmailChangeTest {
             assertEquals(HttpStatusCode.Gone, confirm("made-up").status)
             val done = confirm(code)
             assertEquals(HttpStatusCode.OK, done.status, done.bodyAsText())
-            assertEquals("""{"email":"pat.new@example.com","sentTo":null}""", done.bodyAsText())
+            assertEquals("""{"email":"pat.new@example.com","sentTo":null,"waiting":null}""", done.bodyAsText())
             assertEquals(HttpStatusCode.Gone, confirm(code).status, "one use")
             withDesk { _, accounts, _ ->
                 assertIs<LoginResult.Success>(accounts.login("PAT.NEW@example.com", password))
@@ -192,5 +197,63 @@ class EmailChangeTest {
             assertEquals("TOO_MANY", (desk.requestEmailChange(pat, "six@example.com") as EmailChangeSend.Refused).code)
             now = now.plus(Duration.ofDays(1))
             assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "tomorrow@example.com"))
+        }
+
+    /** Spec 0244 (Decision 107 S5) -- the account's own page is told of the waiting change, and nobody else. */
+    @Test
+    fun `a waiting change is told to its own account until it is confirmed, replaced or runs out`() =
+        withDesk { desk, accounts, addresses ->
+            val pat = accounts.findByName("Pat")!!
+            val owner = accounts.findByName("RudeLeft")!!
+            assertNull(desk.changes.waiting(pat.userId), "nothing waits")
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "a@example.com"))
+            val until = now.plus(EmailChanges.LIFETIME)
+            assertEquals(EmailWaiting("a@example.com", until.toString()), desk.changes.waiting(pat.userId))
+            assertNull(desk.changes.waiting(owner.userId), "another account is not told")
+
+            now = now.plus(EmailChanges.SPACING)
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "b@example.com"))
+            assertEquals("b@example.com", desk.changes.waiting(pat.userId)?.email, "the newer one")
+            now = now.plus(EmailChanges.LIFETIME)
+            assertNull(desk.changes.waiting(pat.userId), "the hour is up")
+
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "c@example.com"))
+            assertIs<EmailConfirm.Done>(desk.changes.confirm(lastCode()))
+            assertNull(desk.changes.waiting(pat.userId), "confirmed")
+
+            now = now.plus(EmailChanges.SPACING)
+            assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "d@example.com"))
+            assertTrue(addresses.set(pat.userId, "admin.set@example.com"))
+            assertNull(desk.changes.waiting(pat.userId), "an administrator set another")
+        }
+
+    @Test
+    fun `only the signed-in account's own email answer carries the waiting address`() =
+        testApplication {
+            application { module(config()) }
+            val (pat, owner) =
+                withDesk { desk, accounts, _ ->
+                    now = Instant.now()
+                    assertIs<EmailChangeSend.Sent>(
+                        desk.requestEmailChange(accounts.findByName("Pat")!!, "pat.waiting@example.com"),
+                    )
+                    (accounts.login(emailOf("Pat"), password) as LoginResult.Success).token to
+                        (accounts.login(emailOf("RudeLeft"), password) as LoginResult.Success).token
+                }
+
+            suspend fun read(
+                path: String,
+                token: String,
+            ) = client.get(path) { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }.bodyAsText()
+            val own = read("/api/auth/email", pat)
+            assertTrue(own.contains(""""waiting":{"email":"pat.waiting@example.com","expiresAt":"""), own)
+            for ((path, token) in listOf(
+                "/api/auth/me" to pat,
+                "/api/auth/email" to owner,
+                "/api/admin/accounts" to owner,
+            )) {
+                assertFalse(read(path, token).contains("pat.waiting"), path)
+            }
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/api/auth/email").status)
         }
 }

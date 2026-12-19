@@ -950,7 +950,7 @@ function matchFailed(code: string | null): string {
     case "WORKER_INCOMPATIBLE":
     case "WORKER_UNCONFIGURED":
     case "WORKER_MISSING":
-      return "This server cannot run games right now. The room is open again.";
+      return "This server can't run games right now. The room is open again.";
     case "GAME_START_TIMEOUT":
       return "The game took too long to start. The room is open again, so try once more.";
     default:
@@ -1813,7 +1813,7 @@ export async function prepareMatch(
       ok: false,
       failure: {
         errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The match could not be prepared.",
+        detail: asString(body["detail"]) ?? "The game could not be prepared.",
         ...(Array.isArray(body["seats"])
           ? { seats: body["seats"] as { userId: string; needsAttention: boolean }[] }
           : {}),
@@ -1892,7 +1892,7 @@ export async function launchMatch(
       ok: false,
       failure: {
         errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The match could not be started.",
+        detail: asString(body["detail"]) ?? "The game could not be started.",
       },
     };
   }
@@ -1933,7 +1933,7 @@ export async function abandonMatch(
       ok: false,
       failure: {
         errorCode: asString(body["errorCode"]) ?? "REQUEST_FAILED",
-        detail: asString(body["detail"]) ?? "The match could not be abandoned.",
+        detail: asString(body["detail"]) ?? "The game could not be abandoned.",
       },
     };
   }

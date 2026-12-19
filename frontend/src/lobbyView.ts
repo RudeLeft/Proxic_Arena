@@ -13,7 +13,7 @@ import { minutesLeft } from "./dates";
 import { knownAvatar } from "./knownAvatars";
 import { PICTURE_M, PICTURE_S, PICTURE_XS } from "./pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
-import { capital, countWords } from "./words";
+import { capital, countWords, shortTime } from "./words";
 
 /** What the Invite control on one player's row is. */
 export type InviteControl =
@@ -280,7 +280,7 @@ export function statusOf(
       kind: "away",
       label: `Away for ${minutes < 60 ? minutesWords(minutes) : hoursWords(Math.floor(minutes / 60))}`,
       // Owner 2026-11-21: the row with an Invite button keeps the short form.
-      short: minutes < 60 ? `Away ${minutes} min` : `Away ${Math.floor(minutes / 60)}h`,
+      short: `Away ${shortTime(minutes)}`,
     };
   }
   if (here) return { kind: "online", label: "Online" };

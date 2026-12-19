@@ -310,7 +310,7 @@ object InviteEmail {
                     <h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:#14171b">Welcome to Proxic Arena</h1>
                     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c">You have an invitation to play Magic on Proxic Arena.</p>
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                      <td style="background:#c8892f;border-radius:4px"><a href="$href" style="display:inline-block;padding:14px 30px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px">Create my account</a></td>
+                      <td style="background:${EmailFrame.GOLD};border-radius:4px"><a href="$href" style="display:inline-block;padding:14px 30px;color:${EmailFrame.INK};text-decoration:none;font-weight:bold;font-size:16px">Create your account</a></td>
                     </tr></table>
                     <p style="margin:14px 0 30px;font-size:13px;line-height:1.5;color:#6a6f77">This link works once and expires on $expires.</p>
                   </td></tr>

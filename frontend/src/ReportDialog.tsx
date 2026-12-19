@@ -25,7 +25,7 @@ export interface ReportGame {
   matchId: string;
   opponent: string;
   turn: number;
-  /** "Your turn", "Pat’s turn" or "the other player’s turn" (spec 0114 W2-080). */
+  /** "Your turn", "Pat's turn" or "the other player's turn" (spec 0114 W2-080). */
   whose: string;
   /** "Main 1", "Combat"... */
   step: string;
@@ -55,7 +55,7 @@ const PART = [
   "I got disconnected",
   "Something else",
 ];
-const IMPACT = ["Game stopped", "Couldn’t do what I meant", "Looks wrong", "Small thing"];
+const IMPACT = ["Game stopped", "Couldn't do what I meant", "Looks wrong", "Small thing"];
 const BEFORE = ["First time", "Sometimes", "Every time"];
 const WHEN = ["Just now", "Earlier in this game", "In an earlier game"];
 const ABOUT = [
@@ -67,7 +67,7 @@ const ABOUT = [
   "Account",
   "Something new",
 ];
-const MATTERS = ["Nice to have", "I’d use it every game", "I’d play more with it"];
+const MATTERS = ["Nice to have", "I'd use it every game", "I'd play more with it"];
 
 /** Spec 0086, Amendment 2 -- the screen picture's JPEG quality: no visible loss. */
 export const SCREEN_QUALITY = 0.92;
@@ -82,12 +82,12 @@ export const PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up 
 
 /**
  * Spec 0114 W2-080 -- whose turn, for a report's facts: "Your turn",
- * "Sam’s turn", or "the other player’s turn" when the name is missing
- * (never "their’s turn").
+ * "Sam's turn", or "the other player's turn" when the name is missing
+ * (never "their's turn").
  */
 export function whoseTurnWords(mine: boolean, name: string | null | undefined): string {
   if (mine) return "Your turn";
-  return name ? `${name}’s turn` : "the other player’s turn";
+  return name ? `${name}'s turn` : "the other player's turn";
 }
 
 /** The page a path is, in the form's words. */
@@ -422,8 +422,8 @@ export function ReportDialog({
           <span className="pa-report-sent-title">Thanks. Your report was sent.</span>
           <span>
             It went to the admins
-            {kind === "PROBLEM" ? " with your page’s log" : ""}
-            {kind === "PROBLEM" && game && withRecord ? " and this game’s record" : ""}. It is
+            {kind === "PROBLEM" ? " with your page's log" : ""}
+            {kind === "PROBLEM" && game && withRecord ? " and this game's record" : ""}. It is
             report <b>#{sent}</b>, if you want to mention it.
           </span>
           {game && <span className="pa-report-note">Your game carried on the whole time.</span>}
@@ -498,7 +498,7 @@ export function ReportDialog({
                 )}
                 {/* Spec 0113 (W1-139): no " · " after the version. */}
                 <span>
-                  {version ? `Proxic ${version}, ` : ""}
+                  {version ? `Proxic Arena ${version}, ` : ""}
                   {browser} · {screen}
                 </span>
               </div>
@@ -527,7 +527,7 @@ export function ReportDialog({
                   <span>
                     Which cards?{" "}
                     <span className="pa-report-note">
-                      (optional{game ? ": pick from this game, or type a name" : ""})
+                      (optional{game ? ": choose from this game, or type a name" : ""})
                     </span>
                   </span>
                   <div className="pa-report-cards">
@@ -567,12 +567,12 @@ export function ReportDialog({
                   </div>
                 </div>
               )}
-              <Field label="What happened?" note="needed">
+              <Field label="What happened?" note="required">
                 <textarea
                   rows={3}
                   value={happened}
                   maxLength={4000}
-                  placeholder="For example: I cast Lightning Bolt at Pat’s Goblin Guide and it went to the wrong target."
+                  placeholder="For example: I cast Lightning Bolt at Pat's Goblin Guide and it went to the wrong target."
                   onChange={(e) => setHappened(e.target.value)}
                 />
               </Field>
@@ -619,7 +619,7 @@ export function ReportDialog({
                     ))}
                   </select>
                 </Field>
-                <Field label="Your idea in a few words" note="needed">
+                <Field label="Your idea in a few words" note="required">
                   <input
                     type="text"
                     value={title}
@@ -690,7 +690,7 @@ export function ReportDialog({
                     checked={withRecord}
                     onChange={(e) => setWithRecord(e.target.checked)}
                   />
-                  This game’s full record: every move and choice both of you made. Only the admins
+                  This game's full record: every move and choice both of you made. Only the admins
                   see it.
                 </label>
               )}

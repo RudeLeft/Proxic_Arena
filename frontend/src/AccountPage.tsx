@@ -62,7 +62,7 @@ async function change(path: string, body: unknown): Promise<Response | null> {
 const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
 
 /** Spec 0138 — the display name's hint (review #10), replacing "Needed, up to 12 characters". */
-export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} letters. Shown in the lobby, at the table and in chat.`;
+export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} characters. Shown in the lobby, at the table and in chat.`;
 
 export function AccountPage() {
   const { state } = useAuth();

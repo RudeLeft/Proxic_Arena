@@ -268,7 +268,7 @@ class RoomService(
                 // a control.
                 targetUserId == hostUserId -> {
                     RoomResult.Refused(
-                        RoomError.InvalidConfiguration("The host cannot remove themselves."),
+                        RoomError.InvalidConfiguration("The host can't remove themselves."),
                     )
                 }
 

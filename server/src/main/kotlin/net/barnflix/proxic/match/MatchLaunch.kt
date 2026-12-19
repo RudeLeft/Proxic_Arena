@@ -57,13 +57,13 @@ sealed interface LaunchError {
      */
     data object SetupNotFound : LaunchError {
         override val code = "SETUP_NOT_FOUND"
-        override val detail = "That match is no longer being set up. Press Start match again."
+        override val detail = "That game is no longer being set up. Press Start game again."
     }
 
     /** §6.11 — only the host of the source room may launch. */
     data object HostRequired : LaunchError {
         override val code = "MATCH_HOST_REQUIRED"
-        override val detail = "Only the host can start the match."
+        override val detail = "Only the host can start the game."
     }
 
     /**
@@ -75,13 +75,13 @@ sealed interface LaunchError {
      */
     data object AlreadyLaunched : LaunchError {
         override val code = "MATCH_ALREADY_LAUNCHED"
-        override val detail = "That match has already started."
+        override val detail = "That game has already started."
     }
 
     /** The setup was invalidated before anyone launched it. */
     data object SetupNotReady : LaunchError {
         override val code = "SETUP_NOT_READY"
-        override val detail = "Something changed. Press Start match again."
+        override val detail = "Something changed. Press Start game again."
     }
 
     /**

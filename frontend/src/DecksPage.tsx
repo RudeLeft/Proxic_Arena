@@ -188,7 +188,7 @@ function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
   return (
     <>
       <p className="pa-depot-explain">
-        Link your computer once on your Account page. After that, the Deck Builder’s Proxic Arena
+        Link your computer once on your Account page. After that, the Deck Builder's Proxic Arena
         Export button sends a deck here with its card pictures and tokens.
       </p>
       <Link className={linkClass} to="/account">
@@ -281,7 +281,7 @@ function HowToUpload() {
         </li>
         <li>
           <strong>Link your computer, once.</strong> On your Account page press{" "}
-          <em>Link a computer</em>, then type the code it shows into the Deck Builder’s{" "}
+          <em>Link a computer</em>, then type the code it shows into the Deck Builder's{" "}
           <em>Proxic Arena Export</em> window.
         </li>
         <li>
@@ -334,7 +334,7 @@ function PickADeck({ failed }: { failed: boolean }) {
         />
       )}
       <h2 id="open-heading" className="pa-name pa-name-lg">
-        {failed ? "That deck could not be opened" : "Pick a deck from your library"}
+        {failed ? "That deck could not be opened" : "Choose a deck from your library"}
       </h2>
       {failed && (
         <p className="pa-depot-empty-lead pa-open-failed" role="alert">

@@ -153,7 +153,7 @@ class AdminTool(
             try {
                 accounts.createUser(address, password, role, displayName)
             } catch (e: AccountRefused) {
-                return AdminResult.failure(e.message ?: "That account cannot be created.")
+                return AdminResult.failure(e.message ?: "That account can't be created.")
             }
         return AdminResult.ok("Created ${user.displayName} <${user.email}> (${user.role}) ${user.userId}")
     }

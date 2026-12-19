@@ -67,21 +67,21 @@ class Words0114Test {
     @Test
     fun `W2-120 and W2-158 the launch refusals name the button`() {
         assertEquals("SETUP_NOT_FOUND", LaunchError.SetupNotFound.code)
-        assertEquals("That match is no longer being set up. Press Start match again.", LaunchError.SetupNotFound.detail)
+        assertEquals("That game is no longer being set up. Press Start game again.", LaunchError.SetupNotFound.detail)
         assertEquals("SETUP_NOT_READY", LaunchError.SetupNotReady.code)
-        assertEquals("Something changed. Press Start match again.", LaunchError.SetupNotReady.detail)
+        assertEquals("Something changed. Press Start game again.", LaunchError.SetupNotReady.detail)
     }
 
     @Test
-    fun `W2-152 the reset email says one hour in words`() {
+    fun `W2-152 and spec 0244 the reset email says when its link expires`() {
         val email =
             AccountEmails.passwordReset(
                 "https://arena.example/reset#x",
                 Instant.parse("2026-11-20T12:00:00Z"),
                 "https://arena.example",
             )
-        assertTrue(email.text.contains("This link works once and runs out in one hour, on "), email.text)
-        assertTrue(email.html.contains("This link works once and runs out in one hour, on "), email.html)
-        assertFalse(email.text.contains("1 hour") || email.html.contains("1 hour"))
+        assertTrue(email.text.contains("This link works once and expires on Fri, Nov 20 at 12:00 PM UTC."), email.text)
+        assertTrue(email.html.contains("This link works once and expires on Fri, Nov 20 at 12:00 PM UTC."), email.html)
+        assertFalse(email.text.contains("runs out") || email.html.contains("runs out"))
     }
 }

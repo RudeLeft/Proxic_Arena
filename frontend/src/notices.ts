@@ -53,11 +53,16 @@ export function asTitle(text: string): string {
   return text.trim().replace(/\.$/, "");
 }
 
-/** "A, so the match did not start. The room is open again." → its two halves. */
+/** One sentence of news, always with its full stop (spec 0244). */
+export function asSentence(text: string): string {
+  return `${asTitle(text)}.`;
+}
+
+/** "A, so the game did not start. The room is open again." → its two halves. */
 export function splitSentence(text: string): { title: string; line?: string } {
   const at = text.indexOf(". ");
-  if (at < 0) return { title: asTitle(text) };
-  return { title: text.slice(0, at), line: text.slice(at + 2).trim() };
+  if (at < 0) return { title: asSentence(text) };
+  return { title: text.slice(0, at + 1), line: text.slice(at + 2).trim() };
 }
 
 /**
@@ -89,24 +94,28 @@ export function newsOf(text: string): NewsItem {
   if (/declined your invitation$/.test(title)) {
     return {
       label: "Invitation",
-      title,
+      title: asSentence(text),
       line: "Your room is still open. Invite someone else from Players.",
     };
   }
   // Spec 0041 Amendment 3 — renamed by an administrator: the one sentence.
   if (/^An administrator changed your display name to /.test(text)) {
-    return { label: "Account", title: text };
+    return { label: "Account", title: asSentence(text) };
   }
   // Spec 0114 W2-156: told to the host, who did not ask -- nothing to ask again.
-  if (text === REQUEST_TAKEN_BACK) return { label: "Request to join", title: asTitle(text) };
-  return { label: "Request to join", title, line: "You can ask again, or open your own room." };
+  if (text === REQUEST_TAKEN_BACK) return { label: "Request to join", title: asSentence(text) };
+  return {
+    label: "Request to join",
+    title: asSentence(text),
+    line: "You can ask again, or open your own room.",
+  };
 }
 
 /** An invitation to you that ended without your answer. */
 export function goneOf(gone: LobbyState["invitationGone"][number]): NewsItem {
   return {
     label: "Invitation",
-    title: goneTitle(gone.reason, gone.fromDisplayName),
+    title: asSentence(goneTitle(gone.reason, gone.fromDisplayName)),
     line: "The seat is no longer held for you.",
   };
 }
@@ -120,7 +129,7 @@ export function lobbyNoticeOf(
       return { label: "Game", ...splitSentence(notice.detail), problem: false };
     return {
       label: "Room",
-      title: asTitle(notice.detail),
+      title: asSentence(notice.detail),
       line: "You can open your own room or ask to join another.",
       problem: false,
     };

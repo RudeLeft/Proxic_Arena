@@ -65,15 +65,11 @@ class InviteDesk(
         )
     }
 
-    /** The Email tab's "Send a test email". */
-    fun test(to: String): Delivery =
-        mailer.send(
-            to,
-            "Proxic Arena: test email",
-            "This is a test from Proxic Arena's Admin page. The email account works.",
-            "<p>This is a test from Proxic Arena's Admin page. The email account works.</p>",
-            emptyList(),
-        )
+    /** The Email Account box's "Send a test email". */
+    fun test(to: String): Delivery {
+        val email = AccountEmails.test(publicOrigin)
+        return mailer.send(to, email.subject, email.text, email.html, email.images)
+    }
 }
 
 private val INVALID = Refusal("INVITE_INVALID", "This invitation is no longer valid.")

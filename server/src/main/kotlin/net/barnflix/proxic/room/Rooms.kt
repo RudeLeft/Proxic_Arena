@@ -141,7 +141,7 @@ sealed interface RoomError {
      */
     data object MatchInProgress : RoomError {
         override val code = "MATCH_IN_PROGRESS"
-        override val detail = "A match is being played in that room."
+        override val detail = "A game is being played in that room."
     }
 
     data object Full : RoomError {
@@ -169,7 +169,7 @@ sealed interface RoomError {
     /** §5.42, §5.43 — the deck is not yours to use. */
     data object DeckNotUsable : RoomError {
         override val code = "DECK_NOT_USABLE"
-        override val detail = "You cannot use that deck."
+        override val detail = "You can't use that deck."
     }
 
     /** §5.56 — ready needs a deck, and the database agrees. */

@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import kotlinx.serialization.Serializable
 import net.barnflix.proxic.inTransaction
 import java.sql.Connection
 import java.sql.Timestamp
@@ -48,6 +49,13 @@ sealed interface EmailConfirm {
     ) : EmailConfirm
 }
 
+/** Spec 0244 -- a change that waits: the new address, and when its link runs out. */
+@Serializable
+data class EmailWaiting(
+    val email: String,
+    val expiresAt: String,
+)
+
 class EmailChanges(
     private val dataSource: DataSource,
     private val clock: () -> Instant = Instant::now,
@@ -66,6 +74,30 @@ class EmailChanges(
                     it.setObject(1, userId)
                     it.setTimestamp(2, Timestamp.from(since))
                     it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
+                }
+        }
+
+    /**
+     * Spec 0244 (Decision 107 S5) -- the change still waiting for its link to be opened, for the
+     * account's own page; null when there is none. Never logged.
+     */
+    fun waiting(userId: UUID): EmailWaiting? =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT new_email, expires_at FROM email_change " +
+                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                        "ORDER BY created_at DESC LIMIT 1",
+                ).use {
+                    it.setObject(1, userId)
+                    it.setTimestamp(2, Timestamp.from(clock()))
+                    it.executeQuery().use { rows ->
+                        if (rows.next()) {
+                            EmailWaiting(rows.getString(1), rows.getTimestamp(2).toInstant().toString())
+                        } else {
+                            null
+                        }
+                    }
                 }
         }
 

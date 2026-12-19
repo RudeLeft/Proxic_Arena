@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.auth.AccountEmail
 import net.barnflix.proxic.auth.Delivery
 import net.barnflix.proxic.auth.EmailFrame
@@ -341,27 +342,27 @@ object ReportEmail {
         val words = if (count == 1) "1 more report came in" else "$count more reports came in"
         val subject = "Proxic Arena: $words"
         val href = "${origin.trimEnd('/')}/admin?tab=reports"
-        val line = "$words this hour. Open Admin → Reports."
+        val line = "$words this hour"
         val why = "Only ${ReportMail.LIMIT} reports are emailed one by one each hour."
-        val text = "$line\n\n$why\n\nOpen Admin → Reports:\n$href\n\n$FOOTER"
+        val text = "$line\n\n$why\n\nOpen Reports:\n$href\n\n$FOOTER"
         val rows =
-            "<tr><td style=\"$CARD\"><h1 style=\"$H1\">${EmailFrame.escape(words)}</h1>" +
-                "<p style=\"$LEAD\">${EmailFrame.escape(line)} ${EmailFrame.escape(why)}</p>" +
-                EmailFrame.button("Open Admin → Reports", href) +
+            "<tr><td style=\"$CARD\"><h1 style=\"$H1\">${EmailFrame.escape(line)}</h1>" +
+                "<p style=\"$LEAD\">${EmailFrame.escape(why)}</p>" +
+                EmailFrame.button("Open Reports", href) +
                 "</td></tr><tr><td style=\"$NOTE\"><p style=\"$SMALL\">${EmailFrame.escape(FOOTER)}</p></td></tr>"
-        return AccountEmail(subject, text, EmailFrame.page(subject, line, origin, rows))
+        return AccountEmail(subject, text, EmailFrame.page(subject, why, origin, rows))
     }
 
     private const val FOOTER =
         "You get this because you are an administrator with an email address. " +
-            "To stop these emails, switch off Email new reports in Admin → Reports."
+            "To stop these emails, switch off Email new reports on the Reports page in Admin."
 
     private class Lead(
         val plain: String,
         val html: String,
     )
 
-    /** "Pat reported a problem on Friday 4 December at 21:41 UTC, from a game (Arena 1.83.0, Chrome on Windows)." */
+    /** "Pat reported a problem on Friday 4 December at 21:41 UTC, from a game (Proxic Arena 1.83.0, Chrome on Windows)." */
     private fun leadOf(report: ReportDetail): Lead {
         val problem = report.kind == "PROBLEM"
         val what = if (problem) "a problem" else "an idea"
@@ -374,8 +375,10 @@ object ReportEmail {
                 else -> ", from $page"
             }
         val about =
-            listOfNotNull(field(report.context, "version")?.let { "Arena $it" }, field(report.context, "browser"))
-                .joinToString(", ")
+            listOfNotNull(
+                field(report.context, "version")?.let { "Proxic Arena $it" },
+                field(report.context, "browser"),
+            ).joinToString(", ")
                 .takeIf { it.isNotEmpty() }
                 ?.let { " ($it)" }
                 .orEmpty()
@@ -431,9 +434,9 @@ object ReportEmail {
                 "the game record".takeIf { Reports.GAME_RECORD in names },
             )
         return when (parts.size) {
-            0 -> "The report and its zip are in Admin → Reports."
-            1 -> "${parts[0].replaceFirstChar { it.uppercase() }} is in the report's zip, in Admin → Reports."
-            else -> "The page log and the game record are in the report's zip, in Admin → Reports."
+            0 -> "The report and its zip are on the Reports page in Admin."
+            1 -> "${parts[0].replaceFirstChar { it.uppercase() }} is in the report's zip, on the Reports page in Admin."
+            else -> "The page log and the game record are in the report's zip, on the Reports page in Admin."
         }
     }
 
@@ -444,7 +447,7 @@ object ReportEmail {
 
     private fun valueOf(value: JsonElement?): String? =
         when (value) {
-            is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.joinToString(", ")
+            is JsonArray -> PlayerWords.andList(value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull })
             is JsonPrimitive -> value.contentOrNull
             else -> null
         }?.trim()?.takeIf { it.isNotEmpty() }

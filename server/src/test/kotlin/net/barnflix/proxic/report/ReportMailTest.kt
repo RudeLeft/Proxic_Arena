@@ -158,7 +158,7 @@ class ReportMailTest {
         val html = email.html
         // Who, what, when, from where, version and browser.
         assertTrue(html.contains("<strong>Pat</strong> reported a <strong>problem</strong>"), html)
-        assertTrue(html.contains("Fri, Dec 4 at 9:41 PM UTC, from a game (Arena 1.83.0, Chrome 130 on Windows)"))
+        assertTrue(html.contains("Fri, Dec 4 at 9:41 PM UTC, from a game (Proxic Arena 1.83.0, Chrome 130 on Windows)"))
         assertTrue(
             html.contains("with Sam, turn 7, Pat&#39;s turn, Main 1") ||
                 html.contains("with Sam, turn 7, Pat's turn, Main 1"),
@@ -207,7 +207,7 @@ class ReportMailTest {
             assertTrue(email.html.contains(label), "missing $label")
         }
         assertTrue(email.html.contains("reported an <strong>idea</strong>"))
-        assertTrue(email.html.contains(", from Deck Depot (Arena 1.83.0)."), email.html)
+        assertTrue(email.html.contains(", from Deck Depot (Proxic Arena 1.83.0)."), email.html)
         assertFalse(email.html.contains("cid:${ReportEmail.PICTURE_ID}"))
         assertNull(email.images.find { it.contentId == ReportEmail.PICTURE_ID })
         assertTrue(email.html.contains("href=\"https://arena.example.net/admin?tab=reports&amp;report=7\""))
@@ -338,7 +338,7 @@ class ReportMailTest {
         assertEquals(11, desk.sent.size)
         val summary = desk.sent.last()
         assertEquals("Proxic Arena: 1 more report came in", summary.subject)
-        assertTrue(summary.html.contains("1 more report came in this hour. Open Admin → Reports."), summary.html)
+        assertTrue(summary.html.contains(">1 more report came in this hour</h1>"), summary.html)
         assertTrue(summary.html.contains("href=\"https://arena.example.net/admin?tab=reports\""))
 
         // A new hour: reports are emailed one by one again.
@@ -371,7 +371,7 @@ class ReportMailTest {
             busy.sent
                 .last()
                 .text
-                .startsWith("4 more reports came in this hour. Open Admin → Reports."),
+                .startsWith("4 more reports came in this hour\n\nOnly 10 reports are emailed"),
         )
     }
 }

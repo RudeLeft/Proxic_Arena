@@ -142,7 +142,7 @@ internal fun testDealProblem(request: TestDealRequest): String? {
     val names = request.players.map { it.email.trim().lowercase(java.util.Locale.ROOT) }
     return when {
         request.players.size != TestDeals.SEATS -> {
-            "A test deal names the 2 players of one match."
+            "A test deal names the 2 players of one game."
         }
 
         names.toSet().size != names.size || names.any { it.isEmpty() } -> {
@@ -237,7 +237,7 @@ fun Route.testDealRoute(
                 return@post call.respondError(
                     HttpStatusCode.Forbidden,
                     "NOT_YOUR_MATCH",
-                    "A test deal is for a match you play in.",
+                    "A test deal is for a game you play in.",
                 )
             }
             deals.queue(

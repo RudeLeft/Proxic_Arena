@@ -22,6 +22,10 @@ object EmailFrame {
      */
     private val WHEN = DateTimeFormatter.ofPattern("EEE, MMM d 'at' h:mm a z", Locale.US)
 
+    /** Spec 0244 (Decision 107 S2) -- the button's gold, and the dark words on it, as on the pages. */
+    const val GOLD = "#d9a544"
+    const val INK = "#14171b"
+
     const val LOGO_ID = "proxic-arena-logo"
 
     /** The wordmark on the header's colour, 560x187 for a 280px slot on sharp screens. */
@@ -59,7 +63,7 @@ object EmailFrame {
                     <img src="cid:$LOGO_ID" width="280" height="93" alt="Proxic Arena" style="display:block;width:280px;max-width:100%;height:auto;border:0;color:#e0a44a;font-size:24px;font-weight:bold">
                   </td></tr>
             $rows
-                  <tr><td align="center" style="padding:18px 12px 0;font-size:12px;color:#8a8f98">Proxic Arena &middot; $home</td></tr>
+                  <tr><td align="center" style="padding:18px 12px 0;font-size:12px;color:#5a606a">Proxic Arena &middot; $home</td></tr>
                 </table>
               </td></tr>
             </table>
@@ -74,8 +78,8 @@ object EmailFrame {
         href: String,
     ): String =
         "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>" +
-            "<td style=\"background:#c8892f;border-radius:4px\"><a href=\"${escape(href)}\" " +
-            "style=\"display:inline-block;padding:14px 30px;color:#ffffff;text-decoration:none;" +
+            "<td style=\"background:$GOLD;border-radius:4px\"><a href=\"${escape(href)}\" " +
+            "style=\"display:inline-block;padding:14px 30px;color:$INK;text-decoration:none;" +
             "font-weight:bold;font-size:16px\">${escape(label)}</a></td></tr></table>"
 
     /** An email address, set apart so it is easy to read and copy. */
@@ -113,6 +117,10 @@ object AccountEmails {
     private const val CARD = "background:#ffffff;padding:36px 40px 28px"
     private const val NOTE =
         "background:#f6f4ef;padding:20px 40px 22px;border-top:1px solid #ebe5d8;border-radius:0 0 6px 6px"
+
+    /** A card with no note under it, so it has the frame's round bottom corners itself. */
+    private const val LAST_CARD = "$CARD;border-radius:0 0 6px 6px"
+    private const val LAST = "margin:0;font-size:16px;line-height:1.6;color:#22262c"
     private const val H1 = "margin:0 0 14px;font-size:24px;line-height:1.3;color:#14171b"
     private const val BODY = "margin:0 0 18px;font-size:16px;line-height:1.6;color:#22262c"
     private const val SMALL = "font-size:13px;line-height:1.6;color:#4b5058"
@@ -134,7 +142,7 @@ object AccountEmails {
 
             $link
 
-            This link works once and runs out in one hour, on $until.
+            This link works once and expires on $until.
 
             Didn't ask for this? You can ignore this email. Your password stays the same until someone uses the link.
             """.trimIndent()
@@ -145,7 +153,7 @@ object AccountEmails {
                 "was started for your Proxic Arena account.</p>" +
                 EmailFrame.button("Choose a new password", link) +
                 "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
-                "and runs out in one hour, on ${EmailFrame.escape(until)}.</p>" +
+                "and expires on ${EmailFrame.escape(until)}.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\">" +
                 "<p style=\"margin:0 0 10px;$SMALL\"><strong>Didn't ask for this?</strong> You can ignore this " +
@@ -185,7 +193,7 @@ object AccountEmails {
                 "<h1 style=\"$H1\">Your password was changed</h1>" +
                 "<p style=\"$BODY\">The password for your Proxic Arena account " +
                 "was changed on ${EmailFrame.escape(time)}.</p>" +
-                "<p style=\"margin:0;font-size:16px;line-height:1.6;color:#22262c\">For your safety, every device " +
+                "<p style=\"$LAST\">For your safety, every device " +
                 "that was signed in has been signed out. Sign in again with your new password.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\"><p style=\"margin:0;$SMALL\"><strong>Wasn't you?</strong> Tell the person " +
@@ -223,7 +231,7 @@ object AccountEmails {
         val rows =
             "<tr><td style=\"$CARD\">" +
                 "<h1 style=\"$H1\">Your email was changed</h1>" +
-                "<p style=\"margin:0;font-size:16px;line-height:1.6;color:#22262c\">The email for your " +
+                "<p style=\"$LAST\">The email for your " +
                 "Proxic Arena account was changed to ${EmailFrame.address(newEmail)} on " +
                 "${EmailFrame.escape(time)}.</p>" +
                 "</td></tr>" +
@@ -260,7 +268,7 @@ object AccountEmails {
 
             $link
 
-            This link works once and runs out in one hour. Until then, nothing changes.
+            This link works once and expires in one hour. Until then, nothing changes.
             """.trimIndent()
         val rows =
             "<tr><td style=\"$CARD\">" +
@@ -269,7 +277,7 @@ object AccountEmails {
                 "${EmailFrame.address(newEmail)} for your Proxic Arena account.</p>" +
                 EmailFrame.button("Confirm this email", link) +
                 "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
-                "and runs out in one hour. Until then, nothing changes.</p>" +
+                "and expires in one hour. Until then, nothing changes.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\">" +
                 "<p style=\"$FINE\">Button not working? Paste this into your browser:<br>" +
@@ -285,5 +293,44 @@ object AccountEmails {
                 rows,
             ),
         )
+    }
+
+    /** Spec 0146 -- the hold for a release has made it safe (spec 0244: in the one look). */
+    fun updateReady(
+        version: String,
+        origin: String,
+    ): AccountEmail {
+        val heading = "Update $version is ready, safe to update now"
+        val text =
+            "Update $version is ready, and it is safe to update now: " +
+                "no games are being played and no rooms are open.\n\n" +
+                "New rooms and games wait until the update is done. On Unraid: Docker, Compose, " +
+                "Check for Updates, then Update Stack.\n"
+        val rows =
+            "<tr><td style=\"$LAST_CARD\">" +
+                "<h1 style=\"$H1\">${EmailFrame.escape(heading)}</h1>" +
+                "<p style=\"$BODY\">Update <strong>${EmailFrame.escape(version)}</strong> is ready, and it is " +
+                "safe to update now: no games are being played and no rooms are open.</p>" +
+                "<p style=\"$LAST\">New rooms and games wait until the update is done. On Unraid: Docker, " +
+                "Compose, <strong>Check for Updates</strong>, then <strong>Update Stack</strong>.</p>" +
+                "</td></tr>"
+        val subject = "Proxic Arena: update $version is ready, safe to update now"
+        return AccountEmail(
+            subject,
+            text,
+            EmailFrame.page(subject, "No games are being played and no rooms are open.", origin, rows),
+        )
+    }
+
+    /** The Email Account box's "Send a test email" (spec 0244: in the one look). */
+    fun test(origin: String): AccountEmail {
+        val words = "This is a test from Proxic Arena's Admin page. The email account works."
+        val rows =
+            "<tr><td style=\"$LAST_CARD\">" +
+                "<h1 style=\"$H1\">Test email</h1>" +
+                "<p style=\"$LAST\">${EmailFrame.escape(words)}</p>" +
+                "</td></tr>"
+        val subject = "Proxic Arena: test email"
+        return AccountEmail(subject, words, EmailFrame.page(subject, words, origin, rows))
     }
 }

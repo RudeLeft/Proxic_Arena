@@ -3774,6 +3774,18 @@ main.pa-main.pa-account {
   line-height: 1.45;
   color: var(--pa-muted);
 }
+/* Spec 0244 (Decision 107 S5) -- an email change that waits for its link. */
+.pa-email-waiting {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--pa-line);
+  border-left: 3px solid var(--pa-brass);
+  border-radius: 8px;
+  background: rgb(224 164 74 / 8%);
+  font-size: var(--pa-size-base);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 .pa-account-message {
   margin-top: 12px;
 }

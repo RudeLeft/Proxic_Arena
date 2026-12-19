@@ -9,6 +9,7 @@
 // database keeps every invitation.
 
 import { gameDay, gameTime } from "./dates";
+import { shortTime } from "./words";
 import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded } from "./LoadState";
@@ -28,8 +29,8 @@ import { useKept } from "./kept";
 
 /** "in 46 h", "in 40 min". */
 function untilText(at: string, now: number): string {
-  const minutes = Math.max(0, Math.floor((Date.parse(at) - now) / 60_000));
-  return minutes >= 60 ? `in ${Math.floor(minutes / 60)} h` : `in ${minutes} min`;
+  const minutes = Math.floor((Date.parse(at) - now) / 60_000);
+  return minutes < 1 ? "in less than 1 minute" : `in ${shortTime(minutes)}`;
 }
 
 /** Spec 0139 — the invitations the list shows: waiting for an answer, or expired. */
@@ -298,7 +299,7 @@ function InviteDialog({
               className="pa-choice"
               onClick={() => setRole(choice)}
             >
-              {choice === "PLAYER" ? "A player" : "An administrator"}
+              {choice === "PLAYER" ? "Player" : "Admin"}
             </button>
           ))}
         </div>

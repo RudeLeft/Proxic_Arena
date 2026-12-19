@@ -3241,9 +3241,9 @@ export function GameScreen({
           data-catching-up={catching ? "true" : undefined}
           // P11-D6 -- the board drawn now, by revision (tests read what a replay has reached).
           data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
-          aria-label={watching ? "The match" : "Your match"}
+          aria-label={watching ? "The game" : "Your game"}
         >
-          <h1 className="pa-visually-hidden">{watching ? "The match" : "Your match"}</h1>
+          <h1 className="pa-visually-hidden">{watching ? "The game" : "Your game"}</h1>
           {data && board ? (
             <Board
               battlefield={data.battlefield}
@@ -7456,7 +7456,7 @@ export function EndAsk({
   onKeep: () => void;
 }) {
   const concede = what === "concede";
-  const title = concede ? "Concede this game?" : "End this match for both players?";
+  const title = concede ? "Concede this game?" : "End this game for both players?";
   const keep = () => {
     if (!busy) onKeep();
   };
@@ -7472,7 +7472,7 @@ export function EndAsk({
       label={title}
       escape={{ rank: ESCAPE_ORDER.gameMenu, on: keep }}
     >
-      <WindowHead from={concede ? "Concede" : "Abandon match"} title={title} />
+      <WindowHead from={concede ? "Concede" : "Abandon game"} title={title} />
       <p className="gs-question-prompt">
         {concede
           ? `${opponent ?? "Your opponent"} wins, and it can't be undone.`
@@ -7480,7 +7480,7 @@ export function EndAsk({
       </p>
       <WindowActions>
         <WindowButton look="quiet" disabled={busy} onClick={onEnd}>
-          {concede ? "Concede" : "End the match"}
+          {concede ? "Concede" : "End the game"}
         </WindowButton>
         <WindowButton look="main" disabled={busy} onClick={keep}>
           Keep playing
@@ -7602,7 +7602,7 @@ function GameMenu({
                 </span>
                 <span className="gs-dock-item-what">
                   {voice.inVoice
-                    ? "You're in your table's voice."
+                    ? "You're in the voice chat for your table."
                     : voice.failed
                       ? "Couldn't move you. Click again to open Discord."
                       : "Talk with your table in Discord."}
@@ -7619,7 +7619,7 @@ function GameMenu({
               className="gs-dock-item gs-dock-item-warn"
               onClick={() => choose("abandon")}
             >
-              <span className="gs-dock-item-name">Abandon match</span>
+              <span className="gs-dock-item-name">Abandon game</span>
               <span className="gs-dock-item-what">
                 For a stuck game: it ends for both of you with no winner.
               </span>
@@ -7659,7 +7659,7 @@ function GameMenu({
             aria-expanded={menuOpen}
             {...noteAttrs(
               "Game menu",
-              `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon match"])}.`,
+              `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon game"])}.`,
             )}
             onClick={() => setMenuOpen((open) => !open)}
           >

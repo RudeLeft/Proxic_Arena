@@ -277,6 +277,7 @@ class UpdateComingTest {
 
     private class Outbox : Mailer {
         val sent = CopyOnWriteArrayList<Pair<String, String>>()
+        val pages = CopyOnWriteArrayList<String>()
 
         override fun send(
             to: String,
@@ -286,6 +287,7 @@ class UpdateComingTest {
             images: List<net.barnflix.proxic.auth.InlineImage>,
         ): Delivery {
             sent += to to subject
+            pages += html
             return Delivery.Sent
         }
     }
@@ -306,6 +308,7 @@ class UpdateComingTest {
                     adminAddresses = { listOf("owner@example.com", "second@example.com") },
                     mailer = outbox,
                     mailReady = { mailReady },
+                    publicOrigin = "https://arena.example",
                 )
             hold.releaseFound("1.83.0")
 
@@ -335,6 +338,7 @@ class UpdateComingTest {
             assertTrue(view.safe)
             assertEquals(listOf("owner@example.com", "second@example.com"), outbox.sent.map { it.first })
             assertTrue(outbox.sent.all { it.second.contains("1.83.0") })
+            assertTrue(outbox.pages.all { "Proxic Arena &middot; arena.example" in it }, "in the one look")
 
             // The next release is told again; a cancelled one is not.
             hold.releaseFound("1.84.0")

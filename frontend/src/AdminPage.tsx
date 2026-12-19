@@ -1451,7 +1451,7 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
       )}
       {matches !== null && list.length === 0 && (
         <p className="pa-group-empty">
-          {every.length === 0 ? "No matches yet." : "No game here started."}
+          {every.length === 0 ? "No games yet." : "No game here started."}
         </p>
       )}
       <ul className="pa-admin-records">

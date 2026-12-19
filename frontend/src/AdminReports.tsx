@@ -5,7 +5,8 @@
 // to hand to Claude, and Delete. Administrators only (the game record in a
 // report holds both players' hidden cards).
 
-import { gameDateTime } from "./dates";
+import { gameDateTime, gameTime } from "./dates";
+import { andList } from "./words";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Ask } from "./Ask";
 import { arrowKeys } from "./arrowKeys";
@@ -68,7 +69,7 @@ export const STATUS_WORDS: Record<string, string> = {
   NEW: "New",
   SEEN: "Seen",
   FIXED: "Fixed",
-  WONT_FIX: "Won’t fix",
+  WONT_FIX: "Won't fix",
   PLANNED: "Planned",
 };
 
@@ -281,7 +282,7 @@ async function logLines(number: number, name: string): Promise<string[] | null> 
   return raw.map((line) => {
     try {
       const l = JSON.parse(line) as { t: number; kind: string; text: string };
-      const at = new Date(l.t).toLocaleTimeString([], { hour12: false });
+      const at = gameTime(l.t, { seconds: true });
       return `${at}  ${l.kind.padEnd(10)}  ${l.text}`;
     } catch {
       return line;
@@ -422,7 +423,7 @@ function ReportView({
           <span className="pa-report-note">
             From <b>{report.displayName}</b>
             {report.email ? ` (${report.email})` : ""} · {when(report.createdAt)}
-            {report.context["version"] ? ` · Proxic ${report.context["version"]}` : ""}
+            {report.context["version"] ? ` · Proxic Arena ${report.context["version"]}` : ""}
             {report.context["browser"] ? ` · ${report.context["browser"]}` : ""}
             {report.context["screen"] ? ` · ${report.context["screen"]}` : ""}
           </span>
@@ -477,7 +478,7 @@ function ReportView({
             return (
               <div key={key}>
                 <dt>{label}</dt>
-                <dd>{Array.isArray(value) ? value.join(", ") : value}</dd>
+                <dd>{Array.isArray(value) ? andList(value) : value}</dd>
               </div>
             );
           })}

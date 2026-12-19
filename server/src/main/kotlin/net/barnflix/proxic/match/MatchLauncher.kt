@@ -125,18 +125,18 @@ class MatchLauncher(
         }
 
         if (setup.seats.isEmpty()) {
-            return LaunchError.RevalidationFailed("Something changed. Press Start match again.")
+            return LaunchError.RevalidationFailed("Something changed. Press Start game again.")
         }
 
         for (seat in setup.seats) {
             if (!seat.accountActive) {
                 return LaunchError.RevalidationFailed(
-                    "${seat.displayName} can no longer play. Press Start match again.",
+                    "${seat.displayName} can no longer play. Press Start game again.",
                 )
             }
             if (seat.deckId == null) {
                 return LaunchError.RevalidationFailed(
-                    "${seat.displayName}'s deck is gone. Press Start match again.",
+                    "${seat.displayName}'s deck is gone. Press Start game again.",
                 )
             }
             // §6.12, §5.51 — asked again HERE, because a share
@@ -146,7 +146,7 @@ class MatchLauncher(
             if (!deckAuthorization.canUseDeck(seat.userId, seat.deckId)) {
                 return LaunchError.RevalidationFailed(
                     "${seat.displayName} can no longer use their deck. " +
-                        "Press Start match again.",
+                        "Press Start game again.",
                 )
             }
         }
