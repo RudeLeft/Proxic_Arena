@@ -637,6 +637,9 @@ const TITLE_MOST = 40;
 const NOUN_END =
   /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and|can't|becomes?|has|have|with|that|this|from|on|in|for)\b|\s?\(|[.;]|$/;
 const WORD = String.raw`[\w'-]+`;
+/** Spec 0245 -- "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
+const PLAYER_ACTS =
+  /^((?:player|opponent)(?:,? or \w+)*) (?:adds?|chooses?|creates?|discards?|draws?|exiles?|gets?|looks?|may|mills?|pays?|puts?|returns?|sacrifices?|scry|scries|searches|search|shuffles?|skips?|surveils?|takes?|untaps?)\b.*$/i;
 /** "non-Vampire, non-Werewolf, non-Zombie creature" (or "non-A, non-B or non-C creature"). */
 const NON_RUN = new RegExp(
   String.raw`^((?:non-${WORD}(?:,\s*(?:or\s+)?|\s+or\s+))*non-${WORD})\s+(?!or\b)(?!non-)(${WORD}(?:\s+${WORD})*)$`,
@@ -658,7 +661,7 @@ const OR_LIST = new RegExp(
  * nothing (Forge highlights what may be chosen).
  */
 export function readNoun(after: string, one: boolean): string | null {
-  const run = after.slice(0, after.search(NOUN_END)).trim();
+  const run = after.slice(0, after.search(NOUN_END)).trim().replace(PLAYER_ACTS, "$1");
   const non = NON_RUN.exec(run);
   if (non) {
     if (!one) return run;

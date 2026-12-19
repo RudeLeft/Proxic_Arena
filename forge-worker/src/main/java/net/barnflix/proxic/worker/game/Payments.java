@@ -114,6 +114,11 @@ final class Payments {
         add(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing, List.of(), step));
     }
 
+    /** Spec 0245 -- the number of the latest record. */
+    synchronized int latest() {
+        return seen;
+    }
+
     private void add(Paid record) {
         kept.addLast(record);
         while (kept.size() > KEPT) {

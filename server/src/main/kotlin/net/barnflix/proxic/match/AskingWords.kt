@@ -14,10 +14,15 @@ const val SACRIFICING = "Choosing what to sacrifice"
  * the battlefield; "casting", the spell being cast). Only those shapes pass;
  * the worker never sets `seen` for a card in a hand or a face-down card, so
  * nothing hidden travels (HID-001). Each reader's page names it from its own
- * board.
+ * board. Spec 0245 -- for [readerSeat] (0: a spectator) by the number the
+ * card goes by on that reader's board, when it is not the asked player's.
  */
-fun subjectWord(request: DecisionRequest): String? =
+fun subjectWord(
+    request: DecisionRequest,
+    readerSeat: Int? = null,
+): String? =
     request.resolving?.takeIf { it.startsWith("stack:") }
+        ?: request.subjectFor[readerSeat]?.takeIf { it.startsWith("card:") }
         ?: request.about["seen"]?.takeIf { it == "casting" || it.startsWith("card:") }
 
 /** The questions whose kind alone says what is being chosen. */
@@ -32,8 +37,9 @@ private val KIND_WORDS =
         "chooseSector" to "Choosing a sector",
         // Spec 0238 -- play or draw first is asked of one player in the open, before
         // any hand: never "Choosing their opening hand" (the page's words for a plain
-        // "Choosing" before turn 1). The word list's own words for any choice.
-        "chooseStartingPlayer" to "Making a choice",
+        // "Choosing" before turn 1). Spec 0245 (Decision 107 S10): it is no secret
+        // what is being chosen, so the line says it.
+        "chooseStartingPlayer" to "Choosing who goes first",
         // Spec 0218 (Decision 92) -- stickers and their sheets are public (CR 123.2c).
         "chooseSticker" to "Choosing a sticker",
         "chooseStickerNamePosition" to "Choosing a sticker",

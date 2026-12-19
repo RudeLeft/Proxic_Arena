@@ -4946,6 +4946,8 @@ public final class MatchController extends GeneratedControllerBase {
      */
     private <R> R shown(java.util.List<forge.game.card.Card> cards,
             com.google.gson.JsonObject how, Asking<R> asking) throws InterruptedException {
+        // Spec 0245 -- a search shows the library's top card in its window, not on the library.
+        Runnable over = LibraryTops.searching(cards, player);
         cards.forEach(card -> card.addMayLookTemp(player));
         com.google.gson.JsonObject before = host.arrange();
         try {
@@ -4956,6 +4958,7 @@ public final class MatchController extends GeneratedControllerBase {
             host.arranging(before);
             host.stopLooking();
             cards.forEach(card -> card.removeMayLookTemp(player));
+            over.run();
         }
     }
 
@@ -5070,14 +5073,26 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * Spec 0239 (G12) -- what becomes of the two piles, in the card's own
      * words (Liliana of the Veil's are sacrificed, Steam Augury's chosen by an
-     * opponent): the whole ability's sentence, as the card prints it.
+     * opponent): the whole ability's sentence, as the card prints it; for a
+     * reader who isn't the caster, what PileWords is sure of, or nothing.
      */
-    private static void pilesSay(SpellAbility sa, com.google.gson.JsonObject how) {
+    private void pilesSay(SpellAbility sa, com.google.gson.JsonObject how) {
         if (sa == null || sa.getHostCard() == null) {
             return;
         }
         String says = PlainWords.named(String.valueOf(sa.getRootAbility().getDescription()),
                 sa.getHostCard().getName()).trim();
+        // Spec 0245 (Decision 107 S10) -- "your hand" is the caster's: whoever else reads it is told whose.
+        Player caster = sa.getActivatingPlayer() != null ? sa.getActivatingPlayer() : sa.getHostCard().getController();
+        if (caster != null && seatOfPlayer(caster) != authorisedSeat) {
+            java.util.List<String> texts = new java.util.ArrayList<>();
+            texts.add(says);
+            if (sa.getRootAbility().getTrigger() != null) {
+                texts.add(sa.getRootAbility().getTrigger().getParam("TriggerDescription"));
+            }
+            texts.add(sa.getHostCard().getOracleText());
+            says = String.valueOf(PileWords.toOthers(texts, caster.getName(), authorisedSeat != actedForSeat));
+        }
         if (!says.isEmpty() && !"null".equals(says)) {
             how.addProperty("says", says);
         }
@@ -5115,6 +5130,10 @@ public final class MatchController extends GeneratedControllerBase {
         java.util.Set<Integer> inReveal = new java.util.HashSet<>();
         if (delayedReveal != null && delayedReveal.getCards() != null) {
             delayedReveal.getCards().forEach(view -> inReveal.add(view.getId()));
+            // Spec 0245 -- shown to this seat with the question: a look at that hand like any other.
+            if (owner != player && delayedReveal.getZone().contains(forge.game.zone.ZoneType.Hand)) {
+                host.seenInHand(actedForSeat, new java.util.ArrayList<>(inReveal));
+            }
         }
         java.util.Set<Integer> offered = new java.util.HashSet<>();
         showing.forEach(card -> offered.add(card.getId()));

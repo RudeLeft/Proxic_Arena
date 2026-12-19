@@ -1678,18 +1678,60 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Spec 0181 (E3 A) -- how many older items did not fit, on the last strip drawn. */
+/* Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits rolls
+   behind its front card: the ones out of sight stand right behind the card
+   that covers them, and are drawn until they have glided there (their
+   shadows and glows would add up round it). Nothing fades. */
+.bf-stack-slot[data-rolled] {
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1)) var(--move-easing, ease),
+    visibility 0s linear calc(var(--move-ms, var(--t-320)) * var(--pa-pace, 1));
+}
+/* The arrow marks: how many more there are at this end. A click rolls there;
+   gold when one of them can be chosen; ringed in its colour when one is what
+   the spell in focus aims at. Its left is its right end: it grows leftwards. */
 .bf-stack-more {
-  display: grid;
-  place-items: center;
-  height: calc(var(--card-h) * 0.15);
-  padding: 0 calc(var(--card-h) * 0.04);
-  border-radius: calc(var(--card-h) * 0.075);
+  position: absolute;
+  translate: -100% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  padding: 0 0.55em;
+  border: var(--border-2) solid var(--c-gold-line);
+  border-radius: var(--radius-8);
   background: var(--c-window);
   box-shadow: var(--shadow-stack-more);
-  color: var(--c-window-title);
+  color: var(--c-gold-86);
+  font-family: var(--pa-display);
   font-weight: var(--weight-700);
-  font-size: calc(var(--card-h) * 0.1);
+  line-height: var(--lh-1);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.bf-stack-more svg {
+  width: 0.65em;
+  height: 0.52em;
+  fill: currentcolor;
+}
+.bf-stack-more:hover {
+  filter: brightness(1.2);
+}
+.bf-stack-more-pick {
+  border-color: var(--c-gold-edge);
+  background: var(--c-gold-edge);
+  color: var(--c-gold-6);
+  box-shadow: var(--shadow-seat-flare);
+}
+.bf-stack-more-aimed {
+  outline: var(--border-3) solid var(--c-gold-edge);
+  outline-offset: 2px;
+}
+.bf-stack-more-theirs {
+  outline-color: var(--c-theirs);
 }
 @keyframes bf-stack-in {
   from {
@@ -1854,7 +1896,8 @@
     animation: none;
   }
   /* Spec 0238 -- and a stack card goes to its new place at once. */
-  .bf-stack-slot {
+  .bf-stack-slot,
+  .bf-stack-slot[data-rolled] {
     transition: none;
   }
   .bf-line-shadow {

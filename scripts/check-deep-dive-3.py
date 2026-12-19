@@ -24,7 +24,6 @@ if TRACES.endswith(".jsonl"):
     TRACES, STEM = os.path.dirname(TRACES) or ".", os.path.basename(TRACES)[: -len(".jsonl")]
 # Not played unless named, with why.
 NOT_PLAYED = {
-    "e11_seen_hand_then_face_down": "more than one right answer: the owner's",
     "e11_revealed_then_face_down": "never reaches its moment",
     "e1_watched_spam": "8,219 spectators never broke the old worker: proves nothing",
 }
@@ -1009,7 +1008,8 @@ def e11_revealed_then_face_down():
 @scenario
 def e11_seen_hand_then_face_down():
     """NOT in E-worker.md: the hand cards Alice has SEEN (spec 0070's eye) after Bob casts one of two seen
-    morphs face down. The other must not be left as the only one still shown: that names the face-down card."""
+    morphs face down. The other must not be left as the only one still shown: that names the face-down card. The owner's answer
+    (spec 0245, Decision 107 S9): the hand is closed, the list stays as it was seen, with what happened since."""
     a, b = "Battering Craghorn", "Krosan Cloudscraper"
     s = Sc("e11_seen", {"battlefield": [I], "hand": ["Peek"]},
            {"battlefield": lands(M, 3), "hand": [a, b]}, fill1=I, fill2=M)
@@ -1027,12 +1027,18 @@ def e11_seen_hand_then_face_down():
         now = sorted(c.get("name") for c in g.zone(1, "otherHands") if c.get("name") in (a, b))
         if not seen or seen[-1] != now:
             seen.append(now)
+        for h in g.state.get(1, {}).get("seenHands", []):
+            s.st["list"] = [sorted(c["name"] for c in h["cards"] if c["name"] in (a, b)), h["since"]]
         return g.turn >= 3
     s.run(until=until, max_turn=3)
-    EVID["e11_seen"] = {"seen": seen, "cast": s.st.get("cast")}
+    EVID["e11_seen"] = {"list": s.st.get("list"), "seen": seen, "cast": s.st.get("cast")}
     if not s.st.get("cast") or [a, b] not in seen:
         return "INCONCLUSIVE", f"not reached: {seen}"
-    return ("WRONG", f"Alice's view of Bob's hand went {seen}: it names the face-down card") if [b] in seen else ("OK", f"{seen}")
+    if [b] in seen:
+        return "WRONG", f"Alice's view of Bob's hand went {seen}: it names the face-down card"
+    want = [[a, b], [{"what": "faceDown", "count": 1}, {"what": "drawn", "count": 1}]]
+    return ("OK", f"{seen}, then the list as it was: {want}") if s.st.get("list") == want else (
+        "WRONG", f"the list as it was seen reads {s.st.get('list')}, expected {want}")
 
 
 @scenario

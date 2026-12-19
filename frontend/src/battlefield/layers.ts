@@ -128,6 +128,8 @@ export const LEVEL = Object.freeze({
   returnMark: LAYER.effects + 200,
   // casting
   handNumbers: LAYER.casting + 100,
+  /** Spec 0245: a long stack's arrow marks, over the casting card beside the stack: always in reach. */
+  stackMarks: LAYER.casting + 50,
   // prompts
   opening: LAYER.prompts + 1000,
   // chat

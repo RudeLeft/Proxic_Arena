@@ -41,6 +41,24 @@ or `printing`.
   lets you see it** -- you control that player (Mindslaver), or an effect
   plays with hands revealed. Those cards arrive in `otherHands` with the
   owner's seat, and only those.
+- **A hand you were shown once** (Peek, Duress; spec 0070 Amendment 1, spec
+  0245): its cards stay face up in `otherHands` (`seen: true`) while every
+  card that left was one everybody saw leave. The first that leaves in a way
+  the viewer can't be sure of (played face down, foretold, put back, a card
+  played after an unseen draw) closes it: `otherHands` is empty of that look and
+  `seenHands` carries the list as it was seen and, in `since`, what
+  everybody at the table saw. Closing does not depend on which card it was.
+  Never in the public view.
+- **A card out of a hidden zone has a number of its own for each viewer**
+  (spec 0245, worker `WireIds`): a card that leaves a hand or a library the
+  viewer can't read is sent to that viewer under a made-up number, from then on
+  and under every key. A face-down creature can't be matched by its id with a
+  card shown in the hand before. The worker turns the number back when the
+  page answers with it.
+
+Proven by the two worlds test, `scripts/check-seen-worlds.py`: the same game
+with another hidden card, and everything sent to the player who looked, and to
+the spectators, compared line by line (17 games).
 
 Proven over the traces of every Mechanics Lab regression game, round by
 round: 21,236 hand-card sightings, none sent to a seat Forge had not

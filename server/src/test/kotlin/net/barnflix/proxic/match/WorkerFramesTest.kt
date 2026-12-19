@@ -65,6 +65,22 @@ class WorkerFramesTest {
         assertEquals("yes", yes["role"]?.jsonPrimitive?.content)
     }
 
+    /** Spec 0245 (Decision 107 S9) -- what the subject is called on each other board; a strange seat is dropped. */
+    @Test
+    fun `a subject's number on each board is read`() {
+        val base =
+            """"type":"DECISION_REQUEST","decisionId":"1","actedForSeat":2,"authorisedSeat":2,"kind":"x",
+                "stateVersion":"1","options":[]"""
+        val request =
+            readDecisionFrame(
+                frame(
+                    """{$base,"subjectFor":{"0":"card:1000001","1":"card:1000002","x":"card:3"}}""",
+                ),
+            )
+        assertEquals(mapOf(0 to "card:1000001", 1 to "card:1000002"), request?.subjectFor)
+        assertEquals(emptyMap(), readDecisionFrame(frame("""{$base}"""))?.subjectFor)
+    }
+
     @Test
     fun `a mandatory decision is read as mandatory, and absence means optional`() {
         val base = """"decisionId":"1","actedForSeat":1,"authorisedSeat":1,"stateVersion":"1""""

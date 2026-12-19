@@ -2267,6 +2267,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-window-muted);
 }
 /* Spec 0058, item 2 -- why a card costs what it does now. */
+/* Spec 0245 (Decision 107 S10) -- MTG Arena's rebalanced version: one line says so. */
+.gs-inspect-text .gs-inspect-rebalanced {
+  color: var(--c-green-86b);
+}
 .gs-inspect-costwhy {
   color: var(--c-green-86b);
 }
@@ -2297,6 +2301,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-inspect-text {
   max-height: min(calc(84vh / var(--ui-scale, 1)), 900px);
   overflow-y: auto;
+  /* Spec 0245 -- what scrolls cuts at its edge: room for a button's keyboard ring (it lost its right side). */
+  padding: var(--space-8);
+  margin: calc(-1 * var(--space-8));
 }
 .gs-cu-section {
   margin-top: var(--space-12);
@@ -2514,6 +2521,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
   font-weight: var(--weight-700);
   font-size: var(--pa-size-base);
+}
+/* Spec 0245 (Decision 107 S9): what everybody saw happen to a hand since you looked. */
+.gs-ztray-since {
+  margin: 0 0 var(--space-14);
+  padding: var(--space-10) var(--space-14);
+  border-left: var(--border-3) solid var(--c-gold-line);
+  border-radius: var(--radius-8);
+  background: rgb(var(--c-white-rgb) / 5%);
+  color: var(--c-grey-92);
+  font-size: var(--pa-size-base);
+  line-height: var(--lh-1-45);
 }
 .gs-ztray-note {
   width: 100%;

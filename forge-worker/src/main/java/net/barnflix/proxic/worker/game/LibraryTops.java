@@ -51,7 +51,43 @@ final class LibraryTops {
         if (viewer == null) {
             return everyone(top, players);
         }
-        return top.getView().canBeShownTo(viewer) && top.getView().canFaceDownBeShownTo(viewer);
+        return top.getView().canBeShownTo(viewer) && top.getView().canFaceDownBeShownTo(viewer)
+                && !onlySearched(top, viewer);
+    }
+
+    /**
+     * Spec 0245 -- the cards a question shows while a library is searched (or
+     * its top few looked at), and who looks: Forge lets them be seen for that
+     * question, which is no reason to lay the library's top card open on its
+     * tile. Bob's was, to everybody, while Alice's Opposition Agent searched
+     * for him. Not one that was open already (Courser of Kruphix).
+     */
+    private static final Map<Card, Player> SEARCHED = java.util.Collections.synchronizedMap(
+            new java.util.IdentityHashMap<>());
+
+    /** [cards] are shown to [looker] for a question, until the returned step is run. */
+    static Runnable searching(java.util.List<Card> cards, Player looker) {
+        java.util.List<Card> only = cards.stream()
+                .filter(card -> card.isInZone(ZoneType.Library) && !card.mayPlayerLook(looker)
+                        && !SEARCHED.containsKey(card))
+                .toList();
+        only.forEach(card -> SEARCHED.put(card, looker));
+        return () -> only.forEach(SEARCHED::remove);
+    }
+
+    /** Whether [viewer] may see [top] for no other reason than the search under way. */
+    private static boolean onlySearched(Card top, PlayerView viewer) {
+        Player looker = SEARCHED.get(top);
+        if (looker == null) {
+            return false;
+        }
+        PlayerView looking = looker.getView();
+        PlayerView owner = top.getView().getController();
+        boolean itself = top.getView().mayPlayerLook(viewer) && !viewer.equals(looking);
+        // Whoever plays the owner's turn sees what the owner may (Forge's own rule).
+        boolean through = owner != null && viewer.equals(owner.getMindSlaveMaster())
+                && top.getView().mayPlayerLook(owner) && !owner.equals(looking);
+        return !itself && !through;
     }
 
     private static boolean everyone(Card top, Set<Player> players) {

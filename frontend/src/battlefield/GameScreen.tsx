@@ -209,6 +209,7 @@ import {
   sweepDone,
 } from "./restart";
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
+import { listedName, REBALANCED_LINE } from "../cardNames";
 import { StatusTray, openStatusList } from "./StatusTray";
 import { PlayerFlights } from "./flights";
 import { FaceMarks, useHurry } from "./playerMarks";
@@ -298,7 +299,7 @@ import {
   waitingLine,
 } from "./stops";
 import { whoIsChoosing } from "./stackRead";
-import { groupCopies, zoneNotes, type ZoneName } from "./zoneTray";
+import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
 import { abilityParts } from "./abilities";
@@ -2639,8 +2640,9 @@ export function GameScreen({
         return;
       }
       setWhy(null);
-      setNaming(card.name);
-      search(card.name);
+      // Spec 0245 -- a rebalanced card is another name here: the window lists it as a deck does.
+      setNaming(listedName(card));
+      search(listedName(card));
     },
     [board, decision, nameable, search, setSelected, setNaming],
   );
@@ -3258,7 +3260,9 @@ export function GameScreen({
                   : null
               }
               onOpponentHand={
-                data.opponentHand.some((card) => card.shown)
+                data.opponentHand.some((card) => card.shown) ||
+                // Spec 0245 -- or it was seen earlier: the list as it was then.
+                (board.seenHands ?? []).length > 0
                   ? () => {
                       const them = board.players.find((p) => p.seat !== board.seat);
                       if (them) setViewer({ seat: them.seat, zone: "hand" });
@@ -7021,6 +7025,11 @@ export function Inspect({
         {card && !hidden && (
           <>
             <p className="gs-inspect-types">{card.types}</p>
+            {card.rebalanced && (
+              <p className="gs-inspect-rebalanced" data-rebalanced="">
+                {REBALANCED_LINE}
+              </p>
+            )}
             {/* Spec 0058, item 2 -- why it costs what it does now. */}
             {card.costWhy && (
               <p className="gs-inspect-costwhy">
@@ -7310,6 +7319,7 @@ export function ZoneViewer({
     const name = board.players.find((p) => p.seat === s)?.name;
     return name ? `${name}'s` : "Their";
   };
+  const seenHand = (s: number) => (board.seenHands ?? []).find((h) => h.seat === s);
   const pile = (s: number, z: ZoneName) =>
     (z === "graveyard"
       ? board.graveyard
@@ -7320,18 +7330,26 @@ export function ZoneViewer({
             s === mySeat
             ? (board.sideboard ?? [])
             : []
-          : board.otherHands
+          : (seenHand(s)?.cards ?? board.otherHands)
     ).filter((c) => (z === "sideboard" ? true : c.seat === s));
+  // Spec 0245 (Decision 107 S9) -- a hand this player looked at and can't be
+  // sure of any more: the list as it was seen, in the order it was shown.
+  const asSeen = zone === "hand" ? seenHand(seat) : undefined;
   const cards = groupCopies(
-    pile(seat, zone)
-      .slice()
-      // Newest first: Forge's timestamp is when it arrived where it is.
-      .sort((a, b) => (b.enteredAt ?? 0) - (a.enteredAt ?? 0)),
+    asSeen
+      ? asSeen.cards
+      : pile(seat, zone)
+          .slice()
+          // Newest first: Forge's timestamp is when it arrived where it is.
+          .sort((a, b) => (b.enteredAt ?? 0) - (a.enteredAt ?? 0)),
     castable ?? undefined,
   );
   const count = pile(seat, zone).length;
-  const title =
-    zone === "hand" ? `${whose(seat)} hand: the cards you can see` : `${whose(seat)} ${zone}`;
+  const title = asSeen
+    ? `${whose(seat)} hand, as you saw it`
+    : zone === "hand"
+      ? `${whose(seat)} hand: the cards you can see`
+      : `${whose(seat)} ${zone}`;
   // Spec 0215 -- the sideboard has no "newest": cards wait there from the start.
   const sorted = zone === "sideboard" ? "kept outside the game" : "newest first";
   // Your piles first, then theirs; a hand only when it is the one open.
@@ -7360,7 +7378,11 @@ export function ZoneViewer({
       <div className="gs-ztray-head">
         <h2 className="gs-viewer-title">{title}</h2>
         <span className="gs-ztray-count">
-          {count === 0 ? "Empty" : `${capital(countWords(count, "card"))}, ${sorted}`}
+          {asSeen
+            ? lookedOn(asSeen)
+            : count === 0
+              ? "Empty"
+              : `${capital(countWords(count, "card"))}, ${sorted}`}
         </span>
         <button
           ref={close}
@@ -7391,11 +7413,21 @@ export function ZoneViewer({
               className={`gs-btn-small gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
               onClick={() => onZone(t)}
             >
-              {t.zone === "hand" ? "Hand" : `${whose(t.seat)} ${t.zone}`} · {n}
+              {t.zone === "hand"
+                ? seenHand(t.seat)
+                  ? "Hand as seen"
+                  : "Hand"
+                : `${whose(t.seat)} ${t.zone}`}{" "}
+              · {n}
             </WindowButton>
           );
         })}
       </div>
+      {asSeen && asSeen.since.length > 0 && (
+        <p className="gs-ztray-since">
+          <b>Since then:</b> {sinceThen(asSeen)}
+        </p>
+      )}
       {cards.length === 0 && <p className="gs-viewer-empty">Nothing here.</p>}
       <ul className={`gs-ztray-cards${zone === "hand" ? " board-other-hand" : ""}`}>
         {cards.map(({ card, copies }) => {

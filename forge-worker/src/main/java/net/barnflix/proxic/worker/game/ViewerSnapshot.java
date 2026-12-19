@@ -1,6 +1,7 @@
 package net.barnflix.proxic.worker.game;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import forge.game.Game;
@@ -422,28 +423,50 @@ final class ViewerSnapshot {
             if (player == viewer) {
                 continue;
             }
+            // Spec 0070, Amendment 1; spec 0245 (Decision 107 S9) -- the cards
+            // of that hand Forge revealed to THIS viewer and they can still be
+            // sure of: shown to them alone, face up, with the eye, as they
+            // were seen. Read from what was seen and what everybody saw since
+            // (SeenHands), never from the hand itself: the card missing there
+            // names one cast face down.
+            int ownerSeat = seatOf.getOrDefault(player, 0);
+            java.util.Map<Integer, JsonObject> sure = seen == null || viewer == null
+                    ? new java.util.HashMap<>() : seen.live(viewerSeat, ownerSeat);
             for (Card card : player.getCardsIn(ZoneType.Hand)) {
-                CardView view = card.getView();
-                // Spec 0070, Amendment 1 -- a card Forge revealed to THIS
-                // viewer from that hand, still in it: shown to them alone,
-                // face up, with the eye, until it leaves the hand.
-                boolean sawIt = seen != null && viewer != null && seen.seenBy(card.getId(), viewerSeat);
-                if (view.canBeShownTo(viewing) && view.canFaceDownBeShownTo(viewing)) {
+                if (maySee(card, viewing)) {
                     // describe() says whose hand it is: a hand card's
                     // `owner`, which `seat` (the controller) need not be.
                     JsonObject entry = describe(card, viewing, seatOf);
-                    if (sawIt) {
+                    if (sure.remove(card.getId()) != null) {
                         entry.addProperty("seen", true);
                     }
                     otherHands.add(entry);
-                } else if (sawIt) {
-                    JsonObject entry = describe(card, viewing, seatOf, true);
-                    entry.addProperty("seen", true);
-                    otherHands.add(entry);
+                }
+            }
+            sure.values().forEach(otherHands::add);
+        }
+        snapshot.add("otherHands", otherHands);
+        // Spec 0245 (Decision 107 S9 B) -- a hand this viewer looked at and
+        // can't be sure of any more: the list as it was seen, and what
+        // everybody saw happen since. Not while Forge shows them the hand.
+        JsonArray seenHands = new JsonArray();
+        if (seen != null && viewer != null) {
+            for (JsonElement one : seen.frozenFor(viewerSeat)) {
+                int whose = one.getAsJsonObject().get("seat").getAsInt();
+                boolean open = false;
+                for (Player player : game.getRegisteredPlayers()) {
+                    forge.game.card.CardCollectionView cards = player.getCardsIn(ZoneType.Hand);
+                    open |= seatOf.getOrDefault(player, 0) == whose && !cards.isEmpty()
+                            && cards.stream().allMatch(card -> maySee(card, viewing));
+                }
+                if (!open) {
+                    seenHands.add(one);
                 }
             }
         }
-        snapshot.add("otherHands", otherHands);
+        if (seenHands.size() > 0) {
+            snapshot.add("seenHands", seenHands);
+        }
 
         // Spec 0087 -- which pile cards each player may still use (cast,
         // an ability, or suspended), from the game's own list; told to each
@@ -1088,7 +1111,13 @@ final class ViewerSnapshot {
      * player: a hand card (its owner only) and a face-down creature (its
      * controller only) stay hidden.
      */
-    private static boolean publicly(CardView view, java.util.Set<Player> players) {
+    /** Forge's two questions (HID-002) of [card] for [viewer]. */
+    static boolean maySee(Card card, PlayerView viewer) {
+        CardView view = card.getView();
+        return view.canBeShownTo(viewer) && view.canFaceDownBeShownTo(viewer);
+    }
+
+    static boolean publicly(CardView view, java.util.Set<Player> players) {
         if (players.isEmpty()) {
             return false;
         }

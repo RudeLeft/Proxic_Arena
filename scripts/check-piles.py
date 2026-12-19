@@ -368,7 +368,8 @@ def foretell():
     problems = [found["stopped"]] if found["stopped"] else []
     card = st["card"]
     mine = [in_pile(b, card)[1] for b in w.boards(1) if in_pile(b, card)[0] == "exile"]
-    theirs = [in_pile(b, card)[1] for b in w.boards(2) if in_pile(b, card)[0] == "exile"]
+    # Spec 0245 -- Bob is sent it under a number of its own, never the game's id.
+    theirs = [c for b in w.boards(2) for c in b.get("exile", []) if c.get("faceDown")]
     found["alice"], found["bob"] = mine[-1:] , theirs[-1:]
     if not mine or not all(e.get("name") == "Saw It Coming" and e.get("foretold") and uses(e) == [(1, "cast")]
                            for e in mine):
@@ -590,7 +591,8 @@ def gonti():
     problems = [found["stopped"]] if found["stopped"] else []
     card = st["card"]
     mine = [in_pile(b, card)[1] for b in w.boards(1) if in_pile(b, card)[0] == "exile"]
-    theirs = [in_pile(b, card)[1] for b in w.boards(2) if in_pile(b, card)[0] == "exile"]
+    # Spec 0245 -- Bob is sent it under a number of its own, never the game's id.
+    theirs = [c for b in w.boards(2) for c in b.get("exile", []) if c.get("faceDown")]
     found["alice"], found["bob"] = mine[-1:], theirs[-1:]
     if not mine or not all(e.get("name") == "Grizzly Bears" and e.get("seat") == 2 and uses(e) == [(1, "cast")]
                            for e in mine):

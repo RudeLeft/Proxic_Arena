@@ -710,6 +710,8 @@ export interface SnapshotCard {
    * Known cards only.
    */
   printedName?: string | undefined;
+  /** Spec 0245 (Decision 107 S10) -- MTG Arena's rebalanced version; `name` is the real card's. */
+  rebalanced?: true | undefined;
   tapped: boolean;
   faceDown: boolean;
   known: boolean;
@@ -1116,6 +1118,8 @@ export interface StackEntry {
   source: string | null;
   /** As this viewer may know it ("Face-down" for a face-down spell). */
   name: string;
+  /** Spec 0245 -- it is MTG Arena's rebalanced version of that card. */
+  rebalanced?: true | undefined;
   controller: number | null;
   /** "spell" | "ability" | "trigger" */
   kind: string;
@@ -1264,6 +1268,25 @@ export interface LifeChanges {
   changes: LifeChange[];
 }
 
+/** Spec 0245 -- something everybody saw happen to a hand ([what], and [then] what became of it). */
+export interface SeenSince {
+  what: string;
+  count: number;
+  /** What it is, when everybody has seen it. */
+  name?: string;
+  then?: string;
+}
+
+/** Spec 0245 -- another player's hand as this viewer saw it on [turn]. */
+export interface SeenHand {
+  seat: number;
+  turn: number;
+  /** How many cards the hand held then (more than [cards] when only some were shown). */
+  of: number;
+  cards: SnapshotCard[];
+  since: SeenSince[];
+}
+
 /** §6.40 — the board as one seat may see it. */
 export interface Snapshot {
   stateRevision: number;
@@ -1323,6 +1346,12 @@ export interface Snapshot {
    * a blank: the page has nothing to hide.
    */
   otherHands: SnapshotCard[];
+  /**
+   * Spec 0245 (Decision 107 S9) -- hands this viewer has looked at and can't
+   * be sure of any more: each as it was seen, and what everybody at the table
+   * saw happen to it since. Absent when there is none.
+   */
+  seenHands?: SeenHand[] | undefined;
   /** Spec 0042 -- the spell being cast: on the stack zone, not yet on the stack. */
   casting: SnapshotCard[];
   graveyard: SnapshotCard[];
@@ -2322,6 +2351,7 @@ function asSnapshot(value: unknown): Snapshot | null {
     moves: asMoves(row["moves"]),
     hand: keptCards(row["hand"]),
     otherHands: keptCards(row["otherHands"]),
+    ...(Array.isArray(row["seenHands"]) ? { seenHands: asSeenHands(row["seenHands"]) } : {}),
     casting: asCards(row["casting"]),
     graveyard: keptCards(row["graveyard"]),
     exile: keptCards(row["exile"]),
@@ -2689,6 +2719,43 @@ export function keptCards(value: unknown): SnapshotCard[] {
   return cards;
 }
 
+/** Spec 0245 -- the hands this viewer has looked at, as they were seen. */
+function asSeenHands(value: unknown[]): SeenHand[] {
+  return value.flatMap((entry) => {
+    if (typeof entry !== "object" || entry === null) return [];
+    const hand = entry as Record<string, unknown>;
+    const seat = asNumber(hand["seat"]);
+    if (seat === null) return [];
+    const cards = keptCards(hand["cards"]);
+    const since = Array.isArray(hand["since"]) ? (hand["since"] as unknown[]) : [];
+    return [
+      {
+        seat,
+        turn: asNumber(hand["turn"]) ?? 0,
+        of: asNumber(hand["of"]) ?? cards.length,
+        cards,
+        since: since.flatMap((row) => {
+          if (typeof row !== "object" || row === null) return [];
+          const one = row as Record<string, unknown>;
+          const what = asString(one["what"]);
+          const name = asString(one["name"]);
+          const then = asString(one["then"]);
+          return what
+            ? [
+                {
+                  what,
+                  count: asNumber(one["count"]) ?? 1,
+                  ...(name ? { name } : {}),
+                  ...(then ? { then } : {}),
+                },
+              ]
+            : [];
+        }),
+      },
+    ];
+  });
+}
+
 /** One card row as the page reads it, or null when it is not one (no id or seat). */
 function asCard(row: Record<string, unknown>): SnapshotCard | null {
   const id = asString(row["id"]);
@@ -2702,6 +2769,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     ...(row["known"] === true && asString(row["printedName"])
       ? { printedName: asString(row["printedName"])! }
       : {}),
+    ...(row["known"] === true && row["rebalanced"] === true ? { rebalanced: true as const } : {}),
     tapped: row["tapped"] === true,
     faceDown: row["faceDown"] === true,
     // Only an explicit true counts. Anything else is treated
@@ -3138,6 +3206,7 @@ function asStack(value: unknown): StackEntry[] {
       description,
       source: asString(row["source"]),
       name: asString(row["name"]) ?? description,
+      ...(row["rebalanced"] === true ? { rebalanced: true as const } : {}),
       controller: asNumber(row["controller"]),
       kind: asString(row["kind"]) ?? "spell",
       art: asString(row["art"]),

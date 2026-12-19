@@ -8,6 +8,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePictureFailed } from "./battlefield/artFailures";
+import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
 import { SharpCard, closeUpOf, fetchAhead } from "./closeUp";
 import type { DeckEntryView } from "./decks";
@@ -54,7 +55,8 @@ export function CardZoom({
 
   const back = turned && card.backArtUrl;
   const art = back ? card.backArtUrl : card.artUrl;
-  const name = back ? (card.backFaceName ?? card.cardName) : card.cardName;
+  // Spec 0245 -- MTG Arena's rebalanced version: the real name, and a line that says so.
+  const name = realName(back ? (card.backFaceName ?? card.cardName) : card.cardName);
   // Spec 0233 -- a picture that would not load: the card's words, all of them.
   // The back face's words are not kept, so a turned card says its name.
   const failed = usePictureFailed(art);
@@ -118,7 +120,7 @@ export function CardZoom({
                 <CardWords
                   name={name}
                   typeLine={back ? null : card.typeLine}
-                  rulesText={back ? null : card.rulesText}
+                  rulesText={back ? null : card.rulesText && realWords(card.rulesText)}
                   fit={false}
                 />
               </span>
@@ -147,6 +149,9 @@ export function CardZoom({
           <span id={titleId} className="pa-zoom-name">
             {name}
           </span>
+          {isRebalanced(card.cardName) && (
+            <span className="pa-zoom-rebalanced">{REBALANCED_LINE}</span>
+          )}
           <span className="pa-zoom-meta">
             {card.quantity} {card.quantity === 1 ? "copy" : "copies"} · {index + 1} of{" "}
             {cards.length}

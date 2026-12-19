@@ -34,7 +34,7 @@ class AskingWordsTest {
         assertEquals("Choosing a sticker", doingWord(question("chooseSticker")))
         assertEquals("Choosing a sticker", doingWord(question("chooseStickerNamePosition")))
         // Spec 0238: who plays first is nobody's opening hand.
-        assertEquals("Making a choice", doingWord(question("chooseStartingPlayer")))
+        assertEquals("Choosing who goes first", doingWord(question("chooseStartingPlayer")))
         assertNull(doingWord(question("chooseSpellAbilityToPlay")))
         assertEquals("Choosing", doingWord(question("chooseEntitiesForEffect")))
     }
@@ -116,6 +116,11 @@ class AskingWordsTest {
         // A hand card is never "seen" (the worker never sets it): no subject, and nothing else passes.
         assertNull(subjectWord(about(mapOf("card" to "card:7"))))
         assertNull(subjectWord(about(mapOf("seen" to "Secret Card"))))
+        // Spec 0245: each reader gets the number the card goes by on their own board.
+        val elsewhere = trigger.copy(subjectFor = mapOf(0 to "card:1000001", 2 to "card:1000004"))
+        assertEquals("card:1000004", subjectWord(elsewhere, 2))
+        assertEquals("card:1000001", subjectWord(elsewhere, 0))
+        assertEquals("card:41", subjectWord(elsewhere, 1))
         // The message: beside a doing word only.
         val message = askingMessage(2, "Choosing a target", subjectWord(trigger))
         assertEquals("card:41", message["subject"]?.toString()?.trim('"'))

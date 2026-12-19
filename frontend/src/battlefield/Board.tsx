@@ -27,6 +27,7 @@
 // burst and the amount. All of it is drawn from data Forge supplies (§7.61
 // B2-B4, B13, and the damage wave's fights); none of it is inferred here.
 
+import { useStackRoll } from "./stackRoll";
 import { sameContent, sameProps } from "./sameProps";
 import { reducedMotion } from "./reducedMotion";
 import {
@@ -187,7 +188,10 @@ import {
   shownShare,
   STACK_READ_SCALE,
   stackScaleSeen,
+  stackMarkAt,
+  stackPlaces,
   stackSpotBoxes,
+  stripStep,
   STUD_AT,
   studY,
   stackBadgeRects,
@@ -4249,6 +4253,13 @@ export function Board({
   // readable stack with only a slight grow (lands to tap under the column
   // still step it back, spec 0179's chooseUnder).
   const stackScale = stackScaleSeen(choosableUnderStack, false);
+  // Spec 0245 (Decision 107 S8) -- a stack longer than fits rolls behind its front card.
+  const stackIds = useMemo(
+    () => (stack ?? []).map((s) => (s.count ? `${s.id}x${s.count}` : s.id)),
+    [stack],
+  );
+  const slots = result ? stackSpotBoxes(result.geometry, stackCount, stackScale).length : 0;
+  const rolled = useStackRoll(stackIds, slots > 1 ? Math.max(0, stackCount - slots) : 0);
 
   /**
    * What one object's button does and says (§7.24-§7.30). A pile answers
@@ -5433,7 +5444,7 @@ export function Board({
     const before = previous.current;
     const then = copyCards.current;
     const g = result?.geometry;
-    const spotsNow = g ? stackSpotBoxes(g, (stack ?? []).length, stackScale) : [];
+    const spotsNow = g ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll).boxes : [];
     const waitAt = waitingBoxes(copying, stack ?? [], spotsNow);
     // What each card of copies is drawn as now, for the next update.
     const remember = () => {
@@ -9828,7 +9839,7 @@ export function Board({
         more: new Set(fanMoreNow.map((m) => m.side)),
       };
     }
-    const spots = stackSpotBoxes(g, (stack ?? []).length, stackScale);
+    const spots = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll).boxes;
     playedMerges.current = merges;
     playedTiles.current = tileMoves;
     if (survive) playedFlickers.current = survive.key;
@@ -9888,6 +9899,7 @@ export function Board({
     flyingOnto,
     handLeft,
     stackScale,
+    rolled.roll,
     pointed,
     battlefield,
     sizes0078,
@@ -9979,8 +9991,8 @@ export function Board({
   // only the board's own marks or ghosts did.
   const overlayAt = useMemo(() => {
     if (!result) return (): Box | null => null;
-    const spots = stackSpotBoxes(result.geometry, (stack ?? []).length, stackScale);
-    const spotAt = new Map((stack ?? []).slice(0, spots.length).map((s, i) => [s.id, spots[i]!]));
+    const spots = stackPlaces(result.geometry, (stack ?? []).length, stackScale, rolled.roll).boxes;
+    const spotAt = new Map((stack ?? []).map((s, i) => [s.id, spots[i]!]));
     const waitingAt = waitingBoxes(copying, stack ?? [], spots);
     const waitAt = new Map<string, Box>();
     for (const w of copying) {
@@ -9999,7 +10011,7 @@ export function Board({
       fanWas.current.boxes.get(id) ??
       fanWas.current.gone.get(id)?.box ??
       null;
-  }, [result, stack, copying, stackScale, reading, positions, fanBoxesNow]);
+  }, [result, stack, copying, stackScale, rolled.roll, reading, positions, fanBoxesNow]);
 
   if (!result) return <div ref={ref} className="bf-board" data-testid="battlefield" />;
   const g = result.geometry;
@@ -10095,7 +10107,17 @@ export function Board({
     ];
   };
   // The stack, drawn as cards at the right edge of the play area.
-  const spot = stackSpotBoxes(g, (stack ?? []).length, stackScale);
+  const strips = Math.max(1, slots - 1);
+  const strip = stripStep(g, stackCount, stackScale);
+  const overStack = (x: number, y: number): boolean => {
+    const boxes = [
+      ...(ref.current?.querySelectorAll(".bf-stack-slot, .bf-stack-tag, .bf-stack-more") ?? []),
+    ].map((el) => el.getBoundingClientRect());
+    return boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
+  };
+  // Spec 0245 -- every entry has its box; past what fits the strips roll.
+  const places = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll);
+  const spot = places.boxes;
   // Spec 0082 -- the copies on their way, each card beside the entry it
   // copies; every copy on it (and the card) answers to "where is it".
   const waitingAt = waitingBoxes(copying, stack ?? [], spot);
@@ -10305,8 +10327,37 @@ export function Board({
     const pile = piled?.get(id);
     return pile ? { name: pile.faceDown ? "a face-down card" : pile.name, seat: pile.seat } : null;
   };
-  // Spec 0181 (E3 A) -- past what fits even as name bars: counted, "+N", on the last drawn strip.
-  const folded = Math.max(0, (stack ?? []).length - spot.length);
+  // Spec 0245 (Decision 107 S8) -- past what fits even as name bars (spec 0181
+  // counted them, "+N"): an arrow mark at each end that has more, its count on
+  // it, gold when one of them can be chosen, ringed when one is aimed at.
+  const rollMarks = (["above", "below"] as const).flatMap((side) => {
+    const count = places[side];
+    if (count === 0) return [];
+    const place = side === "above" ? places.slots - 1 : 1;
+    const beside = (stack ?? []).findIndex(
+      (_, i) => places.place[i] === place && !places.covered[i],
+    );
+    const acts = (stack ?? [])
+      .filter((_, i) => places.covered[i] && places.place[i]! > 0 === (side === "above"))
+      .map((s) => act([s.id]));
+    const box = spot[beside];
+    return box
+      ? [
+          {
+            side,
+            count,
+            at: stackMarkAt(
+              box,
+              g,
+              (40 * g.height) / 1080,
+              stack?.[beside]?.count ? String(stack[beside].count).length : 0,
+            ),
+            choose: acts.some((a) => a.breathing),
+            aimed: acts.find((a) => a.targeted),
+          },
+        ]
+      : [];
+  });
   const focus = stackFocus(stack, pointedOnStack ?? pointedStack);
   const shown = (stack ?? []).filter((s) => s.id === focus);
   // Spec 0100, item 5 -- the cards the focused entry aims at in a pile,
@@ -10377,6 +10428,18 @@ export function Board({
       // Spec 0083 (18 B) -- a split-second spell on the stack: the other
       // player's hand dims (battlefield.css) until it resolves.
       data-split-second={splitLock ?? undefined}
+      // Spec 0245 -- the wheel anywhere over the stack (its cards, their
+      // badges, the marks); and the click that ends a drag chooses nothing.
+      onWheel={(event) => {
+        if (places.above + places.below > 0 && overStack(event.clientX, event.clientY))
+          rolled.wheel(event);
+      }}
+      onClickCapture={(event) => {
+        if (rolled.wasDrag()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
     >
       <div className="bf-felt-edge" style={{ width: g.play.w }} />
       {wash && (
@@ -10613,7 +10676,7 @@ export function Board({
             );
           })()}
         {[
-          ...(stack ?? []).slice(0, spot.length).map((s, i) => ({ s, i, box: spot[i]! })),
+          ...(stack ?? []).map((s, i) => ({ s, i, box: spot[i]! })),
           ...copying.flatMap((s) => {
             const box = waitingAt.get(s.id);
             return box ? [{ s, i: -1, box }] : [];
@@ -10622,6 +10685,8 @@ export function Board({
           const a = act([s.id]);
           // Spec 0082 -- a card of copies on its way: not on the stack yet.
           const waiting = i < 0;
+          // Spec 0245 -- out of sight right behind the card that covers it.
+          const covered = !waiting && places.covered[i] === true;
           const rk = keyOf(s);
           // Spec 0028: whose (gold yours, red theirs), its place in the
           // order (1 resolves next), its caster's picture; pointing at it
@@ -10656,6 +10721,15 @@ export function Board({
               }}
               className={`bf-slot bf-stack-slot${waiting ? " bf-stack-waiting" : ""}`}
               data-waiting={waiting ? "true" : undefined}
+              data-rolled={covered ? "true" : undefined}
+              onPointerDown={
+                waiting
+                  ? undefined
+                  : (event) => {
+                      const size = event.currentTarget.getBoundingClientRect().height / box.h;
+                      rolled.press(event, s.id, places.place[i]!, strip * size);
+                    }
+              }
               data-rising={rose.current.has(s.id) ? "true" : undefined}
               style={{
                 width: g.cardW,
@@ -10669,6 +10743,7 @@ export function Board({
                 // Spec 0082: copies on their way are in front of it all.
                 zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
                 ["--stack-scale" as string]: String(box.scale),
+                ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
                 // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
                 // it takes no clicks until it lands (F-LAY-11).
                 ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
@@ -10846,12 +10921,6 @@ export function Board({
                 {!waiting && <span className="bf-stack-n">{i + 1}</span>}
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
-                {/* Spec 0181 (E3 A) -- the oldest, past what fits: counted here, never silently gone. */}
-                {!waiting && folded > 0 && i === spot.length - 1 && (
-                  <span className="bf-stack-more" data-stack-more={folded}>
-                    +{folded}
-                  </span>
-                )}
               </span>
               {/* Spec 0181 (Decision 46 E3 A) -- whose it is and what it aims
                   at, on its strip under the name bar: "Pat's → Hill Giant".
@@ -10867,6 +10936,30 @@ export function Board({
             </div>
           );
         })}
+        {/* Spec 0245 -- the arrow marks: how many are out of sight at each end;
+            a click rolls there, as the wheel and a drag do. */}
+        {rollMarks.map((m) => (
+          <button
+            key={`stack-more:${m.side}`}
+            type="button"
+            className={`bf-stack-more${m.choose ? " bf-stack-more-pick" : ""}${m.aimed ? ` bf-stack-more-aimed${m.aimed.theirs ? " bf-stack-more-theirs" : ""}` : ""}`}
+            data-stack-more={m.count}
+            data-stack-side={m.side}
+            style={{
+              left: m.at.right,
+              top: m.at.top,
+              height: m.at.h,
+              fontSize: g.cardH * 0.15,
+              zIndex: LEVEL.stackMarks,
+            }}
+            onClick={() => rolled.by(m.side === "above" ? strips : -strips)}
+          >
+            <svg viewBox="0 0 10 8" aria-hidden="true">
+              <path d={m.side === "above" ? "M5 0.5 L9.6 7.5 H0.4 Z" : "M5 7.5 L9.6 0.5 H0.4 Z"} />
+            </svg>
+            {m.count} more
+          </button>
+        ))}
         {/* The stack's words, beside its front card's foot since spec 0212
             (owner 2026-10-22: the cards ARE the stack; the column's Stack
             box is gone). */}
@@ -10891,8 +10984,8 @@ export function Board({
             {/* Spec 0181 (Decision 47 E4 a) -- a framed plaque: what resolves
                 next and at what, names in their owner's colour; then whose
                 move it is, with a white ring while your countdown runs. The
-                count is on the numbered badges and "+N" (Amendment 13 item
-                12's one line becomes these two). */}
+                count is on the numbered badges and the arrow marks (Amendment 13
+                item 12's one line becomes these two). */}
             <span className="bf-stack-next" data-stack-total={landedTotal}>
               <NextParts parts={nextSaid(landed[0]!, nameOfTarget, speaker)} />
             </span>

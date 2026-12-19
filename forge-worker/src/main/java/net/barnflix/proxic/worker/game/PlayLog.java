@@ -74,6 +74,8 @@ final class PlayLog {
         Integer only;
         /** A card gone from a library to a hand, until we know whether it was drawn. */
         Integer unsettled;
+        /** Spec 0245 -- it went from a hand to exile: named only while exile shows it (hideTurnedDown). */
+        boolean outOfHandIntoExile;
         Integer unsettledSeat;
         /** A life loss that a damage event may yet explain (seat, amount). */
         int lossSeat;
@@ -553,7 +555,13 @@ final class PlayLog {
                     } catch (NumberFormatException e) {
                         continue;
                     }
-                    if (card == null || !card.isFaceDown()) {
+                    // Spec 0245 -- Scroll Rack exiles cards of the hand, turns
+                    // them face down and puts them on the library, all within
+                    // one round: they are face up again by now, where nobody
+                    // sees them, and nobody was shown one.
+                    boolean gone = fact.outOfHandIntoExile && card != null && (card.getZone() == null
+                            || !PUBLIC_ZONES.contains(Moves.zoneName(card.getZone().getZoneType())));
+                    if (card == null || (!card.isFaceDown() && !gone)) {
                         continue;
                     }
                     // Spec 0200 -- and its name is no longer every seat's.
@@ -1332,6 +1340,7 @@ final class PlayLog {
                 fact.phrase = (s, items) -> lead(player(owner), " put ", items, " onto the battlefield");
             }
             case "hand-exile" -> {
+                fact.outOfHandIntoExile = true;
                 // Spec 0104 -- another player's effect took it (Appetite for
                 // Brains): that player did it, from this one's hand, and with
                 // what. A player's own card stays theirs (Force of Will's cost).

@@ -271,14 +271,14 @@ class MatchDecisions(
                 other,
                 request.authorisedSeat,
                 doingWord(request, live.seatOf(other)),
-                subjectWord(request),
+                subjectWord(request, live.seatOf(other)),
             )
         }
         // Phase 9 Amendment 22: spectators too -- public, as for the players.
         tell {
             announcer.spectate(
                 live.match.matchId,
-                askingMessage(request.authorisedSeat, doingWord(request), subjectWord(request)),
+                askingMessage(request.authorisedSeat, doingWord(request), subjectWord(request, PUBLIC_SEAT)),
             )
         }
     }

@@ -388,6 +388,14 @@ export function OrderTray({
   // Spec 0177 (Decision 42) -- Done once every one is numbered (the
   // suggested order is: one click), the last one clicked too.
   const done = picked === null || picked.length === groups.length;
+  const nameOf = (group: (typeof groups)[number]) => {
+    const o = group.options[0]!;
+    return (
+      (o.objectId ? cardOf(board, o.objectId)?.name : null) ?? (o.label ?? "").split(/ [·—] /)[0]
+    );
+  };
+  const sameCard = (group: (typeof groups)[number], name: string) =>
+    groups.some((g) => g !== group && nameOf(g) === name);
   return (
     <Tray
       geometry={geometry}
@@ -462,8 +470,9 @@ export function OrderTray({
               {at >= 0 && <PickGem n={at + 1} />}
               {many && <span className="gs-win-tile-many">{many.trim()}</span>}
               <BigCard card={card} name={name} words={words} artUrl={artUrl} />
-              {source && (
-                // Item 8: its card and its ability, always in words.
+              {(source || sameCard(group, name)) && (
+                // Item 8: its card and its ability, always in words. Spec 0245:
+                // also where another tile is the same card (two pictures alike).
                 <span className="gs-win-tile-says">
                   <b>{name}</b> <ManaText text={words} />
                 </span>

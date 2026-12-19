@@ -184,7 +184,7 @@ public final class GameHost {
         created.subscribeToEvents(new EpochCounter());
         // Spec 0045 -- counters' origins, triggers' causes, reveals.
         // Spec 0070, Amendment 1 -- who has seen which hand card: a new game, nobody.
-        this.seen = new SeenHands();
+        forgetSeen();
         // Spec 0103, item 4 -- what each player knows of its library's top: a new game, nothing.
         this.knownTops = new KnownTops();
         watchCauses(created);
@@ -490,14 +490,251 @@ public final class GameHost {
         knownTops.chose(seat, topFirst);
     }
 
-    /** Forge showed [seat] these cards of another player's hand (MatchController#reveal). */
-    void seenInHand(int seat, java.util.List<Integer> cardIds) {
-        seen.saw(seat, cardIds);
+    /** Spec 0245 -- the number a card goes by for each viewer, where the game's own would name it (WireIds). */
+    private volatile WireIds wireIds = new WireIds(java.util.List.of(PUBLIC_SEAT));
+
+    /** A new game, or one restarted: nobody has seen anything. */
+    private void forgetSeen() {
+        seen = new SeenHands();
+        java.util.List<Integer> viewers = new java.util.ArrayList<>(new java.util.TreeSet<>(seatOf.values()));
+        viewers.add(PUBLIC_SEAT);
+        wireIds = new WireIds(viewers);
     }
 
-    /** Spec 0104 -- [seat] was shown this card in the hand it is in now (SeenHands). */
+    /** Forge showed [seat] these cards of another player's hand (MatchController#reveal). */
+    void seenInHand(int seat, java.util.List<Integer> cardIds) {
+        Game current = game;
+        if (current == null || cardIds.isEmpty()) {
+            return;
+        }
+        settleSeen();
+        seen.saw(seat, cardIds);
+        java.util.Map<Player, Integer> seats = seatsByPlayer(current);
+        Player viewer = playerAt(seats, seat);
+        java.util.Map<Integer, java.util.List<SeenHands.Shown>> byOwner = new java.util.LinkedHashMap<>();
+        for (int id : cardIds) {
+            forge.game.card.Card card = current.findById(id);
+            if (card == null || viewer == null || card.getZone() == null
+                    || !card.getZone().is(forge.game.zone.ZoneType.Hand)) {
+                continue;
+            }
+            com.google.gson.JsonObject face = ViewerSnapshot.describeShown(card, viewer.getView(), seats);
+            ActionReports.withoutCardIds(face);
+            byOwner.computeIfAbsent(seats.getOrDefault(card.getZone().getPlayer(), 0), k -> new java.util.ArrayList<>())
+                    .add(new SeenHands.Shown(id, wholeName(card), ViewerSnapshot.cardName(card), printing(card), face));
+        }
+        byOwner.forEach((owner, shown) -> {
+            Player hand = playerAt(seats, owner);
+            if (hand != null) {
+                seen.look(seat, owner, current.getPhaseHandler().getTurn(),
+                        hand.getCardsIn(forge.game.zone.ZoneType.Hand).size(), shown, wireIds);
+            }
+        });
+    }
+
+    private static Player playerAt(java.util.Map<Player, Integer> seats, int seat) {
+        for (java.util.Map.Entry<Player, Integer> one : seats.entrySet()) {
+            if (one.getValue() == seat) {
+                return one.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** The whole card's name, whichever half or face is up ("Bonecrusher Giant" for Stomp). */
+    private static String wholeName(forge.game.card.Card card) {
+        return card.getPaperCard() == null ? card.getName() : card.getPaperCard().getName();
+    }
+
+    private static String printing(forge.game.card.Card card) {
+        return card == null || card.getPaperCard() == null ? null
+                : card.getPaperCard().getEdition() + "/" + card.getPaperCard().getCollectorNumber();
+    }
+
+    /** Spec 0104 -- [seat] was shown this card in the hand it is in now, and can still be sure of it (SeenHands). */
     boolean seenInHandBy(int cardId, int seat) {
+        settleSeen();
         return seen.seenBy(cardId, seat);
+    }
+
+    /** Spec 0245 -- a card changed zone: for what was seen of a hand, and for the numbers cards go by. */
+    private void movedInSight(forge.game.card.CardView card, String from, Integer fromSeat, String to, Integer toSeat,
+            String where) {
+        Game current = game;
+        Causes now = causes;
+        wireIds.moved(card.getId(), from, fromSeat, to, toSeat,
+                new WireIds.Marks(payments.latest(), rollsLatest(), now == null ? 0 : now.latestStamp()));
+        forge.game.card.Card real = current == null ? null : current.findById(card.getId());
+        boolean inSight = !WireIds.hidden(PUBLIC_SEAT, from, fromSeat) || !WireIds.hidden(PUBLIC_SEAT, to, toSeat);
+        boolean down = card.isFaceDown();
+        seen.moved(new SeenHands.Fact(card.getId(), from, fromSeat, to, toSeat, down,
+                down || !inSight ? null : ViewerSnapshot.cardName(card),
+                real == null ? null : wholeName(real),
+                down || !inSight ? null : printing(real), where,
+                current != null && current.getStack().isResolving()));
+    }
+
+    private synchronized int rollsLatest() {
+        return rollsSeen;
+    }
+
+    /**
+     * Spec 0245 -- what has moved since the last frame, read as the table is
+     * now: before every board, every question and every look at a hand.
+     */
+    private void settleSeen() {
+        Game current = game;
+        if (current == null) {
+            return;
+        }
+        java.util.Map<Player, Integer> seats = seatsByPlayer(current);
+        java.util.List<SeenHands.Left> left = seen.settle(new SeenHands.Table() {
+            private forge.game.zone.ZoneType zone(int card) {
+                forge.game.card.Card now = current.findById(card);
+                return now == null || now.getZone() == null ? null : now.getZone().getZoneType();
+            }
+
+            @Override
+            public String publicZone(int card) {
+                String name = Moves.zoneName(zone(card));
+                return java.util.List.of("battlefield", "stack", "exile", "graveyard", "command").contains(name)
+                        ? name : null;
+            }
+
+            @Override
+            public boolean faceDown(int card) {
+                return current.findById(card).isFaceDown();
+            }
+
+            @Override
+            public String name(int card) {
+                return ViewerSnapshot.cardName(current.findById(card));
+            }
+
+            @Override
+            public boolean land(int card) {
+                forge.game.card.Card now = current.findById(card);
+                return now != null && now.isLand();
+            }
+
+            @Override
+            public boolean foretold(int card) {
+                forge.game.card.Card now = current.findById(card);
+                return now != null && now.isForetold();
+            }
+
+            @Override
+            public boolean beingCast(int card) {
+                forge.game.card.Card now = current.findById(card);
+                return now != null && zone(card) == forge.game.zone.ZoneType.Stack && notOnStack(current, now);
+            }
+
+            @Override
+            public boolean drawn(int card) {
+                forge.game.card.Card now = current.findById(card);
+                return current.getPhaseHandler().getTurn() == 0 || now == null || now.getDrawnThisTurn();
+            }
+
+            @Override
+            public int handSize(int seat) {
+                Player player = playerAt(seats, seat);
+                return player == null ? 0 : player.getCardsIn(forge.game.zone.ZoneType.Hand).size();
+            }
+        });
+        wireIds.settle((viewer, id) -> {
+            forge.game.card.Card card = current.findById(id);
+            if (card == null) {
+                return true;
+            }
+            Player who = playerAt(seats, viewer);
+            return who == null ? ViewerSnapshot.publicly(card.getView(), seats.keySet())
+                    : ViewerSnapshot.maySee(card, who.getView());
+        }, left);
+    }
+
+    /** The cards of other players' hands the game lets [seat] see now (HID-002). */
+    private java.util.Set<Integer> openHands(Game current, int seat) {
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        Player viewer = playerAt(seatsByPlayer(current), seat);
+        for (Player other : current.getRegisteredPlayers()) {
+            for (forge.game.card.Card card : other.getCardsIn(forge.game.zone.ZoneType.Hand)) {
+                if (viewer != null && other != viewer && ViewerSnapshot.maySee(card, viewer.getView())) {
+                    out.add(card.getId());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The cards of other players' hands [seat] still sees for certain, and the numbers they go by. */
+    private java.util.Map<Integer, Integer> handWires(Game current, int seat) {
+        java.util.Map<Integer, Integer> out = new java.util.HashMap<>();
+        Player viewer = playerAt(seatsByPlayer(current), seat);
+        seen.wires(seat).forEach((id, wire) -> {
+            forge.game.card.Card card = current.findById(id);
+            if (card != null && viewer != null && card.getZone() != null
+                    && card.getZone().is(forge.game.zone.ZoneType.Hand)
+                    && !ViewerSnapshot.maySee(card, viewer.getView())) {
+                out.put(id, wire);
+            }
+        });
+        return out;
+    }
+
+    /**
+     * Spec 0245 -- [ask], a question for [seat], with every card by the number
+     * it goes by for that seat; `subjectFor` says what its subject is called
+     * on the other boards, where that differs (the waiting line's ring).
+     */
+    public com.google.gson.JsonObject wired(int seat, com.google.gson.JsonObject ask) {
+        Game current = game;
+        if (current == null) {
+            return ask;
+        }
+        settleSeen();
+        Player viewer = playerAt(seatsByPlayer(current), seat);
+        java.util.Map<Integer, Integer> inHand = handWires(current, seat);
+        for (Player other : current.getRegisteredPlayers()) {
+            if (viewer == null || other == viewer) {
+                continue;
+            }
+            String text = null;
+            for (forge.game.card.Card card : other.getCardsIn(forge.game.zone.ZoneType.Hand)) {
+                if (inHand.containsKey(card.getId()) || ViewerSnapshot.maySee(card, viewer.getView())) {
+                    continue;
+                }
+                text = text == null ? ask.toString() : text;
+                if (java.util.regex.Pattern.compile("card:" + card.getId() + "(?!\\d)").matcher(text).find()) {
+                    wireIds.inQuestion(seat, card.getId());
+                }
+            }
+        }
+        com.google.gson.JsonObject out = wireIds.question(seat, ask, inHand);
+        com.google.gson.JsonObject about = ask.has("about") ? ask.getAsJsonObject("about") : null;
+        String subjectId = about != null && about.has("seen") ? about.get("seen").getAsString() : "";
+        if (subjectId.startsWith("card:")) {
+            com.google.gson.JsonObject others = new com.google.gson.JsonObject();
+            String here = wireIds.name(seat, subjectId);
+            java.util.Set<Integer> readers = new java.util.TreeSet<>(seatOf.values());
+            readers.add(PUBLIC_SEAT);
+            for (int reader : readers) {
+                String there = wireIds.name(reader, subjectId);
+                if (!there.equals(here)) {
+                    others.addProperty(String.valueOf(reader), there);
+                }
+            }
+            if (others.size() > 0) {
+                out = out == ask ? ask.deepCopy() : out;
+                out.add("subjectFor", others);
+            }
+        }
+        return out;
+    }
+
+    /** An answer from [seat], with every card by the game's own id again. */
+    public String unwired(int seat, String actionId) {
+        Game current = game;
+        return current == null ? actionId : wireIds.answer(seat, actionId, handWires(current, seat));
     }
 
     Payments payments() {
@@ -1326,8 +1563,6 @@ public final class GameHost {
                 }
             } else if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null) {
                 forge.game.card.CardView card = moved.card();
-                // Spec 0070, Amendment 1 -- moved: nobody has seen it where it is now.
-                seen.forget(card.getId());
                 String from = Moves.zoneName(moved.from() == null ? null : moved.from().zoneType());
                 String to = Moves.zoneName(moved.to() == null ? null : moved.to().zoneType());
                 // Spec 0129 -- taken from every move, so the mark never outlives its card.
@@ -1374,9 +1609,11 @@ public final class GameHost {
                         move = move.withLast(last[0], last[1]);
                     }
                 }
-                if ("library".equals(to)) {
-                    move = move.withWhere(libraryPlace(moved.to(), card.getId()));
+                String place = "library".equals(to) ? libraryPlace(moved.to(), card.getId()) : null;
+                if (place != null) {
+                    move = move.withWhere(place);
                 }
+                movedInSight(card, from, fromSeat, to, toSeat, place);
                 // Spec 0079 -- a spell that fizzled, wherever it goes (a
                 // graveyard; exile, cast with flashback): said so. The report
                 // window explains it, so no tag rides on the card.
@@ -1944,6 +2181,7 @@ public final class GameHost {
                 lifeChanges.clear();
                 // Spec 0103, item 4 -- a restarted game's libraries are new.
                 knownTops = new KnownTops();
+                forgetSeen();
                 // Spec 0097, item 4 (owner) -- the other player is told, in a
                 // report window with the card that did it: the board they
                 // were looking at is gone, not rearranged. Whoever restarted
@@ -1971,6 +2209,7 @@ public final class GameHost {
         if (reports != null && current.getPhaseHandler().getTurn() > 0) {
             reports.releaseAnte();
         }
+        settleSeen();
         long revision = gate.bumpStateVersion();
         // P11-D0 (test only): this round's marks; 0 while timing is off.
         long round0 = Timing.now();
@@ -2194,8 +2433,12 @@ public final class GameHost {
             // Spec 0113, safety net 2 -- every sentence on the board, tidied.
             long seatAdded = Timing.now();
             tidyTexts(snapshot, namesToKeep());
+            WireIds.linkHand(snapshot, handWires(current, seat));
             HiddenIds.keepTableLinks(snapshot);
             HiddenIds.strip(snapshot, HiddenIds.hiddenZones(hiddenZones, seat));
+            // Spec 0245 -- last: every card by the number it goes by for this seat.
+            wireIds.board(seat, snapshot);
+            wireIds.shows(seat, openHands(current, seat));
             long seatHidden = Timing.now();
             try {
                 snapshotSink.accept(seat, snapshot);
@@ -2272,6 +2515,7 @@ public final class GameHost {
             tidyTexts(everyone, namesToKeep());
             HiddenIds.keepTableLinks(everyone);
             HiddenIds.strip(everyone, HiddenIds.hiddenZones(hiddenZones, null));
+            wireIds.board(PUBLIC_SEAT, everyone);
             long publicHidden = Timing.now();
             try {
                 snapshotSink.accept(PUBLIC_SEAT, everyone);

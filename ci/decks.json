@@ -202,6 +202,12 @@
       }
     },
     {
+      "why": "Spec 0245: the game choices of Canvas 45 (a stack longer than fits, a hand that was seen, piles, a rebalanced card).",
+      "decks": {
+        "game-choices-deck.zip": ["protocol/fixtures/game-choices-deck"]
+      }
+    },
+    {
       "why": "Spec 0243: a cost paid in one move, whose vote it is, and the damage that kills under Zilortha.",
       "decks": {
         "one-move-deck.zip": ["protocol/fixtures/one-move-deck"]

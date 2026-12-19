@@ -294,6 +294,7 @@ export function sameCopy(a: CopyEntry, b: CopyEntry): boolean {
     // Spec 0082: and made together (two Forks of one Bolt are two cards).
     a.group === b.group &&
     a.name === b.name &&
+    a.rebalanced === b.rebalanced &&
     a.controller === b.controller &&
     JSON.stringify(a.targets) === JSON.stringify(b.targets)
   );
@@ -310,6 +311,7 @@ export interface CopyEntry {
   copyingId?: string | undefined;
   aiming?: boolean | undefined;
   name: string;
+  rebalanced?: true | undefined;
   controller: number | null;
   targets: readonly unknown[];
 }
@@ -331,6 +333,7 @@ export function joinsAimed(a: CopyEntry, b: CopyEntry): boolean {
     a.group === b.group &&
     a.copyOf === b.copyOf &&
     a.name === b.name &&
+    a.rebalanced === b.rebalanced &&
     a.controller === b.controller
   );
 }

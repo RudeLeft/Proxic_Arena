@@ -166,6 +166,13 @@ data class DecisionRequest(
      */
     val resolving: String? = null,
     /**
+     * Spec 0245 -- the subject's card (`about.seen`) by the number it goes by
+     * on another seat's board (0: the public view), only where that differs
+     * from the asked player's. The SERVER's alone: each reader's waiting line
+     * gets its own ([subjectWord]); never forwarded.
+     */
+    val subjectFor: Map<Int, String> = emptyMap(),
+    /**
      * Spec 0001 D3 — the cards the asking player is LOOKING at (a scry's,
      * a surveil's top cards), described as a snapshot describes a card to
      * that player. The worker built them for the asker alone; the server

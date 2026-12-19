@@ -1,0 +1,21 @@
+20 Island
+14 Plains
+12 Mountain
+6 Swamp
+4 Forest
+2 Guttersnipe
+2 Chrome Host Seedshark
+2 Teferi's Protection
+4 Opt
+2 Brainstorm
+2 Fog
+2 Renewed Faith
+2 Think Twice
+2 Counterspell
+2 Peek
+2 Battering Craghorn
+2 Willbender
+2 Fact or Fiction
+2 A-Cauldron Familiar
+2 Opposition Agent
+2 Demonic Tutor

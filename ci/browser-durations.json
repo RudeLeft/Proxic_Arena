@@ -4,6 +4,7 @@
   "seconds": {
     "match-speed.spec.ts": 452,
     "match-states.spec.ts": 285,
+    "match-game-choices.spec.ts": 280,
     "match-watching.spec.ts": 261,
     "match-moments.spec.ts": 228,
     "match-outcomes.spec.ts": 201,

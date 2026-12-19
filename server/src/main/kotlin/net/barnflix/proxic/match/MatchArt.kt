@@ -119,6 +119,11 @@ class MatchArt(
                             zone(key)
                         }
 
+                        // Spec 0245 (Decision 107 S9) -- a hand as this seat saw it.
+                        "seenHands" -> {
+                            (value as? JsonArray)?.let { seenHands(it, ::cards) }
+                        }
+
                         // Spec 0086 -- an emblem's tile wears the picture of the
                         // card that made it (its planeswalker), from that card's
                         // owner's deck; the worker names it as it names any card.
@@ -213,7 +218,7 @@ class MatchArt(
         // whole printed card it is part of, which the deck filed under that
         // card's name; the worker sends it as `whole` only for such a face.
         // Read here, never sent on: the page does not need it.
-        val whole = sent[WHOLE]?.jsonPrimitive?.contentOrNull
+        val whole = filedAs(sent, sent[WHOLE]?.jsonPrimitive?.contentOrNull)
         val entry = withoutWhole(sent)
         // §6.124 — a card the viewer may not identify carries no
         // reference. `known` is the worker's own answer to "may
@@ -224,8 +229,8 @@ class MatchArt(
         // Spec 0218 (Decision 92) -- a card a name sticker renamed ("Minotaur
         // Goblin") wears the picture of the name it was printed with.
         val name =
-            entry["printedName"]?.jsonPrimitive?.content
-                ?: entry["name"]?.jsonPrimitive?.content ?: return entry
+            filedAs(entry, entry["printedName"]?.jsonPrimitive?.content ?: entry["name"]?.jsonPrimitive?.content)
+                ?: return entry
         // Spec 0022, amending §6.128 -- a token wears only a TOKEN picture,
         // never a card's or a face's of the same name (§7.59). Spec 0079: a
         // token that is a COPY of a card (Cackling Counterpart's Serra Angel)
@@ -345,9 +350,9 @@ class MatchArt(
     ): JsonObject {
         // Spec 0230 (Decision 100) -- Stomp, Ice, a prepared spell: the whole
         // card's picture. `whole` is read here, never sent on.
-        val whole = sent[WHOLE]?.jsonPrimitive?.contentOrNull
+        val whole = filedAs(sent, sent[WHOLE]?.jsonPrimitive?.contentOrNull)
         val entry = withoutWhole(sent)
-        val name = entry["name"]?.jsonPrimitive?.content ?: return entry
+        val name = filedAs(entry, entry["name"]?.jsonPrimitive?.content) ?: return entry
         // Spec 0079 -- a copied spell (Alice's Fork of Bob's Bolt) wears the
         // picture of the spell it copies, from that card's owner's deck.
         val owner = seatOf(entry, "artOwner") ?: seatOf(entry, "owner") ?: seatOf(entry, "controller") ?: return entry
@@ -393,6 +398,16 @@ class MatchArt(
 
         /** Spec 0230 -- the worker's name of the whole card a card half belongs to; read here, not sent on. */
         const val WHOLE = "whole"
+
+        /**
+         * Spec 0245 (Decision 107 S10) -- the name [entry]'s picture is filed
+         * under: MTG Arena's rebalanced Cauldron Familiar is sent by its real
+         * name and `rebalanced`, and a deck lists it as "A-Cauldron Familiar".
+         */
+        private fun filedAs(
+            entry: JsonObject,
+            name: String?,
+        ): String? = if (name != null && entry["rebalanced"]?.jsonPrimitive?.booleanOrNull == true) "A-$name" else name
 
         /** How Forge ends most token names: "Ape Token". */
         private const val TOKEN_SUFFIX = " Token"
@@ -514,3 +529,15 @@ private fun reportPictures(
             put(key, rewritten ?: value)
         }
     }
+
+/** Spec 0245 (Decision 107 S9) -- each hand this seat has seen, its cards pictured by [cards]. */
+private fun seenHands(
+    hands: JsonArray,
+    cards: (kotlinx.serialization.json.JsonElement?) -> JsonArray?,
+): JsonArray =
+    JsonArray(
+        hands.map { hand ->
+            val shown = cards(hand.jsonObject["cards"]) ?: JsonArray(emptyList())
+            JsonObject(hand.jsonObject + ("cards" to shown))
+        },
+    )

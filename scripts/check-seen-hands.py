@@ -9,11 +9,13 @@
             (the same card id, back in the hand: NOT seen this time). Round
             by round, both seats' boards:
 
-  F-0070-H  Alice's otherHands holds exactly Bob's revealed cards that are
-            STILL in his hand, face up and `seen`; never a card Bob drew
-            after the reveal; never a revealed card once it has left his
-            hand (a Forest played, the Bears cast) -- not in that round, not
-            in any later one
+  F-0070-H  while Alice can be sure of every card she saw, her otherHands
+            holds exactly those still in Bob's hand, face up and `seen`;
+            never a card Bob drew after the reveal. Spec 0245 (Decision 107
+            S9): once one leaves that could be another (he has drawn since),
+            no faces at all but the list as she saw it (`seenHands`), which
+            never changes; and she is never sent the game's own id of a hand
+            card (check-seen-worlds.py plays the same game twice over)
   F-0070-G  Bob's own hand marks `seen` on exactly those same cards, and
             the mark is gone once a card leaves his hand -- also when it
             comes back (the worker forgets a card that changes zone)
@@ -75,8 +77,7 @@ def duress():
                     st["cast"] = True
                     return o["actionId"]
             # The revealed Bears on the battlefield: back to Bob's hand.
-            bears = [c for c in g.zone(1, "battlefield", owner=2, name="Grizzly Bears")
-                     if st["revealed"] and c["id"] in st["revealed"]]
+            bears = [c for c in g.zone(1, "battlefield", owner=2, name="Grizzly Bears") if st["revealed"]]
             if seat == 1 and bears and not st["bounce"]:
                 ids = {c["id"] for c in g.mine(1, "hand", name="Unsummon")}
                 o = next((o for o in f["options"] if card_of(o["actionId"]) in ids
@@ -105,36 +106,48 @@ def duress():
         if rev in st["rounds"]:
             return False
         st["rounds"][rev] = True
-        bob_hand = {c["id"] for c in b.get("hand", [])}
+        bob_hand = {c["id"]: c.get("name") for c in b.get("hand", [])}
         shown = {c["id"]: c for c in a.get("otherHands", []) if c.get("seen")}
         marked = {c["id"] for c in b.get("hand", []) if c.get("seen")}
         if st["revealed"] is None:
             if shown:
-                st["revealed"] = set(shown)
+                st["revealed"] = set(bob_hand)
                 st["at"] = {"rev": rev, "turn": g.turn, "bob": sorted(bob_hand)}
-                if set(shown) != bob_hand:
-                    st["problems"].append(f"rev {rev}: Alice shown {sorted(shown)}, Bob's hand {sorted(bob_hand)}")
+                if sorted(c["name"] for c in shown.values()) != sorted(bob_hand.values()):
+                    st["problems"].append(f"rev {rev}: Alice shown {shown}, Bob's hand {bob_hand}")
+                if set(shown) & set(bob_hand):
+                    st["problems"].append(f"rev {rev}: Alice is sent the game's own ids of Bob's hand: {sorted(shown)}")
             elif marked:
                 st["problems"].append(f"rev {rev}: Bob's {sorted(marked)} marked seen before any reveal")
             return False
         st["checked"] += 1
-        st["left"] |= st["revealed"] - bob_hand
-        st["drawn"] |= bob_hand - st["revealed"]
-        if st["bounced"] in bob_hand and st["bounced"] in st["left"]:
+        st["left"] |= st["revealed"] - set(bob_hand)
+        st["drawn"] |= set(bob_hand) - st["revealed"]
+        if st["bounced"] and any(c["id"] == st["bounced"] for c in g.zone(1, "battlefield", owner=2)):
+            st["was_out"] = True
+        elif st.get("was_out"):
             st["back"] = True
-        # A card that left the hand is not seen again, even back in it.
-        expect = (st["revealed"] - st["left"]) & bob_hand
-        if set(shown) != expect:
-            st["problems"].append(f"rev {rev}: Alice shown {sorted(shown)}, expected {sorted(expect)}")
+        # The eye on Bob's side: a card that left the hand is not seen again, even back in it.
+        expect = (st["revealed"] - st["left"]) & set(bob_hand)
         if marked != expect:
             st["problems"].append(f"rev {rev}: Bob's eye on {sorted(marked)}, expected {sorted(expect)}")
+        # Alice's side (spec 0245): faces while she can be sure of every one of
+        # them, else the list as it was; never both, and never a card drawn since.
+        lists = [h for h in a.get("seenHands", []) if h["seat"] == 2]
+        names = [c["name"] for c in shown.values()]
+        if lists:
+            st["listed"] = True
+            if shown:
+                st["problems"].append(f"rev {rev}: a list as it was, and faces too: {names}")
+            if len(lists[0]["cards"]) != len(st["revealed"]):
+                st["problems"].append(f"rev {rev}: the list changed: {[c['name'] for c in lists[0]['cards']]}")
+        else:
+            real = sorted(bob_hand[c] for c in expect)
+            if sorted(names) != real:
+                st["problems"].append(f"rev {rev}: Alice shown {sorted(names)}, expected {real}")
         for cid, c in shown.items():
             if not c.get("known") or c.get("name") in (None, "", "Face-down"):
                 st["problems"].append(f"rev {rev}: {cid} shown to Alice face down")
-        # Nothing that left Bob's hand is in Alice's otherHands, seen or not.
-        stale = {c["id"] for c in a.get("otherHands", [])} & st["left"]
-        if stale:
-            st["problems"].append(f"rev {rev}: Alice still sent {sorted(stale)} after it left Bob's hand")
         return st["back"] and g.turn >= 8
 
     g.run(policy, until=until, max_turn=14)
@@ -143,7 +156,7 @@ def duress():
              "rounds checked": st["checked"], "stopped": g.stopped_badly()}
     if st["revealed"] is None:
         return settle(st["problems"], "", found, "Duress never revealed Bob's hand")
-    if not st["left"] or not st["drawn"] or not st["back"]:
+    if not st["left"] or not st["drawn"] or not st["back"] or not st.get("listed"):
         return settle(st["problems"], "", found, "no revealed card left Bob's hand and came back, or he drew none")
     problems = st["problems"] + ([found["stopped"]] if found["stopped"] else [])
     return ("wrong", "; ".join(problems[:6]), found) if problems else (

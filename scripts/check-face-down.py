@@ -23,8 +23,11 @@ protocol, for that one card id:
                IS shown (owner decision 2026-10-20): a creature, with the
                same power and toughness its controller sees for the
                face-down 2/2 -- never the real card's 1/2
+  its number   seat 2 is never sent the game's own id for it: that id stays
+               with the card from its hand on, and a look at the hand would
+               join the two (spec 0245). It goes by a number of its own.
   turned up    once Forge turns it face up, seat 2 is shown Willbender
-               under the SAME id
+               under the SAME number (it flips, it is not another card)
 
 Front-face art follows from the second: the server picks a picture by
 the name in the snapshot, and seat 2's says "Face-down".
@@ -80,6 +83,7 @@ def card_of(action_id):
 state = {}
 hidden = None            # the face-down card's id, while it is face down
 was_hidden = None        # the id, once it has been face down
+theirs = None            # the number it goes by for seat 2
 found = {
     "controller_view": None,       # seat 1's entry while face down
     "opponent_view": None,         # seat 2's entry while face down
@@ -97,11 +101,15 @@ def entry(s, card_id):
 
 def check_opponent_frame(frame):
     """Anything sent to seat 2 while the card is face down."""
+    global theirs
     found["opponent_frames_checked"] += 1
+    if re.search(re.escape(hidden) + r"(?!\d)", json.dumps(frame)):
+        found["leaks"].append(f"seat 2 is sent the game's own id of it, {hidden}")
     if frame.get("type") == "MATCH_SNAPSHOT":
         s = frame["state"]
-        c = entry(s, hidden)
+        c = next((c for c in s.get("battlefield", []) if c.get("seat") == 1 and c.get("faceDown")), None)
         if c is not None:
+            theirs = c["id"]
             found["opponent_view"] = c
             if c.get("known") or c.get("name") != "Face-down":
                 found["leaks"].append(f"snapshot names it: {c}")
@@ -113,7 +121,7 @@ def check_opponent_frame(frame):
                 found["leaks"].append(f"notice names it: {text!r}")
     elif frame.get("type") == "DECISION_REQUEST":
         for option in frame.get("options", []):
-            if card_of(option.get("actionId")) == hidden and NAME in (option.get("label") or ""):
+            if card_of(option.get("actionId")) == theirs and NAME in (option.get("label") or ""):
                 found["leaks"].append(f"question names it: {option}")
         if NAME in (frame.get("prompt") or ""):
             found["leaks"].append(f"prompt names it: {frame.get('prompt')!r}")
@@ -157,7 +165,7 @@ for line in Frames(proc):
         if seat == 2 and hidden is not None:
             check_opponent_frame(frame)
         if seat == 2 and hidden is None and was_hidden is not None:
-            c = entry(s, was_hidden)
+            c = entry(s, theirs)
             if c and c.get("known") and c.get("name") == NAME:
                 found["turned_up_for_opponent"] = c
                 break
@@ -245,4 +253,4 @@ labels = found["controller_labels"]
 if not labels or any(f"{NAME} (face down)" not in label for label in labels):
     problems.append(f"the controller's own questions do not name it: {labels}")
 verdict(found, problems, f"the controller sees {NAME} face down; the opponent sees only 'Face-down' "
-      f"across {found['opponent_frames_checked']} frames, then {NAME} under the same id once Forge turns it up")
+      f"across {found['opponent_frames_checked']} frames, then {NAME} under the same number once Forge turns it up")

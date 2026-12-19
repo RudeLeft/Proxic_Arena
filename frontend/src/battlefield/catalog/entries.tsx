@@ -2517,8 +2517,8 @@ const STACK: EntryDef[] = [
   },
   {
     id: "stack-fold",
-    name: 'The folded stack ("+N")',
-    what: "The oldest, past what fits, counted on the last badge: never silently gone.",
+    name: "A long stack's arrow mark",
+    what: "How many are out of sight at that end; the wheel, a drag or a click rolls the name strips behind the front card. Gold when one of them can be chosen.",
     file: "battlefield/Board.tsx",
     component: "<Board stack> (bf-stack-more)",
     example: "twenty-four spells",

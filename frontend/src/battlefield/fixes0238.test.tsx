@@ -233,6 +233,8 @@ describe("F-0238-E · the other player chooses to play or draw first", () => {
     return waitingLine(board, 1, { seat: 2, doing }, 2, false).sub;
   };
   it("is not told as choosing an opening hand", () => {
+    // Spec 0245 (Decision 107 S10) -- and says what is being chosen (the server's words, AskingWords.kt).
+    expect(line("Choosing who goes first")).toBe("Choosing who goes first");
     expect(line("Making a choice")).toBe("Making a choice");
     expect(line("Choosing")).toBe("Choosing their opening hand");
     expect(line(null)).toBe("Choosing their opening hand");

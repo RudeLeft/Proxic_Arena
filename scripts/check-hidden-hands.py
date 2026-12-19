@@ -128,8 +128,8 @@ def check(path, totals, leaks):
                 totals["_done"].add((rev, "seen"))
                 for owner in players:
                     marked = {c["id"] for c in rounds[rev][owner].get("hand", []) if c.get("seen")}
-                    shown = {c["id"] for s2 in players if s2 != owner
-                             for c in rounds[rev][s2].get("otherHands", []) if c.get("seen")}
+                    shown = {i for s2 in players if s2 != owner
+                             for i, c in own_ids(rounds[rev][s2], rounds[rev][owner]) if c.get("seen")}
                     if marked != shown & {c["id"] for c in rounds[rev][owner].get("hand", [])}:
                         leaks.append(f"{path}:{number} rev {rev}: seat {owner}'s eye on {sorted(marked)}, "
                                      f"but seen by the others: {sorted(shown)}")
@@ -147,8 +147,8 @@ def check(path, totals, leaks):
                     # Spec 0070, Amendment 1 -- a seen card only while it is
                     # in that hand: a seen card of THEIRS that is not in it
                     # now has left it.
-                    for c in view.get("otherHands", []):
-                        if c.get("seen") and c.get("owner") == other and c["id"] not in hand:
+                    for i, c in own_ids(view, theirs):
+                        if c.get("seen") and c.get("owner") == other and i not in hand:
                             totals["seen cards gone from the hand"] += 1
                             leaks.append(f"{path}:{number} rev {rev}: seat {viewer} still shown {c['id']} "
                                          f"as seen in seat {other}'s hand, which no longer holds it")
@@ -200,6 +200,22 @@ def check(path, totals, leaks):
                     leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "
                                  f"({frame.get('kind')}) to seat {seat} is about {card} "
                                  f"from seat {other}'s hand")
+
+
+def own_ids(view, theirs):
+    """Each card of another hand [view] shows, with the id its owner's board
+    gives it. Spec 0245: one that came out of a library is sent under a number
+    made up for the viewer (1,000,001 and up), so it is paired by its name with
+    a hand card no other one stands for, one with the eye first; with none
+    left, it keeps its own."""
+    shown = {o["id"] for o in view.get("otherHands", [])}
+    left = sorted((c for c in theirs.get("hand", []) if c["id"] not in shown), key=lambda c: not c.get("seen"))
+    for c in view.get("otherHands", []):
+        mine = next((h for h in left if h.get("name") == c.get("name")), None) \
+            if int(c["id"].rsplit(":", 1)[-1]) > 1_000_000 else None
+        if mine:
+            left.remove(mine)
+        yield (mine or c)["id"], c
 
 
 def main():

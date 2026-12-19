@@ -2966,13 +2966,15 @@
    "id": "stack-fold",
    "family": "stack",
    "meets": "yes",
-   "checked": "2026-12-13",
+   "checked": "2026-12-18",
    "tests": [
-    "frontend/src/battlefield/fixes0181.test.tsx"
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/fixes0245.test.tsx",
+    "frontend/e2e/match-game-choices.spec.ts"
    ],
    "standard": "Standard 5",
-   "decisions": "Decision 46",
-   "spec": "spec 0181"
+   "decisions": "Decisions 46, 107",
+   "spec": "specs 0181, 0245"
   },
   {
    "id": "stack-plaque",

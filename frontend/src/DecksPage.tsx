@@ -38,6 +38,7 @@ import {
   type ShareList,
 } from "./decks";
 import { CardZoom } from "./CardZoom";
+import { realName, realWords } from "./cardNames";
 import { CardPicture } from "./cardPicture";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
@@ -890,18 +891,18 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                     type="button"
                     className="pa-card-art"
                     data-zoom-index={index}
-                    aria-label={`Zoom ${entry.cardName}`}
+                    aria-label={`Zoom ${realName(entry.cardName)}`}
                     onClick={() => setZoomed(index)}
                   >
                     {entry.artUrl ? (
                       // Spec 0233 -- its words when the picture fails to load.
                       <CardPicture
                         src={entry.artUrl}
-                        alt={entry.cardName}
+                        alt={realName(entry.cardName)}
                         lazy
-                        name={entry.cardName}
+                        name={realName(entry.cardName)}
                         typeLine={entry.typeLine}
-                        rulesText={entry.rulesText}
+                        rulesText={entry.rulesText && realWords(entry.rulesText)}
                       />
                     ) : (
                       <span className="pa-card-noart">No art</span>
@@ -915,7 +916,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                   >
                     {entry.quantity}
                   </span>
-                  <figcaption>{entry.cardName}</figcaption>
+                  <figcaption>{realName(entry.cardName)}</figcaption>
                 </figure>
               );
             })}

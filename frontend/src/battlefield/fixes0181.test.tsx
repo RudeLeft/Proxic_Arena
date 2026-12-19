@@ -4,7 +4,8 @@
 // red side answer, Decision 47 E4 a) -- the readable pile and the plaque:
 // F-0181-A the red edge, F-0181-B each strip's words, F-0181-C (since
 // spec 0190 no arrows; nothing moves on pointing),
-// F-0181-D the plaque, F-0181-E "+N" for what does not fit. The real-click
+// F-0181-D the plaque, F-0181-E what does not fit is counted (since spec 0245
+// on an arrow mark, and it rolls: fixes0245.test.tsx). The real-click
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
 
 import { readFileSync } from "node:fs";
@@ -256,23 +257,20 @@ describe("F-0181-D · the plaque under the stack", () => {
   });
 });
 
-describe("F-0181-E · what does not fit is counted, '+N'", () => {
-  it("past the name bars that fit, the last strip drawn says how many more", () => {
+describe("F-0181-E · what does not fit is counted", () => {
+  it("past the name bars that fit, an arrow mark says how many more", () => {
     const many: StackView[] = Array.from({ length: 12 }, (_, i) => ({
       ...theirShock,
       id: `stack:${100 + i}`,
       targets: [],
     }));
     const c = render(board(many)).container;
-    const drawn = c.querySelectorAll('[data-zone="stack"]').length;
-    expect(drawn).toBeLessThan(12);
+    const seen = c.querySelectorAll(".bf-stack-slot:not([data-rolled])").length;
+    expect(seen).toBeLessThan(12);
     const more = c.querySelectorAll("[data-stack-more]");
     expect(more).toHaveLength(1);
-    expect(more[0]!.textContent).toBe(`+${12 - drawn}`);
-    expect(
-      more[0]!.closest(".bf-stack-slot")!.querySelector(`[data-order="${drawn}"]`),
-    ).not.toBeNull();
-    // Fewer than fit: no "+N".
+    expect(more[0]!.textContent).toBe(`${12 - seen} more`);
+    // Fewer than fit: no mark.
     const few = render(board(pile)).container;
     expect(few.querySelectorAll("[data-stack-more]")).toHaveLength(0);
   });

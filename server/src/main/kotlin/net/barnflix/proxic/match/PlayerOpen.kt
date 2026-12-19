@@ -106,7 +106,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
         }
         // Spec 0002 — and who is being asked, so a returning player's
         // screen does not guess it from priority.
-        askingFor(runtime, matchId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
+        askingFor(runtime, matchId, userId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
 
         listen(connection, runtime, matchId, userId) { live?.links?.caughtUp(seat, connectionId) }
     } finally {
@@ -177,5 +177,5 @@ private fun resync(
     runtime.pendingFor(matchId, userId)?.let { question ->
         connection.offer(Outgoing.Message(decisionMessage(question)))
     }
-    askingFor(runtime, matchId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
+    askingFor(runtime, matchId, userId)?.let { asking -> connection.offer(Outgoing.Message(asking)) }
 }

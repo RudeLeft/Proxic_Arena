@@ -199,7 +199,19 @@ otherHands   OTHER players' hand cards Forge lets this viewer see --
              PlayerController.reveal), face up and `seen: true`, until it
              leaves that hand (any zone change, even back into it,
              forgets it: worker SeenHands). Never to a seat it was not
-             shown to, never in the public (spectator) view
+             shown to, never in the public (spectator) view. Spec 0245:
+             and only until a card leaves that hand in a way this viewer
+             can't be sure of; then the look is in `seenHands` instead
+seenHands    spec 0245: each hand this viewer was shown whose cards it can
+             no longer be sure of: [{seat (whose), turn (of the look), of (how
+             many cards it held), cards (as they were seen, ids
+             "seen:SEAT:N": no card on the table), since [{what "played" |
+             "put" | "cast" | "discarded" | "exiled" | "faceDown" |
+             "exiledFaceDown" | "foretold" | "onLibrary" | "underLibrary" |
+             "intoLibrary" | "left" | "drawn" | "taken", count, name? (everybody read it), then? (what became of a
+             hidden one: "up", "graveyard", "hand"...)}]}]. Built only from
+             what is public, so it never says which card it was. Absent when
+             there is none; never in the public view
 hand[].seen  spec 0070, Amendment 1: another seat has seen this card in
              your hand (the eye), until it leaves your hand
 ```
@@ -605,6 +617,14 @@ playLog                   spec 0064: this round's play log lines for THIS
                           public); the id, a handle on the card wherever it
                           goes, does not (worker HiddenIds;
                           scripts/check-hidden-hands.py)
+(every key)               spec 0245: a card that came out of a zone hidden
+                          from this viewer is "card:N" with N from 1,000,001
+                          up, made up for this viewer (worker WireIds): two
+                          seats may be sent different numbers for one card.
+                          An answer carries the number the page was given.
+                          DECISION_REQUEST `subjectFor` {seat: "card:N"}
+                          (worker to server only) is the question's card as
+                          each OTHER seat knows it, for its waiting line
 decision.arrange.zone     "other" (2026-12-18): the cards offered share no one
                           hidden zone and the asked player's board does not
                           show them all (a spellbook's three, Turtles
@@ -935,7 +955,9 @@ snapshot.libraryTop       spec 0088 (Q4 C): the top card of each library
                           Forge's Card#mayPlay lets play it from there
                           (Courser: a land only). Absent when there is none
                           to show; a viewer not allowed to see a top card is
-                          sent nothing of it, and its id is in no other key
+                          sent nothing of it, and its id is in no other key.
+                          Spec 0245: not the top card of a library that is
+                          only being searched (a search is its own window)
                           (HiddenIds counts the list as part of the board)
 snapshot.knownTop         spec 0103, item 4: the cards THIS viewer put on top
                           of its own library in an order it chose (Brainstorm's
@@ -1903,6 +1925,11 @@ snapshot.players[i].stickerSheets
 card.printedName          a KNOWN card renamed by a name sticker: its printed name
                           (the picture's name; name is the new one). Never on a
                           face-down card
+card.rebalanced           spec 0245: true on MTG Arena's rebalanced version of a
+                          card ("A-Cauldron Familiar" in a deck file). `name`,
+                          `printedName` and every rule text carry the real
+                          name; only the names offered for "name a card", and
+                          the name chosen, keep the "A-"
 card.states.stickers      a KNOWN card's stickers in the order put on: [{kind, word
                           | text | power and toughness, sheet}]. Never on a
                           face-down card or in a hidden zone (a card leaving to a

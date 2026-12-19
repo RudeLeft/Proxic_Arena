@@ -125,6 +125,7 @@ export function sameTrigger(a: StackEntry, b: StackEntry): boolean {
     b.kind === "trigger" &&
     a.controller === b.controller &&
     a.name === b.name &&
+    a.rebalanced === b.rebalanced &&
     copyWords(a.description) === copyWords(b.description) &&
     JSON.stringify(a.targets) === JSON.stringify(b.targets)
   );

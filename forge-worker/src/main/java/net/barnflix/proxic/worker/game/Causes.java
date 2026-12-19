@@ -652,6 +652,11 @@ final class Causes {
         reveals.computeIfPresent(seat, (at, reveal) -> closes(reveal.key, upTo) ? null : reveal);
     }
 
+    /** Spec 0245 -- the newest stamp given to a reveal or a report so far. */
+    long latestStamp() {
+        return revealKeys.get();
+    }
+
     /** Whether closing up to [upTo] closes the reveal stamped [key]. */
     static boolean closes(long key, long upTo) {
         return key <= upTo;

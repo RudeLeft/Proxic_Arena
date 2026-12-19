@@ -1147,6 +1147,11 @@
   font-size: var(--pa-size-base);
   color: var(--pa-muted);
 }
+/* Spec 0245 -- MTG Arena's rebalanced version: one line says so, as in the game. */
+.pa-zoom-rebalanced {
+  font-size: var(--pa-size-base);
+  color: #bfe3bd;
+}
 .pa-zoom-turn {
   flex: none;
 }

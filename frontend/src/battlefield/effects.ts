@@ -997,9 +997,10 @@ export const STACK_PEEK_MIN = 0.12;
  * next is the front card, lowest; each one under it on the stack sits
  * higher, behind it, so its name bar shows. Every object is drawn, all
  * the same size. A tall stack tightens towards STACK_PEEK_MIN; past what
- * still fits between the turn track and the hand, the oldest are left
- * out (the caption counts them). Centred on the board's middle line when
- * there is room. The boxes come top-of-stack first, as the stack does.
+ * still fits between the turn track and the hand, the rest roll
+ * (`stackPlaces`): these are the places there are. Centred on the board's
+ * middle line when there is room. The boxes come top-of-stack first, as the
+ * stack does.
  */
 export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE): Box[] {
   if (count <= 0) return [];
@@ -1029,6 +1030,75 @@ export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE):
     rotation: 0,
     z: 0,
   }));
+}
+
+export interface StackPlaces {
+  /** Every entry's box, top of the stack first; one out of sight lies right behind the card that covers it. */
+  boxes: Box[];
+  /** The place each entry is drawn at: 0 the front card, 1 the strip behind it, and so on. */
+  place: number[];
+  /** Whether it is out of sight: rolled under the front card, or still behind the last strip. */
+  covered: boolean[];
+  /** How many are out of sight past the last strip, and under the front card. */
+  above: number;
+  below: number;
+  /** How many places there are. */
+  slots: number;
+}
+
+/**
+ * Spec 0245 (Phase 12 Decision 107 S8) -- where every entry of the stack is,
+ * the strips rolled by [roll]. The front card keeps its place; entry 1 + roll
+ * is the strip behind it. The others stand exactly behind the front card or
+ * behind the topmost strip, hidden by them, so they glide out from there: no
+ * card is ever drawn beside the stack, and nothing appears or jumps. While
+ * everything fits this is `stackSpotBoxes`. (A negative roll leaves the first
+ * strip's place empty: a strip held by a press as the front card resolves.)
+ */
+export function stackPlaces(
+  g: Geometry,
+  count: number,
+  scale = STACK_SCALE,
+  roll = 0,
+): StackPlaces {
+  const spots = stackSpotBoxes(g, count, scale);
+  const last = spots.length - 1;
+  const at = Array.from({ length: count }, (_, i) => (i === 0 ? 0 : i - roll));
+  const place = at.map((p) => Math.max(0, Math.min(last, p)));
+  return {
+    boxes: place.map((p) => spots[p]!),
+    place,
+    covered: at.map((p, i) => i > 0 && (p < 1 || p > last)),
+    above: at.filter((p, i) => i > 0 && p > last).length,
+    below: at.filter((p, i) => i > 0 && p < 1).length,
+    slots: spots.length,
+  };
+}
+
+/** Spec 0245 -- the height one strip shows, in board px. */
+export function stripStep(g: Geometry, count: number, scale: number): number {
+  const spots = stackSpotBoxes(g, count, scale);
+  return spots.length > 1 ? spots[0]!.y - spots[1]!.y : 0;
+}
+
+/**
+ * Spec 0245 -- the right end and the top of the arrow mark beside a strip's
+ * badges (Board.tsx `.bf-stack-tag`: the number, the caster's S 40 picture and
+ * a "×N" of [many] digits), in board px.
+ */
+export function stackMarkAt(
+  box: Box,
+  g: Geometry,
+  faceW: number,
+  many: number,
+): { right: number; top: number; h: number } {
+  const h = 0.15 * g.cardH * 1.5;
+  const chip = many > 0 ? (0.08 + 0.065 * (many + 1)) * g.cardH * 1.5 + 6 : 0;
+  return {
+    right: box.x - 4 * box.scale - h - 6 - faceW - 6 - chip - 4,
+    top: box.y + box.h * 0.01,
+    h,
+  };
 }
 
 /**

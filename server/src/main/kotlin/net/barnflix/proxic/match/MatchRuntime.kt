@@ -381,13 +381,17 @@ class MatchRuntime(
 
 /**
  * Spec 0002 — who is being asked, for a connection that just arrived:
- * public, so every participant gets it. Null when no match is live here.
+ * public, so every participant gets it, its subject by the number the card
+ * goes by on [reader]'s board (none: a spectator's). Null when no match is
+ * live here.
  */
 fun askingFor(
     runtime: MatchRuntime,
     matchId: UUID,
+    reader: UUID? = null,
 ): JsonObject? {
     val running = runtime.liveMatch(matchId) ?: return null
     val pending = running.pending()
-    return askingMessage(pending?.authorisedSeat, pending?.let(::doingWord), pending?.let(::subjectWord))
+    val seat = reader?.let(running::seatOf) ?: PUBLIC_SEAT
+    return askingMessage(pending?.authorisedSeat, pending?.let(::doingWord), pending?.let { subjectWord(it, seat) })
 }

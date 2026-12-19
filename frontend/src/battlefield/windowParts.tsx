@@ -37,6 +37,8 @@ export function cardOf(board: Snapshot, id: string | null | undefined): Snapshot
       ...board.exile,
       ...(board.companions ?? []),
       ...(board.sideboard ?? []),
+      // Spec 0245 -- a hand as this viewer saw it, opened from the list.
+      ...(board.seenHands ?? []).flatMap((hand) => hand.cards),
     ].find((c) => c.id === id) ?? null
   );
 }

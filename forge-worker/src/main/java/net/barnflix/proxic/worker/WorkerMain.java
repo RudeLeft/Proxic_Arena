@@ -275,6 +275,7 @@ public final class WorkerMain {
                             entries.add(deckRequest(one));
                         }
                         String name = seat.get("displayName").getAsString();
+                        PLAYERS.add(name);
                         // §6.36 — the SERVER's seat number travels
                         // with the seat. Falling back to the array
                         // index keeps an older server working, but
@@ -407,7 +408,7 @@ public final class WorkerMain {
                             if (GAME.arrange() != null) {
                                 ask.add("arrange", GAME.arrange());
                             }
-                            send(ask);
+                            send(GAME.wired(pending.authorisedSeat(), ask));
                             return;
                         }
                         for (String id : pending.options()) {
@@ -528,7 +529,8 @@ public final class WorkerMain {
                         if (turns != null) {
                             turns.entrySet().forEach(e -> ask.add(e.getKey(), e.getValue()));
                         }
-                        send(ask);
+                        // Spec 0245 -- each card by the number it goes by for the seat asked (WireIds).
+                        send(GAME.wired(pending.authorisedSeat(), ask));
                     });
                     // §6.40 — one snapshot per viewer, and the
                     // seat it is for is on the frame. The server
@@ -671,8 +673,9 @@ public final class WorkerMain {
                                 request.get("decisionId").getAsLong(),
                                 request.get("seat").getAsInt(),
                                 request.get("stateVersion").getAsLong(),
-                                request.has("actionId") && !request.get("actionId").isJsonNull()
-                                        ? request.get("actionId").getAsString() : null);
+                                GAME.unwired(request.get("seat").getAsInt(),
+                                        request.has("actionId") && !request.get("actionId").isJsonNull()
+                                                ? request.get("actionId").getAsString() : null));
 
                 net.barnflix.proxic.worker.game.Timing.markAt("rx", read,
                         "decisionId", answer.decisionId(), "seat", answer.seat(),
@@ -854,6 +857,9 @@ public final class WorkerMain {
     /** Spec 0120 -- the server's last word was HOLD (the game is paused), not GO. */
     private static volatile boolean HELD;
 
+    /** Spec 0245 -- this game's players' names, which no card's wording touches. */
+    private static final java.util.List<String> PLAYERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     /**
      * One deck line of BUILD_DECK or START_GAME: name, printing, quantity and
      * (spec 0215) its section, "SIDEBOARD" for a sideboard card. Any other
@@ -901,6 +907,11 @@ public final class WorkerMain {
     private static synchronized void send(JsonObject frame) {
         long start = net.barnflix.proxic.worker.game.Timing.now();
         String text = GSON.toJson(frame);
+        // Spec 0245 (Decision 107 S10) -- a rebalanced card by its real name.
+        if (frame.has("type") && net.barnflix.proxic.worker.game.Rebalanced.touches(
+                frame.get("type").getAsString(), text)) {
+            text = GSON.toJson(net.barnflix.proxic.worker.game.Rebalanced.plain(frame, PLAYERS));
+        }
         protocol.print(text);
         protocol.print('\n');
         // See (2) above. Without this the parent can wait forever for

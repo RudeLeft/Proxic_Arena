@@ -175,6 +175,10 @@ spec (next number) once Gate 3 is approved.
     creature of yours whose power and toughness differ "shows its true size and the damage it takes:
     '7/3 7 to kill', then '4 to kill' after 3 damage": gold, orange once damaged. The card's details
     say "Dies at 7 damage (its power)".
+19. **A long stack (Decision 107 S8, Canvas 45, spec 0245):** "no '+N' button. The mouse wheel rolls
+    the name strips; the front card, the next to happen, stays." A drag and a click on an arrow mark
+    ("8 more") roll too; the mark is gold while one out of sight there can be chosen; it rolls back
+    by itself when the stack changes, never under a pressed pointer; strips glide.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -217,6 +221,12 @@ later spec.
      Agent the searching player reads "Controls you while you search your library." while the search
      lasts, "then what was found and where it went, until closed" ("Searched your library for you
      and exiled Grizzly Bears.", or "... and found nothing.").
+   - **A hand you have seen (Decision 107 S9 B, Canvas 45, spec 0245):** it "stays as it was seen, with
+     a 'Since then' line of what everybody saw", from the first card that leaves unseen; the hand
+     itself is card backs again. The line never says more than everybody at the table knows.
+   - **Small words (Decision 107 S10, spec 0245):** "Choosing who goes first"; the piles window names
+     the caster when another player splits or chooses; a rebalanced card goes by its real name, and
+     only its window says it is "MTG Arena's rebalanced version of this card".
    - **Stickers (Decision 92 Q6 A, spec 0218):** "the other player gets a report for every sticker
      put on, art stickers included."
 4. **Target windows (Decision 31).** No card sentence when the card is big on screen; never repeat
