@@ -23,7 +23,7 @@ checks what the seat it went to had already been sent:
                   in a real trace: ">=" let it through, ">" does not.)
   every object    each card the question's options name (card:N in
                   an actionId) is in that snapshot: a card in any of
-                  its lists, or the source of something on its stack
+                  its lists, a piece of a command zone, or the source of something on its stack
                   -- or, when it is in a zone the seat cannot see (a
                   library being searched, cards being revealed), the
                   question carries the card itself (`looking`). One
@@ -58,6 +58,8 @@ def ids_in(state):
             # What a spell or ability on the stack comes from.
             if str(value).startswith("stack:") and CARD.fullmatch(str(node.get("source"))):
                 found.add(node["source"])
+            # A player's command zone (a commander, an emblem, a dungeon): names, with their ids beside them.
+            found.update(i for i in node.get("commandIds") or [] if CARD.fullmatch(str(i)))
             for child in node.values():
                 walk(child)
         elif isinstance(node, list):

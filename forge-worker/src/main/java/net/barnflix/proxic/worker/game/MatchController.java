@@ -6646,7 +6646,7 @@ public final class MatchController extends GeneratedControllerBase {
                     !isOptional,
                     prompt,
                     pending -> host.publishDecision(pending, labels));
-            String choice = zone == null
+            String choice = zone == null && !onNoBoard(candidates)
                     ? asking.ask()
                     : shown(showing, how, asking);
             if (DecisionGate.PASS.equals(choice)) {
@@ -6664,6 +6664,16 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return isOptional ? null : candidates.get(0);
         }
+    }
+
+    /**
+     * Cards made for this question alone, in no zone yet (a spellbook's three
+     * to draft from: Cursebound Witch): no board shows them, so the question
+     * must carry them, or the player chooses between bare names.
+     */
+    static boolean onNoBoard(java.util.List<?> candidates) {
+        return !candidates.isEmpty() && candidates.stream()
+                .allMatch(c -> c instanceof forge.game.card.Card card && card.getZone() == null);
     }
 
     /** Spec 0206 -- one of the engine's list headings, a fake card named "--...". */
