@@ -324,7 +324,13 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
     async (p) => {
       const [host, guest] = [p[1], p[2]];
       const theirs = host.locator('.bf-cards [data-zone="opponent:hand"]');
-      await play(p, [{ cast: "Peek" }, { target: "opponent" }, { pass: "resolved" }]);
+      await play(p, [{ cast: "Peek" }]);
+      // By the test's own hand: [playLive] answers a target it waits for with the first one offered.
+      const life = host.locator(".gs-seat-opponent .gs-life.gs-choosable");
+      await expect(life).toBeVisible({ timeout: 30_000 });
+      await realClick(host, life);
+      await expect.poll(() => askedKind(host), { timeout: 30_000 }).not.toBe("chooseTargetsFor");
+      await play(p, [{ pass: "resolved" }]);
       const close = host.locator(".gs-reveal").getByRole("button", { name: "Close", exact: true });
       if ((await close.count()) > 0) await realClick(host, close);
       await shot(host, "s9-1-after-peek");
