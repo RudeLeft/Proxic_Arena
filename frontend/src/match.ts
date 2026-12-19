@@ -605,6 +605,11 @@ export interface DecisionAbout {
    */
   title?: string | null;
   line?: string | null;
+  /**
+   * Spec 0243 (Decision 106, S7 A) -- a vote: the seat whose vote it is. Not
+   * always the one choosing (Illusion of Choice).
+   */
+  vote?: number;
   /** Spec 0057, item 3 -- what the ability does. */
   effect?: string | null;
   /**
@@ -783,6 +788,12 @@ export interface SnapshotCard {
   /** Phase 9 W-19 -- a creature's power and toughness before counters and effects. */
   basePower?: number | undefined;
   baseToughness?: number | undefined;
+  /**
+   * Spec 0243 (Decision 106, S8 D) -- lethal damage is counted from its power,
+   * which differs from its toughness (Zilortha): the damage it dies at, and
+   * what is left to deal (absent: it can't be destroyed).
+   */
+  dies?: { at: number; left?: number } | undefined;
   /** Phase 9 W-18 -- in exile: the card that exiled it (public). */
   exiledBy?: string | undefined;
   /** Phase 9 W-18 -- in exile: this viewer may play it from there. */
@@ -2738,6 +2749,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     to: asString(row["to"]),
     basePower: asNumber(row["basePower"]) ?? undefined,
     baseToughness: asNumber(row["baseToughness"]) ?? undefined,
+    dies: asDies(row["dies"]),
     exiledBy: asString(row["exiledBy"]) ?? undefined,
     playable: row["playable"] === true ? true : undefined,
     uses: asUses(row["uses"]),
@@ -2814,6 +2826,15 @@ export function asGivenBy(value: unknown): GivenBy[] | undefined {
     return [one];
   });
   return out.length ? out : undefined;
+}
+
+/** Spec 0243 -- the damage a creature dies at by its power, or nothing. */
+function asDies(value: unknown): { at: number; left?: number } | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const row = value as Record<string, unknown>;
+  const at = asNumber(row["at"]);
+  const left = asNumber(row["left"]);
+  return at === null ? undefined : { at, ...(left === null ? {} : { left }) };
 }
 
 /** A [power, toughness] pair of numbers, or nothing. */
@@ -3702,6 +3723,7 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["act"] ? { act: pairs["act"] } : {}),
     ...(pairs["title"] ? { title: pairs["title"] } : {}),
     ...(pairs["line"] ? { line: pairs["line"] } : {}),
+    ...(count("vote") ? { vote: count("vote")! } : {}),
     ...(pairs["effect"] ? { effect: pairs["effect"] } : {}),
     // Spec 0061, item 5.
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),

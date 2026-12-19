@@ -706,6 +706,7 @@ public final class PlainWords {
                 .replaceAll("\\b(creature|card|permanent|artifact|land|token|enchantment|spell)ss\\b", "$1s")
                 .replaceAll("\\b([Aa]) this\\b", "this").replaceAll("\\b([Aa]) other\\b", "$1nother")
                 .replaceAll("\\bspell from stack\\b", "spell from the stack")
+                .replaceAll("\\bChosenTypes? creatures?\\b", "creatures of that type")
                 .replaceAll(ARTICLE, "$1n ");
     }
 

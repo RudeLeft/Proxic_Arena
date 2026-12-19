@@ -1257,6 +1257,7 @@ final class ViewerSnapshot {
                 entry.addProperty("power", down.getPower());
                 entry.addProperty("toughness", down.getToughness());
                 entry.addProperty("damage", view.getDamage());
+                diesByPower(entry, card, down.getPower(), down.getToughness());
                 entry.addProperty("sick", view.isSick());
                 entry.addProperty("attacking", view.isAttacking());
                 entry.addProperty("blocking", view.isBlocking());
@@ -1411,6 +1412,7 @@ final class ViewerSnapshot {
             entry.addProperty("basePower", card.getBasePower());
             entry.addProperty("baseToughness", card.getBaseToughness());
             entry.addProperty("damage", view.getDamage());
+            diesByPower(entry, card, state.getPower(), state.getToughness());
             // A creature that cannot attack yet looks identical
             // to one that can, and the difference decides turns.
             entry.addProperty("sick", view.isSick());
@@ -1685,5 +1687,25 @@ final class ViewerSnapshot {
                 .replaceAll("\n{2,}", "\n")
                 .trim();
         return PlainWords.brokenEnglish(words);
+    }
+
+    /**
+     * Spec 0243 (Phase 12 Decision 106, S8 D) -- a creature whose lethal damage
+     * the game counts from its power (Zilortha, Strength Incarnate) and whose
+     * power and toughness differ: the damage it dies at and, unless it can't be
+     * destroyed, what is left to deal. Public, as her ability is. Deathtouch and
+     * toughness 0 are no part of it (CR 704.5f, 704.5h).
+     */
+    static void diesByPower(JsonObject entry, Card card, int power, int toughness) {
+        if (!card.isLethalDamageByPower() || power == toughness) {
+            return;
+        }
+        JsonObject dies = new JsonObject();
+        dies.addProperty("at", Math.max(0, card.getLethal()));
+        if (!card.hasKeyword(forge.game.keyword.Keyword.INDESTRUCTIBLE)) {
+            // At least 1: no damage at all destroys nothing (CR 704.5g).
+            dies.addProperty("left", Math.max(1, card.getLethal() - card.getDamage()));
+        }
+        entry.add("dies", dies);
     }
 }

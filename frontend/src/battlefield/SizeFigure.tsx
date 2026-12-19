@@ -35,6 +35,8 @@ export interface Figure {
   basePower?: number | undefined;
   baseToughness?: number | undefined;
   damage?: number | undefined;
+  /** Spec 0243 -- the damage it dies at by its power (Zilortha), and what is left to deal. */
+  dies?: { at: number; left?: number } | undefined;
   /** Spec 0182 -- the cards the game named as adding to its power or toughness, space-separated. */
   givenBy?: string | undefined;
 }
@@ -179,12 +181,21 @@ function SizeFigureView({ figure }: { figure: Figure }) {
     }
   });
   const loyal = size.power === null || size.toughness === null;
-  const damage = Math.max(0, figure.damage ?? 0);
+  const dies = loyal ? undefined : figure.dies;
+  // Spec 0243 -- one that dies by its power shows its true size: nothing is taken off.
+  const damage = dies ? 0 : Math.max(0, figure.damage ?? 0);
   const whole =
     figure.size.power !== null && figure.size.toughness !== null
       ? `${figure.size.power}/${figure.size.toughness + damage}`
       : "";
-  const title = loyal ? undefined : damage > 0 ? `${whole} with ${damage} damage` : whole;
+  const taken = Math.max(0, figure.damage ?? 0);
+  const title = loyal
+    ? undefined
+    : `${whole}${taken > 0 ? ` with ${taken} damage` : ""}${
+        dies?.left !== undefined
+          ? `. ${dies.left} more damage destroys it: its power counts, not its toughness.`
+          : ""
+      }`;
   // Spec 0182 -- the toughness taken down by damage, in orange (not while the
   // number is still held for the fight to land); nothing else is coloured.
   const left = loyal ? 0 : size.toughness!;
@@ -207,6 +218,11 @@ function SizeFigureView({ figure }: { figure: Figure }) {
         <>
           {size.power}/
           {hurt && !tint ? <span className="dmg">{size.toughness}</span> : size.toughness}
+          {dies?.left !== undefined && (
+            <span className={`bf-to-kill${taken > 0 ? " bf-to-kill-hurt" : ""}`}>
+              {dies.left} to kill
+            </span>
+          )}
         </>
       )}
     </span>

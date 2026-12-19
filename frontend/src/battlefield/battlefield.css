@@ -585,6 +585,15 @@
 .bf-pt .dmg {
   color: var(--c-attack);
 }
+/* Spec 0243 (Decision 106, S8 D) -- "7/3 7 to kill" under Zilortha: gold, orange once damaged. */
+.bf-to-kill {
+  font-weight: var(--weight-600);
+  margin-left: 0.35em;
+  color: var(--c-gold-86);
+}
+.bf-to-kill-hurt {
+  color: var(--c-attack);
+}
 /* Spec 0078 -- the number a change rises with ("+3/+3", "−4/−4", "+1"),
    off the card's bottom bar (or its badge), in the change's colour. */
 .bf-size-float {

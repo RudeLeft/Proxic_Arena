@@ -37,6 +37,8 @@ export interface Sized {
   power: number | null;
   toughness: number | null;
   damage?: number | undefined;
+  /** Spec 0243 -- it dies by its power, so damage is not taken off its toughness. */
+  dies?: { at: number; left?: number } | undefined;
   counters?: readonly { name: string; count: number }[];
 }
 
@@ -93,7 +95,8 @@ export function sizeOf(card: Sized): Size {
     return { power: null, toughness: null, loyalty };
   return {
     power: card.power,
-    toughness: card.toughness - Math.max(0, card.damage ?? 0),
+    // Spec 0243 (Decision 106, S8 D) -- "7/3 4 to kill": its true size.
+    toughness: card.toughness - (card.dies ? 0 : Math.max(0, card.damage ?? 0)),
     loyalty: null,
   };
 }
@@ -136,11 +139,10 @@ export function sizeChanges(
     const dL = (to.loyalty ?? 0) - (from.loyalty ?? 0);
     const sized = from.power !== null && to.power !== null;
     const dP = sized ? to.power! - from.power! : 0;
-    const dT = sized ? to.toughness! - from.toughness! : 0;
     const dDamage = sized ? (card.damage ?? 0) - (old.damage ?? 0) : 0;
     // The size apart from damage: what a pump, an Anthem or a counter did.
     const sP = dP;
-    const sT = dT + dDamage;
+    const sT = sized ? card.toughness! - old.toughness! : 0;
     let look: SizeLook | null = null;
     let float: string | null = null;
     const counterSized = badges.some((k) => PT_COUNTERS.has(k.name));
@@ -159,7 +161,7 @@ export function sizeChanges(
     } else if (dDamage !== 0) {
       look = dDamage > 0 ? "hit" : "healed";
       // Amendment 1 (owner): the damage going rises too, in grey ("+3").
-      if (look === "healed") float = signed(dT);
+      if (look === "healed") float = signed(-dDamage);
     }
     if (look === null && badges.length === 0) continue;
     out.push({

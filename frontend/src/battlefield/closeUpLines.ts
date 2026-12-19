@@ -94,9 +94,22 @@ export function ptRows(card: SnapshotCard, board: Pick<Snapshot, "battlefield">)
   rows.push({ label: "Total", value: `${card.power}/${card.toughness}`, kind: "total" });
   if (card.damage > 0) {
     rows.push({ label: "Damage (removed at cleanup)", value: `−${card.damage}`, kind: "damage" });
+    if (!card.dies) {
+      rows.push({
+        label: "Toughness left",
+        value: String(card.toughness - card.damage),
+        kind: "left",
+      });
+    }
+  }
+  // Spec 0243 (Decision 106, S8 D) -- damage counted against its power (Zilortha).
+  if (card.dies?.left !== undefined) {
     rows.push({
-      label: "Toughness left",
-      value: String(card.toughness - card.damage),
+      label:
+        card.dies.at > 0
+          ? `Dies at ${card.dies.at} damage (its power)`
+          : "Dies at any damage (its power is 0)",
+      value: card.damage > 0 ? `${card.dies.left} left` : "",
       kind: "left",
     });
   }

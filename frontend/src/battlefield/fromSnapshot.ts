@@ -635,6 +635,7 @@ function toBoardCard(
     ...(card.basePower !== undefined ? { basePower: card.basePower } : {}),
     ...(card.baseToughness !== undefined ? { baseToughness: card.baseToughness } : {}),
     ...(card.damage > 0 ? { damage: card.damage } : {}),
+    ...(card.dies ? { dies: card.dies } : {}),
     keywords: card.keywords,
     counters: card.counters,
     attachedTo: card.attachedTo,

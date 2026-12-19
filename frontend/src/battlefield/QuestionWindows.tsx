@@ -568,15 +568,9 @@ export function TableQuestionWindow(props: Common) {
       )}
       <ChosenLine decision={decision} board={board} />
       {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
-      {((short ? words.choose : words?.hint) ??
-        costHint(decision)) && (
+      {((short ? words.choose : words?.hint) ?? costHint(decision)) && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
-          <ManaText
-            text={
-              (short ? words.choose : words?.hint) ??
-              costHint(decision)
-            }
-          />
+          <ManaText text={(short ? words.choose : words?.hint) ?? costHint(decision)} />
         </p>
       )}
       {question.listed.length > 0 && (
@@ -949,9 +943,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       )}
       {decision.kind !== "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">
-          <ManaText
-            text={costHint(decision)}
-          />
+          <ManaText text={costHint(decision)} />
         </p>
       )}
       <div className="gs-win-groups">
@@ -1043,6 +1035,21 @@ export function dialWords(
             ? "Cast it unkicked"
             : "None"
           : `${kicks ? "Kick it" : "Pay it"} ${timesWord(n)}`,
+    };
+  }
+  if (layout?.counts === "votes") {
+    // Spec 0243 (Decision 106, S7 A) -- two or more extra votes (Ballot Brokers).
+    return {
+      title: decision.prompt ?? "How many extra votes?",
+      says: said.trim(),
+      button: (n) =>
+        n === 0
+          ? "No extra vote"
+          : n === 1
+            ? "Vote again"
+            : n === 2
+              ? "Vote twice more"
+              : `Vote ${n} more times`,
     };
   }
   const energyAsked = /energy/i.test(decision.prompt ?? "");

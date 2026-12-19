@@ -3799,6 +3799,17 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public Object vote(SpellAbility sa, String prompt, List<Object> options,
             com.google.common.collect.ListMultimap<Object, Player> votes, Player forPlayer, boolean optional) {
+        // Spec 0243 (Decision 106, S7 A) -- whose vote it is: theirs, or with
+        // Illusion of Choice another player's that this one chooses.
+        host.voteOf(sa, seatOfPlayer(forPlayer), player.getView());
+        try {
+            return castVote(sa, options, optional);
+        } finally {
+            host.voteOf(null, 0, null);
+        }
+    }
+
+    private Object castVote(SpellAbility sa, List<Object> options, boolean optional) {
         // Forge's prompt is "Council's Judgment (47) Vote:" -- its own card
         // number has no place on the page. A vote comes from a resolving
         // spell or ability, so the card's name is public.
@@ -3884,6 +3895,41 @@ public final class MatchController extends GeneratedControllerBase {
             values.add(value);
         }
         return pickNumber(sa, title, values);
+    }
+
+    /**
+     * Spec 0243 (Decision 106, S7 A) -- a vote's extra votes (VoteEffect names
+     * its "Voter"; Ballot Broker, Tivit): one is a yes or no, two or more a
+     * number, each saying which cards let them.
+     */
+    @Override
+    public int chooseNumber(SpellAbility sa, String title, int min, int max, java.util.Map<String, Object> params) {
+        if (params == null || !params.containsKey("Voter") || max <= min) {
+            return chooseNumber(sa, title, min, max);
+        }
+        java.util.Map<String, Integer> from = new java.util.LinkedHashMap<>();
+        for (forge.game.StaticEffect effect : player.getGame().getStaticEffects().getEffects()) {
+            if (effect.hasParam("AdditionalOptionalVote") && effect.getAffectedPlayers().contains(player)) {
+                from.merge(ViewerSnapshot.nameFor(effect.getSource(), player.getView()), 1, Integer::sum);
+            }
+        }
+        String lets = VoteWords.extra(from, max);
+        if (min == 0 && max == 1) {
+            host.offerSubject(sa, player.getView());
+            return askYesNo("confirmAction", new YesNoWords.Words("Vote one more time? " + lets, "Vote again", "No"), false)
+                    ? 1 : 0;
+        }
+        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
+        java.util.List<Integer> values = new java.util.ArrayList<>();
+        for (int value = min; value <= max; value++) {
+            values.add(value);
+            labels.put("number:" + value, String.valueOf(value));
+        }
+        com.google.gson.JsonObject how = numberLayout(values, null, null, null, lets);
+        how.getAsJsonObject("number").addProperty("counts", "votes");
+        host.offerSubject(sa, player.getView());
+        String answer = arranged(how, () -> askOne("chooseNumber", "How many extra votes?", labels, true));
+        return answer == null ? min : Integer.parseInt(answer.substring("number:".length()));
     }
 
     /** A number from Forge's own list of allowed ones. */

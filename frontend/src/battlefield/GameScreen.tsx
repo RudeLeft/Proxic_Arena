@@ -2981,7 +2981,8 @@ export function GameScreen({
           ? playingFor(board, decision.actedForSeat)
           : decision.kind === "chooseOptionalCosts"
             ? optionalCostTitle(decision)
-            : (decision.about?.title ??
+            : (voteTitle(decision, board) ??
+              decision.about?.title ??
               payTitle(decision) ??
               binaryTitle(decision) ??
               targetsTitle(
@@ -3783,7 +3784,9 @@ export function GameScreen({
                         actingFor:
                           decision && mine && decision.actedForSeat !== mine.seatNumber
                             ? playingFor(board, decision.actedForSeat)
-                            : null,
+                            : decision
+                              ? voteLine(decision, board)
+                              : null,
                       }}
                     >
                       {gameWindow(geometry)}
@@ -6414,6 +6417,27 @@ export function playingFor(
 ): string {
   const name = board?.players.find((p) => p.seat === seat)?.name;
   return `Playing for ${name ?? "the other player"}`;
+}
+
+/** Spec 0243 (Decision 106, S7 A) -- a vote's title, from the seat whose vote it is: "Your vote", "Pat's vote". */
+export function voteTitle(
+  decision: Pick<Decision, "actedForSeat" | "about">,
+  board: { players: readonly { seat: number; name: string }[] },
+): string | null {
+  const of = decision.about?.vote;
+  if (of == null) return null;
+  if (of === decision.actedForSeat) return "Your vote";
+  return `${board.players.find((p) => p.seat === of)?.name ?? "The other player"}'s vote`;
+}
+
+/** The gold line under another player's vote (Illusion of Choice): why you are asked. */
+export function voteLine(
+  decision: Pick<Decision, "actedForSeat" | "about">,
+  board: { players: readonly { seat: number; name: string }[] } | null | undefined,
+): string | null {
+  const of = decision.about?.vote;
+  if (of == null || of === decision.actedForSeat) return null;
+  return `You choose how ${board?.players.find((p) => p.seat === of)?.name ?? "the other player"} votes.`;
 }
 
 /**

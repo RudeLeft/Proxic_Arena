@@ -466,6 +466,8 @@ export interface BoardCard extends LayoutCard {
   makes?: readonly string[] | undefined;
   /** Spec 0045: what put its counters on, from the game. */
   counterFrom?: readonly { counter: string; added: number; from: string }[] | undefined;
+  /** Spec 0243 -- the damage it dies at by its power (Zilortha), and what is left to deal. */
+  dies?: { at: number; left?: number } | undefined;
   /** Spec 0078 (Phase 9 W-19's): its power and toughness as printed. */
   basePower?: number | undefined;
   baseToughness?: number | undefined;
@@ -2670,6 +2672,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
       basePower: lead.basePower,
       baseToughness: lead.baseToughness,
       damage: lead.damage,
+      dies: lead.dies,
       // Spec 0182 -- what adds to its size, lit when its tab is pointed at.
       givenBy:
         lead.givenBy
@@ -4588,6 +4591,8 @@ export function Board({
         pt,
         // Spec 0078 (6 A): the damage it has taken, said as the close-up says it.
         lead.damage ? `${lead.damage} damage` : "",
+        // Spec 0243 (Decision 106, S8 D) -- as the bar says it.
+        lead.dies?.left !== undefined ? `${lead.dies.left} to kill` : "",
         lead.tapped ? "tapped" : "",
         lead.attacking ? (aim ? `attacking ${aimWords(aim)}` : "attacking") : "",
         lead.blocking
@@ -8492,7 +8497,11 @@ export function Board({
           return [look, delay];
         const from = sizeOf(was);
         const damage = Math.max(0, was.damage ?? 0);
-        const to = { power: last.power, toughness: last.toughness - damage, loyalty: null };
+        const to = {
+          power: last.power,
+          toughness: last.toughness - (was.dies ? 0 : damage),
+          loyalty: null,
+        };
         const dP = last.power - was.power;
         const dT = last.toughness - was.toughness;
         if (dP === 0 && dT === 0) return [look, delay];
@@ -8520,7 +8529,7 @@ export function Board({
               size: to,
               basePower: was.basePower,
               baseToughness: was.baseToughness,
-              damage,
+              damage: was.dies ? 0 : damage,
             },
           },
           from0 + countSpan(change) + SHRINK_BEAT_MS,

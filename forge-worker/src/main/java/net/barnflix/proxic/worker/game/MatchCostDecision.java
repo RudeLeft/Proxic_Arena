@@ -101,8 +101,28 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             boolean mana) {
         answers.clear();
         startOver(parts);
+        chosenType = null;
+        chosenColours = null;
+        // A type or a colour first: what the rest may be paid with hangs on it
+        // (Celestial Reunion's "behold two creatures of that type", Specialize).
+        for (forge.game.cost.CostPart part : parts) {
+            if (!names(part)) {
+                continue;
+            }
+            java.util.List<Object> mine = new java.util.ArrayList<>();
+            PaymentDecision decided = in(Phase.ASK, part, mine);
+            if (decided == null) {
+                return false;
+            }
+            answers.put(part, mine);
+            chosenType = decided.type == null ? chosenType : decided.type;
+            chosenColours = decided.colors == null ? chosenColours : decided.colors;
+        }
         java.util.List<Asked> asked = new java.util.ArrayList<>();
         for (forge.game.cost.CostPart part : parts) {
+            if (names(part)) {
+                continue;
+            }
             agreed = null;
             quiet = false;
             try {
@@ -202,11 +222,60 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         phase = now;
         kept = mine;
         used = 0;
+        offChosen = chosenSoFar();
         try {
             return part.accept(this);
         } finally {
+            unchoose();
             phase = Phase.LIVE;
         }
+    }
+
+    private Runnable offChosen = () -> { };
+
+    private void unchoose() {
+        offChosen.run();
+        offChosen = () -> { };
+    }
+
+    /** The type and the colours chosen for this cost, before they are paid (its card doesn't have them yet). */
+    private String chosenType;
+    private forge.card.ColorSet chosenColours;
+
+    private static boolean names(forge.game.cost.CostPart part) {
+        return part instanceof forge.game.cost.CostChooseCreatureType || part instanceof forge.game.cost.CostChooseColor;
+    }
+
+    /**
+     * Give the card the type and colours chosen while the game says what else
+     * may pay, and take them off again: a question is asked without them, so
+     * the other player isn't shown a choice that can still be cancelled.
+     */
+    private Runnable chosenSoFar() {
+        if (chosenType == null && chosenColours == null) {
+            return () -> { };
+        }
+        String type = source.hasChosenType() ? source.getChosenType() : null;
+        java.util.List<String> colours = null;
+        if (source.hasChosenColor()) {
+            colours = new java.util.ArrayList<>();
+            source.getChosenColors().forEach(colours::add);
+        }
+        java.util.List<String> coloursWere = colours;
+        if (chosenType != null) {
+            source.setChosenType(chosenType);
+        }
+        if (chosenColours != null) {
+            source.setChosenColors(chosenColours.stream().map(forge.card.MagicColor.Color::getName).toList());
+        }
+        return () -> {
+            if (chosenType != null) {
+                source.setChosenType(type);
+            }
+            if (chosenColours != null) {
+                source.setChosenColors(coloursWere);
+            }
+        };
     }
 
     /** Forget what the parts take; the card itself is spoken for when a part of the cost takes it away. */
@@ -270,6 +339,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return live.get();
         }
         host.costWords(words, ability);
+        unchoose();
         try {
             T answer = live.get();
             kept.add(answer);
@@ -917,6 +987,12 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     /** "Reveal the chosen card" -- the choice was made already; nothing to ask (Forge's human path). */
     @Override
     public PaymentDecision visit(forge.game.cost.CostRevealChosen cost) {
+        if (phase == Phase.SCOUT) {
+            // Spec 0243 -- A Killer Among Us, Stalking Leonin: named with the rest.
+            agreed = "Player".equals(cost.getType()) ? "reveal the player you chose"
+                    : "reveal the " + cost.getDescriptiveType().toLowerCase(java.util.Locale.ROOT) + " you chose";
+            quiet = true;
+        }
         return PaymentDecision.number(1);
     }
 
@@ -957,7 +1033,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (valid.size() < needed) {
             return null;
         }
-        String what = PlainWords.counted(needed, cost.getDescriptiveType());
+        // Celestial Reunion's "ChosenType creature": the type chosen just before, by its name.
+        String kind = cost.getDescriptiveType();
+        String what = PlainWords.counted(needed, chosenType == null ? kind : kind.replace("ChosenType", chosenType));
         java.util.List<Card> chosen = pickCards((cost instanceof forge.game.cost.CostBeholdExile ? CostPicks.EXILE : CostPicks.BEHOLD), valid, needed, "CostBehold",
                 (cost instanceof forge.game.cost.CostBeholdExile ? "Behold and exile " : "Behold ") + what
                         + ": one you control, or one from your hand.");
@@ -1360,6 +1438,12 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         int needed = cost.getAbilityAmount(ability);
         if (spells.size() < needed) {
             return null;
+        }
+        if (needed == 1 && spells.size() == 1 && "Card.Self".equals(cost.getType())) {
+            // Spec 0243 -- the spell itself (Dragon's Approach): no choice, only named with the rest.
+            agreed = "exile " + ViewerSnapshot.nameFor(source, player.getView());
+            quiet = true;
+            return PaymentDecision.spellabilities(spells);
         }
         java.util.List<SpellAbility> exiled = new java.util.ArrayList<>();
         for (int i = 0; i < needed; i++) {
@@ -2335,6 +2419,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (type.equals("Random")) {
             if (phase == Phase.SCOUT) {
                 // Forge picks them, and only once the cost is paid.
+                agreed = "discard " + PlainWords.some(count, "card") + " at random";
+                quiet = true;
                 return hand.size() < count ? null : PaymentDecision.number(count);
             }
             return PaymentDecision.card(inGraveyardOrder(

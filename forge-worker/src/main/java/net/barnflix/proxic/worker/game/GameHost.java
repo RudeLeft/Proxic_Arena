@@ -2840,6 +2840,17 @@ public final class GameHost {
         subjectAbility = root;
     }
 
+    /** Spec 0243 (Decision 106, S7 A) -- while a vote is asked: the voting ability, and the seat whose vote it is. */
+    private forge.game.spellability.SpellAbility voteFor = null;
+    private int voteSeat = 0;
+    private forge.game.player.PlayerView voteViewer = null;
+
+    void voteOf(forge.game.spellability.SpellAbility sa, int seat, forge.game.player.PlayerView viewer) {
+        voteViewer = viewer;
+        voteFor = sa == null || sa.getHostCard() == null ? null : sa;
+        voteSeat = seat;
+    }
+
     /**
      * Spec 0243 (Decision 106, S3 C) -- the cost about to be paid: its asker,
      * handed from getCostDecisionMaker to orderCosts, the one call Forge makes
@@ -3408,6 +3419,12 @@ public final class GameHost {
         publishSnapshots();
         if (subject == null && costWords != null) {
             offerSubject(costWordsFor); // a choice of a cost asked by one of the shared pickers
+        }
+        if (voteFor != null) {
+            if (subject == null) {
+                offerSubject(voteFor, voteViewer);
+            }
+            subject.addProperty("vote", String.valueOf(voteSeat));
         }
         publisher.accept(pending, labels);
         unpayable = java.util.Set.of(); // only for the question it was set for

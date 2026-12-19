@@ -156,6 +156,8 @@ export interface LayoutCard {
   known: boolean;
   power: number | null;
   toughness: number | null;
+  /** Spec 0243 -- it dies by its power (Zilortha): what is left to deal. */
+  dies?: { at: number; left?: number } | undefined;
   keywords: readonly string[];
   counters: readonly { name: string; count: number }[];
   attachedTo: string | null;
@@ -505,6 +507,7 @@ function identity(card: LayoutCard): string {
     card.sick,
     card.counters.map((c) => `${c.name}:${c.count}`).sort(),
     card.damage ?? 0,
+    card.dies?.left ?? null,
     card.ringBearer ?? false,
     card.sector ?? null,
     card.sprocket ?? null,
