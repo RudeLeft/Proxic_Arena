@@ -248,6 +248,13 @@ export const ALLOW = [
         /^Couldn't move you\. Click again to open Discord\.$/,
         "a link to press again, not a decision in the game",
     ],
+    // Spec 0243 -- the owner's picture (Decision 106 S3 C, Canvas 44 v2): the click itself pays.
+    [
+        "forge-worker/src/main/java/net/barnflix/proxic/worker/game/CostWords.java",
+        "click",
+        /^Click (?:the$|a permanent for each counter\.$)/,
+        "a cost's one question, where the click pays it all",
+    ],
     // Spec 0232 -- the engine's own words, matched to be read, never shown.
     [
         "forge-worker/src/main/java/net/barnflix/proxic/worker/game/States.java",

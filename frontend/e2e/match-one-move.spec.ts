@@ -27,6 +27,7 @@ import {
   sharedDeck,
   startAMatch,
 } from "./match-helpers";
+import { groupPregame } from "./groups-driver";
 import { deckZip, lit, onBoard, priorityHere, stackCount, still } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
@@ -46,7 +47,12 @@ async function seats(browser: Browser, deal: object) {
   const guest = await (await browser.newContext({ viewport })).newPage();
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
-  await startAMatch(host, guest, await sharedDeck(host, guest, pkg), { deal: deal });
+  await startAMatch(host, guest, await sharedDeck(host, guest, pkg), {
+    deal: deal,
+    settle: false,
+  });
+  // The host plays first, whoever won the roll.
+  await groupPregame(host, guest);
   const end = async () => {
     for (const page of [host, guest]) {
       await clearEverything(page).catch(() => undefined);
@@ -57,7 +63,7 @@ async function seats(browser: Browser, deal: object) {
 }
 
 const shot = async (page: Page, name: string) => {
-  await page.mouse.move(960, 1060);
+  await page.mouse.move(1300, 300);
   await still(page);
   await page.screenshot({ path: join(SHOTS, `0243-${name}.png`) });
 };
@@ -218,10 +224,10 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
         "Plea for Power",
         "Illusion of Choice",
         "Ballot Broker",
-        ...n("Island", 3),
+        ...n("Storm Crow", 3),
       ],
-      top: n("Island", 12),
-      battlefield: ["Ballot Broker", ...n("Island", 10), ...n("Plains", 3)],
+      top: [...n("Island", 4), ...n("Ancient Carp", 4)],
+      battlefield: ["Ballot Broker", ...n("Island", 10), ...n("Plains", 4)],
     },
     guest: { hand: n("Island", 7), top: n("Island", 6) },
   });
