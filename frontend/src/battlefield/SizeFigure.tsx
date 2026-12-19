@@ -183,19 +183,13 @@ function SizeFigureView({ figure }: { figure: Figure }) {
   const loyal = size.power === null || size.toughness === null;
   const dies = loyal ? undefined : figure.dies;
   // Spec 0243 -- one that dies by its power shows its true size: nothing is taken off.
-  const damage = dies ? 0 : Math.max(0, figure.damage ?? 0);
+  const taken = Math.max(0, figure.damage ?? 0);
+  const damage = dies ? 0 : taken;
   const whole =
     figure.size.power !== null && figure.size.toughness !== null
       ? `${figure.size.power}/${figure.size.toughness + damage}`
       : "";
-  const taken = Math.max(0, figure.damage ?? 0);
-  const title = loyal
-    ? undefined
-    : `${whole}${taken > 0 ? ` with ${taken} damage` : ""}${
-        dies?.left !== undefined
-          ? `. ${dies.left} more damage destroys it: its power counts, not its toughness.`
-          : ""
-      }`;
+  const title = loyal ? undefined : taken > 0 ? `${whole} with ${taken} damage` : whole;
   // Spec 0182 -- the toughness taken down by damage, in orange (not while the
   // number is still held for the fight to land); nothing else is coloured.
   const left = loyal ? 0 : size.toughness!;

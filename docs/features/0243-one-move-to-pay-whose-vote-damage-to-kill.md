@@ -44,8 +44,8 @@ nothing (CR 601.2h, 602.2b).
 
 While Zilortha, Strength Incarnate is out, a creature she covers whose power and toughness differ
 shows its true size and the damage still needed: "7/3 7 to kill" in gold, "4 to kill" in orange after
-3 damage. Pointing at it says why, the card's details say "Dies at 7 damage (its power)", and its
-spoken name says it too. The damage windows already counted by power, so all of them agree. Even
+3 damage. The card's details say "Dies at 7 damage (its power)". The damage windows already counted
+by power, so they agree. Its spoken name is as it was (Decision 109): its size and its damage. Even
 creatures, the other player's, and everything once she leaves look as they always did. A creature
 that can't be destroyed has no number; toughness 0 and deathtouch kill as before.
 

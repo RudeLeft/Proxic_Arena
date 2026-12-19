@@ -139,7 +139,6 @@ test("0243: a cost is one move, and the damage that kills is on the card", async
       );
     }
     await expect(onBoard(host, "opponent", /^Ancient Carp/).locator(".bf-pt")).toHaveText("2/5");
-    await expect(mine(/^Zilortha/).first()).toHaveAttribute("aria-label", /7 to kill/);
     await shot(host, "s8-no-damage");
 
     // S3 C -- Polluted Delta: one window; Cancel has paid nothing.

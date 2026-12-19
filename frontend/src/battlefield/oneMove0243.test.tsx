@@ -169,7 +169,7 @@ describe("the damage that kills (S8 D)", () => {
     expect(read(row(0)).card.dies).toBeUndefined();
   });
 
-  it("the bar: true size and what is left, orange once damaged; its note says why", () => {
+  it("the bar: true size and what is left, orange once damaged", () => {
     const figure = (damage: number, dies?: { at: number; left?: number }) => {
       const c = render(
         <SizeFigure

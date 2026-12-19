@@ -4591,8 +4591,6 @@ export function Board({
         pt,
         // Spec 0078 (6 A): the damage it has taken, said as the close-up says it.
         lead.damage ? `${lead.damage} damage` : "",
-        // Spec 0243 (Decision 106, S8 D) -- as the bar says it.
-        lead.dies?.left !== undefined ? `${lead.dies.left} to kill` : "",
         lead.tapped ? "tapped" : "",
         lead.attacking ? (aim ? `attacking ${aimWords(aim)}` : "attacking") : "",
         lead.blocking
