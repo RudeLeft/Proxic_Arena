@@ -33,6 +33,10 @@ export const COLOUR = Object.freeze({
   gold: "#f2c46a",
   /** The gold of words and lines that say "yours to answer": the WHO line, a second button, a window's inner line. */
   goldLine: "#d9b26a",
+  /** The small words that stay in the background: steps that have passed, a plate's zero counts, the
+   *  waiting button's second line, the play log's steps (Phase 12 Decision 105 S4 A, spec 0242). The
+   *  smallest lift that reads: at least 4.5:1 on the lightest ground behind them (look.test.ts). */
+  quiet: "#7d8aa0",
   /** The act button's edge and your TARGET tag. */
   goldEdge: "#e0a44a",
   /** The main button: a gold gradient, top to bottom, dark figures. */

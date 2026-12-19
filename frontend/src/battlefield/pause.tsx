@@ -44,9 +44,9 @@ export function pauseClock(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** Answer 4 -- the pill under the dropped player's name. */
+/** Answer 4 -- the pill under the dropped player's name (spec 0242: "Away 12 min", short enough to clear the poison ring). */
 export function droppedWord(ms: number): string {
-  return ms < DROPPED_WORD_MS ? "Dropped" : `Away for ${Math.floor(ms / 60_000)} min`;
+  return ms < DROPPED_WORD_MS ? "Dropped" : `Away ${Math.floor(ms / 60_000)} min`;
 }
 
 /** The plate's part (answer 4): its pill, green when back, the picture greyed, the glow. */

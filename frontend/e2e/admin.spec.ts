@@ -658,7 +658,10 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
     const menu = matchPanel(host);
     await menu.getByRole("button", { name: "Game menu" }).click();
     await menu.getByRole("button", { name: "Concede" }).click();
-    await menu.getByRole("button", { name: "Yes, concede" }).click();
+    await menu
+      .getByRole("dialog", { name: "Concede this game?" })
+      .getByRole("button", { name: "Concede", exact: true })
+      .click();
     await expect(matchPanel(guest).getByText(/You won\.$/)).toBeVisible({ timeout: 60_000 });
 
     await admin.reload();

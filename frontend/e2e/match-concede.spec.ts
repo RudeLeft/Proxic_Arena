@@ -93,13 +93,18 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();
     // It asks first, and keeping playing changes nothing.
-    await expect(menu.getByText("Concede this game? Your opponent wins it")).toBeVisible();
-    await menu.getByRole("button", { name: "Keep playing" }).click();
-    await expect(menu.getByText("Concede this game?")).toHaveCount(0);
-
-    await menu.getByRole("button", { name: "Game menu" }).click();
-    await menu.getByRole("button", { name: "Concede" }).click();
-    await menu.getByRole("button", { name: "Yes, concede" }).click();
+    // Spec 0242: in the shared game window, naming who wins; the gold button,
+    // Escape and Enter each keep playing.
+    const ask = menu.getByRole("dialog", { name: "Concede this game?" });
+    for (const keep of ["button", "Escape", "Enter"]) {
+      await expect(ask).toContainText(`${secondUser} wins, and it can't be undone.`);
+      if (keep === "button") await ask.getByRole("button", { name: "Keep playing" }).click();
+      else await host.keyboard.press(keep);
+      await expect(ask).toHaveCount(0);
+      await menu.getByRole("button", { name: "Game menu" }).click();
+      await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
+    }
+    await ask.getByRole("button", { name: "Concede", exact: true }).click();
 
     // FORGE's result, worded as a concession, for each of them.
     await expect(
@@ -169,8 +174,9 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
     const menu = matchPanel(guest);
     await menu.getByRole("button", { name: "Game menu" }).click();
     await menu.getByRole("button", { name: "Abandon match" }).click();
-    await expect(menu.getByText(/Nobody wins it, and it cannot be resumed/)).toBeVisible();
-    await menu.getByRole("button", { name: "Yes, abandon the match" }).click();
+    const ask = menu.getByRole("dialog", { name: "End this match for both players?" });
+    await expect(ask).toContainText("Nobody wins, and it can't be resumed.");
+    await ask.getByRole("button", { name: "End the match" }).click();
 
     for (const page of [host, guest]) {
       // Spec 0050 — a card: the title, and what it means.

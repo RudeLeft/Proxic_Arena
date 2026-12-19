@@ -134,7 +134,7 @@ function plates() {
     seat: plate.dataset.seat,
     who: plate.querySelector(".gs-seat-who")!.innerHTML,
     summary: plate.querySelector(":scope > .pa-visually-hidden")!.textContent ?? "",
-    dot: plate.querySelector(".gs-priority-dot, .gs-seat-marks") !== null,
+    dot: plate.querySelector(".gs-priority-dot") !== null,
   }));
 }
 

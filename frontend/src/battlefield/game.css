@@ -233,13 +233,25 @@
   flex: 1;
   min-width: 0;
   display: grid;
+  /* Spec 0242 (Decision 105 S1 A): no line widens the column, so nothing in it
+     reaches under the life shield and a long name shrinks to its real room. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
+/* The hand count (a spectator's) and the Belt share one line. */
 .gs-seat-marks {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-3);
   min-height: 14px;
+}
+.gs-seat-marks .pa-belt-mark {
+  flex: none;
+  margin-left: 0;
+}
+.gs-seat-marks .gs-seat-hand + .pa-belt-mark {
+  width: 30px;
+  height: 10px;
 }
 .gs-seat-name {
   min-width: 0;
@@ -977,7 +989,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-waiting-sub {
   font-size: var(--pa-size-xs);
-  color: var(--c-grey-54);
+  color: var(--c-quiet);
 }
 /* Phase 9 W-25 -- whose move, in plain letters (never capitals), one line
    (a long name ends in "…"); what they are doing under it. */
@@ -1206,7 +1218,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex: 1;
 }
 .gs-step-past {
-  color: var(--c-slate-42);
+  color: var(--c-quiet);
 }
 .gs-step-past .gs-step-dot {
   border-color: var(--c-sand-46);
@@ -1225,7 +1237,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    turn -- its name greyed and struck through, "Skipped" beside it in the same
    row (never over the next step or the gem). */
 .gs-step-skipped .gs-step-name {
-  color: var(--c-slate-42);
+  color: var(--c-quiet);
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
 }
@@ -1284,25 +1296,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-corner > * {
   pointer-events: auto;
 }
-.gs-menu-button {
-  margin: 0;
-  padding: var(--space-4) var(--space-10);
-  border: var(--border-1) solid var(--c-window-edge);
-  border-radius: var(--radius-8);
-  background: rgb(var(--c-window-rgb) / 90%);
-  color: var(--c-window-ink);
-  font: inherit;
-  font-size: var(--pa-size-sm);
-  cursor: pointer;
-}
-.gs-menu-button[aria-pressed="true"] {
-  border-color: var(--c-gold-edge);
-}
-.gs-menu-warn {
-  border-color: var(--c-red-45b);
-  color: var(--c-red-78);
-}
-.gs-menu-confirm,
 .gs-menu-failure {
   display: flex;
   flex-wrap: wrap;
@@ -1365,17 +1358,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-option-note {
   font-size: var(--pa-size-xs);
   color: var(--c-grey-59);
-}
-.gs-link {
-  margin: var(--space-10) 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--c-blue-80);
-  font: inherit;
-  font-size: var(--pa-size-sm);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* --- beside a card ----------------------------------------------------------------- */
@@ -1553,10 +1535,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-popup-foot {
   display: flex;
   justify-content: space-between;
-  padding: 0 var(--space-13) var(--space-10);
-}
-.gs-popup-foot .gs-link {
-  margin: 0;
+  padding: var(--space-6) var(--space-13) var(--space-10);
 }
 
 /* The board's own marks for choosable, selected and unpayable cards.
@@ -2459,19 +2438,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: var(--space-8);
   margin: var(--space-12) 0 var(--space-16);
 }
-.gs-ztray-tab {
-  padding: var(--space-6) var(--space-12);
-  border: var(--border-1) solid var(--c-window-edge);
-  border-radius: var(--radius-999);
-  background: transparent;
-  color: var(--c-window-body);
-  font: inherit;
-  font-size: var(--pa-size-md);
-  cursor: pointer;
-}
-.gs-ztray-tab-on {
-  border-color: var(--c-gold-edge);
-  color: var(--c-gold);
+/* Spec 0242 (Decision 105 S5 B): the tabs are the game's buttons; the open one
+   is softly tinted (solid gold is a question's main answer). */
+.gs-win-btn.gs-ztray-tab-on {
+  border-color: var(--c-gold-line);
+  background: rgb(var(--c-gold-line-rgb) / 18%);
+  color: var(--c-gold-86);
 }
 .gs-ztray-cards {
   display: flex;
@@ -2938,7 +2910,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-weight: var(--weight-500);
   letter-spacing: var(--pa-track-button);
   text-transform: uppercase;
-  color: var(--c-grey-48);
+  color: var(--c-quiet);
 }
 .gs-log-ent {
   display: flex;
@@ -3109,9 +3081,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* On their plate, from the moment they drop. */
 .gs-seat-away {
-  display: inline-block;
-  margin-left: var(--space-6);
-  padding: var(--space-1) var(--space-7);
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-5);
   border: var(--border-1) solid var(--c-gold-47);
   border-radius: var(--radius-999);
   background: var(--c-sand-13);
@@ -3119,7 +3093,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
   font-weight: var(--weight-600);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-1-15);
   white-space: nowrap;
+}
+/* Spec 0242: beside the poison ring (.gs-poison) it ends short of the ring. */
+.gs-seat-who-near .gs-seat-away {
+  max-width: 70px;
 }
 
 .gs-over {
@@ -3237,6 +3217,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: flex-start;
   gap: var(--space-8);
   max-width: min(380px, calc(100vw / var(--ui-scale, 1) - 40px));
+}
+/* Spec 0242 (Decision 105 S2 A) -- "Concede this game?": the shared window, where
+   the menu opened, above the gear. */
+.gs-win.gs-end-ask {
+  position: relative;
+  width: min(470px, calc(100vw / var(--ui-scale, 1) - 40px));
+}
+.gs-end-ask .gs-question-prompt {
+  margin: 0;
 }
 .gs-dock-pop {
   display: flex;
@@ -3893,6 +3882,22 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-main-edge);
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   color: var(--c-main-ink);
+}
+/* Spec 0242 (Decision 105 S5) -- the same button, smaller: in the card pop-up and
+   the pile tabs, inside a spectator's chip, and beside the round corner buttons. */
+.gs-win-btn.gs-btn-small {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--pa-size-sm);
+}
+.gs-win-btn.gs-btn-chip {
+  padding: var(--space-3) var(--space-10);
+  font-size: var(--pa-size-sm);
+}
+.gs-win-btn.gs-list-choices {
+  min-height: 40px;
+  padding: 0 var(--space-14);
+  background: rgb(var(--c-window-rgb) / 90%);
+  font-size: var(--pa-size-sm);
 }
 /* A target or choice as a chip. */
 .gs-win-chips {
@@ -4977,34 +4982,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 17px;
   height: 17px;
 }
-.gs-spectating-stop,
-.gs-switch-sides-button {
-  margin: 0;
-  padding: var(--space-3) var(--space-10);
-  border-radius: var(--radius-999);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.gs-spectating-stop {
-  border: var(--border-1) solid var(--c-red-35);
-  background: var(--c-rose-7);
-  color: var(--c-red-84);
-}
-.gs-spectating-stop:hover {
-  background: var(--c-red-14);
-}
-.gs-switch-sides-button {
-  border: var(--border-1) solid var(--c-gold-edge);
-  background: var(--c-gold-6);
-  color: var(--c-gold-86b);
-}
-.gs-switch-sides-button:hover {
-  background: var(--c-orange-13);
-}
 /* Spec 0067 (item 9, B) -- the spectator's game over: one slim card over
    the final board, in the table's middle. */
 .gs-spectator-over {
@@ -5074,10 +5051,22 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cw-tabs[hidden] {
   display: none;
 }
+/* Spec 0242 (Decision 105 S1 A): two little cards and the number; its note says "in hand". */
 .gs-seat-hand {
-  display: block;
-  color: var(--c-grey-70);
-  font-size: var(--pa-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--weight-700) var(--pa-size-md) / var(--lh-1) var(--pa-card);
+  color: var(--c-grey-92);
+  font-variant-numeric: tabular-nums;
+}
+.gs-seat-hand svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: var(--c-slate-28);
+  stroke: var(--c-slate-86);
+  stroke-width: 1.6;
 }
 
 /* Phase 9 W-15 (owner 2026-11-03, option A) -- the start of the game: the
@@ -6288,11 +6277,32 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 14px;
   height: 14px;
 }
+/* Spec 0242 (Decision 105 S1 A): all three at once ("12", "+24" and the tick),
+   or beside the poison ring, they stand closer and smaller, so they clear the
+   life shield and the ring. */
+.gs-thisturn:not(:has(.gs-thisturn-zero)),
+.gs-seat-who-near .gs-thisturn {
+  gap: var(--space-2);
+}
+.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n,
+.gs-seat-who-near .gs-thisturn-n {
+  gap: var(--space-1);
+  font-size: var(--pa-size-xs);
+}
+.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n svg,
+.gs-seat-who-near .gs-thisturn-n svg {
+  width: 10px;
+  height: 10px;
+}
+/* Over the ring's top: a little higher, the name and the last line unmoved. */
+.gs-seat-who-near .gs-thisturn {
+  margin: var(--space-n3) 0 var(--space-3);
+}
 .gs-thisturn-zero {
-  color: var(--c-grey-48);
+  color: var(--c-quiet);
 }
 .gs-thisturn-zero svg {
-  opacity: var(--o-45);
+  filter: saturate(0.55) brightness(0.8);
 }
 .gs-thisturn-list {
   position: relative;
@@ -6722,7 +6732,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-66);
 }
 .gs-paused-mine .gs-waiting-sub {
-  color: var(--c-grey-48);
+  color: var(--c-quiet);
 }
 .gs-paused-mine .gs-coin svg path {
   stroke: var(--c-grey-59);

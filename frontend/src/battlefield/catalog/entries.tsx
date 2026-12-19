@@ -72,6 +72,7 @@ import {
   companionSides,
   Coin,
   DiscardAct,
+  EndAsk,
   Inspect,
   NothingNote,
   Rail,
@@ -88,6 +89,7 @@ import { ControlNote, noteAttrs } from "../ControlNote";
 import { popOutHolder } from "../PopOut";
 import { ChatPanel } from "../../LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby";
+import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
 import { StatusList } from "../StatusTray";
@@ -318,6 +320,13 @@ const COLOURS: EntryDef[] = [
     MEANING_NAMES,
   ),
   colourEntry(
+    "colour-quiet",
+    "Quiet words",
+    "Small words that stay in the background: passed steps, zero counts, the waiting button's second line (Decision 105 S4 A).",
+    starts("quiet"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
     "colour-pay-hand",
     "Paying from your hand",
     "Teal, a colour with no other meaning.",
@@ -371,7 +380,7 @@ const COLOURS: EntryDef[] = [
 // id: "colour-gold" id: "colour-main-button" id: "colour-attack" id: "colour-block"
 // id: "colour-theirs" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
 // id: "colour-sigil" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
-// id: "colour-window" id: "colour-off" id: "colour-pay-hand"
+// id: "colour-window" id: "colour-off" id: "colour-quiet" id: "colour-pay-hand"
 // id: "colour-palette-black" id: "colour-palette-white" id: "colour-palette-grey"
 // id: "colour-palette-slate" id: "colour-palette-moss" id: "colour-palette-sand"
 // id: "colour-palette-rose" id: "colour-palette-mauve" id: "colour-palette-navy"
@@ -2269,6 +2278,38 @@ const WINDOWS: EntryDef[] = [
     ),
   },
   {
+    id: "win-concede",
+    name: "Concede this game?",
+    what: "Spec 0242 (Decision 105 S2 A): beside the gear; Escape, Enter and the gold button keep playing, and it says who wins.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<EndAsk>",
+    example: "you clicked Concede in the gear's menu",
+    same: true,
+    draw: () => (
+      <ScreenStage height={280}>
+        <div className="gs-dock-anchor">
+          <EndAsk what="concede" opponent="Pat" busy={false} onEnd={() => {}} onKeep={() => {}} />
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-abandon",
+    name: "End this match for both players?",
+    what: "Spec 0242 (Decision 105 S2 A): the same window for Abandon match; nobody wins.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<EndAsk>",
+    example: "you clicked Abandon match in the gear's menu",
+    same: true,
+    draw: () => (
+      <ScreenStage height={280}>
+        <div className="gs-dock-anchor">
+          <EndAsk what="abandon" opponent="Pat" busy={false} onEnd={() => {}} onKeep={() => {}} />
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
     id: "win-action-popup",
     name: "What a card can do",
     what: "The action pop-up: a card's abilities, each with its cost first, beside its card with the pointing notch (Decision 43); Look closer and Close.",
@@ -2601,6 +2642,81 @@ function PlateTable({
   );
 }
 
+/** Spec 0242 -- the other player's plate with the Belt, at its plainest and its fullest. */
+const FULL_PLATE: Partial<SnapshotPlayer> = {
+  name: "Wandermaster",
+  life: 104,
+  handCount: 12,
+  thisTurn: { spells: 12, lifeGained: 24, leftBattlefield: true },
+  counters: [{ name: "POISON", count: 7 }] as never,
+  preventNext: 3,
+};
+const PLAIN_PLATE: Partial<SnapshotPlayer> = {
+  name: "Pat",
+  thisTurn: { spells: 0, lifeGained: 0, leftBattlefield: false },
+};
+const BELT_LOBBY = {
+  lobby: {
+    ...EMPTY_LOBBY,
+    match: { participants: [1, 2].map((s) => ({ seatNumber: s, userId: `u-${s}` })) },
+    standings: { belt: "u-2", podium: [{ userId: "u-9" }, { userId: "u-2" }], last: null },
+  } as never,
+  setLobby: () => {},
+  send: () => {},
+};
+function BeltPlate({
+  watching = true,
+  full = false,
+  bigger = false,
+  word = null,
+}: {
+  watching?: boolean;
+  full?: boolean;
+  bigger?: boolean;
+  /** The connection's pill, when it is down. */
+  word?: string | null;
+}) {
+  const board = snapshot({
+    ...(watching ? { spectator: true } : {}),
+    players: [player(1), player(2, full ? FULL_PLATE : PLAIN_PLATE)],
+  });
+  return (
+    <LobbyConnectionContext.Provider value={BELT_LOBBY}>
+      <div className={bigger ? "gs-screen ct-screen gs-bigger" : undefined}>
+        <BoardStage
+          focus=".gs-seat-opponent .gs-seat-who"
+          height={260}
+          battlefield={[]}
+          rail={
+            <RailOf
+              board={board}
+              seat={1}
+              link={(seat) =>
+                word && seat === 2 ? { word, ok: false, grey: true, glow: false } : null
+              }
+            />
+          }
+        />
+      </div>
+    </LobbyConnectionContext.Provider>
+  );
+}
+const BELT_CASES = [false, true].flatMap((bigger) =>
+  [true, false].flatMap((watching) =>
+    [false, true].flatMap((full) =>
+      [null, "Dropped", full ? "Away 12 min" : "Away 3 min"].map((word) => ({
+        label: [
+          watching ? "someone watching" : "the other player's screen",
+          full ? "fullest" : "plain",
+          ...(word ? [word] : []),
+          ...(bigger ? ["Bigger text"] : []),
+        ].join(", "),
+        draw: () => <BeltPlate {...{ watching, full, bigger, word }} />,
+      })),
+    ),
+  ),
+);
+
 /** Spec 0213 -- the rail with Eon Hub's upkeep skipped this turn. */
 function SkippedLadder() {
   const ctx = useCtx();
@@ -2629,8 +2745,13 @@ function RailOf({
   cancel = null,
   discard = null,
   combat = null,
+  seat,
+  link,
 }: {
   board: Snapshot;
+  /** Spec 0242 -- the viewer's seat, when not the seat switch's; and a plate's connection. */
+  seat?: number;
+  link?: NonNullable<Parameters<typeof Rail>[0]["link"]>;
   /** Spec 0216 -- the combat act button (attack orange, block blue). */
   combat?: Parameters<typeof Rail>[0]["combat"];
   question?: Parameters<typeof Rail>[0]["question"];
@@ -2644,7 +2765,8 @@ function RailOf({
     <Rail
       board={board}
       question={question}
-      mySeat={ctx.viewer}
+      mySeat={seat ?? ctx.viewer}
+      {...(link ? { link } : {})}
       asking={asking}
       busy={false}
       onPick={() => {}}
@@ -2815,6 +2937,17 @@ const PLATE: EntryDef[] = [
     component: "<PreventBadge>",
     example: "prevent the next 3",
     draw: () => <PlateTable focus=".gs-seat-viewer .gs-life" me={{ preventNext: 3 }} />,
+  },
+  {
+    id: "plate-belt",
+    name: "The Champion's Belt and the hand count",
+    what: "Spec 0242 (Decision 105 S1 A): the cards in hand (a spectator's) and the Belt share one line; the connection's pill takes the place of this turn's counts; a long name shrinks and is never cut.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (SeatBlock, gs-seat-who)",
+    example: "Pat holds the Belt",
+    same: true,
+    draw: () => <BeltPlate />,
+    states: BELT_CASES,
   },
   {
     id: "plate-zones",

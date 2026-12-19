@@ -202,7 +202,7 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
   it("List choices opened for question A is not drawn open for question B, not even once", () => {
     const c = open();
     const listButton = () =>
-      [...c.querySelectorAll<HTMLButtonElement>("button.gs-menu-button")].find((b) =>
+      [...c.querySelectorAll<HTMLButtonElement>("button.gs-list-choices")].find((b) =>
         /^List choices/.test(b.textContent ?? ""),
       ) ?? null;
     look = () => listButton()?.getAttribute("aria-expanded") ?? "none";

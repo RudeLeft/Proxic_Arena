@@ -179,7 +179,9 @@ export const ESCAPE_ORDER = Object.freeze({
 
 /** Spec 0176 (Decision 41) -- Enter: the asking window's gold button (typing and a focused button first). */
 export const ENTER_ORDER = Object.freeze({
-  window: 1,
+  /** Spec 0242 (Decision 105 S2 A) -- "Concede this game?": the question you just opened, before the game's. */
+  gameMenu: 1,
+  window: 2,
 });
 
 /** Space: typing in chat (the browser's own), then "resolve now", then Peek. */

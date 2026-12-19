@@ -61,6 +61,8 @@ const WINDOWS: readonly { id: string; frame: Frame; tab: boolean; peek: boolean 
   { id: "win-order", frame: "tray", tab: true, peek: true },
   { id: "win-away", frame: "away", tab: true, peek: true },
   { id: "win-pause", frame: "pause", tab: true, peek: true },
+  { id: "win-concede", frame: "bubble", tab: true, peek: true },
+  { id: "win-abandon", frame: "bubble", tab: true, peek: true },
   { id: "win-game-over", frame: "over", tab: true, peek: false },
   { id: "win-spectator-over", frame: "spectatorOver", tab: true, peek: false },
   { id: "win-action-popup", frame: "popup", tab: true, peek: true },

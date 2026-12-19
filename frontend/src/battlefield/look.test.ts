@@ -284,6 +284,28 @@ const over = (top: string, alpha: number, under: string): string =>
     .map((v) => v.toString(16).padStart(2, "0"))
     .join("");
 
+describe("F-0242 the quiet words are readable (Decision 105 S4 A)", () => {
+  it("quiet is at least 4.5:1 on the lightest ground behind each of its words, and dimmer than a step to come", () => {
+    // The plate and the waiting button end in slate12, the steps' rail and the chat are darker.
+    for (const ground of [COLOUR.slate12, COLOUR.slate7, COLOUR.slate4, COLOUR.window])
+      expect(contrast(COLOUR.quiet, ground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(COLOUR.quiet, COLOUR.slate7)).toBeLessThan(
+      contrast(COLOUR.slate72, COLOUR.slate7) - 2,
+    );
+  });
+  it("every one of them takes it by its name", () => {
+    for (const s of [
+      ".gs-step-past",
+      ".gs-step-skipped .gs-step-name",
+      ".gs-thisturn-zero",
+      ".gs-waiting-sub",
+      ".gs-paused-mine .gs-waiting-sub",
+      ".gs-log-step",
+    ])
+      expect(rule(GAME, s), s).toContain("color: var(--c-quiet);");
+  });
+});
+
 describe("F-0192 their dark red and the lose violet are readable", () => {
   it("words in their colour use theirsText, at least 4.5:1 on the window", () => {
     expect(contrast(COLOUR.theirsText, COLOUR.window)).toBeGreaterThanOrEqual(4.5);

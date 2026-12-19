@@ -47,7 +47,7 @@ import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
 import { PICTURE_M, inRail, type PictureSize } from "../pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
 import { BeltMark } from "../BeltMark";
-import { FitName } from "../FitName";
+import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
 import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
@@ -252,7 +252,15 @@ import {
   binaryTitle,
 } from "./DiceWindows";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
-import { PeekFoot, WindowButton, WindowFacts, WindowShell, type Anchor } from "./GameWindow";
+import {
+  PeekFoot,
+  WindowActions,
+  WindowButton,
+  WindowFacts,
+  WindowHead,
+  WindowShell,
+  type Anchor,
+} from "./GameWindow";
 import { handSubjectId, subjectOf, windowAsk, type PointAsk } from "./pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
@@ -3992,6 +4000,7 @@ export function GameScreen({
                 concession={finished ? null : concessionText(game.concession)}
                 bigger={bigger}
                 onBigger={setBigger}
+                opponent={board?.players.find((p) => p.seat !== mine?.seatNumber)?.name ?? null}
                 onConcede={concede}
                 voiceUrl={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.url ?? null}
                 voiceMode={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.mode ?? null}
@@ -5008,6 +5017,35 @@ function plateChoice(
   };
 }
 
+/** Spec 0242 (Decision 105 S1 A) -- cards in hand: two cards, as the number beside it counts. */
+function HandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g transform="rotate(-14 12 22)">
+        <rect x="4" y="5" width="9" height="14" rx="1.5" />
+      </g>
+      <g transform="rotate(12 12 22)">
+        <rect x="11" y="5" width="9" height="14" rx="1.5" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Spec 0120 (W-26) -- the pill under a player's name while their connection is
+ * down or just back. Spec 0242: it shrinks to its room, as the name does
+ * (spec 0041); beside the poison ring that room is smaller (game.css).
+ */
+function AwayPill({ link, poisoned }: { link: PlateLink; poisoned: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useFit(ref, `${link.word}${poisoned ? " beside the ring" : ""}`);
+  return (
+    <span ref={ref} className={`gs-seat-away${link.ok ? " gs-seat-away-ok" : ""}`}>
+      {link.word}
+    </span>
+  );
+}
+
 function SeatBlockView({
   player,
   facts,
@@ -5053,6 +5091,7 @@ function SeatBlockView({
   const { lobby } = useLobbyConnection();
   const seats = useContext(SeatsContext) ?? lobby.match?.participants;
   const seatedAs = seats?.find((p) => p.seatNumber === player.seat)?.userId;
+  const belt = holdsBelt(lobby, seatedAs);
   // Said to a screen reader only (owner 2026-10-28: the medallion shows
   // just the name and the Belt; the gold ring on the life says whose turn).
   // Spec 0067 -- a spectator is nobody's "you" or "opponent".
@@ -5171,37 +5210,49 @@ function SeatBlockView({
             who={facts.who}
           />
         </span>
-        <span className="gs-seat-who">
+        <span className={`gs-seat-who${shown.poison > 0 ? " gs-seat-who-near" : ""}`}>
           {/* Spec 0041: 12 characters in full, smaller if need be. */}
           <FitName
             className="gs-seat-name"
             name={player.name}
             note={noteAttrs(player.name, mine && !spectator ? "That's you." : null)}
           />
-          {/* Spec 0103, item 5 (Q5 B) -- this turn: spells, life gained, a permanent left. */}
-          <ThisTurnCounts
-            counts={player.thisTurn}
-            name={player.name}
-            mine={mine && !spectator}
-            side={mine ? "viewer" : "opponent"}
-          />
-          {/* Spec 0120 (answer 4) -- "Dropped", then "Away · N min"; green "Catching up", "Back". */}
-          {link && (
-            <span className={`gs-seat-away${link.ok ? " gs-seat-away-ok" : ""}`}>{link.word}</span>
+          {/* Spec 0242 (Decision 105 S1 A) -- three lines at most, so the name stays on the plate.
+              The second: this turn's counts (spec 0103: spells, life gained, a permanent left)
+              or, while the game is paused and nothing changes, the connection's pill (spec 0120,
+              answer 4: "Dropped", then "Away N min"; green "Catching up", "Back"). */}
+          {link ? (
+            <AwayPill link={link} poisoned={shown.poison > 0} />
+          ) : (
+            <ThisTurnCounts
+              counts={player.thisTurn}
+              name={player.name}
+              mine={mine && !spectator}
+              side={mine ? "viewer" : "opponent"}
+            />
           )}
-          {/* Spec 0047 -- a spectator sees no hand: how many cards it holds. */}
-          {spectator && <span className="gs-seat-hand">{player.handCount} in hand</span>}
-          {/* Under the name: the Belt, so the name keeps the whole row.
-              Spec 0092 -- no priority dot: the name never moves as priority
+          {/* The third: what a spectator sees of the hand (spec 0047: how many cards it holds),
+              then the Belt. Spec 0092 -- no priority dot: the name never moves as priority
               passes (the summary above says who has it). */}
-          {holdsBelt(lobby, seatedAs) && (
+          {(spectator || belt) && (
             <span className="gs-seat-marks">
-              <BeltMark
-                note={noteAttrs(
-                  "Champion's Belt",
-                  `${mine && !spectator ? "You hold" : `${player.name} holds`} the Champion's Belt.`,
-                )}
-              />
+              {spectator && (
+                <span
+                  className="gs-seat-hand"
+                  {...noteAttrs("Hand", `${countNote(player.handCount, "card")} in hand.`)}
+                >
+                  <HandIcon />
+                  {player.handCount}
+                </span>
+              )}
+              {belt && (
+                <BeltMark
+                  note={noteAttrs(
+                    "Champion's Belt",
+                    `${mine && !spectator ? "You hold" : `${player.name} holds`} the Champion's Belt.`,
+                  )}
+                />
+              )}
             </span>
           )}
         </span>
@@ -6761,17 +6812,17 @@ export function ActionPopup({
         </ul>
       )}
       <div className="gs-popup-foot">
-        <button
-          ref={options.length === 0 ? first : undefined}
-          type="button"
-          className="gs-link"
+        <WindowButton
+          look="quiet"
+          ref={options.length === 0 ? first : null}
+          className="gs-btn-small"
           onClick={onInspect}
         >
           Look closer
-        </button>
-        <button type="button" className="gs-link" onClick={onClose}>
+        </WindowButton>
+        <WindowButton look="quiet" className="gs-btn-small" onClick={onClose}>
           Close
-        </button>
+        </WindowButton>
       </div>
     </WindowShell>
   );
@@ -7306,16 +7357,17 @@ export function ZoneViewer({
           const on = t.seat === seat && t.zone === zone;
           const n = pile(t.seat, t.zone).length;
           return (
-            <button
+            // Spec 0242 (Decision 105 S5 B) -- the game's button look, the open tab softly tinted.
+            <WindowButton
               key={`${t.seat}:${t.zone}`}
-              type="button"
+              look="quiet"
               role="tab"
               aria-selected={on}
-              className={`gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
+              className={`gs-btn-small gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
               onClick={() => onZone(t)}
             >
               {t.zone === "hand" ? "Hand" : `${whose(t.seat)} ${t.zone}`} · {n}
-            </button>
+            </WindowButton>
           );
         })}
       </div>
@@ -7382,6 +7434,62 @@ function replayRing(progress: number) {
 
 // --- the game menu and the chat drawer ------------------------------------------------------
 
+/**
+ * Spec 0242 (Decision 105 S2 A) -- "Concede this game?" and "End this match for
+ * both players?", in the shared game window beside the gear. Escape, Enter and
+ * the gold button all keep playing; ending takes the plain button. Tab stays
+ * inside and Peek fades it, as in every window (spec 0231).
+ */
+export function EndAsk({
+  what,
+  opponent,
+  busy,
+  onEnd,
+  onKeep,
+}: {
+  what: "concede" | "abandon";
+  /** Who wins if you concede; null before the game has said. */
+  opponent: string | null;
+  /** The match is being ended: nothing more to press. */
+  busy: boolean;
+  onEnd: () => void;
+  onKeep: () => void;
+}) {
+  const concede = what === "concede";
+  const title = concede ? "Concede this game?" : "End this match for both players?";
+  const keep = () => {
+    if (!busy) onKeep();
+  };
+  // Enter is this question's before the game's own (a focused button keeps its own).
+  useKeyOwner("Enter", ENTER_ORDER.gameMenu, true, keep, (event) => {
+    const at = event.target as HTMLElement | null;
+    return !at?.closest("button, a, [role=button]") || !!at.closest(".bf-card, .gs-life");
+  });
+  return (
+    <WindowShell
+      frame="bubble"
+      className="gs-end-ask"
+      label={title}
+      escape={{ rank: ESCAPE_ORDER.gameMenu, on: keep }}
+    >
+      <WindowHead from={concede ? "Concede" : "Abandon match"} title={title} />
+      <p className="gs-question-prompt">
+        {concede
+          ? `${opponent ?? "Your opponent"} wins, and it can't be undone.`
+          : "Nobody wins, and it can't be resumed."}
+      </p>
+      <WindowActions>
+        <WindowButton look="quiet" disabled={busy} onClick={onEnd}>
+          {concede ? "Concede" : "End the match"}
+        </WindowButton>
+        <WindowButton look="main" disabled={busy} onClick={keep}>
+          Keep playing
+        </WindowButton>
+      </WindowActions>
+    </WindowShell>
+  );
+}
+
 function GameMenu({
   match,
   report,
@@ -7390,6 +7498,7 @@ function GameMenu({
   listOpen,
   onList,
   concession,
+  opponent,
   onConcede,
   bigger,
   onBigger,
@@ -7413,6 +7522,8 @@ function GameMenu({
   onList: () => void;
   /** Where a concession stands, in words (§7.55). */
   concession: string | null;
+  /** Spec 0242 -- the other player's name: who wins if you concede. */
+  opponent: string | null;
   onConcede: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -7515,44 +7626,18 @@ function GameMenu({
             </button>
           </div>
         )}
-        {live && confirming === "concede" && (
-          <span className="gs-menu-confirm" role="alert">
-            Concede this game? Your opponent wins it, and it cannot be undone.
-            <button
-              type="button"
-              className="gs-menu-button gs-menu-warn"
-              onClick={() => {
-                setConfirming(null);
-                onConcede();
-              }}
-            >
-              Yes, concede
-            </button>
-            <button type="button" className="gs-menu-button" onClick={() => setConfirming(null)}>
-              Keep playing
-            </button>
-          </span>
-        )}
-        {live && confirming === "abandon" && (
-          <span className="gs-menu-confirm" role="alert">
-            End this match for both players? Nobody wins it, and it cannot be resumed.
-            <button
-              type="button"
-              className="gs-menu-button gs-menu-warn"
-              disabled={abandoning}
-              onClick={() => void abandon()}
-            >
-              Yes, abandon the match
-            </button>
-            <button
-              type="button"
-              className="gs-menu-button"
-              disabled={abandoning}
-              onClick={() => setConfirming(null)}
-            >
-              Keep playing
-            </button>
-          </span>
+        {live && confirming && (
+          <EndAsk
+            what={confirming}
+            opponent={opponent}
+            busy={abandoning}
+            onEnd={() => {
+              if (confirming === "abandon") return void abandon();
+              setConfirming(null);
+              onConcede();
+            }}
+            onKeep={() => setConfirming(null)}
+          />
         )}
         {concession && (
           <span className="gs-menu-failure" role="status">
@@ -7586,14 +7671,14 @@ function GameMenu({
         {choices !== null && choices > 0 && (
           // §7.29 and the keyboard: every answer, as a plain list, from
           // anywhere -- the board is the quick way, never the only way.
-          <button
-            type="button"
-            className="gs-menu-button"
+          <WindowButton
+            look="quiet"
+            className="gs-list-choices"
             aria-expanded={listOpen}
             onClick={onList}
           >
             List choices ({choices})
-          </button>
+          </WindowButton>
         )}
       </div>
     </div>
@@ -7669,14 +7754,14 @@ function SpectatingChip({ names, onStop }: { names: string[]; onStop: () => void
       <span>
         Spectating <b>{names.join(" vs ")}</b>
       </span>
-      <button
-        type="button"
-        className="gs-spectating-stop"
+      <WindowButton
+        look="quiet"
+        className="gs-btn-chip"
         onClick={onStop}
         aria-label="Stop spectating"
       >
         Stop
-      </button>
+      </WindowButton>
     </span>
   );
 }
@@ -7694,9 +7779,9 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
           "From this side"
         )}
       </span>
-      <button type="button" className="gs-switch-sides-button" onClick={onSwitch}>
+      <WindowButton look="quiet" className="gs-btn-chip" onClick={onSwitch}>
         Switch sides
-      </button>
+      </WindowButton>
     </span>
   );
 }
