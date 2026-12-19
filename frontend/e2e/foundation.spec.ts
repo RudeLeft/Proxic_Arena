@@ -166,7 +166,7 @@ test("P1-L: the board can be drawn, and checking again after leaving leaves no c
   // Away and back. The leak §1.18 guards against survives exactly
   // this and is invisible in a screenshot.
   await page.getByRole("link", { name: "Lobby", exact: true }).click();
-  await expect(page).toHaveURL(/\/play$/);
+  await expect(page.getByRole("heading", { name: "Lobby", level: 1 })).toBeVisible(); // drawn: Admin was left
   await page.goBack();
   await check();
   const drawn = await page.evaluate(
