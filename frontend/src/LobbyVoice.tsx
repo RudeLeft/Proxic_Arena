@@ -34,7 +34,6 @@ import {
   voiceCount,
   voiceFold,
   voiceOn,
-  voiceSummary,
 } from "./voice";
 
 export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
@@ -68,11 +67,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           <p className="pa-voice-empty">No players connected.</p>
         )}
         {listed.length > 0 && (
-          <ul
-            id={listId}
-            className={`pa-voice-list${opened ? " pa-voice-list-open" : ""}`}
-            aria-label={voiceSummary(people)}
-          >
+          <ul id={listId} className={`pa-voice-list${opened ? " pa-voice-list-open" : ""}`}>
             {listed.map((person) => (
               <li key={person.id} className="pa-voice-who">
                 <Avatar avatar={null} src={person.face} size={ICON} />

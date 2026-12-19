@@ -907,7 +907,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
           ...document.querySelectorAll<HTMLElement>("[data-damage-number], [data-fight=number]"),
         ].map((e) => `${e.dataset.damageNumber ?? e.dataset.of} ${e.textContent}`),
         impacts: document.querySelectorAll("[data-impact]").length,
-        captions: document.querySelectorAll("[data-fight=caption]").length,
+        sparks: document.querySelectorAll("[data-fight=hit]").length,
       }));
       const totals = new Map<string, number>();
       for (const hit of scene.damage.hits) {
@@ -927,7 +927,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
         );
         expect(playing.fighters.sort(), `${what}: fighters`).toEqual([...fought].sort());
         expect(playing.impacts, `${what}: bursts`).toBe(0);
-        expect(playing.captions, `${what}: one caption a fight`).toBeGreaterThan(0);
+        expect(playing.sparks, `${what}: sparks where they meet`).toBeGreaterThan(0);
       } else {
         expect(playing.impacts, `${what}: bursts`).toBe(totals.size);
       }

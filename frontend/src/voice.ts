@@ -4,7 +4,6 @@
 
 import { apiFetch } from "./auth";
 import type { LobbyState, VoiceInfo, VoicePerson } from "./lobby";
-import { capital, countWords } from "./words";
 
 /** People listed in the box before the faces strip takes the rest. */
 export const SHOWN = 3;
@@ -41,12 +40,6 @@ export function voiceOn(voice: VoiceInfo | null): voice is VoiceInfo & { lobbyUr
 export function tableVoiceUrl(lobby: LobbyState, roomId: string | null | undefined): string | null {
   if (!roomId || !voiceOn(lobby.voice)) return null;
   return lobby.voice.tables[roomId] ?? null;
-}
-
-/** For a screen reader: who is in voice, in a sentence. */
-export function voiceSummary(people: readonly VoicePerson[]): string {
-  if (people.length === 0) return "Nobody is in Lobby voice.";
-  return `${capital(countWords(people.length, "person", "people"))} in Lobby voice.`;
 }
 
 /**

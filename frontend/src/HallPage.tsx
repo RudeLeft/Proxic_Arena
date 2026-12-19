@@ -477,7 +477,7 @@ function Board({
           Leaderboard
         </h2>
         <span className="pa-panel-actions">
-          <span className="pa-hp-seg" role="group" aria-label="Which games">
+          <span className="pa-hp-seg" role="group">
             <button
               type="button"
               className="pa-choice"
@@ -807,12 +807,7 @@ function LatestCard({
   const mark = item.kind === "win" ? "W" : item.kind === "draw" ? "D" : null;
   return (
     <li className={`pa-hp-card pa-hp-lt pa-hp-lt-${item.kind}`}>
-      <span
-        className="pa-hp-lt-mark"
-        aria-label={mark === "W" ? "Win" : mark === "D" ? "Draw" : "The Belt"}
-      >
-        {mark ?? <Glyph name="crown" />}
-      </span>
+      <span className="pa-hp-lt-mark">{mark ?? <Glyph name="crown" />}</span>
       {face && <Avatar avatar={avatarOf(lobby, face)} size={ICON} />}
       <span className="pa-hp-lt-what">
         <b>{head}</b>
@@ -892,13 +887,8 @@ function Side({
 }) {
   const name = (userId: string | null | undefined) => nameIn(lobby, userId);
   return (
-    <section className="pa-panel pa-hp-side" aria-label="Records and rivalries">
-      <div
-        className="pa-hp-tabs"
-        role="tablist"
-        aria-label="Records and rivalries"
-        onKeyDown={arrowKeys("across")}
-      >
+    <section className="pa-panel pa-hp-side">
+      <div className="pa-hp-tabs" role="tablist" onKeyDown={arrowKeys("across")}>
         {TABS.map((t) => (
           <button
             key={t}
@@ -966,7 +956,7 @@ function Side({
               <Avatar avatar={avatarOf(lobby, me)} size={ICON} />
               You
             </span>
-            <span className="pa-hp-val" aria-label={winsTo(hall.rival.aWins, hall.rival.bWins)}>
+            <span className="pa-hp-val">
               {hall.rival.aWins} to {hall.rival.bWins}
             </span>
             <span className="pa-hp-h2h-side pa-hp-h2h-b">
@@ -1009,7 +999,7 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
         <h2 id={headingId} className="pa-panel-title">
           Badges
         </h2>
-        <span className="pa-panel-actions pa-hp-seg" role="group" aria-label="Which badges">
+        <span className="pa-panel-actions pa-hp-seg" role="group">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -1092,7 +1082,6 @@ function WallBadge({
       <span className="pa-name pa-hp-medal-name">{entry.name}</span>
       <span className="pa-hp-medal-how">{entry.info.how}</span>
       <span className="pa-hp-tier">{TIER_WORDS[entry.tier]}</span>
-      {locked && <span className="pa-visually-hidden">Not earned yet.</span>}
       {/* Every holder, overlapped more as they grow so they always fit (--n). */}
       <span className="pa-hp-medal-by" style={{ "--n": Math.max(1, faces) } as CSSProperties}>
         {faces === 0 && <span className="pa-hp-medal-none">Nobody yet</span>}

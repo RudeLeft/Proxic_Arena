@@ -192,7 +192,6 @@ describe("F-0242-D · Rainbow Dash's coolness", () => {
     const mine = tray(60, "viewer");
     const chip = mine.container.querySelector<HTMLElement>(".gs-chip")!;
     expect(chip.textContent).toBe("60% cool");
-    expect(mine.container.querySelector(".pa-visually-hidden")!.textContent).toContain("60% cool");
     fireEvent.click(chip);
     expect(list()).toContain("Command zone60% cool");
     expect(list()).toContain(

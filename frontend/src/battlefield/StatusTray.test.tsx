@@ -5,7 +5,7 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Snapshot } from "../match";
-import { HELD_WORDS, RING_WORDS, StatusTray, shortName } from "./StatusTray";
+import { HELD_WORDS, RING_WORDS, StatusTray, openStatusList, shortName } from "./StatusTray";
 
 type Player = Snapshot["players"][number];
 
@@ -72,25 +72,26 @@ describe("the status tray (spec 0038)", () => {
     expect(list.textContent).toContain("Chandra emblem");
     expect(list.textContent).toContain("The Ring");
     fireEvent.click(zones[0]!);
-    // Read aloud in the plates' old words, whatever fits on screen.
+    // The list names everything, whatever fits on screen.
     const all = tray({
       counters: [{ name: "ENERGY", count: 3 }],
       designations: ["Monarch"],
       ringTempted: 2,
       command: ["Chandra emblem", "The Ring"],
     });
-    expect(all.querySelector(".pa-visually-hidden")!.textContent).toBe(
-      "RudeLeft: 3 energy, the monarch. Command zone: Chandra emblem, The Ring; the Ring has tempted them twice",
-    );
+    fireEvent.click(all.querySelector('[data-count-kind="energy"]')!);
+    const everything = all.querySelector(".gs-status-list")!.textContent;
+    for (const said of ["3 energy", "Monarch", "Chandra emblem", "The Ring: tempted twice"])
+      expect(everything).toContain(said);
   });
 
   it("lists a marker Forge names in lower case with a capital, though the tray shows none", () => {
-    const c = render(
-      <StatusTray player={player({ designations: ["monarch"] })} side="opponent" />,
-    ).container;
+    const one = player({ designations: ["monarch"] });
+    const c = render(<StatusTray player={one} side="opponent" />).container;
     // Spec 0086 (8): the crown is on the face; the tray holds nothing for it.
     expect(c.querySelector(".gs-chip-marker")).toBeNull();
-    expect(c.querySelector(".pa-visually-hidden")!.textContent).toContain("monarch");
+    act(() => openStatusList(one.seat));
+    expect(c.querySelector(".gs-status-list")!.textContent).toContain("Monarch");
   });
 
   it("measures: the owner's screenshot's 3 chips fit, or the last goes behind +N", () => {

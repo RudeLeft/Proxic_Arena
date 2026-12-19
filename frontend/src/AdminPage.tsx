@@ -670,10 +670,6 @@ function AccountsPanel({
   );
 }
 
-function sessionsText(count: number): string {
-  return count === 1 ? "1 session" : `${count} sessions`;
-}
-
 function computersText(count: number): string {
   return count === 1 ? "1 computer" : `${count} computers`;
 }
@@ -837,9 +833,7 @@ function AccountRow({
           </span>
           <span className="pa-admin-account-meta">{lastSeen}</span>
           <span className="pa-admin-account-meta">
-            <span className="pa-number" aria-label={sessionsText(account.sessions)}>
-              {account.sessions}
-            </span>
+            <span className="pa-number">{account.sessions}</span>
           </span>
           {/* Spec 0027 — computers linked to the Deck Builder; spec 0145 (9):
               their own column, a grey 0 when none. */}
@@ -936,7 +930,6 @@ function AccountRow({
                 <button
                   type="button"
                   role="menuitem"
-                  aria-label={`See the computers ${name} has linked`}
                   onClick={() => {
                     setMenuOpen(false);
                     setParams({ tab: "computers", player: account.userId }, { replace: true });

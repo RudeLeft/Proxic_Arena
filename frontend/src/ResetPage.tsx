@@ -102,11 +102,7 @@ export function ResetPage() {
           <img src={logo} alt="Proxic Arena" width={420} height={140} />
         </h1>
 
-        {stage.kind === "checking" ? (
-          <p className="pa-visually-hidden" role="status">
-            Checking your link…
-          </p>
-        ) : stage.kind === "unchecked" ? (
+        {stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
           <LinkNotChecked
             why={stage.why}
             onRetry={() => {

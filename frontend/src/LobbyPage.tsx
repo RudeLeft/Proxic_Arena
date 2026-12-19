@@ -978,12 +978,7 @@ export function RoomCard({
               <span className="pa-name-line">
                 {seat.displayName}
                 {holdsBelt(lobby, seat.userId) && <BeltMark />}
-                {seat.ready && (
-                  <span className="pa-room-seat-ready" aria-label="ready">
-                    {" "}
-                    ✓
-                  </span>
-                )}
+                {seat.ready && <span className="pa-room-seat-ready"> ✓</span>}
               </span>
               <small>{seatLine(seat)}</small>
             </span>

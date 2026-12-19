@@ -136,11 +136,7 @@ export function JoinPage() {
               </span>
             </span>
           </div>
-        ) : stage.kind === "checking" ? (
-          <p className="pa-visually-hidden" role="status">
-            Checking your invitation…
-          </p>
-        ) : stage.kind === "unchecked" ? (
+        ) : stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
           <LinkNotChecked
             why={stage.why}
             onRetry={() => {

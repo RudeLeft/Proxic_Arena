@@ -375,7 +375,7 @@ export function RowsTray(props: TrayProps) {
             ))}
           </div>
         </div>
-        <div className={`gs-win-row${surveil ? " gs-win-row-grave" : ""}`} aria-label={other}>
+        <div className={`gs-win-row${surveil ? " gs-win-row-grave" : ""}`}>
           <span className="gs-win-row-name">{other}</span>
           <div className="gs-win-tiles">
             {[...gone, ...away].map((id) => (

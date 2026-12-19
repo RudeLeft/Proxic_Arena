@@ -202,7 +202,6 @@ export function DiceWindow(props: Common) {
               type="button"
               className="gs-dice-pick gs-option"
               disabled={busy}
-              aria-label={`${words.dieWord ? `${words.dieWord} ` : ""}the ${value}`}
               onClick={() => onAnswer(option.actionId)}
             >
               {die}

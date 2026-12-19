@@ -214,7 +214,7 @@ import { StatusTray, openStatusList } from "./StatusTray";
 import { PlayerFlights } from "./flights";
 import { FaceMarks, useHurry } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
-import { PlateSigils, plateSaid, plateWho, type Who } from "./PlayerSigils";
+import { PlateSigils, plateWho, type Who } from "./PlayerSigils";
 import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
 import {
   BANNER_AT,
@@ -3247,7 +3247,6 @@ export function GameScreen({
           data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
           aria-label={watching ? "The game" : "Your game"}
         >
-          <h1 className="pa-visually-hidden">{watching ? "The game" : "Your game"}</h1>
           {data && board ? (
             <Board
               battlefield={data.battlefield}
@@ -3858,7 +3857,6 @@ export function GameScreen({
                         <span
                           key={id}
                           className="gs-hand-num"
-                          aria-label={handNumberWords(i + 1)}
                           style={{ left: box.x + box.w / 2, top: box.y }}
                         >
                           {i + 1}
@@ -4436,7 +4434,7 @@ function StepLadderView({
             visibility: now < 0 ? "hidden" : undefined,
           }}
         />
-        <ol className="gs-steps" aria-label="Steps of the turn" data-step={STEPS[target]?.label}>
+        <ol className="gs-steps" data-step={STEPS[target]?.label}>
           {STEPS.map((step, i) => {
             const skip = board.skipped.find((r) => r.label === step.label);
             return (
@@ -4444,7 +4442,6 @@ function StepLadderView({
                 key={step.label}
                 className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
                 aria-current={i === now ? "step" : undefined}
-                aria-label={skip ? `${skip.title}. ${skip.line}` : undefined}
                 data-skipped={skip ? "" : undefined}
                 style={{ transitionDelay: delayOf(i) }}
                 {...(skip
@@ -4661,37 +4658,6 @@ export function pileWords(count: number): string {
 }
 
 /**
- * Spec 0113 (W1-307) -- who a plate is, said first: "Alice, you. It's your
- * turn and you can act." / "Bob, your opponent." / "Alice." (a spectator's).
- */
-export function plateWords({
-  name,
-  who,
-  active,
-  priority,
-}: {
-  name: string;
-  who: "you" | "opponent" | "player";
-  active: boolean;
-  priority: boolean;
-}): string {
-  const head =
-    who === "you" ? `${name}, you.` : who === "opponent" ? `${name}, your opponent.` : `${name}.`;
-  const subject = who === "you" ? "you" : "they";
-  const turn =
-    who === "you"
-      ? "It's your turn"
-      : who === "opponent"
-        ? "It's their turn"
-        : `It's ${name}'s turn`;
-  const act = `${subject} can act`;
-  if (active && priority) return `${head} ${turn} and ${act}.`;
-  if (active) return `${head} ${turn}.`;
-  if (priority) return `${head} ${capital(act)}.`;
-  return head;
-}
-
-/**
  * Spec 0234 (Decision 101 S2 A) -- a graveyard or exile tile's note line: its
  * count in digits, how to look, and whether something there can be played.
  */
@@ -4884,8 +4850,6 @@ interface PlateFacts {
   targetedBy: "mine" | "theirs";
   /** Spec 0100, item 4 -- this player's share of its divided damage. */
   targetShare: number | undefined;
-  /** How many of this player's hand cards this viewer may see. */
-  visibleHand: number;
   exiled: number;
   glows: ReturnType<typeof pileGlows>;
   libTop: SnapshotCard | null;
@@ -4941,7 +4905,6 @@ function plateFacts(
         ? "theirs"
         : "mine",
     targetShare: focused?.shares?.[`player:${seat}`],
-    visibleHand: board.otherHands.filter((card) => card.seat === seat).length,
     // Spec 0082 -- a spell prepared on a creature is drawn on it, not in the pile.
     exiled: exilePile(board).filter((card) => card.seat === seat).length,
     // Spec 0087 -- a tile glows gold while it holds a card someone may still
@@ -5100,16 +5063,6 @@ function SeatBlockView({
   const seats = useContext(SeatsContext) ?? lobby.match?.participants;
   const seatedAs = seats?.find((p) => p.seatNumber === player.seat)?.userId;
   const belt = holdsBelt(lobby, seatedAs);
-  // Said to a screen reader only (owner 2026-10-28: the medallion shows
-  // just the name and the Belt; the gold ring on the life says whose turn).
-  // Spec 0067 -- a spectator is nobody's "you" or "opponent".
-  // Spec 0092 -- who has priority is said here only: the dot under the name is gone.
-  const said = plateWords({
-    name: player.name,
-    who: spectator ? "player" : mine ? "you" : "opponent",
-    active,
-    priority,
-  });
   const [pointingLibrary, setPointingLibrary] = useState(false);
   // Spec 0215 (S3 A) -- once this game has shown your sideboard, its tile
   // stays (a wish can empty it; "0" then, not a plate that shrinks).
@@ -5181,17 +5134,6 @@ function SeatBlockView({
         />
       )}
       {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" aria-hidden="true" />}
-      <span className="pa-visually-hidden">
-        {said} {life} life
-        {shown.poison > 0 ? `, ${countWords(shown.poison, "poison counter")}` : ""}
-        {(player.preventNext ?? 0) > 0 ? `, the next ${player.preventNext} damage prevented` : ""}
-        {plateSaid(player.states, player.dungeonsCompleted)
-          ? `, ${plateSaid(player.states, player.dungeonsCompleted)}`
-          : ""}
-        , {countWords(player.handCount, "card")} in hand, {countWords(player.libraryCount, "card")}{" "}
-        in library, {countWords(player.graveyardCount, "card")} in graveyard and{" "}
-        {countWords(exiled, "card")} in exile.
-      </span>
       <div className="gs-seat-head">
         <span className="gs-life-face">
           {/* The lobby's gold, silver or bronze ring for a Hall place. */}
@@ -5241,7 +5183,7 @@ function SeatBlockView({
           )}
           {/* The third: what a spectator sees of the hand (spec 0047: how many cards it holds),
               then the Belt. Spec 0092 -- no priority dot: the name never moves as priority
-              passes (the summary above says who has it). */}
+              passes. */}
           {(spectator || belt) && (
             <span className="gs-seat-marks">
               {spectator && (
@@ -5268,7 +5210,6 @@ function SeatBlockView({
           type="button"
           ref={lifeRef}
           className={`gs-life${active ? " gs-life-active" : ""}${choosable ? " gs-choosable" : ""}${targeted ? " gs-targeted" : ""}${targeted && !chosenTarget && facts.targetedBy === "theirs" ? " gs-targeted-theirs" : ""}${chosenTarget ? " gs-chosen-target" : ""}${lifeIsLong(life) ? " gs-life-long" : ""}${broken ? " gs-life-broken" : ""}`}
-          aria-label={`${player.name}, ${life} life${chosenTarget ? ", chosen as a target" : ""}${choosable ? ", can be chosen" : ""}`}
           data-life={life}
           data-object-id={id}
           data-choosable={choosable ? "true" : undefined}
@@ -5338,13 +5279,6 @@ function SeatBlockView({
         pulses={shown.poisonHits}
         closed={end?.role === "lost" && end.how === "poison"}
       />
-      {/* Spec 0031 — the opponent's hand is drawn on the board, fanned down
-          from the top edge; its count stays here for screen readers. */}
-      {!mine && (
-        <p className="pa-visually-hidden">
-          {`${player.name}'s hand, ${pileWords(player.handCount)}${facts.visibleHand ? `, ${numberWord(facts.visibleHand)} visible to you` : ""}`}
-        </p>
-      )}
       <div className="gs-zones">
         {/* Spec 0045 -- gold when nearly empty, red when empty: a draw
             from an empty library loses the game (CR 704.5b). */}
@@ -5426,7 +5360,6 @@ function SeatBlockView({
               "Your sideboard",
               `${countNote(facts.sideboard?.length ?? 0, "card")}. Open it to look at them; nothing to choose.`,
             )}
-            aria-label={`Your sideboard, ${pileWords(facts.sideboard?.length ?? 0)}`}
             onClick={() => onView({ seat: player.seat, zone: "sideboard" })}
             data-zone-tile="viewer:sideboard"
           >
@@ -5738,7 +5671,6 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
     <button
       type="button"
       className="gs-waiting gs-catchup"
-      aria-label="Catching up. Tap to skip"
       data-catching-up="true"
       onClick={onSkip}
     >
@@ -5893,7 +5825,6 @@ export function DiscardAct({
         className={`gs-act gs-act-discard${discard.ready ? "" : " gs-act-discard-idle"}`}
         disabled={busy || !discard.ready}
         onClick={onDiscard}
-        aria-label={`${discard.word}. ${discard.sub}`}
       >
         <Coin emblem="cancel" />
         <span className="gs-act-text">
@@ -6096,7 +6027,6 @@ export function Rail({
           type="button"
           className={`gs-act gs-act-combat ${combatTone(combat.kind)} gs-act-waiting`}
           disabled
-          aria-label={markedWords(combat.marked, combat.kind).aria}
         >
           <Coin emblem={combat.kind === "declareAttackers" ? "sword" : "shield"} />
           <span className="gs-act-text">
@@ -6594,16 +6524,12 @@ interface CombatButton {
 export const ATTACK_ALL_WORDS = "Attack with everything";
 
 /** Spec 0113 (W1-042) -- the combat button while some are selected and not yet pointed. */
-export function markedWords(
-  marked: number,
-  kind: string,
-): { word: string; sub: string; aria: string } {
+export function markedWords(marked: number, kind: string): { word: string; sub: string } {
   const verb = kind === "declareAttackers" ? "attack" : "block";
   const word = `${capitalNumber(marked)} chosen`;
   return {
     word,
     sub: `Choose what they ${verb}, or press Esc to take them back`,
-    aria: `${word}. Choose what they ${verb}, or press Escape to take them back.`,
   };
 }
 
@@ -6621,11 +6547,6 @@ export function resolveWords(
     sub: `${name ? owned("Your ", name) : "Yours"}. Choose it to resolve it now.`,
     aria: `Pass: Resolve ${name ?? "it"} now, or in ${countWords(countdown, "second")}.`,
   };
-}
-
-/** Spec 0113 (W1-308) -- a hand card's place in the order being chosen: "First in the order". */
-export function handNumberWords(place: number): string {
-  return `${capital(ordinalWord(place))} in the order`;
 }
 
 /**
@@ -6741,12 +6662,7 @@ export function ActionPopup({
           {notNow
             .filter((row) => row.use)
             .map((row) => (
-              <li
-                key={row.label}
-                className="gs-ab-no gs-ab-use-no"
-                data-use={row.use}
-                aria-label={`${row.label}: ${row.why}`}
-              >
+              <li key={row.label} className="gs-ab-no gs-ab-use-no" data-use={row.use}>
                 <span className="gs-ab-words">
                   <span className="gs-ab-said gs-ab-title">{row.label}</span>
                   <em className="gs-ab-why">{row.why}</em>
@@ -6823,11 +6739,7 @@ export function ActionPopup({
             .map((row) => {
               const parts = abilityParts(row.label, name);
               return (
-                <li
-                  key={row.label}
-                  className="gs-ab gs-ab-no"
-                  aria-label={`${row.label}: ${row.why}`}
-                >
+                <li key={row.label} className="gs-ab gs-ab-no">
                   {cost(parts.cost, parts.kind)}
                   <span className="gs-ab-words">
                     <span className="gs-ab-said">
@@ -7213,7 +7125,6 @@ export function StackInspect({
                       className={mode.chosen ? "gs-mode-on" : "gs-mode-off"}
                       data-mode={mode.chosen ? "chosen" : "not-chosen"}
                     >
-                      {mode.chosen ? "" : <span className="pa-visually-hidden">Not chosen: </span>}
                       {mode.text}
                     </li>
                   ))}

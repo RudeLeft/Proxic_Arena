@@ -45,12 +45,7 @@ export function DeckIconPicker({
         <h4 id={headingId}>{title}</h4>
         <span className="pa-icon-picker-chosen">{iconWords(picked)}</span>
       </div>
-      <div
-        className="pa-icon-sheets"
-        role="tablist"
-        aria-label="Icon sheets"
-        onKeyDown={arrowKeys("across")}
-      >
+      <div className="pa-icon-sheets" role="tablist" onKeyDown={arrowKeys("across")}>
         {ICON_SHEETS.map((s, index) => (
           <button
             key={s.name}
@@ -64,7 +59,7 @@ export function DeckIconPicker({
           </button>
         ))}
       </div>
-      <div className="pa-icon-grid" role="tabpanel" aria-label={ICON_SHEETS[sheet]?.name}>
+      <div className="pa-icon-grid" role="tabpanel">
         {ICON_SHEETS[sheet]?.icons.map((name) => (
           <button
             key={name}

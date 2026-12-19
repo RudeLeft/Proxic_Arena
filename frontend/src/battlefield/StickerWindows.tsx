@@ -110,7 +110,7 @@ export function StickerWindow(props: Common) {
       </p>
       <div className="gs-sticker-sheets" data-sticker-sheets="">
         {facts.sheets.map((sheet) => (
-          <section key={sheet.name} className="gs-sticker-sheet" aria-label={sheet.name}>
+          <section key={sheet.name} className="gs-sticker-sheet">
             <h4 className="gs-sticker-sheet-name">{sheet.name}</h4>
             {PAPER.map((kind) => {
               const row = sheet.stickers.filter((st) => st.kind === kind);

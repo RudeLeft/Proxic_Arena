@@ -155,12 +155,14 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       // the layout groups by player now, and a heading-shaped
       // assertion pinned the test to one arrangement of the
       // board rather than to what it has to say.
-      await expect(page.getByText(/20 life/).first()).toBeVisible();
-      await expect(page.getByText(/in library/).first()).toBeVisible();
       // Two players means two sets of totals, which is what
       // makes it a table rather than a list.
       // Waited for (P11 test sweep, habit 3): the second plate can draw after the first.
-      await expect(page.getByText(/in library/)).toHaveCount(2);
+      await expect(page.locator(".gs-life-n")).toHaveText(["20", "20"]);
+      await expect(page.locator('[data-zone-tile$=":library"] .gs-zone-n')).toHaveText([
+        /^[1-9]\d*$/,
+        /^[1-9]\d*$/,
+      ]);
     }
     // Each player's own hand is drawn, card by card; the opponent's is
     // drawn only as backs (spec 0031), because its contents never

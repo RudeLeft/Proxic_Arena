@@ -731,7 +731,6 @@ function FaceMarksView({
             data-seat={seat}
             data-rise-from={`${kind}:${seat}`}
             role="img"
-            aria-label={who ? holderNote(kind, who).lines[0] : HOLDER_WORDS[kind]}
             {...(who
               ? {}
               : noteAttrs(

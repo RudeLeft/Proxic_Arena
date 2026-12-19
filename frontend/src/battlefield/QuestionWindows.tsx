@@ -412,7 +412,7 @@ export function EarlierLines({
   const rows = decision.earlier ?? [];
   if (rows.length === 0) return null;
   return (
-    <div className="gs-earlier" role="group" aria-label="Sacrificed before you">
+    <div className="gs-earlier" role="group">
       {rows.map((row) => {
         const who = whoOf?.(row.seat, PICTURE_XS) ?? null;
         const name =
@@ -1260,7 +1260,6 @@ export function NameWindow(
               <button
                 type="button"
                 className="gs-name-result"
-                aria-label={option.label ?? "This name"}
                 disabled={busy}
                 onClick={() => onAnswer(option.actionId)}
               >
@@ -1323,7 +1322,7 @@ export function LookingWindow(props: Common) {
         />
       }
     >
-      <ul className="gs-win-tiles gs-win-list" aria-label="The cards you are looking at">
+      <ul className="gs-win-tiles gs-win-list">
         {decision.looking.map((card) => {
           const pick = byCard.get(card.id);
           const chosen = choosing && !pick;

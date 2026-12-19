@@ -329,23 +329,6 @@ export async function settle(
 /** How many targets the page marks as chosen now (spec 0109's TARGET tags). */
 export const chosenTargets = (page: Page) => page.locator('[data-chosen-target="true"]').count();
 
-/**
- * The whole text of each element, as a screen reader reads it: its
- * visually-hidden sentence included. A `hasText` filter did not match that
- * sentence (CI run 44913657691: 2,378 asks while the monarch was on the
- * board, 0 every time); match these with [said].
- */
-export const shownTexts = (l: Locator) =>
-  l.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
-
-/**
- * A word as it can appear in [shownTexts]: a count can follow a hidden
- * sentence with no space ("..., the monarch1", CI run 44920299488), so the
- * word may not be followed by a letter but may be followed by a digit.
- */
-export const said = (word: string) =>
-  new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`, "i");
-
 export async function csrfOf(page: Page): Promise<string> {
   const cookies = await page.context().cookies();
   return cookies.find((c) => c.name === "proxicarena_csrf")?.value ?? "";
@@ -898,11 +881,6 @@ export async function cardCount(cards: Locator): Promise<number> {
   );
   return piles.reduce((sum, n) => sum + n, 0);
 }
-
-/** Both players' facts: life, hand size, counters, designations, command zone. */
-// Spec 0038: counters, markers, mana and the command zone are in each
-// player's status tray, beside the plate.
-export const totals = (page: Page) => page.locator(".gs-seat, .gs-status");
 
 /**
  * Whichever page is currently being asked for a decision.

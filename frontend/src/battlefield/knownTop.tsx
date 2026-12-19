@@ -36,7 +36,7 @@ export function KnownTop({ cards }: { cards: readonly SnapshotCard[] }) {
 
 function known(cards: readonly SnapshotCard[]) {
   return (
-    <span className="gs-known" role="group" aria-label="The cards you know on top of your library">
+    <span className="gs-known" role="group">
       {cards.map((card, i) => {
         const pic = card.art;
         return (

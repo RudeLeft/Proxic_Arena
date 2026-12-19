@@ -342,7 +342,7 @@ describe("Gray Merchant drains 5 (F-0077-D)", () => {
 /** Alice's Glistener Elf (infect, 3 power) hits Bob. */
 function infectPlan() {
   const box: Box = { x: 300, y: 600, w: 100, h: 140, scale: 1, rotation: 0, z: 1 };
-  const elf: Stand = { box, item: "card:30", name: "Glistener Elf", seat: 1, count: 1 };
+  const elf: Stand = { box, item: "card:30" };
   const wave: CombatWave = {
     key: "damage:12",
     combat: "regular",
@@ -355,7 +355,6 @@ function infectPlan() {
     life: () => ({ x: 1750, y: 120 }),
     lifeR: 27,
     viewerSeat: 1,
-    opponentName: "Bob",
   })!;
 }
 

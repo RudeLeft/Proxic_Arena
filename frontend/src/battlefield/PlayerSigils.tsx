@@ -555,7 +555,7 @@ export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) 
   }
   if (rows.length === 0) return null;
   return (
-    <section className="gs-sigil-key" aria-label="Player sigils">
+    <section className="gs-sigil-key">
       <h3 className="gs-status-sec">On {who.you ? "you" : who.name}</h3>
       {rows.map((r) => (
         <div key={r.key} className="gs-sigil-key-row" data-key-sigil={r.id}>
@@ -572,13 +572,3 @@ export function SigilKey({ player, who }: { player: SnapshotPlayer; who: Who }) 
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** For a screen reader: "can't be targeted and can't lose the game". */
-export function plateSaid(
-  states: readonly PlayerState[] | undefined,
-  dungeons: readonly string[] = [],
-): string {
-  return andList(
-    plateSigils(states, dungeons).map(({ id }) => PLAYER_SIGILS[id].name.toLowerCase()),
-  );
-}

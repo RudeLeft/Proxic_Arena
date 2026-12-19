@@ -202,7 +202,6 @@ function StatusTrayView({
   // Spec 0077 (A) -- poison is the badge by the life shield (PoisonBadge),
   // not a chip here; the tray keeps energy, experience and the rest.
   const kept = player.counters.filter((c) => c.name.toUpperCase() !== "POISON");
-  const counters = kept.map((c) => countWords(c.name, c.count));
   // Spec 0086 (11 A) -- each chip less what is still flying in.
   usePoolHeld();
   const shownMana = (c: string) => (player.manaPool[c] ?? 0) - heldPool(poolKey(player.seat, c));
@@ -389,26 +388,12 @@ function StatusTrayView({
     used += item.width + TRAY_GAP;
   }
   if (fits) shown.push(...items);
-  // For a screen reader (spec 0113, W1-122, W1-280, W1-359): "Alice:
-  // three energy, the monarch. Floating mana: two red and one green.
-  // Command zone: The Ring; the Ring has tempted them twice."
-  const said = [
-    [...counters, ...player.designations.map((d) => `the ${d.toLowerCase()}`)].join(", "),
-    mana.length > 0 ? `Floating mana: ${poolWords(player.manaPool)}` : "",
-    player.coolness ? coolWords(player.coolness) : "",
-    player.command.length > 0
-      ? `Command zone: ${player.command.join(", ")}${player.ringTempted > 0 ? `; the Ring has tempted them ${timesWord(player.ringTempted)}` : ""}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(". ");
   return (
     <div
       ref={tray}
       className={`gs-status gs-status-${side}${items.length > 0 ? " gs-status-on" : ""}`}
       data-seat={player.seat}
     >
-      {said && <span className="pa-visually-hidden">{`${player.name}: ${said}`}</span>}
       {shown.map((item) => item.node)}
       {leaving}
       {!fits && items.length > shown.length && (
@@ -626,7 +611,6 @@ function CommandThing({
           {RING_WORDS.map((line, i) => (
             <li key={line} className={i < tempted ? "gs-status-lit" : "gs-status-off"}>
               <span aria-hidden="true">{i < tempted ? "✓ " : "○ "}</span>
-              <span className="pa-visually-hidden">{i < tempted ? "Earned: " : "Not yet: "}</span>
               {line}
             </li>
           ))}

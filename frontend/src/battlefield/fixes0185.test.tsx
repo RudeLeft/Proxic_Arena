@@ -252,10 +252,6 @@ describe("F-0185-A · the plate's sigils come from what the game sent", () => {
     const shield = plate(c, 1).querySelector<HTMLElement>('[data-player-sigil="target"]')!;
     expect(shield.classList.contains("bf-rim-ice")).toBe(true);
     expect(shield.querySelector("svg path")).toBeTruthy();
-    // Said too: the plate's words for a screen reader.
-    expect(plate(c, 1).querySelector(".pa-visually-hidden")!.textContent).toContain(
-      "can't be targeted",
-    );
     // Nothing stale (item 11): the next board without it, the sigil goes.
     send(state(2));
     expect(sigils(c, 1)).toEqual([]);

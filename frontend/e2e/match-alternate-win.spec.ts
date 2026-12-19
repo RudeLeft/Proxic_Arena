@@ -200,9 +200,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     // Life never moved, so it could not have decided anything; the
     // host's library is empty, which is the Maniac's condition.
     for (const page of [host, guest]) {
-      await expect(matchPanel(page).locator(".gs-seat").filter({ hasText: "20 life" })).toHaveCount(
-        2,
-      );
+      await expect(matchPanel(page).locator(".gs-life-n")).toHaveText(["20", "20"]);
     }
     await expect(
       matchPanel(host)

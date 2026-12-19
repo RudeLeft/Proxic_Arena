@@ -4,7 +4,6 @@ import { TAPPED_ORIGIN, inCombat, layout, type Box } from "./layout";
 import { pointOn } from "./effects";
 import { combatScript } from "./fixture";
 import {
-  captionOf,
   FIGHT_BEAT_MS,
   FIGHTS_FASTEST,
   fighterFrames,
@@ -79,7 +78,7 @@ function setup(step: 3 | 5 = 5) {
     const slot = out.slots.find((s) => s.ids.includes(id));
     const card = cards.get(id);
     if (!slot || !card) return null;
-    return { box: slot.box, item: slot.ids[0]!, name: card.name, seat: card.seat, count: 1 };
+    return { box: slot.box, item: slot.ids[0]! };
   };
   const input: FightInput = {
     wave: combatScript(step).damage as CombatWave,
@@ -87,7 +86,6 @@ function setup(step: 3 | 5 = 5) {
     life: () => LIFE,
     lifeR: 27,
     viewerSeat: 1,
-    opponentName: "Bob",
   };
   return { out, at, input, plan: planFights(input)! };
 }
@@ -104,20 +102,17 @@ describe("the fights, in order (A-13)", () => {
     expect(plan.fights[0]!.blockers.sort()).toEqual(["card:211", "card:212"]);
     // The next starts only once the one before has ended (and its dead cracked).
     expect(plan.fights[1]!.start).toBeGreaterThanOrEqual(plan.fights[0]!.end);
-    expect(plan.fights.map((f) => f.caption)).toEqual([
-      "Damage: the Serra Angel against your Goblin Guide and Llanowar Elves",
-      "Damage: Bob's Goblin Token hit The Wandering Emperor",
-    ]);
+    // The unblocked one hits what it attacks (The Wandering Emperor), and nothing else.
+    expect(plan.fights[1]!.blockers).toEqual([]);
+    expect(plan.fights[1]!.strikes.map((s) => s.target)).toEqual(["card:215"]);
     // The White Knight dealt nothing in this step: no fight.
     expect(plan.fighters.has("card:202")).toBe(false);
   });
 
-  it("first strike is its own wave, its caption says so", () => {
+  it("first strike is its own wave", () => {
     const { plan } = setup(3);
     expect(plan.firstStrike).toBe(true);
-    expect(plan.fights.map((f) => f.caption)).toEqual([
-      "First strike: the White Knight against your Grizzly Bears",
-    ]);
+    expect(plan.fights.map((f) => [f.attacker, ...f.blockers])).toEqual([["card:202", "card:213"]]);
   });
 
   it("every blow lands as the fighters meet; the dead shatter after a beat", () => {
@@ -199,7 +194,6 @@ describe("where the fighters go (A-13)", () => {
     expect(Math.hypot(LIFE.x - x, LIFE.y - y)).toBeGreaterThanOrEqual(27);
     expect(Math.hypot(p.dx, p.dy)).toBeGreaterThan(box.h);
     expect(fight.strikes.map((s) => s.target)).toEqual(["player:1"]);
-    expect(fight.caption).toBe("Damage: Bob's White Knight hit you");
   });
 
   it("trample's excess slashes the player in the same fight; lifelink rises as it lands", () => {
@@ -347,27 +341,5 @@ describe("the frames (A-13)", () => {
     expect(plan.fights).toHaveLength(20);
     expect(plan.speed).toBe(FIGHTS_FASTEST);
     expect(plan.total).toBeLessThan(20 * paced(1500) * FIGHTS_FASTEST + paced(300));
-  });
-});
-
-describe("captions", () => {
-  it("say who fights whom in a player's words", () => {
-    const giant: Stand = {
-      box: { x: 0, y: 0, w: 1, h: 1, scale: 1, rotation: 0, z: 0 },
-      item: "a",
-      name: "Hill Giant",
-      seat: 1,
-      count: 1,
-    };
-    const bears: Stand = { ...giant, item: "b", name: "Grizzly Bears", seat: 2 };
-    expect(captionOf(giant, [bears, { ...bears, item: "c" }], { player: 2 }, 1, "Bob", false)).toBe(
-      "Damage: your Hill Giant against their 2 copies of Grizzly Bears",
-    );
-    expect(captionOf(giant, [], { player: 2 }, 1, "Bob", false)).toBe(
-      "Damage: your Hill Giant hit Bob",
-    );
-    expect(captionOf({ ...giant, count: 5 }, [], { player: 2 }, 1, "Bob", true)).toBe(
-      "First strike: your 5 copies of Hill Giant hit Bob",
-    );
   });
 });

@@ -196,7 +196,7 @@ export function ReportsPanel({
           <span className="pa-notice-text">{emailProblem}</span>
         </p>
       )}
-      <div className="pa-reports-filters" role="group" aria-label="Show">
+      <div className="pa-reports-filters" role="group">
         {FILTERS.map((f) => (
           <button
             type="button"

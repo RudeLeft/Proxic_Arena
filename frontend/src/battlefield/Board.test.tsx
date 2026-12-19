@@ -1422,10 +1422,8 @@ describe("Board lines and effects", () => {
     const marks = (kind: string) => [
       ...view.container.querySelectorAll<HTMLElement>(`[data-fight="${kind}"]`),
     ];
-    expect(marks("caption").map((m) => m.textContent)).toEqual([
-      "Damage: the Serra Angel against your Goblin Guide and Llanowar Elves",
-      "Damage: your opponent's Goblin Token hit The Wandering Emperor",
-    ]);
+    // Sparks where each fight meets: the Angel's, then the Token's.
+    expect(marks("hit").map((m) => m.dataset.of)).toEqual(["card:201", "card:203"]);
     expect(
       marks("number")
         .map((m) => `${m.dataset.of} ${m.textContent}`)
@@ -1447,8 +1445,8 @@ describe("Board lines and effects", () => {
     view.rerender(scene(3));
     const knight = fightOn("card:202")!;
     expect(knight.frames[0]!.transform).toBe(rest);
-    const caption = view.container.querySelector('[data-fight="caption"]')!;
-    expect(caption.textContent).toBe("First strike: the White Knight against your Grizzly Bears");
+    const hit = [...view.container.querySelectorAll<HTMLElement>('[data-fight="number"]')];
+    expect(hit.map((m) => m.dataset.of)).toEqual(["card:213"]);
     const ghost = view.container.querySelector('[data-ghost-of="card:213"]')!;
     expect(ghost.getAttribute("data-fought")).toBe("true");
   });
@@ -1640,10 +1638,7 @@ describe("Board lines and effects", () => {
     const marks = (kind: string) => [
       ...view.container.querySelectorAll<HTMLElement>(`[data-fight="${kind}"]`),
     ];
-    expect(marks("caption")).toHaveLength(20);
-    expect(marks("caption")[0]!.textContent).toBe(
-      "Damage: your opponent's 15 Goblin tokens hit you",
-    );
+    expect(marks("hit")).toHaveLength(20);
     expect(marks("edge")).toHaveLength(20);
     expect(marks("number").map((m) => `${m.dataset.of} ${m.textContent}`)).toEqual(
       Array.from({ length: 20 }, () => "player:1 −15"),

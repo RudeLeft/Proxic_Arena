@@ -593,7 +593,7 @@ function ChatMessage({
         )}
       </div>
       {tools && (
-        <div className="pa-chat-tools" role="group" aria-label="Message tools">
+        <div className="pa-chat-tools" role="group">
           <button
             type="button"
             className="pa-chat-tool"
@@ -629,11 +629,7 @@ function ChatMessage({
         </div>
       )}
       {rowOpen && tools && (
-        <div
-          className={`pa-react-row${below ? " pa-react-row-below" : ""}`}
-          role="group"
-          aria-label="React"
-        >
+        <div className={`pa-react-row${below ? " pa-react-row-below" : ""}`} role="group">
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}

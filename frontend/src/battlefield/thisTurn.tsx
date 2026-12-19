@@ -9,7 +9,6 @@
 import { useRef, useState, type JSX } from "react";
 import type { ThisTurn } from "../match";
 import { PopOut } from "./PopOut";
-import { countWords } from "../words";
 import { COLOUR } from "./colours";
 
 /** The canvas's three pictures (TI.spell, TI.life, TI.left). */
@@ -97,19 +96,6 @@ export function thisTurnRows(
   ];
 }
 
-/**
- * Spec 0113 (W1-305) -- the counts, said: "Bob this turn: two spells cast,
- * 3 life gained, and none of their permanents left the battlefield." Life is
- * a game value: its digits stay.
- */
-export function thisTurnWords(counts: ThisTurn, name: string, mine: boolean): string {
-  const whose = mine ? "your" : "their";
-  const left = counts.leftBattlefield
-    ? `a permanent of ${mine ? "yours" : "theirs"} left the battlefield`
-    : `none of ${whose} permanents left the battlefield`;
-  return `${name} this turn: ${countWords(counts.spells, "spell")} cast, ${counts.lifeGained} life gained, and ${left}.`;
-}
-
 const ICONS: Record<string, () => JSX.Element> = {
   spells: SpellIcon,
   life: LifeIcon,
@@ -138,14 +124,11 @@ export function ThisTurnCounts({
   const own = useRef<HTMLSpanElement | null>(null);
   if (!counts) return null;
   const rows = thisTurnRows(counts, mine);
-  const said = thisTurnWords(counts, name, mine);
   return (
     <span
       ref={own}
       className="gs-thisturn"
-      role="group"
       tabIndex={0}
-      aria-label={said}
       data-spells={counts.spells}
       data-life-gained={counts.lifeGained}
       data-left={counts.leftBattlefield ? "true" : "false"}

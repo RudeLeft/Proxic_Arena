@@ -483,7 +483,7 @@ describe("F-0084-F · fight and bite spells: the combat fight", () => {
   const baloth = card("card:31", 1, "Ravenous Baloth");
   const bears = card("card:32", 2, "Grizzly Bears", { power: 2, toughness: 2 });
 
-  it("Prey Upon: they meet edge to edge and both slash; no crack, no caption", () => {
+  it("Prey Upon: they meet edge to edge and both slash; no crack, no words", () => {
     const view = render(draw([baloth, bears]));
     calls.length = 0;
     view.rerender(
@@ -501,7 +501,9 @@ describe("F-0084-F · fight and bite spells: the combat fight", () => {
     );
     const c = view.container;
     expect(marks(c, "crack")).toHaveLength(0);
-    expect(marks(c, "caption")).toHaveLength(0);
+    // No words over the table: what a fight shows is numbers and marks.
+    for (const mark of c.querySelectorAll("[data-fight]"))
+      expect(mark.textContent).toMatch(/^([−+]?\d+)?$/);
     const slashed = new Set(marks(c, "slash").map((m) => m.dataset["of"]));
     expect(slashed).toEqual(new Set(["card:31", "card:32"]));
     expect(marks(c, "dim")).toHaveLength(1);

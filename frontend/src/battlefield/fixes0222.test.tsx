@@ -425,14 +425,11 @@ describe("F-0222-F · one shared piece for the window helpers (F-WIN-23)", () =>
 
 // --- F-0222-G · the developer board loads the game's hiding rule ----------------------------
 
-describe("F-0222-G · the dev board's fight caption is hidden as in a game (F-SCR-03)", () => {
+describe("F-0222-G · the dev board hides what a game hides (F-SCR-03)", () => {
   it("DevBoardPage loads app.css, where pa-visually-hidden is defined", () => {
     const page = readFileSync(join(__dirname, "DevBoardPage.tsx"), "utf-8");
     expect(page).toMatch(/^import "\.\.\/shell\/app\.css";$/m);
     const css = readFileSync(join(__dirname, "..", "shell", "app.css"), "utf-8");
     expect(css).toMatch(/\.pa-visually-hidden \{[^}]*clip-path: inset\(50%\);/);
-    // And the caption is the hidden kind (Board.tsx).
-    const board = readFileSync(join(__dirname, "Board.tsx"), "utf-8");
-    expect(board).toContain('mark.kind === "caption" ? " pa-visually-hidden" : ""');
   });
 });

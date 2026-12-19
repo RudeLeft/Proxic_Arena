@@ -635,13 +635,7 @@ function ChatWindow({
           {POPUP_BLOCKED}
         </p>
       )}
-      <div
-        className="gs-cw-tabs"
-        role="tablist"
-        aria-label="Game chat"
-        hidden={logOnly}
-        onKeyDown={arrowKeys("across")}
-      >
+      <div className="gs-cw-tabs" role="tablist" hidden={logOnly} onKeyDown={arrowKeys("across")}>
         <button
           type="button"
           role="tab"
@@ -883,7 +877,7 @@ export function PlayLogView({
   let stepShown: string | null = null;
   return (
     <div className="gs-log">
-      <div className="gs-log-filters" role="group" aria-label="Show">
+      <div className="gs-log-filters" role="group">
         <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
           Everything
         </button>

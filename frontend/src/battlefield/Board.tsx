@@ -2051,7 +2051,6 @@ interface FightMark {
   key: string;
   kind:
     | "dim"
-    | "caption"
     | "hit"
     | "slash"
     | "number"
@@ -3619,7 +3618,6 @@ function restartSweep({
     drawn: Map<string, Drawn>;
     mounted: Set<string>;
     itemOf: Map<string, string>;
-    members: Map<string, number>;
     stack: { s: StackView; box: Box }[];
   };
   where: Record<AnchorId, Point>;
@@ -4001,9 +3999,8 @@ export function Board({
     pointed: string | null;
     /** Phase 10 A-17 -- every attached card's tab then. */
     tabs: Map<string, Tab>;
-    /** Phase 10 A-13 -- the drawn card each object was drawn as, and what it was. */
+    /** Phase 10 A-13 -- the drawn card each object was drawn as. */
     itemOf: Map<string, string>;
-    members: Map<string, number>;
     /** Spec 0073 -- each pile then, by its card: its members, oldest first. */
     piles: Map<string, string[]>;
     cards: Map<string, BoardCard>;
@@ -5202,13 +5199,7 @@ export function Board({
       const box = was?.box ?? positions.get(id)?.box;
       const card = before?.cards.get(id) ?? byId.get(id);
       if (!box || !item || !card) return null;
-      return {
-        box,
-        item,
-        name: card.faceDown && !card.known ? "face-down creature" : card.name,
-        seat: card.seat,
-        count: before?.members.get(item) ?? 1,
-      };
+      return { box, item };
     };
     const lifeOf = (seat: number) => playerPoint(seat, viewerSeat, where);
     const plan =
@@ -5223,8 +5214,6 @@ export function Board({
             poison: (seat) => poisonPoint(lifeOf(seat), g),
             poisonR: (POISON_R * g.height) / 900,
             viewerSeat,
-            opponentName,
-            viewerName,
           });
     // Spec 0084: a fight or bite spell's fight starts once the spell's
     // spark has reached the fighters (it resolved on this board).
@@ -6437,7 +6426,7 @@ export function Board({
    * Phase 10 A-13 -- play a combat damage step's fights, after any still
    * playing (`hold`). Every part is an animation on the board's clock -- the
    * fighters' moves (on their cards, so their places can hold or Glide on
-   * their own), the dimming, the caption, the slash marks and numbers -- so a
+   * their own), the dimming, the slash marks and numbers -- so a
    * click hurries all of it together and nothing waits on a timer.
    */
   /** Spec 0101 -- a square on a drawn card ([selector] inside it) pulses once at [delay] (0085's why-pulse). */
@@ -6500,9 +6489,8 @@ export function Board({
     lifeOf: (seat: number) => Point,
     g: Geometry,
     /**
-     * Spec 0084: false for a fight or bite spell -- no caption (nothing on
-     * the table is words; the canvas's), and each card's power/toughness
-     * changes as its blow lands.
+     * Spec 0084: false for a fight or bite spell -- each card's
+     * power/toughness changes as its blow lands.
      */
     combatStep = true,
   ) {
@@ -6609,27 +6597,6 @@ export function Board({
     const slashMs = SLASH_MS * k;
     const numberMs = SLASH_NUMBER_MS * k;
     plan.fights.forEach((fight, n) => {
-      const length = Math.max(1, fight.end - fight.start);
-      if (combatStep)
-        added.push({
-          key: key(`caption:${n}`),
-          kind: "caption",
-          style: {
-            left: g.play.x + g.inset * 4,
-            top: g.height * 0.1 + g.inset,
-            fontSize: Math.max(13, g.cardH * 0.13),
-          },
-          frames: [
-            { offset: 0, opacity: 0 },
-            { offset: Math.min(0.15, T[200] / length), opacity: 1 },
-            { offset: 0.88, opacity: 1 },
-            { offset: 1, opacity: 0 },
-          ],
-          duration: length,
-          delay: hold + fight.start,
-          text: fight.caption,
-          of: fight.attacker,
-        });
       // Sparks where they meet.
       const spark = g.cardW * 0.8;
       added.push({
@@ -9844,20 +9811,12 @@ export function Board({
     playedTiles.current = tileMoves;
     if (survive) playedFlickers.current = survive.key;
     const itemOf = new Map<string, string>();
-    const members = new Map<string, number>();
-    for (const item of items) {
-      for (const id of item.ids) itemOf.set(id, item.id);
-      members.set(
-        item.id,
-        item.ids.filter((id) => byId.has(id) && !byId.get(id)!.attachedTo).length || 1,
-      );
-    }
+    for (const item of items) for (const id of item.ids) itemOf.set(id, item.id);
     const piles = new Map(result.slots.map((slot) => [slot.ids[0]!, slot.ids]));
     previous.current = {
       pointed,
       tabs,
       itemOf,
-      members,
       piles,
       cards: new Map(battlefield.map((card) => [card.id, card])),
       roles,
@@ -11277,23 +11236,9 @@ export function Board({
               done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
             />
           ))}
-        {/* Spec 0239 (G22) -- a fight's words are for a screen reader (spec 0107):
-            outside the drawn effects, which are hidden from it, in a live line
-            that is always there (one that comes with its words may go unread). */}
-        <div className="pa-visually-hidden" aria-live="polite">
-          {marks
-            .filter((m) => m.kind === "caption")
-            .map((m) => (
-              <FightMarkView
-                key={m.key}
-                mark={m}
-                done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
-              />
-            ))}
-        </div>
         <div className="bf-effects" style={{ zIndex: LEVEL.effectsBox }} aria-hidden="true">
           {marks
-            .filter((m) => m.kind !== "dim" && m.kind !== "caption")
+            .filter((m) => m.kind !== "dim")
             .map((m) => (
               <FightMarkView
                 key={m.key}
@@ -11756,7 +11701,7 @@ function GhostCard({
 }
 
 /**
- * Phase 10 A-13 -- one mark of a fight: the dimming, a caption, sparks, a
+ * Phase 10 A-13 -- one mark of a fight: the dimming, sparks, a
  * slash mark, a number, the hurt. Its animation is on the board's clock
  * (a click hurries it); it is gone when its animation ends.
  */
@@ -11799,10 +11744,8 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
   return (
     <div
       ref={ref}
-      className={`bf-fight-${mark.kind}${mark.kind === "caption" ? " pa-visually-hidden" : ""}${mark.kind === "riser" && mark.markOf?.sigil === "lost" ? " bf-fight-riser-lost" : ""}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
+      className={`bf-fight-${mark.kind}${mark.kind === "riser" && mark.markOf?.sigil === "lost" ? " bf-fight-riser-lost" : ""}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
       data-fight={mark.kind}
-      // Spec 0107 (owner: "remove any captions") -- a fight's words are for
-      // screen readers only: never over the table.
       data-of={mark.of}
       data-ghost-of={mark.ghostOf}
       data-impact={mark.impact}

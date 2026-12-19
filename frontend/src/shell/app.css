@@ -4710,9 +4710,8 @@ main.pa-main.pa-account {
    * between them. The window itself never scrolls: the app does (spec 0160;
    * it was the page). */
   .pa-hall-page {
-    /* The containing block of anything placed absolutely inside it (a
-     * screen reader's words on a locked medallion), so it scrolls and is
-     * clipped with the page instead of making the window scroll. */
+    /* The containing block of anything placed absolutely inside it, so it
+     * scrolls and is clipped with the page instead of making the window scroll. */
     position: relative;
     flex: 1 0 auto;
     overflow-x: clip;

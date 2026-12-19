@@ -827,7 +827,7 @@ export function CastingCard({
         )}
       </div>
       {pips.length > 0 && (
-        <div className="gs-cast-cost" aria-label={owing ? "Paying its cost" : "Its cost"}>
+        <div className="gs-cast-cost">
           {pips.map((pip, i) => {
             // Spec 0062 -- lit in the colour of the mana that paid it; its
             // ball finds it by `data-ball`.

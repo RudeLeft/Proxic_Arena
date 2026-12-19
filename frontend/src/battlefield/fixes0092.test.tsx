@@ -128,12 +128,12 @@ function snapshot(prioritySeat: number, spectator = false) {
   );
 }
 
-/** Each plate's head: what sits in the name's column, and the hidden summary. */
+/** Each plate's head: what sits in the name's column, and whether it has priority. */
 function plates() {
   return [...document.querySelectorAll<HTMLElement>(".gs-seat")].map((plate) => ({
     seat: plate.dataset.seat,
     who: plate.querySelector(".gs-seat-who")!.innerHTML,
-    summary: plate.querySelector(":scope > .pa-visually-hidden")!.textContent ?? "",
+    priority: plate.dataset.priority === "true",
     dot: plate.querySelector(".gs-priority-dot") !== null,
   }));
 }
@@ -158,12 +158,10 @@ describe("F-0092-A · no priority dot on either plate", () => {
       // The name's column is the same markup whoever has priority: nothing
       // appears or goes under the name, so it cannot move.
       expect(bob.map((p) => p.who)).toEqual(alice.map((p) => p.who));
-      // A screen reader is told who has it.
-      const said = (list: typeof alice, seat: string) => list.find((p) => p.seat === seat)!.summary;
-      expect(said(alice, "1")).toContain("can act");
-      expect(said(alice, "2")).not.toContain("can act");
-      expect(said(bob, "2")).toContain("can act");
-      expect(said(bob, "1")).not.toContain("can act");
+      // It did pass: from Alice to Bob.
+      const has = (list: typeof alice) => list.filter((p) => p.priority).map((p) => p.seat);
+      expect(has(alice)).toEqual(["1"]);
+      expect(has(bob)).toEqual(["2"]);
     });
   }
 });

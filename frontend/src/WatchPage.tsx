@@ -87,8 +87,7 @@ export default function WatchPage() {
   if (none && !match) return <Navigate to="/play" replace />;
   if (!match || !me) {
     return (
-      <section className="gs-screen" aria-label="Spectating a game" aria-busy="true">
-        <h1 className="pa-visually-hidden">Spectating a game</h1>
+      <section className="gs-screen" aria-busy="true">
         <LoadingRing words={SPECTATE_LOADING_WORDS} />
       </section>
     );

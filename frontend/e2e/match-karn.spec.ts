@@ -226,7 +226,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
       );
       // A new game: the same page and the same match, and twenty life
       // each again.
-      await expect(panel.locator(".gs-seat").filter({ hasText: "20 life" })).toHaveCount(2);
+      await expect(panel.locator(".gs-life-n")).toHaveText(["20", "20"]);
     }
     // Spec 0097, item 4 (F-0097-C): the report window, to the other player only.
     // Spec 0102: the guest closed it (above); the host never had one.

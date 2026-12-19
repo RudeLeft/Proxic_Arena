@@ -851,7 +851,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
           Cards
         </h2>
         <div className="pa-panel-actions">
-          <div className="pa-size-switch" role="group" aria-label="Card size">
+          <div className="pa-size-switch" role="group">
             {SIZES.map((option) => (
               <button
                 key={option.value}

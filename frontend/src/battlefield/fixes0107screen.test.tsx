@@ -13,7 +13,7 @@
 // player).
 // F-0107-G: the blow on the shield lands at the carry-on's moment, after the
 // blocker's. F-0107-H: the trample square pops then (and deathtouch's too).
-// F-0107-I: no visible caption: the words are a visually hidden live line.
+// F-0107-I: no words over the table.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -218,8 +218,8 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
   });
 });
 
-describe("F-0107-G, H, I · the carry-on, the pop, no caption (a real round)", () => {
-  it("the shield's blow lands after the blocker's; the trample square pops with it; the caption is hidden", () => {
+describe("F-0107-G, H, I · the carry-on, the pop, no words (a real round)", () => {
+  it("the shield's blow lands after the blocker's; the trample square pops with it; no words", () => {
     const c = open();
     send(ROUND.auto.beforeDamage);
     played = [];
@@ -234,11 +234,9 @@ describe("F-0107-G, H, I · the carry-on, the pop, no caption (a real round)", (
     // F-0107-H: the trample square pops on the shield hit, not on the blocker's.
     const pops = delays(c, '.bf-mark[data-mark="kw:trample"]');
     expect(pops).toEqual(onShield);
-    // F-0107-I: the fight's words are there for a screen reader, never over the table.
-    const caption = c.querySelector<HTMLElement>('[data-fight="caption"]')!;
-    expect(caption.textContent).toContain("Colossal Dreadmaw");
-    expect(caption.classList.contains("pa-visually-hidden")).toBe(true);
-    expect(caption.closest("[aria-live]")!.getAttribute("aria-live")).toBe("polite");
+    // F-0107-I: no words over the table: what a fight shows is numbers and marks.
+    for (const mark of c.querySelectorAll("[data-fight]"))
+      expect(mark.textContent).toMatch(/^([−+]?\d+)?$/);
   });
 
   it("deathtouch and trample: the shield's blow after the deathtouch hit, both squares pop", () => {

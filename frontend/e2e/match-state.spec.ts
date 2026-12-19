@@ -21,9 +21,7 @@ import {
   clearEverything,
   isAsked,
   matchPanel,
-  said,
   sharedDeck,
-  shownTexts,
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
@@ -83,30 +81,19 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     };
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
-    // Spec 0038: counters and markers are in the status trays.
-    const totals = (page: Page) => matchPanel(page).locator(".gs-seat, .gs-status");
-    // Read as the screen reader reads it: the tray's whole text, its hidden
-    // sentence included ("Pat: five energy, the monarch"). A has-text filter
-    // never matched that sentence: CI run 44913657691 asked 2,378 times
-    // while the monarch was on the board and got 0 every time.
-    const seen = async (pattern: RegExp) => {
-      for (const page of [host, guest]) {
-        const texts = await shownTexts(totals(page));
-        if (texts.some((text) => pattern.test(text))) return true;
-      }
-      return false;
-    };
-    // Spec 0113: counts in words ("three poison counters"), "the monarch".
+    // Poison is the badge by the life shield, energy a badge in the status
+    // tray, the monarch the crown on the player's picture (specs 0077, 0086).
+    const seen = async (selector: string) =>
+      (await matchPanel(host).locator(selector).count()) > 0 ||
+      (await matchPanel(guest).locator(selector).count()) > 0;
     // Each is remembered once shown: they need not show at the same moment
     // (CI run 44910790927: the monarch and energy showed all game, poison
     // only as the game ended, when the monarch's line had gone).
     const shown = { poison: false, energy: false, monarch: false };
     const everything = async () => {
-      shown.poison ||= await seen(/\w+ poison/);
-      shown.energy ||= await seen(/\w+ energy/);
-      // Not \b: the tray's count follows the hidden sentence with no space
-      // ("..., the monarch1"), and CI run 44920299488 missed it all game.
-      shown.monarch ||= await seen(said("monarch"));
+      shown.poison ||= await seen(".gs-seat .gs-poison");
+      shown.energy ||= await seen('.gs-status [data-count-kind="energy"]');
+      shown.monarch ||= await seen('.gs-seat [data-holder="monarch"]');
       return shown.poison && shown.energy && shown.monarch;
     };
     const asking = async (page: Page) =>
@@ -202,7 +189,9 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     // once showed there.
     for (const page of [host, guest]) {
       await expect(
-        totals(page).filter({ hasText: /Command zone: .*(Regeneration|The Monarch)/ }),
+        matchPanel(page)
+          .locator(".gs-status .gs-chip")
+          .filter({ hasText: /Regeneration|The Monarch/ }),
       ).toHaveCount(0);
     }
     await host.screenshot({ path: "test-results/seen/player-state-host.png", fullPage: true });

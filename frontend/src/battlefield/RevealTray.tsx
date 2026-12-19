@@ -232,12 +232,7 @@ function ReportRow({
     // list items' buttons, and a row is no choice. Spec 0109, item 13: a
     // row no longer lights the table; a click opens it.
     <div className="gs-report-row" data-report={report.key}>
-      <button
-        type="button"
-        className="gs-report-row-open"
-        onClick={onOpen}
-        aria-label={`Open: ${by.line}. ${report.said ?? ""}`}
-      >
+      <button type="button" className="gs-report-row-open" onClick={onOpen}>
         <b className="gs-report-n" aria-hidden="true">
           {n}
         </b>

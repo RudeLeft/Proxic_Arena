@@ -186,7 +186,6 @@ function InvitationList({
                   <button
                     type="button"
                     className="pa-btn pa-btn-sm pa-btn-danger"
-                    aria-label={`Cancel the invitation to ${invite.email}`}
                     onClick={() => void onCancel(invite)}
                   >
                     Cancel

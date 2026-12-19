@@ -74,8 +74,6 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
     };
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
-    // Spec 0038: counters and markers are in the status trays.
-    const totals = (page: Page) => matchPanel(page).locator(".gs-seat, .gs-status");
     // Creatures on the table, not the stack: a trigger there shows its own
     // words (Phase 9 W-20), which may say "Ring-bearer" too.
     const bearers = (page: Page) =>
@@ -85,12 +83,15 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         .filter({ has: page.locator(".bf-mark-ring") })
         // Spec 0178: pointing at the ring sigil says it (its note).
         .filter({ has: page.locator('.bf-badge-at[data-note="Ring-bearer"]') });
-    const seen = async (pattern: RegExp) =>
-      (await totals(host).filter({ hasText: pattern }).count()) > 0 ||
-      (await totals(guest).filter({ hasText: pattern }).count()) > 0;
+    // Spec 0086: the Ring's count is a badge in the status tray, a dungeon a map card.
+    const RING = '.gs-status [data-count-kind="ring"]';
+    const DUNGEON = '.gs-status [data-dungeon="Undercity"][data-room]';
+    const seen = async (selector: string) =>
+      (await matchPanel(host).locator(selector).count()) > 0 ||
+      (await matchPanel(guest).locator(selector).count()) > 0;
     const everything = async () =>
-      (await seen(/the Ring has tempted/)) &&
-      (await seen(/Undercity \(room: /)) &&
+      (await seen(RING)) &&
+      (await seen(DUNGEON)) &&
       (await bearers(host).count()) > 0 &&
       (await bearers(guest).count()) > 0;
     const asking = async (page: Page) =>
@@ -172,17 +173,16 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
     }
 
     const why = (await ended()) ? ` (the game ended: ${await ended()})` : "";
-    expect(await seen(/the Ring has tempted/), `the Ring never tempted anyone${why}`).toBe(true);
-    // Polled, not read once (P11 test sweep, habit 3): the command zone and
-    // the bearers are each page's own drawing of the last board, and the two
-    // pages draw it at different moments.
-    await expect
-      .poll(() => seen(/Command zone: .*The Ring/), {
-        timeout: 15_000,
-        message: `the Ring is not in the command zone${why}`,
-      })
-      .toBe(true);
-    expect(await seen(/Undercity \(room: /), `no dungeon room was shown${why}`).toBe(true);
+    expect(await seen(RING), `the Ring never tempted anyone${why}`).toBe(true);
+    // The player's list, opened as a player does: the Ring is in the command zone.
+    const ringPage = (await matchPanel(host).locator(RING).count()) > 0 ? host : guest;
+    await ringPage.locator(RING).first().click();
+    const list = ringPage.locator(".gs-status-list");
+    await expect(list, `the Ring is not in the command zone${why}`).toContainText(
+      /Command zone.*The Ring: tempted/,
+    );
+    await list.getByRole("button", { name: "Close" }).click();
+    expect(await seen(DUNGEON), `no dungeon room was shown${why}`).toBe(true);
     // Public: both players see the same Ring-bearers.
     await expect.poll(() => bearers(host).count(), { timeout: 15_000 }).toBeGreaterThan(0);
     await expect

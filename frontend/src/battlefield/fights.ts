@@ -10,8 +10,7 @@
 //
 // One fight at a time: each attacker with its blockers, then each unblocked
 // attacker against the player (or planeswalker, or battle) it attacks. The
-// rest of the table is dimmed; who fights is said to screen readers only
-// (spec 0107: no caption over the table). The fighters
+// rest of the table is dimmed, with no words (specs 0107, 0247). The fighters
 // rear back and lunge so they meet edge to edge -- never overlapping; each
 // hit rips three glowing slash marks across the card it strikes, with a red
 // flash on it, sparks, a small shake, and knocks it back; the numbers slash
@@ -22,7 +21,6 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
-import { andList, numberWord } from "../words";
 import { EASE, T } from "./lookValues";
 
 /** What a hit or a fight points at: a permanent, or a player. */
@@ -140,7 +138,6 @@ export interface PlannedFight {
   attacker: string;
   blockers: string[];
   defender: FightRef;
-  caption: string;
   start: number;
   /** When the blows land. */
   impact: number;
@@ -175,15 +172,11 @@ export interface FightPlan {
   unsourced: { player: number; amount: number; at: number }[];
 }
 
-/** A drawn card as the plan needs it: where it stands and what it is. */
+/** A drawn card as the plan needs it: where it stands. */
 export interface Stand {
   box: Box;
   /** The drawn card (a pile's lead) this object is drawn as. */
   item: string;
-  name: string;
-  seat: number;
-  /** How many objects that drawn card stands for. */
-  count: number;
 }
 
 export interface FightInput {
@@ -201,79 +194,12 @@ export interface FightInput {
   poison?: (seat: number) => Point;
   poisonR?: number;
   viewerSeat: number;
-  opponentName: string;
-  /** Spec 0067 -- a spectator's board: the bottom player's name, said instead of "you"/"your". */
-  viewerName?: string | null;
 }
 
 const centre = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 const shifted = (b: Box, dx: number, dy: number): Box => ({ ...b, x: b.x + dx, y: b.y + dy });
 /** How far a card's tilt pushes its corners past its box's top or bottom. */
 const tiltReach = (b: Box) => (b.rotation ? (b.w / 2) * Math.sin(TILT_RAD) + 1 : 1);
-
-/**
- * Spec 0113 (W1-303, W1-304) -- some of one card, said: "Hill Giant", "two
- * copies of Hill Giant", "three Goblin tokens" (a token's name made plural),
- * "12 copies of Hill Giant".
- */
-export function manyOf(name: string, n: number): string {
-  if (n <= 1) return name;
-  const token = / Token$/.exec(name);
-  if (token) return `${numberWord(n)} ${name.slice(0, token.index)} tokens`;
-  return `${numberWord(n)} copies of ${name}`;
-}
-
-/** "two copies of Grizzly Bears", "Grizzly Bears and Llanowar Elves". */
-function listOf(cards: readonly Stand[]): string {
-  const counts = new Map<string, number>();
-  for (const c of cards) counts.set(c.name, (counts.get(c.name) ?? 0) + c.count);
-  return andList([...counts].map(([name, n]) => manyOf(name, n)));
-}
-
-/**
- * What a fight's caption says, in a player's words: "Damage: the Hill Giant
- * against your two copies of Grizzly Bears", "Damage: Bob's Grizzly Bears hit
- * you", "First strike: your White Knight against their Grizzly Bears".
- */
-export function captionOf(
-  attacker: Stand,
-  blockers: readonly Stand[],
-  defender: { player: number } | Stand,
-  viewerSeat: number,
-  opponentName: string,
-  firstStrike: boolean,
-  viewerName: string | null = null,
-): string {
-  const lead = firstStrike ? "First strike:" : "Damage:";
-  const them = manyOf(attacker.name, attacker.count);
-  // Spec 0067 -- a spectator is nobody's "you": every side by name.
-  if (viewerName) {
-    const nameOf = (seat: number) => (seat === viewerSeat ? viewerName : opponentName);
-    const who = `${nameOf(attacker.seat)}'s ${them}`;
-    if (blockers.length > 0) {
-      return `${lead} ${who} against ${nameOf(blockers[0]!.seat)}'s ${listOf(blockers)}`;
-    }
-    if ("player" in defender) return `${lead} ${who} hit ${nameOf(defender.player)}`;
-    const theirs = /^The /.test(defender.name) ? "" : `${nameOf(defender.seat)}'s `;
-    return `${lead} ${who} hit ${theirs}${defender.name}`;
-  }
-  const mine = attacker.seat === viewerSeat;
-  if (blockers.length > 0) {
-    const whose = blockers[0]!.seat === viewerSeat ? "your" : "their";
-    return `${lead} ${mine ? "your" : "the"} ${them} against ${whose} ${listOf(blockers)}`;
-  }
-  const who = mine ? `your ${them}` : `${opponentName}'s ${them}`;
-  if ("player" in defender) {
-    return `${lead} ${who} hit ${defender.player === viewerSeat ? "you" : opponentName}`;
-  }
-  // "your Jace", but "The Wandering Emperor" as it is.
-  const whose = /^The /.test(defender.name)
-    ? ""
-    : defender.seat === viewerSeat
-      ? "your "
-      : "their ";
-  return `${lead} ${who} hit ${whose}${defender.name}`;
-}
 
 const still = (at: number, bright = 1): Pose => ({ at, dx: 0, dy: 0, r: 0, s: 1, red: 0, bright });
 /** The small shake as a blow lands: a jolt sideways, already flashing red. */
@@ -365,17 +291,6 @@ export function planFights(input: FightInput): FightPlan | null {
       return s ? [{ id, ...s }] : [];
     });
     const defenderCard = "object" in group.defender ? input.at(group.defender.object) : null;
-    const defender: { player: number } | Stand =
-      "player" in group.defender ? group.defender : (defenderCard ?? { player: input.viewerSeat });
-    const caption = captionOf(
-      a,
-      blockers,
-      defender,
-      input.viewerSeat,
-      input.opponentName,
-      wave.combat === "first-strike",
-      input.viewerName ?? null,
-    );
     const moves = new Map<string, Pose[]>();
     const strikes: Strike[] = [];
     const start = t;
@@ -765,7 +680,6 @@ export function planFights(input: FightInput): FightPlan | null {
       attacker: group.attacker,
       blockers: blockers.map((b) => b.id),
       defender: group.defender,
-      caption,
       start,
       impact,
       shatterAt: shatterAt ?? end,

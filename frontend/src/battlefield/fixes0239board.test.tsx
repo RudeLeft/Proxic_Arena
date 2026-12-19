@@ -288,25 +288,7 @@ describe("F-0239-O · G18: two leaving pictures of one card", () => {
   });
 });
 
-describe("F-0239-N · G22: what a screen reader and the keyboard get", () => {
-  it("a fight's words are outside every part hidden from a screen reader", () => {
-    const view = render(draw({ battlefield: [creature("card:9", 2), creature("card:8", 1)] }));
-    view.rerender(
-      draw({
-        battlefield: [creature("card:9", 2), creature("card:8", 1)],
-        damage: {
-          key: "damage:6",
-          combat: "regular",
-          fights: [{ attacker: "card:8", defender: { player: 2 }, blockers: ["card:9"] }],
-          hits: [{ source: "card:8", target: { object: "card:9" }, amount: 1 }],
-        },
-      }),
-    );
-    const said = [...view.container.querySelectorAll('[data-fight="caption"]')];
-    expect(said.length).toBeGreaterThan(0);
-    for (const el of said) expect(el.closest('[aria-hidden="true"]')).toBeNull();
-  });
-
+describe("F-0239-N · G22: what the keyboard gets", () => {
   it("a card picked to attack, block or discard keeps the white keyboard ring", () => {
     const css = readFileSync("src/battlefield/game.css", "utf8");
     // Stronger than `.bf-card.bf-choosable.bf-marked` (and -picked), their own look.

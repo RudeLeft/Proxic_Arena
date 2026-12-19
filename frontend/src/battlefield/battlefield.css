@@ -1948,19 +1948,6 @@
   background: var(--c-black);
   pointer-events: none;
 }
-.bf-fight-caption {
-  position: absolute;
-  font-family: var(--pa-card);
-  font-weight: var(--weight-600);
-  letter-spacing: 0.04em;
-  color: var(--c-gold);
-  white-space: nowrap;
-  padding: 0.2em 0.6em;
-  border-radius: 0.35em;
-  background: rgb(var(--c-moss-3-rgb) / 78%);
-  border: var(--border-1) solid rgb(var(--c-gold-rgb) / 35%);
-  pointer-events: none;
-}
 .bf-fight-hit {
   position: absolute;
   border-radius: var(--radius-round);

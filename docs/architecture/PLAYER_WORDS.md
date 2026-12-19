@@ -1,8 +1,7 @@
 # Player words
 
 The rules every word a player reads in a game follows: the windows, the
-play log, the act button, the close-ups, the status tray and the
-screen-reader text. Owner decisions 2026-11-19b (item 3) and 2026-11-20
+play log, the act button, the close-ups and the status tray. Owner decisions 2026-11-19b (item 3) and 2026-11-20
 ("Keep as printed"); built by spec 0113 (the game screen) and spec 0114
 (the player pages, the server's sentences a player reads, and the emails).
 Spec 0115 applies them to the admin pages, the Admin API's sentences and
@@ -84,7 +83,9 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   heading, a tab's name) is the same words. Buttons (all capitals by
   their style), sentences, form labels ("Display name") and menu items
   keep sentence case. New titles follow the same rule.
-- **Screen-reader and alt text** follow the same rules: mana in words
+- **No new screen-reader words** (spec 0247, Decision 109): what a player
+  needs to know is on the screen, and only a button that is just a picture
+  gets a name. What is left follows the same rules: mana in words
   with digit counts ("one generic and 2 red"), counts in digits ("Bob's
   hand, 7 cards").
 

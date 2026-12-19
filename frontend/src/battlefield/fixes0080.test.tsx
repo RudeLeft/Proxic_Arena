@@ -14,7 +14,7 @@ import { BANISH_MS, MOVE_MS, hurry } from "./motion";
 import { SHOW_MS } from "./graves";
 import { BADGE_FLOOR, BADGE_ROOF, MARK_H, placeBadges } from "./CardBadges";
 import { boardFromSnapshot, type Survive } from "./fromSnapshot";
-import { planFights, type CombatWave, type Stand } from "./fights";
+import { planFights, type CombatWave } from "./fights";
 import { DOME_MS, SHAPE_IN_MS, SHIELD_UP_MS, WARD_MS } from "./survive";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import type { Box } from "./layout";
@@ -334,14 +334,6 @@ describe("F-0080-C · River Boa against Murder: the shield mark, broken instead 
 
 // --- F-0080-D · indestructible ------------------------------------------------------------
 
-const stand = (box: Box, item: string, name: string, seat: number): Stand => ({
-  box,
-  item,
-  name,
-  seat,
-  count: 1,
-});
-
 describe("F-0080-D · Darksteel Myr: the hexagon at rest; a hex dome at the blow, the card stays", () => {
   it("wears the gold hexagon at all times", () => {
     const myr = card("card:50", 1, "Darksteel Myr", {
@@ -445,11 +437,10 @@ describe("F-0080-E · Holy Day: the hits land on a pale shield and a grey 0 rise
     };
     const plan = planFights({
       wave,
-      at: (id) => (id === "card:20" ? stand(bearsBox, "card:20", "Grizzly Bears", 1) : null),
+      at: (id) => (id === "card:20" ? { box: bearsBox, item: "card:20" } : null),
       life: () => ({ x: 1750, y: 120 }),
       lifeR: 27,
       viewerSeat: 1,
-      opponentName: "Bob",
     })!;
     expect(plan).toBeTruthy();
     expect(plan.fights[0]!.strikes[0]).toMatchObject({ amount: 0, prevented: 2 });

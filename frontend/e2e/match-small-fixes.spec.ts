@@ -18,9 +18,8 @@
 // 4. The guest's Mist Raven carries the Pitchfork: on the host's page the
 //    tab's place on the card (CDP's drawn corners, in the card's own frame)
 //    stays within 1 px over six looks across a bob, while the card moves.
-// 5. The Raven attacks: through the combat damage no fight caption is
-//    visible on either page; the caption is in the page only for screen
-//    readers (`pa-visually-hidden`), F-0108-H.
+// 5. The Raven attacks: through the combat damage neither page shows words
+//    over the fight, only numbers, F-0108-H.
 //
 // Game 2 (F-0108-I, item 4 re-checked): the host's Screeching Skaab mills
 // two of the host's cards; then the host's Thought Scour mills two of the
@@ -97,43 +96,21 @@ const slayerTrigger = (page: Page) =>
   );
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
-/** F-0108-H -- every fight caption the page adds, and whether it could be seen. */
-async function watchCaptions(page: Page) {
+/** F-0108-H -- what every mark of a fight the page adds says ("" or a number: no words over the table). */
+async function watchFightWords(page: Page) {
   await page.evaluate(() => {
-    const w = window as unknown as { __caps: { hidden: boolean; seen: boolean; text: string }[] };
-    w.__caps = [];
-    const look = (el: Element) => {
-      if (!el.classList.contains("bf-fight-caption")) return;
-      const r = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      w.__caps.push({
-        hidden: el.classList.contains("pa-visually-hidden"),
-        seen:
-          r.width > 2 &&
-          r.height > 2 &&
-          style.visibility !== "hidden" &&
-          style.opacity !== "0" &&
-          style.clipPath === "none" &&
-          style.clip === "auto",
-        text: (el.textContent ?? "").slice(0, 80),
-      });
-    };
+    const said: string[] = [];
+    (window as unknown as { __fightWords: string[] }).__fightWords = said;
     new MutationObserver((records) => {
-      for (const r of records)
-        for (const n of r.addedNodes)
-          if (n instanceof Element) {
-            look(n);
-            n.querySelectorAll(".bf-fight-caption").forEach(look);
-          }
+      for (const node of records.flatMap((r) => [...r.addedNodes]))
+        if (node instanceof Element)
+          for (const mark of [node, ...node.querySelectorAll("*")])
+            if (mark.hasAttribute("data-fight")) said.push(mark.textContent ?? "");
     }).observe(document.body, { childList: true, subtree: true });
   });
 }
-const captions = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as { __caps?: { hidden: boolean; seen: boolean; text: string }[] })
-        .__caps ?? [],
-  );
+const fightWords = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __fightWords?: string[] }).__fightWords ?? []);
 
 /** Step 4 -- the tab's corner in the card's own frame, read from the drawn corners (CDP). */
 async function tabPlace(page: Page, cardId: string, tabId: string) {
@@ -217,7 +194,7 @@ function contexts(browser: import("@playwright/test").Browser, game: string) {
     });
 }
 
-test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has no Targeting; a flyer's tab bobs with it; no combat caption shows", async ({
+test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has no Targeting; a flyer's tab bobs with it; no words over a fight", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no small-fixes deck package (CI builds it)");
@@ -264,8 +241,8 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
         },
       },
     });
-    await watchCaptions(host);
-    await watchCaptions(guest);
+    await watchFightWords(host);
+    await watchFightWords(guest);
 
     const st = {
       notLit: null as null | { lit: boolean; why: string; asked: number },
@@ -283,7 +260,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
       tab: null as null | { moved: number; u: number; v: number },
       ravenAttacked: false,
       lifeBefore: NaN,
-      damage: null as null | { host: unknown[]; guest: unknown[]; lifeBefore: number },
+      damage: null as null | { host: string[]; guest: string[]; lifeBefore: number },
     };
     const done = () => st.notLit && st.bearsDead && st.plates && st.tab && st.damage;
     const watch = driveGame([host, guest], {
@@ -353,7 +330,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           }
         }
 
-        // Step 5 -- after the Raven's damage: every caption either page added.
+        // Step 5 -- after the Raven's damage: what every mark either page added says.
         if (st.ravenAttacked && !st.damage && isHost) {
           const step = await stepOf(host);
           const life = Number(
@@ -362,8 +339,8 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           if (life < st.lifeBefore && !/combat/i.test(step)) {
             await host.screenshot({ path: join(SHOTS, "0108-raven-damage-host.png") });
             st.damage = {
-              host: await captions(host),
-              guest: await captions(guest),
+              host: await fightWords(host),
+              guest: await fightWords(guest),
               lifeBefore: st.lifeBefore,
             };
             continue;
@@ -631,15 +608,13 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
     expect(st.tab!.v, "the tab keeps its place down the card").toBeLessThan(1);
     // Step 5.
     expect(st.damage, "the Raven's damage was dealt").not.toBeNull();
-    const caps = [
-      ...(st.damage!.host as { hidden: boolean; seen: boolean }[]),
-      ...(st.damage!.guest as { hidden: boolean; seen: boolean }[]),
-    ];
-    expect(caps.length, "the caption is there for screen readers").toBeGreaterThan(0);
-    expect(
-      caps.every((c) => c.hidden && !c.seen),
-      "no visible caption",
-    ).toBe(true);
+    for (const said of [st.damage!.host, st.damage!.guest]) {
+      expect(
+        said.some((words) => /^−\d+$/.test(words)),
+        "the damage rose as a number",
+      ).toBe(true);
+      for (const words of said) expect(words, "no words over the fight").toMatch(/^([−+]?\d+)?$/);
+    }
   } finally {
     // What each page showed last (for a failure's account; the cleanup leaves the lobby).
     await host.screenshot({ path: join(SHOTS, "0108-last-host.png") }).catch(() => undefined);

@@ -28,9 +28,9 @@ const box = (x: number, y: number): Box => ({ x, y, w: 100, h: 140, scale: 1, ro
 /** Alice's Grizzly Bears (2), Hill Giant (3) and Serra Angel (4) attack Bob; he does not block. */
 function threeAttackers() {
   const stands: Record<string, Stand> = {
-    "card:1": { box: box(200, 300), item: "card:1", name: "Grizzly Bears", seat: 1, count: 1 },
-    "card:2": { box: box(320, 300), item: "card:2", name: "Hill Giant", seat: 1, count: 1 },
-    "card:3": { box: box(440, 300), item: "card:3", name: "Serra Angel", seat: 1, count: 1 },
+    "card:1": { box: box(200, 300), item: "card:1" },
+    "card:2": { box: box(320, 300), item: "card:2" },
+    "card:3": { box: box(440, 300), item: "card:3" },
   };
   const wave: CombatWave = {
     key: "damage:9",
@@ -52,7 +52,6 @@ function threeAttackers() {
     life: () => ({ x: 1750, y: 120 }),
     lifeR: 27,
     viewerSeat: 1,
-    opponentName: "Bob",
   })!;
 }
 
@@ -82,7 +81,7 @@ describe("life steps down per hit (F-0067-A)", () => {
   });
 
   it("a pile of identical tokens is one step for its total", () => {
-    const pile: Stand = { box: box(300, 300), item: "card:5", name: "Soldier", seat: 1, count: 5 };
+    const pile: Stand = { box: box(300, 300), item: "card:5" };
     const wave: CombatWave = {
       key: "damage:10",
       combat: "regular",
@@ -99,14 +98,13 @@ describe("life steps down per hit (F-0067-A)", () => {
       life: () => ({ x: 1750, y: 120 }),
       lifeR: 27,
       viewerSeat: 1,
-      opponentName: "Bob",
     })!;
     expect(lifeSteps(plan).map((s) => s.amount)).toEqual([-5]);
   });
 
   it("lifelink adds when its blow lands", () => {
     const stands: Record<string, Stand> = {
-      "card:1": { box: box(200, 300), item: "card:1", name: "Vampire", seat: 1, count: 1 },
+      "card:1": { box: box(200, 300), item: "card:1" },
     };
     const plan = planFights({
       wave: {
@@ -120,7 +118,6 @@ describe("life steps down per hit (F-0067-A)", () => {
       life: () => ({ x: 1750, y: 120 }),
       lifeR: 27,
       viewerSeat: 1,
-      opponentName: "Bob",
     })!;
     const steps = lifeSteps(plan, 100);
     const impact = plan.fights[0]!.impact + 100;
