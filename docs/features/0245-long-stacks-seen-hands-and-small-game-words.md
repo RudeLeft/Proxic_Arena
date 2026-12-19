@@ -72,6 +72,8 @@ sections 8, 9 and 10; spec 0070 Amendment 1 (the seen eye); spec 0181 (the stack
 - A hand looked at by a spell that says "reveals their hand" counts as a look as well.
 - `check-hidden-hands.py` pairs a seen card with its owner's by name when its number was made up for
   the viewer (two creatures found by Tooth and Nail's entwine).
+- Found on the way: the cards that let you vote again (spec 0243) were named in an order that changed
+  by chance; now the oldest first.
 - Found on the way: Scroll Rack's line in the play log told the other player the exiled cards' ids.
 
 ## Proof

@@ -3907,12 +3907,16 @@ public final class MatchController extends GeneratedControllerBase {
         if (params == null || !params.containsKey("Voter") || max <= min) {
             return chooseNumber(sa, title, min, max);
         }
-        java.util.Map<String, Integer> from = new java.util.LinkedHashMap<>();
+        // Forge keeps these in no order of its own (it changed from run to run): oldest card first.
+        java.util.List<forge.game.card.Card> sources = new java.util.ArrayList<>();
         for (forge.game.StaticEffect effect : player.getGame().getStaticEffects().getEffects()) {
             if (effect.hasParam("AdditionalOptionalVote") && effect.getAffectedPlayers().contains(player)) {
-                from.merge(ViewerSnapshot.nameFor(effect.getSource(), player.getView()), 1, Integer::sum);
+                sources.add(effect.getSource());
             }
         }
+        sources.sort(java.util.Comparator.comparingInt(forge.game.card.Card::getId));
+        java.util.Map<String, Integer> from = new java.util.LinkedHashMap<>();
+        sources.forEach(card -> from.merge(ViewerSnapshot.nameFor(card, player.getView()), 1, Integer::sum));
         String lets = VoteWords.extra(from, max);
         if (min == 0 && max == 1) {
             host.offerSubject(sa, player.getView());
