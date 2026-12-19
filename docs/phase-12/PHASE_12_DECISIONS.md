@@ -1329,3 +1329,7 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 - **Added by the owner the same day:** spec 0247 also adds a CI check that fails when new screen reader pieces are added;
   a name for a picture-only button stays allowed. Its limit only goes down. The unused notes left over go along the way,
   when their file is being changed anyway, and in Phase 14's code review. No phase of its own.
+- **Real tests (owner, the same day: "I want real tests not ones that rely on hidden words or sentence"):** a new test
+  checks what a player sees, never a hidden word or sentence; spec 0247 writes this into AGENTS's TEST rules. Phase 14
+  also removes the hidden words that only repeat the screen and are kept for tests alone (such as "Costs one generic and
+  2 red"), and moves their tests to the visible screen. Plain button names ("Close") stay.
