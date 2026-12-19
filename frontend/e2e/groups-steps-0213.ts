@@ -24,7 +24,7 @@ const point: StepHandler = async (ctx, step) => {
   await expect(mark, `${s.selector} on seat ${seat}'s page`).toBeVisible({ timeout: 30_000 });
   await mark.hover();
   await page
-    .locator(".bf-sigil-note, .gs-plate-note, [data-skip-note], [role=tooltip]")
+    .locator(".bf-sigil-note, [role=tooltip]")
     .first()
     .waitFor({ timeout: 5_000 })
     .catch(() => undefined);

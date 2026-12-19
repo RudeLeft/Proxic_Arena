@@ -4379,7 +4379,7 @@ function TurnBarView({
         {board.turn === 0 ? (
           <span className="gs-whose">Before the game</span>
         ) : (
-          <span className="gs-turn">
+          <span className="gs-turn" data-turn={board.turn}>
             Turn <Rolling className="gs-turn-value" value={String(board.turn)} />
           </span>
         )}

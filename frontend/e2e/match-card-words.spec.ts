@@ -435,16 +435,16 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
       const regen = card(page, id["Drudge Skeletons"]!).locator('[data-sigil="regen"]');
       await expect(regen).toHaveCount(1, QUICK);
       await expect(regen.locator(".bf-sigil-n")).toHaveText("2");
-      const map = page.locator(`${plate} [data-player-sigil="dungeons"]`);
+      const map = page.locator(`${plate} .gs-mark[data-mark="dungeon"]`);
       await expect(map).toHaveCount(1, QUICK);
-      await expect(map.locator(".gs-psigil-n")).toHaveText("1");
+      await expect(map.locator(".gs-mark-n")).toHaveText("1");
     }
     await shoot(host, "5-shields-dungeon-host");
     await shoot(guest, "5-shields-dungeon-guest");
-    await pointAt(guest, guest.locator('.gs-seat-opponent [data-player-sigil="dungeons"]'));
-    const plateNote = guest.locator('.gs-popouts .gs-player-note[data-player-note="dungeons"]');
+    await pointAt(guest, guest.locator('.gs-seat-opponent .gs-mark[data-mark="dungeon"]'));
+    const plateNote = guest.locator('.gs-popouts .gs-player-note[data-player-note="dungeon"]');
     await expect(plateNote).toBeVisible(QUICK);
-    await expect(plateNote).toContainText("Dungeons completed: one");
+    await expect(plateNote).toContainText("Dungeon");
     await expect(plateNote).toContainText("completed Tomb of Annihilation.");
     await shoot(guest, "6-dungeon-note-guest");
     await pointAt(

@@ -742,12 +742,12 @@ export async function playLive(
   let passed = false;
   let turnAt: string | null = null;
   // Batches 1-2: the rolling number's text holds the old digits while it rolls, and a
-  // [data-turn] elsewhere can be stale; the header's aria-label is the turn now.
+  // [data-turn] elsewhere can be stale; the header's own data-turn is the turn now.
   const turnOf = async () =>
     (await pages[1]
-      .locator(".gs-turn[aria-label]")
+      .locator(".gs-turn[data-turn]")
       .first()
-      .getAttribute("aria-label")
+      .getAttribute("data-turn")
       .catch(() => null)) ?? "";
   while (i < recipe.steps.length) {
     expect(

@@ -411,13 +411,13 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     });
     await guest.mouse.move(960, 540);
 
-    // The key: the host's plate lock opens the tray list (player sigils, unchanged).
-    const lock = host.locator('.gs-seat-viewer [data-player-sigil="cantLose"]');
+    // The host's "Can't lose" row opens the player's list (spec 0250).
+    const lock = host.locator('.gs-seat-viewer .gs-mark[data-mark="cantLose"]');
     await expect(lock).toBeVisible(QUICK);
     await realClick(host, lock);
     const list = host.locator(".gs-status-list");
     await expect(list).toBeVisible(QUICK);
-    await expect(list.locator(".gs-sigil-key-row")).not.toHaveCount(0);
+    await expect(list.locator('[data-list-mark="cantLose"]')).toBeVisible();
     await still(host);
     await host.screenshot({ path: join(SHOTS, "5-tray-key-host.png") });
   } finally {

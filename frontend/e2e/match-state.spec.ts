@@ -81,8 +81,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     };
     await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
-    // Poison is the badge by the life shield, energy a badge in the status
-    // tray, the monarch the crown on the player's picture (specs 0077, 0086).
+    // Poison, energy and the monarch are rows on the player's plate (spec 0250).
     const seen = async (selector: string) =>
       (await matchPanel(host).locator(selector).count()) > 0 ||
       (await matchPanel(guest).locator(selector).count()) > 0;
@@ -91,9 +90,9 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     // only as the game ended, when the monarch's line had gone).
     const shown = { poison: false, energy: false, monarch: false };
     const everything = async () => {
-      shown.poison ||= await seen(".gs-seat .gs-poison");
-      shown.energy ||= await seen('.gs-status [data-count-kind="energy"]');
-      shown.monarch ||= await seen('.gs-seat [data-holder="monarch"]');
+      shown.poison ||= await seen('.gs-seat [data-mark="poison"]');
+      shown.energy ||= await seen('.gs-seat [data-mark="energy"]');
+      shown.monarch ||= await seen('.gs-seat [data-mark="monarch"]');
       return shown.poison && shown.energy && shown.monarch;
     };
     const asking = async (page: Page) =>
@@ -190,7 +189,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
     for (const page of [host, guest]) {
       await expect(
         matchPanel(page)
-          .locator(".gs-status .gs-chip")
+          .locator(".gs-seat .gs-mark")
           .filter({ hasText: /Regeneration|The Monarch/ }),
       ).toHaveCount(0);
     }

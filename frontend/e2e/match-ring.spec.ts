@@ -83,9 +83,9 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         .filter({ has: page.locator(".bf-mark-ring") })
         // Spec 0178: pointing at the ring sigil says it (its note).
         .filter({ has: page.locator('.bf-badge-at[data-note="Ring-bearer"]') });
-    // Spec 0086: the Ring's count is a badge in the status tray, a dungeon a map card.
-    const RING = '.gs-status [data-count-kind="ring"]';
-    const DUNGEON = '.gs-status [data-dungeon="Undercity"][data-room]';
+    // Spec 0250: the Ring and a dungeon are rows on the player's plate.
+    const RING = '.gs-seat .gs-mark[data-mark="ring"]';
+    const DUNGEON = '.gs-seat .gs-mark[data-mark="dungeon"]:has([data-room])';
     const seen = async (selector: string) =>
       (await matchPanel(host).locator(selector).count()) > 0 ||
       (await matchPanel(guest).locator(selector).count()) > 0;
@@ -178,9 +178,10 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
     const ringPage = (await matchPanel(host).locator(RING).count()) > 0 ? host : guest;
     await ringPage.locator(RING).first().click();
     const list = ringPage.locator(".gs-status-list");
-    await expect(list, `the Ring is not in the command zone${why}`).toContainText(
-      /Command zone.*The Ring: tempted/,
-    );
+    await expect(
+      list.locator('[data-list-mark="ring"]'),
+      `the Ring is not in the list${why}`,
+    ).toContainText(/^The Ring \d/);
     await list.getByRole("button", { name: "Close" }).click();
     expect(await seen(DUNGEON), `no dungeon room was shown${why}`).toBe(true);
     // Public: both players see the same Ring-bearers.

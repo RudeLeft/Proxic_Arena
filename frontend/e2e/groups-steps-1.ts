@@ -296,13 +296,13 @@ const turnOver: StepHandler = async (ctx: Ctx) => {
     );
     if ((await decline.count()) > 0) await answer(decline.first());
   }
-  // The rail's "Turn N" (its aria-label): not "[data-turn]", which a card leaving the
+  // The rail's "Turn N": not any "[data-turn]", which a card leaving the
   // table carries too, so it reads as a new turn at every ghost.
   const now =
     (await ctx.pages[1]
-      .locator(".gs-turn[aria-label]")
+      .locator(".gs-turn[data-turn]")
       .first()
-      .getAttribute("aria-label")
+      .getAttribute("data-turn")
       .catch(() => null)) ?? "";
   const key = "turn-over";
   if (ctx.mark[key] === undefined) {

@@ -1,16 +1,15 @@
-// Spec 0185 (Phase 12 Standard 6 items 7, 10 and 11; Decision 50 D6) --
-// player sigils on the plate, in a real game on the real server, played by
+// Specs 0185 and 0250 (Phase 12 Standard 6 items 7, 10 and 11; Decisions 50
+// D6 and 115) -- what cards do to a player, as rows on their plate, in a real game on the real server, played by
 // real clicks (TEST-003):
 //
-//  - the host begins with Leyline of Sanctity: an ice shield on the host's
-//    plate, on both pages; pointing at it (a real mouse move) says what it
+//  - the host begins with Leyline of Sanctity: a "Can't be targeted" row on
+//    the host's plate, on both pages; pointing at it (a real mouse move) says what it
 //    means, "From Leyline of Sanctity, while it stays.";
-//  - the host casts Angel's Grace: a lock, "until end of turn", gone after;
-//  - the host casts Teferi's Protection: an ice heart that stays through the
+//  - the host casts Angel's Grace: "Can't lose", "until end of turn", gone after;
+//  - the host casts Teferi's Protection: "Life can't change", which stays through the
 //    guest's turn and goes at the host's next turn, "until your next turn" on
 //    the host's page and "until RudeLeft's next turn" on the guest's;
-//  - a click on a plate sigil opens the tray list, the key, with each card
-//    and how long.
+//  - a click on a row opens the player's list, with each card and how long.
 //
 // Dealt (spec 0098): the host holds the Leyline, Angel's Grace, Teferi's
 // Protection and Plains; the guest Plains only. The deck is
@@ -57,16 +56,16 @@ const untappedPlains = (page: Page) =>
 /** The host's plate as [page] draws it ("viewer" on the host's own page). */
 const hostPlate = (page: Page, host: Page) =>
   page.locator(`.gs-seat-${page === host ? "viewer" : "opponent"}`);
-const sigilsOn = (page: Page, host: Page) =>
+const marksOn = (page: Page, host: Page) =>
   hostPlate(page, host)
-    .locator("[data-player-sigil]")
-    .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.playerSigil ?? ""));
+    .locator("button.gs-mark[data-mark]")
+    .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.mark ?? ""));
 const hostsTurn = async (host: Page) =>
   (await host.locator(".gs-seat-viewer.gs-seat-active").count()) > 0;
 
-/** A real mouse move onto a plate sigil, and the note it opens. */
+/** A real mouse move onto a plate row, and the note it opens. */
 async function noteOf(page: Page, host: Page, id: string): Promise<string> {
-  const sigil = hostPlate(page, host).locator(`[data-player-sigil="${id}"]`);
+  const sigil = hostPlate(page, host).locator(`.gs-mark[data-mark="${id}"]`);
   await pointAt(page, sigil);
   const note = page.locator(`.gs-popouts .gs-player-note[data-player-note="${id}"]`);
   await expect(note, `pointing at ${id} opens its note`).toBeVisible({ timeout: 5_000 });
@@ -76,7 +75,7 @@ async function away(page: Page) {
   await page.mouse.move(400, 500, { steps: 3 });
 }
 
-test("player sigils: the shield, the lock and the heart on the plate, their notes, and the tray key", async ({
+test("player sigils: the shield, the lock and the heart on the plate, their notes, and the list", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no player-sigils deck package (CI builds it)");
@@ -129,8 +128,8 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
       // --- what the plates show, read on both pages each round, and
       // whether it was the guest's turn the whole time they were read.
       const guestsTurnBefore = !(await hostsTurn(host));
-      const onHost = await sigilsOn(host, host);
-      const onGuest = await sigilsOn(guest, host);
+      const onHost = await marksOn(host, host);
+      const onGuest = await marksOn(guest, host);
       const guestsTurn = guestsTurnBefore && !(await hostsTurn(host));
       // The heart on the guest's page on the guest's turn: read in the round
       // it is seen, before the notes below. The host's own turn ends the
@@ -172,11 +171,11 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         const guestNote = await noteOf(guest, host, "cantLose");
         await guest.screenshot({ path: join(SHOTS, "2-grace-lock-note-guest.png") });
         await away(guest);
-        // A click on the lock opens the host's tray list: the key.
-        await realClick(host, hostPlate(host, host).locator('[data-player-sigil="cantLose"]'));
+        // A click on the row opens the host's list.
+        await realClick(host, hostPlate(host, host).locator('.gs-mark[data-mark="cantLose"]'));
         const list = host.locator(".gs-status-list");
-        await expect(list, "the lock's click opens the tray list").toBeVisible({ timeout: 5_000 });
-        const key = (await list.locator(".gs-sigil-key-row").allTextContents()).map((t) =>
+        await expect(list, "the row's click opens the list").toBeVisible({ timeout: 5_000 });
+        const key = (await list.locator(".gs-status-mark").allTextContents()).map((t) =>
           t.replace(/\s+/g, " "),
         );
         await host.screenshot({ path: join(SHOTS, "3-tray-key-host.png") });

@@ -174,13 +174,11 @@ const answerPlayer: StepHandler = async (ctx, step) => {
   return i >= 0 && answer(options.nth(i));
 };
 
-// Gate 9 (BG-109): the pointer rests on the sigil, and its note opens beside the plate.
+// Gate 9 (BG-109): the pointer rests on the row, and its note opens beside the plate.
 const pointSigil: StepHandler = async (ctx, step) => {
   const s = step as BatchStep;
   const page = ctx.pages[s.seat ?? 1];
-  const sigil = page
-    .locator(`.gs-seat-viewer .gs-plate-sigils [data-player-sigil="${s.sigil ?? ""}"]`)
-    .first();
+  const sigil = page.locator(`.gs-seat-viewer .gs-mark[data-mark="${s.sigil ?? ""}"]`).first();
   if ((await sigil.count()) === 0) return false;
   // The mouse itself, as a player's: hover() waits for the sigil to stand still, which a
   // plate that glows on its turn edge may never do.

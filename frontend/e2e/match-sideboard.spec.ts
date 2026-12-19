@@ -269,8 +269,8 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     const tile = host.locator('[data-zone-tile="viewer:sideboard"]');
     await expect(tile).toBeVisible();
     await expect(tile.locator(".gs-zone-n")).toHaveText("3"); // Lurrus waits in the command zone
-    await expect(host.locator(".gs-seat-opponent .gs-zone-sideboard")).toHaveCount(0);
-    await expect(guest.locator(".gs-seat-opponent .gs-zone-sideboard")).toHaveCount(0);
+    await expect(host.locator(".gs-seat-opponent [data-zone-tile$=':sideboard']")).toHaveCount(0);
+    await expect(guest.locator(".gs-seat-opponent [data-zone-tile$=':sideboard']")).toHaveCount(0);
     await expect(guest.locator('[data-zone-tile="viewer:sideboard"] .gs-zone-n')).toHaveText("4");
     await shoot(guest, "03-plates-guest");
     await realClick(host, tile);

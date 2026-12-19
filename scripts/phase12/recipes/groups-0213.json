@@ -225,20 +225,20 @@
     {
      "custom": "point",
      "seat": 1,
-     "selector": "[data-player-sigil=\"speed\"]",
+     "selector": ".gs-mark[data-mark=\"speed\"]",
      "moment": "speed-note"
     },
     {
      "custom": "point",
      "seat": 2,
-     "selector": "[data-player-sigil=\"speed\"]",
+     "selector": ".gs-mark[data-mark=\"speed\"]",
      "moment": "speed-note"
     }
    ],
    "witness": {
     "player": "state:speed"
    },
-   "notes": "Spec 0213 (Decision 87, 4): Start your engines -- Oilgorger's attack makes Pat lose life on its controller's turn, speed 1: the gauge sigil on the plate's top edge with its number."
+   "notes": "Spec 0213 (Decision 87, 4): Start your engines -- Oilgorger's attack makes Pat lose life on its controller's turn, speed 1: the Speed row on the plate with its number."
   },
   {
    "group": "SA-PLAYER",
@@ -267,19 +267,19 @@
     {
      "custom": "point",
      "seat": 1,
-     "selector": "[data-player-sigil=\"extraLand\"]",
+     "selector": ".gs-mark[data-mark=\"extraLand\"]",
      "moment": "extra-land-note"
     },
     {
      "custom": "point",
      "seat": 1,
-     "selector": "[data-player-sigil=\"noMaxHand\"]",
+     "selector": ".gs-mark[data-mark=\"noMaxHand\"]",
      "moment": "no-max-hand-note"
     },
     {
      "custom": "point",
      "seat": 2,
-     "selector": "[data-player-sigil=\"extraLand\"]",
+     "selector": ".gs-mark[data-mark=\"extraLand\"]",
      "moment": "extra-land-note"
     }
    ],
@@ -314,7 +314,7 @@
     {
      "custom": "point",
      "seat": 1,
-     "selector": ".gs-step[data-skipped]",
+     "selector": ".gs-step-skipped",
      "moment": "skipped-note"
     },
     {
@@ -326,7 +326,7 @@
     {
      "custom": "point",
      "seat": 2,
-     "selector": ".gs-step[data-skipped]",
+     "selector": ".gs-step-skipped",
      "moment": "skipped-note-next-turn"
     }
    ],
