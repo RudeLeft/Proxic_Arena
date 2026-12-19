@@ -180,10 +180,11 @@ def check(path, totals, problems):
 
 def main():
     totals, problems = Counter(), []
-    totals["_done"] = set()
     for path in sys.argv[1:]:
+        # Each game's own rounds, not the first game's for all of them (0245).
+        totals["_done"] = set()
         check(path, totals, problems)
-    del totals["_done"]
+    totals.pop("_done", None)
     for key in sorted(totals):
         print(f"{key}: {totals[key]}")
     if not totals["lines"]:

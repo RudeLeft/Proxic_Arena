@@ -74,6 +74,10 @@ sections 8, 9 and 10; spec 0070 Amendment 1 (the seen eye); spec 0181 (the stack
   the viewer (two creatures found by Tooth and Nail's entwine).
 - Found on the way: the cards that let you vote again (spec 0243) were named in an order that changed
   by chance; now the oldest first.
+- Found on the way: `check-hidden-hands.py` and `check-hidden-log.py` compared each board number in
+  the first game that reached it only, so a run over many games skipped most of them. Each game has
+  its own rounds now; nothing leaks in any of the 1,179 traces.
+- The owner's eye stays on a seen card after the hand closes, until the card leaves it (spec 0070).
 - Found on the way: Scroll Rack's line in the play log told the other player the exiled cards' ids.
 
 ## Proof

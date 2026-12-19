@@ -130,7 +130,16 @@ def check(path, totals, leaks):
                     marked = {c["id"] for c in rounds[rev][owner].get("hand", []) if c.get("seen")}
                     shown = {i for s2 in players if s2 != owner
                              for i, c in own_ids(rounds[rev][s2], rounds[rev][owner]) if c.get("seen")}
-                    if marked != shown & {c["id"] for c in rounds[rev][owner].get("hand", [])}:
+                    # Spec 0245 -- a closed look: the eye stays (spec 0070: until the card leaves the
+                    # hand) on a card of the list as it was seen, or of a hand that lies open (Telepathy).
+                    closed = {c.get("name") for s2 in players if s2 != owner
+                              for look in rounds[rev][s2].get("seenHands", []) if look.get("seat") == owner
+                              for c in look.get("cards", [])}
+                    mine = {c["id"]: c.get("name") for c in rounds[rev][owner].get("hand", [])}
+                    lies_open = {i for s2 in players if s2 != owner
+                                 for i, c in own_ids(rounds[rev][s2], rounds[rev][owner]) if c.get("name")}
+                    stays = {i for i in marked - shown if mine[i] in closed or i in lies_open}
+                    if marked - stays != shown & mine.keys():
                         leaks.append(f"{path}:{number} rev {rev}: seat {owner}'s eye on {sorted(marked)}, "
                                      f"but seen by the others: {sorted(shown)}")
             revealed.setdefault(seat, set()).update(
@@ -220,10 +229,11 @@ def own_ids(view, theirs):
 
 def main():
     totals, leaks = Counter(), []
-    totals["_done"] = set()
     for path in sys.argv[1:]:
+        # Each game's own rounds: kept across games, a revision was compared in the first of them only (0245).
+        totals["_done"] = set()
         check(path, totals, leaks)
-    del totals["_done"]
+    totals.pop("_done", None)
     for key in sorted(totals):
         print(f"{key}: {totals[key]}")
     if not totals["hand cards protected"]:
