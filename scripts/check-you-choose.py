@@ -661,6 +661,7 @@ def guildmage():
             st["picked"] = card_of(f["options"][-1]["actionId"])
             return f["options"][-1]["actionId"]
         if seat == 1 and k == "chooseSpellAbilityToPlay":
+            st["back"] = bool(st["picked"])  # the cost is asked before its mana (spec 0243)
             if not stack_empty(g):
                 return None
             if not st["used"] and len(servants()) >= 2 and g.mine(1, name="Zameck Guildmage"):
@@ -677,7 +678,7 @@ def guildmage():
         return DEFAULT
 
     def until(g):
-        if st["picked"] and stack_empty(g) and st["after"] is None:
+        if st.get("back") and stack_empty(g) and st["after"] is None:
             st["after"] = {"servants": {cid: counters_of(c) for cid, c in servants().items()},
                            "grave": [c["id"] for c in g.zone(1, "graveyard", owner=1)],
                            "hand": len(g.zone(1, "hand"))}

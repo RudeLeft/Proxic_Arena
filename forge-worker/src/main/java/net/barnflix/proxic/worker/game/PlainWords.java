@@ -715,7 +715,7 @@ public final class PlainWords {
      * Elf": an article the engine's words got wrong, by the sound ("a one",
      * "a Unicorn", "a use" are right; the A of a name, "Enterprise-A", is none).
      */
-    private static final String ARTICLE = "(?<![-\\w])([Aa]) (?=[aeiouAEIOU][a-z])(?!one\\b|[Uu]ni|use|eu|ur)";
+    private static final String ARTICLE = "(?<![-\\w])([Aa]) (?=[aeiouAEIOU][a-z])(?!one\\b|[Uu]ni|use|[Ee]u|ur)";
 
     static String articles(String text) {
         return text == null ? null : text.replaceAll(ARTICLE, "$1n ");

@@ -748,8 +748,9 @@ export function targetWords(
   }
   optional ||= /\bmay\b/i.test(said);
   action = action.replace(/\.$/, "");
-  // Spec 0243 -- "up to one" is a count, not the end of the act ("Put a -1/-1 counter on up").
-  for (const cut of [/ until /, /(?<!\bup) to /]) {
+  // Spec 0243 -- "up to one" is a count ("Put a -1/-1 counter on up" was Yawgmoth's
+  // title): the act ends before "on up to", and "Tap up to two" runs on.
+  for (const cut of [/ until /, / on up to /, /(?<!\bup) to /]) {
     const at = action.search(cut);
     if (at > 0 && action.slice(0, at).trim().includes(" ")) action = action.slice(0, at);
   }

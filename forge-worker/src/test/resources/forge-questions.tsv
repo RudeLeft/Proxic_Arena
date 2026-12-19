@@ -107,7 +107,7 @@ Q chooseModeForAbility(SpellAbility,List,int,int,boolean)	ASKS	chooseModeForAbil
 Q chooseNewTargetsFor(SpellAbility,Predicate,boolean)	ASKS	chooseTargetsFor	Choose new targets for a copy	Krark, the Thumbless; Twincast	scripts/check-coin-flip.py
 Q chooseNumber(SpellAbility,String,List,Player)	ASKS	chooseNumber	Choose a number	Marvel of Engineering-style counts, Spell Pierce X	scripts/check-tracked-state.py
 Q chooseNumber(SpellAbility,String,int,int)	ASKS	chooseNumber	Choose a number	Marvel of Engineering-style counts, Spell Pierce X	scripts/check-tracked-state.py
-Q chooseNumber(SpellAbility,String,int,int,Map)	ROUTES-TO		Forge forwards this to chooseNumber	-	-> Q chooseNumber(SpellAbility,String,int,int)
+Q chooseNumber(SpellAbility,String,int,int,Map)	ASKS	chooseNumber	How many extra votes (two or more; one extra vote is a yes or no, confirmAction); without a Voter it is chooseNumber	Two Ballot Brokers, Tivit	scripts/check-votes-and-kill.py
 Q chooseNumberForCostReduction(SpellAbility,int,int)	ENGINE		"Up to {2} less": the whole reduction, no question (Forge's own screen asks only in full-control mode)	3 cards: Urza's Filter, Mana Matrix, Planar Gate	scripts/check-cost-kinds.py
 Q chooseNumberForKeywordCost(SpellAbility,Cost,KeywordInterface,String,int)	ASKS	chooseNumberForKeywordCost	How many times to pay a keyword's extra cost (Multikicker, Replicate, Squad); yes or no for once-only ones (Offspring, Casualty, Conspire)	104 cards: Everflowing Chalice, Rust-Shield Rampager, Squad and Replicate cards	scripts/check-cost-kinds.py
 Q chooseOptionalCosts(SpellAbility,List)	ASKS	chooseOptionalCosts	Pay an optional extra cost: kicker, entwine	Kicker, Entwine, Buyback	scripts/check-modes.py

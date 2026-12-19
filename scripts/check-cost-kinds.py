@@ -1610,6 +1610,7 @@ def lamenter(yes):
         if seat == 2 and k == "chooseSpellAbilityToPlay":
             return g.play_land(f)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
+            st["back"] = bool(st["asked"])  # the cost is asked before its mana (spec 0243)
             if not stack_empty(g):
                 return None
             land = g.play_land(f)
@@ -1627,7 +1628,7 @@ def lamenter(yes):
         return DEFAULT
 
     def until(g):
-        if st["asked"] and stack_empty(g) and st["after"] is None:
+        if st.get("back") and stack_empty(g) and st["after"] is None:
             me = next((c for c in g.mine(1) if c["id"] == st["used"]), {})
             st["after"] = {"hand": len(g.zone(1, "hand")),
                            "counters": {k["name"]: k["count"] for k in me.get("counters", []) or []}}
@@ -2103,6 +2104,7 @@ def golem():
         if seat == 2 and k == "chooseSpellAbilityToPlay":
             return g.play_land(f)
         if seat == 1 and k == "chooseSpellAbilityToPlay":
+            st["back"] = bool(st["asked"])  # the cost is asked before its mana (spec 0243)
             if not stack_empty(g):
                 return None
             land = g.play_land(f)
@@ -2120,7 +2122,7 @@ def golem():
         return DEFAULT
 
     def until(g):
-        if st["asked"] and stack_empty(g) and st["after"] is None:
+        if st.get("back") and stack_empty(g) and st["after"] is None:
             me = next((c for c in g.mine(1) if c["id"] == st["golem"]), {})
             st["after"] = {k["name"]: k["count"] for k in me.get("counters", []) or []}
         return st["after"] is not None

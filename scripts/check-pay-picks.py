@@ -355,7 +355,8 @@ def fireblast():
 
 
 def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word="EXILE", mana=0):
-    """Spec 0071 -- a window's picks from the graveyard (chooseEntitiesForEffect).
+    """Spec 0071 -- a window's picks from the graveyard (chooseEntitiesForEffect for delve;
+    CostExile for escape since spec 0243, so that backing out of it pays nothing).
 
     Seat 1 plays `lands` in that order, casts Glimpse the Unthinkable at
     itself (ten cards into its graveyard), then -- once it can -- casts
@@ -382,7 +383,7 @@ def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word
         k, seat = f.get("kind"), f["authorisedSeat"]
         if seat == 2:
             return seat2_policy(g, f)
-        if k == "chooseEntitiesForEffect" and st["cast"] and "picking" in f:
+        if k in ("chooseEntitiesForEffect", "CostExile") and st["cast"] and "picking" in f:
             q = summary(f)
             st["questions"].append(q)
             n = len(st["answers"])
@@ -395,7 +396,7 @@ def window_picks(name, deck, hand, top, lands, cast_name, cast_zone, picks, word
                 return "unpick:" + taken
             if len(current()) >= picks:
                 st["passed"] = True
-                return None
+                return next((o["actionId"] for o in f["options"] if o["actionId"] == "cost:done"), None)
             cards = [o for o in f["options"] if card_of(o["actionId"]) and card_of(o["actionId"]) != st["taken"]]
             pick = cards[-1]["actionId"]
             st["answers"].append(("pick", card_of(pick)))

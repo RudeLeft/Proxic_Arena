@@ -93,9 +93,10 @@ MIXES = {
                                    counters=["Trenzalore Clocktower:TIME:12"], has="Remove"),
     "mana-energy-sacself": mix("HELIOS One", "player counters [{\"name\": \"ENERGY\", \"count\": 3}] -> [{\"name\": \"ENERGY\", \"count\": 1}]; battlefield -HELIOS One; graveyard +HELIOS One; tapped Plains x3", bf=["HELIOS One", W, W, W, BEARS], counters=["me:ENERGY:3"],
                                has="Sacrifice", answers={"Choose X": "X = 2"}),
-    "buyback-life-random": mix("Flowstone Flood", {1: "life -3; hand -Flowstone Flood, Grizzly Bears; graveyard +Grizzly Bears; tapped Mountain x4",
-                  2: "life -3; hand -Flowstone Flood, Mountain; graveyard +Mountain; tapped Mountain x4"}, bf=[R] * 5, hand=["Flowstone Flood", BEARS, BEARS], zone="hand",
-                                answers={"optional costs": "Buyback"}),
+    # Every card it could discard is the same one, as the discard is at random.
+    "buyback-life-random": mix("Flowstone Flood", "life -3; hand -Flowstone Flood, Grizzly Bears; graveyard +Grizzly Bears; "
+                               "tapped Mountain x4", bf=[R] * 5, hand=["Flowstone Flood", *[BEARS] * 6], top=[BEARS] * 2,
+                               zone="hand", answers={"optional costs": "Buyback"}),
     "mana-life": mix("Deep Analysis", "life -3; graveyard -Deep Analysis; tapped Island x2", bf=[U, U], gy=["Deep Analysis"], zone="graveyard"),
     # --- one choice, and it pays the rest ---
     "life-sac": mix("Yawgmoth, Thran Physician", "life -1; battlefield -Grizzly Bears; graveyard +Grizzly Bears", bf=["Yawgmoth, Thran Physician", BEARS, OGRE], has="Pay 1 life",
@@ -605,4 +606,8 @@ SCENARIOS = {name: (lambda n=name, w=what: resolving(n, w)) for name, what in EF
 SCENARIOS |= {name: (lambda n=name, w=what: play(n, w)) for name, what in MIXES.items()}
 
 if __name__ == "__main__":
+    part = os.environ.get("ONE_MOVE_PART")  # "2/4": CI's Lab machines share them (check-one-move-2.py)
+    if part and not ONLY:
+        at, of = map(int, part.split("/"))
+        SCENARIOS = dict(list(SCENARIOS.items())[at - 1::of])
     play_scenarios(SCENARIOS, ONLY, tries=1, show=40000, evidence=bool(os.environ.get("LAB_EVIDENCE")))

@@ -47,7 +47,8 @@ Forge's own screen asks it (HumanCostDecision), and checks the board:
                  Grunt stays
   cant-pay-yet   The safety net (spec 0208, Decision 81 A), forced by the
                  test deal's cantPayYet: Royal Herbalist's ability is taken
-                 back -- no match failure, the {2} back (the lands untap),
+                 back -- no match failure, the {2} never paid (spec 0243:
+                 every other part is asked before the mana),
                  nothing exiled, no life gained, the report "Proxic can't do
                  this yet: ..." to seat 1 alone, nothing to seat 2
   rd-001         RD-001, fixed by forge_patches/0003 (spec 0217, Phase 12
@@ -855,19 +856,19 @@ def cant_pay_yet():
         problems.append("no 'Proxic can't do this yet' report reached seat 1")
     else:
         want = "Proxic can't do this yet: "
-        if not a["said"].startswith(want) or not a["said"].endswith("Nothing happened, and your {W}{W} is back."):
+        if not a["said"].startswith(want) or not a["said"].endswith("Nothing happened."):
             problems.append(f"the report's words: {a['said']!r}")
         if a["cards"] != [herb]:
             problems.append(f"the report shows the card: {a['cards']}")
         if a["tapped"] != 0:
-            problems.append(f"the {{2}} should be back (the Plains untapped): {a['tapped']} tapped")
+            problems.append(f"no mana should be paid (the Plains untapped): {a['tapped']} tapped")
         if a["library"] != b["library"] or a["exile"] != 0 or a["life"] != b["life"]:
             problems.append(f"nothing should happen: before {b}, after {a}")
         if a["seat2"] and "can't do this yet" in a["seat2"]:
             problems.append(f"the other player is told nothing: {a['seat2']!r}")
     if g.turn <= (st["turn"] or 0):
         problems.append("the game should go on to the next turn")
-    return outcome(problems, "the safety net: Royal Herbalist's ability taken back, the {2} back, nothing exiled, "
+    return outcome(problems, "the safety net: Royal Herbalist's ability taken back before any mana, nothing exiled, "
                              "the report to seat 1 alone, the game went on", found)
 
 
