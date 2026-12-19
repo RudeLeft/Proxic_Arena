@@ -1316,3 +1316,13 @@ a 7/7 ... wouldnt it make sense to show the card as a 7/7").
 - **No licence** file, label or mention of one for this project; the owner means to make it private. Rule VEND-006 goes.
   Other people's own notices in files of theirs that we carry (the Barlow font's text, Gradle's script) stay.
 - **Spectators** are sent only what changed on the live server too, replacing spec 0117's choice.
+
+## Decision 109 — screen reader words: tidy up once, add no more
+
+**Owner, by prompt, 2026-12-18**, option A of `local/notes/phase-12/screen-reader-analysis/` (926 pieces: 132 useful to
+players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247, after specs 0243 to 0246 are merged:
+
+- Add no new screen reader words, marks or announcements. A button with only a picture keeps its name: reports use it.
+- Take out the 53 unused spoken words and the four hidden sentences the game keeps writing: the fight words (spec 0107
+  hid them when the owner had asked for them to go), each player's summary, the status summary and "this turn".
+- Everything else stays. PLAYER_WORDS.md and spec 0113's F-0113-D change to say so. A whole test run before release.
