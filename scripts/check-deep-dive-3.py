@@ -24,7 +24,6 @@ if TRACES.endswith(".jsonl"):
     TRACES, STEM = os.path.dirname(TRACES) or ".", os.path.basename(TRACES)[: -len(".jsonl")]
 # Not played unless named, with why.
 NOT_PLAYED = {
-    "e8_fetch_cancel": "waits for the owner's pick on Canvas 44",
     "e11_seen_hand_then_face_down": "more than one right answer: the owner's",
     "e11_revealed_then_face_down": "never reaches its moment",
     "e1_watched_spam": "8,219 spectators never broke the old worker: proves nothing",
@@ -704,12 +703,14 @@ def e16_borrowed_twice():
 
 @scenario
 def e8_fetch_cancel():
+    """Spec 0243 (Decision 106, S3 C): one window for the whole cost, and Cancel there has paid nothing."""
     s = Sc("e8", {"battlefield": ["Polluted Delta"]})
     s.cast(1, "Polluted Delta", zone="battlefield")
 
     def pay(g, f):
-        s.st.setdefault("q", []).append((f.get("prompt"), f.get("mandatory")))
-        return "confirm:yes" if len(s.st["q"]) == 1 else None
+        about = f.get("about") or {}
+        s.st.setdefault("q", []).append((f.get("prompt"), about.get("act")))
+        return None
     s.always(1, "confirmPayment", pay)
 
     def until(g):
@@ -719,11 +720,13 @@ def e8_fetch_cancel():
         return g.turn >= 2
     g = s.run(until=until, max_turn=2)
     EVID["e8"] = {"questions": s.st.get("q"), "life": s.st.get("life"), "deltaTapped": s.st.get("delta"), "refused": g.refused}
-    if len(s.st.get("q", [])) < 2:
-        return "INCONCLUSIVE", f"asked only {s.st.get('q')}"
-    if s.st["delta"] and s.st["life"] < 20:
-        return "WRONG", f"cancelled at the sacrifice: Delta still there (tapped {s.st['delta']}), life {s.st['life']}"
-    return "OK", f"life {s.st['life']}, Delta {s.st['delta']}"
+    if not s.st.get("q"):
+        return "INCONCLUSIVE", "never asked to pay"
+    if s.st["q"] != [("Pay 1 life and sacrifice Polluted Delta?", "Pay both")]:
+        return "WRONG", f"asked {s.st['q']}"
+    if s.st["life"] != 20 or s.st["delta"] != [False]:
+        return "WRONG", f"cancelled, yet life {s.st['life']} and Delta tapped {s.st['delta']}"
+    return "OK", "asked once; after Cancel life 20, Delta there and untapped"
 
 
 # --- E9: ways to pay (CR 605.3a) -----------------------------------------------------------

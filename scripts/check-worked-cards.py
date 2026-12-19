@@ -36,7 +36,7 @@ ROUTINE = {"mulliganKeepHand", "applyManaToCost", "confirmPayment", "chooseManaA
 
 def deck_of(seat):
     counts = {}
-    for zone in ("hand", "top", "battlefield"):
+    for zone in ("hand", "top", "battlefield", "graveyard"):
         for n in seat.get(zone) or []:
             counts[n] = counts.get(n, 0) + 1
     for n, q in (seat.get("also") or {}).items():
@@ -158,7 +158,7 @@ class Play:
         return DEFAULT
 
     def run(self, jar, res, trace):
-        deal = {n: {k: list(s[k]) for k in ("hand", "top", "battlefield") if s.get(k)} for n, s in self.seats.items()}
+        deal = {n: {k: list(s[k]) for k in ("hand", "top", "battlefield", "graveyard") if s.get(k)} for n, s in self.seats.items()}
         for n, s in self.seats.items():
             if s.get("also"):  # its library must still hold them: no chance draw of one, in the first hand or after
                 fill = s.get("fill", "Island")
@@ -252,7 +252,8 @@ def vote(seat, pick, *choices):
 
 
 def extra(seat, n):
-    return ("ask", seat, NUMBER, str(n), offered("0", "1"))
+    """One extra vote is a yes or no (spec 0243)."""
+    return ("ask", seat, "confirmAction", "Vote again" if n else "No", offered("No", "Vote again"))
 
 
 BOB = dict(battlefield=["Forest"], fill="Forest")
