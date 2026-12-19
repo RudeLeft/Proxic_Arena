@@ -1326,21 +1326,21 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--after--seat1.png",
-      "sha256": "4c7cfc89d422c1d46ee77ea3528e04924aebd9e5f60e160b6c82f24dc1aa195b",
+      "sha256": "53bc3b8cafc8592e2d747d1ff594a416ee7a2b4bf929cb97878dcc7a6276ed62",
       "seat": 1,
       "line": "After: report 'Pat voted for Grizzly Bears. Votes so far: Grizzly Bears, two (RudeLeft and Pat)'; Bears exiled (Exile 1), spell in graveyard"
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--question--seat1.png",
-      "sha256": "7283d08d92c31cc74dabc035bab61bfcb8303753dbb497878096f172c81b924f",
+      "sha256": "bbc833e321f90cc003efeedf38737ea8b5b1e9bb3db4107b37b42d4b7f75455e",
       "seat": 1,
-      "line": "Caster's view: Council's Judgment resolving, 'Choose one - vote for one' window; the opponent's Grizzly Bears lit on the board as the only choice"
+      "line": "Caster's view: Council's Judgment resolving, 'Your vote', 'Council's Judgment: vote for one.'; the opponent's Grizzly Bears lit on the battlefield as the only choice."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--question--seat2.png",
-      "sha256": "5c96e8b6dac8449b026c55f4fae08af8a4d00a92700e41852815a05936dad34a",
+      "sha256": "0fdba0b743a738b0850652ed474a0ae3440335e0f499afff2f1626ba35c42713",
       "seat": 2,
-      "line": "Opponent's view: the same vote window on their own screen, their Grizzly Bears lit as the only choice, the spell framed red as theirs"
+      "line": "Opponent's view: 'Your vote' on their own screen, the same line, their Grizzly Bears lit as the only choice, the spell framed red as theirs."
      }
     ]
    },

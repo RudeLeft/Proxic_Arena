@@ -3129,7 +3129,7 @@
     "recipe": "SA-VOTE-OPTIONAL",
     "witness": {
      "type": "Q",
-     "key": "chooseNumber",
+     "key": "confirmAction",
      "card": "Plea for Power"
     },
     "ciRun": null,
@@ -3141,43 +3141,43 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--how-many--seat1.png",
-      "sha256": "ded0c88ff94017219d4e40f41b715ec3001f2a5307a29be29b4d71c9addba50c",
+      "sha256": "baac7877beee60a87efb122031dcd8f1c50f27628214bf7c2b4fdd09237fc9c1",
       "seat": 1,
-      "line": "Ballot Broker in play, Plea for Power resolving: 'Choose a number', 0 to 1, with 'Choose 1'."
+      "line": "Ballot Broker in play, Plea for Power resolving: 'Vote one more time?', 'Ballot Broker lets you vote an additional time.', No and Vote again."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--second-vote--seat1.png",
-      "sha256": "7ff2daadb45b80b97372270f8fb1b287ee88ca5c47a555976b8dcbbc9e8a23fb",
+      "sha256": "87879191b80ac1a2f613106e9a8873c64e7edf8879dbb9c4b31161b8d52c6ea3",
       "seat": 1,
-      "line": "The second vote window, after the first vote was cast."
+      "line": "The second vote window, 'Your vote', after the first vote was cast."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--their-vote--seat2.png",
-      "sha256": "218fa18d44cd640cb9950632d41cd5f9028c4a19477ef54dfc7a0097c29ceb1c",
+      "sha256": "912bbd540d615ecdf4f297c4af0545b410a337b2131eb248c878bfe1b90820ac",
       "seat": 2,
-      "line": "Pat's one vote window."
+      "line": "Pat's one vote window, 'Your vote'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--result--seat1.png",
-      "sha256": "16304872efbb69f6e7fe5386f8bb50893078d4de9b9a7908a4dc9276072c5157",
+      "sha256": "bd9e045145fbadaebc9750433ee3e11c04a35b4322609bf507fc3c16a15e6c55",
       "seat": 1,
       "line": "The tally: 'Time, 2 (RudeLeft and RudeLeft); Knowledge, one (Pat)'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL--result--seat2.png",
-      "sha256": "e213bcf9c8894c7f02f500f7fefad6bab71df8707ea35acc15c736ea0729b6bc",
+      "sha256": "95d73b945b686d53079d22319821ea568691b834f0655086f45254bd1a9362a1",
       "seat": 2,
       "line": "Pat's page after the same vote."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL-TIVIT--how-many--seat1.png",
-      "sha256": "606365acb099ba17df903d2f4d8cbf67f8d368b229ba7c580a1d804e36268eae",
+      "sha256": "2f7d5f9994d3d6d0529637f04d68b0419f99649b585666d027df7c201b7fb7c8",
       "seat": 1,
-      "line": "Tivit's council's dilemma asks the same number."
+      "line": "Tivit's council's dilemma asks the same: 'Vote one more time?', naming Tivit."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-OPTIONAL-TIVIT--result--seat1.png",
-      "sha256": "856d879cf52e4501967af3da42734ec2d61d345e4c4c60b4a725286a3292497e",
+      "sha256": "7505111c4fa588f92c616bb7c74de81f5ad45439094cb3484a9cbc68924bb28b",
       "seat": 1,
       "line": "Evidence 2, Bribery one: the Clue and Treasure tokens on the board."
      }
@@ -3187,7 +3187,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): ballot-broker, ballot-broker-no, tivit, valeyard-*. The extra vote decides the result and can be declined (CR 701.38d). The question says only 'Choose a number', not that it is votes."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): ballot-broker, ballot-broker-no, tivit, valeyard-*. The extra vote decides the result and can be declined (CR 701.38d). One extra vote is a yes or no, two or more a number, and both say what gives them (spec 0243)."
   },
   "SA-VOTE-EXTRA": {
    "bg": "BG-391",
@@ -3214,25 +3214,25 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--first-vote--seat1.png",
-      "sha256": "48b617ee4c66cd704ccbaf4c91315dd640ddf1976fd75d884825266e087e3367",
+      "sha256": "2967b9bde68fd3a2d7db5962c71be04c359a6ea59de125ff1ec599050e8d8d69",
       "seat": 1,
-      "line": "The first vote window, no number asked before it."
+      "line": "The first vote window, 'Your vote', nothing asked before it."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--second-vote--seat1.png",
-      "sha256": "ec0351fae23c070b69f8e24acd9a1f007dee43703704a5321be175c550833757",
+      "sha256": "a65ffe46c86af9289001a2e706dbe34f0b7d9ae15b8c4c64075e36eb9944a751",
       "seat": 1,
-      "line": "The second vote window."
+      "line": "The second vote window, 'Your vote'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--result--seat1.png",
-      "sha256": "9ac50da389ea621cd54d3fec466ce4f1a5904b24dccce82e8f2862350cb4ab87",
+      "sha256": "4304ad144b09aa1ed80ff01d1b60595056e69d8d86c76b7e7f33de36ce28f7fa",
       "seat": 1,
       "line": "The tally: Time 2 (both RudeLeft), Knowledge one (Pat)."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-EXTRA--result--seat2.png",
-      "sha256": "5626a2d99bab5ed822617a880b76841ddf0d5666c3453816829e72c10cd6f7fb",
+      "sha256": "f7577dbac775e66c8018011c3ecd13b110bb6d05643f83f58d6c97f17d5ccfa3",
       "seat": 2,
       "line": "Pat's page after the same vote."
      }
@@ -3269,25 +3269,25 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--own-vote--seat1.png",
-      "sha256": "2f35b7562f949b02c5d4854ed144e3b9d4e81dbfd466695c34502bf3d98e67b4",
+      "sha256": "618fcb937470ced39b7ed0cc488ed605d3eff9634ee6133fbeffc91c9c43499c",
       "seat": 1,
-      "line": "RudeLeft's first vote window."
+      "line": "RudeLeft's own vote: 'Your vote'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--their-vote--seat1.png",
-      "sha256": "889d81b95b0bd55436c1ce7918810f5ca465b78926de991b09ad306441f26a1c",
+      "sha256": "1c01edc5e233af83651625d3209541af26293b3d1943174f4b5049e5f53d82dc",
       "seat": 1,
-      "line": "RudeLeft's second window, Pat's vote: it looks the same as the first."
+      "line": "RudeLeft's second window: 'Pat's vote', with the gold line 'You choose how Pat votes.'"
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--result--seat1.png",
-      "sha256": "e1d654277381221f608e8446088756702648ff3ca3db888060bbe1eedb7ef894",
+      "sha256": "82bfcfe285d70fb9e0b9df1cef32f02421dffa58bc0c4b3f6d57de1dd9f1d1be",
       "seat": 1,
       "line": "'Pat voted for Time. Votes so far: Time, 2 (RudeLeft and Pat)'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-VOTE-CONTROL--result--seat2.png",
-      "sha256": "f260ba565449b3463997d232c05517e8fbf271816d04e69d1656e3a267e39480",
+      "sha256": "7ae72487c769c6ba16098a8e242253658194f682252b48ef02177b1e5e035f01",
       "seat": 2,
       "line": "Pat's page: never asked, told how the vote went."
      }
@@ -3297,7 +3297,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Illusion of Choice games. The two windows do not say whose vote each is (an owner question, not recorded as a defect). The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Illusion of Choice games. Each window says whose vote it is (spec 0243). The only card of the group."
   },
   "SA-VILLAIN-EXTRA": {
    "bg": "BG-393",
@@ -3383,37 +3383,37 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--survives--seat1.png",
-      "sha256": "07fbc277fbe72f2d63e2433c46f37ee847f29677ec40249fb07cf9bda4847132",
+      "sha256": "a121beadc023ad54da3c1ffdb190d1c7c5994306190b3405fe646611a4aee1e4",
       "seat": 1,
-      "line": "Zilortha (7/3) stands after Lightning Bolt's 3 damage, shown as 7/0."
+      "line": "Zilortha stands after Lightning Bolt's 3 damage: '7/3 4 to kill', the number in orange."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--survives--seat2.png",
-      "sha256": "8dc7eae2748dc4c497c9fa7e4278281b5b43e934380d5115b744e1d48fcb55e0",
+      "sha256": "cf6ee12e75bbfd5c0406aa62de23767df7724ab1ab3051693fd29e0441a88723",
       "seat": 2,
       "line": "The same on Pat's page."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--split--seat2.png",
-      "sha256": "d70bcfb075a251b6bde7c3cd481b6fb3bec2d101bf7a077a191edbec067b8f3d",
+      "sha256": "0def7d4dc34a6149332232056709f374952ff86b72697497477a68fca694d147",
       "seat": 2,
       "line": "The attacker's split window: 'Assign 15 damage'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--four-given--seat2.png",
-      "sha256": "7bb85e9c052934e85637406e2e37b9705404d16c620632d94a77b686f972c8b2",
+      "sha256": "249002f92764cde467c09c6814d6c5d0ed523a19d47e6919d0fe5f622cf9029b",
       "seat": 2,
       "line": "4 of 15 given to Zilortha (power 7, 3 already marked), 11 left."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--result--seat1.png",
-      "sha256": "4d88e342a2599cfcdb3da764f47fc678a1499515285ee8a33be1a0be2a5328aa",
+      "sha256": "0b4e4d8dedf69479a380616993c38d1694cb21f9c36962d5deaf49c257196e91",
       "seat": 1,
       "line": "Zilortha in the graveyard, RudeLeft at 9 (11 trampled over)."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/SA-LETHAL-POWER--result--seat2.png",
-      "sha256": "223ae219f74dd342f78ce9218adb7d92244ae5c6b4bddd9e2aed2031fa9ebb49",
+      "sha256": "6428729df8716b8110524b68c4833e149488c7bf1e415ef403db5b56b04936d1",
       "seat": 2,
       "line": "The same on Pat's page."
      }
@@ -3423,7 +3423,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Zilortha games (CR 120.6, 702.19b, 704.5g). The recipe's own witness proves the block only; the lethal amount is proved by those games and the shots. Nothing on screen says lethal damage is read from power. The only card of the group."
+   "notes": "Worked through by hand for Decision 8; every step strict in scripts/check-worked-cards.py (Lab scenario worked-cards): the Zilortha games (CR 120.6, 702.19b, 704.5g). The recipe's own witness proves the block only; the lethal amount is proved by those games and the shots. The card says the damage still needed: '7 to kill' (spec 0243). The only card of the group."
   },
   "SA-IGNORE-COST": {
    "bg": "BG-394",

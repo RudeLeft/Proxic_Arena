@@ -1639,15 +1639,15 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Exile--after--seat1.png",
-      "sha256": "548b8065aa95af9f21892324d29c14e3c1d8165739db72301b54c57e4742c755",
+      "sha256": "88cb110494741a40ef80110ffa54ad23ab50b8d1430575c9312fbe78976a15db",
       "seat": 1,
       "line": "Live, after the vote: the report 'You - Council's Judgment: Pat voted for Grizzly Bears. Votes so far: Grizzly Bears, two (RudeLeft and Pat).' and Pat's exile reads 1; the Bears is gone."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Exile--question--seat1.png",
-      "sha256": "01682c0378ffe05b7d4514e120f9ab4cbda6ee042927640b73662ac03a9e28d6",
+      "sha256": "43655a1a3b18192fb5449044bfec3ca52bb94543689d6e842350537bbdc13053",
       "seat": 1,
-      "line": "Live: Council's Judgment asks 'Choose one - Council's Judgment: vote for one'; Pat's Grizzly Bears is lit as the choice."
+      "line": "Live: Council's Judgment asks 'Your vote', 'Council's Judgment: vote for one.'; Pat's Grizzly Bears is lit as the choice."
      }
     ]
    },
@@ -4710,31 +4710,31 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLANAR-IDLE--vote--seat1.png",
-      "sha256": "e882a510b7d091bc12e1d449d8bae00e942adeb3cc6b1ee4a3e05e8734576880",
+      "sha256": "1a6a219b80168897bc9dadad6888b844700b61cc30caecf4e4d893d805b29649",
       "seat": 1,
       "line": "The search for two basic lands (named 'vote'; the vote comes after it)."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLANAR-IDLE--vote--seat2.png",
-      "sha256": "1004eecb11adae6f83134d0c8daf52c939a354b3a020e9a9b9e7eda95da5fa86",
+      "sha256": "55dac4648f8818a405080aa827799b967b52de81981cb2a98e4f75cc42f606bb",
       "seat": 2,
-      "line": "Pat's vote: Planeswalk or Chaos."
+      "line": "Pat's vote, titled 'Your vote': Planeswalk or Chaos."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLANAR-IDLE--result--seat1.png",
-      "sha256": "c7adfc6c1801272f79ac40f0455d4a4148204e09581489c0422c4d5f31c53b19",
+      "sha256": "efa8e8445d2077092c3c36a393cea6f627999e75a3d60e8f10e892f41654a5dc",
       "seat": 1,
       "line": "Two Forests in play; planeswalk won 2 votes and nothing planar happened."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLANAR-IDLE--result--seat2.png",
-      "sha256": "df81693d20f45483ef20763e7b2b25dadf4c88739ee6731621c7cb181b95d544",
+      "sha256": "f06f6788df9c72496bc1040109f7e9907dd13770821df094a4bfbb33c50d7933",
       "seat": 2,
       "line": "The same on Pat's page."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH-PLANAR-IDLE--goes-on--seat2.png",
-      "sha256": "e7d9c72625ebf9d28fe9a64c7ce48ce07ce39ec6ce3695b8f1d09562cad0f403",
+      "sha256": "7e70157b0a155c8175d9d53095dc506b27a81bd98f4badc79005fff883da9b94",
       "seat": 2,
       "line": "The game goes on: Pat's turn 2."
      },

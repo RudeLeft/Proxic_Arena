@@ -73,13 +73,15 @@ that can't be destroyed has no number; toughness 0 and deathtouch kill as before
 The engine decides and pays part by part, but first hands over the whole list (`orderCosts`).
 `OneMove` asks everything there, through `MatchCostDecision`, then lets the engine pay: the mana
 first, the last thing a player can back out of, then every other part with the answers checked once
-more. `CostWords` writes the titles. `decision.about.title`, `.line` and `.vote`, number counts
+more. `CostWords` writes the titles, in the
+card's own order (`OneMove.printed`: the engine sorts a cost as it reads it). `decision.about.title`, `.line` and `.vote`, number counts
 `votes`, and `card.dies` are new in the protocol.
 
 ## Differences from the canvas
 
 - Number words ("your two Ballot Brokers", "up to two") are kept as the owner's picture has them,
   though Decision 102 writes most counts as digits.
+- "Vote one more time?" has the small card picture every yes or no of a card has.
 - A choice that is part of a cost comes before the mana window. It used to come after it.
 
 ## Proof
