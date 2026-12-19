@@ -23,7 +23,14 @@
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
 import { capital, countWords } from "../words";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import { createPortal } from "react-dom";
 import { focusByKey, plateNotePlace } from "./PlayerSigils";
 import { screenZoom, unzoomRect } from "./uiScale";
@@ -197,11 +204,51 @@ export function ControlNote({
       style={style ?? { visibility: "hidden" }}
       role="tooltip"
     >
-      <span className="bf-sigil-note-words">
-        <b>{text.title}</b>
-        {text.line && <span>{text.line}</span>}
-      </span>
+      <NoteWords {...text} />
     </div>,
     holder,
+  );
+}
+
+function NoteWords({ title, line }: ControlNoteText) {
+  return (
+    <span className="bf-sigil-note-words">
+      <b>{title}</b>
+      {line && <span>{line}</span>}
+    </span>
+  );
+}
+
+/**
+ * Spec 0251 (Decision 116) -- a message as the note lays it out: the title,
+ * and the reason below when there is one. "Hexproof: your spells can't target
+ * it." and "Mogg Flunkies can't attack alone. Choose another attacker with
+ * it." each make two lines. Only how it is laid out: every word stays. A
+ * card's name may hold a colon ("Circle of Protection: Red") or a dot ("Mr.
+ * Foxglove"), so a colon before a small letter comes first, and a sentence
+ * ends on a word of three letters or more.
+ */
+export function messageWords(text: string): ControlNoteText {
+  const parts =
+    /^(.+?): (?=[a-z])(.+)$/.exec(text) ??
+    /^(.+): (.+)$/.exec(text) ??
+    /^(.*\w{3})\. (.+)$/.exec(text);
+  if (!parts) return { title: text.replace(/\.$/, "") };
+  return { title: parts[1]!, line: capital(parts[2]!) };
+}
+
+/**
+ * Spec 0251 -- the game's answer to something you did (a refusal, a card that
+ * can't do anything, a wrong click), in the standard note; [className] places it.
+ */
+export function MessageNote({
+  text,
+  className,
+  ...rest
+}: ComponentProps<"div"> & { text: string; className: string }) {
+  return (
+    <div className={`bf-sigil-note gs-message-note ${className}`} {...rest}>
+      <NoteWords {...messageWords(text)} />
+    </div>
   );
 }

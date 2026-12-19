@@ -6,7 +6,7 @@
 //       is still owed, Cancel.
 // W-02  choices the table cannot show: a bubble for up to six short ones;
 //       the tray for more, or when they are cards, with a search box when
-//       the list is long; colours as the mana symbols.
+//       a list of words is long (spec 0251: never over cards); colours as the mana symbols.
 // W-03  "List choices": every option in the tray, grouped by its card.
 //
 // The class names the scripted games read (`gs-question-title`, list
@@ -52,7 +52,7 @@ export { BigCard, NO_LABEL, Picture };
 export const BUBBLE_MOST = 6;
 /** A choice longer than this is not "short". */
 const SHORT = 60;
-/** More choices than this get a search box. */
+/** A longer list of words than this gets a search box. */
 const SEARCH_FROM = 12;
 
 /** The hint without "Cancel (or Esc) backs out": Cancel is a button here. */
@@ -157,9 +157,9 @@ export function sortedChoices(
 /** At most this long, every choice is a chip in a row ("X = 3"). */
 const CHIP = 12;
 
-/** Plain choices in columns, no more than three, about six to a column. */
-function gridColumns(count: number): string {
-  return `repeat(${Math.min(3, Math.ceil(count / 6))}, 260px)`;
+/** The width of plain choices in columns (game.css .gs-win-grid): no more than three, about six to a column. */
+function gridWidth(count: number): number {
+  return Math.min(3, Math.ceil(count / 6)) * 266 - 6;
 }
 
 /**
@@ -676,7 +676,7 @@ export function withPicked<T>(
 /**
  * W-02 — choices the table cannot show: the bubble for a few short ones
  * (colours as mana symbols), the tray for more or for cards, with a search
- * box when there are many.
+ * box over a long list of words.
  */
 export function ChoiceWindow(props: Common) {
   const { decision, question, board, busy, artUrl, onAnswer } = props;
@@ -838,18 +838,22 @@ export function ChoiceWindow(props: Common) {
       prompt={short ? words.choose : promptOf(decision)}
       actions={pass}
     >
-      {choices.length > SEARCH_FROM && (
+      {!cards && choices.length > SEARCH_FROM && (
         <input
           className="gs-win-search"
           type="search"
           placeholder={`Search ${choices.length} choices…`}
           aria-label="Search the choices"
+          autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       )}
       {cards ? (
-        <ul className={`gs-win-tiles gs-win-list${scrollTiles ? " gs-win-tiles-scroll" : ""}`}>
+        <ul
+          className={`gs-win-tiles gs-win-list${scrollTiles ? " gs-win-tiles-scroll" : ""}`}
+          data-scrolls={scrollTiles ? "" : undefined}
+        >
           {tiles.map((t) => {
             if (t.picked !== undefined) {
               const card = cardOf(board, t.picked);
@@ -892,14 +896,20 @@ export function ChoiceWindow(props: Common) {
       ) : chips ? (
         chipList(shown)
       ) : (
-        <ul
-          className="gs-win-list gs-win-grid"
-          style={{ gridTemplateColumns: gridColumns(shown.length) }}
-        >
-          {shown.map((o) => (
-            <OptionButton key={o.actionId} option={o} name={name} busy={busy} onAnswer={onAnswer} />
-          ))}
-        </ul>
+        // Spec 0251 -- a long list scrolls under its title and search box.
+        <div className={choices.length > SEARCH_FROM ? "gs-win-tiles-scroll" : undefined}>
+          <ul className="gs-win-list gs-win-grid" style={{ maxWidth: gridWidth(shown.length) }}>
+            {shown.map((o) => (
+              <OptionButton
+                key={o.actionId}
+                option={o}
+                name={name}
+                busy={busy}
+                onAnswer={onAnswer}
+              />
+            ))}
+          </ul>
+        </div>
       )}
       <ChosenLine decision={decision} board={board} />
       {hint && (

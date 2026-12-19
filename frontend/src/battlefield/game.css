@@ -905,22 +905,22 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: var(--o-60);
   cursor: default;
 }
-/* Spec 0030 — just left of the column, on the board's edge, so it never
-   covers the turn ladder; its bottom lines up with "All attack". */
-.gs-combat-notice {
-  position: absolute;
-  left: -228.6px;
-  bottom: 338px;
-  width: 216px;
+/* Spec 0251 (Decision 116) -- a message in the standard note (ControlNote.tsx
+   MessageNote), its words in the reading size. */
+.gs-message-note {
   box-sizing: border-box;
-  margin: 0;
-  padding: var(--space-8) var(--space-10);
-  border: var(--border-1) solid var(--c-red-45b);
-  border-radius: var(--radius-8);
-  background: var(--c-rose-11);
-  color: var(--c-red-85);
-  font-size: var(--pa-size-sm);
-  line-height: var(--lh-1-4);
+  width: max-content;
+  max-width: 300px;
+  font-size: var(--pa-size-base);
+}
+/* Spec 0030 — just left of the column, on the board's edge, so it never
+   covers the turn ladder; its bottom lines up with "All attack". At the
+   note's own size, not the rail's. */
+.gs-refusal-note {
+  right: 248px;
+  bottom: 338px;
+  transform: scale(calc(1 / var(--rail-scale, 1)));
+  transform-origin: right bottom;
 }
 .gs-act-word {
   font-family: var(--pa-card);
@@ -1302,11 +1302,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) var(--space-8);
-  border: var(--border-1) solid var(--c-rose-38);
-  border-radius: var(--radius-4);
-  background: var(--c-grey-11);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-8);
+  background: var(--c-window);
   font-size: var(--pa-size-sm);
-  color: var(--c-red-85);
+  color: var(--c-orange-78);
 }
 
 /* --- the question (spec 0222: the old question bar is retired; these are the
@@ -1768,14 +1768,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   z-index: var(--layer-notices);
   transform: translate(-50%, -100%);
-  max-width: 260px;
-  padding: var(--space-5) var(--space-10);
-  border: var(--border-1) solid var(--c-blue-80);
-  border-radius: var(--radius-8);
-  background: rgb(var(--c-slate-4-rgb) / 92%);
-  color: var(--c-sand-91);
-  font-size: var(--pa-size-sm);
-  white-space: nowrap;
   pointer-events: none;
   animation: gs-nothing-note var(--t-2700) ease forwards;
 }
@@ -1838,8 +1830,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 .gs-wrong-note {
-  white-space: normal;
-  width: max-content;
   animation: gs-nothing-note var(--t-3200) ease var(--t-320) both;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2407,7 +2397,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    card tray: pictures, newest first, tabs for each pile, why a card is in
    exile under it. */
 .gs-ztray {
-  width: min(1180px, calc(94vw / var(--ui-scale, 1)));
+  width: max-content;
+  min-width: 560px;
+  max-width: min(1180px, calc(94vw / var(--ui-scale, 1)));
   max-height: calc(86vh / var(--ui-scale, 1));
   padding: var(--space-18) var(--space-22) var(--space-22);
 }
@@ -3737,10 +3729,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   stroke-dasharray: 6 6;
   stroke-linecap: round;
 }
+/* Spec 0251 (Decision 116) -- as wide as its cards or its buttons need, with
+   a least width for the words; the same space on both sides. */
 .gs-tray {
   bottom: 12px;
+  flex-direction: column;
   align-items: stretch;
   width: max-content;
+  min-width: 460px;
   max-height: calc(100% - 24px);
   transform: translateX(-50%);
 }
@@ -3748,12 +3744,39 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-width: 52ch;
 }
 .gs-tray-body {
-  flex: 1;
-  min-width: 0;
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
   /* Amendment 13 (item 6) -- the scroll edge clipped a chosen card's
      outline (4px out) and its number bubble (10px out): 16px of room. */
   padding: var(--space-16);
+}
+.gs-tray > .gs-win-actions {
+  flex: none;
+  padding: 0 var(--space-16) var(--space-4);
+}
+/* Spec 0251 -- a window's words wrap inside it: they never set its width. */
+.gs-tray-body > :is(.gs-win-from, .gs-win-title, .gs-win-prompt),
+.gs-ztray > :is(.gs-ztray-head, .gs-ztray-since) {
+  contain: inline-size;
+}
+/* Spec 0251 -- what is chosen (cards, piles, dice, colors, short answers) stands
+   in the middle, each wrapped row too. */
+:is(
+  .gs-win-tiles,
+  .gs-win-rows,
+  .gs-win-piles,
+  .gs-win-groups,
+  .gs-win-grid,
+  .gs-win-chips,
+  .gs-win-colours,
+  .gs-crank-cards,
+  .gs-dice,
+  .gs-dial,
+  .gs-dial-quick,
+  .gs-ztray-cards
+) {
+  justify-content: center;
 }
 .gs-win-head {
   display: flex;
@@ -3807,12 +3830,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   justify-content: flex-end;
   gap: var(--space-8);
 }
-.gs-tray-actions {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-  min-width: 170px;
-}
 .gs-win-peek-hint {
   display: inline-flex;
   /* Spec 0057, item 2 -- in a narrow window "or hold Space" goes under Peek. */
@@ -3859,9 +3876,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-}
-.gs-tray-actions .gs-win-peek-hint {
-  margin: 0 0 auto;
 }
 /* Rule 4: one button style -- the main answer gold, the others outlined. */
 /* Spec 0171 (Standard 2 item 3) -- ONE button set: the second button (outlined gold; CLOSE is one), the main button (the window gold), and one unavailable look. */
@@ -4398,6 +4412,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin-top: auto;
 }
 .gs-win-chip-btn {
+  margin: 0;
   padding: var(--space-3) var(--space-12);
   border: var(--border-1) solid var(--c-window-edge);
   border-radius: var(--radius-999);
@@ -4422,6 +4437,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: var(--space-14);
 }
 .gs-dial-step {
+  margin: 0;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-round);
@@ -4541,6 +4557,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   /* Amendment 13 (item 6) -- room for a chosen card's outline and
      number bubble, as .gs-tray-body. */
   padding: var(--space-16);
+  /* Spec 0251 -- filtered to fewer cards, the rows stay at the top. */
+  align-content: flex-start;
+}
+/* Spec 0251 -- the scrollbar's width is kept on both sides, so the cards stay centered. */
+.gs-even-scroll,
+.gs-win-tiles-scroll,
+.gs-ztray {
+  scrollbar-gutter: stable both-edges;
 }
 /* PHASE_09 group 2 -- the everyday questions (W-01, W-02, W-03). */
 .gs-win-list {
@@ -4563,12 +4587,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Many plain choices in the tray: columns, not one long ribbon. */
 .gs-win-grid {
-  display: grid;
+  flex-flow: row wrap;
+  margin: 0 auto;
+}
+.gs-win-grid > li {
+  width: 260px;
 }
 .gs-win-chips.gs-win-list {
   flex-direction: row;
   flex-wrap: wrap;
   max-width: 560px;
+  margin: 0 auto;
 }
 .gs-win-option {
   width: 100%;
@@ -4630,7 +4659,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-search {
   box-sizing: border-box;
-  width: min(420px, 100%);
+  width: 100%;
   padding: var(--space-8) var(--space-12);
   border: var(--border-1) solid var(--c-moss-30);
   border-radius: var(--radius-8);
@@ -4648,6 +4677,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex-wrap: wrap;
   gap: var(--space-14) var(--space-22);
   max-width: 1120px;
+  margin: 0 auto;
 }
 .gs-win-group {
   display: flex;
@@ -5396,7 +5426,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-26);
-  margin: var(--space-10) var(--space-4) var(--space-4) var(--space-14);
+  margin: var(--space-10) 0 var(--space-4);
 }
 .gs-dice-pick {
   display: inline-flex;
@@ -5471,7 +5501,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-grey-66);
 }
 .gs-crank-cards {
-  display: flex;
+  flex-flow: row wrap;
   gap: var(--space-10);
   margin: var(--space-8) 0 0;
   padding: 0;
@@ -6857,7 +6887,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    seven looks and eleven border-only focus rules. A typing box counts as
    focus-visible on a click too, so there the ring waits for the Tab key
    (`data-focus-by`, set by keys.ts). */
-.gs-screen :focus-visible:not(:where([role$="dialog"])) {
+.gs-screen :focus-visible:not(:where([role$="dialog"], [data-scrolls])) {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
@@ -6871,7 +6901,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0238 -- an open window holds the keyboard itself (focusHold.ts): no ring
    round the window, its first Tab shows it on a button. */
-.gs-screen [role$="dialog"]:focus {
+.gs-screen :is([role$="dialog"], [data-scrolls]):focus {
   outline: none;
 }
 .gs-screen :is(input, textarea, [contenteditable="true"]):focus-visible {

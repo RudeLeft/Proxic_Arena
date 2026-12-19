@@ -272,7 +272,10 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
 
   it("the white ring with its dark halo, as the game's", () => {
     const page = rule(base, ".pa-btn:focus-visible");
-    const screenRing = rule(game, '.gs-screen :focus-visible:not(:where([role$="dialog"]))');
+    const screenRing = rule(
+      game,
+      '.gs-screen :focus-visible:not(:where([role$="dialog"], [data-scrolls]))',
+    );
     for (const decl of [
       "outline: var(--border-2) solid var(--c-focus);",
       "outline-offset: 2px;",

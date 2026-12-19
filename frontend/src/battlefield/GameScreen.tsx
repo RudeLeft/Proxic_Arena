@@ -50,7 +50,7 @@ import { BeltMark } from "../BeltMark";
 import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
-import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
+import { ControlNotes, MessageNote, countNote, noteAttrs } from "./ControlNote";
 import {
   andList,
   capital,
@@ -6021,9 +6021,7 @@ export function Rail({
     <div className="gs-combat" data-kind={combat.kind}>
       <h2 className="gs-question-title pa-visually-hidden">{combat.heading}</h2>
       {combat.notice && (
-        <p className="gs-combat-notice" role="alert">
-          {combat.notice}
-        </p>
+        <MessageNote className="gs-refusal-note" role="alert" text={combat.notice} />
       )}
       {combat.onAll && (
         <ul className="gs-combat-options">
@@ -6140,11 +6138,7 @@ export function Rail({
     <div className="gs-act-group">
       {/* Spec 0206 -- a spell the game took back says why, where the
               player acts (the combat button's note, spec 0097). */}
-      {refused && (
-        <p className="gs-combat-notice" role="alert">
-          {refused}
-        </p>
-      )}
+      {refused && <MessageNote className="gs-refusal-note" role="alert" text={refused} />}
       {/* The same pass whatever it says (§7.53 extra): the words say
               what happens next, as MTG Arena's button does. Named "Pass"
               for a screen reader, whatever it shows. */}
@@ -6796,14 +6790,13 @@ const POPUP_W = 380;
  */
 export function NothingNote({ box, text, onDone }: { box: Box; text: string; onDone: () => void }) {
   return (
-    <p
+    <MessageNote
       className="gs-nothing-note"
       role="status"
-      style={{ left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }}
+      text={text}
+      style={{ left: Math.max(box.x + box.w / 2, 160), top: box.y - 8 }}
       onAnimationEnd={onDone}
-    >
-      {text}
-    </p>
+    />
   );
 }
 
@@ -6813,7 +6806,7 @@ export function NothingNote({ box, text, onDone }: { box: Box; text: string; onD
  * shaken, for about three seconds (GameScreen's `wrong`).
  */
 export function WrongNote({ box, text }: { box: Box; text: string }) {
-  const self = useRef<HTMLParagraphElement | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
   // Spec 0177 (the 0176 note fix) -- placed once measured: never over its
   // card or any gem (choosing.ts notePlace). Above the card until then.
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
@@ -6838,20 +6831,19 @@ export function WrongNote({ box, text }: { box: Box; text: string }) {
     );
   }, [box]);
   return (
-    <p
+    <MessageNote
       ref={self}
       className="gs-nothing-note gs-wrong-note"
       role="status"
+      text={text}
       data-wrong-note=""
       data-placed={at ? "true" : undefined}
       style={
         at
           ? { left: at.x, top: at.y, transform: "none" }
-          : { left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }
+          : { left: Math.max(box.x + box.w / 2, 160), top: box.y - 8 }
       }
-    >
-      {text}
-    </p>
+    />
   );
 }
 

@@ -90,8 +90,10 @@ function focused(): HTMLElement | null {
 function take(win: HTMLElement): void {
   const at = focused();
   if (at && (win.contains(at) || typing(at) || at.closest(FREE))) return;
-  if (!win.hasAttribute("tabindex")) win.setAttribute("tabindex", "-1");
-  win.focus({ preventScroll: true });
+  // Spec 0251 -- cards that scroll take it, so the arrows and Page Down scroll them at once.
+  const to = win.querySelector<HTMLElement>("[data-scrolls]") ?? win;
+  if (!to.hasAttribute("tabindex")) to.setAttribute("tabindex", "-1");
+  to.focus({ preventScroll: true });
 }
 
 /**
