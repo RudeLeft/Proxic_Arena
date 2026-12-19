@@ -1302,3 +1302,17 @@ a 7/7 ... wouldnt it make sense to show the card as a 7/7").
 - **S10:** "Choosing who goes first", the pile window's right player, and the "A-" names. Not the spoken damage.
 - **Screen readers were never an owner requirement.** No new work for them. What exists stays until the owner has read a
   full analysis of it and decided.
+
+## Decision 108 — the server choices of deep dive 3
+
+**Owner, by prompt, 2026-12-18**; spec 0246. The first three delete stored data for good, and the owner said yes to each:
+
+- **Game logs** go after 30 days, with the game's record. Results, the Hall and decks are never touched.
+- **Links** (password reset, email change, invitation, computer code) that are used, cancelled or expired go 30 days
+  after they ended. Accounts, linked computers, working links and Admin's record of who did what stay.
+- **Half-finished uploads** and half-written pictures are cleaned out by a daily check.
+- **Email addresses in the server's log** are hidden everywhere ("p***@example.com"); Admin > Sign-ins shows them whole.
+- **The old username sign-in** is removed: the owner looked, and no account on the live server still needs an email.
+- **No licence** file, label or mention of one for this project; the owner means to make it private. Rule VEND-006 goes.
+  Other people's own notices in files of theirs that we carry (the Barlow font's text, Gradle's script) stay.
+- **Spectators** are sent only what changed on the live server too, replacing spec 0117's choice.
