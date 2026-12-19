@@ -1326,3 +1326,6 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 - Take out the 53 unused spoken words and the four hidden sentences the game keeps writing: the fight words (spec 0107
   hid them when the owner had asked for them to go), each player's summary, the status summary and "this turn".
 - Everything else stays. PLAYER_WORDS.md and spec 0113's F-0113-D change to say so. A whole test run before release.
+- **Added by the owner the same day:** spec 0247 also adds a CI check that fails when new screen reader pieces are added;
+  a name for a picture-only button stays allowed. Its limit only goes down. The unused notes left over go along the way,
+  when their file is being changed anyway, and in Phase 14's code review. No phase of its own.
