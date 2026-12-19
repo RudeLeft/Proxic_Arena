@@ -11,7 +11,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, WASH_MS, type BoardCard, type StackView } from "./Board";
 import { DayMedallion, MEDALLION_MS } from "./DayMedallion";
-import { PoisonBadge, UNPOISON_GONE_AT, UNPOISON_PILL_MS } from "./PoisonBadge";
+import { TestPlate, plainPlayer } from "./testPlate";
 import { SHAKE_MS } from "./sizeTicks";
 import { MERGE_MS, MERGE_PULL_MS, mergeFrames, paced } from "./motion";
 import { boardFromSnapshot, lockedHalves, roomDoors } from "./fromSnapshot";
@@ -446,50 +446,47 @@ describe("F-0083-C · unlocking a Room's second door: only that half opens", () 
 
 // --- F-0083-D · poison removed ------------------------------------------------------------------
 
-describe('F-0083-D · Leeches: the dark pill rises "−N", the notches go dark, the badge shrinks away', () => {
-  it("4 to 0: the pill, the notches stepping dark, the shrink after", () => {
-    const view = render(<PoisonBadge count={4} pulses={2} />);
+describe("F-0083-D · Leeches: the number steps down with a rising −N, then the row goes", () => {
+  const at = (poison: number) => (
+    <TestPlate
+      player={plainPlayer({ counters: poison > 0 ? [{ name: "POISON", count: poison }] : [] })}
+    />
+  );
+  const row = (c: HTMLElement) =>
+    c.querySelector<HTMLElement>('[data-mark="poison"]:not(.gs-mark-gone)');
+
+  it("4 to 1: the −3 rises off the number, which steps down to 1", () => {
+    const view = render(at(4));
     calls.length = 0;
-    view.rerender(<PoisonBadge count={0} pulses={2} />);
-    const badge = view.container.querySelector<HTMLElement>(".gs-poison")!;
-    expect(badge).toBeTruthy();
-    expect(badge.dataset["unpoison"]).toBe("4");
-    const pill = badge.querySelector<HTMLElement>(".gs-unpoison")!;
-    expect(pill.textContent).toBe("−4");
-    expect(pill.classList.contains("bf-fight-poison")).toBe(true);
-    const rise = calls.find((x) => x.element === pill)!;
-    expect(Number(rise.options.duration)).toBe(UNPOISON_PILL_MS);
-    // Four notches, the highest first, each a point (90 ms) after the last.
-    const notches = calls.filter((x) => x.element.hasAttribute("data-notch"));
-    expect(notches.map((x) => Number(x.options.duration))).toEqual([90, 180, 270, 360]);
-    const shrink = calls.find(
-      (x) => x.element === badge && Number(x.options.delay) === UNPOISON_GONE_AT,
-    )!;
-    expect(String(shrink.frames.at(-1)!.transform)).toBe("scale(0)");
+    view.rerender(at(1));
+    const n = row(view.container)!.querySelector<HTMLElement>(".gs-mark-n")!;
+    const pill = n.querySelector<HTMLElement>(".gs-count-pill")!;
+    expect(pill.textContent).toBe("−3");
+    expect(n.firstChild!.textContent).toBe("3");
+    const clock = calls.find((x) => x.element === n)!;
     act(() => {
-      shrink.animation.onfinish?.call(
-        shrink.animation,
+      clock.animation.onfinish?.call(
+        clock.animation,
         new Event("finish") as AnimationPlaybackEvent,
       );
     });
-    expect(view.container.querySelector(".gs-poison")).toBeNull();
+    expect(n.firstChild!.textContent).toBe("1");
   });
 
-  it("4 to 1: the badge stays, the pill goes when it has risen", () => {
-    const view = render(<PoisonBadge count={4} pulses={2} />);
-    view.rerender(<PoisonBadge count={1} pulses={2} />);
-    const badge = view.container.querySelector<HTMLElement>(".gs-poison")!;
-    expect(badge.dataset["unpoison"]).toBe("3");
-    expect(
-      calls.some((x) => x.element === badge && Number(x.options.delay) === UNPOISON_GONE_AT),
-    ).toBe(false);
+  it("4 to 0: the row fades where it stood", () => {
+    const view = render(at(4));
+    view.rerender(at(0));
+    expect(row(view.container)).toBeNull();
+    expect(view.container.querySelector(".gs-mark-gone")!.textContent).toBe("Poison4");
   });
 
   it("reduce motion: the count just shows (none: gone)", () => {
     still = true;
-    const view = render(<PoisonBadge count={4} pulses={2} />);
-    view.rerender(<PoisonBadge count={0} pulses={2} />);
-    expect(view.container.querySelector(".gs-poison")).toBeNull();
+    const view = render(at(4));
+    view.rerender(at(1));
+    expect(row(view.container)!.textContent).toBe("Poison1");
+    view.rerender(at(0));
+    expect(view.container.querySelector(".gs-mark")).toBeNull();
   });
 });
 

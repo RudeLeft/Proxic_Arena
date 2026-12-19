@@ -98,7 +98,7 @@ const PAY = { out: 0.081, size: 0.207 };
 const SEAL = { out: 0.08, size: 0.26, lift: 0.06 };
 /** The target pointer (.bf-tpointer-arrow), at most 160 px of card, and its share. */
 const POINTER = { foot: 0.0781, w: 0.1719, h: 0.1094, half: 0.0859 };
-const SHARE = { left: 0.11, foot: 0.06, px: 13 * 1.3 + 3 };
+const SHARE = { left: 0.125, foot: 0.06, px: 13 * 1.5 + 4 };
 /** A counter's badge is wider than a sigil: the column's widest piece. */
 const COUNTER_W = 0.45;
 

@@ -545,9 +545,8 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
       const less = countOf(playerOf(before, p.seat), "ENERGY") - countOf(p, "ENERGY");
       if (less <= 0) continue;
       const from =
-        rectOf(
-          document.querySelector(`.gs-status[data-seat="${p.seat}"] [data-count-kind="energy"]`),
-        ) ?? old.energy.get(p.seat);
+        rectOf(document.querySelector(`[data-count-kind="energy"][data-seat="${p.seat}"]`)) ??
+        old.energy.get(p.seat);
       const casting = now.casting.find((c) => c.seat === p.seat);
       const to =
         (casting ? rectOf(document.querySelector(`[data-ball-for="${casting.id}"]`)) : null) ??
@@ -738,10 +737,8 @@ function remember(board: Snapshot, cards: ReadonlySet<string> | null): Remembere
     const r = rectOf(el);
     if (r) out.pools.set(el.dataset["pool"] ?? "", r);
   }
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '.gs-status [data-count-kind="energy"]',
-  )) {
-    const seat = Number(el.closest<HTMLElement>(".gs-status")?.dataset["seat"]);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-count-kind="energy"]')) {
+    const seat = Number(el.dataset["seat"]);
     const r = rectOf(el);
     if (r && Number.isFinite(seat)) out.energy.set(seat, r);
   }

@@ -1,20 +1,19 @@
 // @vitest-environment jsdom
 
 // Spec 0125, item 2 (F-0125-C) -- "prevent the next N" on a player, on the
-// plate (owner 2026-11-27, "On the life shield"): the pale badge touching the
-// life shield at its lower right, growing in; on a hit it stopped, its count
-// ticks down on the creature square's clock and it shrinks away at 0; a part
-// of a hit stopped (Lava Axe's 5 into 3) ticks the same; when the turn ends
-// it just goes. The real game screen, its socket replaced, handed the boards
-// the worker sends (harness as fixes0089screen's), from both seats.
+// plate (spec 0250: its own row): on a hit it stopped, its count ticks down on
+// the creature square's clock and the row goes at 0; a part of a hit stopped
+// (Lava Axe's 5 into 3) ticks the same; when the turn ends it just goes. The
+// real game screen, its socket replaced, handed the boards the worker sends
+// (harness as fixes0089screen's), from both seats.
 
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps, lifeStillPlaying, startLifeSteps } from "./lifeTicks";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
-import { PREVENT_GROW_MS, PreventBadge } from "./PreventBadge";
+import { useShownPrevent } from "./PlateRows";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -175,9 +174,14 @@ const bolted = (seat: number) =>
   });
 const plate = (c: HTMLElement, seat: number) =>
   c.querySelector<HTMLElement>(`.gs-seat[data-seat="${seat}"]`)!;
-const badgeOf = (c: HTMLElement, seat: number) =>
-  plate(c, seat).querySelector<HTMLElement>(".gs-prevent");
-const runsOn = (el: Element | null) => animations.filter((a) => a.element === el);
+const rowOf = (c: HTMLElement, seat: number) =>
+  plate(c, seat).querySelector<HTMLElement>('[data-mark="prevent"]:not(.gs-mark-gone)');
+const leftOn = (c: HTMLElement, seat: number) =>
+  rowOf(c, seat)?.querySelector(".gs-mark-n")?.firstChild?.textContent ?? null;
+const later = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 function open(seat: number) {
   const view = render(
@@ -187,57 +191,44 @@ function open(seat: number) {
   return view;
 }
 
-describe("F-0125-C · a player's prevent-the-next-N badge on the life shield", () => {
-  it("appears: grows in on Bob's plate with his count and words, from Alice's seat", () => {
+describe("F-0125-C · a player's Prevent damage row", () => {
+  it("appears on Bob's plate with his count and words, from Alice's seat", () => {
     const c = open(1).container;
-    expect(badgeOf(c, 2)).toBeNull();
+    expect(rowOf(c, 2)).toBeNull();
     send(shielded(1));
-    const badge = badgeOf(c, 2)!;
-    expect(badge).toBeTruthy();
-    expect(badge.textContent).toBe("3");
-    expect(badge.dataset["hoverNoteLine"]).toBe("Prevent the next 3 damage to Bob this turn.");
-    // Beside the life shield of HIS plate, after it (the poison badge's place in the plate).
-    expect(badge.parentElement).toBe(plate(c, 2));
-    const grow = runsOn(badge);
-    expect(grow.map((a) => a.options.duration)).toEqual([PREVENT_GROW_MS]);
-    expect(grow[0]!.frames[0]).toMatchObject({ transform: "scale(0)" });
+    expect(rowOf(c, 2)!.textContent).toBe("Prevent damage3");
+    fireEvent.pointerEnter(rowOf(c, 2)!);
+    expect(c.querySelector(".gs-player-note")!.textContent).toContain(
+      "Prevent the next 3 damage to Bob this turn.",
+    );
     // Never on Alice's plate.
-    expect(badgeOf(c, 1)).toBeNull();
+    expect(rowOf(c, 1)).toBeNull();
   });
 
-  it("on Bob's own screen: the same badge on his plate, in his words (you)", () => {
+  it("on Bob's own screen: in his words (you)", () => {
     const c = open(2).container;
     send(shielded(2));
-    const badge = badgeOf(c, 2)!;
-    expect(badge.textContent).toBe("3");
-    expect(badge.dataset["hoverNoteLine"]).toBe("Prevent the next 3 damage to you this turn.");
+    fireEvent.pointerEnter(rowOf(c, 2)!);
+    expect(c.querySelector(".gs-player-note")!.textContent).toContain(
+      "Prevent the next 3 damage to you this turn.",
+    );
   });
 
-  it("ticks on a hit it stopped, 3, 2, 1, 0 on the creature square's clock, then shrinks away", () => {
+  it("ticks on a hit it stopped, 3, 2, 1, 0 on the creature square's clock, then goes", () => {
     const c = open(1).container;
     send(shielded(1));
-    animations = [];
     send(bolted(1));
-    const badge = badgeOf(c, 2)!;
-    expect(badge.dataset["used"]).toBe("3-0");
     // All of it stopped: the pale shield over his life shield, as before (0101).
     expect(c.querySelector('[data-fight="ward"][data-of="player:2"]')).not.toBeNull();
-    const steps = [...badge.querySelectorAll<HTMLElement>("[data-prevent-step]")];
-    expect(steps.map((s) => s.textContent)).toEqual(["3", "2", "1", "0"]);
-    expect(steps.map((s) => Number(runsOn(s)[0]!.options.delay))).toEqual([
-      0,
-      PREVENT_TICK_AT_MS,
-      PREVENT_TICK_AT_MS + PREVENT_STEP_MS,
-      PREVENT_TICK_AT_MS + 2 * PREVENT_STEP_MS,
-    ]);
-    // The last (0) stays until the badge has gone.
-    expect(runsOn(steps[3]!)[0]!.options.fill).toBe("forwards");
-    const shrink = runsOn(badge).find((a) =>
-      a.frames.some((f) => f.transform === "scale(0)" && f.offset === 1),
-    )!;
-    expect(Number(shrink.options.delay)).toBe(PREVENT_TICK_AT_MS + 3 * PREVENT_STEP_MS);
-    act(() => shrink.animation.onfinish?.());
-    expect(badgeOf(c, 2)).toBeNull();
+    expect(leftOn(c, 2)).toBe("3");
+    later(PREVENT_TICK_AT_MS - 1);
+    expect(leftOn(c, 2)).toBe("3");
+    later(1);
+    expect(leftOn(c, 2)).toBe("2");
+    later(PREVENT_STEP_MS);
+    expect(leftOn(c, 2)).toBe("1");
+    later(PREVENT_STEP_MS);
+    expect(rowOf(c, 2)).toBeNull();
   });
 
   it("part of a hit (Lava Axe's 5 into 3): the same tick and the red −2 as any hit; no pale shield", () => {
@@ -259,14 +250,9 @@ describe("F-0125-C · a player's prevent-the-next-N badge on the life shield", (
         changes: [{ player: 2, amount: 2, kind: "damage", source: "card:91" }],
       },
     });
-    const badge = badgeOf(c, 2)!;
-    expect(badge.dataset["used"]).toBe("3-0");
-    expect([...badge.querySelectorAll("[data-prevent-step]")].map((s) => s.textContent)).toEqual([
-      "3",
-      "2",
-      "1",
-      "0",
-    ]);
+    expect(leftOn(c, 2)).toBe("3");
+    later(PREVENT_TICK_AT_MS);
+    expect(leftOn(c, 2)).toBe("2");
     // No pale shield over the life shield for the part stopped.
     expect(c.querySelector('[data-fight="ward"][data-of="player:2"]')).toBeNull();
   });
@@ -328,81 +314,62 @@ describe("F-0125-C · a player's prevent-the-next-N badge on the life shield", (
     const blow = lifeStillPlaying("fights").find((s) => s.seat === 2 && s.amount < 0)!;
     expect(blow).toBeTruthy();
     expect(blow.at).toBeGreaterThan(PREVENT_TICK_AT_MS);
-    const badge = badgeOf(c, 2)!;
-    expect(badge.dataset["used"]).toBe("3-0");
-    const steps = [...badge.querySelectorAll<HTMLElement>("[data-prevent-step]")];
-    const delays = steps.map((s) => Number(runsOn(s).at(-1)!.options.delay));
-    // The 3 holds until the blow; then 2, 1, 0 a step each.
-    expect(delays).toEqual([0, blow.at, blow.at + PREVENT_STEP_MS, blow.at + 2 * PREVENT_STEP_MS]);
-    const shrink = runsOn(badge)
-      .filter((a) => a.frames.some((f) => f.transform === "scale(0)" && f.offset === 1))
-      .at(-1)!;
-    expect(Number(shrink.options.delay)).toBe(blow.at + 3 * PREVENT_STEP_MS);
+    // The 3 holds until the blow; then 2, 1, gone a step each.
+    later(blow.at - 1);
+    expect(leftOn(c, 2)).toBe("3");
+    later(1);
+    expect(leftOn(c, 2)).toBe("2");
+    later(PREVENT_STEP_MS);
+    expect(leftOn(c, 2)).toBe("1");
+    later(PREVENT_STEP_MS);
+    expect(rowOf(c, 2)).toBeNull();
   });
 
   it("a fight clock already playing when the board comes: the tick waits for its blow", () => {
-    startLifeSteps(() => 0, [{ seat: 2, at: 900, amount: 0, prevented: 3 }]);
-    const view = render(<PreventBadge seat={2} count={3} soaked={null} who="Bob" />);
-    view.rerender(
-      <PreventBadge seat={2} count={0} soaked={{ key: "damage:9", prevented: 3 }} who="Bob" />,
-    );
-    const steps = [...view.container.querySelectorAll<HTMLElement>("[data-prevent-step]")];
-    expect(steps.map((s) => Number(runsOn(s).at(-1)!.options.delay))).toEqual([
-      0,
-      900,
-      900 + PREVENT_STEP_MS,
-      900 + 2 * PREVENT_STEP_MS,
-    ]);
-    // Another seat's blow is not its own: the spell's beat.
+    const first = { key: "damage:8", prevented: 0 };
+    const shown = (seat: number, key: string) => {
+      startLifeSteps(() => 0, [{ seat, at: 900, amount: 0, prevented: 3 }]);
+      const hook = renderHook(
+        (p: { count: number; soaked: typeof first }) => useShownPrevent(2, p.count, p.soaked),
+        { initialProps: { count: 3, soaked: first } },
+      );
+      hook.rerender({ count: 0, soaked: { key, prevented: 3 } });
+      return hook.result;
+    };
+    const his = shown(2, "damage:9");
+    later(899);
+    expect(his.current).toBe(3);
+    later(1);
+    expect(his.current).toBe(2);
     endLifeSteps();
-    startLifeSteps(() => 0, [{ seat: 1, at: 900, amount: 0, prevented: 3 }]);
-    const other = render(<PreventBadge seat={2} count={3} soaked={null} who="Bob" />);
-    other.rerender(
-      <PreventBadge seat={2} count={0} soaked={{ key: "damage:10", prevented: 3 }} who="Bob" />,
-    );
-    const first = other.container.querySelectorAll<HTMLElement>("[data-prevent-step]")[1]!;
-    expect(Number(runsOn(first).at(-1)!.options.delay)).toBe(PREVENT_TICK_AT_MS);
+    // Another seat's blow is not his: the spell's beat.
+    const other = shown(1, "damage:10");
+    later(PREVENT_TICK_AT_MS);
+    expect(other.current).toBe(2);
     endLifeSteps();
   });
 
-  it("the board that showed the badge never drawn (a held spell): the tick still plays from 3", () => {
+  it("the board that showed the row never drawn (a held spell): the tick still plays from 3", () => {
     const c = open(1).container;
-    // Straight from no badge to the Bolt's board: the Salve's board was skipped.
-    animations = [];
+    // Straight from no row to the Bolt's board: the Salve's board was skipped.
     send(bolted(1));
-    const badge = badgeOf(c, 2)!;
-    expect(badge).toBeTruthy();
-    expect(badge.dataset["used"]).toBe("3-0");
-    expect([...badge.querySelectorAll("[data-prevent-step]")].map((s) => s.textContent)).toEqual([
-      "3",
-      "2",
-      "1",
-      "0",
-    ]);
+    expect(leftOn(c, 2)).toBe("3");
   });
 
-  it("the turn ends with it unused: no tick, it just shrinks away", () => {
+  it("the turn ends with it unused: no tick, it just goes", () => {
     const c = open(1).container;
     send(shielded(1));
-    animations = [];
     send(state(1, { turn: 5, activeSeat: 2 }));
-    const badge = badgeOf(c, 2)!;
-    expect(badge.dataset["used"]).toBeUndefined();
-    expect(badge.dataset["gone"]).toBe("true");
-    expect(badge.querySelectorAll("[data-prevent-step]").length).toBe(0);
-    const shrink = runsOn(badge).find((a) => a.frames.some((f) => f.transform === "scale(0)"))!;
-    expect(Number(shrink.options.delay ?? 0)).toBe(0);
-    act(() => shrink.animation.onfinish?.());
-    expect(badgeOf(c, 2)).toBeNull();
+    expect(rowOf(c, 2)).toBeNull();
+    expect(plate(c, 2).querySelector(".gs-mark-gone")!.textContent).toBe("Prevent damage3");
   });
 
-  it("reduce motion: it shows and goes with no growing, ticking or shrinking", () => {
+  it("reduce motion: it shows and goes with no ticking or fading", () => {
     still = true;
     const c = open(1).container;
     send(shielded(1));
-    expect(badgeOf(c, 2)!.textContent).toBe("3");
-    expect(runsOn(badgeOf(c, 2))).toEqual([]);
+    expect(leftOn(c, 2)).toBe("3");
     send(bolted(1));
-    expect(badgeOf(c, 2)).toBeNull();
+    expect(plate(c, 2).querySelector(".gs-mark")).toBeNull();
   });
 });

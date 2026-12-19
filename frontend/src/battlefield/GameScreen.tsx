@@ -29,13 +29,10 @@ import {
   useReducer,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { useShownPlate } from "./lifeTicks";
 import { useQuestionState } from "./questionState";
-import { PoisonBadge, poisonOf } from "./PoisonBadge";
-import { PreventBadge } from "./PreventBadge";
 import { DayMedallion } from "./DayMedallion";
 import libraryArt from "../assets/zones/library.webp";
 import graveyardArt from "../assets/zones/graveyard.webp";
@@ -43,10 +40,9 @@ import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../avatars";
 import { GameChat, type AwayMark } from "./GameChat";
-import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
-import { PICTURE_M, inRail, type PictureSize } from "../pictureSizes";
+import { avatarOf, rankOf, roomOf } from "../lobbyView";
+import { PICTURE_M, type PictureSize } from "../pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
-import { BeltMark } from "../BeltMark";
 import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
@@ -217,11 +213,22 @@ import {
 } from "./restart";
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
 import { listedName, REBALANCED_LINE } from "../cardNames";
-import { StatusTray, openStatusList } from "./StatusTray";
+import { PlateFace } from "./PlateFace";
+import {
+  PlateList,
+  PlateNote,
+  PlateRows,
+  PlateSheets,
+  usePointing,
+  useShownPrevent,
+  type PlateOpen,
+} from "./PlateRows";
 import { PlayerFlights } from "./flights";
-import { FaceMarks, useHurry } from "./playerMarks";
+import type { CompanionSides } from "./companion";
+import { useHurry } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
-import { PlateSigils, plateWho, type Who } from "./PlayerSigils";
+import { manaLines, plateMarks, plateWho, poisonOf, type MarkFacts } from "./plateMarks";
+import { PLATE_LEFT } from "./plate";
 import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
 import {
   BANNER_AT,
@@ -1616,6 +1623,11 @@ export function GameScreen({
       abilityPay.mana,
     );
   }
+  // Spec 0215 (S3 A) -- once this game has shown your sideboard, its pile stays in
+  // your row (empty, it is no longer sent), so the piles never change width mid-game.
+  const hadSideboard = useRef(false);
+  if (board?.sideboard?.length) hadSideboard.current = true;
+  const sideboardPile = hadSideboard.current;
   // Spec 0068 -- one place, for every question and between them: no
   // sliding aside, no docking, no remembered spot (the old castingSpot /
   // docks / heldSpot). Spec 0110 (owner 2026-11-20) -- that place is the
@@ -3320,6 +3332,7 @@ export function GameScreen({
               }
               fans={data.fans}
               companions={companionSides(board)}
+              sideboard={sideboardPile}
               pileCards={pileCards}
               piled={piled}
               onStackFocus={setStackFocusId}
@@ -3482,6 +3495,7 @@ export function GameScreen({
                     }
                     actingSeat={actingSeat}
                     mySeat={board.seat}
+                    sideboardPile={sideboardPile}
                     asking={
                       // Spec 0173 -- their spell still shown as its back (cast from
                       // the hand, being paid for) is not named in the waiting line.
@@ -4182,57 +4196,48 @@ function nameOf(board: Snapshot | null, id: string): string {
   return card.faceDown && !card.known ? "Face-down card" : card.name;
 }
 
-// --- the turn ladder ------------------------------------------------------------------
+// --- the turn bar ------------------------------------------------------------------
 
-/** Spec 0034 (M2) — how long the gem takes to sweep to a new step, however far. */
+/** Spec 0034 (M2) — how long the bar takes to fill to a new step, however far. */
 const SWEEP_MS = paced(T[450]);
-/** Spec 0034 (M4) — how long the steps dim at a new turn before the gem starts again. */
+/** Spec 0034 (M4) — how long the bar dims at a new turn before it starts again. */
 const HANDOFF_MS = paced(T[220]);
-/** The ladder's row pitch: a 20px row and a 2px gap (game.css). */
-const ROW_PX = 22;
 
-/** P11-C4 -- what the step ladder reads from the board. */
+/** P11-C4 -- what the turn bar reads from the board. */
 interface LadderBoard {
   phase: string;
   turn: number;
   gameEpoch: number;
   activeSeat: number;
   spectator: boolean;
-  /** A spectator's ladder names whose turn it is. */
+  /** A spectator's names whose turn it is. */
   activeName: string | null;
   dayTime: Snapshot["dayTime"];
-  /** Spec 0213 -- the steps skipped this turn, by their ladder label, with the note's words. */
+  /** Spec 0213 -- the steps skipped this turn, by their label, with what the note shows. */
   skipped: readonly SkippedRow[];
 }
 
-/** Spec 0213 (Decision 87, Canvas 36 Q5 3 A) -- a step skipped this turn, on the ladder. */
+/** Spec 0213 (Decision 87) -- a step skipped this turn, on the turn bar. */
 export interface SkippedRow {
   label: string;
-  title: string;
-  line: string;
+  /** The cards that did it, when the game named them, with their pictures. */
+  cards: { name: string; art: string | null | undefined }[];
 }
 
 /**
- * Spec 0213 -- the board's skipped steps as the ladder's rows: each step's
- * label (Forge's phase names fold into the eight, as STEPS says), "Upkeep
- * skipped" and, when the game named the card, "From Eon Hub: players skip
- * their upkeep steps." Never a step the board did not send.
+ * Spec 0213 -- the board's skipped steps as the bar's pieces: each step's
+ * label (Forge's phase names fold into the eight, as STEPS says) and, when the
+ * game named them, the cards that did it. Never a step the board did not send.
  */
-export function skippedRows(board: Pick<Snapshot, "skipped">): SkippedRow[] {
+export function skippedRows(board: Snapshot): SkippedRow[] {
   const rows: SkippedRow[] = [];
   for (const s of board.skipped ?? []) {
     const label = STEPS.find((step) => step.phases.includes(s.step))?.label;
-    if (!label || rows.some((r) => r.label === label)) continue;
-    const says = s.says ? `${s.says.charAt(0).toLowerCase()}${s.says.slice(1)}` : null;
-    rows.push({
-      label,
-      title: `${label} skipped`,
-      line: s.from
-        ? says
-          ? `From ${s.from}: ${says}`
-          : `From ${s.from}.`
-        : "An effect skipped it this turn.",
-    });
+    if (!label) continue;
+    let row = rows.find((r) => r.label === label);
+    if (!row) rows.push((row = { label, cards: [] }));
+    if (s.from && !row.cards.some((c) => c.name === s.from))
+      row.cards.push({ name: s.from, art: cardOf(board, s.card)?.art });
   }
   return rows;
 }
@@ -4251,12 +4256,13 @@ function ladderOf(board: Snapshot): LadderBoard {
 }
 
 /**
- * Spec 0030 — the turn's steps, top to bottom, between the plates. It
- * replaced the bar over the board. Spec 0034 — a gem for each step on a
- * rail (S1); the glowing gem sweeps to the step the game is in (M2), and
- * at a new turn the steps dim and it starts again from the top (M4).
+ * Spec 0250 (Decision 115; in place of spec 0030's list of steps) -- the turn,
+ * between the plates: whose it is, day or night and the turn's number; a bar of
+ * eight pieces, one a step, filled as far as the game is; the step in large
+ * words with combat's part, or the step that comes next; and one line below for
+ * "Game 2" and who is watching.
  */
-function StepLadderView({
+function TurnBarView({
   board,
   mySeat,
   watching = 0,
@@ -4271,14 +4277,12 @@ function StepLadderView({
 }) {
   const target = STEPS.findIndex((step) => step.phases.includes(board.phase));
   // Spec 0170 -- the watching list is a pop-out (PopOut.tsx) placed from the
-  // ladder's rectangle, opened by pointing at (or focusing) the pill.
+  // turn's rectangle, opened by pointing at (or focusing) the pill.
   const [watchingOpen, setWatchingOpen] = useState(false);
   const pill = useRef<HTMLSpanElement | null>(null);
-  // Spec 0213 -- the skipped step pointed at (mouse or pen), for its note.
-  const [skipNote, setSkipNote] = useState<{ el: HTMLElement; row: SkippedRow } | null>(null);
   // Owner 2026-10-22: steps nobody stops at went by in one jump, and the
-  // game felt fast-forwarded. The gem sweeps over every step passed, the
-  // passed gems filling as it goes. It only shows; the game is never held
+  // game felt fast-forwarded. The bar fills over every step passed, one
+  // piece after another. It only shows; the game is never held
   // for it. `from`: where this sweep started; `still`: placed, not swept.
   const [shown, setShown] = useState({ index: target, from: target, still: true, dim: false });
   const was = useRef({ turn: board.turn, index: target, epoch: board.gameEpoch });
@@ -4319,8 +4323,7 @@ function StepLadderView({
       return;
     }
     // Spec 0089 (Q3 A) -- back up the same turn: an extra combat after the
-    // second main phase (Relentless Assault). The gem glides back up to
-    // Combat (its sweep), never jumps.
+    // second main phase (Relentless Assault). The bar empties back to Combat.
     if (board.turn === before.turn && board.gameEpoch === before.epoch && target < before.index) {
       setShown((s) => ({ index: target, from: s.index, still: false, dim: false }));
       return;
@@ -4344,8 +4347,17 @@ function StepLadderView({
     : mine
       ? "Your turn"
       : "Opponent's turn";
+  const whoseRef = useRef<HTMLSpanElement>(null);
+  // A spectator's "Longest Name's turn" is read whole beside the medal and the number.
+  useFit(whoseRef, whose);
   const part = combatPart(board.phase);
-  // The passed gems fill in order as the gem goes over them.
+  const { pointed, on } = usePointing();
+  const skipped = pointed && board.skipped.find((r) => r.label === pointed.key);
+  // The step that comes next: never one a card skips this turn.
+  const next = STEPS.slice(now + 1).find(
+    (step) => now >= 0 && !board.skipped.some((r) => r.label === step.label),
+  );
+  // The passed pieces fill in order.
   const delayOf = (i: number) =>
     !shown.still && i > shown.from && i <= now && now > shown.from
       ? `${Math.round(((i - shown.from) / (now - shown.from)) * SWEEP_MS * 0.8)}ms`
@@ -4353,75 +4365,124 @@ function StepLadderView({
   return (
     <div className={`gs-ladder${shown.dim ? " gs-ladder-dim" : ""}`}>
       <div className="gs-ladder-head">
-        {/* Phase 9 W-15: before the first turn there is no turn 0, and it
-            is nobody's turn yet. */}
-        {board.turn === 0 ? (
-          <span className="gs-turn">Before the game</span>
-        ) : (
-          <span className="gs-turn" aria-label={`Turn ${board.turn}`}>
-            Turn <Rolling className="gs-turn-value" value={String(board.turn)} />
-            {board.dayTime && (
-              <span className="gs-day"> · {board.dayTime === "night" ? "Night" : "Day"}</span>
-            )}
-            {/* §6.70 — after a restart, say which game this is, or "turn 1"
-              reads as the game having gone backwards. */}
-            {board.gameEpoch > 1 && (
-              <span
-                className="gs-day gs-game"
-                {...noteAttrs(
-                  `Game ${board.gameEpoch}`,
-                  "The game was restarted. Turn 1 is this game's first turn.",
-                )}
-                data-game={board.gameEpoch}
-              >
-                {" "}
-                (Game {board.gameEpoch})
-              </span>
-            )}
-          </span>
-        )}
         {board.turn > 0 && (
-          <span className={`gs-whose${mine ? " gs-whose-mine" : ""}`}>
+          <span ref={whoseRef} className={`gs-whose${mine ? " gs-whose-mine" : ""}`}>
             {/* Spec 0086 (10 B) -- the words roll over with the number. */}
             <Rolling value={whose} />
           </span>
         )}
+        {/* Spec 0083 (14 C) -- the sun or moon: turns over as day becomes night
+            (or back), and stays as the mark of which it is. */}
+        {board.dayTime && board.turn > 0 && <DayMedallion night={board.dayTime === "night"} />}
+        {/* Phase 9 W-15: before the first turn there is no turn 0, and it
+            is nobody's turn yet. */}
+        {board.turn === 0 ? (
+          <span className="gs-whose">Before the game</span>
+        ) : (
+          <span className="gs-turn">
+            Turn <Rolling className="gs-turn-value" value={String(board.turn)} />
+          </span>
+        )}
       </div>
-      {/* Spec 0083 (14 C) -- the sun/moon medallion beside the ladder's steps
-          (the head's words keep their room): turns over as day becomes night
-          (or back), and stays as the mark of which it is. */}
-      {board.dayTime && board.turn > 0 && <DayMedallion night={board.dayTime === "night"} />}
-      {/* Spec 0047 -- players see how many are watching (spec 0067 item 2:
-          a spectator no longer sees "You are watching"; the chip says it).
-          Its own line, so whose turn it is keeps the head. Spec 0067 --
-          pointing at it lists who. */}
-      {!board.spectator && watching > 0 && (
-        <span
-          ref={pill}
-          className="gs-watching"
-          role="status"
-          tabIndex={0}
-          onMouseEnter={() => setWatchingOpen(true)}
-          onMouseLeave={() => setWatchingOpen(false)}
-          onFocus={() => setWatchingOpen(true)}
-          onBlur={() => setWatchingOpen(false)}
-          aria-label={
-            watchers.length > 0
-              ? `${capitalNumber(watching)} watching: ${andList(watchers)}`
-              : `${capitalNumber(watching)} watching`
+      {/* data-step: the step the game is IN; the bar may still be filling towards it. */}
+      <ol
+        className={`gs-steps${shown.still ? " gs-steps-still" : ""}`}
+        data-step={STEPS[target]?.label}
+      >
+        {STEPS.map((step, i) => {
+          const skip = board.skipped.find((r) => r.label === step.label);
+          return (
+            <li
+              key={step.label}
+              className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
+              style={{ transitionDelay: delayOf(i) }}
+              // Spec 0213 (Decision 87) -- a step a card skipped this turn: which card, on pointing.
+              {...(skip ? on(step.label) : {})}
+            />
+          );
+        })}
+      </ol>
+      {pointed && skipped && (
+        <PlateNote
+          anchor={pointed.el}
+          of="skipped"
+          name={`${skipped.label} skipped`}
+          lines={
+            skipped.cards.length > 1
+              ? ["These cards skipped it:"]
+              : skipped.cards.length > 0
+                ? ["This card skipped it:"]
+                : []
           }
+          tile={skipped.cards.map(
+            ({ name, art }) =>
+              art && <img key={name} className="gs-note-card" src={pictureUrl(art)} alt="" />,
+          )}
         >
-          {`${capitalNumber(watching)} watching`}
-        </span>
+          {skipped.cards.map(({ name }) => (
+            <b key={name} className="gs-note-name">
+              {name}
+            </b>
+          ))}
+        </PlateNote>
       )}
-      {/* Spec 0067 -- pointing at (or focusing) the pill opens who, beside
-          the column over the table's edge, so the ladder stays readable. */}
+      <p className="gs-step-line">
+        {board.turn === 0 ? (
+          <span className="gs-step-next gs-step-before">Choosing opening hands</span>
+        ) : (
+          <b className="gs-step-word">{STEPS[now]?.label}</b>
+        )}
+        {part && now === target ? (
+          <span className="gs-step-part">{part}</span>
+        ) : (
+          next && <span className="gs-step-next">then {next.label}</span>
+        )}
+      </p>
+      <p className="gs-ladder-foot">
+        {/* §6.70 — after a restart, say which game this is, or "turn 1"
+            reads as the game having gone backwards. */}
+        {board.gameEpoch > 1 && (
+          <span
+            className="gs-game"
+            {...noteAttrs(
+              `Game ${board.gameEpoch}`,
+              "The game was restarted. Turn 1 is this game's first turn.",
+            )}
+            data-game={board.gameEpoch}
+          >
+            Game {board.gameEpoch}
+          </span>
+        )}
+        {/* Spec 0047 -- players see how many are watching (spec 0067 item 2:
+            a spectator no longer sees "You are watching"; the chip says it);
+            pointing at it lists who. */}
+        {!board.spectator && watching > 0 && (
+          <span
+            ref={pill}
+            className="gs-watching"
+            role="status"
+            tabIndex={0}
+            onMouseEnter={() => setWatchingOpen(true)}
+            onMouseLeave={() => setWatchingOpen(false)}
+            onFocus={() => setWatchingOpen(true)}
+            onBlur={() => setWatchingOpen(false)}
+            aria-label={
+              watchers.length > 0
+                ? `${capitalNumber(watching)} watching: ${andList(watchers)}`
+                : `${capitalNumber(watching)} watching`
+            }
+          >
+            {`${capitalNumber(watching)} watching`}
+          </span>
+        )}
+      </p>
+      {/* Spec 0067 -- who, beside the column over the table's edge. */}
       {!board.spectator && watching > 0 && watchers.length > 0 && watchingOpen && (
         <PopOut
           anchor={(pill.current?.offsetParent as HTMLElement | null) ?? pill.current}
           corner="top-right"
-          dx={-(7.4 + 14)}
-          dy={-40}
+          dx={-(PLATE_LEFT + 14)}
+          dy={0}
         >
           <div className="gs-watching-list" aria-hidden="true" data-testid="watching-list">
             <span className="gs-status-pointer gs-watching-pointer" />
@@ -4434,75 +4495,12 @@ function StepLadderView({
           </div>
         </PopOut>
       )}
-      {/* data-step: the step the game is IN; the highlight may still be
-          walking towards it. */}
-      <div className={`gs-steps-rail${shown.still ? " gs-steps-still" : ""}`}>
-        <span
-          className="gs-gem"
-          aria-hidden="true"
-          style={{
-            transform: `translateY(${Math.max(0, now) * ROW_PX}px) rotate(45deg)`,
-            visibility: now < 0 ? "hidden" : undefined,
-          }}
-        />
-        <ol className="gs-steps" data-step={STEPS[target]?.label}>
-          {STEPS.map((step, i) => {
-            const skip = board.skipped.find((r) => r.label === step.label);
-            return (
-              <li
-                key={step.label}
-                className={`gs-step${i === now ? " gs-step-now" : i < now ? " gs-step-past" : ""}${skip ? " gs-step-skipped" : ""}`}
-                aria-current={i === now ? "step" : undefined}
-                data-skipped={skip ? "" : undefined}
-                style={{ transitionDelay: delayOf(i) }}
-                {...(skip
-                  ? {
-                      onPointerEnter: (event: ReactPointerEvent<HTMLLIElement>) => {
-                        if (event.pointerType === "touch") return;
-                        setSkipNote({ el: event.currentTarget, row: skip });
-                      },
-                      onPointerLeave: () => setSkipNote(null),
-                    }
-                  : {})}
-              >
-                <span
-                  className="gs-step-dot"
-                  aria-hidden="true"
-                  style={{ transitionDelay: delayOf(i) }}
-                />
-                <span className="gs-step-name">{step.label}</span>
-                {/* Spec 0213 (Decision 87, Canvas 36 Q5 3 A) -- struck, with "Skipped". */}
-                {skip && (
-                  <span className="gs-step-skip" aria-hidden="true">
-                    Skipped
-                  </span>
-                )}
-                {i === now && i === target && part && !skip && (
-                  <span className="gs-step-part">{part}</span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      {skipNote && board.skipped.some((r) => r.label === skipNote.row.label) && (
-        // Beside the ladder over the table's edge (the rail is the screen's right edge), as
-        // the watchers' list opens.
-        <PopOut anchor={skipNote.el} corner="top-right" dx={-(7.4 + 14)} dy={-8}>
-          <div className="bf-sigil-note gs-skip-note" role="tooltip" data-skip-note="">
-            <span className="bf-sigil-note-words">
-              <b>{skipNote.row.title}</b>
-              <span>{skipNote.row.line}</span>
-            </span>
-          </div>
-        </PopOut>
-      )}
     </div>
   );
 }
 
-/** P11-C4 -- the ladder, drawn again only on a step, a turn or a watcher. */
-const StepLadder = memo(StepLadderView, sameProps);
+/** P11-C4 -- the turn bar, drawn again only on a step, a turn or a watcher. */
+const TurnBar = memo(TurnBarView, sameProps);
 
 // --- the right-hand column ------------------------------------------------------------
 
@@ -4749,7 +4747,7 @@ function EndEnter({ start, children }: { start: number; children: ReactNode }) {
 /**
  * Spec 0089 (Q1 A) -- the plate's part in the end of the game, each a Web
  * Animation from the end's start (a click hurries it): the loser's shield
- * cracks apart and dims (poison: the ring closes and glows, the shield only
+ * cracks apart and dims (poison: the Poison row glows, the shield only
  * dims; a concession: it dims, nothing breaks), the loser's plate dims; the
  * winner's plate flares along its top edge, glows gold, its shield glows.
  * The end states are classes, so they stay (and simply show with reduce
@@ -4805,7 +4803,7 @@ function usePlateEnd(
       }
       if (end.how === "poison")
         play(
-          el.querySelector(".gs-poison"),
+          el.querySelector('[data-mark="poison"]'),
           [
             { filter: `drop-shadow(0 0 0 ${tint(COLOUR.green83, 0)})` },
             { filter: DROP.poisonClosed },
@@ -4868,12 +4866,12 @@ interface PlateFacts {
   glows: ReturnType<typeof pileGlows>;
   libTop: SnapshotCard | null;
   known: readonly SnapshotCard[];
-  /** The Curses on this player, each with the id of its trigger rising (if one is). */
-  curses: readonly { card: SnapshotCard; glowing: string | null }[];
+  /** Spec 0250 -- the rest of what the plate's marks are read from (plateMarks.tsx). */
+  marks: Pick<MarkFacts, "who" | "emblems" | "curses" | "triggers">;
+  /** Which cards made the mana floating now. */
+  manaFrom: readonly string[];
   /** Spec 0102 -- another player plays this turn: who, and the card that did it. */
   control: { by: number; name: string; from: SnapshotCard | null } | null;
-  /** Spec 0086 -- the monarch's and the initiative's triggers on the stack. */
-  holders: Snapshot["stack"];
   /** Spec 0086 (10 B) -- what says a turn began for this player. */
   turn: { gameEpoch: number; turn: number; activeSeat: number };
   /**
@@ -4881,8 +4879,6 @@ interface PlateFacts {
    * on this board: the damage wave's key and how much it stopped; else null.
    */
   preventSoaked: { key: string; prevented: number } | null;
-  /** Spec 0185 -- who the plate's sigil notes are about, and to whom. */
-  who: Who;
   /**
    * Spec 0215 (Decision 90, S3 A) -- this viewer's own sideboard, for the
    * Sideboard tile on its own plate; null on every other plate (the other
@@ -4933,12 +4929,16 @@ function plateFacts(
       mine && !board.spectator
         ? (board.knownTop ?? []).filter((c) => (c.owner ?? c.seat) === seat)
         : [],
-    curses: board.battlefield
-      .filter((card) => card.attachedToPlayer === seat)
-      .map((card) => ({
-        card,
-        glowing: board.stack.find((e) => e.kind === "trigger" && e.source === card.id)?.id ?? null,
-      })),
+    marks: {
+      who: plateWho(board, player, mine),
+      emblems: board.emblems ?? [],
+      curses: board.battlefield.filter((card) => card.attachedToPlayer === seat),
+      triggers: board.stack.filter((s) => s.kind === "trigger"),
+    },
+    manaFrom: manaLines(player, (id) => {
+      const on = [...board.battlefield, ...board.graveyard, ...board.exile];
+      return (on.find((c) => c.id === id) ?? board.stack.find((e) => e.source === id))?.name;
+    }),
     control:
       player.controlledBy === undefined
         ? null
@@ -4952,10 +4952,8 @@ function plateFacts(
                 ) ?? null)
               : null,
           },
-    holders: board.stack.filter((s) => s.from === "monarch" || s.from === "initiative"),
     turn: { gameEpoch: board.gameEpoch, turn: board.turn, activeSeat: board.activeSeat },
     preventSoaked: soakedOn(board, seat),
-    who: plateWho(board, player, mine),
     sideboard: mine && !board.spectator && board.sideboard ? board.sideboard : null,
     companion: (board.companions ?? []).find((c) => (c.owner ?? c.seat) === seat) ?? null,
   };
@@ -5002,28 +5000,14 @@ function plateChoice(
   };
 }
 
-/** Spec 0242 (Decision 105 S1 A) -- cards in hand: two cards, as the number beside it counts. */
-function HandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <g transform="rotate(-14 12 22)">
-        <rect x="4" y="5" width="9" height="14" rx="1.5" />
-      </g>
-      <g transform="rotate(12 12 22)">
-        <rect x="11" y="5" width="9" height="14" rx="1.5" />
-      </g>
-    </svg>
-  );
-}
-
 /**
  * Spec 0120 (W-26) -- the pill under a player's name while their connection is
  * down or just back. Spec 0242: it shrinks to its room, as the name does
- * (spec 0041); beside the poison ring that room is smaller (game.css).
+ * (spec 0041).
  */
-function AwayPill({ link, poisoned }: { link: PlateLink; poisoned: boolean }) {
+function AwayPill({ link }: { link: PlateLink }) {
   const ref = useRef<HTMLSpanElement>(null);
-  useFit(ref, `${link.word}${poisoned ? " beside the ring" : ""}`);
+  useFit(ref, link.word);
   return (
     <span ref={ref} className={`gs-seat-away${link.ok ? " gs-seat-away-ok" : ""}`}>
       {link.word}
@@ -5044,6 +5028,9 @@ function SeatBlockView({
   libTopChoosable,
   companionChoosable = false,
   busy,
+  sideboardPile = false,
+  open = null,
+  onOpen,
   onPick,
   onView,
 }: {
@@ -5067,6 +5054,11 @@ function SeatBlockView({
   /** Spec 0215 -- the companion beside the plate can be paid for now. */
   companionChoosable?: boolean;
   busy: boolean;
+  /** Spec 0215 (S3 A) -- your Sideboard, the fourth pile in the row. */
+  sideboardPile?: boolean;
+  /** Spec 0250 -- what is open beside this plate (one thing on the whole screen). */
+  open?: PlateOpen | null;
+  onOpen: (open: { seat: number; what: PlateOpen } | null) => void;
   onPick: (id: string) => void;
   onView: (view: { seat: number; zone: ZoneName }) => void;
 }) {
@@ -5076,13 +5068,7 @@ function SeatBlockView({
   const { lobby } = useLobbyConnection();
   const seats = useContext(SeatsContext) ?? lobby.match?.participants;
   const seatedAs = seats?.find((p) => p.seatNumber === player.seat)?.userId;
-  const belt = holdsBelt(lobby, seatedAs);
   const [pointingLibrary, setPointingLibrary] = useState(false);
-  // Spec 0215 (S3 A) -- once this game has shown your sideboard, its tile
-  // stays (a wish can empty it; "0" then, not a plate that shrinks).
-  const hadSideboard = useRef(false);
-  if (facts.sideboard && facts.sideboard.length > 0) hadSideboard.current = true;
-  const sideboardTile = mine && !spectator && hadSideboard.current;
   // Spec 0215 -- before the game (turn 0) a library may not be dealt yet: the
   // companion question comes before the opening hands, so "Empty: Pat loses if
   // they have to draw" would be untrue. No warning until the first turn.
@@ -5098,6 +5084,16 @@ function SeatBlockView({
   // Spec 0077 -- every other life change steps too, and poison on its badge.
   const shown = useShownPlate(player.seat, player.life, poisonOf(player));
   const life = shown.life;
+  // Spec 0250 -- every mark this player has, one list for the rows and the list window.
+  const prevent = useShownPrevent(player.seat, player.preventNext ?? 0, facts.preventSoaked);
+  const marks = plateMarks({ player, poison: shown.poison, prevent, ...facts.marks });
+  const side = mine ? "viewer" : "opponent";
+  const { seat } = player;
+  const openHere = useCallback(
+    (what: PlateOpen | null) => onOpen(what && { seat, what }),
+    [onOpen, seat],
+  );
+  const closeHere = useCallback(() => onOpen(null), [onOpen]);
   const lifeRef = useRef<HTMLButtonElement>(null);
   // Spec 0086 (10 B) -- a turn begins for this player: the light runs along
   // the plate's top edge and the shield glows.
@@ -5117,9 +5113,29 @@ function SeatBlockView({
     // The canvas's A: a short red shake as the number drops.
     shield.animate(LIFE_HIT_FRAMES, { duration: LIFE_HIT_MS, easing: "ease-out" });
   }, [shown.hits]);
+  // Spec 0077 -- and a poison hit pulses its row's picture.
+  const poisonSeen = useRef(shown.poisonHits);
+  useEffect(() => {
+    if (shown.poisonHits === poisonSeen.current) return;
+    poisonSeen.current = shown.poisonHits;
+    const tile = plateRef.current?.querySelector('[data-count-kind="poison"]');
+    if (!tile || typeof tile.animate !== "function" || reducedMotion()) return;
+    tile.animate(POISON_PULSE_FRAMES, { duration: POISON_PULSE_MS, easing: "ease-out" });
+  }, [shown.poisonHits]);
+  const rows = (
+    <PlateRows
+      player={player}
+      marks={marks}
+      manaFrom={facts.manaFrom}
+      side={side}
+      open={open}
+      onOpen={openHere}
+    />
+  );
   return (
-    // Spec 0029 — a raised plate: picture, name and Belt, life in a banner,
-    // and a grid of tiles for the zones. Whose turn: the plate's top edge.
+    // Spec 0029 — a raised plate: picture, name and life in a banner, the
+    // piles in a row, and (spec 0250) the player's marks on the plate's inner
+    // side, so the rest never moves. Whose turn: the plate's top edge.
     <div
       ref={plateRef}
       className={`gs-seat gs-seat-${mine ? "viewer" : "opponent"}${active ? " gs-seat-active" : ""}${deciding ? " gs-seat-deciding" : ""}${end ? ` gs-seat-${end.role}` : ""}${link?.grey ? " gs-seat-dropped" : ""}${link?.glow ? " gs-seat-back" : ""}`}
@@ -5130,10 +5146,6 @@ function SeatBlockView({
       data-priority={priority ? "true" : undefined}
     >
       <span ref={runRef} className="gs-seat-run" aria-hidden="true" />
-      {/* Spec 0100, item 6 (round 2 Q5 A) -- the Curses on this player. */}
-      <CurseTabs curses={facts.curses} />
-      {/* Spec 0185 (Decision 50 D6) -- the player sigils along the plate's top edge. */}
-      <PlateSigils player={player} who={facts.who} onOpenKey={() => openStatusList(player.seat)} />
       {/* Spec 0102, item 2 (owner, missed Q7 A) -- another player plays this turn. */}
       {facts.control && <ControlChain control={facts.control} />}
       {/* Spec 0215 (Decision 90, S2 B) -- the companion waiting beside the plate. */}
@@ -5148,45 +5160,27 @@ function SeatBlockView({
         />
       )}
       {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" aria-hidden="true" />}
+      {mine && rows}
       <div className="gs-seat-head">
-        <span className="gs-life-face">
-          {/* The lobby's gold, silver or bronze ring for a Hall place. */}
-          <Avatar
-            avatar={seatedAs ? avatarOf(lobby, seatedAs) : null}
-            // Spec 0168 (Q3 A, Q5 A): M 56 at 1920x1080, growing with the table.
-            size={inRail(PICTURE_M)}
-            rank={seatedAs ? rankOf(lobby, seatedAs) : undefined}
-            noted
-          />
-          {/* Spec 0120 -- the "dropped" sign on the picture while the connection is down. */}
-          {link?.grey && (
-            <span className="gs-seat-dropsign" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M9.5 14.5l-2.2 2.2a3 3 0 0 1-4.2-4.2l2.2-2.2M14.5 9.5l2.2-2.2a3 3 0 0 1 4.2 4.2l-2.2 2.2M9 3.5v2.5M3.5 9H6M15 20.5V18M20.5 15H18" />
-              </svg>
-            </span>
-          )}
-          {/* Spec 0086 (8) -- the crown on the monarch's face, the initiative on its corner. */}
-          <FaceMarks
-            seat={player.seat}
-            designations={player.designations}
-            stack={facts.holders}
-            who={facts.who}
-          />
-        </span>
-        <span className={`gs-seat-who${shown.poison > 0 ? " gs-seat-who-near" : ""}`}>
+        <PlateFace
+          lobby={lobby}
+          userId={seatedAs}
+          name={player.name}
+          you={mine && !spectator}
+          dropped={link?.grey === true}
+        />
+        <span className="gs-seat-who">
           {/* Spec 0041: 12 characters in full, smaller if need be. */}
           <FitName
             className="gs-seat-name"
             name={player.name}
             note={noteAttrs(player.name, mine && !spectator ? "That's you." : null)}
           />
-          {/* Spec 0242 (Decision 105 S1 A) -- three lines at most, so the name stays on the plate.
-              The second: this turn's counts (spec 0103: spells, life gained, a permanent left)
-              or, while the game is paused and nothing changes, the connection's pill (spec 0120,
-              answer 4: "Dropped", then "Away N min"; green "Catching up", "Back"). */}
+          {/* This turn's counts (spec 0103: spells, life gained, a permanent left) or, while the
+              game is paused and nothing changes, the connection's pill (spec 0120, answer 4:
+              "Dropped", then "Away N min"; green "Catching up", "Back"). */}
           {link ? (
-            <AwayPill link={link} poisoned={shown.poison > 0} />
+            <AwayPill link={link} />
           ) : (
             <ThisTurnCounts
               counts={player.thisTurn}
@@ -5194,30 +5188,6 @@ function SeatBlockView({
               mine={mine && !spectator}
               side={mine ? "viewer" : "opponent"}
             />
-          )}
-          {/* The third: what a spectator sees of the hand (spec 0047: how many cards it holds),
-              then the Belt. Spec 0092 -- no priority dot: the name never moves as priority
-              passes. */}
-          {(spectator || belt) && (
-            <span className="gs-seat-marks">
-              {spectator && (
-                <span
-                  className="gs-seat-hand"
-                  {...noteAttrs("Hand", `${countNote(player.handCount, "card")} in hand.`)}
-                >
-                  <HandIcon />
-                  {player.handCount}
-                </span>
-              )}
-              {belt && (
-                <BeltMark
-                  note={noteAttrs(
-                    "Champion's Belt",
-                    `${mine && !spectator ? "You hold" : `${player.name} holds`} the Champion's Belt.`,
-                  )}
-                />
-              )}
-            </span>
           )}
         </span>
         <button
@@ -5263,6 +5233,7 @@ function SeatBlockView({
               the item's owner's colour (one you chose is yours: gold). */}
           {(targeted || chosenTarget) && (
             <TargetPointer
+              inside={false}
               theirs={targeted && !chosenTarget && facts.targetedBy === "theirs"}
               share={targeted && !chosenTarget ? facts.targetShare : undefined}
             />
@@ -5280,19 +5251,6 @@ function SeatBlockView({
           )}
         </button>
       </div>
-      {/* Spec 0125, item 2 (A) -- "prevent the next N": the pale badge at the shield's lower right. */}
-      <PreventBadge
-        seat={player.seat}
-        count={player.preventNext ?? 0}
-        soaked={facts.preventSoaked}
-        who={mine && !spectator ? "you" : player.name}
-      />
-      {/* Spec 0077 (A) -- poison: a round badge touching the shield's lower left. */}
-      <PoisonBadge
-        count={shown.poison}
-        pulses={shown.poisonHits}
-        closed={end?.role === "lost" && end.how === "poison"}
-      />
       <div className="gs-zones">
         {/* Spec 0045 -- gold when nearly empty, red when empty: a draw
             from an empty library loses the game (CR 704.5b). */}
@@ -5321,11 +5279,7 @@ function SeatBlockView({
         >
           <ZoneIcon zone="library" />
           <span className="gs-zone-n">{player.libraryCount}</span>
-          <span className="gs-zone-key">
-            {libWarn === "empty"
-              ? libraryWords(0, mine && !spectator ? null : player.name)
-              : "Library"}
-          </span>
+          <span className="gs-zone-key">{libWarn === "empty" ? "Next draw loses" : "Library"}</span>
         </div>
         {pointingLibrary && <KnownTop cards={known} />}
         <LibraryTop
@@ -5334,6 +5288,7 @@ function SeatBlockView({
           choosable={libTopChoosable}
           busy={busy}
           quiet={firstBoard.current}
+          four={sideboardPile}
           onPick={onPick}
         />
         <button
@@ -5366,10 +5321,10 @@ function SeatBlockView({
         </button>
         {/* Spec 0215 (Decision 90, S3 A) -- your own sideboard's count, on your
             plate only; a click looks at it (nothing to choose). */}
-        {sideboardTile && (
+        {sideboardPile && (
           <button
             type="button"
-            className="gs-zone gs-zone-sideboard"
+            className="gs-zone"
             {...noteAttrs(
               "Your sideboard",
               `${countNote(facts.sideboard?.length ?? 0, "card")}. Open it to look at them; nothing to choose.`,
@@ -5379,12 +5334,30 @@ function SeatBlockView({
           >
             <span className="gs-zone-n">{facts.sideboard?.length ?? 0}</span>
             <span className="gs-zone-key">Sideboard</span>
-            <span className="gs-zone-look" aria-hidden="true">
-              look at them
-            </span>
           </button>
         )}
       </div>
+      {!mine && rows}
+      {open === "list" && marks.length > 0 && (
+        <PlateList
+          anchor={plateRef.current}
+          side={side}
+          who={facts.marks.who}
+          marks={marks}
+          ringTempted={player.ringTempted}
+          onSheets={() => openHere("sheets")}
+          onClose={closeHere}
+        />
+      )}
+      {open === "sheets" && player.stickerSheets && (
+        <PlateSheets
+          anchor={plateRef.current}
+          side={side}
+          who={facts.marks.who}
+          player={player}
+          onClose={closeHere}
+        />
+      )}
     </div>
   );
 }
@@ -5454,19 +5427,12 @@ function CompanionCard({
 
 /**
  * Spec 0215 (Decision 90, S2 B) -- the sides with a companion waiting beside
- * their plate, and whether that plate has Curse tabs (which push it out):
- * the board keeps that side's column clear (companion.ts).
+ * their plate: the board keeps that side's column clear (companion.ts).
  */
-export function companionSides(
-  board: Pick<Snapshot, "seat" | "companions" | "battlefield">,
-): Partial<Record<"viewer" | "opponent", { curses: boolean }>> {
-  const out: Partial<Record<"viewer" | "opponent", { curses: boolean }>> = {};
-  for (const card of board.companions ?? []) {
-    const seat = card.owner ?? card.seat;
-    out[seat === board.seat ? "viewer" : "opponent"] = {
-      curses: board.battlefield.some((c) => c.attachedToPlayer === seat),
-    };
-  }
+export function companionSides(board: Pick<Snapshot, "seat" | "companions">): CompanionSides {
+  const out: CompanionSides = {};
+  for (const card of board.companions ?? [])
+    out[(card.owner ?? card.seat) === board.seat ? "viewer" : "opponent"] = true;
   return out;
 }
 
@@ -5475,110 +5441,6 @@ const CompanionContext = createContext<{
   artUrl: (art: string) => string;
   onInspect: (id: string) => void;
 }>({ artUrl: (art) => art, onInspect: () => undefined });
-
-/**
- * Spec 0100, item 6 (round 2 Q5 A) -- an Aura on a player (a Curse) stays
- * among its controller's cards; a small mirror picture tab of it unfolds on
- * the left of the cursed player's plate (0085's held-card tab look), and a
- * gold thread runs once from the card to the tab (about 1 s, then fades).
- * When a trigger from that card rises, the tab glows with it. Several
- * Curses, several tabs. Nothing here is a card on view: the card is on the
- * table; the tab is its mirror (no object id, nothing to click).
- */
-function CurseTabs({ curses }: { curses: PlateFacts["curses"] }) {
-  if (curses.length === 0) return null;
-  return (
-    <span className="gs-curse-tabs" data-curses={curses.length}>
-      {curses.map(({ card, glowing }) => (
-        <CurseTab key={card.id} card={card} glowing={glowing} />
-      ))}
-    </span>
-  );
-}
-
-/** Spec 0222 -- a Curse's thread (game.css `.gs-curse-thread`, 1.2s at the table's pace). */
-const CURSE_THREAD_MS = paced(T[1200]);
-
-function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | null }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [thread, setThread] = useState<string | null>(null);
-  // Spec 0222 (F-LAY-14) -- gone in its time, whether or not its animation ran.
-  useGoneAfter(thread, CURSE_THREAD_MS, setThread);
-  // It unfolds once, as the Curse arrives, and the thread runs once.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || typeof el.animate !== "function" || reducedMotion()) return undefined;
-    const open = el.animate(
-      [
-        { transform: "scaleX(0)", opacity: 0 },
-        { transform: "scaleX(1)", opacity: 1 },
-      ],
-      {
-        duration: paced(T[300]),
-        easing: "ease-out",
-      },
-    );
-    // The thread, in the tab column's own units (the rail may be scaled):
-    // from the Curse's card on the table to the middle of the tab.
-    const from = document.querySelector(`.bf-board [data-object-id="${card.id}"]`);
-    const box = el.parentElement;
-    const a = from?.getBoundingClientRect();
-    const c = box?.getBoundingClientRect();
-    if (a && c && box && a.width > 0 && box.offsetWidth > 0) {
-      const k = c.width / box.offsetWidth || 1;
-      const sx = (a.x + a.width / 2 - c.x) / k;
-      const sy = (a.y + a.height - c.y) / k;
-      const ex = el.offsetLeft + el.offsetWidth / 2;
-      const ey = el.offsetTop + el.offsetHeight / 2;
-      setThread(
-        `M${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${((sy + ey) / 2).toFixed(1)}, ${(ex - 160).toFixed(1)} ${(ey - 160).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-      );
-    }
-    return () => open.cancel();
-  }, [card.id]);
-  // The tab glows as a trigger from its card rises.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!glowing || !el || typeof el.animate !== "function" || reducedMotion()) return undefined;
-    const glow = el.animate(
-      [
-        { boxShadow: SHADOW.curseTab },
-        { boxShadow: SHADOW.triggerTabGlow, offset: 0.5 },
-        { boxShadow: SHADOW.curseTab },
-      ],
-      { duration: paced(T[600]), easing: "ease-in-out" },
-    );
-    return () => glow.cancel();
-  }, [glowing]);
-  return (
-    <>
-      <span
-        ref={ref}
-        className={`gs-curse-tab${glowing ? " gs-curse-tab-glow" : ""}`}
-        data-curse={card.id}
-        data-glowing={glowing ? "true" : undefined}
-        {...noteAttrs(card.name, "A Curse on this player.")}
-      >
-        <span
-          className="gs-curse-pic"
-          style={card.art ? { backgroundImage: `url(${pictureUrl(card.art)})` } : undefined}
-        />
-        <span className="gs-curse-name">{card.name}</span>
-      </span>
-      {thread && (
-        <svg
-          className="gs-curse-thread"
-          data-thread-of={card.id}
-          aria-hidden="true"
-          onAnimationEnd={() => setThread(null)}
-        >
-          <path d={thread} className="gs-curse-thread-glow" />
-          <path d={thread} className="gs-curse-thread-core" pathLength={1} />
-        </svg>
-      )}
-    </>
-  );
-}
 
 /** Spec 0029 — the zone tiles' icons; the word is beside them (and read aloud). */
 /** Spec 0031 — the owner's pictures, drawn faded behind each tile's count. */
@@ -5885,6 +5747,7 @@ export function Rail({
   onPauseWindow,
   onResolveAll,
   onView,
+  sideboardPile = (board.sideboard?.length ?? 0) > 0,
   over,
   onLeave,
   watching = 0,
@@ -5945,6 +5808,8 @@ export function Rail({
   /** Spec 0043 — "Let it all resolve": pass until the stack empties or grows. */
   onResolveAll: () => void;
   onView: (view: { seat: number; zone: ZoneName }) => void;
+  /** Spec 0215 (S3 A) -- your plate has a Sideboard pile. */
+  sideboardPile?: boolean;
   /**
    * The game is over (W-24): who won and why, for the column; `aside`
    * once the banner is put away, when the button here leaves instead.
@@ -5968,6 +5833,8 @@ export function Rail({
 }) {
   const me = board.players.find((p) => p.seat === mySeat);
   const them = board.players.find((p) => p.seat !== mySeat);
+  // Spec 0250 -- one thing open beside the plates at a time.
+  const [opened, setOpened] = useState<{ seat: number; what: PlateOpen } | null>(null);
   const top = board.stack[0];
   const resolving = useResolving(asking);
   const lastAsked = useLastAsked(asking);
@@ -6227,28 +6094,6 @@ export function Rail({
   return (
     <div className="gs-rail" ref={railRef}>
       {them && (
-        <StatusTray
-          key={`tray-${them.seat}`}
-          player={them}
-          side="opponent"
-          who={plateWho(board, them, false)}
-          spectating={board.spectator === true}
-          emblems={board.emblems ?? []}
-          artUrl={pictureUrl}
-        />
-      )}
-      {me && (
-        <StatusTray
-          key={`tray-${me.seat}`}
-          player={me}
-          side="viewer"
-          who={plateWho(board, me, true)}
-          spectating={board.spectator === true}
-          emblems={board.emblems ?? []}
-          artUrl={pictureUrl}
-        />
-      )}
-      {them && (
         <SeatBlock
           key={`seat-${them.seat}`}
           player={them}
@@ -6259,12 +6104,14 @@ export function Rail({
           deciding={waiting?.seat === them.seat || actingSeat === them.seat}
           {...plateChoice(board, them.seat, question, aim, dealGems, dealable)}
           busy={busy}
+          open={opened?.seat === them.seat ? opened.what : null}
+          onOpen={setOpened}
           onPick={onPick}
           onView={onView}
         />
       )}
 
-      <StepLadder board={ladderOf(board)} mySeat={mySeat} watching={watching} watchers={watchers} />
+      <TurnBar board={ladderOf(board)} mySeat={mySeat} watching={watching} watchers={watchers} />
 
       {/* The act button keeps its canvas place. The stack is drawn as cards
           on the board (owner 2026-10-22: the column's Stack box is gone).
@@ -6286,6 +6133,9 @@ export function Rail({
           deciding={actingSeat === me.seat}
           {...plateChoice(board, me.seat, question, null, dealGems, dealable)}
           busy={busy}
+          sideboardPile={sideboardPile}
+          open={opened?.seat === me.seat ? opened.what : null}
+          onOpen={setOpened}
           onPick={onPick}
           onView={onView}
         />
@@ -7696,6 +7546,13 @@ const LIFE_HIT_FRAMES: Keyframe[] = [
   { transform: `translateX(${SPACE[2]}px)`, offset: 0.5 },
   { transform: `translateX(${SPACE.n1}px)`, offset: 0.67 },
   { transform: "translateX(0)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.red57, 0)})` },
+];
+
+/** Spec 0077 -- a poison hit: the poison row's picture pulses green. */
+const POISON_PULSE_MS = paced(T[400]);
+const POISON_PULSE_FRAMES: Keyframe[] = [
+  { transform: "scale(1.25)", filter: DROP.poisonPulse },
+  { transform: "scale(1)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.gain, 0)})` },
 ];
 
 /** Spec 0067, item 8 (A) -- three characters ("-12", "100"): the shield's number shrinks to fit. */

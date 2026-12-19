@@ -19,9 +19,6 @@ import { CardFace } from "./Board";
 import { CardBadges } from "./CardBadges";
 import { SizeFigure } from "./SizeFigure";
 import { ManaCost } from "./ManaCost";
-import { StatusTray } from "./StatusTray";
-import { FaceMarks } from "./playerMarks";
-import { PoisonBadge } from "./PoisonBadge";
 import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../match";
 
 // A frame clock of the test's own: frame() runs what was asked for this frame.
@@ -286,8 +283,6 @@ describe("5 · the waiting plate's glow is two still shadows whose opacity breat
       /0 0 8px rgb\(var\(--c-gold-line-rgb\) \/ 15%\)/,
     );
     expect(css).toMatch(/\.gs-seat-deciding::after \{[\s\S]*?inset: -2px -1px -1px;/);
-    // The step ladder's gem: a still shadow; only its transform moves.
-    expect(css).toMatch(/\.gs-gem \{[^}]*box-shadow: 0 0 10px[^}]*transition: transform/);
   });
 });
 
@@ -324,17 +319,9 @@ describe("7 · the board's parts redraw only when what they show changed", () =>
     expect(sameProps({ e: <b /> }, { e: <b /> })).toBe(false);
   });
 
-  it("CardFace, CardBadges, SizeFigure, ManaCost, StatusTray, FaceMarks, PoisonBadge are memoised", () => {
+  it("CardFace, CardBadges, SizeFigure, ManaCost are memoised", () => {
     const MEMO = Symbol.for("react.memo");
-    for (const part of [
-      CardFace,
-      CardBadges,
-      SizeFigure,
-      ManaCost,
-      StatusTray,
-      FaceMarks,
-      PoisonBadge,
-    ])
+    for (const part of [CardFace, CardBadges, SizeFigure, ManaCost])
       expect((part as unknown as { $$typeof: symbol }).$$typeof).toBe(MEMO);
   });
 });

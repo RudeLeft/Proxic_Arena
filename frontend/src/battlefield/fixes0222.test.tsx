@@ -22,7 +22,6 @@ import { Board, WASH_MS, liveAimed, type BoardCard } from "./Board";
 import { combatScript } from "./fixture";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { GONE_MARGIN_MS, useGoneAfter } from "./goneAfter";
-import { StatusTray } from "./StatusTray";
 import { BigCard, NO_LABEL, targetName } from "./windowParts";
 
 beforeEach(() => {
@@ -304,40 +303,7 @@ describe("F-0222-C · marks go in their time, not only at their animation's end 
     const screen = readFileSync(join(__dirname, "GameScreen.tsx"), "utf-8");
     expect(board).toContain("useGoneAfter(sweep, SWEEP_MS, setSweep);");
     expect(board).toContain("useGoneAfter(wash, WASH_MS, setWash);");
-    expect(screen).toContain("useGoneAfter(thread, CURSE_THREAD_MS, setThread);");
     expect(screen).toContain("useGoneAfter(nothing, NOTHING_NOTE_MS, setNothing);");
-  });
-});
-
-// --- F-0222-E · floating mana opens the status list -----------------------------------------
-
-describe("F-0222-E · the tray's floating mana is clicked like the rest (F-SCR-07)", () => {
-  it("a click on the mana opens the status list; Escape closes it", () => {
-    const player = {
-      seat: 1,
-      name: "Alice",
-      life: 20,
-      handCount: 7,
-      libraryCount: 40,
-      graveyardCount: 0,
-      counters: [],
-      designations: [],
-      command: [],
-      ringTempted: 0,
-      dungeonsCompleted: [],
-      manaPool: { R: 2 },
-    } as unknown as Snapshot["players"][number];
-    const c = render(<StatusTray player={player} side="viewer" />).container;
-    const mana = c.querySelector<HTMLElement>(".gs-mana")!;
-    expect(mana.tagName).toBe("BUTTON");
-    expect(mana.getAttribute("aria-label")).toBe("Alice: floating mana, 2 red");
-    expect(mana.textContent).toBe("2");
-    expect(document.querySelector(".gs-status-list")).toBeNull();
-    fireEvent.click(mana);
-    expect(document.querySelector('.gs-status-list[role="dialog"]')).toBeTruthy();
-    expect(mana.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(document.querySelector(".gs-status-list")).toBeNull();
   });
 });
 

@@ -295,7 +295,7 @@ describe("F-0089-A · the game ends: banner after the last hit; the shield break
     expect(enter.dataset.entering).toBeUndefined();
   });
 
-  it("a tenth poison counter: the ring closes and glows; the shield only dims (no break)", () => {
+  it("a tenth poison counter: its row glows; the shield only dims (no break)", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({ players: [alice, bob({ life: 20, counters: [{ name: "POISON", count: 10 }] })] }));
@@ -304,15 +304,14 @@ describe("F-0089-A · the game ends: banner after the last hit; the shield break
       <GameScreen match={ended({ lossReason: "Poisoned" })} me="u-1" onLeave={() => {}} />,
     );
     expect(plate(c, 2).dataset.end).toBe("lost:poison");
-    expect(plate(c, 2).querySelector(".gs-poison")!.classList.contains("gs-poison-closed")).toBe(
-      true,
-    );
     expect(plate(c, 2).querySelectorAll(".gs-life-shard")).toHaveLength(0);
-    // The ring's delay is its moment less the time passed since the end began
+    // The glow's delay is its moment less the time passed since the end began
     // (measured: a fixed 30 ms failed under load, "392.52 > 408", 2026-11-20).
-    const ring = Number(runsOn(plate(c, 2).querySelector(".gs-poison"))[0]?.options.delay);
-    expect(ring).toBeGreaterThan(BREAK_AT - (performance.now() - before + 1));
-    expect(ring).toBeLessThanOrEqual(BREAK_AT);
+    const glow = Number(
+      runsOn(plate(c, 2).querySelector('[data-mark="poison"]')).at(-1)?.options.delay,
+    );
+    expect(glow).toBeGreaterThan(BREAK_AT - (performance.now() - before + 1));
+    expect(glow).toBeLessThanOrEqual(BREAK_AT);
     expect(c.querySelector(".gs-over")).toBeTruthy();
   });
 
@@ -398,7 +397,7 @@ describe("F-0089-C · an extra combat: the report window, the ladder's light gli
       }),
     );
     expect(c.querySelector(".gs-steps")!.getAttribute("data-step")).toBe("Combat");
-    expect(c.querySelector(".gs-steps-rail")!.classList.contains("gs-steps-still")).toBe(false);
+    expect(c.querySelector(".gs-steps")!.classList.contains("gs-steps-still")).toBe(false);
     const window_ = c.querySelector(".gs-reveal")!;
     expect(window_.textContent).toContain("Extra combat: Bob attacks again.");
     expect(window_.textContent).toContain("Relentless Assault");

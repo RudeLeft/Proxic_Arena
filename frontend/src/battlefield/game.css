@@ -118,32 +118,31 @@
   transform-origin: top left;
   font-family: var(--pa-text);
 }
-/* Spec 0029 — each player on a raised plate. Every size here is in the
-   rail's 900-pixel units and fixed, because motion.ts (PLATE_TOP, PANEL_W,
-   TILES_Y) reads the same numbers to put the points cards fly to and from
-   on the tiles: a plate is 216 wide, a 2 px top border and 1 px elsewhere,
-   10 px padding; a 56 px head; a gap of
-   10; then the tiles, 52 px high, 6 px apart. Change one, change both. */
+/* Spec 0250 (Decision 115) -- each player on a raised plate, in the rail's
+   900-pixel units. Its places are plate.ts's (PLATE_*, HEAD, PILES), which
+   motion.ts reads to put the points cards fly to and from on the piles: 216
+   wide, a 2 px top border and 1 px elsewhere, 8 px padding, a 55 px head, a
+   gap of 8, then the piles, 44 high, 4 apart. The other player's plate hangs
+   from the top, yours stands on the bottom, and the rows of marks grow from
+   each toward the middle. Change one, change both (plate0250.test.ts). */
 .gs-seat {
   position: absolute;
-  left: 7.4px;
+  left: 9.7px;
   width: 216px;
   box-sizing: border-box;
-  padding: var(--space-10);
+  padding: var(--space-8);
   border: var(--border-1) solid var(--c-slate-23);
   border-top: var(--border-2) solid var(--c-slate-42);
   border-radius: var(--radius-12);
   background: linear-gradient(180deg, var(--c-slate-12), var(--c-slate-7));
   box-shadow: var(--shadow-seat);
+  transition: border-top-color calc(var(--t-250) * var(--pa-pace, 1)) ease-out;
 }
-/* Spec 0038 (R1) — the rail evenly spaced over its 900: plate 26, tray
-   233, steps 288, "All attack" 506, act 554, tray 633, plate 675. motion.ts
-   (PLATE_TOP) reads the plates' tops. */
 .gs-seat-opponent {
-  top: 26px;
+  top: 10px;
 }
 .gs-seat-viewer {
-  top: 675px;
+  bottom: 10px;
 }
 /* Whose turn it is: the plate's top edge and the banner turn gold. */
 .gs-seat-active {
@@ -217,12 +216,11 @@
 .gs-seat-head {
   display: flex;
   align-items: center;
-  gap: var(--space-10);
-  height: 56px;
-  /* The plate's top border is 2 px, its other borders 1: motion.ts
-     counts the 2 (TILES_Y, LIFE_Y). */
+  gap: var(--space-7);
+  height: 55px;
 }
 .gs-life-face {
+  position: relative;
   flex: none;
   border-radius: var(--radius-round);
 }
@@ -238,28 +236,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
-/* The hand count (a spectator's) and the Belt share one line. */
-.gs-seat-marks {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 14px;
-}
-.gs-seat-marks .pa-belt-mark {
-  flex: none;
-  margin-left: 0;
-}
-.gs-seat-marks .gs-seat-hand + .pa-belt-mark {
-  width: 30px;
-  height: 10px;
-}
 .gs-seat-name {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--pa-card);
-  font-size: var(--pa-size-lg);
+  font-size: var(--pa-size-base);
   font-weight: var(--weight-700);
   letter-spacing: 0.01em;
   line-height: var(--lh-1-1);
@@ -273,8 +256,8 @@
   position: relative;
   isolation: isolate;
   flex: none;
-  width: 46px;
-  height: 54px;
+  width: 47px;
+  height: 55px;
   margin: 0;
   padding: 0 0 var(--space-8);
   border: 0;
@@ -362,10 +345,6 @@
   opacity: 0;
   pointer-events: none;
 }
-/* Poison: the ring closes and glows (the tenth notch lit is the badge's own). */
-.gs-poison-closed {
-  filter: var(--drop-poison-closed);
-}
 /* The banner, held until the plates have played the end, then faded in. */
 .gs-over-enter {
   position: absolute;
@@ -386,148 +365,25 @@
   font-size: calc(var(--pa-size-lg) * var(--bf-text-scale, 1));
   letter-spacing: -0.02em;
 }
-/* Spec 0077 (A) -- poison: a round badge touching the life shield at its
-   lower left, its centre 31 left of and 22 below the shield's (Board.tsx
-   POISON_DX/DY read the same numbers: the "+N" floats from it). The shield's
-   centre is (181, 38) in the plate's padding box, so the badge's 40 x 40
-   box is at (130, 40): it overlaps the shield's left edge and stays clear of
-   its number. A ring of ten notches, one lit per counter. */
-.gs-poison {
-  position: absolute;
-  left: 130px;
-  top: 40px;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  z-index: var(--inside-low);
-  cursor: help;
-}
-.gs-poison svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.gs-poison-lit,
-.gs-poison-unlit {
-  fill: none;
-  stroke-width: 3.2;
-}
-.gs-poison-lit {
-  stroke: var(--c-green-83b);
-}
-.gs-poison-unlit {
-  stroke: var(--c-moss-23);
-}
-.gs-poison-face {
-  fill: var(--c-moss-8);
-  stroke: var(--c-green-46);
-  stroke-width: 1.4;
-}
-.gs-poison-drop {
-  fill: var(--c-green-53);
-  opacity: var(--o-55);
-}
-.gs-poison-ring {
-  fill: none;
-  stroke: var(--c-green-83b);
-  stroke-width: 2;
-  animation: gs-poison-full var(--t-950) ease-in-out infinite;
-}
-@keyframes gs-poison-full {
-  50% {
-    opacity: var(--o-35);
-  }
-}
-.gs-poison-n {
-  position: relative;
-  margin-top: var(--space-2);
-  font: var(--weight-700) var(--pa-size-md) / var(--lh-1) var(--pa-card);
-  color: var(--c-green-98);
-  text-shadow: var(--text-shadow-mode);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .gs-poison-ring {
-    animation: none;
-  }
-}
-/* Spec 0125, item 2 (A) -- "prevent the next N" on a player: the creature's
-   pale round badge (0101, row 7), touching the life shield at its lower
-   right, the poison drop's mirror. The shield's box is (158..204, 11..65) in
-   the plate's padding box (214 wide): the badge's 24 x 24 box at (187, 47)
-   overlaps the shield's lower right corner, stays under its number, inside
-   the plate's edge and above the tiles (which start at 76). */
-.gs-prevent {
-  position: absolute;
-  left: 187px;
-  top: 47px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  z-index: var(--inside-low);
-  cursor: help;
-}
-.gs-prevent svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.gs-prevent-face {
-  fill: rgb(var(--c-blue-90b-rgb) / 19%);
-  stroke: var(--c-blue-94);
-  stroke-width: 1.8;
-}
-.gs-prevent-n {
-  position: relative;
-  grid-area: 1 / 1;
-  font: var(--weight-800) var(--pa-size-sm) / var(--lh-1) var(--pa-display);
-  color: var(--c-white);
-  text-shadow: var(--text-shadow-mode);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-/* Ticking: each count shows in its window (its animation), the last stays. */
-.gs-prevent-step {
-  opacity: 0;
-}
-/* The tiles (spec 0031): Library across the row, then Graveyard and
-   Exile; each zone's picture faded behind the right of its tile, the
-   count large on the left over it, the word under the count. */
+/* The piles in one row (spec 0250): each zone's picture at the right of its
+   tile, the count large on the left over it, the word under the count. */
 .gs-zones {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-6);
-  margin-top: var(--space-10);
-}
-.gs-zones > :first-child {
-  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-8);
 }
 /* Spec 0088 (owner Q4 C) -- a library's top card the viewer may see
-   (Courser of Kruphix's, Bolas's Citadel's): small on the right end of the
+   (Courser of Kruphix's, Bolas's Citadel's): small at the right of the
    Library tile, over its picture and clear of the count, standing a little
-   above the tile (the canvas: 70 high at 1080, centred 33 in from the
-   tile's right end and 24 below its top -- in the rail's units here). It
+   above the tile. Its place is LibraryTop.tsx's TOP_CARD, set inline. It
    glows gold when it may be played from there; a click is a click on it. */
-.gs-zones {
-  position: relative;
-}
 .gs-libtop {
   position: absolute;
-  right: 7px;
-  top: -9px;
   z-index: var(--inside-mid);
   box-sizing: border-box;
-  --card-h: 58px;
-  width: 42px;
   height: var(--card-h);
   margin: 0;
   padding: 0;
@@ -580,7 +436,7 @@
 .gs-zone {
   position: relative;
   display: block;
-  height: 52px;
+  height: 44px;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -599,25 +455,27 @@ button.gs-zone:not(:disabled):hover {
   border-color: var(--c-slate-35);
 }
 button.gs-zone:not(:disabled):hover .gs-zone-art {
-  opacity: var(--o-62);
+  opacity: 1;
 }
 .gs-zone-art {
   position: absolute;
-  right: -10px;
-  top: -14px;
-  width: 80px;
-  height: 80px;
+  right: 0;
+  top: 0;
+  /* Clear of the count, in a row of four too. */
+  width: 62%;
+  height: 42px;
   object-fit: contain;
-  opacity: var(--o-42);
+  object-position: right center;
+  opacity: var(--o-75);
   pointer-events: none;
 }
 .gs-zone-n {
   position: absolute;
-  left: 10px;
-  top: 5px;
+  left: 5px;
+  top: 4px;
   font-family: var(--pa-card);
   font-weight: var(--weight-700);
-  font-size: var(--pa-size-xl);
+  font-size: var(--pa-size-lg);
   line-height: var(--lh-1);
   font-variant-numeric: tabular-nums;
   color: var(--c-slate-96);
@@ -625,17 +483,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-zone-key {
   position: absolute;
-  left: 10px;
-  bottom: 5px;
-  max-width: calc(100% - 20px);
-  overflow: hidden;
+  left: 5px;
+  right: 0;
+  bottom: 4px;
   white-space: nowrap;
-  text-overflow: ellipsis;
-  font-family: var(--pa-card);
-  font-size: var(--pa-size-sm);
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-xs);
+  /* "Graveyard" whole in a row of four. */
+  letter-spacing: -0.02em;
   font-weight: var(--weight-600);
-  /* Not capitals: "GRAVEYARD" is wider than its tile, "Graveyard" is not. */
-  letter-spacing: 0.03em;
+  line-height: var(--lh-1);
   color: var(--c-slate-81);
   text-shadow: var(--text-shadow-mode);
 }
@@ -659,13 +516,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-zone-empty .gs-zone-n {
   color: var(--c-lose-text);
 }
+/* "Next draw loses": one line in a row of three, two in a row of four. */
 .gs-zone-empty .gs-zone-key {
-  left: 42px;
-  top: 6px;
-  bottom: auto;
-  max-width: calc(100% - 52px);
   white-space: normal;
-  line-height: var(--lh-1-2);
+  letter-spacing: -0.01em;
   color: var(--c-red-90);
 }
 
@@ -675,8 +529,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act,
 .gs-waiting {
   position: absolute;
-  left: 7.4px;
-  top: 554px;
+  left: 9.7px;
+  top: 484px;
   width: 216px;
   height: 58px;
   box-sizing: border-box;
@@ -760,11 +614,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0183 (fix b) -- Cancel says its whole sentence ("It goes back to your
  * hand. Nothing is spent."): the button grows upwards from the act slot's
- * bottom edge (612 of the rail's 900, into the empty "All attack" slot above)
+ * bottom edge (542 of the rail's 900, into the empty "All attack" slot above)
  * instead of cutting the words off; one line of words keeps its 58. */
 .gs-act.gs-act-cancel {
   top: auto;
-  bottom: 288px;
+  bottom: 358px;
   height: auto;
   min-height: 58px;
   padding-block: var(--space-6);
@@ -834,8 +688,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 /* Amendment 13 (item 1) -- the pause sign in the countdown's circle, and the
-   button over the circle that pauses (the act button's coin sits at 12px,
-   560px: its left padding and its height centred). */
+   button over the circle that pauses (the act button's coin sits at 15px,
+   490px: its left padding and its height centred). */
 .gs-coin-pause {
   position: absolute;
 }
@@ -847,8 +701,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-act-pause {
   position: absolute;
-  left: 12.4px;
-  top: 560px;
+  left: 14.7px;
+  top: 490px;
   width: 46px;
   height: 46px;
   margin: 0;
@@ -867,8 +721,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
  * above it, where the Stack box was, and a refusal's reason above that. */
 .gs-combat-options {
   position: absolute;
-  left: 7.4px;
-  top: 506px;
+  left: 9.7px;
+  top: 444px;
   width: 216px;
   margin: 0;
   padding: 0;
@@ -876,7 +730,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-act-all {
   width: 100%;
-  height: 38px;
+  height: 34px;
   margin: 0;
   border: var(--border-1) solid var(--c-gold-edge);
   border-radius: var(--radius-8);
@@ -894,8 +748,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    the opponent's plate (found 2026-11-02, Phase 9 W-20). */
 .gs-act-group > .gs-act-all {
   position: absolute;
-  left: 7.4px;
-  top: 506px;
+  left: 9.7px;
+  top: 444px;
   width: 216px;
 }
 .gs-act-all:hover:not(:disabled) {
@@ -910,7 +764,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-combat-notice {
   position: absolute;
   left: -228.6px;
-  bottom: 338px;
+  bottom: 422px;
   width: 216px;
   box-sizing: border-box;
   margin: 0;
@@ -1098,185 +952,140 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-screen > .pa-report-backdrop {
   z-index: var(--layer-closeups);
 }
-/* Spec 0030 — the turn ladder between the plates, in the rail's 900-pixel
-   units: from 288 (top), clear of the opponent's plate and of
-   "All attack" (starts 524). Eight rows of 20 with gaps of 2 under an
-   18-pixel head. */
+/* Spec 0250 (Decision 115) -- the turn between the plates, from 360 of the
+   rail's 900: the head, a bar of eight pieces, the step in large words, and a
+   line for "Game 2" and who is watching. "All attack" starts at 444. */
 .gs-ladder {
   position: absolute;
-  left: 7.4px;
-  top: 288px;
+  left: 9.7px;
+  top: 360px;
   width: 216px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
 }
 .gs-ladder-head {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-8);
-  height: 18px;
-  font-family: var(--pa-card);
+  align-items: center;
+  gap: var(--space-6);
+  height: 20px;
+  font-family: var(--pa-display);
   font-weight: var(--weight-700);
-  font-size: var(--pa-size-md);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   white-space: nowrap;
-  color: var(--c-slate-81);
+  color: var(--c-slate-92);
 }
 .gs-turn {
   flex: none;
+  margin-left: auto;
+  font-size: var(--pa-size-md);
+  color: var(--c-slate-81);
+}
+.gs-medal + .gs-turn {
+  margin-left: 0;
 }
 .gs-turn-value {
   font-variant-numeric: tabular-nums;
 }
-.gs-day {
-  color: var(--c-grey-59);
-}
 .gs-whose {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--pa-size-base);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .gs-whose-mine {
   color: var(--c-gold-edge);
 }
-/* Spec 0034 (S1, M2, M4) — a gem for each step on a thin rail; one
- * glowing gem sweeps to the step the game is in, and at a new turn the
- * steps dim while it goes back to the top. */
+/* At a new turn the bar dims while it starts again (spec 0034, M4). */
 .gs-ladder-head,
-.gs-steps-rail {
+.gs-steps,
+.gs-step-line {
   transition: opacity var(--t-200) ease;
 }
 .gs-ladder-dim .gs-ladder-head,
-.gs-ladder-dim .gs-steps-rail {
+.gs-ladder-dim .gs-steps,
+.gs-ladder-dim .gs-step-line {
   opacity: var(--o-30);
-}
-.gs-steps-rail {
-  position: relative;
-}
-/* The rail: from the first gem's middle to the last's (7 pitches of 22). */
-.gs-steps-rail::before {
-  content: "";
-  position: absolute;
-  left: 13.5px;
-  top: 10px;
-  width: 1px;
-  height: 154px;
-  background: linear-gradient(180deg, var(--c-sand-46), var(--c-slate-18));
-}
-.gs-gem {
-  position: absolute;
-  z-index: var(--inside-base);
-  left: 7.5px;
-  top: 3.5px;
-  width: 13px;
-  height: 13px;
-  box-sizing: border-box;
-  border: var(--border-1-5) solid var(--c-gold-91);
-  background: linear-gradient(135deg, var(--c-gold-91), var(--c-gold-edge) 55%, var(--c-orange-49));
-  box-shadow: var(--shadow-gem);
-  pointer-events: none;
-  transition: transform calc(var(--t-450) * var(--pa-pace, 1)) var(--ease-gem);
 }
 .gs-steps {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 var(--space-7);
   padding: 0;
   list-style: none;
 }
 .gs-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  height: 20px;
-  padding: 0 var(--space-10);
-  font-size: var(--pa-size-xs);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--c-slate-72);
-  transition: color var(--t-220) ease;
-}
-.gs-step-dot {
-  flex: none;
-  position: relative;
-  width: 8px;
+  flex: 1;
   height: 8px;
   box-sizing: border-box;
-  border: var(--border-1-5) solid var(--c-slate-42);
-  background: var(--c-slate-4);
-  transform: rotate(45deg);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-2);
+  background: var(--c-slate-18);
   transition:
     background var(--t-220) ease,
     border-color var(--t-220) ease;
 }
-.gs-step-name {
-  flex: 1;
-}
 .gs-step-past {
-  color: var(--c-quiet);
-}
-.gs-step-past .gs-step-dot {
-  border-color: var(--c-sand-46);
+  border-color: var(--c-gold-47);
   background: var(--c-sand-46);
 }
 .gs-step-now {
+  border-color: var(--c-gold-91);
+  background: var(--c-gold-edge);
+  box-shadow: var(--shadow-gem);
+}
+/* Spec 0213 (Decision 87) -- a step a card skipped this turn: hatched, its
+   note (the app's one hover note) says which card. */
+.gs-step-skipped {
+  border: var(--border-1) dashed var(--c-slate-42);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-slate-28) 0 2.5px,
+    var(--c-slate-12) 2.5px 5px
+  );
+}
+.gs-step-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  height: 17px;
+  margin: 0;
+  white-space: nowrap;
+}
+.gs-step-word {
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-700);
+  line-height: var(--lh-1);
+  text-transform: uppercase;
   color: var(--c-gold-86);
 }
-.gs-step-now .gs-step-name {
-  font-family: var(--pa-card);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-md);
-  letter-spacing: 0.08em;
-}
-/* Spec 0213 (Decision 87, Canvas 36 Q5 3 A): a step a card skipped this
-   turn -- its name greyed and struck through, "Skipped" beside it in the same
-   row (never over the next step or the gem). */
-.gs-step-skipped .gs-step-name {
-  color: var(--c-quiet);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
-}
-.gs-step-skip {
-  flex: none;
-  height: 16px;
-  padding: 0 var(--space-6);
-  box-sizing: border-box;
-  border: var(--border-1) solid var(--c-slate-42);
-  border-radius: var(--radius-4);
-  font: var(--weight-700) var(--pa-size-xs) var(--pa-display);
-  line-height: var(--lh-14px);
-  letter-spacing: 0.06em;
-  color: var(--c-slate-72);
-}
-/* Its note, in the pop-out holder beside the ladder (the sigil note's look). */
-.gs-skip-note {
-  position: static;
-  width: max-content;
-  max-width: 260px;
-}
 .gs-step-part {
-  font-size: var(--pa-size-xs);
+  font-size: var(--pa-size-sm);
   font-weight: var(--weight-700);
-  letter-spacing: 0.06em;
   color: var(--c-gold-edge);
 }
+.gs-step-next {
+  margin-left: auto;
+  font-size: var(--pa-size-xs);
+  color: var(--c-slate-66);
+}
+.gs-ladder-foot {
+  display: flex;
+  justify-content: space-between;
+  height: 15px;
+  margin: var(--space-5) 0 0;
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-2);
+  white-space: nowrap;
+  color: var(--c-slate-72);
+}
 /* Placed, not swept (the first board, a restart, the top of a new turn). */
-.gs-steps-still .gs-gem,
-.gs-steps-still .gs-step,
-.gs-steps-still .gs-step-dot {
+.gs-steps-still .gs-step {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-gem,
   .gs-step,
-  .gs-step-dot,
   .gs-ladder-head,
-  .gs-steps-rail {
+  .gs-steps,
+  .gs-step-line {
     transition: none;
   }
 }
@@ -1591,11 +1400,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* The library's top card's (LibraryTop.tsx). */
 .bf-breath.bf-breath-libtop {
   inset: auto;
-  right: 7px;
-  top: -9px;
   z-index: var(--inside-mid);
-  width: 42px;
-  height: 58px;
+  height: var(--card-h);
   border-radius: var(--radius-4);
 }
 /* A flyer's glow hovers with it: spec 0108, inside its wrapper (`.bf-flight`). */
@@ -3115,10 +2921,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: var(--lh-1-15);
   white-space: nowrap;
 }
-/* Spec 0242: beside the poison ring (.gs-poison) it ends short of the ring. */
-.gs-seat-who-near .gs-seat-away {
-  max-width: 70px;
-}
 
 .gs-over {
   position: absolute;
@@ -3350,10 +3152,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    pointer bobs above the life shield (TargetPointer, sized as on a 96-high
    card), and a thin outline follows the shield's own shape (still drop
    shadows on its picture, nothing animated), in the item's owner's colour.
-   Until 0190 the whole banner pulsed a gold glow. Spec 0189's breathing
+   Until 0190 the whole banner pulsed a gold glow. Spec 0250: the pointer
+   stands on the shield's top edge, never over the number. Spec 0189's breathing
    glow (choosable, not targeted) is its own. */
 .gs-life .bf-tpointer {
   --card-h: 96px;
+}
+.gs-life .bf-tpointer-arrow {
+  bottom: calc(100% - 1px);
 }
 .gs-life .bf-tpointer-outline {
   display: none;
@@ -3405,104 +3211,256 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   vertical-align: -3px;
 }
 
-/* Spec 0038 — each player's status tray, between their plate and the
-   middle: floating mana as the real symbols with counts, counters as
-   chips, held markers gold, the command zone purple (it lists what is
-   there). The space is held when empty, so nothing moves. */
-.gs-status {
+/* Spec 0250 (Decision 115, Canvas 47) -- a player's marks (PlateRows.tsx):
+   a row each, its own box, the number in a shaded end; "See all" when there
+   are more, and floating mana at the plate's inner edge. On the other plate
+   they stand under the piles, on yours over the picture, a thin line between.
+   The block opens toward the middle only, so nothing else on a plate moves. */
+.gs-marks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.gs-seat-viewer .gs-marks {
+  justify-content: flex-end;
+}
+.gs-seat-opponent .gs-marks-on {
+  padding-top: var(--space-8);
+}
+.gs-seat-viewer .gs-marks-on {
+  padding-bottom: var(--space-8);
+}
+.gs-seat-opponent .gs-marks-some {
+  padding-top: var(--space-16);
+}
+.gs-seat-viewer .gs-marks-some {
+  padding-bottom: var(--space-16);
+}
+.gs-marks-some::before {
+  content: "";
   position: absolute;
-  left: 7.4px;
-  width: 216px;
-  height: 34px;
-  box-sizing: border-box;
+  left: 0;
+  right: 0;
+  border-top: var(--border-1) solid var(--c-slate-18);
+}
+.gs-seat-opponent .gs-marks-some::before {
+  top: 7px;
+}
+.gs-seat-viewer .gs-marks-some::before {
+  bottom: 7px;
+}
+.gs-mark,
+.gs-mark-more {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  padding: 0 var(--space-8);
-  border-radius: var(--radius-999);
-}
-.gs-status-opponent {
-  top: 233px;
-}
-.gs-status-viewer {
-  top: 633px;
-}
-.gs-status-on {
-  border: var(--border-1) solid var(--c-sand-27);
+  gap: var(--space-8);
+  width: 100%;
+  height: 29px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-8);
   background: var(--c-slate-7);
+  color: var(--c-slate-96);
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-mark:hover,
+.gs-mark-more:hover {
+  border-color: var(--c-slate-42);
+}
+.gs-mark-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gs-mark-n {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 33px;
+  padding: 0 var(--space-7);
+  box-sizing: border-box;
+  border-left: var(--border-1) solid var(--c-slate-28);
+  border-radius: 0 var(--radius-8) var(--radius-8) 0;
+  background: var(--c-slate-18);
+  color: var(--c-white);
+  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
+  font-variant-numeric: tabular-nums;
+}
+.gs-mark-more {
+  padding: 0 var(--space-8);
+  border-color: var(--c-slate-35);
+  background: var(--c-slate-12);
+}
+.gs-mark-more span {
+  margin-left: auto;
+  color: var(--c-gold-edge);
+}
+/* A row that has gone, fading where it stood. */
+.gs-mark-gone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+/* A mark's tile (SigilTile.tsx); a card's picture fills its face, the cut
+   corners kept; the dungeon's is its map. */
+.gs-mark-tile {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+}
+.gs-mark-tile img {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: cover;
+  clip-path: polygon(20% 0, 80% 0, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0 80%, 0 20%);
+}
+.gs-mark-tile:has(.gs-map) {
+  width: 47px;
+}
+/* Its own trigger waits on the stack (the monarch's draw, a Curse's): it glows. */
+.gs-mark-hot {
+  animation: gs-mark-hot var(--t-1100) ease-in-out infinite;
+}
+@keyframes gs-mark-hot {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px var(--rim));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px var(--rim));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-mark-hot {
+    animation: none;
+    filter: drop-shadow(0 0 7px var(--rim));
+  }
 }
 .gs-mana {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+  height: 27px;
+  padding: 0 var(--space-6);
+  box-sizing: border-box;
+  border-radius: var(--radius-8);
+  background: var(--c-slate-4);
+  color: var(--c-slate-96);
+  font: var(--weight-700) var(--pa-size-base) / var(--lh-1) var(--pa-card);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+}
+.gs-mana-n {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--pa-size-md);
-  font-weight: var(--weight-700);
-  color: var(--c-slate-96);
 }
-.gs-mana img {
-  width: 20px;
-  height: 20px;
+.gs-mana-n img {
+  width: 18px;
+  height: 18px;
 }
-/* Spec 0222 (F-SCR-07) -- the tray's floating mana is a button (it opens the
-   status list) that looks as it did: no box of its own. */
-.gs-mana-button {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-.gs-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  height: 22px;
-  margin: 0;
-  padding: 0 var(--space-7);
-  border: var(--border-1) solid var(--c-slate-23);
-  border-radius: var(--radius-999);
-  background: var(--c-slate-7);
-  color: var(--c-slate-92);
-  font: inherit;
+.gs-mana-key {
+  margin-left: auto;
+  font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
-  font-weight: var(--weight-600);
-  white-space: nowrap;
+  font-weight: var(--weight-500);
+  color: var(--c-slate-66);
 }
-.gs-chip-marker {
-  border-color: var(--c-gold-69b);
-  background: var(--c-sand-13);
+/* The note of a row pointed at: the sigil note's look, in larger words. */
+.gs-player-note {
+  max-width: 380px;
+  font-size: var(--pa-size-lg);
+}
+.gs-player-note .bf-sigil-note-words b {
+  font-size: var(--pa-size-panel);
+}
+.gs-player-note .gs-mark-tile {
+  width: 40px;
+  height: 40px;
+}
+.gs-player-note .gs-mark-tile:has(.gs-map) {
+  width: 70px;
+}
+/* A skipped step's note: the card itself, and its name. */
+.gs-note-card {
+  align-self: center;
+  width: 80px;
+  border-radius: var(--radius-4);
+}
+.gs-player-note b.gs-note-name {
+  font-size: var(--pa-size-lg);
   color: var(--c-gold-86);
 }
-.gs-chip-zone,
-.gs-chip-more {
-  border-color: var(--c-mauve-42);
-  background: var(--c-mauve-8);
-  color: var(--c-violet-84);
-  cursor: pointer;
+/* The picture's note: the player, then their Hall place and the Belt, a line each. */
+.gs-player-note[data-player-note="face"] {
+  flex-wrap: wrap;
+  align-items: center;
 }
-/* Phase 9 W-21 (Amendment 18) -- the list, beside its tray: out over the
-   table's right edge, left of the column, pointing at the tray; never over
-   the turn steps, the action button or a plate. In the rail's units. */
-.gs-status .gs-chip {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.gs-face-line {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding-top: var(--space-8);
+  border-top: var(--border-1) solid var(--c-window-edge);
 }
+.gs-face-line > :first-child {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.gs-face-line .pa-belt-mark {
+  margin: 0;
+}
+/* The Hall's gold, silver or bronze disc, with no ring round it. */
+.gs-face-line .pa-rank::before {
+  content: none;
+}
+.gs-face-line .pa-medal {
+  position: static;
+  min-width: 28px;
+  height: 28px;
+  border: 0;
+  font-size: var(--pa-size-base);
+}
+/* The player's list and their sticker sheets, beside the plate: out over the
+   table's right edge, pointing at it. In the rail's units. */
 .gs-status-list {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 380px;
-  max-height: 640px;
+  width: 430px;
+  max-height: 860px;
   box-sizing: border-box;
   padding: var(--space-12) 0;
-  font-size: var(--pa-size-sm);
+  font-size: var(--pa-size-md);
   line-height: var(--lh-1-4);
   text-align: left;
   transition: opacity var(--t-120) ease;
+}
+.gs-status-sheets {
+  width: 667px;
 }
 .gs-status-pointer {
   position: absolute;
@@ -3529,50 +3487,46 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-status-list section {
   margin: 0;
 }
-.gs-status-from {
-  margin: 0 0 var(--space-2);
-  font-size: var(--pa-size-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-gold-line);
+.gs-status-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+  font-weight: var(--weight-700);
+  line-height: var(--lh-1-2);
+  color: var(--c-window-title);
 }
 .gs-status-sec {
   margin: var(--space-10) 0 var(--space-3);
-  font-family: var(--pa-text);
-  font-size: var(--pa-size-xs);
-  font-weight: var(--weight-600);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-1) solid var(--c-moss-20b);
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-700);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--c-grey-66);
+  color: var(--c-gold-edge);
 }
-.gs-status-line {
+.gs-status-mark {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-10);
-  margin: 0;
+  align-items: flex-start;
+  gap: var(--space-9);
+  padding: var(--space-4) 0;
 }
-.gs-status-note {
-  font-size: var(--pa-size-xs);
-  color: var(--c-grey-57);
-}
-.gs-status-thing {
-  margin: var(--space-4) 0 var(--space-6);
-}
-.gs-status-thing b {
+.gs-status-mark b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-700);
+  line-height: var(--lh-1-2);
   color: var(--c-white);
-  font-weight: var(--weight-600);
 }
-.gs-status-says {
-  margin: var(--space-2) 0 0;
-  font-size: var(--pa-size-xs);
-  color: var(--c-grey-78);
+.gs-status-mark p,
+.gs-status-sheets p {
+  margin: var(--space-1) 0 0;
 }
-.gs-status-ring {
+.gs-status-steps {
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
-  font-size: var(--pa-size-xs);
 }
 .gs-status-lit {
   color: var(--c-gold-86b);
@@ -4924,17 +4878,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Spec 0047 -- watching: how many are, to the players. Spec 0067 -- and
    who: pointing at it (or focusing it) lists the names under it. */
 .gs-watching {
-  /* Just above the ladder, in the rail's gap: the steps keep their places. */
-  position: absolute;
-  right: 0;
-  top: -28px;
-  padding: var(--space-1) var(--space-8);
-  border: var(--border-1) solid var(--c-slate-28);
-  border-radius: var(--radius-999);
-  color: var(--c-slate-81);
-  font-size: var(--pa-size-sm);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  margin-left: auto;
   cursor: default;
 }
 /* Spec 0067 -- who is watching: a popover in the game's look (the status
@@ -5069,24 +5013,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-cw-tabs[hidden] {
   display: none;
 }
-/* Spec 0242 (Decision 105 S1 A): two little cards and the number; its note says "in hand". */
-.gs-seat-hand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font: var(--weight-700) var(--pa-size-md) / var(--lh-1) var(--pa-card);
-  color: var(--c-grey-92);
-  font-variant-numeric: tabular-nums;
-}
-.gs-seat-hand svg {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  fill: var(--c-slate-28);
-  stroke: var(--c-slate-86);
-  stroke-width: 1.6;
-}
-
 /* Phase 9 W-15 (owner 2026-11-03, option A) -- the start of the game: the
    opening hand laid out across the table, readable, the question above it
    and its two answers under it. Over the table only, not the column. */
@@ -5560,15 +5486,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: none;
 }
 
-/* Spec 0083 (14 C) -- the sun/moon medallion beside the turn ladder's steps:
+/* Spec 0083 (14 C) -- the sun/moon medallion beside the turn's number:
    gold-ringed, the sun warm, the moon cool (the canvas's). It turns over as
    day becomes night (DayMedallion's animation) and stays. */
 .gs-medal {
-  position: absolute;
-  right: 10px;
-  top: 30px;
-  width: 26px;
-  height: 26px;
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
   border-radius: var(--radius-round);
 }
 .gs-medal-face {
@@ -5597,72 +5523,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 1;
 }
 
-/* Spec 0083 (16 A) -- poison counters taken away: the same dark pill as
-   poison given (battlefield.css .bf-fight-poison), "-N", rising off the badge. */
-.gs-unpoison {
-  left: 50%;
-  top: 50%;
-  z-index: var(--inside-low);
-  font-size: var(--pa-size-md);
-  opacity: 0;
-}
-
-/* Spec 0086 (owner 2026-11-13, canvas gaps-players-1113) -- the players'
-   marks as pictures. 7 B: a round badge per count in the tray (energy,
-   experience, rad, tickets; Amendment 1: the city's blessing, the Ring's
-   count), 0076's language: a rim and face in its colour, its picture, its
-   number. In the rail's units. */
-.gs-count {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transform-origin: 50% 50%;
-}
-.gs-count svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.gs-count-rim {
-  fill: none;
-  stroke: var(--count-col);
-  stroke-width: 2.6;
-}
-.gs-count-face {
-  fill: var(--count-face);
-  stroke: var(--count-col);
-  stroke-opacity: 0.55;
-  stroke-width: 1.2;
-}
-.gs-count-pic {
-  fill: var(--count-col);
-  opacity: var(--o-42);
-}
-.gs-count-blessing .gs-count-pic,
-.gs-count-ring .gs-count-pic {
-  opacity: var(--o-85);
-}
-.gs-count-n {
-  position: relative;
-  margin-top: var(--space-1);
-  font: var(--weight-700) var(--pa-size-xs) / var(--lh-1) var(--pa-card);
-  font-variant-numeric: tabular-nums;
-  color: var(--c-white);
-  text-shadow: var(--text-shadow-mode);
-  pointer-events: none;
-}
-/* The +N / -N rising off a badge, in the badge's colours with its picture. */
+/* Spec 0086 -- the +N / -N rising off a count, in its colours with its picture. */
 .gs-count-pill {
   position: absolute;
   left: 50%;
@@ -5690,28 +5551,19 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 14px;
   flex: none;
 }
-/* 8 -- the dungeon as a small map card (the canvas's 53 x 24). */
+/* Spec 0086 (8) -- the dungeon's tile: a small map, as a cut-corner card. */
 .gs-map {
   position: relative;
   flex: none;
-  width: 53px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  border: var(--border-1-2) solid var(--c-violet-57);
-  border-radius: var(--radius-4);
-  background: var(--c-mauve-7);
-  box-shadow: var(--shadow-map);
-  cursor: pointer;
+  display: block;
+  width: 100%;
+  aspect-ratio: 66 / 38;
   transform-origin: 50% 50%;
 }
-/* Spec 0170 -- while it steps, the map is drawn in the pop-out layer
-   (PopOut.tsx) over the cards and the stack; this holds its place in the row. */
-.gs-map-hold {
-  flex: none;
-  display: inline-block;
-  width: 53px;
-  height: 24px;
+.gs-map-frame {
+  fill: var(--c-mauve-7);
+  stroke: var(--rim, var(--c-sigil-metal));
+  stroke-width: 1.8;
 }
 .gs-map svg {
   position: absolute;
@@ -5750,171 +5602,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 130px;
   height: 60px;
 }
-/* 8 -- an emblem: a small square tile with its planeswalker's picture. */
-.gs-emblem {
-  position: relative;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: var(--border-1-5) solid var(--c-violet-72);
-  border-radius: var(--radius-4);
-  background: linear-gradient(160deg, var(--c-violet-22), var(--c-mauve-7));
-  box-shadow: var(--shadow-map);
-  cursor: pointer;
-  transform-origin: 50% 50%;
-}
-.gs-emblem img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.gs-emblem-star {
-  position: absolute;
-  right: 1px;
-  top: 1px;
-  width: 40%;
-  height: 40%;
-  fill: var(--c-violet-88);
-  stroke: var(--c-violet-22);
-  stroke-width: 1.2;
-}
-/* 8 -- the crown on the monarch's face picture, the initiative on its lower corner. */
-.gs-life-face {
-  position: relative;
-}
-/* Spec 0185 (Decision 50 D6) -- player sigils: round, in the card sigils'
-   look (dark face, light outline picture, the group's rim). On the plate they
-   stand in a row across its top edge, right-aligned over the life shield
-   (the shield is 158..204 of the 214 padding box): the head row has no room
-   beside the shield (the name, poison and "prevent" badges fill it). 22 rail
-   units, so never under 20 px (the sigils' floor). */
-.gs-plate-sigils {
-  position: absolute;
-  right: 8px;
-  top: -12px;
-  display: flex;
-  gap: var(--space-4);
-  z-index: var(--inside-top);
-}
-.gs-psigil {
-  position: relative;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  padding: 0;
-  border-radius: var(--radius-round);
-  border: var(--border-1-5) solid var(--rim);
-  background: var(--c-sigil);
-  color: var(--c-sigil-ink);
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  box-shadow: var(--shadow-badge);
-  cursor: help;
-}
-.gs-psigil svg {
-  width: 68%;
-  height: 68%;
-}
-.gs-psigil-big {
-  width: 28px;
-  height: 28px;
-}
-/* Spec 0213 (Decision 87, Canvas 36 Q5): speed's number and the extra lands'
-   "+1" in the sigil's upper-right corner -- above the plate's edge (never on
-   the life shield below the row) and inside the row's 4px gap, so it never
-   reaches the next sigil (fixes0213 F-0213-G). */
-.gs-psigil-n {
-  position: absolute;
-  right: -3px;
-  top: -4px;
-  min-width: 1.4em;
-  height: 1.4em;
-  padding: 0 0.25em;
-  box-sizing: border-box;
-  border-radius: var(--radius-999);
-  background: var(--c-sigil);
-  border: var(--border-1) solid var(--rim);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
-  font-size: 0.6em;
-  line-height: var(--lh-1-15em);
-  color: var(--c-sigil-ink);
-  text-align: center;
-  pointer-events: none;
-}
-/* The tray list's key: each sigil, its name, and where from and how long. */
-.gs-sigil-key-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-8);
-  margin: var(--space-4) 0 var(--space-6);
-}
-.gs-sigil-key-row p {
-  margin: var(--space-2) 0 0;
-}
-.gs-sigil-key-row b {
-  color: var(--c-white);
-  font-weight: var(--weight-600);
-}
-.gs-holder {
-  position: absolute;
-  z-index: var(--inside-mid);
-  pointer-events: auto;
-  filter: var(--drop-holder);
-  transform-origin: 50% 50%;
-}
-.gs-holder svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.gs-holder-monarch {
-  left: 50%;
-  top: -12px;
-  width: 24px;
-  height: 19px;
-  margin-left: var(--space-n12);
-}
-.gs-holder-initiative {
-  right: -6px;
-  bottom: -6px;
-  width: 17px;
-  height: 20px;
-}
-/* Its own trigger waits on the stack (the monarch's draw): it glows. */
-.gs-holder-glow {
-  animation: gs-holder-glow var(--t-1100) ease-in-out infinite;
-}
-.gs-holder-initiative.gs-holder-glow {
-  --holder-glow: var(--c-violet-72);
-}
-@keyframes gs-holder-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 3px var(--holder-glow, var(--c-gold)));
-  }
-  50% {
-    filter: drop-shadow(0 0 10px var(--holder-glow, var(--c-gold)));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gs-holder-glow {
-    animation: none;
-    filter: drop-shadow(0 0 7px var(--holder-glow, var(--c-gold)));
-  }
-}
 /* 10 B -- a turn begins: a light runs along the plate's top edge. */
-.gs-seat {
-  transition: border-top-color calc(var(--t-250) * var(--pa-pace, 1)) ease-out;
-}
 .gs-seat-run {
   position: absolute;
   left: -35px;
@@ -6013,105 +5701,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-shadow: var(--shadow-zone-zone-playable);
 }
 
-/* Spec 0100, item 6 (round 2 Q5 A) -- the Curses on a player: small mirror
-   picture tabs of them on the left of the plate (0085's held-card tab look),
-   unfolding from the plate's edge; a gold thread runs once from the card. */
-.gs-curse-tabs {
-  position: absolute;
-  right: 100%;
-  top: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  z-index: var(--inside-top);
-  pointer-events: none;
-}
-.gs-curse-tab {
-  position: relative;
-  width: 22px;
-  height: 118px;
-  box-sizing: border-box;
-  writing-mode: vertical-rl;
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-6) 0;
-  border: var(--border-1) solid color-mix(in srgb, var(--c-gold-90) 45%, transparent);
-  border-right: none;
-  border-radius: var(--radius-8) 0 0 var(--radius-8);
-  background: var(--c-sand-10);
-  color: var(--c-gold-90);
-  font-family: var(--pa-card);
-  font-size: var(--pa-size-xs);
-  font-weight: var(--weight-600);
-  line-height: var(--lh-1);
-  white-space: nowrap;
-  overflow: hidden;
-  transform-origin: 100% 50%;
-  box-shadow: var(--shadow-curse-tab);
-}
-.gs-curse-pic {
-  flex: none;
-  width: 15px;
-  height: 15px;
-  border-radius: var(--radius-4);
-  border: var(--border-1) solid var(--c-gold-81);
-  background: linear-gradient(160deg, var(--c-red-27), var(--c-mauve-4)) center / cover;
-}
-.gs-curse-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform: rotate(180deg);
-}
-.gs-curse-thread {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-  animation: gs-curse-thread calc(var(--t-1200) * var(--pa-pace, 1)) ease-out forwards;
-}
-.gs-curse-thread path {
-  fill: none;
-  stroke-linecap: round;
-}
-.gs-curse-thread-glow {
-  stroke: var(--c-gold);
-  stroke-width: 7;
-  opacity: var(--o-28);
-}
-.gs-curse-thread-core {
-  stroke: var(--c-gold-91);
-  stroke-width: 2.4;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: gs-curse-draw calc(var(--t-400) * var(--pa-pace, 1)) ease-out forwards;
-}
-@keyframes gs-curse-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes gs-curse-thread {
-  0%,
-  65% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 /* Spec 0100, item 5 -- a card a spell aims at, in the opened pile: the corners. */
 .gs-ztray-card[data-aimed] {
   position: relative;
   --card-h: 223px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .gs-curse-thread {
-    display: none;
-  }
 }
 
 /* Spec 0102, item 2 (owner, missed Q7 A; canvas deep3-missed-1117 "Q7" A) --
@@ -6296,25 +5889,18 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 14px;
 }
 /* Spec 0242 (Decision 105 S1 A): all three at once ("12", "+24" and the tick),
-   or beside the poison ring, they stand closer and smaller, so they clear the
+   they stand closer and smaller, so they clear the
    life shield and the ring. */
-.gs-thisturn:not(:has(.gs-thisturn-zero)),
-.gs-seat-who-near .gs-thisturn {
+.gs-thisturn:not(:has(.gs-thisturn-zero)) {
   gap: var(--space-2);
 }
-.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n,
-.gs-seat-who-near .gs-thisturn-n {
+.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n {
   gap: var(--space-1);
   font-size: var(--pa-size-xs);
 }
-.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n svg,
-.gs-seat-who-near .gs-thisturn-n svg {
+.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n svg {
   width: 10px;
   height: 10px;
-}
-/* Over the ring's top: a little higher, the name and the last line unmoved. */
-.gs-seat-who-near .gs-thisturn {
-  margin: var(--space-n3) 0 var(--space-3);
 }
 .gs-thisturn-zero {
   color: var(--c-quiet);
@@ -6324,6 +5910,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-thisturn-list {
   position: relative;
+  /* A span: without this its width and its window frame are lost. */
+  display: block;
   width: 350px;
   padding: var(--space-12) var(--space-16);
   box-sizing: border-box;
@@ -6427,7 +6015,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-sand-91);
   text-align: center;
 }
-/* The stack's own order badge: a gold disc with the card-title numeral. */
+/* Its place in the library: the number bubble (battlefield.css). */
 .gs-known-n {
   position: absolute;
   left: 50%;
@@ -7040,42 +6628,14 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   margin-top: var(--space-6);
 }
 
-/* Spec 0215 (Phase 12 Decision 90, S3 A) -- your own sideboard's count, a
-   short row across your plate only (the other player's plate is unchanged:
-   its sideboard is hidden, not even counted). A click looks at it. */
-.gs-zone.gs-zone-sideboard {
-  grid-column: 1 / -1;
-  height: 30px;
-}
-.gs-zone-sideboard .gs-zone-n {
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: var(--pa-size-lg);
-}
-.gs-zone-sideboard .gs-zone-key {
-  left: 38px;
-  bottom: auto;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.gs-zone-look {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: var(--pa-size-xs);
-  color: var(--c-slate-63);
-}
-
 /* Spec 0215 (S2 B) -- a chosen companion waits face up beside its owner's
    plate, a small card seen by both players; gold while it can be paid for. */
 .gs-companion {
   position: absolute;
   /* On the board side of the plate (the rail is the screen's right edge).
      Spec 0215 -- its box is companion.ts's companionRect (72 x 120 here, 8
-     from the plate, 30 past its Curse tabs): the board keeps that column
-     clear. Change one, change both (companion0215.test.ts). */
-  right: calc(100% + 8px);
+     from the plate): the board keeps that column clear. Change one, change both (companion0215.test.ts). */
+  right: calc(100% + 10px);
   top: 8px;
   z-index: var(--inside-top);
   display: flex;
@@ -7086,9 +6646,10 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   height: 120px;
   box-sizing: border-box;
 }
-/* Clear of the Curse tabs on the same edge (22px wide, from 64px down). */
-.gs-curse-tabs ~ .gs-companion {
-  right: calc(100% + 30px);
+/* Level with the part of your plate that never moves. */
+.gs-seat-viewer .gs-companion {
+  top: auto;
+  bottom: 8px;
 }
 .gs-companion-card {
   position: relative;

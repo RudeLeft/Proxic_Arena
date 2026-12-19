@@ -18,10 +18,8 @@ import { fanWords, FanMoreView } from "./FanCards";
 import { ManaCost, ManaText } from "./ManaCost";
 import { owingWords, pipWords } from "./manaBalls";
 import { payWords } from "./payPicks";
-import { DungeonMap, HOLDER_WORDS } from "./playerMarks";
-import { PoisonBadge } from "./PoisonBadge";
 import { extraWords } from "./SpellMarks";
-import { poolWords, StatusTray } from "./StatusTray";
+import { TestPlate, plainPlayer } from "./testPlate";
 import { ThisTurnCounts } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
 import { manaTextParts, manaTextWords, pictureSymbol } from "../words";
@@ -295,27 +293,8 @@ describe("mana said in words", () => {
   });
 
   it("W1-280: floating mana", () => {
-    expect(poolWords({ R: 2, G: 1 })).toBe("2 red and one green");
-    const c = render(
-      <StatusTray
-        player={{
-          seat: 1,
-          name: "Alice",
-          life: 20,
-          handCount: 7,
-          libraryCount: 40,
-          graveyardCount: 0,
-          counters: [],
-          designations: [],
-          command: [],
-          ringTempted: 0,
-          dungeonsCompleted: [],
-          manaPool: { R: 2, G: 1 },
-        }}
-        side="viewer"
-      />,
-    ).container;
-    expect([...c.querySelectorAll(".gs-mana")].map((m) => m.textContent)).toEqual(["2", "1"]);
+    const c = render(<TestPlate player={plainPlayer({ manaPool: { R: 2, G: 1 } })} />).container;
+    expect([...c.querySelectorAll(".gs-mana-n")].map((m) => m.textContent)).toEqual(["2", "1"]);
   });
 });
 
@@ -640,117 +619,32 @@ describe("close-ups and trays", () => {
 
 // --- The plate's marks, the tray and this turn --------------------------------------------
 
-function trayPlayer(over: Record<string, unknown>) {
-  return {
-    seat: 1,
-    name: "Alice",
-    life: 20,
-    handCount: 7,
-    libraryCount: 40,
-    graveyardCount: 0,
-    counters: [],
-    designations: [],
-    command: [],
-    ringTempted: 0,
-    dungeonsCompleted: [],
-    manaPool: {},
-    ...over,
-  } as never;
-}
-
-describe("the status tray and the plate's marks", () => {
-  it("W1-118: the monarch's rule in a sentence", () => {
-    expect(HOLDER_WORDS["monarch"]).toBe(
-      "The monarch draws a card at the end of their turn. Dealing combat damage to them takes it.",
-    );
-  });
-
+describe("the plate's marks", () => {
+  const listOf = (
+    over: Parameters<typeof plainPlayer>[0],
+    side: "viewer" | "opponent" = "viewer",
+  ) => {
+    const c = render(
+      <TestPlate player={plainPlayer({ name: "Alice", ...over })} side={side} />,
+    ).container;
+    fireEvent.click(c.querySelector(".gs-mark")!);
+    return c.querySelector(".gs-status-list")!;
+  };
   it("W1-119: a counter with no picture of its own", () => {
-    const c = render(
-      <StatusTray
-        player={trayPlayer({ counters: [{ name: "ACORN_STASH", count: 2 }] })}
-        side="viewer"
-      />,
-    ).container;
-    fireEvent.click(c.querySelector("[data-count-kind]")!);
-    expect(c.querySelector(".gs-status-list")!.textContent).toContain("2 acorn stash counters");
-  });
-
-  it("W1-120, W1-122, W1-359: the Ring and the monarch, said", () => {
-    const c = render(
-      <StatusTray
-        player={trayPlayer({ designations: ["Monarch"], ringTempted: 3, command: ["The Ring"] })}
-        side="opponent"
-      />,
-    ).container;
-    expect(aria(c, '[data-count-kind="ring"]')).toBe("The Ring has tempted Alice 3 times");
-    fireEvent.click(c.querySelector('[data-count-kind="ring"]')!);
-    const list = c.querySelector(".gs-status-list")!.textContent;
-    expect(list).toContain("Monarch");
-    expect(list).toContain("The Ring: tempted 3 times");
-  });
-
-  it("W1-121, W1-123: the list's title and the Ring card", () => {
-    const c = render(
-      <StatusTray player={trayPlayer({ ringTempted: 3, command: ["The Ring"] })} side="viewer" />,
-    ).container;
-    fireEvent.click(c.querySelector('[data-count-kind="ring"]')!);
-    const list = c.querySelector(".gs-status-list")!;
-    expect(list.getAttribute("aria-label")).toBe("Alice: in effect for you");
-    expect(list.querySelector(".gs-status-from")!.textContent).toBe("Alice: in effect for you");
-    expect(list.querySelector(".gs-status-thing")!.textContent).toMatch(
-      /^The Ring: tempted 3 times/,
+    expect(listOf({ counters: [{ name: "ACORN_STASH", count: 2 }] }).textContent).toContain(
+      "2 acorn stash counters",
     );
   });
 
-  it("W1-281: the +N button", () => {
-    const c = render(
-      <StatusTray
-        player={trayPlayer({
-          manaPool: { W: 1, U: 1, B: 1, R: 1 },
-          counters: [
-            { name: "ENERGY", count: 4 },
-            { name: "EXPERIENCE", count: 2 },
-          ],
-        })}
-        side="viewer"
-      />,
-    ).container;
-    const more = c.querySelector(".gs-chip-more")!;
-    const n = Number(more.textContent.slice(1));
-    const words = ["Zero", "One", "2", "3", "4", "5", "6"];
-    expect(more.getAttribute("aria-label")).toBe(`${words[n]} more. Show everything`);
-  });
-
-  it("W1-124: a dungeon's map says the room after a colon", () => {
-    const c = render(
-      <DungeonMap
-        id="d:1"
-        name="Lost Mine of Phandelver"
-        rooms={[{ name: "Cave Entrance", here: true, next: [] } as never]}
-        side="viewer"
-        expanded={false}
-        onClick={vi.fn()}
-        fresh={false}
-      />,
-    ).container;
-    // Spec 0234 -- the game's note: the dungeon, then the room.
-    expect(c.querySelector("button")!.getAttribute("data-hover-note")).toBe(
-      "Lost Mine of Phandelver",
+  it("W1-118, W1-121 to W1-123: the Ring and the monarch, said, and the list's title", () => {
+    const list = listOf(
+      { designations: ["monarch"], ringTempted: 3, command: ["The Ring"] },
+      "opponent",
     );
-    expect(c.querySelector("button")!.getAttribute("data-hover-note-line")).toBe(
-      "In Cave Entrance. Open it to see the map.",
-    );
-  });
-
-  it("W1-285: poison counters in words", () => {
-    const c = render(<PoisonBadge count={3} pulses={0} />).container;
-    // The screen reader's words (spec 0113, digits since spec 0232); spec 0234's note.
-    const badge = c.querySelector(".gs-poison")!;
-    expect(badge.getAttribute("aria-label")).toBe("3 poison counters");
-    expect(c.innerHTML).not.toContain("three poison counters");
-    expect(badge.getAttribute("data-hover-note-line")).toBe(
-      "3 poison counters. A player with 10 loses the game.",
+    expect(list.getAttribute("aria-label")).toBe("Alice: in effect for them");
+    expect(list.textContent).toContain("It has tempted Alice 3 times.");
+    expect(list.textContent).toContain(
+      "Alice draws a card at the end of their turn. Deal combat damage to them to take it.",
     );
   });
 
@@ -886,7 +780,7 @@ describe("the game screen's own words", () => {
     expect(shown(".gs-seat-name")).toBe("Bob");
     expect(bob.classList.contains("gs-seat-active")).toBe(true);
     expect(shown(".gs-life-n")).toBe("20");
-    expect(shown(".gs-poison")).toContain("3");
+    expect(shown('[data-mark="poison"]')).toContain("3");
     for (const [pile, n] of Object.entries({ library: "40", graveyard: "0", exile: "0" }))
       expect(shown(`[data-zone-tile="opponent:${pile}"] .gs-zone-n`)).toBe(n);
     const alice = document.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
@@ -900,7 +794,7 @@ describe("the game screen's own words", () => {
     ).toMatch(/^Alice's graveyard, empty/);
     // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
     expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
-    expect(document.querySelector(".gs-game")!.textContent).toBe(" (Game 2)");
+    expect(document.querySelector(".gs-game")!.textContent).toBe("Game 2");
   });
 
   it("W1-352: another player playing this turn, a sentence", () => {

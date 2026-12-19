@@ -5,7 +5,7 @@
 // F-0215-V  at 1920x1080, 2560x1440 and 3840x2160 (laid out as drawn and at
 //           the screen's own size), with your bottom-right corner held (Leyline
 //           of Sanctity, creatures, artifacts, a full land row, tapped lands),
-//           with and without Curse tabs, with hands of 0-12 cards and pile fans
+//           with hands of 0-12 cards and pile fans
 //           of 0-7: neither side's companion meets a permanent, a land, a hand
 //           card (resting or risen to be read), a pile-fan card or its "+N",
 //           the stack's cards and number badges, the stack's plaque, or the
@@ -14,8 +14,7 @@
 //           the stack's plaque still meets none of your permanents on
 //           F-0212-A's tables.
 // F-0215-W  game.css draws the block companion.ts measures (one source).
-// F-0215-X  the sides passed to the board: a companion's owner's side, and
-//           whether that plate has Curse tabs.
+// F-0215-X  the sides passed to the board: a companion's owner's side.
 
 import { readFileSync } from "node:fs";
 import { withLookTokens } from "./lookTokens";
@@ -27,7 +26,6 @@ import {
   COMPANION_GAP,
   COMPANION_H,
   COMPANION_LINE_H,
-  COMPANION_TABS_GAP,
   COMPANION_TOP,
   COMPANION_W,
   companionRect,
@@ -258,23 +256,21 @@ describe("F-0215-V · the companion's column is kept clear", () => {
       for (const v of [{ width: screen.width / s, height: screen.height / s }, screen]) {
         const g = geometry(v);
         expect(PLAQUE_H).toBeGreaterThan(0);
-        for (const curses of [false, true]) {
-          const both: CompanionSides = { viewer: { curses }, opponent: { curses } };
-          for (const t of TABLES)
-            for (const handN of [0, 7, 12, 30])
-              for (const fanN of [0, 3, 7]) {
-                const things = clearOf(v, both, t, handN, fanN);
-                for (const side of ["viewer", "opponent"] as const) {
-                  const c = companionRect(g, side, curses);
-                  const where = `${v.width}x${v.height} ${side}${curses ? " (curses)" : ""}, ${t.lands} lands, hand ${handN}, fan ${fanN}`;
-                  // On the table beside its plate: never under the rail's plate.
-                  expect(c.x, where).toBeGreaterThan(g.play.x);
-                  expect(c.x + c.w, where).toBeLessThanOrEqual(g.rail.x + g.height / 900);
-                  for (const thing of things)
-                    expect(meets(c, thing.r), `${where}: over ${thing.what}`).toBe(false);
-                }
+        const both: CompanionSides = { viewer: true, opponent: true };
+        for (const t of TABLES)
+          for (const handN of [0, 7, 12, 30])
+            for (const fanN of [0, 3, 7]) {
+              const things = clearOf(v, both, t, handN, fanN);
+              for (const side of ["viewer", "opponent"] as const) {
+                const c = companionRect(g, side);
+                const where = `${v.width}x${v.height} ${side}, ${t.lands} lands, hand ${handN}, fan ${fanN}`;
+                // On the table beside its plate: never under the rail's plate.
+                expect(c.x, where).toBeGreaterThan(g.play.x);
+                expect(c.x + c.w, where).toBeLessThanOrEqual(g.rail.x + g.height / 900);
+                for (const thing of things)
+                  expect(meets(c, thing.r), `${where}: over ${thing.what}`).toBe(false);
               }
-        }
+            }
       }
     });
 
@@ -291,7 +287,7 @@ describe("F-0215-V · the companion's column is kept clear", () => {
   it("bite: without the kept column the corner's cards run under the companion", () => {
     const v = { width: 1920, height: 1080 };
     const g = geometry(v);
-    const c = companionRect(g, "viewer", false);
+    const c = companionRect(g, "viewer");
     const things = clearOf(v, undefined, TABLES[1]!, 7, 0);
     expect(things.some((thing) => meets(c, thing.r))).toBe(true);
   });
@@ -311,42 +307,30 @@ describe("F-0215-W · game.css draws the block companion.ts measures", () => {
     expect(block).toContain(`right: calc(100% + ${COMPANION_GAP}px);`);
     expect(block).toContain(`top: ${COMPANION_TOP}px;`);
     expect(block).toContain("gap: 4px;");
-    expect(rule(".gs-curse-tabs ~ .gs-companion")).toContain(
-      `right: calc(100% + ${COMPANION_TABS_GAP}px);`,
-    );
+    // Yours stands from your plate's bottom, which never moves.
+    expect(rule(".gs-seat-viewer .gs-companion")).toContain(`bottom: ${COMPANION_TOP}px;`);
     const cardRule = rule(".gs-companion-card");
     expect(cardRule).toContain(`width: ${COMPANION_CARD_W}px;`);
     expect(cardRule).toContain(`--card-h: ${COMPANION_CARD_H}px;`);
     const key = rule(".gs-companion-key");
     expect(key).toContain(`line-height: ${COMPANION_LINE_H}px;`);
     expect(key).toContain("white-space: nowrap;");
-    // The plate it is measured from (spec 0029, 0038).
-    const seat = rule(".gs-seat");
-    expect(seat).toContain("left: 7.4px;");
-    expect(seat).toContain("border: 1px solid");
-    expect(seat).toContain("border-top: 2px solid");
-    expect(rule(".gs-seat-opponent")).toContain("top: 26px;");
-    expect(rule(".gs-seat-viewer")).toContain("top: 675px;");
+    // (The plate it is measured from: plate0250.test.tsx.)
   });
 });
 
 describe("F-0215-X · the sides the board keeps clear", () => {
   const cardOf = (over: Record<string, unknown>) => over as never;
-  it("a companion's owner's side, and whether that plate has Curse tabs", () => {
-    expect(companionSides({ seat: 1, companions: [], battlefield: [] })).toEqual({});
+  it("a companion's owner's side", () => {
+    expect(companionSides({ seat: 1, companions: [] })).toEqual({});
     expect(
-      companionSides({
-        seat: 1,
-        companions: [cardOf({ id: "c1", seat: 2, owner: 2 })],
-        battlefield: [cardOf({ id: "curse", attachedToPlayer: 2 })],
-      }),
-    ).toEqual({ opponent: { curses: true } });
+      companionSides({ seat: 1, companions: [cardOf({ id: "c1", seat: 2, owner: 2 })] }),
+    ).toEqual({ opponent: true });
     expect(
       companionSides({
         seat: 1,
         companions: [cardOf({ id: "c1", seat: 1 }), cardOf({ id: "c2", seat: 2 })],
-        battlefield: [],
       }),
-    ).toEqual({ viewer: { curses: false }, opponent: { curses: false } });
+    ).toEqual({ viewer: true, opponent: true });
   });
 });

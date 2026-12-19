@@ -1793,19 +1793,18 @@
     transform: translateY(calc(var(--tp-h) * -0.039));
   }
 }
-/* Spec 0100, item 4 -- its share of divided damage, beside the arrow. */
+/* Spec 0100, item 4 -- its share of divided damage, beside the arrow,
+   in the one number bubble (Decision 117). */
 .bf-tpointer-share {
   position: absolute;
-  left: calc(50% + var(--tp-h) * 0.11);
+  left: calc(50% + var(--tp-h) * 0.125);
   bottom: calc(100% + var(--tp-h) * 0.06);
   z-index: var(--inside-high);
-  min-width: 1.4em;
+  min-width: 1.5em;
   padding: 0 var(--space-4);
-  border: var(--border-1-5) solid var(--pointer);
-  border-radius: var(--radius-999);
-  background: var(--c-moss-3);
-  color: var(--c-white);
-  font: var(--weight-700) var(--pa-size-sm) / var(--lh-1-3) var(--pa-card);
+  box-sizing: border-box;
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-5);
   text-align: center;
 }
 /* Spec 0212 (Phase 12 Decision 86 F-B, Canvas 35 A) -- on a table card the
@@ -1820,12 +1819,12 @@
   margin-left: 0;
 }
 .bf-tpointer-inside .bf-tpointer-share {
-  left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.1819);
-  top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.18));
+  left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.2019);
+  top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.2));
   bottom: auto;
-  min-width: 1.4em;
   padding: 0 calc(var(--card-h) * 0.02);
-  font: var(--weight-700) calc(var(--card-h) * 0.1) / var(--lh-1-3) var(--pa-card);
+  font-size: calc(var(--card-h) * 0.1);
+  line-height: var(--lh-1-3);
 }
 @media (prefers-reduced-motion: reduce) {
   /* Spec 0190 (Decision 62) -- with reduced motion the arrow does not bob. */
@@ -4145,6 +4144,7 @@ img.bf-makes-pip {
    It was ten bubbles, most of them gold (gold means "you can choose it"). The
    members keep only their size and place. */
 .bf-pile,
+.bf-tpointer-share,
 .bf-stack-many,
 .bf-marked-n b,
 .gs-ztray-many,

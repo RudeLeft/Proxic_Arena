@@ -46,13 +46,15 @@ export const POINTER_BOB = 0.039;
 /** Spec 0212 -- between the name bar (or the tap mark's foot) and the bob's highest point. */
 export const POINTER_DROP = 0.015;
 /** Spec 0212 -- the divided-damage share inside: its gap after the arrow, of the arrow's scale. */
-export const SHARE_GAP = 0.01;
-/** Its box, in card heights: 9 px text on a 90 px card ("10" fits), 1.3 lines, 1.5 px edges. */
+export const SHARE_GAP = 0.03;
+/** Its box, in card heights: the number bubble, 9 px text on a 90 px card ("10" fits), 1.3 lines, not its ring. */
 export const SHARE_FONT = 0.1;
-export const SHARE_W = 0.14 + 0.04;
+/** The ring round the bubble, in px (--shadow-pile). */
+export const SHARE_RING = 2;
+export const SHARE_W = SHARE_FONT * 1.5;
 export const SHARE_H = SHARE_FONT * 1.3;
 /** The share never stands higher than this: below the attack seal's foot (game.css .bf-marked-n). */
-export const SHARE_TOP_MIN = 0.18;
+export const SHARE_TOP_MIN = 0.2;
 
 /** The arrow's own scale on a card [drawnH] px tall, of that height. */
 export function pointerScale(drawnH: number): number {
@@ -93,10 +95,10 @@ export function pointerBoxes(
   if (share)
     out.push({
       name: "divided damage share",
-      x: POINTER_LEFT + w + SHARE_GAP * k,
-      y: Math.max(top, SHARE_TOP_MIN),
-      w: SHARE_W + 3 / drawnH,
-      h: SHARE_H + 3 / drawnH,
+      x: POINTER_LEFT + w + SHARE_GAP * k - SHARE_RING / drawnH,
+      y: Math.max(top, SHARE_TOP_MIN) - SHARE_RING / drawnH,
+      w: SHARE_W + (2 * SHARE_RING) / drawnH,
+      h: SHARE_H + (2 * SHARE_RING) / drawnH,
     });
   return out;
 }

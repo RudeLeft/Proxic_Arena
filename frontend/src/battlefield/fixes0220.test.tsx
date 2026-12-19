@@ -9,21 +9,18 @@
 //           artifacts, a star for everything; anything else the plain picture.
 // F-0220-B  S2 A: several regeneration shields are one sigil with the count
 //           drawn on it, as prevent damage and a sprocket draw theirs.
-// F-0220-C  S3 A: dungeons completed are a map sigil on the plate with the
-//           count, from the first; its note names them; the tray key lists
-//           them. Nothing before the first. (The real game screen.)
+// F-0220-C  S3 A: dungeons completed on the plate (plate0250.test.tsx).
 // F-0220-D  S4 A: a card or token with no picture shows its rules text, with
 //           mana symbols, in the picture's place -- on the table (the real
 //           game screen), in the close-up and in a report's big card; a card
 //           with a picture is unchanged.
 
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
 import { endLifeSteps } from "./lifeTicks";
 import { cardMarks, columnSigils, holdsOf, protectionColours } from "./marks";
-import { dungeonNote, plateSigils, type Who } from "./PlayerSigils";
 import { BigCard } from "./windowParts";
 import { Sigil } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
@@ -159,8 +156,6 @@ function open(seat: number) {
   send(state(seat));
   return view;
 }
-const plate = (c: HTMLElement, seat: number) =>
-  c.querySelector<HTMLElement>(`.gs-seat[data-seat="${seat}"]`)!;
 
 const kw = (keywords: string[]) => cardMarks({ keywords });
 
@@ -251,61 +246,6 @@ describe("F-0220-B · several regeneration shields: one sigil with the count (S2
     expect(container.querySelector(".bf-sigil-n")?.textContent).toBe("2");
     const one = columnSigils({ shields: 1 }).filter((m) => m.sigil === "regen");
     expect(one[0]!.n).toBeUndefined();
-  });
-});
-
-const who = (over: Partial<Who> = {}): Who => ({
-  name: "Alice",
-  you: false,
-  names: { 1: "Alice", 2: "Bob" },
-  viewer: 2,
-  ...over,
-});
-
-describe("F-0220-C · dungeons completed: a map sigil with the count (S3 A)", () => {
-  it("the note names each dungeon once, with how many times", () => {
-    const note = dungeonNote(
-      ["Tomb of Annihilation", "Lost Mine of Phandelver", "Tomb of Annihilation"],
-      who(),
-    );
-    expect(note.title).toBe("Dungeons completed: 3");
-    expect(note.lines).toEqual([
-      "Alice completed Tomb of Annihilation twice and Lost Mine of Phandelver.",
-    ]);
-    expect(dungeonNote(["Undercity"], who({ you: true })).lines).toEqual([
-      "You completed Undercity.",
-    ]);
-    expect(plateSigils([], []).map((s) => s.id)).toEqual([]);
-    expect(plateSigils([], ["Undercity"]).map((s) => s.id)).toEqual(["dungeons"]);
-  });
-
-  it("on the plate from the first dungeon, its count in the corner, its note when pointed at", () => {
-    const c = open(2).container;
-    expect(plate(c, 1).querySelector('[data-player-sigil="dungeons"]')).toBeNull();
-    send(
-      state(2, {
-        players: [alice({ dungeonsCompleted: ["Tomb of Annihilation"] }), bob],
-      }),
-    );
-    const map = plate(c, 1).querySelector<HTMLElement>('[data-player-sigil="dungeons"]')!;
-    expect(map).not.toBeNull();
-    expect(map.className).toContain("bf-rim-bone");
-    expect(map.querySelector(".gs-psigil-n")?.textContent).toBe("1");
-    fireEvent.pointerEnter(map);
-    const note = document.querySelector<HTMLElement>(".gs-popouts .gs-player-note")!;
-    expect(note.dataset.playerNote).toBe("dungeons");
-    expect(note.textContent).toContain("Dungeons completed: one");
-    expect(note.textContent).toContain("Alice completed Tomb of Annihilation.");
-    // Bob's plate has none; a second dungeon counts up.
-    expect(plate(c, 2).querySelector('[data-player-sigil="dungeons"]')).toBeNull();
-    send(
-      state(2, {
-        players: [alice({ dungeonsCompleted: ["Tomb of Annihilation", "Undercity"] }), bob],
-      }),
-    );
-    expect(
-      plate(c, 1).querySelector('[data-player-sigil="dungeons"] .gs-psigil-n')?.textContent,
-    ).toBe("2");
   });
 });
 

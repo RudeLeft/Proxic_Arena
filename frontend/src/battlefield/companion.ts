@@ -12,25 +12,21 @@
 // motion.ts's plates: the block is COMPANION_W wide and COMPANION_H tall
 // (the 64 x 88 card, 4 apart, then two 14-unit lines: "Companion" and, on
 // your own, "Pay {3}"), its right edge COMPANION_GAP left of the plate's
-// padding box (COMPANION_TABS_GAP past a plate's Curse tabs), its top 8
-// below the plate's top border. Change one, change both
+// padding box; the other player's hangs 8 below their plate's top border,
+// yours stands 8 above your plate's bottom one (spec 0250: the edges that
+// never move). Change one, change both
 // (companion0215.test.ts reads game.css).
 
 import type { Geometry, Rect, Side } from "./layout";
+import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "./plate";
 
 export const COMPANION_W = 72;
 export const COMPANION_CARD_W = 64;
 export const COMPANION_CARD_H = 88;
 export const COMPANION_LINE_H = 14;
 export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
-export const COMPANION_GAP = 8;
-export const COMPANION_TABS_GAP = 30;
+export const COMPANION_GAP = 10;
 export const COMPANION_TOP = 8;
-
-// The plate (game.css `.gs-seat`): its left edge, its 1 px side and 2 px top
-// borders, and each side's top (spec 0038).
-const PLATE_LEFT = 7.4;
-const PLATE_TOP: Record<Side, number> = { opponent: 26, viewer: 675 };
 
 export interface CompanionRect {
   x: number;
@@ -40,26 +36,28 @@ export interface CompanionRect {
 }
 
 /** Where a side's companion block stands on the screen, in the board's pixels. */
-export function companionRect(g: Geometry, side: Side, curses: boolean): CompanionRect {
+export function companionRect(g: Geometry, side: Side): CompanionRect {
   const at = (v: number) => (v / 900) * g.height;
-  const right = PLATE_LEFT + 1 - (curses ? COMPANION_TABS_GAP : COMPANION_GAP);
   return {
-    x: g.rail.x + at(right - COMPANION_W),
-    y: at(PLATE_TOP[side] + 2 + COMPANION_TOP),
+    x: g.rail.x + at(PLATE_LEFT + 1 - COMPANION_GAP - COMPANION_W),
+    y: at(
+      side === "opponent"
+        ? PLATE_TOP + 2 + COMPANION_TOP
+        : PLATE_BOTTOM - 1 - COMPANION_TOP - COMPANION_H,
+    ),
     w: at(COMPANION_W),
     h: at(COMPANION_H),
   };
 }
 
-/** The sides with a companion waiting (and whether that plate has Curse tabs). */
-export type CompanionSides = Partial<Record<Side, { curses: boolean }>>;
+/** The sides with a companion waiting. */
+export type CompanionSides = Partial<Record<Side, true>>;
 
 /** The geometry with each waiting companion's box (the table keeps it clear). */
 export function withCompanions(g: Geometry, sides: CompanionSides | undefined): Geometry {
   const boxes: Partial<Record<Side, Rect>> = {};
   for (const side of ["viewer", "opponent"] as const) {
-    const at = sides?.[side];
-    if (at) boxes[side] = companionRect(g, side, at.curses);
+    if (sides?.[side]) boxes[side] = companionRect(g, side);
   }
   return Object.keys(boxes).length > 0 ? { ...g, companions: boxes } : g;
 }

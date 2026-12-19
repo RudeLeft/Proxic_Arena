@@ -65,6 +65,6 @@ describe("F-0223-B · each shared line icon written once", () => {
       if (text.includes("POISON_DROP_PATH")) users.drop.push(f);
     }
     expect(users.eye.sort()).toEqual(["GameScreen.tsx", "GameWindow.tsx"]);
-    expect(users.drop.sort()).toEqual(["Board.tsx", "PoisonBadge.tsx"]);
+    expect(users.drop.sort()).toEqual(["Board.tsx", "plateMarks.tsx"]);
   });
 });

@@ -1,0 +1,725 @@
+// Spec 0250 (Phase 12 Decision 115, Canvas 47; owner 2026-12-19) -- a player's
+// marks on their plate, and the two windows they open:
+//
+//   - each mark is a row, its own box: the cut-corner tile, its name in large
+//     words, its number in a shaded end. At most six rows (five while mana
+//     floats); the rest stand behind "See all". The rows grow from the plate
+//     toward the middle, so the life total and the piles never move;
+//   - pointing at a row shows its note; a click opens the player's list, every
+//     mark explained in the same order; a click on Stickers opens the sheets;
+//   - floating mana has a line of its own at the plate's inner edge.
+//
+// Which marks, their order and their words are plateMarks.tsx's.
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { useFit } from "../FitName";
+import type { SnapshotPlayer } from "../match";
+import { symbolWords } from "../words";
+import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
+import { focusByKey, plateNotePlace } from "./ControlNote";
+import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
+import { ESCAPE_ORDER } from "./layers";
+import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
+import { EASE, T } from "./lookValues";
+import { ManaText, symbolUrl } from "./ManaCost";
+import {
+  MARK_PICTURES,
+  RING_WORDS,
+  ROWS,
+  groupOf,
+  rimOf,
+  rowsOf,
+  type MarkGroup,
+  type PlateMark,
+  type Who,
+} from "./plateMarks";
+import {
+  COUNT_LOOK,
+  COUNT_PILL_MS,
+  CountPicture,
+  DungeonMap,
+  pillFrames,
+  steppedCount,
+  countStepMs,
+  useHurry,
+} from "./playerMarks";
+import { heldPool, poolKey, usePoolHeld } from "./poolHeld";
+import { PLATE_LEFT } from "./plate";
+import { PopOut, popOutHolder } from "./PopOut";
+import { pictureUrl } from "../closeUp";
+import { paced } from "./motion";
+import { reducedMotion } from "./reducedMotion";
+import { SigilTile } from "./SigilTile";
+import { StickerSheets } from "./StickerWindows";
+import { screenZoom, unzoomRect } from "./uiScale";
+
+export type PlateSide = "viewer" | "opponent";
+/** What a plate has open beside it: the player's list, or their sticker sheets. */
+export type PlateOpen = "list" | "sheets";
+
+// --- a mark ---------------------------------------------------------------------
+
+/** A mark's picture in its cut-corner tile, its frame in its group's colour. */
+export function MarkTile({
+  mark,
+  side = "viewer",
+  data,
+}: {
+  mark: PlateMark;
+  side?: PlateSide;
+  /** Where things fly to and rise from (flights.tsx, Board.tsx). */
+  data?: Record<`data-${string}`, string | number | undefined>;
+}) {
+  const { kind, art } = mark;
+  return (
+    <span
+      className={`gs-mark-tile bf-rim-${rimOf(kind)}${mark.hot ? " gs-mark-hot" : ""}`}
+      {...data}
+    >
+      {kind === "dungeon" ? (
+        <DungeonMap rooms={mark.rooms ?? []} side={side} />
+      ) : (
+        <SigilTile
+          mode="card"
+          id="flying"
+          bare={!!art}
+          body={MARK_PICTURES[kind === "emblem" || kind === "curse" ? "thing" : kind]}
+        />
+      )}
+      {art && <img src={pictureUrl(art)} alt="" draggable={false} />}
+    </span>
+  );
+}
+
+/**
+ * A row's number. A whole number steps to its new value point by point (spec
+ * 0086's 90 ms a point), with a +N or -N rising off it; "60%", "+1" and a
+ * number the life clocks already step ([clocked]) are simply drawn.
+ */
+function MarkNumber({ mark, side }: { mark: PlateMark; side: PlateSide }) {
+  const ref = useRef<HTMLElement>(null);
+  const n = mark.n!;
+  const value = /^\d+$/.test(n) ? Number(n) : null;
+  const last = useRef(value);
+  const [shown, setShown] = useState(n);
+  const [pill, setPill] = useState<{ d: number; key: number } | null>(null);
+  useLayoutEffect(() => {
+    const from = last.current;
+    last.current = value;
+    setShown(n);
+    const el = ref.current;
+    if (value === null || from === null || from === value) return undefined;
+    if (!el || typeof el.animate !== "function" || reducedMotion()) return undefined;
+    const d = value - from;
+    // A hit's poison and its "+N" are the fight's own (Board.tsx); damage
+    // prevented shows at the life shield: those two step with no pill here.
+    if (mark.kind !== "prevent" && !(mark.kind === "poison" && d > 0))
+      setPill({ d, key: performance.now() });
+    const span = countStepMs(d) * (Math.abs(d) - 1);
+    const clock = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: span || 1 });
+    let frame = 0;
+    const tick = () => {
+      const t = Number(clock.currentTime ?? span);
+      setShown(String(t >= span ? value : steppedCount(from, value, t)));
+      if (t < span) frame = window.requestAnimationFrame(tick);
+    };
+    tick();
+    const end = () => {
+      window.cancelAnimationFrame(frame);
+      setShown(n);
+    };
+    clock.onfinish = end;
+    return () => {
+      clock.onfinish = null;
+      clock.cancel();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [n, value, mark.kind]);
+  useLayoutEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>(".gs-count-pill");
+    if (!pill || !el || typeof el.animate !== "function" || reducedMotion()) return;
+    const rise = el.animate(pillFrames(side === "opponent"), {
+      duration: COUNT_PILL_MS,
+      easing: EASE.cubicOut,
+      fill: "both",
+    });
+    const done = () => setPill((now) => (now?.key === pill.key ? null : now));
+    rise.onfinish = done;
+    rise.oncancel = done;
+  }, [pill, side]);
+  useHurry(ref, pill !== null);
+  const look = COUNT_LOOK[mark.kind];
+  return (
+    <b ref={ref} className="gs-mark-n">
+      {shown}
+      {pill && (
+        <span
+          className="gs-count-pill"
+          aria-hidden="true"
+          style={
+            look && { ["--count-col" as string]: look.col, ["--count-face" as string]: look.face }
+          }
+        >
+          {look && <CountPicture kind={mark.kind} />}
+          <span>{pill.d > 0 ? `+${pill.d}` : `−${-pill.d}`}</span>
+        </span>
+      )}
+    </b>
+  );
+}
+
+function MarkRow({
+  mark,
+  seat,
+  side,
+  open,
+  pointing,
+  onOpen,
+}: {
+  mark: PlateMark;
+  seat: number;
+  side: PlateSide;
+  open: boolean;
+  pointing: ReturnType<typeof usePointing>["on"];
+  onOpen: () => void;
+}) {
+  const name = useRef<HTMLSpanElement>(null);
+  useFit(name, mark.name);
+  const { kind } = mark;
+  const holder = kind === "monarch" || kind === "initiative" ? kind : undefined;
+  return (
+    <button
+      type="button"
+      className="gs-mark"
+      data-row={mark.key}
+      data-mark={kind}
+      aria-expanded={open}
+      onClick={onOpen}
+      // A poison hit still on its way: its row is there for it, and shows as it lands.
+      style={kind === "poison" && mark.n === "0" ? { visibility: "hidden" } : undefined}
+      {...pointing(mark.key)}
+    >
+      <MarkTile
+        mark={mark}
+        side={side}
+        data={{
+          "data-seat": seat,
+          "data-count-kind": groupOf(kind) === "counts" ? kind : undefined,
+          "data-holder": holder,
+          "data-emblem": kind === "emblem" ? mark.card : undefined,
+          "data-rise-from": holder ? `${holder}:${seat}` : mark.card,
+        }}
+      />
+      <span ref={name} className="gs-mark-name">
+        {mark.name}
+      </span>
+      {mark.n !== undefined && <MarkNumber mark={mark} side={side} />}
+    </button>
+  );
+}
+
+// --- floating mana ----------------------------------------------------------------
+
+const MANA_ORDER = ["W", "U", "B", "R", "G", "C"] as const;
+
+/** Floating mana, on its own line: each colour's count steps up as its mana flies in (poolHeld.ts). */
+function ManaLine({
+  player,
+  pointing,
+}: {
+  player: SnapshotPlayer;
+  pointing: ReturnType<typeof usePointing>["on"];
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  usePoolHeld();
+  const colours = MANA_ORDER.filter((c) => (player.manaPool[c] ?? 0) > 0);
+  useFit(ref, colours.map((c) => player.manaPool[c]).join());
+  return (
+    <div ref={ref} className="gs-mana" data-row="mana" {...pointing("mana")}>
+      {colours.map((c) => {
+        const n = (player.manaPool[c] ?? 0) - heldPool(poolKey(player.seat, c));
+        return (
+          <span
+            key={c}
+            className="gs-mana-n"
+            data-pool={`${player.seat}:${c}`}
+            style={n <= 0 ? { visibility: "hidden" } : undefined}
+          >
+            <img src={symbolUrl(c)} alt={symbolWords(c)} draggable={false} />
+            {Math.max(0, n)}
+          </span>
+        );
+      })}
+      {colours.length < 5 && <span className="gs-mana-key">floating mana</span>}
+    </div>
+  );
+}
+
+// --- the block of rows --------------------------------------------------------------
+
+/** A row arriving, leaving or making room. */
+export const ROW_MS = paced(T[300]);
+
+/**
+ * Nothing jumps: when a row comes or goes, the block opens or closes over
+ * ROW_MS, the rows that stay glide to their places, a new one fades in at its
+ * own and a gone one fades where it stood. Places are measured from the edge
+ * of the block that never moves: its top on the other plate, its bottom on yours.
+ */
+function useRowsGlide(side: PlateSide, keys: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const last = useRef<{
+    h: number;
+    rows: Map<string, { at: number; tall: number; el: HTMLElement }>;
+  } | null>(null);
+  useLayoutEffect(() => {
+    const block = ref.current;
+    if (!block) return;
+    const h = block.offsetHeight;
+    const edge = side === "opponent" ? 0 : h;
+    const rows = new Map<string, { at: number; tall: number; el: HTMLElement }>(
+      [...block.querySelectorAll<HTMLElement>(":scope > [data-row]")].map((el) => [
+        el.dataset["row"]!,
+        { at: el.offsetTop - edge, tall: el.offsetHeight, el },
+      ]),
+    );
+    const was = last.current;
+    last.current = { h, rows };
+    if (!was || typeof block.animate !== "function" || reducedMotion()) return;
+    const how = { duration: ROW_MS, easing: EASE.spark };
+    if (was.h !== h) block.animate([{ height: `${was.h}px` }, { height: `${h}px` }], how);
+    for (const [key, { at, el }] of rows) {
+      const before = was.rows.get(key);
+      if (!before) el.animate([{ opacity: 0 }, { opacity: 1 }], how);
+      else if (before.at !== at)
+        el.animate(
+          [{ transform: `translateY(${before.at - at}px)` }, { transform: "translateY(0)" }],
+          how,
+        );
+    }
+    for (const [key, { at, tall, el }] of was.rows) {
+      if (rows.has(key)) continue;
+      const ghost = el.cloneNode(true) as HTMLElement;
+      for (const part of [ghost, ...ghost.querySelectorAll<HTMLElement>("*")])
+        for (const name of Object.keys(part.dataset)) delete part.dataset[name];
+      ghost.inert = true;
+      ghost.classList.add("gs-mark-gone");
+      if (side === "opponent") ghost.style.top = `${at}px`;
+      else ghost.style.bottom = `${-at - tall}px`;
+      block.append(ghost);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], how);
+      fade.onfinish = fade.oncancel = () => ghost.remove();
+    }
+  }, [side, keys]);
+  return ref;
+}
+
+/** A plate's marks: its rows, "See all" when there are more, and floating mana at the inner edge. */
+export function PlateRows({
+  player,
+  marks,
+  manaFrom,
+  side,
+  open,
+  onOpen,
+}: {
+  player: SnapshotPlayer;
+  marks: readonly PlateMark[];
+  /** Which cards made the mana floating now (plateMarks.tsx manaLines). */
+  manaFrom: readonly string[];
+  side: PlateSide;
+  open: PlateOpen | null;
+  onOpen: (what: PlateOpen | null) => void;
+}) {
+  const mana = MANA_ORDER.some((c) => (player.manaPool[c] ?? 0) > 0);
+  const { rows, more } = rowsOf(marks, mana ? ROWS - 1 : ROWS);
+  const ref = useRowsGlide(
+    side,
+    [mana ? "mana" : "", ...rows.map((m) => m.key), more ? "more" : ""].join("|"),
+  );
+  const { pointed, on } = usePointing();
+  const toggle = (what: PlateOpen) => () => onOpen(open === what ? null : what);
+  // Pointed at a row that has since gone: no note.
+  const mark = pointed && rows.find((m) => m.key === pointed.key);
+  const note =
+    pointed?.key === "mana" && mana
+      ? { name: "Floating mana", lines: ["Gone when this step ends.", ...manaFrom] }
+      : mark;
+  const manaLine = mana && <ManaLine player={player} pointing={on} />;
+  return (
+    <div
+      ref={ref}
+      className={`gs-marks${rows.length > 0 ? " gs-marks-some" : mana ? " gs-marks-on" : ""}`}
+      data-seat={player.seat}
+    >
+      {side === "viewer" && manaLine}
+      {rows.map((mark) => {
+        const what = mark.kind === "stickers" ? "sheets" : "list";
+        return (
+          <MarkRow
+            key={mark.key}
+            mark={mark}
+            seat={player.seat}
+            side={side}
+            open={open === what}
+            pointing={on}
+            onOpen={toggle(what)}
+          />
+        );
+      })}
+      {more > 0 && (
+        <button
+          type="button"
+          className="gs-mark-more"
+          data-row="more"
+          aria-expanded={open === "list"}
+          onClick={toggle("list")}
+        >
+          <b>+{more}</b> more <span>See all</span>
+        </button>
+      )}
+      {side === "opponent" && manaLine}
+      {pointed && note && (
+        <PlateNote
+          anchor={pointed.el}
+          of={mark ? mark.kind : "mana"}
+          name={note.name}
+          lines={note.lines}
+          tile={mark && <MarkTile mark={mark} />}
+        />
+      )}
+    </div>
+  );
+}
+
+// --- the note -----------------------------------------------------------------------
+
+/** Pointing at a thing with a note (mouse or pen; a touch has no pointing), or Tab's focus on it. */
+export function usePointing() {
+  const [pointed, setPointed] = useState<{ el: HTMLElement; key: string } | null>(null);
+  const leave = (el: HTMLElement) => setPointed((was) => (was?.el === el ? null : was));
+  return {
+    pointed,
+    on: (key: string) => ({
+      onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+        if (event.pointerType !== "touch") setPointed({ el: event.currentTarget, key });
+      },
+      onPointerLeave: (event: PointerEvent<HTMLElement>) => leave(event.currentTarget),
+      onFocus: (event: FocusEvent<HTMLElement>) => {
+        if (focusByKey(event.currentTarget)) setPointed({ el: event.currentTarget, key });
+      },
+      onBlur: (event: FocusEvent<HTMLElement>) => leave(event.currentTarget),
+    }),
+  };
+}
+
+/** A row's or the picture's note, beside its plate and level with it; or a skipped step's, beside the bar. */
+export function PlateNote({
+  anchor,
+  of,
+  tile,
+  name,
+  lines,
+  children,
+  foot,
+}: {
+  anchor: HTMLElement;
+  /** What it is about: a mark's kind, "mana", "face" or "skipped". */
+  of: string;
+  tile?: ReactNode;
+  name: string;
+  lines: readonly string[];
+  /** More words under its lines. */
+  children?: ReactNode;
+  /** Lines of their own under all of it. */
+  foot?: ReactNode;
+}) {
+  const [style, setStyle] = useState<CSSProperties | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
+  const holder = popOutHolder(anchor);
+  useLayoutEffect(() => {
+    if (!holder) return;
+    const plate = anchor.closest(".gs-seat");
+    const z = screenZoom(holder);
+    const next = plateNotePlace(
+      unzoomRect(anchor.getBoundingClientRect(), z),
+      plate ? unzoomRect(plate.getBoundingClientRect(), z) : null,
+      unzoomRect(holder.getBoundingClientRect(), z),
+      self.current?.offsetHeight ?? 0,
+    );
+    setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  }, [anchor, holder, name, lines, style]);
+  if (!holder || !style) return null;
+  return createPortal(
+    <div
+      ref={self}
+      className="bf-sigil-note gs-player-note"
+      data-player-note={of}
+      style={style}
+      role="tooltip"
+    >
+      {tile}
+      <span className="bf-sigil-note-words">
+        <b>{name}</b>
+        {lines.map((l) => (
+          <span key={l}>
+            <ManaText text={l} />
+          </span>
+        ))}
+        {children}
+      </span>
+      {foot}
+    </div>,
+    holder,
+  );
+}
+
+// --- the two windows ------------------------------------------------------------------
+
+/** A window beside its plate; a click anywhere else, Escape or Close closes it. */
+function PlateWindow({
+  anchor,
+  side,
+  title,
+  sheets = false,
+  onClose,
+  children,
+}: {
+  anchor: HTMLElement | null;
+  side: PlateSide;
+  title: string;
+  /** The sticker sheets: three sheets wide. */
+  sheets?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const holder = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const away = (event: globalThis.PointerEvent) => {
+      const at = event.target as Node;
+      // A row's own click opens and closes it.
+      if (holder.current?.contains(at) || anchor?.querySelector(".gs-marks")?.contains(at)) return;
+      onClose();
+    };
+    window.addEventListener("pointerdown", away, true);
+    return () => window.removeEventListener("pointerdown", away, true);
+  }, [anchor, onClose]);
+  return (
+    <PopOut
+      anchor={anchor}
+      corner={side === "opponent" ? "top-right" : "bottom-right"}
+      dx={-(PLATE_LEFT + 14)}
+      holderRef={holder}
+    >
+      <WindowShell
+        frame="status"
+        className={`gs-status-list-${side}${sheets ? " gs-status-sheets" : ""}`}
+        label={title}
+        escape={{ rank: ESCAPE_ORDER.popOut, on: onClose }}
+      >
+        <span className="gs-status-pointer" aria-hidden="true" />
+        <div className="gs-status-body">
+          <h2 className="gs-status-title">{title}</h2>
+          {children}
+        </div>
+        <PeekFoot className="gs-status-foot">
+          <WindowButton look="quiet" onClick={onClose}>
+            Close
+          </WindowButton>
+        </PeekFoot>
+      </WindowShell>
+    </PopOut>
+  );
+}
+
+const GROUPS: readonly MarkGroup[] = ["counts", "titles", "rules"];
+
+/** The player's list: every mark, in the plate's order, with what it means. */
+export function PlateList({
+  anchor,
+  side,
+  who,
+  marks,
+  ringTempted,
+  onSheets,
+  onClose,
+}: {
+  anchor: HTMLElement | null;
+  side: PlateSide;
+  who: Who;
+  marks: readonly PlateMark[];
+  ringTempted: number;
+  onSheets: () => void;
+  onClose: () => void;
+}) {
+  const on = who.you ? "you" : who.name;
+  const heads: Record<MarkGroup, string> = {
+    counts: "Counts",
+    titles: "Titles and emblems",
+    rules: `Rules on ${on}`,
+  };
+  return (
+    <PlateWindow
+      anchor={anchor}
+      side={side}
+      title={`${who.name}: in effect for ${who.you ? "you" : "them"}`}
+      onClose={onClose}
+    >
+      {GROUPS.map((group) => {
+        const mine = marks.filter((m) => groupOf(m.kind) === group && m.n !== "0");
+        if (mine.length === 0) return null;
+        return (
+          <section key={group}>
+            <h3 className="gs-status-sec">{heads[group]}</h3>
+            {mine.map((mark) => (
+              <div key={mark.key} className="gs-status-mark" data-list-mark={mark.kind}>
+                <MarkTile mark={mark} />
+                <div>
+                  <b>
+                    {mark.name}
+                    {mark.n !== undefined && <span> {mark.n}</span>}
+                  </b>
+                  {mark.lines.map((l) => (
+                    <p key={l}>
+                      <ManaText text={l} />
+                    </p>
+                  ))}
+                  {mark.kind === "ring" && (
+                    <ul className="gs-status-steps">
+                      {RING_WORDS.map((words, i) => (
+                        <li
+                          key={words}
+                          className={i < ringTempted ? "gs-status-lit" : "gs-status-off"}
+                        >
+                          <span aria-hidden="true">{i < ringTempted ? "✓ " : "○ "}</span>
+                          {words}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {mark.rooms && (
+                    <ul className="gs-status-steps">
+                      {mark.rooms.map((room) => (
+                        <li
+                          key={room.name}
+                          className={room.here ? "gs-status-lit" : "gs-status-off"}
+                          data-room-here={room.here ? "true" : undefined}
+                        >
+                          <span aria-hidden="true">{room.here ? "◆ " : "◇ "}</span>
+                          {room.name}: <ManaText text={room.says} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {mark.kind === "stickers" && (
+                    <WindowButton look="quiet" onClick={onSheets}>
+                      Look at the sheets
+                    </WindowButton>
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </PlateWindow>
+  );
+}
+
+/** A player's sticker sheets (public, CR 123.2c), to look at: nothing to choose. */
+export function PlateSheets({
+  anchor,
+  side,
+  who,
+  player,
+  onClose,
+}: {
+  anchor: HTMLElement | null;
+  side: PlateSide;
+  who: Who;
+  player: SnapshotPlayer;
+  onClose: () => void;
+}) {
+  const sheets = player.stickerSheets ?? [];
+  const used = sheets.flatMap((s) => s.stickers).filter((s) => s.used).length;
+  const tickets = player.counters.find((c) => /^TICKETS?$/i.test(c.name))?.count ?? 0;
+  return (
+    <PlateWindow
+      anchor={anchor}
+      side={side}
+      title={`${who.you ? "Your" : `${who.name}'s`} sticker sheets`}
+      sheets
+      onClose={onClose}
+    >
+      <p>
+        {used === 0 ? "None" : used} used so far. {who.you ? "You have" : `${who.name} has`}{" "}
+        {tickets === 0 ? "no" : tickets} {tickets === 1 ? "ticket" : "tickets"}.
+      </p>
+      <StickerSheets sheets={sheets} />
+    </PlateWindow>
+  );
+}
+
+// --- damage prevented, as it is used ------------------------------------------------
+
+/**
+ * The "prevent the next N" to show now. A hit it stops on this board takes it
+ * down one at a time from the moment the blow lands: a combat blow at its place
+ * on the fight clock, a resolving spell's on the creature square's beat. Any
+ * other change shows at once.
+ */
+export function useShownPrevent(
+  seat: number,
+  count: number,
+  soaked: { key: string; prevented: number } | null,
+): number {
+  const [left, setLeft] = useState<{ key: string; n: number } | null>(null);
+  const seen = useRef(soaked?.key ?? null);
+  const last = useRef(count);
+  const key = soaked?.key ?? null;
+  let now = left && left.key === key ? Math.max(left.n, count) : count;
+  if (key !== seen.current) {
+    // What was left before the hit, even when that board was never drawn.
+    const from = Math.max(last.current, count + (soaked?.prevented ?? 0));
+    seen.current = key;
+    if (key && from > count && !reducedMotion()) {
+      now = from;
+      setLeft({ key, n: from });
+    }
+  }
+  last.current = count;
+  const more = now > count;
+  useEffect(() => {
+    if (!more || !key) return undefined;
+    let timer = 0;
+    let started = false;
+    const step = () => {
+      started = true;
+      setLeft((l) => (l && l.n > count ? { ...l, n: l.n - 1 } : null));
+      timer = window.setTimeout(step, PREVENT_STEP_MS);
+    };
+    const wait = () => {
+      if (started) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(step, preventedBlowIn(seat) ?? PREVENT_TICK_AT_MS);
+    };
+    wait();
+    // The fight's clock may start just after this plate is drawn: timed again.
+    const stop = onLifeClocks(wait);
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
+  }, [more, key, seat, count]);
+  return now;
+}

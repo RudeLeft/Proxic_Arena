@@ -9,7 +9,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Snapshot } from "../match";
 import { AimLayerContext, AimPointer } from "./AimPointer";
 import { Board } from "./Board";
 import { combatScript } from "./fixture";
@@ -26,7 +25,7 @@ import {
 } from "./layers";
 import { geometry } from "./layout";
 import { popOutPlace } from "./PopOut";
-import { StatusTray } from "./StatusTray";
+import { TestPlate, plainPlayer } from "./testPlate";
 import { ThisTurnCounts } from "./thisTurn";
 
 const src = (name: string) =>
@@ -192,23 +191,6 @@ describe("F-0170-B · one arrow drawing (move 1; Decision 21)", () => {
   });
 });
 
-type Player = Snapshot["players"][number];
-const player = (over: Partial<Player> = {}): Player => ({
-  seat: 1,
-  name: "RudeLeft",
-  life: 20,
-  handCount: 7,
-  libraryCount: 40,
-  graveyardCount: 0,
-  counters: [],
-  designations: [],
-  command: [],
-  ringTempted: 0,
-  dungeonsCompleted: [],
-  manaPool: {},
-  ...over,
-});
-
 /** A game screen's shell: the rail's piece inside, the pop-out layer beside it. */
 function screen(inside: React.ReactNode) {
   return (
@@ -226,16 +208,16 @@ function screen(inside: React.ReactNode) {
 describe("F-0170-C · the plate pop-outs leave the rail through the portal (move 2)", () => {
   it("a status list opens in the pop-out layer, not in the rail; a click inside it is not a click away; Escape closes it", () => {
     const c = render(
-      screen(<StatusTray player={player({ command: ["Chandra emblem"] })} side="viewer" />),
+      screen(<TestPlate player={plainPlayer({ command: ["Chandra emblem"] })} />),
     ).container;
-    fireEvent.click(c.querySelector(".gs-chip-zone")!);
+    fireEvent.click(c.querySelector(".gs-mark")!);
     const list = c.querySelector(".gs-status-list")!;
     expect(list.closest(".gs-popouts")).not.toBeNull();
     expect(list.closest(".gs-rail")).toBeNull();
     expect(list.classList.contains("gs-status-list-viewer")).toBe(true);
     expect(list.closest(".gs-popout")!.classList.contains("gs-popout-bottom-right")).toBe(true);
     act(() => {
-      fireEvent.pointerDown(list.querySelector(".gs-status-from")!);
+      fireEvent.pointerDown(list.querySelector(".gs-status-title")!);
     });
     expect(c.querySelector(".gs-status-list")).not.toBeNull();
     act(() => {
@@ -244,13 +226,16 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
     expect(c.querySelector(".gs-status-list")).toBeNull();
   });
 
-  it("the opponent's list hangs from its tray's top; yours stands on its bottom", () => {
+  it("the opponent's list hangs from their plate's top; yours stands on its bottom", () => {
     const c = render(
       screen(
-        <StatusTray player={player({ seat: 2, command: ["Chandra emblem"] })} side="opponent" />,
+        <TestPlate
+          player={plainPlayer({ seat: 2, command: ["Chandra emblem"] })}
+          side="opponent"
+        />,
       ),
     ).container;
-    fireEvent.click(c.querySelector(".gs-chip-zone")!);
+    fireEvent.click(c.querySelector(".gs-mark")!);
     expect(c.querySelector(".gs-popout")!.classList.contains("gs-popout-top-right")).toBe(true);
   });
 
@@ -275,26 +260,24 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
     expect(c.querySelector(".gs-zones [data-known-at]")).not.toBeNull();
   });
 
-  it("without a game screen round it (a bare tray), the list draws in place", () => {
-    const c = render(
-      <StatusTray player={player({ command: ["Chandra emblem"] })} side="viewer" />,
-    ).container;
-    fireEvent.click(c.querySelector(".gs-chip-zone")!);
-    expect(c.querySelector(".gs-status .gs-status-list")).not.toBeNull();
+  it("without a game screen round it (a bare plate), the list draws in place", () => {
+    const c = render(<TestPlate player={plainPlayer({ command: ["Chandra emblem"] })} />).container;
+    fireEvent.click(c.querySelector(".gs-mark")!);
+    expect(c.querySelector(".gs-seat .gs-status-list")).not.toBeNull();
   });
 
   it("places a pop-out's corner at the anchor's corner moved by rail units, scaled as the rail is", () => {
     const rect = (x: number, y: number, w: number, h: number) =>
       ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h, x, y }) as DOMRect;
     const layer = rect(0, 0, 1920, 1080);
-    // A tray 216 wide drawn at 1.2: 7.4 + 14 units left of it is 25.68 px.
-    const tray = rect(1700, 300, 216 * 1.2, 34 * 1.2);
-    const top = popOutPlace(tray, 1.2, layer, "top-right", -(7.4 + 14), -4);
+    // A plate 216 wide drawn at 1.2: 7.4 + 14 units left of it is 25.68 px.
+    const plate = rect(1700, 300, 216 * 1.2, 34 * 1.2);
+    const top = popOutPlace(plate, 1.2, layer, "top-right", -(7.4 + 14), -4);
     expect(top.right).toBeCloseTo(1920 - (1700 - 21.4 * 1.2), 5);
     expect(top.top).toBeCloseTo(300 - 4 * 1.2, 5);
     expect(top.transform).toBe("scale(1.2000)");
     expect(top.transformOrigin).toBe("top right");
-    const bottom = popOutPlace(tray, 1.2, layer, "bottom-right", -(7.4 + 14), 4);
+    const bottom = popOutPlace(plate, 1.2, layer, "bottom-right", -(7.4 + 14), 4);
     expect(bottom.bottom).toBeCloseTo(1080 - (300 + 34 * 1.2 + 4 * 1.2), 5);
     expect(bottom.transformOrigin).toBe("bottom right");
     const hold = popOutPlace(rect(1750, 640, 53, 24), 1, layer, "top-left", 0, 0);
@@ -537,7 +520,7 @@ describe("F-0170-F · one key, one owner (Standard 1, item 7; Decision 22)", () 
     expect(screen).not.toMatch(/event\.key === "Escape"/);
     expect(screen).not.toMatch(/event\.key !== "Escape"/);
     expect(screen).not.toMatch(/event\.key !== " "/);
-    expect(src("StatusTray.tsx")).not.toMatch(/event\.key === "Escape"/);
+    expect(src("PlateRows.tsx")).not.toMatch(/event\.key === "Escape"/);
     expect(src("GameWindow.tsx")).not.toMatch(/event\.code !== "Space"/);
   });
 });

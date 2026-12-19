@@ -633,7 +633,8 @@ export function arcToRing(
       c2: bend,
       end: w,
     };
-    const reach = Math.max(0.1 * cardH, Math.min(0.5 * cardH, end.y - w.y));
+    // (Never above the level it crosses the head at: it would bend both ways.)
+    const reach = Math.min(0.5 * cardH, end.y - w.y);
     const land: Curve = {
       start: w,
       c1: { x: w.x + (end.x - w.x) * 0.5, y: w.y },
@@ -763,7 +764,11 @@ function studRound(
     for (const gap of [0.15, 0.25, 0.35])
       for (const k of [0.7, 0.9, 1]) {
         const level = above
-          ? Math.min(clear.top, head ? head.y0 : clear.top) - gap * cardH
+          ? Math.min(
+              clear.top - gap * cardH,
+              // (The other plate hangs near the screen's top: midway in the room above its head.)
+              head ? Math.max(head.y0 - gap * cardH, head.y0 / 2) : Infinity,
+            )
           : clear.bottom + gap * cardH;
         if (level <= 0.05 * cardH || (!above && level > end.y - 0.15 * cardH)) continue;
         const turn = Math.min(0.4 * cardH, Math.abs(s.y - level) / 3);
