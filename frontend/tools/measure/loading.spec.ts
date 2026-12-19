@@ -467,7 +467,6 @@ const READY = `window.__ready = (() => {
     // busy (aria-busy while the open tab's own list is being read).
     admin: () =>
       seen(q("#accounts-heading")) && seen(q("li.pa-admin-account")) && adminData(),
-    status: () => anyText(/Ready/),
     tab: () => (q("[role=tabpanel]")?.textContent || "").trim().length > 20 && adminData(),
     room: (name) => seen(q("article.pa-room-mine")) && q("article.pa-room-mine").textContent.includes(name),
     game: () => seen(q(".gs-life-n")) && !!q('.bf-cards [data-zone="viewer:hand"]'),
@@ -476,7 +475,7 @@ const READY = `window.__ready = (() => {
     // loading ring's ground, before the first board.
     gameScreen: () => seen(q("section.gs-screen")),
     // P11-E6: the table drawn from its first board (the life totals). Right
-    // after Start match the hands are not dealt yet: the opening hand comes
+    // after Start game the hands are not dealt yet: the opening hand comes
     // with the first pregame answer, so the game row's hand check waits on a
     // player, not on the page.
     table: () => seen(q(".gs-life-n")),
@@ -507,7 +506,6 @@ const PAGES: PageDef[] = [
   { name: "Deck Depot", path: "/decks", nav: "Deck Depot", check: "decks" },
   { name: "Account", path: "/account", nav: "Account", check: "account" },
   { name: "Admin", path: "/admin", nav: "Admin", check: "admin" },
-  { name: "Status", path: "/status", check: "status" },
 ];
 const ADMIN_TABS: [string, string][] = [
   ["rooms", "Rooms"],
@@ -847,11 +845,11 @@ test("room, game and spectate: cold and reload, over each link", async ({
 });
 
 /**
- * P11-E6 -- from "Start match" to the game table. The host's room is made
+ * P11-E6 -- from "Start game" to the game table. The host's room is made
  * and both seats readied on the setup pages; then the host's own new profile
  * opens the lobby over the link and either sits in the room until its page
  * has fetched all it fetches on its own ("sat": the game's code ahead, once
- * P11-E6 is built) or presses Start match as soon as the room is drawn ("at
+ * P11-E6 is built) or presses Start game as soon as the room is drawn ("at
  * once": nothing ahead). Rows:
  * - `<link> room sat`: what sitting in the room fetched after the room was
  *   usable (the bytes a player who never starts pays), and its long tasks;
@@ -863,7 +861,7 @@ test("room, game and spectate: cold and reload, over each link", async ({
  *   which no code on the page can shorten); `afterBoardMs` the board to the
  *   table.
  */
-test("start match: from the room to the game table, over each link", async ({
+test("start game: from the room to the game table, over each link", async ({
   browser,
   browserName,
 }) => {
@@ -919,7 +917,7 @@ test("start match: from the room to the game table, over each link", async ({
           });
           await page.goto("/play");
           const roomUsable = await usableAt(page, "room", secondUser);
-          const start = page.getByRole("button", { name: "Start match" });
+          const start = page.getByRole("button", { name: "Start game" });
           await expect(start).toBeEnabled();
           if (mode === "sat") {
             rec.reset();
@@ -948,7 +946,7 @@ test("start match: from the room to the game table, over each link", async ({
               screenMs: Math.round(screenAt - pressed!),
               boardMs: board === null ? null : Math.round(board - pressed!),
               afterBoardMs: board === null ? null : Math.round(tableAt - board),
-              // Spec 0122: Start match never takes the early path (gameEarly 0).
+              // Spec 0122: Start game never takes the early path (gameEarly 0).
               ...(await socketTimes(page, pressed!)),
             }),
           );

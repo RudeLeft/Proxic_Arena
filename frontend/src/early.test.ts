@@ -320,7 +320,7 @@ describe("with the hint", () => {
     ]);
   });
 
-  it("spec 0139: Server and checks by its address asks the overview and what /status reads, no list", () => {
+  it("spec 0139: Server and checks by its address asks the overview and the checks, no list", () => {
     hint(true);
     whoAnswered(user("ADMIN"), "/admin", "?tab=server");
     expect(asked.filter((a) => a.startsWith("/api/admin/"))).toEqual([adminOverviewAddress()]);
@@ -349,6 +349,7 @@ describe("with the hint", () => {
   it("a page outside the shell holds no lobby connection", () => {
     hint(true);
     startEarly("/status");
+    startEarly("/join");
     startEarly("/login");
     expect(FakeSocket.made).toHaveLength(0);
   });
@@ -433,7 +434,7 @@ describe("the build's list of each page's files", () => {
     const built = earlyFilesOf(chunks);
     const of = (path: string) => (built.pages[path] ?? []).map((i) => built.files[i]);
     expect(of("/play")).toEqual(["shell/Shell.tsx.js", "shell.css", "deep.js", "LobbyPage.tsx.js"]);
-    expect(of("/status")).toEqual(["App.tsx.js", "deep.js"]);
+    expect(of("/status")).toEqual([]);
     expect(new Set(built.files).size).toBe(built.files.length);
     expect(built.files).not.toContain("entry.js");
     expect(built.files).not.toContain("shared.js");
@@ -448,11 +449,13 @@ describe("the build's list of each page's files", () => {
     const listed = new Set(EARLY_PAGES.flatMap((p) => p.modules));
     expect(lazy.length).toBeGreaterThan(5);
     for (const module of lazy) expect(listed, module).toContain(module);
-    for (const path of ["/play", "/hall", "/decks", "/account", "/admin", "/game", "/status"])
+    for (const path of ["/play", "/hall", "/decks", "/account", "/admin", "/game"])
       expect(routes, path).toContain(`path="${path}"`);
     expect(earlyPageFor("/")?.path).toBe("/play");
     expect(earlyPageFor("/watch/r-1")?.data("/watch/r-1")).toEqual(["/api/matches/watch/r-1"]);
     expect(earlyPageFor("/login")).toBeNull();
+    expect(routes).not.toContain("/status");
+    expect(earlyPageFor("/status")).toBeNull();
   });
 });
 

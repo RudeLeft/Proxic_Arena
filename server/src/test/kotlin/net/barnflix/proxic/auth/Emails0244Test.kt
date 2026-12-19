@@ -4,7 +4,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import net.barnflix.proxic.report.ReportDetail
-import net.barnflix.proxic.report.ReportEmails
+import net.barnflix.proxic.report.ReportEmail
 import net.barnflix.proxic.report.ReportFile
 import java.io.File
 import java.time.Instant
@@ -57,8 +57,8 @@ class Emails0244Test {
                     InviteEmail.text(link, at, origin),
                     InviteEmail.html(link, at, origin),
                 ),
-            "6-report" to ReportEmails.of(report(), null, null, origin),
-            "7-more-reports" to ReportEmails.more(3, origin),
+            "6-report" to ReportEmail.of(report(), null, null, origin),
+            "7-more-reports" to ReportEmail.more(3, origin),
             "8-safe-to-update" to AccountEmails.updateReady("1.111.0", origin),
             "9-test" to AccountEmails.test(origin),
         )

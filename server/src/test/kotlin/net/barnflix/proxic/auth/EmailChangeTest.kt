@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -206,6 +207,8 @@ class EmailChangeTest {
             val pat = accounts.findByName("Pat")!!
             val owner = accounts.findByName("RudeLeft")!!
             assertNull(desk.changes.waiting(pat.userId), "nothing waits")
+            // The database keeps microseconds.
+            now = now.truncatedTo(ChronoUnit.MILLIS)
             assertIs<EmailChangeSend.Sent>(desk.requestEmailChange(pat, "a@example.com"))
             val until = now.plus(EmailChanges.LIFETIME)
             assertEquals(EmailWaiting("a@example.com", until.toString()), desk.changes.waiting(pat.userId))

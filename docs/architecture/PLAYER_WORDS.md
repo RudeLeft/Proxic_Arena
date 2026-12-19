@@ -44,6 +44,18 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   (`gameDate`, `gameDay`, `gameTime`, `gameDateTime`), in the viewer's own
   time zone; the server's emails write the same style in UTC
   (`EmailFrame.until`: "Thu, Dec 17 at 8:19 PM UTC").
+- **Short times** (spec 0244, Decision 107 S4): "29 min", "1 hour", "17
+  hours", "less than 1 minute", never "29m" or "17 h" (`shortTime` in
+  `words.ts`); a log's line has its seconds too, "4:07:32 PM".
+- **One word for one thing** (spec 0244, Decision 107 S4): "game", never
+  "match", on every page, in every server message and email, in a title and in
+  hidden text, for players and administrators alike. The verb stays ("Doesn't
+  match yet" under a password). "Choose", not "Pick"; "(required)" beside
+  "(optional)"; "Player" and "Admin"; "Proxic Arena 1.110.0"; "the voice chat
+  for RudeLeft's room"; "can't", never "cannot"; the straight apostrophe; a
+  news line ends with a full stop. The list:
+  `docs/features/wording/0244-wording-table.md`. Code names, addresses and
+  stored values keep "match".
 - **Articles.** "an Island", "a Forest", "the other card": a card that
   is a kind of thing (a basic land) takes "a" or "an"; a card's proper
   name takes none ("putting Goblin Matron into their hand").
@@ -124,10 +136,11 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   (`ForgeRuntime.Resolution`), with the same rules (no dash outside the
   type line, no "(s)", no "colour", no "Forge"). Admin pages and
   `arena-admin`, logs, exception messages, comments and code (class
-  names, SQL, CSS, imports) are left out, and so are `App.tsx` (/status,
-  admin-only), the development pages and tests (`PAGE_EXEMPT`,
+  names, SQL, CSS, imports) are left out, and so are the development pages and tests (`PAGE_EXEMPT`,
   `SERVER_EXEMPT`, `PAGE_CODE_HOLDERS`, `SERVER_CODE_HOLDERS` and
   `NOT_WORDS` in `scripts/check-wording.py`; `check_source` applies them).
+  Since spec 0244 three rules are read on Admin's pages and routes too
+  (`ADMIN_WORDS`): "match" as a noun, "cannot" and the curly apostrophe.
 - **The server's helpers.** `PlayerWords.number`, `PlayerWords.count`,
   `PlayerWords.waitWords` ("about 15 minutes", "a minute", "a few
   seconds") and `PlayerWords.megabytes`

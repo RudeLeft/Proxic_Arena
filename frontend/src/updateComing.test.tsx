@@ -126,7 +126,7 @@ describe("the panel on the page (spec 0146)", () => {
       "Sam's room · Sam",
     );
     expect(panel.textContent).toContain("Switching it off cancels the hold for this release.");
-    expect(panel.textContent).not.toContain("does not check for new releases");
+    expect(panel.textContent).not.toContain("doesn't check for new releases");
   });
 
   it("says safe once nothing is left", async () => {
@@ -146,7 +146,7 @@ describe("the panel on the page (spec 0146)", () => {
   it("an older server's answer (no rooms, no safe) still reads", async () => {
     const panel = await show({ on: false, games: [] });
     expect(panel.textContent).toContain(SAFE_TO_UPDATE);
-    expect(panel.textContent).toContain("does not check for new releases");
+    expect(panel.textContent).toContain("doesn't check for new releases");
   });
 });
 

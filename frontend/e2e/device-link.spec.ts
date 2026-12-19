@@ -49,6 +49,11 @@ test("a code from the Account page links a computer, and Remove unlinks it", asy
   await expect(row).toBeVisible();
   await page.screenshot({ path: "test-results/device-link-listed.png", fullPage: true });
   await panel.getByRole("button", { name: "Remove Browser test PC" }).click();
+  // Spec 0244: it asks first; "Keep it linked" keeps it.
+  await panel.getByRole("button", { name: "Keep it linked" }).click();
+  await expect(panel.getByText("Browser test PC")).toBeVisible();
+  await panel.getByRole("button", { name: "Remove Browser test PC" }).click();
+  await panel.getByRole("alert").getByRole("button", { name: "Remove", exact: true }).click();
   await expect(row).toHaveCount(0);
   const after = await deckBuilder.get("/api/deck-rules", {
     headers: { Authorization: `Bearer ${token}` },
@@ -89,10 +94,10 @@ test("an administrator sees the computer on the Computers tab, with its address,
   await expect(line).toContainText("from ");
   expect(await admin.content()).not.toContain(token);
 
-  // Remove asks first, in the row; Cancel changes nothing.
+  // Remove asks first, in the row; "Keep it linked" changes nothing.
   const remove = line.getByRole("button", { name: new RegExp(`^Remove ${computer} from`) });
   await remove.click();
-  await line.getByRole("button", { name: "Cancel" }).click();
+  await line.getByRole("button", { name: "Keep it linked" }).click();
   expect((await deckBuilder.get("/api/deck-rules", bearer)).status()).toBe(200);
   await remove.click();
   await line.getByRole("button", { name: "Remove computer" }).click();

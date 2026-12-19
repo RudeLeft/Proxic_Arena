@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   arrange,
+  asSentence,
   asTitle,
   goneOf,
   inArrival,
@@ -47,12 +48,16 @@ describe("the stack", () => {
 });
 
 describe("the words", () => {
-  it("titles have no full stop; a two-sentence message splits", () => {
+  it("news always ends with a full stop (spec 0244); a two-sentence message splits", () => {
     expect(asTitle("The host left, so the room closed.")).toBe("The host left, so the room closed");
+    expect(asSentence("Pat declined your invitation")).toBe("Pat declined your invitation.");
+    expect(asSentence("The host left, so the room closed.")).toBe(
+      "The host left, so the room closed.",
+    );
     expect(
       splitSentence("The game was abandoned. Nobody won it, and the room is open again."),
     ).toEqual({
-      title: "The game was abandoned",
+      title: "The game was abandoned.",
       line: "Nobody won it, and the room is open again.",
     });
   });
@@ -60,7 +65,7 @@ describe("the words", () => {
   it("each piece of news says what to do next", () => {
     expect(newsOf("Pat declined your invitation")).toEqual({
       label: "Invitation",
-      title: "Pat declined your invitation",
+      title: "Pat declined your invitation.",
       line: "Your room is still open. Invite someone else from Players.",
     });
     expect(newsOf("RudeLeft declined your request to join").line).toBe(
@@ -73,12 +78,12 @@ describe("the words", () => {
     });
     expect(goneOf({ reason: "WITHDRAWN", fromDisplayName: "RudeLeft" })).toEqual({
       label: "Invitation",
-      title: "RudeLeft withdrew the invitation",
+      title: "RudeLeft withdrew the invitation.",
       line: "The seat is no longer held for you.",
     });
   });
 
-  it("a closed room and an abandoned match are news; refusals and failed starts are problems", () => {
+  it("a closed room and an abandoned game are news; refusals and failed starts are problems", () => {
     expect(
       lobbyNoticeOf({
         kind: "info",
@@ -87,7 +92,7 @@ describe("the words", () => {
       }),
     ).toEqual({
       label: "Room",
-      title: "The host removed you from the room",
+      title: "The host removed you from the room.",
       line: "You can open your own room or ask to join another.",
       problem: false,
     });

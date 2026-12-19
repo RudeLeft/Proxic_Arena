@@ -1,12 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  checkState,
-  versionState,
-  fetchStatus,
-  connectSystemSocket,
-  isNewBuild,
-  buildTagOf,
-} from "./status";
+import { checkState, versionState, fetchStatus, isNewBuild, buildTagOf } from "./status";
 import type { VersionInfo } from "./status";
 
 const GOOD: VersionInfo = {
@@ -77,82 +70,6 @@ describe("service status (PHASE_01 1.69)", () => {
     const s = await fetchStatus(fake);
     expect(s.server).toBe("version-mismatch");
     expect(s.database).toBe("version-mismatch");
-  });
-});
-
-class FakeSocket {
-  listeners: Record<string, ((e: unknown) => void)[]> = {};
-  sent: string[] = [];
-  closed = false;
-  constructor(public url: string) {}
-  addEventListener(t: string, fn: (e: unknown) => void) {
-    (this.listeners[t] ??= []).push(fn);
-  }
-  send(d: string) {
-    this.sent.push(d);
-  }
-  close() {
-    this.closed = true;
-    this.fire("close", {});
-  }
-  fire(t: string, e: unknown) {
-    for (const fn of this.listeners[t] ?? []) fn(e);
-  }
-}
-
-describe("system socket", () => {
-  it("answers HELLO with a PING and reports ready", () => {
-    let socket!: FakeSocket;
-    const Impl = function (url: string) {
-      socket = new FakeSocket(url);
-      return socket;
-    } as unknown as typeof WebSocket;
-    const states: string[] = [];
-    const dispose = connectSystemSocket("ws://x/ws/system", (s) => states.push(s), Impl);
-
-    socket.fire("open", {});
-    socket.fire("message", {
-      data: JSON.stringify({ protocolVersion: 1, type: "HELLO", messageId: "a", payload: {} }),
-    });
-
-    expect(states).toContain("ready");
-    expect(socket.sent.length).toBe(1);
-    const sent = JSON.parse(socket.sent[0]!) as { type: string };
-    expect(sent.type).toBe("PING");
-    dispose();
-  });
-
-  it("distinguishes a dropped connection from a deliberate close", () => {
-    let socket!: FakeSocket;
-    const Impl = function (url: string) {
-      socket = new FakeSocket(url);
-      return socket;
-    } as unknown as typeof WebSocket;
-    const states: string[] = [];
-    const dispose = connectSystemSocket("ws://x/ws/system", (s) => states.push(s), Impl);
-
-    // A drop we did not ask for is "disconnected"...
-    socket.fire("close", {});
-    expect(states).toContain("disconnected");
-
-    // ...but disposing must NOT look like a failure to the user.
-    const before = states.length;
-    dispose();
-    expect(states.length).toBe(before);
-  });
-
-  it("surfaces a protocol mismatch from the socket as its own state", () => {
-    let socket!: FakeSocket;
-    const Impl = function (url: string) {
-      socket = new FakeSocket(url);
-      return socket;
-    } as unknown as typeof WebSocket;
-    const states: string[] = [];
-    connectSystemSocket("ws://x/ws/system", (s) => states.push(s), Impl);
-    socket.fire("message", {
-      data: JSON.stringify({ protocolVersion: 99, type: "HELLO", messageId: "a", payload: {} }),
-    });
-    expect(states).toContain("version-mismatch");
   });
 });
 

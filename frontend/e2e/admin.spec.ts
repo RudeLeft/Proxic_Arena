@@ -63,9 +63,9 @@ test("a player sees no Admin, and the API refuses them whatever they try", async
     await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
     await expect(pages.getByRole("link", { name: "Admin" })).toHaveCount(0);
 
-    // Typing the address: the page says so, and shows nothing of it.
+    // Typing the address: the Lobby, and nothing of Admin (spec 0244).
     await page.goto("/admin");
-    await expect(page.getByText("This page is for administrators.")).toBeVisible();
+    await expect(page).toHaveURL(/\/play$/);
     await expect(page.getByRole("heading", { name: "Accounts" })).toHaveCount(0);
 
     // Hiding is the courtesy; this is the protection (§7.62).
@@ -206,6 +206,9 @@ test("an administrator invites someone, who makes their own account; then sends 
     // always listed, greyed, under its own "Disabled · N" label (spec 0139).
     await manage(row);
     await row.getByRole("menuitem", { name: /^Disable/ }).click();
+    // Spec 0244: it asks first; the keyboard starts on "Keep active".
+    await expect(row.getByRole("button", { name: "Keep active" })).toBeFocused();
+    await row.getByRole("button", { name: "Disable account" }).click();
     await expect(admin.getByText(/^Disabled · \d+$/)).toBeVisible();
     await expect(row).toContainText("Disabled");
     expect((await playerPage.request.get("/api/rooms/current")).status()).toBe(401);
@@ -535,9 +538,9 @@ test("force close asks first, and the player in the room is told", async ({ brow
 
     await rooms.getByRole("button", { name: "Force close Admin Closes This" }).click();
     await expect(rooms.getByRole("alert")).toContainText("Close Admin Closes This?");
-    await rooms.getByRole("button", { name: "Keep" }).click();
+    await rooms.getByRole("button", { name: "Keep it open" }).click();
     await rooms.getByRole("button", { name: "Force close Admin Closes This" }).click();
-    await rooms.getByRole("button", { name: "Close it" }).click();
+    await rooms.getByRole("button", { name: "Close room" }).click();
     // Spec 0115 (F-0115-C, W3-009): the page's own sentence, really clicked.
     await expect(admin.getByRole("status").and(admin.locator(".pa-admin-message"))).toContainText(
       "Admin Closes This is closed. Both players were told an administrator closed it.",
@@ -591,8 +594,8 @@ test("force closing a room mid-game ends the match with no winner, for both play
     const rooms = admin.getByRole("region", { name: "Rooms" });
     const row = rooms.getByRole("listitem").filter({ hasText: "In a game" });
     await row.getByRole("button", { name: /^Force close/ }).click();
-    await expect(row.getByRole("alert")).toContainText("The match ends with no winner.");
-    await row.getByRole("button", { name: "Close it" }).click();
+    await expect(row.getByRole("alert")).toContainText("The game ends with no winner, and both players are sent back to the lobby.");
+    await row.getByRole("button", { name: "Close room" }).click();
     // Spec 0115 (W3-009, W3-017): the page's sentence, the game said.
     await expect(admin.getByRole("status").and(admin.locator(".pa-admin-message"))).toContainText(
       "is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
@@ -677,7 +680,7 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
       new RegExp(`^${secondUser} won · ${testUser} conceded$`),
       { timeout: 30_000 },
     );
-    await expect(line).toContainText(/\d+ turns? · (\d+ min|under a minute)/);
+    await expect(line).toContainText(/\d+ turns? · (\d+ min|less than 1 minute)/);
     await expect(line).not.toContainText(/Seat \d|[A-Z]{3,}_[A-Z]+/);
     await admin.screenshot({ path: "test-results/seen/0115-game-records.png" });
   } finally {
@@ -720,7 +723,12 @@ test("the Email account tab saves the account, never shows the password, and a t
     await expect(refused).not.toContainText(/Exception|\(\w+\)/);
     await admin.screenshot({ path: "test-results/seen/0115-email-refused.png" });
 
+    // Spec 0244: it asks first.
     await tab.getByRole("button", { name: "Remove these settings" }).click();
+    await tab.getByRole("button", { name: "Keep settings" }).click();
+    await expect(tab.getByLabel("Email server")).toHaveValue("127.0.0.1");
+    await tab.getByRole("button", { name: "Remove these settings" }).click();
+    await tab.getByRole("button", { name: "Remove settings", exact: true }).click();
     await expect(tab).toContainText("Not set up");
   } finally {
     await admin.context().close();

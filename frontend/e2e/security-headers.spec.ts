@@ -42,11 +42,15 @@ test("nothing the app needs is blocked by the policy", async ({ page }) => {
   // polyfill is ever dropped.
   const assertClean = watchViolations(page);
   await signIn(page);
-  await page.goto("/status");
+  // Admin's own checks (the Server check page went, spec 0244).
+  await page.goto("/admin?tab=server");
+  const check = (name: string) =>
+    page.locator(".pa-admin-check").filter({ has: page.locator("dt", { hasText: name }) });
 
-  await expect(page.locator(".row").filter({ hasText: "Pixi Renderer" })).toContainText("Ready");
+  await page.getByRole("button", { name: "Run check" }).click();
+  await expect(check("Board drawing")).toContainText("Ready", { timeout: 30_000 });
   // The WebSocket is connect-src's real test.
-  await expect(page.locator(".row").filter({ hasText: "WebSocket" })).toContainText("Ready");
+  await expect(check("Live connection")).toContainText("Ready");
   assertClean();
 });
 

@@ -10,7 +10,6 @@ import {
   sizeText,
   setStatus,
   setDisplayName,
-  uptimeText,
   versionParts,
   workerText,
   type AdminAccount,
@@ -51,13 +50,10 @@ describe("sign-in activity", () => {
 });
 
 describe("the words the page shows", () => {
-  it("says uptime and idleness the way the canvas does", () => {
-    expect(uptimeText(6 * 86_400 + 2 * 3_600)).toBe("6d 02h");
-    expect(uptimeText(3 * 3_600 + 12 * 60)).toBe("3h 12m");
-    expect(uptimeText(45 * 60)).toBe("45m");
+  it("says idleness in whole words (spec 0244)", () => {
     const now = Date.parse("2026-10-21T12:00:00Z");
-    expect(idleText("2026-10-21T09:00:00Z", now)).toBe("3h");
-    expect(idleText("2026-10-21T11:45:00Z", now)).toBe("15m");
+    expect(idleText("2026-10-21T09:00:00Z", now)).toBe("3 hours");
+    expect(idleText("2026-10-21T11:45:00Z", now)).toBe("15 min");
     expect(idleText("2026-10-21T11:59:30Z", now)).toBe("now");
   });
 

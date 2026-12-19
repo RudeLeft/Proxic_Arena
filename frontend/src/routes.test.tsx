@@ -11,8 +11,8 @@ import { AuthProvider } from "./AuthContext";
  * §1.27's SPA fallback.
  *
  * The server serves index.html for every unmatched path, so an
- * unknown route reaches React. If React then rendered the foundation
- * page for it, a typo'd URL would look like a working page.
+ * unknown route reaches React. If React then rendered one of its
+ * pages for it, a typo'd URL would look like a working page.
  */
 describe("routes", () => {
   beforeEach(() => {
@@ -32,8 +32,7 @@ describe("routes", () => {
   });
 
   function at(path: string) {
-    // AuthProvider, because the foundation page now reports who you
-    // are (§3.69) and every route may ask. main.tsx wraps the app
+    // AuthProvider, because every route may ask who you are. main.tsx wraps the app
     // the same way; rendering routes without it was only ever
     // possible while no page cared about identity.
     return render(
@@ -45,12 +44,6 @@ describe("routes", () => {
     );
   }
 
-  it("sends an anonymous visitor at /status to sign in, not to the server's state", async () => {
-    at("/status");
-    expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
-    expect(screen.queryByText(/Foundation Build|Rules engine|Version /i)).toBeNull();
-  });
-
   /** PHASE_07 §7.62, the canvas's note f1: the address everyone types
    * lands on Sign in when signed out (and the Lobby when signed in). */
   it("sends an anonymous visitor from / to sign in", async () => {
@@ -58,9 +51,10 @@ describe("routes", () => {
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
   });
 
-  it("sends an unknown address home, showing nothing of its own", async () => {
+  // Spec 0244: the Server check page (/status) is gone, so its address is one of these.
+  it.each(["/no/such/page", "/status"])("sends the unknown address %s home", async (path) => {
     // Owner 2026-10-24: no "Not found" placeholder for a stranger to read.
-    at("/no/such/page");
+    at(path);
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
     expect(
       screen.queryByText(/Not found|Not implemented|Foundation Build|Rules engine/i),
@@ -85,11 +79,6 @@ describe("routes", () => {
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeDefined();
   });
 
-  /**
-   * Spec 0114 (F-0114-C) -- /status is the administrators': a player who
-   * opens it is shown the Admin page's notice, and the administrator the
-   * page, with the rules engine named in plain words.
-   */
   function signedInAs(role: "PLAYER" | "ADMIN") {
     vi.stubGlobal(
       "fetch",
@@ -109,21 +98,22 @@ describe("routes", () => {
     );
   }
 
-  it("shows a player at /status the not-an-administrator notice, and nothing of the server", async () => {
-    signedInAs("PLAYER");
-    at("/status");
-    expect(await screen.findByText("This page is for administrators.")).toBeDefined();
-    expect(screen.queryByText(/Rules engine|Forge|Application Server/)).toBeNull();
-  });
+  // Decision 107 S3: Admin isn't an option for a player, whatever tab they type.
+  it.each(["/admin", "/admin?tab=server", "/admin?tab=reports&report=3", "/status"])(
+    "a player at %s lands in the Lobby, with no notice and nothing of Admin",
+    async (path) => {
+      signedInAs("PLAYER");
+      const { container } = at(path);
+      expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
+      expect(container.querySelector(".pa-admin")).toBeNull();
+      expect(screen.queryByText(/administrators|Rules engine|Server and Checks|Forge/)).toBeNull();
+    },
+  );
 
-  it("shows an administrator /status, with 'Rules engine' and the role in words", async () => {
+  it("shows an administrator Server and Checks, with 'Rules engine' in plain words", async () => {
     signedInAs("ADMIN");
-    at("/status");
-    expect(await screen.findByText("Rules engine")).toBeDefined();
-    expect(screen.queryByText("Forge Runtime")).toBeNull();
-    expect(screen.getByText("Administrator")).toBeDefined();
-    expect(screen.queryByText("ADMIN")).toBeNull();
-    expect(screen.queryByText("This page is for administrators.")).toBeNull();
-    expect(screen.getByText(/^Version /)).toBeDefined();
+    at("/admin?tab=server");
+    expect((await screen.findAllByText("Rules engine")).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Forge/)).toBeNull();
   });
 });

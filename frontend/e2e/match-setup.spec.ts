@@ -169,7 +169,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await expectReady(seatOf(guest, testUser));
 
     // --- prepared, not started ------------------------------------
-    // Start match (§7.64) prepares and launches in one press, so the
+    // Start game (§7.64) prepares and launches in one press, so the
     // in-between state is reached through the API: a host whose tab
     // died between the two steps leaves exactly this behind.
     const roomId = (
@@ -238,7 +238,7 @@ test("the host is told which seat needs attention, and only that player is told 
   // reaches the other player's screen, which no server test can.
   //
   // Driven through the API rather than the button because the page
-  // correctly offers no "Start match" button until everyone is ready —
+  // correctly offers no "Start game" button until everyone is ready —
   // the refusal has to be provoked, and a test that cannot provoke
   // it would never cover the branch.
   const pkg = anyPackage();

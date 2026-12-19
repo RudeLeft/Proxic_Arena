@@ -5,7 +5,7 @@
 // F-0140-C: the Hall button is a link with the button classes, and goes to /hall;
 // spec 0157: it says Open Hall of Champions, on one line with 20% to spare.
 // F-0140-D (browser half): the deck picture is asked for only by the Deck
-// Depot's Pick a deck view, never on another page.
+// Depot's Choose a deck view, never on another page.
 // F-0140-E: the Deck Builder box is first in the library (or the empty
 // library has the link), opening a new tab.
 // F-0140-F: Account's picture fills its ring's inside, measured.
@@ -114,12 +114,6 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
     await expect(page.locator(".pa-admin-panel .pa-panel-title").first()).toBeVisible();
     expect(await notes(page), section).toEqual({ subs: [], notes: [] });
   }
-
-  // /status.
-  await page.goto("/status");
-  await expect(page.getByRole("heading", { level: 1, name: "Server check" })).toBeVisible();
-  await expect(page.getByTestId("status-version")).toContainText("protocol v");
-  expect(await notes(page)).toEqual({ subs: [], notes: [] });
 
   const before = asked.length;
 

@@ -92,7 +92,7 @@ async function rematch(host: Page, guest: Page) {
   await markReady(guest);
   await expectReady(seatOf(guest, secondUser));
   await expectReady(seatOf(host, secondUser));
-  const start = host.getByRole("button", { name: "Start match" });
+  const start = host.getByRole("button", { name: "Start game" });
   await expect(start).toBeEnabled();
   await start.click();
   await settlePregame(host, guest);

@@ -209,10 +209,10 @@ describe("spec 0115: the Admin page", () => {
     page("/admin?tab=rooms");
     await settle();
     const rooms = screen.getByRole("region", { name: "Rooms" });
-    expect(rooms.textContent).toContain("3h · closes now");
+    expect(rooms.textContent).toContain("3 hours · closes now");
     expect(rooms.textContent).not.toContain("closes in now");
     fireEvent.click(within(rooms).getByRole("button", { name: "Force close Pat's room" }));
-    fireEvent.click(within(rooms).getByRole("button", { name: "Close it" }));
+    fireEvent.click(within(rooms).getByRole("button", { name: "Close room" }));
     await settle();
     expect(screen.getByRole("status").textContent).toContain(
       "Pat's room is closed. The game in it ended with no winner. Both players were told an administrator closed it.",

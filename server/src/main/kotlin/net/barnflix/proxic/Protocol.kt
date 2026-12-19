@@ -60,8 +60,8 @@ data class VersionInfo(
 
 /**
  * Spec 0114 -- `GET /api/version` as a player gets it: no engine fields
- * (release, commit, Java), which only an administrator sees (the /status
- * page is theirs). The player pages need only these: the build id for the
+ * (release, commit, Java), which only an administrator sees (Admin's
+ * Server and Checks). The player pages need only these: the build id for the
  * "a new version is ready" check, the version for the report dialog.
  */
 @Serializable

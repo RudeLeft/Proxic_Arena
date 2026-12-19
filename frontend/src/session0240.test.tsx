@@ -99,3 +99,40 @@ describe("opening the page after it ended", () => {
     expect(seen.status === "anonymous" && seen.reason).toBe(reason ?? undefined);
   });
 });
+
+// Spec 0244 (Decision 107 S3) -- Admin isn't an option for a player, also when
+// the role is taken away while the page is open.
+describe("a refusal from the administrators' pages", () => {
+  const as = (role: "PLAYER" | "ADMIN") => () =>
+    new Response(JSON.stringify({ authenticated: true, user: { ...user, role } }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  const role = () => (seen.status === "authenticated" ? seen.user.role : seen.status);
+
+  it("asks again who you are: no longer an administrator, the page knows at once", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(url === "/api/auth/me" ? who() : new Response("{}", { status: 403 })),
+      ),
+    );
+    who = as("ADMIN");
+    document.body.innerHTML = "";
+    endEarly();
+    render(
+      <AuthProvider>
+        <See />
+      </AuthProvider>,
+    );
+    await settle();
+    expect(role()).toBe("ADMIN");
+    // Refused for another reason: still an administrator, and nothing changes.
+    await act(async () => void (await apiFetch("/api/admin/accounts")));
+    await settle();
+    expect(role()).toBe("ADMIN");
+    who = as("PLAYER");
+    await act(async () => void (await apiFetch("/api/admin/accounts")));
+    await settle();
+    expect(role()).toBe("PLAYER");
+  });
+});

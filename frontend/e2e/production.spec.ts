@@ -3,7 +3,7 @@
 // One real game on the deployed server, two independent signed-in
 // browsers, nothing faked. It checks P6-BK's list as it plays:
 //
-//   prepared room launches            a room, two decks, Start match
+//   prepared room launches            a room, two decks, Start game
 //   Forge reaches RUNNING             both pages say the game is running
 //   viewer-safe states differ         every snapshot each page receives
 //                                     holds only that player's own hand
@@ -152,7 +152,7 @@ async function startWithDecks(host: Page, guest: Page, hostDeck: string, guestDe
   }
 
   // PHASE_07 §7.64 — one button: prepared and launched behind it.
-  const start = host.getByRole("button", { name: "Start match" });
+  const start = host.getByRole("button", { name: "Start game" });
   await expect(start).toBeEnabled();
   await start.click();
   await settlePregame(host, guest);

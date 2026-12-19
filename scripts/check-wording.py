@@ -392,9 +392,8 @@ def self_test():
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Admin pages (spec 0115) and development pages: no player reads them. /status
-# (App.tsx) is admin-only since spec 0114 (W2-082).
-PAGE_EXEMPT = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts|App\.tsx|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
+# Admin pages (spec 0115) and development pages: no player reads them.
+PAGE_EXEMPT = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
                          r"|battlefield/fixture\.ts|battlefield/scenarios\.ts"
                          # Spec 0198: the component catalog, /dev/catalog, a development page.
                          r"|battlefield/catalog/[^/]+"
@@ -426,7 +425,7 @@ SERVER_CODE_HOLDERS = re.compile(
     r"|WorkerStart\.Failed|Result\.Incompatible)$")
 # Not words: CSS values and SQL.
 NOT_WORDS = re.compile(r"\b(calc|translate|translateX|translateY|clamp|var|rgba?|hsla?|url|scale|rotate|cubic-bezier)\("
-                       r"|^\s*(SELECT|INSERT|UPDATE|DELETE|WITH|CREATE|ALTER)\b|\bFROM\s+\w+\s|\bWHERE\b.*[<>=]")
+                       r"|^\s*(SELECT|INSERT|UPDATE|DELETE|WITH|CREATE|ALTER|LOCK)\b|\bFROM\s+\w+\s|\bWHERE\b.*[<>=]")
 
 
 def kotlin_strings(path):
@@ -524,9 +523,24 @@ NUMBER_WORD = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|ele
 QUOTED = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 
+# Spec 0244 (Phase 12 Decision 107 S4) -- one word for one thing: the Arena says "game", never
+# "match", to players and administrators alike. The verb stays ("The two passwords don't match.",
+# "Doesn't match yet", "the second password to match the first"). Also "can't", never "cannot", and
+# the straight apostrophe. These three are held on Admin's pages and routes too (ADMIN_WORDS).
+MATCH_NOUN = re.compile(r"(?<!n't )(?<!not )(?<!to )\bmatch(?:es)?\b(?!=)", re.I)
+CANNOT = re.compile(r"\bcannot\b", re.I)
+CURLY = re.compile(r"\w[\u2018\u2019]\w")
+ADMIN_WORDS = ("match", "cannot", "apostrophe")
+ADMIN_FILE = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts)$")
+
+
 def source_rules(text):
     """The rules a source string breaks (no card text lives in the source)."""
     hits = []
+    for rule, pattern in (("match", MATCH_NOUN), ("cannot", CANNOT), ("apostrophe", CURLY)):
+        found = pattern.search(text)
+        if found:
+            hits.append((rule, found.group(0)))
     number = NUMBER_WORD.search(QUOTED.sub('""', text))
     if number:
         hits.append(("number", number.group(0)))
@@ -588,32 +602,36 @@ def check_source(root=ROOT, node="node"):
         for name in names:
             path = os.path.join(base, name)
             rel = os.path.relpath(path, root).replace("\\", "/")
-            if name.endswith((".ts", ".tsx")) and not PAGE_EXEMPT.search(rel):
+            if name.endswith((".ts", ".tsx")) and (ADMIN_FILE.search(rel) or not PAGE_EXEMPT.search(rel)):
                 pages.append(path)
     hits, read = [], 0
     for s in page_strings(sorted(pages), node):
         if PAGE_CODE_HOLDERS.match(s["where"]):
             continue
+        admin = ADMIN_FILE.search(s["file"].replace("\\", "/")) is not None
         if not words_like(s["text"]):
-            number = loose_number(s["text"])
+            number = None if admin else loose_number(s["text"])
             if number:
                 rel = os.path.relpath(os.path.join(ROOT, s["file"]), root).replace("\\", "/")
                 hits.append((rel, s["line"], "number", number, s["text"]))
             continue
         read += 1
         for rule, detail in source_rules(s["text"]):
+            if admin and rule not in ADMIN_WORDS:
+                continue
             rel = os.path.relpath(os.path.join(ROOT, s["file"]), root).replace("\\", "/")
             hits.append((rel, s["line"], rule, detail, s["text"]))
     kotlin = []
     for base, _, names in os.walk(os.path.join(root, "server", "src", "main", "kotlin")):
         for name in names:
             path = os.path.join(base, name)
-            if name.endswith(".kt") and not SERVER_EXEMPT.search(path.replace("\\", "/")):
+            if name.endswith(".kt"):
                 kotlin.append(path)
     worker = os.path.join(root, "forge-worker", "src", "main", "java", "net", "barnflix", "proxic", "worker",
                           "ForgeRuntime.java")
     for path in sorted(kotlin) + ([worker] if os.path.exists(worker) else []):
         rel = os.path.relpath(path, root).replace("\\", "/")
+        admin = SERVER_EXEMPT.search(path.replace("\\", "/")) is not None
         strings = kotlin_strings(path)
         if path == worker:
             strings = resolution_strings(path)
@@ -621,12 +639,14 @@ def check_source(root=ROOT, node="node"):
             if any(SERVER_CODE_HOLDERS.match(h) for h in holders if h):
                 continue
             if not words_like(text):
-                number = loose_number(text)
+                number = None if admin else loose_number(text)
                 if number:
                     hits.append((rel, line, "number", number, text))
                 continue
             read += 1
             for rule, detail in source_rules(text):
+                if admin and rule not in ADMIN_WORDS:
+                    continue
                 hits.append((rel, line, rule, detail, text))
     return hits, read
 
@@ -677,8 +697,12 @@ def source_self_test():
               'export const N = <span>{n} of five</span>;\n'
               'export const K = "Draw a card, once or twice; the first one. No cards.";\n'
               'export const Q = "The card says \\"Draw two cards.\\"";\n'
-              'export const I = "five-gems";\n')
-        write("frontend/src/AdminPage.tsx", 'export const F = "Forge Runtime here";\n')
+              'export const I = "five-gems";\n'
+              # Spec 0244: "game", never "match"; the verb stays.
+              'export const M = "Start match again now";\n'
+              'export const V = "Your passwords don\'t match. The second password to match the first";\n'
+              'export const W = "You cannot start Pat\u2019s game";\n')
+        write("frontend/src/AdminPage.tsx", 'export const F = "Forge Runtime here";\nexport const M = "No matches yet.";\n')
         write("frontend/src/Page.test.tsx", 'export const G = "Forge Runtime here";\n')
         write("server/src/main/kotlin/x/Deck.kt",
               'val a = ErrorResponse("NOT_FOUND", "Forge does not know a card named \\"$name\\".")\n'
@@ -690,12 +714,14 @@ def source_self_test():
               'val d = """\n  Choose a colour now\n"""\n'
               'val e = ErrorResponse("BAD", "At most seven cards for a hand.")\n'
               'val f = ErrorResponse("OK", "At most 7 cards for a hand.")\n')
-        write("server/src/main/kotlin/x/admin/Admin.kt", 'val a = "Forge Runtime is here"\n')
+        write("server/src/main/kotlin/x/admin/Admin.kt", 'val a = "Forge Runtime is here"\nval b = "No record of that match."\n')
         hits, read = check_source(tmp)
         got = sorted((h[0].split("/")[-1], h[2]) for h in hits)
         cases.append(("source rules and exemptions", got, sorted([
             ("Page.tsx", "forge"), ("Page.tsx", "colour"), ("Page.tsx", "maybe"), ("Page.tsx", "dash"),
             ("Page.tsx", "number"), ("Page.tsx", "number"),
+            ("Page.tsx", "match"), ("Page.tsx", "cannot"), ("Page.tsx", "apostrophe"),
+            ("AdminPage.tsx", "match"), ("Admin.kt", "match"),
             ("Deck.kt", "forge"), ("Deck.kt", "dash"), ("Deck.kt", "colour"), ("Deck.kt", "number")])))
         cases.append(("plain words are read", read >= 9, True))
     failed = 0

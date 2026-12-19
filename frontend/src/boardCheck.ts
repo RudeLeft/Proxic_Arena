@@ -4,9 +4,9 @@
 // import), so PixiJS never loads into Admin before then (P11-E7): its code is
 // in this file's chunks, not Admin's. It is also the home of the
 // renderer's lifecycle check (BATTLEFIELD_RENDERING.md §1) since the /status
-// page went (spec 0244): PixiJS, its no-eval stand-in for the page's Content-Security-Policy, and a
-// renderer mounted into [host]. Here it draws once and is taken down again,
-// so nothing keeps running while Admin is open.
+// page went (spec 0244): PixiJS, its no-eval stand-in for the page's
+// Content-Security-Policy, and a renderer mounted into [host]. Here it draws
+// once and is taken down again, so nothing keeps running while Admin is open.
 
 import { fitCanvas, mountRenderer } from "./renderer";
 

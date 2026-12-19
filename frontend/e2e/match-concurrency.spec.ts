@@ -425,7 +425,7 @@ test("a server restart during a match follows the documented policy", async ({ b
     // not a match that waits for ever -- deck still chosen, readiness
     // reset (RoomRecovery), so it asks for "I'm ready" before Start
     // (the lobby's steps since spec 0016; this spec first ran in CI
-    // 2026-11-05 and still looked for a Start match button).
+    // 2026-11-05 and still looked for a Start game button).
     await pair!.host.goto("/play");
     const roomCard = pair!.host.getByRole("article", { name: `${pair!.hostName}'s room` });
     await expect(roomCard.getByRole("button", { name: "I'm ready" })).toBeVisible({

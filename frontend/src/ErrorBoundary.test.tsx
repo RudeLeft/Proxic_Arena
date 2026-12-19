@@ -42,7 +42,10 @@ describe("ErrorBoundary", () => {
     expect(document.body.textContent).not.toMatch(/docker|console|arena-server/i);
     expect(screen.getByRole("button", { name: "Reload the page" })).toBeDefined();
     // The heading proves the page is still a page, not an empty body.
-    expect(screen.getByRole("heading", { name: "PROXIC ARENA" })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeDefined();
+    // Spec 0244: the sign-in pages' look, with the logo.
+    expect(screen.getByRole("img", { name: /proxic arena/i })).toBeDefined();
+    expect(document.querySelector(".pa-signin")).not.toBeNull();
   });
 
   it("logs the error rather than swallowing it", () => {

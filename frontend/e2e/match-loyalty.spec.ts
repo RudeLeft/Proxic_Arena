@@ -121,7 +121,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     //
     // startAMatch, not a second copy of it: the version this file
     // started with guessed a "Launch" button and hung for a quarter
-    // of an hour on a button that is called "Start match".
+    // of an hour on a button that is called "Start game".
     //
     // settle: false -- the pregame is answered below.
     //

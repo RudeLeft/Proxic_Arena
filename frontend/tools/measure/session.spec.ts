@@ -261,10 +261,9 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
     }
     await hiddenFor("lobby, after the games", HIDDEN_S);
     await read("end");
-    // The other pages with a clock of their own: Status (and, signed in as an
-    // administrator, Admin), each hidden a minute.
+    // The other pages with a clock of their own: Admin (signed in as an
+    // administrator) and the Hall, each hidden a minute.
     for (const [name, path] of [
-      ["Status", "/status"],
       ["Admin", "/admin"],
       ["Hall", "/hall"],
     ] as const) {

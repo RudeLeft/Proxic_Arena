@@ -234,6 +234,7 @@ describe("Account, with the server out of reach", () => {
     const remove = screen.getByRole("button", { name: /Remove/ });
     routes["/api/auth/devices/d1"] = offline;
     fireEvent.click(remove);
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await settle();
     expect(has("Desk PC could not be removed. Try again.")).toBe(true);
   });

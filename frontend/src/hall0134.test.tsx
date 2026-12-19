@@ -288,11 +288,15 @@ describe("spec 0134 · the leaderboard", () => {
     expect(screen.getByRole("tooltip").textContent).toContain(
       "You need 5 games in a season to be ranked.",
     );
-    // This season / All time: the family's small buttons, the chosen one "second".
-    expect(screen.getByRole("button", { name: "This season" }).className).toMatch(
-      /\bpa-btn-second\b/,
-    );
-    expect(screen.getByRole("button", { name: "All time" }).className).toMatch(/\bpa-btn-quiet\b/);
+    // This season / All time: the one look for a chosen thing (spec 0244).
+    for (const [name, chosen] of [
+      ["This season", "true"],
+      ["All time", "false"],
+    ] as const) {
+      const choice = screen.getByRole("button", { name });
+      expect(choice.className).toBe("pa-choice");
+      expect(choice.getAttribute("aria-pressed")).toBe(chosen);
+    }
   });
 
   // Owner 2026-12-07: the words were cut off by the Leaderboard's box when it was short.

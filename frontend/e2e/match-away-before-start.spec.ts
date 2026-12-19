@@ -4,7 +4,7 @@
 // RudeLeft's own opening question on his screen. Once Pat has been gone the
 // away time, RudeLeft's away window is in front of that question: he presses
 // End the game WITHOUT answering it. The game has not started, so the game
-// ends with no winner, as Abandon match does: both players are told, and the
+// ends with no winner, as Abandon game does: both players are told, and the
 // room is back in the lobby. (Replaces spec 0127's match-away-end-refused,
 // whose refusal before the first turn no longer happens.)
 //
@@ -94,7 +94,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
       .getByRole("button", { name: "End the game", exact: true })
       .click({ timeout: 10_000 });
 
-    // No winner, as Abandon match: told, and the room is back.
+    // No winner, as Abandon game: told, and the room is back.
     const told = noticeCard(host, "The game ended with no winner");
     await expect(told).toContainText(
       `${secondUser} left before it started, and the room is open again.`,

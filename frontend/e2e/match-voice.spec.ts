@@ -239,7 +239,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await join.click();
     await expect.poll(() => standIn.voice.get(me.id)).toBe(table.id);
     await expect(room.getByRole("link", { name: /In voice for Rude's Table/ })).toBeVisible();
-    await expect(room.getByText("You're in Rude's Table's voice.")).toBeVisible();
+    await expect(room.getByText("You're in the voice chat for Rude's Table.")).toBeVisible();
     await host.waitForTimeout(2_500);
     expect(tabs).toBe(0);
     expect(host.url()).toMatch(/\/play$/);
@@ -393,7 +393,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await expect(guestMenu.getByRole("link", { name: /In voice/ })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(guestMenu.getByText("You're in your table's voice.")).toBeVisible();
+    await expect(guestMenu.getByText("You're in the voice chat for your table.")).toBeVisible();
     await shot(guest, "game-menu-in-voice");
     await guestMenu.getByRole("button", { name: "Game menu" }).click();
     expect(guestTabs).toBe(0);
@@ -418,8 +418,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // The game ends; the room stays open, and so does its channel.
     await guestMenu.getByRole("button", { name: "Game menu" }).click();
-    await guestMenu.getByRole("button", { name: "Abandon match" }).click();
-    await guestMenu.getByRole("button", { name: "End the match" }).click();
+    await guestMenu.getByRole("button", { name: "Abandon game" }).click();
+    await guestMenu.getByRole("button", { name: "End the game" }).click();
     await host.goto("/play");
     const mine = host.locator(".pa-room-mine");
     const roomJoin = mine.getByRole("link", { name: /^Join Room Voice Chat for / });

@@ -17,12 +17,12 @@
 //    five copies itself, so the stored deck is given a fifth in the database,
 //    which needs PROXIC_E2E_CONTAINER, as match-concurrency does). Both
 //    players REALLY click into the room and Ready; the host REALLY clicks
-//    Start match and reads the one sentence on its own deck's notice
+//    Start game and reads the one sentence on its own deck's notice
 //    (W2-105, W2-106).
 // 3. Signing in too often (W2-114): a made-up email fails ten times on the
 //    sign-in page (the throttle is per email and address, so no real
 //    account is touched) and the eleventh says "about 15 minutes".
-// 4. /status (W2-082): a player sees the admin page's not-for-you notice and
+// 4. Admin (W2-082, spec 0244): a player lands in the Lobby and
 //    no engine words; the administrator sees "Rules engine".
 //
 // Words are read from roles and data attributes and compared in one place
@@ -69,7 +69,6 @@ const WORDS = {
     "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
   copies: 'Open Format allows at most 4 copies of "Lightning Bolt". This deck has 5.',
   throttle: "Too many sign-in attempts. Try again in about 15 minutes.",
-  notForYou: "This page is for administrators.",
   engine: "Rules engine",
 };
 
@@ -194,6 +193,8 @@ test("deck import: an old Deck Builder's pictures are refused whole, in one sent
     // Unlinked again with a real click, so the Account page is as it was.
     await page.reload();
     await panel.getByRole("button", { name: `Remove ${computer}` }).click();
+    // Spec 0244: it asks first.
+    await panel.getByRole("alert").getByRole("button", { name: "Remove", exact: true }).click();
     await expect(panel.getByText(computer)).toHaveCount(0);
     await deckBuilder.dispose();
   }
@@ -247,9 +248,9 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
       await expectReady(seatOf(page, who));
     }
 
-    const start = host.getByRole("button", { name: "Start match" });
+    const start = host.getByRole("button", { name: "Start game" });
     await expect(start).toBeEnabled();
-    expect(await realClick(host, start), "Start match takes a real click").toBe(true);
+    expect(await realClick(host, start), "Start game takes a real click").toBe(true);
 
     const notice = host.getByRole("region", { name: "Notices" }).locator('[data-notice="setup"]');
     await expect(notice).toBeVisible({ timeout: 120_000 });
@@ -294,7 +295,7 @@ test("signing in too often says about 15 minutes, not seconds", async ({ page })
   expect(said).not.toMatch(/seconds/);
 });
 
-test("/status: a player is told it is for administrators; the administrator sees Rules engine", async ({
+test("Admin: a player lands in the Lobby; the administrator sees Rules engine", async ({
   browser,
 }) => {
   const playerContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
@@ -303,9 +304,25 @@ test("/status: a player is told it is for administrators; the administrator sees
   const admin = await adminContext.newPage();
   try {
     await signInAs(player, secondUser, secondPassword);
-    await player.goto("/status");
-    const notForYou = player.getByRole("status").filter({ hasText: WORDS.notForYou });
-    await expect(notForYou).toBeVisible();
+    // Spec 0244 (Decision 107 S3): Admin isn't an option for a player, on any
+    // tab: they land in the Lobby, and nothing of Admin is ever drawn.
+    await player.addInitScript(() => {
+      const w = window as unknown as { __admin: number };
+      w.__admin = 0;
+      new MutationObserver(() => {
+        if (document.querySelector(".pa-admin")) w.__admin += 1;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    for (const at of ["/admin", "/admin?tab=server", "/admin?tab=reports", "/status"]) {
+      await player.goto(at);
+      await expect(player, at).toHaveURL(/\/play$/);
+      await expect(player.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
+      expect(
+        await player.evaluate(() => (window as unknown as { __admin: number }).__admin),
+        `${at}: Admin was drawn`,
+      ).toBe(0);
+    }
+    await expect(player.getByText(/administrators/)).toHaveCount(0);
     await expect(player.getByText(WORDS.engine, { exact: true })).toHaveCount(0);
     await expect(player.locator("main")).not.toContainText(/forge|java/i);
     // The server is the source: the player's version reply has no engine fields.
@@ -316,14 +333,13 @@ test("/status: a player is told it is for administrators; the administrator sees
     expect(Object.keys(version)).not.toContain("forgeRelease");
     expect(Object.keys(version)).not.toContain("forgeCommit");
     expect(Object.keys(version)).not.toContain("javaVersion");
-    await still(player, "status-player.png");
+    await still(player, "admin-player.png");
 
     await signIn(admin);
-    await admin.goto("/status");
+    await admin.goto("/admin?tab=server");
     await expect(admin.getByText(WORDS.engine, { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(admin.getByText("Forge Runtime")).toHaveCount(0);
-    await expect(admin.getByRole("status").filter({ hasText: WORDS.notForYou })).toHaveCount(0);
-    await still(admin, "status-admin.png");
+    await still(admin, "admin-server.png");
   } finally {
     await playerContext.close();
     await adminContext.close();

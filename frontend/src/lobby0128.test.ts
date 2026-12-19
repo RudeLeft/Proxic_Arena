@@ -37,7 +37,7 @@ describe("spec 0128: a game ended before its first turn", () => {
     expect(state.match).toBeNull();
     expect(lobbyNoticeOf(state.notice!)).toEqual({
       label: "Game",
-      title: "The game ended with no winner",
+      title: "The game ended with no winner.",
       line: "Pat left before it started, and the room is open again.",
       problem: false,
     });
@@ -48,7 +48,7 @@ describe("spec 0128: a game ended before its first turn", () => {
     expect(state.match).toBeNull();
     expect(lobbyNoticeOf(state.notice!)).toEqual({
       label: "Game",
-      title: "The game was ended while you were away",
+      title: "The game was ended while you were away.",
       line: "It hadn't started, so nobody won, and the room is open again.",
       problem: false,
     });
@@ -61,7 +61,7 @@ describe("spec 0128: a game ended before its first turn", () => {
     expect(state.notice?.detail).toMatch(/^The game was ended while you were away/);
   });
 
-  it("Abandon match is unchanged", () => {
+  it("Abandon game is unchanged", () => {
     const state = apply([
       running,
       { type: "MATCH", matchId: "m-1", status: "TERMINATED", participants: seats },

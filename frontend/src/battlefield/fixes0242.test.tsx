@@ -145,7 +145,7 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
       expect(gold.className).toContain("gs-win-btn-main");
       fireEvent.click(gold);
       expect(log).toEqual(["keep", "keep", "keep"]);
-      const end = button(what === "concede" ? "Concede" : "End the match");
+      const end = button(what === "concede" ? "Concede" : "End the game");
       expect(end.className).toContain("gs-win-btn-quiet");
       // Reached by Tab it keeps its own Enter: nothing takes the key from it.
       act(() => end.focus());
@@ -155,10 +155,10 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
       expect(log.at(-1)).toBe("end");
     });
 
-  it("while the match is being ended nothing in it answers", () => {
+  it("while the game is being ended nothing in it answers", () => {
     const { log, button } = open("abandon", true);
     fireEvent.keyDown(document.body, { key: "Escape" });
-    expect(button("End the match").disabled).toBe(true);
+    expect(button("End the game").disabled).toBe(true);
     expect(button("Keep playing").disabled).toBe(true);
     expect(log).toEqual([]);
   });

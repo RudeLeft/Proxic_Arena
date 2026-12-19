@@ -132,11 +132,11 @@ describe("spec 0115: the Admin page's words", () => {
     );
   });
 
-  it("W3-035 closes now, never closes in now; the short forms kept (W3-008)", () => {
+  it("W3-035 closes now, never closes in now; hours and min in words (spec 0244)", () => {
     const now = Date.parse("2026-11-21T12:00:00Z");
     expect(closesText(now, "2026-11-21T12:00:20Z")).toBe("closes now");
     expect(closesText(now, "2026-11-21T11:59:00Z")).toBe("closes now");
-    expect(closesText(now, "2026-11-21T14:00:00Z")).toBe("closes in 2h");
-    expect(closesText(now, "2026-11-21T12:15:00Z")).toBe("closes in 15m");
+    expect(closesText(now, "2026-11-21T14:00:00Z")).toBe("closes in 2 hours");
+    expect(closesText(now, "2026-11-21T12:15:00Z")).toBe("closes in 15 min");
   });
 });

@@ -187,10 +187,11 @@ Expected, exactly:
 {"status":"ok","checks":{"dataRoot":"ok","database":"ok","forgeWorker":"ok"}}
 ```
 
-`http://<unraid-ip>:8765` should answer with the sign-in page. The five
-indicators are on the **Status** page (`/status`), which needs an
-administrator's sign-in (spec 0114), so open `https://proxic.barnflix.net/status` after Step 5:
-all five should read **Ready**.
+`http://<unraid-ip>:8765` should answer with the sign-in page. The server's
+checks are in Admin under **Server and Checks**, which needs an
+administrator's sign-in, so open `https://proxic.barnflix.net/admin?tab=server` after Step 5:
+Server, Database, Live connection and Rules engine should all have a green
+dot, and **Run check** beside Board drawing should end in **Ready**.
 
 > **Signing in will not work on the LAN address, by design.** A browser
 > will not keep a `Secure` cookie delivered over plain HTTP, so the
@@ -310,10 +311,8 @@ for the first and third):
    curl -s -o /dev/null -w '%{http_code}\n' https://proxic.barnflix.net/api/health/ready   # 404
    ```
 3. **The live connection works through the tunnel.** Signed in as an
-   administrator, the
-   Status page's WebSocket indicator reads **Ready** (its connection is
-   `/ws/system`), and on the lobby the browser's network panel shows
-   **101** for `/ws/user`. A page that loads while
+   administrator, **Live connection** under Admin's Server and Checks reads **Ready**, and
+   the browser's network panel shows **101** for `/ws/user`. A page that loads while
    this fails means the tunnel is not passing the `Upgrade` header.
 4. **The browser-security header is still there.**
    ```bash

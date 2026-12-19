@@ -160,7 +160,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
     const menu = matchPanel(host);
     await menu.getByRole("button", { name: "Game menu" }).click();
     const items = menu.getByRole("group", { name: "Game menu" }).locator(".gs-dock-item-name");
-    await expect(items).toHaveText(["Bigger text", "Concede", "Abandon match"]);
+    await expect(items).toHaveText(["Bigger text", "Concede", "Abandon game"]);
     await host.screenshot({ path: "test-results/seen/stops-menu.png", fullPage: true });
   } finally {
     await clearEverything(host).catch(() => undefined);

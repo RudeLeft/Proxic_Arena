@@ -77,6 +77,9 @@ describe("the Deck Builder panel", () => {
     expect(screen.queryByText("one linked")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat's desktop" }));
+    // Spec 0244: it asks first, and stays until the answer.
+    expect(screen.getByText("Pat's desktop")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await settle();
     expect(screen.queryByText("Pat's desktop")).toBeNull();
     // Spec 0140 (1): the emptied list is gone, with no "none linked" note.

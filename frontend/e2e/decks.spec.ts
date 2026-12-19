@@ -313,7 +313,7 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
   // Spec 0137: Delete is in the open deck's header, and asks first.
   await page.getByRole("button", { name: "Open Phone Deck" }).click();
   await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.getByRole("alert").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByText("That deck could not be deleted. Try again.")).toBeVisible();
   await page.unroute("**/api/decks/*");
 });
@@ -375,13 +375,13 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   await expect(mine.getByRole("button", { name: /Delete/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByRole("alert")).toContainText("Delete Sixty-one Mountains?");
-  await page.getByRole("button", { name: "Keep" }).click();
+  await page.getByRole("button", { name: "Keep deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(2);
   await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.getByRole("alert").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Delete deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(1);
   // It was open; it is not any more.
-  await expect(page.getByText("Pick a deck from your library")).toBeVisible();
+  await expect(page.getByText("Choose a deck from your library")).toBeVisible();
 });
 
 test("a deck selected in a room can be renamed, and the other player sees the new name", async ({

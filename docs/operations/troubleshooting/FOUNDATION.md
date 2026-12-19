@@ -15,15 +15,15 @@ That command prints the JSON only when every check passes (a check
 that reads `unconfigured`, such as no database on a bare development
 run, does not count as failing). When one fails the server answers 503, and the image's wget (BusyBox) prints
 just `wget: server returned error: HTTP/1.1 503 Service Unavailable`,
-not the body. Sign in as an administrator and open the **Status** page
-(`/status`; administrators only since spec 0114): it
+not the body. Sign in as an administrator and open **Server and Checks**
+in Admin (`/admin?tab=server`; the old Status page went with spec 0244): it
 reads `/api/system/status`, which answers 200 even when a check fails,
 and shows the database and the Forge worker in its own words --
 "Ready", "Not configured", "Not found", "Unreachable", "Version
 mismatch", "Data files missing" (the readiness words `ok`,
 `unconfigured`, `missing`, `unreachable`, `incompatible`,
 `resources-missing`). It has **no data-folder indicator**: readiness
-also checks `dataRoot`, so a 503 while the Status page shows Database
+also checks `dataRoot`, so a 503 while it shows Database
 and Rules engine "Ready" means `/data` is not writable (see
 `DECK_IMPORT.md`, "`dataRoot` is not `ok`"). The Forge worker's state
 is also in the server log: `forge worker probe: <state>`, and when it
@@ -57,7 +57,7 @@ docker compose exec arena-server wget -qO- http://127.0.0.1:8080/api/health/read
 ```
 
 The words below are `checks.database` in the JSON. With the database
-down the command shows only the `503`, and the Status page cannot help:
+down the command shows only the `503`, and Admin can't help:
 every signed-in request checks the session in the database, so signing
 in fails and the page offers "Sign in" (one already open shows the
 database as unavailable). Read the server log instead (`Database.kt`
@@ -198,7 +198,7 @@ action differs for each:
 | `incompatible` | Answered with the wrong commit or protocol | You are running a jar built against a different Forge. Rebuild. |
 | `resources-missing` | Runs, but Forge's data files are not usable | Set `PROXIC_FORGE_RES`. Run the worker by hand (below) to see which directory. |
 
-Readiness, `/status` and the log carry only the state's word, never a
+Readiness, Server and Checks and the log carry only the state's word, never a
 detail. Run the worker directly — it is a normal program and will tell you
 what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode
 since spec 0130 step 3b, and an older Java stops it at once with

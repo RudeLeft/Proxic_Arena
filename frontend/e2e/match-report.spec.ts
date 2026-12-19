@@ -154,7 +154,7 @@ test("a report from a real game reaches the administrator, with everything in it
 
     // Delete, after asking, leaves it gone.
     await host.getByRole("button", { name: "Delete", exact: true }).click();
-    await host.getByRole("alert").getByRole("button", { name: "Delete" }).click();
+    await host.getByRole("alert").getByRole("button", { name: "Delete report" }).click();
     await expect(host.getByRole("heading", { name: "Reports" })).toBeVisible();
     expect((await host.request.get(`/api/admin/reports/${number}`)).status()).toBe(404);
 

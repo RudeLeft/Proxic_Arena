@@ -151,7 +151,7 @@ export const RULES = [
     // for the people at it (the table's voice chat, spec 0155).
     [
         "your table",
-        /\byour (?:board|table)\b(?!'s voice| in Discord)/i,
+        /(?<!voice chat for )\byour (?:board|table)\b(?! in Discord)/i,
         'the zone is "the battlefield"',
     ],
     // Spec 0221 (Decision 95 S5, N-1) -- no talk about the screen's layout.

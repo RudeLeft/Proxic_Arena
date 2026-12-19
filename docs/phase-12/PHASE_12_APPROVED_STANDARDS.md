@@ -156,6 +156,21 @@ spec (next number) once Gate 3 is approved.
 16. **Coolness (Decision 105 S6 A, Canvas 44, spec 0242):** Rainbow Dash's coolness shows "as '60%
     cool' in the player's status row, for both players"; a click says what it means. It is the
     player's, so it stays when she leaves.
+17. **The pages (Decision 107 S1 to S7, Canvas 45, spec 0244):**
+    - **Asking first (S1 A):** Sign out everywhere, Remove a computer, Make admin, Disable account,
+      Remove email settings, and Close room when somebody else is in it. "'No' comes first and says
+      what you keep; 'yes' comes last and says what it does, red when risky, gold when not." One
+      piece, `Ask.tsx`. The game's Concede window keeps its Canvas 44 look.
+    - **Emails (S2 A):** "all nine emails in the one look, dark words on the gold button, a darker
+      bottom line" (`EmailFrame`, `Emails0244Test`).
+    - **Every page matches (S3):** the error page and the sign-in titles have today's look; a tab is
+      named page first ("Deck Depot - Proxic Arena", `tabTitle.ts`). There is no Server check page:
+      Admin's Server and Checks has the checks. Admin is no option for a player: its address lands
+      in the Lobby, with no notice.
+    - **The chosen one (S6 A):** "a softly gold button, with one keyboard ring, one drop-down arrow,
+      brighter faint words and one title lettering": `.pa-choice`, on every page.
+    - **A waiting email change (S5 A)** has one line until it is confirmed or runs out. **The room's
+      orange line (S7 A)** keeps the box's margin.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -228,6 +243,8 @@ later spec.
    **Mulligans (Decision 95 S3):** "mulligans stay shown before turn one only (A)."
 9. **Safe fallbacks** (proposal 3d rules 2, 4, 5 now): yes and no told by the worker as roles,
    every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
+   **"Game", never "match" (Decision 107 S4 A, Canvas 45, spec 0244):** in the game screen too
+   ("End this game for both players?", "Abandon game"); see `PLAYER_WORDS.md`.
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
 

@@ -341,7 +341,7 @@ docker compose exec arena-server wget -qO- http://127.0.0.1:8080/api/health/read
 ```
 
 It prints the JSON only when every check passes (`unconfigured` does
-not count as failing); a `503` means one failed. The Status page (administrators only) shows the database and the Forge
+not count as failing); a `503` means one failed. Server and Checks in Admin shows the database and the Forge
 worker; it has no data-folder indicator, so a 503 with both "Ready"
 there is `dataRoot` (below; `FOUNDATION.md`).
 

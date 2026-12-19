@@ -88,7 +88,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await chat.getByRole("button", { name: "Close the game chat" }).click();
     await expect(chat.getByRole("button", { name: "Open the game chat" })).toBeVisible();
 
-    // The gear holds Bigger text, Concede and Abandon match (spec 0035 took Stops out).
+    // The gear holds Bigger text, Concede and Abandon game (spec 0035 took Stops out).
     await menu.getByRole("button", { name: "Game menu" }).click();
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();
@@ -173,10 +173,10 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
 
     const menu = matchPanel(guest);
     await menu.getByRole("button", { name: "Game menu" }).click();
-    await menu.getByRole("button", { name: "Abandon match" }).click();
-    const ask = menu.getByRole("dialog", { name: "End this match for both players?" });
+    await menu.getByRole("button", { name: "Abandon game" }).click();
+    const ask = menu.getByRole("dialog", { name: "End this game for both players?" });
     await expect(ask).toContainText("Nobody wins, and it can't be resumed.");
-    await ask.getByRole("button", { name: "End the match" }).click();
+    await ask.getByRole("button", { name: "End the game" }).click();
 
     for (const page of [host, guest]) {
       // Spec 0050 — a card: the title, and what it means.

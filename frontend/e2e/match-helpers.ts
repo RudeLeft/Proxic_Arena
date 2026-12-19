@@ -2,7 +2,7 @@
 //
 // EXTRACTED, not copied. These lived inside match.spec.ts and a
 // second match spec re-implemented them from memory: it guessed a
-// "Launch" button that is called "Start match", and a deck row that
+// "Launch" button that is called "Start game", and a deck row that
 // is a div rather than a list item. Each guess hung for the whole
 // test timeout instead of failing, because a Playwright action
 // inherits the test timeout and these specs allow fifteen minutes.
@@ -411,7 +411,7 @@ export async function lifeSettled(page: Page) {
 // The room you are in is the brass-edged card on the room list; each
 // seat says "✓ Ready" or "Not ready" (spec 0006). Read off the running page.
 
-/** The room card you are in, with your deck, ready and Start match inside it. */
+/** The room card you are in, with your deck, ready and Start game inside it. */
 export const yourRoom = (page: Page) => page.locator("article.pa-room-mine");
 
 export const seatOf = (page: Page, name: string) =>
@@ -492,7 +492,7 @@ export async function expectReady(seat: Locator) {
 }
 
 /** The game screen (PHASE_07 §7.60): the whole window during a match. */
-export const matchPanel = (page: Page) => page.getByRole("region", { name: "Your match" });
+export const matchPanel = (page: Page) => page.getByRole("region", { name: "Your game" });
 
 // --- reading the game screen (PHASE_07) ----------------------------------------
 //
@@ -1113,7 +1113,7 @@ export async function startAMatch(
   }
 
   // §7.64 — one button: the server prepares and launches behind it.
-  const start = host.getByRole("button", { name: "Start match" });
+  const start = host.getByRole("button", { name: "Start game" });
   await expect(start).toBeEnabled();
   if (deal) await queueDeal(host, { [hostName]: deal.host ?? {}, [guestName]: deal.guest ?? {} });
   await start.click();

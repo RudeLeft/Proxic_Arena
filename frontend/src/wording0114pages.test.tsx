@@ -122,6 +122,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     expect(screen.queryByText(/Change avatar \(/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out all" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
     expect(
       await screen.findByText("Signed out of 3 sessions. You'll be taken to sign in."),
     ).toBeTruthy();
@@ -131,6 +132,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.signOutEverywhere = () => Promise.resolve(1);
     serve({});
     page(<AccountPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
     fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
     expect(
       await screen.findByText("Signed out of one session. You'll be taken to sign in."),
@@ -612,8 +614,8 @@ describe("the report dialog (W2-077..W2-080)", () => {
         "Also: what your screen did in the last 15 minutes (clicks, messages and errors), the Proxic version, and your browser and screen size.",
       ),
     ).toBeTruthy();
-    expect(screen.getByText("Turn 3 · Sam’s turn")).toBeTruthy();
-    expect(whoseTurnWords(false, null)).toBe("the other player’s turn");
+    expect(screen.getByText("Turn 3 · Sam's turn")).toBeTruthy();
+    expect(whoseTurnWords(false, null)).toBe("the other player's turn");
     expect(whoseTurnWords(true, "Me")).toBe("Your turn");
   });
 
@@ -646,7 +648,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Send/ }));
     const sent = await screen.findByRole("status");
     expect(sent.textContent).toMatch(
-      /It went to the admins with your page’s log\. It is report #42, if you want to mention it\./,
+      /It went to the admins with your page's log\. It is report #42, if you want to mention it\./,
     );
     expect(sent.textContent).not.toMatch(/Number #/);
   });

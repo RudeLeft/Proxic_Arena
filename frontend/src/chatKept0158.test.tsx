@@ -196,11 +196,11 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
     expect(screen.getByText("words 2")).toBeTruthy();
   });
 
-  it("delete asks once, in place; Cancel keeps it, Delete sends it", () => {
+  it("delete asks once, in place; Keep it keeps it, Delete sends it", () => {
     const { calls, row } = panel();
     fireEvent.click(within(row("words 2")).getByRole("button", { name: "Delete this message" }));
     const ask = screen.getByRole("group", { name: "Delete this message?" });
-    fireEvent.click(within(ask).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(within(ask).getByRole("button", { name: "Keep it" }));
     expect(screen.queryByRole("group", { name: "Delete this message?" })).toBeNull();
     expect(calls.del).not.toHaveBeenCalled();
     fireEvent.click(within(row("words 2")).getByRole("button", { name: "Delete this message" }));

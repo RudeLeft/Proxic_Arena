@@ -143,7 +143,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | React | `19.3.1` | `frontend/package.json` `react` | Yes | Current. |
 | React DOM | `19.3.1` | `frontend/package.json` `react-dom` | Yes | Current. |
 | React Router (page addresses) | `8.5.3` | `frontend/package.json` `react-router` | Yes | Current. Brings `@remix-run/route-pattern` 0.22.1 (1.0.0 exists; React Router asks for 0.22) and `cookie-es` 3.1.1. |
-| PixiJS (the Status page's renderer check) | `8.23.0` | `frontend/package.json` `pixi.js` | Yes | Current. Brings @xmldom/xmldom 0.8.15, tiny-lru 11.4.7, @types/earcut 3.0.0, csstype 3.2.3: older than their newest because PixiJS asks for those lines; no advisories. |
+| PixiJS (Admin's board-drawing check) | `8.23.0` | `frontend/package.json` `pixi.js` | Yes | Current. Brings @xmldom/xmldom 0.8.15, tiny-lru 11.4.7, @types/earcut 3.0.0, csstype 3.2.3: older than their newest because PixiJS asks for those lines; no advisories. |
 | html-to-image (page parts as pictures) | `1.11.13` | `frontend/package.json` `html-to-image` | Yes | Current. |
 | Barlow Condensed (the display font; 10 files) | Google Fonts' files | `frontend/src/assets/fonts/`, licence `OFL-barlow.txt` | Yes | Stored in the repository; Barlow has not changed since 2017. |
 | Card-title font (Beleren 2016 Bold, `card-title.woff2`) | the owner's file | `frontend/src/assets/fonts/` | Yes | The owner's choice (spec 0032), with Wizards of the Coast's notice kept inside it. |

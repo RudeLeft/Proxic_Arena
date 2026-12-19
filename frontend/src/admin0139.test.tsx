@@ -239,7 +239,7 @@ describe("spec 0139: the words", () => {
       lastedText(match({ turns: 12, createdAt: ago(20 * 60_000), endedAt: ago(2 * 60_000) })),
     ).toBe("12 turns · 18 min");
     expect(lastedText(match({ turns: 1, createdAt: ago(30_000), endedAt: ago(0) }))).toBe(
-      "1 turn · under a minute",
+      "1 turn · less than 1 minute",
     );
     expect(lastedText(match({ turns: null, createdAt: ago(65 * 60_000), endedAt: ago(0) }))).toBe(
       "1 h 05 min",

@@ -24,33 +24,42 @@ function watchConsole(page: Page) {
   return () => expect(problems, "browser reported errors").toEqual([]);
 }
 
-/** The status row for a named indicator. */
+/**
+ * Admin's "Server and Checks": where the server's own checks are read since
+ * the Server check page (/status) went (spec 0244).
+ */
+const CHECKS = "/admin?tab=server";
+
+/** The row of Admin's checks called [name]. */
 function indicator(page: Page, name: string) {
-  return page.locator(".row").filter({ hasText: name });
+  return page
+    .locator(".pa-admin-check")
+    .filter({ has: page.locator("dt", { hasText: new RegExp(`^${name}$`) }) });
 }
 
 test("the page loads and React is served by Ktor", async ({ page }) => {
   const assertClean = watchConsole(page);
   await signIn(page);
-  const response = await page.goto("/status");
+  const response = await page.goto(CHECKS);
 
   expect(response?.status()).toBe(200);
   // Served from Ktor's static route in production, not from Vite.
   expect(response?.headers()["content-type"]).toContain("text/html");
-  // Spec 0139: the page's title row, in the shell's look.
-  await expect(page.getByRole("heading", { name: "Server check" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Server and Checks" })).toBeVisible();
   assertClean();
 });
 
 test("every status indicator reflects a real backend check", async ({ page }) => {
   const assertClean = watchConsole(page);
   await signIn(page);
-  await page.goto("/status");
+  await page.goto(CHECKS);
 
-  await expect(indicator(page, "Application Server")).toContainText("Ready");
+  await expect(indicator(page, "Server")).toContainText("Ready");
   await expect(indicator(page, "Database")).toContainText("Ready");
-  await expect(indicator(page, "WebSocket")).toContainText("Ready");
-  await expect(indicator(page, "Pixi Renderer")).toContainText("Ready");
+  await expect(indicator(page, "Live connection")).toContainText("Ready");
+  await page.getByRole("button", { name: "Run check" }).click();
+  await expect(indicator(page, "Board drawing")).toContainText("Ready", { timeout: 30_000 });
 
   // §1.78 says the rules engine status (its row was "Forge Runtime"
   // until spec 0114) must reflect the ACTUAL
@@ -64,42 +73,45 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   const status = (await (await page.request.get("/api/system/status")).json()) as {
     forgeRuntime: string;
   };
-  const expected: Record<string, RegExp> = {
-    ok: /Ready/,
-    unconfigured: /Not configured/,
-    missing: /Not configured/,
-    unreachable: /Unavailable/,
-    incompatible: /Unavailable/,
-    "resources-missing": /Not configured/,
+  // The overview and the checks must tell the same story, in words.
+  const { server } = (await (await page.request.get("/api/admin/overview")).json()) as {
+    server: { forgeWorker: string };
   };
-  const forgeState = status.forgeRuntime;
-  await expect(indicator(page, "Rules engine")).toContainText(
-    expected[forgeState] ?? /Not configured/,
-  );
+  expect(server.forgeWorker === "ok").toBe(status.forgeRuntime === "ok");
+  const engine = indicator(page, "Rules engine").locator(".pa-admin-check-state");
+  if (status.forgeRuntime === "ok") {
+    await expect(engine.locator(".pa-status-word-ok")).toBeVisible();
+  } else {
+    await expect(engine.locator(".pa-status-word-ok")).toHaveCount(0);
+    await expect(engine).not.toBeEmpty();
+  }
 
   assertClean();
 });
 
 test("the version is displayed and matches the API", async ({ page }) => {
   await signIn(page);
-  await page.goto("/status");
-  // Spec 0140: the version line left the title row for the page's foot.
-  const version = page.getByTestId("status-version");
-  await expect(version).toContainText("protocol v");
+  await page.goto(CHECKS);
+  const version = indicator(page, "Version");
 
   // Cross-checked against the API rather than trusted: a hardcoded
   // version in the UI would pass a text assertion and still be a lie.
   const api = (await (await page.request.get("/api/version")).json()) as {
     proxicVersion: string;
+    protocolVersion: number;
+    buildId: string | null;
+    javaVersion: string;
     forgeCommit: string;
+    forgeRelease: string;
   };
   await expect(version).toContainText(api.proxicVersion);
-  // Selected by CONTENT, not position: `.hint` also matches the
-  // renderer counter, and `.first()` quietly asserted against the
-  // wrong element.
-  await expect(page.locator(".hint").filter({ hasText: "Forge" })).toContainText(
-    api.forgeCommit.slice(0, 10),
-  );
+  if (api.buildId) await expect(version).toContainText(`build ${api.buildId.slice(0, 7)}`);
+  await expect(indicator(page, "Rules engine")).toContainText(`Java ${api.javaVersion}`);
+  // Told to an administrator by the API, with the protocol's number; the page
+  // shows the words that mean something to them.
+  expect(api.protocolVersion).toBeGreaterThan(0);
+  expect(api.forgeCommit).toMatch(/^[0-9a-f]{10,}$/);
+  expect(api.forgeRelease).toBeTruthy();
 });
 
 /**
@@ -130,32 +142,47 @@ test("the running server says which build it is", async ({ page }) => {
   expect(version.forgeRelease).toBeTruthy();
 });
 
-test("P1-L: Pixi initialises, and navigating away and back leaves no duplicate", async ({
+test("P1-L: the board can be drawn, and checking again after leaving leaves no canvas behind", async ({
   page,
 }) => {
   const assertClean = watchConsole(page);
   await signIn(page);
-  await page.goto("/status");
-
-  const canvas = page.locator(".canvas-host canvas");
-  await expect(canvas).toHaveCount(1);
-  // A canvas that exists but was never sized is not an initialised
-  // renderer.
-  const size = await canvas.evaluate((element: HTMLCanvasElement) => ({
-    width: element.width,
-    height: element.height,
-  }));
-  expect(size.width).toBeGreaterThan(0);
-  expect(size.height).toBeGreaterThan(0);
+  await page.goto(CHECKS);
+  // Every canvas put into the page is noted with its size: one that exists but
+  // was never sized is not an initialised renderer.
+  await page.evaluate(() => {
+    const seen: { width: number; height: number }[] = [];
+    (window as unknown as { __canvases: typeof seen }).__canvases = seen;
+    new MutationObserver((changes) => {
+      for (const node of changes.flatMap((c) => [...c.addedNodes]))
+        if (node instanceof HTMLCanvasElement)
+          seen.push({ width: node.width, height: node.height });
+    }).observe(document.querySelector("#root")!, { childList: true, subtree: true });
+  });
+  const canvases = page.locator(".pa-admin-board-host canvas");
+  const check = async () => {
+    await page.getByRole("button", { name: "Run check" }).click();
+    await expect(indicator(page, "Board drawing")).toContainText("Ready", { timeout: 30_000 });
+    // Drawn once and taken down again: nothing keeps running while Admin is open.
+    await expect(canvases).toHaveCount(0);
+  };
+  await check();
 
   // Away and back. The leak §1.18 guards against survives exactly
   // this and is invisible in a screenshot.
-  await page.goto("/play");
+  await page.getByRole("link", { name: "Lobby" }).click();
+  await expect(page).toHaveURL(/\/play$/);
   await page.goBack();
-  await expect(canvas).toHaveCount(1);
-  await expect(page.locator(".hint").filter({ hasText: "live renderers" })).toContainText(
-    "live renderers: 1",
+  await check();
+  const drawn = await page.evaluate(
+    () =>
+      (window as unknown as { __canvases: { width: number; height: number }[] }).__canvases,
   );
+  expect(drawn, "one canvas a check, in the same page").toHaveLength(2);
+  for (const canvas of drawn) {
+    expect(canvas.width).toBeGreaterThan(0);
+    expect(canvas.height).toBeGreaterThan(0);
+  }
 
   assertClean();
 });
@@ -195,35 +222,48 @@ test("an unknown address goes to Sign in for a stranger, and to the Lobby when s
   await signIn(page);
   await page.goto("/accounts");
   await expect(page).toHaveURL(/\/play$/);
+  // Spec 0244: the old Server check page's address is one of these now.
+  await page.goto("/status");
+  await expect(page).toHaveURL(/\/play$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
 });
 
 /**
  * §1.80 — WebSocket disconnect.
  *
- * The UI must distinguish a dropped connection from a healthy one.
- * Closing the socket from the page is the closest thing to a real
- * drop that a browser test can cause.
+ * The UI must distinguish a dropped connection from a healthy one. The
+ * page's own live connection goes through a switch here: cut, it and every
+ * try to reconnect fail, as with the network away; put back, the next works.
  */
-test("§1.80: a dropped WebSocket is reported, not left showing Ready", async ({ page }) => {
+test("§1.80: a dropped WebSocket is reported, not left showing Ready, and Ready again once back", async ({
+  page,
+}) => {
+  let cut = false;
+  const open: { close: () => Promise<void> }[] = [];
+  await page.routeWebSocket(/\/ws\/user/, (socket) => {
+    if (cut) {
+      void socket.close();
+      return;
+    }
+    const server = socket.connectToServer();
+    open.push({
+      close: async () => {
+        await server.close();
+        await socket.close();
+      },
+    });
+  });
   await signIn(page);
-  await page.goto("/status");
-  await expect(indicator(page, "WebSocket")).toContainText("Ready");
+  await page.goto(CHECKS);
+  const live = indicator(page, "Live connection");
+  await expect(live).toContainText("Ready");
+  expect(open.length, "the live connection went through the switch").toBeGreaterThan(0);
 
-  await page.evaluate(() => {
-    // Patched at construction time by the app; reach the live socket
-    // through the only handle a page has: force a close by opening
-    // our own connection to the same endpoint and closing it is NOT
-    // the same thing, so instead we stop the server-side keepalive
-    // by closing every socket the page holds.
-    const sockets = (window as unknown as { __proxicSockets?: WebSocket[] }).__proxicSockets;
-    sockets?.forEach((socket) => socket.close());
-  });
+  cut = true;
+  for (const socket of open) await socket.close();
+  await expect(live).not.toContainText("Ready", { timeout: 10_000 });
+  await expect(live).toContainText(/Reconnecting|Disconnected/, { timeout: 10_000 });
 
-  // If the app exposes no socket handle this assertion is vacuous,
-  // which is why the app registers one in every build (status.ts). The
-  // test asserts the indicator LEAVES Ready, so a vacuous pass is
-  // visible as a failure here rather than a silent green.
-  await expect(indicator(page, "WebSocket")).toContainText(/Disconnected|Unavailable/, {
-    timeout: 10_000,
-  });
+  cut = false;
+  await expect(live).toContainText("Ready", { timeout: 40_000 });
 });

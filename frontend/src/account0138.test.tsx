@@ -157,7 +157,7 @@ describe("Account, spec 0138", () => {
     // F-0140-A (unit): no panel note on Account at all.
     expect(document.querySelector(".pa-panel-note")).toBeNull();
     expect(DISPLAY_NAME_HINT).toBe(
-      "Up to 12 letters. Shown in the lobby, at the table and in chat.",
+      "Up to 12 characters. Shown in the lobby, at the table and in chat.",
     );
     // Spec 0154: "Email: …" where the username was; no username anywhere.
     expect(screen.getByText("Email:", { exact: false }).textContent).toBe("Email: pat@example.com");

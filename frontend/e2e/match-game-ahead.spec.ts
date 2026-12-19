@@ -2,13 +2,13 @@
 //
 // While a player sits in a room, the game's code and the common mana
 // pictures are fetched ahead (early.ts `preloadGame`, shell/Shell.tsx
-// `useGameAhead`), so "Start match" opens the game on what the browser
+// `useGameAhead`), so "Start game" opens the game on what the browser
 // already has. A player not in a room fetches none of it. The mana pictures
 // are files of their own (manaPictures.ts, tools/bundle/manaFiles.test.ts),
 // never text inside the code.
 //
 // Real clicks, a real room and a real match: the host opens a room, the
-// guest accepts, both sit; then Start match, and the game's page asks for
+// guest accepts, both sit; then Start game, and the game's page asks for
 // none of its code again.
 
 import { test, expect, type Page } from "@playwright/test";
@@ -58,7 +58,7 @@ async function gameOnlyScripts(page: Page): Promise<string[]> {
   });
 }
 
-test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead; Start match asks for none of the code again", async ({
+test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead; Start game asks for none of the code again", async ({
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
@@ -132,7 +132,7 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
       .toEqual([]);
 
     // Decks and Ready (each only once that page has seen the other seat
-    // ready: a stale room revision is refused), then Start match, with real
+    // ready: a stale room revision is refused), then Start game, with real
     // clicks: the game's page opens on the code it already has.
     await chooseDeck(host, deck);
     await markReady(host);
@@ -145,13 +145,13 @@ test("P11-E6: sitting in a room fetches the game's code and mana pictures ahead;
       if (frame === host.mainFrame() && new URL(frame.url()).pathname === "/game" && !at)
         at = Date.now();
     });
-    await host.getByRole("button", { name: "Start match" }).click();
+    await host.getByRole("button", { name: "Start game" }).click();
     // The table, drawn from its first board (the life totals).
     await expect(matchPanel(host).locator(".gs-life-n").first()).toBeVisible({ timeout: 120_000 });
     expect(at, "the host went to the game's page").toBeGreaterThan(0);
     expect(
       hostSeen.filter((r) => r.at >= at && r.type === "script" && gameOnly.includes(r.path)),
-      "no game code asked again after Start match",
+      "no game code asked again after Start game",
     ).toEqual([]);
   } finally {
     await clearEverything(host).catch(() => undefined);

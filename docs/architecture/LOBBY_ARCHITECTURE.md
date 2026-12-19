@@ -287,7 +287,7 @@ as a record until the sweep removes it.
 While `READY_FOR_MATCH`, ordinary configuration is blocked (§5.116).
 Cancelling is the way back; a guest leaving, being removed or being
 taken out for being away (spec 0054) is too,
-and ends the setup (owner 2026-11-04: before then Start match could
+and ends the setup (owner 2026-11-04: before then Start game could
 seat a player who had left). Unticking ready ends it the same way
 (owner 2026-11-04); the page greys the tick out while the game is
 prepared, so this is the server's guard for a request from elsewhere.

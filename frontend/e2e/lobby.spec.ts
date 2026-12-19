@@ -127,7 +127,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     // so rather than letting a click fail.
     await expect(host.getByRole("button", { name: "I'm ready" })).toBeDisabled();
     // Spec 0016 (4) — Start is not a button yet, and says what it waits for.
-    await expect(host.getByRole("button", { name: "Start match" })).toHaveCount(0);
+    await expect(host.getByRole("button", { name: "Start game" })).toHaveCount(0);
     await expect(yourRoom(host).locator(".pa-start-wait")).toHaveText(
       "Waiting for you to be ready",
     );
@@ -137,7 +137,13 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
     // §5.18 — the host closes, and the guest finds out without
     // touching anything.
+    // Spec 0244: Pat is in it, so it asks first; "Keep it open" keeps it.
+    const ask = yourRoom(host).getByRole("alert").filter({ hasText: "is sent back to the lobby." });
     await host.getByRole("button", { name: "Close room" }).click();
+    await ask.getByRole("button", { name: "Keep it open" }).click();
+    await expect(yourRoom(guest)).toBeVisible();
+    await host.getByRole("button", { name: "Close room" }).click();
+    await ask.getByRole("button", { name: "Close room" }).click();
     await expect(guest.getByText(/host closed the room/i)).toBeVisible();
     await expect(guest.getByRole("button", { name: "Open a room" })).toBeVisible();
   });
@@ -220,9 +226,9 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     const later = `still there ${stamp}?`;
     await one.getByLabel("Message the lobby").fill(later);
     await one.getByRole("button", { name: "Send" }).click();
-    await expect(two).toHaveTitle(/^\(1\) Proxic Arena$/);
+    await expect(two).toHaveTitle("(1) Lobby - Proxic Arena");
     await background(two, false);
-    await expect(two).toHaveTitle("Proxic Arena");
+    await expect(two).toHaveTitle("Lobby - Proxic Arena");
     await expect(chat(two).getByRole("separator", { name: "New messages" })).toBeVisible();
     await expect(chat(one).getByRole("separator", { name: "New messages" })).toHaveCount(0);
   });

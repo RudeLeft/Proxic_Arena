@@ -240,6 +240,10 @@ describe("the Admin page opens at once (P11-E7)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Manage Pat" }));
     hold = (url) => url === "/api/admin/accounts";
     fireEvent.click(screen.getByRole("menuitem", { name: "Disable Pat" }));
+    // Spec 0244: it asks first.
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("Disable Pat?");
+    fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
     await settle();
     // The server has disabled Pat; the re-read is out: no message yet, and
     // the list still says what it said (not yet replaced by the answer).
@@ -253,10 +257,11 @@ describe("the Admin page opens at once (P11-E7)", () => {
     expect(screen.getByText(/Disabled · 1/)).toBeTruthy();
   });
 
-  it("a player is shown the notice and reads no admin list", async () => {
+  it("for a player the page is nothing at all, and reads no admin list", async () => {
     held.auth = { status: "authenticated", user: { ...me, role: "PLAYER" } };
     draw();
     await settle();
+    expect(document.querySelector(".pa-admin")).toBeNull();
     expect(lists()).toEqual([]);
   });
 });

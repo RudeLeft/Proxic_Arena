@@ -205,7 +205,7 @@ Somebody changed deck access underneath the room (§5.50, §5.51):
 
 This is the rule working, and it is better than the alternative: a
 match that cannot start, discovered at the moment the host presses
-Start match.
+Start game.
 
 Choose another deck.
 
@@ -261,9 +261,9 @@ the old process.
 
 ---
 
-## There is no "Start match" button
+## There is no "Start game" button
 
-The host's **Start match** needs **every** seat filled, decked and
+The host's **Start game** needs **every** seat filled, decked and
 ready (§5.92); until then the box says what it waits for ("Waiting for
 a second player", "Waiting for you to be ready", "Waiting for <name> to
 be ready"). Your seat shows "No deck chosen yet" or "Not ready".
@@ -313,7 +313,7 @@ Causes, most likely first:
    JSON when all is well, and only a `503` when a check fails. A worker
    that is not configured is not a failure for readiness: it answers
    `200` with `"forgeWorker":"unconfigured"`. `missing` or `unreachable`
-   give the `503`, and the Status page (administrators only) then names
+   give the `503`, and Server and Checks in Admin then names
    the state. If its Rules engine says "Not configured", "Not found" or
    "Unreachable", the preflight
    deliberately **fails closed**: a server that cannot check decks

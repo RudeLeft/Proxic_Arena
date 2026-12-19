@@ -271,7 +271,7 @@ same deck in the same Forge always would -- and different decks are
 checked at the same time, at most two JVMs at once
 (`MatchSetupService.checkDecks`, `DeckChecksTest`). Each seat still
 gets its own problem, and a check that throws fails preparation as
-before. With a shared deck Start match pays for one Forge start, not
+before. With a shared deck Start game pays for one Forge start, not
 two; with two decks, for the slower of the two, not their sum.
 *Since spec 0126 (2026-11-28):* a check that gets no answer at all (the
 checker died, stayed silent or threw) is asked once more by itself; a

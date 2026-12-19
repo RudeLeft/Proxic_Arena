@@ -62,7 +62,7 @@ describe("the game's one date style (spec 0232)", () => {
       if (/toLocale(?:Date|Time)String\(|\.toLocaleString\(\s*(?:\[\]|undefined)/.test(text))
         offenders.push(file);
     }
-    // AdminReports keeps its log viewer's raw clock (a log, not the game's words).
-    expect(offenders).toEqual(["./AdminReports.tsx"]);
+    // Spec 0244: the report's log too ("4:07:32 PM").
+    expect(offenders).toEqual([]);
   });
 });

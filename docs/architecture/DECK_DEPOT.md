@@ -206,7 +206,7 @@ PATCH /api/decks/{deckId}    {"displayName": "New name"}
 a stranger `404`, a clash `409`. It is allowed while the deck is
 selected in a room, because rooms, setups and matches all hold the
 deck's id; the room is re-sent at the same revision so its members see
-the new name without a Start match in flight being turned away.
+the new name without a Start game in flight being turned away.
 
 Not a database constraint: duplicates imported before the rule are
 left as they are, and a unique index cannot be built over them. The

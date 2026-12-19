@@ -126,7 +126,7 @@ describe("spec 0137: arriving", () => {
     expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
     await settle();
     expect(asked).toEqual(["GET /api/decks"]);
-    expect(screen.getByText("Pick a deck from your library")).toBeTruthy();
+    expect(screen.getByText("Choose a deck from your library")).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Cards" })).toBeNull();
     // No card picture is in the page: only deck icons and mana symbols.
     const pictures = [...document.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
@@ -170,12 +170,12 @@ describe("spec 0137: arriving", () => {
   });
 });
 
-describe("spec 0140: the Pick a deck view and the Deck Builder box", () => {
+describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
   it("F-0140-D: the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
-    const pick = screen.getByRole("region", { name: "Pick a deck from your library" });
+    const pick = screen.getByRole("region", { name: "Choose a deck from your library" });
     const picture = within(pick).getByTestId("deck-default-picture");
     expect(picture.getAttribute("src")).toMatch(/deck-default\.webp$/);
     expect(picture.getAttribute("width")).toBe("160");
@@ -339,7 +339,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     const ask = screen.getByRole("alert");
     expect(ask.textContent).toContain("Delete green-deck?");
     expect(ask.textContent).toContain("can’t be undone");
-    fireEvent.click(within(ask).getByRole("button", { name: "Keep" }));
+    fireEvent.click(within(ask).getByRole("button", { name: "Keep deck" }));
     expect(asked.some((a) => a.startsWith("DELETE"))).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Delete deck" }));
@@ -347,8 +347,8 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
       "/api/decks": () => json({ ...library, mine: library.mine.slice(1) }),
       "DELETE /api/decks/green": () => Promise.resolve(new Response(null, { status: 204 })),
     });
-    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Delete" }));
-    expect(await screen.findByText("Pick a deck from your library")).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Delete deck" }));
+    expect(await screen.findByText("Choose a deck from your library")).toBeTruthy();
     expect(asked).toContain("DELETE /api/decks/green");
   });
 

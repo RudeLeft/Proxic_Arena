@@ -126,7 +126,7 @@ describe("what your own room's Join voice does", () => {
       "You're still in Lobby voice.",
     );
     expect(ownVoiceLine(lobbyWith(linked("TABLE", ROOM)), ROOM, "Table 3", false)).toBe(
-      "You're in Table 3's voice.",
+      "You're in the voice chat for Table 3.",
     );
     expect(ownVoiceLine(lobbyWith(linked("OTHER")), ROOM, "Table 3", false)).toBeNull();
     expect(ownVoiceLine(lobbyWith(null), ROOM, "Table 3", false)).toBeNull();
@@ -145,7 +145,7 @@ describe("what your own room's Join voice does", () => {
     expect(calls).toEqual([{ url: "/api/voice/move", method: "POST" }]);
     expect(open).not.toHaveBeenCalled();
     expect(link.textContent).toContain("In voice");
-    expect(screen.getByText("You're in Table 3's voice.")).toBeTruthy();
+    expect(screen.getByText("You're in the voice chat for Table 3.")).toBeTruthy();
   });
 
   it("nothing is asked of the bot without a click", async () => {
