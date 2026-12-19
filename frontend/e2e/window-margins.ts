@@ -1,6 +1,6 @@
 // Spec 0251 (Decision 116) -- the space left and right of what a game window
 // offers, measured on the page: each row of cards, answers, dice or colors
-// inside its window (the cards of a pile or a scry row inside its box), and
+// inside its window (the cards of a pile, a scry row or a sticker sheet inside its box), and
 // the footer's two ends. Passed whole to `evaluate`, so it uses nothing from
 // outside itself.
 
@@ -16,7 +16,7 @@ export interface Margins {
 export function marginsOf(win: Element): Margins {
   const words =
     ".gs-win-head, .gs-win-actions, .gs-peek-foot, .gs-win-filters, .gs-ztray-head, .gs-ztray-tabs";
-  const boxes = ".gs-win-pile, .gs-win-row";
+  const boxes = ".gs-win-pile, .gs-win-row, .gs-sticker-sheet";
   const pieces = `button, .gs-win-row-slot, .gs-win-group, .gs-win-bigcard, .gs-dice-pick, ${boxes}`;
   const box = win.getBoundingClientRect();
   const rows: [number, number][] = [];
