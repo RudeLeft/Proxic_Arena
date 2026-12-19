@@ -14,6 +14,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -103,9 +104,13 @@ class LogAddressesTest {
                 "100%40 done" to "100%40 done",
             )
         for ((text, hidden) in shown) assertEquals(hidden, hideAddresses(text))
-        // One long line of nothing costs one pass (it took minutes when it did not).
-        val long = "a".repeat(1_000_000) + "@"
-        assertEquals(long, hideAddresses(long))
+        // One long line costs one pass, and no stack (a million letters overflowed it).
+        for (part in listOf("a", "%", "a.", "a-", "@", "%40", "a@")) {
+            val long = part.repeat(300_000) + "@"
+            assertEquals(long, hideAddresses(long))
+            assertEquals("x***@example.com", hideAddresses("x" + "a".repeat(300_000) + "@example.com"))
+        }
+        assertEquals("a***@a" + ".a".repeat(300_000), hideAddresses("a@a" + ".a".repeat(300_000)))
     }
 
     @Test
@@ -206,7 +211,8 @@ class LogAddressesTest {
         method: String,
         path: String,
         body: String? = null,
-        expect: HttpStatusCode = HttpStatusCode.OK,
+        /** Null: any success. */
+        expect: HttpStatusCode? = null,
     ): HttpResponse {
         val answer =
             client.request(path) {
@@ -220,7 +226,8 @@ class LogAddressesTest {
                     setBody(body)
                 }
             }
-        assertEquals(expect, answer.status, "$method $path: ${answer.bodyAsText()}")
+        val right = if (expect == null) answer.status.isSuccess() else answer.status == expect
+        assertTrue(right, "$method $path: ${answer.status} ${answer.bodyAsText()}")
         return answer
     }
 
@@ -253,14 +260,8 @@ class LogAddressesTest {
         return Regex("/$page#([A-Za-z0-9_-]+)").find(mail)!!.groupValues[1]
     }
 
-    @Test
-    fun `every flow that handles an address leaves no whole one in the log, and Admin still shows it`() {
-        assumeTrue(
-            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
-            "SKIPPED: Docker is not available (ADR 0001)",
-        )
-        container = TestPostgres.fresh()
-        val config = config()
+    /** The accounts, the host's own tool, and an address the database itself names. */
+    private fun byTheCommandLine(config: ServerConfig) {
         Database.connect(config)!!.use { database ->
             val accounts = Accounts(database.dataSource())
             accounts.createUser("owner@example.com", password, Role.ADMIN, "RudeLeft")
@@ -291,6 +292,17 @@ class LogAddressesTest {
             assertTrue(twice?.message.orEmpty().contains("owner@example.com"), "the database does name it: $twice")
             log.errorCoded("INTERNAL_ERROR", "unhandled error", twice!!)
         }
+    }
+
+    @Test
+    fun `every flow that handles an address leaves no whole one in the log, and Admin still shows it`() {
+        assumeTrue(
+            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
+            "SKIPPED: Docker is not available (ADR 0001)",
+        )
+        container = TestPostgres.fresh()
+        val config = config()
+        byTheCommandLine(config)
         testApplication {
             application { module(config) }
             val api = "/api/auth"

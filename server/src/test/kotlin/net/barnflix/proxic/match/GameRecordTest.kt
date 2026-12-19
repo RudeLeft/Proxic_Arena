@@ -99,7 +99,8 @@ class GameRecordTest {
             GameRecord.open(records, id, log).close()
             age(records.fileFor(id), days)
         }
-        val (both, played, kept, alone, fresh) = List(5) { UUID.randomUUID() }
+        val (both, played, kept) = List(3) { UUID.randomUUID() }
+        val (alone, fresh) = List(2) { UUID.randomUUID() }
         recordOf(both, 31)
         recordOf(played, 31)
         recordOf(kept, 29)

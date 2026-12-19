@@ -566,13 +566,14 @@ class BoardDeltaTest {
             for (name in names) {
                 val boards = boardsOf(name)
                 val middle = boards.size / 2
-                val (early, slow, late, back) = watched(boards, on = true)
+                val changes = watched(boards, on = true)
+                val (early, slow, late) = changes
                 val whole = watched(boards, on = false)
                 assertEquals(boards, early.shown, "$name: from the start")
                 assertEquals(boards, slow.shown, "$name: a slow line")
                 assertEquals(boards.drop(middle - 1), late.shown, "$name: arriving late")
-                assertEquals(boards.drop(middle - MISSED), back.shown, "$name: back after a break")
-                listOf(early, slow, late, back).zip(whole).forEach { (changed, before) ->
+                assertEquals(boards.drop(middle - MISSED), changes.last().shown, "$name: back after a break")
+                changes.zip(whole).forEach { (changed, before) ->
                     assertEquals(before.shown, changed.shown, "$name: the same as whole boards")
                     assertTrue(changed.deltas > 0, "$name: deltas were sent")
                     assertEquals(0, before.deltas, "$name: switched back, whole boards only")
