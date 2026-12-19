@@ -26,7 +26,7 @@ const ask = (over: Record<string, unknown>): Decision =>
     kind: "confirmAction",
     options: [],
     ...over,
-  } as never).decision!;
+  }).decision!;
 
 describe("a cost is one move (S3 C)", () => {
   it("the window's title and line are the worker's, and the old prompt is not said again", () => {
@@ -57,7 +57,9 @@ describe("a cost is one move (S3 C)", () => {
     expect(targetWords("Tap up to two target creatures.", null)?.title).toBe(
       "Tap up to two target creatures",
     );
-    expect(targetWords("Return target creature to its owner's hand.", null)?.title).toBe("Return target creature");
+    expect(targetWords("Return target creature to its owner's hand.", null)?.title).toBe(
+      "Return target creature",
+    );
   });
 });
 
@@ -147,7 +149,7 @@ describe("the damage that kills (S8 D)", () => {
         exile: [],
         stack: [],
       },
-    } as never).board!;
+    }).board!;
     return { snapshot, card: snapshot.battlefield[0] as SnapshotCard };
   };
 
@@ -162,7 +164,6 @@ describe("the damage that kills (S8 D)", () => {
     const figure = (damage: number, dies?: { at: number; left?: number }) => {
       const c = render(
         <SizeFigure
-          id="card:5"
           figure={{ card: "card:5", size: sizeOf({ ...row(damage), dies }), damage, dies }}
         />,
       ).container;

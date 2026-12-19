@@ -731,6 +731,17 @@ decision.picking          spec 0070, on a cost paid by picking cards one at
                           page keeps each picked card in the window,
                           dimmed, with its sign; a click sends its
                           `actionId`
+decision.about.title,     spec 0243 (Decision 106, S3 C), on a question of a
+decision.about.line       cost with several parts: the whole question ("Pay 1
+                          life and sacrifice which creature?") and the line
+                          under it ("Click the creature. That pays both.").
+                          All parts are asked before any is paid, so a
+                          refusal (cost:cancel, confirm:no, a pass) at any of
+                          them has paid nothing. `act` is the button of a
+                          window with nothing to choose ("Pay both", "Pay
+                          all"). To the asking seat only
+decision.about.vote       spec 0243 (S7 A), on a vote: the seat whose vote it
+                          is, not always the one asked (Illusion of Choice)
 decision.arrange.discard  spec 0061, item 3, on
                           chooseCardsToDiscardToMaximumHandSize: how many
                           cards are still to go (the game asks one at a
@@ -783,7 +794,9 @@ arrange.number            on a number question (announceRequirements,
                           options "None" / "Pay it once" / "Pay it twice"
                           / "Pay it three times", each priced, its pass
                           kept, `each` the cost paid once; spec 0204;
-                          absent for an X).
+                          "votes": two or more extra votes, Ballot Brokers,
+                          spec 0243, `says` the cards that give them; one
+                          extra vote is a confirmAction; absent for an X).
                           Each option's cost and payable say what it costs
                           and whether it can be paid (Phase 9 Amendment 14)
 arrange.name              on the name-a-card question (chooseCardName,
@@ -1113,6 +1126,12 @@ card.locked               spec 0083 (15 A): on a Room on the battlefield, the
                           each door
 card.basePower,           a creature's power and toughness before counters
 card.baseToughness        and effects (Phase 9 W-19: "printed 2/3, now 4/5")
+card.dies                 spec 0243 (Decision 106, S8 D): {at, left} on a
+                          creature whose lethal damage is counted from its
+                          power (Zilortha, Strength Incarnate) and whose power
+                          and toughness differ: the damage it dies at, and what
+                          is left to deal (absent: it can't be destroyed).
+                          Public, as her ability is
 card.exiledBy             in exile: the name of the card that exiled it, for
                           every viewer who may identify the card (W-18)
 card.playable             in exile: true when THIS viewer may play it from
@@ -1725,6 +1744,11 @@ players[i].labDeal.battlefield   [names], optional (spec 0195, Phase 12
                      (no enters triggers), untapped, no summoning
                      sickness. Counted with `hand` and `top` against the
                      deck. Behind the same two locks as the rest.
+players[i].labDeal.graveyard, .counters   [names] and ["card:KIND:n"], each
+                     optional (spec 0243). Cards put into the seat's
+                     graveyard the same way, and counters there before turn 1
+                     ("Ior Ruin Expedition:QUEST:3"; "me:ENERGY:4" on the
+                     seat). Only `scripts/lab.py` sends them.
 players[i].labDeal.contraptions, .attractions   [names], optional (spec
                      0219, Phase 12 Decision 93). The top of the seat's
                      Contraption / Attraction deck, in order, after Forge

@@ -735,7 +735,7 @@ def thought(own):
             [*([("do", 1, "Lost in Thought"), ("ask", 1, AIM, TIM), STACKED, DONE] if own else []),
              turn(2), ("do", 2, "Glimpse the Unthinkable"), ("ask", 2, AIM, "Alice"), STACKED, DONE,
              *([] if own else [("do", 2, "Lost in Thought"), ("ask", 2, AIM, TIM), STACKED, DONE]), turn(3),
-             ("offers", 1, no_ping), ("do", 1, "Lost in Thought"), *[("ask", 1, MANY, "Opt")] * 3,
+             ("offers", 1, no_ping), ("do", 1, "Lost in Thought"), *[("ask", 1, "CostExile", "Opt")] * 3,
              ("do", 1, TIM), ("ask", 1, AIM, "Bob"), STACKED, DONE, life(2, 19), count(1, "Opt", 3, "exile")], 4]
 
 

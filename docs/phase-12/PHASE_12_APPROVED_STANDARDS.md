@@ -171,6 +171,10 @@ spec (next number) once Gate 3 is approved.
       brighter faint words and one title lettering": `.pa-choice`, on every page.
     - **A waiting email change (S5 A)** has one line until it is confirmed or runs out. **The room's
       orange line (S7 A)** keeps the box's margin.
+18. **The damage that kills (Decision 106 S8 D, Canvas 44 v2, spec 0243):** while Zilortha is out, a
+    creature of yours whose power and toughness differ "shows its true size and the damage it takes:
+    '7/3 7 to kill', then '4 to kill' after 3 damage": gold, orange once damaged. The card's details
+    say "Dies at 7 damage (its power)".
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -245,6 +249,9 @@ later spec.
    every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
    **"Game", never "match" (Decision 107 S4 A, Canvas 45, spec 0244):** in the game screen too
    ("End this game for both players?", "Abandon game"); see `PLAYER_WORDS.md`.
+   **Whose vote (Decision 106 S7 A, Canvas 44 v2, spec 0243):** "a vote's window says whose it is:
+   'Your vote', or 'Pat's vote' with 'You choose how Pat votes.' One extra vote is a yes or no ('Vote
+   one more time?'); two or more show the counter."
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
 
@@ -271,6 +278,10 @@ question, window and choice, now and in future.
    0189):** no square box; a gold glow that follows the shield's own outline, about twice a card's
    brightness at its peak, one breath every 1.8 s with the shield swelling about 8% and back; with
    reduced motion a still, bright glow.
+   **A cost is one move (Decision 106 S3 C, Canvas 44 v2, spec 0243):** "Several parts with nothing to
+   choose: one window naming them all", **Pay both** or, for three or more, **Pay all**. "Parts and
+   one choice: one question that names the rest, and the pick pays everything. Two choices: one
+   question each, and the last pays everything. Cancel at any point has paid nothing."
 3. **Confirming** (Decision 37): one pick = the click answers; several or "up to" = Done with the
    count, never automatic; one decline named for the effect, only for a "may"; Cancel only where
    legal, saying what comes back; no Cancel on a mandatory trigger; a "may" asked once; never

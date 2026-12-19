@@ -410,7 +410,7 @@ PLANAR_APIS = {"Abandon", "Planeswalk", "RollPlanarDice", "ChaosEnsues", "RunCha
 # Numbered after every other group, so the ids of the first 389 (and the evidence on them) never move: add at the end.
 LATE = ["SA-VOTE-OPTIONAL", "SA-VOTE-EXTRA", "SA-VOTE-CONTROL", "SA-VILLAIN-EXTRA", "SA-IGNORE-COST", "SA-SEARCH-CONTROL",
         "SA-LETHAL-POWER", "ZM-OUTSIDE-REVEAL", "MECH-COOLNESS", "MECH-PLANAR-IDLE", "ACT-OTHER-PLAYER"]
-g("SA-VOTE-OPTIONAL", "You may vote an additional time", "chooseNumber (how many additional votes), then one vote question each", "", "vote tally", "")
+g("SA-VOTE-OPTIONAL", "You may vote an additional time", "confirmAction (one additional vote: yes or no) or chooseNumber (two or more), then one vote question each", "", "vote tally", "")
 g("SA-VOTE-EXTRA", "You get an additional vote (not a choice)", "chooseSpellAbilitiesForEffect, once for each vote", "", "vote tally", "")
 g("SA-VOTE-CONTROL", "You choose how each player votes", "chooseSpellAbilitiesForEffect, asked of you for the other player's vote", "", "vote tally", "")
 g("SA-VILLAIN-EXTRA", "An opponent faces each villainous choice an additional time", "chooseSpellAbilitiesForEffect of the opponent, twice", "", "", "")

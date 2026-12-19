@@ -202,7 +202,8 @@ def e4_nivmagus_cancel():
 
 @scenario
 def e4_dragons_approach_decline():
-    """Declining Dragon's Approach's own exile at its stack question."""
+    """Backing out of Dragon's Approach's exile with all four chosen. Its own exile, from the
+    stack, is no question since spec 0243: it is named in the title with the four."""
     d = "Dragon's Approach"
     s = Sc("e4_dragon", {"battlefield": lands(M, 15), "hand": [d] * 5}, fill1=M)
     for _ in range(5):
@@ -210,16 +211,25 @@ def e4_dragons_approach_decline():
     routine = (PLAY, "applyManaToCost", "declareAttackers", "mulliganKeepHand", "chooseCardsToDiscardToMaximumHandSize")
 
     def seen(g, f):
-        s.st.setdefault("qs", []).append((f["kind"], f.get("prompt")))
-        if "ExileFromStack" in f["kind"]:
-            return None
-        return f["options"][0]["actionId"] if f["options"] else None
+        if f["kind"] != "CostExile":
+            return f["options"][0]["actionId"] if f["options"] else None
+        s.st.setdefault("qs", []).append((f.get("about") or {}).get("title"))
+        chosen = any(o["actionId"] == "cost:done" for o in f["options"])
+        s.st["backed"] = s.st.get("backed") or chosen
+        return None if chosen else f["options"][0]["actionId"]
     s.any.append((1, lambda g, f: f["kind"] not in routine, seen))
     g = s.run(until=lambda g: g.turn >= 2, max_turn=3)
-    EVID["e4_dragon"] = {"questions": s.st.get("qs"), "ended": g.ended, "error": g.error}
-    if not any("ExileFromStack" in k for k, _ in s.st.get("qs", [])):
-        return "INCONCLUSIVE", "the stack question was never asked: " + str(s.st.get("qs"))
-    return ("WRONG", g.stopped_badly()) if g.stopped_badly() else ("OK", "backed out")
+    exiled, left = names(g, 1, "exile"), names(g, 1, "graveyard")
+    EVID["e4_dragon"] = {"questions": s.st.get("qs"), "exile": exiled, "graveyard": left, "ended": g.ended, "error": g.error}
+    if g.stopped_badly():
+        return "WRONG", g.stopped_badly()
+    if not s.st.get("backed"):
+        return "INCONCLUSIVE", "never had four chosen: " + str(s.st.get("qs"))
+    if exiled or left.count(d) != 5:
+        return "WRONG", f"backed out, yet exile {exiled}, graveyard {left}"
+    if s.st["qs"][0] != "Exile Dragon's Approach and which 4 cards named Dragon's Approach from your graveyard?":
+        return "WRONG", f"asked {s.st['qs'][0]!r}"
+    return "OK", "backed out with four chosen: all five in the graveyard"
 
 
 # --- E6: "you must pay" costs (CR 118.12) --------------------------------------------------

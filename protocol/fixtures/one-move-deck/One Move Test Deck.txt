@@ -1,0 +1,13 @@
+14 Island
+6 Plains
+4 Swamp
+4 Mountain
+4 Polluted Delta
+4 Yawgmoth, Thran Physician
+4 Storm Crow
+4 Zilortha, Strength Incarnate
+4 Ancient Carp
+4 Lightning Bolt
+4 Ballot Broker
+4 Illusion of Choice
+4 Plea for Power

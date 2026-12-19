@@ -9122,7 +9122,7 @@
    "code": "SA-VOTE-OPTIONAL",
    "name": "You may vote an additional time",
    "screen": {
-    "questionOrWindow": "chooseNumber (how many additional votes), then one vote question each",
+    "questionOrWindow": "confirmAction (one additional vote: yes or no) or chooseNumber (two or more), then one vote question each",
     "marksOrState": "",
     "report": "vote tally",
     "arrow": ""

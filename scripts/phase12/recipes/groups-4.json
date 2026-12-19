@@ -2845,7 +2845,7 @@
      "shoot": "how-many"
     },
     {
-     "answer": "1"
+     "answer": "Vote again"
     },
     {
      "answer": "Time"
@@ -2876,7 +2876,7 @@
     }
    ],
    "witness": {
-    "question": "chooseNumber",
+    "question": "confirmAction",
     "card": "Plea for Power"
    },
    "notes": "One of the 24 worked cards (Decision 8). Time wins 2-1 only because the extra vote counted: a 1-1 tie draws three cards (Plea for Power). scripts/check-worked-cards.py holds the tally, the turn after, the vote declined (ballot-broker-no), Tivit and The Valeyard. CR 701.38d."
