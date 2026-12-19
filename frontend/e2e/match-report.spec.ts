@@ -72,7 +72,7 @@ test("a report from a real game reaches the administrator, with everything in it
     await form.getByRole("button", { name: "Small thing", exact: true }).click();
     await form.getByRole("button", { name: "Send report" }).click();
     const sent = guest.getByRole("status").filter({ hasText: "Thanks. Your report was sent." });
-    await expect(sent).toContainText("this game’s record");
+    await expect(sent).toContainText("this game's record");
     const number = Number((await sent.locator("b").innerText()).replace("#", ""));
     await sent.getByRole("button", { name: "Back to the game" }).click();
     await expect(guest.locator(".bf-cards")).toBeVisible();

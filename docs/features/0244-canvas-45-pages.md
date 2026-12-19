@@ -62,6 +62,8 @@ engine change, no migration, no new stored data.
   by the second.
 - Admin's two boxes under Belt and Records ("The Champion's Belt", "Delete Records") take the title
   lettering too; the canvas didn't draw them.
+- Found while checking the Lobby: a long chat squeezed Voice Chat until its names ran out of the box
+  (since spec 0155). Chat now takes only what Voice Chat leaves.
 - A news line ends with a full stop; the headings of problems ("That didn't work") stay headings.
 
 ## Proof

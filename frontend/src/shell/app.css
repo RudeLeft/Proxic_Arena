@@ -6004,7 +6004,8 @@ main.pa-main.pa-account {
   min-height: 360px;
 }
 .pa-lobby .pa-lobby-side > .pa-chat {
-  flex: 1 1 auto;
+  /* From 0, not its messages' height: a long chat had squeezed the voice box (spec 0244). */
+  flex: 1 1 0;
   height: auto;
   min-height: 240px;
 }
