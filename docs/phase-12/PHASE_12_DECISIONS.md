@@ -1381,3 +1381,16 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
   None is approved by being there.
 - **AGENTS's line of every approved spec: "Yes, shorten it".** It points to ROADMAP. Each entry was compared with ROADMAP, its
   spec and the decisions first: nothing was written only there.
+
+## Decision 117 — the player plate, complete (Canvas 49)
+
+**Owner, by prompt, 2026-12-19.** Asked for with: "i want to cover everything the plate currently does/shows and analyze what
+the plate doesn't show but should".
+- **Every remaining piece is drawn and approved** in the new style (section 2). Built in spec 0250.
+- **The Hall ring and the Belt leave the plate.** Pointing at the player's picture tells them: "this should cut down on visual
+  clutter". The lobby, the chat and the Hall keep theirs. Spec 0250.
+- **The hand count goes, for spectators too:** "everyone should be able to count the cards in the hand fans". Replaces spec
+  0047's count on the plate. Spec 0250.
+- **A skipped step shows the card that skipped it,** with "This card skipped it:" above its name. Spec 0250.
+- **Ten new rows** ("Can't gain life" first, by chat; then "I agree with all of them"), **a fuller "this turn" list** and
+  **"Extra combat next"**, the owner's pick over "One more combat this turn". Spec 0252.
