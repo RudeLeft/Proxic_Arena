@@ -1394,3 +1394,7 @@ the plate doesn't show but should".
 - **A skipped step shows the card that skipped it,** with "This card skipped it:" above its name. Spec 0250.
 - **Ten new rows** ("Can't gain life" first, by chat; then "I agree with all of them"), **a fuller "this turn" list** and
   **"Extra combat next"**, the owner's pick over "One more combat this turn". Spec 0252.
+- **Four plate pieces checked against the standards** (v4): the cards known on top, the damage gem on a player and the target
+  arrow's colours meet them. **A split spell's number** beside the arrow takes the one light number bubble (Standard 2 item 6),
+  on players and on cards: "Yes, the light bubble". It can be counters as well as damage, so it is not orange. A long name in
+  a spectator's "whose turn" shrinks and is never cut (Standard 2 item 14). Spec 0250.

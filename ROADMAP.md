@@ -351,7 +351,6 @@ starting.
 | Nothing says that a card lost only some of its abilities | Gate 7 |
 | An ability a card was given that is not a keyword (a sentence of its own) has no mark | Gate 7 |
 | About 30 rare counter kinds have no picture of their own | Gate 7 |
-| No mark for a player who can't gain life, can't cast spells or skips a turn | spec 0185 |
 | No mark for "sacrifice it at end of turn" set up by another card (Sneak Attack, Kiki-Jiki's copy) | spec 0186 |
 | The catching-up sign still says "Tap to skip"; this is a mouse game | Gate 5 |
 | Forage (exile three cards, or sacrifice a Food) doesn't ask with two plain buttons | spec 0172 |
@@ -359,6 +358,7 @@ starting.
 | Contrast has never been measured across the whole game screen | Gate 6 |
 | The order of the layers was never checked on a touch screen, in Firefox or in Safari's engine | spec 0170 |
 | 19 scripted cards have no printing | Gate 6 |
+| The gem on a creature while you divide +1/+1 counters is orange, the damage colour (Standard 2 item 4). Green or gold: drawn on Canvas 49 v4, not decided | Canvas 49 |
 
 ## Flakes (AGENTS TEST-013)
 
