@@ -2232,9 +2232,75 @@ public final class MatchController extends GeneratedControllerBase {
         // The host and both seats, because some costs are a real
         // choice -- which permanent a counter goes on -- and a cost
         // maker that cannot ask would have to guess.
-        return new MatchCostDecision(
+        // Spec 0243 -- a payment whose questions were all asked before Forge
+        // began it (payWhileResolving) keeps its answers.
+        if (paying != null && paying.getPlayer() == payer && payingFor == ability) {
+            return paying;
+        }
+        return host.costMove(new OneMove(new MatchCostDecision(
                 payer, effect, ability, ability.getHostCard(),
-                host, actedForSeat, authorisedSeat);
+                host, actedForSeat, authorisedSeat), payer, effect, ability));
+    }
+
+    /** Spec 0243 -- the payment being made while something resolves, its questions answered; null otherwise. */
+    private OneMove paying;
+    private SpellAbility payingFor;
+
+    /**
+     * Pay [cost] while something resolves (PlaySpellAbility
+     * #payCostDuringAbilityResolve). Spec 0243: a cost of several parts
+     * ("unless you sacrifice 3 creatures and pay 3 life") is one move as well.
+     * Forge pays each part here as soon as it is decided, the mana last, so
+     * every question is asked first, then the mana is paid on its own -- the
+     * last thing that can be backed out of -- then Forge pays the rest with
+     * the answers given.
+     */
+    private boolean payWhileResolving(forge.game.cost.Cost cost, SpellAbility sa, String prompt) {
+        forge.game.cost.CostPartMana mana = cost.getCostMana();
+        boolean due = mana != null && !mana.getMana().isZero();
+        long others = cost.getCostParts().stream()
+                .filter(part -> !(part instanceof forge.game.cost.CostPartMana)).count();
+        if (others + (due ? 1 : 0) < 2) {
+            return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, prompt);
+        }
+        if (!cost.canPay(sa, player, true)) {
+            return false;
+        }
+        forge.game.cost.Cost rest = cost.copyWithNoMana();
+        rest.setMandatory(cost.isMandatory());
+        OneMove move = new OneMove(new MatchCostDecision(player, true, sa, sa.getHostCard(), host,
+                actedForSeat, authorisedSeat), player, true, sa);
+        List<forge.game.cost.CostPart> parts = new java.util.ArrayList<>(rest.getCostParts());
+        parts.removeIf(part -> part instanceof forge.game.cost.CostPartMana);
+        List<forge.game.cost.CostPart> asked = inPayingOrder(parts);
+        if (due) {
+            asked.add(0, mana);
+        }
+        if (!move.ask(asked, parts)) {
+            return false;
+        }
+        if (due && !forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(
+                this, player, new forge.game.cost.Cost(mana.getMana(), false), sa, prompt)) {
+            return false;
+        }
+        if (!move.settle()) {
+            if (due) {
+                new forge.game.mana.ManaRefundService(sa).refundManaPaid();
+            }
+            return false;
+        }
+        rest.getCostParts().clear();
+        rest.getCostParts().addAll(inPayingOrder(parts));
+        OneMove before = paying;
+        SpellAbility beforeFor = payingFor;
+        paying = move;
+        payingFor = sa;
+        try {
+            return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, rest, sa, prompt);
+        } finally {
+            paying = before;
+            payingFor = beforeFor;
+        }
     }
 
     /**
@@ -3494,6 +3560,9 @@ public final class MatchController extends GeneratedControllerBase {
         if (amount <= 0) {
             return forge.game.card.CardCollection.EMPTY;
         }
+        if (paying != null && paying.asked(cost)) {
+            return paying.cardsFor(cost); // spec 0243: chosen before any part was paid
+        }
         if (options == null || options.size() < amount) {
             return null;
         }
@@ -3922,13 +3991,12 @@ public final class MatchController extends GeneratedControllerBase {
             PayingFor.Unless unless = PayingFor.unless(sa, cost, player.getView());
             host.payingAbout(sa, unless.facts(), false, player);
             try {
-                return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(
-                        this, player, cost, sa, unless.line());
+                return payWhileResolving(cost, sa, unless.line());
             } finally {
                 host.payingAbout(null, null, false);
             }
         }
-        return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, prompt);
+        return payWhileResolving(cost, sa, prompt);
     }
 
     /**
@@ -3951,8 +4019,7 @@ public final class MatchController extends GeneratedControllerBase {
             PayingFor.Tax tax = PayingFor.tax(card, sources, blocks, player.getView());
             host.payingAbout(sa, tax.about(), true);
             try {
-                return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(
-                        this, player, cost, sa, tax.line());
+                return payWhileResolving(cost, sa, tax.line());
             } finally {
                 host.payingAbout(null, null, false);
             }
@@ -3960,7 +4027,7 @@ public final class MatchController extends GeneratedControllerBase {
         String asked = blocks
                 ? name + " blocks: pay its cost, or pass and it doesn't block."
                 : name + " attacks: pay its cost, or pass and it doesn't attack.";
-        return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, asked);
+        return payWhileResolving(cost, sa, asked);
     }
 
     /**
@@ -4611,7 +4678,7 @@ public final class MatchController extends GeneratedControllerBase {
     /** As payCostToPreventEffect, for a cost paid during a die roll (a reroll's or a nudge's price, RollDiceEffect), as Forge's human controller does. */
     @Override
     public boolean payCostDuringRoll(forge.game.cost.Cost cost, SpellAbility sa) {
-        return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, null);
+        return payWhileResolving(cost, sa, null);
     }
 
     /**
@@ -5643,34 +5710,47 @@ public final class MatchController extends GeneratedControllerBase {
      * In what order are the parts of a cost paid — §6.91.
      *
      * NOT ASKED: the order is chosen for the player, and the rules let
-     * them pay in any order (CR 601.2h). Phase 8 Amendment 2 (owner,
-     * 2026-10-23): ask before the point of no return. Forge pays each
-     * part as soon as it is decided, and backing out later gives back
-     * only what Forge can refund -- tapping, counters, energy, mana -- so
-     * declining Sinister Concoction's mill after its sacrifice lost the
-     * Concoction. So: what Forge can give back first, then the yes-or-no
-     * costs that spend only resources (life, mill, damage, a draw, a
-     * flip), then the ones that pick cards to lose, and sacrifices last.
-     * Forge's own order holds within each group. Its human controller
-     * keeps Forge's order unless a "full control" option is on.
+     * them pay in any order (CR 601.2h). Spec 0243 (Decision 106): every
+     * question of the cost is asked here, before Forge pays any part
+     * (OneMove), so backing out has paid nothing. Then the mana, which can
+     * still be backed out of and is given back; what Forge can give back;
+     * life and the like; the cards that leave; sacrifices; and a draw last,
+     * so "discard your hand, draw 2 cards" discards the hand it was asked
+     * about. Forge's own order holds within each group.
      */
     @Override
     public List<forge.game.cost.CostPart> orderCosts(List<forge.game.cost.CostPart> costs) {
+        List<forge.game.cost.CostPart> ordered = inPayingOrder(costs);
+        OneMove move = host.costMove(null);
+        if (move != null) {
+            // Backed out: Forge's first part, the mana, is then "can't be paid".
+            move.ask(ordered, costs);
+        }
+        return ordered;
+    }
+
+    private static List<forge.game.cost.CostPart> inPayingOrder(List<forge.game.cost.CostPart> costs) {
         List<forge.game.cost.CostPart> ordered = new java.util.ArrayList<>(costs);
         ordered.sort(java.util.Comparator.comparingInt(MatchController::pointOfNoReturn));
         return ordered;
     }
 
-    /** 0 can be given back, 1 spends a resource on a yes or no, 2 picks cards to lose, 3 sacrifices. */
+    /** -1 mana; 0 can be given back; 1 spends a resource on a yes or no; 2 picks cards to lose; 3 sacrifices; 4 draws. */
     static int pointOfNoReturn(forge.game.cost.CostPart part) {
-        if (part instanceof forge.game.cost.CostPartMana || part instanceof forge.game.cost.CostTap
+        if (part instanceof forge.game.cost.CostPartMana) {
+            return -1;
+        }
+        if (part instanceof forge.game.cost.CostDraw) {
+            return 4;
+        }
+        if (part instanceof forge.game.cost.CostTap
                 || part instanceof forge.game.cost.CostTapType || part instanceof forge.game.cost.CostUntap
                 || part instanceof forge.game.cost.CostUntapType || part instanceof forge.game.cost.CostPutCounter
                 || part instanceof forge.game.cost.CostPayEnergy) {
             return 0;
         }
         if (part instanceof forge.game.cost.CostPayLife || part instanceof forge.game.cost.CostMill
-                || part instanceof forge.game.cost.CostDamage || part instanceof forge.game.cost.CostDraw
+                || part instanceof forge.game.cost.CostDamage
                 || part instanceof forge.game.cost.CostFlipCoin || part instanceof forge.game.cost.CostRollDice
                 || part instanceof forge.game.cost.CostGainLife || part instanceof forge.game.cost.CostAddMana) {
             return 1;
@@ -6897,6 +6977,9 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public boolean confirmPayment(
             forge.game.cost.CostPart costPart, String question, SpellAbility sa) {
+        if (paying != null && paying.asked(costPart)) {
+            return true; // spec 0243: agreed to with the rest of the cost
+        }
         // Spec 0221 -- a payment: "Pay" / "Don't pay", the engine's question cleaned as its title.
         return askYesNo("confirmPayment", YesNoWords.payment(host.tidy(PlainWords.forgeWords(
                 engineWords("confirmPayment", sa == null ? null : sa.getHostCard(), question)))), false);

@@ -2633,7 +2633,7 @@ public final class GameHost {
             return null;
         }
         com.google.gson.JsonObject copy = about.deepCopy();
-        tidyField(copy, namesToKeep(), "effect", "then", "pay", "act", "from");
+        tidyField(copy, namesToKeep(), "effect", "then", "pay", "act", "from", "title", "line");
         return copy;
     }
 
@@ -2798,8 +2798,37 @@ public final class GameHost {
                     ? "hand" : from.getZoneType().name().toLowerCase(java.util.Locale.ROOT));
         }
         refundFacts(about, root, viewer);
+        String[] cost = costWords;
+        if (cost != null) {
+            about.addProperty("title", cost[0]);
+            about.addProperty("line", cost[1]);
+        }
         subject = about;
         subjectAbility = root;
+    }
+
+    /**
+     * Spec 0243 (Decision 106, S3 C) -- the cost about to be paid: its asker,
+     * handed from getCostDecisionMaker to orderCosts, the one call Forge makes
+     * between the two (CostPayment#payCost). [next] null takes it.
+     */
+    private OneMove costMove = null;
+
+    OneMove costMove(OneMove next) {
+        OneMove before = costMove;
+        costMove = next;
+        return next == null ? before : next;
+    }
+
+    /**
+     * Spec 0243 -- while one choice of a cost with several parts is asked: the
+     * question naming the whole cost ("Pay 1 life and sacrifice which
+     * creature?") and its line. To the asking seat only, with the question.
+     */
+    private volatile String[] costWords = null;
+
+    void costWords(String[] titleAndLine) {
+        costWords = titleAndLine;
     }
 
     /**
