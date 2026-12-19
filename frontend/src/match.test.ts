@@ -7,6 +7,8 @@
 // against — a disconnect, a refusal or a race must never result
 // in a player being passed for.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EMPTY_MATCH, awayEndText, concessionText, reduceMatch, type MatchState } from "./match";
 import { cancelWords } from "./matchText";
@@ -859,6 +861,17 @@ describe("player and global state", () => {
     expect(bob?.counters).toEqual([{ name: "POISON", count: 3 }]);
     expect(bob?.command).toEqual(["Undercity (room: Lost Well)", "The Ring"]);
     expect(bob?.designations).toEqual([]);
+  });
+
+  it("the coolness the game really sent each seat, still there once Rainbow Dash is gone (spec 0242)", () => {
+    const { snapshots } = JSON.parse(
+      readFileSync(join(__dirname, "../../protocol/fixtures/numbers/coolness.json"), "utf8"),
+    ) as { snapshots: Record<string, unknown>[] };
+    expect(snapshots).toHaveLength(4);
+    const boards = snapshots.map((s) => apply([s]).board!);
+    for (const b of boards) expect(b.players.map((p) => p.coolness)).toEqual([60, undefined]);
+    const here = boards.map((b) => b.battlefield.some((c) => c.name === "Rainbow Dash"));
+    expect(here.filter(Boolean)).toHaveLength(2);
   });
 
   it("reads the Ring's temptations and completed dungeons, zero and none when absent", () => {

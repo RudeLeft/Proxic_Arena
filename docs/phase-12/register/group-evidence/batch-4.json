@@ -3508,22 +3508,22 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--search--seat2.png",
-      "sha256": "507744d08e7518ef474004e3d719686b18b1472454941a909650503a251226d2",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0242/SA-SEARCH-CONTROL--search--seat2.png",
+      "sha256": "603731b33e70d7d948c73ae1e01d2a9f60c4dd4965d50963591e9c91f3e5ffa4",
       "seat": 2,
-      "line": "Pat's Demonic Tutor: 'RudeLeft is choosing'; nothing says RudeLeft plays Pat's turn."
+      "line": "Pat's Demonic Tutor: 'Controls you while you search your library.' from RudeLeft's Opposition Agent, with its picture; 'RudeLeft is choosing' by the stack."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--result--seat1.png",
-      "sha256": "b24be95adca4d8887f8921ffa2378294bd9aecd8ade67aa03271e34888c28831",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0242/SA-SEARCH-CONTROL--result--seat1.png",
+      "sha256": "cc8af9faf3fbd32eed23e669512a99b8e0fca042c7a06979ececdd5fbcf7b7e6",
       "seat": 1,
-      "line": "Grizzly Bears exiled, shown beside Opposition Agent."
+      "line": "RudeLeft reads that Pat searched their library, putting Grizzly Bears into exile; the card is shown beside Opposition Agent."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/0236/SA-SEARCH-CONTROL--result--seat2.png",
-      "sha256": "8b115b86ed9b7df3ebd35e31f4aee7600bf4274f269a3999a8d376028750355c",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0242/SA-SEARCH-CONTROL--result--seat2.png",
+      "sha256": "c39c75ecf94846bcd6e02f1c87c8de158353983c7a7b074fe2ae824bb50d94c7",
       "seat": 2,
-      "line": "The same on Pat's page."
+      "line": "Pat reads 'Searched your library for you and exiled Grizzly Bears.', once; the first message is gone."
      }
     ]
    },
@@ -3531,7 +3531,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Fixed by spec 0236 (was P12-G9-AGENT-SIDEBOARD and P12-G9-AGENT-WORDS). The search is made by Opposition Agent's player (CR 724.3); a card outside the game is never shown to them (724.4) and nobody is told they play the turn (724.2). Lab: scripts/check-worked-cards.py opposition-agent*, mindslaver-*; scripts/check-deep-dive-3.py outside_arbiter, outside_huntmaster (the same under Mindslaver), outside_own. A sentence of its own for this control waits for the owner's pick on Canvas 44 (S9)."
+   "notes": "Fixed by spec 0236 (was P12-G9-AGENT-SIDEBOARD and P12-G9-AGENT-WORDS); its own two sentences by spec 0242 (Decision 105 S9 B). The search is made by Opposition Agent's player (CR 724.3); a card outside the game is never shown to them (724.4) and nobody is told they play the turn (724.2). Lab: scripts/check-worked-cards.py opposition-agent* (found, nothing found, searched because of the other player's spell), mindslaver-*; scripts/check-deep-dive-3.py outside_arbiter, outside_huntmaster (the same under Mindslaver), outside_own."
   }
  }
 }

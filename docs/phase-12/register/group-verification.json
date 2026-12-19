@@ -3,12 +3,12 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 400,
-  "verified": 384,
-  "defect": 1,
+  "verified": 385,
+  "defect": 0,
   "dispositions": 15,
   "open": 0,
-  "machinePass": 384,
-  "machineFail": 2,
+  "machinePass": 385,
+  "machineFail": 1,
   "seen": 385,
   "seenLive": 367,
   "seenReplay": 18
@@ -74,9 +74,9 @@
    ],
    "stack": "B (8081), in turns with batch 1",
    "groups": 113,
-   "machinePass": 99,
+   "machinePass": 100,
    "seen": 100,
-   "verified": 99
+   "verified": 100
   }
  },
  "byFamily": {
@@ -142,9 +142,9 @@
   },
   "MECH": {
    "groups": 38,
-   "machinePass": 30,
+   "machinePass": 31,
    "seen": 31,
-   "verified": 30
+   "verified": 31
   },
   "RP": {
    "groups": 14,
@@ -197,7 +197,7 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "8f5b47f145c9743b2a1793f2b9a1b3b47144612fd36463f8f58c4a11509b9170",
+  "evidenceDigest": "c88747db7cfb278738befaae212f466f5646e1abfe29bbaf800553c0eae363bf",
   "accounted": 33966,
   "verified": 33958,
   "byStatus": {
@@ -7360,16 +7360,16 @@
    "batch": 5,
    "family": "MECH",
    "noChoice": true,
-   "machine": "FAIL",
-   "lab": "worked-cards",
+   "machine": "PASS",
+   "lab": "groups-5",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
    "shots": 2,
    "representative": "Rainbow Dash",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "MECH-PLANAR-IDLE",

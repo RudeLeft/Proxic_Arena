@@ -4366,6 +4366,45 @@
     "card": "Extrapolate the Impossible"
    },
    "notes": "Two cards of different names from the sideboard, then the opponent picks the one kept. scripts/check-worked-cards.py (extrapolate-*, turtles-forever-*) holds the numbers and that nobody is told the sideboard holds nothing when the player chose to stop."
+  },
+  {
+   "group": "MECH-COOLNESS",
+   "card": "Rainbow Dash",
+   "seat1": {
+    "battlefield": [
+     "Rainbow Dash",
+     "Storm Crow",
+     "Storm Crow"
+    ],
+    "fill": "Plains"
+   },
+   "fixture": "groups-4b",
+   "screen": "live",
+   "maxTurn": 3,
+   "steps": [
+    {
+     "attack": [
+      "Rainbow Dash",
+      "Storm Crow",
+      "Storm Crow"
+     ]
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "seat": 1,
+     "shoot": "cool"
+    },
+    {
+     "seat": 2,
+     "shoot": "cool"
+    }
+   ],
+   "witness": {
+    "player": "coolness"
+   },
+   "notes": "Three attackers with flying or haste: 60% cool, in both players' view. scripts/check-worked-cards.py (rainbow-dash, rainbow-dash-leaves) holds the numbers, the reset and that the score stays when she leaves."
   }
  ]
 }

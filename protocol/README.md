@@ -284,7 +284,8 @@ player.ringTempted        how many times the Ring has tempted the
 player.coolness           spec 0242: how cool the player is, in percent
                           (Rainbow Dash: 20 for each of Forge's badges in
                           their command zone); the player's, so it stays
-                          when she leaves; absent at 0. Public
+                          when she leaves; absent at 0. Public.
+                          Fixture: `fixtures/numbers/coolness.json`
 player.dungeonsCompleted  one dungeon name per completion; public. Spec
                           0220 (Decision 95 S3 A): the plate's map sigil,
                           its count, and its note naming them

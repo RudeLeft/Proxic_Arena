@@ -26,7 +26,7 @@
     "report": {"type": "string", "description": "an action report kind (check-group-witness.py REPORT_VERBS) whose source is the card"},
     "field": {"type": "string", "description": "a card field on both seats' boards: counters, counters:P1P1, states:goaded, tapped, attachedTo ..."},
     "stack": {"enum": ["stack", "stack+targets"]},
-    "player": {"type": "string", "description": "a player state or counter: state:cantLose, counter:POISON"},
+    "player": {"type": "string", "description": "a player state or counter: state:cantLose, counter:POISON, coolness"},
     "move": {"type": "string", "pattern": "^[A-Z][a-z]+>[A-Z][a-z]+$", "description": "a zone move From>To (as in ZM codes; Several/Chosen take any from-zone) in a game where the card was played: check-group-witness.py's M fact, the weakest witness, so a ZM recipe names a question or report too where it has one"},
     "moved": {"type": "string", "description": "with move: the card that itself moves so, after the deal (lab_groups.py moved_in_play; Lab only, on top of the credited M fact; \"*\": any card, for a hidden zone, where the trace names none)"},
     "card": {"type": "string"},

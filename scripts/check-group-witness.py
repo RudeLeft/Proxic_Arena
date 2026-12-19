@@ -158,6 +158,8 @@ def facts_of(path, names=None):
                 for counter in p.get("counters") or []:
                     key = counter.get("name") if isinstance(counter, dict) else counter
                     out[(scenario, "P", "counter:" + str(key), "-")].add(seat)
+                if p.get("coolness"):  # spec 0242
+                    out[(scenario, "P", "coolness", "-")].add(seat)
             for m in s.get("moves") or []:
                 f, t = (m.get("from") or {}).get("zone"), (m.get("to") or {}).get("zone")
                 if f and t:

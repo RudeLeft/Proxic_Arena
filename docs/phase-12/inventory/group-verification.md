@@ -2,7 +2,7 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**400 groups:** 384 verified, 1 defects, 15 with an owner's disposition, 0 open. Machine PASS 384 (FAIL 2); seen on screen 385 (367 live, 18 replay).
+**400 groups:** 385 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 385 (FAIL 1); seen on screen 385 (367 live, 18 replay).
 
 **Cards** (accounted, from the card-to-group register): 33958 of 33966 verified (a card counts only when all its groups are).
 
@@ -12,7 +12,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 59 | 59 |
 | 3 | EF | D (8083) | 76 | 76 | 76 | 76 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 74 | 73 | 73 | 73 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 113 | 99 | 100 | 99 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 113 | 100 | 100 | 100 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 11 | 11 | 11 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 28 |
-| MECH | 38 | 30 | 31 | 30 |
+| MECH | 38 | 31 | 31 | 31 |
 | RP | 14 | 14 | 14 | 14 |
 | SA | 32 | 32 | 32 | 32 |
 | SPELL | 1 | 1 | 1 | 1 |
@@ -437,6 +437,6 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-395 | SA-SEARCH-CONTROL | You control opponents while they search their libraries | 4 | PASS | groups-4 | SEEN (live) | Opposition Agent | verified |  |
 | BG-396 | SA-LETHAL-POWER | Lethal damage to your creatures is read from their power | 4 | PASS | groups-4 | SEEN (live) | Zilortha, Strength Incarnate | verified |  |
 | BG-397 | ZM-OUTSIDE-REVEAL | Reveal exactly so many different cards from outside the game; an opponent chooses which you keep | 5 | PASS | groups-5 | SEEN (live) | Extrapolate the Impossible | verified |  |
-| BG-398 | MECH-COOLNESS | Coolness: a score only this card reads, gained by attacking and reset by its ability | 5 | FAIL | worked-cards | SEEN (live) | Rainbow Dash | defect |  |
+| BG-398 | MECH-COOLNESS | Coolness: a score only this card reads, gained by attacking and reset by its ability | 5 | PASS | groups-5 | SEEN (live) | Rainbow Dash | verified |  |
 | BG-399 | MECH-PLANAR-IDLE | A Planechase part on a card a deck may hold: with no planar deck it does nothing and the game goes on (CR 701.31a) | 5 | PASS | groups-5 | SEEN (live) | Path of the Animist | verified |  |
 | BG-400 | ACT-OTHER-PLAYER | An ability or action a player other than its controller may use (any player, only an opponent, its owner) | 1 | PASS | groups-1 | SEEN (live) | Oona's Prowler | verified |  |

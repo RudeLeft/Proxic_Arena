@@ -1,8 +1,7 @@
 # 0242 — Canvas 44's picks
 
-**Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 105).** **Part 1 built
-(on main), not released.** Part 2 (Rainbow Dash's coolness, Opposition Agent's two messages) waits
-for spec 0236, which changes the same worker code.
+**Status:** **Approved by the owner 2026-12-18 (by prompt; Phase 12 Decision 105).** **Built
+(parts 1 and 2), not released.**
 **Follows:** Canvas 44 (`local/notes/phase-12/canvases/canvas-44-gate-9-choices/`, on the owner's
 PC); spec 0231 (one window shell); spec 0234 (one hover note, one button look); spec 0120 (the
 paused game); spec 0171 (one colour list).
@@ -56,3 +55,53 @@ land), S7 (votes) and S8 (Zilortha's numbers).
   pages: identical, but for the arrows' random embers in five of them.
 - One real game, two players and someone watching, by real clicks at 1920x1080: every pick
   photographed beside its canvas picture.
+
+## Part 2: what the player sees
+
+| Pick | Was | Now |
+|---|---|---|
+| **S6 A** Rainbow Dash | Her score was nowhere on screen | "60% cool" in the player's status row, for both players. A click says what it means: "Each attack by a creature of yours with flying or haste makes you 20% cooler. At 100%, Sonic Rainboom is ready." It is the player's, so it stays when she leaves, and goes when her ability resets it |
+| **S9 B** Opposition Agent | The searching player was told nothing of its own (spec 0236 took away the wrong "Bob is playing your turn") | While the search lasts: "Controls you while you search your library.", with Opposition Agent. Then, until closed: "Searched your library for you and exiled Grizzly Bears.", with the card; "... and found nothing." when nothing was, with no card |
+
+Mindslaver's words are as they were. A player whose whole turn is already played by another is not
+told "controls you" again for one search.
+
+**Found on the way and fixed:** a search an opponent's spell lets you make (Path to Exile, Ghost
+Quarter) was told of the wrong player: after Alice's Path to Exile, Bob, who had just searched, read
+"Alice searched their library and found nothing." Now Alice reads "Bob searched their library,
+putting a Forest onto the battlefield, then shuffled.", Bob is told nothing of what he did himself,
+and a "may search" refused says nothing.
+
+## Part 2: how
+
+- **The score** is `players[i].coolness` (`PlayerMarks#coolness`): 20 for each of the badges the
+  game keeps in that player's command zone, as her own ability counts them; absent at 0. The chip
+  and its words are in `StatusTray.tsx`.
+- **The two sentences** are reports of their own, SEARCH_CONTROL and SEARCHED_FOR
+  (`ActionReports`), to the searching player only. The game says when control begins and ends
+  (`GameEventPlayerControl`); the first report leaves the book as it ends (`ReportBook#remove`), so
+  no later board carries it, closed or not. The result is told once the spell has resolved.
+- **A found card is named only where that player sees it** (face up in a public place, or their own
+  hand); a card the same spell also drew or milled is never called found.
+- The other player's report is as before ("Searched their library, putting Grizzly Bears into
+  exile, then shuffled."), and so is "RudeLeft is choosing" beside the stack.
+
+## Part 2: differences from the canvas
+
+- The gold chain on the searching player's plate, which the canvas lists under "what stays the
+  same", is not there: spec 0236 keeps it for a whole turn's control.
+- The canvas's result window also offers "Press R to replay". The game offers a replay only while
+  the table is unchanged since (spec 0103), and once the spell has resolved play had moved on.
+
+## Part 2: proof
+
+- `scripts/check-worked-cards.py`: `opposition-agent`, `-nothing`, `-path`, `-quarter`, `-words`,
+  `-own-search`, `mindslaver-agent`, `path-to-exile-yes`, `-no`, `rainbow-dash`,
+  `rainbow-dash-leaves`; every one reads both seats' boards. `check-snapshot-first.py` and
+  `check-hidden-tops.py` pass on their traces.
+- `ActionReportsTest`, `ReportBookTest`, `fixes0242.test.tsx` (F-0242-D, E), and `match.test.ts` on
+  the boards the game really sent (`protocol/fixtures/numbers/coolness.json`).
+- Real games by real clicks at 1920x1080, seen from both seats: a card found, nothing found with
+  the first message closed early, the result gone after Close and a reload, and the score on both
+  players' screens, each photographed beside its canvas picture.
+- Gate 9: BG-395 reshot, BG-398 verified (was the last defect).

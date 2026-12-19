@@ -4834,11 +4834,15 @@
    "reason": "worked through by hand (Decision 8)",
    "spotChecks": [],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
-    "lab": "worked-cards",
-    "recipe": "rainbow-dash",
-    "witness": null,
+    "lab": "groups-5",
+    "recipe": "MECH-COOLNESS",
+    "witness": {
+     "type": "P",
+     "key": "coolness",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -4847,24 +4851,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH-COOLNESS--cool--seat1.png",
-      "sha256": "9c6494ee1b9242f5709e19e4c3828c539752acb00c64ee9fefd32adcdbc28265",
+      "path": "local/notes/phase-12/shots/gate-9-groups/0242/MECH-COOLNESS--cool--seat1.png",
+      "sha256": "adbc71d974eeeb611c16c17f1e68b53431232f58cd3e14a652e09536f8fde926",
       "seat": 1,
-      "line": "DEFECT: Rainbow Dash in play, no coolness score anywhere."
+      "line": "After Rainbow Dash and two Storm Crow attacked: '60% cool' in RudeLeft's status row above the plate."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH-COOLNESS--attacked--seat1.png",
-      "sha256": "0141a212ee473593c7c47b70e13e7abb4d56527f6688748038bc0ee3a8c5ba4d",
-      "seat": 1,
-      "line": "The same after an attack that made her cooler."
+      "path": "local/notes/phase-12/shots/gate-9-groups/0242/MECH-COOLNESS--cool--seat2.png",
+      "sha256": "59d5c43499c06d1c2d446ca1f36d25bc9b92878380a4e3ea8b2f1ec9b7450612",
+      "seat": 2,
+      "line": "Pat sees '60% cool' under RudeLeft's plate too."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "P12-G9-COOLNESS",
-   "notes": "DEFECT P12-G9-COOLNESS: the score is never sent (ViewerSnapshot skips immutable effect cards); how it looks waits for the owner's pick on Canvas 44. Spec 0236 fixed the other half: her reset no longer asks the player to order identical badges (Lab: rainbow-dash, coolness_order). The amounts are right: nothing at 40%, mana and a card at 120%, nothing after the reset. The only card of the group."
+   "defectRef": null,
+   "notes": "Fixed by spec 0242 (Decision 105 S6 A; was P12-G9-COOLNESS): the score is sent (players[i].coolness) and shown in the status row for both players, with what it means on a click. Spec 0236 fixed the other half: her reset no longer asks the player to order identical badges. Lab: scripts/check-worked-cards.py rainbow-dash (40%: nothing; 120%: mana and a card; nothing after the reset) and rainbow-dash-leaves (the score stays when she is exiled). The only card of the group."
   }
  }
 }
