@@ -32,6 +32,23 @@ class OneMove0243Test {
         assertEquals("Pay all", CostWords.payAll(3));
     }
 
+    /** Forge sorts a cost as it reads it: Sinister Concoction's mill went behind its sacrifice. */
+    @Test
+    void thePartsComeBackInTheCardsOrder() {
+        String cost = "B PayLife<1> Mill<1> Discard<1/Card> Sac<1/CARDNAME>";
+        List<forge.game.cost.CostPart> sorted = new forge.game.cost.Cost(cost, true).getCostParts();
+        List<String> names = new ArrayList<>();
+        for (forge.game.cost.CostPart part : OneMove.printed(sorted, cost)) {
+            names.add(part.getClass().getSimpleName());
+        }
+        assertEquals(List.of("CostPartMana", "CostPayLife", "CostMill", "CostDiscard", "CostSacrifice"), names);
+        // A part the card doesn't have keeps its place after the others, and two of a kind are both kept.
+        assertEquals(sorted, OneMove.printed(sorted, null));
+        String twice = "Sac<1/Swamp> Sac<1/Forest>";
+        assertEquals(3, OneMove.printed(new forge.game.cost.Cost(twice + " PayLife<2>", true).getCostParts(), twice)
+                .size());
+    }
+
     @Test
     void theLineSaysWhatThePickPays() {
         assertEquals("Click the creature. That pays both.",

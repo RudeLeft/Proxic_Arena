@@ -42,8 +42,8 @@ final class OneMove extends CostDecisionMakerBase {
         this.inner = inner;
     }
 
-    /** Ask everything: [ordered] as Forge will pay them, [printed] in the card's order. */
-    boolean ask(List<CostPart> ordered, List<CostPart> printed) {
+    /** Ask everything: [ordered] as Forge will pay them, [all] the same parts as Forge keeps them. */
+    boolean ask(List<CostPart> ordered, List<CostPart> all) {
         boolean mana = false;
         parts = new ArrayList<>();
         for (CostPart part : ordered) {
@@ -53,8 +53,35 @@ final class OneMove extends CostDecisionMakerBase {
                 parts.add(part);
             }
         }
-        backedOut = !inner.askAll(parts, printed, mana);
+        backedOut = !inner.askAll(parts, printed(all, ability.getParam("Cost")), mana);
         return !backedOut;
+    }
+
+    /**
+     * [parts] in the card's order. Forge sorts a cost as it reads it (a mill
+     * and a sacrifice last), so each part is found again in the card's own
+     * [cost], read one piece at a time. A part it doesn't have (another card's
+     * extra cost) comes after, in Forge's order.
+     */
+    static List<CostPart> printed(List<CostPart> parts, String cost) {
+        List<CostPart> left = new ArrayList<>(parts);
+        List<CostPart> printed = new ArrayList<>();
+        if (cost != null && parts.size() > 1) {
+            for (String piece : forge.util.TextUtil.splitWithParenthesis(cost, ' ', '<', '>')) {
+                for (CostPart read : new forge.game.cost.Cost(piece, true).getCostParts()) {
+                    for (CostPart part : left) {
+                        if (part.getClass() == read.getClass() && java.util.Objects.equals(part.getType(), read.getType())
+                                && java.util.Objects.equals(part.getAmount(), read.getAmount())) {
+                            printed.add(part);
+                            left.remove(part);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        printed.addAll(left);
+        return printed;
     }
 
     /** Check every answer against the game as it is now, and keep the decisions. False: backed out. */

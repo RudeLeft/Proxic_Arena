@@ -1143,11 +1143,11 @@ def signaler():
 
 def concoction(yes):
     """Sinister Concoction: {B}, pay 1 life, mill a card, discard a card,
-    sacrifice it: destroy target creature. The mill (CostMill) is a yes or
-    no. Yes: the library is one card smaller and the Bears is destroyed.
-    No: nothing is milled, the Bears lives -- and, since the yes-or-no
-    costs are asked before the point of no return (Phase 8 Amendment 2),
-    the Concoction is still there and no card was discarded."""
+    sacrifice it: destroy target creature. The mill (CostMill) is named with
+    the rest, in the card's order, in the one question: which card to discard
+    (spec 0243). Yes: the library is one card smaller and the Bears is
+    destroyed. No: nothing is milled, the Bears lives, the Concoction is
+    still there and no card was discarded."""
     g = game(f"mill-{'yes' if yes else 'no'}", [("Swamp", 36), ("Sinister Concoction", 24)])
     st = {"used": False, "asked": [], "library": None, "bears": None, "after": None, "turn": None, "hand": None}
 
@@ -1157,15 +1157,11 @@ def concoction(yes):
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
         prompt = f.get("prompt") or ""
-        if k == "confirmPayment" and prompt.startswith("Mill "):
-            st["asked"].append((seat, prompt))
+        if k == "CostDiscard":
+            st["asked"].append((seat, (f.get("about") or {}).get("title") or prompt))
             st["library"] = library()
             st["hand"] = len(g.zone(1, "hand"))
-            return "confirm:yes" if yes else None
-        if k == "confirmPayment" and seat == 1:
-            return "confirm:yes"
-        if k == "CostDiscard" and seat == 1:
-            return f["options"][0]["actionId"]
+            return f["options"][0]["actionId"] if yes else None
         if k == "chooseTargetsFor" and seat == 1:
             return next((o["actionId"] for o in f["options"] if o.get("objectId") == st["bears"]), DEFAULT)
         if seat == 2 and k == "chooseSpellAbilityToPlay":
@@ -1202,8 +1198,9 @@ def concoction(yes):
     if not st["asked"] or not st["after"]:
         return "inconclusive", "Sinister Concoction's mill was never asked", found
     problems = []
-    if [seat for seat, _ in st["asked"]] != [1] or st["asked"][0][1] != "Mill a card?":
-        problems.append(f"seat 1 alone, asked once, \"Mill a card?\": {st['asked']}")
+    title = "Pay 1 life, mill a card, sacrifice Sinister Concoction and discard which card?"
+    if st["asked"] != [(1, title)]:
+        problems.append(f"seat 1 alone, asked once, {title!r}: {st['asked']}")
     after = st["after"]
     if yes and (after["library"] != st["library"] - 1 or not after["bears_gone"] or after["concoction"]):
         problems.append(f"milled: library {st['library']} -> {after['library']}, the Bears destroyed, the "
