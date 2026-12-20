@@ -473,7 +473,14 @@ async function plateGlowMatches(guest: Page) {
   const plate = guest.locator(".gs-seat.gs-seat-deciding").first();
   await expect(plate, "the guest sees the host's plate glowing").toBeVisible();
   const box = (await plate.boundingBox())!;
-  const clip = { x: box.x - 30, y: box.y - 30, width: box.width + 60, height: box.height + 60 };
+  // 30 px around it, on the screen: the plate stands closer than that to the top edge (spec 0250).
+  const top = Math.max(0, box.y - 30);
+  const clip = {
+    x: box.x - 30,
+    y: top,
+    width: box.width + 60,
+    height: box.y + box.height + 30 - top,
+  };
   const freeze = (t: number) =>
     guest.evaluate((at) => {
       for (const a of document.getAnimations()) {
