@@ -1116,10 +1116,10 @@ function pointAt(selector: string) {
 const ARROWS: EntryDef[] = [
   {
     id: "attack-blade",
-    name: "Attack blade",
-    what: "The molten blade from an attacker to what it attacks, shown when the attacker is pointed at.",
+    name: "Attack arrow",
+    what: "The fire arrow from the attackers to what they attack, joined into one; shown as the attack is declared and when an attacker is pointed at.",
     file: "battlefield/Arrows.tsx",
-    component: "<AttackBlade> (through Board)",
+    component: "<FireArrow> (through Board)",
     example: "Hill Giant attacks you",
     draw: () => (
       <BoardStage
@@ -3661,7 +3661,7 @@ export const FAMILIES: readonly FamilyDef[] = [
   {
     fid: "arrows",
     name: "Arrows and pointers",
-    blurb: "Attack blade, block tether, target pointer and aim beam.",
+    blurb: "Attack arrow, block tether, target pointer and aim beam.",
     entries: ARROWS,
   },
   {

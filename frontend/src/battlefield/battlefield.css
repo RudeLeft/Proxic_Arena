@@ -1030,10 +1030,9 @@
 .bf-line-out {
   animation: bf-line-out calc(var(--t-160) * var(--pa-pace, 1)) ease-in forwards;
 }
-.bf-line-out .bf-blade,
+.bf-line-out .bf-fire,
 .bf-line-out .bf-beam,
 .bf-line-out .bf-line-thread,
-.bf-line-out .bf-line-shadow,
 .bf-line-out .bf-line-chip {
   animation: none;
   opacity: 1;
@@ -1052,28 +1051,7 @@
     opacity: 1;
   }
 }
-@keyframes bf-line-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes bf-line-breathe {
-  0%,
-  100% {
-    opacity: var(--o-22);
-  }
-  50% {
-    opacity: var(--o-42);
-  }
-}
-/* Spec 0066 (A · Soft arc) -- the arc's soft shadow on the felt, drawn in
-   with it; the thread back to an ability's source fades in, faint. */
-.bf-line-shadow {
-  opacity: var(--o-42);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: bf-line-draw calc(var(--t-300) * var(--pa-pace, 1)) var(--ease-settle) forwards;
-}
+/* Spec 0066 -- the thread back to an ability's source fades in, faint. */
 .bf-line-thread {
   opacity: 0;
   animation: bf-line-thread calc(var(--t-300) * var(--pa-pace, 1)) ease-out forwards;
@@ -1089,9 +1067,10 @@
 .bf-line-out .bf-line-thread {
   opacity: var(--o-80);
 }
-/* Spec 0069, item 1 (A2 · Molten blade): it fades in from its attacker; its
-   haze flickers and its glow breathes; embers drift up off it. */
-.bf-blade,
+/* Spec 0254 (Decision 120, Canvas 51 look A · Fire arrow): it fades in from
+   its attacker; a light runs along it toward its head. The pointer's copy
+   (CombatAim.tsx) is drawn at once. */
+.bf-line .bf-fire,
 .bf-beam {
   animation: bf-arrow-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both;
 }
@@ -1100,43 +1079,23 @@
     opacity: 0;
   }
 }
-.bf-blade-haze {
-  opacity: var(--o-26);
-  animation: bf-blade-heat var(--t-1300) ease-in-out infinite;
+.bf-fire path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.bf-blade-glow {
-  opacity: var(--o-40);
-  animation: bf-line-breathe var(--t-1800) ease-in-out infinite;
+.bf-fire-glow {
+  opacity: var(--o-50);
 }
-@keyframes bf-blade-heat {
-  0%,
-  100% {
-    opacity: var(--o-22);
-    transform: translateY(0);
-  }
-  35% {
-    opacity: var(--o-34);
-    transform: translateY(-1.5px);
-  }
-  70% {
-    opacity: var(--o-18);
-    transform: translateY(1px);
-  }
+.bf-fire-run {
+  animation: bf-fire-run var(--t-900) linear infinite;
 }
-.bf-blade-ember {
-  animation: bf-blade-ember var(--t-1600) ease-out infinite;
-}
-@keyframes bf-blade-ember {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
+@keyframes bf-fire-run {
+  from {
+    stroke-dashoffset: 1;
   }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(4px, -16px);
+  to {
+    stroke-dashoffset: 0;
   }
 }
 /* Spec 0069, items 2-5 (T4 · Beam): a glow, a gold body, light flowing
@@ -1200,7 +1159,8 @@
   fill: none;
   stroke-linecap: round;
 }
-.bf-pointer [data-off="true"] {
+.bf-pointer [data-off="true"],
+.bf-combat-aim[data-off="true"] {
   display: none;
 }
 /* Spec 0069, item 7 -- choosing where an Aura or Equipment goes: no line;
@@ -1833,13 +1793,10 @@
 @media (prefers-reduced-motion: reduce) {
   /* Spec 0069, item 8 -- every arrow and mark is a still picture. */
   .bf-line-chip,
-  .bf-line-shadow,
   .bf-line-thread,
-  .bf-blade,
+  .bf-fire,
+  .bf-fire-run,
   .bf-beam,
-  .bf-blade-haze,
-  .bf-blade-glow,
-  .bf-blade-ember,
   .bf-beam-flow,
   .bf-ripple-ring,
   .bf-ripple-spark,
@@ -1851,9 +1808,6 @@
   .bf-stack-slot,
   .bf-stack-slot[data-rolled] {
     transition: none;
-  }
-  .bf-line-shadow {
-    stroke-dashoffset: 0;
   }
   .bf-line-thread {
     opacity: var(--o-80);

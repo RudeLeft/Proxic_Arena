@@ -28,7 +28,7 @@ export type TargetRef = { object: string } | { player: number };
 /**
  * The colours of each line (owner 2026-10-21, MTG Arena-style): one family
  * of clean, glowing arrows -- gold for a spell's target, ember for an
- * attack, steel blue for a block. (Spec 0069: the attack is a molten blade,
+ * attack, steel blue for a block. (Spec 0254: the attack is a fire arrow, fireArrow.ts;
  * the target a beam; an attachment has no line.)
  */
 export const LINE_THEME = {
@@ -825,28 +825,6 @@ export function arcHeight(r: Route): number {
   return most;
 }
 
-/**
- * Spec 0066 -- the soft shadow on the felt under a lifted arc: the arc's
- * own points moved down (and a little right) by how high it is there --
- * nothing at its ends, most at its middle (the canvas's `shadow`).
- */
-export function arcShadow(r: Route, depth: number): string {
-  const pts = routePoints(r, 30);
-  const lengths = [0];
-  for (let i = 1; i < pts.length; i++)
-    lengths.push(
-      lengths[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y),
-    );
-  const total = Math.max(0.001, lengths[lengths.length - 1]!);
-  const n = (v: number) => Math.round(v * 10) / 10;
-  return pts
-    .map((p, i) => {
-      const h = Math.sin((Math.PI * lengths[i]!) / total) * depth;
-      return `${i ? "L" : "M"} ${n(p.x + h * 0.35)} ${n(p.y + h * 0.9)}`;
-    })
-    .join(" ");
-}
-
 const bez = (c: Curve, t: number): Point => {
   const u = 1 - t;
   const a = u * u * u;
@@ -864,29 +842,6 @@ export function routePoints(r: Route, per = 24): Point[] {
   const out: Point[] = [r[0]!.start];
   for (const c of r) for (let i = 1; i <= per; i++) out.push(bez(c, i / per));
   return out;
-}
-
-/**
- * Spec 0069, item 1 -- the attack blade: the route as a shape, `width` across where
- * it leaves its attacker and narrowing to a point at its tip.
- */
-export function bladePath(r: Route, width: number): string {
-  const pts = routePoints(r, 40);
-  const last = pts.length - 1;
-  const left: string[] = [];
-  const right: string[] = [];
-  const f = (n: number) => Math.round(n * 10) / 10;
-  for (let i = 0; i <= last; i++) {
-    const a = pts[Math.max(0, i - 1)]!;
-    const b = pts[Math.min(last, i + 1)]!;
-    const len = Math.max(0.001, Math.hypot(b.x - a.x, b.y - a.y));
-    const half = (width / 2) * Math.pow(1 - i / last, 0.8);
-    const nx = (-(b.y - a.y) / len) * half;
-    const ny = ((b.x - a.x) / len) * half;
-    left.push(`${f(pts[i]!.x + nx)} ${f(pts[i]!.y + ny)}`);
-    right.unshift(`${f(pts[i]!.x - nx)} ${f(pts[i]!.y - ny)}`);
-  }
-  return `M${left.join(" L")} L${right.join(" L")} Z`;
 }
 
 /**

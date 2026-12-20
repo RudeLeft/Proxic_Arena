@@ -713,6 +713,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SHUFFLE_AFTER_MS: "move",
     TETHERS_GONE_MS: "limit",
     LINE_OUT_MS: "move",
+    ATTACK_SHOWN_MS: "wait",
     RESOLVE_MS: "move",
     FAN_GONE_MS: "limit",
     FAN_AFTER_LAND_MS: "wait",

@@ -1,10 +1,10 @@
-// Spec 0069 -- the looks of the board's arrows and marks: the molten attack
-// blade (A2), the gold beam of a spell or ability with its ripple and sparks
+// Spec 0069 -- the looks of the board's arrows and marks: the attack arrow
+// (spec 0254's fire arrow, which replaced the molten blade, A2), the gold beam of a spell or ability with its ripple and sparks
 // on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
 // way to the blue tether, spec 0188.) All motion is CSS or SVG animation (nothing per frame in
 // script); with "reduce motion" each is a still picture.
-import type { ReactNode } from "react";
-import { bladePath, pathOf, routeAt, type Route } from "./effects";
+import { pathOf, routeAt, type Route } from "./effects";
+import { firePath, type FireShape } from "./fireArrow";
 import type { Point } from "./motion";
 import { COLOUR } from "./colours";
 
@@ -43,83 +43,121 @@ export type BeamTone = "mine" | "theirs" | "grey";
 const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**
- * Spec 0069, item 1 (A2 · Molten blade): thick at the attacker, a white-hot
- * point at what it attacks, a heat haze round it, sparks drifting up off it.
+ * Spec 0254, items 1-3 (Decision 120, Canvas 51 look A "Fire arrow") -- the
+ * attack arrow, and the block arrow in blue while blockers are chosen: a
+ * glow, a dark edge, the molten body (the blade's colours, spec 0069), a
+ * light running toward the head (none with "reduce motion"), a real
+ * arrowhead, and a round stud where it leaves each card.
  */
-export function AttackBlade({
-  route,
-  w,
+const FIRE = {
+  attack: {
+    body: [COLOUR.red48, COLOUR.orange63, COLOUR.gold79b, COLOUR.gold96],
+    glow: COLOUR.attackGlow,
+    ink: COLOUR.attackInk,
+    head: COLOUR.gold86c,
+    stud: COLOUR.attack,
+    light: COLOUR.gold96,
+  },
+  block: {
+    body: [COLOUR.blockTag, COLOUR.block, COLOUR.blue77, COLOUR.blue96],
+    glow: COLOUR.block,
+    ink: COLOUR.blue12,
+    head: COLOUR.blue96,
+    stud: COLOUR.block,
+    light: COLOUR.blue96,
+  },
+} as const;
+export type FireTone = keyof typeof FIRE;
+
+export function FireArrow({
+  shape,
   uid,
-  shadow,
+  tone,
   reduced,
 }: {
-  route: Route;
-  w: number;
+  shape: FireShape;
   uid: string;
-  shadow: ReactNode;
+  tone: FireTone;
   reduced: boolean;
 }) {
-  const start = route[0]!.start;
-  const tip = route[route.length - 1]!.end;
-  const spine = pathOf(route);
-  const embers = reduced ? [] : [0, 1, 2, 3, 4, 5, 6];
+  const c = FIRE[tone];
+  const { d, runs } = firePath(shape);
+  const { w } = shape;
   return (
-    <g className="bf-blade">
+    <g className={`bf-fire bf-fire-${tone}`}>
       <defs>
         <linearGradient
-          id={`${uid}-m`}
+          id={`${uid}-f`}
+          className="bf-fire-colour"
           gradientUnits="userSpaceOnUse"
-          x1={start.x}
-          y1={start.y}
-          x2={tip.x}
-          y2={tip.y}
+          x1={shape.from.x}
+          y1={shape.from.y}
+          x2={shape.tip.x}
+          y2={shape.tip.y}
         >
-          <stop offset="0" stopColor={COLOUR.red48} />
-          <stop offset="0.4" stopColor={COLOUR.orange63} />
-          <stop offset="0.8" stopColor={COLOUR.gold79b} />
-          <stop offset="1" stopColor={COLOUR.gold96} />
+          {c.body.map((colour, i) => (
+            <stop key={i} offset={i / (c.body.length - 1)} stopColor={colour} />
+          ))}
         </linearGradient>
       </defs>
-      {shadow}
       <path
-        d={bladePath(route, w * 7)}
-        className="bf-blade-haze"
-        style={{ fill: COLOUR.attackGlow }}
-        filter="url(#bf-heat)"
-      />
-      <path
-        d={bladePath(route, w * 4.2)}
-        className="bf-blade-glow"
-        style={{ fill: COLOUR.orange66 }}
+        className="bf-fire-glow"
+        d={d}
+        stroke={c.glow}
+        strokeWidth={w * 2.4}
         filter="url(#bf-glow)"
       />
+      <path className="bf-fire-edge" d={d} stroke={c.ink} strokeWidth={w * 1.4} />
+      <path className="bf-fire-body" d={d} stroke={`url(#${uid}-f)`} strokeWidth={w} />
+      {!reduced && (
+        <path
+          className="bf-fire-run"
+          d={d}
+          stroke={c.light}
+          strokeWidth={w * 0.36}
+          pathLength={runs}
+          strokeDasharray="0.43 0.57"
+        />
+      )}
       <path
-        d={bladePath(route, w * 3.6)}
-        className="bf-blade-body"
-        style={{ fill: `url(#${uid}-m)` }}
-        stroke={COLOUR.gold88}
-        strokeWidth={w * 0.18}
+        className="bf-fire-head"
+        d={shape.head}
+        style={{ fill: c.head }}
+        stroke={c.ink}
+        strokeWidth={w * 0.25}
       />
-      <path
-        d={bladePath(route, w * 1.5)}
-        style={{ fill: COLOUR.gold96c }}
-        opacity={0.85}
-        filter="url(#bf-soft)"
-      />
-      {embers.map((i) => (
-        <g key={i} className="bf-blade-ember" style={{ animationDelay: `${-i * 0.23}s` }}>
-          <circle r={w * (0.32 + (i % 3) * 0.1)} fill={i % 2 ? COLOUR.gold86c : COLOUR.orange69}>
-            <animateMotion
-              dur="1.6s"
-              begin={`${-i * 0.23}s`}
-              repeatCount="indefinite"
-              path={spine}
-            />
-          </circle>
+      {shape.studs.map((s, i) => (
+        <g key={i} className="bf-fire-stud" transform={`translate(${f1(s.x)} ${f1(s.y)})`}>
+          <circle r={w} style={{ fill: c.stud }} stroke={c.ink} strokeWidth={w * 0.25} />
+          <circle r={w * 0.4} style={{ fill: c.light }} />
         </g>
       ))}
     </g>
   );
+}
+
+/**
+ * The fire arrow drawn again at a new shape without React (spec 0254: the
+ * arrow that follows the pointer, as AimPointer's beam does): the same
+ * attributes FireArrow writes. The stud count stays the one it was drawn with.
+ */
+export function paintFire(g: Element, shape: FireShape) {
+  const { d, runs } = firePath(shape);
+  for (const path of g.querySelectorAll(
+    ".bf-fire-glow, .bf-fire-edge, .bf-fire-body, .bf-fire-run",
+  ))
+    path.setAttribute("d", d);
+  g.querySelector(".bf-fire-run")?.setAttribute("pathLength", String(runs));
+  g.querySelector(".bf-fire-head")?.setAttribute("d", shape.head);
+  const colour = g.querySelector(".bf-fire-colour");
+  colour?.setAttribute("x1", String(shape.from.x));
+  colour?.setAttribute("y1", String(shape.from.y));
+  colour?.setAttribute("x2", String(shape.tip.x));
+  colour?.setAttribute("y2", String(shape.tip.y));
+  g.querySelectorAll(".bf-fire-stud").forEach((stud, i) => {
+    const s = shape.studs[i];
+    if (s) stud.setAttribute("transform", `translate(${f1(s.x)} ${f1(s.y)})`);
+  });
 }
 
 /**

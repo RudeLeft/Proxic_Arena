@@ -4,7 +4,7 @@
 // (F-0069-B), something on the stack as the target (F-0069-D), the pointer's
 // beam while choosing targets (F-0069-E), the tab preview for an Aura or
 // Equipment (F-0069-G) and the still pictures of "reduce motion" (F-0069-H).
-// The attack blade and the block marks are Board.test.tsx (F-0069-A, -F, -G);
+// The attack arrow (spec 0254's, fixes0254arrow.test.tsx) and the block marks are Board.test.tsx (F-0069-A, -F, -G);
 // the beam at a player is effects.test.ts (F-0069-C). Since spec 0190 no
 // stack card draws a beam: the target wears the pointer (fixes0190.test.tsx).
 
@@ -250,7 +250,7 @@ describe("choosing targets (F-0069-E, F-0069-G)", () => {
 });
 
 describe("reduce motion: still pictures (F-0069-H)", () => {
-  it("the blade has no drifting embers, the ripple no growing rings or sparks; the looks are still drawn", () => {
+  it("the attack arrow has no running light, the ripple no growing rings or sparks; the looks are still drawn", () => {
     reduced = true;
     const s = combatScript(2);
     const c = render(
@@ -263,10 +263,10 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
         stack={[shock]}
       />,
     ).container;
-    // The blade at the planeswalker: its shape, no moving parts.
-    const blade = c.querySelector('[data-line="attack"]')!;
-    expect(blade.querySelector(".bf-blade-body")).not.toBeNull();
-    expect(blade.querySelectorAll("animateMotion, .bf-blade-ember")).toHaveLength(0);
+    // The attack arrow at the planeswalker (spec 0254): its shape, no running light.
+    const fire = c.querySelector('[data-line="attack"]')!;
+    expect(fire.querySelector(".bf-fire-body")).not.toBeNull();
+    expect(fire.querySelectorAll(".bf-fire-run")).toHaveLength(0);
     // Spec 0190: no beam from the stack; the target's pointer is drawn.
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     expect(c.querySelectorAll("[data-pointer]").length).toBeGreaterThan(0);
@@ -314,10 +314,9 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
     const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
     const blocks = css.split("@media (prefers-reduced-motion: reduce)").slice(1).join("\n");
     for (const name of [
-      ".bf-blade",
+      ".bf-fire",
+      ".bf-fire-run",
       ".bf-beam",
-      ".bf-blade-haze",
-      ".bf-blade-glow",
       ".bf-beam-flow",
       ".bf-block-tether",
       ".bf-block-tether-in",

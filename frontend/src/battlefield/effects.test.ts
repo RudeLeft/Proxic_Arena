@@ -8,7 +8,6 @@ import {
   ARC_HIGH,
   ARC_LOW,
   beamToBanner,
-  bladePath,
   entersAny,
   facingPort,
   pathOf,
@@ -49,32 +48,6 @@ describe("spec 0069: the blade and the beam at a player", () => {
     { width: 3440, height: 1440 },
     { width: 3840, height: 2160 },
   ];
-
-  it("the attack blade: a closed shape, widest at its attacker, a point at its tip", () => {
-    const route: Route = [
-      {
-        start: { x: 100, y: 500 },
-        c1: { x: 100, y: 300 },
-        c2: { x: 600, y: 100 },
-        end: { x: 900, y: 120 },
-      },
-    ];
-    const d = bladePath(route, 20);
-    expect(d.startsWith("M")).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
-    const pts = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({
-      x: Number(m[1]),
-      y: Number(m[2]),
-    }));
-    // Its two sides start 20 apart at the attacker and meet at the tip.
-    const first = pts[0]!;
-    const last = pts[pts.length - 1]!;
-    expect(Math.hypot(first.x - last.x, first.y - last.y)).toBeCloseTo(20, 0);
-    const mid = pts[(pts.length >> 1) - 1]!;
-    const after = pts[pts.length >> 1]!;
-    expect(Math.hypot(mid.x - 900, mid.y - 120)).toBeLessThan(0.2);
-    expect(Math.hypot(after.x - 900, after.y - 120)).toBeLessThan(0.2);
-  });
 
   it("F-0069-C: a stack card's beam lands on the life shield's rim in one arc that never turns back past its card, and never covers the number", () => {
     let checked = 0;

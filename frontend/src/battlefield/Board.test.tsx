@@ -844,10 +844,14 @@ describe("Board lines and effects", () => {
     expect(token.getAttribute("data-aimed")).toBe("true");
     fireEvent.pointerLeave(token);
     expect(emperor.getAttribute("data-attacked")).toBe("true");
-    // Pointing at the Angel: your life circle brightens.
+    // Pointing at the Angel: your life circle brightens, and the one arrow
+    // of both attackers at you shows (spec 0254: joined).
     const angel = c.querySelector('[data-object-id="card:201"]')!;
     fireEvent.pointerEnter(angel);
-    expect(lines(c, "attack").sort()).toEqual([`card:201>player:${you}`, "card:203>card:215"]);
+    expect(lines(c, "attack").sort()).toEqual([
+      `card:201 card:202>player:${you}`,
+      "card:203>card:215",
+    ]);
     expect(c.querySelector("[data-attacked-player]")!.classList.contains("bf-attacked-hot")).toBe(
       true,
     );
@@ -871,7 +875,7 @@ describe("Board lines and effects", () => {
     const atPlayer = () => lines(c, "attack").filter((l) => l.includes(">player:"));
     // The keyboard: focus shows it, leaving hides it.
     act(() => angel.focus());
-    expect(atPlayer()).toEqual([`card:201>player:${you}`]);
+    expect(atPlayer()).toEqual([`card:201 card:202>player:${you}`]);
     act(() => angel.blur());
     expect(atPlayer()).toEqual([]);
     // A click focuses the card too (not :focus-visible): pointing showed the
@@ -908,12 +912,12 @@ describe("Board lines and effects", () => {
     const knight = c.querySelector('[data-object-id="card:202"]')!;
     fireEvent.pointerDown(knight, { pointerType: "touch" });
     fireEvent.pointerLeave(knight, { pointerType: "touch" });
-    expect(atPlayer()).toEqual([`card:202>player:${you}`]);
+    expect(atPlayer()).toEqual([`card:201 card:202>player:${you}`]);
     fireEvent.pointerDown(knight, { pointerType: "touch" });
     expect(atPlayer()).toEqual([]);
   });
 
-  it("F-0066-C, F-0069-A: a molten blade from the attacker's edge facing the middle to a hair off its target, its shadow on the felt; never across a planeswalker's card", () => {
+  it("F-0066-C, F-0254-A: the fire arrow from each attacker's edge facing where it goes to a hair off its target; never across a planeswalker's card", () => {
     const s = combatScript(1);
     const c = render(
       <Board
@@ -928,14 +932,17 @@ describe("Board lines and effects", () => {
     const out = layout({ ...s.board, battlefield: inCombat(s.board.battlefield, s.combat!) }, size);
     const g = out.geometry;
     const point = (attr: string | null) => attr!.split(",").map(Number) as [number, number];
-    // The other player's Angel: from its bottom edge (facing the middle)...
+    // The other player's Angel and Knight, at you: from the Angel's bottom
+    // edge (facing you, below)...
     fireEvent.pointerEnter(c.querySelector('[data-object-id="card:201"]')!);
-    const line = c.querySelector<SVGGElement>('[data-line="attack"][data-from="card:201"]')!;
+    const line = c.querySelector<SVGGElement>('[data-line="attack"][data-from^="card:201"]')!;
     const [sx, sy] = point(line.getAttribute("data-start"));
     const box = out.boxes.get("card:201")!;
-    const bottom = pointOn(box, TAPPED_ORIGIN, 0.5, 1);
-    expect(sx).toBeCloseTo(bottom.x, 0);
-    expect(sy).toBeCloseTo(bottom.y, 0);
+    const left = pointOn(box, TAPPED_ORIGIN, 0, 1);
+    const right = pointOn(box, TAPPED_ORIGIN, 1, 1);
+    expect(sy).toBeCloseTo(left.y + ((right.y - left.y) * (sx - left.x)) / (right.x - left.x), 0);
+    expect(sx).toBeGreaterThan(left.x);
+    expect(sx).toBeLessThan(right.x);
     // ...to a hair off your life circle, never over the total.
     const life = anchors(g)["viewer:life"];
     const [ex, ey] = point(line.getAttribute("data-end"));
@@ -943,15 +950,11 @@ describe("Board lines and effects", () => {
       LIFE_R * g.height + TIP_GAP * g.cardH,
       0,
     );
-    // Spec 0069, item 1: a molten blade -- a filled, tapering shape with its
-    // heat haze and glow, drifting embers, no arrowhead -- and a soft
-    // shadow on the felt below it.
-    expect(line.querySelectorAll(".bf-blade-body, .bf-blade-haze, .bf-blade-glow")).toHaveLength(3);
-    expect(line.querySelector(".bf-blade-body")!.getAttribute("d")!.endsWith("Z")).toBe(true);
-    expect(line.querySelectorAll(".bf-blade-ember animateMotion").length).toBeGreaterThan(3);
-    expect(line.querySelector("polygon")).toBeNull();
-    expect(line.querySelector(".bf-line-shadow[pathLength]")).not.toBeNull();
-    // The Goblin token's blade at The Wandering Emperor: always drawn, and
+    // Spec 0254: a stud on each attacker, one body, one arrowhead.
+    expect(line.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
+    expect(line.querySelectorAll(".bf-fire-head")).toHaveLength(1);
+    expect(line.querySelectorAll(".bf-fire-body")).toHaveLength(1);
+    // The Goblin token's arrow at The Wandering Emperor: always drawn, and
     // no part of it is on the planeswalker's card.
     const walker = c.querySelector<SVGGElement>('[data-line="attack"][data-to="card:215"]')!;
     const wb = out.boxes.get("card:215")!;
@@ -965,15 +968,36 @@ describe("Board lines and effects", () => {
     const x1 = Math.max(...corners.map((p) => p.x));
     const y0 = Math.min(...corners.map((p) => p.y));
     const y1 = Math.max(...corners.map((p) => p.y));
-    const blade = walker.querySelector(".bf-blade-body")!.getAttribute("d")!;
-    const pts = [...blade.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [
-      Number(m[1]),
-      Number(m[2]),
-    ]);
+    // Along the body (its cubic pieces), and the head's corners.
+    const n = [
+      ...walker
+        .querySelector(".bf-fire-body")!
+        .getAttribute("d")!
+        .matchAll(/-?[\d.]+/g),
+    ].map((m) => Number(m[0]));
+    const pts: number[][] = [];
+    for (let i = 0; i + 7 < n.length; i += 8)
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20;
+        const u = 1 - t;
+        const at = (o: number) =>
+          u * u * u * n[i + o]! +
+          3 * u * u * t * n[i + o + 2]! +
+          3 * u * t * t * n[i + o + 4]! +
+          t * t * t * n[i + o + 6]!;
+        pts.push([at(0), at(1)]);
+      }
+    const head = [
+      ...walker
+        .querySelector(".bf-fire-head")!
+        .getAttribute("d")!
+        .matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
+    ];
+    for (const m of head) pts.push([Number(m[1]), Number(m[2])]);
     expect(pts.length).toBeGreaterThan(20);
     for (const [x, y] of pts) {
       const inside = x! > x0 + 1 && x! < x1 - 1 && y! > y0 + 1 && y! < y1 - 1;
-      expect(inside, `blade point ${x},${y} on the planeswalker`).toBe(false);
+      expect(inside, `arrow point ${x},${y} on the planeswalker`).toBe(false);
     }
   });
 
@@ -1605,7 +1629,7 @@ describe("Board lines and effects", () => {
     );
   }
 
-  it("300 identical attackers are 20 piles of 15, a fire line on pointing with its count, and a fight each (specs 0003, 0036, 0059, 0063)", () => {
+  it("300 identical attackers are 20 piles of 15, one joined fire arrow on pointing, and a fight each (specs 0003, 0036, 0059, 0063, 0254)", () => {
     const view = render(horde(4, false));
     // Spec 0063 (R2): your life circle says how many; no lines at rest.
     expect(view.container.querySelector("[data-attacked-player]")!.textContent).toBe(
@@ -1614,20 +1638,21 @@ describe("Board lines and effects", () => {
     expect(view.container.querySelectorAll('[data-line="attack"]')).toHaveLength(0);
     const piles = view.container.querySelectorAll('[data-pile="15"]');
     expect(piles).toHaveLength(20);
-    // Pointing at one pile: its one line, standing for its 15.
+    // Pointing at one pile: the one arrow of every attacker at you (spec
+    // 0254: joined), a stud on each pile, standing for all 300; no "×" chip
+    // (that is one pile's alone), your life circle says it.
     fireEvent.pointerEnter(piles[3]!);
     const fire = view.container.querySelectorAll('[data-line="attack"]');
     expect(fire).toHaveLength(1);
-    expect(fire[0]!.getAttribute("data-count")).toBe("15");
-    expect(fire[0]!.getAttribute("data-from")).toBe(piles[3]!.getAttribute("data-object-id"));
-    // Spec 0063: the pile's one arrow carries "×15".
-    expect(fire[0]!.querySelector("[data-chip]")!.textContent).toBe("×15");
-    // Every pile answers: the next one draws its own.
+    expect(fire[0]!.getAttribute("data-count")).toBe("300");
+    expect(fire[0]!.querySelectorAll(".bf-fire-stud")).toHaveLength(20);
+    expect(fire[0]!.querySelectorAll(".bf-fire-head")).toHaveLength(1);
+    expect(fire[0]!.querySelector("[data-chip]")).toBeNull();
+    // Every pile answers: the next one shows the same arrow.
     fireEvent.pointerLeave(piles[3]!);
+    expect(view.container.querySelectorAll('[data-line="attack"]')).toHaveLength(0);
     fireEvent.pointerEnter(piles[4]!);
-    expect(
-      view.container.querySelectorAll('[data-line="attack"]')[0]!.getAttribute("data-from"),
-    ).toBe(piles[4]!.getAttribute("data-object-id"));
+    expect(view.container.querySelectorAll('[data-line="attack"]')).toHaveLength(1);
     fireEvent.pointerLeave(piles[4]!);
     calls.length = 0;
     view.rerender(horde(5, false));

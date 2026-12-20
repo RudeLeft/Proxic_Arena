@@ -986,16 +986,18 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       "player" in t ? `player:${t.player}` : t.object;
     // Spec 0059 item 9: attack lines at a player only while an attacker is
     // pointed at. Spec 0069, item 1: an unblocked attack at a planeswalker
-    // or battle is always drawn (one blade per drawn attacker and target).
+    // or battle is always drawn; spec 0254: one joined arrow per place
+    // attacked, from each drawn attacker going there.
     const leadIn = (id: string) => expected.slots.find((s) => s.ids.includes(id))?.ids[0] ?? id;
-    const always = new Map<string, string>();
+    const always = new Map<string, string[]>();
     for (const a of scene.combat?.attackers ?? []) {
       if (blockedIds.has(a.id) || "player" in a.target) continue;
-      const key = `${leadIn(a.id)}>${leadIn(a.target.object)}`;
-      if (!always.has(key)) always.set(key, `attack ${a.id}>${a.target.object}`);
+      const from = always.get(a.target.object) ?? [];
+      if (!from.includes(leadIn(a.id))) from.push(leadIn(a.id));
+      always.set(a.target.object, from);
     }
     const want: string[] = [
-      ...always.values(),
+      ...[...always].map(([to, from]) => `attack ${from.join(" ")}>${to}`),
       ...blocks
         .filter((b) => blocksOf(b.blocker) > 1 && !faces(b))
         .map((b) => `block ${b.blocker}>${b.attacker}`),
@@ -1047,7 +1049,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
         ).toBe(true);
       } else {
         expect(
-          inside(start, outlineOf(line.from)),
+          line.from.split(" ").some((id) => inside(start, outlineOf(id))),
           `${what}: ${line.kind} starts in ${line.from}`,
         ).toBe(true);
       }
@@ -1131,19 +1133,23 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     expect(tied.length, `${what}: each fight tied once`).toBe(pairs.size);
     const attackers = scene.combat?.attackers ?? [];
     const leads = [...new Set(attackers.map((a) => leadOf(a.id)))];
+    // Spec 0066: a blocked attacker has no arrow (its fights are tied by its
+    // tether, spec 0188). Spec 0254: one joined arrow per place attacked.
+    const joined = new Map<string, string[]>();
+    for (const a of attackers) {
+      if (blockedIds.has(a.id)) continue;
+      const from = joined.get(aimKey(a.target)) ?? [];
+      if (!from.includes(leadOf(a.id))) from.push(leadOf(a.id));
+      joined.set(aimKey(a.target), from);
+    }
     for (const lead of leads) {
-      const firstOf = new Map<string, string>();
-      for (const a of attackers) {
-        if (leadOf(a.id) !== lead) continue;
-        // Spec 0066: a blocked attacker has no arrow (its fights are tied by its tether, spec 0188).
-        const ends = blockedIds.has(a.id) ? [] : [aimKey(a.target)];
-        for (const to of ends) {
-          const key = to.startsWith("player:") ? to : leadOf(to);
-          if (!firstOf.has(key)) firstOf.set(key, `${a.id}>${to}`);
-        }
-      }
       const pointed = [
-        ...new Set([...want, ...[...firstOf.values()].map((line) => `attack ${line}`)]),
+        ...new Set([
+          ...want,
+          ...[...joined]
+            .filter(([, from]) => from.includes(lead))
+            .map(([to, from]) => `attack ${from.join(" ")}>${to}`),
+        ]),
       ];
       // The real pointer, near the card's left edge (the part a squeezed
       // line leaves showing). Not locator.hover(): a flyer bobs, so it is
