@@ -158,8 +158,6 @@ export const SHADOW = list({
   fightHeldtab: `0 0 12px 3px ${tint(COLOUR.gold, 0.8)}`,
   fightPlate: `0 0 0 3px ${tint(COLOUR.red45, 0.8)}, 0 0 30px 10px ${tint(COLOUR.red45, 0.7)}`,
   fightPoison: `0 0 8px ${tint(COLOUR.green83b, 0.55)}`,
-  fightRiser: `0 0 10px ${tint(COLOUR.gold81, 0.6)}, 0 2px 4px ${tint(COLOUR.black, 0.8)}`,
-  fightRiserFightRiserLost: `0 0 8px ${tint(COLOUR.grey62, 0.533)}, 0 2px 4px ${tint(COLOUR.black, 0.8)}`,
   fightSlash: `0 0 10px ${COLOUR.red58}`,
   fightSlashFightDeathtouch: `0 0 10px ${COLOUR.green39}`,
   fightSlashFightPoisoned: `0 0 10px ${COLOUR.green46}`,

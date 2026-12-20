@@ -84,13 +84,11 @@ const seenOn = (page: Page) =>
 
 /**
  * The pair's marks have landed and nothing on the two cards is moving: no
- * riser on the page (spec 0085: a new mark rises off the card, then drops
- * into its square), and no animation or transition of the two cards or their
- * squares still running (a state, polled).
+ * animation or transition of the two cards or their squares still running
+ * (a new mark grows in its square, spec 0254 item 7; a state, polled).
  */
 const settled = (page: Page) =>
   page.evaluate(() => {
-    if (document.querySelector(".bf-fight-riser")) return false;
     const cards = [
       ...document.querySelectorAll<HTMLElement>(
         '.bf-cards button.bf-card[data-object-id]:not([data-zone$=":hand"])',

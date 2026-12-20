@@ -2,11 +2,9 @@
 // the held-card tabs move. Pure, like motion.ts: the canvas's numbers and the
 // frames they make; the Board decides what changed (from the game's boards).
 //
-//   2 B · Rise, then settle as a square: the ability's icon rises off the
-//   card like a +N (RISE_MS, up by RISE_UP of the card's height plus a
-//   little), holds above it, then drops into its square at the lower left
-//   (DROP_MS); the square pops as it lands (POP_MS). The canvas: rise 0.5 s,
-//   held to 0.85 s, drop 0.45 s, pop 0.3 s. A mark that ends shrinks away
+//   2 B · A new mark grows in place in its square (spec 0254 item 7, owner
+//   2026-12-20: it used to rise off the card in a gold square and drop back);
+//   several cards a beat apart (MARK_BEAT_MS). A mark that ends shrinks away
 //   (CardBadges' MARK_OUT_MS).
 //   4 A · A picture tab on the holder: it shows once the held card has gone
 //   into exile, with a glow, and the holder glows. When the holder goes, the
@@ -18,92 +16,10 @@ import { paced } from "./motion";
 import { COLOUR, tint } from "./colours";
 import { SHADOW, T } from "./lookValues";
 
-export const RISE_MS = paced(T[500]);
-export const RISE_HOLD_MS = T[350]; // not paced: a wait (spec 0106)
-export const DROP_MS = paced(T[450]);
-export const POP_MS = paced(T[300]);
-/** The icon's whole trip: up, held, down into its square. */
-export const RISER_MS = RISE_MS + RISE_HOLD_MS + DROP_MS;
-/** How far up it rises: this share of the card's height, plus RISE_UP_PX (the canvas's 0.42 h + 16 px). */
-export const RISE_UP = 0.42;
-export const RISE_UP_PX = 16;
-/** It starts this share of the card's height above the card's middle (the canvas's 0.08). */
-export const RISE_FROM = 0.08;
-/** Two or more risers from one card stand this far apart (the canvas's 30 px of a 92 px card). */
-export const RISER_APART = 0.33;
-/** The riser's size: from RISER_START to RISER_TOP of the card's height (the canvas's 22 and 26 of 92). */
-export const RISER_START = 0.24;
-export const RISER_TOP = 0.28;
 /** Several cards gaining at once (Heroic Intervention) start this far apart (the canvas's 0.1 s). */
-export const RISER_BEAT_MS = paced(T[100]);
+export const MARK_BEAT_MS = paced(T[100]);
 
-const easeOut = (p: number) => 1 - (1 - p) ** 3;
 const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
-
-/**
- * The rising icon's frames, for an element of size `top` (px) whose
- * top-left is at the board's origin: its centre goes from `from` up by
- * `up`, holds, then down to `to`, shrinking to `end` (the square's size).
- * Run linear over RISER_MS.
- */
-export function riserFrames(
-  from: { x: number; y: number },
-  up: number,
-  to: { x: number; y: number },
-  start: number,
-  top: number,
-  end: number,
-): Keyframe[] {
-  const frames: Keyframe[] = [];
-  const at = (x: number, y: number, size: number, opacity: number, ms: number) =>
-    frames.push({
-      offset: ms / RISER_MS,
-      opacity,
-      transform: `translate(${(x - top / 2).toFixed(1)}px, ${(y - top / 2).toFixed(1)}px) scale(${(size / top).toFixed(3)})`,
-    });
-  const steps = 6;
-  for (let k = 0; k <= steps; k++) {
-    const q = k / steps;
-    at(
-      from.x,
-      from.y - easeOut(q) * up,
-      lerp(start, top, easeOut(q)),
-      Math.min(1, q * 5),
-      q * RISE_MS,
-    );
-  }
-  at(from.x, from.y - up, top, 1, RISE_MS + RISE_HOLD_MS);
-  for (let k = 1; k <= steps; k++) {
-    const q = k / steps;
-    const e = easeIO(q);
-    at(
-      lerp(from.x, to.x, e),
-      lerp(from.y - up, to.y, e),
-      lerp(top, end, e),
-      k === steps ? 0 : 1,
-      RISE_MS + RISE_HOLD_MS + q * DROP_MS,
-    );
-  }
-  return frames;
-}
-
-/**
- * The square's own frames, run linear over RISER_MS + POP_MS from the
- * riser's start: unseen until the icon lands in it, then it pops (x1.3).
- */
-export function markLandFrames(): Keyframe[] {
-  const total = RISER_MS + POP_MS;
-  const land = RISER_MS / total;
-  return [
-    { offset: 0, opacity: 0, transform: "scale(1)" },
-    { offset: land - 0.001, opacity: 0, transform: "scale(1)" },
-    { offset: land, opacity: 1, transform: "scale(1)" },
-    { offset: land + (1 - land) / 2, opacity: 1, transform: "scale(1.3)" },
-    { offset: 1, opacity: 1, transform: "scale(1)" },
-  ];
-}
-export const MARK_LAND_MS = RISER_MS + POP_MS;
 
 /**
  * Spec 0085 -- the canvas's "the red mark pulses: that is why": a protection
@@ -120,7 +36,8 @@ export function whyPulseFrames(): Keyframe[] {
 /**
  * Spec 0101, item 3 (combat Q1 A) -- a printed combat square popping on as
  * the attack is declared (the canvas's markIn: from nothing, past its size,
- * settling), compositor-only.
+ * settling), compositor-only. Since spec 0254 (item 7) every new mark
+ * grows in this way, in place, as its effect arrives.
  */
 export const COMBAT_POP_MS = paced(T[360]);
 export function combatPopFrames(): Keyframe[] {

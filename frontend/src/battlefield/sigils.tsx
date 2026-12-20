@@ -533,8 +533,8 @@ export function sigilBody(
 }
 
 /**
- * A sigil's emblem alone, on its 24-unit box, in the ivory inks (the riser
- * that rises off a card draws it so). In a tile, SigilTile draws the same body.
+ * A sigil's emblem alone, on its 24-unit box, in the ivory inks. In a tile,
+ * SigilTile draws the same body.
  */
 export function SigilPicture({
   id,

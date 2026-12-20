@@ -175,10 +175,6 @@
   --shadow-fight-plate:
     0 0 0 3px rgb(var(--c-red-45-rgb) / 80%), 0 0 30px 10px rgb(var(--c-red-45-rgb) / 70%);
   --shadow-fight-poison: 0 0 8px rgb(var(--c-green-83b-rgb) / 55%);
-  --shadow-fight-riser:
-    0 0 10px rgb(var(--c-gold-81-rgb) / 60%), 0 2px 4px rgb(var(--c-black-rgb) / 80%);
-  --shadow-fight-riser-fight-riser-lost:
-    0 0 8px rgb(var(--c-grey-62-rgb) / 53.3%), 0 2px 4px rgb(var(--c-black-rgb) / 80%);
   --shadow-fight-slash: 0 0 10px var(--c-red-58);
   --shadow-fight-slash-fight-deathtouch: 0 0 10px var(--c-green-39);
   --shadow-fight-slash-fight-poisoned: 0 0 10px var(--c-green-46);

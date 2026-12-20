@@ -1440,7 +1440,7 @@
 }
 /* Spec 0028 — the cascade. Whose it is: a gold edge for yours, red for
    theirs. Its place: a numbered badge (1 resolves next). Its caster: a
-   small picture on the other corner. Pointing at one lifts its source and
+   small picture on the other corner. Pointing at one lights its source and
    targets (bf-lifted, spec 0100 item 9); nothing on the stack fades.
    Spec 0216 (Decision 91 Q1 F2) -- a stack card hidden under its own flying
    copy switches at once (no 160 ms opacity ease): only its place glides. */
@@ -3488,28 +3488,6 @@ img.bf-makes-pip {
 
 /* --- Spec 0085: protection and gained-ability marks; what a card holds ------ */
 
-/* The icon rising off the card, then dropping into its square (the canvas's riser). */
-.bf-fight-riser {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  border-radius: 23%;
-  background: radial-gradient(circle at 40% 35%, var(--c-gold-19), var(--c-gold-6));
-  border: var(--border-1-5) solid var(--c-gold-81);
-  box-shadow: var(--shadow-fight-riser);
-  pointer-events: none;
-  transform-origin: 50% 50%;
-}
-.bf-fight-riser svg {
-  width: 80%;
-  height: 80%;
-}
-.bf-fight-riser.bf-fight-riser-lost {
-  border-color: var(--c-grey-62);
-  background: radial-gradient(circle at 40% 35%, var(--c-moss-20b), var(--c-moss-8b));
-  box-shadow: var(--shadow-fight-riser-fight-riser-lost);
-}
 /* 4 A -- a held card: a picture tab on the holder's edge, in A-17's tab look
    (the canvas's), its picture in a small gold-rimmed square, then its name. */
 .bf-tag.bf-tag-held {
@@ -3928,27 +3906,18 @@ img.bf-makes-pip {
   }
 }
 /* Item 9 (combat Q3 C) -- pointing at a stack card: its source and its
-   targets lift a little and glow gold. Nothing dims. */
+   targets glow gold. Nothing dims. Spec 0254 item 7 (owner 2026-12-20): they
+   glow where they are; they no longer lift (and snap back down as it resolves). */
 .bf-card.bf-lifted {
-  translate: 0 calc(var(--card-h) * -0.06);
-  scale: 1.05;
   box-shadow:
     0 0 0 2px var(--c-gold-81b),
     0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-gold-74-rgb) / 70%);
   z-index: var(--inside-mid);
-  transition:
-    translate calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
-    scale calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
-    box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
+  transition: box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
-/* Spec 0253 -- a lifted target's outline and arrow move with it. */
+/* Spec 0253 -- a lit target's arrow stays over its card. */
 .bf-tpointer:has(+ .bf-card.bf-lifted) {
-  translate: 0 calc(var(--card-h) * -0.06);
-  scale: 1.05;
   z-index: var(--inside-high);
-  transition:
-    translate calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
-    scale calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
 /* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
    colour, red, as their stack edge (spec 0181); yours stays gold. */
@@ -3958,7 +3927,7 @@ img.bf-makes-pip {
     0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-theirs-rgb) / 70%);
 }
 /* Spec 0111 (canvas "1" A) -- pointing at one of a soulbond pair: its
-   partner lifts (bf-lifted, above) and both link marks glow. Nothing dims. */
+   partner lights (bf-lifted, above) and both link marks glow. Nothing dims. */
 .bf-mark-pair .bf-tile-glow {
   transition:
     stroke-width calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
@@ -4114,9 +4083,6 @@ img.bf-makes-pip {
   .gs-cast-xmed {
     transition: none;
     animation: none;
-  }
-  .bf-tpointer:has(+ .bf-card.bf-lifted) {
-    transition: none;
   }
 }
 
