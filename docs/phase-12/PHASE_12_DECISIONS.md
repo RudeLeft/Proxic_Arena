@@ -1384,7 +1384,7 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 
 ## Decision 114 — four fixes to how a cast moves
 
-**Owner, by prompt, 2026-12-19:** "Yes, build them now", to four faults he saw while playing. Built in spec 0249.
+**Owner, by prompt, 2026-12-19:** "Yes, build them now", to four faults seen while playing. Built in spec 0249.
 
 - No small copy of a card goes to the graveyard when it is cast.
 - On a cancel only the big card goes back to the hand.
