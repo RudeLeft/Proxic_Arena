@@ -503,15 +503,9 @@ export function WindowHead({
  * Spec 0231 -- a window's button row: Peek and "or hold Space" on the left,
  * its own buttons (`WindowButton`) on the right.
  */
-export function WindowActions({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) {
+export function WindowActions({ children }: { children?: ReactNode }) {
   return (
-    <div className={`gs-win-actions ${className}`.trim()}>
+    <div className="gs-win-actions">
       <PeekHint />
       {children}
     </div>
@@ -690,7 +684,11 @@ export function Tray({
   // just above them instead.
   const self = useRef<HTMLDivElement | null>(null);
   const [lift, setLift] = useState<number | null>(null);
+  const body = useRef<HTMLDivElement | null>(null);
+  // Spec 0251 -- too tall for the table: its scrollbar's width is kept on both sides.
+  const [scrolls, setScrolls] = useState(false);
   useLayoutEffect(() => {
+    setScrolls(body.current!.scrollHeight > body.current!.clientHeight);
     const tray = self.current?.getBoundingClientRect();
     const frame = (self.current?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
     const dock = document.querySelector(".gs-dock-anchor")?.getBoundingClientRect();
@@ -701,7 +699,7 @@ export function Tray({
     setLift((now) => (now === to ? now : to));
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.
-  }, [geometry, children]);
+  }, [geometry, children, lift]);
   return (
     <WindowShell
       frame="tray"
@@ -710,7 +708,7 @@ export function Tray({
       rootRef={self}
       style={{ left: centre, maxWidth, ...liftedStyle(lift) }}
     >
-      <div className="gs-win-words gs-tray-body">
+      <div ref={body} className={`gs-win-words gs-tray-body${scrolls ? " gs-even-scroll" : ""}`}>
         <WindowKicker from={from} title={<ManaText text={title} />} titleClass={titleClass} />
         {prompt && (
           <p className="gs-win-prompt gs-question-prompt decision-prompt">
@@ -720,7 +718,7 @@ export function Tray({
         {children}
         <WindowFactLines title={title} />
       </div>
-      <WindowActions className="gs-tray-actions">{actions}</WindowActions>
+      <WindowActions>{actions}</WindowActions>
     </WindowShell>
   );
 }

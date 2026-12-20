@@ -179,6 +179,18 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     ("8 more") roll too; the mark is gold while one out of sight there can be chosen; it rolls back
     by itself when the stack changes, never under a pressed pointer; strips glide. The card being cast stands
     left of the marks, clear of them (Decision 110).
+20. **Even windows (Decision 116, Canvas 48, spec 0251):** every game window has the same space on its
+    left and its right. Its cards, piles, dice, colors and short answers stand in the middle, each
+    wrapped row too; words start at the left and wrap, and never widen the window, which is as wide
+    as its cards (with a least width). Peek is at the bottom left, the buttons at the bottom right
+    (`WindowActions`, one footer for trays and bubbles). What scrolls keeps its scrollbar's width on
+    both sides. No search box over card pictures: All, Spells and Lands, and scrolling; a long list
+    of words has the box, ready to type in. A new window's catalog entry is measured with no change
+    to the test (`e2e/window-margins.spec.ts`).
+21. **The game's answers are the standard note (Decision 116, Canvas 48, spec 0251):** a refusal
+    beside the act button, "This card can't do anything right now" and a wrong click's reason are
+    drawn by one `MessageNote` (`ControlNote.tsx`) in item 12's note: a title, and the reason below
+    it when there is one. A problem line inside a window or menu is the orange `orange-78`.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 

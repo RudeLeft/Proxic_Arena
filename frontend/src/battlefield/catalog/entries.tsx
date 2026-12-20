@@ -47,8 +47,8 @@ import {
   PassButton,
   TableQuestionWindow,
 } from "../QuestionWindows";
-import { DiceWindow, ModesWindow } from "../DiceWindows";
-import { HiddenZoneTray } from "../CardTrays";
+import { CrankWindow, DiceWindow, ModesWindow } from "../DiceWindows";
+import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "../CardTrays";
 import type { FanCard } from "../pileFan";
 import { StickerNameWindow, StickerWindow } from "../StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
@@ -99,7 +99,7 @@ import { RESTING_WORDS } from "../stops";
 import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
 import { NO_LABEL } from "../QuestionWindows";
 import type { BoardCard, BoardHandCard, CombatView, StackView } from "../Board";
-import type { Snapshot, SnapshotPlayer } from "../../match";
+import type { Snapshot, SnapshotCard, SnapshotPlayer } from "../../match";
 import {
   BoardStage,
   Felt,
@@ -1323,7 +1323,194 @@ const TABLE = snapshot({
   ],
 });
 
+/** Spec 0251 -- [n] different cards for the card windows, so their margins can be measured at any count. */
+function manyCards(n: number): SnapshotCard[] {
+  return Array.from({ length: n }, (_, i) => snapCard(`card:${600 + i}`, `Card ${i + 1}`));
+}
+
+/** A card window over [n] cards, each one a choice. */
+function cardWindow(
+  Window: (props: ReturnType<typeof common> & { onPlan: () => void }) => ReactNode,
+  n: number,
+  asked: Parameters<typeof decision>[0],
+): ReactNode {
+  const cards = manyCards(n);
+  return (
+    <WindowTable
+      focus=".gs-win"
+      win={(a, ctx) => (
+        <Window
+          {...common(
+            decision({
+              about: { name: "Demonic Tutor", kind: "spell" },
+              looking: cards,
+              options: cards.map((c) => option(`pick:${c.id}`, { objectId: c.id, label: c.name })),
+              ...asked,
+            }),
+            snapshot({ battlefield: cards }),
+            ctx.g,
+            a,
+            "Choose",
+          )}
+          onPlan={() => {}}
+        />
+      )}
+    />
+  );
+}
+
+const searchWindow = (n: number) =>
+  cardWindow((props) => <HiddenZoneTray {...props} />, n, {
+    kind: "chooseSingleCardForZoneChange",
+    prompt: "Search your library for a card, put it into your hand, then shuffle.",
+    arrange: { zone: "library" },
+  });
+
+const scryWindow = (n: number) =>
+  cardWindow((props) => <RowsTray {...props} />, n, {
+    kind: "arrangeForScry",
+    arrange: { to: "bottom" },
+  });
+
+const splitWindow = (n: number) =>
+  cardWindow((props) => <SplitTray {...props} />, n, {
+    kind: "chooseCardsPile",
+    arrange: { split: true, says: "" },
+  });
+
+const pilesWindow = () =>
+  cardWindow((props) => <PilesTray {...props} />, 3, {
+    kind: "willPutCardsInPile",
+    options: [option("pile:1", { label: "Pile 1" }), option("pile:2", { label: "Pile 2" })],
+    arrange: {
+      says: "The pile you choose goes to your hand.",
+      piles: [
+        { count: 1, cards: ["card:600"] },
+        { count: 2, cards: ["card:601", "card:602"] },
+      ],
+    },
+  });
+
+const orderCardsWindow = () =>
+  cardWindow((props) => <OrderCardsTray {...props} />, 3, {
+    kind: "orderMoveToZoneList",
+    arrange: { to: "top" },
+  });
+
+const crankWindow = (n: number) =>
+  cardWindow((props) => <CrankWindow {...props} />, n, {
+    kind: "chooseContraptionsToCrank",
+    prompt: "Crank sprocket 2",
+  });
+
+const typesWindow = (n: number) =>
+  cardWindow((props) => <ChoiceWindow {...props} />, 0, {
+    kind: "chooseSomeType",
+    about: { name: "Adaptive Automaton", kind: "spell" },
+    options: Array.from({ length: n }, (_, i) => option(`type:${i}`, { label: `Type ${i + 1}` })),
+  });
+
+/** A graveyard of [n] cards, opened. */
+const graveyardWindow = (n: number) => (
+  <ScreenStage height={940}>
+    <ZoneViewer
+      board={snapshot({ graveyard: manyCards(n) })}
+      seat={1}
+      zone="graveyard"
+      mySeat={1}
+      artUrl={asIs}
+      onZone={() => {}}
+      onInspect={() => {}}
+      onClose={() => {}}
+    />
+  </ScreenStage>
+);
+
 const WINDOWS: EntryDef[] = [
+  {
+    id: "win-library",
+    name: "Search your library",
+    what: "Spec 0251: the cards a search shows, centered, with even space left and right; more than a few scroll.",
+    file: "battlefield/CardTrays.tsx",
+    component: "<HiddenZoneTray>",
+    example: "one card found",
+    same: true,
+    draw: () => searchWindow(1),
+    states: [
+      { label: "2 cards", draw: () => searchWindow(2) },
+      { label: "3 cards", draw: () => searchWindow(3) },
+      { label: "7 cards", draw: () => searchWindow(7) },
+      { label: "20 cards", draw: () => searchWindow(20) },
+      { label: "36 cards", draw: () => searchWindow(36) },
+    ],
+  },
+  {
+    id: "win-scry",
+    name: "Scry: top or bottom",
+    what: "The cards you look at, in a row for each place they can go.",
+    file: "battlefield/CardTrays.tsx",
+    component: "<RowsTray>",
+    example: "scry 1",
+    same: true,
+    draw: () => scryWindow(1),
+    states: [
+      { label: "scry 3", draw: () => scryWindow(3) },
+      { label: "seven cards: the rows wrap", draw: () => scryWindow(7) },
+    ],
+  },
+  {
+    id: "win-split",
+    name: "Split cards into two piles",
+    what: "A click moves a card to the other pile.",
+    file: "battlefield/CardTrays.tsx",
+    component: "<SplitTray>",
+    example: "three cards",
+    same: true,
+    draw: () => splitWindow(3),
+    states: [{ label: "seven cards", draw: () => splitWindow(7) }],
+  },
+  {
+    id: "win-piles",
+    name: "Choose a pile",
+    what: "Two piles side by side, each with its own button.",
+    file: "battlefield/CardTrays.tsx",
+    component: "<PilesTray>",
+    example: "piles of one and two",
+    same: true,
+    draw: () => pilesWindow(),
+  },
+  {
+    id: "win-order-cards",
+    name: "Put cards back in order",
+    what: "Click the cards in the order you will draw them.",
+    file: "battlefield/CardTrays.tsx",
+    component: "<OrderCardsTray>",
+    example: "three cards",
+    same: true,
+    draw: () => orderCardsWindow(),
+  },
+  {
+    id: "win-crank",
+    name: "Crank your Contraptions",
+    what: "The Contraptions on the sprocket that cranks this turn.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<CrankWindow>",
+    example: "one Contraption",
+    same: true,
+    draw: () => crankWindow(1),
+    states: [{ label: "three Contraptions, small", draw: () => crankWindow(3) }],
+  },
+  {
+    id: "win-types",
+    name: "Choose a type",
+    what: "A long list of words: the search box is ready to type in, and the list scrolls under it.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<ChoiceWindow>",
+    example: "60 creature types",
+    same: true,
+    draw: () => typesWindow(60),
+    states: [{ label: "seven short answers", draw: () => typesWindow(7) }],
+  },
   {
     id: "win-choice",
     name: "Choose a target",
@@ -2373,6 +2560,7 @@ const WINDOWS: EntryDef[] = [
         />
       </ScreenStage>
     ),
+    states: [1, 7, 36].map((n) => ({ label: `${n} cards`, draw: () => graveyardWindow(n) })),
   },
   {
     id: "win-opening-hand",

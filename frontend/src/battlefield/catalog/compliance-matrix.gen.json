@@ -2509,6 +2509,90 @@
    "spec": "spec 0170"
   },
   {
+   "id": "win-library",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-scry",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-split",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-piles",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-order-cards",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-crank",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
+   "id": "win-types",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/e2e/window-margins.spec.ts"
+   ],
+   "standard": "Standard 2",
+   "decisions": "Decision 116",
+   "spec": "spec 0251"
+  },
+  {
    "id": "win-choice",
    "family": "windows",
    "meets": "yes",

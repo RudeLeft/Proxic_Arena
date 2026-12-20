@@ -210,7 +210,10 @@ describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => 
     fireEvent.click(cardOf(c, "card:61"));
     expect(socket.answers).toEqual([]);
     expect(cardOf(c, "card:61").className).toContain("bf-shake-1");
-    expect(c.querySelector("[data-wrong-note]")?.textContent).toBe(hexproof);
+    expect(c.querySelector("[data-wrong-note] b")?.textContent).toBe("Hexproof");
+    expect(c.querySelector("[data-wrong-note] b + span")?.textContent).toBe(
+      "Your spells and abilities can't target it.",
+    );
     // The pick so far is kept.
     expect(gemOn(c, "card:60")).toBe("1");
     // Again: it shakes again (the other name of the same shake).

@@ -911,7 +911,7 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
               blocked = true;
               // Done blocking: refused, for menace.
               await realClick(page, panel.locator("button.gs-act-combat:not([disabled])"));
-              const note = panel.locator(".gs-combat-notice", { hasText: /has menace/ });
+              const note = panel.locator(".gs-refusal-note", { hasText: /has menace/ });
               await expect(note).toBeVisible({ timeout: 10_000 });
               await page.waitForTimeout(180);
               await host.screenshot({ path: join(SHOTS, "a6-menace-host.png") });

@@ -328,8 +328,12 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
       options: [{ actionId: "unattack:card:31", label: "Stop attacking with Grizzly Bears" }],
       refused: ruled,
     });
-    const note = c.querySelector(".gs-combat .gs-combat-notice");
-    expect(note?.textContent).toBe(ruled);
+    const note = c.querySelector(".gs-combat .gs-refusal-note");
+    // Spec 0251 -- the standard note: the rule broken as its title, what to do below.
+    expect(note?.querySelector("b")?.textContent).toBe("That attack breaks a rule");
+    expect(note?.querySelector("b + span")?.textContent).toBe(
+      "A creature must attack, or one can't attack alone. Change your attackers.",
+    );
     expect(notes(c)).toEqual([]);
   });
 
@@ -345,7 +349,7 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
       stateVersion: revision,
       options: [{ actionId: "attacker:card:31", label: "Grizzly Bears", objectId: "card:31" }],
     });
-    expect(c.querySelector(".gs-combat-notice")).toBeNull();
+    expect(c.querySelector(".gs-refusal-note")).toBeNull();
   });
 
   it("a name the card won't take: in red, in the naming window asking again", () => {

@@ -146,13 +146,16 @@ function yourMove(refused: string | null) {
 describe("F-0206-E · a spell taken back for its targets says why, at the act button", () => {
   it("the refusal is the act button's note on the caster's next priority", () => {
     yourMove(WORDS);
-    const note = document.querySelector(".gs-act-group .gs-combat-notice");
-    expect(note?.textContent).toBe(WORDS);
+    const note = document.querySelector(".gs-act-group .gs-refusal-note");
+    expect(note?.querySelector("b")?.textContent).toBe("Agony Warp wasn't cast");
+    expect(note?.querySelector("b + span")?.textContent).toBe(
+      "You must choose a Flagbearer if you can.",
+    );
     expect(note?.getAttribute("role")).toBe("alert");
   });
 
   it("no refusal, no note", () => {
     yourMove(null);
-    expect(document.querySelector(".gs-combat-notice")).toBeNull();
+    expect(document.querySelector(".gs-refusal-note")).toBeNull();
   });
 });

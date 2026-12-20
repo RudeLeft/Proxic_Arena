@@ -389,7 +389,8 @@ export function CrankWindow(props: Common) {
             aria-label={`Crank ${card.name}`}
             onClick={() => onAnswer(option.actionId)}
           >
-            <BigCard card={card} artUrl={artUrl} />
+            {/* Spec 0251 -- three stand two to a row, so the buttons stay on the screen. */}
+            <BigCard card={card} artUrl={artUrl} small={cards.length > 2} />
           </button>
         </li>
       ))}

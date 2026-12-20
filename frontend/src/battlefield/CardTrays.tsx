@@ -15,7 +15,7 @@
 //       order.
 // W-09  choosing from a hidden zone (a search, the top few, another
 //       player's hand): one picture per card with a count, lands last,
-//       search and filters for a library; cards that can't be chosen
+//       All / Spells / Lands for a mixed library (spec 0251: no search box); cards that can't be chosen
 //       dimmed, with why.
 // W-10  Fact or Fiction: the split (click a card to move it between the
 //       piles) and the choice (the two piles, "Take this pile").
@@ -25,7 +25,7 @@
 // Where the game asks one card at a time, the tray asks once and hands
 // the page a plan (cardPlans.ts) that answers the rest.
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { Tray, WindowButton } from "./GameWindow";
 import { capital, countWords, numberWord } from "../words";
@@ -419,7 +419,6 @@ export function HiddenZoneTray(props: TrayProps) {
     return cards.filter((c) => !open.has(c.id) && !marks.has(c.id));
   }, [zone, cards, open, marks]);
   const few = zone === "hand" || cards.length <= 7;
-  const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "spells" | "lands">("all");
   // A pick stays where it was among the few; above the groups of a library.
   const groups: { card: SnapshotCard; ids: string[]; why: string | null; picked?: boolean }[] = few
@@ -442,12 +441,13 @@ export function HiddenZoneTray(props: TrayProps) {
         ...picked.map((card) => ({ card, ids: [card.id], why: null, picked: true })),
         ...cardGroups(offered),
       ];
-  const q = query.trim().toLowerCase();
   const shown = groups.filter(
-    (g) =>
-      (!q || g.card.name.toLowerCase().includes(q)) &&
-      (filter === "all" || (filter === "lands") === /\bLand\b/.test(g.card.types)),
+    (g) => filter === "all" || (filter === "lands") === /\bLand\b/.test(g.card.types),
   );
+  // Spec 0251 -- filtered to fewer cards, the window keeps its size: the
+  // button just clicked stays under the pointer.
+  const list = useRef<HTMLDivElement | null>(null);
+  const [held, setHeld] = useState<CSSProperties | undefined>(undefined);
   const name = askingName(board, decision);
   const several = decision.kind === "chooseEntitiesForEffect";
   // Spec 0176 (Standard 4 item 2) -- each picked tile's gold gem, in the order picked.
@@ -494,7 +494,7 @@ export function HiddenZoneTray(props: TrayProps) {
             libraryOf
             ? `Search ${libraryOf}'s library`
             : "Search your library";
-  // Search and filters for a library; Spells / Lands only when there are both.
+  // Spells / Lands only when there are both.
   const mixed =
     groups.some((g) => /\bLand\b/.test(g.card.types)) &&
     groups.some((g) => !/\bLand\b/.test(g.card.types));
@@ -570,30 +570,31 @@ export function HiddenZoneTray(props: TrayProps) {
         ) : null
       }
     >
-      {!few && (
+      {!few && mixed && (
         <div className="gs-win-filters">
-          <input
-            className="gs-win-search"
-            type="search"
-            placeholder={`Search ${offered.length} cards…`}
-            aria-label="Search the cards"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {(mixed ? (["all", "spells", "lands"] as const) : []).map((f) => (
+          {(["all", "spells", "lands"] as const).map((f) => (
             <button
               key={f}
               type="button"
               className="gs-win-chip-btn"
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                const now = list.current;
+                setHeld((was) => was ?? { width: now?.offsetWidth, minHeight: now?.offsetHeight });
+                setFilter(f);
+              }}
             >
               {f === "all" ? "All" : f === "spells" ? "Spells" : "Lands"}
             </button>
           ))}
         </div>
       )}
-      <div className={`gs-win-tiles${few ? "" : " gs-win-tiles-scroll"}`}>
+      <div
+        ref={list}
+        className={`gs-win-tiles${few ? "" : " gs-win-tiles-scroll"}`}
+        data-scrolls={few ? undefined : ""}
+        style={held}
+      >
         {shown.map((g) => {
           const mark = g.picked ? marks.get(g.card.id) : undefined;
           if (mark) {

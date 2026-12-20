@@ -1391,6 +1391,16 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
 - The box to pay, to choose a target or to choose a mode comes when the card is at its place.
 - The mana orb leaves the land that was clicked and lands on the circle it pays.
 
+## Decision 116 — message boxes (Canvas 48)
+
+**Owner, by prompt, 2026-12-19.** Spec 0251. From the owner's own list: "the margin on the right should be the same as the
+margin on the left. and the cards need to be centered"; "I dont think that box is even needed".
+- **Margins: yes, all of them.** Every window even on both sides, its cards centered, Peek bottom left, buttons bottom right.
+- **The search box goes from every window of card pictures** (Phase 9's W-09 had promised it). It stays for long lists of
+  words and for naming a card.
+- **The three messages outside the standard take the green note:** the refusal, "can't do anything right now", and the
+  wrong-click reason. Decisions 40 and 59 keep their words, places and times.
+
 ## Decision 117 — the player plate, complete (Canvas 49)
 
 **Owner, by prompt, 2026-12-19.** Asked for with: "i want to cover everything the plate currently does/shows and analyze what

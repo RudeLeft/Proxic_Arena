@@ -36,7 +36,7 @@ test.describe.configure({ timeout: 900_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "words-0221-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? join("test-results", "seen", "0221");
-const REFUSED = "Mogg Flunkies can't attack alone. Choose another attacker with it.";
+const REFUSED = "Mogg Flunkies can't attack alone";
 
 test("0221: Mogg Flunkies' refusal names it; a may-draw asks in our words", async ({ browser }) => {
   test.skip(!existsSync(pkg), "no words-0221 deck package (CI builds it)");
