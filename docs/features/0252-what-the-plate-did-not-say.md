@@ -1,7 +1,7 @@
 # 0252 — What the player plate did not say
 
-**Status:** **Approved by the owner 2026-12-19 (Decision 117, by prompt on Canvas 49 v1-v2).** Built 2026-12-19 on spec 0250's plate, not
-released.
+**Status:** **Approved by the owner 2026-12-19 (Decision 117, by prompt on Canvas 49 v1-v2).** Built 2026-12-19 on spec 0250's plate, released
+in 1.112.0.
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-49-plate-complete/` (sections 1, 3 and 4; pictures
 `shots/c-x-*`, `c-new-me`, `c-v2-th`, `c-t-list`, `c-t-again`).

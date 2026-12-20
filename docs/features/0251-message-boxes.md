@@ -1,6 +1,6 @@
 # 0251 — Message boxes: even margins, no search box on cards, one note look
 
-**Status:** **Approved by the owner 2026-12-19 (Decision 116, by prompt on Canvas 48).** Being built.
+**Status:** **Approved by the owner 2026-12-19 (Decision 116, by prompt on Canvas 48).** Built, released in 1.112.0.
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-48-message-boxes/` (`shots/*-new.png`). The measurements of
 today's windows, and where each fault is in the code: `local/notes/phase-12/owner-fixes-2026-12-19/windows/REPORT-WINDOWS.md`.

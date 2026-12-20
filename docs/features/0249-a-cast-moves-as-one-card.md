@@ -1,7 +1,7 @@
 # 0249 — A cast moves as one card
 
 **Status:** **Approved by the owner 2026-12-19, by prompt: "Yes, build them now"** (Phase 12 Decision 114).
-Built, not released.
+Built, released in 1.112.0.
 
 Four things the owner saw while playing. Each is one fault, fixed where it starts: no new look, word or option.
 

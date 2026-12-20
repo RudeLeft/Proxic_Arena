@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.112.0 — 2026-12-19
+
+A new player plate in one clear style, smoother casting, and tidier windows.
+
+- **The player plate is new.** Poison, energy, the monarch, emblems, Curses and the rest each have their own row: a picture, a name and a number. When there are too many, "See all" lists every one, in words.
+- **The turn is a bar.** It fills as the turn goes on and names the step you're in. The steps list is gone.
+- **It tells you more.** New rows say when a player can't gain life, can't cast spells or play lands, gets one spell or one draw a turn, skips a turn or a step, has a smaller hand limit, has an extra turn coming, or has all damage prevented. Point at a row to see which card does it.
+- **"This turn" says it all.** Point at the small counts under a name: spells cast, cards drawn, land played, life gained and lost, attacked, a permanent left, crime committed.
+- **"Extra combat next"** shows under the turn bar when another combat is waiting.
+- **Casting moves as one card.** No small copy flies to your graveyard, and only the big card goes back when you cancel. The question box opens once the card is in its place, and mana flies from the land you clicked.
+- **Tidier windows.** Cards and answers sit in the middle with even space around them. The search box is gone from windows that show card pictures, and the small notes all look the same.
+- **Less clutter.** The Hall ring, the Champion's Belt and the hand count are off the plate. Point at a player's picture to read about their ring and Belt.
+
 ## 1.111.1 — 2026-12-19
 
 Small fixes: the right card's picture, a second try for a deck import, and a clearer long stack.

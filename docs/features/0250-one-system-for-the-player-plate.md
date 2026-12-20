@@ -1,6 +1,6 @@
 # 0250 — One system for the player plate
 
-**Status:** **Approved by the owner 2026-12-19 (Decision 115, by prompt on Canvas 47 v1-v3).** Being built.
+**Status:** **Approved by the owner 2026-12-19 (Decision 115, by prompt on Canvas 47 v1-v3).** Built, released in 1.112.0.
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-47-player-plate-redesign/` (pictures `shots/R2-busy`,
 `R2-mid`, `R2-full`, `S-on`, `XS-look`, `XD-list`, `XD-note`; the page that drew them in `tools/c47/`).
