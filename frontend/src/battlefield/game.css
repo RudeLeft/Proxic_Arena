@@ -1880,8 +1880,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-weight: var(--weight-700);
 }
 .gs-life .bf-gem {
-  --card-h: 76px;
-  left: -14%;
+  --card-h: 64px;
+  left: -21%;
   top: -14%;
 }
 /* Spec 0177 (Decision 42) -- an order's gold gem on a window's picture. */
