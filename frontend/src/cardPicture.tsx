@@ -10,6 +10,7 @@
 // the words. The words are the card's own, as Forge answered them at import
 // (`typeLine`, `rulesText` on the deck's lines), never rewritten (UI-011).
 
+import { useReducer } from "react";
 import { notePictureError, usePictureFailed } from "./battlefield/artFailures";
 import { RulesWords } from "./battlefield/RulesWords";
 
@@ -60,13 +61,23 @@ export function CardPicture({
   lazy?: boolean;
 }) {
   const failed = usePictureFailed(src);
+  // The picture's own error redraws this card at once. Listening to the
+  // record starts in React's after-draw step, which can still be waiting
+  // when the error comes (a busy device, a picture that fails at once):
+  // the failure was recorded but nothing redrew, and the broken picture
+  // stayed until React got round to it. This redraw also makes React
+  // finish that waiting step first, so every card listens from then on.
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
   if (failed) return <CardWords {...words} />;
   return (
     <img
       src={src}
       alt={alt}
       loading={lazy ? "lazy" : undefined}
-      onError={(event) => notePictureError(event.currentTarget)}
+      onError={(event) => {
+        notePictureError(event.currentTarget);
+        redraw();
+      }}
     />
   );
 }
