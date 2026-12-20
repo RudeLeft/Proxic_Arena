@@ -235,9 +235,10 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             await realClick(host, tray.getByRole("button", { name: "Choose this pile" }).first());
             continue;
           }
-          if ((await tiles.count()) > 0) await realClick(host, tiles.first());
+          // Done first: a second click on the picked card takes it back.
           const done = tray.getByRole("button", { name: "Done" });
           if ((await done.count()) > 0) await clickNow(done);
+          else if ((await tiles.count()) > 0) await realClick(host, tiles.first());
           continue;
         }
         if (!isHost && (await tray.count()) > 0) {
