@@ -134,7 +134,13 @@ export async function realClick(
   { button = "left", steps = 6 }: { button?: "left" | "right"; steps?: number } = {},
 ): Promise<boolean> {
   await listAside(target);
-  const first = await hitPoint(target);
+  let first = await hitPoint(target);
+  if (!first) {
+    // Under the big picture of a hand card the mouse still rests on: off it, as a player would.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(150);
+    first = await hitPoint(target);
+  }
   if (!first) return false;
   await page.mouse.move(first.x, first.y, { steps });
   await page.waitForTimeout(150);

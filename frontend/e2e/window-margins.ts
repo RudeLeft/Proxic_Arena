@@ -15,7 +15,7 @@ export interface Margins {
 
 export function marginsOf(win: Element): Margins {
   const words =
-    ".gs-win-head, .gs-win-actions, .gs-peek-foot, .gs-win-filters, .gs-ztray-head, .gs-ztray-tabs";
+    ".gs-win-head, .gs-win-actions, .gs-peek-foot, .gs-win-filters, .gs-ztray-head, .gs-ztray-tabs, .gs-ztray-close";
   const boxes = ".gs-win-pile, .gs-win-row, .gs-sticker-sheet";
   const pieces = `button, .gs-win-row-slot, .gs-win-group, .gs-win-bigcard, .gs-dice-pick, ${boxes}`;
   const box = win.getBoundingClientRect();
