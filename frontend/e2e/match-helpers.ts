@@ -690,6 +690,9 @@ export const PAYING = ':is(.gs-question, .gs-your-move, .gs-win)[data-kind="appl
 /** A target question (a spell's or a trigger's): a step a bot usually aims itself. */
 export const TARGETING = '[data-kind="chooseTargetsFor"]';
 
+/** A spell's "Choose one": it opens once the cast card is at its place (spec 0249). */
+export const MODES = '[data-kind="chooseModeForAbility"]';
+
 /**
  * A "board choice" click for a bot's catch-all branch -- one that runs only
  * when it is not this player's move: clicks only if neither a combat

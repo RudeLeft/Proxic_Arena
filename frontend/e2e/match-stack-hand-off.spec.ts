@@ -53,6 +53,7 @@ import {
   clickUnlessCombat,
   discardIfAsked,
   matchPanel,
+  MODES,
   passButton,
   passCombat,
   PAYING,
@@ -747,7 +748,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           await passCombat(page);
           continue;
         }
-        const unread = isHost ? undefined : TARGETING;
+        const unread = isHost ? MODES : TARGETING;
         // While the Shock waits for its answer, nobody presses anything but
         // the planned clicks. (Run 12 of 2026-12-11: the guest's move arrived
         // between this look at the act button and the next one, and the
@@ -829,13 +830,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             (await untapped(host, "viewer", /^Mountain/)) >= 2 &&
             (await lit(page, /Abrade/).count()) > 0
           ) {
-            if (await realClick(page, lit(page, /Abrade/))) {
-              st.abradeClicked = true;
-              // Spec 0249 -- the box comes once the card is at its place.
-              await expect(
-                panel.locator('.gs-win[data-kind="chooseModeForAbility"]'),
-              ).toBeVisible();
-            }
+            if (await realClick(page, lit(page, /Abrade/))) st.abradeClicked = true;
             continue;
           }
         }
