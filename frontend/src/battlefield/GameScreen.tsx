@@ -16,6 +16,7 @@ import { useGoneAfter } from "./goneAfter";
 import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
+import { CombatAim } from "./CombatAim";
 import { ReportButton, whoseTurnWords, type ReportGame } from "../ReportDialog";
 import {
   memo,
@@ -3639,6 +3640,16 @@ export function GameScreen({
                         ledger={balls.current}
                         onLanded={ballsLanded}
                         aside={aside}
+                      />
+                    )}
+                    {/* Spec 0254, items 1 and 3 -- the fire arrow from the
+                      attackers (blockers, blue) chosen so far to the pointer. */}
+                    {declaring && aimAt && (
+                      <CombatAim
+                        geometry={geometry}
+                        from={[...new Set(marked.map(at))].filter((box) => box !== null)}
+                        targets={aimAt}
+                        tone={declaring.kind === "declareBlockers" ? "block" : "attack"}
                       />
                     )}
                     {aiming && (

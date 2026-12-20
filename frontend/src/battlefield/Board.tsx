@@ -168,7 +168,8 @@ import {
   type AnchorId,
   type Point,
 } from "./motion";
-import { AttackBlade, TargetBeam } from "./Arrows";
+import { FireArrow, TargetBeam } from "./Arrows";
+import { fireArrow, type FireShape } from "./fireArrow";
 import {
   beamToBanner,
   centreOf,
@@ -180,8 +181,6 @@ import {
   playerPoint,
   facingPort,
   arc,
-  arcHeight,
-  arcShadow,
   arcToRing,
   stackPlaqueBox,
   pointOn,
@@ -2310,6 +2309,8 @@ interface Effect {
 
 /** Spec 0063 -- how long a line takes to fade out when it goes (battlefield.css bf-line-out). */
 const LINE_OUT_MS = paced(T[160]);
+/** Spec 0254, item 2 -- how long an attack just declared shows before it fades (about a second, with the fade). */
+const ATTACK_SHOWN_MS = T[850]; // not paced: a wait (held for reading)
 
 /** Spec 0100, item 5 -- the peek card's size, of a table card (the canvas's 0.8). */
 export const PEEK_SCALE = 0.8;
@@ -2428,6 +2429,8 @@ interface Line {
   count: number;
   /** Spec 0069 -- a target pointer's crosshair: where it locks on, and how big. */
   aim?: { at: Point; r: number };
+  /** Spec 0254 -- an attack's fire arrow (its trunk is `route`). */
+  fire?: FireShape;
 }
 
 const refKey = (ref: TargetRef) => ("player" in ref ? `player:${ref.player}` : ref.object);
@@ -3938,6 +3941,28 @@ export function Board({
   useEffect(() => {
     if (aimedSet !== null && aimed === null) setAimed(null);
   }, [aimedSet, aimed]);
+  // Spec 0254, item 2 (Decision 120 B) -- an attack just declared strikes,
+  // then fades: when each attacker was first seen attacking (those already
+  // attacking when the board first drew, long ago), and a redraw when the
+  // last strike is over (its line then fades out as every line does).
+  const struckAt = useRef<Map<string, number> | null>(null);
+  {
+    const was = struckAt.current;
+    const now = performance.now();
+    const seen = new Map<string, number>();
+    for (const a of combat?.attackers ?? [])
+      seen.set(a.id, was === null ? -Infinity : (was.get(a.id) ?? now));
+    struckAt.current = seen;
+  }
+  const struck = struckAt.current;
+  const lastStrike = Math.max(-Infinity, ...struck.values());
+  const [, setStruck] = useState(0);
+  useEffect(() => {
+    const left = lastStrike + ATTACK_SHOWN_MS - performance.now();
+    if (!(left > 0)) return undefined;
+    const timer = window.setTimeout(() => setStruck((n) => n + 1), left);
+    return () => window.clearTimeout(timer);
+  }, [lastStrike]);
   // Spec 0111 -- the one of a soulbond pair pointed at (or keyboard-focused):
   // its partner lifts (`lifted`, below) and both link marks glow.
   const [pointedPair, setPointedPair] = useState<string | null>(null);
@@ -10112,51 +10137,6 @@ export function Board({
     const p = positions.get(to.object);
     return p ? arc(from, topOf(p.box, p.origin, gap), g.cardH, undefined, clear) : null;
   };
-  // Spec 0069, item 1 -- an attack at a permanent: from the attacker's edge
-  // facing the middle to the target's edge facing it, a soft S; it never
-  // runs across the attacked card's face.
-  const attackOnto = (attacker: string, target: string): Route | null => {
-    const from = facing(attacker);
-    const p = positions.get(target);
-    if (!from || !p) return null;
-    const to = facingPort(p.box, p.origin, middle, gap, 1);
-    const ap = positions.get(attacker)!;
-    // Face to face across the middle (a planeswalker straight above its
-    // attacker): too close for a blade between them, so it swings out
-    // round the side and comes in at the attacked card's side edge.
-    if (
-      Math.abs(to.at.x - from.at.x) < g.cardW * 0.9 &&
-      Math.hypot(to.at.x - from.at.x, to.at.y - from.at.y) < g.cardH * 0.7
-    ) {
-      const side = to.at.x < g.width * 0.42 ? 1 : -1;
-      const fx = side > 0 ? 1 : 0;
-      const up = from.out.y;
-      // From its side edge near the corner: never across its own name.
-      const s0 = pointOn(ap.box, ap.origin, side > 0 ? 1 : 0, up < 0 ? 0.14 : 0.86);
-      const e0 = pointOn(p.box, p.origin, fx, 0.55);
-      const e = { x: e0.x + side * gap, y: e0.y };
-      const reach = g.cardW * 0.9;
-      return [
-        {
-          start: s0,
-          c1: { x: s0.x + side * reach, y: s0.y + up * g.cardH * 0.08 },
-          c2: { x: e.x + side * reach, y: e.y },
-          end: e,
-        },
-      ];
-    }
-    const s = from.at;
-    const e = to.at;
-    const d = Math.max(g.cardH * 0.12, Math.hypot(e.x - s.x, e.y - s.y) * 0.4);
-    return [
-      {
-        start: s,
-        c1: { x: s.x + from.out.x * d, y: s.y + from.out.y * d },
-        c2: { x: e.x + to.out.x * d, y: e.y + to.out.y * d },
-        end: e,
-      },
-    ];
-  };
   // The stack, drawn as cards at the right edge of the play area.
   const strips = Math.max(1, slots - 1);
   const strip = stripStep(g, stackCount, stackScale);
@@ -10234,22 +10214,54 @@ export function Board({
   for (const slot of result?.slots ?? []) {
     if (slot.faces) for (const id of slot.ids) faced.set(id, slot.faces);
   }
+  // Spec 0254, items 1-2 (Decision 120) -- ONE fire arrow per place
+  // attacked, from every unblocked attacker going there (one stud each, a
+  // pile one card), their lines joined into one with one head. Spec 0066,
+  // item 4: a blocked one has none -- its fights are tied by the blue tether
+  // (spec 0188). It shows as the attack is declared, then fades; pointing at
+  // (focusing, tapping) one of its attackers shows it again (spec 0059 item
+  // 9). Spec 0069: an attack at a planeswalker or battle shows all the time
+  // -- it is the unusual one, and the count at the player does not cover it.
+  const strikeNow = performance.now();
+  const groups = new Map<string, { to: TargetRef; ids: string[] }>();
   for (const a of combat?.attackers ?? []) {
-    // Spec 0059 item 9: no attack lines at rest; the one pointed at
-    // (focused, tapped) draws its line. Spec 0066, item 4: a blocked one
-    // has no arrow -- its fights are tied by the blue tether (spec 0188).
-    // Spec 0069: an attack at a planeswalker or battle shows all the time --
-    // it is the unusual one, and the count at the player does not cover it.
-    if (blockedIds.has(a.id)) continue;
-    if ("player" in a.target && (aimed === null || drawn(a.id) !== aimed)) continue;
-    // Owner 2026-11-09: an attack at a planeswalker or battle stops at the
-    // edge of it that faces the attacker -- never across its card.
-    add(
-      "attack",
-      a.id,
-      refKey(a.target),
-      "object" in a.target ? attackOnto(a.id, a.target.object) : onto(facing(a.id), a.target),
-    );
+    if (blockedIds.has(a.id) || !positions.has(a.id)) continue;
+    const key = refKey(a.target);
+    const group = groups.get(key) ?? { to: a.target, ids: [] };
+    group.ids.push(a.id);
+    groups.set(key, group);
+  }
+  for (const [to, group] of groups) {
+    const shown =
+      "object" in group.to ||
+      group.ids.some(
+        (id) => drawn(id) === aimed || strikeNow - (struck.get(id) ?? -Infinity) < ATTACK_SHOWN_MS,
+      );
+    if (!shown) continue;
+    const sources = [...new Set(group.ids.map(drawn))];
+    const target = "object" in group.to ? positions.get(group.to.object) : undefined;
+    const end =
+      "player" in group.to
+        ? { ring: playerPoint(group.to.player, viewerSeat, where), r: lifeR + gap }
+        : target && { card: target, gap };
+    const fire =
+      end &&
+      fireArrow(
+        sources.map((id) => positions.get(id)!),
+        end,
+        g.cardH,
+      );
+    if (!fire) continue;
+    const key = `attack:${to}`;
+    byKey.set(key, {
+      key,
+      kind: "attack",
+      from: sources.join(" "),
+      to,
+      route: fire.trunk,
+      count: group.ids.length,
+      fire,
+    });
   }
   // Spec 0186 (Decision 51 D8b) -- each blocked attacker is tied to the
   // blockers standing in line with it (Phase 10 A-12); since spec 0188
@@ -11128,35 +11140,21 @@ export function Board({
             <filter id="bf-glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="4" />
             </filter>
-            {/* Spec 0069: a soft bloom; the blade's heat haze; the block mark's steel. */}
-            <filter id="bf-soft" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="1.6" />
-            </filter>
-            <filter id="bf-heat" x="-30%" y="-30%" width="160%" height="160%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.035 0.09"
-                numOctaves={2}
-                seed={3}
-              />
-              <feDisplacementMap in="SourceGraphic" scale={g.cardH * 0.09} />
-              <feGaussianBlur stdDeviation="5" />
-            </filter>
-            <filter id="bf-shadow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation={g.cardH * 0.03} />
-            </filter>
           </defs>
           {lines.map((line) => {
             const still = reducedMotion();
             const route = line.route;
-            const first = route[0]!;
-            const tip = route[route.length - 1]!.end;
+            // Spec 0254: an attack's ends are its first stud and its head's point.
+            const first = line.fire?.studs[0] ?? route[0]!.start;
+            const tip = line.fire?.tip ?? route[route.length - 1]!.end;
             const theme = LINE_THEME[line.kind];
             const w = sizes.line;
             const d = pathOf(route);
-            const chip = line.count > 1 && line.kind === "attack" ? routeAt(route, 0.5) : null;
-            // Spec 0066: a soft shadow on the felt under a lifted arc.
-            const depth = Math.min(g.cardH * 0.33, arcHeight(route) * 0.4);
+            // Spec 0063: a pile's one arrow says how many it stands for.
+            const chip =
+              line.fire && line.fire.studs.length === 1 && line.count > 1
+                ? routeAt(route, 0.5)
+                : null;
             return (
               <g
                 key={line.key}
@@ -11166,28 +11164,16 @@ export function Board({
                 data-from={line.from}
                 data-to={line.to}
                 data-count={line.count > 1 ? line.count : undefined}
-                data-start={`${first.start.x.toFixed(1)},${first.start.y.toFixed(1)}`}
+                data-start={`${first.x.toFixed(1)},${first.y.toFixed(1)}`}
                 data-end={`${tip.x.toFixed(1)},${tip.y.toFixed(1)}`}
               >
-                {line.kind === "attack" ? (
-                  // Spec 0069, item 1 (A2 · Molten blade).
-                  <AttackBlade
-                    route={route}
-                    w={w}
+                {line.fire ? (
+                  // Spec 0254 (Decision 120, Canvas 51 look A): the fire arrow.
+                  <FireArrow
+                    shape={line.fire}
                     uid={lookId(line.key)}
+                    tone="attack"
                     reduced={still}
-                    shadow={
-                      depth > 1 && (
-                        <path
-                          d={arcShadow(route, depth)}
-                          stroke={COLOUR.black}
-                          strokeWidth={w * 1.6}
-                          className="bf-line-shadow"
-                          filter="url(#bf-shadow)"
-                          pathLength={1}
-                        />
-                      )
-                    }
                   />
                 ) : line.kind === "target" ? (
                   // Spec 0069, items 2-4 (T4 · Beam, L3 · Ripple and sparks):
