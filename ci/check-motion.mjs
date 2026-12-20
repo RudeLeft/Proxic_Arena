@@ -66,6 +66,7 @@ export const PART_OF = [
     [".bf-merge-spark", ".bf-merge"],
     [".bf-beam-glint-dot", ".bf-beam-glint"], // Arrows.tsx BeamLife
     [".bf-beam-mote", ".bf-beam-motes"],
+    [".gs-curse-light-core", ".gs-curse-light"], // PlateRows.tsx useCurseLight
 ];
 
 /**

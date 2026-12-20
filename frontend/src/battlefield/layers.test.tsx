@@ -25,7 +25,7 @@ import {
 } from "./layers";
 import { geometry } from "./layout";
 import { popOutPlace } from "./PopOut";
-import { TestPlate, plainPlayer } from "./testPlate";
+import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnCounts } from "./thisTurn";
 
 const src = (name: string) =>
@@ -240,11 +240,11 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
   });
 
   it("the this-turn list and the known cards open in the pop-out layer too", () => {
-    const counts = { spells: 2, lifeGained: 0, leftBattlefield: false };
+    const counts = thisTurn({ spells: 2 });
     const c = render(
       screen(
         <>
-          <ThisTurnCounts counts={counts} name="RudeLeft" mine side="viewer" />
+          <ThisTurnCounts counts={counts} name="RudeLeft" side="viewer" />
           <div className="gs-zones">
             <KnownTop
               cards={[{ id: "card:1", name: "Lightning Bolt", kind: "instant" } as never]}

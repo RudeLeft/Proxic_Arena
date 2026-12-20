@@ -39,9 +39,10 @@ question; these games read it off the protocol and check the board after:
   thisturn spec 0103, item 5: Alice cracks Evolving Wilds (a permanent of
            hers left), casts Opt, Lightning Bolt at Bob and Healing Salve on
            herself: every player entry of hers, in BOTH seats' boards, says
-           thisTurn {spells 3, lifeGained 3, leftBattlefield true} -- Forge's
-           numbers, no mana spent (Decided 3) -- and Bob's {0, 0, false};
-           at Bob's turn hers are back to {0, 0, false}.
+           thisTurn 3 spells, 2 drawn, a land played, 3 life gained, a
+           permanent left, a crime -- Forge's numbers, no mana spent
+           (Decided 3) -- and Bob's only his 3 life lost; at Bob's turn hers
+           are back to nothing.
 
 Each scenario that never reaches its moment is played once
 more, on a fresh shuffle; a wrong answer is final.
@@ -580,13 +581,16 @@ def this_turn():
     if st["after"] is None or st["next"] is None:
         return "inconclusive", "never cracked the Wilds and cast Opt, Bolt and Salve in one turn", found
     problems = []
-    want = {"spells": 3, "lifeGained": 3, "leftBattlefield": True}
-    none = {"spells": 0, "lifeGained": 0, "leftBattlefield": False}
+    none = {"spells": 0, "drawn": 0, "landPlayed": False, "lifeGained": 0, "lifeLost": 0, "attacked": False,
+            "leftBattlefield": False, "crime": False}
+    # Her draw for the turn and Opt's, the fourth land, the Bolt at Bob (a crime; his 3 life).
+    want = none | {"spells": 3, "drawn": 2, "landPlayed": True, "lifeGained": 3, "leftBattlefield": True, "crime": True}
+    bobs = none | {"lifeLost": 3}
     for viewer in (1, 2):
         if st["after"][viewer].get(1) != want:
             problems.append(f"seat {viewer} sees Alice's thisTurn {st['after'][viewer].get(1)}, want {want}")
-        if st["after"][viewer].get(2) != none:
-            problems.append(f"seat {viewer} sees Bob's thisTurn {st['after'][viewer].get(2)}, want {none}")
+        if st["after"][viewer].get(2) != bobs:
+            problems.append(f"seat {viewer} sees Bob's thisTurn {st['after'][viewer].get(2)}, want {bobs}")
         if st["next"][viewer].get(1) != none:
             problems.append(f"at Bob's turn seat {viewer} still sees Alice's {st['next'][viewer].get(1)}")
     return outcome(problems, "Opt, Bolt and Salve with the Wilds cracked: 3 spells, +3 life, a permanent left -- "

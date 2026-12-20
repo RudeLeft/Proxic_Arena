@@ -2848,6 +2848,25 @@ const EVERY_MARK: Partial<SnapshotPlayer> = {
     { kind: "speed", n: 2 },
     { kind: "extraLand", n: 1, from: "Dryad of the Ilysian Grove", how: "while" },
     { kind: "noMaxHand", from: "Reliquary Tower", how: "while" },
+    { kind: "cantGainLife", from: "Erebos, God of the Dead", how: "while" },
+    { kind: "cantCast", from: "Silence", how: "eot" },
+    { kind: "cantCast", what: "creature", from: "Aether Storm", how: "while" },
+    {
+      kind: "cantCast",
+      what: "some",
+      from: "Drannith Magistrate",
+      how: "while",
+      says: "Your opponents can't cast spells from anywhere other than their hands.",
+    },
+    { kind: "castLimit", n: 1, from: "Rule of Law", how: "while" },
+    { kind: "drawLimit", n: 1, from: "Narset, Parter of Veils", how: "while" },
+    { kind: "cantPlayLands", from: "Aggressive Mining", how: "while" },
+    { kind: "skipTurn", n: 2, from: "Eater of Days" },
+    { kind: "skipStep", what: "untap", from: "Yosei, the Morning Star" },
+    { kind: "handLimit", n: 4, from: "Gnat Miser", how: "while" },
+    { kind: "extraTurn", n: 1, from: "Time Warp" },
+    { kind: "preventAll", from: "Glacial Chasm", how: "while" },
+    { kind: "preventAll", what: "combat", from: "Fog", how: "eot" },
   ],
   preventNext: 3,
   stickerSheets: [
@@ -2934,11 +2953,29 @@ function PlateTable({
 const FULL_PLATE: Partial<SnapshotPlayer> = {
   name: "Wandermaster",
   life: 104,
-  thisTurn: { spells: 12, lifeGained: 24, leftBattlefield: true },
+  thisTurn: {
+    spells: 12,
+    drawn: 5,
+    landPlayed: true,
+    lifeGained: 24,
+    lifeLost: 3,
+    attacked: true,
+    leftBattlefield: true,
+    crime: false,
+  },
 };
 const PLAIN_PLATE: Partial<SnapshotPlayer> = {
   name: "Pat",
-  thisTurn: { spells: 0, lifeGained: 0, leftBattlefield: false },
+  thisTurn: {
+    spells: 0,
+    drawn: 0,
+    landPlayed: false,
+    lifeGained: 0,
+    lifeLost: 0,
+    attacked: false,
+    leftBattlefield: false,
+    crime: false,
+  },
 };
 function NamePlate({
   full = false,
@@ -2987,26 +3024,38 @@ const NAME_CASES = [false, true].flatMap((bigger) =>
   ),
 );
 
-/** Spec 0213 -- the rail with Eon Hub's upkeep skipped this turn. */
-function SkippedLadder() {
+/** The turn between the plates, with this of the board. */
+function Ladder({
+  focus,
+  over,
+  watching,
+}: {
+  focus: string;
+  over: Partial<Snapshot>;
+  watching?: number;
+}) {
   const ctx = useCtx();
   const board = {
     ...snapshot({ seat: ctx.viewer, players: [player(1), player(2)] }),
-    phase: "DRAW",
-    skipped: [{ step: "UPKEEP", from: "Eon Hub", card: "card:81" }],
-    battlefield: [snapCard("card:81", "Eon Hub")],
+    ...over,
   };
   return (
     <NoLobby>
       <BoardStage
-        focus=".gs-steps"
+        focus={focus}
         height={420}
         battlefield={lands()}
-        rail={<RailOf board={board} />}
+        rail={<RailOf board={board} {...(watching ? { watching } : {})} />}
       />
     </NoLobby>
   );
 }
+/** Spec 0213 -- Eon Hub's upkeep skipped this turn. */
+const SKIPPED = {
+  phase: "DRAW",
+  skipped: [{ step: "UPKEEP", from: "Eon Hub", card: "card:81" }],
+  battlefield: [snapCard("card:81", "Eon Hub")],
+};
 
 function RailOf({
   board,
@@ -3018,8 +3067,10 @@ function RailOf({
   combat = null,
   seat,
   link,
+  watching,
 }: {
   board: Snapshot;
+  watching?: number;
   /** Spec 0242 -- the viewer's seat, when not the seat switch's; and a plate's connection. */
   seat?: number;
   link?: NonNullable<Parameters<typeof Rail>[0]["link"]>;
@@ -3038,6 +3089,7 @@ function RailOf({
       question={question}
       mySeat={seat ?? ctx.viewer}
       {...(link ? { link } : {})}
+      {...(watching ? { watching } : {})}
       asking={asking}
       busy={false}
       onPick={() => {}}
@@ -3133,7 +3185,39 @@ const PLATE: EntryDef[] = [
     file: "battlefield/GameScreen.tsx",
     component: "<TurnBar> (skippedRows)",
     example: "Eon Hub: Upkeep skipped",
-    draw: () => <SkippedLadder />,
+    draw: () => <Ladder focus=".gs-steps" over={SKIPPED} />,
+  },
+  {
+    id: "ladder-extra-combat",
+    name: "Extra combat next",
+    what: "Spec 0252 (Decision 117): another combat phase still waits this turn, said under the turn bar; how many, past one.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<TurnBar> (gs-more-combats)",
+    example: "Relentless Assault",
+    draw: () => <Ladder focus=".gs-ladder" over={{ phase: "COMBAT_DAMAGE", extraCombats: 1 }} />,
+    states: [
+      {
+        label: "two, in a second game, watched",
+        draw: () => (
+          <Ladder
+            focus=".gs-ladder"
+            over={{ phase: "MAIN2", extraCombats: 2, gameEpoch: 2 }}
+            watching={3}
+          />
+        ),
+      },
+    ],
+  },
+  {
+    id: "plate-this-turn",
+    name: "This turn, in words",
+    what: "Specs 0103 and 0252: pointing at the counts under a name opens everything the game keeps of that player's turn; how many cards were drawn, never which.",
+    file: "battlefield/thisTurn.tsx",
+    component: "<ThisTurnCounts>",
+    example: "a busy turn",
+    draw: () => (
+      <PlateTable focus=".gs-seat-viewer .gs-thisturn" me={{ thisTurn: FULL_PLATE.thisTurn }} />
+    ),
   },
   {
     id: "plate-name",

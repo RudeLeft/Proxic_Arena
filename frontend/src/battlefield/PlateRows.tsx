@@ -20,6 +20,7 @@ import {
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { useFit } from "../FitName";
@@ -58,6 +59,7 @@ import { PLATE_LEFT } from "./plate";
 import { PopOut, popOutHolder } from "./PopOut";
 import { pictureUrl } from "../closeUp";
 import { paced } from "./motion";
+import { useGoneAfter } from "./goneAfter";
 import { reducedMotion } from "./reducedMotion";
 import { SigilTile } from "./SigilTile";
 import { StickerSheets } from "./StickerWindows";
@@ -276,8 +278,7 @@ export const ROW_MS = paced(T[300]);
  * own and a gone one fades where it stood. Places are measured from the edge
  * of the block that never moves: its top on the other plate, its bottom on yours.
  */
-function useRowsGlide(side: PlateSide, keys: string) {
-  const ref = useRef<HTMLDivElement>(null);
+function useRowsGlide(ref: RefObject<HTMLElement | null>, side: PlateSide, keys: string) {
   const last = useRef<{
     h: number;
     rows: Map<string, { at: number; tall: number; el: HTMLElement }>;
@@ -320,8 +321,73 @@ function useRowsGlide(side: PlateSide, keys: string) {
       const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], how);
       fade.onfinish = fade.oncancel = () => ghost.remove();
     }
-  }, [side, keys]);
-  return ref;
+  }, [ref, side, keys]);
+}
+
+/** A Curse's light (game.css `.gs-curse-light`). */
+const CURSE_LIGHT_MS = paced(T[1200]);
+
+/**
+ * Decision 118 -- as a Curse lands on this player, a thin light runs once from
+ * its card to the picture of its new row. Not for a Curse already there when
+ * the page opens, nor for one whose row stands behind "See all".
+ */
+function useCurseLight(
+  block: RefObject<HTMLElement | null>,
+  side: PlateSide,
+  marks: readonly PlateMark[],
+) {
+  const [light, setLight] = useState<{ path: string; card: string } | null>(null);
+  useGoneAfter(light, CURSE_LIGHT_MS, setLight);
+  const curses = marks.flatMap((m) => (m.kind === "curse" ? [m.card!] : []));
+  const seen = useRef(curses);
+  const now = curses.join("|");
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = curses;
+    const card = curses.find((id) => !before.includes(id));
+    if (!card || reducedMotion()) return;
+    const onTable = () =>
+      document.querySelector(
+        // Or the pile of copies it lies in.
+        `.bf-board :is([data-object-id="${card}"], [data-members-ids~="${card}"])`,
+      );
+    const run = () => {
+      const box = block.current;
+      const tile = box?.querySelector(`[data-row="curse:${card}"] .gs-mark-tile`);
+      const from = onTable();
+      if (!box || !tile || !from) return;
+      const [a, b, c] = [from, tile, box].map((el) => el.getBoundingClientRect()) as [
+        DOMRect,
+        DOMRect,
+        DOMRect,
+      ];
+      const k = c.width / box.offsetWidth || 1;
+      // From the edge of the block that never moves as rows come and go.
+      const edge = side === "opponent" ? c.top : c.bottom;
+      const [sx, sy] = [(a.x + a.width / 2 - c.x) / k, (a.bottom - edge) / k];
+      const [ex, ey] = [(b.x + b.width / 2 - c.x) / k, (b.y + b.height / 2 - edge) / k];
+      const at = (...p: number[]) => p.map((v) => v.toFixed(1)).join(" ");
+      setLight({
+        card,
+        path: `M${at(sx, sy)} C ${at(sx, (sy + ey) / 2)}, ${at(ex - 160, ey - 160)}, ${at(ex, ey)}`,
+      });
+    };
+    // Once the card has landed: its place on the table glides in from the stack, or
+    // is not drawn until its caster's big card has flown onto it.
+    const whenStill = () => {
+      window.requestAnimationFrame(() => {
+        const place = onTable()?.closest(".bf-slot");
+        const glides = place?.getAnimations?.() ?? [];
+        if (place && getComputedStyle(place).opacity === "0") whenStill();
+        else if (glides.length === 0) run();
+        else void Promise.allSettled(glides.map((g) => g.finished)).then(whenStill);
+      });
+    };
+    whenStill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new Curse, not a new board
+  }, [now]);
+  return light;
 }
 
 /** A plate's marks: its rows, "See all" when there are more, and floating mana at the inner edge. */
@@ -343,7 +409,11 @@ export function PlateRows({
 }) {
   const mana = MANA_ORDER.some((c) => (player.manaPool[c] ?? 0) > 0);
   const { rows, more } = rowsOf(marks, mana ? ROWS - 1 : ROWS);
-  const ref = useRowsGlide(
+  const ref = useRef<HTMLDivElement>(null);
+  // Before the rows glide: their places are measured where they come to stand.
+  const light = useCurseLight(ref, side, marks);
+  useRowsGlide(
+    ref,
     side,
     [mana ? "mana" : "", ...rows.map((m) => m.key), more ? "more" : ""].join("|"),
   );
@@ -389,6 +459,12 @@ export function PlateRows({
         </button>
       )}
       {side === "opponent" && manaLine}
+      {light && (
+        <svg className="gs-curse-light" data-light-of={light.card}>
+          <path d={light.path} className="gs-curse-light-glow" />
+          <path d={light.path} className="gs-curse-light-core" pathLength={1} />
+        </svg>
+      )}
       {pointed && note && (
         <PlateNote
           anchor={pointed.el}
@@ -577,7 +653,9 @@ export function PlateList({
       onClose={onClose}
     >
       {GROUPS.map((group) => {
-        const mine = marks.filter((m) => groupOf(m.kind) === group && m.n !== "0");
+        const mine = marks.filter(
+          (m) => groupOf(m.kind) === group && !(m.kind === "poison" && m.n === "0"),
+        );
         if (mine.length === 0) return null;
         return (
           <section key={group}>

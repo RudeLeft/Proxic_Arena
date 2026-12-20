@@ -3152,17 +3152,44 @@
       "spec": "spec 0213"
     },
     {
+      "id": "ladder-extra-combat",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-19",
+      "tests": [
+        "frontend/src/battlefield/plate0250.test.tsx",
+        "frontend/e2e/match-plate-rules.spec.ts"
+      ],
+      "standard": "Standard 6",
+      "decisions": "Decision 117",
+      "spec": "spec 0252"
+    },
+    {
+      "id": "plate-this-turn",
+      "family": "player-plate",
+      "meets": "yes",
+      "checked": "2026-12-19",
+      "tests": [
+        "frontend/src/battlefield/fixes0103screen.test.tsx",
+        "frontend/e2e/match-plate-rules.spec.ts"
+      ],
+      "standard": "Standard 6",
+      "decisions": "Decision 117",
+      "spec": "spec 0252"
+    },
+    {
       "id": "plate-marks",
       "family": "player-plate",
       "meets": "yes",
       "checked": "2026-12-19",
       "tests": [
         "frontend/src/battlefield/plate0250.test.tsx",
-        "frontend/e2e/match-player-sigils.spec.ts"
+        "frontend/e2e/match-player-sigils.spec.ts",
+        "frontend/e2e/match-plate-rules.spec.ts"
       ],
       "standard": "Standard 2 items 1-3; Standard 3",
-      "decisions": "Decision 115",
-      "spec": "spec 0250"
+      "decisions": "Decisions 115, 117, 118",
+      "spec": "specs 0250, 0252"
     },
     {
       "id": "plate-name",

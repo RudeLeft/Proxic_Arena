@@ -256,6 +256,12 @@
       }
     },
     {
+      "why": "Spec 0252 -- Silence, Skullcrack, High Noon, Eater of Days, Curse of Opulence and the rest, one card for each rule on a player (match-plate-rules.spec.ts).",
+      "decks": {
+        "plate-rules-deck.zip": ["protocol/fixtures/plate-rules-deck"]
+      }
+    },
+    {
       "why": "Spec 0108 -- Rebuke, Slayer of the Wicked, Mist Raven with Sharpened Pitchfork, and the two mills, for the real-click games (match-small-fixes.spec.ts).",
       "decks": {
         "small-fixes-deck.zip": ["protocol/fixtures/small-fixes-deck"]

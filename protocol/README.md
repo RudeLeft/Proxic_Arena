@@ -127,6 +127,8 @@ player.designations  "monarch", "initiative", "city's blessing"
 player.command       emblems, dungeons and cards in the command zone --
                      not Forge's internal effect pieces
 dayTime      "day" or "night" once a daybound card has made it one
+extraCombats spec 0252: the combat phases still waiting this turn past the
+             one under way; absent when none. Public
 skipped      spec 0213: the steps a replacement skipped this turn (Eon
              Hub's "skip their upkeep steps"), absent when none:
              [{step, from?, says?}]; step: Forge's phase name ("UPKEEP"),
@@ -974,14 +976,14 @@ snapshot.knownTop         spec 0103, item 4: the cards THIS viewer put on top
                           (a draw, a mill) pops it; another known card
                           leaving, any other card moved into or within that
                           library, or a shuffle, clears it. Absent when nothing is known
-players[i].thisTurn       spec 0103, item 5: {spells, lifeGained,
-                          leftBattlefield}: spells this player cast this
-                          turn, life it gained this turn, and whether a
-                          permanent it controlled left the battlefield this
-                          turn -- Forge's Player#getSpellsCastThisTurn,
-                          #getLifeGainedThisTurn, #hasRevolt. Public, to
-                          every viewer. No mana spent (Forge keeps none per
-                          player; spec 0103 Decided 3)
+players[i].thisTurn       specs 0103 (item 5) and 0252: what this player did
+                          this turn: {spells, drawn (how many cards, never
+                          which), landPlayed, lifeGained, lifeLost, attacked,
+                          leftBattlefield (a permanent it controlled), crime}
+                          -- Forge's own counts (Player#getSpellsCastThisTurn
+                          and the like). Public, to every viewer. No mana
+                          spent (Forge keeps none per player; spec 0103
+                          Decided 3)
 player.mulligans          how many times the player has mulliganed, for every
                           viewer (public, as in paper Magic; Phase 9 W-15)
 card.ringBearer           true on the Ring-bearer, for every viewer
@@ -1055,7 +1057,7 @@ card.hasty                spec 0178: on a creature on the battlefield, true
                           controller's control this turn and is not sick
                           because of haste); absent otherwise. Public
 player.states             spec 0185: the plate's player states, absent when
-                          none: [{kind, n?, what?, from?, how?, until?}]; kind
+                          none: [{kind, n?, what?, from?, how?, until?, says?}]; kind
                           is hexproof|shroud|protection (the keyword is on the
                           player now), cantLose (a "can't happen" replacement
                           stops the loss), lifeCantChange (a CantChangeLife
@@ -1073,6 +1075,18 @@ player.states             spec 0185: the plate's player states, absent when
                           pump on a player has none); how, only with from:
                           while (its permanent stays) | eot | nextTurn (until
                           seat `until`'s next turn) | game. Public
+                          Spec 0252 adds the rules on a player: cantGainLife;
+                          cantCast (what: none for every spell, its card types
+                          "creature", "noncreature", "instant,sorcery", or
+                          "some" when only the card's own condition tells
+                          which, its words then in `says`, sent only with
+                          from); castLimit and drawLimit (n a turn; castLimit
+                          may have a what); cantPlayLands; skipTurn (n turns);
+                          skipStep (what: untap, upkeep, draw, main phase,
+                          combat or end step); handLimit (a maximum hand size
+                          n under seven); extraTurn (n waiting); preventAll
+                          (what: none for all damage to the player, else
+                          combat or noncombat)
 card.states               spec 0186: on the battlefield (not phased out), the
                           states the game holds, each key absent when false,
                           the object absent when none: cantAttack, cantBlock,

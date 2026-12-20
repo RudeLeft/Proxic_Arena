@@ -4246,6 +4246,8 @@ interface LadderBoard {
   dayTime: Snapshot["dayTime"];
   /** Spec 0213 -- the steps skipped this turn, by their label, with what the note shows. */
   skipped: readonly SkippedRow[];
+  /** Spec 0252 -- combat phases still waiting this turn. */
+  extraCombats: number;
 }
 
 /** Spec 0213 (Decision 87) -- a step skipped this turn, on the turn bar. */
@@ -4283,6 +4285,7 @@ function ladderOf(board: Snapshot): LadderBoard {
     activeName: board.players.find((p) => p.seat === board.activeSeat)?.name ?? null,
     dayTime: board.dayTime,
     skipped: skippedRows(board),
+    extraCombats: board.extraCombats ?? 0,
   };
 }
 
@@ -4291,7 +4294,7 @@ function ladderOf(board: Snapshot): LadderBoard {
  * between the plates: whose it is, day or night and the turn's number; a bar of
  * eight pieces, one a step, filled as far as the game is; the step in large
  * words with combat's part, or the step that comes next; and one line below for
- * "Game 2" and who is watching.
+ * the combats still waiting this turn, "Game 2" and who is watching.
  */
 function TurnBarView({
   board,
@@ -4471,6 +4474,13 @@ function TurnBarView({
         )}
       </p>
       <p className="gs-ladder-foot">
+        {board.extraCombats > 0 && (
+          <b className="gs-more-combats">
+            {board.extraCombats === 1
+              ? "Extra combat next"
+              : `${board.extraCombats} extra combats next`}
+          </b>
+        )}
         {/* §6.70 — after a restart, say which game this is, or "turn 1"
             reads as the game having gone backwards. */}
         {board.gameEpoch > 1 && (
@@ -5218,7 +5228,6 @@ function SeatBlockView({
             <ThisTurnCounts
               counts={player.thisTurn}
               name={player.name}
-              mine={mine && !spectator}
               side={mine ? "viewer" : "opponent"}
             />
           )}

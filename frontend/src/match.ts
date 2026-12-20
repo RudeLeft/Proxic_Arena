@@ -884,11 +884,17 @@ export interface SnapshotCard {
   table?: string | undefined;
 }
 
-/** Spec 0103, item 5 -- a player's "this turn" counts (no mana spent: Decided 3). */
+/** Specs 0103 (item 5) and 0252 -- what a player did this turn (no mana spent: Decided 3). */
 export interface ThisTurn {
   spells: number;
+  /** How many cards; never which. */
+  drawn: number;
+  landPlayed: boolean;
   lifeGained: number;
+  lifeLost: number;
+  attacked: boolean;
   leftBattlefield: boolean;
+  crime: boolean;
 }
 
 export interface SnapshotPlayer {
@@ -971,12 +977,27 @@ export type PlayerStateKind =
   // Spec 0213 (Decision 87): speed, extra land plays, no maximum hand size.
   | "speed"
   | "extraLand"
-  | "noMaxHand";
+  | "noMaxHand"
+  // Spec 0252 (Decision 117): more rules on a player.
+  | "cantGainLife"
+  | "cantCast"
+  | "castLimit"
+  | "drawLimit"
+  | "cantPlayLands"
+  | "skipTurn"
+  | "skipStep"
+  | "handLimit"
+  | "extraTurn"
+  | "preventAll";
 
 /** Spec 0185 -- one player state, as the worker sends it. */
 export interface PlayerState {
   kind: PlayerStateKind;
-  /** Protection's "from ..." ("everything"). */
+  /**
+   * Protection's "from ..." ("everything"). Spec 0252: the kind of spell ("creature",
+   * "noncreature", "instant,sorcery", or "some": see `says`), the step skipped ("draw"),
+   * or the damage prevented ("combat", "noncombat"); none for all of them.
+   */
   what?: string | undefined;
   /** The card the game links to it, when it is public; never guessed. */
   from?: string | undefined;
@@ -984,8 +1005,10 @@ export interface PlayerState {
   how?: "while" | "eot" | "nextTurn" | "game" | undefined;
   /** For "nextTurn": whose next turn (a seat). */
   until?: number | undefined;
-  /** Spec 0213: speed's number; the extra lands each turn (none with `what: "any"`). */
+  /** Spec 0213: speed's number; the extra lands each turn (none with `what: "any"`). Spec 0252: how many. */
   n?: number | undefined;
+  /** Spec 0252: its card's own words, when only they say which spells. */
+  says?: string | undefined;
 }
 
 const STATE_KINDS: readonly PlayerStateKind[] = [
@@ -997,6 +1020,25 @@ const STATE_KINDS: readonly PlayerStateKind[] = [
   "speed",
   "extraLand",
   "noMaxHand",
+  "cantGainLife",
+  "cantCast",
+  "castLimit",
+  "drawLimit",
+  "cantPlayLands",
+  "skipTurn",
+  "skipStep",
+  "handLimit",
+  "extraTurn",
+  "preventAll",
+];
+/** Nothing without their number. */
+const COUNTED_STATES: readonly PlayerStateKind[] = [
+  "speed",
+  "castLimit",
+  "drawLimit",
+  "skipTurn",
+  "handLimit",
+  "extraTurn",
 ];
 const STATE_HOWS = ["while", "eot", "nextTurn", "game"] as const;
 
@@ -1012,8 +1054,10 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
     const how = from ? STATE_HOWS.find((h) => h === e["how"]) : undefined;
     const until = how === "nextTurn" ? (asNumber(e["until"]) ?? undefined) : undefined;
     const n = asNumber(e["n"]) ?? undefined;
-    // Spec 0213: speed is nothing without its number (1 to 4).
-    if (kind === "speed" && (n === undefined || n < 1)) return [];
+    const says = from ? (asString(e["says"]) ?? undefined) : undefined;
+    if (COUNTED_STATES.includes(kind) && n === undefined) return [];
+    // Spec 0213: speed is 1 to 4.
+    if (kind === "speed" && n! < 1) return [];
     return [
       {
         kind,
@@ -1022,6 +1066,7 @@ export function asPlayerStates(value: unknown): PlayerState[] | undefined {
         ...(from ? { from } : {}),
         ...(how ? { how } : {}),
         ...(until !== undefined ? { until } : {}),
+        ...(says ? { says } : {}),
       },
     ];
   });
@@ -1308,6 +1353,8 @@ export interface Snapshot {
    * words. Absent when none.
    */
   skipped?: SkippedStep[] | undefined;
+  /** Spec 0252 -- combat phases still waiting this turn, past the one under way. */
+  extraCombats?: number | undefined;
   activeSeat: number;
   /** §7.61 B1 — who holds priority now; not always the active seat. Null if not sent. */
   prioritySeat: number | null;
@@ -2340,6 +2387,7 @@ function asSnapshot(value: unknown): Snapshot | null {
     turn: asNumber(row["turn"]) ?? 0,
     phase: asString(row["phase"]) ?? "",
     ...(asSkipped(row["skipped"]) ? { skipped: asSkipped(row["skipped"]) } : {}),
+    ...(asNumber(row["extraCombats"]) ? { extraCombats: asNumber(row["extraCombats"])! } : {}),
     activeSeat: asNumber(row["activeSeat"]) ?? 0,
     prioritySeat: asNumber(row["prioritySeat"]),
     players: asPlayers(row["players"]),
@@ -2568,14 +2616,23 @@ function asOrigins(value: unknown): CounterOrigin[] | undefined {
   return origins.length ? origins : undefined;
 }
 
-/** Spec 0103, item 5 -- {spells, lifeGained, leftBattlefield}, or undefined when absent or malformed. */
+/** A player's {@link ThisTurn}, or undefined when absent or malformed. */
 function asThisTurn(value: unknown): ThisTurn | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const row = value as Record<string, unknown>;
   const spells = asNumber(row["spells"]);
   const lifeGained = asNumber(row["lifeGained"]);
   if (spells === null || lifeGained === null) return undefined;
-  return { spells, lifeGained, leftBattlefield: row["leftBattlefield"] === true };
+  return {
+    spells,
+    drawn: asNumber(row["drawn"]) ?? 0,
+    landPlayed: row["landPlayed"] === true,
+    lifeGained,
+    lifeLost: asNumber(row["lifeLost"]) ?? 0,
+    attacked: row["attacked"] === true,
+    leftBattlefield: row["leftBattlefield"] === true,
+    crime: row["crime"] === true,
+  };
 }
 
 function asPlayers(value: unknown): SnapshotPlayer[] {

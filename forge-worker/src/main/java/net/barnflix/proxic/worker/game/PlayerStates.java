@@ -46,9 +46,10 @@ import java.util.Map;
  * Grove); {@code noMaxHand}, no maximum hand size
  * ({@code Player#isUnlimitedHandSize}), its card the effect that sets it
  * (Reliquary Tower).</li>
+ * <li>Spec 0252: the rules on a player in {@link PlayerRules}.</li>
  * </ul>
  *
- * Each entry: {@code {kind, what?, from?, how?, until?, n?}}. {@code from} is the
+ * Each entry: {@code {kind, what?, from?, how?, until?, n?, says?}}. {@code from} is the
  * name of the card the game links to the state -- the static's or
  * replacement's own card, or, for an effect Forge made, the card that made it
  * (Card#getEffectSource) -- and only when that card is face up in a public
@@ -69,13 +70,30 @@ final class PlayerStates {
     }
 
     /** The plate's kinds, in the order the plate draws them. */
-    static final List<String> KINDS = List.of("hexproof", "shroud", "protection", "cantLose", "lifeCantChange",
-            "speed", "extraLand", "noMaxHand");
+    static final List<String> KINDS = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of("hexproof", "shroud", "protection", "cantLose", "lifeCantChange",
+                    "speed", "extraLand", "noMaxHand"),
+            PlayerRules.KINDS.stream()).toList();
 
-    /** One state with what the game links to it; [n] a number it carries (speed, extra lands). */
-    record State(String kind, String what, String from, String how, Integer until, Integer n) {
+    /**
+     * One state with what the game links to it; [n] a number it carries (speed,
+     * extra lands); [says] its card's own words, when only they tell (spec 0252).
+     */
+    record State(String kind, String what, String from, String how, Integer until, Integer n, String says) {
         State(String kind, String what, String from, String how, Integer until) {
             this(kind, what, from, how, until, null);
+        }
+
+        State(String kind, String what, String from, String how, Integer until, Integer n) {
+            this(kind, what, from, how, until, n, null);
+        }
+
+        State with(Integer number) {
+            return new State(kind, what, from, how, until, number, says);
+        }
+
+        State saying(String words) {
+            return new State(kind, what, from, how, until, n, words.isEmpty() ? null : words);
         }
     }
 
@@ -86,6 +104,7 @@ final class PlayerStates {
         }
         return switch (duration) {
             case "Permanent" -> "game";
+            case "EndOfTurn", "NextThisTurn", "UntilTheEndOfTargetedNextTurn" -> "eot";
             case "UntilYourNextTurn" -> "nextTurn";
             case "UntilHostLeavesPlay" -> "while";
             default -> null;
@@ -154,6 +173,9 @@ final class PlayerStates {
             if (s.what() != null) {
                 entry.addProperty("what", s.what());
             }
+            if (s.says() != null) {
+                entry.addProperty("says", s.says());
+            }
             if (s.from() != null) {
                 entry.addProperty("from", s.from());
                 if (s.how() != null) {
@@ -213,6 +235,7 @@ final class PlayerStates {
             Card host = effectHost(game, player, "SetMaxHandSize", "Unlimited");
             out.add(state("noMaxHand", null, host, host == null ? null : sourceDuration(host), seatOf));
         }
+        out.addAll(PlayerRules.of(game, player, seatOf));
         return json(out);
     }
 
@@ -262,7 +285,10 @@ final class PlayerStates {
         }
         SpellAbility made = host.getEffectSourceAbility();
         if (host.isImmutable() && made != null) {
-            String how = how(made.getParam("Duration"));
+            // A skip with no Duration waits for its step or turn, however long that takes.
+            boolean waits = !made.hasParam("Duration")
+                    && host.getReplacementEffects().stream().anyMatch(re -> re.getMode() == ReplacementType.BeginPhase);
+            String how = waits ? null : how(made.getParam("Duration"));
             Player whose = host.getController();
             return new Object[] {how, "nextTurn".equals(how) ? whose : null};
         }
@@ -272,7 +298,11 @@ final class PlayerStates {
         return null;
     }
 
-    private static State state(String kind, String what, Card host, Object[] duration, Map<Player, Integer> seatOf) {
+    static State state(String kind, String what, Card host, Map<Player, Integer> seatOf) {
+        return state(kind, what, host, sourceDuration(host), seatOf);
+    }
+
+    static State state(String kind, String what, Card host, Object[] duration, Map<Player, Integer> seatOf) {
         Card named = host;
         if (host != null && host.isImmutable() && host.getEffectSource() != null) {
             named = host.getEffectSource();

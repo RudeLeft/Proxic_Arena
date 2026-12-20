@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import forge.card.MagicColor;
 import forge.game.Game;
+import forge.game.ability.AbilityUtils;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
 import forge.card.CardType;
@@ -17,6 +18,7 @@ import forge.game.card.perpetual.PerpetualNewPT;
 import forge.game.card.perpetual.PerpetualPTBoost;
 import forge.game.card.perpetual.PerpetualTypes;
 import forge.game.phase.PhaseType;
+import forge.game.player.Player;
 import forge.game.replacement.ReplacementEffect;
 import forge.game.replacement.ReplacementType;
 import forge.game.spellability.AbilitySub;
@@ -74,6 +76,11 @@ final class Lasting {
         /** The steps skipped in [skippedTurn], in order. */
         final List<Skipped> skipped = java.util.Collections.synchronizedList(new ArrayList<>());
         volatile int skippedTurn = -1;
+        /** The cards that gave each player an extra turn still to come, the first given first. */
+        final Map<Player, List<Card>> extraTurns = new java.util.HashMap<>();
+        /** The combat phases added to the turn [combatTurn]. */
+        int combats;
+        int combatTurn = -1;
     }
 
     /** The words a text change left, from what and how long (both may be null). */
@@ -143,6 +150,7 @@ final class Lasting {
         if (game == null || sa == null) {
             return;
         }
+        added(game, sa);
         List<SpellAbility> parts = parts(sa);
         boolean mustBlock = parts.stream().anyMatch(p -> p.getApi() == ApiType.MustBlock);
         List<SpellAbility> textParts = parts.stream().filter(p -> p.getApi() == ApiType.ChangeText).toList();
@@ -177,6 +185,34 @@ final class Lasting {
             for (Card card : game.getCardsInGame()) {
                 for (PerpetualInterface p : card.getPerpetual()) {
                     book.perpetualFrom.putIfAbsent(p.getTimestamp(), from == null ? "" : from);
+                }
+            }
+        }
+    }
+
+    /** Spec 0252 -- the extra turns and combat phases [sa] just added, with its card. */
+    private static void added(Game game, SpellAbility sa) {
+        Book book = of(game);
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (part.getApi() == ApiType.AddTurn) {
+                Iterable<Player> who = part.usesTargeting()
+                        ? part.getTargets().getTargetPlayers()
+                        : AbilityUtils.getDefinedPlayers(part.getHostCard(), part.getParam("Defined"), part);
+                int turns = AbilityUtils.calculateAmount(part.getHostCard(), part.getParam("NumTurns"), part);
+                synchronized (book.extraTurns) {
+                    for (Player player : who) {
+                        book.extraTurns.computeIfAbsent(player, p -> new ArrayList<>())
+                                .addAll(java.util.Collections.nCopies(turns, part.getHostCard()));
+                    }
+                }
+            } else if (part.getApi() == ApiType.AddPhase && "Combat".equals(part.getParam("ExtraPhase"))
+                    && part.metConditions()) {
+                int turn = game.getPhaseHandler().getTurn();
+                int more = part.hasParam("NumPhases")
+                        ? AbilityUtils.calculateAmount(part.getHostCard(), part.getParam("NumPhases"), part) : 1;
+                synchronized (book) {
+                    book.combats = (book.combatTurn == turn ? book.combats : 0) + more;
+                    book.combatTurn = turn;
                 }
             }
         }
@@ -254,6 +290,42 @@ final class Lasting {
     }
 
     // --- reading -----------------------------------------------------------------------
+
+    /**
+     * The cards behind [player]'s [waiting] extra turns, each once. The turn
+     * given last is taken first (CR 500.7), so a turn already taken was the
+     * last one's.
+     */
+    static List<Card> extraTurns(Game game, Player player, int waiting) {
+        Book book = of(game);
+        synchronized (book.extraTurns) {
+            List<Card> by = book.extraTurns.getOrDefault(player, List.of());
+            if (by.size() > waiting) {
+                by.subList(waiting, by.size()).clear();
+            }
+            return by.stream().distinct().toList();
+        }
+    }
+
+    /**
+     * Combat phases still to come this turn past the one under way (or, before
+     * any, past the turn's own). Whether there is one is Forge's
+     * (PhaseHandler#hasExtraPhaseAfter); how many, the ones seen added less the
+     * ones begun.
+     */
+    static int extraCombats(Game game) {
+        forge.game.phase.PhaseHandler phases = game.getPhaseHandler();
+        boolean waiting = java.util.Arrays.stream(PhaseType.values())
+                .anyMatch(after -> phases.hasExtraPhaseAfter(after, PhaseType.COMBAT_BEGIN));
+        if (!waiting) {
+            return 0;
+        }
+        Book book = of(game);
+        synchronized (book) {
+            int added = book.combatTurn == phases.getTurn() ? book.combats : 0;
+            return Math.max(1, added - Math.max(0, phases.getNumCombat() - 1));
+        }
+    }
 
     /** This turn's skipped steps, [{step, from?, card?}], or null when none. */
     static JsonArray skipped(Game game) {

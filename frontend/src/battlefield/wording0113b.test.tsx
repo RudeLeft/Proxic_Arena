@@ -19,7 +19,7 @@ import { ManaCost, ManaText } from "./ManaCost";
 import { owingWords, pipWords } from "./manaBalls";
 import { payWords } from "./payPicks";
 import { extraWords } from "./SpellMarks";
-import { TestPlate, plainPlayer } from "./testPlate";
+import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnCounts } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
 import { manaTextParts, manaTextWords, pictureSymbol } from "../words";
@@ -649,16 +649,19 @@ describe("the plate's marks", () => {
   });
 
   it("W1-117, W1-305: this turn, said and titled", () => {
-    const counts = { spells: 2, lifeGained: 3, leftBattlefield: false };
-    const c = render(
-      <ThisTurnCounts counts={counts} name="Bob" mine={false} side="opponent" />,
-    ).container;
+    const counts = thisTurn({ spells: 2, lifeGained: 3 });
+    const c = render(<ThisTurnCounts counts={counts} name="Bob" side="opponent" />).container;
     fireEvent.mouseEnter(c.querySelector(".gs-thisturn")!);
     expect(c.querySelector(".gs-thisturn-by")!.textContent).toBe("Bob, this turn");
     expect([...c.querySelectorAll(".gs-thisturn-row")].map((r) => r.textContent)).toEqual([
       "Spells cast2",
-      "Life gained+3",
-      "A permanent of theirs left the battlefieldNo",
+      "Cards drawn0",
+      "Land playedNo",
+      "Life gained3",
+      "Life lost0",
+      "AttackedNo",
+      "A permanent leftNo",
+      "Crime committedNo",
     ]);
   });
 });

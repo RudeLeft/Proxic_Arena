@@ -118,6 +118,11 @@ final class ViewerSnapshot {
         if (skipped != null) {
             snapshot.add("skipped", skipped);
         }
+        // Spec 0252 -- combat phases still waiting this turn, absent when none.
+        int extraCombats = Lasting.extraCombats(game);
+        if (extraCombats > 0) {
+            snapshot.addProperty("extraCombats", extraCombats);
+        }
         Player active = game.getPhaseHandler().getPlayerTurn();
         snapshot.addProperty("activeSeat", active == null ? 0 : seatOf.getOrDefault(active, 0));
         // §7.61 B1 -- who may act now: the priority holder, Forge's own.
@@ -144,7 +149,7 @@ final class ViewerSnapshot {
             // Spec 0103, item 5 -- "this turn" counts, Forge's own: spells this
             // player cast, life it gained, and whether a permanent it controlled
             // left the battlefield (revolt). Public. No mana spent (Decided 3:
-            // Forge keeps none per player).
+            // Forge keeps none per player). Spec 0252 -- and the rest of the list.
             entry.add("thisTurn", thisTurn(player));
             // Spec 0101, row 7 -- "prevent the next N damage" to this player (public).
             int preventNext = player.getView().getPreventNextDamage();
@@ -1131,18 +1136,19 @@ final class ViewerSnapshot {
     }
 
     /**
-     * Spec 0103, item 5 -- {spells, lifeGained, leftBattlefield}: Forge's
-     * Player#getSpellsCastThisTurn, #getLifeGainedThisTurn, #hasRevolt.
+     * Specs 0103 (item 5) and 0252 -- what [player] did this turn, Forge's own
+     * counts. How many cards were drawn, never which.
      */
     static JsonObject thisTurn(Player player) {
-        return thisTurn(player.getSpellsCastThisTurn(), player.getLifeGainedThisTurn(), player.hasRevolt());
-    }
-
-    static JsonObject thisTurn(int spells, int lifeGained, boolean leftBattlefield) {
         JsonObject out = new JsonObject();
-        out.addProperty("spells", spells);
-        out.addProperty("lifeGained", lifeGained);
-        out.addProperty("leftBattlefield", leftBattlefield);
+        out.addProperty("spells", player.getSpellsCastThisTurn());
+        out.addProperty("drawn", player.getNumDrawnThisTurn());
+        out.addProperty("landPlayed", player.getLandsPlayedThisTurn() > 0);
+        out.addProperty("lifeGained", player.getLifeGainedThisTurn());
+        out.addProperty("lifeLost", player.getLifeLostThisTurn());
+        out.addProperty("attacked", !player.getCreaturesAttackedThisTurn().isEmpty());
+        out.addProperty("leftBattlefield", player.hasRevolt());
+        out.addProperty("crime", player.getCommittedCrimeThisTurn() > 0);
         return out;
     }
 
