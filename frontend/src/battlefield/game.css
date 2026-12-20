@@ -522,14 +522,18 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* "Next draw loses": one line in a row of three, two under the count in a row of four. */
 .gs-zone-empty .gs-zone-key {
   left: 3px;
-  white-space: normal;
+  letter-spacing: -0.03em;
   color: var(--c-red-90);
+}
+.gs-zone-empty .gs-zone-art {
+  display: none;
 }
 .gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-n {
   top: 1px;
 }
 .gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-key {
   bottom: 2px;
+  white-space: normal;
 }
 
 /* Spec 0034 (B2, Seal) — a dark rounded button with a gold edge, a coin
