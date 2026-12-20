@@ -632,7 +632,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   Decision 80, spec 0209; the plaque's place and the target pointer on a
   table card, Decision 86, spec 0212; the six fades gone, Decision 91, spec
   0216; one card on a cast and a cancel too, the box about the card once it
-  is at its place, Decision 114, spec 0249). **One card**: the big casting card the mana
+  is at its place, Decision 114, spec 0249; paying for an ability on its own
+  card, Decision 120, spec 0254). **One card**: the big casting card the mana
   pops into is the card that glides, at full strength, onto its exact
   stack spot and later leaves to where it goes (graveyard, battlefield
   with its face, grey ash when countered); no swap, dim, swell, vanish or
@@ -663,7 +664,12 @@ Release-blocking. Treat every rule here as security, not presentation.
   respond.", and "You are choosing" / "<name> is choosing" from the
   server's asking message while a resolving item asks, never from the
   priority seat). **Abilities** are paid like spells, their card at 1.5
-  times; a trigger asking for mana keeps the "Still to pay" pill. No
+  times, at the stack's next spot also over a stack that is not empty (where
+  a spell being cast waits, never on another card), for both players; the
+  cost is small circles under that card, a casting spell's cost row with no
+  words, each paid circle showing the symbol of the mana that paid it; a
+  trigger asking for mana has the same circles under its own stack card, a
+  tax at its creature's foot. No
   timing here delays priority, the countdown or the worker's stack rests
   (`StackRests`), which are re-measured with any change; motion uses
   transform and opacity only (Phase 10, Phase 11). A change to any of
@@ -672,8 +678,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   `fixes0181.test.tsx`, `fixes0181b.test.tsx`, `fixes0184.test.tsx`,
   `fixes0189screen.test.tsx`, `fixes0190.test.tsx`,
   `fixes0202screen.test.tsx` (F-0202, "is choosing"),
-  `fixes0212.test.tsx` (F-0212-A the plaque, F-0212-B the pointer) and
-  `fixes0216.test.tsx` (F-0216-A the six, solid); browser specs
+  `fixes0212.test.tsx` (F-0212-A the plaque, F-0212-B the pointer),
+  `fixes0216.test.tsx` (F-0216-A the six, solid) and
+  `fixes0254pay.test.tsx` (F-0254-F..I, paying on its own card); browser specs
   `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`,
   `match-cast-landing`, `match-cast-moves`, `match-cast-step-aside` (the
   journey measured frame by frame, steps per frame time, spec 0184c); the Lab's

@@ -141,7 +141,7 @@ import {
 } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./effects";
-import { payingAbility } from "./leaving";
+import { payingAbility, watchedAbility } from "./leaving";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
 import { PACE, paced, anchors, boxAt } from "./motion";
 import {
@@ -1595,7 +1595,7 @@ export function GameScreen({
     paying.current?.cost ??
     (casting ? manaSymbols(lastHandCosts.current.get(casting.id) ?? casting.manaCost) : null);
   const castOwing = paying.current?.owing ?? null;
-  // Spec 0062 -- "Still to pay" for an ability or trigger: every symbol of
+  // Spec 0062 -- the pips for an ability or trigger: every symbol of
   // its cost kept, each lit as it is paid. The payer's while asked (until
   // the first step, the cost asked is all there is); anyone's -- the other
   // player sees it too: an ability is public -- while its balls fly, and a
@@ -1631,7 +1631,17 @@ export function GameScreen({
     stackPay = same
       ? assignBalls(costPips(manaSymbols(abilityPay.cost), owingNow), abilityPay.mana)
       : assignBalls(costPips(owingNow, null), []);
-  } else if (abilityPay?.cost && (abilityFlying || abilityHeld)) {
+  } else if (
+    abilityPay?.cost &&
+    (abilityFlying ||
+      abilityHeld ||
+      // Spec 0254 -- the other player's ability between their mana: kept while
+      // they are still asked about its card (their ability's card stays up).
+      (abilityPay.kind === "ability" &&
+        abilityPay.seat !== board?.seat &&
+        game.asking?.seat === abilityPay.seat &&
+        game.asking.subject === abilityPay.for))
+  ) {
     stackPay = assignBalls(
       costPips(manaSymbols(abilityPay.cost), manaSymbols(abilityPay.owing)),
       abilityPay.mana,
@@ -3378,7 +3388,14 @@ export function GameScreen({
               stackPay={stackPay}
               stackPayLive={owingNow !== null}
               // Spec 0184 (E7 b) -- an activated ability, paid like a spell.
-              stackPayCard={payingAbility(owingNow !== null, decision?.about)}
+              // Spec 0254 -- the other player's too, as its mana flies (an
+              // ability is public), when its card is on the battlefield.
+              stackPayCard={
+                payingAbility(owingNow !== null, decision?.about) ??
+                (owingNow === null && stackPay && abilityPay?.kind === "ability"
+                  ? watchedAbility(board, abilityPay)
+                  : null)
+              }
               // Spec 0203 (Decision 72) -- a tax: its coins at the creature's foot
               // (the payer's question, or the other player's payment as it flies),
               // and its source lit.

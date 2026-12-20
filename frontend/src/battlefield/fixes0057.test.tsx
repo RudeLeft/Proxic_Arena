@@ -263,7 +263,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
 
 // --- item 4: the To pay pill ---------------------------------------------------------------
 
-describe("'Still to pay' on the stack card (F-0057-E)", () => {
+describe("what's still to pay, under the stack card (F-0057-E)", () => {
   beforeEach(() => {
     // jsdom does no layout: give the board a size and a ResizeObserver.
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
@@ -281,7 +281,8 @@ describe("'Still to pay' on the stack card (F-0057-E)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("says Still to pay, under the top stack card", () => {
+  // Spec 0254 (Decision 120) -- small circles under the card, no words.
+  it("shows the cost's circles under the top stack card, with no words", () => {
     const c = render(
       <Board
         battlefield={[]}
@@ -291,13 +292,17 @@ describe("'Still to pay' on the stack card (F-0057-E)", () => {
         stack={[
           { id: "stack:1", name: "Rhystic Study", source: null, targets: [], kind: "trigger" },
         ]}
-        stackOwing={["2"]}
+        stackPay={[
+          { symbol: "1", paid: false, generic: true },
+          { symbol: "1", paid: false, generic: true },
+        ]}
       />,
     ).container;
-    const pill = c.querySelector(".bf-stack-owe");
-    expect(pill).not.toBeNull();
-    expect(pill!.querySelector(".bf-stack-owe-word")!.textContent).toBe("Still to pay");
-    expect(pill!.getAttribute("aria-label")).toBe("Still to pay: 2 generic");
+    const row = c.querySelector(".bf-stack-slot .bf-owe-pips");
+    expect(row).not.toBeNull();
+    expect(row!.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
+    expect(row!.textContent).toBe("");
+    expect(c.textContent).not.toContain("Still to pay");
   });
 });
 

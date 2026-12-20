@@ -89,16 +89,19 @@ function watch() {
       rows: tops.length,
       overWords: !!words && words.width > 0 && pips.some((p) => hit(p, words)),
       insideCard: !below,
-      wider: (pill as HTMLElement).offsetWidth > cardOf.offsetWidth + 1,
+      // Spec 0254 -- as drawn: the row is scaled back inside a scaled card.
+      wider: pill.getBoundingClientRect().width > cardOf.getBoundingClientRect().width + 1,
     });
   };
   const tick = () => {
-    for (const pill of document.querySelectorAll(".bf-stack-owe.bf-owe-quiet")) {
+    for (const pill of document.querySelectorAll(
+      ".bf-stack-slot:not(.bf-stack-paying) > .bf-owe-pips",
+    )) {
       const slot = pill.parentElement;
       const card = slot?.querySelector(":scope > .bf-stack-card") ?? null;
       measure("landed", pill, ".bf-owe-pip", card, card?.querySelector(".bf-stack-words") ?? null);
     }
-    for (const pill of document.querySelectorAll(".bf-pay-ability > .bf-stack-owe")) {
+    for (const pill of document.querySelectorAll(".bf-pay-ability > .bf-owe-pips")) {
       const card = pill.parentElement?.querySelector(".bf-stack-card") ?? null;
       measure("paying", pill, ".bf-owe-pip", card, card?.querySelector(".bf-stack-words") ?? null);
     }
@@ -121,7 +124,9 @@ const watchPips: StepHandler = async (ctx) => {
   const page = ctx.pages[1];
   await page.evaluate(watch);
   const spell = ctx.recipe.group.startsWith("SPELL");
-  const sel = spell ? ".gs-cast-cost .gs-cast-pip-paid" : ".bf-stack-owe.bf-owe-quiet .bf-owe-pip";
+  const sel = spell
+    ? ".gs-cast-cost .gs-cast-pip-paid"
+    : ".bf-stack-slot:not(.bf-stack-paying) > .bf-owe-pips .bf-owe-pip";
   mkdirSync(SHOTS, { recursive: true });
   ctx.mark["shot"] = page
     .locator(sel)

@@ -235,7 +235,7 @@ describe("no thread back to an ability's source (spec 0189, Decision 61; was spe
   });
 });
 
-describe('"Still to pay" keeps its size until it goes (F-0066-E)', () => {
+describe("the pay pips keep their size until they go (F-0066-E)", () => {
   const pips: PayPip[] = [
     { symbol: "1", paid: false },
     { symbol: "G", paid: true, colour: "G", ball: "7:0" },
@@ -254,18 +254,18 @@ describe('"Still to pay" keeps its size until it goes (F-0066-E)', () => {
     // The question is over, the pill held for its last ball: still that size.
     view.rerender(board([ability], { asking: false, stackPay: pips, stackPayLive: false }));
     expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_READ_SCALE})`);
-    expect(view.container.querySelectorAll(".bf-stack-owe")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".bf-owe-pips")).toHaveLength(1);
     // The pill gone: the stack is readable again.
     view.rerender(board([ability], { asking: false, stackPay: null }));
     expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_READ_SCALE})`);
-    expect(view.container.querySelectorAll(".bf-stack-owe")).toHaveLength(0);
+    expect(view.container.querySelectorAll(".bf-owe-pips")).toHaveLength(0);
   });
 
   it("never alone in an empty stack slot once the question is over", () => {
     const view = render(board([], { stackPay: pips, stackPayLive: true }));
-    expect(view.container.querySelectorAll(".bf-stack-paying .bf-stack-owe")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".bf-stack-paying .bf-owe-pips")).toHaveLength(1);
     view.rerender(board([], { stackPay: pips, stackPayLive: false }));
-    expect(view.container.querySelectorAll(".bf-stack-owe")).toHaveLength(0);
+    expect(view.container.querySelectorAll(".bf-owe-pips")).toHaveLength(0);
   });
 });
 

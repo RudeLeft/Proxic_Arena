@@ -2782,7 +2782,7 @@ const STACK: EntryDef[] = [
       <ScreenStage height={Math.ceil(ctx.g.cardH * ABILITY_PAY_SCALE) + 60}>
         {/* The game's own slot for it (Board.tsx bf-stack-paying): a card's
             box at the table's size, raised to ABILITY_PAY_SCALE. Its cost
-            pill (Board's OwePill) is drawn by the Board, not here. */}
+            pips (Board's PayPips) are drawn by the Board, not here. */}
         <div
           className="ct-note-at"
           style={{

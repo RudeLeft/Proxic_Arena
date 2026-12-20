@@ -1322,46 +1322,27 @@
   color: var(--c-orange-33);
 }
 /* Amendment 13 (item 8) -- the mana still due for the trigger or ability
-   being paid for, at the bottom of its stack card, scaled with it. */
-/* Spec 0057, item 4 (owner A) -- about 2.5x the first pill (its symbols were
-   6% of the card's height, ~8 px at 1920x1080), "Still to pay", a bright gold
-   edge; still at the bottom of the card. */
-.bf-stack-owe {
+   being paid for. Spec 0254 (Decision 120, Canvas 51 section 4 A) -- small
+   circles under its own card, a casting spell's cost row (`.gs-cast-cost`,
+   `.gs-cast-pip`: the same size, spacing and frame on the screen), no words;
+   never inside the card, so its words show. Inside a stack card or the
+   ability's paying card, which are drawn scaled (`--stack-scale`), the row is
+   scaled back, so it is the same size on every card. */
+.bf-owe-pips {
   position: absolute;
   left: 50%;
-  bottom: 1.5%;
-  transform: translateX(-50%);
+  top: calc(100% + 16px / var(--stack-scale, 1));
+  transform: translateX(-50%) scale(calc(1 / var(--stack-scale, 1)));
+  transform-origin: 50% 0;
   z-index: var(--inside-low);
   display: flex;
-  /* The words over the symbols: at this size both don't fit across a card. */
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--card-h) * 0.01);
-  box-sizing: border-box;
-  max-width: 96%;
-  padding: calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06);
-  border-radius: calc(var(--card-h) * 0.05);
-  background: rgb(var(--c-slate-4-rgb) / 92%);
-  box-shadow:
-    0 0 0 2px var(--c-gold-86d),
-    0 0 calc(var(--card-h) * 0.06) rgb(var(--c-gold-86d-rgb) / 55%);
+  gap: var(--space-8);
+  padding: var(--space-7) var(--space-12);
+  border: var(--border-1) solid var(--c-slate-28);
+  border-radius: var(--radius-999);
+  background: rgb(var(--c-slate-4-rgb) / 85%);
   white-space: nowrap;
-  font-family: var(--pa-display, "Barlow Condensed", sans-serif);
-  font-weight: var(--weight-700);
-  font-size: calc(var(--card-h) * 0.09);
-  line-height: var(--lh-1-1);
-  color: var(--c-gold-94);
-}
-.bf-stack-owe .bf-mana-inline > span[aria-hidden] {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--card-h) * 0.01);
-}
-.bf-stack-owe .mana,
-.bf-stack-owe img {
-  width: calc(var(--card-h) * 0.15);
-  height: calc(var(--card-h) * 0.15);
+  pointer-events: none;
 }
 /* Spec 0184 (Decision 47 E7 b) -- an activated ability paid like a spell: its
    own card at the stack's next spot (ABILITY_PAY_SCALE), swaying with sparks
@@ -1372,26 +1353,6 @@
   position: absolute;
   inset: 0;
 }
-/* Spec 0184 fix d -- landed on the stack, its last ball still flying: the
-   pips stay where they were while it was paid, under the card and side by
-   side, as a spell's cost row sits under its casting card. Never inside the
-   card's foot (they covered the ability's words), and never squeezed: a pill
-   placed at left 50% may only take half the card's width, which stood the
-   pips in a column (as spec 0203's tax coins found, `.bf-owe-foot`). A cost
-   wider than the card wraps at the card's own width (spec 0212's plaque sits
-   beside the stack's foot, not under it). */
-.bf-pay-ability > .bf-stack-owe,
-.bf-stack-owe.bf-owe-quiet {
-  top: 103%;
-  bottom: auto;
-  width: max-content;
-  max-width: 100%;
-}
-.bf-pay-ability .bf-stack-owe-word,
-.bf-owe-quiet .bf-stack-owe-word,
-.bf-owe-foot .bf-stack-owe-word {
-  display: none;
-}
 /* Spec 0203 (Phase 12 Decision 72, Canvas 25 v2 A) -- a tax's coins at the
    foot of the creature paid for, centred under it; the window points at the
    creature beside them. */
@@ -1400,31 +1361,19 @@
   height: 0;
   pointer-events: none;
 }
-.bf-owe-foot > .bf-stack-owe {
-  top: calc(var(--card-h) * 0.05);
-  bottom: auto;
-  /* Side by side, as on the canvas: never squeezed to the card's half width. */
-  width: max-content;
-  max-width: none;
-}
 
 /* Spec 0062 -- every symbol of the cost kept, each lit as it is paid (look C):
-   unlit dim, lit full in the colour of the mana that paid it (set inline). */
-.bf-owe-pips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--card-h) * 0.02);
-}
+   unlit dim, lit full in the colour of the mana that paid it (set inline).
+   Spec 0254 -- a paid generic circle shows that mana's symbol (Board's PayPips). */
 .bf-owe-pip {
   display: inline-block;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-round);
   opacity: var(--o-50);
   filter: grayscale(0.25);
 }
 .bf-owe-pip-generic {
-  width: calc(var(--card-h) * 0.15);
-  height: calc(var(--card-h) * 0.15);
   background: var(--c-sand-81);
 }
 .bf-owe-pip-paid {

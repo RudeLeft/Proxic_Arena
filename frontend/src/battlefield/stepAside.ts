@@ -28,6 +28,7 @@ import {
 } from "./effects";
 import type { Box, Geometry } from "./layout";
 import { stackLane } from "./companion";
+import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
 import { PEEL_MS } from "./piles";
@@ -89,6 +90,24 @@ export function castingStackBox(
   const y = Math.min(Math.max(slot.y + slot.h / 2 - h / 2, top), bottom - h);
   const x = Math.max(g.play.x + g.inset, slot.x + slot.w - w);
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
+}
+
+/**
+ * Spec 0254 (Decision 120) -- where the activated ability being paid for is
+ * drawn, at ABILITY_PAY_SCALE: onto an empty stack, the stack's next spot (spec
+ * 0184); over [stack] entries, where a spell being cast waits beside them
+ * (`castingStackBox` for the readable stack, as GameScreen's CAST_PLACE): its
+ * side nearest the stack and its middle, so it never covers another stack card
+ * and its pips have the casting card's room under it.
+ */
+export function abilityPayBox(g: Geometry, stack: number, many: number): Box {
+  if (stack <= 0) return stackSpotBoxes(g, 1, ABILITY_PAY_SCALE)[0]!;
+  const cast = castingStackBox(g, stack, STACK_READ_SCALE, many);
+  const w = g.cardW * ABILITY_PAY_SCALE;
+  const h = g.cardH * ABILITY_PAY_SCALE;
+  const x = cast.x + cast.w - w;
+  const y = cast.y + (cast.h - h) / 2;
+  return { x, y, w, h, scale: ABILITY_PAY_SCALE, rotation: 0, z: 0 };
 }
 
 /** The room a long stack's arrow mark takes beside its badges, in card heights. */

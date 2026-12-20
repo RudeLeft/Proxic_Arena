@@ -297,9 +297,12 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
         },
       ),
     );
-    const paying = view.container.querySelector<HTMLElement>(".bf-stack-paying");
-    // The stack has a card: the payment shows under it, as before.
-    expect(paying).toBeNull();
+    // Spec 0254 -- the stack has a card: the ability still has its own card,
+    // and the stack card (another card) has no pips.
+    expect(view.container.querySelectorAll(".bf-stack-paying [data-paying-ability]")).toHaveLength(
+      1,
+    );
+    expect(slotOf(view.container, shock.id).querySelector(".bf-owe-pips")).toBeNull();
     view.rerender(
       draw(
         [equipper()],
@@ -352,11 +355,11 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     expect(ABILITY_PAY_SCALE).toBeLessThan(STACK_READ_SCALE);
   });
 
-  it("a trigger's payment keeps the plain pill", () => {
+  it("a payment with no ability card: its pips alone", () => {
     const view = render(draw([], { stack: [] }, { stackPay: pips, stackPayLive: true }));
     const slot = view.container.querySelector<HTMLElement>(".bf-stack-paying")!;
     expect(slot.querySelector("[data-paying-ability]")).toBeNull();
-    expect(slot.querySelector(".bf-stack-owe")).toBeTruthy();
+    expect(slot.querySelector(".bf-owe-pips")).toBeTruthy();
     expect(slot.style.transform).toContain(`scale(${STACK_READ_SCALE})`);
   });
 
@@ -404,8 +407,9 @@ describe("F-0184-E · paid: its stack card rises from the paying card, solid, a 
     expect(Number(at[1])).toBeCloseTo(Number(then[1]), 0);
     expect(Number(at[2])).toBeCloseTo(Number(then[2]), 0);
     expect(String(rise.frames[0]!.transform)).toContain(`scale(${ABILITY_PAY_SCALE})`);
-    // Its pips under it, no "Still to pay" words.
-    expect(view.container.querySelectorAll(".bf-stack-owe.bf-owe-quiet")).toHaveLength(1);
+    // Its pips under it, no words.
+    expect(view.container.querySelectorAll(".bf-owe-pips")).toHaveLength(1);
+    expect(slot.querySelector(".bf-owe-pips")!.textContent).toBe("");
   });
 
   it("a later ability of the same card (no paying card just drawn) rises from its source as before", () => {
@@ -523,28 +527,19 @@ describe("0184 fix d · a landed ability's paid pips under the card, side by sid
       draw([equipper()], { stack: [charge] }, { stackPay: gemstone, stackPayLive: false }),
     );
     const slot = slotOf(view.container, charge.id);
-    const pill = slot.querySelector<HTMLElement>(".bf-stack-owe.bf-owe-quiet")!;
+    const pill = slot.querySelector<HTMLElement>(".bf-owe-pips")!;
     expect(pill.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
     // The slot's child, beside the card: never inside it, over its words plate.
     expect(pill.parentElement).toBe(slot);
     expect(pill.closest(".bf-stack-card")).toBeNull();
   });
 
-  for (const selector of [".bf-stack-owe.bf-owe-quiet", ".bf-pay-ability > .bf-stack-owe"]) {
-    it(`${selector}: under the card, its full width, never squeezed into a column`, () => {
-      const d = declsOf(selector);
-      // Under the card (its top past the card's foot), not pinned to the foot inside it.
-      expect(Number.parseFloat(d.get("top") ?? "0")).toBeGreaterThanOrEqual(100);
-      expect(d.get("bottom")).toBe("auto");
-      // Its own width, side by side: a left-50% pill shrinks to half the card otherwise.
-      expect(d.get("width")).toBe("max-content");
-      expect(d.get("max-width")).toBe("100%");
-    });
-  }
-
-  it("the trigger's pill and the response pill keep their place at the card's foot", () => {
-    const base = declsOf(".bf-stack-owe");
-    expect(base.get("bottom")).toBe("1.5%");
-    expect(base.has("top")).toBe(false);
+  // Spec 0254 -- one row for every case (the paying card, a landed ability, a
+  // trigger): under the card, side by side, a casting spell's cost row.
+  it(".bf-owe-pips: under the card, side by side, never squeezed into a column", () => {
+    const d = declsOf(".bf-owe-pips");
+    expect(d.get("top")).toMatch(/^calc\(100% \+/);
+    expect(d.get("display")).toBe("flex");
+    expect(d.get("white-space")).toBe("nowrap");
   });
 });

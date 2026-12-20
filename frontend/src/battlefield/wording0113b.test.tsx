@@ -16,7 +16,7 @@ import { abilityParts } from "./abilities";
 import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
 import { fanWords, FanMoreView } from "./FanCards";
 import { ManaCost, ManaText } from "./ManaCost";
-import { owingWords, pipWords } from "./manaBalls";
+import { pipWords } from "./manaBalls";
 import { payWords } from "./payPicks";
 import { extraWords } from "./SpellMarks";
 import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
@@ -216,46 +216,6 @@ describe("mana said in words", () => {
   it("W1-272: a cost's label in words", () => {
     const c = render(<ManaCost cost="{1}{R}{R}" change="down" />).container;
     expect(aria(c, '[role="img"]')).toBe("Costs one generic and 2 red, less than printed");
-  });
-
-  it("W1-273 and W1-275: the Still to pay pill and its pips", () => {
-    const pips = [
-      { symbol: "1", paid: false, generic: true as const },
-      { symbol: "1", paid: false, generic: true as const },
-      { symbol: "R", paid: true },
-      { symbol: "R", paid: false },
-      { symbol: "G", paid: false },
-    ];
-    expect(owingWords(pips)).toBe("2 generic, one red and one green");
-    const c = render(
-      <Board
-        battlefield={[]}
-        hand={[]}
-        viewerSeat={1}
-        artUrl={(a) => a}
-        stackPay={pips}
-        stackPayLive
-      />,
-    ).container;
-    expect(aria(c, ".bf-stack-owe")).toBe("Still to pay: 2 generic, one red and one green");
-    const alts = [...c.querySelectorAll(".bf-owe-pip")]
-      .map((p) => p.getAttribute("alt"))
-      .filter(Boolean);
-    expect(alts).toEqual(["red, paid", "red", "green"]);
-  });
-
-  it("W1-274: the stack card's Still to pay", () => {
-    const c = render(
-      <Board
-        battlefield={[]}
-        hand={[]}
-        viewerSeat={1}
-        artUrl={(a) => a}
-        stack={[{ id: "stack:1", name: "Shock", source: null, targets: [], kind: "spell" }]}
-        stackOwing={["1", "R"]}
-      />,
-    ).container;
-    expect(aria(c, ".bf-stack-owe")).toBe("Still to pay: one generic and one red");
   });
 
   it("W1-276: the casting card's pips", () => {
