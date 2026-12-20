@@ -138,8 +138,9 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
     });
     let held = false;
     while (watch.running()) {
-      // The ladder's game number, not its words (PROTO-006, spec 0113).
-      if ((await matchPanel(host).locator('[data-game="2"]').count()) > 0) break;
+      // The ladder's game number, not its words (PROTO-006, spec 0113). Spec 0250: it shows from
+      // game 2's deal on, which can be before the guest's window opens, so that is seen first.
+      if (held && (await matchPanel(host).locator('[data-game="2"]').count()) > 0) break;
       // Spec 0102 -- the window holds the guest's table: look, then close it.
       if (!held && (await told(guest))) {
         held = true;
