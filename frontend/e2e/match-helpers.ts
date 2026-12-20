@@ -105,6 +105,24 @@ export async function pointAt(page: Page, target: Locator, steps = 6): Promise<P
 }
 
 /**
+ * The choices list, if open and [target] is outside it, closed by its cross: the
+ * first click outside an open list only closes it (spec 0253).
+ */
+async function listAside(target: Locator): Promise<void> {
+  await target
+    .first()
+    .evaluate(
+      (e) => {
+        const cross = document.querySelector<HTMLElement>(".gs-tray > .gs-ztray-close");
+        if (cross && !cross.parentElement!.contains(e)) cross.click();
+      },
+      undefined,
+      { timeout: 1_000 },
+    )
+    .catch(() => undefined);
+}
+
+/**
  * A real mouse click on an element, at [hitPoint]. Aimed again after the
  * mouse arrives: a hand that fans anew (a card drawn) slides its cards under
  * the pointer. False when no point of it could be hit. `button: "right"`
@@ -115,6 +133,7 @@ export async function realClick(
   target: Locator,
   { button = "left", steps = 6 }: { button?: "left" | "right"; steps?: number } = {},
 ): Promise<boolean> {
+  await listAside(target);
   const first = await hitPoint(target);
   if (!first) return false;
   await page.mouse.move(first.x, first.y, { steps });
@@ -194,6 +213,7 @@ async function guardedRealClick(
     delete w.__clickGuard;
     return { seen: guard?.seen ?? false, stopped: guard?.stopped ?? false };
   };
+  await listAside(target);
   const armed = await page.evaluate(arm, rule).then(
     () => true,
     () => false,
@@ -642,6 +662,7 @@ export async function answer(target: Locator): Promise<boolean> {
     (els) => els.length > 0 && !(els[0] as HTMLButtonElement).disabled,
   );
   if (!enabled) return false;
+  await listAside(target);
   return target
     .first()
     .click({ timeout: 5_000 })
@@ -662,6 +683,7 @@ export async function answer(target: Locator): Promise<boolean> {
  */
 export async function clickNow(target: Locator): Promise<void> {
   if ((await target.count()) === 0) return;
+  await listAside(target);
   await target
     .first()
     .evaluate((e) => (e as HTMLElement).click(), undefined, { timeout: 5_000 })
@@ -757,6 +779,7 @@ export async function clickUnless(
   saying?: Saying,
 ): Promise<boolean> {
   if ((await target.count()) === 0) return false;
+  await listAside(target);
   return target
     .first()
     .evaluate(
@@ -791,6 +814,7 @@ export async function clickUnless(
  */
 export async function clickIf(target: Locator, planned: string): Promise<boolean> {
   if ((await target.count()) === 0) return false;
+  await listAside(target);
   return target
     .first()
     .evaluate(

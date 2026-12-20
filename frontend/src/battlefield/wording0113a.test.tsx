@@ -226,7 +226,8 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
   it("W1-046..W1-048: Cancel", () => {
     const about = { copy: null, copies: null, from: "hand" };
     expect(cancelWords({ ...about, name: "Shock", kind: "spell" })).toEqual({
-      word: "Cancel Shock",
+      word: "Cancel",
+      of: "Shock",
       sub: "It goes back to your hand. Nothing is spent.",
     });
     expect(cancelWords({ ...about, name: "Cave", kind: "ability" }).sub).toBe(
@@ -429,6 +430,24 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     expect(text(c, ".gs-win-option-card")).toBe("Forgotten Cave · ");
     expect(c.textContent).toContain("Dimmed ones can't be paid for right now.");
     expect(text(c, ".gs-win-from")).toBe("2 choices");
+  });
+  it("spec 0253: the list closes by its cross or a click outside, which does nothing else", () => {
+    const close = vi.fn();
+    const under = vi.fn();
+    const d = decision({ kind: "chooseSpellAbilityToPlay", options: [option("play:1")] });
+    const c = render(
+      <>
+        <button onClick={under}>a card</button>
+        <ListTray {...common(d, board())} onClose={close} />
+      </>,
+    );
+    fireEvent.click(c.container.querySelector(".gs-win-from")!);
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.click(c.getByRole("button", { name: "Close" }));
+    expect(close).toHaveBeenCalledTimes(1);
+    fireEvent.click(c.getByRole("button", { name: "a card" }));
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(under).not.toHaveBeenCalled();
   });
   it("W1-029 (kept), W1-030, W1-296, W1-297: the dial's words", () => {
     const ask = (kind: string, number: Record<string, unknown>, over = {}) =>

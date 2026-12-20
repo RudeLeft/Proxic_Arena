@@ -263,7 +263,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
 
     // 1. The question: Cancel with its words, no Pass.
     expect(st.asked, "Abrade asked Choose one").not.toBeNull();
-    expect(st.asked!.word).toMatch(/^Cancel Abrade/);
+    expect(st.asked!.word).toMatch(/^Cancel\s*Abrade/);
     expect(st.asked!.sub).toBe("It goes back to your hand. Nothing is spent.");
     expect(st.asked!.passes, "no Pass beside the Cancel").toBe(0);
     expect(st.asked!.handAbrade, "the hand does not draw Abrade while it is cast").toBe(0);

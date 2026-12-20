@@ -3079,7 +3079,7 @@ function RailOf({
   question?: Parameters<typeof Rail>[0]["question"];
   asking?: { seat: number | null } | null;
   countdown?: number | null;
-  cancel?: { word: string; sub: string; answer: string | null } | null;
+  cancel?: { word: string; of?: string; sub: string; answer: string | null } | null;
   discard?: { heading: string; word: string; sub: string; ready: boolean } | null;
 }) {
   const ctx = useCtx();
@@ -3384,7 +3384,16 @@ const BUTTONS: EntryDef[] = [
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (cancel)",
     example: "Cancel Lightning Bolt",
-    draw: () => <ActTable cancel={{ word: "Cancel", sub: "Lightning Bolt", answer: null }} />,
+    draw: () => (
+      <ActTable
+        cancel={{
+          word: "Cancel",
+          of: "Lightning Bolt",
+          sub: "It goes back to your hand. Nothing is spent.",
+          answer: null,
+        }}
+      />
+    ),
   },
   {
     id: "act-discard",

@@ -472,9 +472,25 @@ export function PlateRows({
           name={note.name}
           lines={note.lines}
           tile={mark && <MarkTile mark={mark} />}
-        />
+        >
+          {mark?.kind === "ring" && <RingSteps tempted={player.ringTempted} />}
+        </PlateNote>
       )}
     </div>
+  );
+}
+
+/** What the Ring does: the steps reached so far lit, the rest dimmed. */
+function RingSteps({ tempted }: { tempted: number }) {
+  return (
+    <ul className="gs-status-steps">
+      {RING_WORDS.map((words, i) => (
+        <li key={words} className={i < tempted ? "gs-status-lit" : "gs-status-off"}>
+          <span aria-hidden="true">{i < tempted ? "✓ " : "○ "}</span>
+          {words}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -673,19 +689,7 @@ export function PlateList({
                       <ManaText text={l} />
                     </p>
                   ))}
-                  {mark.kind === "ring" && (
-                    <ul className="gs-status-steps">
-                      {RING_WORDS.map((words, i) => (
-                        <li
-                          key={words}
-                          className={i < ringTempted ? "gs-status-lit" : "gs-status-off"}
-                        >
-                          <span aria-hidden="true">{i < ringTempted ? "✓ " : "○ "}</span>
-                          {words}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {mark.kind === "ring" && <RingSteps tempted={ringTempted} />}
                   {mark.rooms && (
                     <ul className="gs-status-steps">
                       {mark.rooms.map((room) => (

@@ -42,6 +42,7 @@ import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 import { screenZoom, unzoomRect } from "./uiScale";
 import { EYE_PATH } from "./iconPaths";
+import { CloseMark } from "./CloseMark";
 import { noteAttrs } from "./ControlNote";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
@@ -658,6 +659,7 @@ export function Tray({
   children,
   actions,
   wide,
+  onClose,
 }: {
   geometry: Geometry;
   label: string;
@@ -674,6 +676,8 @@ export function Tray({
    * stack on the right.
    */
   wide?: boolean;
+  /** A cross in its corner, and a click outside it, close it (spec 0253). */
+  onClose?: () => void;
 }) {
   // As wide as its cards need (owner 2026-10-30: no dead space), centred
   // on the table, never wider than the room left of the stack.
@@ -700,6 +704,18 @@ export function Tray({
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.
   }, [geometry, children, lift]);
+  // The click outside only closes it: it never also plays the card under it.
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const away = (event: MouseEvent) => {
+      if (self.current?.contains(event.target as Node)) return;
+      event.stopPropagation();
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("click", away, true);
+    return () => window.removeEventListener("click", away, true);
+  }, [onClose]);
   return (
     <WindowShell
       frame="tray"
@@ -718,6 +734,11 @@ export function Tray({
         {children}
         <WindowFactLines title={title} />
       </div>
+      {onClose && (
+        <button type="button" className="gs-ztray-close" aria-label="Close" onClick={onClose}>
+          <CloseMark />
+        </button>
+      )}
       <WindowActions>{actions}</WindowActions>
     </WindowShell>
   );

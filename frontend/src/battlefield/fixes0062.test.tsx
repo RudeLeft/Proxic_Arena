@@ -276,7 +276,13 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
       ? { x: 100 + Number(id.slice(5)) * 10, y: 800, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }
       : null;
 
-  function scene(payments: SnapshotPayment[], ledger: BallLedger, hidden = false, where = at) {
+  function scene(
+    payments: SnapshotPayment[],
+    ledger: BallLedger,
+    hidden = false,
+    where = at,
+    picked = new Map<string, unknown>(),
+  ) {
     return (
       <>
         <CastingCard
@@ -292,6 +298,8 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
         />
         <ManaBalls
           payments={payments}
+          battlefield={[{ id: "card:5" }]}
+          picked={picked}
           at={where}
           geometry={geometry}
           ledger={ledger}
@@ -351,6 +359,8 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     const ledger = newLedger();
     const view = render(scene([], ledger));
     const tapped = (id: string) => (id === "card:5" ? { ...at(id)!, x: 900, y: 500 } : at(id));
+    // Spec 0253: the click moves the land to its tapped place before the game says it paid.
+    view.rerender(scene([], ledger, false, tapped, new Map([["card:5", {}]])));
     view.rerender(scene(nek(1), ledger, false, tapped));
     const ball = balls()[0]!;
     const size = parseFloat((ball.element as HTMLElement).style.width);
@@ -359,7 +369,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
         .exec(String(frame.transform))!
         .slice(1)
         .map((n) => Math.round(Number(n) + size / 2));
-    expect(middle(ball.frames[0]!)).toEqual([200, 870]); // card:5, as `at` had it
+    expect(middle(ball.frames[0]!)).toEqual([200, 870]); // card:5, where it stood untapped
     expect(middle(ball.frames.at(-1)!)).toEqual([860, 548]);
   });
 

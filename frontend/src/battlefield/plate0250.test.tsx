@@ -593,6 +593,22 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
     fireEvent.keyDown(document.body, { key: "Escape" });
   });
 
+  it("pointing at the Ring shows its four lines too (spec 0253)", () => {
+    document.body.appendChild(document.createElement("div")).className = "gs-popouts";
+    const c = render(
+      <TestPlate player={plainPlayer({ ringTempted: 1 })} side="opponent" />,
+    ).container;
+    fireEvent.pointerEnter(row(c, "ring"));
+    const steps = [...note()!.querySelectorAll<HTMLElement>("li")];
+    expect(steps.map((li) => li.textContent.slice(2))).toEqual([...RING_WORDS]);
+    expect(steps.map((li) => li.className === "gs-status-lit")).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
   it("Escape, a click away and the row again close it; opening one player's closes the other's", () => {
     const c = open(1).container;
     send(

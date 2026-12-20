@@ -945,6 +945,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       titleClass="gs-question-title"
       kind={decision.kind}
       prompt={promptOf(decision)}
+      onClose={props.onClose}
       actions={
         <>
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
@@ -954,9 +955,6 @@ export function ListTray(props: Common & { onClose: () => void }) {
             busy={busy}
             onPass={() => onAnswer(props.question.cancel ?? null)}
           />
-          <WindowButton look="quiet" onClick={props.onClose}>
-            Hide the list
-          </WindowButton>
         </>
       }
     >

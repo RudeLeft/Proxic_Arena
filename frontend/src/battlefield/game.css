@@ -553,7 +553,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   justify-content: flex-start;
   gap: var(--space-10);
   padding: 0 var(--space-12) 0 var(--space-5);
-  border-radius: var(--radius-999);
+  border-radius: var(--radius-12);
   text-align: left;
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
   box-shadow: var(--shadow-act);
@@ -602,23 +602,24 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    button wears combat's own colours (Standard 2, Decision 26): attack orange
    with the dark sword while choosing attackers, block blue with the light
    shield while choosing blockers. No red: dark red is the other player's
-   (Decision 64). Was red for both (spec 0034, "Combat is red"). */
-.gs-act-combat.gs-act-attack {
+   (Decision 64). Was red for both (spec 0034, "Combat is red"). Spec 0253:
+   a pass with the sword or the shield ("To damage", "To blocks") wears them too. */
+.gs-act.gs-act-attack {
   border-color: var(--c-attack);
 }
-.gs-act-combat.gs-act-attack .gs-coin {
+.gs-act.gs-act-attack .gs-coin {
   background: linear-gradient(180deg, var(--c-attack), var(--c-orange-42));
 }
-.gs-act-combat.gs-act-attack .gs-coin svg path {
+.gs-act.gs-act-attack .gs-coin svg path {
   stroke: var(--c-attack-ink);
 }
-.gs-act-combat.gs-act-block {
+.gs-act.gs-act-block {
   border-color: var(--c-block);
 }
-.gs-act-combat.gs-act-block .gs-coin {
+.gs-act.gs-act-block .gs-coin {
   background: linear-gradient(180deg, var(--c-block), var(--c-blue-43));
 }
-.gs-act-combat.gs-act-block .gs-coin svg path {
+.gs-act.gs-act-block .gs-coin svg path {
   stroke: var(--c-block-ink);
 }
 .gs-act-cancel {
@@ -800,14 +801,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* "Cancel Lightning Bolt" (owner 2026-10-22): a spell's name can be long,
- * so it may take two lines. Spec 0203 (Canvas 25 v2 A): three, so "Don't
- * attack with Grizzly Bears" is read whole. */
-.gs-act-cancel .gs-act-word {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+/* Spec 0253 (Decision 119) -- the card it is about, on its own line under
+ * "Cancel" or "Don't attack with": plain letters, whole however long. */
+.gs-act-of {
+  font: var(--weight-600) var(--pa-size-base) / var(--lh-1-2) var(--pa-text);
+  overflow-wrap: anywhere;
 }
 /* Spec 0061, item 3 -- "Discard Elvish Warrior" may take two lines too. */
 .gs-act-discard .gs-act-word {
@@ -825,7 +823,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-act-sub {
   font-size: var(--pa-size-xs);
-  line-height: var(--lh-1-2);
+  line-height: var(--lh-1-3);
   color: var(--c-slate-66);
   overflow: hidden;
   display: -webkit-box;
@@ -3767,6 +3765,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-height: calc(100% - 24px);
   transform: translateX(-50%);
 }
+/* Spec 0253 -- the choices list closes by its corner's cross (or a click outside). */
+.gs-tray > .gs-ztray-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.gs-tray:has(> .gs-ztray-close) :is(.gs-win-from, .gs-win-title, .gs-win-prompt) {
+  margin-inline: var(--space-28);
+}
 .gs-tray .gs-win-prompt {
   max-width: 52ch;
 }
@@ -6066,11 +6073,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transform: translateY(calc(-50% - 18px));
   pointer-events: none;
   animation: gs-known-in var(--t-280) var(--ease-thisturn-list);
+  animation-composition: add; /* as .bf-read (battlefield.css) */
 }
 @keyframes gs-known-in {
   from {
     opacity: 0;
-    translate: 38px 0;
+    transform: translateX(38px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

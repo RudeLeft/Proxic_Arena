@@ -1436,3 +1436,13 @@ the plate doesn't show but should".
 **Owner, by prompt, 2026-12-19** (picture `local/notes/phase-12/curse-light/curse-light.png`): "A: Bring it back". When a Curse
 lands on a player, the gold light runs once from its card to its row. Spec 0250 had replaced the tab it ran to and lost it.
 Spec 0252.
+
+## Decision 119 — the play-through fixes (Canvas 50)
+
+**Owner, by prompt, 2026-12-20.** Spec 0253. From ten notes made while playing 1.112.0.
+- **The side button: B, the name on its own line.** "Cancel", then the card's name in plain letters, whole; one shape for every
+  button in that place.
+- **The shield is blue** wherever it is on a button, the sword orange ("aren't they supposed to be blue?").
+- **The other fixes: "Yes, build them all".** A list closes by its cross or a click outside, which does nothing else; a creature
+  that can't block says which rule stops it.
+- The order of two attack triggers stays the player's choice (CR 603.3b).

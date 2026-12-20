@@ -1033,7 +1033,8 @@ describe("what Cancel says", () => {
     expect(
       cancelWords({ name: "Arc Trail", kind: "spell", from: "hand", copy: null, copies: null }),
     ).toEqual({
-      word: "Cancel Arc Trail",
+      word: "Cancel",
+      of: "Arc Trail",
       sub: "It goes back to your hand. Nothing is spent.",
     });
     expect(

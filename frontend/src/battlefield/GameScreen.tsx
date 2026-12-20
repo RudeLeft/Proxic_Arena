@@ -79,6 +79,7 @@ import {
 import { abandonMatch, stillInGame, type MatchView } from "../lobby";
 import { endEarlyGame, takeEarlyGame } from "../early";
 import {
+  cancelLine,
   cancelWords,
   headingFor,
   headingOf,
@@ -2495,6 +2496,7 @@ export function GameScreen({
       );
     }
     if (move.answer) answer(move.answer);
+    else if (move.back) answer(null);
   }, [decision, game.awaiting, answer, board, gamePaused]);
 
   // Spec 0239 (G1) -- an answer did not take (refused, or lost with the
@@ -3630,6 +3632,8 @@ export function GameScreen({
                     {board && (
                       <KeptManaBalls
                         payments={board.payments ?? NO_PAYMENTS}
+                        battlefield={board.battlefield}
+                        picked={payPicks}
                         at={at}
                         geometry={geometry}
                         ledger={balls.current}
@@ -5511,6 +5515,12 @@ const EMBLEM = {
   play: "M8 5l11 7-11 7z",
 } as const;
 
+/** Spec 0253 -- the shield is always on a blue button, the sword on an orange one. */
+const EMBLEM_TONE: Partial<Record<keyof typeof EMBLEM, string>> = {
+  shield: " gs-act-block",
+  sword: " gs-act-attack",
+};
+
 function passEmblem(word: string): keyof typeof EMBLEM {
   if (word === "Resolve") return "resolve";
   if (word === "End turn") return "end";
@@ -5840,7 +5850,7 @@ export function Rail({
   /** A question whose "no" backs out (a target, a payment): what Cancel
    * says, and the answer it sends (null: a pass; Amendment 17: a target
    * question's own cancel, since there a pass can mean "no more"). */
-  cancel: { word: string; sub: string; answer: string | null } | null;
+  cancel: { word: string; of?: string; sub: string; answer: string | null } | null;
   onAnswer: (actionId: string | null) => void;
   /** Spec 0005 — seconds left in a response window, or null when none is counting. */
   countdown: number | null;
@@ -5982,12 +5992,13 @@ export function Rail({
       className="gs-act gs-act-cancel"
       disabled={busy}
       onClick={() => onAnswer(cancel.answer)}
-      aria-label={`${cancel.word}: ${cancel.sub}`}
-      {...noteAttrs(cancel.word, `${cancel.sub} (Esc)`)}
+      aria-label={`${cancelLine(cancel)}: ${cancel.sub}`}
+      {...noteAttrs(cancelLine(cancel), `${cancel.sub} (Esc)`)}
     >
       <Coin emblem="cancel" />
       <span className="gs-act-text">
         <span className="gs-act-word">{cancel.word}</span>
+        {cancel.of && <span className="gs-act-of">{cancel.of}</span>}
         <span className="gs-act-sub">{cancel.sub} (Esc)</span>
       </span>
     </button>
@@ -6053,7 +6064,7 @@ export function Rail({
               for a screen reader, whatever it shows. */}
       <button
         type="button"
-        className="gs-act"
+        className={`gs-act${EMBLEM_TONE[passEmblem(words.word)] ?? ""}`}
         disabled={busy}
         onClick={onPass}
         aria-label={`Pass: ${words.word}. ${words.sub}`}
@@ -6299,7 +6310,7 @@ function passWordFor(decision: Decision, question: Question, inList: boolean): s
   // An optional cost's "no" casts the spell without it (spec 0042).
   if (decision.kind === "chooseOptionalCosts") return "No";
   if (!cancelKind(decision)) return "Pass";
-  return inList ? cancelWords(decision.about).word : null;
+  return inList ? cancelLine(cancelWords(decision.about)) : null;
 }
 
 /**
@@ -6333,6 +6344,7 @@ const CANCEL_KINDS = new Set([
   "CostExiledMoveToGrave",
   "CostUnattach",
   "CostExileFromStack",
+  "chooseBlockTarget",
 ]);
 
 /** Spec 0180 -- a backing-out kind, or a spell's first "Choose one" that cancels it. */
@@ -6429,7 +6441,7 @@ export function markedWords(marked: number, kind: string): { word: string; sub: 
   const word = `${capitalNumber(marked)} chosen`;
   return {
     word,
-    sub: `Choose what they ${verb}, or press Esc to take them back`,
+    sub: `Choose what they ${verb}. Esc takes them back.`,
   };
 }
 

@@ -680,7 +680,7 @@ describe("the act button's words", () => {
   it("W1-042: some selected, not yet pointed", () => {
     expect(markedWords(2, "declareAttackers")).toEqual({
       word: "2 chosen",
-      sub: "Choose what they attack, or press Esc to take them back",
+      sub: "Choose what they attack. Esc takes them back.",
     });
   });
 

@@ -348,7 +348,7 @@ function holdsCard(card: string): boolean {
 }
 
 /** Redraw on any clock starting or ending, and each frame while [card] has points to come. */
-function useSizeClock(card: string): number {
+export function useSizeClock(card: string): number {
   const [n, redraw] = useState(0);
   // Spec 0095 -- told of a clock, a number redraws only if a clock holds its
   // card, or held it when it was last drawn: not every card on the table.

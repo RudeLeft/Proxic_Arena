@@ -231,7 +231,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       options: [target(2), cancel],
     });
     const actCancel = guest.locator(".gs-act-cancel");
-    await expect(actCancel).toContainText("Cancel Shock", QUICK);
+    await expect(actCancel).toContainText(/Cancel\s*Shock/, QUICK);
     await expect(actCancel).toContainText("What you tapped untaps; Treasure's mana stays");
     await expect(actCancel).toHaveAttribute("data-hover-note-line", /It goes back to your hand\./);
     await shot(guest, "3b-guest-cancel-says-what-comes-back.png");

@@ -336,7 +336,7 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
       arrange: { targets: { chosen: [], enough: false, more: 1, cancel: "target:cancel" } },
       options: options(true),
     });
-    expect(c.querySelector(".gs-act-cancel")?.textContent).toContain("Cancel Shock");
+    expect(c.querySelector(".gs-act-cancel .gs-act-of")?.textContent).toBe("Shock");
     expect(c.querySelector(".gs-win-decline")).toBeNull();
   });
 });

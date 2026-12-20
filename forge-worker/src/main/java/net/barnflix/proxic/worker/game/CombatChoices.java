@@ -514,7 +514,7 @@ final class CombatChoices {
                 }
                 if (!offered(creature, combat)) {
                     if (!blocking && creature.isCreature()) {
-                        why.put("card:" + creature.getId(), WhyNot.block(creature));
+                        why.put("card:" + creature.getId(), WhyNot.block(creature, attackers));
                     }
                     continue;
                 }
@@ -564,9 +564,13 @@ final class CombatChoices {
         }
     }
 
-    /** Whether the declare-blockers decision offers [creature] as a blocker (Forge's CombatUtil#canBlock). */
+    /**
+     * Whether the declare-blockers decision offers [creature] as a blocker: it
+     * can block at least one of the attackers (spec 0253; Forge's CombatUtil#canBlock).
+     */
     static boolean offered(Card creature, Combat combat) {
-        return CombatUtil.canBlock(creature, combat);
+        return CombatUtil.canBlock(creature, combat)
+                && combat.getAttackers().stream().anyMatch(a -> CombatUtil.canBlock(a, creature, combat));
     }
 
     /**
@@ -603,8 +607,10 @@ final class CombatChoices {
             throws InterruptedException {
         LinkedHashMap<String, Card> byId = new LinkedHashMap<>();
         LinkedHashMap<String, String> labels = new LinkedHashMap<>();
+        java.util.Map<String, String> why = new java.util.HashMap<>();
         for (Card attacker : attackers) {
             if (!CombatUtil.canBlock(attacker, blocker, combat)) {
+                why.put("card:" + attacker.getId(), WhyNot.block(blocker, List.of(attacker)));
                 continue;
             }
             String id = "blocked:card:" + attacker.getId();
@@ -614,17 +620,20 @@ final class CombatChoices {
         if (byId.isEmpty()) {
             return null;
         }
-        if (byId.size() == 1) {
-            return byId.values().iterator().next();
+        if (attackers.size() == 1) {
+            return attackers.get(0);
         }
 
+        // Spec 0253 -- asked even with one it can block: the player may have pointed
+        // at another, and is told why not. A pass goes back to choosing blockers.
+        host.offerUnavailable(why);
         String choice =
                 host.gate().ask(
                         actedForSeat,
                         authorisedSeat,
                         "chooseBlockTarget",
                         new ArrayList<>(byId.keySet()),
-                        true,
+                        false,
                         "What does " + PlainWords.said(blocker) + " block?",
                         pending -> host.publishDecision(pending, labels));
         return byId.get(choice);

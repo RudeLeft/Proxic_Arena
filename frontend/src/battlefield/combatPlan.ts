@@ -122,6 +122,8 @@ export interface PlanMove {
   left: string[];
   /** Why, when the game said. */
   why: string | null;
+  /** Pass the follow-up question: back to the declaration. */
+  back?: boolean;
 }
 
 /** The plan's answer to the question now on screen. */
@@ -164,6 +166,10 @@ export function planAnswer(decision: Decision, plan: CombatPlan): PlanMove {
     const current = plan.steps[0];
     const target = plan.all ?? current?.target;
     const option = target ? decision.options.find((o) => o.objectId === target) : undefined;
+    // Not offered, with the game's reason (a blocker that can't block what was
+    // clicked): back to the declaration, all of them still selected.
+    const why = target ? decision.unavailable[target] : undefined;
+    if (!option && why) return { ...stop(plan.steps, why), back: true };
     // Not offered: the player answers this one; the rest stay selected.
     if (!option) return stop(plan.steps.slice(1), null);
     return {

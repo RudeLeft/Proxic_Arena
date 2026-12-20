@@ -1,11 +1,22 @@
 package net.barnflix.proxic.worker.game;
 
 import forge.game.card.Card;
+import forge.game.card.CardCollection;
 import forge.game.keyword.Keyword;
 import forge.game.ability.ApiType;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.TargetRestrictions;
+import forge.game.staticability.StaticAbility;
+import forge.game.staticability.StaticAbilityCantAttackBlock;
+import forge.game.staticability.StaticAbilityMode;
+import forge.game.zone.ZoneType;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Why a card the player clicked cannot do anything right now -- PHASE_07
@@ -37,13 +48,60 @@ final class WhyNot {
         return "It can't attack right now.";
     }
 
-    /** A creature of the defending player that is not offered as a blocker. */
-    static String block(Card creature) {
+    /** Why [creature] can't block any of [attackers]: the rule that stops it, in its card's own words. */
+    static String block(Card creature, List<Card> attackers) {
         if (creature.isTapped()) {
             return "It's tapped, so it can't block.";
         }
-        return "It can't block any of the attackers.";
+        Set<String> reasons = new LinkedHashSet<>();
+        for (Card attacker : attackers) {
+            String reason = cantBlock(attacker, creature);
+            if (reason != null) {
+                reasons.add(reason);
+            }
+        }
+        // More than two would fill the note.
+        if (!reasons.isEmpty() && reasons.size() <= 2) {
+            return String.join(" ", reasons);
+        }
+        return attackers.size() == 1 ? "It can't block " + PlainWords.said(attackers.get(0)) + "."
+                : "It can't block any of the attackers.";
     }
+
+    /** The ability that keeps [blocker] from blocking [attacker], found where Forge's cantBlockBy looks; null when none does. */
+    private static String cantBlock(Card attacker, Card blocker) {
+        CardCollection hosts = new CardCollection(attacker);
+        hosts.add(blocker);
+        hosts.addAll(attacker.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES));
+        for (Card host : hosts) {
+            for (StaticAbility ability : host.getStaticAbilities()) {
+                if (ability.checkConditions(StaticAbilityMode.CantBlockBy)
+                        && StaticAbilityCantAttackBlock.applyCantBlockByAbility(ability, attacker, blocker)) {
+                    return cantBlockWords(ability.toString(), host, attacker);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String cantBlockWords(String description, Card host, Card attacker) {
+        String name = PlainWords.said(attacker);
+        // A keyword's rule is its reminder text: "Flying (This creature can't be blocked except by ...)".
+        Matcher reminder = REMINDER.matcher(description);
+        String rule = reminder.matches() ? reminder.group(1) : description;
+        Card source = host.getEffectSource() != null ? host.getEffectSource() : host;
+        rule = rule.replace("EFFECTSOURCE", PlainWords.said(source))
+                .replace("Your Ring-bearer", "a Ring-bearer");
+        if (host == attacker) {
+            rule = rule.replace("This creature", name);
+        }
+        if (rule.isBlank() || rule.contains("{c:")) {
+            return "It can't block " + name + ".";
+        }
+        return rule.contains(name) ? rule : "It can't block " + name + ": " + rule;
+    }
+
+    private static final Pattern REMINDER = Pattern.compile("[^(]*\\((.+)\\)");
 
     /**
      * Phase 9 W-16 -- an activated ability of a permanent the player

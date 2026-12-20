@@ -539,7 +539,12 @@ export function matchUrl(matchId: string): string {
  * targets are chosen for a spell on the stack, backing out only stops the
  * choosing ("Stop choosing").
  */
-export function cancelWords(about: DecisionAbout | null): { word: string; sub: string } {
+export function cancelWords(about: DecisionAbout | null): {
+  word: string;
+  /** Spec 0253 -- the card it is about, on a line of its own. */
+  of?: string;
+  sub: string;
+} {
   if (!about) return { word: "Cancel", sub: "Back out. Nothing is spent." };
   if (about.cancel === "stop") {
     return { word: "Stop choosing", sub: `${about.name} keeps the targets it had.` };
@@ -562,26 +567,34 @@ export function cancelWords(about: DecisionAbout | null): { word: string; sub: s
     // creature out ("Don't attack with Grizzly Bears / Nothing is spent.").
     case "tax":
       return {
-        word: `Don't ${about.tax === "block" ? "block" : "attack"} with ${about.creature ?? "it"}`,
+        word: `Don't ${about.tax === "block" ? "block" : "attack"} with`,
+        of: about.creature ?? "it",
         sub: spent,
       };
     case "spell":
       return {
-        word: `Cancel ${about.name}`,
+        word: "Cancel",
+        of: about.name,
         sub: paid
           ? `${spent} It goes back to your ${about.from ?? "hand"}.`
           : `It goes back to your ${about.from ?? "hand"}. ${spent}`,
       };
     case "ability":
       return {
-        word: `Cancel ${about.name}`,
+        word: "Cancel",
+        of: about.name,
         sub: paid ? `${spent} The ability is not used.` : `The ability is not used. ${spent}`,
       };
     case "trigger":
-      return { word: `Cancel ${about.name}`, sub: "The trigger does nothing." };
+      return { word: "Cancel", of: about.name, sub: "The trigger does nothing." };
     default:
       return { word: "Cancel", sub: `Nothing is done with ${about.name}.` };
   }
+}
+
+/** The same said in one line: "Cancel Lightning Bolt". */
+export function cancelLine(words: { word: string; of?: string }): string {
+  return words.of ? `${words.word} ${words.of}` : words.word;
 }
 
 /**

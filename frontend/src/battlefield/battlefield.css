@@ -119,12 +119,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .bf-read {
     animation: bf-read-in calc(var(--move-ms) * var(--pa-pace, 1)) var(--move-easing);
+    /* Spec 0253 -- added to the transform that places it. Firefox draws an element
+       placed by `transform` in the wrong spot while `translate` animates under zoom. */
+    animation-composition: add;
   }
 }
 @keyframes bf-read-in {
   from {
     opacity: 0;
-    translate: 0 calc(var(--card-h) * 0.04);
+    transform: translateY(calc(var(--card-h) * 0.04));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1265,6 +1268,7 @@
  * slides in solid (bf-stack-in moves it, never fades it). */
 .bf-stack-slot {
   animation: bf-stack-in calc(var(--t-260) * var(--pa-pace, 1)) var(--ease-settle);
+  animation-composition: add; /* as .bf-read */
 }
 .bf-stack-card {
   box-shadow: var(--shadow-stack-card);
@@ -1735,7 +1739,7 @@
 }
 @keyframes bf-stack-in {
   from {
-    translate: 24px 0;
+    transform: translateX(24px);
   }
 }
 
@@ -3937,6 +3941,15 @@ img.bf-makes-pip {
     scale calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
     box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
+/* Spec 0253 -- a lifted target's outline and arrow move with it. */
+.bf-tpointer:has(+ .bf-card.bf-lifted) {
+  translate: 0 calc(var(--card-h) * -0.06);
+  scale: 1.05;
+  z-index: var(--inside-high);
+  transition:
+    translate calc(var(--t-180) * var(--pa-pace, 1)) ease-out,
+    scale calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
+}
 /* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
    colour, red, as their stack edge (spec 0181); yours stays gold. */
 .bf-card.bf-lifted.bf-lifted-theirs {
@@ -4101,6 +4114,9 @@ img.bf-makes-pip {
   .gs-cast-xmed {
     transition: none;
     animation: none;
+  }
+  .bf-tpointer:has(+ .bf-card.bf-lifted) {
+    transition: none;
   }
 }
 

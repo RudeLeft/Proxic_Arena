@@ -150,7 +150,7 @@ describe("F-0216-A · Q1: no stack or casting card goes see-through", () => {
   it("F1: a stack card with nothing flying it in slides in solid (bf-stack-in moves, never fades)", () => {
     const k = keyframes(BOARD_CSS, "bf-stack-in");
     expect(k).not.toMatch(/opacity/);
-    expect(k).toMatch(/translate:\s*24px 0/);
+    expect(k).toContain("transform: translateX(24px);");
     expect(rules(BOARD_CSS, ".bf-stack-slot").some((r) => /animation:\s*bf-stack-in/.test(r))).toBe(
       true,
     );
@@ -387,32 +387,28 @@ describe("F-0216-C · Q3 A: attack orange, block blue, never red", () => {
   });
 
   it("the attack button: orange edge, orange coin, the dark sword", () => {
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-attack")).toContain(
-      "border-color: var(--c-attack);",
-    );
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-attack .gs-coin")).toMatch(
+    expect(rule(GAME_CSS, ".gs-act.gs-act-attack")).toContain("border-color: var(--c-attack);");
+    expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin")).toMatch(
       /linear-gradient\(180deg, var\(--c-attack\), var\(--c-orange-\d+\)\)/,
     );
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-attack .gs-coin svg path")).toContain(
+    expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin svg path")).toContain(
       "stroke: var(--c-attack-ink);",
     );
   });
 
   it("the block button: blue edge, blue coin, the light shield", () => {
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-block")).toContain(
-      "border-color: var(--c-block);",
-    );
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-block .gs-coin")).toMatch(
+    expect(rule(GAME_CSS, ".gs-act.gs-act-block")).toContain("border-color: var(--c-block);");
+    expect(rule(GAME_CSS, ".gs-act.gs-act-block .gs-coin")).toMatch(
       /linear-gradient\(180deg, var\(--c-block\), var\(--c-blue-\d+\)\)/,
     );
-    expect(rule(GAME_CSS, ".gs-act-combat.gs-act-block .gs-coin svg path")).toContain(
+    expect(rule(GAME_CSS, ".gs-act.gs-act-block .gs-coin svg path")).toContain(
       "stroke: var(--c-block-ink);",
     );
   });
 
   it("no combat button rule reads red or the other player's colour", () => {
     const t = noComments(GAME_CSS);
-    for (const m of t.matchAll(/([^{}]*\.gs-act-combat[^{}]*)\{([^}]*)\}/g))
+    for (const m of t.matchAll(/([^{}]*\.gs-act-(?:attack|block)[^{}]*)\{([^}]*)\}/g))
       expect(m[2], m[1]).not.toMatch(/--c-red|--c-theirs/);
   });
 });

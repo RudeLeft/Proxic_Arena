@@ -297,6 +297,8 @@ const UNLIT: Keyframe = {
  */
 export function ManaBalls({
   payments,
+  battlefield,
+  picked,
   at,
   geometry,
   ledger,
@@ -309,6 +311,9 @@ export function ManaBalls({
    */
   aside?: AsideRun | null;
   payments: readonly SnapshotPayment[];
+  battlefield: readonly { id: string }[];
+  /** The cards picked to pay, by id. */
+  picked: ReadonlyMap<string, unknown>;
   /** Where a card is on the board, in the board's coordinates. */
   at: (objectId: string) => Box | null;
   geometry: Geometry;
@@ -324,8 +329,11 @@ export function ManaBalls({
     el.setAttribute("aria-hidden", "true");
     layer.current = el;
   }
-  // Where each card was on the board before this one: a land is in its tapped
-  // place on the board that says it paid, and was clicked where it stood.
+  // Where each permanent last stood untapped: a ball leaves from where its land
+  // was clicked. The click moves it to the tapped lands at once (`picked`), before
+  // the board that says it paid.
+  const stood = useRef(new Map<string, Box>());
+  // Where any other card was on the board before this one.
   const wasAt = useRef(at);
   const asideRef = useRef(aside);
   asideRef.current = aside;
@@ -393,6 +401,10 @@ export function ManaBalls({
   // After the balls set off: where each card is, and each floating mana drawn, now.
   useLayoutEffect(() => {
     wasAt.current = at;
+    for (const card of battlefield) {
+      const box = at(card.id);
+      if (box?.rotation === 0 && !picked.has(card.id)) stood.current.set(card.id, box);
+    }
     for (const chip of document.querySelectorAll<HTMLElement>("[data-pool]")) {
       poolAt.current.set(chip.dataset.pool ?? "", centre(chip));
     }
@@ -419,7 +431,7 @@ export function ManaBalls({
 
   function source(from: string, colour: string, seat: number, box: DOMRect | null, scale: number) {
     if (from.startsWith("card:")) {
-      const b = wasAt.current(from) ?? at(from);
+      const b = stood.current.get(from) ?? wasAt.current(from) ?? at(from);
       if (b && box) {
         return { x: box.left + (b.x + b.w / 2) * scale, y: box.top + (b.y + b.h / 2) * scale };
       }

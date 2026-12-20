@@ -196,7 +196,8 @@ describe("F-0180-B · Cancel at a spell's first Choose one", () => {
     ask(first());
     const cancel = c.querySelector<HTMLButtonElement>(".gs-act-cancel");
     expect(cancel).not.toBeNull();
-    expect(cancel!.querySelector(".gs-act-word")?.textContent).toBe("Cancel Abrade");
+    expect(cancel!.querySelector(".gs-act-word")?.textContent).toBe("Cancel");
+    expect(cancel!.querySelector(".gs-act-of")?.textContent).toBe("Abrade");
     expect(cancel!.dataset["hoverNoteLine"]).toBe(
       "It goes back to your hand. Nothing is spent. (Esc)",
     );
@@ -296,7 +297,8 @@ describe("F-0180-B · the rule, pure", () => {
     expect(
       cancelWords({ name: "Abrade", kind: "spell", from: "hand", cancel: "cast" } as never),
     ).toEqual({
-      word: "Cancel Abrade",
+      word: "Cancel",
+      of: "Abrade",
       sub: "It goes back to your hand. Nothing is spent.",
     });
     expect(

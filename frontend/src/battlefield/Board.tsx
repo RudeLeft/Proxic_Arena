@@ -37,6 +37,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type CSSProperties,
@@ -429,8 +430,10 @@ import {
 import { POISON_DROP_PATH } from "./iconPaths";
 import { SizeFigure, shakeFrames, type Figure } from "./SizeFigure";
 import {
+  countFrom,
   countSpan,
   endSizeSteps,
+  playingOf,
   sizeOf,
   sizesLength,
   sizesStillPlaying,
@@ -438,6 +441,7 @@ import {
   SHAKE_MS,
   SHRINK_BEAT_MS,
   signed,
+  useSizeClock,
   type PlayedSize,
   type SizeChanges,
 } from "./sizeTicks";
@@ -2633,6 +2637,56 @@ export function liveAimed(
   return (combat?.attackers ?? []).some((a) => a.id === aimed) ? aimed : null;
 }
 
+interface PointerLook {
+  theirs: boolean;
+  share: number | undefined;
+  drawnH: number;
+}
+
+/**
+ * Spec 0253 -- a table card's target pointer. When the spell or ability that
+ * targeted it changes its size (a +1/+1 counter), the pointer stays until the
+ * new size shows; it once went as the spell left the stack, the counter still
+ * to come.
+ */
+export function TablePointer({
+  card,
+  targeted,
+  look,
+}: {
+  card: string;
+  targeted: boolean;
+  look: PointerLook;
+}) {
+  const shown = useRef<PointerLook | null>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  if (targeted) shown.current = look;
+  if (!shown.current) return null;
+  return (
+    <>
+      {!targeted && (
+        <UntilSizeShows
+          card={card}
+          onShown={() => {
+            shown.current = null;
+            redraw();
+          }}
+        />
+      )}
+      <TargetPointer {...shown.current} />
+    </>
+  );
+}
+
+/** Draws nothing: says when no change of [card]'s size is still to show (at once when there is none). */
+function UntilSizeShows({ card, onShown }: { card: string; onShown: () => void }) {
+  useSizeClock(card);
+  useEffect(() => {
+    if (!playingOf(card).some((p) => p.wait + countFrom(p.change) > 0)) onShown();
+  });
+  return null;
+}
+
 /** Spec 0096 -- a permanent's drawing on the table, from its key alone. */
 function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   const { lead, attached, count, shownCount, side, label } = k;
@@ -2709,9 +2763,11 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
         <Flight flies={flies(lead)} className={flyClass} style={hoverDelay(lead.id, k.inStep)}>
           {/* Spec 0190 (Decision 62) -- targeted: the pointer, an outline round it.
               Spec 0212 (Decision 86 F-B): inside it, under its name bar. */}
-          {k.act.targeted && (
-            <TargetPointer theirs={k.act.theirs} share={k.act.share} drawnH={k.drawnH} />
-          )}
+          <TablePointer
+            card={lead.id}
+            targeted={k.act.targeted}
+            look={{ theirs: k.act.theirs, share: k.act.share, drawnH: k.drawnH }}
+          />
           <button
             type="button"
             className={`bf-card bf-look-${look}${lead.tapped ? " bf-dim" : ""}${lead.attacking ? " bf-attacking" : ""}${lead.blocking ? " bf-blocking" : ""}${k.act.className}${breathes ? " bf-breathes" : ""}${flyClass}`}

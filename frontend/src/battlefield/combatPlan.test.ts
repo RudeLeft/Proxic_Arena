@@ -189,6 +189,26 @@ describe("the plan answers the game's questions", () => {
     expect(move.answer).toBe("blocked:card:21");
   });
 
+  it("a blocker that can't block what was clicked: back, still selected, with the game's reason", () => {
+    const blockers = decision({
+      kind: "declareBlockers",
+      options: [option("blocker:card:1", "card:1")],
+    });
+    const asked = planAnswer(blockers, planFor(blockers, ["card:1"], ["card:20"]));
+    const which = decision({
+      kind: "chooseBlockTarget",
+      options: [option("blocked:card:21", "card:21")],
+      unavailable: { "card:20": "Wind Drake can't be blocked." },
+    });
+    expect(planAnswer(which, asked.plan!)).toEqual({
+      answer: null,
+      plan: null,
+      left: ["card:1"],
+      why: "Wind Drake can't be blocked.",
+      back: true,
+    });
+  });
+
   it("any other question ends the plan", () => {
     const plan = planFor(attackers(1, 2), ["card:1"], ["player:2"]);
     const move = planAnswer(decision({ kind: "chooseSpellAbilityToPlay" }), plan);
