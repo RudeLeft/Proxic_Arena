@@ -182,17 +182,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
       },
     });
 
-    // The most spells the host's own plate has counted this turn, on any frame.
-    await host.evaluate(() => {
-      const w = window as unknown as { __spells: number };
-      w.__spells = 0;
-      const tick = () => {
-        const el = document.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn");
-        w.__spells = Math.max(w.__spells, Number(el?.dataset.spells ?? 0));
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
     // Every change of what is dimmed on the host's table, each frame (spec
     // 0109: only a click on a picture may dim it).
     await host.evaluate(() => {
@@ -268,11 +257,10 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         if (isHost && cracked && !replayed && (await offered.count()) > 0) {
           const foot = (await page.locator(".gs-reveal-foot").first().textContent()) ?? "";
           const said = (await page.locator(".gs-reveal").first().textContent()) ?? "";
-          guestPlate = await page
-            .locator(".gs-seat-opponent .gs-thisturn")
-            .first()
-            .evaluate((el) => ({ ...(el as HTMLElement).dataset }))
-            .catch(() => null);
+          // Spec 0254: the guest's "This turn" list, opened by its button as a player does.
+          await page.locator(".gs-seat-opponent .gs-thisturn").first().click();
+          guestPlate = { rows: await page.locator(".gs-thisturn-row").allTextContents() };
+          await page.keyboard.press("Escape");
           // The pointer over the table first (a hand card under it would rise).
           await page.mouse.move(700, 480, { steps: 4 });
           // The live table once it has settled (the fetched Island lands).
@@ -482,19 +470,14 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const guestPointing = await knownInDom(guest);
             await guest.screenshot({ path: join(SHOTS, "reports-comfort-guest-library.png") });
             await guest.mouse.move(0, 0);
-            const hostPlate = await page
-              .locator(".gs-seat-viewer .gs-thisturn")
-              .first()
-              .evaluate((el) => ({ ...(el as HTMLElement).dataset }))
-              .catch(() => null);
-            await pointAt(page, page.locator(".gs-seat-viewer .gs-thisturn"), 8);
-            await page.waitForTimeout(400);
-            const plateList = (await page.locator(".gs-thisturn-list").textContent()) ?? "";
+            await page.locator(".gs-seat-viewer .gs-thisturn").first().click();
+            const list = page.locator(".gs-thisturn-list");
+            await list.waitFor();
+            const plateList = (await list.textContent()) ?? "";
+            const hostPlate = await page.locator(".gs-thisturn-row").allTextContents();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-plate-counts.png") });
-            await page.mouse.move(0, 0);
-            const spellsSeen = await page.evaluate(
-              () => (window as unknown as { __spells: number }).__spells,
-            );
+            await page.keyboard.press("Escape");
+            const spellsSeen = Number(/Spells cast(\d+)/.exec(plateList)?.[1] ?? 0);
             known = {
               spellsSeen,
               labels,
@@ -727,7 +710,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
       replayed!["before"],
     );
     // Item 5: the guest's Strand left the table (revolt), on the host's page.
-    expect(guestPlate?.["left"], "a permanent of the guest's left").toBe("true");
+    expect(guestPlate?.["rows"], "a permanent of the guest's left").toContain(
+      "A permanent leftYes",
+    );
 
     // Item 4: the host's own known top, numbered from the top; the guest nothing.
     expect(known, "the host pointed at its Library").not.toBeNull();

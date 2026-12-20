@@ -298,12 +298,7 @@ describe("F-0242 the quiet words are readable (Decision 105 S4 A)", () => {
     );
   });
   it("every one of them takes it by its name", () => {
-    for (const s of [
-      ".gs-thisturn-zero",
-      ".gs-waiting-sub",
-      ".gs-paused-mine .gs-waiting-sub",
-      ".gs-log-step",
-    ])
+    for (const s of [".gs-waiting-sub", ".gs-paused-mine .gs-waiting-sub", ".gs-log-step"])
       expect(rule(GAME, s), s).toContain("color: var(--c-quiet);");
   });
 });

@@ -555,17 +555,14 @@ describe('item 5 · "this turn" counts on both plates, the list in words on poin
     );
     const mine = c.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn")!;
     const theirs = c.querySelector<HTMLElement>(".gs-seat-opponent .gs-thisturn")!;
-    expect([mine.dataset.spells, mine.dataset.lifeGained, mine.dataset.left]).toEqual([
-      "3",
-      "3",
-      "true",
-    ]);
-    expect(mine.textContent).toBe("3+3✓");
-    expect(theirs.querySelectorAll(".gs-thisturn-zero")).toHaveLength(3);
+    // Spec 0254: one "This turn" button on each plate; a click opens the list.
+    expect([mine.textContent, theirs.textContent]).toEqual(["This turn", "This turn"]);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
     fireEvent.mouseEnter(mine);
+    expect(c.querySelector(".gs-thisturn-list")).toBeNull(); // pointing alone opens nothing
+    fireEvent.click(mine);
     const list = c.querySelector<HTMLElement>(".gs-thisturn-list")!;
-    // Spec 0252: everything the game keeps of the turn; the plate keeps its three.
+    // Spec 0252: everything the game keeps of the turn.
     expect([...list.querySelectorAll(".gs-thisturn-row")].map((r) => r.textContent)).toEqual([
       "Spells cast3",
       "Cards drawn2",
@@ -576,7 +573,19 @@ describe('item 5 · "this turn" counts on both plates, the list in words on poin
       "A permanent leftYes",
       "Crime committedNo",
     ]);
+    // It stays open when the pointer leaves, and a click inside it keeps it.
     fireEvent.mouseLeave(mine);
+    fireEvent.pointerDown(list);
+    expect(c.querySelector(".gs-thisturn-list")).not.toBeNull();
+    // The button again closes it; Esc and a click elsewhere do too.
+    fireEvent.click(mine);
+    expect(c.querySelector(".gs-thisturn-list")).toBeNull();
+    fireEvent.click(mine);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(c.querySelector(".gs-thisturn-list")).toBeNull();
+    fireEvent.click(theirs);
+    expect(c.querySelector(".gs-thisturn-list")!.textContent).toContain("Bob, this turn");
+    fireEvent.pointerDown(document.body);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
   });
 });

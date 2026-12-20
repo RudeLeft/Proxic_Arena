@@ -26,7 +26,7 @@ import {
 import { geometry } from "./layout";
 import { popOutPlace } from "./PopOut";
 import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
-import { ThisTurnCounts } from "./thisTurn";
+import { ThisTurnButton } from "./thisTurn";
 
 const src = (name: string) =>
   readFileSync(join(process.cwd(), "src", "battlefield", name), "utf8").replace(/\r\n/g, "\n");
@@ -244,7 +244,7 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
     const c = render(
       screen(
         <>
-          <ThisTurnCounts counts={counts} name="RudeLeft" side="viewer" />
+          <ThisTurnButton counts={counts} name="RudeLeft" side="viewer" />
           <div className="gs-zones">
             <KnownTop
               cards={[{ id: "card:1", name: "Lightning Bolt", kind: "instant" } as never]}
@@ -253,7 +253,7 @@ describe("F-0170-C · the plate pop-outs leave the rail through the portal (move
         </>,
       ),
     ).container;
-    fireEvent.mouseEnter(c.querySelector(".gs-thisturn")!);
+    fireEvent.click(c.querySelector(".gs-thisturn")!);
     expect(c.querySelector(".gs-thisturn-list")!.closest(".gs-popouts")).not.toBeNull();
     expect(c.querySelector(".gs-known")!.closest(".gs-popouts")).not.toBeNull();
     expect(c.querySelector(".gs-zones .gs-known")).toBeNull();

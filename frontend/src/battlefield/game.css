@@ -591,7 +591,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(180deg, var(--c-gold-85), var(--c-gold-60));
   box-shadow: var(--shadow-coin);
 }
-.gs-coin svg path {
+/* Spec 0254 -- the lobby hourglass keeps its own golds and glass (:where adds no weight). */
+.gs-coin svg:where(:not(.pa-hourglass)) path {
   fill: none;
   stroke: var(--c-gold-6);
   stroke-width: 2.2;
@@ -836,7 +837,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-waiting .gs-coin {
   background: linear-gradient(180deg, var(--c-slate-18), var(--c-slate-12));
 }
-.gs-waiting .gs-coin svg path {
+.gs-waiting .gs-coin svg:where(:not(.pa-hourglass)) path {
   stroke: var(--c-grey-59);
 }
 .gs-waiting-word {
@@ -5975,48 +5976,42 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 21px;
 }
 
-/* Spec 0103, item 5 (Q5 B) -- "this turn" under the name: three tiny counts
-   (the canvas's .tmini), the list in words beside the plate on pointing
-   (the canvas's .ttp). */
+/* Spec 0254 (Decision 120, Canvas 51 A) -- "This turn" under the name: one
+   button (spec 0103's three small counts are gone); gold while its list is
+   open beside the plate. */
 .gs-thisturn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-6);
-  height: 16px;
-  cursor: default;
-}
-.gs-thisturn-n {
-  display: flex;
-  align-items: center;
+  justify-self: start;
   gap: var(--space-2);
-  font: var(--weight-700) var(--pa-size-md) / var(--lh-1) var(--pa-card);
-  color: var(--c-grey-92);
-  font-variant-numeric: tabular-nums;
+  height: 18px;
+  margin: 0;
+  padding: 0 var(--space-6) 0 var(--space-2);
+  border: var(--border-1) solid var(--c-gold-47);
+  border-radius: var(--radius-8);
+  background: var(--c-sand-13);
+  color: var(--c-gold-86);
+  font: var(--weight-700) var(--pa-size-sm) / var(--lh-1) var(--pa-text);
+  white-space: nowrap;
+  cursor: pointer;
 }
-.gs-thisturn-n svg {
+.gs-thisturn svg {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-/* Spec 0242 (Decision 105 S1 A): all three at once ("12", "+24" and the tick),
-   they stand closer and smaller, so they clear the
-   life shield. */
-.gs-thisturn:not(:has(.gs-thisturn-zero)) {
-  gap: var(--space-2);
+.gs-thisturn:hover {
+  filter: brightness(1.25);
 }
-.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n {
-  gap: var(--space-1);
-  font-size: var(--pa-size-sm);
-}
-.gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n svg {
-  width: 11px;
-  height: 11px;
-}
-.gs-thisturn-zero {
-  color: var(--c-quiet);
-}
-.gs-thisturn-zero svg {
-  filter: saturate(0.55) brightness(0.8);
+.gs-thisturn-open {
+  border-color: var(--c-gold);
+  background: var(--c-gold);
+  color: var(--c-gold-6);
 }
 .gs-thisturn-list {
   position: relative;
@@ -6026,7 +6021,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   padding: var(--space-12) var(--space-16);
   box-sizing: border-box;
   font-family: var(--pa-text);
-  pointer-events: none;
   animation: gs-thisturn-in var(--t-220) var(--ease-thisturn-list);
 }
 @keyframes gs-thisturn-in {

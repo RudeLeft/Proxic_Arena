@@ -256,13 +256,13 @@ test("the rules on a player, the extra combat, the turn in words and a Curse's l
       if (!st.turn && st.gone.includes("drawLimit")) {
         const lists = {} as Record<Seat, string[]>;
         for (const [who, page] of pages) {
-          await pointAt(page, plateOf(page, "host").locator(".gs-thisturn"));
+          await plateOf(page, "host").locator(".gs-thisturn").click(); // spec 0254: a button
           const list = page.locator(".gs-thisturn-list");
           await expect(list).toBeVisible();
           await atRest(list);
           lists[who] = await page.locator(".gs-thisturn-row").allTextContents();
           await shot(page, "this-turn");
-          await away(page);
+          await page.keyboard.press("Escape");
         }
         st.turn = lists;
         st.first = (await host.locator(".gs-turn-value").first().textContent()) === "1";

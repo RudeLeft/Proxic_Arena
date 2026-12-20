@@ -129,7 +129,10 @@ describe("act-coins: one coin, its emblem saying what the button does", () => {
     for (const c of coins) {
       const svg = c.querySelector(".gs-coin svg")!;
       expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
-      expect(svg.getAttribute("width")).toBe("22");
+      // Spec 0254: the waiting coin holds the lobby's hourglass, filling the circle.
+      const wait = c.querySelector("small")!.textContent === "wait";
+      expect(svg.classList.contains("pa-hourglass"), c.textContent ?? "").toBe(wait);
+      expect(svg.getAttribute("width")).toBe(wait ? "34" : "22");
     }
   });
 
@@ -137,6 +140,8 @@ describe("act-coins: one coin, its emblem saying what the button does", () => {
     const coin = rule(GAME, ".gs-coin");
     expect(coin).toContain("var(--c-gold-85)");
     expect(coin).toContain("border-radius: 50%;");
-    expect(rule(GAME, ".gs-coin svg path")).toContain("stroke: var(--c-gold-6);");
+    expect(rule(GAME, ".gs-coin svg:where(:not(.pa-hourglass)) path")).toContain(
+      "stroke: var(--c-gold-6);",
+    );
   });
 });

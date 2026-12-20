@@ -320,7 +320,7 @@ import { KEEP_MS } from "./opening";
 import { abilityParts } from "./abilities";
 import { useBiggerText } from "./biggerText";
 import { screenZoom, uiScaleStyle, unzoomRect, useUiScale } from "./uiScale";
-import { ThisTurnCounts } from "./thisTurn";
+import { ThisTurnButton } from "./thisTurn";
 import { KnownTop } from "./knownTop";
 import { arrowKeys } from "../arrowKeys";
 import { ReplayLayer, replayPairOf, type ReplayPair } from "./replay";
@@ -339,6 +339,7 @@ import { COLOUR, tint } from "./colours";
 import { CLOSE_PATH, CloseMark } from "./CloseMark";
 import { EYE_PATH } from "./iconPaths";
 import { DROP, EASE, SHADOW, SPACE, T } from "./lookValues";
+import { Hourglass } from "../Hourglass";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)
@@ -5229,7 +5230,7 @@ function SeatBlockView({
           {link ? (
             <AwayPill link={link} />
           ) : (
-            <ThisTurnCounts
+            <ThisTurnButton
               counts={player.thisTurn}
               name={player.name}
               side={mine ? "viewer" : "opponent"}
@@ -5506,7 +5507,8 @@ const EMBLEM = {
   sword: "M14.5 17.5L4 7V4h3l10.5 10.5M13 19l6-6M16 16l4 4",
   shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
   cancel: CLOSE_PATH,
-  wait: "M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8",
+  // Spec 0254 -- drawn by the lobby's Hourglass (CoinView), not a line.
+  wait: "",
   flag: "M6 21V4M6 4h11l-2.5 4L17 12H6",
   ask: "M12 19V6M6 11l6-6 6 6",
   leave: "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
@@ -5558,9 +5560,14 @@ function CoinView({ emblem, seconds }: { emblem: keyof typeof EMBLEM; seconds?: 
   }
   return (
     <span className="gs-coin" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22">
-        <path d={EMBLEM[emblem]} />
-      </svg>
+      {/* Spec 0254 (Decision 120, Canvas 51 B) -- the lobby's hourglass, filling the circle. */}
+      {emblem === "wait" ? (
+        <Hourglass size={34} />
+      ) : (
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d={EMBLEM[emblem]} />
+        </svg>
+      )}
     </span>
   );
 }

@@ -603,10 +603,20 @@ export const EMBLEMS: Record<string, ReactNode> = {
       />
     </>
   ),
+  // Spec 0254 (Decision 120, Canvas 51 D) -- the owner's Tapped.svg, the tap
+  // symbol printed on cards: an ivory card turned on its corner, the arrow cut
+  // in it dark.
   tapped: (
     <>
-      <path className="s" d="M5 12a7 7 0 1 0 2-5" />
-      <path className="s" d="M3.5 3.5V8H8" />
+      <path
+        className="f"
+        d="M11.85 22.65C11.08 23.43 9.81 23.43 9.04 22.65L1.35 14.96C.57 14.19 .57 12.92 1.35 12.15L12.15 1.34C12.93 .57 14.19 .57 14.96 1.34L22.66 9.04C23.43 9.81 23.43 11.07 22.66 11.85Z"
+        strokeWidth=".4"
+      />
+      <path
+        className="kd"
+        d="M20.22 13.89H11.58L14.75 11.64C13.57 10.7 12.21 10.24 10.67 10.24C9.9 10.24 9.37 10.39 9.09 10.68C8.8 10.97 8.66 11.51 8.66 12.28C8.66 14.41 9.76 16.68 11.95 19.09L9.45 21.62C6.55 18.09 5.1 14.93 5.1 12.15C5.1 10.49 5.6 9.17 6.61 8.18C7.61 7.2 8.95 6.71 10.61 6.71C12.64 6.71 14.85 7.48 17.24 9.02L19.1 5.86Z"
+      />
     </>
   ),
   // Spec 0216 (Decision 91 Q4 A) -- the "seen" eye: an ivory eye with a dark
