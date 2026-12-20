@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.113.0 — 2026-12-20
+
+Fixes from playing real games on 1.112.0.
+
+- **Why a creature can't block.** Only creatures that can block an attacker light up. Click one that can't and it says why, such as "A Ring-bearer can't be blocked by creatures with greater power."
+- **Mana flies from the land you clicked,** also from the last land you tap for a spell.
+- **Hand cards rise in place.** In Firefox, a card you pointed at first jumped to the bottom of the screen.
+- **"List choices" closes** with the cross in its corner or a click outside it. That click does nothing else.
+- **Pointing at the Ring** shows all four of its abilities, with the ones reached ticked.
+- **One gold outline.** A targeted card wears one outline, and keeps it until its counter shows.
+- **The button at the side** has the card's name on its own line when it says Cancel. It's blue with a shield and orange with a sword.
+
 ## 1.112.0 — 2026-12-19
 
 A new player plate in one clear style, smoother casting, and tidier windows.

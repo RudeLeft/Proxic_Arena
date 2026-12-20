@@ -1,6 +1,6 @@
 # 0253 — Nine fixes from the owner's play-through of 1.112.0
 
-**Status:** **Approved by the owner 2026-12-20 (Decision 119, by prompt on Canvas 50).** Built 2026-12-20, not released yet.
+**Status:** **Approved by the owner 2026-12-20 (Decision 119, by prompt on Canvas 50).** Built 2026-12-20, released in 1.113.0.
 
 The owner's words and pictures: `local/notes/phase-12/owner-feedback-2026-12-20/`. The drawing is the target:
 `local/notes/phase-12/canvases/canvas-50-play-through-fixes/`.

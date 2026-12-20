@@ -33,7 +33,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
@@ -73,7 +72,7 @@ class StandInDiscord : AutoCloseable {
     /** user id -> channel id, for everybody in voice. */
     val voice = ConcurrentHashMap<String, String>()
     private val names = ConcurrentHashMap<String, String>()
-    val calls: MutableList<Call> = Collections.synchronizedList(mutableListOf())
+    val calls: MutableList<Call> = CopyOnWriteArrayList()
     private val sockets = CopyOnWriteArrayList<DefaultWebSocketSession>()
     val identifies = AtomicLong()
 
@@ -113,7 +112,7 @@ class StandInDiscord : AutoCloseable {
     val liveTokens: Int get() = tokens.size
 
     /** Spec 0156 — the form fields of every token exchange (to check what was sent). */
-    val exchanges: MutableList<Map<String, String>> = Collections.synchronizedList(mutableListOf())
+    val exchanges: MutableList<Map<String, String>> = CopyOnWriteArrayList()
 
     private val server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> =
         embeddedServer(Netty, port = 0, host = "127.0.0.1", module = { module() }).start(wait = false)
