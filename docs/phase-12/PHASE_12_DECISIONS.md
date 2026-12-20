@@ -1446,3 +1446,17 @@ Spec 0252.
 - **The other fixes: "Yes, build them all".** A list closes by its cross or a click outside, which does nothing else; a creature
   that can't block says which rule stops it.
 - The order of two attack triggers stays the player's choice (CR 603.3b).
+
+## Decision 120 — the arrow, the tap sign and four more notes (Canvas 51)
+
+**Owner, by prompt, 2026-12-20.** Spec 0254. Six notes made while playing 1.113.0.
+- **The attack arrow: A, the fire arrow,** following the mouse while you choose, joining several attackers into one.
+- **After choosing: B, it strikes, then fades.** "When you hover over the attacker it shows again. One thing i want checked is
+  how it arcs and how the two attackers show the arch between each other. I dont want odd arches i want it to be smooth and
+  curved."
+- **Blocking: yes, in blue.**
+- **The tapped sign: the owner's own Tapped.svg, D, inside the silver tile** (not the grey coin).
+- **The waiting hourglass: B, the lobby's, bigger, in the circle.**
+- **Paying for an ability: A, under its own card;** no "Still to pay" words; the mana symbol lands in its circle.
+- **The gold outline when a counter lands: fix both** (the rising mark, the lifting card).
+- **"This turn": A, a "This turn" button** that opens the list.
