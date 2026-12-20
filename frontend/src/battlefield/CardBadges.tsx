@@ -551,6 +551,16 @@ function CardBadgesView({
     for (const b of p.change.badges)
       if (b.to === 0 && p.wait + BADGE_OUT_MS > 0 && !card.counters?.some((c) => c.name === b.name))
         leaving.push({ name: b.name, count: b.from });
+  // Spec 0254 item 7 -- a badge's number changes as its change plays (when
+  // the effect reaches the card), with its pop, never before.
+  const shownCount = (c: Counter): number => {
+    let next: { wait: number; from: number } | null = null;
+    for (const p of card.id ? changes : [])
+      for (const b of p.change.badges)
+        if (b.name === c.name && b.from > 0 && p.wait > 0 && (!next || p.wait < next.wait))
+          next = { wait: p.wait, from: b.from };
+    return next ? next.from : c.count;
+  };
   const ref = useRef<HTMLSpanElement>(null);
   const { pointed, on } = useSigilPointing();
   useLayoutEffect(() => {
@@ -597,7 +607,7 @@ function CardBadgesView({
         <span className={COUNTER_KIND[c.name] ? "bf-badge-g" : "bf-badge-g bf-badge-g-word"}>
           <Glyph name={c.name} />
         </span>
-        <span className="bf-badge-n">{c.count}</span>
+        <span className="bf-badge-n">{shownCount(c)}</span>
       </span>
     ),
   });

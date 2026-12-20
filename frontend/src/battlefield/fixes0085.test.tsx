@@ -3,7 +3,8 @@
 // Spec 0085 -- protection and gained-ability marks; what a card is holding
 // (F-0085-A..E and Amendment 1; owner on the canvas gaps-marks-1113: 2 B
 // rise then settle as a gold square, protection never folds first, 4 A a
-// picture tab on the holder). The real Board, handed one board and then the
+// picture tab on the holder; since spec 0254 item 7 a new mark grows in
+// place in its tile, nothing rising off the card). The real Board, handed one board and then the
 // next, as the game screen hands them; CardBadges as the board draws it; and
 // fromSnapshot, from the snapshots the worker sends.
 
@@ -22,14 +23,12 @@ import {
 } from "./CardBadges";
 import { cardMarks, protectionColours, wardNumber } from "./marks";
 import {
+  COMBAT_POP_MS,
   FREED_WAIT_MS,
   HELD_FLY_MS,
   HELD_IN_MS,
-  MARK_LAND_MS,
-  RISER_MS,
   WHY_PULSE_MS,
   heldFlyFrames,
-  riserFrames,
 } from "./markMotion";
 import { boardFromSnapshot, type TileMove } from "./fromSnapshot";
 import { layout, TAB_W } from "./layout";
@@ -179,6 +178,9 @@ const fights = (c: HTMLElement, kind: string) => [
 ];
 const markOn = (c: HTMLElement, id: string, key: string) =>
   slotOf(c, id).querySelector<HTMLElement>(`.bf-mark[data-mark="${key}"]`);
+/** Spec 0254 item 7 -- a square's grow in place (spec 0101's markIn). */
+const growsOf = (square: Element) =>
+  runsOf(square).filter((c) => Number(c.options.duration) === COMBAT_POP_MS);
 
 /** A snapshot as the worker sends it, through the page's own parser. */
 function snap(seat: number, revision: number, body: Record<string, unknown>): Snapshot {
@@ -223,7 +225,7 @@ const HEXED = { keywords: ["Hexproof", "Indestructible"], gained: ["Hexproof", "
 
 // --- F-0085-A · Heroic Intervention -----------------------------------------------------------------
 
-describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and settle on all 3", () => {
+describe("F-0085-A · Heroic Intervention: hexproof and the hexagon grow in on all 3", () => {
   it("the worker's gained keywords reach the board; indestructible stays 0080's hexagon", () => {
     const s = snap(2, 1, {
       battlefield: [row("card:1", 1, "Grizzly Bears", { ...HEXED, indestructible: true })],
@@ -236,38 +238,29 @@ describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and set
     expect(marks[0]!.sigil).toBe("hexproof");
   });
 
-  it("2 icons rise off each creature, all 3 together, and each settles in its square", () => {
+  it("2 squares grow in place on each creature, all 3 together; nothing rises off them", () => {
     const ids = ["card:1", "card:2", "card:3"];
     const three = ids.map((id, i) =>
       card(id, 1, ["Grizzly Bears", "Llanowar Elves", "Savannah Lions"][i]!),
     );
     const view = render(draw(three));
-    expect(fights(view.container, "riser")).toHaveLength(0);
     calls.length = 0;
     view.rerender(draw(three.map((c) => ({ ...c, ...HEXED, indestructible: true }))));
-    const risers = fights(view.container, "riser");
-    expect(risers).toHaveLength(6);
-    for (const id of ids) {
-      const mine = risers.filter((r) => r.dataset["of"] === id);
-      expect(mine).toHaveLength(2);
-      // A picture, never a word.
-      for (const r of mine) {
-        expect(r.textContent).toBe("");
-        expect(r.querySelector("svg")).toBeTruthy();
-      }
-      // Each square waits unseen until its icon lands, then pops.
+    expect(view.container.querySelector("[data-fight]")).toBeNull();
+    const starts: number[] = [];
+    for (const id of ids)
       for (const key of ["kw:hexproof", "indestructible"]) {
         const square = markOn(view.container, id, key)!;
         expect(square).toBeTruthy();
-        const land = runsOf(square).at(-1)!;
-        expect(Number(land.options.duration)).toBe(MARK_LAND_MS);
-        expect(land.options.fill).toBe("backwards");
-        expect(land.frames[0]!.opacity).toBe(0);
+        const grows = growsOf(square);
+        expect(grows).toHaveLength(1);
+        // Unseen until it starts, then grows from nothing in its own place.
+        expect(grows[0]!.options.fill).toBe("backwards");
+        expect(grows[0]!.frames[0]!.opacity).toBe(0);
+        for (const f of grows[0]!.frames) expect(String(f.transform)).toMatch(/^scale\([\d.]+\)$/);
+        starts.push(delayOf(grows[0]!));
       }
-    }
-    const starts = risers.map((r) => delayOf(runsOf(r).at(-1)!));
     expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(paced(200));
-    for (const r of risers) expect(Number(runsOf(r).at(-1)!.options.duration)).toBe(RISER_MS);
   });
 
   it("at the turn's end each mark shrinks away, then is gone", () => {
@@ -291,54 +284,38 @@ describe("F-0085-A · Heroic Intervention: hexproof and the hexagon rise and set
     expect(slotOf(view.container, "card:1").querySelector(".bf-mark")).toBeNull();
   });
 
-  it("a click hurries the icons with everything else (A-00)", () => {
+  it("a click hurries the grow with everything else (A-00)", () => {
     const bears = card("card:1", 1, "Grizzly Bears");
     const view = render(draw([bears]));
     view.rerender(draw([{ ...bears, ...HEXED }]));
     hurry(view.container.querySelector(".bf-board")!);
-    const riser = fights(view.container, "riser")[0]!;
-    expect(runsOf(riser).at(-1)!.rate.length).toBeGreaterThan(0);
+    const grow = growsOf(markOn(view.container, "card:1", "kw:hexproof")!)[0]!;
+    expect(grow.rate.length).toBeGreaterThan(0);
   });
 
-  it("reduce motion: no icon moves; the squares are simply there", () => {
+  it("reduce motion: nothing grows; the squares are simply there", () => {
     still = true;
     const bears = card("card:1", 1, "Grizzly Bears");
     const view = render(draw([bears]));
     view.rerender(draw([{ ...bears, ...HEXED, indestructible: true }]));
-    expect(fights(view.container, "riser")).toHaveLength(0);
-    expect(markOn(view.container, "card:1", "kw:hexproof")).toBeTruthy();
-    expect(markOn(view.container, "card:1", "indestructible")).toBeTruthy();
+    for (const key of ["kw:hexproof", "indestructible"]) {
+      const square = markOn(view.container, "card:1", key)!;
+      expect(square).toBeTruthy();
+      expect(growsOf(square)).toHaveLength(0);
+    }
   });
 
   it("a card new to the table simply wears its marks; the same board again plays nothing", () => {
     const view = render(draw([]));
     const angel = card("card:7", 1, "Gladecover Scout", { keywords: ["Hexproof"] });
     view.rerender(draw([angel]));
-    expect(fights(view.container, "riser")).toHaveLength(0);
-    expect(markOn(view.container, "card:7", "kw:hexproof")).toBeTruthy();
+    expect(growsOf(markOn(view.container, "card:7", "kw:hexproof")!)).toHaveLength(0);
     const bears = card("card:1", 1, "Grizzly Bears");
     view.rerender(draw([angel, bears]));
     view.rerender(draw([angel, { ...bears, ...HEXED }]));
     view.rerender(draw([angel, { ...bears, ...HEXED }]));
-    expect(fights(view.container, "riser")).toHaveLength(1);
-  });
-
-  it("the riser rises, holds above the card, then lands exactly on its square", () => {
-    const frames = riserFrames({ x: 100, y: 200 }, 50, { x: 60, y: 260 }, 20, 26, 15);
-    const at = (f: Keyframe) => {
-      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([-\d.]+)\)/.exec(
-        String(f.transform),
-      )!;
-      const s = Number(m[3]) * 26;
-      return { x: Number(m[1]) + 13, y: Number(m[2]) + 13, size: s };
-    };
-    expect(at(frames[0]!).y).toBeCloseTo(200, 0);
-    const top = frames.filter((f) => Math.abs(at(f).y - 150) < 0.2);
-    expect(top.length).toBeGreaterThanOrEqual(2); // risen, and held there
-    const last = at(frames.at(-1)!);
-    expect(last.x).toBeCloseTo(60, 0);
-    expect(last.y).toBeCloseTo(260, 0);
-    expect(last.size).toBeCloseTo(15, 0);
+    expect(growsOf(markOn(view.container, "card:1", "kw:hexproof")!)).toHaveLength(1);
+    expect(growsOf(markOn(view.container, "card:7", "kw:hexproof")!)).toHaveLength(0);
   });
 });
 
@@ -399,16 +376,14 @@ describe("F-0085-B · Mother of Runes: a red protection square, and it pulses wh
 
 // --- F-0085-C · Run Amok ---------------------------------------------------------------------------
 
-describe("F-0085-C · Run Amok: trample rises and settles over the ATTACKING word, and goes at the turn's end", () => {
-  it("rises off the attacker; its square sits clear of the ATTACKING word", () => {
+describe("F-0085-C · Run Amok: trample grows in over the ATTACKING word, and goes at the turn's end", () => {
+  it("grows in on the attacker; its square sits clear of the ATTACKING word", () => {
     const bears = card("card:1", 1, "Grizzly Bears", { attacking: true, tapped: true });
     const view = render(draw([bears]));
     view.rerender(
       draw([{ ...bears, power: 5, toughness: 5, keywords: ["Trample"], gained: ["Trample"] }]),
     );
-    const risers = fights(view.container, "riser");
-    expect(risers).toHaveLength(1);
-    expect(markOn(view.container, "card:1", "kw:trample")).toBeTruthy();
+    expect(growsOf(markOn(view.container, "card:1", "kw:trample")!)).toHaveLength(1);
     // 0076's placement: one square, stepping over the state word.
     const placed = placeBadges([MARK_H], {
       pile: false,
@@ -573,19 +548,18 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
 // --- Amendment 1 · lost abilities --------------------------------------------------------------------
 
 describe("Amendment 1 · Humility or Turn to Frog: a grey square; its printed marks drop and come back", () => {
-  it("the grey square rises; the printed protection square goes while it lasts", () => {
+  it("the grey square grows in; the printed protection square goes while it lasts", () => {
     const walker = card("card:4", 1, "Kor Firewalker", { keywords: ["Protection from red"] });
     const view = render(draw([walker]));
     expect(markOn(view.container, "card:4", "kw:protection from red")).toBeTruthy();
     view.rerender(draw([{ ...walker, keywords: [], lostAbilities: true }]));
     const lost = markOn(view.container, "card:4", "lost")!;
     expect(lost.classList.contains("bf-mark-lost")).toBe(true);
-    const riser = fights(view.container, "riser")[0]!;
-    expect(riser.classList.contains("bf-fight-riser-lost")).toBe(true);
+    expect(growsOf(lost)).toHaveLength(1);
     expect(markOn(view.container, "card:4", "kw:protection from red")?.dataset["leaving"]).toBe(
       "true",
     );
-    // It ends: the protection comes back, rising again.
+    // It ends: the protection comes back, growing in again.
     view.rerender(draw([walker]));
     expect(markOn(view.container, "card:4", "lost")?.dataset["leaving"]).toBe("true");
     expect(

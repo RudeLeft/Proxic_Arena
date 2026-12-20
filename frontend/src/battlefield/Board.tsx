@@ -345,29 +345,19 @@ import {
   TWIN,
   type GoneMark,
 } from "./CardBadges";
-import { cardMarks, HEX_MARK, MarkIcon, middleSigils, type CardMark } from "./marks";
+import { cardMarks, HEX_MARK, middleSigils, type CardMark } from "./marks";
 import { stateMarks } from "./states";
 import {
   FREED_WAIT_MS,
   HELD_ARC,
   HELD_IN_MS,
-  MARK_LAND_MS,
-  RISE_FROM,
-  RISE_UP,
-  RISE_UP_PX,
-  RISER_APART,
-  RISER_BEAT_MS,
-  RISER_MS,
-  RISER_START,
-  RISER_TOP,
+  MARK_BEAT_MS,
   TILE_GLOW_LEAD_MS,
   TILE_GLOW_MS,
   WHY_PULSE_MS,
   freedGlowFrames,
   heldFlyFrames,
   heldInFrames,
-  markLandFrames,
-  riserFrames,
   tileGlowFrames,
   whyPulseFrames,
   combatPopFrames,
@@ -2088,8 +2078,7 @@ interface FightMark {
     | "alivering"
     | "mote"
     | "ptfloat"
-    // Spec 0085: a gained ability's icon rising and settling; a held card's tab flying to its pile.
-    | "riser"
+    // Spec 0085: a held card's tab flying to its pile.
     | "heldtab"
     // Spec 0089 (Q4 B): an umbra's tab swinging out, its shield, the shield's pieces.
     | "umbratab"
@@ -2121,8 +2110,6 @@ interface FightMark {
    * green; a shield counter's shards silver (spec 0101).
    */
   tone?: "grey" | "gold" | "green" | "silver";
-  /** Spec 0085 -- a riser's mark (its picture). */
-  markOf?: CardMark;
   /** Spec 0085 -- a flying held tab: its card as the viewer may know it, and its picture's address. */
   heldTab?: { name: string; known: boolean; src: string | null };
   /** Spec 0089 -- an umbra's shield: the umbra's picture inside it. */
@@ -6323,10 +6310,10 @@ export function Board({
 
   // Spec 0085 (owner 2026-11-13, canvas gaps-marks-1113) -- marks and held
   // cards changing, once per board, on the board's clock (a click hurries
-  // them, A-00). 2 B: a mark a permanent did not have rises off it like a
-  // +N, holds, then drops into its square (which pops as it lands): all its
-  // new marks together, several cards a beat apart (Heroic Intervention's
-  // three at once). It starts with the round's number changes: when the
+  // them, A-00). A mark a permanent did not have grows in place in its tile
+  // (spec 0254 item 7; spec 0085's riser rose off the card in a gold square):
+  // all its new marks together, several cards a beat apart (Heroic
+  // Intervention's three at once). It starts with the round's number changes: when the
   // resolving spell's beam lands (after any fights). A mark that ends shrinks
   // away then. 4 A: a card it now holds shows its tab once that card has
   // gone into exile, with a glow, and the holder glows. A card new to the
@@ -6340,7 +6327,7 @@ export function Board({
       battlefield.map((c) => [
         c.id,
         {
-          // 0080's hexagon rises and shrinks away as the others do.
+          // 0080's hexagon grows in and shrinks away as the others do.
           marks: [...cardMarks(c), ...(c.indestructible ? [HEX_MARK] : [])],
           holding: (c.holding ?? []).map((h) => h.id),
         },
@@ -6359,16 +6346,6 @@ export function Board({
       else lead = Math.max(lead, RESOLVE_MS);
     }
     const start = holdLeft() + lead;
-    // Spec 0095: the board is measured only when a mark rises (not on every board).
-    let scale: number | null = null;
-    const kOf = () => {
-      if (scale === null) {
-        const rootBox = root.getBoundingClientRect();
-        scale = root.offsetWidth > 0 ? rootBox.width / root.offsetWidth || 1 : 1;
-      }
-      return scale;
-    };
-    const risers: FightMark[] = [];
     const gone = new Map<string, GoneMark[]>();
     const drawnFor = new Set<string>();
     let beat = 0;
@@ -6391,74 +6368,21 @@ export function Board({
         );
       const element = elements.current.get(at.item);
       if (added.length === 0 || !element) continue;
-      const box = at.box;
-      const h = box.h;
-      const k = kOf();
-      const itemBox = element.getBoundingClientRect();
-      const delay = start + beat * RISER_BEAT_MS;
+      const delay = start + beat * MARK_BEAT_MS;
       beat++;
-      added.forEach((m, i) => {
-        // Spec 0101, item 3 -- a printed combat square pops on in place (the
-        // canvas's markIn) as the attack is declared: no riser.
-        if (m.combat) {
-          const sq = element.querySelector<HTMLElement>(`.bf-mark[data-mark="${m.key}"]`);
-          if (sq && typeof sq.animate === "function")
-            sq.animate(combatPopFrames(), {
-              duration: COMBAT_POP_MS,
-              delay: start,
-              easing: "linear",
-              fill: "backwards",
-            });
-          return;
-        }
-        // Folded (no room): it drops into the "··· N".
-        const square =
-          element.querySelector<HTMLElement>(`.bf-mark[data-mark="${m.key}"]`) ??
-          element.querySelector<HTMLElement>('.bf-badge[data-counter="more"]');
-        // Where its square is, on the table (measured in the card, which is
-        // where it is now; else 0076's first place at the lower left).
-        let to = {
-          x: box.x + h * (0.03 + MARK_H / 2),
-          y: box.y + h * (1 - BADGE_FLOOR - MARK_H / 2),
-        };
-        if (square) {
-          const r = square.getBoundingClientRect();
-          if (r.width > 0)
-            to = {
-              x: box.x + (r.left + r.width / 2 - itemBox.left) / k,
-              y: box.y + (r.top + r.height / 2 - itemBox.top) / k,
-            };
-          if (typeof square.animate === "function" && square.classList.contains("bf-mark"))
-            square.animate(markLandFrames(), {
-              duration: MARK_LAND_MS,
-              delay,
-              easing: "linear",
-              fill: "backwards",
-            });
-        }
-        const from = {
-          x: box.x + box.w / 2 + (i - (added.length - 1) / 2) * RISER_APART * h,
-          y: box.y + h / 2 - RISE_FROM * h,
-        };
-        const top = RISER_TOP * h;
-        risers.push({
-          key: `riser:${card.id}:${m.key}:${performance.now()}`,
-          kind: "riser",
-          style: { left: 0, top: 0, width: top, height: top },
-          frames: riserFrames(
-            from,
-            RISE_UP * h + RISE_UP_PX * (h / 92),
-            to,
-            RISER_START * h,
-            top,
-            MARK_H * h,
-          ),
-          duration: RISER_MS,
-          delay,
-          of: card.id,
-          markOf: m,
-        });
-      });
+      // Spec 0254 item 7 -- a new mark grows in place in its own tile (spec
+      // 0101's markIn), as the effect arrives: nothing rises off the card.
+      // A printed combat square pops on as the attack is declared.
+      for (const m of added) {
+        const sq = element.querySelector<HTMLElement>(`.bf-mark[data-mark="${m.key}"]`);
+        if (sq && typeof sq.animate === "function")
+          sq.animate(combatPopFrames(), {
+            duration: COMBAT_POP_MS,
+            delay: m.combat ? start : delay,
+            easing: "linear",
+            fill: "backwards",
+          });
+      }
     }
     // 4 A -- a newly held card's tab, once the card is in exile.
     const exiled = holdLeft() + lead + BANISH_MS + MOVE_MS;
@@ -6483,7 +6407,6 @@ export function Board({
         .querySelector<HTMLElement>(SLOT_CARD)
         ?.animate(glowFrames(), { duration: ORIGINAL_GLOW_MS, delay: exiled, easing: "linear" });
     }
-    if (risers.length > 0) setMarks((list) => [...list, ...risers]);
     if (gone.size > 0)
       setGoneMarks((now) => {
         const next = new Map(now);
@@ -11836,7 +11759,7 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
   return (
     <div
       ref={ref}
-      className={`bf-fight-${mark.kind}${mark.kind === "riser" && mark.markOf?.sigil === "lost" ? " bf-fight-riser-lost" : ""}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
+      className={`bf-fight-${mark.kind}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
       data-fight={mark.kind}
       data-of={mark.of}
       data-ghost-of={mark.ghostOf}
@@ -11859,8 +11782,6 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
           {POISON_DROP}
           <span>{mark.text}</span>
         </>
-      ) : mark.kind === "riser" && mark.markOf ? (
-        <MarkIcon mark={mark.markOf} />
       ) : mark.kind === "umbrashield" ? (
         <UmbraShield id={mark.key} src={mark.src ?? null} />
       ) : mark.kind === "silvershield" ? (

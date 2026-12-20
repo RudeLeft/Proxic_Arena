@@ -18,15 +18,14 @@
 //     prepared spell, a sector and a sprocket are sigils too
 //     (`columnSigils`), from their own fields, as before.
 //
-// Spec 0085's motion is kept: `cardMarks` are the sigils that rise off the
-// card and drop into their place as they arrive, and shrink away as they end
-// (the Board compares them by `key` from one board to the next).
+// Spec 0085's motion is kept: `cardMarks` are the sigils that grow in their
+// place as they arrive (spec 0254 item 7), and shrink away as they end (the
+// Board compares them by `key` from one board to the next).
 
 import {
   isSummaryKeyword,
   sectorLetter,
   sigilRank,
-  SigilPicture,
   SIGILS,
   type Holds,
   type SigilId,
@@ -527,21 +526,10 @@ export function middleSigils(card: {
   return stripSigils(card).filter((m) => m.sigil !== "tapped");
 }
 
-/** Indestructible as a mark, for its icon rising and shrinking away (the Board's 0085 motion). */
+/** Indestructible as a mark, for its icon growing in and shrinking away (the Board's 0085 motion). */
 export const HEX_MARK: CardMark = {
   key: "indestructible",
   sigil: "indestructible",
   words: "Indestructible",
   meaning: SIGILS.indestructible.meaning,
 };
-
-/** A sigil's picture, on a 24x24 box (the riser draws it too). */
-export function MarkIcon({
-  mark,
-}: {
-  mark: Pick<CardMark, "sigil" | "colours" | "letter" | "holds">;
-}) {
-  return (
-    <SigilPicture id={mark.sigil} colours={mark.colours} letter={mark.letter} holds={mark.holds} />
-  );
-}
