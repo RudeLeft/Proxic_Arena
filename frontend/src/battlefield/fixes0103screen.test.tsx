@@ -515,7 +515,7 @@ describe("item 4 · the known library top: shown while you point at your Library
 
 // --- item 5: "this turn" on the plates ---------------------------------------------------------
 
-describe('item 5 · "this turn" counts on both plates, the list in words on pointing', () => {
+describe('item 5 · "this turn" on both plates (spec 0254: one button), the list in words', () => {
   it("Alice's Opt, Bolt and Salve, +3 life, her Elves gone; Bob nothing", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;

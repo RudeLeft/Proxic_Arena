@@ -3222,7 +3222,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-name",
     name: "A player's name and the line under it",
-    what: "Spec 0242 (Decision 105 S1 A): this turn's counts under the name, or the connection's pill while the game waits for them; a long name shrinks and is never cut.",
+    what: "Spec 0242 (Decision 105 S1 A), spec 0254: the This turn button under the name, or the connection's pill while the game waits for them; a long name shrinks and is never cut.",
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (SeatBlock, gs-seat-who)",
     example: "Pat",
