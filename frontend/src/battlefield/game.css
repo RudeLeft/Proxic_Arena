@@ -602,14 +602,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 34px;
   height: 34px;
 }
-/* The lines still drawn: the paused screen's check and fast-forward. */
-.gs-coin svg path {
-  fill: none;
-  stroke: var(--c-gold-85);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 /* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
    button wears combat's own colours (Standard 2, Decision 26): attack orange
    with the dark sword while choosing attackers, block blue with the light
@@ -829,9 +821,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-waiting .gs-coin {
   --coin-ring: var(--c-grey-59);
-}
-.gs-waiting .gs-coin svg path {
-  stroke: var(--c-grey-59);
 }
 .gs-waiting-word {
   line-height: var(--lh-1-15);
@@ -6254,10 +6243,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   cursor: pointer;
   box-shadow: var(--shadow-waiting-catchup);
 }
-.gs-catchup .gs-coin svg.gs-catchup-ff path {
-  fill: var(--c-gold-edge);
-  stroke: none;
-}
 .gs-catchup-ring {
   position: absolute;
   inset: -4px;
@@ -6381,14 +6366,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-gold-line);
   font-variant-numeric: tabular-nums;
 }
-.gs-paused .gs-coin svg path {
-  stroke: var(--c-gold-edge);
-  stroke-width: 2.4;
-  fill: none;
-}
-.gs-paused .gs-coin svg.gs-coin-fill path {
-  fill: var(--c-gold-83);
-  stroke: none;
+/* "Catching up, paused": gold, as its button. */
+.gs-paused-catching .gs-coin {
+  --coin-ring: var(--c-gold);
 }
 /* "Bob is back / The game goes on": green, for a second (Q4 B). */
 .gs-waiting.gs-paused-back {
@@ -6408,9 +6388,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-paused-back .gs-coin {
   --coin-ring: var(--c-green-57);
 }
-.gs-paused-back .gs-coin svg path {
-  stroke: var(--c-green-76b);
-}
 /* This page's own line down: "Reconnecting… / The game is paused", grey. */
 .gs-waiting.gs-paused-mine {
   border-color: var(--c-slate-18);
@@ -6422,10 +6399,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-paused-mine .gs-waiting-sub {
   color: var(--c-quiet);
-}
-.gs-paused-mine .gs-coin svg path {
-  stroke: var(--c-grey-59);
-  stroke-width: 1.8;
 }
 /* A move tried while paused: the act button nudges (canvas "Q1", 5.2 s). */
 .gs-paused-nudge {

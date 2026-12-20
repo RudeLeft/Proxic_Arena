@@ -17,6 +17,8 @@ import askPic from "../assets/act/ask.webp";
 import leavePic from "../assets/act/leave.webp";
 import pausePic from "../assets/act/pause.webp";
 import playPic from "../assets/act/play.webp";
+import checkPic from "../assets/act/check.webp";
+import fastforwardPic from "../assets/act/fastforward.webp";
 
 export const ACT_PICTURE = {
   next: nextPic,
@@ -31,6 +33,8 @@ export const ACT_PICTURE = {
   leave: leavePic,
   pause: pausePic,
   play: playPic,
+  check: checkPic,
+  fastforward: fastforwardPic,
 } as const;
 
 export type ActPicture = keyof typeof ACT_PICTURE;

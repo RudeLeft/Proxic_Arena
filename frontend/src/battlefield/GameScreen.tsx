@@ -5614,9 +5614,7 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
       onClick={onSkip}
     >
       <span className="gs-coin" aria-hidden="true">
-        <svg className="gs-catchup-ff" viewBox="0 0 24 24" width="26" height="26">
-          <path d="M3.5 6.2 L11.5 12 L3.5 17.8 Z M12 6.2 L20 12 L12 17.8 Z" />
-        </svg>
+        <CoinPicture name="fastforward" />
         <svg className="gs-catchup-ring" viewBox="0 0 56 56">
           <circle cx="28" cy="28" r="25" />
         </svg>

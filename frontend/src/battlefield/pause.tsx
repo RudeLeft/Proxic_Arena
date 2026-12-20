@@ -148,33 +148,11 @@ export function usePauseLook(
   };
 }
 
-const FF_ICON = "M4 6.5l7 5.5-7 5.5zM12 6.5l7 5.5-7 5.5z";
-const CHECK_ICON = "M5 12.5l4.5 4.5L19 7.5";
-
-/** Spec 0254 (Decision 121) -- the owner's pictures where the set has one; the drawn lines where not. */
-function PauseCoin({
-  path,
-  picture,
-  fill = false,
-}: {
-  path?: string;
-  picture?: ActPicture;
-  fill?: boolean;
-}) {
+/** Spec 0254 (Decision 121) -- the coin, with the owner's picture. */
+function PauseCoin({ picture }: { picture: ActPicture }) {
   return (
     <span className="gs-coin" aria-hidden="true">
-      {picture ? (
-        <CoinPicture name={picture} />
-      ) : (
-        <svg
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          className={fill ? "gs-coin-fill" : undefined}
-        >
-          <path d={path} />
-        </svg>
-      )}
+      <CoinPicture name={picture} />
     </span>
   );
 }
@@ -216,7 +194,7 @@ export function PauseAct({
         data-paused="goes-on"
         onClick={onEnd}
       >
-        <PauseCoin path={CHECK_ICON} />
+        <PauseCoin picture="check" />
         <span className="gs-act-text">
           <span className="gs-waiting-name">{look.goesOn.name} is back</span>
           <span className="gs-waiting-sub">The game goes on</span>
@@ -229,7 +207,7 @@ export function PauseAct({
   if (d.at.back) {
     return (
       <div className="gs-waiting gs-paused gs-paused-catching" role="status" data-paused="back">
-        <PauseCoin path={FF_ICON} fill />
+        <PauseCoin picture="fastforward" />
         <span className="gs-act-text">
           <span className="gs-waiting-name">{d.name} is back</span>
           <span className="gs-waiting-sub">Catching up, paused</span>
