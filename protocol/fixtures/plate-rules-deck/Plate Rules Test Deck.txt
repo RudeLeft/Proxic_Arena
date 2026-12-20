@@ -1,0 +1,16 @@
+4 Plateau
+21 Mountain
+20 Plains
+3 Disenchant
+1 Curse of Opulence
+1 Moment of Silence
+1 Safe Passage
+1 Skullcrack
+1 Silence
+1 Spirit of the Labyrinth
+1 Solfatara
+1 Cursed Rack
+1 High Noon
+1 Relentless Assault
+1 Eater of Days
+1 Final Fortune

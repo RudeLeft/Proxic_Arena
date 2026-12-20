@@ -1430,3 +1430,9 @@ the plate doesn't show but should".
   arrow's colours meet them. **A split spell's number** beside the arrow takes the one light number bubble (Standard 2 item 6),
   on players and on cards: "Yes, the light bubble". It can be counters as well as damage, so it is not orange. A long name in
   a spectator's "whose turn" shrinks and is never cut (Standard 2 item 14). Spec 0250.
+
+## Decision 118 — the light of a Curse on the new plate
+
+**Owner, by prompt, 2026-12-19** (picture `local/notes/phase-12/curse-light/curse-light.png`): "A: Bring it back". When a Curse
+lands on a player, the gold light runs once from its card to its row. Spec 0250 had replaced the tab it ran to and lost it.
+Spec 0252.

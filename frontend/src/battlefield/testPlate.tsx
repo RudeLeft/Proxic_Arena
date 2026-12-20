@@ -2,7 +2,7 @@
 // them, with the list and the sheets they open, without the rest of the screen.
 
 import { useRef, useState } from "react";
-import type { Snapshot, SnapshotEmblem, SnapshotPlayer, StackEntry } from "../match";
+import type { Snapshot, SnapshotEmblem, SnapshotPlayer, StackEntry, ThisTurn } from "../match";
 import { PlateList, PlateRows, PlateSheets, type PlateOpen, type PlateSide } from "./PlateRows";
 import { plateMarks, poisonOf, type Who } from "./plateMarks";
 
@@ -56,6 +56,21 @@ export function TestPlate({
       {open === "sheets" && <PlateSheets {...beside} player={player} />}
     </div>
   );
+}
+
+/** A turn with nothing done in it but [over]. */
+export function thisTurn(over: Partial<ThisTurn> = {}): ThisTurn {
+  return {
+    spells: 0,
+    drawn: 0,
+    landPlayed: false,
+    lifeGained: 0,
+    lifeLost: 0,
+    attacked: false,
+    leftBattlefield: false,
+    crime: false,
+    ...over,
+  };
 }
 
 /** A player of the board with nothing but their life. */

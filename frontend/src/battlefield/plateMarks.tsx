@@ -17,7 +17,7 @@ import type {
   SnapshotPlayer,
   StackEntry,
 } from "../match";
-import { andList, capital, countWords, numberWord, timesWord } from "../words";
+import { andList, capital, countWords, numberWord, orList, plural, timesWord } from "../words";
 import { rulesLines } from "./closeUpLines";
 import { COLOUR } from "./colours";
 import { POISON_DROP_PATH } from "./iconPaths";
@@ -53,6 +53,16 @@ const ORDER = [
   "prevent",
   "extraLand",
   "noMaxHand",
+  "cantGainLife",
+  "cantCast",
+  "castLimit",
+  "drawLimit",
+  "cantPlayLands",
+  "skipTurn",
+  "skipStep",
+  "handLimit",
+  "extraTurn",
+  "preventAll",
 ] as const;
 export type MarkKind = (typeof ORDER)[number];
 
@@ -74,12 +84,22 @@ const KEEP: readonly MarkKind[] = [
   "target",
   "monarch",
   "initiative",
+  "cantCast",
+  "preventAll",
+  "cantGainLife",
+  "extraTurn",
   "energy",
   "rad",
   "curse",
   "emblem",
   "prevent",
   "lifeCantChange",
+  "castLimit",
+  "drawLimit",
+  "cantPlayLands",
+  "skipTurn",
+  "skipStep",
+  "handLimit",
   "ring",
   "speed",
   "dungeon",
@@ -96,11 +116,29 @@ const KEEP: readonly MarkKind[] = [
 
 /** Violet hurts you, ice protects you, bone is the rest; never gold (gold means "you can click this"). */
 export function rimOf(kind: MarkKind): SigilRim {
-  if (kind === "poison" || kind === "rad" || kind === "curse") return "violet";
-  if (kind === "target" || kind === "cantLose" || kind === "lifeCantChange" || kind === "prevent")
-    return "ice";
-  return "bone";
+  return VIOLET.includes(kind) ? "violet" : ICE.includes(kind) ? "ice" : "bone";
 }
+const VIOLET: readonly MarkKind[] = [
+  "poison",
+  "rad",
+  "curse",
+  "cantGainLife",
+  "cantCast",
+  "castLimit",
+  "drawLimit",
+  "cantPlayLands",
+  "skipTurn",
+  "skipStep",
+  "handLimit",
+];
+const ICE: readonly MarkKind[] = [
+  "target",
+  "cantLose",
+  "lifeCantChange",
+  "prevent",
+  "extraTurn",
+  "preventAll",
+];
 
 export interface PlateMark {
   kind: MarkKind;
@@ -134,6 +172,16 @@ const count = (kind: string) => {
   );
 };
 const line = (picture: ReactNode) => <g className="s">{picture}</g>;
+const HEART =
+  "M12 20C5.5 15.5 3 12.5 3 9.2 3 6.6 5 4.5 7.5 4.5 9.5 4.5 11 5.7 12 7.4 13 5.7 14.5 4.5 16.5 4.5 19 4.5 21 6.6 21 9.2 21 12.5 18.5 15.5 12 20Z";
+const SPELL = "M6 3h12v18H6z";
+const SKIP = line(<path d="M4 5l8 7-8 7zM12 5l8 7-8 7zM21 5v14" />);
+const HAND = line(
+  <>
+    <rect x="3.5" y="6.5" width="9" height="13" rx="1.5" transform="rotate(-12 8 13)" />
+    <rect x="11.5" y="5" width="9" height="13" rx="1.5" transform="rotate(10 16 11.5)" />
+  </>,
+);
 
 /** Each kind's picture, on the sigil tile's 24-unit emblem box. */
 export const MARK_PICTURES: Record<Exclude<MarkKind, "dungeon" | "emblem" | "curse">, ReactNode> = {
@@ -210,10 +258,21 @@ export const MARK_PICTURES: Record<Exclude<MarkKind, "dungeon" | "emblem" | "cur
       <path d="M7.5 10.9l2-1.6 2 1.6" />
     </>,
   ),
-  noMaxHand: line(
+  noMaxHand: HAND,
+  // Spec 0252 (Canvas 49).
+  cantGainLife: line(<path d={`${HEART}M4 21L20 3`} />),
+  cantCast: line(<path d={`${SPELL}M3 20L21 4`} />),
+  castLimit: line(<path d={`${SPELL}M10.5 9.5l2-1.5v8`} />),
+  drawLimit: line(<path d="M5 8h9v13H5zM9 4h10v13M12 12v5M10 15l2 2 2-2" />),
+  cantPlayLands: line(<path d="M2 19L9 8l4 6 2.5-3.5L22 19zM4 21L20 4" />),
+  skipTurn: SKIP,
+  skipStep: SKIP,
+  handLimit: HAND,
+  extraTurn: line(<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5M12 8.5v7M8.5 12h7" />),
+  preventAll: line(
     <>
-      <rect x="3.5" y="6.5" width="9" height="13" rx="1.5" transform="rotate(-12 8 13)" />
-      <rect x="11.5" y="5" width="9" height="13" rx="1.5" transform="rotate(10 16 11.5)" />
+      <path d={SHIELD} />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
     </>,
   ),
 };
@@ -270,6 +329,7 @@ export function sourceLine(state: PlayerState, who: Who): string | null {
 export function meaning(state: PlayerState, who: Who): string {
   const them = who.you ? "you" : who.name;
   const their = who.you ? "Your" : `${who.name}'s`;
+  const subject = who.you ? "You" : who.name;
   switch (state.kind) {
     case "hexproof":
       // Hexproof is against the player's opponents: on the other player's
@@ -300,7 +360,55 @@ export function meaning(state: PlayerState, who: Who): string {
     }
     case "noMaxHand":
       return `${who.you ? "You have" : `${who.name} has`} no maximum hand size.`;
+    case "cantGainLife":
+      return `${subject} can't gain life.`;
+    case "cantCast":
+      // Which ones only the card's own condition tells: its words.
+      return state.what === "some"
+        ? (state.says ?? `${subject} can't cast some spells.`)
+        : `${subject} can't cast ${spellWords(state.what)}.`;
+    case "castLimit":
+      return `${subject} can cast only ${spellLimit(state)} each turn.`;
+    case "drawLimit":
+      return state.n === 0
+        ? `${subject} can't draw cards.`
+        : `${subject} can draw only ${countWords(state.n!, "card")} each turn.`;
+    case "cantPlayLands":
+      return `${subject} can't play lands.`;
+    case "skipTurn":
+      return `${subject} ${who.you ? "skip your" : "skips their"} next ${state.n === 1 ? "turn" : `${state.n} turns`}.`;
+    case "skipStep":
+      return `${subject} ${who.you ? "skip your" : "skips their"} next ${STEP_WORDS[state.what ?? ""] ?? state.what}.`;
+    case "handLimit":
+      return `At the end of ${who.you ? "your" : "their"} turn ${who.you ? "you discard" : `${who.name} discards`} ${state.n === 0 ? `${who.you ? "your" : "their"} whole hand` : `down to ${countWords(state.n!, "card")}`}.`;
+    case "extraTurn":
+      return `${subject} ${who.you ? "take" : "takes"} ${state.n === 1 ? "an extra turn" : `${state.n} extra turns`} after this one.`;
+    case "preventAll":
+      return `All ${state.what ? `${state.what} ` : ""}damage to ${them} is prevented.`;
   }
+}
+
+const STEP_WORDS: Record<string, string> = {
+  untap: "untap step",
+  upkeep: "upkeep step",
+  draw: "draw step",
+  combat: "combat phase",
+};
+
+/** "spells", "creatures", "noncreature spells", "instants or sorceries". */
+function spellWords(what: string | undefined): string {
+  if (!what) return "spells";
+  return orList(
+    what
+      .split(",")
+      .map((kind) => (/^(non|permanent)/.test(kind) ? `${kind} spells` : plural(kind))),
+  );
+}
+
+/** "one spell", "2 spells", "one noncreature spell". */
+function spellLimit(state: PlayerState): string {
+  const kind = state.what ? `${orList(state.what.split(","))} ` : "";
+  return countWords(state.n!, `${kind}spell`);
 }
 
 /** The states that are one mark: each one's meaning and source, each sentence once. */
@@ -315,14 +423,64 @@ function stateKind(state: PlayerState): MarkKind {
     : state.kind;
 }
 
-const STATE_NAMES: Partial<Record<MarkKind, string>> = {
-  target: "Can't be targeted",
-  cantLose: "Can't lose",
-  lifeCantChange: "Life can't change",
-  speed: "Speed",
-  extraLand: "More lands",
-  noMaxHand: "No hand limit",
-};
+/** A state's name on its row; two states with different names are two rows. */
+function stateName(state: PlayerState): string {
+  switch (state.kind) {
+    case "hexproof":
+    case "shroud":
+    case "protection":
+      return "Can't be targeted";
+    case "cantLose":
+      return "Can't lose";
+    case "lifeCantChange":
+      return "Life can't change";
+    case "speed":
+      return "Speed";
+    case "extraLand":
+      return "More lands";
+    case "noMaxHand":
+      return "No hand limit";
+    case "cantGainLife":
+      return "Can't gain life";
+    case "cantCast":
+      return `Can't cast ${state.what === "some" ? "some spells" : spellWords(state.what)}`;
+    case "castLimit":
+      return `${capital(spellLimit(state))} a turn`;
+    case "drawLimit":
+      return state.n === 0 ? "Can't draw cards" : `${capital(countWords(state.n!, "draw"))} a turn`;
+    case "cantPlayLands":
+      return "Can't play lands";
+    case "skipTurn":
+      return "Skips next turn";
+    case "skipStep":
+      return `Skips next ${state.what}`;
+    case "handLimit":
+      return "Smaller hand limit";
+    case "extraTurn":
+      return "Extra turn next";
+    case "preventAll":
+      return `Prevent ${state.what ?? "all"} damage`;
+  }
+}
+
+/** The number on the row of [states] (one mark), or none. */
+function stateNumber(states: readonly PlayerState[]): string | undefined {
+  const { kind, n, what } = states[0]!;
+  switch (kind) {
+    case "speed":
+    case "handLimit":
+    case "extraTurn":
+      return String(n);
+    case "extraLand":
+      return what === "any" ? "∞" : `+${n ?? 1}`;
+    case "skipTurn": {
+      const turns = states.reduce((sum, s) => sum + s.n!, 0);
+      return turns > 1 ? String(turns) : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
 
 /** A counter's words: what its number is for. */
 function counterLines(kind: MarkKind, name: string, n: number, who: Who): string[] {
@@ -551,6 +709,7 @@ export function plateMarks(facts: MarkFacts): PlateMark[] {
       name: card.name,
       lines: [`On ${who.you ? "you" : who.name}.`, ...rulesLines(card)],
       art: card.crop ?? card.art,
+      card: card.id,
       hot: triggers.some((s) => s.source === card.id),
     });
   const sheets = player.stickerSheets ?? [];
@@ -565,30 +724,19 @@ export function plateMarks(facts: MarkFacts): PlateMark[] {
       ],
     });
   }
-  const states = new Map<MarkKind, PlayerState[]>();
+  const states = new Map<string, PlayerState[]>();
   for (const s of player.states ?? []) {
-    const kind = stateKind(s);
-    states.set(kind, [...(states.get(kind) ?? []), s]);
+    const name = stateName(s);
+    states.set(name, [...(states.get(name) ?? []), s]);
   }
-  for (const [kind, list] of states) {
-    const first = list[0]!;
+  for (const [name, list] of states)
     marks.push({
-      kind,
-      key: kind,
-      name: STATE_NAMES[kind]!,
-      n:
-        kind === "speed"
-          ? first.n
-            ? String(first.n)
-            : undefined
-          : kind === "extraLand"
-            ? first.what === "any"
-              ? "∞"
-              : `+${first.n ?? 1}`
-            : undefined,
+      kind: stateKind(list[0]!),
+      key: `state:${name}`,
+      name,
+      n: stateNumber(list),
       lines: stateLines(list, who),
     });
-  }
   if (facts.prevent > 0)
     marks.push({
       kind: "prevent",

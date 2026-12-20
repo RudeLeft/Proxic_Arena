@@ -1,6 +1,7 @@
 # 0252 — What the player plate did not say
 
-**Status:** **Approved by the owner 2026-12-19 (Decision 117, by prompt on Canvas 49 v1-v2).** Built after spec 0250, on its plate.
+**Status:** **Approved by the owner 2026-12-19 (Decision 117, by prompt on Canvas 49 v1-v2).** Built 2026-12-19 on spec 0250's plate, not
+released.
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-49-plate-complete/` (sections 1, 3 and 4; pictures
 `shots/c-x-*`, `c-new-me`, `c-v2-th`, `c-t-list`, `c-t-again`).
@@ -29,6 +30,9 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-49-plate-comple
    gained, life lost, attacked, a permanent left, crime committed. The plate itself keeps its three counts.
 4. **"Extra combat next"** stands under the turn bar while another combat phase is waiting this turn; with more than one,
    "2 extra combats next".
+5. **The Curse's light comes back** (Decision 118). When a Curse lands on a player, a thin gold light runs once from its card
+   to the picture of its new row, then fades: the light 1.111.1 ran to the old Curse tab, same curve, colors and time. Not
+   with reduced motion. Picture: `local/notes/phase-12/curse-light/curse-light.png` (side A).
 
 Left off on purpose, as drawn in section 5: graveyard and devotion counts, the cost of attacking you, doubled damage, cards
 playable from a pile, starting life.

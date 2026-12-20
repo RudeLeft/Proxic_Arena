@@ -988,7 +988,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     TOP_LEAVE_MS: "move",
   },
   "LoadingRing.tsx": { COLLAPSE_MS: "screen", REVEAL_MS: "screen", BURST_MS: "screen" },
-  "PlateRows.tsx": { ROW_MS: "move" },
+  "PlateRows.tsx": { ROW_MS: "move", CURSE_LIGHT_MS: "move" },
   "RoomDoors.tsx": { DOOR_OPEN_MS: "move" },
   "flights.tsx": {
     HOLDER_FLY_MS: "move",

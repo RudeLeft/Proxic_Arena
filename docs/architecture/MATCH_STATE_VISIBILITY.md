@@ -267,11 +267,14 @@ command-zone cards. Also public: "prevent the next N" waiting on a player
 id once that card is hidden; spec 0102), how cool a player is (`coolness`,
 Rainbow Dash's score; spec 0242), and what each player did this
 turn (`thisTurn`: spells cast, life gained, a permanent left the
-battlefield; spec 0103).
+battlefield; spec 0103; and since spec 0252 how many cards were drawn, never
+which, land played, life lost, attacked, crime committed), and how many combat
+phases still wait this turn (`extraCombats`).
 Spec 0185: a player's `states` (can't be targeted, can't lose, life can't
-change) are public; each names its card only when that card is face up in a
+change, and spec 0252's rules on a player) are public; each names its card only when that card is face up in a
 public zone (battlefield, graveyard, exile, command, stack), never a card in
-a hand or library, and never a card the game does not link to the state.
+a hand or library, and never a card the game does not link to the state. A
+card's own words (`says`) go only with its name.
 
 ## Match assets
 

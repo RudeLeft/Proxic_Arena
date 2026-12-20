@@ -790,3 +790,242 @@ describe("F-0250-K · the turn area", () => {
     expect(container.querySelector(".gs-ladder-foot")!.textContent).toBe("Game 2");
   });
 });
+
+// --- spec 0252 (Decisions 117 and 118): what the plate did not say ---------------------------
+
+// As the worker sends them (PlayerRules0252Test.java has each with its card).
+const RULES = [
+  { kind: "cantGainLife", from: "Erebos, God of the Dead", how: "while" },
+  { kind: "cantCast", from: "Silence", how: "eot" },
+  { kind: "castLimit", n: 1, from: "Rule of Law", how: "while" },
+  { kind: "drawLimit", n: 1, from: "Narset, Parter of Veils", how: "while" },
+  { kind: "cantPlayLands", from: "Aggressive Mining", how: "while" },
+  { kind: "skipTurn", n: 1, from: "Meditate" },
+  { kind: "skipStep", what: "draw", from: "Fatigue" },
+  { kind: "handLimit", n: 4, from: "Gnat Miser", how: "while" },
+  { kind: "extraTurn", n: 1, from: "Time Warp" },
+  { kind: "preventAll", from: "Glacial Chasm", how: "while" },
+];
+/** The marks of a player the worker sends with these states. */
+const marksOf = (states: unknown[], you = false) =>
+  plateMarks(facts({ player: plainPlayer({ states: asPlayerStates(states) }), who: who({ you }) }));
+
+describe("F-0252-A · the rules on a player, a row each", () => {
+  it("their names, numbers, colours and notes", () => {
+    expect(marksOf(RULES).map((m) => [m.name, m.n, rimOf(m.kind), ...m.lines])).toEqual([
+      [
+        "Can't gain life",
+        undefined,
+        "violet",
+        "Alice can't gain life.",
+        "From Erebos, God of the Dead, while it stays.",
+      ],
+      [
+        "Can't cast spells",
+        undefined,
+        "violet",
+        "Alice can't cast spells.",
+        "From Silence, until end of turn.",
+      ],
+      [
+        "One spell a turn",
+        undefined,
+        "violet",
+        "Alice can cast only one spell each turn.",
+        "From Rule of Law, while it stays.",
+      ],
+      [
+        "One draw a turn",
+        undefined,
+        "violet",
+        "Alice can draw only one card each turn.",
+        "From Narset, Parter of Veils, while it stays.",
+      ],
+      [
+        "Can't play lands",
+        undefined,
+        "violet",
+        "Alice can't play lands.",
+        "From Aggressive Mining, while it stays.",
+      ],
+      ["Skips next turn", undefined, "violet", "Alice skips their next turn.", "From Meditate."],
+      [
+        "Skips next draw",
+        undefined,
+        "violet",
+        "Alice skips their next draw step.",
+        "From Fatigue.",
+      ],
+      [
+        "Smaller hand limit",
+        "4",
+        "violet",
+        "At the end of their turn Alice discards down to 4 cards.",
+        "From Gnat Miser, while it stays.",
+      ],
+      [
+        "Extra turn next",
+        "1",
+        "ice",
+        "Alice takes an extra turn after this one.",
+        "From Time Warp.",
+      ],
+      [
+        "Prevent all damage",
+        undefined,
+        "ice",
+        "All damage to Alice is prevented.",
+        "From Glacial Chasm, while it stays.",
+      ],
+    ]);
+  });
+
+  it("one kind of spell, some spells in the card's own words, and the rarer numbers", () => {
+    const said = (state: Record<string, unknown>) => {
+      const [m] = marksOf([state], true);
+      return [m!.name, m!.n, m!.lines[0]];
+    };
+    expect(said({ kind: "cantCast", what: "creature" })).toEqual([
+      "Can't cast creatures",
+      undefined,
+      "You can't cast creatures.",
+    ]);
+    expect(said({ kind: "cantCast", what: "instant,sorcery" })[0]).toBe(
+      "Can't cast instants or sorceries",
+    );
+    expect(said({ kind: "cantCast", what: "noncreature" })[0]).toBe(
+      "Can't cast noncreature spells",
+    );
+    const MAGE = {
+      kind: "cantCast",
+      what: "some",
+      from: "Drannith Magistrate",
+      how: "while",
+      says: "Your opponents can't cast spells from anywhere other than their hands.",
+    };
+    expect(said(MAGE)).toEqual(["Can't cast some spells", undefined, MAGE.says]);
+    expect(said({ kind: "castLimit", what: "noncreature", n: 1 })[0]).toBe(
+      "One noncreature spell a turn",
+    );
+    expect(said({ kind: "drawLimit", n: 0 })).toEqual([
+      "Can't draw cards",
+      undefined,
+      "You can't draw cards.",
+    ]);
+    expect(said({ kind: "skipTurn", n: 2 })).toEqual([
+      "Skips next turn",
+      "2",
+      "You skip your next 2 turns.",
+    ]);
+    expect(said({ kind: "handLimit", n: 0 })).toEqual([
+      "Smaller hand limit",
+      "0",
+      "At the end of your turn you discard your whole hand.",
+    ]);
+    expect(said({ kind: "preventAll", what: "combat" })).toEqual([
+      "Prevent combat damage",
+      undefined,
+      "All combat damage to you is prevented.",
+    ]);
+  });
+
+  it("the same rule from two cards is one row naming both; different rules are a row each", () => {
+    const two = marksOf([
+      RULES[2],
+      { ...RULES[2], from: "Eidolon of Rhetoric" },
+      { kind: "cantCast", what: "creature" },
+      { kind: "cantCast", what: "artifact" },
+    ]);
+    expect(two.map((m) => m.name)).toEqual([
+      "Can't cast creatures",
+      "Can't cast artifacts",
+      "One spell a turn",
+    ]);
+    expect(two[2]!.lines).toEqual([
+      "Alice can cast only one spell each turn.",
+      "From Rule of Law, while it stays.",
+      "From Eidolon of Rhetoric, while it stays.",
+    ]);
+  });
+
+  it("a full plate keeps the four that matter before energy, the others before the Ring", () => {
+    const full = plateMarks(
+      facts({
+        player: plainPlayer({
+          counters: [{ name: "ENERGY", count: 6 }],
+          ringTempted: 1,
+          states: asPlayerStates(RULES),
+        }),
+      }),
+    );
+    expect(rowsOf(full, 5).rows.map((m) => m.name)).toEqual([
+      "Can't gain life",
+      "Can't cast spells",
+      "Extra turn next",
+      "Prevent all damage",
+    ]);
+    const most = rowsOf(full, 11).rows.map((m) => m.kind);
+    expect(most).toContain("energy");
+    expect(most).not.toContain("ring");
+  });
+});
+
+describe("F-0252-B · the combats still waiting, under the turn bar", () => {
+  it("said while one waits, with how many past one, then gone", () => {
+    const c = open(2).container;
+    const foot = () => c.querySelector(".gs-ladder-foot")!.textContent;
+    expect(foot()).toBe("");
+    send(state(2, { extraCombats: 1 }));
+    expect(foot()).toBe("Extra combat next");
+    send(state(2, { extraCombats: 2 }));
+    expect(foot()).toBe("2 extra combats next");
+    send(state(2));
+    expect(foot()).toBe("");
+  });
+});
+
+describe("F-0252-C · a Curse's light (Decision 118)", () => {
+  const curse = (id: string) => ({
+    id,
+    seat: 2,
+    owner: 2,
+    name: "Curse of Opulence",
+    kind: "other",
+    types: "Enchantment — Aura Curse",
+    known: true,
+    attachedToPlayer: 1,
+  });
+  const light = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-curse-light");
+  /** The next frame drawn, when a landed card's light starts. */
+  const frame = () =>
+    act(() => new Promise<void>((go) => window.requestAnimationFrame(() => queueMicrotask(go))));
+
+  it("runs once, on the cursed player's plate, as the Curse lands; then it is gone", async () => {
+    const c = open(1).container;
+    send(state(1, { battlefield: [curse("card:40")] }));
+    await frame();
+    expect(light(c)!.closest(".gs-seat")).toBe(plate(c, 1));
+    expect(light(c)!.dataset.lightOf).toBe("card:40");
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(light(c)).toBeNull();
+    send(state(1, { battlefield: [curse("card:40")] }));
+    await frame();
+    expect(light(c)).toBeNull();
+    send(state(1, { battlefield: [curse("card:40"), curse("card:41")] }));
+    await frame();
+    expect(light(c)!.dataset.lightOf).toBe("card:41");
+  });
+
+  it("not for a Curse already there when the page opens, nor with reduced motion", async () => {
+    const late = render(<GameScreen match={match} me="u-2" onLeave={() => {}} />).container;
+    send(state(2, { battlefield: [curse("card:40")] }));
+    expect(rows(late, 1)).toEqual(["curse"]);
+    await frame();
+    expect(light(late)).toBeNull();
+    still = true;
+    send(state(2, { battlefield: [curse("card:40"), curse("card:41")] }));
+    expect(rows(late, 1)).toEqual(["curse", "curse"]);
+    await frame();
+    expect(light(late)).toBeNull();
+  });
+});

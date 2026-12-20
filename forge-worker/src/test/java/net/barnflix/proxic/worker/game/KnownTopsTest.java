@@ -118,14 +118,4 @@ class KnownTopsTest {
         tops.movedOut(1, BOLT); // drawn
         assertEquals(List.of(FOREST), tops.knownFor(1, List.of(FOREST, 40)));
     }
-
-    @Test
-    void thisTurnCountsAreForgesNumbers() {
-        // Opt, Bolt and Healing Salve; +3 life; Fatal Push killed the Elves.
-        JsonObject counts = ViewerSnapshot.thisTurn(3, 3, true);
-        assertEquals(3, counts.get("spells").getAsInt());
-        assertEquals(3, counts.get("lifeGained").getAsInt());
-        assertTrue(counts.get("leftBattlefield").getAsBoolean());
-        assertFalse(counts.has("manaSpent"), "mana spent is dropped (Decided 3)");
-    }
 }

@@ -423,6 +423,10 @@ Spec 0185: a player says its `states` (absent when none): can't be targeted
 card the game links to it and how long, when the game says (never guessed).
 Leyline of Sanctity's is 73 bytes, Teferi's Protection's two 134; a player
 entry goes whole in a delta only when something on it changed (P11-D4).
+Spec 0252 adds the rules on a player to them (can't gain life, can't cast,
+one spell or draw a turn, no lands, skipped turns and steps, a smaller hand
+limit, extra turns, all damage prevented), and `extraCombats`, the combat
+phases still waiting this turn.
 Spec 0186: a permanent on the battlefield carries `states` (can't attack /
 block, must attack, must be blocked, goaded by whom, detained, exerted,
 doesn't untap, borrowed with the effect's own duration words and source,
@@ -458,7 +462,8 @@ controlled by another says so (`controlledBy`, `controlledFrom`), with
 `action` reports CONTROL, END_TURN and SKIP (and, spec 0242, SEARCH_CONTROL
 and SEARCHED_FOR for a search another player controls), and a restart forgets every
 open report first. Spec 0103: each player's `thisTurn` (spells cast, life
-gained, whether a permanent of theirs left the battlefield); `knownTop`,
+gained, whether a permanent of theirs left the battlefield; spec 0252: cards
+drawn, land played, life lost, attacked, crime committed); `knownTop`,
 the cards a viewer itself put on top of its own library in a known order,
 in that viewer's snapshot only; and a report card's `table`, the id of
 that card on the table, sent only while the reader's own board shows it.

@@ -530,7 +530,16 @@ describe('item 5 · "this turn" counts on both plates, the list in words on poin
             handCount: 1,
             libraryCount: 36,
             graveyardCount: 4,
-            thisTurn: { spells: 3, lifeGained: 3, leftBattlefield: true },
+            thisTurn: {
+              spells: 3,
+              drawn: 2,
+              landPlayed: true,
+              lifeGained: 3,
+              lifeLost: 1,
+              attacked: true,
+              leftBattlefield: true,
+              crime: false,
+            },
           },
           {
             seat: 2,
@@ -556,10 +565,17 @@ describe('item 5 · "this turn" counts on both plates, the list in words on poin
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
     fireEvent.mouseEnter(mine);
     const list = c.querySelector<HTMLElement>(".gs-thisturn-list")!;
-    expect(list.textContent).toContain("Spells cast3");
-    expect(list.textContent).toContain("Life gained+3");
-    expect(list.textContent).toContain("A permanent of yours left the battlefieldYes");
-    expect(list.textContent).not.toMatch(/mana/i);
+    // Spec 0252: everything the game keeps of the turn; the plate keeps its three.
+    expect([...list.querySelectorAll(".gs-thisturn-row")].map((r) => r.textContent)).toEqual([
+      "Spells cast3",
+      "Cards drawn2",
+      "Land playedYes",
+      "Life gained3",
+      "Life lost1",
+      "AttackedYes",
+      "A permanent leftYes",
+      "Crime committedNo",
+    ]);
     fireEvent.mouseLeave(mine);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
   });

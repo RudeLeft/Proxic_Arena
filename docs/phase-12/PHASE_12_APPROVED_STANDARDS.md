@@ -504,7 +504,12 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    plate's inner edge. The shield holds only the life. Rows grow toward the middle: life, the piles,
    the turn bar and the main button never move.
    **The turn is a bar:** whose turn, the day or night medal and the turn number; eight pieces; the
-   step in words with combat's part, or the next step; "Game 2" and who is watching on a line below.
+   step in words with combat's part, or the next step; "Game 2" and who is watching on a line below,
+   with "Extra combat next" while another combat waits (Decision 117, spec 0252).
+   **The rules on a player** (Decision 117, Canvas 49, spec 0252): can't gain life, can't cast, one
+   spell or draw a turn, no lands, a skipped turn or step, a smaller hand limit (violet), an extra turn,
+   all damage prevented (ice), each a row while the game says so. "This turn" lists all the game keeps.
+   **A Curse landing** runs a thin gold light once from its card to its row's picture (Decision 118).
    **Dungeons:** one row for the dungeon and the ones completed, its note naming them. **The sideboard
    (Decision 90, Canvas 37):** a Sideboard pile on the player's own plate only, in the one row of
    piles; "S2 B: a chosen companion waits as a small face-up card beside its player's plate, seen by

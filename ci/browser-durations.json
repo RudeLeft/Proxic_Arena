@@ -9,6 +9,7 @@
     "match-moments.spec.ts": 228,
     "match-outcomes.spec.ts": 201,
     "match-cast-step-aside.spec.ts": 192,
+    "match-plate-rules.spec.ts": 192,
     "match-deltas.spec.ts": 188,
     "match-small-fixes.spec.ts": 171,
     "match-loyalty.spec.ts": 141,

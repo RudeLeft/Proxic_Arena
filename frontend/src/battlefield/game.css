@@ -1082,6 +1082,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-ladder-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   height: 15px;
   margin: var(--space-5) 0 0;
@@ -1089,6 +1090,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: var(--lh-1-2);
   white-space: nowrap;
   color: var(--c-slate-72);
+}
+/* Its own line: the game's number and the watchers stand under it. */
+.gs-more-combats {
+  flex-basis: 100%;
+  color: var(--c-gold-edge);
 }
 /* Placed, not swept (the first board, a restart, the top of a new turn). */
 .gs-steps-still .gs-step {
@@ -3323,6 +3329,56 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 0;
   right: 0;
   pointer-events: none;
+}
+/* A Curse landing (Decision 118): a thin light from its card to its row's
+   picture, then it fades. Its path starts at the edge of the block that stays. */
+.gs-curse-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  animation: gs-curse-light calc(var(--t-1200) * var(--pa-pace, 1)) ease-out forwards;
+}
+.gs-seat-viewer .gs-curse-light {
+  top: 100%;
+}
+.gs-curse-light path {
+  fill: none;
+  stroke-linecap: round;
+}
+.gs-curse-light-glow {
+  stroke: var(--c-gold);
+  stroke-width: 7;
+  opacity: var(--o-30);
+}
+.gs-curse-light-core {
+  stroke: var(--c-gold-91);
+  stroke-width: 2.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gs-curse-draw calc(var(--t-400) * var(--pa-pace, 1)) ease-out forwards;
+}
+@keyframes gs-curse-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gs-curse-light {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-curse-light {
+    display: none;
+  }
 }
 /* A mark's tile (SigilTile.tsx); a card's picture fills its face, the cut
    corners kept; the dungeon's is its map. */
@@ -5959,7 +6015,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   /* A span: without this its width and its window frame are lost. */
   display: block;
-  width: 350px;
+  width: 260px;
   padding: var(--space-12) var(--space-16);
   box-sizing: border-box;
   font-family: var(--pa-text);
@@ -5978,41 +6034,23 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 .gs-thisturn-by {
+  display: block;
   margin: 0 0 var(--space-8);
+  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1-2) var(--pa-card);
+  color: var(--c-white);
 }
 .gs-thisturn-row {
   display: flex;
-  align-items: center;
-  gap: var(--space-10);
+  justify-content: space-between;
   padding: var(--space-6) 0;
   border-top: var(--border-1) solid var(--c-moss-20b);
-  font: var(--weight-600) var(--pa-size-base) / var(--lh-1-2) var(--pa-card);
-  color: var(--c-sand-91);
-}
-.gs-thisturn-by + .gs-thisturn-row {
-  border-top: 0;
-}
-.gs-thisturn-row i {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-}
-.gs-thisturn-row svg {
-  width: 22px;
-  height: 22px;
-}
-.gs-thisturn-row span {
-  flex: 1;
+  font: var(--weight-400) var(--pa-size-base) / var(--lh-1-2) var(--pa-text);
+  color: var(--c-slate-96);
 }
 .gs-thisturn-row b {
-  font: var(--weight-700) var(--pa-size-xl) / var(--lh-1) var(--pa-card);
-  color: var(--c-gold-90);
+  font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
+  color: var(--c-white);
   font-variant-numeric: tabular-nums;
-}
-.gs-thisturn-row b.gs-thisturn-no {
-  color: var(--c-grey-62);
 }
 
 /* Spec 0103, item 4 (Q4 A) -- the cards you know on top of your library,
