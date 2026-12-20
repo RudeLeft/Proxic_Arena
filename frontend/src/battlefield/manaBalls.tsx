@@ -19,7 +19,7 @@ import type { SnapshotPayment } from "../match";
 import type { Box, Geometry } from "./layout";
 import { paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
-import { manaWords, pictureSymbol, symbolWords } from "../words";
+import { pictureSymbol, symbolWords } from "../words";
 import { COLOUR } from "./colours";
 import { O, T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
@@ -36,7 +36,7 @@ export const POP_MS = paced(T[260]);
 const SPARK_MS = paced(T[480]);
 /** The few sparks thrown out when the ball lands. */
 const BURST_MS = paced(T[340]);
-/** "Still to pay" stays this long once its last ball has landed. */
+/** The pips stay this long once their last ball has landed. */
 export const PILL_HOLD_MS = T[600]; // not paced: a wait (spec 0106)
 /**
  * However the balls fare, a cast card waits no longer than this for them
@@ -195,13 +195,6 @@ export function assignBalls(
   // "Still owing" lights the leftmost of each kind; steps took the leftmost
   // free ones: a pip lit only by "still owing" is one no step named yet.
   return out;
-}
-
-/** What is still to pay -- the unpaid generic as one number, then the other symbols. */
-export function owingWords(pips: readonly PayPip[]): string {
-  // Spec 0113 (W1-273): said in words, "two generic, one red and one green".
-  const owed = pips.filter((p) => !p.paid).map((p) => (p.generic ? "1" : pictureSymbol(p.symbol)));
-  return manaWords(owed);
 }
 
 /**

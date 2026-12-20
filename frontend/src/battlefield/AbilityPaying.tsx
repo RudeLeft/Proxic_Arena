@@ -2,12 +2,15 @@
 // ability paid like a spell. While its cost is paid, the ability's own card
 // stands at the stack's next spot at ABILITY_PAY_SCALE (1.5 times the old
 // small paying card; still smaller than a spell's big card). It sways with
-// sparks, its cost pips sit under it and light as each mana ball lands (the
-// same pips and balls as spec 0062's "Still to pay"), and it has one face
+// sparks, its cost pips sit under it and light as each mana ball lands (spec
+// 0062's pips and balls; spec 0254: a casting spell's small cost circles, the
+// paying mana's symbol landing in each), and it has one face
 // throughout: the face its stack card will have (the source's picture with
 // the words plate). Once paid, the stack card rises from here (Board's
 // `payRise`): a glide with only a slight grow, never a new card popping in.
-// Triggers are not paid this way (Standard 5 item 9: unchanged).
+// Spec 0254: also over a stack that is not empty, beside it where a spell
+// being cast waits (stepAside `abilityPayBox`), never on another stack card.
+// Triggers are already on the stack: their pips sit under their own card.
 
 import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../closeUp";
@@ -32,19 +35,24 @@ export function AbilityPaying({
   artUrl,
   face,
   pips,
+  theirs = false,
 }: {
   ability: PayingAbility;
   artUrl: (art: string) => string;
   /** Its face when no picture may be shown (Board's CardFace, as on the stack). */
   face: ReactNode;
-  /** Its cost pips (Board's OwePill), under the card. */
+  /** Its cost pips (Board's PayPips), under the card. */
   pips: ReactNode;
+  /** Spec 0254 -- the other player's ability, as they pay: their edge, as on the stack. */
+  theirs?: boolean;
 }) {
   return (
     <div className="bf-pay-ability" data-paying-ability={ability.id}>
       <Embers colour={emberColour(ability.manaCost)} />
       <div className="gs-cast-sway bf-pay-ability-card">
-        <div className="bf-card bf-stack-card bf-look-artifact bf-stack-mine">
+        <div
+          className={`bf-card bf-stack-card bf-look-artifact ${theirs ? "bf-stack-theirs" : "bf-stack-mine"}`}
+        >
           {ability.art ? (
             <>
               <span className="pa-visually-hidden">{ability.name} Ability</span>

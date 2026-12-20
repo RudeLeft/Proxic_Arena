@@ -356,7 +356,7 @@ describe("F-0203-H · paying for Make Disappear's unless", () => {
     expect(cancel.dataset["hoverNoteLine"]).toBe("Giant Growth is countered. (Esc)");
     // The coins stay on the asking stack card; none at a creature's foot.
     expect(c.querySelector(".bf-owe-foot")).toBeNull();
-    expect(slotOf(c, "stack:12").querySelector(".bf-stack-owe")).not.toBeNull();
+    expect(slotOf(c, "stack:12").querySelector(".bf-owe-pips")).not.toBeNull();
   });
 });
 

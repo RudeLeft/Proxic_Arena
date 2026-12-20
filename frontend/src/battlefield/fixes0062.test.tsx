@@ -18,7 +18,6 @@ import {
   assignBalls,
   latestPayment,
   newLedger,
-  owingWords,
   paymentFor,
   pending,
   type BallLedger,
@@ -80,7 +79,7 @@ describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
       ["B", true, "B", "11:0"],
       ["B", true, "B", "12:0"],
     ]);
-    expect(owingWords(pips)).toBe("");
+    expect(pips.every((p) => p.paid)).toBe(true);
   });
 
   it("the last pip is lit from the game's word alone -- the question after it never comes", () => {
@@ -142,7 +141,7 @@ describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
 });
 
 describe("abilities, mana already made, Phyrexian life (F-0062-B)", () => {
-  it("Still to pay keeps every symbol and lights each", () => {
+  it("the pips keep every symbol and light each", () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1080);
     vi.stubGlobal(
@@ -180,8 +179,7 @@ describe("abilities, mana already made, Phyrexian life (F-0062-B)", () => {
         stackPayLive
       />,
     ).container;
-    const pill = c.querySelector(".bf-stack-owe")!;
-    expect(pill.getAttribute("aria-label")).toBe("Still to pay: one generic");
+    const pill = c.querySelector(".bf-owe-pips")!;
     expect(pill.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
     expect(pill.querySelector('[data-ball="7:0"]')!.classList.contains("bf-owe-pip-paid")).toBe(
       true,

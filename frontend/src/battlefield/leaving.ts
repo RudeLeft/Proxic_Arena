@@ -61,3 +61,19 @@ export function payingAbility(
   if (!asked || !about || about.kind !== "ability" || !about.card) return null;
   return { id: about.card, name: about.name, does: about.effect ?? null };
 }
+
+/**
+ * Spec 0254 (Decision 120) -- the other player's activated ability while its
+ * mana flies to it, drawn as the payer sees it: its card, by the card the
+ * payment is for, only when that card is on this viewer's battlefield (its
+ * name and picture are public there; nothing else is guessed, HID-001), with
+ * their edge.
+ */
+export function watchedAbility(
+  board: { seat: number; battlefield: readonly { id: string; name: string }[] } | null,
+  payment: { for: string | null; seat: number },
+): { id: string; name: string; does: null; theirs: true } | null {
+  if (!board || payment.seat === board.seat || !payment.for) return null;
+  const card = board.battlefield.find((c) => c.id === payment.for);
+  return card ? { id: card.id, name: card.name, does: null, theirs: true } : null;
+}

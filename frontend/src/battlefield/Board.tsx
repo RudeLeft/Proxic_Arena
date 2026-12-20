@@ -77,10 +77,9 @@ import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone }
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
-import { litShadow, owingWords, pipWords, type PayPip } from "./manaBalls";
+import { litShadow, type PayPip } from "./manaBalls";
 import {
   andList,
-  manaWords,
   numberWord,
   ordinalWord,
   orList,
@@ -88,7 +87,14 @@ import {
   someWords,
   symbolWords,
 } from "../words";
-import { ASIDE_MS, castCoverBox, castingStackBox, chooseUnderStack, covers } from "./stepAside";
+import {
+  ASIDE_MS,
+  abilityPayBox,
+  castCoverBox,
+  castingStackBox,
+  chooseUnderStack,
+  covers,
+} from "./stepAside";
 import {
   moveSaid,
   nextSaid,
@@ -100,7 +106,7 @@ import {
 } from "./stackRead";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { AbilityPaying } from "./AbilityPaying";
-import { ABILITY_PAY_SCALE, PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
+import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
 import {
   inCombat,
   HAND_ORIGIN,
@@ -883,34 +889,33 @@ interface BoardBaseProps {
    */
   restPause?: { held: boolean; epoch: number };
   quietStack?: ReadonlySet<string>;
-  /** Amendment 13 (item 8) -- the mana still due for the front stack object. */
-  stackOwing?: readonly string[] | null;
   /** Spec 0181 (Decision 47 E4 a) -- whose move it is, for the plaque's second line. */
   stackMove?: StackMove | null;
   /**
    * Spec 0062 -- the cost of the ability or trigger being paid, every
    * symbol kept and each lit as it is paid (in the colour of the mana that
    * paid it; its ball finds it by `data-ball`). Shown under the front stack
-   * card, or -- an ability, not on the stack until it is paid -- where the
-   * first stack card goes. Instead of `stackOwing` when given.
+   * card (a trigger's), or -- an ability, not on the stack until it is paid --
+   * under its own card at the stack's next spot (spec 0254).
    */
   stackPay?: readonly PayPip[] | null;
   /**
    * Spec 0066, item 5 -- the payment question is still being asked. Only
-   * then is "Still to pay" drawn alone in an empty stack slot; held for its
-   * last ball after the question, it goes with its card.
+   * then are the pips drawn alone in an empty stack slot; held for its
+   * last ball after the question, they go with their card.
    */
   stackPayLive?: boolean;
   /**
    * Spec 0184 (Decision 47 E7 b) -- the activated ability being paid for, by
    * its source card ("card:N"), with its name and what it does, as the payer
-   * is told: drawn as its own card at the stack's next spot, paid like a
-   * spell. Null for anything else (a trigger's payment keeps "Still to pay").
+   * is told (the other player: its name, spec 0254): drawn as its own card at
+   * the stack's next spot, also over a stack that is not empty, paid like a
+   * spell. Null for anything else (a trigger's pips sit under its stack card).
    */
-  stackPayCard?: { id: string; name: string; does: string | null } | null;
+  stackPayCard?: { id: string; name: string; does: string | null; theirs?: boolean } | null;
   /**
    * Spec 0203 (Decision 72) -- an attack or block tax: the card being paid
-   * for ("card:N"). Its "Still to pay" coins sit at its foot (spec 0066: the
+   * for ("card:N"). Its pips sit at its foot (spec 0066: the
    * coins go with their card), not at the stack's next spot.
    */
   stackPayAt?: string | null;
@@ -3609,42 +3614,32 @@ export function stackRestRecord(): StackRestSeen[] {
 
 /** The board fills its container and lays itself out for that size. */
 /**
- * Spec 0062 -- "Still to pay" with every symbol of the cost (Amendment 13's
- * pill, spec 0057's size): a grey pip per generic mana, each lit as it is
- * paid, in that mana's colour.
+ * Spec 0062 -- every symbol of the cost being paid for an ability or trigger,
+ * each lit as it is paid, in that mana's colour. Spec 0254 (Decision 120) --
+ * small circles under its own card, a casting spell's cost row (no words),
+ * and a generic circle shows the symbol of the mana that paid it (a Forest's
+ * tree) and keeps it; unpaid, it stays a dim grey circle.
  */
-function OwePill({ pips, quiet = false }: { pips: readonly PayPip[]; quiet?: boolean }) {
+function PayPips({ pips }: { pips: readonly PayPip[] }) {
   return (
-    <span
-      className={`bf-stack-owe${quiet ? " bf-owe-quiet" : ""}`}
-      aria-label={`Still to pay: ${owingWords(pips) || "nothing"}`}
-    >
-      <span className="bf-stack-owe-word">Still to pay</span>
-      <span className="bf-owe-pips">
-        {pips.map((pip, i) => {
-          const className = `bf-owe-pip${pip.generic ? " bf-owe-pip-generic" : ""}${pip.paid ? " bf-owe-pip-paid" : ""}`;
-          const style = pip.paid && pip.colour ? { boxShadow: litShadow(pip.colour) } : undefined;
-          const data = {
-            "data-ball": pip.ball,
-            "data-paid-by": pip.paid ? (pip.colour ?? "") : undefined,
-          };
-          const url = pip.generic ? null : symbolUrl(pip.symbol);
-          return url ? (
-            <img
-              key={i}
-              className={className}
-              src={url}
-              alt={pipWords(pip)}
-              style={style}
-              {...data}
-            />
-          ) : (
-            <span key={i} className={className} style={style} {...data}>
-              {pip.generic ? "" : pip.symbol}
-            </span>
-          );
-        })}
-      </span>
+    <span className="bf-owe-pips">
+      {pips.map((pip, i) => {
+        const shown = pip.generic ? (pip.paid ? pip.colour : undefined) : pip.symbol;
+        const url = shown ? symbolUrl(shown) : undefined;
+        const className = `bf-owe-pip${url ? "" : " bf-owe-pip-generic"}${pip.paid ? " bf-owe-pip-paid" : ""}`;
+        const style = pip.paid && pip.colour ? { boxShadow: litShadow(pip.colour) } : undefined;
+        const data = {
+          "data-ball": pip.ball,
+          "data-paid-by": pip.paid ? (pip.colour ?? "") : undefined,
+        };
+        return url ? (
+          <img key={i} className={className} src={url} alt="" style={style} {...data} />
+        ) : (
+          <span key={i} className={className} style={style} {...data}>
+            {pip.generic ? "" : pip.symbol}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -3860,7 +3855,6 @@ export function Board({
   onFrontArriving,
   restPause = NOT_PAUSED,
   quietStack,
-  stackOwing = null,
   stackMove = null,
   stackPay = null,
   stackPayLive = false,
@@ -4961,10 +4955,13 @@ export function Board({
   // never a moment with neither.
   // The real game showed one frame with neither between the question's end
   // and the stack card's board, so it also lingers PAY_LINGER_MS after that.
+  // Spec 0254 -- it may be paid over a stack that is not empty: `before` holds
+  // the stack entries there when it began, so its own stack card is the new one.
   const heldPayCard = useRef<{
     card: NonNullable<typeof stackPayCard>;
     pips: readonly PayPip[];
     until: number | null;
+    before: ReadonlySet<string>;
   } | null>(null);
   const [, setPayLinger] = useState(0);
   {
@@ -4974,6 +4971,8 @@ export function Board({
         card: stackPayCard,
         pips: stackPay && stackPay.length > 0 ? stackPay : (held?.pips ?? []),
         until: null,
+        before:
+          held?.card.id === stackPayCard.id ? held.before : new Set((stack ?? []).map((s) => s.id)),
       };
     else if (held && stackPay && stackPay.length > 0)
       heldPayCard.current = { ...held, pips: stackPay };
@@ -4986,6 +4985,15 @@ export function Board({
   // Spec 0203 -- a tax's card, where it is drawn now (none: the stack spot, as before).
   const payFoot = stackPayAt ? (positions.get(stackPayAt)?.box ?? null) : null;
   const payCard = stackPayCard ?? payHeld?.card ?? null;
+  // Spec 0254 -- the ability's own stack card, once it is there (the front one).
+  const payLanded =
+    !!payHeld &&
+    (stack ?? []).some(
+      (s) =>
+        s.kind === "ability" &&
+        (s.source ?? s.leftFrom) === payHeld.card.id &&
+        !payHeld.before.has(s.id),
+    );
   const payUntil = payHeld?.until ?? null;
   useEffect(() => {
     if (payUntil === null) return undefined;
@@ -4997,9 +5005,11 @@ export function Board({
   }, [payUntil]);
   const paidFrom = (s: StackView): Box | undefined => {
     const was = payRise.current;
+    // Spec 0254 -- or the card sacrificed to pay for it (a Food), gone since.
+    const from = s.source ?? s.leftFrom;
     return s.kind === "ability" &&
-      !!s.source &&
-      was?.source === s.source &&
+      !!from &&
+      was?.source === from &&
       performance.now() - was.at < PAY_RISE_FRESH_MS
       ? was.box
       : undefined;
@@ -10571,7 +10581,7 @@ export function Board({
             onOpen={onFanMore ? (m) => onFanMore(m.side, m.zone) : undefined}
           />
         ))}
-        {/* Spec 0203 (Decision 72) -- a tax's "still to pay" at the foot of the
+        {/* Spec 0203 (Decision 72) -- a tax's pips at the foot of the
             creature paid for: the coins go with their card (spec 0066). */}
         {payFoot && !!stackPay && stackPay.length > 0 && (
           <div
@@ -10585,21 +10595,32 @@ export function Board({
               zIndex: LEVEL.stackSplit,
             }}
           >
-            <OwePill pips={stackPay} />
+            <PayPips pips={stackPay} />
           </div>
         )}
-        {(stack ?? []).length === 0 &&
-          !payFoot &&
-          ((stackPayLive && !!stackPay && stackPay.length > 0) ||
-            (!!payCard && !!payHeld && payHeld.pips.length > 0)) &&
+        {!payFoot &&
+          ((!payCard &&
+            (stack ?? []).length === 0 &&
+            stackPayLive &&
+            !!stackPay &&
+            stackPay.length > 0) ||
+            (!!payCard && !!payHeld && payHeld.pips.length > 0 && !payLanded)) &&
           (() => {
             const pips = payCard && payHeld ? payHeld.pips : stackPay!;
             // Spec 0062 -- an ability is on the stack only once it is paid:
-            // its "Still to pay" stands where it will go. Spec 0184 (E7 b)
-            // -- an activated ability: its own card there, paid like a spell
-            // at ABILITY_PAY_SCALE; its stack card rises from here (payRise).
+            // its pips stand where it will go. Spec 0184 (E7 b) -- an
+            // activated ability: its own card there, paid like a spell at
+            // ABILITY_PAY_SCALE; its stack card rises from here (payRise).
+            // Spec 0254 -- over a stack that is not empty too, where a spell
+            // being cast waits (castingStackBox), never on another card.
             const paying = payCard;
-            const box = stackSpotBoxes(g, 1, paying ? ABILITY_PAY_SCALE : stackScale)[0]!;
+            const box = paying
+              ? abilityPayBox(
+                  g,
+                  stackCount,
+                  Math.max(0, ...(stack ?? []).map((s) => (s.count ? String(s.count).length : 0))),
+                )
+              : stackSpotBoxes(g, 1, stackScale)[0]!;
             if (paying) payRise.current = { source: paying.id, box, at: performance.now() };
             const source = paying ? byId.get(paying.id) : undefined;
             return (
@@ -10626,6 +10647,7 @@ export function Board({
                       manaCost: pips.map((p) => `{${p.symbol}}`).join(""),
                       does: paying.does,
                     }}
+                    theirs={!!paying.theirs}
                     artUrl={artUrl}
                     face={
                       <CardFace
@@ -10641,10 +10663,10 @@ export function Board({
                         fit
                       />
                     }
-                    pips={<OwePill pips={pips} />}
+                    pips={<PayPips pips={pips} />}
                   />
                 ) : (
-                  <OwePill pips={pips} />
+                  <PayPips pips={pips} />
                 )}
               </div>
             );
@@ -10871,25 +10893,21 @@ export function Board({
                 </span>
               )}
               {/* Amendment 13 (item 8) -- paying for this one: what's still due,
-                  under its words, as on a card being cast. */}
-              {i === 0 && stackPay && stackPay.length > 0 && (
+                  under it, as on a card being cast (a trigger's own card). */}
+              {i === 0 &&
+                stackPay &&
+                stackPay.length > 0 &&
+                // Spec 0254 -- a tax's circles are at its creature's foot only.
+                !stackPayAt &&
                 // Spec 0184 (E7 b) -- the ability its own card was paid for:
                 // its pips stay under it, as they were while it was paid.
-                <OwePill
-                  pips={stackPay}
-                  quiet={s.kind === "ability" && !!payCard && s.source === payCard.id}
-                />
-              )}
-              {i === 0 && !stackPay && stackOwing && stackOwing.length > 0 && (
-                <span
-                  className="bf-stack-owe"
-                  aria-label={`Still to pay: ${manaWords(stackOwing.map((m) => `{${m}}`).join("")) || "nothing"}`}
-                >
-                  {/* Spec 0057, item 4 -- bigger, and plainer. */}
-                  <span className="bf-stack-owe-word">Still to pay</span>
-                  <ManaText text={stackOwing.map((m) => `{${m}}`).join("")} />
-                </span>
-              )}
+                // Spec 0254 -- never under another card (the ability being paid
+                // for has its own card at the stack's next spot).
+                (!payCard ||
+                  (payLanded &&
+                    s.kind === "ability" &&
+                    (s.source ?? s.leftFrom) === payCard.id &&
+                    !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
               {/* Beside the card's name bar, so neither covers the name. */}
               <span className="bf-stack-tag" aria-hidden="true">
                 {!waiting && <span className="bf-stack-n">{i + 1}</span>}
