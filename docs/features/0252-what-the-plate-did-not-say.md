@@ -29,6 +29,9 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-49-plate-comple
    gained, life lost, attacked, a permanent left, crime committed. The plate itself keeps its three counts.
 4. **"Extra combat next"** stands under the turn bar while another combat phase is waiting this turn; with more than one,
    "2 extra combats next".
+5. **The Curse's light comes back** (Decision 118). When a Curse lands on a player, a thin gold light runs once from its card
+   to the picture of its new row, then fades: the light 1.111.1 ran to the old Curse tab, same curve, colors and time. Not
+   with reduced motion. Picture: `local/notes/phase-12/curse-light/curse-light.png` (side A).
 
 Left off on purpose, as drawn in section 5: graveyard and devotion counts, the cost of attacking you, doubled damage, cards
 playable from a pile, starting life.
