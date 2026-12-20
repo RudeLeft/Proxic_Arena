@@ -1339,7 +1339,7 @@ export function GameScreen({
   useEffect(() => {
     if (!freeCasting) return undefined;
     // In case the rise never reports (nothing drew it): never stuck there.
-    const timer = window.setTimeout(freeRisen, FREE_RISE_CAP_MS);
+    const timer = window.setTimeout(freeRisen, RISE_CAP_MS);
     return () => window.clearTimeout(timer);
   }, [freeCasting, freeRisen]);
   const lastCasting = useRef<{
@@ -1526,6 +1526,19 @@ export function GameScreen({
     return () => window.clearTimeout(timer);
   }, [lingering, ballsLanded]);
   const casting = castingNow ?? lingering;
+  // Spec 0249 -- the card being cast whose rise has landed at its place: a
+  // question about it is shown only then. Its lands, its targets, Cancel and
+  // Escape answer from the first frame all the same.
+  const [risen, setRisen] = useState<string | null>(null);
+  const castingId = casting?.id ?? null;
+  useEffect(() => {
+    if (castingId === null) {
+      setRisen(null);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setRisen(castingId), RISE_CAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [castingId]);
   // Spec 0091 -- in case the step's animation never reports (nothing drew
   // it): the card goes on, as it does for balls that never land.
   useEffect(() => {
@@ -1823,6 +1836,13 @@ export function GameScreen({
       }
     }
   }
+  // Spec 0249 -- a cancelled card is back in your hand on the board that says
+  // so: not drawn there until the big one has flown onto its place (read from
+  // `lastCasting` too, on the first drawing, before the flight exists).
+  const left = lastCasting.current?.card.id;
+  const goingId = (left !== casting?.id ? left : undefined) ?? going?.card.id;
+  const backInHand = !!goingId && !!board?.hand.some((card) => card.id === goingId);
+  if (backInHand) flyingOnto = goingId;
   useEffect(() => {
     const before = lastCasting.current;
     // Spec 0072 -- the other player's spell, cancelled, is already gliding back (theirBack).
@@ -1895,7 +1915,11 @@ export function GameScreen({
   // A card cast again before its journey ended (cancelled, then cast at
   // once): the cast card is the one drawn; the old journey is over.
   useEffect(() => {
-    if (flight && !flight.hidden && casting?.id === flight.card.id) setFlight(null);
+    if (flight && !flight.hidden && casting?.id === flight.card.id) {
+      setFlight(null);
+      // Spec 0249 -- that card is at its place already: no second rise.
+      setRisen(casting.id);
+    }
   }, [flight, casting]);
   // A stack card first drawn under a flight does not slide in again later.
   const quietStack = useRef(new Set<string>());
@@ -2960,21 +2984,24 @@ export function GameScreen({
       .filter((b): b is Box => b !== null);
   // Spec 0173 (Decision 35) -- the request for the question's window: its
   // subject, what it keeps clear, and what it may cover when it must.
+  const questionSubject = (geometry: Geometry) =>
+    decision && board
+      ? subjectOf(decision, board, atRef.current, castingAt(geometry), castFromHand)
+      : null;
   const questionAsk = (geometry: Geometry): PointAsk => {
-    const at = atRef.current;
-    const casting = castingAt(geometry);
     return windowAsk({
-      subject: decision && board ? subjectOf(decision, board, at, casting, castFromHand) : null,
+      subject: questionSubject(geometry),
       question,
       board: board!,
       geometry,
-      at,
-      casting,
+      at: atRef.current,
+      casting: castingAt(geometry),
       extra: theirHand(),
     });
   };
   const questionWindow = (geometry: Geometry) => {
     if (!decision || !question || !board || answeredForYou) return null;
+    if (risen !== castingId && questionSubject(geometry)?.id === "casting") return null;
     // Spec 0173 (Decision 35) -- ONE anchor for every pointing window: the
     // card the question is about (the resolving stack card, the card the
     // game names -- in the hand or on the battlefield, a trigger's source
@@ -3325,6 +3352,7 @@ export function GameScreen({
               onStackFocus={setStackFocusId}
               flyingOnto={flyingOnto}
               castFromHand={castFromHand}
+              castingId={castingNow?.id ?? null}
               handLeft={
                 theirOrigin?.zone === "hand" && theirOrigin.side === "opponent"
                   ? theirOrigin.back
@@ -3656,7 +3684,7 @@ export function GameScreen({
                                         journey.spot ??
                                         null,
                                       reveal: journey.reveal,
-                                      landing: flyingOnto !== null && !onStack,
+                                      landing: flyingOnto !== null && !backInHand && !onStack,
                                       fromOffset: journey.from ?? null,
                                       x: onStack?.x,
                                       gone: goneTile(card, geometry),
@@ -3689,7 +3717,10 @@ export function GameScreen({
                               ? riseFrom.current.glide
                               : null
                           }
-                          onRisen={casting.id === freeCasting?.id ? freeRisen : undefined}
+                          onRisen={() => {
+                            if (casting.id === freeCasting?.id) freeRisen();
+                            setRisen(casting.id);
+                          }}
                           aside={aside}
                           onAsideDone={asideDone}
                         />
@@ -4507,11 +4538,12 @@ const StepLadder = memo(StepLadderView, sameProps);
 // --- the right-hand column ------------------------------------------------------------
 
 /**
- * Spec 0081 -- a free spell's rise reports when it lands (CastingCard's
- * onRisen); in case nothing ever draws it, it goes on after this long (four
+ * Spec 0081 -- a cast card's rise reports when it lands (CastingCard's
+ * onRisen); in case nothing ever draws it (or the tab is hidden), a free
+ * spell goes on, and spec 0249's question is shown, after this long (four
  * Glides) all the same.
  */
-const FREE_RISE_CAP_MS = 1_800; // not paced: a limit (spec 0106)
+const RISE_CAP_MS = 1_800; // not paced: a limit (spec 0106)
 
 /**
  * Spec 0110 -- how many stack cards the card being cast ([card]) waits

@@ -462,8 +462,9 @@ export function CastingCard({
   /** Spec 0091 -- the step's animation is over (back at its place), or was hurried there. */
   onAsideDone?: ((key: string) => void) | undefined;
   /**
-   * Spec 0081 -- told when the rise (the Glide from `theirs`) has landed at
-   * its place (spec 0110: the stack's next slot), or at once when there is none: a free spell is cast then.
+   * Spec 0081 -- told when the rise has landed at its place (spec 0110: the
+   * stack's next slot), or at once when there is none: a free spell is cast
+   * then, and (spec 0249) a question about the card is shown.
    */
   onRisen?: (() => void) | undefined;
   card: SnapshotCard;
@@ -515,6 +516,13 @@ export function CastingCard({
       onRisen?.();
       return;
     }
+    // Landed, or hurried there (not when it was cancelled on the way).
+    const tell = (rise: Animation) => {
+      const landed = () => !leaveRef.current && onRisen?.();
+      const done = rise.finished as Promise<Animation> | undefined;
+      if (done !== undefined) void done.then(landed, landed);
+      else rise.onfinish = landed;
+    };
     if (theirs) {
       // Spec 0072, item 1 -- the Glide, 450 ms on its arc, no fade (adds
       // no time; a click hurries it, as every Glide on the board). The
@@ -523,32 +531,32 @@ export function CastingCard({
         onRisen?.();
         return;
       }
-      const rise = el.animate(
-        glideFramesAs(box, theirs.box, box, geometry.cardW, geometry.cardH, theirs.origin),
-        { duration: MOVE_MS, easing: "linear" },
+      tell(
+        el.animate(
+          glideFramesAs(box, theirs.box, box, geometry.cardW, geometry.cardH, theirs.origin),
+          { duration: MOVE_MS, easing: "linear" },
+        ),
       );
-      // Spec 0081 -- landed (or hurried there): a free spell goes on.
-      if (onRisen) {
-        const done = rise.finished as Promise<Animation> | undefined;
-        if (done !== undefined) void done.then(onRisen, onRisen);
-        else rise.onfinish = () => onRisen();
-      }
       return;
     }
-    onRisen?.();
     // Spec 0238 -- reduced motion: it is simply there, in its place.
-    if (!from || reducedMotion()) return;
+    if (!from || reducedMotion()) {
+      onRisen?.();
+      return;
+    }
     const dx = from.x + from.w / 2 - (box.x + box.w / 2);
     const dy = from.y + from.h / 2 - (box.y + box.h / 2);
     // Spec 0216 (Decision 91 Q1 F3, F4) -- out of the hand, or out of its
     // graveyard or exile tile (ownPileRise), solid the whole way (it started
     // at 0.6 and went solid on the way).
-    el.animate(
-      [
-        { transform: `translate(${dx}px, ${dy}px) scale(${from.h / box.h})`, opacity: 1 },
-        { transform: "translate(0, 0) scale(1)", opacity: 1 },
-      ],
-      { duration: FLY_MS, easing: EASE.cast },
+    tell(
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(${from.h / box.h})`, opacity: 1 },
+          { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        ],
+        { duration: FLY_MS, easing: EASE.cast },
+      ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it arrives
   }, [card.id]);

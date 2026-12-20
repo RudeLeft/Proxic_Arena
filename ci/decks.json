@@ -274,7 +274,7 @@
       }
     },
     {
-      "why": "Spec 0174 -- Shock, Counterspell and Abrade at a Raging Goblin, for the real-click game (match-stack-hand-off.spec.ts).",
+      "why": "Spec 0174 -- Shock, Counterspell and Abrade at a Raging Goblin, for the real-click games (match-stack-hand-off.spec.ts; spec 0249, match-cast-moves.spec.ts).",
       "decks": {
         "stack-hand-off-deck.zip": ["protocol/fixtures/stack-hand-off-deck"]
       }

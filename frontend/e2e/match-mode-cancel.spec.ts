@@ -242,6 +242,8 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
             if (await realClick(page, lit(page, /Abrade/))) {
               if (!st.firstClicked) st.firstClicked = true;
               else st.secondClicked = true;
+              // Spec 0249 -- the box comes once the card is at its place.
+              await expect(modes).toHaveCount(1, { timeout: 10_000 });
             }
             continue;
           }

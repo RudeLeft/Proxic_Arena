@@ -276,7 +276,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
       ? { x: 100 + Number(id.slice(5)) * 10, y: 800, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }
       : null;
 
-  function scene(payments: SnapshotPayment[], ledger: BallLedger, hidden = false) {
+  function scene(payments: SnapshotPayment[], ledger: BallLedger, hidden = false, where = at) {
     return (
       <>
         <CastingCard
@@ -292,7 +292,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
         />
         <ManaBalls
           payments={payments}
-          at={at}
+          at={where}
           geometry={geometry}
           ledger={ledger}
           onLanded={() => {}}
@@ -335,6 +335,32 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
       await Promise.resolve();
     });
     expect(pending(ledger, 13)).toBe(false);
+  });
+
+  it("spec 0249: from where the land stood before it was tapped, to where the symbol comes to rest", () => {
+    // The card is half way up, half its size; its first symbol is drawn 30 px left of and
+    // 40 px under its middle, so 60 and 80 once it is at its place (its middle at 920, 468).
+    const px = (x: number, y: number, w: number, h: number) => new DOMRect(x, y, w, h);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.classList.contains("gs-cast")) return px(440, 516, 120, 168);
+      if (this.classList.contains("gs-cast-pip")) return px(460, 630, 20, 20);
+      return px(0, 0, geometry.width, geometry.height);
+    });
+    const ledger = newLedger();
+    const view = render(scene([], ledger));
+    const tapped = (id: string) => (id === "card:5" ? { ...at(id)!, x: 900, y: 500 } : at(id));
+    view.rerender(scene(nek(1), ledger, false, tapped));
+    const ball = balls()[0]!;
+    const size = parseFloat((ball.element as HTMLElement).style.width);
+    const middle = (frame: Keyframe) =>
+      /translate\(([-\d.]+)px, ([-\d.]+)px\)/
+        .exec(String(frame.transform))!
+        .slice(1)
+        .map((n) => Math.round(Number(n) + size / 2));
+    expect(middle(ball.frames[0]!)).toEqual([200, 870]); // card:5, as `at` had it
+    expect(middle(ball.frames.at(-1)!)).toEqual([860, 548]);
   });
 
   it("the other player's view: the ball flies to the face-down card's back", () => {

@@ -264,6 +264,24 @@ function centre(el: Element): Point {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
+/**
+ * Spec 0249 -- where [target], a symbol of the casting [card], is once that
+ * card is at its place: it may still be rising, smaller and lower, or be
+ * stepping aside. [board] is the board on the screen, drawn at [scale].
+ */
+function atRest(target: Element, card: HTMLElement, board: DOMRect, scale: number): Point {
+  const now = centre(target);
+  const mid = centre(card);
+  const [x, y, w, h] = [card.style.left, card.style.top, card.style.width, card.style.height].map(
+    parseFloat,
+  ) as [number, number, number, number];
+  const size = card.getBoundingClientRect().width / (w * scale) || 1;
+  return {
+    x: board.left + (x + w / 2) * scale + (now.x - mid.x) / size,
+    y: board.top + (y + h / 2) * scale + (now.y - mid.y) / size,
+  };
+}
+
 const UNLIT: Keyframe = {
   opacity: O[50],
   filter: "grayscale(0.25)",
@@ -306,8 +324,9 @@ export function ManaBalls({
     el.setAttribute("aria-hidden", "true");
     layer.current = el;
   }
-  const atRef = useRef(at);
-  atRef.current = at;
+  // Where each card was on the board before this one: a land is in its tapped
+  // place on the board that says it paid, and was clicked where it stood.
+  const wasAt = useRef(at);
   const asideRef = useRef(aside);
   asideRef.current = aside;
   // Where each player's floating mana was last drawn: spent, the chip may be
@@ -352,17 +371,13 @@ export function ManaBalls({
         // once it is out of the way, to where its pip is when it lands.
         const run = asideRef.current;
         const now = performance.now();
-        const onCard = !!run && !!target.closest(".gs-cast");
+        const card = target.closest<HTMLElement>(".gs-cast");
+        const onCard = !!run && !!card;
         const wait = onCard && run ? Math.max(0, run.start + run.outMs - now) : 0;
         const lag = wait + k * BALL_LAG_MS;
-        const shift = (t: number) => offsetAt(onCard ? run : null, t);
-        const was = shift(now);
-        const will = shift(now + lag + BALL_MS);
-        const aim = centre(target);
-        const to = {
-          x: aim.x + (will.dx - was.dx) * scale,
-          y: aim.y + (will.dy - was.dy) * scale,
-        };
+        const will = offsetAt(onCard ? run : null, now + lag + BALL_MS);
+        const aim = card && box ? atRest(target, card, box, scale) : centre(target);
+        const to = { x: aim.x + will.dx * scale, y: aim.y + will.dy * scale };
         fly(from, to, m.colour, lag, size, pip)
           .catch(() => undefined)
           .finally(() => {
@@ -375,8 +390,9 @@ export function ManaBalls({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per new step
   }, [payments]);
 
-  // After the balls set off: where each floating mana is drawn now.
+  // After the balls set off: where each card is, and each floating mana drawn, now.
   useLayoutEffect(() => {
+    wasAt.current = at;
     for (const chip of document.querySelectorAll<HTMLElement>("[data-pool]")) {
       poolAt.current.set(chip.dataset.pool ?? "", centre(chip));
     }
@@ -403,7 +419,7 @@ export function ManaBalls({
 
   function source(from: string, colour: string, seat: number, box: DOMRect | null, scale: number) {
     if (from.startsWith("card:")) {
-      const b = atRef.current(from);
+      const b = wasAt.current(from) ?? at(from);
       if (b && box) {
         return { x: box.left + (b.x + b.w / 2) * scale, y: box.top + (b.y + b.h / 2) * scale };
       }
