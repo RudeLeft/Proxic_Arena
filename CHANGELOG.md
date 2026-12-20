@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.114.0 — 2026-12-20
+
+A new attack arrow, new pictures on the act button, and clearer paying.
+
+- **The attack arrow follows your mouse** while you choose what to attack, and snaps onto a player or planeswalker you can attack. It starts at the edge of the attacking card. Several attackers join into one arrow in smooth curves.
+- **After you attack,** the arrow shows for a moment, then fades. Point at an attacker to see it again. An arrow at a planeswalker or battle stays.
+- **Blocking has a blue arrow** that follows your mouse onto the attacker.
+- **New pictures on the act button:** silver and gold, each inside a dark coin with a ring in the button's colour. The waiting button has a bigger hourglass.
+- **A new tapped sign,** the printed tap symbol, in the card's corner tile.
+- **Paying for an ability** shows that card beside the stack with small circles under it. Each land you tap lands its symbol in a circle. The big "Still to pay" box is gone.
+- **No gold outline rises** off a card when a counter lands on it.
+- **"This turn" is one button** on the player plate. Click it to see what happened this turn.
+
 ## 1.113.0 — 2026-12-20
 
 Fixes from playing real games on 1.112.0.

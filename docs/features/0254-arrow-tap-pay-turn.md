@@ -1,6 +1,6 @@
 # 0254 — The attack arrow, the tapped sign, paying for an ability, and four more of the owner's notes
 
-**Status:** **Approved by the owner 2026-12-20 (Decision 120, by prompt on Canvas 51; item 9 Decision 121, Canvas 52).** Building.
+**Status:** **Approved by the owner 2026-12-20 (Decision 120, by prompt on Canvas 51; item 9 Decision 121, Canvas 52).** Built, released in 1.114.0 (2026-12-20).
 
 The owner's words and pictures: `local/notes/phase-12/owner-feedback-2026-12-20b/` (OWNER_WORDS.md, ANSWERS.md). The drawing is
 the target: `local/notes/phase-12/canvases/canvas-51-arrow-tap-hourglass/`.
