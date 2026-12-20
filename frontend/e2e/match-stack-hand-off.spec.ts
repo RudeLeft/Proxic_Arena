@@ -829,7 +829,13 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             (await untapped(host, "viewer", /^Mountain/)) >= 2 &&
             (await lit(page, /Abrade/).count()) > 0
           ) {
-            if (await realClick(page, lit(page, /Abrade/))) st.abradeClicked = true;
+            if (await realClick(page, lit(page, /Abrade/))) {
+              st.abradeClicked = true;
+              // Spec 0249 -- the box comes once the card is at its place.
+              await expect(
+                panel.locator('.gs-win[data-kind="chooseModeForAbility"]'),
+              ).toBeVisible();
+            }
             continue;
           }
         }

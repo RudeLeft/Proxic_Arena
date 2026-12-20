@@ -1323,7 +1323,7 @@ function manyCards(n: number): SnapshotCard[] {
 
 /** A card window over [n] cards, each one a choice. */
 function cardWindow(
-  Window: (props: ReturnType<typeof common> & { onPlan: () => void }) => ReactNode,
+  draw: (props: ReturnType<typeof common> & { onPlan: () => void }) => ReactNode,
   n: number,
   asked: Parameters<typeof decision>[0],
 ): ReactNode {
@@ -1331,9 +1331,11 @@ function cardWindow(
   return (
     <WindowTable
       focus=".gs-win"
-      win={(a, ctx) => (
-        <Window
-          {...common(
+      win={(a, ctx) =>
+        // Called, not drawn as a component: a new one each time would start the
+        // window again (and its search box take the keyboard) on every redraw.
+        draw({
+          ...common(
             decision({
               about: { name: "Demonic Tutor", kind: "spell" },
               looking: cards,
@@ -1344,10 +1346,10 @@ function cardWindow(
             ctx.g,
             a,
             "Choose",
-          )}
-          onPlan={() => {}}
-        />
-      )}
+          ),
+          onPlan: () => {},
+        })
+      }
     />
   );
 }
