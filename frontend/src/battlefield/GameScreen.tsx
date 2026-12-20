@@ -4333,7 +4333,8 @@ function TurnBarView({
     handoff.current = null;
     setShown({ index: target, from: target, still: true, dim: false });
   }, [board.turn, board.gameEpoch, target]);
-  const now = shown.index;
+  // Before turn 1 no step is on, also when a card restarted the game (Karn) mid-turn.
+  const now = board.turn === 0 ? -1 : shown.index;
   const mine = board.activeSeat === mySeat;
   // Owner 2026-10-29: "Your turn" and "Opponent's turn", not a name --
   // except to a spectator (spec 0047), whose turn it is nobody's.

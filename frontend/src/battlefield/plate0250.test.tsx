@@ -778,3 +778,15 @@ describe("F-0250-C · a plate note stays on the screen, beside the plate", () =>
     expect(Number(mid.top)).toBeCloseTo(811);
   });
 });
+
+describe("F-0250-K · the turn area", () => {
+  it("a game restarted mid-turn (Karn): before turn 1 no step is on and none comes next", () => {
+    const { container } = open(1);
+    const line = () => container.querySelector(".gs-step-line")!.textContent;
+    expect(line()).toBe("Main 1then Combat");
+    send(state(1, { turn: 0, gameEpoch: 2 }));
+    expect(line()).toBe("Choosing opening hands");
+    expect(container.querySelector(".gs-step-now, .gs-step-past")).toBeNull();
+    expect(container.querySelector(".gs-ladder-foot")!.textContent).toBe("Game 2");
+  });
+});
