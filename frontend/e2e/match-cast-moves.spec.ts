@@ -120,9 +120,13 @@ const centreOf = async (card: Locator): Promise<Spot> => {
 function orbFrom(frames: Frame[], land: Spot) {
   const orb = frames.filter((f) => f.orb);
   expect(orb.length, "the orb flies").toBeGreaterThan(5);
-  expect(apart(orb[0]!.orb!, land), "it leaves the land that was clicked").toBeLessThan(40);
+  // It is seen once a frame: first up to a frame after it left, last up to a frame before it lands.
+  const step = (i: number) => apart(orb.at(i)!.orb!, orb.at(i + 1)!.orb!);
+  expect(apart(orb[0]!.orb!, land), "it leaves the land that was clicked").toBeLessThan(
+    40 + step(0),
+  );
   const end = orb.at(-1)!;
-  expect(apart(end.orb!, end.circle!), "it lands on its circle").toBeLessThan(12);
+  expect(apart(end.orb!, end.circle!), "it lands on its circle").toBeLessThan(12 + step(-2));
 }
 
 for (const height of [1080, 1440])

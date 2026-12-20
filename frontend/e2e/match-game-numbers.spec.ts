@@ -87,11 +87,12 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     });
 
     let bolts = 0;
+    let axes = 0;
     let attacks = 0;
     const watch = driveGame([host, guest], {
       budgetMs: 1_100_000,
       stepMs: 180_000,
-      seen: () => ({ bolts, attacks }),
+      seen: () => ({ bolts, axes, attacks }),
       allowEnd: true,
     });
     const over = async () => (await host.locator(".gs-over").count()) > 0;
@@ -179,8 +180,10 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
             (await inHand(/^Boggart Brute/).count()) > 0
           )
             pick = inHand(/^Boggart Brute/);
-          else if ((await inHand(/^Lava Axe/).count()) > 0) pick = inHand(/^Lava Axe/);
-          else if ((await inHand(/^Lightning Bolt/).count()) > 0) {
+          else if ((await inHand(/^Lava Axe/).count()) > 0) {
+            pick = inHand(/^Lava Axe/);
+            axes += 1;
+          } else if ((await inHand(/^Lightning Bolt/).count()) > 0) {
             pick = inHand(/^Lightning Bolt/);
             bolts += 1;
           }

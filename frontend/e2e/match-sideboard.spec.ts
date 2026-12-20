@@ -302,7 +302,9 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           continue;
         }
         if ((await host.locator(PAYING).count()) > 0) {
-          // Pay with whatever the game offers first: the lands it lights.
+          // Pay with whatever the game offers first: the lands it lights. The mouse leaves
+          // the hand first: resting there, it opens the next card's reading card over a land.
+          await host.mouse.move(0, 0);
           const land = host
             .locator('.bf-cards button[data-choosable="true"][data-controller="viewer"]')
             .first();
@@ -369,6 +371,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
                 await shoot(host, "06b-companion-paying-host");
                 shotPaying = true;
               }
+              await host.mouse.move(0, 0);
               const land = host
                 .locator('.bf-cards button[data-choosable="true"][data-controller="viewer"]')
                 .first();
