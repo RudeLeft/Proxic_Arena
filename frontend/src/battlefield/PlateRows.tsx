@@ -449,7 +449,8 @@ export function PlateNote({
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return;
-    const plate = anchor.closest(".gs-seat");
+    // Beside the whole plate, or the whole turn bar.
+    const plate = anchor.closest(".gs-seat, .gs-ladder");
     const z = screenZoom(holder);
     const next = plateNotePlace(
       unzoomRect(anchor.getBoundingClientRect(), z),

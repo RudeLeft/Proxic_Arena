@@ -288,7 +288,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await expect(theirs).toHaveAccessibleName(/: in effect for them/);
     await expect(list).toHaveCount(0);
     await expect(theirs).toContainText(
-      "Yours for the rest of the game: cards with ascend count it.",
+      "Theirs for the rest of the game: cards with ascend count it.",
     );
     const theirBox = await box(theirs);
     expect(theirBox.x + theirBox.width).toBeLessThanOrEqual(rail.x + 1);

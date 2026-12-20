@@ -519,11 +519,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-zone-empty .gs-zone-n {
   color: var(--c-lose-text);
 }
-/* "Next draw loses": one line in a row of three, two in a row of four. */
+/* "Next draw loses": one line in a row of three, two under the count in a row of four. */
 .gs-zone-empty .gs-zone-key {
+  left: 3px;
   white-space: normal;
-  letter-spacing: -0.01em;
   color: var(--c-red-90);
+}
+.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-n {
+  top: 1px;
+}
+.gs-zones:has([data-zone-tile$="sideboard"]) .gs-zone-empty .gs-zone-key {
+  bottom: 2px;
 }
 
 /* Spec 0034 (B2, Seal) — a dark rounded button with a gold edge, a coin
@@ -3299,6 +3305,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-left: var(--border-1) solid var(--c-slate-28);
   border-radius: 0 var(--radius-8) var(--radius-8) 0;
   background: var(--c-slate-18);
+}
+.gs-mark-n,
+.gs-mark-more b {
   color: var(--c-white);
   font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
@@ -5894,17 +5903,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0242 (Decision 105 S1 A): all three at once ("12", "+24" and the tick),
    they stand closer and smaller, so they clear the
-   life shield and the ring. */
+   life shield. */
 .gs-thisturn:not(:has(.gs-thisturn-zero)) {
   gap: var(--space-2);
 }
 .gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n {
   gap: var(--space-1);
-  font-size: var(--pa-size-xs);
+  font-size: var(--pa-size-sm);
 }
 .gs-thisturn:not(:has(.gs-thisturn-zero)) .gs-thisturn-n svg {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 .gs-thisturn-zero {
   color: var(--c-quiet);
