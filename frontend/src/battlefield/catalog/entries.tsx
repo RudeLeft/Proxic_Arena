@@ -54,13 +54,8 @@ import { StickerNameWindow, StickerWindow } from "../StickerWindows";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
 import { Bubble, PeekButton } from "../GameWindow";
 import { RevealTray } from "../RevealTray";
-import {
-  PlateNote,
-  PlayerSigilFace,
-  PLAYER_SIGILS,
-  holderNote,
-  type PlayerSigilId,
-} from "../PlayerSigils";
+import { PlateList, PlateNote, PlateSheets, MarkTile } from "../PlateRows";
+import { plateMarks, plateWho } from "../plateMarks";
 import { ABILITY_PAY_SCALE } from "../leaving";
 import { AbilityPaying } from "../AbilityPaying";
 import { CastingCard, castingStackBox } from "../CastingCard";
@@ -89,10 +84,8 @@ import { ControlNote, noteAttrs } from "../ControlNote";
 import { popOutHolder } from "../PopOut";
 import { ChatPanel } from "../../LobbyChat";
 import { EMPTY_LOBBY } from "../../lobby";
-import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { PauseWindow } from "../pause";
 import { OpeningHand } from "../OpeningHand";
-import { StatusList } from "../StatusTray";
 import { Avatar } from "../../avatars";
 import { PICTURE_M } from "../../pictureSizes";
 import { RESTING_WORDS } from "../stops";
@@ -2217,30 +2210,32 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-player-note",
     name: "The player note",
-    what: "Pointing at a player sigil: its picture, name and where it came from.",
-    file: "battlefield/PlayerSigils.tsx",
+    what: "Pointing at a mark's row on a plate: its picture, name and what it means.",
+    file: "battlefield/PlateRows.tsx",
     component: "<PlateNote>",
     example: "the monarch",
     same: true,
-    draw: () => (
-      <ScreenStage height={170}>
-        <div className="ct-note-at" style={{ left: 30, top: 60 }}>
-          <WithAnchor
-            anchor={
-              <span className={`gs-psigil bf-rim-${PLAYER_SIGILS.monarch.rim}`}>
-                <PlayerSigilFace id="monarch" />
-              </span>
-            }
-            render={(el) => (
-              <PlateNote
-                anchor={el}
-                note={holderNote("monarch", { you: true, name: "Alice", mine: true } as never)}
-              />
-            )}
-          />
-        </div>
-      </ScreenStage>
-    ),
+    draw: () => {
+      const [mark] = marksOf({ designations: ["monarch"] });
+      return (
+        <ScreenStage height={170}>
+          <div className="ct-note-at" style={{ left: 30, top: 60 }}>
+            <WithAnchor
+              anchor={<MarkTile mark={mark!} />}
+              render={(el) => (
+                <PlateNote
+                  anchor={el}
+                  of="monarch"
+                  name={mark!.name}
+                  lines={mark!.lines}
+                  tile={<MarkTile mark={mark!} />}
+                />
+              )}
+            />
+          </div>
+        </ScreenStage>
+      );
+    },
   },
   {
     id: "win-wrong-note",
@@ -2608,43 +2603,50 @@ const WINDOWS: EntryDef[] = [
   {
     id: "win-status-list",
     name: "In effect for a player",
-    what: "Phase 9 W-21: a plate's status list -- floating mana, counters, what they hold, the command zone -- with Peek and Close.",
-    file: "battlefield/StatusTray.tsx",
-    component: "<StatusList>",
-    example: "your mana and an energy counter",
+    what: "A click on a mark's row or on See all: every mark the player has, in the plate's order, each with what it means; Peek and Close.",
+    file: "battlefield/PlateRows.tsx",
+    component: "<PlateList>",
+    example: "every kind of mark",
     same: true,
     draw: () => (
-      <ScreenStage height={320}>
-        <StatusList
-          player={player(1, {
-            manaPool: { R: 2, G: 1 },
-            counters: [{ name: "ENERGY", count: 3 }],
-          })}
-          side="viewer"
-          who={undefined}
-          spectating={false}
-          mana={["R", "G"]}
-          onClose={() => {}}
-        />
-      </ScreenStage>
+      <WindowBesidePlate
+        height={760}
+        render={(el) => (
+          <PlateList
+            anchor={el}
+            side="opponent"
+            who={whoOf()}
+            marks={marksOf(EVERY_MARK)}
+            ringTempted={2}
+            onSheets={() => {}}
+            onClose={() => {}}
+          />
+        )}
+      />
     ),
-    states: [
-      {
-        label: "Rainbow Dash's coolness",
-        draw: () => (
-          <ScreenStage height={320}>
-            <StatusList
-              player={player(1, { coolness: 60 })}
-              side="viewer"
-              who={undefined}
-              spectating={false}
-              mana={[]}
-              onClose={() => {}}
-            />
-          </ScreenStage>
-        ),
-      },
-    ],
+  },
+  {
+    id: "win-plate-sheets",
+    name: "A player's sticker sheets, to look at",
+    what: "A click on the Stickers row: that player's sheets, the used ones marked; both players may look, nothing to choose.",
+    file: "battlefield/PlateRows.tsx",
+    component: "<PlateSheets>",
+    example: "one sticker used, two tickets",
+    same: true,
+    draw: () => (
+      <WindowBesidePlate
+        height={420}
+        render={(el) => (
+          <PlateSheets
+            anchor={el}
+            side="opponent"
+            who={whoOf()}
+            player={player(1, EVERY_MARK)}
+            onClose={() => {}}
+          />
+        )}
+      />
+    ),
   },
 ];
 
@@ -2810,6 +2812,85 @@ const STACK: EntryDef[] = [
 
 // ------------------------------------------------------------ 8. player plate
 
+/** Every kind of mark on one player (plateMarks.tsx). */
+const EVERY_MARK: Partial<SnapshotPlayer> = {
+  counters: [
+    { name: "POISON", count: 4 },
+    { name: "RAD", count: 2 },
+    { name: "ENERGY", count: 6 },
+    { name: "EXPERIENCE", count: 3 },
+    { name: "TICKET", count: 2 },
+    { name: "OIL", count: 2 },
+  ],
+  ringTempted: 2,
+  coolness: 60,
+  designations: ["monarch", "initiative", "city's blessing"],
+  command: ["The Ring", "Emblem — Sorin, Lord of Innistrad", "Lost Mine (room: Goblin Lair)"],
+  commandWords: [
+    { name: "The Ring" },
+    { name: "Emblem — Sorin, Lord of Innistrad", says: "Creatures you control get +1/+0." },
+    {
+      name: "Lost Mine",
+      rooms: [
+        { name: "Cave Entrance", says: "Scry 1.", next: ["Goblin Lair"], here: false },
+        { name: "Goblin Lair", says: "Create a 1/1 Goblin.", next: ["Dark Pool"], here: true },
+        { name: "Dark Pool", says: "Each opponent loses 1 life.", next: [], here: false },
+      ],
+    },
+  ],
+  dungeonsCompleted: ["Tomb of Annihilation"],
+  states: [
+    { kind: "hexproof", from: "Leyline of Sanctity", how: "while" },
+    { kind: "cantLose", from: "Platinum Angel", how: "while" },
+    { kind: "lifeCantChange", from: "Platinum Emperion", how: "while" },
+    { kind: "speed", n: 2 },
+    { kind: "extraLand", n: 1, from: "Dryad of the Ilysian Grove", how: "while" },
+    { kind: "noMaxHand", from: "Reliquary Tower", how: "while" },
+  ],
+  preventNext: 3,
+  stickerSheets: [
+    {
+      name: "Eldrazi Guacamole Tightrope",
+      stickers: [
+        { kind: "name", word: "Tightrope", used: true },
+        { kind: "name", word: "Guacamole" },
+        { kind: "ability", says: "Flying", tickets: 2 },
+        { kind: "pt", power: 4, toughness: 4, tickets: 3 },
+      ],
+    },
+  ] as never,
+};
+const whoOf = () => plateWho(snapshot(), player(1), true);
+function marksOf(me: Partial<SnapshotPlayer>) {
+  const p = player(1, me);
+  return plateMarks({
+    player: p,
+    who: whoOf(),
+    poison: me.counters?.find((c) => c.name === "POISON")?.count ?? 0,
+    prevent: me.preventNext ?? 0,
+    emblems: [],
+    curses: [],
+    triggers: [],
+  });
+}
+
+/** A plate's window, beside a plate standing at the stage's right edge. */
+function WindowBesidePlate({
+  height,
+  render,
+}: {
+  height: number;
+  render: (el: HTMLElement) => ReactNode;
+}) {
+  return (
+    <ScreenStage height={height}>
+      <div className="ct-note-at" style={{ right: 8, top: 10 }}>
+        <WithAnchor anchor={<span />} render={render} />
+      </div>
+    </ScreenStage>
+  );
+}
+
 /** Both plates in the game's own rail, on a table at this size. */
 function PlateTable({
   focus,
@@ -2847,46 +2928,31 @@ function PlateTable({
   );
 }
 
-/** Spec 0242 -- the other player's plate with the Belt, at its plainest and its fullest. */
+/** The other player's name and the line under it, at their plainest and their fullest. */
 const FULL_PLATE: Partial<SnapshotPlayer> = {
   name: "Wandermaster",
   life: 104,
-  handCount: 12,
   thisTurn: { spells: 12, lifeGained: 24, leftBattlefield: true },
-  counters: [{ name: "POISON", count: 7 }] as never,
-  preventNext: 3,
 };
 const PLAIN_PLATE: Partial<SnapshotPlayer> = {
   name: "Pat",
   thisTurn: { spells: 0, lifeGained: 0, leftBattlefield: false },
 };
-const BELT_LOBBY = {
-  lobby: {
-    ...EMPTY_LOBBY,
-    match: { participants: [1, 2].map((s) => ({ seatNumber: s, userId: `u-${s}` })) },
-    standings: { belt: "u-2", podium: [{ userId: "u-9" }, { userId: "u-2" }], last: null },
-  } as never,
-  setLobby: () => {},
-  send: () => {},
-};
-function BeltPlate({
-  watching = true,
+function NamePlate({
   full = false,
   bigger = false,
   word = null,
 }: {
-  watching?: boolean;
   full?: boolean;
   bigger?: boolean;
   /** The connection's pill, when it is down. */
   word?: string | null;
 }) {
   const board = snapshot({
-    ...(watching ? { spectator: true } : {}),
     players: [player(1), player(2, full ? FULL_PLATE : PLAIN_PLATE)],
   });
   return (
-    <LobbyConnectionContext.Provider value={BELT_LOBBY}>
+    <NoLobby>
       <div className={bigger ? "gs-screen ct-screen gs-bigger" : undefined}>
         <BoardStage
           focus=".gs-seat-opponent .gs-seat-who"
@@ -2903,22 +2969,19 @@ function BeltPlate({
           }
         />
       </div>
-    </LobbyConnectionContext.Provider>
+    </NoLobby>
   );
 }
-const BELT_CASES = [false, true].flatMap((bigger) =>
-  [true, false].flatMap((watching) =>
-    [false, true].flatMap((full) =>
-      [null, "Dropped", full ? "Away 12 min" : "Away 3 min"].map((word) => ({
-        label: [
-          watching ? "someone watching" : "the other player's screen",
-          full ? "fullest" : "plain",
-          ...(word ? [word] : []),
-          ...(bigger ? ["Bigger text"] : []),
-        ].join(", "),
-        draw: () => <BeltPlate {...{ watching, full, bigger, word }} />,
-      })),
-    ),
+const NAME_CASES = [false, true].flatMap((bigger) =>
+  [false, true].flatMap((full) =>
+    [null, "Dropped", full ? "Away 12 min" : "Away 3 min"].map((word) => ({
+      label: [
+        full ? "fullest" : "plain",
+        ...(word ? [word] : []),
+        ...(bigger ? ["Bigger text"] : []),
+      ].join(", "),
+      draw: () => <NamePlate {...{ full, bigger, word }} />,
+    })),
   ),
 );
 
@@ -2928,7 +2991,8 @@ function SkippedLadder() {
   const board = {
     ...snapshot({ seat: ctx.viewer, players: [player(1), player(2)] }),
     phase: "DRAW",
-    skipped: [{ step: "UPKEEP", from: "Eon Hub", says: "Players skip their upkeep steps." }],
+    skipped: [{ step: "UPKEEP", from: "Eon Hub", card: "card:81" }],
+    battlefield: [snapCard("card:81", "Eon Hub")],
   };
   return (
     <NoLobby>
@@ -3026,138 +3090,64 @@ const PLATE: EntryDef[] = [
     ),
   },
   {
-    id: "plate-sigils",
-    name: "Player sigils",
-    what: "Along the plate's top edge: no maximum hand size (a hand of cards), more land plays (a mountain, \"+1\"), speed (a gauge, its number in the corner), can't be targeted (ice shield), can't lose (lock), life can't change (ice heart).",
-    file: "battlefield/PlayerSigils.tsx",
-    component: "<PlateSigils>",
-    example: "hexproof, can't lose, life can't change",
+    id: "plate-marks",
+    name: "A player's marks",
+    what: "Spec 0250 (Decision 115): a row each, its own box, the number in a shaded end; violet hurts you, ice protects you, bone the rest. At most six rows, five while mana floats; the rest behind See all.",
+    file: "battlefield/PlateRows.tsx",
+    component: "<PlateRows>",
+    example: "poison, energy and the monarch, with mana floating",
     draw: () => (
       <PlateTable
-        focus=".gs-plate-sigils"
+        focus=".gs-seat-viewer .gs-marks"
         me={{
-          states: [
-            { kind: "hexproof", from: "Leyline of Sanctity", how: "while" },
-            { kind: "cantLose", from: "Platinum Angel", how: "while" },
-            { kind: "lifeCantChange", from: "Platinum Emperion", how: "while" },
-          ] as never,
+          counters: [
+            { name: "POISON", count: 3 },
+            { name: "ENERGY", count: 4 },
+          ],
+          designations: ["monarch"],
+          manaPool: { R: 2, G: 1 },
         }}
       />
     ),
     states: [
-      ...(
-        [
-          "noMaxHand",
-          "extraLand",
-          "speed",
-          "target",
-          "cantLose",
-          "lifeCantChange",
-          "monarch",
-          "initiative",
-        ] as PlayerSigilId[]
-      ).map((id) => ({
-        label: PLAYER_SIGILS[id].name,
+      {
+        label: "more than fit: See all",
+        draw: () => <PlateTable focus=".gs-seat-viewer .gs-marks" me={EVERY_MARK} />,
+      },
+      ...marksOf(EVERY_MARK).map((mark) => ({
+        label: mark.name,
         draw: () => (
           <Felt>
-            <span className={`gs-psigil bf-rim-${PLAYER_SIGILS[id].rim}`}>
-              <PlayerSigilFace id={id} />
-            </span>
+            <MarkTile mark={mark} />
           </Felt>
         ),
       })),
-      // Spec 0220 (Decision 95 S3 A): dungeons completed, the map and its count.
-      {
-        label: "dungeons completed: the map, its count",
-        draw: () => (
-          <PlateTable
-            focus=".gs-plate-sigils"
-            me={{ dungeonsCompleted: ["Tomb of Annihilation", "Lost Mine of Phandelver"] }}
-          />
-        ),
-      },
-      // Spec 0213 (Decision 87, Canvas 36 Q5): all six on one plate, no overlap.
-      {
-        label: "all six: speed 2, one more land, no maximum hand size, and the three before",
-        draw: () => (
-          <PlateTable
-            focus=".gs-plate-sigils"
-            me={{
-              states: [
-                { kind: "speed", n: 2 },
-                { kind: "extraLand", n: 1, from: "Dryad of the Ilysian Grove", how: "while" },
-                { kind: "noMaxHand", from: "Reliquary Tower", how: "while" },
-                { kind: "hexproof", from: "Leyline of Sanctity", how: "while" },
-                { kind: "cantLose", from: "Platinum Angel", how: "while" },
-                { kind: "lifeCantChange", from: "Platinum Emperion", how: "while" },
-              ] as never,
-            }}
-          />
-        ),
-      },
     ],
   },
   {
     id: "ladder-skipped",
     name: "A skipped step",
-    what: 'Spec 0213 (Decision 87): a step a card skipped this turn, greyed and struck through on the turn bar with "Skipped"; pointing at it names the card.',
+    what: "Spec 0213 (Decision 87): a step a card skipped this turn, hatched on the turn bar; pointing at it names the card.",
     file: "battlefield/GameScreen.tsx",
-    component: "<StepLadder> (skippedRows)",
+    component: "<TurnBar> (skippedRows)",
     example: "Eon Hub: Upkeep skipped",
     draw: () => <SkippedLadder />,
   },
   {
-    id: "plate-holder-marks",
-    name: "The monarch and the initiative",
-    what: "The crown on the monarch's picture, the initiative on its corner.",
-    file: "battlefield/playerMarks.tsx",
-    component: "<FaceMarks>",
-    example: "Alice is the monarch and has the initiative",
-    draw: () => (
-      <PlateTable
-        focus=".gs-seat-viewer .gs-life-face"
-        me={{ designations: ["monarch", "initiative"] }}
-      />
-    ),
-  },
-  {
-    id: "plate-poison",
-    name: "Poison",
-    what: "A round badge touching the shield's lower left, ten notches.",
-    file: "battlefield/PoisonBadge.tsx",
-    component: "<PoisonBadge>",
-    example: "three poison counters",
-    draw: () => (
-      <PlateTable
-        focus=".gs-seat-viewer .gs-life"
-        me={{ counters: [{ name: "POISON", count: 3 }] as never }}
-      />
-    ),
-  },
-  {
-    id: "plate-prevent",
-    name: "Prevent the next N damage (player)",
-    what: "The pale badge at the shield's lower right.",
-    file: "battlefield/PreventBadge.tsx",
-    component: "<PreventBadge>",
-    example: "prevent the next 3",
-    draw: () => <PlateTable focus=".gs-seat-viewer .gs-life" me={{ preventNext: 3 }} />,
-  },
-  {
-    id: "plate-belt",
-    name: "The Champion's Belt and the hand count",
-    what: "Spec 0242 (Decision 105 S1 A): the cards in hand (a spectator's) and the Belt share one line; the connection's pill takes the place of this turn's counts; a long name shrinks and is never cut.",
+    id: "plate-name",
+    name: "A player's name and the line under it",
+    what: "Spec 0242 (Decision 105 S1 A): this turn's counts under the name, or the connection's pill while the game waits for them; a long name shrinks and is never cut.",
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (SeatBlock, gs-seat-who)",
-    example: "Pat holds the Belt",
+    example: "Pat",
     same: true,
-    draw: () => <BeltPlate />,
-    states: BELT_CASES,
+    draw: () => <NamePlate />,
+    states: NAME_CASES,
   },
   {
     id: "plate-zones",
     name: "Library, graveyard and exile tiles",
-    what: "The counts under the plate; the library a light violet edge and number when nearly empty (3 or fewer), the full violet when empty; never gold (spec 0216, Decision 91 Q2 A).",
+    what: "The piles in one row; the library a light violet edge and number when nearly empty (3 or fewer), the full violet when empty; never gold (spec 0216, Decision 91 Q2 A).",
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (SeatBlock, gs-zones)",
     example: "3 cards left in the library",
@@ -3172,9 +3162,9 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-sideboard",
     name: "Your Sideboard tile",
-    what: "Spec 0215 (Decision 90, S3 A): your own sideboard's count, a tile beside your Library, Graveyard and Exile, on your plate only (the other player never sees it); a click opens it to look.",
+    what: "Spec 0215 (Decision 90, S3 A): your own sideboard's count, the fourth pile beside your Library, Graveyard and Exile, on your plate only (the other player never sees it); a click opens it to look.",
     file: "battlefield/GameScreen.tsx",
-    component: "<Rail> (SeatBlock, gs-zone-sideboard)",
+    component: "<Rail> (SeatBlock, gs-zones)",
     example: "a sideboard of three",
     draw: () => (
       <PlateTable
@@ -3206,15 +3196,6 @@ const PLATE: EntryDef[] = [
         }}
       />
     ),
-  },
-  {
-    id: "plate-mana-button",
-    name: "Floating mana in the status tray",
-    what: "Spec 0222 (F-SCR-07): mana left in a player's pool, each colour a button in the plate's status tray with its symbol and count; a click opens the status list.",
-    file: "battlefield/StatusTray.tsx",
-    component: "<StatusTray> (gs-mana-button)",
-    example: "two red and one green floating",
-    draw: () => <PlateTable focus=".gs-mana-button" me={{ manaPool: { R: 2, G: 1 } }} />,
   },
 ];
 

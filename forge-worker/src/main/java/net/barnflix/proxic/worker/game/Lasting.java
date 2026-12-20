@@ -80,8 +80,8 @@ final class Lasting {
     record Text(Map<String, String> words, String from, String how) {
     }
 
-    /** A step skipped this turn: Forge's phase name, the card whose replacement took it, and its words. */
-    record Skipped(String phase, String from, String says) {
+    /** A step skipped this turn: Forge's phase name, and the card whose replacement took it (null: unnamed). */
+    record Skipped(String phase, Card by) {
     }
 
     private static final Map<Game, Book> BY_GAME =
@@ -120,6 +120,12 @@ final class Lasting {
 
     /** [card]'s name, if it can be said (face up in a public zone), else null. */
     static String said(Card card) {
+        Card named = named(card);
+        return named == null ? null : named.getName();
+    }
+
+    /** [card], or for an effect the card that made it, if it can be said (face up in a public zone), else null. */
+    private static Card named(Card card) {
         if (card == null) {
             return null;
         }
@@ -129,7 +135,7 @@ final class Lasting {
                 || named.getName() == null || named.getName().isEmpty() || named.isImmutable()) {
             return null;
         }
-        return named.getName();
+        return named;
     }
 
     /** After [sa] resolved: the changes of the kinds it makes, recorded with its card. */
@@ -229,20 +235,9 @@ final class Lasting {
             }
             String name = phase.name();
             if (book.skipped.stream().noneMatch(s -> s.phase().equals(name))) {
-                String from = said(chosen.getHostCard());
-                book.skipped.add(new Skipped(name, from, from == null ? null : says(chosen, from)));
+                book.skipped.add(new Skipped(name, named(chosen.getHostCard())));
             }
         }
-    }
-
-    /** The replacement's own words ("Players skip their upkeep steps."), tidied; null when it has none. */
-    static String says(ReplacementEffect re, String name) {
-        String text = re.getDescription();
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        text = PlainWords.tidy(PlainWords.named(text.trim(), name));
-        return text.isBlank() ? null : text;
     }
 
     /** A step began (GameEventTurnPhase): it was not skipped after all. */
@@ -260,7 +255,7 @@ final class Lasting {
 
     // --- reading -----------------------------------------------------------------------
 
-    /** This turn's skipped steps, [{step, from?, says?}], or null when none. */
+    /** This turn's skipped steps, [{step, from?, card?}], or null when none. */
     static JsonArray skipped(Game game) {
         Book book = of(game);
         List<Skipped> now;
@@ -274,11 +269,11 @@ final class Lasting {
         for (Skipped s : now) {
             JsonObject one = new JsonObject();
             one.addProperty("step", s.phase());
-            if (s.from() != null) {
-                one.addProperty("from", s.from());
-                if (s.says() != null) {
-                    one.addProperty("says", s.says());
-                }
+            // Spec 0250 -- its card too, for the note's picture: still to be said now.
+            String from = said(s.by());
+            if (from != null) {
+                one.addProperty("from", from);
+                one.addProperty("card", "card:" + s.by().getId());
             }
             out.add(one);
         }

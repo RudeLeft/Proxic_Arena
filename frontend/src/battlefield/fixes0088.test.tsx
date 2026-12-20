@@ -23,6 +23,7 @@ import { anchors, fateMs, MOVE_MS, paced } from "./motion";
 import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "./graves";
 import { ROWS, layoutOf, openReports } from "./reports";
 import { RevealTray } from "./RevealTray";
+import { pileW } from "./plate";
 import { POINTER_GAP, POINTER_H, POINTER_W } from "./TargetPointer";
 import {
   TOP_HOLD_MS,
@@ -714,20 +715,24 @@ describe("F-0088-C · reports gather in one window", () => {
 // --- F-0088-D: the top of the library (the pure pieces) ---------------------------------------------
 
 describe("F-0088-D · the top card's place and its rise and show", () => {
-  it("stands on the right end of the Library tile at the canvas's size (70 high at 1080)", () => {
-    for (const side of ["viewer", "opponent"] as const) {
-      const box = libraryTopBox(g, side);
-      const tile = anchors(g)[`${side}:library`];
-      expect(box.h).toBeCloseTo(69.6, 1);
-      expect(box.w).toBeCloseTo(50.4, 1);
-      // Centred 33 in from the tile's right end (the tile is 194 x 52 of the rail's 900).
-      const right = tile.x + (194 / 2) * (1080 / 900);
-      expect(right - (box.x + box.w / 2)).toBeCloseTo(33.6, 1);
-      // 24 below the tile's top: it stands a little above the tile.
-      const top = tile.y - 26 * (1080 / 900);
-      expect(box.y + box.h / 2 - top).toBeCloseTo(24, 1);
-      // Clear of the count on the tile's left.
-      expect(box.x).toBeGreaterThan(tile.x);
+  it("stands on the right end of the Library tile, clear of its count and its word", () => {
+    const k = 1080 / 900;
+    for (const [side, sideboard, w, h] of [
+      ["viewer", false, 28, 39],
+      ["viewer", true, 20, 28],
+      ["opponent", true, 28, 39],
+    ] as const) {
+      const on = { ...g, sideboard };
+      const box = libraryTopBox(on, side);
+      const tile = anchors(on)[`${side}:library`];
+      const half = pileW(side === "viewer" && sideboard ? 4 : 3) / 2;
+      expect([box.w / k, box.h / k].map(Math.round)).toEqual([w, h]);
+      // Inside the tile's right edge, and right of a two-digit count (22 units).
+      expect(box.x + box.w).toBeLessThan(tile.x + half * k);
+      expect(box.x).toBeGreaterThan(tile.x + (22 - half) * k);
+      // Standing above the tile, its foot above the word "Library".
+      expect(box.y).toBeLessThan(tile.y - 22 * k);
+      expect(box.y + box.h).toBeLessThan(tile.y + 8 * k);
     }
   });
 

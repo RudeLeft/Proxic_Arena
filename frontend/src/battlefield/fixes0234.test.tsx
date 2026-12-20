@@ -20,8 +20,6 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ControlNotes, countNote, noteAttrs } from "./ControlNote";
 import DevCatalogPage from "./catalog/DevCatalogPage";
-import { PoisonBadge } from "./PoisonBadge";
-import { PreventBadge } from "./PreventBadge";
 import { PeekButton } from "./GameWindow";
 import { pileNote } from "./GameScreen";
 import { ChatPanel } from "../LobbyChat";
@@ -191,20 +189,6 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
     expect([...noted].join(" ")).toMatch(/gs-peek-btn/);
   });
 
-  it("the plate's poison and damage prevented: the screen reader's words kept, the note in digits", () => {
-    const p = render(<PoisonBadge count={3} pulses={0} />).container.querySelector(".gs-poison")!;
-    expect(p.getAttribute("title")).toBeNull();
-    expect(p.getAttribute("role")).toBe("img");
-    expect(p.getAttribute("aria-label")).toBe("3 poison counters");
-    expect(p.getAttribute("data-hover-note")).toBe("Poison");
-    const d = render(
-      <PreventBadge seat={1} count={3} soaked={null} who="you" />,
-    ).container.querySelector(".gs-prevent")!;
-    expect(d.getAttribute("title")).toBeNull();
-    expect(d.getAttribute("aria-label")).toBe("Prevent the next 3 damage to you this turn");
-    expect(d.getAttribute("data-hover-note")).toBe("Damage prevented");
-  });
-
   it("Peek keeps its accessible name; its note says how", () => {
     const b = render(<PeekButton />).container.querySelector("button")!;
     expect(b.getAttribute("title")).toBeNull();
@@ -226,11 +210,6 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
         .container.querySelector("img")!
         .getAttribute("title"),
     ).toBe("Champion's Belt holder");
-    const belt = render(
-      <BeltMark note={noteAttrs("Champion's Belt", "You hold it.")} />,
-    ).container.querySelector("img")!;
-    expect(belt.getAttribute("title")).toBeNull();
-    expect(belt.getAttribute("alt")).toBe("Champion's Belt holder");
     const medal = (noted: boolean) =>
       render(<Avatar avatar={null} size={56} rank={1} noted={noted} />).container.querySelector(
         ".pa-medal",

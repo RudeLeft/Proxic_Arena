@@ -32,8 +32,37 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import { focusByKey, plateNotePlace } from "./PlayerSigils";
+import { NOTE_GAP, notePlace } from "./SigilParts";
 import { screenZoom, unzoomRect } from "./uiScale";
+
+/** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
+export function focusByKey(el: HTMLElement): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return el.ownerDocument.documentElement.dataset["focusBy"] === "key";
+  }
+}
+
+/**
+ * Where a note about a plate's piece stands: beside the whole plate (never over
+ * its name or life), level with the piece, and wholly on the screen.
+ * [noteH] is the note's height before scaling (0 until measured).
+ */
+export function plateNotePlace(
+  piece: DOMRect,
+  plate: DOMRect | null,
+  layer: DOMRect,
+  noteH: number,
+): CSSProperties {
+  const beside = plate ? new DOMRect(plate.left, piece.top, plate.width, piece.height) : piece;
+  const place = notePlace(beside, layer);
+  const scale = Math.max(1, layer.height / 1080);
+  const half = (noteH * scale) / 2;
+  const edge = NOTE_GAP * scale;
+  const top = Math.min(Math.max(Number(place.top), half + edge), layer.height - half - edge);
+  return { ...place, top };
+}
 
 /** What a note says: a title, and where it helps one line. */
 export interface ControlNoteText {

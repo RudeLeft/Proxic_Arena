@@ -3,8 +3,8 @@
 // Spec 0086 -- player counts, the crown and the initiative, dungeons,
 // emblems, turns starting and mana coming in (F-0086-A..F and Amendment 1;
 // owner on the canvas gaps-players-1113: 7 B badges in the tray, 8 the
-// recommended set, 10 C + B, 11 A a ball per mana). The tray, the face
-// marks, the flights layer and the turn's light as the game screen draws
+// recommended set, 10 C + B, 11 A a ball per mana; spec 0250: every mark a
+// row of its plate). The rows, the flights layer and the turn's light as the game screen draws
 // them, handed one board and then the next.
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -14,10 +14,7 @@ import { combatScript } from "./fixture";
 import { BALL_LAG_MS } from "./manaBalls";
 import {
   COUNT_PILL_MS,
-  CountBadge,
   DungeonMap,
-  EmblemTile,
-  FaceMarks,
   MAP_LIFT_MS,
   MAP_STEP_AT,
   countKind,
@@ -35,11 +32,12 @@ import {
   poolOut,
 } from "./flights";
 import { heldPool, releaseAllPools } from "./poolHeld";
-import { StatusTray } from "./StatusTray";
+import { TestPlate } from "./testPlate";
 import { Rolling, TurnSweep, turnBecameYours, turnBeganFor, usePlateLight } from "./turnStart";
 import { ReportMarkPicture } from "./RevealTray";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { layout } from "./layout";
+import { pictureUrl } from "../closeUp";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { useRef } from "react";
 
@@ -182,50 +180,35 @@ function snap(
 
 // --- 7 B: badges ---------------------------------------------------------------------------------
 
-describe("energy and the other counts are badges with rising numbers (F-0086-A)", () => {
-  it("Aether Hub's +1, Harnessed Lightning's +3 then -3: the number steps, a pill rises in the badge's colours", () => {
-    const badge = (count: number) => (
-      <CountBadge
-        kind="energy"
-        count={count}
-        label="x"
-        side="viewer"
-        expanded={false}
-        onClick={() => {}}
-      />
-    );
-    const view = render(badge(1));
-    const el = () => view.container.querySelector<HTMLElement>('[data-count-kind="energy"]')!;
-    expect(el().textContent).toBe("1");
-    expect(view.container.querySelector(".gs-count-pill")).toBeNull();
+describe("energy and the other counts step, with a rising number (F-0086-A)", () => {
+  const energy = (count: number) => (
+    <TestPlate player={player({ counters: [{ name: "ENERGY", count }] })} />
+  );
+  const number = (c: HTMLElement, kind = "energy") =>
+    c.querySelector<HTMLElement>(`[data-mark="${kind}"] .gs-mark-n`)!;
+  const pillOf = (c: HTMLElement, kind?: string) =>
+    number(c, kind).querySelector<HTMLElement>(".gs-count-pill");
+
+  it("Aether Hub's +1, Harnessed Lightning's +3 then -3: the number steps, a pill rises in its colours", () => {
+    const view = render(energy(1));
+    const c = view.container;
+    expect(number(c).textContent).toBe("1");
     calls.length = 0;
-    view.rerender(badge(4));
+    view.rerender(energy(4));
     // The first point at once, then one every 90 ms (0077's pace).
-    expect(el().dataset["shown"]).toBe("2");
-    const pill = view.container.querySelector<HTMLElement>(".gs-count-pill")!;
+    expect(number(c).firstChild!.textContent).toBe("2");
+    const pill = pillOf(c)!;
     expect(pill.textContent).toBe("+3");
     expect(pill.querySelector("svg")).not.toBeNull();
-    const rise = calls.find((c) => c.element === pill)!;
+    const rise = calls.find((x) => x.element === pill)!;
     expect(rise.options.duration).toBe(COUNT_PILL_MS);
-    // The badge's swell is its clock: at its end the number is the board's.
-    const clock = calls.find((c) => c.element === el())!;
-    finish(clock);
-    expect(el().dataset["shown"]).toBe("4");
+    // At its clock's end the number is the board's.
+    finish(calls.find((x) => x.element === number(c))!);
+    expect(number(c).firstChild!.textContent).toBe("4");
     finish(rise);
-    expect(view.container.querySelector(".gs-count-pill")).toBeNull();
-    view.rerender(badge(1));
-    expect(view.container.querySelector(".gs-count-pill")!.textContent).toBe("−3");
-  });
-
-  it("Aether Hub's first energy: the badge grows in with +1", () => {
-    const tray = (over: Partial<Player>) => <StatusTray player={player(over)} side="viewer" />;
-    const view = render(tray({}));
-    view.rerender(tray({ counters: [{ name: "ENERGY", count: 1 }] }));
-    const badge = view.container.querySelector('[data-count-kind="energy"]')!;
-    expect(badge.querySelector(".gs-count-pill")!.textContent).toBe("+1");
-    // On the first board seen it is simply there.
-    const first = render(tray({ counters: [{ name: "ENERGY", count: 3 }] })).container;
-    expect(first.querySelector('[data-count-kind="energy"] .gs-count-pill')).toBeNull();
+    expect(pillOf(c)).toBeNull();
+    view.rerender(energy(1));
+    expect(pillOf(c)!.textContent).toBe("−3");
   });
 
   it("steps point by point, never longer than 0.9 s", () => {
@@ -237,58 +220,25 @@ describe("energy and the other counts are badges with rising numbers (F-0086-A)"
     expect(steppedCount(4, 1, 0)).toBe(3);
   });
 
-  it("two kinds at once: Servant of the Conduit with Ezuri gives energy and experience, both badges; poison stays by the shield", () => {
-    const c = render(
-      <StatusTray
-        player={player({
-          counters: [
-            { name: "ENERGY", count: 4 },
-            { name: "EXPERIENCE", count: 2 },
-            { name: "POISON", count: 2 },
-          ],
-        })}
-        side="viewer"
-      />,
-    ).container;
-    expect(
-      [...c.querySelectorAll<HTMLElement>(".gs-count")].map((b) => b.dataset["countKind"]),
-    ).toEqual(["energy", "experience"]);
-    expect(c.querySelector('[data-count-kind="poison"]')).toBeNull();
-    expect(countKind("TICKETS")).toBe("ticket");
-    expect(countKind("RAD")).toBe("rad");
+  it("the kinds the game names", () => {
+    expect(["POISON", "TICKETS", "RAD", "ACORN"].map(countKind)).toEqual([
+      "poison",
+      "ticket",
+      "rad",
+      "other",
+    ]);
   });
 
   it("reduce motion: the number just changes, nothing rises", () => {
     still = true;
-    const badge = (count: number) => (
-      <CountBadge
-        kind="energy"
-        count={count}
-        label="x"
-        side="viewer"
-        expanded={false}
-        onClick={() => {}}
-      />
-    );
-    const view = render(badge(1));
-    view.rerender(badge(4));
-    expect(view.container.querySelector<HTMLElement>(".gs-count")!.dataset["shown"]).toBe("4");
-    expect(view.container.querySelector(".gs-count-pill")).toBeNull();
+    const view = render(energy(1));
+    view.rerender(energy(4));
+    expect(number(view.container).textContent).toBe("4");
   });
 
   it("a click hurries the pill (A-00)", () => {
-    const badge = (count: number) => (
-      <CountBadge
-        kind="energy"
-        count={count}
-        label="x"
-        side="viewer"
-        expanded={false}
-        onClick={() => {}}
-      />
-    );
-    const view = render(badge(1));
-    view.rerender(badge(4));
+    const view = render(energy(1));
+    view.rerender(energy(4));
     const rise = calls.find((c) => c.element.classList.contains("gs-count-pill"))!;
     act(() => {
       fireEvent.pointerDown(document.body);
@@ -296,29 +246,22 @@ describe("energy and the other counts are badges with rising numbers (F-0086-A)"
     expect(rise.animation.rates.length).toBeGreaterThan(0);
   });
 
-  it("Amendment 1: the city's blessing grows in with a gold pulse; the Ring's count ticks +1", () => {
-    const tray = (over: Partial<Player>) => <StatusTray player={player(over)} side="viewer" />;
-    const view = render(tray({}));
-    calls.length = 0;
-    view.rerender(tray({ designations: ["city's blessing"], ringTempted: 1 }));
-    const blessing = view.container.querySelector<HTMLElement>('[data-count-kind="blessing"]')!;
-    const grow = calls.find((c) => c.element === blessing)!;
-    expect(String(grow.frames[1]!.filter)).toContain("#f2c95c");
-    view.rerender(tray({ designations: ["city's blessing"], ringTempted: 2 }));
-    const ring = view.container.querySelector<HTMLElement>('[data-count-kind="ring"]')!;
-    expect(ring.querySelector(".gs-count-pill")!.textContent).toBe("+1");
+  it("Amendment 1: the Ring's count ticks +1", () => {
+    const ring = (ringTempted: number) => <TestPlate player={player({ ringTempted })} />;
+    const view = render(ring(1));
+    view.rerender(ring(2));
+    expect(pillOf(view.container, "ring")!.textContent).toBe("+1");
   });
 });
 
 // --- 8: the crown and the initiative -----------------------------------------------------------
 
-describe("the crown and the initiative on the face, flying face to face (F-0086-B)", () => {
-  it("the monarch wears the crown on the face, the initiative its corner; each glows while its trigger waits", () => {
+describe("the crown and the initiative, flying plate to plate (F-0086-B)", () => {
+  it("each glows while its trigger waits, and its trigger rises from it", () => {
     const c = render(
-      <FaceMarks
-        seat={1}
-        designations={["monarch", "initiative"]}
-        stack={[
+      <TestPlate
+        player={player({ designations: ["monarch", "initiative"] })}
+        triggers={[
           {
             id: "stack:3",
             description: "",
@@ -336,26 +279,24 @@ describe("the crown and the initiative on the face, flying face to face (F-0086-
     ).container;
     const crown = c.querySelector<HTMLElement>('[data-holder="monarch"]')!;
     expect(crown.dataset["riseFrom"]).toBe("monarch:1");
-    expect(crown.classList.contains("gs-holder-glow")).toBe(true);
+    expect(crown.classList.contains("gs-mark-hot")).toBe(true);
     const init = c.querySelector<HTMLElement>('[data-holder="initiative"]')!;
     expect(init.dataset["riseFrom"]).toBe("initiative:1");
-    expect(init.classList.contains("gs-holder-glow")).toBe(false);
+    expect(init.classList.contains("gs-mark-hot")).toBe(false);
   });
 
   function faces(b: Snapshot) {
     return (
       <div>
         {b.players.map((p) => (
-          <span key={p.seat} className="gs-life-face" data-x={p.seat === 1 ? 600 : 20}>
-            <FaceMarks seat={p.seat} designations={p.designations} stack={b.stack} />
-          </span>
+          <TestPlate key={p.seat} player={p} side={p.seat === 1 ? "viewer" : "opponent"} />
         ))}
         <PlayerFlights board={b} />
       </div>
     );
   }
 
-  it("combat damage takes the crown: it lifts off Bob's face and flies to Alice's, landing with a pulse", () => {
+  it("combat damage takes the crown: it lifts off Bob's plate and flies to Alice's, landing with a pulse", () => {
     const before = snap({}, {}, { designations: ["monarch"] });
     const view = render(faces(before));
     calls.length = 0;
@@ -381,19 +322,20 @@ describe("the crown and the initiative on the face, flying face to face (F-0086-
     expect(held[1]!.animation.rates.length).toBeGreaterThan(0);
   });
 
-  it("the initiative flies the same way; held for the first time it grows in", () => {
+  it("the initiative flies the same way; held for the first time nothing flies", () => {
     const view = render(faces(snap()));
     calls.length = 0;
     view.rerender(faces(snap({ stateRevision: 2 }, {}, { designations: ["initiative"] })));
-    const token = view.container.querySelector('[data-holder="initiative"][data-seat="2"]')!;
-    expect(calls.find((c) => c.element === token)!.frames[0]!.transform).toBe("scale(0)");
+    expect(
+      view.container.querySelector('[data-holder="initiative"][data-seat="2"]'),
+    ).not.toBeNull();
     expect(document.querySelector(".gs-flights .gs-flight-copy")).toBeNull();
     calls.length = 0;
     view.rerender(faces(snap({ stateRevision: 3 }, { designations: ["initiative"] })));
     expect(document.querySelector(".gs-flights .gs-flight-copy")).not.toBeNull();
   });
 
-  it("reduce motion: nothing flies; the crown is simply on the new face", () => {
+  it("reduce motion: nothing flies; the crown is simply on the new plate", () => {
     still = true;
     const view = render(faces(snap({}, {}, { designations: ["monarch"] })));
     view.rerender(faces(snap({ stateRevision: 2 }, { designations: ["monarch"] })));
@@ -426,27 +368,14 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
   });
 
   it("ventures: the map lifts, the gold marker steps to the next room, and it settles", () => {
-    const map = (here: string) => (
-      <DungeonMap
-        id="card:77"
-        name="Undercity"
-        rooms={at(here)}
-        side="viewer"
-        expanded={false}
-        onClick={() => {}}
-        fresh={false}
-      />
-    );
+    const map = (here: string) => <DungeonMap rooms={at(here)} side="viewer" />;
     const view = render(map("Secret Entrance"));
-    const el = view.container.querySelector<HTMLElement>(".gs-map")!;
-    expect(el.dataset["riseFrom"]).toBe("card:77");
     calls.length = 0;
     view.rerender(map("Lost Well"));
     // Spec 0170: while it steps the map is drawn in the pop-out layer (a new
     // element in place of the one in the row, which a holder of its size keeps).
-    const stepping = view.container.querySelector<HTMLElement>(".gs-map")!;
-    expect(stepping.classList.contains("gs-map-stepping")).toBe(true);
-    expect(view.container.querySelector(".gs-map-hold")).not.toBeNull();
+    const stepping = view.container.querySelector<HTMLElement>(".gs-map[data-room]")!;
+    expect(view.container.querySelectorAll(".gs-map")).toHaveLength(2);
     expect(stepping.dataset["room"]).toBe("Lost Well");
     const lift = calls.find((c) => c.element === stepping && c.options.duration === MAP_LIFT_MS)!;
     expect(String(lift.frames[1]!.transform)).toContain("scale(2.6)");
@@ -458,21 +387,21 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
     expect(marker.frames[2]!.left).toBe(`${(plan.rooms[2]!.x / 66) * 100}%`);
   });
 
-  it("completing it: the map card shrinks away from the tray; the other player's report shows its map", () => {
-    const tray = (command: string[], words: Player["commandWords"]) => (
-      <StatusTray
-        player={player({ command, commandWords: words, commandIds: ["card:77"] })}
-        side="viewer"
-      />
-    );
+  it("completing it: its row goes, with the count in its place; the other player's report shows its map", () => {
+    const at77 = (over: Partial<Player>) => <TestPlate player={player(over)} />;
     const view = render(
-      tray(["Undercity (room: Trap!)"], [{ name: "Undercity", rooms: at("Trap!") }]),
+      at77({
+        command: ["Undercity (room: Trap!)"],
+        commandWords: [{ name: "Undercity", rooms: at("Trap!") }],
+        commandIds: ["card:77"],
+      }),
     );
-    view.rerender(tray([], []));
-    expect(view.container.querySelector("[data-leaving] .gs-map")).not.toBeNull();
-    const shrink = calls.find((c) => c.element.hasAttribute("data-leaving"))!;
-    finish(shrink);
-    expect(view.container.querySelector("[data-leaving]")).toBeNull();
+    const row = () => view.container.querySelector<HTMLElement>('[data-mark="dungeon"]')!;
+    expect(row().querySelector<HTMLElement>(".gs-mark-tile")!.dataset["riseFrom"]).toBe("card:77");
+    expect(row().querySelector<HTMLElement>(".gs-map")!.dataset["room"]).toBe("Trap!");
+    view.rerender(at77({ dungeonsCompleted: ["Undercity"] }));
+    expect(row().querySelector(".gs-map-marker")).toBeNull();
+    expect(row().textContent).toBe("Dungeon1");
     const pic = render(
       <ReportMarkPicture mark={{ kind: "dungeon", dungeon: "Undercity" }} />,
     ).container;
@@ -485,33 +414,37 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
 // --- 8: emblems --------------------------------------------------------------------------------
 
 describe("an emblem grows out of its ability and flies to its tile (F-0086-D)", () => {
-  it("is a square tile with its planeswalker's picture, its words when pointed at", () => {
+  it("its tile has its planeswalker's picture", () => {
     const c = render(
-      <EmblemTile
-        id="card:70"
-        name="Sorin, Lord of Innistrad's emblem"
-        emblem={{
-          id: "card:70",
-          seat: 1,
-          from: "card:5",
-          name: "Sorin, Lord of Innistrad",
-          crop: "crop1",
-          art: "art1",
-        }}
-        says="Creatures you control get +1/+0."
-        artUrl={(a) => `/p/${a}`}
-        expanded={false}
-        onClick={() => {}}
-        fresh={false}
+      <TestPlate
+        player={player({
+          command: ["Emblem — Sorin, Lord of Innistrad"],
+          commandIds: ["card:70"],
+          commandWords: [
+            {
+              name: "Emblem — Sorin, Lord of Innistrad",
+              says: "Creatures you control get +1/+0.",
+            },
+          ],
+        })}
+        emblems={[
+          {
+            id: "card:70",
+            seat: 1,
+            from: "card:5",
+            name: "Sorin, Lord of Innistrad",
+            crop: "crop1",
+            art: "art1",
+          },
+        ]}
       />,
     ).container;
-    const tile = c.querySelector<HTMLElement>(".gs-emblem")!;
-    expect(tile.querySelector("img")!.getAttribute("src")).toBe("/p/crop1");
-    expect(tile.dataset["hoverNoteLine"]).toContain("Creatures you control get +1/+0.");
+    const tile = c.querySelector<HTMLElement>('[data-emblem="card:70"]')!;
+    expect(tile.querySelector("img")!.getAttribute("src")).toBe(pictureUrl("crop1"));
     expect(tile.dataset["riseFrom"]).toBe("card:70");
   });
 
-  it("leaves Sorin's ability on the stack and flies into the tray", () => {
+  it("leaves Sorin's ability on the stack and flies to its tile", () => {
     const ability = {
       id: "stack:4",
       description: "",
@@ -528,12 +461,7 @@ describe("an emblem grows out of its ability and flies to its tile (F-0086-D)", 
         {b.stack.map((s) => (
           <button key={s.id} data-object-id={s.id} data-x={700} />
         ))}
-        <StatusTray
-          player={b.players[0]!}
-          side="viewer"
-          emblems={b.emblems ?? []}
-          artUrl={(a) => a}
-        />
+        <TestPlate player={b.players[0]!} emblems={b.emblems ?? []} />
         <PlayerFlights board={b} />
       </div>
     );
@@ -660,7 +588,7 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
       {b.stack.map((s) => (
         <button key={s.id} data-object-id={s.id} data-x={700} />
       ))}
-      <StatusTray player={b.players[0]!} side="viewer" />
+      <TestPlate player={b.players[0]!} />
       <PlayerFlights board={b} />
     </div>
   );
@@ -709,7 +637,7 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
       ),
     );
     const chip = view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!;
-    expect(chip.dataset["shown"]).toBe("0");
+    expect(chip.textContent).toBe("0");
     expect(chip.style.visibility).toBe("hidden");
     const balls = calls.filter(
       (c) => c.element.classList.contains("gs-flight") && !c.element.textContent,
@@ -721,7 +649,7 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
     expect(heldPool("1:B")).toBe(1);
     finish(head);
     expect(heldPool("1:B")).toBe(0);
-    expect(chip.dataset["shown"]).toBe("1");
+    expect(chip.textContent).toBe("1");
     expect(document.querySelector(".gs-flights .gs-count-pill")!.textContent).toBe("+1");
   });
 
@@ -753,12 +681,12 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
     const fromRitual = heads.filter((c) => String(c.frames[0]!.transform).includes("translate(7"));
     expect(fromRitual.length).toBeGreaterThanOrEqual(3);
     const chip = () => view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!;
-    expect(chip().dataset["shown"]).toBe("0");
+    expect(chip().textContent).toBe("0");
     const delays = [...new Set(fromRitual.map((c) => c.options.delay))];
     expect(delays.slice(0, 3)).toEqual([0, BALL_LAG_MS, 2 * BALL_LAG_MS]);
     const first = fromRitual.filter((c) => c.options.delay === 0)[0]!;
     finish(first);
-    expect(chip().dataset["shown"]).toBe("1");
+    expect(chip().textContent).toBe("1");
     expect(document.querySelector(".gs-flights .gs-count-pill")!.textContent).toBe("+3");
   });
 
@@ -777,9 +705,7 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
     const big = document.querySelector<HTMLElement>(".gs-flights .gs-flight-big")!;
     expect(big.textContent).toBe("×12");
     finish(calls.find((c) => c.element === big)!);
-    expect(view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!.dataset["shown"]).toBe(
-      "12",
-    );
+    expect(view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!.textContent).toBe("12");
   });
 
   it("spending keeps 0062's balls, with a rising −N; lost at the end of the step, a grey −N and the balls fade", () => {
@@ -828,9 +754,7 @@ describe("mana flies into the pool, a ball per mana (F-0086-F)", () => {
       ),
     );
     expect(document.querySelector(".gs-flights .gs-flight")).toBeNull();
-    expect(view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!.dataset["shown"]).toBe(
-      "1",
-    );
+    expect(view.container.querySelector<HTMLElement>('[data-pool="1:B"]')!.textContent).toBe("1");
   });
 });
 
@@ -854,7 +778,7 @@ describe("energy paid sends sparks; the Ring flies between bearers", () => {
         {b.stack.map((s) => (
           <button key={s.id} data-object-id={s.id} data-x={700} />
         ))}
-        <StatusTray player={b.players[0]!} side="viewer" />
+        <TestPlate player={b.players[0]!} />
         <PlayerFlights board={b} />
       </div>
     );

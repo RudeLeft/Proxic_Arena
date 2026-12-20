@@ -118,27 +118,30 @@ describe("the rail's zones (AMENDMENT 6)", () => {
     }
   });
 
-  it("sit on the plates' tiles and the life banner (specs 0029, 0038)", () => {
+  it("sit on the plates' piles and the life shield (spec 0250)", () => {
     const g = geometry({ width: 1600, height: 900 });
-    const a = anchors(g);
     const at = (x: number) => g.rail.x + x; // the rail is 900 high here: 1 px = 1 unit
-    // Spec 0031 — both plates: Library across the row, then Graveyard / Exile.
-    for (const [side, top] of [
-      // Spec 0038: the plates' tops in the evenly spaced rail.
-      ["opponent", 26],
-      ["viewer", 675],
-    ] as const) {
-      expect(a[`${side}:library`].x).toBeCloseTo(at(115.4), 0);
-      expect(a[`${side}:library`].y).toBeCloseTo(top + 104, 0);
-      expect(a[`${side}:graveyard`].x).toBeCloseTo(at(65.4), 0);
-      expect(a[`${side}:exile`].x).toBeCloseTo(at(165.4), 0);
-      expect(a[`${side}:exile`].y).toBe(a[`${side}:graveyard`].y);
-      expect(a[`${side}:graveyard`].y).toBeCloseTo(top + 162, 0);
+    for (const sideboard of [false, true]) {
+      const a = anchors({ ...g, sideboard });
+      for (const [side, y] of [
+        ["opponent", 105],
+        ["viewer", 859],
+      ] as const) {
+        const row = ["library", "graveyard", "exile"].map(
+          (z) => a[`${side}:${z}` as "viewer:exile"],
+        );
+        // Three across, or four with your Sideboard, which is last.
+        const xs = side === "viewer" && sideboard ? [41.95, 92.45, 142.95] : [50.4, 117.7, 185];
+        row.forEach((p, i) => {
+          expect(p.x).toBeCloseTo(at(xs[i]!), 0);
+          expect(p.y).toBeCloseTo(y, 0);
+        });
+      }
+      // Life: the shield at the head's right.
+      expect(a["opponent:life"].x).toBeCloseTo(at(193.2), 0);
+      expect(a["opponent:life"].y).toBeCloseTo(47.5, 0);
+      expect(a["viewer:life"].y).toBeCloseTo(801.5, 0);
     }
-    // Life: the banner at the head's right.
-    expect(a["opponent:life"].x).toBeCloseTo(at(189.4), 0);
-    expect(a["opponent:life"].y).toBeCloseTo(66, 0);
-    expect(a["viewer:life"].y).toBeCloseTo(715, 0);
   });
 });
 
@@ -736,9 +739,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     PLACING_QUIET_MS: "wait",
     SWITCH_SIDES_MS: "move",
     LIFE_HIT_MS: "move",
+    POISON_PULSE_MS: "move",
     // Spec 0222 (F-LAY-14) -- the "nothing to do" note's own time (game.css).
     NOTHING_NOTE_MS: "limit",
-    CURSE_THREAD_MS: "move",
   },
   // Spec 0222 (F-LAY-14) -- a mark's lifetime, a little past its animation.
   "goneAfter.ts": { GONE_MARGIN_MS: "limit" },
@@ -985,15 +988,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     TOP_LEAVE_MS: "move",
   },
   "LoadingRing.tsx": { COLLAPSE_MS: "screen", REVEAL_MS: "screen", BURST_MS: "screen" },
-  "PoisonBadge.tsx": {
-    PULSE_MS: "move",
-    GROW_MS: "move",
-    UNPOISON_STEP_MS: "wait",
-    UNPOISON_PILL_MS: "wait",
-    UNPOISON_GONE_AT: "move",
-    UNPOISON_GONE_MS: "move",
-  },
-  "PreventBadge.tsx": { PREVENT_GROW_MS: "move", PREVENT_GONE_MS: "move" },
+  "PlateRows.tsx": { ROW_MS: "move" },
   "RoomDoors.tsx": { DOOR_OPEN_MS: "move" },
   "flights.tsx": {
     HOLDER_FLY_MS: "move",
@@ -1017,12 +1012,9 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     COUNT_POINT_MS: "wait",
     COUNT_CHANGE_MAX_MS: "limit",
     COUNT_PILL_MS: "wait",
-    COUNT_PULSE_MS: "move",
-    GROW_MS: "move",
     MAP_LIFT_MS: "move",
     MAP_STEP_AT: "move",
     MAP_STEP_MS: "move",
-    MAP_GLOW_AT: "move",
   },
   "replay.tsx": { REPLAY_MAX_MS: "limit", REPLAY_MIN_MS: "limit" },
   "turnStart.tsx": {

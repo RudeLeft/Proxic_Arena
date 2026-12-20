@@ -16,7 +16,7 @@
 //     block or tapped);
 //   - a `.bf-rim-<rim>` rule sets `--rim` to another colour;
 //   - a sigil file (sigils.tsx, SigilTile.tsx, SigilParts.tsx,
-//     sigilEmblems.tsx, PlayerSigils.tsx) or a sigil rule in a style sheet
+//     sigilEmblems.tsx, plateMarks.tsx) or a sigil rule in a style sheet
 //     reads a gold or theirs colour, by that name or by another: the main
 //     button's gold (`--c-main-*`), or a name with the same value (spec 0238).
 //   SIZE (they grow with the card, never under 20 px)
@@ -132,11 +132,11 @@ const SIGIL_FILES = [
     "SigilTile.tsx",
     "SigilParts.tsx",
     "sigilEmblems.tsx",
-    "PlayerSigils.tsx",
+    "plateMarks.tsx",
 ];
-/** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
+/** A style rule about a sigil: the card sigil, its tile, its rim, its note, a plate row's tile. */
 const SIGIL_SELECTOR =
-    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-fan-mark\b|bf-fan-square\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
+    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-seen\b|bf-fan-mark\b|bf-fan-square\b|bf-badge-more\b|gs-mark-tile\b)/;
 /** The gold and theirs names (the main button is gold too), and every other name with one's value. */
 function goldNames() {
     const named = "\\bCOLOUR\\.(?:gold|theirs|main[A-Z])\\w*|--c-(?:gold|theirs|main)[\\w-]*";
@@ -995,9 +995,9 @@ function selfTest() {
         "a sigil 18 px wide, not grown with the card",
     );
     expect(
-        checkSheet("a.css", ".gs-psigil {\n  width: 16px;\n}\n"),
+        checkSheet("a.css", ".gs-mark-tile {\n  width: 16px;\n}\n"),
         1,
-        "a player sigil 16 px",
+        "a plate row's tile 16 px",
     );
     expect(
         checkSheet("a.css", ".bf-tile-rim {\n  stroke: var(--c-gold);\n}\n"),

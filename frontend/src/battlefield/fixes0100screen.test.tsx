@@ -7,7 +7,7 @@
 //            graveyard: the Elves peek out of the Graveyard tile wearing the
 //            pointer (no beam since spec 0190), and opening the pile shows
 //            the pointer on them there -- on both seats.
-//  F-0100-F  Bob's Curse on Alice: a tab on Alice's plate, the card still in
+//  F-0100-F  Bob's Curse on Alice: a row on Alice's plate, the card still in
 //            Bob's rows; the tab glows when its trigger rises.
 //  F-0100-C  the screen's part of item 1 and the close-up: the X medallion
 //            on the card flying to the stack; "X is 6", the modes and the
@@ -245,50 +245,44 @@ describe("F-0100-F · Bob's Curse on Alice", () => {
     [1, "u-1"],
     [2, "u-2"],
   ] as const)
-    it(`seat ${seat}: a tab on Alice's plate, the card still among Bob's; the tab glows as its trigger rises`, () => {
+    it(`seat ${seat}: a row on Alice's plate, the card still among Bob's; it glows as its trigger rises`, () => {
       const c = open(me);
       send(state(seat, { battlefield: [] }));
       send(state(seat, { battlefield: [curse] }));
       const alice = c.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
       const bob = c.querySelector<HTMLElement>('.gs-seat[data-seat="2"]')!;
-      const tab = alice.querySelector<HTMLElement>('.gs-curse-tab[data-curse="card:40"]')!;
-      expect(tab).toBeTruthy();
-      expect(tab.textContent).toContain("Curse of the Pierced Heart");
-      expect(bob.querySelector(".gs-curse-tab")).toBeNull();
+      const row = alice.querySelector<HTMLElement>('.gs-mark[data-row="curse:card:40"]')!;
+      expect(row).toBeTruthy();
+      expect(row.textContent).toBe("Curse of the Pierced Heart");
+      expect(bob.querySelector('[data-mark="curse"]')).toBeNull();
       // The card stays on the table on Bob's side (the board draws it).
       const onTable = c.querySelector<HTMLElement>('.bf-board [data-object-id="card:40"]')!;
       expect(onTable).toBeTruthy();
       expect(onTable.closest(".bf-slot")).toBeTruthy();
-      // It unfolded (no pop) and the thread ran once.
-      expect(animations.some((a) => a.element === tab)).toBe(true);
-      expect(tab.dataset.glowing).toBeUndefined();
+      // It comes in (no pop).
+      expect(animations.some((a) => a.element === row)).toBe(true);
+      expect(row.querySelector(".gs-mark-hot")).toBeNull();
       send(state(seat, { battlefield: [curse], stack: [upkeep], phase: "UPKEEP" }));
-      const glowing = alice.querySelector<HTMLElement>('.gs-curse-tab[data-curse="card:40"]')!;
-      expect(glowing.dataset.glowing).toBe("true");
-      expect(
-        animations.some(
-          (a) => a.element === glowing && JSON.stringify(a.frames).includes("rgba(242, 196, 106"),
-        ),
-      ).toBe(true);
+      expect(alice.querySelector('.gs-mark[data-row="curse:card:40"] .gs-mark-hot')).toBeTruthy();
     });
 
-  it("a spectator (the public view) sees the tab on Alice's plate, the card among Bob's", () => {
+  it("a spectator (the public view) sees the row on Alice's plate, the card among Bob's", () => {
     const c = render(<GameScreen match={match} me="u-9" watching onLeave={() => {}} />).container;
     const watch = { spectator: true, viewFrom: 1 };
     send(state(1, { ...watch, battlefield: [] }));
     send(state(1, { ...watch, battlefield: [curse] }));
     const alice = c.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
     const bob = c.querySelector<HTMLElement>('.gs-seat[data-seat="2"]')!;
-    expect(alice.querySelector('.gs-curse-tab[data-curse="card:40"]')).toBeTruthy();
-    expect(bob.querySelector(".gs-curse-tab")).toBeNull();
+    expect(alice.querySelector('.gs-mark[data-row="curse:card:40"]')).toBeTruthy();
+    expect(bob.querySelector('[data-mark="curse"]')).toBeNull();
     expect(c.querySelector('.bf-board [data-object-id="card:40"]')).toBeTruthy();
   });
 
-  it("two Curses: two tabs", () => {
+  it("two Curses: two rows", () => {
     const c = open("u-1");
     const other = { ...curse, id: "card:41", name: "Curse of Thirst" };
     send(state(1, { battlefield: [curse, other] }));
-    expect(c.querySelectorAll('.gs-seat[data-seat="1"] .gs-curse-tab')).toHaveLength(2);
+    expect(c.querySelectorAll('.gs-seat[data-seat="1"] [data-mark="curse"]')).toHaveLength(2);
   });
 });
 

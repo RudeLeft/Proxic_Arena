@@ -66,8 +66,8 @@ export const ALLOW = [
     ],
     [
         "frontend/src/BeltMark.tsx",
-        /\{ title: "Champion's Belt holder" \}/,
-        "the Belt beside a name on the pages; the game's plate passes `note` (spec 0234)",
+        /title=/,
+        "the Belt beside a name on the pages; in the game only inside a note, which the pointer never reaches (spec 0250)",
     ],
     [
         "frontend/src/avatars.tsx",

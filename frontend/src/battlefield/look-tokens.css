@@ -60,7 +60,6 @@
   --t-600: 600ms;
   --t-620: 620ms;
   --t-650: 650ms;
-  --t-670: 670ms;
   --t-700: 700ms;
   --t-750: 750ms;
   --t-760: 760ms;
@@ -68,7 +67,6 @@
   --t-850: 850ms;
   --t-900: 900ms;
   --t-933: 933ms;
-  --t-950: 950ms;
   --t-1000: 1000ms;
   --t-1050: 1050ms;
   --t-1100: 1100ms;
@@ -106,7 +104,6 @@
   --ease-fight-hit: cubic-bezier(0.2, 0.8, 0.3, 1);
   --ease-fight-lunge: cubic-bezier(0.6, 0, 1, 0.6);
   --ease-fight-reach: cubic-bezier(0.3, 0, 0.7, 1);
-  --ease-gem: cubic-bezier(0.22, 0.8, 0.3, 1);
   --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-merge-ring: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-merge-spark: cubic-bezier(0.1, 0.7, 0.3, 1);
@@ -157,7 +154,6 @@
     0 0 12px rgb(var(--c-gold-81-rgb) / 60%), 0 2px 5px rgb(var(--c-black-rgb) / 80%);
   --shadow-cost-up: 0 0 0 2px var(--c-red-64b), 0 0 8px rgb(var(--c-red-64b-rgb) / 70%);
   --shadow-count-pill: 0 2px 6px rgb(var(--c-black-rgb) / 80%);
-  --shadow-curse-tab: -1px 0 3px rgb(var(--c-black-rgb) / 50%);
   --shadow-cw-floating: 0 12px 36px rgb(var(--c-black-rgb) / 66.7%);
   --shadow-end-plate:
     inset 0 1px 0 rgb(var(--c-white-rgb) / 6%), 0 0 0 0 rgb(var(--c-gold-rgb) / 0%);
@@ -207,9 +203,7 @@
   --shadow-lit: 0 0 0 2px var(--c-gold-86b), 0 0 18px rgb(var(--c-gold-86b-rgb) / 60%);
   --shadow-log-ic: 0 0 0 2px rgb(var(--c-gold-edge-rgb) / 40%);
   --shadow-log-jump: 0 4px 14px rgb(var(--c-black-rgb) / 66.7%);
-  --shadow-map: 0 1px 3px rgb(var(--c-black-rgb) / 65%);
   --shadow-map-marker: 0 0 0 0.8px var(--c-gold-28);
-  --shadow-map-step: 0 0 10px 2px var(--c-violet-72);
   --shadow-marked-n:
     0 3px 8px rgb(var(--c-black-rgb) / 55%), 0 0 12px 2px rgb(var(--c-gold-84-rgb) / 45%);
   --shadow-medal-face: 0 0 0 2px var(--c-moss-8b), 0 0 0 3px var(--c-gold-69);
@@ -303,7 +297,6 @@
   --shadow-tile-pulse: 0 0 0 2px var(--c-gold), 0 0 18px rgb(var(--c-gold-rgb) / 60%);
   --shadow-tile-pulse-peak: 0 0 0 3px var(--c-gold), 0 0 34px rgb(var(--c-gold-rgb) / 95%);
   --shadow-token-ray: 0 0 6px var(--c-gold);
-  --shadow-trigger-tab-glow: 0 0 16px 5px rgb(var(--c-gold-rgb) / 90%);
   --shadow-umbra-saved:
     0 0 0 2px rgb(var(--c-gold-94-rgb) / 70%), 0 0 18px rgb(var(--c-gold-94-rgb) / 55%);
   --shadow-viewer-card-ztray-card: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
@@ -347,7 +340,6 @@
   --drop-fight-umbrashield: drop-shadow(0 0 14px rgb(var(--c-gold-86b-rgb) / 60%));
   --drop-flip-glow: drop-shadow(0px 0px 14px rgb(var(--c-gold-rgb) / 90%));
   --drop-gem: drop-shadow(0 2px 4px rgb(var(--c-black-rgb) / 60%));
-  --drop-holder: drop-shadow(0 1px 2px rgb(var(--c-black-rgb) / 80%));
   --drop-life-choosable-after: drop-shadow(0 0 3px var(--c-gold-88c));
   --drop-life-choosable-after-2: drop-shadow(0 0 10px var(--c-gold-85b));
   --drop-life-choosable-after-3: drop-shadow(0 0 20px rgb(var(--c-gold-85b-rgb) / 90%));
@@ -360,11 +352,9 @@
   --drop-life-shield-4: drop-shadow(0 0 0.5px var(--c-theirs));
   --drop-poison-closed: drop-shadow(0 0 14px rgb(var(--c-green-83-rgb) / 90%));
   --drop-poison-pulse: drop-shadow(0 0 10px var(--c-gain));
-  --drop-prevent-grow: drop-shadow(0 0 8px var(--c-blue-94));
   --drop-reveal-mark-img: drop-shadow(0 6px 10px rgb(var(--c-black-rgb) / 55%));
   --drop-roll: drop-shadow(0 6px 6px rgb(var(--c-black-rgb) / 50%));
   --drop-shield-glow: drop-shadow(0 0 12px var(--c-gold-81b));
-  --drop-status-shrink: drop-shadow(0 0 8px var(--c-violet-72));
   --drop-strike-path: drop-shadow(0 0 4px var(--c-gold));
   --drop-strike-theirs-path: drop-shadow(0 0 4px var(--c-theirs));
   --drop-tethers-path: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
@@ -423,7 +413,6 @@
   --o-22: 0.22;
   --o-25: 0.25;
   --o-26: 0.26;
-  --o-28: 0.28;
   --o-30: 0.3;
   --o-34: 0.34;
   --o-35: 0.35;
@@ -433,7 +422,6 @@
   --o-50: 0.5;
   --o-55: 0.55;
   --o-60: 0.6;
-  --o-62: 0.62;
   --o-70: 0.7;
   --o-75: 0.75;
   --o-80: 0.8;
@@ -463,11 +451,9 @@
   --lh-14px: 14px;
   --lh-28px: 28px;
   --lh-30px: 30px;
-  --lh-1-15em: 1.15em;
 
   /* Spec 0226 -- Border and outline widths (px). */
   --border-1: 1px;
-  --border-1-2: 1.2px;
   --border-1-5: 1.5px;
   --border-2: 2px;
   --border-2-5: 2.5px;

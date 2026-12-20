@@ -8,7 +8,8 @@
 //     card says "may" (the question is not mandatory);
 //   - Q2 A, where a name sticker's word goes: each finished name a button.
 //
-// Q4 C: the sheets are shown only here, never on the plate. Every fact is
+// Spec 0250 -- the same sheets to look at, with nothing to choose, from the
+// Stickers row on a plate (PlateRows.tsx PlateSheets). Every fact is
 // the game's, in `decision.arrange` (stickers, stickerName); the answers are
 // always the game's own options, by id (UI-001: nothing worked out here).
 
@@ -73,6 +74,84 @@ export function stickerWindowWidth(geometry: Common["geometry"]): number {
   return Math.min(800, geometry.play.w * 0.5);
 }
 
+/**
+ * The sheets as on paper. With [pick] (the question), a sticker the game
+ * offers is one click; without it they are only looked at, the used ones marked.
+ */
+export function StickerSheets({
+  sheets,
+  pick,
+}: {
+  sheets: readonly { name: string; stickers: readonly WindowSticker[] }[];
+  pick?: {
+    busy: boolean;
+    free: boolean;
+    onSay: (why: string | null) => void;
+    onAnswer: (option: string) => void;
+  };
+}) {
+  return (
+    <div className="gs-sticker-sheets" data-sticker-sheets="">
+      {sheets.map((sheet) => (
+        <section key={sheet.name} className="gs-sticker-sheet">
+          <h4 className="gs-sticker-sheet-name">{sheet.name}</h4>
+          {PAPER.map((kind) => {
+            const row = sheet.stickers.filter((st) => st.kind === kind);
+            if (row.length === 0) return null;
+            return (
+              <div key={kind} className={`gs-sticker-row gs-sticker-row-${kind}`}>
+                {row.map((st, i) => {
+                  const key = `${kind}:${st.slot ?? i}`;
+                  const className = `gs-sticker gs-sticker-${kind}`;
+                  const face = (
+                    <>
+                      <span className="gs-sticker-face">{stickerFace(st)}</span>
+                      {!pick?.free && <Tickets n={st.tickets ?? 0} />}
+                      {st.used && <span className="gs-sticker-used">used</span>}
+                    </>
+                  );
+                  if (!pick)
+                    return (
+                      <span
+                        key={key}
+                        className={className}
+                        data-sticker={st.used ? "used" : "look"}
+                      >
+                        {face}
+                      </span>
+                    );
+                  const offered = !!st.option;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={className}
+                      data-sticker={offered ? "offered" : st.used ? "used" : "dimmed"}
+                      disabled={pick.busy || !offered}
+                      aria-label={stickerLabel(st, pick.free)}
+                      {...(st.why
+                        ? noteAttrs(st.used ? "Used" : "Not now", st.why)
+                        : st.used
+                          ? noteAttrs("Used", "This sticker is already on a card.")
+                          : {})}
+                      onPointerEnter={() => pick.onSay(st.why ?? null)}
+                      onPointerLeave={() => pick.onSay(null)}
+                      onFocus={() => pick.onSay(st.why ?? null)}
+                      onClick={() => offered && pick.onAnswer(st.option!)}
+                    >
+                      {face}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /** Q1 A -- the three sheets as on paper; one click on a glowing sticker answers. */
 export function StickerWindow(props: Common) {
   const { decision, board, busy, artUrl, onAnswer } = props;
@@ -108,48 +187,10 @@ export function StickerWindow(props: Common) {
         It goes on {on}. {facts.free ? "No tickets needed. " : ""}
         <TicketCount n={facts.tickets} />
       </p>
-      <div className="gs-sticker-sheets" data-sticker-sheets="">
-        {facts.sheets.map((sheet) => (
-          <section key={sheet.name} className="gs-sticker-sheet">
-            <h4 className="gs-sticker-sheet-name">{sheet.name}</h4>
-            {PAPER.map((kind) => {
-              const row = sheet.stickers.filter((st) => st.kind === kind);
-              if (row.length === 0) return null;
-              return (
-                <div key={kind} className={`gs-sticker-row gs-sticker-row-${kind}`}>
-                  {row.map((st, i) => {
-                    const offered = !!st.option;
-                    const state = offered ? "offered" : st.used ? "used" : "dimmed";
-                    return (
-                      <button
-                        key={`${kind}:${st.slot ?? i}`}
-                        type="button"
-                        className={`gs-sticker gs-sticker-${kind}`}
-                        data-sticker={state}
-                        disabled={busy || !offered}
-                        aria-label={stickerLabel(st, facts.free)}
-                        {...(st.why
-                          ? noteAttrs(st.used ? "Used" : "Not now", st.why)
-                          : st.used
-                            ? noteAttrs("Used", "This sticker is already on a card.")
-                            : {})}
-                        onPointerEnter={() => setSaid(st.why ?? null)}
-                        onPointerLeave={() => setSaid(null)}
-                        onFocus={() => setSaid(st.why ?? null)}
-                        onClick={() => offered && onAnswer(st.option!)}
-                      >
-                        <span className="gs-sticker-face">{stickerFace(st)}</span>
-                        {!facts.free && <Tickets n={st.tickets ?? 0} />}
-                        {st.used && <span className="gs-sticker-used">used</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </section>
-        ))}
-      </div>
+      <StickerSheets
+        sheets={facts.sheets}
+        pick={{ busy, free: facts.free, onSay: setSaid, onAnswer }}
+      />
       <p className="gs-sticker-why" data-sticker-why="" aria-live="polite">
         {said ?? " "}
       </p>

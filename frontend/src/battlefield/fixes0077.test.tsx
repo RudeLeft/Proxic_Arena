@@ -9,9 +9,9 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Board, POISON_DX, POISON_DY, type BoardCard, type StackView } from "./Board";
+import { Board, type BoardCard, type StackView } from "./Board";
 import { planFights, type CombatWave, type Stand } from "./fights";
-import { geometry, type Box } from "./layout";
+import type { Box } from "./layout";
 import { paced } from "./motion";
 import {
   endLifeSteps,
@@ -22,9 +22,7 @@ import {
   shownPoison,
   useShownPlate,
 } from "./lifeTicks";
-import { PoisonBadge, poisonOf } from "./PoisonBadge";
-import { StatusTray } from "./StatusTray";
-import { EMPTY_MATCH, reduceMatch, type LifeChange, type Snapshot } from "../match";
+import { EMPTY_MATCH, reduceMatch, type LifeChange } from "../match";
 
 const RESOLVE_MS = paced(380);
 const size = { width: 1920, height: 1080 };
@@ -104,7 +102,10 @@ function Plate({ seat, life, poison = 0 }: { seat: number; life: number; poison?
       data-hits={shown.hits}
       data-poison={shown.poison}
       data-pulses={shown.poisonHits}
-    />
+    >
+      {/* The Poison row's tile, where a poison hit lands (PlateRows.tsx). */}
+      {poison > 0 && <i data-count-kind="poison" data-seat={seat} />}
+    </span>
   );
 }
 
@@ -169,12 +170,17 @@ const marks = (c: HTMLElement, kind: string) => [
 ];
 const markCall = (el: Element) => calls.filter((c) => c.element === el).at(-1)!;
 
-/** Bob's life shield's centre on the board (the opponent's plate, motion.ts). */
-function shieldOfBob() {
-  const h = size.height;
-  const g = geometry(size);
-  return { x: g.rail.x + ((7.4 + 216 - 1 - 10 - 23) / 900) * h, y: ((26 + 40) / 900) * h };
-}
+/** Where the Poison row's tile is drawn (jsdom draws nothing: given here). */
+const POISON_ROW = { x: 1660, y: 190 };
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.dataset["countKind"] === "poison"
+      ? new DOMRect(POISON_ROW.x - 13, POISON_ROW.y - 13, 26, 26)
+      : new DOMRect(0, 0, 0, 0);
+  });
+});
 
 /** Spec 0077: nothing that says "life" for [of] -- no gain float, glow, crack or hurt glow. */
 function noLifeLook(c: HTMLElement, of: string) {
@@ -359,7 +365,7 @@ function infectPlan() {
 }
 
 describe("infect is poison, never life (F-0077-E)", () => {
-  it("an infect hit counts on the badge at its blow and never off the life", () => {
+  it("an infect hit counts on the row at its blow and never off the life", () => {
     const plan = infectPlan();
     expect(plan.fights[0]!.strikes[0]!.poison).toBe(true);
     const changes: LifeChange[] = [
@@ -385,7 +391,7 @@ describe("infect is poison, never life (F-0077-E)", () => {
     expect(steps.filter((s) => s.poison).map((s) => s.amount)).toEqual([3, 1]);
   });
 
-  it("a poison change off combat counts up on the badge, with the poison mark at the badge", () => {
+  it("a poison change off combat counts up on the row, with the poison mark at the row", () => {
     const after = {
       life: { key: "life:13", changes: [{ player: 2, kind: "poison" as const, amount: 2 }] },
       poison: { 2: 9 },
@@ -405,7 +411,7 @@ describe("infect is poison, never life (F-0077-E)", () => {
     expect(plate(c, 2).hits).toBe("0");
   });
 
-  it("poison never looks like life: no gain float, no shake, crack or flash; its own mark at the badge", () => {
+  it("poison never looks like life: no gain float, no shake, crack or flash; its own mark at the row", () => {
     const after = {
       life: { key: "life:14", changes: [{ player: 2, kind: "poison" as const, amount: 1 }] },
       poison: { 2: 1 },
@@ -418,17 +424,13 @@ describe("infect is poison, never life (F-0077-E)", () => {
     // The drop and the number, no "+": a different picture...
     expect(mark!.querySelector('[data-drop="poison"]')).not.toBeNull();
     expect(mark!.textContent).toBe("1");
-    // ... in a different place: the badge, not the gain's spot off the shield.
-    const left = parseFloat(mark!.style.left);
-    const top = parseFloat(mark!.style.top);
-    const unit = size.height / 900;
-    const gainSpot = shieldOfBob();
-    expect(Math.abs(left - (gainSpot.x + POISON_DX * unit))).toBeLessThan(1);
-    expect(Math.abs(top - (gainSpot.y + POISON_DY * unit))).toBeLessThan(1);
+    // ... in a different place: the Poison row's tile, not the gain's spot off the shield.
+    expect(parseFloat(mark!.style.left)).toBeCloseTo(POISON_ROW.x, 0);
+    expect(parseFloat(mark!.style.top)).toBeCloseTo(POISON_ROW.y, 0);
     expect(plate(c, 2).hits).toBe("0");
   });
 
-  it("an infect attacker strikes the badge: no hurt on the shield or the screen, no gain float", () => {
+  it("an infect attacker strikes the Poison row: no hurt on the shield or the screen, no gain float", () => {
     const elf: BoardCard = {
       id: "card:30",
       seat: 1,
@@ -470,81 +472,15 @@ describe("infect is poison, never life (F-0077-E)", () => {
     const c = view.container;
     noLifeLook(c, "player:2");
     expect(marks(c, "edge")).toHaveLength(0);
-    // The slash crosses the badge, in poison's colours.
+    // The slash crosses the row's tile, in poison's colours.
     const slash = marks(c, "slash").find((m) => m.dataset.of === "player:2")!;
     expect(slash.classList.contains("bf-fight-poisoned")).toBe(true);
-    const unit = size.height / 900;
-    const badge = {
-      x: shieldOfBob().x + POISON_DX * unit,
-      y: shieldOfBob().y + POISON_DY * unit,
-    };
     const mid = parseFloat(slash.style.left) + parseFloat(slash.style.width) / 2;
-    expect(Math.abs(mid - badge.x)).toBeLessThan(2);
-    expect(Math.abs(parseFloat(slash.style.top) - badge.y)).toBeLessThan(2);
+    expect(Math.abs(mid - POISON_ROW.x)).toBeLessThan(2);
+    expect(Math.abs(parseFloat(slash.style.top) - POISON_ROW.y)).toBeLessThan(2);
     const [mark] = marks(c, "poison");
     expect(mark!.querySelector('[data-drop="poison"]')).not.toBeNull();
     expect(plate(c, 2).hits).toBe("0");
-  });
-
-  it("the first counter grows the badge in at its place; later ones pulse it", () => {
-    const view = render(<PoisonBadge count={0} pulses={0} />);
-    view.rerender(<PoisonBadge count={1} pulses={1} />);
-    const badge = view.container.querySelector("[data-poison]")!;
-    const first = calls.filter((c) => c.element === badge);
-    expect(first).toHaveLength(1);
-    expect(first[0]!.frames[0]!.transform).toBe("scale(0)");
-    view.rerender(<PoisonBadge count={2} pulses={2} />);
-    const later = calls.filter((c) => c.element === badge);
-    expect(later).toHaveLength(2);
-    expect(later[1]!.frames[0]!.transform).toBe("scale(1.25)");
-  });
-
-  it("the badge: count and ten notches, the ring full at 10; the tray says nothing of poison", () => {
-    const three = render(<PoisonBadge count={3} pulses={0} />).container;
-    expect(three.querySelector("[data-poison]")!.textContent).toBe("3");
-    expect(three.querySelectorAll('[data-notch="lit"]')).toHaveLength(3);
-    expect(three.querySelectorAll('[data-notch="unlit"]')).toHaveLength(7);
-    expect(three.querySelector(".gs-poison-full")).toBeNull();
-    const ten = render(<PoisonBadge count={10} pulses={0} />).container;
-    expect(ten.querySelectorAll('[data-notch="lit"]')).toHaveLength(10);
-    expect(ten.querySelector(".gs-poison-full")).not.toBeNull();
-    expect(render(<PoisonBadge count={0} pulses={0} />).container.innerHTML).toBe("");
-    const player = {
-      seat: 2,
-      name: "Bob",
-      life: 20,
-      manaPool: {},
-      counters: [{ name: "POISON", count: 3 }],
-      designations: [],
-      ringTempted: 0,
-      command: [],
-    } as unknown as Snapshot["players"][number];
-    expect(poisonOf(player)).toBe(3);
-    const tray = render(<StatusTray player={player} side="opponent" />).container;
-    expect(tray.textContent).not.toMatch(/poison/i);
-  });
-
-  it("the badge touches the shield and keeps clear of its number (game.css's numbers)", () => {
-    // In the plate's padding box (game.css): the shield is 46 x 54 at (158, 11),
-    // its number in the top 46 (8 px padding below), at most 24 px tall and,
-    // three characters, about 28 px wide; the badge's centre is the shield's
-    // plus (POISON_DX, POISON_DY), its ring 19.1 round.
-    const shield = { x: 158, y: 11, w: 46, h: 54 };
-    const centre = { x: shield.x + 23, y: shield.y + 27 };
-    const badge = { x: centre.x + POISON_DX, y: centre.y + POISON_DY, r: 17.5 + 1.6 };
-    expect(badge.x - 20).toBe(130); // game.css .gs-poison left
-    expect(badge.y - 20).toBe(40); // and top
-    const n = {
-      x0: centre.x - 14,
-      x1: centre.x + 14,
-      y0: shield.y + 23 - 12,
-      y1: shield.y + 23 + 12,
-    };
-    const dx = Math.max(n.x0 - badge.x, 0, badge.x - n.x1);
-    const dy = Math.max(n.y0 - badge.y, 0, badge.y - n.y1);
-    expect(Math.hypot(dx, dy)).toBeGreaterThan(badge.r + 2);
-    // It touches the shield: its left edge (x 158, down to y 51) is inside the ring.
-    expect(Math.hypot(shield.x - badge.x, shield.y + 40 - badge.y)).toBeLessThan(badge.r);
   });
 });
 

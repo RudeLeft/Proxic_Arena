@@ -11,6 +11,17 @@ import type { Box, Geometry, Side } from "./layout";
 import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
 import { COLOUR, rgbOf, tint } from "./colours";
 import { DROP, EASE, T } from "./lookValues";
+import {
+  HEAD,
+  INNER_LEFT,
+  INNER_W,
+  LIFE_X,
+  LIFE_Y,
+  PILES,
+  PLATE_LEFT,
+  PLATE_W,
+  pileX,
+} from "./plate";
 
 /**
  * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement
@@ -778,31 +789,9 @@ export function hurry(root: Element) {
 export type ZoneName = "library" | "graveyard" | "exile" | "hand" | "life";
 export type AnchorId = `${Side}:${ZoneName}` | "stack";
 
-// As built (game.css, spec 0029's plates), in the rail's 900-pixel units:
-// a plate is 216 wide from x 7.4, with a 2 px top border, 1 px sides and
-// 10 px padding; a 56 px head (life in the banner at its right); 10 px;
-// then 52 px tiles, two a row, 6 px apart. Both plates (opponent's at y
-// 26, viewer's at 675: spec 0038) read Library across the row, then Graveyard /
-// Exile (spec 0031: the opponent's hand is drawn on the board instead).
-// The stack is between them.
-const PANEL_X = 7.4 / 900; // a plate's left edge, from the rail's
-const PANEL_W = 216 / 900;
-const PLATE_TOP: Record<Side, number> = { opponent: 26, viewer: 675 };
-const INNER_X = 7.4 + 1 + 10;
-const TILE_W = (216 - 2 - 20 - 6) / 2;
-const COLUMN_X = [INNER_X + TILE_W / 2, INNER_X + TILE_W + 6 + TILE_W / 2, INNER_X + TILE_W + 3];
-const TILES_Y = 2 + 10 + 56 + 10;
-const ROW_Y = [TILES_Y + 26, TILES_Y + 52 + 6 + 26];
-/** Each zone's tile, as [row, column]; column 2 is a tile across the whole row. */
-const TILE: Record<Side, Partial<Record<ZoneName, [number, number]>>> = {
-  opponent: { library: [0, 2], graveyard: [1, 0], exile: [1, 1] },
-  viewer: { library: [0, 2], graveyard: [1, 0], exile: [1, 1] },
-};
-const STACK_Y = 424 / 900;
-// The life banner (46 x 54 at the head's right): its centre, and the
-// radius lines and hits stop at, so they meet its edge, not its number.
-const LIFE_X = (7.4 + 216 - 1 - 10 - 23) / 900;
-const LIFE_Y = 2 + 10 + 28;
+const PILE_ORDER = ["library", "graveyard", "exile"] as const;
+const STACK_Y = 424;
+/** The radius lines and hits stop at, so they meet the life shield's edge, not its number. */
 export const LIFE_R = 27 / 900;
 
 /**
@@ -811,44 +800,35 @@ export const LIFE_R = 27 / 900;
  * The banner itself is the life circle the arrow lands on.
  */
 export function plateRects(g: Geometry): { x0: number; y0: number; x1: number; y1: number }[] {
-  const h = g.height;
-  const at = (v: number) => (v / 900) * h;
-  const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  for (const side of ["viewer", "opponent"] as const) {
-    const top = PLATE_TOP[side];
-    out.push({
-      x0: g.rail.x + at(INNER_X),
-      y0: at(top + 2 + 10),
-      x1: g.rail.x + LIFE_X * h - at(23 + 4),
-      y1: at(top + 2 + 10 + 56),
-    });
-    out.push({
-      x0: g.rail.x + at(INNER_X),
-      y0: at(top + TILES_Y),
-      x1: g.rail.x + at(7.4 + 216 - 1 - 10),
-      y1: at(top + TILES_Y + 52 + 6 + 52),
-    });
-  }
-  return out;
+  const at = (v: number) => (v / 900) * g.height;
+  const x0 = g.rail.x + at(INNER_LEFT);
+  return (["viewer", "opponent"] as const).flatMap((side) => [
+    { x0, y0: at(HEAD[side].top), x1: g.rail.x + at(LIFE_X - 27), y1: at(HEAD[side].bottom) },
+    {
+      x0,
+      y0: at(PILES[side].top),
+      x1: g.rail.x + at(INNER_LEFT + INNER_W),
+      y1: at(PILES[side].bottom),
+    },
+  ]);
 }
 
 /** Where each zone is on the board: a card travels to or from here. */
 export function anchors(g: Geometry): Record<AnchorId, Point> {
-  const h = g.height;
-  const x = g.rail.x + (PANEL_X + PANEL_W / 2) * h;
-  const out = { stack: { x, y: STACK_Y * h } } as Record<AnchorId, Point>;
+  const at = (v: number) => (v / 900) * g.height;
+  const out = {
+    stack: { x: g.rail.x + at(PLATE_LEFT + PLATE_W / 2), y: at(STACK_Y) },
+  } as Record<AnchorId, Point>;
   for (const side of ["viewer", "opponent"] as const) {
-    const top = PLATE_TOP[side];
-    out[`${side}:life`] = { x: g.rail.x + LIFE_X * h, y: ((top + LIFE_Y) / 900) * h };
-    for (const [zone, [row, column]] of Object.entries(TILE[side]) as [
-      ZoneName,
-      [number, number],
-    ][]) {
+    out[`${side}:life`] = { x: g.rail.x + at(LIFE_X), y: at(LIFE_Y[side]) };
+    // Spec 0250 -- one row of piles; your Sideboard, when you have one, is its fourth.
+    const piles = side === "viewer" && g.sideboard ? 4 : 3;
+    PILE_ORDER.forEach((zone, i) => {
       out[`${side}:${zone}`] = {
-        x: g.rail.x + (COLUMN_X[column]! / 900) * h,
-        y: ((top + ROW_Y[row]!) / 900) * h,
+        x: g.rail.x + at(pileX(i, piles)),
+        y: at((PILES[side].top + PILES[side].bottom) / 2),
       };
-    }
+    });
   }
   // Hands: the viewer's fans along the bottom; the opponent's down from
   // the top edge, its mirror (spec 0031).

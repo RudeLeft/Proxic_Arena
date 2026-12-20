@@ -119,7 +119,7 @@
     "frontend/src/battlefield/fixes0058.test.tsx",
     "frontend/src/battlefield/fixes0176screen.test.tsx",
     "frontend/src/battlefield/fixes0178.test.tsx",
-    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/src/battlefield/fixes0187.test.tsx",
     "frontend/src/battlefield/fixes0189screen.test.tsx",
     "frontend/src/battlefield/fixes0191.test.tsx",
@@ -167,14 +167,13 @@
    "tests": [
     "frontend/e2e/match-player-sigils.spec.ts",
     "frontend/src/battlefield/SeeingWhatHappened.test.ts",
-    "frontend/src/battlefield/StatusTray.test.tsx",
     "frontend/src/battlefield/companion0215.test.ts",
     "frontend/src/battlefield/fixes0077.test.tsx",
     "frontend/src/battlefield/fixes0086.test.tsx",
     "frontend/src/battlefield/fixes0089screen.test.tsx",
     "frontend/src/battlefield/fixes0125screen.test.tsx",
     "frontend/src/battlefield/fixes0175screen.test.tsx",
-    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/src/battlefield/fixes0189screen.test.tsx",
     "frontend/src/battlefield/fixes0213.test.tsx",
     "frontend/src/battlefield/fixes0216.test.tsx",
@@ -2820,14 +2819,14 @@
    "id": "win-player-note",
    "family": "windows",
    "meets": "yes",
-   "checked": "2026-12-13",
+   "checked": "2026-12-19",
    "tests": [
-    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/e2e/match-player-sigils.spec.ts"
    ],
    "standard": "Standard 6 item 7",
-   "decisions": "Decision 50",
-   "spec": "spec 0185"
+   "decisions": "Decisions 50, 115, 117",
+   "spec": "specs 0185, 0250"
   },
   {
    "id": "win-wrong-note",
@@ -3006,17 +3005,29 @@
    "id": "win-status-list",
    "family": "windows",
    "meets": "yes",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "tests": [
-    "frontend/src/battlefield/StatusTray.test.tsx",
-    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/plate0250.test.tsx",
     "frontend/src/battlefield/fixes0222.test.tsx",
     "frontend/src/battlefield/fixes0231.test.tsx",
     "frontend/src/battlefield/fixes0242.test.tsx"
    ],
    "standard": "Standard 2 items 1-3, 16; Standard 1 (the layer, Tab and Escape)",
-   "decisions": "Decisions 24, 95 S9, 105 S6",
-   "spec": "specs 0038, 0185, 0222, 0231, 0242"
+   "decisions": "Decisions 24, 95 S9, 105 S6, 115",
+   "spec": "specs 0038, 0185, 0222, 0231, 0242, 0250"
+  },
+  {
+   "id": "win-plate-sheets",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-19",
+   "tests": [
+    "frontend/src/battlefield/plate0250.test.tsx",
+    "frontend/e2e/match-stickers.spec.ts"
+   ],
+   "standard": "Standard 6",
+   "decisions": "Decision 115",
+   "spec": "spec 0250"
   },
   {
    "id": "stack-card",
@@ -3128,21 +3139,6 @@
    "spec": "spec 0189"
   },
   {
-   "id": "plate-sigils",
-   "family": "player-plate",
-   "meets": "yes",
-   "checked": "2026-12-17",
-   "tests": [
-    "frontend/src/battlefield/fixes0185.test.tsx",
-    "frontend/e2e/match-player-sigils.spec.ts",
-    "frontend/src/battlefield/fixes0213.test.tsx",
-    "frontend/src/battlefield/fixes0220.test.tsx"
-   ],
-   "standard": "Standard 6 item 7",
-   "decisions": "Decisions 50, 87",
-   "spec": "specs 0185, 0213"
-  },
-  {
    "id": "ladder-skipped",
    "family": "player-plate",
    "meets": "yes",
@@ -3155,53 +3151,30 @@
    "spec": "spec 0213"
   },
   {
-   "id": "plate-holder-marks",
+   "id": "plate-marks",
    "family": "player-plate",
    "meets": "yes",
-   "checked": "2026-12-13",
+   "checked": "2026-12-19",
    "tests": [
-    "frontend/src/battlefield/fixes0086.test.tsx",
-    "frontend/src/battlefield/fixes0185.test.tsx"
+    "frontend/src/battlefield/plate0250.test.tsx",
+    "frontend/e2e/match-player-sigils.spec.ts"
    ],
-   "standard": "Standard 6 item 7",
-   "decisions": "Decisions 50, 60",
-   "spec": "specs 0086, 0185"
+   "standard": "Standard 2 items 1-3; Standard 3",
+   "decisions": "Decision 115",
+   "spec": "spec 0250"
   },
   {
-   "id": "plate-poison",
+   "id": "plate-name",
    "family": "player-plate",
    "meets": "yes",
-   "checked": "2026-12-13",
+   "checked": "2026-12-19",
    "tests": [
-    "frontend/src/battlefield/fixes0077.test.tsx"
+    "frontend/e2e/plate-lines.spec.ts",
+    "frontend/src/battlefield/plate0250.test.tsx"
    ],
-   "standard": "Standard 4 item 2; Standard 6 item 7",
-   "decisions": "Decisions 50, 60",
-   "spec": "spec 0077"
-  },
-  {
-   "id": "plate-prevent",
-   "family": "player-plate",
-   "meets": "yes",
-   "checked": "2026-12-13",
-   "tests": [
-    "frontend/src/battlefield/fixes0125screen.test.tsx"
-   ],
-   "standard": "Standard 4 item 2; Standard 6 item 7",
-   "decisions": "Decisions 50, 60",
-   "spec": "spec 0125"
-  },
-  {
-   "id": "plate-belt",
-   "family": "player-plate",
-   "meets": "yes",
-   "checked": "2026-12-18",
-   "tests": [
-    "frontend/e2e/plate-lines.spec.ts"
-   ],
-   "standard": "Standard 8",
-   "decisions": "Decision 105 S1",
-   "spec": "spec 0242"
+   "standard": "Standard 3",
+   "decisions": "Decisions 105 S1, 115, 117",
+   "spec": "spec 0250"
   },
   {
    "id": "plate-zones",
@@ -3240,19 +3213,6 @@
    "standard": "Standard 2 item 4; Standard 6 item 7",
    "decisions": "Decisions 26, 90",
    "spec": "spec 0215"
-  },
-  {
-   "id": "plate-mana-button",
-   "family": "player-plate",
-   "meets": "yes",
-   "checked": "2026-12-17",
-   "tests": [
-    "frontend/src/battlefield/fixes0222.test.tsx",
-    "frontend/src/battlefield/StatusTray.test.tsx"
-   ],
-   "standard": "Standard 2 items 3, 7; Standard 6 item 7",
-   "decisions": "Decision 95",
-   "spec": "spec 0222"
   },
   {
    "id": "act-pass",

@@ -18,7 +18,7 @@
 
 import type { MatchOutcome } from "../lobby";
 import type { Snapshot } from "../match";
-import { poisonOf } from "./PoisonBadge";
+import { poisonOf } from "./plateMarks";
 import { paced } from "./motion";
 import { T } from "./lookValues";
 

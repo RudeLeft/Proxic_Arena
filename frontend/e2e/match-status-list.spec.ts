@@ -1,4 +1,4 @@
-// Phase 9 W-21 (Amendment 18, owner 2026-11-05) -- the status tray's list,
+// Phase 9 W-21 (Amendment 18, owner 2026-11-05) -- a player's list,
 // and Peek, in a real game on the real server.
 //
 // What the game sends was proven by the Mechanics Lab (check-tracked-state:
@@ -8,9 +8,9 @@
 // those fields filled the way the worker fills them (routeWebSocket) -- and
 // every later snapshot the server sends is filled the same way, so the game
 // moving on cannot take them away mid-check; never a pregame board said
-// again once the turn has begun -- and the page is checked: short names, never a lone "+N"; the list beside the
-// tray, clear of the turn steps, the action button and both plates; what
-// each thing does; Esc, a click away and the chip close it; one list at a
+// again once the turn has begun -- and the page is checked: a row for each mark, "See all" for the rest; the list beside the
+// plate, clear of the turn steps, the action button and both plates; what
+// each thing does; Esc, a click away and the row close it; one list at a
 // time; Space and the Peek button fade it -- and the opening windows too.
 
 import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
@@ -76,7 +76,7 @@ async function peeks(page: Page, window: Locator) {
   await expect.poll(() => faded(window)).toBe(false);
 }
 
-test("the status tray's list says what things do, beside the tray; Space and Peek fade every window", async ({
+test("a player's list says what things do, beside the plate; Space and Peek fade every window", async ({
   browser,
 }) => {
   test.setTimeout(600_000);
@@ -175,10 +175,10 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
       client?.send(filled(last));
     };
     const panel = matchPanel(guest);
-    const myTray = panel.locator(".gs-status-viewer");
-    const theirTray = panel.locator(".gs-status-opponent");
+    const mine = panel.locator(".gs-seat-viewer .gs-marks");
+    const theirRows = panel.locator(".gs-seat-opponent .gs-marks");
 
-    // One emblem with a long name: its tile shows (spec 0086), not a lone "+1".
+    // One emblem: its row, and nothing more to see.
     send(
       {
         command: [LILIANA],
@@ -191,11 +191,8 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
       },
       {},
     );
-    await expect(myTray.locator(".gs-emblem")).toHaveAttribute(
-      "aria-label",
-      /^Liliana, Defiant Necromancer's emblem: Whenever a creature dies/,
-    );
-    await expect(myTray.locator(".gs-chip-more")).toHaveCount(0);
+    await expect(mine.locator('[data-mark="emblem"]')).toHaveText("Liliana emblem");
+    await expect(mine.locator(".gs-mark-more")).toHaveCount(0);
 
     // A busy game for both players.
     send(
@@ -229,24 +226,16 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
         ],
       },
     );
-    await expect(myTray.locator(".gs-chip-more")).toBeVisible();
-    // Never a lone "+N": something shows beside it in each tray.
-    // Polled (P11 test sweep, habit 3): only my tray was waited for above.
-    for (const tray of [myTray, theirTray]) {
-      await expect
-        .poll(() =>
-          tray
-            .locator(".gs-chip:not(.gs-chip-more), .gs-mana, .gs-count, .gs-map, .gs-emblem")
-            .count(),
-        )
-        .toBeGreaterThan(0);
-    }
-
-    // Opened, beside the tray: left of the column, clear of the steps,
+    // Six things and two kinds of mana: four rows, "See all" and the mana.
+    await expect(mine.locator("button.gs-mark")).toHaveCount(4);
+    await expect(mine.locator(".gs-mark-more")).toHaveText(/^\+3 more/);
+    await expect(mine.locator(".gs-mana img")).toHaveCount(2);
+    await expect(theirRows.locator("button.gs-mark")).toHaveCount(3);
+    // Opened, beside the plate: left of the column, clear of the steps,
     // the action button and both plates.
-    await myTray.locator(".gs-chip-more").click();
+    await mine.locator(".gs-mark-more").click();
     // Found by its role and whose it is, its words read (PROTO-006, spec 0113).
-    const list = panel.locator('[role="dialog"][data-whose="yours"]');
+    const list = panel.locator('.gs-status-list-viewer[role="dialog"]');
     await expect(list).toBeVisible();
     await expect(list).toHaveAccessibleName(/: in effect for you/);
     const listBox = await box(list);
@@ -266,15 +255,14 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     // Spec 0185: the initiative says what it means for the player, as the
     // crown does: "You venture into the Undercity each upkeep."
     await expect(list).toContainText("You venture into the Undercity each upkeep");
-    await expect(list.locator(".gs-status-ring .gs-status-lit")).toHaveCount(2);
-    await expect(list.locator(".gs-status-ring .gs-status-off")).toHaveCount(2);
-    await expect(list).toContainText("Undercity: in Secret Entrance");
+    await expect(list.locator('[data-list-mark="ring"] .gs-status-lit')).toHaveCount(2);
+    await expect(list.locator('[data-list-mark="ring"] .gs-status-off')).toHaveCount(2);
+    await expect(list).toContainText("Undercity, in Secret Entrance");
     await expect(list).toContainText(
       "Next: Forge (Put two +1/+1 counters on target creature) or Lost Well (Scry 2)",
     );
-    await expect(list).toContainText("Liliana, Defiant Necromancer's emblem");
+    await expect(list).toContainText("Liliana emblem");
     await expect(list).toContainText("Whenever a creature dies");
-    await expect(list.locator(".gs-mana img")).toHaveCount(2);
     await guest.screenshot({ path: "test-results/seen/w21-list-yours.png" });
 
     // Space and Peek fade it.
@@ -283,7 +271,7 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     // Esc closes it; a click on the table closes it.
     await guest.keyboard.press("Escape");
     await expect(list).toHaveCount(0);
-    await myTray.locator(".gs-chip-more").click();
+    await mine.locator(".gs-mark-more").click();
     await expect(list).toBeVisible();
     const table = await box(panel.locator(".bf-rail"));
     // A raw click on purpose (P11-B7): an empty spot of the table, left of
@@ -292,15 +280,15 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     await expect(list).toHaveCount(0);
 
     // One at a time: opening theirs closes yours.
-    await myTray.locator(".gs-chip-more").click();
+    await mine.locator(".gs-mark-more").click();
     await expect(list).toBeVisible();
-    await theirTray.locator(".gs-chip-more, .gs-count, .gs-emblem").first().click();
-    const theirs = panel.locator('[role="dialog"][data-whose="theirs"]');
+    await theirRows.locator(".gs-mark").first().click();
+    const theirs = panel.locator('.gs-status-list-opponent[role="dialog"]');
     await expect(theirs).toBeVisible();
     await expect(theirs).toHaveAccessibleName(/: in effect for them/);
     await expect(list).toHaveCount(0);
     await expect(theirs).toContainText(
-      "Yours for the rest of the game: cards with ascend count it.",
+      "Theirs for the rest of the game: cards with ascend count it.",
     );
     const theirBox = await box(theirs);
     expect(theirBox.x + theirBox.width).toBeLessThanOrEqual(rail.x + 1);
@@ -309,8 +297,8 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
       expect(overlaps(theirBox, await box(one)), "their list covers the column").toBe(false);
     }
     await guest.screenshot({ path: "test-results/seen/w21-list-theirs.png" });
-    // The chip again closes it.
-    await theirTray.locator(".gs-chip-more, .gs-count, .gs-emblem").first().click();
+    // The row again closes it.
+    await theirRows.locator(".gs-mark").first().click();
     await expect(theirs).toHaveCount(0);
 
     // The graveyard viewer fades too.

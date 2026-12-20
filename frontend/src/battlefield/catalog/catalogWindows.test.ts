@@ -28,6 +28,9 @@ export const PENDING: readonly string[] = [
   "DungeonWindow",
 ];
 
+/** A frame other windows are drawn in: those have the entries. */
+const FRAMES: Record<string, readonly string[]> = { PlateWindow: ["PlateList", "PlateSheets"] };
+
 /** The window components in a source file's text: top-level functions drawing the shell, a Tray or a Bubble. */
 export function windowComponents(text: string): string[] {
   const starts = [...text.matchAll(/^(?:export )?(?:default )?function (\w+)/gm)];
@@ -41,7 +44,7 @@ export function windowComponents(text: string): string[] {
 
 /** Whether entries.tsx draws [name] (`<Name` as JSX). */
 export function catalogued(name: string, entries = ENTRIES): boolean {
-  return new RegExp(`<${name}\\b`).test(entries);
+  return (FRAMES[name] ?? [name]).every((n) => new RegExp(`<${n}\\b`).test(entries));
 }
 
 function allWindows(): { file: string; name: string }[] {
@@ -68,7 +71,7 @@ describe("F-0224-C · every game window has a catalog entry", () => {
       "StackInspect",
       "ZoneViewer",
       "OpeningHand",
-      "StatusList",
+      "PlateWindow",
       "RevealTray",
     ])
       expect(names).toContain(known);

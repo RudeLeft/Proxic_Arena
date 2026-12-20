@@ -279,9 +279,12 @@ describe("F-0212-B · the target pointer inside its target", () => {
     expect(arrow).toContain("top: calc(var(--card-h) * var(--tp-top, 0.186));");
     expect(arrow).toContain("bottom: auto;");
     const share = /\.bf-tpointer-inside \.bf-tpointer-share \{([^}]*)\}/.exec(css)![1]!;
-    expect(share).toContain("left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.1819);");
-    expect(share).toContain("top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.18));");
-    expect(share).toContain("font: 700 calc(var(--card-h) * 0.1) / 1.3 var(--pa-card);");
+    expect(share).toContain("left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.2019);");
+    expect(share).toContain("top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.2));");
+    expect(share).toContain("font-size: calc(var(--card-h) * 0.1);");
+    const bubble = /\n\.bf-tpointer-share \{([^}]*)\}/.exec(css)![1]!;
+    expect(bubble).toContain("min-width: 1.5em;");
+    expect(bubble).toContain("line-height: 1.5;");
     expect(share).toContain("padding: 0 calc(var(--card-h) * 0.02);");
     // The fallback top is a 136.5 px card's (1920x1080 Normal).
     expect(pointerTop(geometry({ width: 1920, height: 1080 }).cardH)).toBeCloseTo(0.186, 3);

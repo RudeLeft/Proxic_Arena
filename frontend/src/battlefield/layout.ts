@@ -250,6 +250,8 @@ export interface LayoutInput {
    * one's box, that side's lines end left of it and its hand closes up.
    */
   companions?: CompanionSides | undefined;
+  /** Spec 0250 -- your plate has a Sideboard pile: its row holds four, not three. */
+  sideboard?: boolean | undefined;
   /**
    * Spec 0093 -- each side's land row as the layout before this one left it
    * (Layout.lands): its places and its tapped group, so a land that taps
@@ -354,6 +356,8 @@ export interface Geometry {
    * none waits.
    */
   companions?: Partial<Record<Side, Rect>>;
+  /** Spec 0250 -- your plate's row of piles has the Sideboard as its fourth (motion.ts anchors). */
+  sideboard?: boolean;
 }
 
 /** Spec 0040 — one line as laid out: one kind, at its side's size. */
@@ -1818,6 +1822,7 @@ function handFan(n: number, g: Geometry, keep = 0): { left: number; pitch: numbe
 
 export function layout(input: LayoutInput, viewport: Viewport): Layout {
   const g = withCompanions(geometry(viewport), input.companions);
+  if (input.sideboard) g.sideboard = true;
   const boxes = new Map<string, Box>();
   const rowOf = new Map<string, RowId>();
   const slots: Slot[] = [];

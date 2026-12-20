@@ -721,8 +721,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   their source only when the game names one ("Given by an effect"
   otherwise); **the size** is the current size only, damage taking the
   toughness down in orange ("7/5"); the breakdown and the mark key live
-  in the close-up's fixed sections; **players** wear their own sigils on
-  the plate, each explaining itself, with the tray list as the key.
+  in the close-up's fixed sections; **players** have a row on
+  their plate for every mark (spec 0250), each explaining itself, with
+  their list for all of them.
   **Never guessed**: a source, a state, a duration or an owner the worker
   did not send is not shown; nothing stale after an effect ends; a
   face-down card shows only what the rules make public (708.2, 708.5;

@@ -591,11 +591,8 @@ type Box = { x: number; y: number; w: number; h: number };
 type Fit = {
   badge: Box;
   plate: Box;
-  poison: Box;
   shield: Box | null;
-  number: Box | null;
   tiles: Box | null;
-  tray: Box | null;
   viewport: { w: number; h: number };
 };
 
@@ -605,7 +602,9 @@ async function recorderA6(page: Page, guestSide: "viewer" | "opponent") {
     const w = window as unknown as {
       __a6: SeenA6;
       __running: WeakSet<Animation>;
-      __usedOn: WeakSet<Element>;
+      /** The row's number last frame, and where its count down began. */
+      __left: number;
+      __from: number;
       __wards: WeakSet<Element>;
     };
     w.__a6 = { menace: [], badge: 0, used: [], wards: 0, reds: [], fit: null };
@@ -615,7 +614,8 @@ async function recorderA6(page: Page, guestSide: "viewer" | "opponent") {
       return { x: r.left, y: r.top, w: r.width, h: r.height };
     };
     w.__running = new WeakSet();
-    w.__usedOn = new WeakSet();
+    w.__left = 0;
+    w.__from = 0;
     w.__wards = new WeakSet();
     const tick = () => {
       const s = w.__a6;
@@ -625,46 +625,30 @@ async function recorderA6(page: Page, guestSide: "viewer" | "opponent") {
           w.__running.add(a);
           s.menace.push(Math.round(Number(a.effect?.getTiming().duration ?? 0)));
         }
-      const badge = document.querySelector<HTMLElement>(`.gs-seat-${side} .gs-prevent`);
+      const badge = document.querySelector<HTMLElement>(
+        `.gs-seat-${side} button.gs-mark[data-mark="prevent"]`,
+      );
       const plate = badge?.closest<HTMLElement>(".gs-seat");
-      const p = plate?.getBoundingClientRect();
-      // The rail is scaled to the screen: CSS px times k.
-      const k = plate && p ? p.width / plate.offsetWidth : 1;
-      // At rest only: not while it grows in or shrinks away (24 CSS px).
-      if (
-        badge &&
-        plate &&
-        p &&
-        !s.fit &&
-        Math.abs(badge.getBoundingClientRect().width - 24 * k) < 0.5
-      ) {
-        // The plate's padding box, where game.css places the poison badge (130, 40, 40 x 40).
-        const inner = {
-          x: p.left + plate.clientLeft * k,
-          y: p.top + plate.clientTop * k,
-          w: plate.clientWidth * k,
-          h: plate.clientHeight * k,
-        };
+      // At rest only: not while its row comes in.
+      if (badge && plate && !s.fit && badge.getAnimations().length === 0)
         s.fit = {
           badge: box(badge)!,
-          plate: inner,
-          poison: { x: inner.x + 130 * k, y: inner.y + 40 * k, w: 40 * k, h: 40 * k },
+          plate: box(plate)!,
           shield: box(plate.querySelector(".gs-life")),
-          number: box(plate.querySelector(".gs-life-n")),
           tiles: box(plate.querySelector(".gs-zones")),
-          tray: box(document.querySelector(`.gs-status-${side}`)),
           viewport: { w: innerWidth, h: innerHeight },
         };
-      }
-      if (badge) {
-        s.badge = Math.max(s.badge, Number(badge.dataset["prevent"] ?? 0));
-        const used = badge.dataset["used"];
-        // Each use once (a second Salve's badge is another element).
-        if (used && !w.__usedOn.has(badge)) {
-          w.__usedOn.add(badge);
-          s.used.push(used);
+      // Its number stepping down, and its row gone at 0.
+      const left = badge ? parseInt(badge.querySelector(".gs-mark-n")!.textContent, 10) : 0;
+      if (left < w.__left) {
+        if (w.__from === 0) w.__from = w.__left;
+        if (left === 0) {
+          s.used.push(`${w.__from}-0`);
+          w.__from = 0;
         }
       }
+      w.__left = left;
+      s.badge = Math.max(s.badge, left);
       // Each pale shield once (one lingers while it fades: never counted again).
       for (const ward of document.querySelectorAll('[data-fight="ward"]'))
         if (!w.__wards.has(ward)) {
@@ -692,7 +676,7 @@ const overlap = (a: Box | null, b: Box | null) =>
     : Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
       Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-test("menace pops at a refused lone block on both pages; a player's prevent-the-next-3 badge on the life shield, ticking, and a part of a hit", async ({
+test("menace pops at a refused lone block on both pages; a player's Prevent damage row of 3, ticking, and a part of a hit", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkgA6), "no menace-prevention deck package (CI builds it)");
@@ -768,7 +752,9 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
         ]).catch(() => undefined);
       const badgeOn = (page: Page, side: string, used: boolean) =>
         page
-          .locator(`.gs-seat-${side} .gs-prevent${used ? "[data-used]" : ":not([data-used])"}`)
+          .locator(
+            `.gs-seat-${side} .gs-mark[data-mark="prevent"]${used ? ":has(.gs-count-pill)" : ""}`,
+          )
           .count()
           .catch(() => 0);
       let stage = 0;
@@ -1101,10 +1087,8 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
       expect(b.y + b.h, `${who}: inside the plate's bottom`).toBeLessThanOrEqual(
         f.plate.y + f.plate.h,
       );
-      expect(overlap(b, f.poison), `${who}: clear of the poison badge's place`).toBe(0);
-      expect(overlap(b, f.tray), `${who}: clear of the status tray`).toBe(0);
-      expect(overlap(b, f.tiles), `${who}: clear of the tiles`).toBe(0);
-      expect(overlap(b, f.shield), `${who}: touching the life shield`).toBeGreaterThan(0);
+      expect(overlap(b, f.tiles), `${who}: clear of the piles`).toBe(0);
+      expect(overlap(b, f.shield), `${who}: clear of the life shield`).toBe(0);
     }
     expect(ticked, "the Bolt's 3 ticked the badge").not.toBeNull();
     for (const [who, seen] of Object.entries(ticked!)) {

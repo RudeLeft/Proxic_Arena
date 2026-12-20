@@ -2,14 +2,14 @@
 // between the players' marks, once per board, over everything (a fixed layer
 // on the page, as the mana balls are):
 //
-//   8     the crown and the initiative lift off one face and fly to the
+//   8     the crown and the initiative lift off one plate and fly to the
 //         other (an arc out over the table, growing a little, glowing), and
 //         land with a pulse; the first time either is held it grows in on
-//         its face (playerMarks.tsx). An emblem grows out of the ability that
-//         made it on the stack and flies into its owner's tray, where its
-//         tile pulses. Amendment 1: the Ring's gold ring (0076's mark) flies
+//         its row (playerMarks.tsx). An emblem grows out of the ability that
+//         made it on the stack and flies to its row on its owner's plate,
+//         whose tile pulses. Amendment 1: the Ring's gold ring (0076's mark) flies
 //         from the old Ring-bearer to the new one instead of popping.
-//   7 B   paying energy sends sparks from the energy badge to what it paid
+//   7 B   paying energy sends sparks from the energy row to what it paid
 //         for: the spell being cast, or the one on the stack.
 //   11 A  each mana added to a pool flies as one ball from its source (a
 //         land, Dark Ritual on the stack, a creature) into the pool's chip,
@@ -545,9 +545,8 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
       const less = countOf(playerOf(before, p.seat), "ENERGY") - countOf(p, "ENERGY");
       if (less <= 0) continue;
       const from =
-        rectOf(
-          document.querySelector(`.gs-status[data-seat="${p.seat}"] [data-count-kind="energy"]`),
-        ) ?? old.energy.get(p.seat);
+        rectOf(document.querySelector(`[data-count-kind="energy"][data-seat="${p.seat}"]`)) ??
+        old.energy.get(p.seat);
       const casting = now.casting.find((c) => c.seat === p.seat);
       const to =
         (casting ? rectOf(document.querySelector(`[data-ball-for="${casting.id}"]`)) : null) ??
@@ -704,7 +703,7 @@ export function flyingFrom(before: Snapshot, next: Snapshot): Set<string> | null
   return flies ? cards : null;
 }
 
-/** A colour's mana symbol picture (the tray's own). */
+/** A colour's mana symbol picture (the floating mana's own). */
 function symbolOf(colour: string): string | null {
   return symbolUrl(colour) ?? null;
 }
@@ -738,10 +737,8 @@ function remember(board: Snapshot, cards: ReadonlySet<string> | null): Remembere
     const r = rectOf(el);
     if (r) out.pools.set(el.dataset["pool"] ?? "", r);
   }
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '.gs-status [data-count-kind="energy"]',
-  )) {
-    const seat = Number(el.closest<HTMLElement>(".gs-status")?.dataset["seat"]);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-count-kind="energy"]')) {
+    const seat = Number(el.dataset["seat"]);
     const r = rectOf(el);
     if (r && Number.isFinite(seat)) out.energy.set(seat, r);
   }

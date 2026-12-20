@@ -17,10 +17,11 @@
 
 import { sameProps } from "./sameProps";
 import { Breath } from "./Breath";
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { SnapshotCard } from "../match";
 import type { Box, Geometry } from "./layout";
 import { paced, anchors } from "./motion";
+import { PILE_H, pileW } from "./plate";
 import { pictureUrl } from "../closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./colours";
@@ -35,20 +36,40 @@ export const TOP_SHOW_MS = TOP_RISE_MS + TOP_HOLD_MS + TOP_SETTLE_MS;
 /** A top card that leaves (drawn, played, cast): it fades where it stood. */
 export const TOP_LEAVE_MS = paced(T[250]);
 /**
+ * Spec 0250 -- the small card on its tile, in the rail's units: clear of the
+ * count on the left, and standing above the tile so "Library" is read below
+ * it. Smaller where your Sideboard makes the row four tiles.
+ */
+export const TOP_CARD = {
+  row3: { w: 28, h: 39, right: 3, top: -12 },
+  row4: { w: 20, h: 28, right: 1, top: -8 },
+} as const;
+const topCard = (four: boolean) => (four ? TOP_CARD.row4 : TOP_CARD.row3);
+/** The same, as the card's own style in the row of piles. */
+function topPlace(four: boolean): CSSProperties {
+  const { w, h, right, top } = topCard(four);
+  return { left: pileW(four ? 4 : 3) - right - w, top, width: w, ["--card-h" as string]: `${h}px` };
+}
+
+/**
  * Where the small card stands on [side]'s Library tile, in board pixels:
  * the rail is drawn on a 900-high board scaled to the real one (motion.ts
- * anchors), the whole-row tile 194 x 52 there, the card 42 x 58 standing 7 in
- * from its right end and 9 above its top (game.css .gs-libtop) -- at 1080 the
- * canvas's 50 x 70, centred 33 in from the right end and 24 below the top.
+ * anchors), and the card stands as TOP_CARD says on its tile.
  */
 export function libraryTopBox(g: Geometry, side: "viewer" | "opponent"): Box {
   const k = g.height / 900;
   const tile = anchors(g)[`${side}:library`];
-  const w = 42 * k;
-  const h = 58 * k;
-  const cx = tile.x + (97 - 7 - 21) * k;
-  const cy = tile.y + (-26 - 9 + 29) * k;
-  return { x: cx - w / 2, y: cy - h / 2, w, h, scale: 1, rotation: 0, z: 0 };
+  const four = side === "viewer" && !!g.sideboard;
+  const card = topCard(four);
+  return {
+    x: tile.x + (pileW(four ? 4 : 3) / 2 - card.right - card.w) * k,
+    y: tile.y + (-PILE_H / 2 + card.top) * k,
+    w: card.w * k,
+    h: card.h * k,
+    scale: 1,
+    rotation: 0,
+    z: 0,
+  };
 }
 
 /** The board's own box of an element (the board may be scaled to fit). */
@@ -140,6 +161,7 @@ function LibraryTopView({
   choosable,
   busy,
   quiet,
+  four = false,
   onPick,
 }: {
   /** Null when there is none to show now (the one shown before fades where it stood). */
@@ -149,6 +171,8 @@ function LibraryTopView({
   choosable: boolean;
   busy: boolean;
   quiet: boolean;
+  /** Four tiles in the row (your Sideboard is one). */
+  four?: boolean;
   onPick: (id: string) => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -195,16 +219,18 @@ function LibraryTopView({
     backRef.current?.animate(topBackFrames(), { duration: TOP_SHOW_MS, easing: "linear" });
   }, [card, quiet]);
   const pic = card ? (card.crop ?? card.art) : null;
+  const place = topPlace(four);
   const playable = (card?.uses?.length ?? 0) > 0;
   return (
     <>
       {leaving && leaving.id !== card?.id && (
-        <TopLeaving key={leaving.id} card={leaving} done={() => setLeaving(null)} />
+        <TopLeaving key={leaving.id} card={leaving} place={place} done={() => setLeaving(null)} />
       )}
       {card && (
         <button
           type="button"
           ref={ref}
+          style={place}
           className={`gs-libtop${playable ? " gs-libtop-playable" : ""}${choosable ? " gs-choosable gs-breathes" : ""}`}
           data-object-id={card.id}
           data-zone="library"
@@ -224,7 +250,7 @@ function LibraryTopView({
         </button>
       )}
       {/* Spec 0090 (2) -- its "you can pick this" glow, a soft layer over its edge. */}
-      {card && choosable && <Breath className=" bf-breath-libtop" />}
+      {card && choosable && <Breath className=" bf-breath-libtop" style={place} />}
     </>
   );
 }
@@ -232,7 +258,15 @@ function LibraryTopView({
 export const LibraryTop = memo(LibraryTopView, sameProps);
 
 /** A top card that left the top (drawn, played, cast): it fades where it stood, small. */
-function TopLeaving({ card, done }: { card: SnapshotCard; done: () => void }) {
+function TopLeaving({
+  card,
+  place,
+  done,
+}: {
+  card: SnapshotCard;
+  place: CSSProperties;
+  done: () => void;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -255,6 +289,7 @@ function TopLeaving({ card, done }: { card: SnapshotCard; done: () => void }) {
   return (
     <span
       ref={ref}
+      style={place}
       className="gs-libtop gs-libtop-leaving"
       aria-hidden="true"
       data-ghost-of={card.id}

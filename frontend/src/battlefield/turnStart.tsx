@@ -140,7 +140,10 @@ export function Rolling({ value, className }: { value: string; className?: strin
           {old.text}
         </span>
       )}
-      <span className={`gs-turnword-new${className ? ` ${className}` : ""}`}>{value}</span>
+      {/* Keyed: a word kept as it rolls can keep the last turn's inherited colour (Chromium). */}
+      <span key={value} className={`gs-turnword-new${className ? ` ${className}` : ""}`}>
+        {value}
+      </span>
     </span>
   );
 }

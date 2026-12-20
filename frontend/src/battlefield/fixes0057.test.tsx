@@ -14,7 +14,7 @@ import { Bubble } from "./GameWindow";
 import { placeWindow, subjectOf, tableFor } from "./pointing";
 import { geometry as layoutGeometry, type Box, type Geometry } from "./layout";
 import { RevealTray } from "./RevealTray";
-import { StatusTray } from "./StatusTray";
+import { TestPlate, plainPlayer } from "./testPlate";
 import { ConfirmWindow } from "./TriggerWindows";
 
 const geometry = {
@@ -173,27 +173,9 @@ describe("every window's Peek says 'or hold Space' (F-0057-C)", () => {
     expect(c.querySelector(".gs-ztray-head .gs-peek-btn")).toBeNull();
   });
 
-  it("the status tray's list", () => {
-    const c = render(
-      <StatusTray
-        player={{
-          seat: 1,
-          name: "Pat",
-          life: 20,
-          handCount: 7,
-          libraryCount: 40,
-          graveyardCount: 0,
-          counters: [],
-          designations: [],
-          command: ["Chandra emblem"],
-          ringTempted: 0,
-          dungeonsCompleted: [],
-          manaPool: {},
-        }}
-        side="viewer"
-      />,
-    ).container;
-    fireEvent.click(c.querySelector(".gs-chip-zone")!);
+  it("a player's list", () => {
+    const c = render(<TestPlate player={plainPlayer({ command: ["Chandra emblem"] })} />).container;
+    fireEvent.click(c.querySelector(".gs-mark")!);
     expect(hint(c).querySelector(".gs-peek-foot-buttons")!.textContent).toBe("Close");
   });
 });

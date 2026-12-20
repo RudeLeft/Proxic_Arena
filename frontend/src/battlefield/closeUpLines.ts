@@ -212,6 +212,11 @@ export function changedLines(card: Pick<SnapshotCard, "keywords" | "states">): s
   });
 }
 
+/** A card's rules text, to show: a line each. */
+export function rulesLines(card: Pick<SnapshotCard, "rulesText">): string[] {
+  return (card.rulesText ?? "").split("\n").filter((line) => line.trim() !== "");
+}
+
 export function counterLines(card: SnapshotCard): string[] {
   return counterWords(card).map(capital);
 }

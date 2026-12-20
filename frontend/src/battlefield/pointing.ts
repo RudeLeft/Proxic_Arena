@@ -43,7 +43,7 @@ const LEFT_AT_1080 = 40;
  * to the screen's height). The fixed far spot sits just above it, against the stack's column
  * (Decision 35: "the fixed spot above the action button").
  */
-export const ACT_TOP_OF_900 = 554;
+export const ACT_TOP_OF_900 = 484;
 /** The middle spot's centre, of the table's height. */
 const MIDDLE_Y = 0.5;
 

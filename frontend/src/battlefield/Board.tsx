@@ -1000,6 +1000,8 @@ interface BoardBaseProps {
    * out): the table keeps each one's box clear (companion.ts).
    */
   companions?: CompanionSides;
+  /** Spec 0250 -- your plate shows a Sideboard pile (its row holds four). */
+  sideboard?: boolean;
   /** Spec 0087 -- every card now in a graveyard or an exile (one leaving a fan but staying there sinks into its tile). */
   pileCards?: ReadonlySet<string>;
   /**
@@ -1956,17 +1958,10 @@ function hitMarks(
   ];
 }
 
-/**
- * Spec 0077 -- the poison badge's centre, from the life shield's centre: down
- * and to the left, touching the shield, clear of its number (game.css
- * .gs-poison: the same offset, in the rail's 900-pixel units).
- */
-export const POISON_DX = -31;
-export const POISON_DY = 22;
-/** The badge's ring radius, in the rail's 900-pixel units. */
-const POISON_R = 19;
+/** Half the Poison row's tile, in the rail's 900-pixel units: what a poison hit meets. */
+const POISON_R = 13;
 
-/** Spec 0077 -- the poison drop (PoisonBadge's), the poison mark's picture. */
+/** Spec 0077 -- the poison drop, the poison mark's picture. */
 const POISON_DROP = (
   <svg viewBox="-8 -11 16 18" aria-hidden="true" data-drop="poison">
     <path d={POISON_DROP_PATH} />
@@ -1975,7 +1970,7 @@ const POISON_DROP = (
 
 /**
  * Spec 0077 -- poison given: a dark pill in the badge's colours, the drop and
- * the number, rising a little off the badge. Never the gain's bare green
+ * the number, rising a little off the Poison row. Never the gain's bare green
  * "+N" off the shield: a different picture in a different place.
  */
 function poisonMark(
@@ -2004,9 +1999,20 @@ function poisonMark(
     of,
   };
 }
-function poisonPoint(life: Point, g: Geometry): Point {
-  const unit = g.height / 900;
-  return { x: life.x + POISON_DX * unit, y: life.y + POISON_DY * unit };
+/**
+ * Spec 0250 -- where a player's poison is on the board: their plate's Poison
+ * row, there from the board that gives it (its number waits for the hit).
+ */
+function poisonPoint(root: HTMLElement | null, seat: number, life: Point): Point {
+  const tile = document.querySelector(`[data-count-kind="poison"][data-seat="${seat}"]`);
+  if (!root || !tile) return life;
+  const drawn = tile.getBoundingClientRect();
+  const rb = root.getBoundingClientRect();
+  const k = root.offsetWidth > 0 ? rb.width / root.offsetWidth || 1 : 1;
+  return {
+    x: (drawn.left + drawn.width / 2 - rb.left) / k,
+    y: (drawn.top + drawn.height / 2 - rb.top) / k,
+  };
 }
 
 /** Spec 0080 -- a fizzled spell's beam reaches a target still there (0079's beam, about). */
@@ -3847,6 +3853,7 @@ export function Board({
   asking,
   fans = NO_FANS,
   companions,
+  sideboard = false,
   pileCards,
   piled,
   onStackFocus,
@@ -4139,13 +4146,13 @@ export function Board({
   const fanViewer = fans.filter((card) => card.side === "viewer").length;
   const fanOpponent = fans.length - fanViewer;
   // Spec 0215 -- the sides with a companion waiting, as a stable value.
-  const companionViewer = companions?.viewer ? (companions.viewer.curses ? 2 : 1) : 0;
-  const companionOpponent = companions?.opponent ? (companions.opponent.curses ? 2 : 1) : 0;
+  const companionViewer = companions?.viewer;
+  const companionOpponent = companions?.opponent;
   const companionSides = useMemo<CompanionSides | undefined>(() => {
-    if (companionViewer === 0 && companionOpponent === 0) return undefined;
+    if (!companionViewer && !companionOpponent) return undefined;
     const out: CompanionSides = {};
-    if (companionViewer > 0) out.viewer = { curses: companionViewer === 2 };
-    if (companionOpponent > 0) out.opponent = { curses: companionOpponent === 2 };
+    if (companionViewer) out.viewer = true;
+    if (companionOpponent) out.opponent = true;
     return out;
   }, [companionViewer, companionOpponent]);
   const keepRight = useMemo(
@@ -4186,6 +4193,7 @@ export function Board({
         previousScale: sideSizes,
         keepRight,
         companions: companionSides,
+        sideboard,
         previousLands: landRows.current,
         landTurns,
         // Spec 0096 -- places, boxes and lines unchanged keep their objects.
@@ -4207,6 +4215,7 @@ export function Board({
     sideSizes,
     keepRight,
     companionSides,
+    sideboard,
     landTurns,
   ]);
   // Spec 0087 -- where each fan card stands now, and where each stood on the
@@ -5032,8 +5041,8 @@ export function Board({
   // the stack spot.
   // Spec 0086, Amendment 1 -- a trigger whose card is not on the table but
   // drawn in the rail rises from its picture there: the monarch's draw from
-  // the crown, the initiative's venture from its token, a dungeon room's from
-  // the map card, an emblem's from its tile (each marked data-rise-from).
+  // the crown, the initiative's venture, a dungeon room's, an emblem's: each
+  // from its tile on the player's plate (marked data-rise-from).
   const railBox = (s: StackView): Box | undefined => {
     // Spec 0087 -- and an ability or trigger of a card in a pile: from the
     // card in its fan, else from its pile's tile (riseFrom "pile:...").
@@ -5216,8 +5225,8 @@ export function Board({
             at: standOf,
             life: lifeOf,
             lifeR: LIFE_R * g.height,
-            // Spec 0077: an infect hit lands on the poison badge.
-            poison: (seat) => poisonPoint(lifeOf(seat), g),
+            // Spec 0077: an infect hit lands on the Poison row.
+            poison: (seat) => poisonPoint(ref.current, seat, lifeOf(seat)),
             poisonR: (POISON_R * g.height) / 900,
             viewerSeat,
           });
@@ -6046,7 +6055,15 @@ export function Board({
       ];
       if (change.kind === "poison") {
         added.push(
-          poisonMark(`${key}:poison`, poisonPoint(p, g), change.amount, g, LIFE_MARK_MS, at, of),
+          poisonMark(
+            `${key}:poison`,
+            poisonPoint(root, change.player, p),
+            change.amount,
+            g,
+            LIFE_MARK_MS,
+            at,
+            of,
+          ),
         );
         return;
       }
@@ -6741,8 +6758,8 @@ export function Board({
         }
         const at = box ? { x: box.x + box.w / 2, y: box.y + box.h * 0.12 } : strike.point!;
         if (!box && strike.point && strike.poison) {
-          // Spec 0077: poison is not life -- the blow lands on the poison
-          // badge (strike.point is the badge): a short green slash across it,
+          // Spec 0077: poison is not life -- the blow lands on the Poison
+          // row (strike.point is its tile): a short green slash across it,
           // and no hurt on the shield or the screen's edge.
           const p = strike.point;
           const w = (POISON_R * 2.6 * g.height) / 900;

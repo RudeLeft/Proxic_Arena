@@ -66,7 +66,6 @@ export const PART_OF = [
     [".bf-merge-spark", ".bf-merge"],
     [".bf-beam-glint-dot", ".bf-beam-glint"], // Arrows.tsx BeamLife
     [".bf-beam-mote", ".bf-beam-motes"],
-    [".gs-curse-thread-core", ".gs-curse-thread"], // GameScreen.tsx, a Curse's thread
 ];
 
 /**
@@ -82,13 +81,9 @@ export const ALLOW_CODE = [
     ["GameScreen.tsx", "EndEnter", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["GameScreen.tsx", "usePlateEnd", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["OpeningHand.tsx", "OpeningGhost", 2, "ghosts are made only past useWindowMotion's reducedMotion() guard"],
-    ["PoisonBadge.tsx", "PoisonBadgeView", 4, "`removed` is set only when reducedMotion() is false"],
-    ["PreventBadge.tsx", "PreventBadgeView", 3, "`leaving` is set only when reducedMotion() is false"],
-    ["StatusTray.tsx", "Leaving", 1, "useLeaving keeps nothing with reduced motion"],
     ["breathMotion.ts", "followCards", 1, "copies movements already running on the card: none run with reduced motion"],
     ["flights.tsx", "PlayerFlights", 9, "play() is called only when reducedMotion() is false"],
-    ["playerMarks.tsx", "CountBadge", 1, "`pill` is set only when reducedMotion() is false"],
-    ["playerMarks.tsx", "DungeonMap", 3, "`step` is set only past its reducedMotion() guard"],
+    ["playerMarks.tsx", "DungeonMap", 2, "`step` is set only past its reducedMotion() guard"],
     ["turnStart.tsx", "Rolling", 2, "`old` is set only when reducedMotion() is false"],
     ["turnStart.tsx", "TurnSweep", 1, "`sweeping` is set only when reducedMotion() is false"],
 ];

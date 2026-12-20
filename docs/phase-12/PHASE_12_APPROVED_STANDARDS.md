@@ -144,11 +144,11 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     overlaps or changes height. **The last old ones (Decision 105 S5 B, Canvas 44, spec 0242):**
     the pile tabs take it "with the open tab softly tinted", never solid gold; List choices, Stop,
     Switch sides and the card pop-up's Look closer and Close are the outlined button.
-14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242):** the hand count (a cards
-    picture and a number) and the Champion's Belt share one line; "Dropped" or "Away 12 min" takes
-    the place of the this-turn counts while the game is paused; a long name shrinks and is never
-    cut. The plate never changes size and nothing on it overlaps, with Bigger text too
-    (`plate-lines.spec.ts`).
+14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242; the plate since Decisions 115 and
+    117, spec 0250):** a name, and under it this turn's counts; "Dropped" or "Away 12 min" takes
+    their place while the game is paused; a long name shrinks and is never cut. The plate shows a
+    plain picture and no hand count; pointing at the picture says who it is, their place in the Hall
+    of Champions and the Belt. Nothing on it overlaps, with Bigger text too (`plate-lines.spec.ts`).
 15. **Faint small words (Decision 105 S4 A, Canvas 44, spec 0242):** "the smallest lift that passes
     4.5 to 1": the colour `quiet` in `colours.ts`, for passed and skipped steps, zero counts, the
     waiting button's second line and the chat's step lines (`look.test.ts`).
@@ -365,8 +365,9 @@ question, window and choice, now and in future.
     paper; usable stickers glow, used ones say 'used', too dear or the wrong kind are dimmed with the
     reason when pointed at; 'Don't put a sticker' only when the card says 'may'." "Q2 A: where a name
     word goes (names with no blank only): the finished names as buttons." "Q3 A: which card of a
-    mutated pile keeps its stickers: today's choosing window." "Q4 C (not the recommended A): the
-    sheets show only inside the sticker window; no Stickers row on the plates." "Q7 A: the player
+    mutated pile keeps its stickers: today's choosing window." **Sheets on the plate (Decision 115,
+    was Q4 C):** a player with sheets has a Stickers row; a click shows them to either player, the
+    used ones marked, to look at only. "Q7 A: the player
     selects nothing": a sticker deck gets 10 of the 48 sheets from Arena at random, the game dealing
     3 (CR 123.2a).
 13. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
@@ -457,9 +458,9 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
      0213):** "Must block ... a 'must block' state sigil on the creature"; "Perpetual ... a
      'perpetual' sigil on a card changed for the rest of the game, the change named in its
      close-up"; "Lasting text change ... a 'Changed ... for the rest of the game' line in the
-     close-up"; "Speed ... a gauge sigil on the player plate with the number"; "Extra land plays and
-     no maximum hand size ... two plate sigils"; "A skipped step ... the step struck through on the
-     turn bar, marked 'Skipped'."
+     close-up"; Speed, extra land plays and no maximum hand size are rows on the player plate (item 7);
+     a skipped step is hatched on the turn bar, its note showing the card that skipped it
+     (Decisions 115 and 117).
    - **No mark for a specialized card's colour (Decision 77, c31-sigil B):** "no 'Chosen: white'
      sigil is added"; the card's name, picture and cost already say its colour. Its picture is its
      own, sent by the Deck Builder (Decision 75, c31-pic A).
@@ -473,8 +474,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    emblem with **no ring** round it. On cards the simple tile (emblem 80% of the sigil); in the
    close-up and the pointing note the full tile. Protection from a colour is the ivory shield holding
    that colour's mana symbol; **hexproof** is a hexagon with a crossed-out aim mark (H1); **ward** a
-   dome barrier with a coin (W1). The player sigils on the plate (item 7) keep their own look (spec
-   0193 kept them; restyling them would be the owner's question).
+   dome barrier with a coin (W1). The rows on a player's plate (item 7) wear the same tile
+   (Decision 115).
    **What a protection holds (Decision 95 S1 A, Canvas 40, spec 0220):** "a protection or hexproof
    sigil holds what it names (a colour's symbol inside; a claw for creatures, a gear for artifacts, a
    star for everything), extending the colour rule." **Regeneration (S2 A):** "several regeneration
@@ -493,14 +494,21 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    a total, damage on its own orange line), printed abilities, given abilities (source and how long),
    counters (where they came from), each attached card and the pairing on its own line with what it
    gives, the sigils on this card (the mark key, D7), the owner, and Turn over for two-faced cards.
-7. **Players** (D6): an ice shield on the plate for can't be targeted, a lock for can't lose, the crown
-   as today; each plate icon explains itself when pointed at; the tray list is the key, with source and
-   how long. Speed, extra land plays and no maximum hand size are plate sigils (Decision 87, item 2).
-   **Dungeons (Decision 95 S3 A):** "dungeons completed get a map sigil with the count on the plate
-   and a note naming them." **The sideboard (Decision 90, Canvas 37):** "S3 A: a Sideboard count tile
-   on the player's own plate only"; "S2 B: a chosen companion waits as a small face-up card beside
-   its player's plate, seen by both; clicking it pays {3} to put it into the hand." **Stickers
-   (Decision 92 Q4 C):** no Stickers row on the plates; tickets stay the plate's ticket badge.
+7. **Players** (Decision 115, Canvas 47, spec 0250; was Decision 50 D6's signs, crown, badges and
+   tray): every mark of a player is a row on their plate, one look and one order. A row is one box:
+   the tile, the name, and the number in its shaded end. Violet hurts the player (poison, rad, a
+   Curse), ice protects them, bone is the rest, never gold. Counts first, then titles, then rules.
+   At most six rows, five while mana floats; past that the most important stay and the last row says
+   "+N more, See all". Pointing at a row says what it means, its card and how long; a click opens the
+   player's list, every mark explained in the same order. Floating mana has its own line at the
+   plate's inner edge. The shield holds only the life. Rows grow toward the middle: life, the piles,
+   the turn bar and the main button never move.
+   **The turn is a bar:** whose turn, the day or night medal and the turn number; eight pieces; the
+   step in words with combat's part, or the next step; "Game 2" and who is watching on a line below.
+   **Dungeons:** one row for the dungeon and the ones completed, its note naming them. **The sideboard
+   (Decision 90, Canvas 37):** a Sideboard pile on the player's own plate only, in the one row of
+   piles; "S2 B: a chosen companion waits as a small face-up card beside its player's plate, seen by
+   both; clicking it pays {3} to put it into the hand."
 8. **No words across cards** (D8a): attacking and blocking are state sigils where the word was;
    every other state is a sigil in the left column; TARGET and CHOSEN are gold gems. **Tapped
    (Decision 85, Canvas 34 A, spec 0211; was a state sigil in the middle strip):** one grey tap
