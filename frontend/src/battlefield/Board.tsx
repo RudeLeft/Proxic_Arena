@@ -797,6 +797,8 @@ interface BoardBaseProps {
    * optional cost): not drawn in the hand meanwhile (its place kept).
    */
   castFromHand?: string | null;
+  /** Spec 0249 -- the card being cast: gone from the hand, it has not left for a pile. */
+  castingId?: string | null;
   /**
    * Spec 0072, item 1 -- the other player is casting a card from their
    * hidden hand: the back at this place in their fan (as it was) left for
@@ -3803,6 +3805,7 @@ export function Board({
   moments = null,
   flyingOnto = null,
   castFromHand = null,
+  castingId = null,
   handLeft = null,
   hiddenStack = null,
   onFrontArriving,
@@ -8632,6 +8635,9 @@ export function Board({
         if (gap !== null && isBack(id)) continue;
         // Spec 0074: nor do the backs their discards left (the fan closed on them).
         if (discardGap !== null && isBack(id)) continue;
+        // Spec 0249 -- a hand card being cast, or on the stack already (a free
+        // spell), is the casting card or the stack's: nothing of it leaves.
+        if (!d.table && (id === castingId || stack?.some((s) => s.card === id))) continue;
         const at = before.at.get(id);
         if (!at) continue;
         // Spec 0074 (A · Lift and drop): a hand card discarded -- yours, or
@@ -9868,6 +9874,7 @@ export function Board({
     viewerSeat,
     artUrl,
     flyingOnto,
+    castingId,
     handLeft,
     stackScale,
     rolled.roll,

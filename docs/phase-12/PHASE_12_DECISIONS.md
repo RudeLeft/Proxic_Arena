@@ -1381,3 +1381,12 @@ players or reports, 295 used only by tests, 483 by nobody, 16 unsure); spec 0247
   None is approved by being there.
 - **AGENTS's line of every approved spec: "Yes, shorten it".** It points to ROADMAP. Each entry was compared with ROADMAP, its
   spec and the decisions first: nothing was written only there.
+
+## Decision 114 — four fixes to how a cast moves
+
+**Owner, by prompt, 2026-12-19:** "Yes, build them now", to four faults he saw while playing. Built in spec 0249.
+
+- No small copy of a card goes to the graveyard when it is cast.
+- On a cancel only the big card goes back to the hand.
+- The box to pay, to choose a target or to choose a mode comes when the card is at its place.
+- The mana orb leaves the land that was clicked and lands on the circle it pays.

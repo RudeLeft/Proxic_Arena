@@ -71,7 +71,7 @@ catch-up after a stall and a hard pause while a player is away) was
 accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0248 since (and spec 0184's fix d), in
+released 2026-11-29, and specs 0129-0249 since (and spec 0184's fix d), in
 1.78.0-1.111.1 (the latest, 2026-12-19). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is LOCKED and ACTIVE** since
@@ -631,7 +631,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   0181b, 0184, 0189, 0190, 0192, 0202; this rule owner 2026-12-15,
   Decision 80, spec 0209; the plaque's place and the target pointer on a
   table card, Decision 86, spec 0212; the six fades gone, Decision 91, spec
-  0216). **One card**: the big casting card the mana
+  0216; one card on a cast and a cancel too, the box about the card once it
+  is at its place, Decision 114, spec 0249). **One card**: the big casting card the mana
   pops into is the card that glides, at full strength, onto its exact
   stack spot and later leaves to where it goes (graveyard, battlefield
   with its face, grey ash when countered); no swap, dim, swell, vanish or
@@ -674,8 +675,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   `fixes0212.test.tsx` (F-0212-A the plaque, F-0212-B the pointer) and
   `fixes0216.test.tsx` (F-0216-A the six, solid); browser specs
   `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`,
-  `match-cast-landing`, `match-cast-step-aside` (the journey measured
-  frame by frame, steps per frame time, spec 0184c); the Lab's
+  `match-cast-landing`, `match-cast-moves`, `match-cast-step-aside` (the
+  journey measured frame by frame, steps per frame time, spec 0184c); the Lab's
   `check-stack-rests.py` and `check-hidden-information.py` (no face
   before it is cast); and `node ci/check-stack-fades.mjs` in CI's checks
   job (self-tested, spec 0209), which fails an `opacity` transition,

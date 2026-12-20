@@ -91,7 +91,10 @@ async function onTo(pages: Page[], done: () => Promise<boolean>) {
         const lands = page
           .locator('.bf-cards button[data-choosable="true"][data-controller="viewer"]')
           .filter({ hasText: /^(Island|Plains|Swamp|Mountain)/ });
-        if ((await lands.count()) > 0) await realClick(page, lands.first());
+        // Spec 0249 -- by the time the box comes, the mouse resting on the hand has
+        // opened the next card's preview over the lands: off it, as a player would.
+        if ((await lands.count()) > 0 && !(await realClick(page, lands.first())))
+          await page.mouse.move(1300, 300);
         continue;
       }
       const close = page.locator(".gs-reveal .gs-reveal-close");
@@ -260,11 +263,8 @@ test("0243: whose vote it is, and how many extra", async ({ browser }) => {
     await click(host, lit(host, /^Illusion of Choice/));
     await castThrough(pages, host);
     await click(host, lit(host, /^Ballot Broker/));
-    await onTo(
-      pages,
-      async () =>
-        (await onBoard(host, "viewer", /^Ballot Broker/).count()) > 0 && (await quiet(host)()),
-    );
+    await castThrough(pages, host);
+    await expect(onBoard(host, "viewer", /^Ballot Broker/)).not.toHaveCount(0);
     await click(host, lit(host, /^Plea for Power/));
     await onTo(pages, asked(host, /How many extra votes/));
     await expect(win(host)).toContainText(

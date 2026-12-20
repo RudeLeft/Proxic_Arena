@@ -283,6 +283,9 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           payer = page;
           mark("cast", page);
           await clickNow(big);
+          // Spec 0249 -- the lands can pay at once, the box comes when the card is at
+          // its place: waited for, so the first Swamp is tapped by the step above.
+          await expect.poll(() => kind(page), { timeout: 10_000 }).toBe("applyManaToCost");
           continue;
         }
         await clickNow(

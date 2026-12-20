@@ -257,6 +257,12 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange(),
       options: targets,
     });
+    // Spec 0249 -- the box comes once Bob's card has landed, or after RISE_CAP_MS
+    // when its rise never says so (nothing here plays it).
+    expect(c.querySelector(".gs-win")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1_800);
+    });
     expect(lines(c)).toEqual([
       "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
       "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
