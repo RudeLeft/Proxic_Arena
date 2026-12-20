@@ -1467,4 +1467,4 @@ Spec 0252.
 - **D: a dark coin, its ring in the button's own colour** (gold; attack orange, block blue, discard violet, cancel and waiting
   grey). "Make sure the icons in the circle dont touch the edges of the circle": each picture is fitted inside its circle.
 - **The waiting coin: the sheet's hourglass** (replacing item 5's lobby hourglass on the button).
-- **Play:** the owner will draw one; until then the play coin keeps its drawn triangle.
+- **Play:** the owner drew one the same day (local/notes/phase-12/owner-feedback-2026-12-20b/act-play.webp).

@@ -5516,21 +5516,16 @@ function ZoneIconView({ zone }: { zone: keyof typeof ZONE_ART }) {
 
 const ZoneIcon = memo(ZoneIconView);
 
-/**
- * Spec 0034 (B2, Seal) — the act button's coin: what pressing it does, as a
- * picture. Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures
- * (actPictures.tsx); "play" keeps its drawn triangle until the owner's arrives.
- */
-type Emblem = ActPicture | "play";
-const PLAY_PATH = "M8 5l11 7-11 7z";
+// Spec 0034 (B2, Seal) — the act button's coin: what pressing it does, as a
+// picture. Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures (actPictures.tsx).
 
 /** Spec 0253 -- the shield is always on a blue button, the sword on an orange one. */
-const EMBLEM_TONE: Partial<Record<Emblem, string>> = {
+const EMBLEM_TONE: Partial<Record<ActPicture, string>> = {
   shield: " gs-act-block",
   sword: " gs-act-attack",
 };
 
-function passEmblem(word: string): Emblem {
+function passEmblem(word: string): ActPicture {
   if (word === "Resolve") return "resolve";
   if (word === "End turn") return "end";
   if (word === "To blocks") return "shield";
@@ -5543,7 +5538,7 @@ function passEmblem(word: string): Emblem {
  * that empties once over the response window (it starts when the
  * countdown button appears, as the countdown does).
  */
-function CoinView({ emblem, seconds }: { emblem: Emblem; seconds?: number }) {
+function CoinView({ emblem, seconds }: { emblem: ActPicture; seconds?: number }) {
   if (seconds !== undefined) {
     return (
       <span className="gs-coin gs-coin-timer" aria-hidden="true">
@@ -5565,13 +5560,7 @@ function CoinView({ emblem, seconds }: { emblem: Emblem; seconds?: number }) {
   }
   return (
     <span className="gs-coin" aria-hidden="true">
-      {emblem === "play" ? (
-        <svg viewBox="0 0 24 24" width="22" height="22">
-          <path d={PLAY_PATH} />
-        </svg>
-      ) : (
-        <CoinPicture name={emblem} />
-      )}
+      <CoinPicture name={emblem} />
     </span>
   );
 }

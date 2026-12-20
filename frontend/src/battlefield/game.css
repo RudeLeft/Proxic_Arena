@@ -602,7 +602,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 34px;
   height: 34px;
 }
-/* The lines still drawn (play; the paused screen's check and fast-forward). */
+/* The lines still drawn: the paused screen's check and fast-forward. */
 .gs-coin svg path {
   fill: none;
   stroke: var(--c-gold-85);

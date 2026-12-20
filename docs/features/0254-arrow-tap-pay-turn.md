@@ -32,8 +32,8 @@ the target: `local/notes/phase-12/canvases/canvas-51-arrow-tap-hourglass/`.
 
 9. **The act button's coins carry the owner's pictures** (Decision 121, Canvas 52 D): a dark coin, its ring in the button's
    own colour, each picture fitted inside the circle; the waiting coin takes the sheet's hourglass (so item 5's lobby hourglass
-   is not on the button after all). The paused screen's pause and waiting coins use the same pictures. Play keeps its drawn
-   triangle until the owner's picture comes.
+   is not on the button after all). The paused screen's pause and waiting coins use the same pictures; play is the owner's own
+   triangle, sent the same day.
 
 ## Rules check
 

@@ -123,12 +123,8 @@ describe("act-coins: one coin, its emblem saying what the button does", () => {
         c.querySelector<HTMLImageElement>(".gs-coin .gs-coin-pic")?.getAttribute("src") ?? null,
       ]),
     );
-    // "play" keeps its drawn triangle until the owner's picture comes.
-    const play = coins.find((c) => c.querySelector("small")!.textContent === "play")!;
-    expect(play.querySelector(".gs-coin svg path")!.getAttribute("d")).toMatch(/^M/);
-    drawn.delete("play");
     for (const [name, src] of drawn) expect(src, name ?? "").toBeTruthy();
-    expect(new Set(drawn.values()).size).toBe(coins.length - 1);
+    expect(new Set(drawn.values()).size).toBe(coins.length);
   });
 
   it("the coin is dark with a gold ring, its picture clear of the ring", () => {
