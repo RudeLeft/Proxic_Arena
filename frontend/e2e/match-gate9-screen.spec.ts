@@ -235,7 +235,9 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             await realClick(host, tray.getByRole("button", { name: "Choose this pile" }).first());
             continue;
           }
-          if ((await tiles.count()) > 0) await realClick(host, tiles.first());
+          // A picked card clicked again is put back, and Done comes only with the game's answer.
+          const unpicked = tray.locator("button.gs-win-tile:not(:disabled, .gs-win-tile-picked)");
+          if ((await unpicked.count()) > 0) await realClick(host, unpicked.first());
           const done = tray.getByRole("button", { name: "Done" });
           if ((await done.count()) > 0) await clickNow(done);
           continue;
