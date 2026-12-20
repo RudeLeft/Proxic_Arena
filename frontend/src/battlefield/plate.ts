@@ -4,7 +4,7 @@
 // on its bottom, so the life total and the piles never move: the rows of marks
 // grow from each toward the middle. game.css draws the same numbers
 // (`.gs-seat`, `.gs-seat-head`, `.gs-zones`); change one, change both
-// (plate0250.test.ts reads them).
+// (plate0250.test.tsx reads them).
 
 import type { Side } from "./layout";
 
