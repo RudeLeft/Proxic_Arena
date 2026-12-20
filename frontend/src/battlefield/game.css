@@ -588,13 +588,24 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, var(--c-gold-85), var(--c-gold-60));
+  box-sizing: border-box;
+  /* Spec 0254 (Decision 121, Canvas 52 D) -- a dark face for the owner's silver
+     and gold pictures, its ring in the button's own colour (gold; attack
+     orange, block blue, discard violet, cancel and waiting grey). */
+  --coin-ring: var(--c-gold);
+  border: var(--border-3) solid var(--coin-ring);
+  background: radial-gradient(circle at 50% 35%, var(--c-slate-18), var(--c-slate-7) 70%);
   box-shadow: var(--shadow-coin);
 }
-/* Spec 0254 -- the lobby hourglass keeps its own golds and glass (:where adds no weight). */
-.gs-coin svg:where(:not(.pa-hourglass)) path {
+/* Each picture fitted inside its circle (actPictures.tsx): 3px clear of the ring. */
+.gs-coin-pic {
+  width: 34px;
+  height: 34px;
+}
+/* The lines still drawn (play; the paused screen's check and fast-forward). */
+.gs-coin svg path {
   fill: none;
-  stroke: var(--c-gold-6);
+  stroke: var(--c-gold-85);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -609,19 +620,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-attack);
 }
 .gs-act.gs-act-attack .gs-coin {
-  background: linear-gradient(180deg, var(--c-attack), var(--c-orange-42));
-}
-.gs-act.gs-act-attack .gs-coin svg path {
-  stroke: var(--c-attack-ink);
+  --coin-ring: var(--c-attack);
 }
 .gs-act.gs-act-block {
   border-color: var(--c-block);
 }
 .gs-act.gs-act-block .gs-coin {
-  background: linear-gradient(180deg, var(--c-block), var(--c-blue-43));
-}
-.gs-act.gs-act-block .gs-coin svg path {
-  stroke: var(--c-block-ink);
+  --coin-ring: var(--c-block);
 }
 .gs-act-cancel {
   border-color: var(--c-grey-48);
@@ -640,17 +645,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": violet (something you lose; spec
    0192, Decision 64; was red) once a card is picked; grey and unclickable until then ("Click a
-   card to pick it"). Its words `loseText` on the dark violet, its coin's figure `loseInk`. */
+   card to pick it"). Its words `loseText` on the dark violet; its coin's ring violet (spec 0254). */
 .gs-act.gs-act-discard {
   border-color: var(--c-lose);
   background: linear-gradient(180deg, var(--c-violet-12) 0%, var(--c-mauve-7) 100%);
   color: var(--c-lose-text);
 }
 .gs-act-discard .gs-coin {
-  background: var(--c-lose);
-}
-.gs-act-discard .gs-coin svg path {
-  stroke: var(--c-lose-ink);
+  --coin-ring: var(--c-lose);
 }
 .gs-act.gs-act-discard.gs-act-discard-idle {
   border-color: var(--c-grey-37);
@@ -658,10 +660,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-moss-86);
 }
 .gs-act-discard-idle .gs-coin {
-  background: var(--c-grey-37);
-}
-.gs-act-discard-idle .gs-coin svg path {
-  stroke: var(--c-moss-86);
+  --coin-ring: var(--c-grey-37);
 }
 /* Spec 0061, item 3 -- a hand card picked to discard: lifted, outlined violet (spec 0192). */
 .bf-card.bf-picked,
@@ -673,13 +672,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   translate: 0 calc(var(--card-h) * -0.08);
 }
 .gs-act-cancel .gs-coin {
-  background: linear-gradient(180deg, var(--c-grey-62b), var(--c-slate-35));
-}
-.gs-act-cancel .gs-coin svg path {
-  stroke: var(--c-slate-7);
+  --coin-ring: var(--c-grey-62b);
 }
 /* The countdown: the seconds in the coin, inside a gold ring that empties. */
 .gs-coin-timer {
+  border: none;
   background: var(--c-gold-6);
 }
 .gs-coin-timer .gs-coin-dial {
@@ -705,14 +702,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Amendment 13 (item 1) -- the pause sign in the countdown's circle, and the
    button over the circle that pauses (the act button's coin sits at 15px,
    490px: its left padding and its height centred). */
-.gs-coin-pause {
+.gs-coin .gs-coin-pause {
   position: absolute;
-}
-.gs-coin .gs-coin-pause path {
-  fill: none;
-  stroke: var(--c-gold-85);
-  stroke-width: 3;
-  stroke-linecap: round;
+  width: 28px;
+  height: 28px;
 }
 .gs-act-pause {
   position: absolute;
@@ -835,9 +828,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border: var(--border-1) solid var(--c-slate-18);
 }
 .gs-waiting .gs-coin {
-  background: linear-gradient(180deg, var(--c-slate-18), var(--c-slate-12));
+  --coin-ring: var(--c-grey-59);
 }
-.gs-waiting .gs-coin svg:where(:not(.pa-hourglass)) path {
+.gs-waiting .gs-coin svg path {
   stroke: var(--c-grey-59);
 }
 .gs-waiting-word {
@@ -6411,6 +6404,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-paused-back .gs-waiting-sub {
   color: var(--c-green-80b);
+}
+.gs-paused-back .gs-coin {
+  --coin-ring: var(--c-green-57);
 }
 .gs-paused-back .gs-coin svg path {
   stroke: var(--c-green-76b);

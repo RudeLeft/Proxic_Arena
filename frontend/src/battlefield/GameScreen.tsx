@@ -336,10 +336,10 @@ import {
 import { useVoiceClick } from "../voiceClick";
 import "./game.css";
 import { COLOUR, tint } from "./colours";
-import { CLOSE_PATH, CloseMark } from "./CloseMark";
+import { CloseMark } from "./CloseMark";
 import { EYE_PATH } from "./iconPaths";
 import { DROP, EASE, SHADOW, SPACE, T } from "./lookValues";
-import { Hourglass } from "../Hourglass";
+import { CoinPicture, type ActPicture } from "./actPictures";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = T[5000]; // not paced: a wait (spec 0106)
@@ -5499,31 +5499,21 @@ function ZoneIconView({ zone }: { zone: keyof typeof ZONE_ART }) {
 
 const ZoneIcon = memo(ZoneIconView);
 
-/** Spec 0034 (B2, Seal) — the act button's coin: what pressing it does, as a picture. */
-const EMBLEM = {
-  next: "M5 12h14M13 6l6 6-6 6",
-  end: "M5 6l6 6-6 6M12 6l6 6-6 6",
-  resolve: "M12 4v11M7 10l5 5 5-5M6 20h12",
-  sword: "M14.5 17.5L4 7V4h3l10.5 10.5M13 19l6-6M16 16l4 4",
-  shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
-  cancel: CLOSE_PATH,
-  // Spec 0254 -- drawn by the lobby's Hourglass (CoinView), not a line.
-  wait: "",
-  flag: "M6 21V4M6 4h11l-2.5 4L17 12H6",
-  ask: "M12 19V6M6 11l6-6 6 6",
-  leave: "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
-  // Amendment 13 (item 1) -- the countdown's pause, and resolving when paused.
-  pause: "M9 5v14M15 5v14",
-  play: "M8 5l11 7-11 7z",
-} as const;
+/**
+ * Spec 0034 (B2, Seal) — the act button's coin: what pressing it does, as a
+ * picture. Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures
+ * (actPictures.tsx); "play" keeps its drawn triangle until the owner's arrives.
+ */
+type Emblem = ActPicture | "play";
+const PLAY_PATH = "M8 5l11 7-11 7z";
 
 /** Spec 0253 -- the shield is always on a blue button, the sword on an orange one. */
-const EMBLEM_TONE: Partial<Record<keyof typeof EMBLEM, string>> = {
+const EMBLEM_TONE: Partial<Record<Emblem, string>> = {
   shield: " gs-act-block",
   sword: " gs-act-attack",
 };
 
-function passEmblem(word: string): keyof typeof EMBLEM {
+function passEmblem(word: string): Emblem {
   if (word === "Resolve") return "resolve";
   if (word === "End turn") return "end";
   if (word === "To blocks") return "shield";
@@ -5536,7 +5526,7 @@ function passEmblem(word: string): keyof typeof EMBLEM {
  * that empties once over the response window (it starts when the
  * countdown button appears, as the countdown does).
  */
-function CoinView({ emblem, seconds }: { emblem: keyof typeof EMBLEM; seconds?: number }) {
+function CoinView({ emblem, seconds }: { emblem: Emblem; seconds?: number }) {
   if (seconds !== undefined) {
     return (
       <span className="gs-coin gs-coin-timer" aria-hidden="true">
@@ -5552,21 +5542,18 @@ function CoinView({ emblem, seconds }: { emblem: keyof typeof EMBLEM; seconds?: 
         </svg>
         {/* Amendment 13 (item 1) -- a pause sign in the circle; the seconds
             are in the words beside it. */}
-        <svg className="gs-coin-pause" viewBox="0 0 24 24" width="22" height="22">
-          <path d={EMBLEM.pause} />
-        </svg>
+        <CoinPicture name="pause" className="gs-coin-pic gs-coin-pause" />
       </span>
     );
   }
   return (
     <span className="gs-coin" aria-hidden="true">
-      {/* Spec 0254 (Decision 120, Canvas 51 B) -- the lobby's hourglass, filling the circle. */}
-      {emblem === "wait" ? (
-        <Hourglass size={34} />
-      ) : (
+      {emblem === "play" ? (
         <svg viewBox="0 0 24 24" width="22" height="22">
-          <path d={EMBLEM[emblem]} />
+          <path d={PLAY_PATH} />
         </svg>
+      ) : (
+        <CoinPicture name={emblem} />
       )}
     </span>
   );

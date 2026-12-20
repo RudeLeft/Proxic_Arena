@@ -327,14 +327,13 @@ describe("F-0192 their dark red and the lose violet are readable", () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the Discard act button: its words at least 4.5:1 on both ends of its fill, its coin's figure on lose", () => {
+  it("the Discard act button: its words at least 4.5:1 on both ends of its fill, its coin's ring violet", () => {
     const act = rule(GAME, ".gs-act.gs-act-discard");
     expect(act).toContain("color: var(--c-lose-text);");
     expect(act).toContain("var(--c-violet-12) 0%, var(--c-mauve-7) 100%");
     expect(contrast(COLOUR.loseText, COLOUR.violet12)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(COLOUR.loseText, COLOUR.mauve7)).toBeGreaterThanOrEqual(4.5);
-    expect(rule(GAME, ".gs-act-discard .gs-coin svg path")).toContain("stroke: var(--c-lose-ink);");
-    expect(contrast(COLOUR.loseInk, COLOUR.lose)).toBeGreaterThanOrEqual(4.5);
+    expect(rule(GAME, ".gs-act-discard .gs-coin")).toContain("--coin-ring: var(--c-lose);"); // spec 0254
   });
 
   it("their dark red and the lose violet never look alike (and neither is the attack orange)", () => {

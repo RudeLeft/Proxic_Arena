@@ -15,7 +15,6 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import DevCatalogPage from "./DevCatalogPage";
-import { CLOSE_PATH } from "../CloseMark";
 import { COLOUR } from "../colours";
 import { SIGN_COLOUR } from "../PaySign";
 
@@ -114,34 +113,29 @@ describe("win-table-question: a short window that sends you to the table", () =>
 });
 
 describe("act-coins: one coin, its emblem saying what the button does", () => {
-  it("every emblem drawn, each its own picture, the cancel coin the one close mark", () => {
+  // Spec 0254 (Decision 121, Canvas 52 D): the owner's pictures, each its own, on a dark coin.
+  it("every emblem drawn, each its own picture", () => {
     const coins = [...entry("act-coins").querySelectorAll<HTMLElement>(".ct-coin")];
     expect(coins.length).toBe(12);
     const drawn = new Map(
       coins.map((c) => [
         c.querySelector("small")!.textContent,
-        c.querySelector(".gs-coin svg path")!.getAttribute("d"),
+        c.querySelector<HTMLImageElement>(".gs-coin .gs-coin-pic")?.getAttribute("src") ?? null,
       ]),
     );
-    for (const [name, d] of drawn) expect(d, name ?? "").toMatch(/^M/);
-    expect(new Set(drawn.values()).size).toBe(coins.length);
-    expect(drawn.get("cancel")).toBe(CLOSE_PATH);
-    for (const c of coins) {
-      const svg = c.querySelector(".gs-coin svg")!;
-      expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
-      // Spec 0254: the waiting coin holds the lobby's hourglass, filling the circle.
-      const wait = c.querySelector("small")!.textContent === "wait";
-      expect(svg.classList.contains("pa-hourglass"), c.textContent ?? "").toBe(wait);
-      expect(svg.getAttribute("width")).toBe(wait ? "34" : "22");
-    }
+    // "play" keeps its drawn triangle until the owner's picture comes.
+    const play = coins.find((c) => c.querySelector("small")!.textContent === "play")!;
+    expect(play.querySelector(".gs-coin svg path")!.getAttribute("d")).toMatch(/^M/);
+    drawn.delete("play");
+    for (const [name, src] of drawn) expect(src, name ?? "").toBeTruthy();
+    expect(new Set(drawn.values()).size).toBe(coins.length - 1);
   });
 
-  it("the coin is gold with a dark figure: the act button's own gold", () => {
+  it("the coin is dark with a gold ring, its picture clear of the ring", () => {
     const coin = rule(GAME, ".gs-coin");
-    expect(coin).toContain("var(--c-gold-85)");
     expect(coin).toContain("border-radius: 50%;");
-    expect(rule(GAME, ".gs-coin svg:where(:not(.pa-hourglass)) path")).toContain(
-      "stroke: var(--c-gold-6);",
-    );
+    expect(coin).toContain("--coin-ring: var(--c-gold);");
+    expect(coin).toMatch(/border: \S+ solid var\(--coin-ring\);/);
+    expect(rule(GAME, ".gs-coin-pic")).toContain("width: 34px;"); // 46 - 2 x 3 ring - 2 x 3 clear
   });
 });

@@ -1,6 +1,6 @@
 # 0254 — The attack arrow, the tapped sign, paying for an ability, and four more of the owner's notes
 
-**Status:** **Approved by the owner 2026-12-20 (Decision 120, by prompt on Canvas 51).** Building.
+**Status:** **Approved by the owner 2026-12-20 (Decision 120, by prompt on Canvas 51; item 9 Decision 121, Canvas 52).** Building.
 
 The owner's words and pictures: `local/notes/phase-12/owner-feedback-2026-12-20b/` (OWNER_WORDS.md, ANSWERS.md). The drawing is
 the target: `local/notes/phase-12/canvases/canvas-51-arrow-tap-hourglass/`.
@@ -29,6 +29,11 @@ the target: `local/notes/phase-12/canvases/canvas-51-arrow-tap-hourglass/`.
    effect arrives, not before.
 8. **"This turn" is one button** under each player's name. One click opens the list of the turn; it stays open until the button
    is clicked again, a click lands elsewhere, or Esc is pressed. The three small pictures go.
+
+9. **The act button's coins carry the owner's pictures** (Decision 121, Canvas 52 D): a dark coin, its ring in the button's
+   own colour, each picture fitted inside the circle; the waiting coin takes the sheet's hourglass (so item 5's lobby hourglass
+   is not on the button after all). The paused screen's pause and waiting coins use the same pictures. Play keeps its drawn
+   triangle until the owner's picture comes.
 
 ## Rules check
 

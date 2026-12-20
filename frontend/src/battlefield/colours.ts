@@ -66,10 +66,9 @@ export const COLOUR = Object.freeze({
   /** Dark violet: something you lose (Decision 64, spec 0192; was crimson #b8283c) -- picked to
    *  discard or sacrifice, the Discard act button, an empty library, the lose-group sigil rims.
    *  Canvas 21 v2's A (#8a3fd1), darkened. As words on a dark window, `loseText` (6.5:1 on
-   *  `window`; at least 4.8:1, look.test.ts); a figure on a `lose` fill is `loseInk` (8.4:1). */
+   *  `window`; at least 4.8:1, look.test.ts). */
   lose: "#6a2aa8",
   loseText: "#b48ae6",
-  loseInk: "#ffffff",
   /** Green: gains and growth -- life gained, +1/+1, power and toughness up, a player back. */
   gain: "#7be08a",
   /** Ice: protection -- shield, ward, prevented damage, phased out. */

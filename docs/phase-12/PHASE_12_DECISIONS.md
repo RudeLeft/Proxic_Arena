@@ -1460,3 +1460,11 @@ Spec 0252.
 - **Paying for an ability: A, under its own card;** no "Still to pay" words; the mana symbol lands in its circle.
 - **The gold outline when a counter lands: fix both** (the rising mark, the lifting card).
 - **"This turn": A, a "This turn" button** that opens the list.
+
+## Decision 121 — the owner's act button pictures (Canvas 52)
+
+**Owner, by prompt, 2026-12-20.** Spec 0254 item 9. The owner's sheet of silver and gold pictures for the act button's coins.
+- **D: a dark coin, its ring in the button's own colour** (gold; attack orange, block blue, discard violet, cancel and waiting
+  grey). "Make sure the icons in the circle dont touch the edges of the circle": each picture is fitted inside its circle.
+- **The waiting coin: the sheet's hourglass** (replacing item 5's lobby hourglass on the button).
+- **Play:** the owner will draw one; until then the play coin keeps its drawn triangle.

@@ -25,6 +25,7 @@
 // over the whole table, the same for every board.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CoinPicture, type ActPicture } from "./actPictures";
 import type { SeatPaused } from "../match";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { T } from "./lookValues";
@@ -147,17 +148,33 @@ export function usePauseLook(
   };
 }
 
-const PAUSE_ICON = "M9 5v14M15 5v14";
 const FF_ICON = "M4 6.5l7 5.5-7 5.5zM12 6.5l7 5.5-7 5.5z";
 const CHECK_ICON = "M5 12.5l4.5 4.5L19 7.5";
-const GLASS_ICON = "M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8";
 
-function PauseCoin({ path, fill = false }: { path: string; fill?: boolean }) {
+/** Spec 0254 (Decision 121) -- the owner's pictures where the set has one; the drawn lines where not. */
+function PauseCoin({
+  path,
+  picture,
+  fill = false,
+}: {
+  path?: string;
+  picture?: ActPicture;
+  fill?: boolean;
+}) {
   return (
     <span className="gs-coin" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" className={fill ? "gs-coin-fill" : undefined}>
-        <path d={path} />
-      </svg>
+      {picture ? (
+        <CoinPicture name={picture} />
+      ) : (
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          className={fill ? "gs-coin-fill" : undefined}
+        >
+          <path d={path} />
+        </svg>
+      )}
     </span>
   );
 }
@@ -183,7 +200,7 @@ export function PauseAct({
   if (mine) {
     return (
       <div className="gs-waiting gs-paused gs-paused-mine" role="status" data-paused="mine">
-        <PauseCoin path={GLASS_ICON} />
+        <PauseCoin picture="wait" />
         <span className="gs-act-text">
           <span className="gs-waiting-name">Reconnecting…</span>
           <span className="gs-waiting-sub">The game is paused</span>
@@ -228,7 +245,7 @@ export function PauseAct({
       data-paused="dropped"
       onClick={onPoke}
     >
-      <PauseCoin path={PAUSE_ICON} />
+      <PauseCoin picture="pause" />
       <span className="gs-act-text">
         <span className="gs-waiting-name">Connection dropped</span>
         <span className="gs-waiting-sub">

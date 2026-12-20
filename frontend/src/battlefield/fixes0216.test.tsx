@@ -386,23 +386,18 @@ describe("F-0216-C · Q3 A: attack orange, block blue, never red", () => {
     expect(combatTone("declareBlockers")).toBe("gs-act-block");
   });
 
-  it("the attack button: orange edge, orange coin, the dark sword", () => {
+  // Spec 0254 (Decision 121): the coin is dark with the owner's picture; its ring keeps the colour.
+  it("the attack button: orange edge, orange coin ring", () => {
     expect(rule(GAME_CSS, ".gs-act.gs-act-attack")).toContain("border-color: var(--c-attack);");
-    expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin")).toMatch(
-      /linear-gradient\(180deg, var\(--c-attack\), var\(--c-orange-\d+\)\)/,
-    );
-    expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin svg path")).toContain(
-      "stroke: var(--c-attack-ink);",
+    expect(rule(GAME_CSS, ".gs-act.gs-act-attack .gs-coin")).toContain(
+      "--coin-ring: var(--c-attack);",
     );
   });
 
-  it("the block button: blue edge, blue coin, the light shield", () => {
+  it("the block button: blue edge, blue coin ring", () => {
     expect(rule(GAME_CSS, ".gs-act.gs-act-block")).toContain("border-color: var(--c-block);");
-    expect(rule(GAME_CSS, ".gs-act.gs-act-block .gs-coin")).toMatch(
-      /linear-gradient\(180deg, var\(--c-block\), var\(--c-blue-\d+\)\)/,
-    );
-    expect(rule(GAME_CSS, ".gs-act.gs-act-block .gs-coin svg path")).toContain(
-      "stroke: var(--c-block-ink);",
+    expect(rule(GAME_CSS, ".gs-act.gs-act-block .gs-coin")).toContain(
+      "--coin-ring: var(--c-block);",
     );
   });
 
