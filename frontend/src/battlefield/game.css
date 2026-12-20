@@ -522,7 +522,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* "Next draw loses": one line in a row of three, two under the count in a row of four. */
 .gs-zone-empty .gs-zone-key {
   left: 3px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
   color: var(--c-red-90);
 }
 .gs-zone-empty .gs-zone-art {
