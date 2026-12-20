@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { rootOf, ts } from "./game-scope.mjs";
 
 /** How many are left. Only ever lower it. */
-const LIMIT = 754;
+const LIMIT = 751;
 
 const MARK = /^(?:aria-[a-z]+|aria[A-Z][a-z]+)$/;
 const HIDDEN = /\b(?:pa-visually-hidden|gs-win-option-card)\b/;
