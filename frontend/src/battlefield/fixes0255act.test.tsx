@@ -804,6 +804,24 @@ describe("F-0255-C · always there, and each says the rest in its note", () => {
     expect(box.dataset["hoverNoteLine"]).toBe("Choosing a target for their Boggart Shenanigans");
   });
 
+  it("your move with the list open: Next stays live and named (the list has no Pass)", () => {
+    const c = open();
+    const bears = card("card:70", 1, "Grizzly Bears", { kind: "creature" });
+    send({ hand: [bears] });
+    ask({
+      kind: "chooseSpellAbilityToPlay",
+      options: [{ actionId: "play:card:70", label: "Grizzly Bears", objectId: "card:70" }],
+    });
+    fireEvent.click(c.querySelector<HTMLElement>(".gs-list-choices")!);
+    const next = actOf(c);
+    expect(next.closest("fieldset, [aria-hidden='true']")).toBeNull();
+    expect(next.matches(":disabled")).toBe(false);
+    // A click outside the list only closes it (GameWindow); the next one passes.
+    fireEvent.click(next);
+    fireEvent.click(actOf(c));
+    expect(socket.answers).toEqual([null]);
+  });
+
   it("the list closed again: the button is live", () => {
     const c = open();
     send({ phase: "COMBAT_DECLARE_ATTACKERS", battlefield: [card("card:62", 1, "Grizzly Bears")] });

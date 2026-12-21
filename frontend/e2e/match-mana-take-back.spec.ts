@@ -7,12 +7,12 @@
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade. With no
 //    artifact anywhere only its damage mode is legal: the "Choose one"
 //    window shows it as a button (fix a), and the act button's Cancel shows
-//    its whole sentence, nothing cut off (fix b).
+//    its line, nothing cut off, its whole sentence in the note (fix b, spec 0255).
 // 2. The host clicks that mode button and REALLY clicks the Goblin.
 // 3. Paying {1}{R}: the host REALLY clicks a Mountain; it wears the TAP sign
 //    and lights a symbol. The host REALLY clicks it again: it untaps and the
 //    symbol goes dark (the symbols count back down). The Cancel's 0176
-//    sentence ("What you tapped untaps...") is whole while a land is tapped.
+//    sentence ("What you tapped untaps...") is its note while a land is tapped.
 // 4. The host pays with two Mountains: the Goblin dies.
 // Spec 0210: no Mountain paying mana ever wears a numbered gem -- counted at
 // once after every payment click, and once Abrade has resolved.
@@ -61,7 +61,10 @@ test.describe.configure({ timeout: 900_000 });
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-/** The act button's Cancel: its sentence, whether any of it is cut off, and what it overlaps. */
+/**
+ * The act button's Cancel: its two lines, whether either is cut off, its hover note (spec
+ * 0255: the card and the whole sentence), and what it overlaps.
+ */
 const cancelFit = (page: Page) =>
   matchPanel(page)
     .locator("button.gs-act-cancel")
@@ -83,9 +86,11 @@ const cancelFit = (page: Page) =>
         ).length;
       return {
         sub: (sub?.textContent ?? "").trim(),
-        subCut: sub ? sub.scrollHeight > sub.clientHeight + 1 : true,
+        subCut: sub ? sub.scrollWidth > sub.clientWidth + 1 : true,
         word: (word?.textContent ?? "").trim(),
-        wordCut: word ? word.scrollHeight > word.clientHeight + 1 : true,
+        wordCut: word ? word.scrollWidth > word.clientWidth + 1 : true,
+        title: button.getAttribute("data-hover-note") ?? "",
+        note: button.getAttribute("data-hover-note-line") ?? "",
         top: Math.round(box.top),
         bottom: Math.round(box.bottom),
         height: Math.round(box.height),
@@ -280,19 +285,26 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
       }
     }
 
-    // 1. One legal mode, a button; the whole Cancel sentence on the act button.
+    // 1. One legal mode, a button; Cancel's short line whole on the act button, and its
+    //    whole sentence in the hover note (spec 0255).
     expect(st.modes, "Abrade asked Choose one").not.toBeNull();
     expect(st.modes!.buttons.length, "the one legal mode is a button").toBe(1);
     expect(st.modes!.buttons[0]).toMatch(/damage/i);
-    expect(st.modes!.fit.sub).toBe("It goes back to your hand. Nothing is spent. (Esc)");
-    expect(st.modes!.fit.subCut, "no word of the sentence cut off").toBe(false);
-    expect(st.modes!.fit.wordCut, "Cancel Abrade whole").toBe(false);
-    expect(st.modes!.fit.overlaps, "the grown button covers nothing").toBe(0);
+    expect(st.modes!.fit.word).toBe("Cancel");
+    expect(st.modes!.fit.sub).toBe("Back to your hand (Esc)");
+    expect(st.modes!.fit.title).toBe("Cancel Abrade");
+    expect(st.modes!.fit.note).toBe("It goes back to your hand. Nothing is spent. (Esc)");
+    expect(st.modes!.fit.subCut, "no word of the line cut off").toBe(false);
+    expect(st.modes!.fit.wordCut, "Cancel whole").toBe(false);
+    expect(st.modes!.fit.overlaps, "the button covers nothing").toBe(0);
     // 2-3. The wrong Mountain: TAP, a symbol lit; taken back: untapped, the symbol dark.
     expect(st.tapped, "a Mountain was tapped for Abrade").not.toBeNull();
     expect(st.tapped!.sign).toBe("TAP");
     expect(st.tapped!.pips, "its mana lit a symbol").toBe(1);
-    expect(st.tapped!.fit.subCut, "the 0176 sentence whole").toBe(false);
+    expect(st.tapped!.fit.subCut, "the line whole").toBe(false);
+    expect(st.tapped!.fit.note, "the 0176 sentence, in the note").toMatch(
+      /^What you tapped untaps/,
+    );
     expect(st.tapped!.fit.overlaps).toBe(0);
     expect(st.back, "the Mountain was taken back").not.toBeNull();
     expect(st.back!.tapped).toBe("false");

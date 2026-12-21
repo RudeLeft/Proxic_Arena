@@ -320,12 +320,18 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           const offered = (await tiles.allInnerTexts()).join(" ");
           expect(offered).not.toContain("Lightning Bolt");
           await shoot(host, "04-wish-window-host");
-          await expect(guest.locator("body")).toContainText(
+          // Spec 0255: too long for the act button's line ("Making a choice"); the
+          // server's words in full are its hover note.
+          const waiting = matchPanel(guest).locator(".gs-rail .gs-waiting");
+          await expect(waiting).toHaveAttribute(
+            "data-hover-note-line",
             /choosing a card from outside the game/i,
           );
           await shoot(guest, "04-wish-window--guest-waiting");
+          const note = (await waiting.getAttribute("data-hover-note-line")) ?? "";
           for (const name of ["Flame Slash", "Lightning Bolt"]) {
             expect(await guest.locator("body").innerText()).not.toContain(name);
+            expect(note).not.toContain(name);
           }
           await realClick(
             host,

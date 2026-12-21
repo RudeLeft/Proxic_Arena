@@ -5,8 +5,9 @@
 // a Mountain and Raging Goblin (the deck of spec 0174's real-click game).
 //
 // 1. The guest plays Raging Goblin. The host REALLY clicks Abrade: its
-//    "Choose one" is asked, and the act button reads "Cancel Abrade" with
-//    "It goes back to your hand. Nothing is spent."; no Pass beside it.
+//    "Choose one" is asked, and the act button reads "Cancel / Back to your
+//    hand (Esc)", its note "Cancel Abrade" with "It goes back to your hand.
+//    Nothing is spent." (spec 0255); no Pass beside it.
 // 2. The host REALLY clicks that Cancel. Abrade is back in the hand and lit
 //    (still castable), no Mountain is tapped, the stack is empty and the
 //    Goblin is still there.
@@ -85,6 +86,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
     firstClicked: false,
     asked: null as null | {
       word: string;
+      title: string;
       sub: string;
       passes: number;
       handAbrade: number;
@@ -139,6 +141,7 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
             await still(host, 4_000, 0);
             st.asked = {
               word: ((await cancel.textContent()) ?? "").trim(),
+              title: (await cancel.getAttribute("data-hover-note")) ?? "",
               // Spec 0234: the game's own note carries the line, with "(Esc)" after it.
               sub: ((await cancel.getAttribute("data-hover-note-line")) ?? "").replace(
                 / \(Esc\)$/,
@@ -263,7 +266,8 @@ test("Cancel at Abrade's Choose one: back in the hand, nothing tapped, cast agai
 
     // 1. The question: Cancel with its words, no Pass.
     expect(st.asked, "Abrade asked Choose one").not.toBeNull();
-    expect(st.asked!.word).toMatch(/^Cancel\s*Abrade/);
+    expect(st.asked!.word).toMatch(/^Cancel\s*Back to your hand \(Esc\)$/);
+    expect(st.asked!.title).toBe("Cancel Abrade");
     expect(st.asked!.sub).toBe("It goes back to your hand. Nothing is spent.");
     expect(st.asked!.passes, "no Pass beside the Cancel").toBe(0);
     expect(st.asked!.handAbrade, "the hand does not draw Abrade while it is cast").toBe(0);

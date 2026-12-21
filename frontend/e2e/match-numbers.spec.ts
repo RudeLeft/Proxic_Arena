@@ -258,7 +258,9 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             const done = bubble.locator("button.gs-targets-done");
             await expect(done).toHaveText("Done with 2 targets");
             const cancel = panel.locator("button.gs-act-cancel");
-            await expect(cancel).toContainText(new RegExp(`Cancel\\s*${spellName}`));
+            // Spec 0255: "Cancel" on the button, the card's name in its note.
+            await expect(cancel.locator(".gs-act-word")).toHaveText("Cancel");
+            await expect(cancel).toHaveAttribute("data-hover-note", `Cancel ${spellName}`);
             // Spec 0109, item 5: beside your own spell's big card the window
             // has no card sentence (`.decision-prompt`), so the whole window is read.
             await expect(bubble).not.toContainText("CARDNAME");

@@ -5879,7 +5879,11 @@ export function Rail({
 }: {
   /** Spec 0255 (Decision 122) -- a window holds your choice: "Your move", what it asks, and its note. */
   ask?: { sub: string; note: string } | null;
-  /** Spec 0255 -- List choices is open: the act button stays, greyed, until it closes. */
+  /**
+   * Spec 0255 -- List choices is open: a combat or Cancel button stays, greyed, until it
+   * closes (the list carries their answers). The pass button stays live: the list has no
+   * Pass of its own on your move.
+   */
   held?: boolean;
   /** P11-D6 (spec 0119, Q3 A) -- catching up after a stall: the sign, how far, and a skip. */
   catchingUp?: { progress: number; onSkip: () => void } | null;
@@ -6208,7 +6212,7 @@ export function Rail({
   // the turn does.
   const wasPassing = useRef(false);
   const steadyAct = useSteadyAct(
-    held ? <HeldAct>{act}</HeldAct> : act,
+    held && (combat || cancel) ? <HeldAct>{act}</HeldAct> : act,
     waiting !== null && !over && !wasPassing.current,
     placing,
   );
