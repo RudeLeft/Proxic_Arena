@@ -36,6 +36,17 @@ vi.mock("../match", async (original) => ({
     };
   },
 }));
+const replay = vi.hoisted(() => ({ on: false }));
+vi.mock("./catchUp", async (original) => {
+  const real = await original<typeof import("./catchUp")>();
+  return {
+    ...real,
+    useCatchUp: (...args: Parameters<typeof real.useCatchUp>) => {
+      const now = real.useCatchUp(...args);
+      return replay.on ? { ...now, catching: true } : now;
+    },
+  };
+});
 vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
@@ -212,6 +223,16 @@ describe("F-0106-B · the style sheets read the table's pace from the game scree
     expect(root).toBeTruthy();
     expect(root.style.getPropertyValue("--pa-pace")).toBe(String(PACE));
     expect(Number(root.style.getPropertyValue("--pa-pace"))).toBe(1.25);
+  });
+
+  it("catching up, the cards' movements and the effects the page times are both three times as fast (spec 0256)", () => {
+    replay.on = true;
+    const c = open("u-1");
+    replay.on = false;
+    const root = c.querySelector<HTMLElement>(".gs-screen")!;
+    expect(Number(root.style.getPropertyValue("--pa-pace"))).toBeCloseTo(PACE / 3, 6);
+    expect(Number(root.style.getPropertyValue("--pa-catch-up"))).toBeCloseTo(1 / 3, 6);
+    // (Which effects: fixes0256.test.tsx, F-0256-21.)
   });
 
   it("a movement in the sheets is 1.25x its canvas time; a looping glow is not", () => {
