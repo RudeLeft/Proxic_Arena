@@ -612,7 +612,10 @@ function keepOrder<P extends PilePlace>(now: readonly P[], before: readonly Pile
   const wasIn = new Map(before.flatMap((p, i) => p.ids.map((id) => [id, i] as const)));
   // Spec 0079: a held spot stands where the card it is held for stood.
   const from = new Map(
-    now.map((p) => [p, p.ids.flatMap((id) => wasIn.get(id) ?? wasIn.get(id.replace(/^held:/, "")) ?? [])]),
+    now.map((p) => [
+      p,
+      p.ids.flatMap((id) => wasIn.get(id) ?? wasIn.get(id.replace(/^held:/, "")) ?? []),
+    ]),
   );
   const shared = (p: P, i: number) => from.get(p)!.filter((at) => at === i).length;
   const heirOf = new Map<P, number>();

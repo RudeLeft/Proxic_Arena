@@ -370,6 +370,12 @@
       }
     },
     {
+      "why": "Spec 0256 -- a full row, a pile of three, flyers and a trampler blocked twice, for match-battlefield-steady.spec.ts.",
+      "decks": {
+        "steady-deck.zip": ["protocol/fixtures/steady-deck"]
+      }
+    },
+    {
       "why": "Spec 0095 -- the owner's mono-green deck on both seats, for the real-game speed test (match-speed.spec.ts).",
       "decks": {
         "green-deck.zip": ["protocol/fixtures/green-deck"]

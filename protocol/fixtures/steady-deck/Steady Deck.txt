@@ -1,0 +1,29 @@
+5 Island
+4 Forest
+4 Mountain
+5 Plains
+3 Swamp
+2 Wastes
+4 Prodigal Sorcerer
+2 Craw Giant
+1 Raging Goblin
+2 Wind Drake
+2 Serra Angel
+2 Air Elemental
+2 Storm Crow
+4 Grizzly Bears
+2 Gray Ogre
+2 Hill Giant
+2 Concentrate
+2 Lightning Bolt
+2 Giant Growth
+2 Faerie Macabre
+2 Bonesplitter
+1 Sol Ring
+1 Millstone
+1 Mind Stone
+1 Fellwar Stone
+1 Rod of Ruin
+1 Jayemdae Tome
+1 Icy Manipulator
+1 Aladdin's Ring

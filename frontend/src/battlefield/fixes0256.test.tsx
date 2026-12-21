@@ -81,9 +81,9 @@ beforeEach(() => {
       },
       finish() {},
     };
-    runs.push(run as Run);
+    runs.push(run);
     return run as unknown as Animation;
-  } as never;
+  };
 });
 afterEach(() => {
   delete (Element.prototype as unknown as { animate?: unknown }).animate;
