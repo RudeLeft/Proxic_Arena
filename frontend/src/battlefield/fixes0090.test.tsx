@@ -397,31 +397,27 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
   const delays = (c: ParentNode) =>
     [...c.querySelectorAll<HTMLElement>(".bf-flight.bf-fly")].map((el) => el.style.animationDelay);
 
-  it("up to 12: each its own point in the bob; 13: all on one clock, and they stay so", () => {
+  it("each its own point in the bob; a 13th leaves the others' clocks as they are (spec 0256)", () => {
     const view = render(draw(flyers(FLY_SYNC_AT)));
     const own = delays(view.container);
     expect(own).toHaveLength(FLY_SYNC_AT);
     expect(new Set(own).size).toBeGreaterThan(1);
     view.rerender(draw(flyers(FLY_SYNC_AT + 1)));
-    expect(new Set(delays(view.container))).toEqual(new Set(["0ms"]));
-    // The shadows go in step with them.
-    const shadows = [...view.container.querySelectorAll<HTMLElement>(".bf-fly-shadow")];
-    expect(new Set(shadows.map((s) => s.style.animationDelay))).toEqual(new Set(["0ms"]));
-    // Fewer again: still in step (going out of step would jump them).
-    view.rerender(draw(flyers(5)));
-    expect(new Set(delays(view.container))).toEqual(new Set(["0ms"]));
-    // None left, then a few: each its own again.
-    view.rerender(draw([]));
-    view.rerender(draw(flyers(4)));
-    expect(new Set(delays(view.container)).size).toBeGreaterThan(1);
+    expect(delays(view.container).slice(0, FLY_SYNC_AT)).toEqual(own);
   });
 
-  function fakeFlying(names: string[]) {
+  /** Hovers that started at 777, each -own- ms into its bob (its delay), or new (null). */
+  function fakeFlying(names: string[], own = 0, startTime: number | null = null) {
     return names.map((animationName) => {
       const a = {
         animationName,
-        startTime: 777 as number | null,
+        startTime,
         playState: "running",
+        playbackRate: 1,
+        updatePlaybackRate(rate: number) {
+          a.playbackRate = rate;
+        },
+        effect: { getTiming: () => ({ delay: -own }) },
         pause() {
           a.playState = "paused";
           a.startTime = null;
@@ -435,11 +431,34 @@ describe("F-0090-C · flyers in step above 12, still while the tab is hidden", (
     });
   }
 
-  it("in step: every hover's clock starts at the page's zero; a glow is left alone", () => {
-    const list = fakeFlying(["bf-fly", "bf-fly-bob", "bf-fly-shadow", "gs-breathe-dim"]);
+  it("in step: a new hover is at the page clock's point of the bob, its own offset made up for; a glow is left alone", () => {
+    const list = fakeFlying(["bf-fly", "bf-fly-shadow", "gs-breathe-dim"], 1200);
     const root = { getAnimations: () => list } as unknown as Element;
     bobInStep(root);
-    expect(list.map((a) => a.startTime)).toEqual([0, 0, 0, 777]);
+    expect(list.map((a) => a.startTime)).toEqual([1200, 1200, null]);
+  });
+
+  it("F-0256-18: a flyer already hovering falls into step over one bob, never hopping", () => {
+    vi.useFakeTimers();
+    const LOOP = 5000;
+    // Started at 777, 1200 ms into its bob.
+    const [a] = fakeFlying(["bf-fly"], 1200, 777);
+    const root = { getAnimations: () => [a!] } as unknown as Element;
+    bobInStep(root);
+    bobInStep(root); // (drawn again: once only)
+    // Not moved now; a little faster or slower for one bob...
+    expect(a!.startTime).toBe(777);
+    const rate = a!.playbackRate;
+    expect(rate).toBeGreaterThanOrEqual(0.5);
+    expect(rate).toBeLessThanOrEqual(1.5);
+    // ...which brings it to the point it is then set to: where the page's clock is.
+    const now = 4000;
+    const then = now - 777 + 1200 + LOOP * rate;
+    expect((then - (now + LOOP)) % LOOP).toBeCloseTo(0, 6);
+    vi.advanceTimersByTime(LOOP);
+    expect(a!.playbackRate).toBe(1);
+    expect(a!.startTime).toBe(1200);
+    vi.useRealTimers();
   });
 
   it("the tab hidden: no flyer bobs; shown again, they go on", () => {

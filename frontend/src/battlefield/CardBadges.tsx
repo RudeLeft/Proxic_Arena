@@ -363,6 +363,8 @@ export interface BadgeRoom {
    * clears it, a counter's wider badge may not); unknown, everywhere.
    */
   stripN?: number;
+  /** Spec 0256 -- how much of the card shows, from its left, in an overlapped row. */
+  shown?: number;
   /** The zZz, or haste in its place. */
   zzz: boolean;
   /** A sector or sprocket word (none since spec 0178). */
@@ -398,7 +400,7 @@ export function placeBadges(
   const others = [...(room.zzz ? [ZZZ_BAND] : []), ...(room.zone ? [ZONE_BAND] : [])];
   const strip = room.state ? stateBand(room.sigilH) : null;
   const sigilClears =
-    room.stripN !== undefined && stripPlace(room.stripN, room.sigilH ?? MARK_H).clears;
+    room.stripN !== undefined && stripPlace(room.stripN, room.sigilH ?? MARK_H, room.shown).clears;
   const out: { column: number; y: number }[] = [];
   let column = 0;
   let next = floor;

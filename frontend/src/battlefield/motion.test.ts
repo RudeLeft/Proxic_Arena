@@ -756,7 +756,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     ALIVE_POP_MS: "move",
   },
   "benchScenes.ts": { STORM_BEAT_MS: "wait", REPORT_BEAT_MS: "wait", FLYER_TAB_LIT_MS: "wait" },
-  "breathMotion.ts": { ZZ_LOOP_MS: "loop", ZZ_GAP_MS: "loop" },
+  "breathMotion.ts": { FLY_LOOP_MS: "loop", ZZ_LOOP_MS: "loop", ZZ_GAP_MS: "loop" },
   "copies.ts": {
     COPY_LIFT_MS: "move",
     COPY_GLIDE_MS: "move",

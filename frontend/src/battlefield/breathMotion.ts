@@ -18,15 +18,10 @@ import { T } from "./lookValues";
 /** Spec 0090 (3) -- more flyers than this on the table bob in step. */
 export const FLY_SYNC_AT = 12;
 
-/**
- * The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`:
- * bob and tilt, or only bob when crowded) and its shadow's.
- */
-export const FLY_ANIMATIONS: ReadonlySet<string> = new Set([
-  "bf-fly",
-  "bf-fly-bob",
-  "bf-fly-shadow",
-]);
+/** The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`) and its shadow's. */
+export const FLY_ANIMATIONS: ReadonlySet<string> = new Set(["bf-fly", "bf-fly-shadow"]);
+/** One bob (battlefield.css `bf-fly`). */
+const FLY_LOOP_MS = T[5000]; // not paced: a loop (spec 0106)
 
 /** Spec 0092 -- more sick creatures than this on the table drift their z's in step. */
 export const ZZ_SYNC_AT = 12;
@@ -160,13 +155,42 @@ export function flyAnimations(
 }
 
 /**
- * Spec 0090 (3) -- in step: every flyer's hover runs on the page's own
- * timeline from its zero, so all of them are at the same point of their bob.
- * Spec 0092 -- the z's too, with ZZ_ANIMATIONS: each letter keeps its own
- * third of the loop (its delay), so they stay apart.
+ * Spec 0092 -- in step: every z's drift runs on the page's own timeline from
+ * its zero; each letter keeps its own third of the loop (its delay), so they
+ * stay apart.
  */
-export function bobInStep(root: Element | null, names: ReadonlySet<string> = FLY_ANIMATIONS) {
-  for (const a of flyAnimations(root, names)) if (a.startTime !== 0) a.startTime = 0;
+export function driftInStep(root: Element | null) {
+  for (const a of flyAnimations(root, ZZ_ANIMATIONS)) if (a.startTime !== 0) a.startTime = 0;
+}
+
+const inStep = new WeakSet<Animation>();
+/**
+ * Spec 0090 (3) -- in step: every flyer's hover at the same point of its bob, on
+ * the page's own timeline (its own offset, the delay, made up for). Spec 0256
+ * (item 18): one already hovering falls into step over one bob, a little faster
+ * or slower, and never hops; a new one, or `now` (the tab was hidden), at once.
+ */
+export function bobInStep(root: Element | null, now = false) {
+  for (const a of flyAnimations(root)) {
+    if (inStep.has(a) && !now) continue;
+    inStep.add(a);
+    const start = -Number(a.effect?.getTiming().delay ?? 0);
+    const set = () => {
+      a.playbackRate = 1;
+      a.startTime = start;
+    };
+    if (now || a.startTime === null) {
+      set();
+      continue;
+    }
+    const half = FLY_LOOP_MS / 2;
+    const late =
+      ((((Number(a.startTime) - start + half) % FLY_LOOP_MS) + FLY_LOOP_MS) % FLY_LOOP_MS) - half;
+    a.updatePlaybackRate(1 + late / FLY_LOOP_MS);
+    window.setTimeout(() => {
+      if (a.playState === "running") set();
+    }, FLY_LOOP_MS);
+  }
 }
 
 const STILL_WHEN_HIDDEN: ReadonlySet<string> = new Set([...FLY_ANIMATIONS, ...ZZ_ANIMATIONS]);

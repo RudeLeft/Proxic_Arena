@@ -119,7 +119,6 @@ import {
   type Box,
   type Geometry,
   type LayoutCard,
-  type LandRow,
   type Layout,
   type Side,
   type Viewport,
@@ -372,10 +371,10 @@ import { RoomFace } from "./RoomDoors";
 import { Breath } from "./Breath";
 import {
   FLY_SYNC_AT,
-  ZZ_ANIMATIONS,
   ZZ_GAP_MS,
   ZZ_SYNC_AT,
   bobInStep,
+  driftInStep,
   followStarted,
   pauseFlyers,
 } from "./breathMotion";
@@ -1461,6 +1460,8 @@ function hasty(card: BoardCard): boolean {
 function sick(card: BoardCard): boolean {
   return (
     card.sick === true &&
+    // Spec 0256 (item 4): one that is attacking already is.
+    !card.attacking &&
     !card.faceDown &&
     !(card.keywords ?? []).some((k) => k.toLowerCase() === "haste")
   );
@@ -1474,14 +1475,6 @@ function hoverOffset(id: string): number {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 5000;
   return h;
-}
-/**
- * Spec 0090 (3) -- a flyer's hover: each its own point in the bob, or, with
- * more than FLY_SYNC_AT flyers on the table, all in step on one clock
- * (breathMotion.ts bobInStep), none offset.
- */
-function hoverDelay(id: string, inStep: boolean): CSSProperties {
-  return inStep ? { animationDelay: "0ms" } : motionDelay(id);
 }
 /**
  * Spec 0092 (3) -- the k-th z of a sick creature: its card's own point in
@@ -2551,7 +2544,8 @@ interface TableCardKey {
   aimedHere: boolean;
   attacked: "hot" | "true" | undefined;
   pointedBlocker: boolean;
-  inStep: boolean;
+  /** Spec 0256 -- how much of an attacker or blocker shows, from its left (its sign stands there). */
+  shown: number;
   zzStep: boolean;
   gone: readonly GoneMark[] | undefined;
   onGone: (key: string) => void;
@@ -2752,10 +2746,10 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           <span
             className={`bf-fly-shadow${k.crowded ? " bf-fly-bob" : ""}`}
             aria-hidden="true"
-            style={hoverDelay(lead.id, k.inStep)}
+            style={motionDelay(lead.id)}
           />
         )}
-        <Flight flies={flies(lead)} className={flyClass} style={hoverDelay(lead.id, k.inStep)}>
+        <Flight flies={flies(lead)} className={flyClass} style={motionDelay(lead.id)}>
           {/* Spec 0190 (Decision 62) -- targeted: the pointer, an outline round it.
               Spec 0212 (Decision 86 F-B): inside it, under its name bar. */}
           <TablePointer
@@ -2833,6 +2827,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 mana: Boolean(lead.makes && lead.makes.length > 0 && !lead.faceDown),
                 state: strip.length > 0,
                 stripN: strip.length,
+                shown: k.shown,
                 zzz: sick(lead) || hasty(lead),
                 tapped: tapMarked,
                 // Spec 0212 -- the target pointer inside it: the column stays below.
@@ -2844,7 +2839,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
               Tapped is the corner's tap mark since spec 0211. */}
             {/* Spec 0225 (fix 1): drawn only with a sigil to show; the
               update that brings the first one mounts it. */}
-            {strip.length > 0 && <StateStrip marks={strip} h={sigilH(k.drawnH)} />}
+            {strip.length > 0 && <StateStrip marks={strip} h={sigilH(k.drawnH)} shown={k.shown} />}
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
             {/* Spec 0046 -- what a land makes, as mana symbols. */}
             {lead.makes && lead.makes.length > 0 && !lead.faceDown && (
@@ -4230,12 +4225,12 @@ export function Board({
   // Spec 0093 -- each side's land row last time, so a land that taps (or is
   // picked to pay) leaves every other pile in its place; it re-packs once at
   // that side's untap step. Kept here, so layout() itself stays pure.
-  const landRows = useRef<Partial<Record<Side, LandRow>>>({});
-  // Spec 0150 -- each side's noncreatures on a middle line last time, so one
-  // moves back to the land row only with a card's room to spare. A ref, as
-  // the land rows: it changes nothing drawn by itself, so it costs no render.
-  const overflowBefore = useRef<Partial<Record<Side, readonly string[]>>>({});
-  const laidBefore = useRef<Layout | null>(null);
+  // The same ref keeps each side's noncreatures on a middle line (spec 0150:
+  // one moves back only with a card's room to spare) and its piles' order (spec
+  // 0256). A ref: it changes nothing drawn by itself, so it costs no render.
+  // Spec 0256 (item 12): with whose view it was, so Switch sides lays each
+  // player's side from that player's own rows.
+  const laidBefore = useRef<{ seat: number; out: Layout } | null>(null);
   const turnNumber = turnNow?.turn ?? 0;
   const turnSeat = turnNow?.activeSeat ?? 0;
   const turnPhase = turnNow?.phase ?? "";
@@ -4246,27 +4241,35 @@ export function Board({
   }, [turnNumber, turnSeat, turnPhase, viewerSeat]);
   const result = useMemo(() => {
     if (!viewport) return null;
+    const was = laidBefore.current;
+    const ownSides = <T,>(sides: T & Partial<Record<Side, unknown>>): T =>
+      was && was.seat !== viewerSeat
+        ? { ...sides, viewer: sides.opponent, opponent: sides.viewer }
+        : sides;
     const out = layout(
       {
         battlefield: laidOut,
         hand,
         opponentHand,
         viewerSeat,
-        previousScale: sideSizes,
+        previousScale: ownSides(sideSizes),
         keepRight,
         companions: companionSides,
         sideboard,
-        previousLands: landRows.current,
+        ...(was
+          ? {
+              previousLands: ownSides(was.out.lands),
+              previousOverflow: ownSides(was.out.overflow),
+              previousOrder: ownSides(was.out.order),
+            }
+          : {}),
         landTurns,
         // Spec 0096 -- places, boxes and lines unchanged keep their objects.
-        previousLayout: laidBefore.current,
-        previousOverflow: overflowBefore.current,
+        previousLayout: was?.out,
       },
       viewport,
     );
-    landRows.current = out.lands;
-    overflowBefore.current = out.overflow;
-    laidBefore.current = out;
+    laidBefore.current = { seat: viewerSeat, out };
     return out;
   }, [
     laidOut,
@@ -4583,15 +4586,16 @@ export function Board({
     // Owner 2026-11-01 (item 3) -- rows whose cards overlap: a flyer there
     // only bobs (no sway into the next card).
     const crowded = new Set<string>();
-    const byRow = new Map<string, number[]>();
+    const byRow = new Map<string, Box[]>();
     for (const slot of result.slots) {
-      const xs = byRow.get(slot.row) ?? [];
-      xs.push(slot.box.x);
-      byRow.set(slot.row, xs);
+      const boxes = byRow.get(slot.row) ?? [];
+      boxes.push(slot.box);
+      byRow.set(slot.row, boxes);
     }
-    for (const [row, xs] of byRow) {
-      const sorted = [...xs].sort((a, b) => a - b);
-      if (sorted.some((x, i) => i > 0 && x - sorted[i - 1]! < g.cardW * 0.98)) crowded.add(row);
+    for (const [row, boxes] of byRow) {
+      const sorted = [...boxes].sort((a, b) => a.x - b.x);
+      if (sorted.some((box, i) => i > 0 && box.x - sorted[i - 1]!.x < sorted[i - 1]!.w * 0.98))
+        crowded.add(row);
     }
 
     // Spec 0059 item 9, spec 0063 -- what each unblocked attacker attacks (a
@@ -4733,7 +4737,7 @@ export function Board({
         aimedHere: attacker !== undefined && aimed === lead.id,
         attacked: glows ? (slot.ids.some((id) => hot.has(id)) ? "hot" : "true") : undefined,
         pointedBlocker: slot.ids.some((id) => litBlockers.has(id)),
-        inStep,
+        shown: lead.attacking || lead.blocking ? shownShare(result.slots, lead.id) : 1,
         zzStep,
         gone: goneMarks.get(lead.id),
         onGone: dropGoneMark,
@@ -4854,9 +4858,18 @@ export function Board({
     flyingOnto,
     goneMarks,
     dropGoneMark,
-    inStep,
     zzStep,
   ]);
+  // Spec 0256 (item 18) -- the cards are drawn in the order they first came,
+  // whoever attacks (each one's layer says what is on top): a card moved in the
+  // page would start its hover again, and lose the keyboard's focus.
+  const cameInOrder = useRef<readonly string[]>([]);
+  const drawnItems = useMemo(() => {
+    const now = new Map(items.map((item) => [item.id, item]));
+    const ids = new Set([...cameInOrder.current.filter((id) => now.has(id)), ...now.keys()]);
+    cameInOrder.current = [...ids];
+    return cameInOrder.current.map((id) => now.get(id)!);
+  }, [items]);
   // Spec 0094 -- the reading card of the hand card pointed at (or focused):
   // yours above your hand, a card of theirs you may see below theirs.
   const reading = useMemo((): Reading | null => {
@@ -9978,7 +9991,7 @@ export function Board({
     if (typeof document !== "undefined" && document.hidden) pauseFlyers(root, true);
     else {
       if (inStep) bobInStep(root);
-      if (zzStep) bobInStep(root, ZZ_ANIMATIONS);
+      if (zzStep) driftInStep(root);
     }
     if (typeof requestAnimationFrame !== "function") return undefined;
     const frame = requestAnimationFrame(() => followStarted(ref.current));
@@ -9987,8 +10000,8 @@ export function Board({
   useEffect(() => {
     const seen = () => {
       pauseFlyers(ref.current, document.hidden);
-      if (!document.hidden && inStepRef.current) bobInStep(ref.current);
-      if (!document.hidden && zzStepRef.current) bobInStep(ref.current, ZZ_ANIMATIONS);
+      if (!document.hidden && inStepRef.current) bobInStep(ref.current, true);
+      if (!document.hidden && zzStepRef.current) driftInStep(ref.current);
     };
     document.addEventListener("visibilitychange", seen);
     return () => document.removeEventListener("visibilitychange", seen);
@@ -10501,7 +10514,7 @@ export function Board({
           ["--move-easing" as string]: SETTLE_EASING,
         }}
       >
-        {items.map((item) => (
+        {drawnItems.map((item) => (
           <SlotView
             key={item.id}
             id={item.id}

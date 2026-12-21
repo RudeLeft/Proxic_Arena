@@ -2464,30 +2464,29 @@ img.bf-makes-pip {
   position: absolute;
   inset: 0;
 }
+/* Spec 0256 (item 18): one hover, crowded or not -- its row filling up only
+   takes the tilt away, slowly, and the bob goes on where it was. */
+@property --fly-tilt {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 1deg;
+}
 .bf-flight.bf-fly {
   animation: bf-fly var(--t-5000) ease-in-out infinite;
+  transition: --fly-tilt var(--t-600);
 }
 .bf-flight.bf-fly.bf-fly-bob {
-  animation-name: bf-fly-bob;
+  --fly-tilt: 0deg;
 }
 @keyframes bf-fly {
   0%,
   100% {
     translate: 0 calc(var(--card-h) * -0.045);
-    rotate: -1deg;
+    rotate: calc(var(--fly-tilt) * -1);
   }
   50% {
     translate: 0 calc(var(--card-h) * -0.075);
-    rotate: 1deg;
-  }
-}
-@keyframes bf-fly-bob {
-  0%,
-  100% {
-    translate: 0 calc(var(--card-h) * -0.045);
-  }
-  50% {
-    translate: 0 calc(var(--card-h) * -0.075);
+    rotate: var(--fly-tilt);
   }
 }
 /* Its shadow on the table, smaller as it rises. */

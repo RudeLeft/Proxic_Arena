@@ -66,10 +66,18 @@ export const STRIP_CLEAR = 0.018;
  * whether a sigil-wide column clears it. Centred when that already clears
  * a sigil in the column; else moved right just far enough to clear it, if
  * it still fits inside the card; else centred, and the column steps over it
- * (`clears` false).
+ * (`clears` false). Spec 0256 (item 5): where the next card covers its right,
+ * in the middle of the share that shows, whole.
  */
-export function stripPlace(n: number, h: number): { left: number; clears: boolean } {
+export function stripPlace(n: number, h: number, shown = 1): { left: number; clears: boolean } {
   const w = n * h + Math.max(0, n - 1) * STRIP_GAP;
+  const at = stripAt(w, h);
+  if (at.left + w <= CARD_W * shown) return at;
+  return { left: Math.max(0, (CARD_W * shown - w) / 2), clears: false };
+}
+
+/** The strip's place on a card nothing covers. */
+function stripAt(w: number, h: number): { left: number; clears: boolean } {
   const centred = CARD_W / 2 - w / 2;
   const want = COLUMN_LEFT + h + STRIP_CLEAR;
   if (centred >= want - 1e-9) return { left: centred, clears: true };
@@ -377,7 +385,16 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
  * the corner's tap mark since spec 0211). [h] is the sigils' share of the
  * card's height (`sigilH`).
  */
-export function StateStrip({ marks, h }: { marks: readonly CardMark[]; h: number }) {
+export function StateStrip({
+  marks,
+  h,
+  shown = 1,
+}: {
+  marks: readonly CardMark[];
+  h: number;
+  /** How much of its card shows, from its left (effects.ts shownShare). */
+  shown?: number;
+}) {
   const { pointed, on } = useSigilPointing();
   if (marks.length === 0) return null;
   return (
@@ -387,7 +404,7 @@ export function StateStrip({ marks, h }: { marks: readonly CardMark[]; h: number
       style={{
         ["--sigil-h" as string]: h.toFixed(4),
         // Centred, or moved right to clear the left column (stripPlace).
-        ["--strip-left" as string]: stripPlace(marks.length, h).left.toFixed(4),
+        ["--strip-left" as string]: stripPlace(marks.length, h, shown).left.toFixed(4),
       }}
     >
       {marks.map((m) => (
