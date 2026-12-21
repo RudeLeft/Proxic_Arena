@@ -138,7 +138,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0254 | The attack arrow follows the mouse and fades; blocking in blue; the tap symbol; the lobby hourglass; an ability paid under its own card; nothing gold rises when a counter lands; a "This turn" button (Decision 120) | Presentation only (no rule applied or changed) | Faithful: what may attack, block or be paid is the game's own answer |
 | 0255 | The act button: one place, one size, one shape; short words; "Your move" while a window holds the choice (Decision 122) | Presentation only (no rule applied or changed) | Faithful: what pressing it answers is unchanged |
 | 0256 | The battlefield check (Decision 123): places, labels and movement; one possible defender for a token that enters attacking is not asked | Rule 508.4: its controller chooses which player, planeswalker or battle it attacks | Faithful: with one legal choice the answer is that one; with more, the player is asked |
-| 0257 | No "+N more" (Decision 124): words for folded marks, piles, notices and the voice box | None: words only, no rule changes | Faithful: no game action changes |
+| 0257 | No "+N more" (Decision 124): words for folded marks, piles, notices and the voice box | Presentation only (words for what is folded away; no rule applied or changed) | Faithful: no question, answer or game state changes; hidden cards stay hidden |
 
 ## Summary
 
