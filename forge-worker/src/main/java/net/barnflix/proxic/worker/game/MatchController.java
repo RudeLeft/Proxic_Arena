@@ -6800,7 +6800,7 @@ public final class MatchController extends GeneratedControllerBase {
      * you are REQUIRED to pick, taken without asking -- is not ported
      * (spec 0104, Q1 A): it is asked like any other choice, except
      * Forge's "Chooser:" step offering this player alone (see
-     * chooseOne).
+     * chooseOne) and a token's only defender (onlyDefenderForAToken).
      *
      * `delayedReveal` carries cards Forge would show the player
      * while they choose — the top of a library, say. It used to
@@ -6817,8 +6817,28 @@ public final class MatchController extends GeneratedControllerBase {
             boolean isOptional,
             Player targetedPlayer,
             java.util.Map<String, Object> params) {
+        if (onlyDefenderForAToken(optionList, isOptional, params)) {
+            return optionList.get(0);
+        }
         // Spec 0104 -- Forge's own question: asked in the card's words.
         return chooseOne(optionList, delayedReveal, sa, title, isOptional, true);
+    }
+
+    /**
+     * Spec 0256 item 6 (Phase 12 Decision 123) -- the one exception to spec
+     * 0104: a token entering attacking (Hero of Bladehold's Soldiers) with one
+     * possible defender attacks it, unasked. Forge names the token entering
+     * combat as the question's "Attacker" (SpellAbilityEffect.addToCombat); a
+     * creature already attacking is being moved to another defender, and asks.
+     */
+    private static boolean onlyDefenderForAToken(
+            forge.util.collect.FCollectionView<?> defenders,
+            boolean isOptional,
+            java.util.Map<String, Object> params) {
+        return !isOptional && defenders != null && defenders.size() == 1 && params != null
+                && params.get("Attacker") instanceof forge.game.card.Card token
+                && token.isToken()
+                && !token.isAttacking();
     }
 
     /**
