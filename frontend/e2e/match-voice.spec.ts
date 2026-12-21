@@ -335,8 +335,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     for (let i = 3; i < 11; i++) standIn.join(person(i + 1), NAMES[i]!, lobby.id);
     await expect(box.getByText("11 in voice")).toBeVisible({ timeout: 15_000 });
     await expect(box.getByRole("listitem")).toHaveCount(3);
-    const strip = box.getByRole("button", { name: /\+8 more in voice/ });
-    await expect(strip).toBeVisible();
+    const strip = box.getByRole("button", { name: "See all 11" });
+    await expect(strip).toHaveText("See all 11");
     await shot(host, "lobby-voice-11-folded", box);
     await strip.click();
     await expect(box.getByRole("listitem")).toHaveCount(11);

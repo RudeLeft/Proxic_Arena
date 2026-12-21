@@ -228,7 +228,11 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     );
     // Six things and two kinds of mana: four rows, "See all" and the mana.
     await expect(mine.locator("button.gs-mark")).toHaveCount(4);
-    await expect(mine.locator(".gs-mark-more")).toHaveText(/^\+3 more/);
+    // Spec 0257: "See all" names the three behind it, no count.
+    await expect(mine.locator(".gs-mark-more b")).toHaveText("See all");
+    await expect(mine.locator(".gs-mark-more span")).toHaveText(
+      "The Ring, Dungeon, Liliana emblem",
+    );
     await expect(mine.locator(".gs-mana img")).toHaveCount(2);
     await expect(theirRows.locator("button.gs-mark")).toHaveCount(3);
     // Opened, beside the plate: left of the column, clear of the steps,
