@@ -137,6 +137,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0253 | The owner's play-through fixes: a creature that can block none of the attackers is not offered, and clicking it says which rule stops it; a blocker never blocks another attacker than the one pointed at; looks | 509.1a, 509.1b (legal blocks and restrictions); 603.3b (the order of two attack triggers, unchanged); 701.54c (the Ring-bearer) | Faithful: which blocks are legal is still the game's answer; the reason is the stopping ability's own text |
 | 0254 | The attack arrow follows the mouse and fades; blocking in blue; the tap symbol; the lobby hourglass; an ability paid under its own card; nothing gold rises when a counter lands; a "This turn" button (Decision 120) | Presentation only (no rule applied or changed) | Faithful: what may attack, block or be paid is the game's own answer |
 | 0255 | The act button: one place, one size, one shape; short words; "Your move" while a window holds the choice (Decision 122) | Presentation only (no rule applied or changed) | Faithful: what pressing it answers is unchanged |
+| 0256 | The battlefield check (Decision 123): places, labels and movement; one possible defender for a token that enters attacking is not asked | Rule 508.4: its controller chooses which player, planeswalker or battle it attacks | Faithful: with one legal choice the answer is that one; with more, the player is asked |
 
 ## Summary
 

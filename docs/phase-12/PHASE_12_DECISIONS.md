@@ -1491,3 +1491,20 @@ more square others are rounded we need to get some standards in place here". Spe
   "Choose what to attack", "Or choose another", "Choosing their hand"; the other player's long actions read "Making a choice"
   with the full words in the note ("Yes"); "Attack with 2" in digits ("Digit"). With List choices open, the combat and Cancel
   buttons are held (greyed); Next and Pass stay live, since the list has no Pass on your move (found by CI, spec 0255).
+
+## Decision 123 — the battlefield check (Canvases 54 and 55)
+
+**Owner, by prompt, 2026-12-21,** after the third deep dive's remainder was resumed ("focus on the battlefield"). Spec 0256.
+- **The "Next" label** ("Under the act button. Lets clean up how it looks"; Canvas 55 A, "Tidy box"): on the plate column under
+  the act button, never over a card. **This replaces Decision 86 F-A's place** (left of the stack's foot). A small "Next", the
+  spell or ability, then its targets. "Your turn to respond" and its countdown go: the act button says both.
+- **No "N more" wording** ("i dont want us to use the N+ in these. Whenever we can avoid it we need to stay away from N+
+  wording/options"): every target is named; the drawing's "+1 more" and "2 more after it" are not built.
+- **Tapping lands never moves your other permanents** (Canvas 54 S2 A): the tapped lands overlap each other instead; the row
+  tidies at your next untap.
+- **The chat tab becomes a button beside List choices** (S3 A): "Chat & Log", in the small buttons' capitals (Canvas 55 S2 A,
+  S3 A). Decision 20 stands: the chat still opens on top.
+- **All four small changes** (S4): no zZz on an attacking creature; swords on the part of an attacker that shows; a token that
+  enters attacking isn't asked about when only one defender is possible (an exception to spec 0104, for this question only);
+  tapping one creature of a pile leaves the rest in place.
+- **The plain faults: "Fix them all"** (S5).
