@@ -135,7 +135,10 @@ import {
   isWrongClick,
   keyButton,
   notePlace,
+  NO_TRAY,
+  onTheTable,
   targetTakeBack,
+  targetTray,
   WRONG_NOTE_MS,
   nothingWords,
   wrongWords,
@@ -316,7 +319,6 @@ import {
   type ActWords,
 } from "./stops";
 import { fitted } from "./actFit";
-import { whoIsChoosing } from "./stackRead";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
@@ -1058,6 +1060,7 @@ export function GameScreen({
     zone: ZoneName;
   } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatSlot, setChatSlot] = useState<HTMLElement | null>(null);
   // The chat icon flashes when somebody ELSE says something while the
   // chat is closed (owner 2026-10-21). By the line's id, not a count: the
   // log keeps only the latest lines, so its length stops growing.
@@ -1665,7 +1668,7 @@ export function GameScreen({
   // readable stack. Spec 0179 (Decision 47 E1 A+, Decision 46 E2 B) -- every
   // casting card, yours too: the stack keeps one size, so a spell cast while
   // others are on the stack (an answer: Counterspell at Pat's Shock) waits
-  // beside it, never over the spell it answers or its caption; onto an empty
+  // beside it, never over the spell it answers; onto an empty
   // stack it waits at the next slot, where it will land.
   const castBox = (geometry: Geometry, card: SnapshotCard): Box => {
     const under = stackUnder(board, card.id);
@@ -1952,8 +1955,7 @@ export function GameScreen({
   const quietStack = useRef(new Set<string>());
   if (hiddenStack) quietStack.current.add(hiddenStack);
   // Spec 0105 -- the top of the stack resting, nobody asked about it, its
-  // card landed: the act button says "Resolving. Nobody can respond." and
-  // (spec 0181b) the plaque's move line says the same, from this one fact.
+  // card landed: the act button says nobody can respond.
   const restingNow = !!board?.stack[0]?.rest && board.stack[0].id !== hiddenStack;
   const arrived = useRef<number | null>(null);
   // Spec 0131 (the "Yes to all" blink) -- the copy the page answered itself
@@ -3045,6 +3047,7 @@ export function GameScreen({
       extra: theirHand(),
     });
   };
+  const targetCards = useRef(NO_TRAY);
   const questionWindow = (geometry: Geometry) => {
     if (!decision || !question || !board || answeredForYou) return null;
     if (risen !== castingId && questionSubject(geometry)?.id === "casting") return null;
@@ -3271,10 +3274,14 @@ export function GameScreen({
     if (question.context === "priority" && question.listed.length === 0) {
       return <TableQuestionWindow key={decision.decisionId} {...common} />;
     }
-    const onBoardCount = [...question.onBoard.values()].reduce((n, list) => n + list.length, 0);
+    // Spec 0256 item 20 -- targets in a graveyard: their cards stay put, pick after pick.
+    targetCards.current = targetTray(targetCards.current, decision, question, board);
+    if (targetCards.current.cards.length > 0) {
+      return <ChoiceWindow key={decision.decisionId} {...common} tray={targetCards.current} />;
+    }
     // Everything asked is on the table (a target, a land to tap): a
     // bubble asking, the table is the answer (W-01).
-    if (question.listed.length <= 3 && onBoardCount > 0) {
+    if (onTheTable(question)) {
       return <TableQuestionWindow key={decision.decisionId} {...common} />;
     }
     // Spec 0175 (Decision 37) -- the count reached, waiting for Done: the same
@@ -3425,33 +3432,7 @@ export function GameScreen({
               combat={data.combat}
               stack={stackShown}
               copying={data.copying}
-              clock={counting && windowId !== null ? String(windowId) : null}
-              // Spec 0181 (Decision 47 E4 a) -- the plaque's "whose move".
-              stackMove={{
-                mine: !board.spectator && question?.context === "priority",
-                // The other player by name (a spectator: either); never your own name.
-                name:
-                  board.prioritySeat !== null &&
-                  board.prioritySeat !== undefined &&
-                  (board.spectator || board.prioritySeat !== board.seat)
-                    ? (board.players.find((p) => p.seat === board.prioritySeat)?.name ?? null)
-                    : null,
-                countdown,
-                resting: restingNow,
-                // Spec 0202 (Decision 70) -- while the resolving entry asks its
-                // question, who is choosing (the side panel's fact), not who
-                // passed last.
-                choosing: whoIsChoosing(
-                  board.spectator ? null : board.seat,
-                  game.asking,
-                  decision
-                    ? { resolving: decision.resolving, priority: question?.context === "priority" }
-                    : null,
-                  (seat) => board.players.find((p) => p.seat === seat)?.name ?? null,
-                ),
-              }}
               onFrontArriving={setFrontArriving}
-              clockMs={RESPONSE_WINDOW_MS}
               handCosts={handCosts}
               damage={data.damage}
               life={data.life}
@@ -4084,21 +4065,24 @@ export function GameScreen({
 
           {/* Owner 2026-10-21: the game's controls at the bottom left, where no
         card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
-        Abandon; spec 0035 took Stops out). The chat opens
-        from its tab on the left edge, which pulses for a new message
-        (owner 2026-10-28: no chat icon here). */}
+        Abandon; spec 0035 took Stops out). Spec 0256 item 3 -- and Chat & Log, which GameChat
+        draws into its slot here. */}
           <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
             {/* Spec 0047 -- a spectator concedes nothing: they can only leave
           (the chip, top left) or, spec 0067, turn the table round. */}
             {watching ? (
-              board && (
-                <SwitchSides
-                  from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
-                  onSwitch={switchSides}
-                />
-              )
+              <div className="gs-dock-row">
+                <span ref={setChatSlot} />
+                {board && (
+                  <SwitchSides
+                    from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
+                    onSwitch={switchSides}
+                  />
+                )}
+              </div>
             ) : (
               <KeptGameMenu
+                chatSlot={setChatSlot}
                 match={match}
                 report={reportGame}
                 live={live && !finished}
@@ -4184,6 +4168,7 @@ export function GameScreen({
         read-only: no chat, no box to type in. */}
           {drawn && board && (
             <KeptGameChat
+              slot={chatSlot}
               open={chatOpen}
               onToggle={setChatOpen}
               me={me}
@@ -7502,6 +7487,7 @@ export function EndAsk({
 }
 
 function GameMenu({
+  chatSlot,
   match,
   report,
   live,
@@ -7523,6 +7509,8 @@ function GameMenu({
   /** Spec 0103, item 6 -- the "Bigger text" switch, and turning it. */
   bigger: boolean;
   onBigger: (on: boolean) => void;
+  /** Spec 0256 item 3 -- where GameChat draws its button. */
+  chatSlot: (at: HTMLElement | null) => void;
   match: MatchView;
   /** Spec 0039 — what a report from here knows about the game. */
   report: ReportGame | undefined;
@@ -7679,18 +7667,22 @@ function GameMenu({
         )}
         {/* Spec 0039 — a problem or an idea, beside the gear. */}
         <ReportButton place="game" {...(report ? { game: report } : {})} />
-        {choices !== null && choices > 0 && (
-          // §7.29 and the keyboard: every answer, as a plain list, from
-          // anywhere -- the board is the quick way, never the only way.
-          <WindowButton
-            look="quiet"
-            className="gs-list-choices"
-            aria-expanded={listOpen}
-            onClick={onList}
-          >
-            List choices ({choices})
-          </WindowButton>
-        )}
+        {/* Its room is kept when there is nothing to list, so the button after it never moves. */}
+        <span className="gs-list-room">
+          {choices !== null && choices > 0 && (
+            // §7.29 and the keyboard: every answer, as a plain list, from
+            // anywhere -- the board is the quick way, never the only way.
+            <WindowButton
+              look="quiet"
+              className="gs-btn-corner gs-list-choices"
+              aria-expanded={listOpen}
+              onClick={onList}
+            >
+              List choices ({choices})
+            </WindowButton>
+          )}
+        </span>
+        <span ref={chatSlot} />
       </div>
     </div>
   );

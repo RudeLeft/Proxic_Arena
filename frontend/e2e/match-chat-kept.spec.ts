@@ -9,7 +9,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { clearEverything, openChatOn, sharedDeck, startAMatch } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
 test.describe.configure({ timeout: 600_000 });
@@ -20,17 +20,8 @@ const shots = process.env["PROXIC_E2E_SHOTS"] ?? null;
 const gameChat = (page: Page) => page.getByRole("complementary", { name: "Game chat" });
 const row = (page: Page, text: string) => gameChat(page).locator(".pa-chat-msg", { hasText: text });
 
-/** The game chat open on its Chat tab (it is drawn with the board: after a refresh, wait). */
 async function openChat(page: Page) {
-  const chat = gameChat(page);
-  const opener = chat.locator("button.gs-chat-tab");
-  await expect(opener.or(chat.getByRole("tab", { name: /^Chat/ })).first()).toBeVisible({
-    timeout: 60_000,
-  });
-  if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true") {
-    await opener.click({ timeout: 15_000 });
-  }
-  await chat.getByRole("tab", { name: /^Chat/ }).click({ timeout: 15_000 });
+  const chat = await openChatOn(page, /^Chat/);
   await expect(chat.getByLabel("Message the game")).toBeVisible();
 }
 

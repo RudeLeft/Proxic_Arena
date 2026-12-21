@@ -99,6 +99,10 @@ First of the four (0104 → 0105 → 0106 → 0107, one at a time). It changes n
 3. **A seven-card hand sits in one row**: the hand-choice window (`CardTrays`) is wider, so seven cards fit in one row at 1920x1080; bigger hands may still wrap.
 *Owner confirmed 2026-11-19: the caster gets no window (only the victim), per the house rule.*
 
+**Amendment 2 (owner, 2026-12-21, Phase 12 Decision 123, spec 0256 item 6).** One exception, for one question only: what a token
+that enters attacking attacks (Hero of Bladehold's Soldiers) is not asked when exactly one defender is possible. Two or more (a
+planeswalker, a battle) are asked, and everything else above still asks.
+
 ## As built
 
 Built 2026-11-19 on 3b1e53c (uncommitted at hand-over).

@@ -7,7 +7,6 @@
 // of the rendered components.
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { nextSaid, plain } from "./stackRead";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { geometry as layoutGeometry } from "./layout";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
@@ -281,16 +280,6 @@ describe("the board's words", () => {
     );
     expect(tags).toContain("Attacking");
     expect(tags).toContain("Tapped");
-  });
-
-  it("W1-100: the line under the stack", () => {
-    const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2 };
-    // Spec 0181 (Decision 47 E4 a): the plaque names what is next; how many
-    // wait is on the numbered badges, the ones that do not fit on "+N".
-    const sp = { viewerSeat: 1, viewerName: null, nameOf: () => "Pat" };
-    expect(plain(nextSaid({ ...theirs, targets: [{ player: 1 }] }, () => null, sp))).toBe(
-      "Next: Pat's trigger, at you",
-    );
   });
 
   it("W1-101 and W1-293: a stack card's aria, its copies and place in words", () => {

@@ -29,7 +29,7 @@ import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./ManaCost";
-import { payMarks, payWords, type PayMark } from "./payPicks";
+import { payMarks, payWords, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { noteAttrs } from "./ControlNote";
@@ -43,6 +43,8 @@ import {
   mustChoose,
   pickCount,
   pickGems,
+  targetTakeBack,
+  type TargetTray,
 } from "./choosing";
 
 // Spec 0222 (F-WIN-23) -- written once in windowParts.tsx; kept importable from here.
@@ -329,8 +331,16 @@ function DoneButton({
  * Spec 0175 (Decision 36) -- "1 of 2" in the window, each chosen one by its
  * gem; and Amendment 17's "Chosen so far: ..." for targets.
  */
-function ChosenLine({ decision, board }: { decision: Decision; board: Snapshot }) {
-  const words = chosenWords(decision, board);
+function ChosenLine({
+  decision,
+  board,
+  named = true,
+}: {
+  decision: Decision;
+  board: Snapshot;
+  named?: boolean;
+}) {
+  const words = named ? chosenWords(decision, board) : null;
   const count = pickCount(decision);
   if (!words && !count) return null;
   return (
@@ -604,7 +614,9 @@ export function TableQuestionWindow(props: Common) {
  */
 export function PickedTile({
   card,
-  mark,
+  answer,
+  says,
+  tone,
   label,
   artUrl,
   small,
@@ -614,7 +626,12 @@ export function PickedTile({
   gem,
 }: {
   card: SnapshotCard;
-  mark: PayMark;
+  /** What a click on it sends: its take-back. */
+  answer: string;
+  /** What a screen reader hears after its name. */
+  says: string;
+  /** What will happen to it, for its corner sign; a chosen target has only its gem (spec 0256). */
+  tone?: PayTone | undefined;
   label: string;
   artUrl: (art: string) => string;
   small?: boolean;
@@ -631,14 +648,14 @@ export function PickedTile({
       className={`gs-option gs-win-tile gs-win-tile-picked${small ? " gs-win-tile-small" : ""}`}
       disabled={busy}
       aria-pressed={true}
-      aria-label={`${label}, ${payWords(mark)}`}
+      aria-label={`${label}, ${says}`}
       data-tile-of={card.id}
-      data-picked={mark.tone}
-      style={{ ["--bf-pay" as string]: SIGN_COLOUR[mark.tone] }}
-      onClick={() => onAnswer(mark.actionId)}
+      data-picked={tone}
+      style={tone && { ["--bf-pay" as string]: SIGN_COLOUR[tone] }}
+      onClick={() => onAnswer(answer)}
     >
       <BigCard card={card} artUrl={artUrl} small={small ?? false} />
-      <PaySign tone={mark.tone} />
+      {tone && <PaySign tone={tone} />}
       {gem !== undefined && <PickGem n={gem} />}
       {named && <span className="gs-win-tile-name">{card.name}</span>}
     </button>
@@ -678,8 +695,8 @@ export function withPicked<T>(
  * (colours as mana symbols), the tray for more or for cards, with a search
  * box over a long list of words.
  */
-export function ChoiceWindow(props: Common) {
-  const { decision, question, board, busy, artUrl, onAnswer } = props;
+export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
+  const { decision, question, board, busy, artUrl, onAnswer, tray } = props;
   const [query, setQuery] = useState("");
   const source = sourceOf(board, decision);
   // Amendment 20: when the question doesn't say, the card resolving on the stack.
@@ -746,7 +763,8 @@ export function ChoiceWindow(props: Common) {
   // Spec 0175 -- picks held in a tray wait for Done there (the picked tiles
   // stay, a click takes one back), even with nothing left to choose.
   // Spec 0183: not a mana payment's picks (lands tapped for it, on the table).
-  const holding = decision.kind !== "applyManaToCost" && (decision.picking?.picked.length ?? 0) > 0;
+  const holding =
+    !!tray || (decision.kind !== "applyManaToCost" && (decision.picking?.picked.length ?? 0) > 0);
   if (fitsBubble(choices, board) && !holding) {
     return (
       <Bubble
@@ -820,7 +838,17 @@ export function ChoiceWindow(props: Common) {
   const boardOrder = [...board.battlefield, ...board.hand, ...board.graveyard, ...board.exile].map(
     (c) => c.id,
   );
-  const tiles = withPicked(shown, (o) => o.objectId, [...marks.keys()], boardOrder);
+  const tiles: {
+    option?: DecisionOption | undefined;
+    picked?: string | undefined;
+    shut?: string;
+  }[] = tray
+    ? tray.cards.map((id) => {
+        if (targetTakeBack(decision, [id])) return { picked: id };
+        const option = shown.find((o) => o.objectId === id);
+        return option ? { option } : { shut: id };
+      })
+    : withPicked(shown, (o) => o.objectId, [...marks.keys()], boardOrder);
   const gems = pickGems(decision);
   // Many cards (Escape's graveyard of eleven): smaller cards, as the search
   // tray's, and they scroll under the title and question, which stay put.
@@ -851,21 +879,30 @@ export function ChoiceWindow(props: Common) {
       )}
       {cards ? (
         <ul
-          className={`gs-win-tiles gs-win-list${scrollTiles ? " gs-win-tiles-scroll" : ""}`}
+          ref={(list) => {
+            if (list && tray) list.scrollTop = tray.scroll;
+          }}
+          onScroll={(event) => {
+            if (tray) tray.scroll = event.currentTarget.scrollTop;
+          }}
+          className={`gs-win-tiles gs-win-list${tray ? " gs-win-target-tray" : ""}${scrollTiles ? " gs-win-tiles-scroll" : ""}`}
           data-scrolls={scrollTiles ? "" : undefined}
         >
           {tiles.map((t) => {
             if (t.picked !== undefined) {
               const card = cardOf(board, t.picked);
               const mark = marks.get(t.picked);
-              if (!card || !mark) return null;
+              const answer = mark?.actionId ?? targetTakeBack(decision, [t.picked]);
+              if (!card || !answer) return null;
               const label =
                 decision.picking?.picked.find((p) => p.objectId === t.picked)?.label ?? card.name;
               return (
-                <li key={mark.actionId}>
+                <li key={answer}>
                   <PickedTile
                     card={card}
-                    mark={mark}
+                    answer={answer}
+                    says={mark ? payWords(mark) : "chosen. Click again to take it back."}
+                    tone={mark?.tone}
                     label={label}
                     artUrl={artUrl}
                     small={smallTiles}
@@ -877,17 +914,18 @@ export function ChoiceWindow(props: Common) {
               );
             }
             const o = t.option;
+            const card = cardOf(board, o?.objectId ?? t.shut);
             return (
-              <li key={o.actionId}>
+              <li key={o?.actionId ?? t.shut}>
                 <button
                   type="button"
                   className={`gs-option gs-win-tile${smallTiles ? " gs-win-tile-small" : ""}`}
-                  disabled={busy}
-                  aria-label={labelOf(o, decision.kind)}
-                  data-tile-of={o.objectId ?? undefined}
-                  onClick={() => onAnswer(o.actionId)}
+                  disabled={busy || !o}
+                  aria-label={o ? labelOf(o, decision.kind) : card?.name}
+                  data-tile-of={card?.id}
+                  onClick={() => o && onAnswer(o.actionId)}
                 >
-                  <BigCard card={cardOf(board, o.objectId)} artUrl={artUrl} small={smallTiles} />
+                  <BigCard card={card} artUrl={artUrl} small={smallTiles} />
                 </button>
               </li>
             );
@@ -911,7 +949,8 @@ export function ChoiceWindow(props: Common) {
           </ul>
         </div>
       )}
-      <ChosenLine decision={decision} board={board} />
+      {/* Spec 0256 item 20 -- the cards wear their gems: naming them again added a line and moved them. */}
+      <ChosenLine decision={decision} board={board} named={!tray} />
       {hint && (
         <p className="gs-win-prompt">
           <ManaText text={hint} />

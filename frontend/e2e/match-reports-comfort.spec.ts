@@ -217,7 +217,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     let pointed: Record<string, unknown> | null = null;
     let column0191: {
       col: { left: number; right: number };
-      chatTab: { right: number } | null;
       x: number;
       rowPics: number;
     } | null = null;
@@ -355,7 +354,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
               }));
             return {
               col,
-              chatTab: rect(document.querySelector(".gs-chat-tab")),
               x: document.querySelectorAll(".gs-reveal .gs-report-x").length,
               rowPics: document.querySelectorAll(".gs-reveal .gs-report-row-pic").length,
               coversNow: cards.filter((c) => over(c.box, col.right)).map((c) => c.zone),
@@ -744,11 +742,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     // guest's Island bright, everything else at the split-second dim; a
     // second click brings the table back.
     expect(pointed, "the host's window gathered the two fetches").not.toBeNull();
-    // Spec 0191 (Decision 63): 440 wide at 1920x1080, clear of the GAME CHAT tab, no ×, no corner picture.
+    // Spec 0191 (Decision 63): 440 wide at 1920x1080, no ×, no corner picture.
     expect(column0191).not.toBeNull();
     expect(column0191!.col.right - column0191!.col.left).toBeCloseTo(440, 0);
-    expect(column0191!.chatTab).not.toBeNull();
-    expect(column0191!.col.left).toBeGreaterThan(column0191!.chatTab!.right);
     expect(column0191!.x).toBe(0);
     expect(column0191!.rowPics).toBe(0);
     // Spec 0172 (Decision 30): the newest open at the top, the older folded under it.

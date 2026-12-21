@@ -6,7 +6,7 @@
 // PlayLogKeptTest and the Lab's check-play-log / check-hidden-log), the
 // floating window (F-0064-C) and the window of its own (F-0064-D).
 
-import { act, fireEvent, render, within } from "@testing-library/react";
+import { act, fireEvent, render, screen as page, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type MatchView } from "../lobby";
 import { mergePlayLog, reduceMatch, type MatchState, type PlayLogLine } from "../match";
@@ -202,8 +202,11 @@ function screen() {
   return { view, chat, c: view.container };
 }
 
-const open = (chat: HTMLElement) =>
-  fireEvent.click(within(chat).getByRole("button", { name: /^Open the game chat/ }));
+const chatButton = () => page.getByRole("button", { name: /^Chat & Log/ });
+const open = (chat: HTMLElement) => {
+  fireEvent.click(chatButton());
+  expect(within(chat).getByTestId("game-chat-window")).toBeTruthy();
+};
 const tab = (chat: HTMLElement, name: RegExp) => within(chat).getByRole("tab", { name });
 const text = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
 
@@ -287,6 +290,27 @@ describe("the play log on the page", () => {
     expect(talk.getAttribute("aria-label")).toBe("Chat, 1 new");
     const gold = talk.querySelector(".gs-cw-cnt")!;
     expect(gold.classList.contains("gs-cw-cnt-grey")).toBe(false);
+  });
+
+  it("spec 0256: closed, its button says how many lines Bob said; open, none are new", () => {
+    const { chat } = screen();
+    expect(text(chatButton())).toBe("Chat & Log");
+    const said = (id: string, fromUserId: string) => ({
+      id,
+      fromUserId,
+      displayName: fromUserId,
+      text: id,
+      sentAt: "2026-11-08T12:00:00Z",
+    });
+    lobbyBecomes({
+      ...EMPTY_LOBBY,
+      gameChat: [said("c1", "u-2"), said("c2", "u-1"), said("c3", "u-2")],
+    });
+    expect([...chatButton().childNodes].map((n) => n.textContent)).toEqual(["Chat & Log", "2"]);
+    open(chat());
+    fireEvent.click(within(chat()).getByRole("button", { name: "Close the game chat" }));
+    expect(within(chat()).queryByTestId("game-chat-window")).toBeNull();
+    expect(text(chatButton())).toBe("Chat & Log");
   });
 
   it("spec 0158: the game chat a refresh brings back is not new; a line after it is", () => {
@@ -461,12 +485,17 @@ describe("the window of its own (F-0064-D)", () => {
     // In step with the game: the next board's line reaches it too.
     board(4, [line(5, 4, "death", [bears, " died"])]);
     expect([...doc.querySelectorAll(".gs-log-ent")].map(text)).toContain("Grizzly Bears died");
-    // The table keeps a tab that brings it back.
-    expect(
-      within(chat()).getByRole("button", {
-        name: "The game chat is in its own window: bring it back",
-      }),
-    ).not.toBeNull();
+    // The button brings it back; so does closing its window.
+    fireEvent.click(chatButton());
+    expect(popup.closed).toBe(true);
+    expect(within(chat()).getByTestId("game-chat-window").classList.contains("gs-cw-docked")).toBe(
+      true,
+    );
+    popup.closed = false;
+    fireEvent.click(
+      within(chat()).getByRole("button", { name: "Open the chat in its own window" }),
+    );
+    expect(within(chat()).queryByTestId("game-chat-window")).toBeNull();
     popup.closed = true;
     act(() => void vi.advanceTimersByTime(600));
     expect(within(chat()).getByTestId("game-chat-window").classList.contains("gs-cw-docked")).toBe(

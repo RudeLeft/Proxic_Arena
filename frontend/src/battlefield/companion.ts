@@ -4,7 +4,7 @@
 // (the table's geometry carries it: `Geometry.companions`, set by layout.ts
 // from `LayoutInput.companions`): that side's lines end left of it, its hand
 // closes up and its pile fan (spec 0087) stands left of it, and the stack's
-// lane -- its cards, its plaque, the casting card's place with its pay row --
+// lane -- its cards, the casting card's place with its pay row --
 // runs between the two players' companions, below the other player's and
 // above yours. Nothing on the table is ever drawn under a companion.
 //
@@ -17,6 +17,7 @@
 // never move). Change one, change both
 // (companion0215.test.ts reads game.css).
 
+import { cornerButtons } from "./cornerButtons";
 import type { Geometry, Rect, Side } from "./layout";
 import { PLATE_BOTTOM, PLATE_LEFT, PLATE_TOP } from "./plate";
 
@@ -74,12 +75,14 @@ export function rightEdge(g: Geometry, side: Side): number {
 
 /**
  * How far a side's hand keeps in from the table's edges (handFan's `keep`):
- * the pile fan's reach, and clear of that side's companion.
+ * the pile fan's reach, clear of that side's companion, and yours clear of the
+ * corner buttons (spec 0256) -- its end cards lean out by about an inset.
  */
 export function handKeep(g: Geometry, side: Side, fanReach = 0): number {
   const c = g.companions?.[side];
   const companion = c ? g.play.x + g.play.w - c.x + g.inset : 0;
-  return Math.max(fanReach, companion);
+  const corner = side === "viewer" ? cornerButtons(g).w + 2 * g.inset : 0;
+  return Math.max(fanReach, companion, corner);
 }
 
 /**

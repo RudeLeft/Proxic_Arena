@@ -31,7 +31,7 @@ import { Tray, WindowButton } from "./GameWindow";
 import { capital, countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
-import { payMarks } from "./payPicks";
+import { payMarks, payWords } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
 import { PickGem } from "./PickGem";
 import { askedTitle } from "../matchText";
@@ -602,7 +602,9 @@ export function HiddenZoneTray(props: TrayProps) {
               <PickedTile
                 key={mark.actionId}
                 card={g.card}
-                mark={mark}
+                answer={mark.actionId}
+                says={payWords(mark)}
+                tone={mark.tone}
                 label={g.card.name}
                 artUrl={artUrl}
                 small={!few || groups.length > 4}

@@ -29,6 +29,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  openChatOn,
   answerCardTray,
   boardCards,
   cardCount,
@@ -487,10 +488,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
 
     // The play log of each page, opened in the game chat.
     const logOf = async (page: Page) => {
-      const chat = page.getByRole("complementary", { name: "Game chat" });
-      const opener = chat.locator("button.gs-chat-tab");
-      if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true")
-        await realClick(page, opener);
+      const chat = await openChatOn(page, /^Play log/);
       // The chat slides open: click the tab until it is the one shown.
       const tab = chat.getByRole("tab", { name: /^Play log/ });
       const log = chat.getByRole("log", { name: "Play log" });

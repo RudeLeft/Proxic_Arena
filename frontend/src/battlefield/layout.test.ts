@@ -1364,7 +1364,8 @@ describe("the hand", () => {
 
   it("the opponent's mirrors yours from the top edge, above their lines (spec 0031)", () => {
     for (const vp of VIEWPORTS) {
-      for (const n of [1, 7, 15]) {
+      // More than ten: yours closes up to keep clear of the corner buttons (spec 0256).
+      for (const n of [1, 7, 10]) {
         const hand = Array.from({ length: n }, (_, i) => ({ id: `card:h${i}` }));
         const theirs = Array.from({ length: n }, (_, i) => ({ id: `hidden-hand:2:${i}` }));
         const out = layout({ viewerSeat: 1, hand, opponentHand: theirs, battlefield: [] }, vp);

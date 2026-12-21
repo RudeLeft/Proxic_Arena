@@ -29,7 +29,7 @@ let made = 0;
 let listening = false;
 
 /** Where Tab is the browser's own, window or no window. */
-const FREE = ".gs-chat";
+const FREE = ".gs-chat, .gs-chat-button";
 
 /** The element Tab goes round inside, in their order on the page. */
 export function tabbables(root: HTMLElement): HTMLElement[] {

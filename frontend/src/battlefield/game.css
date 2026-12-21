@@ -563,6 +563,56 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
   box-shadow: var(--shadow-act);
 }
+/* Spec 0256 item 1 (Canvas 55 A) -- what resolves next, as wide as the act
+   button and 10 under its foot (NextLabel.tsx keeps it off your plate). */
+.gs-next {
+  position: absolute;
+  left: calc(9.7px * var(--rail-scale, 1));
+  top: calc(552px * var(--rail-scale, 1));
+  width: 216px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-11);
+  display: flex;
+  flex-direction: column;
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-25);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: scale(var(--rail-scale, 1));
+  transform-origin: top left;
+}
+.gs-next-cap {
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gs-next-cap,
+.gs-next-arrow {
+  color: var(--c-slate-72);
+}
+.gs-next-name {
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+}
+.gs-next-small,
+.gs-next-counted {
+  padding-block: var(--space-4);
+  font-size: var(--pa-size-sm);
+}
+.gs-next-small > .gs-next-name,
+.gs-next-counted > .gs-next-name {
+  font-size: var(--pa-size-md);
+}
+.gs-next-none {
+  visibility: hidden;
+}
 .gs-act {
   margin: 0;
   border: var(--border-1) solid var(--c-gold-edge);
@@ -1251,15 +1301,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   line-height: var(--lh-1-35);
 }
-.gs-option.gs-ab-play {
+/* Spec 0256 item 15 -- one it can't pay for now is any option, dimmed: only
+   the one it can play is gold. */
+.gs-option.gs-ab-play:not(.gs-option-unpayable) {
   border: var(--border-1) solid var(--c-main-edge);
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   color: var(--c-main-ink);
 }
-.gs-option.gs-ab-play:hover:not(:disabled) {
+.gs-option.gs-ab-play:not(.gs-option-unpayable):hover:not(:disabled) {
   filter: brightness(1.08);
 }
-.gs-ab-play .gs-ab-line {
+.gs-ab-play:not(.gs-option-unpayable) .gs-ab-line {
   color: var(--c-gold-19);
 }
 .gs-option.gs-ab-discard {
@@ -2333,8 +2385,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* --- what Forge said, the chat, the end -------------------------------------------- */
 
 /* Spec 0013 — the game's own chat: the lobby chat's panel in a drawer
-   that slides in from the left, with a tab on its edge to open and close
-   it (a dot when something new came in) and Close beside Send. */
+   that slides in from the left. Its button is with the corner buttons (spec
+   0256 item 3). */
 .gs-chat {
   position: absolute;
   left: 0;
@@ -2347,41 +2399,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-chat-open {
   transform: none;
-}
-.gs-chat-tab {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: var(--space-14) 0;
-  width: 32px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  border: var(--border-1) solid var(--c-slate-28);
-  border-left: 0;
-  border-radius: 0 var(--radius-8) var(--radius-8) 0;
-  background: var(--c-slate-7);
-  color: var(--c-slate-81);
-  font-family: var(--pa-display);
-  font-size: var(--pa-size-base);
-  font-weight: var(--weight-700);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  cursor: pointer;
-}
-.gs-chat-tab:hover {
-  color: var(--c-slate-96);
-  border-color: var(--c-hover);
-}
-.gs-chat-tab-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-round);
-  background: var(--c-gold-edge);
 }
 .gs-chat-panel {
   height: 100%;
@@ -3027,9 +3044,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
 }
-/* Somebody said something while the chat was closed: its tab pulses
-   (owner 2026-10-28; there is no chat icon by the gear any more). */
-.gs-chat-tab-unread {
+/* Somebody said something while the chat was closed: its button pulses
+   (owner 2026-10-28) and says how many. */
+.gs-win-btn.gs-chat-button-unread {
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
   animation: gs-chat-flash var(--t-1100) ease-in-out infinite;
@@ -3038,7 +3055,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   0%,
   100% {
     box-shadow: var(--shadow-chat-flash-0);
-    background: rgb(var(--c-slate-7-rgb) / 90%);
+    background: rgb(var(--c-window-rgb) / 90%);
   }
   50% {
     box-shadow: var(--shadow-chat-flash-50);
@@ -3046,7 +3063,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gs-chat-tab-unread {
+  .gs-win-btn.gs-chat-button-unread {
     animation: none;
     background: rgb(var(--c-gold-29-rgb) / 95%);
   }
@@ -3894,11 +3911,26 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   padding: var(--space-3) var(--space-10);
   font-size: var(--pa-size-sm);
 }
-.gs-win-btn.gs-list-choices {
+.gs-win-btn.gs-btn-corner {
   min-height: 40px;
   padding: 0 var(--space-14);
   background: rgb(var(--c-window-rgb) / 90%);
   font-size: var(--pa-size-sm);
+  white-space: nowrap;
+}
+.gs-win-btn.gs-list-choices {
+  width: 100%;
+  padding: 0;
+}
+/* Wide enough for "List choices (999)" (cornerButtons.ts counts it). */
+.gs-list-room {
+  flex: none;
+  width: 134px;
+}
+.gs-chat-button .gs-cw-cnt {
+  margin-left: var(--space-8);
+  background: var(--c-gold);
+  color: var(--c-main-ink);
 }
 /* A target or choice as a chip. */
 .gs-win-chips {
@@ -4009,7 +4041,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   outline-offset: 2px;
   box-shadow: var(--shadow-viewer-card-ztray-card);
 }
-.gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:hover:not(:disabled) .gs-win-bigcard {
+/* Spec 0256 item 20 -- a chosen target: full strength, its gem's gold edge. */
+.gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:not([data-picked]) .gs-win-bigcard {
+  opacity: 1;
+  outline-color: var(--c-gold);
+}
+.gs-win-tile.gs-win-tile-picked[aria-pressed="true"][data-picked]:hover:not(:disabled)
+  .gs-win-bigcard {
   opacity: var(--o-70);
 }
 .gs-win-tile-picked .bf-pay-sign {
@@ -4232,7 +4270,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-xs);
 }
 /* Spec 0191 (Decision 63) -- the folded line's sentence in the windows'
-   reading text, 16 px, as the stack plaque's (was the card font, 14 px bold);
+   reading text, 16 px (was the card font, 14 px bold);
    no small picture at its right. */
 .gs-report-row-said {
   display: block;
@@ -4547,6 +4585,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-tiles.gs-win-list {
   flex-direction: row;
 }
+/* Spec 0256 item 20 -- a chosen card's gem rises over its corner: room for it under the prompt. */
+.gs-win-tiles.gs-win-target-tray {
+  margin-top: var(--space-16);
+}
 /* Spec 0071 -- a card window whose tiles scroll (Escape's graveyard of
    eleven): keep .gs-win-tiles-scroll's room for a picked card's outline and
    corner sign, which .gs-win-list's padding: 0 above would take away (the
@@ -4586,7 +4628,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-hover);
 }
 .gs-win-option.gs-option-unpayable {
-  opacity: var(--o-55);
+  color: var(--c-slate-72);
 }
 .gs-win-option .gs-option-note {
   color: var(--c-grey-70);
@@ -6476,8 +6518,8 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 }
 
 /* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
-   report column: docked at the top left of the battlefield beside the GAME
-   CHAT tab (RevealTray sets its place and width), the newest open at the
+   report column: docked at the top left of the battlefield
+   (RevealTray sets its place and width), the newest open at the
    top, at most two older folded under it; "N earlier · in the play log"
    under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
    B): 440 wide at 1080, the sentences in the 16 px reading text, the cards

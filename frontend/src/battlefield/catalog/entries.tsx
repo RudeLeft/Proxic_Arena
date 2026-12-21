@@ -2724,18 +2724,17 @@ const STACK: EntryDef[] = [
     ),
   },
   {
-    id: "stack-plaque",
-    name: "The plaque",
-    what: "Beside the stack's foot: what resolves next and at what; then whose move it is (Decisions 47 and 86).",
-    file: "battlefield/Board.tsx",
-    component: "<Board stack stackMove> (bf-stack-caption)",
-    example: "Next: Lightning Bolt, at Grizzly Bears",
+    id: "stack-next",
+    name: "The Next label",
+    what: "Under the act button: what resolves next, whose it is and every target (Decision 123).",
+    file: "battlefield/NextLabel.tsx",
+    component: "<NextLabel>",
+    example: "Next: Your Lightning Bolt → Grizzly Bears",
     draw: (ctx) => (
       <BoardStage
-        focus=".bf-stack-caption"
+        focus=".gs-next"
         battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
         stack={stackOf(1, ctx.theirs)}
-        stackMove={{ mine: !ctx.theirs, name: ctx.theirs ? "RudeLeft" : null, countdown: null }}
       />
     ),
   },
@@ -3695,7 +3694,7 @@ export const FAMILIES: readonly FamilyDef[] = [
   {
     fid: "stack",
     name: "Stack",
-    blurb: "Stack cards, the strip, the fold, the plaque, the casting card.",
+    blurb: "Stack cards, the strip, the fold, the Next label, the casting card.",
     entries: STACK,
   },
   {

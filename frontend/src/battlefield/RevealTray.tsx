@@ -412,7 +412,7 @@ export function RevealTray({
       rootRef={trayRef}
       style={{
         // Spec 0172 (Decision 30) -- docked at the top left of the
-        // battlefield, beside the GAME CHAT tab (the chat opens over it).
+        // battlefield (the chat opens over it).
         left: COLUMN_LEFT,
         top: geometry.play.y + COLUMN_TOP * scale,
         width: Math.min(COLUMN_W * Math.max(scale, 0.75), geometry.play.w * 0.4),
@@ -491,7 +491,7 @@ export function RevealTray({
   );
 }
 
-/** Spec 0172 -- the column's left edge: clear of the GAME CHAT tab (32 wide) at the screen's left. */
+/** Spec 0172 -- the column's left edge, at 1080. */
 export const COLUMN_LEFT = 44;
 /** Spec 0172 -- the column's top, below the battlefield's top edge, at 1080. */
 export const COLUMN_TOP = 12;

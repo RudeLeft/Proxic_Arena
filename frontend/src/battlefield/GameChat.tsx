@@ -41,6 +41,7 @@ import {
 } from "./chatPlace";
 import { CloseMark } from "./CloseMark";
 import { ControlNotes, noteAttrs } from "./ControlNote";
+import { WindowButton } from "./GameWindow";
 import { screenZoom } from "./uiScale";
 import { countWords } from "../words";
 
@@ -138,6 +139,7 @@ function openPopOut(name: string): { win: Window; root: HTMLElement } | null {
 }
 
 export function GameChat({
+  slot,
   open,
   onToggle,
   me,
@@ -151,6 +153,8 @@ export function GameChat({
   logAsk = 0,
   away = null,
 }: {
+  /** Spec 0256 item 3 -- where its button stands, in the row of corner buttons. */
+  slot: HTMLElement | null;
   open: boolean;
   onToggle: (open: boolean) => void;
   me: string;
@@ -234,8 +238,8 @@ export function GameChat({
         : lines.filter((l) => l.n > logSeen && l.kind !== "turn").length,
     [lines, logSeen, logShown],
   );
-  // The edge tab's dot: the other player said something (spec 0013, unchanged).
-  const dot = !showing && latestFromOthers !== null && chatUnread > 0;
+  // On the button while the window is closed: what the other player said (spec 0013).
+  const unread = showing || latestFromOthers === null ? 0 : chatUnread;
 
   // --- floating ------------------------------------------------------------
   const remember = useCallback(
@@ -427,32 +431,23 @@ export function GameChat({
       className={`gs-chat gs-chat-${mode}${open ? " gs-chat-open" : ""}${logOnly ? " gs-chat-log-only" : ""}`}
       aria-label={logOnly ? "Play log" : "Game chat"}
     >
-      {(mode !== "floating" || !open) && (
-        <button
-          type="button"
-          className={`gs-chat-tab${dot ? " gs-chat-tab-unread" : ""}`}
-          aria-expanded={showing}
-          aria-label={
-            logOnly
-              ? mode === "popped"
-                ? "The play log is in its own window: bring it back"
-                : open
-                  ? "Close the play log"
-                  : "Open the play log"
-              : mode === "popped"
-                ? "The game chat is in its own window: bring it back"
-                : open
-                  ? "Close the game chat"
-                  : dot
-                    ? "Open the game chat, new messages"
-                    : "Open the game chat"
-          }
-          onClick={() => (mode === "popped" ? comeBack() : onToggle(!open))}
-        >
-          <span aria-hidden="true">{logOnly ? "Play log" : "Game chat"}</span>
-          {dot && <span aria-hidden="true" className="gs-chat-tab-dot" />}
-        </button>
-      )}
+      {slot &&
+        createPortal(
+          <WindowButton
+            look="quiet"
+            className={`gs-btn-corner gs-chat-button${unread > 0 ? " gs-chat-button-unread" : ""}`}
+            // Under the window it opens, which has its own Close.
+            style={open && mode !== "popped" ? { visibility: "hidden" } : undefined}
+            {...(mode === "popped"
+              ? noteAttrs("Bring it back into the game", "It's in its own window now.")
+              : {})}
+            onClick={() => (mode === "popped" ? comeBack() : onToggle(true))}
+          >
+            {logOnly ? "Play Log" : "Chat & Log"}
+            {unread > 0 && <span className="gs-cw-cnt">{unread}</span>}
+          </WindowButton>,
+          slot,
+        )}
       {mode === "docked" && open && window_("docked")}
       {mode === "floating" && open && rect && (
         <>
@@ -618,12 +613,15 @@ function ChatWindow({
             ⇲
           </button>
         )}
-        {mode === "floating" && (
+        {mode !== "popped" && (
           <button
             type="button"
             className="gs-cw-ib"
-            {...noteAttrs("Close the chat", "Open it again from its tab.")}
-            aria-label="Close the game chat"
+            {...noteAttrs(
+              logOnly ? "Close the play log" : "Close the chat",
+              `Open it again with ${logOnly ? "Play Log" : "Chat & Log"}.`,
+            )}
+            aria-label={logOnly ? "Close the play log" : "Close the game chat"}
             onClick={onClose}
           >
             <CloseMark />

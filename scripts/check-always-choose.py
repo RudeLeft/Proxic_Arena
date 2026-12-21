@@ -39,6 +39,11 @@ from the questions and the snapshots both seats were sent, never inferred:
                  cast, and the half is asked all the same (getAbilityToPlay,
                  owner 2026-11-19); a card cast from hand with one ability is
                  never asked (reckoning)
+  bladehold-one  Hero of Bladehold attacks, Bob the one possible defender: the
+                 one exception (spec 0256 item 6, Decision 123) -- nobody is
+                 asked what the two Soldiers attack, and both attack Bob
+  bladehold-two  the same with Bob's Jace Beleren on the battlefield: asked for
+                 each Soldier, Bob and Jace the two options
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -519,10 +524,57 @@ def adventure():
     return result(problems, "cascade into Giant Killer: the one castable half asked, then cast", found)
 
 
+def bladehold(walker):
+    """Hero of Bladehold attacks Bob, who has cast Jace Beleren too when [walker]."""
+    st = {"attacked": False, "asked": [], "soldiers": {}}
+
+    def policy(g, f):
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if walker and seat == 2 and kind == "chooseSpellAbilityToPlay" and not stack_of(g, 2):
+            return cast(g, f, "Jace Beleren")
+        ready = not walker or g.zone(1, "battlefield", owner=2, name="Jace Beleren")
+        if kind == "declareAttackers" and seat == 1 and ready and not st["attacked"]:
+            st["attacked"] = True
+            return next(o["actionId"] for o in f["options"] if (o.get("label") or "").startswith("Hero of Bladehold"))
+        if kind in ENTITY:
+            st["asked"].append(record(f) | {"seat": seat})
+            # The second option for the first Soldier, the first for the other.
+            return f["options"][-1 if len(st["asked"]) == 1 else 0]["actionId"]
+        return DEFAULT
+
+    def until(g):
+        for a in ((g.state.get(1) or {}).get("combat") or {}).get("attackers") or []:
+            if g.card(1, a["id"])["name"].startswith("Soldier"):
+                st["soldiers"][a["id"]] = a["target"]
+        return len(st["soldiers"]) == 2
+
+    g = game(f"bladehold-{'two' if walker else 'one'}", [("Plains", 59), ("Hero of Bladehold", 1)],
+             [("Island", 59), ("Jace Beleren", 1)],
+             deal={1: {"battlefield": ["Hero of Bladehold"]},
+                   2: {"battlefield": ["Island"] * 3, "hand": ["Jace Beleren"]}})
+    g.run(policy, until=until, max_turn=5)
+    found = {"stopped": g.stopped_badly(), "asked": st["asked"], "soldiers": st["soldiers"]}
+    if len(st["soldiers"]) != 2:
+        return result([], "", found) if found["stopped"] else ("inconclusive", "no two Soldiers attacked", found)
+    targets = sorted(json.dumps(t) for t in st["soldiers"].values())
+    if not walker:
+        problems = [f"asked, with one defender: {st['asked']}"] if st["asked"] else []
+        if targets != ['{"player": 2}'] * 2:
+            problems.append(f"both Soldiers attack Bob: {targets}")
+        return result(problems, "one defender: nobody asked, both Soldiers attack Bob", found)
+    problems = []
+    if [(q["seat"], len(q["options"])) for q in st["asked"]] != [(1, 2)] * 2:
+        problems.append(f"Alice is asked for each Soldier, two options: {st['asked']}")
+    if len(set(targets)) != 2:
+        problems.append(f"each Soldier attacks what Alice chose for it: {targets}")
+    return result(problems, "two defenders: Alice asked for each Soldier, each attacks what she chose", found)
+
+
 SCENARIOS = {"appetite-one": lambda: appetite("one"), "appetite-two": lambda: appetite("two"),
              "appetite-none": lambda: appetite("none"), "reckoning": reckoning, "peacekeeper": peacekeeper,
              "graveyard": graveyard, "izzet-charm": izzet_charm, "spellskite": spellskite,
-             "adventure": adventure}
+             "adventure": adventure, "bladehold-one": lambda: bladehold(False),
+             "bladehold-two": lambda: bladehold(True)}
 
 if __name__ == "__main__":
     play_scenarios(SCENARIOS, ONLY, show=3000)

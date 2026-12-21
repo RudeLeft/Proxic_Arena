@@ -3073,18 +3073,17 @@
       "spec": "specs 0181, 0245"
     },
     {
-      "id": "stack-plaque",
+      "id": "stack-next",
       "family": "stack",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-21",
       "tests": [
-        "frontend/src/battlefield/fixes0181.test.tsx",
-        "frontend/src/battlefield/fixes0181b.test.tsx",
-        "frontend/e2e/match-stack-read.spec.ts"
+        "frontend/src/battlefield/nextLabel.test.tsx",
+        "frontend/e2e/match-next-label.spec.ts"
       ],
       "standard": "Standard 5",
-      "decisions": "Decision 47",
-      "spec": "specs 0181, 0181b"
+      "decisions": "Decision 123",
+      "spec": "spec 0256"
     },
     {
       "id": "stack-casting-card",

@@ -22,7 +22,7 @@ export const LAYER = Object.freeze({
    *  Interleaved with `light` by design: a dim sits under the fighters it frames, the
    *  merge burst over the merging cards (the LEVEL offsets say where). */
   raised: 4400,
-  /** Stack cards (`stack - i`, the front card highest), caption, copies arriving, Change split. */
+  /** Stack cards (`stack - i`, the front card highest), copies arriving, Change split. */
   stack: 4900,
   /** Cards fanned beside a plate (`fans + i`), the fan float. */
   fans: 9000,
@@ -103,7 +103,6 @@ export const LEVEL = Object.freeze({
   /** The front card; card i is `stack - i`. */
   stackFront: LAYER.stack,
   stackPointed: LAYER.stack + 1,
-  stackCaption: LAYER.stack + 1,
   stackWaiting: LAYER.stack + 2,
   stackPeel: LAYER.stack + 3,
   stackSplit: LAYER.stack + 10,

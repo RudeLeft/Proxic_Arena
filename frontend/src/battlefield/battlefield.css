@@ -1451,14 +1451,6 @@
     0 2px 6px rgb(var(--c-black-rgb) / 70%);
   object-fit: cover;
 }
-/* The response window (GameScreen's RESPONSE_WINDOW_MS) runs down on the
-   plaque's white ring (.bf-stack-move-ring); spec 0181 took the gold ring
-   round the front card away (owner 2026-12-11: one countdown). */
-@keyframes bf-countdown {
-  to {
-    stroke-dashoffset: 100;
-  }
-}
 /* A resolving stack card glows while its spark runs, then leaves. */
 .bf-ghost[data-ghost-of^="stack:"] .bf-card {
   box-shadow: var(--shadow-ghost-stack-card);
@@ -1489,74 +1481,6 @@
     display: none;
   }
 }
-/* Spec 0181 (Decision 47 E4 a) -- under the front card, a framed plaque
-   in the window style (green, a thin inner gold line): what resolves next
-   and at what, then whose move it is. It often sits over the board's
-   right-hand cards (spec 0028), so it is solid. Its width is the caption's
-   room; the plaque hugs its words at the right. */
-.bf-stack-caption {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  /* Spec 0212 (Decision 86 F-A) -- beside the stack's foot: its lines sit
-     at the bottom of its box, level with the front card's foot. */
-  justify-content: flex-end;
-  pointer-events: none;
-  text-align: left;
-  white-space: nowrap;
-  line-height: var(--lh-1-25);
-  /* Spec 0181b -- the reading size (effects.ts PLAQUE_FONT, PLAQUE_H). */
-  font-size: var(--pa-size-base);
-}
-.bf-stack-next,
-.bf-stack-move {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  box-sizing: border-box;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: var(--c-window);
-  border-inline: var(--border-2) solid var(--c-window-edge);
-  padding-inline: 0.8em;
-}
-/* The first line: the plaque's top, in the card face's font. */
-.bf-stack-next {
-  display: block;
-  padding-block: 0.4em 0.15em;
-  border-top: var(--border-2) solid var(--c-window-edge);
-  border-radius: var(--radius-12) var(--radius-12) 0 0;
-  box-shadow: var(--shadow-stack-next);
-  color: var(--c-window-title);
-  font-family: var(--pa-card);
-}
-/* Alone (nobody known to have the move): the plaque closes under it. */
-.bf-stack-next:last-child {
-  padding-bottom: 0.4em;
-  border-bottom: var(--border-2) solid var(--c-window-edge);
-  border-radius: var(--radius-12);
-}
-/* Spec 0181b -- "at ..." on its own line under "Next: ...,". */
-.bf-stack-at {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* The second line: whose move it is, in the text font. */
-.bf-stack-move {
-  min-width: 100%;
-  padding-block: 0.15em 0.45em;
-  border-bottom: var(--border-2) solid var(--c-window-edge);
-  border-radius: 0 0 var(--radius-12) var(--radius-12);
-  box-shadow: var(--shadow-stack-move);
-  color: var(--c-window-ink);
-  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
-}
-.bf-stack-caption:has(.bf-stack-move) .bf-stack-next {
-  min-width: 100%;
-}
 /* Names in their owner's colour: yours gold (as on the stack edge), theirs red -- the lighter
    red for words, `theirsText` (spec 0192, Decision 64: at least 4.5:1 on the window). */
 .bf-said-mine {
@@ -1564,27 +1488,6 @@
 }
 .bf-said-theirs {
   color: var(--c-theirs-text);
-}
-/* The countdown: a white ring (not gold: nothing here is to be clicked). */
-.bf-stack-move-ring {
-  flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  transform: rotate(-90deg);
-}
-.bf-stack-move-ring circle {
-  fill: none;
-  stroke: var(--c-white);
-  stroke-width: 3;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 0;
-  animation: bf-countdown var(--clock-ms) linear forwards;
-}
-/* Spec 0238 -- here, after its own rule: written above it, it never won. */
-@media (prefers-reduced-motion: reduce) {
-  .bf-stack-move-ring circle {
-    animation: none;
-  }
 }
 /* Spec 0181 (Decision 46 E3 A) -- each strip says whose it is and what it
    aims at, on a dark band under its name bar (inside the part a strip

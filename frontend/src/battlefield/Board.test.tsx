@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render } from "@testing-library/react";
-import { nextSaid, plain } from "./stackRead";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../test-css";
 import { Board, SLOT_CARD, type BoardCard, type Merge, type Return, type StackView } from "./Board";
@@ -1363,14 +1362,13 @@ describe("Board lines and effects", () => {
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
     // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
-    // cards and caption, and over every card on the table and in a hand
+    // cards, and over every card on the table and in a hand
     // (until 0170 the stack was over the lines; its routing round the stack stays).
     const z = (e: Element | null) => Number((e as HTMLElement).style.zIndex);
     const linesZ = z(c.querySelector(".bf-lines"));
     expect(linesZ).toBe(LAYER.arrows);
     for (const slot of c.querySelectorAll(".bf-stack-slot"))
       expect(linesZ).toBeGreaterThan(z(slot));
-    expect(linesZ).toBeGreaterThan(z(c.querySelector(".bf-stack-caption")));
     for (const slot of c.querySelectorAll(".bf-slot")) expect(linesZ).toBeGreaterThan(z(slot));
     // Pointing at the second card: its target wears the pointer instead.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:1"]')!);
@@ -1717,25 +1715,6 @@ describe("Board lines and effects", () => {
     expect(view.container.querySelectorAll("[data-fight]")).toHaveLength(0);
     expect(view.container.querySelectorAll("[data-impact]")).toHaveLength(0);
     expect(view.container.querySelectorAll("[data-damage-number]")).toHaveLength(4);
-  });
-});
-
-// Phase 9 Amendment 13 (item 12), spec 0181 (Decision 47 E4 a) -- the plaque's first line.
-describe("the line under the stack", () => {
-  it("names whose resolves next, and at what", () => {
-    const sp = {
-      viewerSeat: 1,
-      viewerName: null,
-      nameOf: (seat: number) => (seat === 2 ? "Pat" : null),
-    };
-    const none = () => null;
-    const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2, targets: [] };
-    expect(plain(nextSaid(theirs, none, sp))).toBe("Next: Pat's trigger");
-    expect(
-      plain(
-        nextSaid({ by: "RudeLeft", kind: "spell", name: "Shock", seat: 1, targets: [] }, none, sp),
-      ),
-    ).toBe("Next: your Shock");
   });
 });
 
