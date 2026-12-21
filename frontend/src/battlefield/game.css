@@ -3928,6 +3928,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-chat-button .gs-cw-cnt {
   margin-left: var(--space-8);
+  background: var(--c-gold);
+  color: var(--c-main-ink);
 }
 /* A target or choice as a chip. */
 .gs-win-chips {
@@ -4581,6 +4583,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-win-tiles.gs-win-list {
   flex-direction: row;
+}
+/* Spec 0256 item 20 -- a chosen card's gem rises over its corner: room for it under the prompt. */
+.gs-win-tiles.gs-win-target-tray {
+  margin-top: var(--space-16);
 }
 /* Spec 0071 -- a card window whose tiles scroll (Escape's graveyard of
    eleven): keep .gs-win-tiles-scroll's room for a picked card's outline and

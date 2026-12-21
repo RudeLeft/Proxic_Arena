@@ -114,8 +114,9 @@ async function playOn(pages: Page[], ready: () => Promise<boolean>) {
   }
 }
 
-/** Every stack card landed, no casting card in the air. */
+/** The label is up: every stack card landed, no casting card in the air. */
 const landed = async (page: Page) =>
+  (await page.locator(".gs-next").count()) > 0 &&
   (await page.locator(".gs-cast").count()) === 0 &&
   (await page
     .locator(".bf-stack-slot")
@@ -215,6 +216,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       onBoard(host, "viewer", /^Minamo/),
     ]);
     await expect(host.locator(".gs-seat-viewer .gs-mana")).toBeVisible();
+    await expect.poll(() => landed(guest)).toBe(true);
     const several = { host: await lookAt(host), guest: await lookAt(guest) };
     await shoot(host, "several-1920");
     await host.setViewportSize(LARGE);

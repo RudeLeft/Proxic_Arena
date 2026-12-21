@@ -885,7 +885,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           onScroll={(event) => {
             if (tray) tray.scroll = event.currentTarget.scrollTop;
           }}
-          className={`gs-win-tiles gs-win-list${scrollTiles ? " gs-win-tiles-scroll" : ""}`}
+          className={`gs-win-tiles gs-win-list${tray ? " gs-win-target-tray" : ""}${scrollTiles ? " gs-win-tiles-scroll" : ""}`}
           data-scrolls={scrollTiles ? "" : undefined}
         >
           {tiles.map((t) => {
