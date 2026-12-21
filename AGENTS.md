@@ -894,6 +894,16 @@ Release-blocking. Treat every rule here as security, not presentation.
   job (self-tested) fails a class that has rules of its own in two places
   of the battlefield's sheets and that two files put on an element; its
   `ALLOW` list names each exception and why, and a stale one fails. _AUTO._
+- **UI-020 — MUST:** The act button is ONE box, always there (owner
+  2026-12-20, Phase 12 Decision 122, spec 0255): every kind stands at the
+  same place at 216 x 58 with 12 px corners and never grows; it says what
+  pressing it does (or whose move it is) in one heading line and one short
+  line, with no card names or sentences (the details are its hover note,
+  UI-017); and some act button shows in every moment of a game ("Your move"
+  while a window holds the choice). **Gate:**
+  `frontend/src/battlefield/fixes0255act.test.tsx` (every kind's box and
+  every sentence's width) and `frontend/e2e/match-act-button.spec.ts` (a
+  real game: one act button in every frame, one box). _AUTO._
 
 ---
 

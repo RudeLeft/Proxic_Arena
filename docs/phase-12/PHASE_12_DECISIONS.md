@@ -1468,3 +1468,22 @@ Spec 0252.
   grey). "Make sure the icons in the circle dont touch the edges of the circle": each picture is fitted inside its circle.
 - **The waiting coin: the sheet's hourglass** (replacing item 5's lobby hourglass on the button).
 - **Play:** the owner drew one the same day (local/notes/phase-12/owner-feedback-2026-12-20b/act-play.webp).
+
+## Decision 122 — the act button: one place, one size, one shape, always there (Canvas 53)
+
+**Owner, 2026-12-20,** after a deep dive the owner asked for: "make sure they always have the same position so if one
+transitions to another act button type the button position doesnt jump... there should always be a button there"; "some are
+more square others are rounded we need to get some standards in place here". Spec 0255. Canvas 53
+(`local/notes/phase-12/canvases/canvas-53-act-standard/`).
+- **Found:** most act buttons already stand at one place and size (216 x 58); three changed size (the waiting line and
+  "Passing" grew down when their words wrapped, Cancel grew up 24 px to name its card), "Passing" was a pill, and there was no
+  button while a window held the choice (Decision 41 D7, "Cancel or nothing") or while List choices was open.
+- **Size (owner: "We need to rethink what goes in the button. We have the message windows which should explain what needs to
+  happen... Its hard to set a fixed size for every scenario"):** today's 216 x 58, fixed. The button says what pressing it does
+  (or whose move it is) and one short fact; no card names, no sentences. The details move to the button's hover note. The words
+  are Canvas 53 section 5's table ("No, the table is fine").
+- **While a window holds the choice: "Your move"** with what the window asks under it ("Your move / Keep your hand?", "Your move /
+  Scry 1"), quiet like the other player's "RudeLeft's move". **This replaces Decision 41 D7's "or nothing".**
+- **The hover note: kept as shown** (the game's note, left of the button), "make sure it matches the standard of the other message
+  windows": its corners become the windows' 12 px (every hover note, so they stay one).
+- **Kept:** "Attack with everything" and "Let it all resolve" above the button, never moving it.
