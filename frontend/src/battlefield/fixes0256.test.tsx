@@ -230,7 +230,7 @@ describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
     const rings = clocks.map(run);
     hurry({ getAnimations: () => [glide, ...rings] } as unknown as Element);
     expect(glide.playbackRate).toBe(4000 / HURRY_MS);
-    expect(rings.map((ring) => ring.playbackRate)).toEqual([1, 1, 1, 1]);
+    expect(rings.map((ring) => ring.playbackRate)).toEqual([1, 1, 1]);
   });
 
   it("the names are the style sheets' own countdowns", () => {
