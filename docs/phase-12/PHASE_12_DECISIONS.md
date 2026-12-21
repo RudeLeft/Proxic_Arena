@@ -1487,3 +1487,6 @@ more square others are rounded we need to get some standards in place here". Spe
 - **The hover note: kept as shown** (the game's note, left of the button), "make sure it matches the standard of the other message
   windows": its corners become the windows' 12 px (every hover note, so they stay one).
 - **Kept:** "Attack with everything" and "Let it all resolve" above the button, never moving it.
+- **Words the one-line rule changed (owner, by prompt, "Keep them"):** "Resolve when ready", "Game paused", "Stacking triggers",
+  "Choose what to attack", "Or choose another", "Choosing their hand"; the other player's long actions read "Making a choice"
+  with the full words in the note ("Yes"); "Attack with 2" in digits ("Digit").
