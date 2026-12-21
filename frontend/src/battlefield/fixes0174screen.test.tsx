@@ -244,7 +244,7 @@ const overlaps = (
   a: { x: number; y: number; w: number; h: number },
   b: { x: number; y: number; w: number; h: number },
 ) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const clockRing = (c: ParentNode) => c.querySelector(".gs-coin-timer");
+const clockRing = (c: ParentNode) => c.querySelector(".gs-coin.gs-coin-timer");
 const actWords = (c: ParentNode) => c.querySelector(".gs-act")?.textContent ?? "";
 
 /** Alice casts Shock: the casting board, then Shock on the stack with her response window. */

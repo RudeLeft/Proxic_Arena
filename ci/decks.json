@@ -286,6 +286,12 @@
       }
     },
     {
+      "why": "Spec 0256 -- lands with long names for Early Frost to aim at, a mana left floating, and Faerie Macabre's two targets in a graveyard, for the real-click game (match-next-label.spec.ts).",
+      "decks": {
+        "next-label-deck.zip": ["protocol/fixtures/next-label-deck"]
+      }
+    },
+    {
       "why": "Spec 0184 -- Shock resolves, Counterspell counters a Raging Goblin, a Raging Goblin lands, Bonesplitter's Equip is paid like a spell, for the real-click game (match-stack-leave.spec.ts).",
       "decks": {
         "stack-leave-deck.zip": ["protocol/fixtures/stack-leave-deck"]

@@ -62,7 +62,7 @@ const windowTitle = (page: Page) => page.locator(".gs-win .gs-win-title").first(
 /**
  * Spec 0215 (S2 B, the overlap fix) -- what on [page]'s table meets a
  * companion block, as the browser draws it: every card (the table's, the
- * hands', the stack's, the pile fans'), the stack's plaque, and the
+ * hands', the stack's, the pile fans'), and the
  * companion's own two lines outside its block. Empty when it is clear.
  */
 const companionMeets = (page: Page) =>
@@ -86,9 +86,7 @@ const companionMeets = (page: Page) =>
         if (r.left < c.left - 1.5 || r.right > c.right + 1.5 || r.bottom > c.bottom + 1.5)
           out.push(`its own ${part.className} [${at(r)}] outside the block [${at(c)}]`);
       }
-      for (const el of document.querySelectorAll<HTMLElement>(
-        ".bf-board .bf-card, .bf-board .bf-stack-caption",
-      )) {
+      for (const el of document.querySelectorAll<HTMLElement>(".bf-board .bf-card")) {
         if (el.closest(".gs-companion")) continue;
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;

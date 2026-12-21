@@ -22,6 +22,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
+  chatButton,
   deltaSwitches,
   watchDeltas,
   attackWithAll,
@@ -208,14 +209,15 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await viewer.screenshot({ path: shot("04-spectator-chip.png") });
 
     // F-0067-E: the public play log, read-only: no chat, no box to type in.
-    await viewer.getByRole("button", { name: "Open the play log" }).click();
+    await expect(chatButton(viewer)).toHaveText("Play Log");
+    await chatButton(viewer).click();
     const log = viewer.getByRole("complementary", { name: "Play log" });
     await expect(log.getByRole("log")).toContainText(/drew/, { timeout: 30_000 });
     await expect(log.getByRole("textbox")).toHaveCount(0);
     await expect(log.getByRole("tab", { name: /^Chat/ })).toHaveCount(0);
     await viewer.waitForTimeout(600); // the drawer slides in
     await viewer.screenshot({ path: shot("05-spectator-play-log.png") });
-    await viewer.getByRole("button", { name: "Close the play log" }).click();
+    await log.getByRole("button", { name: "Close the play log" }).click();
 
     // F-0067-F: Switch sides turns the table round, plates and all.
     const bottom = async () =>

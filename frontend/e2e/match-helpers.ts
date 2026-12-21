@@ -1150,6 +1150,22 @@ export async function startAMatch(
   });
 }
 
+/** The button that opens the chat and play log (spec 0256): Chat & Log, a spectator's Play Log. */
+export const chatButton = (page: Page) => page.locator("button.gs-chat-button");
+
+/**
+ * The game's chat and play log, open on [tab]. The button is drawn with the
+ * board (after a refresh, wait) and hidden while its window is open.
+ */
+export async function openChatOn(page: Page, tab: RegExp): Promise<Locator> {
+  const chat = page.getByRole("complementary", { name: "Game chat" });
+  const shown = chat.getByRole("tab", { name: tab });
+  await expect(chatButton(page).or(shown).first()).toBeAttached({ timeout: 60_000 });
+  if (await chatButton(page).isVisible()) await chatButton(page).click({ timeout: 15_000 });
+  await shown.click({ timeout: 15_000 });
+  return chat;
+}
+
 /**
  * Spec 0098 -- one seat's deal: its opening hand, then the draws after it, in order;
  * spec 0195 (Phase 12 Decision 67) -- and the cards on its battlefield before turn 1

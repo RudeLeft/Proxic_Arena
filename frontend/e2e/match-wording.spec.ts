@@ -33,6 +33,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
+  openChatOn,
   answerCardTray,
   boardCards,
   clearEverything,
@@ -209,15 +210,7 @@ const costOn = (page: Page) =>
 
 /** Step 4 -- open the play log (as match-play-log does) and read every line. */
 async function readPlayLog(page: Page) {
-  const chat = page.getByRole("complementary", { name: "Game chat" });
-  const opener = chat.locator("button.gs-chat-tab");
-  await expect(opener.or(chat.getByRole("tab", { name: /^Play log/ })).first()).toBeVisible({
-    timeout: 60_000,
-  });
-  if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true") {
-    await opener.click({ timeout: 15_000 });
-  }
-  await chat.getByRole("tab", { name: /^Play log/ }).click({ timeout: 15_000 });
+  const chat = await openChatOn(page, /^Play log/);
   const log = chat.getByRole("log", { name: "Play log" });
   await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
   const lines = await log.locator(".gs-log-ent").evaluateAll((rows) =>

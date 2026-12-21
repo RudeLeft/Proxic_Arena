@@ -71,11 +71,7 @@ type Frame = {
   paying: Drawn | null;
   table: Drawn[];
   graves: Record<string, Box>;
-  /** Spec 0181's plaque under the stack, and the cost pips (paying card's or under the stack card). */
-  plaque: Box | null;
-  pips: Box | null;
-  /** Spec 0181b: the plaque's move line, the rail's act line, the resting ring and its stack card. */
-  move: string | null;
+  /** Spec 0181b: the rail's act line, the resting ring and its stack card. */
   act: string;
   rest: Box | null;
   restCard: Box | null;
@@ -132,9 +128,6 @@ const record = (page: Page) =>
           ),
         ].map((b) => drawn(b, b.dataset["objectId"] ?? "")),
         graves,
-        plaque: box(document.querySelector(".bf-stack-caption")),
-        pips: box(document.querySelector(".bf-owe-pips")),
-        move: document.querySelector("[data-stack-move]")?.textContent ?? null,
         // Spec 0189 (Decision 61) -- no thread back to a source, ever.
         thread: !!document.querySelector('[data-line="source"]'),
         act: [...document.querySelectorAll(".gs-waiting-sub")].map((e) => e.textContent).join(" "),
@@ -293,14 +286,11 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     stripped: false,
     onStackSeen: false,
     payingSeen: null as null | { paying: Box; table: Box; stackScale: string },
-    plaqueOverlaps: [] as string[],
-    // Spec 0181b: frames where the plaque and the act line disagree, or the ring leaves its card.
-    disagree: [] as string[],
+    // Spec 0181b: frames where the ring leaves its card.
     restFrames: 0,
     ringOut: [] as string[],
     // Spec 0189 (Decision 61): frames with a source thread drawn (none).
     threadFrames: [] as string[],
-    plaqueWithPips: 0,
     journeys: {} as Record<string, Journey | null>,
   };
   const seat = (page: Page) => (page === host ? "host" : "guest");
@@ -483,17 +473,8 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
           }
           if (st.phase === "equip") {
             await finish("ability", (seen, who) => {
-              const cut = (a: Box, b: Box) =>
-                Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
-                Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
               for (const f of seen) {
-                // Spec 0181b -- "Nobody can respond" on the button (spec 0255),
-                // never "... may respond" on the plaque in the same frame.
-                if (f.act.includes("Nobody can respond")) {
-                  st.restFrames += 1;
-                  if (f.move !== null && / may respond$|^Your turn/.test(f.move))
-                    st.disagree.push(`${who}@${Math.round(f.t)}: ${f.move}`);
-                }
+                if (f.act.includes("Nobody can respond")) st.restFrames += 1;
                 // The resting ring inside its stack card (1 px for rounding).
                 if (
                   f.rest &&
@@ -503,14 +484,6 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
                 )
                   st.ringOut.push(`${who}@${Math.round(f.t)}`);
                 if (f.thread) st.threadFrames.push(`${who}@${Math.round(f.t)}`);
-                if (!f.plaque) continue;
-                if (f.pips) st.plaqueWithPips += 1;
-                for (const [what, b] of [
-                  ["paying", f.paying],
-                  ["pips", f.pips],
-                ] as const)
-                  if (b && cut(f.plaque, b) > 1)
-                    st.plaqueOverlaps.push(`${who}:${what}@${Math.round(f.t)}`);
               }
               if (who === "guest") {
                 // The guest never sees the host's payment card (it is the host's question).
@@ -855,16 +828,9 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     expect(st.payingSeen, "the paying card was seen").toBeTruthy();
     expect(st.payingSeen!.stackScale).toContain("scale(2.25)");
     expect(j["guest:ability"], "the guest sees the Equip on the stack").toBeTruthy();
-    // The ability's card and its pips never under spec 0181's plaque.
-    expect(st.plaqueOverlaps, "frames where the plaque covers the paying card or its pips").toEqual(
-      [],
-    );
-    // Spec 0181b -- the plaque and the act button never disagree; the ring stays on its card.
-    expect(st.disagree, "frames: button says nobody can respond, plaque says someone may").toEqual(
-      [],
-    );
+    // Spec 0181b -- the ring stays on its card.
     expect(st.ringOut, "frames where the resting ring runs past its stack card").toEqual([]);
-    // Spec 0189 (Decision 61; was spec 0181c's thread round the plaque) -- the
+    // Spec 0189 (Decision 61; was spec 0181c's thread) -- the
     // Equip has no dotted thread back to Bonesplitter in any frame.
     expect(st.threadFrames, "frames with a source thread drawn").toEqual([]);
   } finally {

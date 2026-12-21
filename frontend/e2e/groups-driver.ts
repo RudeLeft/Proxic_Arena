@@ -303,7 +303,7 @@ export async function still(page: Page) {
           // for the whole priority clock, and breathing glows never end: neither is motion
           // a shot waits for.
           const name = (a as CSSAnimation).animationName ?? "";
-          if (name === "gs-coin-drain" || name === "bf-countdown") return false;
+          if (name === "gs-coin-drain") return false;
           return a.effect?.getTiming().iterations !== Infinity;
         }).length === 0,
       undefined,

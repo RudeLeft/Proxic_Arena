@@ -1,4 +1,4 @@
-// The readable pile and its plaque, in a real game -- spec 0181 (F-0181-F),
+// The readable pile, in a real game -- spec 0181 (F-0181-F),
 // Phase 12 Standard 5 items 5 and 6, AGENTS TEST-012.
 //
 // Dealt (spec 0098): each seat holds two Mountains, Islands, two Shocks and
@@ -20,9 +20,8 @@
 //   arrows): the front item's target -- the other Counterspell -- wears the
 //   pointer above it, gold on the page of the one whose Counterspell it is,
 //   red on the other (F-0190-G);
-// - the plaque under the stack: "Next: <whose> Counterspell, at <whose>
-//   Counterspell", then whose move it is: "Your turn to respond" with a white
-//   ring on the mover's page, "<name> may respond" on the other (E4 a);
+// - the Next label under the act button names the front item and its target
+//   (spec 0256, was the plaque); the act button says whose move it is;
 // - the stack is one size on both pages (spec 0179).
 // Screenshots of both seats go to PROXIC_SHOTS (0181-pile-*.png), at two
 // moments: the guest to move (its own countdown), then the host to move.
@@ -64,7 +63,7 @@ const settled = async (page: Page) =>
     .locator(".bf-stack-slot")
     .evaluateAll((els) => els.every((e) => Number(getComputedStyle(e).opacity) > 0.99)));
 
-/** What a page shows of the pile: each item's words, edges, studs, beams, pointers, the plaque. */
+/** What a page shows of the pile: each item's words, edges, studs, beams, pointers, the Next label and the act button. */
 type Pile = {
   items: {
     id: string;
@@ -80,16 +79,8 @@ type Pile = {
   beams: string[];
   /** Spec 0190 -- each target pointer: the card it is on, its colour, its arrow above the card. */
   pointers: { on: string; tone: string; above: boolean; arrowColour: string }[];
-  next: string;
-  move: string | null;
-  ring: boolean;
-  plaqueBg: string;
-  /** Spec 0181b: the plaque's text size, its frame's bottom against where arrows keep clear to. */
-  plaqueFont: string;
-  plaqueBottom: number;
-  keepBottom: number;
-  /** Arrow points (their centre lines) inside the plaque's frame. */
-  inPlaque: number;
+  next: string[];
+  act: string;
   /** Stack numbers whose centre or corners show something else on top. */
   hiddenNumbers: string[];
 };
@@ -126,33 +117,6 @@ const pileOf = (page: Page): Promise<Pile> =>
         arrowColour: getComputedStyle(arrow).fill,
       };
     });
-    const move = document.querySelector(".bf-stack-move");
-    // Spec 0181b -- the plaque's whole frame (both lines), kept clear of every arrow.
-    const plaque = document.querySelector<HTMLElement>(".bf-stack-caption");
-    const lines = [...(plaque?.children ?? [])].map((e) => e.getBoundingClientRect());
-    const frame = lines.length
-      ? {
-          left: Math.min(...lines.map((r) => r.left)),
-          right: Math.max(...lines.map((r) => r.right)),
-          top: Math.min(...lines.map((r) => r.top)),
-          bottom: Math.max(...lines.map((r) => r.bottom)),
-        }
-      : null;
-    // (data-keep-bottom is in the board's own coordinates.)
-    const board = (plaque?.offsetParent ?? document.body).getBoundingClientRect();
-    let inPlaque = 0;
-    for (const path of document.querySelectorAll<SVGPathElement>('[data-line="target"] path')) {
-      const m = path.getScreenCTM();
-      const total = path.getTotalLength?.() ?? 0;
-      if (!m || !frame || total < 40) continue;
-      for (let i = 0; i <= 80; i++) {
-        const q = path.getPointAtLength((total * i) / 80);
-        const x = m.a * q.x + m.c * q.y + m.e;
-        const y = m.b * q.x + m.d * q.y + m.f;
-        if (x > frame.left + 1 && x < frame.right - 1 && y > frame.top + 1 && y < frame.bottom - 1)
-          inPlaque++;
-      }
-    }
     // Spec 0181b -- every number fully seen: its centre and four inset corners are its own.
     // (Both the number and the target pointer take no clicks; for this look
     // only, the number and the pointer's parts are made hit-testable.)
@@ -185,20 +149,15 @@ const pileOf = (page: Page): Promise<Pile> =>
       studs: document.querySelectorAll("[data-stud]").length,
       beams,
       pointers,
-      next: document.querySelector(".bf-stack-next")?.textContent ?? "",
-      move: move?.textContent ?? null,
-      ring: !!move?.querySelector(".bf-stack-move-ring"),
-      plaqueBg: getComputedStyle(document.querySelector(".bf-stack-next") ?? document.body)
-        .backgroundColor,
-      plaqueFont: getComputedStyle(plaque ?? document.body).fontSize,
-      plaqueBottom: frame?.bottom ?? 0,
-      keepBottom: Number(plaque?.getAttribute("data-keep-bottom") ?? 0) + board.top,
-      inPlaque,
+      next: [...(document.querySelector(".gs-next")?.children ?? [])].map(
+        (line) => line.textContent ?? "",
+      ),
+      act: document.querySelector(".gs-act, .gs-waiting")?.textContent ?? "",
       hiddenNumbers,
     };
   });
 
-test("four spells from both players: every strip readable, every arrow drawn, theirs red, the plaque says what is next and whose move", async ({
+test("four spells from both players: every strip readable, every arrow drawn, theirs red, the Next label says what is next", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no stack hand-off deck package (CI builds it)");
@@ -231,7 +190,7 @@ test("four spells from both players: every strip readable, every arrow drawn, th
     const of = (name: string, n: number) => Array.from({ length: n }, () => name);
     // A second Mountain and Shock each: with an answer still in hand and the
     // mana for it, the game asks each player (a player who can do nothing is
-    // passed for by the game, and the plaque then has no one's move to show).
+    // passed for by the game, and the act button then has no one's move to show).
     const hand = ["Mountain", "Island", "Shock", "Island", "Counterspell", "Mountain", "Shock"];
     await startAMatch(host, guest, deck, {
       deal: {
@@ -460,29 +419,16 @@ test("four spells from both players: every strip readable, every arrow drawn, th
         expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(
           seat === "guest" ? "rgb(224, 164, 74)" : "rgb(168, 28, 28)",
         );
-        // The plaque.
-        expect(p.next, `${at}: the plaque's first line`).toBe(
+        // What is next, and whose move it is.
+        expect(p.next, `${at}: the Next label`).toEqual(
           seat === "guest"
-            ? `Next: your Counterspell, at ${them}'s Counterspell`
-            : `Next: ${them}'s Counterspell, at your Counterspell`,
+            ? ["Next", "Your Counterspell", `→ ${them}'s Counterspell`]
+            : ["Next", `${them}'s Counterspell`, "→ your Counterspell"],
         );
         const moverIsMe = (moment === "guest to move") === (seat === "guest");
-        if (moverIsMe) {
-          expect(p.move, `${at}: your move`).toMatch(/^Your turn to respond( · \d)?$/);
-          if (seat === "guest")
-            expect(p.ring, `${at}: the white ring with its own spell's countdown`).toBe(true);
-        } else {
-          expect(p.move, `${at}: their move`).toBe(`${them} may respond`);
-          expect(p.ring, `${at}: no ring on their move`).toBe(false);
-        }
-        expect(p.plaqueBg, `${at}: the plaque in the window green`).toBe("rgb(18, 26, 23)");
-        // Spec 0181b (F-0181b-C) -- readable, all of it clear of arrows; every number seen.
-        expect(p.plaqueFont, `${at}: the plaque at the body size`).toBe("16px");
-        expect(
-          p.plaqueBottom,
-          `${at}: the plaque's frame inside its kept-clear box`,
-        ).toBeLessThanOrEqual(p.keepBottom + 1);
-        expect(p.inPlaque, `${at}: arrow points inside the plaque's frame`).toBe(0);
+        if (moverIsMe) expect(p.act, `${at}: your move`).toMatch(/Resolve/);
+        else expect(p.act, `${at}: their move`).toContain(`${them}'s move`);
+        // Spec 0181b (F-0181b-C) -- every number seen.
         expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);

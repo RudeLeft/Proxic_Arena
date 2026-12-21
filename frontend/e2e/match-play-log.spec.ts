@@ -18,6 +18,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  openChatOn,
+  chatButton,
   answer,
   boardCards,
   cardCount,
@@ -90,16 +92,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
 }
 
 async function openLog(page: Page): Promise<Locator> {
-  const chat = chatOf(page);
-  // The chat is drawn with the board: after a refresh, wait for it.
-  const opener = chat.locator("button.gs-chat-tab");
-  await expect(opener.or(chat.getByRole("tab", { name: /^Play log/ })).first()).toBeVisible({
-    timeout: 60_000,
-  });
-  if ((await opener.count()) > 0 && (await opener.getAttribute("aria-expanded")) !== "true") {
-    await opener.click({ timeout: 15_000 });
-  }
-  await chat.getByRole("tab", { name: /^Play log/ }).click({ timeout: 15_000 });
+  const chat = await openChatOn(page, /^Play log/);
   return chat.getByRole("log", { name: "Play log" });
 }
 
@@ -308,7 +301,7 @@ test("each player's play log, the floating window and the window of its own", as
     // Remembered across a refresh.
     await host.reload();
     const back = chatOf(host);
-    await back.getByRole("button", { name: /^Open the game chat/ }).click({ timeout: 60_000 });
+    await chatButton(host).click({ timeout: 60_000 });
     const kept = await restingRect(back.getByTestId("game-chat-window"));
     expect(Math.abs(kept.x - resized.x)).toBeLessThan(2);
     expect(Math.abs(kept.y - resized.y)).toBeLessThan(2);
@@ -325,9 +318,8 @@ test("each player's play log, the floating window and the window of its own", as
     const popLog = popup.getByRole("log", { name: "Play log" });
     await expect(popLog.locator(".gs-log-ent").first()).toBeVisible();
     const inPopup = (await readLog(popLog)).length;
-    await expect(
-      back.getByRole("button", { name: "The game chat is in its own window: bring it back" }),
-    ).toBeVisible();
+    // Its button stays in the game: a click brings the window back.
+    await expect(chatButton(host)).toBeVisible();
     // The game goes on; the popped-out log keeps up.
     await playLands(host, guest, 0, async () => (await readLog(popLog)).length > inPopup);
     await expect

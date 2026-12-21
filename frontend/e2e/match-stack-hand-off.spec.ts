@@ -106,7 +106,6 @@ type Frame = {
   ring: boolean;
   casts: Cast[];
   stack: Slot[];
-  caption: { x: number; y: number; w: number; h: number } | null;
 };
 
 /**
@@ -137,14 +136,13 @@ const record = (page: Page) =>
     const tick = (frameTime: number) => {
       const flight = document.querySelector<HTMLElement>(".gs-cast-leaving");
       const slotEls = [...document.querySelectorAll<HTMLElement>(".bf-stack-slot")];
-      const caption = document.querySelector(".bf-stack-caption");
       w.s0174.push({
         t: performance.now() - t0,
         ft: frameTime - t0,
         flight: flight ? Number(getComputedStyle(flight).opacity) : null,
         slots: slotEls.map((s) => Number(getComputedStyle(s).opacity)),
-        // Spec 0181: the countdown ring is the plaque's.
-        ring: !!document.querySelector(".bf-stack-move-ring"),
+        // Spec 0256: the one countdown ring is the act button's.
+        ring: !!document.querySelector(".gs-coin.gs-coin-timer"),
         casts: [...document.querySelectorAll<HTMLElement>(".gs-cast")].map((el) => ({
           el: idOf(el),
           card: el.dataset["objectId"] ?? el.dataset["card"] ?? "",
@@ -177,7 +175,6 @@ const record = (page: Page) =>
               ]
             : [];
         }),
-        caption: caption ? rect(caption) : null,
       });
       if (w.s0174.length < 12000) requestAnimationFrame(tick);
     };
@@ -446,7 +443,6 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     aimSeen: null as null | {
       own: Box | null;
       shock: Box | null;
-      caption: Box | null;
       opacity: number;
     },
     hover: null as null | { opacities: number[]; seeThrough: boolean; z: string[] },
@@ -605,7 +601,6 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
               st.aimSeen = {
                 own: await boxOf(own),
                 shock: await boxOf(pick),
-                caption: await boxOf(guest.locator(".bf-stack-caption")),
                 opacity: (await own.count())
                   ? await own.first().evaluate((e) => Number(getComputedStyle(e).opacity))
                   : 0,
@@ -899,8 +894,6 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     expect(aim?.own, "the guest's own Counterspell card while it aims").toBeTruthy();
     expect(aim!.shock, "the Shock it answers").toBeTruthy();
     expect(overlap(aim!.own!, aim!.shock!), "its card never over the Shock").toBe(0);
-    if (aim!.caption)
-      expect(overlap(aim!.own!, aim!.caption), "nor over the line under it").toBe(0);
     expect(aim!.shock!.w, "the guest's stack readable while it aims (one size)").toBeGreaterThan(
       aim!.own!.w,
     );

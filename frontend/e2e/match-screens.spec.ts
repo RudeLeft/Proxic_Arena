@@ -15,12 +15,12 @@
 //
 //   stack   Shock, then your Giant Growth, then Pat's Giant Growth in answer: three stack
 //           strips, the target pointer on the front item's target, Pat's "is choosing"
-//           plaque, the state and player sigils (flying, hexproof from Leyline of Sanctity,
+//           Next label, the state and player sigils (flying, hexproof from Leyline of Sanctity,
 //           can't lose from Platinum Angel); once resolved, Thought Scour at Pat (a pointer
 //           at a player) and the 440 px report windows of its mill; then
 //           the close-up of Serra Angel (seat 1) and Craw Wurm (seat 2).
-//   tax     Propaganda's attack tax (spec 0203): the tax window, and the plaque for Pat.
-//   unless  Make Disappear's "unless its controller pays" (spec 0203), and the plaque.
+//   tax     Propaganda's attack tax (spec 0203): the tax window, and the Next label for Pat.
+//   unless  Make Disappear's "unless its controller pays" (spec 0203), and the Next label.
 //
 // Every shot is the whole page (with a card crop and a sidecar, as groups-driver's shoot
 // writes them), named <engine>-<W>x<H>-<scene>--<moment>--seat<N>.png. This spec takes the
@@ -88,7 +88,7 @@ const SCENES: Scene[] = [
         { seat: 1, shoot: "choosing" },
         { seat: 2, target: "Craw Wurm" },
         { seat: 2, pay: true },
-        { custom: "stacked", seat: 1, contains: "Next: Pat's Giant Growth" },
+        { custom: "stacked", seat: 1, contains: "Pat's Giant Growth" },
         { pass: "resolved" },
         { cast: "Thought Scour" },
         { target: "opponent" },
@@ -174,7 +174,7 @@ const closeup: StepHandler = async (ctx: Ctx, step: Step) => {
 
 /**
  * Waits, without acting (no seat passes meanwhile), until this seat's page says [contains]
- * (the stack's plaque naming the front item), at most 10 s, and a beat for it to land;
+ * (the Next label naming the front item), at most 10 s, and a beat for it to land;
  * then shoots both seats as they stand ("stack"). Not settled: the front item's countdown
  * (spec 0105) resolves it in a few seconds on its own, which a settled shot waited out.
  */
