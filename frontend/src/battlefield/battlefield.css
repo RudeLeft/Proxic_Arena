@@ -194,7 +194,8 @@
   pointer-events: none;
   background: var(--c-red-57);
   opacity: 0;
-  animation: bf-fate-flash calc(var(--t-380) * var(--pa-pace, 1)) ease-out var(--fx-delay, 0ms) both;
+  animation: bf-fate-flash calc(var(--t-380) * var(--pa-pace, 1)) ease-out
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) both;
 }
 @keyframes bf-fate-flash {
   25% {
@@ -219,19 +220,30 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: bf-fate-crack calc(var(--t-220) * var(--pa-pace, 1)) ease-out
-    calc(var(--fx-delay, 0ms) + calc(var(--t-220) * var(--pa-pace, 1))) both;
+    calc(
+      calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-220) * var(--pa-pace, 1))
+    )
+    both;
 }
 .bf-fate-cracks path:nth-child(2) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-250) * var(--pa-pace, 1)));
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-250) * var(--pa-pace, 1))
+  );
 }
 .bf-fate-cracks path:nth-child(3) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-280) * var(--pa-pace, 1)));
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-280) * var(--pa-pace, 1))
+  );
 }
 .bf-fate-cracks path:nth-child(4) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-310) * var(--pa-pace, 1)));
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-310) * var(--pa-pace, 1))
+  );
 }
 .bf-fate-cracks path:nth-child(5) {
-  animation-delay: calc(var(--fx-delay, 0ms) + calc(var(--t-340) * var(--pa-pace, 1)));
+  animation-delay: calc(
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) + calc(var(--t-340) * var(--pa-pace, 1))
+  );
 }
 @keyframes bf-fate-crack {
   to {
@@ -254,7 +266,11 @@
   box-shadow: var(--shadow-mote);
   opacity: 0;
   animation: bf-mote calc(var(--t-800) * var(--pa-pace, 1)) ease-out
-    calc(var(--fx-delay, 0ms) + var(--late, 0ms)) both;
+    calc(
+      calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) +
+        calc(var(--late, 0ms) * var(--pa-catch-up, 1))
+    )
+    both;
 }
 @keyframes bf-mote {
   25% {
@@ -285,8 +301,9 @@
   stroke-dashoffset: 1;
   filter: var(--drop-tethers-path);
   animation:
-    bf-tether-draw var(--tether-ms, var(--t-260)) ease-out both,
-    bf-tether-fade var(--pull-ms, var(--t-560)) ease-in var(--tether-ms, var(--t-260)) both;
+    bf-tether-draw calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) ease-out both,
+    bf-tether-fade calc(var(--pull-ms, var(--t-560)) * var(--pa-catch-up, 1)) ease-in
+      calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) both;
 }
 @keyframes bf-tether-draw {
   to {
@@ -305,6 +322,8 @@
 }
 .bf-pulled .bf-card {
   animation: bf-pulled calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
+  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  animation-composition: add;
 }
 @keyframes bf-pulled {
   0% {
@@ -342,7 +361,7 @@
     rgb(var(--c-gold-98-rgb) / 55%) 50%,
     transparent 70%
   );
-  animation: bf-sweep var(--sweep-ms, var(--t-220)) ease-in-out both;
+  animation: bf-sweep calc(var(--sweep-ms, var(--t-220)) * var(--pa-catch-up, 1)) ease-in-out both;
 }
 @keyframes bf-sweep {
   from {
@@ -376,7 +395,7 @@
   inset: 0;
   background: var(--c-black);
   opacity: 0;
-  animation: bf-merge-dim var(--merge-ms) linear both;
+  animation: bf-merge-dim calc(var(--merge-ms) * var(--pa-catch-up, 1)) linear both;
 }
 @keyframes bf-merge-dim {
   0% {
@@ -416,7 +435,8 @@
     );
   mask-image: radial-gradient(circle, var(--c-black) 0 30%, transparent 70%);
   opacity: 0;
-  animation: bf-merge-flash var(--merge-flash-ms) ease-out var(--merge-slam) both;
+  animation: bf-merge-flash calc(var(--merge-flash-ms) * var(--pa-catch-up, 1)) ease-out
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) both;
 }
 @keyframes bf-merge-flash {
   0% {
@@ -446,7 +466,8 @@
     inset 0 0 12px rgb(var(--merge-colour) / 60%);
   opacity: 0;
   /* forwards, not both: unseen (opacity 0) until the slam. */
-  animation: bf-merge-ring var(--merge-ring-ms) var(--ease-merge-ring) var(--merge-slam) forwards;
+  animation: bf-merge-ring calc(var(--merge-ring-ms) * var(--pa-catch-up, 1)) var(--ease-merge-ring)
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) forwards;
 }
 @keyframes bf-merge-ring {
   0% {
@@ -468,7 +489,8 @@
   background: rgb(var(--merge-colour));
   box-shadow: 0 0 8px 2px rgb(var(--merge-colour) / 90%);
   opacity: 0;
-  animation: bf-merge-spark var(--spark-ms) var(--ease-merge-spark) var(--merge-slam) forwards;
+  animation: bf-merge-spark calc(var(--spark-ms) * var(--pa-catch-up, 1)) var(--ease-merge-spark)
+    calc(var(--merge-slam) * var(--pa-catch-up, 1)) forwards;
 }
 .bf-merge-spark-white {
   background: var(--c-white);
@@ -966,6 +988,8 @@
 .bf-clink > .bf-card,
 .bf-clink > .bf-flight > .bf-card {
   animation: bf-clink calc(var(--t-1240) * var(--pa-pace, 1)) ease-out both;
+  /* Spec 0256 (item 10): over its own shadow and its attack or block ring. */
+  animation-composition: add;
 }
 @keyframes bf-clink {
   0%,
@@ -1451,7 +1475,8 @@
     rgb(var(--c-gold-74-rgb) / 0%) 72%
   );
   box-shadow: var(--shadow-spark);
-  animation: bf-spark var(--spark-ms, var(--t-380)) var(--ease-spark) forwards;
+  animation: bf-spark calc(var(--spark-ms, var(--t-380)) * var(--pa-catch-up, 1)) var(--ease-spark)
+    forwards;
 }
 @keyframes bf-spark {
   to {
@@ -1771,7 +1796,8 @@
   color: var(--c-gold-86d);
   text-shadow: var(--text-shadow-number);
   font-variant-numeric: tabular-nums;
-  animation: bf-number var(--t-1000) ease-out both;
+  animation: bf-number calc(var(--t-1000) * var(--pa-catch-up, 1)) ease-out
+    calc(var(--fx-delay, 0ms) * var(--pa-catch-up, 1)) both;
 }
 @keyframes bf-number {
   0% {
@@ -3507,7 +3533,8 @@ img.bf-makes-pip {
 }
 .bf-umbra-crack {
   opacity: 0;
-  animation: bf-umbra-crack var(--t-1) linear var(--crack-at, 0ms) forwards;
+  animation: bf-umbra-crack var(--t-1) linear calc(var(--crack-at, 0ms) * var(--pa-catch-up, 1))
+    forwards;
 }
 @keyframes bf-umbra-crack {
   to {
@@ -3584,14 +3611,16 @@ img.bf-makes-pip {
   display: grid;
   place-items: center;
   opacity: 0;
-  animation: bf-prevent-step var(--step-ms, var(--t-100)) linear var(--step-at, 0ms);
+  animation: bf-prevent-step calc(var(--step-ms, var(--t-100)) * var(--pa-catch-up, 1)) linear
+    calc(var(--step-at, 0ms) * var(--pa-catch-up, 1));
 }
 .bf-mark-prevent[data-used] .bf-prevent-step:last-child {
-  animation: bf-prevent-last var(--t-1) linear var(--step-at, 0ms) forwards;
+  animation: bf-prevent-last var(--t-1) linear calc(var(--step-at, 0ms) * var(--pa-catch-up, 1))
+    forwards;
 }
 .bf-mark-prevent[data-used] {
-  animation: bf-prevent-gone calc(var(--t-150) * var(--pa-pace, 1)) ease-in var(--gone-at, 0ms)
-    forwards;
+  animation: bf-prevent-gone calc(var(--t-150) * var(--pa-pace, 1)) ease-in
+    calc(var(--gone-at, 0ms) * var(--pa-catch-up, 1)) forwards;
 }
 @keyframes bf-prevent-step {
   0%,

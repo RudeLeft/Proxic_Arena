@@ -171,6 +171,44 @@ export function placedNow(element: Element): Placed | null {
   }
 }
 
+/**
+ * Spec 0256 (item 14) -- where a slot's card is drawn right now, a flyer's
+ * hover (its `.bf-flight`) included.
+ */
+export function drawnNow(slot: Element): Placed | null {
+  const at = placedNow(slot);
+  const flight = slot.querySelector(":scope > .bf-flight.bf-fly");
+  if (!at || !flight) return at;
+  const hover = getComputedStyle(flight);
+  const up = (parseFloat(hover.translate?.split(" ")[1] ?? "") || 0) * at.s;
+  const turn = (at.r * Math.PI) / 180;
+  return {
+    x: at.x - Math.sin(turn) * up,
+    y: at.y + Math.cos(turn) * up,
+    r: at.r + (parseFloat(hover.rotate) || 0),
+    s: at.s,
+  };
+}
+
+/** The box a card of cardW x cardH is drawn in at `p` (`parts`, the other way round). */
+export function boxOfPlaced(
+  p: Placed,
+  cardW: number,
+  cardH: number,
+  origin: { x: number; y: number },
+  z: number,
+): Box {
+  return {
+    x: p.x + origin.x * cardW * (1 - p.s),
+    y: p.y + origin.y * cardH * (1 - p.s),
+    w: cardW * p.s,
+    h: cardH * p.s,
+    scale: p.s,
+    rotation: p.r,
+    z,
+  };
+}
+
 function parts(box: Box, cardW: number, cardH: number, origin: { x: number; y: number }) {
   const ox = origin.x * cardW;
   const oy = origin.y * cardH;
@@ -767,16 +805,20 @@ export function riffleFrames(i: number, k: number, down = false): Keyframe[] {
   ];
 }
 
+/** Spec 0256 (item 8) -- the countdowns' keyframes (ci/check-motion.mjs lists them too): time left, not movement. */
+const CLOCKS = new Set(["bf-countdown", "bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"]);
+
 /**
  * Phase 10 A-00 -- the player acted: everything still moving in `root`
- * finishes in HURRY_MS. Endless animations (a breathing glow) are left
- * alone.
+ * finishes in HURRY_MS. Endless animations (a breathing glow) and countdowns
+ * (CLOCKS) are left alone.
  */
 export function hurry(root: Element) {
   if (typeof root.getAnimations !== "function") return;
   for (const animation of root.getAnimations({ subtree: true })) {
     const timing = animation.effect?.getComputedTiming();
     if (!timing || timing.iterations === Infinity || animation.playState !== "running") continue;
+    if (CLOCKS.has((animation as CSSAnimation).animationName)) continue;
     const end = Number(timing.endTime ?? 0);
     const now = Number(animation.currentTime ?? 0);
     const left = (end - now) / Math.abs(animation.playbackRate || 1);

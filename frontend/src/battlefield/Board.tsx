@@ -73,7 +73,15 @@ import {
   riseFrames,
   sinkFrames,
 } from "./FanCards";
-import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone } from "./pileFan";
+import {
+  fanBoxes,
+  fanMore,
+  fanReach,
+  peekBox,
+  type FanCard,
+  type FanMore,
+  type FanZone,
+} from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
@@ -138,6 +146,8 @@ import {
   glideFrames,
   hurry,
   placedNow,
+  drawnNow,
+  boxOfPlaced,
   fateFrames,
   flipFrames,
   FLIP_MS,
@@ -1537,6 +1547,13 @@ interface Drawn {
   room?: boolean;
 }
 
+/** Neither gliding nor hovering: a slot's card is drawn in its own box. */
+const atRest = (slot: Element) =>
+  !slot.classList.contains("bf-moving") && !slot.querySelector(":scope > .bf-flight.bf-fly");
+
+/** Each card's latest Glide. */
+const gliding = new WeakMap<Element, Animation>();
+
 /**
  * Phase 10 A-00 -- run one Glide on a card's element: linear over MOVE_MS
  * (the easing is in the frames), lifted (a deeper shadow) while it travels.
@@ -1552,7 +1569,11 @@ function glide(element: HTMLElement, frames: Keyframe[], delay = 0, duration = M
     fill: delay > 0 ? "backwards" : "none",
   });
   element.classList.add("bf-moving");
-  const landed = () => element.classList.remove("bf-moving");
+  gliding.set(element, animation);
+  // A Glide it set off again from may end later: the card is still in the air.
+  const landed = () => {
+    if (gliding.get(element) === animation) element.classList.remove("bf-moving");
+  };
   animation.onfinish = landed;
   animation.oncancel = landed;
   return animation;
@@ -2296,31 +2317,6 @@ interface Effect {
 const LINE_OUT_MS = paced(T[160]);
 /** Spec 0254, item 2 -- how long an attack just declared shows before it fades (about a second, with the fade). */
 const ATTACK_SHOWN_MS = T[850]; // not paced: a wait (held for reading)
-
-/** Spec 0100, item 5 -- the peek card's size, of a table card (the canvas's 0.8). */
-export const PEEK_SCALE = 0.8;
-
-/**
- * Spec 0100, item 5 (missed Q2 A) -- the card a spell aims at in a pile,
- * peeking out of its tile: 0.8 of a table card (the canvas's PEEK, owner
- * 2026-11-18: its name readable), face up, lifted up and out to
- * the table side of the tile (the canvas's PEEK: left of the tile, a little
- * above its middle). The tiles are in the rail, right of the table, so
- * it stands just left of the rail, wholly on the table.
- */
-export function peekBox(tile: Point, g: Geometry): Box {
-  const h = g.cardH * PEEK_SCALE;
-  const w = g.cardW * PEEK_SCALE;
-  return {
-    x: g.rail.x - w - w * 0.25,
-    y: tile.y - h * 0.62,
-    w,
-    h,
-    scale: PEEK_SCALE,
-    rotation: 0,
-    z: 0,
-  };
-}
 
 /**
  * Spec 0100, item 5 -- the peek card: it rises a little out of its tile
@@ -4042,9 +4038,15 @@ export function Board({
   );
   const elements = useRef(new Map<string, HTMLDivElement>());
   // Spec 0096 -- one callback for every slot, so a slot kept as it was is not redrawn for it.
+  /** Spec 0256 (item 14) -- where a card moving or hovering was drawn as its element went. */
+  const leftFrom = useRef(new Map<string, Placed>());
   const registerSlot = useCallback((id: string, element: HTMLDivElement | null) => {
+    const was = elements.current.get(id);
     if (element) elements.current.set(id, element);
     else elements.current.delete(id);
+    // (React lets go of an element before it takes it off the page.)
+    const at = !element && was && !atRest(was) ? drawnNow(was) : null;
+    if (at) leftFrom.current.set(id, at);
   }, []);
   /** Phase 10 A-10: the merges already played (each board's are played once). */
   const playedMerges = useRef<ReadonlyMap<string, Merge> | undefined>(undefined);
@@ -7213,7 +7215,34 @@ export function Board({
     };
 
     if (resized && cardsRef.current) {
-      // A new window size is not a move: everything goes straight there.
+      // Spec 0256 (item 9): a card on its way goes on from where it is drawn to
+      // its place in the new size, in the time it had left.
+      const { cardW, cardH } = geometry(before.viewport);
+      for (const item of items) {
+        const element = elements.current.get(item.id);
+        const run = element && gliding.get(element);
+        const at = run?.playState === "running" ? placedNow(element!) : null;
+        if (!at) continue;
+        const timing = run!.effect!.getComputedTiming();
+        const played = Number(run!.currentTime ?? 0);
+        const wait = Math.max(0, Number(timing.delay ?? 0) - played);
+        const left = Number(timing.endTime ?? 0) - played - wait;
+        const from = boxOfPlaced(at, cardW, cardH, item.origin, item.box.z);
+        run!.cancel();
+        glide(
+          element!,
+          glideFrames(
+            { ...from, scale: from.w / g.cardW },
+            item.box,
+            g.cardW,
+            g.cardH,
+            item.origin,
+          ),
+          wait / run!.playbackRate,
+          left / run!.playbackRate,
+        );
+      }
+      // The rest: a new window size is not a move, everything goes straight there.
       // Forcing a style pass with transitions off makes it so.
       cardsRef.current.dataset.instant = "true";
       void cardsRef.current.offsetWidth;
@@ -8409,7 +8438,9 @@ export function Board({
           Math.abs(was.box.y - item.box.y) < 0.5 &&
           Math.abs(was.box.scale - item.box.scale) < 0.001 &&
           was.box.rotation === item.box.rotation;
-        if (same || item.id === pointed || before.pointed === item.id) continue;
+        // A hand card pointed at rises on its own (CSS); played, it glides (spec 0256).
+        const inHand = !item.drawn.table && !before.drawn.get(item.id)?.table;
+        if (same || (inHand && (item.id === pointed || before.pointed === item.id))) continue;
         const element = elements.current.get(item.id);
         if (!element || typeof element.animate !== "function") continue;
         // Still gliding from the last board: set off from where it is now.
@@ -8564,6 +8595,16 @@ export function Board({
         ];
       };
       const elementsNow = new Set(items.map((item) => item.id));
+      // Spec 0256 (item 14): a card leaves from where it is drawn -- floating, or
+      // mid-Glide -- not from its place (a pile's others, from their pile's card).
+      const lastAt = (id: string, lead = id) => {
+        const at = before.at.get(id);
+        const slot = elements.current.get(lead);
+        const seen = leftFrom.current.get(lead) ?? (slot && !atRest(slot) ? drawnNow(slot) : null);
+        return at && seen
+          ? { ...at, box: boxOfPlaced(seen, g.cardW, g.cardH, at.origin, at.box.z) }
+          : at;
+      };
       // A-14: one card going back to a hidden hand or a library, as a ghost.
       const returnGhost = (
         id: string,
@@ -8630,7 +8671,7 @@ export function Board({
         if (!look?.table) continue;
         ids.forEach((id, n) => {
           if (n === 0 || now.has(id) || merged.has(id) || returns?.has(id)) return;
-          const at = before.at.get(id);
+          const at = lastAt(id, lead);
           if (!at) return;
           const dest = departures?.get(id) ?? `${look.side}:graveyard`;
           const fate: Fate | undefined = dest.endsWith(":graveyard")
@@ -8682,7 +8723,7 @@ export function Board({
         // Spec 0249 -- a hand card being cast, or on the stack already (a free
         // spell), is the casting card or the stack's: nothing of it leaves.
         if (!d.table && (id === castingId || stack?.some((s) => s.card === id))) continue;
-        const at = before.at.get(id);
+        const at = lastAt(id);
         if (!at) continue;
         // Spec 0074 (A · Lift and drop): a hand card discarded -- yours, or
         // theirs shown to you -- lifts out of the hand and drops, face up,
@@ -8816,7 +8857,7 @@ export function Board({
         if (before.drawn.has(id) || now.has(id) || merged.has(id)) continue;
         const lead = before.itemOf.get(id);
         const look = lead ? before.drawn.get(lead) : undefined;
-        const at = before.at.get(id);
+        const at = lastAt(id, lead);
         if (!look?.table || !at) continue;
         const struck = struckLeft(id);
         returnGhost(id, ret, look, at, Math.max(hold, struck));
@@ -9868,6 +9909,7 @@ export function Board({
         more: new Set(fanMoreNow.map((m) => m.side)),
       };
     }
+    leftFrom.current.clear();
     const spots = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll).boxes;
     playedMerges.current = merges;
     playedTiles.current = tileMoves;
@@ -10132,16 +10174,6 @@ export function Board({
         ...(aim ? { aim } : {}),
       });
   };
-  // Spec 0100, item 5 (missed Q2 A) -- a target lying in a graveyard or an
-  // exile: its tile, and the card peeking out of it face up (none for a
-  // face-down exiled card: the beam ends on the tile).
-  const peekOf = (id: string): { tile: Point; box: Box | null } | null => {
-    const card = piled?.get(id);
-    if (!card) return null;
-    const tile = where[`${card.seat === viewerSeat ? "viewer" : "opponent"}:${card.zone}`];
-    if (!tile) return null;
-    return { tile, box: card.faceDown ? null : peekBox(tile, g) };
-  };
   // Spec 0069 -- where a pointer's ripple is: round a player's life shield
   // (never over the number); on a card, on its picture.
   const aimOf = (to: TargetRef, route: Route | null): { at: Point; r: number } | undefined => {
@@ -10371,25 +10403,30 @@ export function Board({
   const shown = (stack ?? []).filter((s) => s.id === focus);
   // Spec 0100, item 5 -- the cards the focused entry aims at in a pile,
   // peeking out of their tiles (face up only), with their corners.
-  const peeks = shown
+  const peeking = shown
     .filter((s) => !stackWaiting(s))
     .flatMap((s) =>
       s.targets.flatMap((t) => {
-        if (!("object" in t) || positions.has(t.object) || fanBoxesNow.has(t.object)) return [];
-        const pile = peekOf(t.object);
-        const card = piled?.get(t.object);
-        return pile?.box && card
-          ? [
-              {
-                card,
-                box: pile.box,
-                tile: pile.tile,
-                theirs: s.seat !== undefined && s.seat !== viewerSeat,
-              },
-            ]
-          : [];
+        const card =
+          "object" in t && !positions.has(t.object) && !fanBoxesNow.has(t.object)
+            ? piled?.get(t.object)
+            : undefined;
+        if (!card || card.faceDown) return [];
+        const side: Side = card.seat === viewerSeat ? "viewer" : "opponent";
+        return [{ card, side, theirs: s.seat !== undefined && s.seat !== viewerSeat }];
       }),
     );
+  // Side by side, past that side's fan (spec 0256).
+  const peeks = peeking.map((p, i) => ({
+    ...p,
+    tile: where[`${p.side}:${p.card.zone}`],
+    box: peekBox(
+      p.side,
+      peeking.slice(0, i).filter((q) => q.side === p.side).length,
+      fans.filter((c) => c.side === p.side).length,
+      g,
+    ),
+  }));
   // Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- no beam from a stack
   // card to what it targets (spec 0069's look, every item's since spec
   // 0181): its targets wear the pointer instead (TargetPointer, `targeted`),
@@ -10573,7 +10610,8 @@ export function Board({
           );
         })}
         {(splits ?? []).map((split) => {
-          // Spec 0107 -- under its attacker, as drawn now.
+          // Spec 0107 -- on its attacker, as drawn now; spec 0256 (item 17): over its
+          // picture, below the names of its line and above its attack sign.
           const at = positions.get(split.attacker);
           if (!at) return null;
           const box = at.box;
@@ -10587,7 +10625,7 @@ export function Board({
               aria-label={`Change split: how ${byId.get(split.attacker)?.name ?? "this attacker"}'s damage is shared out`}
               style={{
                 left: box.x + box.w / 2,
-                top: box.y + box.h + g.cardH * 0.12,
+                top: box.y + g.cardH * 0.2,
                 zIndex: LEVEL.stackSplit,
                 fontSize: Math.max(12, g.cardH * 0.1),
               }}
@@ -10774,7 +10812,9 @@ export function Board({
                 ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
                 // Spec 0184 (E5 A) -- an entry just left: the rest move down
                 // once it has lifted off (RESOLVE_MS), not under it.
-                ...(stackLeftNow && !waiting ? { transitionDelay: `${RESOLVE_MS}ms` } : {}),
+                ...(stackLeftNow && !waiting
+                  ? { transitionDelay: `calc(${RESOLVE_MS}ms * var(--pa-catch-up, 1))` }
+                  : {}),
                 ...(quietStack?.has(s.id) ||
                 rose.current.has(s.id) ||
                 (s.copy && s.copyOf) ||
@@ -11301,7 +11341,7 @@ export function Board({
                   left: effect.at.x,
                   top: effect.at.y,
                   fontSize: sizes.number,
-                  animationDelay: `${effect.delay}ms`,
+                  ["--fx-delay" as string]: `${effect.delay}ms`,
                 }}
               >
                 −{effect.amount}

@@ -3308,6 +3308,8 @@ export function GameScreen({
           // Spec 0212 (Decision 86 F-D) -- the whole screen at height / 1080 (uiScale.ts).
           style={{
             ["--pa-pace" as string]: String(catching ? PACE / CATCH_UP_RATE : PACE),
+            // Spec 0256 (item 21) -- and the effects whose times the page works out itself.
+            ["--pa-catch-up" as string]: catching ? String(1 / CATCH_UP_RATE) : undefined,
             ...uiScaleStyle(uiScale),
           }}
           data-ui-scale={uiScale === 1 ? undefined : String(uiScale)}

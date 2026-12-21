@@ -21,6 +21,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gs-screen {
     --pa-pace: 1 !important;
+    --pa-catch-up: 1 !important;
   }
 }
 .gs-loading {

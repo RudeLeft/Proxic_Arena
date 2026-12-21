@@ -238,38 +238,53 @@ export function fanMore(cards: readonly FanCard[], g: Geometry): FanMore[] {
   return fanLayout(cards, g).more;
 }
 
+/**
+ * Spec 0100 item 5, spec 0256 item 16 -- where the cards a spell aims at in a
+ * side's piles peek out: the fan's next places, leftwards past its [taken]
+ * cards, so each shows whole and none covers a permanent.
+ */
+export function peekBox(side: Side, i: number, taken: number, g: Geometry): Box {
+  return placeAt(side, Math.min(taken, fanPlaces(g)) + i, g);
+}
+
+/** The i-th place of a side's fan, from the column leftwards. */
+function placeAt(side: Side, i: number, g: Geometry): Box {
+  const { w, h, gap } = fanSize(g);
+  // Spec 0215 -- left of this side's companion, if one waits.
+  const c = g.companions?.[side];
+  const right = (c ? Math.min(g.rail.x, c.x) : g.rail.x) - FAN_RIGHT * g.height;
+  return {
+    x: right - w - i * (w + gap),
+    y: FAN_TOP[side] * g.height,
+    w,
+    h,
+    scale: h / g.cardH,
+    rotation: 0,
+    z: LAYER.fans + i,
+  };
+}
+
 function fanLayout(
   cards: readonly FanCard[],
   g: Geometry,
 ): { boxes: Map<string, Box>; more: FanMore[] } {
   const boxes = new Map<string, Box>();
   const more: FanMore[] = [];
-  const { w, h, gap } = fanSize(g);
-  const scale = h / g.cardH;
-  const pitch = w + gap;
   const places = fanPlaces(g);
   for (const side of ["viewer", "opponent"] as const) {
     const { shown, hidden } = fanSplit(
       cards.filter((c) => c.side === side),
       places,
     );
-    // Spec 0215 -- left of this side's companion, if one waits.
-    const c = g.companions?.[side];
-    const right = (c ? Math.min(g.rail.x, c.x) : g.rail.x) - FAN_RIGHT * g.height;
-    const top = FAN_TOP[side] * g.height;
-    const at = (i: number): Box => ({
-      x: right - w - i * pitch,
-      y: top,
-      w,
-      h,
-      scale,
-      rotation: 0,
-      z: LAYER.fans + i,
-    });
-    shown.forEach((card, i) => boxes.set(card.id, at(i)));
+    shown.forEach((card, i) => boxes.set(card.id, placeAt(side, i, g)));
     if (hidden.length > 0) {
       const newest = hidden.reduce((a, b) => (b.at >= a.at ? b : a));
-      more.push({ side, count: hidden.length, zone: newest.zone, box: at(shown.length) });
+      more.push({
+        side,
+        count: hidden.length,
+        zone: newest.zone,
+        box: placeAt(side, shown.length, g),
+      });
     }
   }
   return { boxes, more };

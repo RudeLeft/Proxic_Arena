@@ -20,10 +20,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
-import { Board, peekBox, type PiledCard, type StackView } from "./Board";
+import { Board, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
-import { geometry } from "./layout";
-import { anchors } from "./motion";
+import { BAND_EDGE, geometry } from "./layout";
+import { peekBox } from "./pileFan";
 
 const size = { width: 1920, height: 1080 };
 type Clock = { element: Element; options: KeyframeAnimationOptions; animation: Animation };
@@ -355,16 +355,15 @@ describe("item 5 · a target in a graveyard: the card peeking out, wearing the p
         seat === 1 ? "theirs" : "mine",
       );
       const g = geometry(size);
-      const tile = anchors(g)[`${seat === 1 ? "viewer" : "opponent"}:graveyard`];
-      const box = peekBox(tile, g);
+      const box = peekBox(seat === 1 ? "viewer" : "opponent", 0, 0, g);
       expect(parseFloat(peek.style.left)).toBeCloseTo(box.x, 0);
       expect(parseFloat(peek.style.top)).toBeCloseTo(box.y, 0);
-      // 0.8 of a table card, its name readable (the canvas's PEEK, owner 2026-11-18).
-      expect(parseFloat(peek.style.height)).toBeCloseTo(g.cardH * 0.8, 0);
-      // On the table, not under the rail: wholly left of it, at the tile's height.
+      // On the table, not under the rail: wholly left of it, in the strip between
+      // the lands and the screen's edge (spec 0256: over no permanent).
       expect(box.x + box.w).toBeLessThanOrEqual(g.rail.x);
-      expect(box.y).toBeLessThan(tile.y);
-      expect(box.y + box.h).toBeGreaterThan(tile.y);
+      const strip = (1 - BAND_EDGE) * g.height;
+      if (seat === 1) expect(box.y).toBeGreaterThanOrEqual(strip);
+      else expect(box.y + box.h).toBeLessThanOrEqual(g.height - strip);
       // It rises out of the tile (never pops in): its first frame is at the tile.
       const rise = clocks.find((k) => k.element === peek);
       expect(rise).toBeTruthy();
