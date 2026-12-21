@@ -23,7 +23,8 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-53-act-standard
 4. **"Your move" while a window holds your choice** and Cancel isn't allowed (keeping your hand, scry, choose one, a "may", a
    trigger's target...): a quiet button like the other player's waiting line, the sheet's "ask" picture, heading "Your move", under
    it what the window asks in a few words ("Keep your hand?", "Scry 1", "Choose one", "Choose a target"). Not clickable.
-5. **While List choices is open the button stays,** held (greyed, unclickable) until the list closes.
+5. **While List choices is open the combat and Cancel buttons stay,** held (greyed, unclickable) until the list closes (the list
+   carries their answers); Next and Pass stay live, since the list has no Pass of its own on your move.
 6. **Hover notes get the windows' 12 px corners** (every hover note).
 7. "Attack with everything" and "Let it all resolve" stay above the button, as today.
 
