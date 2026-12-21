@@ -1061,6 +1061,7 @@ export function GameScreen({
     zone: ZoneName;
   } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatSlot, setChatSlot] = useState<HTMLElement | null>(null);
   // The chat icon flashes when somebody ELSE says something while the
   // chat is closed (owner 2026-10-21). By the line's id, not a count: the
   // log keeps only the latest lines, so its length stops growing.
@@ -4090,21 +4091,24 @@ export function GameScreen({
 
           {/* Owner 2026-10-21: the game's controls at the bottom left, where no
         card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
-        Abandon; spec 0035 took Stops out). The chat opens
-        from its tab on the left edge, which pulses for a new message
-        (owner 2026-10-28: no chat icon here). */}
+        Abandon; spec 0035 took Stops out). Spec 0256 item 3 -- and Chat & Log, which GameChat
+        draws into its slot here. */}
           <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
             {/* Spec 0047 -- a spectator concedes nothing: they can only leave
           (the chip, top left) or, spec 0067, turn the table round. */}
             {watching ? (
-              board && (
-                <SwitchSides
-                  from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
-                  onSwitch={switchSides}
-                />
-              )
+              <div className="gs-dock-row">
+                <span ref={setChatSlot} />
+                {board && (
+                  <SwitchSides
+                    from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
+                    onSwitch={switchSides}
+                  />
+                )}
+              </div>
             ) : (
               <KeptGameMenu
+                chatSlot={setChatSlot}
                 match={match}
                 report={reportGame}
                 live={live && !finished}
@@ -4190,6 +4194,7 @@ export function GameScreen({
         read-only: no chat, no box to type in. */}
           {drawn && board && (
             <KeptGameChat
+              slot={chatSlot}
               open={chatOpen}
               onToggle={setChatOpen}
               me={me}
@@ -7508,6 +7513,7 @@ export function EndAsk({
 }
 
 function GameMenu({
+  chatSlot,
   match,
   report,
   live,
@@ -7529,6 +7535,8 @@ function GameMenu({
   /** Spec 0103, item 6 -- the "Bigger text" switch, and turning it. */
   bigger: boolean;
   onBigger: (on: boolean) => void;
+  /** Spec 0256 item 3 -- where GameChat draws its button. */
+  chatSlot: (at: HTMLElement | null) => void;
   match: MatchView;
   /** Spec 0039 — what a report from here knows about the game. */
   report: ReportGame | undefined;
@@ -7685,18 +7693,22 @@ function GameMenu({
         )}
         {/* Spec 0039 — a problem or an idea, beside the gear. */}
         <ReportButton place="game" {...(report ? { game: report } : {})} />
-        {choices !== null && choices > 0 && (
-          // §7.29 and the keyboard: every answer, as a plain list, from
-          // anywhere -- the board is the quick way, never the only way.
-          <WindowButton
-            look="quiet"
-            className="gs-list-choices"
-            aria-expanded={listOpen}
-            onClick={onList}
-          >
-            List choices ({choices})
-          </WindowButton>
-        )}
+        {/* Its room is kept when there is nothing to list, so the button after it never moves. */}
+        <span className="gs-list-room">
+          {choices !== null && choices > 0 && (
+            // §7.29 and the keyboard: every answer, as a plain list, from
+            // anywhere -- the board is the quick way, never the only way.
+            <WindowButton
+              look="quiet"
+              className="gs-btn-corner gs-list-choices"
+              aria-expanded={listOpen}
+              onClick={onList}
+            >
+              List choices ({choices})
+            </WindowButton>
+          )}
+        </span>
+        <span ref={chatSlot} />
       </div>
     </div>
   );

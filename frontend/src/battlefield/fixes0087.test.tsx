@@ -367,7 +367,8 @@ describe("F-0087-A · E · the fan beside the plate", () => {
 
   it("the hand closes up to keep clear of it, centred as ever (nothing covers the hand)", () => {
     const hand = Array.from({ length: 14 }, (_, i) => ({ id: `card:${200 + i}` }));
-    const keep = fanReach({ viewer: 5, opponent: 0 }, g);
+    // Eight: five fit where the hand already keeps clear of the corner buttons (spec 0256).
+    const keep = fanReach({ viewer: 8, opponent: 0 }, g);
     const open = layout({ battlefield: [], hand, viewerSeat: 1 }, { width: 1920, height: 1080 });
     const kept = layout(
       { battlefield: [], hand, viewerSeat: 1, keepRight: keep },
@@ -376,7 +377,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     const rightOf = (l: typeof open) =>
       Math.max(...hand.map((c) => l.boxes.get(c.id)!.x + l.boxes.get(c.id)!.w));
     // Without the fan the hand reaches under it; with it, it stops short.
-    const fanLeft = Math.min(...[...fanBoxes(fanCards(stageBoard(1)), g).values()].map((b) => b.x));
+    const fanLeft = g.rail.x - 10 - fanWidth(8, g);
     expect(rightOf(open)).toBeGreaterThan(fanLeft);
     expect(rightOf(kept)).toBeLessThan(fanLeft);
     const mid = (l: typeof open) => {

@@ -2,13 +2,17 @@
 
 // Spec 0256 (Decision 123) -- item 20: a graveyard's target window keeps every
 // card where it was, pick after pick, and a chosen card wears its gem there.
-// (That nothing moves is measured on the page: e2e/match-next-label.spec.ts.)
+// Items 3 and 15: your hand and the game's windows keep clear of the corner
+// buttons. (Both are measured on the page too: e2e/match-next-label.spec.ts.)
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
+import { cornerButtons } from "./cornerButtons";
+import { geometry, layout, type Rect } from "./layout";
 import { endLifeSteps } from "./lifeTicks";
+import { placeWindow, tableFor, windowAsk } from "./pointing";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -215,5 +219,54 @@ describe("spec 0256 item 20 · targets in a graveyard", () => {
     expect(seen(c)).toEqual(["Alley Cat 2", "Boreal Elf 1", "(Cave Ogre)"]);
     fireEvent.click(tiles(c)[1]!);
     expect(socket.answers).toEqual(["target:card:72", "unpick:card:72"]);
+  });
+});
+
+const overlap = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+describe("spec 0256 items 3 and 15 · the corner buttons", () => {
+  it.each([
+    [1920, 1080],
+    [2560, 1440],
+  ])("at %ix%i no hand reaches them, however big", (width, height) => {
+    const corner = cornerButtons(geometry({ width, height }));
+    for (const n of [7, 11, 15, 25]) {
+      const hand = Array.from({ length: n }, (_, i) => ({ id: `card:${i}` }));
+      const out = layout({ battlefield: [], hand, viewerSeat: 1 }, { width, height });
+      for (const { id } of hand) expect(overlap(out.boxes.get(id)!, corner), id).toBe(false);
+    }
+  });
+
+  it("a hand card's window stands off them, still next to its card", () => {
+    const g = geometry({ width: 1920, height: 1080 });
+    const hand = Array.from({ length: 5 }, (_, i) => ({ id: `card:${i}` }));
+    const at = layout({ battlefield: [], hand, viewerSeat: 1 }, { width: 1920, height: 1080 });
+    const box = at.boxes.get("card:0")!;
+    const row = (kind: string) =>
+      Array.from({ length: 12 }, (_, i) => ({ id: `${kind}:${i}`, seat: 1, kind }));
+    const [lands, creatures] = [row("land"), row("creature")];
+    const ask = windowAsk({
+      subject: { id: "card:0", box, inHand: true },
+      question: null,
+      // A full board, as in the owner's game: only your lands may be under the window.
+      board: {
+        seat: 1,
+        battlefield: [...lands, ...creatures],
+        hand,
+        stack: [],
+      } as never,
+      geometry: g,
+      at: (id) =>
+        at.boxes.get(id) ?? {
+          ...box,
+          x: 90 + Number(id.split(":")[1]) * 113,
+          y: id.startsWith("land") ? 846 : 547,
+        },
+      casting: null,
+    });
+    const placed = placeWindow(ask, { w: 380, h: 304 }, tableFor(g));
+    expect(overlap(placed, cornerButtons(g))).toBe(false);
+    expect(placed.step).toBeLessThan(4);
   });
 });

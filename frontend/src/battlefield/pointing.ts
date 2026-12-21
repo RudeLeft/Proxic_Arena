@@ -19,6 +19,7 @@
 // placeWindow with its real size.
 
 import type { Decision, Snapshot, SnapshotCard } from "../match";
+import { cornerButtons } from "./cornerButtons";
 import { stackBadgeRects, stackPlaqueBox } from "./effects";
 import type { Question } from "./interaction";
 import type { Box, Geometry, Rect } from "./layout";
@@ -35,9 +36,8 @@ export const NOTCH_END = 22;
 const SLIDE = 12;
 /** A window's width, as the windows draw it. */
 const WINDOW_W = 380;
-/** At 1080 high: the margin windows keep from the table's edges, and the left one (clear of the game chat's tab). */
+/** At 1080 high: the margin windows keep from the table's edges. */
 const EDGE_AT_1080 = 12;
-const LEFT_AT_1080 = 40;
 /**
  * The action button's top, in the rail's 900-unit height (`.gs-act` in game.css; the rail is scaled
  * to the screen's height). The fixed far spot sits just above it, against the stack's column
@@ -67,7 +67,7 @@ export interface PointAsk {
 
 /** Where windows may go: the table, and its two fixed spots. */
 export interface Table {
-  /** The play area less its margins (never the rail, never under the game chat's tab). */
+  /** The play area less its margins (never the rail). */
   x: number;
   y: number;
   w: number;
@@ -106,7 +106,7 @@ export function windowWidth(geometry: Geometry): number {
 export function tableFor(geometry: Geometry): Table {
   const k = geometry.height / 1080;
   const edge = Math.max(geometry.inset, EDGE_AT_1080 * k);
-  const x = geometry.play.x + Math.max(edge, LEFT_AT_1080 * k);
+  const x = geometry.play.x + edge;
   const y = geometry.play.y + edge;
   const right = geometry.play.x + geometry.play.w - edge;
   const bottom = geometry.play.y + geometry.play.h - edge;
@@ -445,7 +445,7 @@ const isLand = (card: SnapshotCard) => card.kind === "land";
 
 /**
  * Spec 0173 -- the request for a question's window: the subject, what it
- * must leave clear (the subject, every object the question lets you click,
+ * must leave clear (the corner buttons, the subject, every object the question lets you click,
  * the stack with its caption and badges, the casting card when it is not
  * the subject) and the step-3 lists.
  */
@@ -476,7 +476,7 @@ export function windowAsk({
     return b ? { x: b.x, y: b.y, w: b.w, h: b.h } : null;
   };
   const not = subject?.id;
-  const keep: Rect[] = [];
+  const keep: Rect[] = [cornerButtons(geometry)];
   if (choosable && question) {
     for (const id of question.onBoard.keys()) {
       if (id === not) continue;

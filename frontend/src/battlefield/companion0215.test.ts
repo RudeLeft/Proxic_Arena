@@ -34,6 +34,7 @@ import {
   withCompanions,
   type CompanionSides,
 } from "./companion";
+import { cornerButtons } from "./cornerButtons";
 import {
   PLAQUE_H,
   STACK_READ_SCALE,
@@ -280,7 +281,10 @@ describe("F-0215-V · the companion's column is kept clear", () => {
       expect(withCompanions(g, undefined)).toBe(g);
       expect(withCompanions(g, {})).toBe(g);
       expect(stackLane(g)).toEqual({ top: -Infinity, bottom: Infinity });
-      expect(handKeep(g, "viewer", 12)).toBe(12);
+      expect(handKeep(g, "opponent", 12)).toBe(12);
+      // Yours is clear of the corner buttons too (spec 0256).
+      const corner = cornerButtons(g);
+      expect(handKeep(g, "viewer", 12)).toBeGreaterThan(corner.x + corner.w);
     }
   });
 
