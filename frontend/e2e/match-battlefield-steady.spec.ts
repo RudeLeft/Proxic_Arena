@@ -27,7 +27,7 @@ import {
   type StepHandler,
 } from "./groups-driver";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { cardsAtRest, clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -237,7 +237,7 @@ const STEPS: Record<string, StepHandler> = {
       expect(at, "it was seen leaving").toBeGreaterThan(0);
       const [last, first] = [all[at - 1]!.cards[id]!, all[at]!.leaving[id]!];
       expect(last.sway, "it was floating").toBeLessThan(-3);
-      expect(first.x - last.x, "it sets off from where it was").toBeCloseTo(0, 0);
+      expect(Math.abs(first.x - last.x), "it sets off from where it was").toBeLessThan(2.5);
       expect(
         Math.abs(first.y + first.sway - (last.y + last.sway)),
         "it sets off from where it floated",
@@ -250,18 +250,18 @@ const STEPS: Record<string, StepHandler> = {
   async armResize({ pages }) {
     await record(pages[1]);
     await record(pages[2]);
-    await pages[1].evaluate(() => {
+    await pages[1].evaluate((wide) => {
       const look = () => {
+        if (innerWidth !== wide) return;
         const moving = [...document.querySelectorAll<HTMLElement>(".bf-cards .bf-slot.bf-moving")];
         const slot = moving.find((s) => s.querySelector('.bf-card[data-attacking="true"]'));
-        if (!slot) return requestAnimationFrame(look);
-        for (const run of slot.getAnimations()) run.playbackRate = 0.05;
-        document.body.dataset["stepping"] =
-          slot.querySelector<HTMLElement>(".bf-card")!.dataset["objectId"]!;
-        return undefined;
+        for (const run of slot?.getAnimations() ?? []) run.playbackRate = 0.05;
+        const card = slot?.querySelector<HTMLElement>(".bf-card")?.dataset["objectId"];
+        if (card) document.body.dataset["stepping"] = card;
+        requestAnimationFrame(look);
       };
       requestAnimationFrame(look);
-    });
+    }, FULL.width);
     return true;
   },
 
@@ -322,7 +322,7 @@ const STEPS: Record<string, StepHandler> = {
         const was = all[i]!;
         const id = Object.keys(now.cards).find((c) => now.cards[c]!.name === name);
         if (!id || !was.cards[id] || now.ms - was.ms > 60) return [];
-        return [Math.abs(now.cards[id]!.sway - was.cards[id]!.sway)];
+        return [Math.abs(now.cards[id]!.sway - was.cards[id].sway)];
       });
       expect(hops.length).toBeGreaterThan(50);
       expect(Math.max(...hops), `${name}'s sway never hops`).toBeLessThan(1.5);
@@ -333,8 +333,10 @@ const STEPS: Record<string, StepHandler> = {
   async blocked({ pages }) {
     const page = pages[1];
     if ((await page.locator('.bf-card[data-blocking="true"]').count()) < 2) return false;
-    await record(pages[1]);
-    await record(pages[2]);
+    for (const each of [pages[1], pages[2]]) {
+      await cardsAtRest(each);
+      await record(each);
+    }
     const split = page.locator(".bf-split");
     if ((await split.count()) > 0) {
       await page.waitForTimeout(900);

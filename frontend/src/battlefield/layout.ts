@@ -311,7 +311,7 @@ export interface LandRow {
   at: Readonly<Record<string, string>>;
   /**
    * Spec 0256 (item 2) -- how many tapped piles the side's other permanents
-   * leave room for beside the row: set at the tidy-up, kept till the next.
+   * leave room for beside the row: set at the tidy-up, more only as lands come.
    */
   room: number;
 }
@@ -1217,7 +1217,8 @@ function landRow(
       places,
       ends,
       at,
-      room: before?.room ?? Math.max(ends.length, Math.min(TAPPED_ROOM, places.length)),
+      // (A land that comes makes room for one more tapped pile; tapping never does.)
+      room: Math.max(before?.room ?? ends.length, Math.min(TAPPED_ROOM, places.length)),
     },
   };
 }
