@@ -23,8 +23,9 @@
 // the game's (the question's `arrange.targets`, `picking`, options); the page
 // only draws them (UI-001).
 
-import type { Decision, DecisionOption } from "../match";
+import type { Decision, DecisionOption, Snapshot } from "../match";
 import { countWords } from "../words";
+import type { Question } from "./interaction";
 import { T } from "./lookValues";
 
 /** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */
@@ -205,6 +206,44 @@ export function targetTakeBack(
     if (at >= 0 && t.back[at]) return t.back[at];
   }
   return null;
+}
+
+/**
+ * Spec 0256 item 20 -- the cards of a target question whose targets are in a
+ * graveyard or exile, kept from its first pick to its Done: a chosen card, and
+ * one that can't be chosen with it, keep their places in the window. The page
+ * asks again for each pick, so this is held above the window.
+ */
+export interface TargetTray {
+  cards: readonly string[];
+  /** How far down a long window is scrolled. */
+  scroll: number;
+}
+
+export const NO_TRAY: TargetTray = { cards: [], scroll: 0 };
+
+/** The tray for this question, given the last one's; no cards: the question is answered elsewhere. */
+export function targetTray(
+  last: TargetTray,
+  decision: Decision,
+  question: Pick<Question, "listed" | "onBoard">,
+  board: Pick<Snapshot, "graveyard" | "exile">,
+): TargetTray {
+  const chosen = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets?.chosen : null;
+  if (!chosen) return NO_TRAY;
+  const held = chosen.length > 0 ? last : NO_TRAY;
+  const piled = new Set([...board.graveyard, ...board.exile].map((c) => c.id));
+  const listed = question.listed.map((o) => o.objectId ?? "");
+  if (held.cards.length === 0 && (onTheTable(question) || !listed.every((id) => piled.has(id)))) {
+    return NO_TRAY;
+  }
+  const cards = new Set([...held.cards, ...listed, ...chosen].filter((id) => piled.has(id)));
+  return { cards: [...cards], scroll: held.scroll };
+}
+
+/** W-01 -- all but a few choices are on the table: a bubble asks, and the table is the answer. */
+export function onTheTable(question: Pick<Question, "listed" | "onBoard">): boolean {
+  return question.listed.length <= 3 && question.onBoard.size > 0;
 }
 
 /**

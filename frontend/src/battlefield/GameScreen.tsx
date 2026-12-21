@@ -135,7 +135,10 @@ import {
   isWrongClick,
   keyButton,
   notePlace,
+  NO_TRAY,
+  onTheTable,
   targetTakeBack,
+  targetTray,
   WRONG_NOTE_MS,
   nothingWords,
   wrongWords,
@@ -3045,6 +3048,7 @@ export function GameScreen({
       extra: theirHand(),
     });
   };
+  const targetCards = useRef(NO_TRAY);
   const questionWindow = (geometry: Geometry) => {
     if (!decision || !question || !board || answeredForYou) return null;
     if (risen !== castingId && questionSubject(geometry)?.id === "casting") return null;
@@ -3271,10 +3275,14 @@ export function GameScreen({
     if (question.context === "priority" && question.listed.length === 0) {
       return <TableQuestionWindow key={decision.decisionId} {...common} />;
     }
-    const onBoardCount = [...question.onBoard.values()].reduce((n, list) => n + list.length, 0);
+    // Spec 0256 item 20 -- targets in a graveyard: their cards stay put, pick after pick.
+    targetCards.current = targetTray(targetCards.current, decision, question, board);
+    if (targetCards.current.cards.length > 0) {
+      return <ChoiceWindow key={decision.decisionId} {...common} tray={targetCards.current} />;
+    }
     // Everything asked is on the table (a target, a land to tap): a
     // bubble asking, the table is the answer (W-01).
-    if (question.listed.length <= 3 && onBoardCount > 0) {
+    if (onTheTable(question)) {
       return <TableQuestionWindow key={decision.decisionId} {...common} />;
     }
     // Spec 0175 (Decision 37) -- the count reached, waiting for Done: the same

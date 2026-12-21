@@ -4008,7 +4008,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   outline-offset: 2px;
   box-shadow: var(--shadow-viewer-card-ztray-card);
 }
-.gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:hover:not(:disabled) .gs-win-bigcard {
+/* Spec 0256 item 20 -- a chosen target: full strength, its gem's gold edge. */
+.gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:not([data-picked]) .gs-win-bigcard {
+  opacity: 1;
+  outline-color: var(--c-gold);
+}
+.gs-win-tile.gs-win-tile-picked[aria-pressed="true"][data-picked]:hover:not(:disabled)
+  .gs-win-bigcard {
   opacity: var(--o-70);
 }
 .gs-win-tile-picked .bf-pay-sign {
