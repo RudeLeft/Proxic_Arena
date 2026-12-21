@@ -128,16 +128,15 @@ describe("F-0106-D · past 7 places: the newest 6 and a +N", () => {
   });
 });
 
-describe("F-0106-D · the +N card", () => {
-  it("a card back with the count, a button that opens the pile", () => {
+describe("F-0106-D · the card in the last place", () => {
+  it("a card back saying Open pile (spec 0257), a button that opens the pile", () => {
     const cards = Array.from({ length: 9 }, (_, i) => card(`card:${i}`, i));
     const more = fanMore(cards, g)[0]!;
     const onOpen = vi.fn();
-    const c = render(<FanMoreView more={more} who="you" onOpen={onOpen} />).container;
+    const c = render(<FanMoreView more={more} onOpen={onOpen} />).container;
     const button = c.querySelector("button")!;
-    expect(button.getAttribute("aria-label")).toBe("3 more cards you may play: open the pile");
     expect(button.querySelector(".bf-card-back")).toBeTruthy();
-    expect(button.textContent).toBe("+3");
+    expect(button.textContent).toBe("Open pile");
     const wrap = c.querySelector<HTMLElement>("[data-fan-more]")!;
     expect(wrap.style.transform).toBe(
       asTransform(`translate3d(${more.box.x}px, ${more.box.y}px, 0)`),

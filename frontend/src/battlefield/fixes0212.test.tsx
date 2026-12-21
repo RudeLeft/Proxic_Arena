@@ -143,7 +143,7 @@ describe("F-0212-B · the target pointer inside its target", () => {
           drawnH={H}
         />,
       );
-      const more = view.container.querySelector(".bf-badge-more .bf-badge-n")?.textContent ?? null;
+      const more = view.container.querySelector(".bf-badges")?.getAttribute("data-folded") ?? null;
       view.unmount();
       return more;
     };

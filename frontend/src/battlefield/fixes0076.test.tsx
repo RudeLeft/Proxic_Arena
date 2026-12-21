@@ -141,13 +141,14 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badges.map((b) => b.dataset.counter)).toEqual(["CHARGE", "STUN", "OIL", "more"]);
     const more = badges[3]!;
     expect(more.classList.contains("bf-badge-more")).toBe(true);
-    expect(more.querySelector(".bf-badge-n")!.textContent).toBe("+2");
+    // Spec 0257: no count on it; two folded.
+    expect(card.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("2");
     expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBeNull();
     expect(notes(card)).toEqual([
       "4 charge counters",
       "3 stun counters",
       "2 oil counters",
-      "2 more",
+      "Also on this card",
     ]);
     // Three kinds exactly: no fold.
     const three = permanent({
@@ -318,7 +319,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     const placed = clear(attacking, [STATE_BAND], BADGE_FLOOR, BADGE_ROOF);
     expect(placed).toHaveLength(2);
     expect(placed.map((b) => b.column)).toEqual([0, 0]);
-    expect(attacking.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toBe("+3");
+    expect(attacking.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("3");
     // Tapped, came in this turn, a Ring-bearer too: over the zZz as well.
     const sick = permanent({
       tapped: true,
@@ -356,7 +357,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       });
     const tight = draw([crowd(), crowd()]).querySelector<HTMLElement>('button[data-pile="2"]')!;
     clear(tight, [ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF_PILE);
-    expect(tight.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toMatch(/^\+[1-4]$/);
+    expect(tight.querySelector(".bf-badges")!.getAttribute("data-folded")).toMatch(/^[1-4]$/);
     expect(
       placeBadges([BADGE_H, BADGE_H, BADGE_H], {
         pile: true,

@@ -395,11 +395,13 @@ describe("the board's words", () => {
     expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
   });
 
-  it("W1-105: the +N fan card", () => {
+  it("W1-105: the fan's last card says Open pile, no count (spec 0257)", () => {
     const c = render(
-      <FanMoreView more={{ side: "viewer", count: 3, zone: "graveyard", box }} who="you" />,
+      <FanMoreView
+        more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
+      />,
     ).container;
-    expect(aria(c, "button")).toBe("3 more cards you may play: open the pile");
+    expect(c.querySelector("button")!.textContent).toBe("Open pile");
   });
 
   it("W1-284: a suspended card's time counters", () => {

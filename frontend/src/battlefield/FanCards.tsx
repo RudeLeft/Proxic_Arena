@@ -12,9 +12,10 @@ import { Breath } from "./Breath";
 import { TargetPointer } from "./TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
-import type { FanCard, FanMore, FanZone } from "./pileFan";
+import { fanName, type FanCard, type FanMore, type FanZone } from "./pileFan";
+import { noteAttrs } from "./ControlNote";
 import { paced } from "./motion";
-import { capitalNumber, countWords } from "../words";
+import { countWords } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR } from "./colours";
 import { FanMark, sigilH } from "./SigilParts";
@@ -115,20 +116,18 @@ export function FanCardView({
 }
 
 /**
- * Spec 0106 (Q4 B) -- the "+N" in a fan's last place, past seven cards: a
- * card back with the count. A click (or Enter: it is a button) opens the
- * pile viewer on the pile of the newest card it stands for -- the player's
- * own for their fan, the other player's for his, showing what the pile tile
- * shows (ZoneViewer).
+ * Spec 0106 (Q4 B) -- the card in a fan's last place, past seven cards. A
+ * click (or Enter: it is a button) opens the pile viewer on the pile of the
+ * newest card it stands for -- the player's own for their fan, the other
+ * player's for his, showing what the pile tile shows (ZoneViewer). Spec 0257
+ * (Decision 124): a card back saying "Open pile", no count; its note, "Also
+ * playable", names each card behind it as the viewer may know it.
  */
 export function FanMoreView({
   more,
-  who,
   onOpen,
 }: {
   more: FanMore;
-  /** "you", or the other player's name. */
-  who: string;
   onOpen?: ((more: FanMore) => void) | undefined;
 }) {
   const { box } = more;
@@ -150,13 +149,11 @@ export function FanMoreView({
       <button
         type="button"
         className="bf-card bf-fan-face bf-fan-more"
-        aria-label={`${capitalNumber(more.count)} more cards ${who} may play: open the pile`}
+        {...noteAttrs("Also playable", more.names.join(", "))}
         onClick={() => onOpen?.(more)}
       >
         <span className="bf-card-back" aria-hidden="true" />
-        <b className="bf-fan-more-n" aria-hidden="true">
-          +{more.count}
-        </b>
+        <b className="bf-fan-more-n">Open pile</b>
       </button>
     </div>
   );
@@ -164,7 +161,7 @@ export function FanMoreView({
 
 /** The words a screen reader hears for a fan card (and pointing says). */
 export function fanWords(card: FanCard, whose: string): string {
-  const what = card.known ? card.name : "A face-down card";
+  const what = fanName(card);
   const where = card.zone === "graveyard" ? `${whose} graveyard` : `${whose} exile`;
   const how =
     card.how === "suspended"

@@ -752,14 +752,14 @@ export function plateMarks(facts: MarkFacts): PlateMark[] {
 /** Rows a plate has room for: one fewer while mana floats. "See all" takes one of them. */
 export const ROWS = 6;
 
-/** The marks with a row of their own, and how many stand behind "See all". */
+/** The marks with a row of their own, and those behind "See all" (spec 0257: it names them). */
 export function rowsOf(
   marks: readonly PlateMark[],
   room: number,
-): { rows: readonly PlateMark[]; more: number } {
-  if (marks.length <= room) return { rows: marks, more: 0 };
+): { rows: readonly PlateMark[]; folded: readonly PlateMark[] } {
+  if (marks.length <= room) return { rows: marks, folded: [] };
   const kept = new Set(
     [...marks].sort((a, b) => KEEP.indexOf(a.kind) - KEEP.indexOf(b.kind)).slice(0, room - 1),
   );
-  return { rows: marks.filter((m) => kept.has(m)), more: marks.length - kept.size };
+  return { rows: marks.filter((m) => kept.has(m)), folded: marks.filter((m) => !kept.has(m)) };
 }

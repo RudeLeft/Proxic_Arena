@@ -408,14 +408,14 @@ export function PlateRows({
   onOpen: (what: PlateOpen | null) => void;
 }) {
   const mana = MANA_ORDER.some((c) => (player.manaPool[c] ?? 0) > 0);
-  const { rows, more } = rowsOf(marks, mana ? ROWS - 1 : ROWS);
+  const { rows, folded } = rowsOf(marks, mana ? ROWS - 1 : ROWS);
   const ref = useRef<HTMLDivElement>(null);
   // Before the rows glide: their places are measured where they come to stand.
   const light = useCurseLight(ref, side, marks);
   useRowsGlide(
     ref,
     side,
-    [mana ? "mana" : "", ...rows.map((m) => m.key), more ? "more" : ""].join("|"),
+    [mana ? "mana" : "", ...rows.map((m) => m.key), folded.length > 0 ? "more" : ""].join("|"),
   );
   const { pointed, on } = usePointing();
   const toggle = (what: PlateOpen) => () => onOpen(open === what ? null : what);
@@ -447,7 +447,8 @@ export function PlateRows({
           />
         );
       })}
-      {more > 0 && (
+      {folded.length > 0 && (
+        // Spec 0257 (Decision 124) -- "See all" names the marks behind it, no count.
         <button
           type="button"
           className="gs-mark-more"
@@ -455,7 +456,8 @@ export function PlateRows({
           aria-expanded={open === "list"}
           onClick={toggle("list")}
         >
-          <b>+{more}</b> more <span>See all</span>
+          <b>See all</b>
+          <span>{folded.map((m) => m.name).join(", ")}</span>
         </button>
       )}
       {side === "opponent" && manaLine}

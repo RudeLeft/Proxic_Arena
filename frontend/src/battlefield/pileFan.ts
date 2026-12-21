@@ -210,11 +210,22 @@ export function fanSplit(
   };
 }
 
-/** Spec 0106 -- the "+N" in a side's last place: how many it stands for, and the pile it opens. */
+/** A fan card's name as this viewer may know it: a card hidden from them is "A face-down card". */
+export function fanName(card: FanCard): string {
+  return card.known ? card.name : "A face-down card";
+}
+
+/**
+ * Spec 0106 -- the card in a side's last place, past its places: how many it
+ * stands for, their names as this viewer may know them (spec 0257's "Open
+ * pile" names each), and the pile it opens.
+ */
 export interface FanMore {
   side: Side;
   /** The cards not shown. */
   count: number;
+  /** Their names, in the fan's order (`fanName`). */
+  names: readonly string[];
   /** The pile of the newest hidden card: the viewer's tab it opens. */
   zone: FanZone;
   box: Box;
@@ -282,6 +293,7 @@ function fanLayout(
       more.push({
         side,
         count: hidden.length,
+        names: hidden.map(fanName),
         zone: newest.zone,
         box: placeAt(side, shown.length, g),
       });

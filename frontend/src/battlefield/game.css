@@ -3258,20 +3258,35 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 0 var(--radius-8) var(--radius-8) 0;
   background: var(--c-slate-18);
 }
-.gs-mark-n,
-.gs-mark-more b {
+.gs-mark-n {
   color: var(--c-white);
   font: var(--weight-700) var(--pa-size-lg) / var(--lh-1) var(--pa-card);
   font-variant-numeric: tabular-nums;
 }
+/* Spec 0257 (Decision 124) -- "See all", the marks behind it named under it, wrapping. */
 .gs-mark-more {
-  padding: 0 var(--space-8);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  height: auto;
+  min-height: 29px;
+  padding: var(--space-4) var(--space-8);
   border-color: var(--c-slate-35);
   background: var(--c-slate-12);
+  text-align: center;
+}
+.gs-mark-more b {
+  color: var(--c-gold-edge);
+  letter-spacing: var(--pa-track-button);
+  text-transform: uppercase;
 }
 .gs-mark-more span {
-  margin-left: auto;
-  color: var(--c-gold-edge);
+  max-width: 100%;
+  color: var(--c-slate-81);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-25);
+  overflow-wrap: anywhere;
 }
 /* A row that has gone, fading where it stood. */
 .gs-mark-gone {
