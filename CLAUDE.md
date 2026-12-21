@@ -19,7 +19,7 @@ owner 2026-11-06, version 1.45.0, in `docs/history/phases/phase-09/`.
 `docs/history/phases/phase-10/`. **Phase 11 (efficiency: net code,
 loading and redraw) is COMPLETE** — accepted by the owner 2026-11-29, in
 `docs/history/phases/phase-11/` (its exit gate lists what was not met);
-1.77.0 released 2026-11-29, and the latest release is 1.114.0
+1.77.0 released 2026-11-29, and the latest release is 1.115.0
 (2026-12-20). **Phase 12 (Battlefield Standardization) is LOCKED and
 ACTIVE** since 2026-12-08: read `docs/phase-12/PHASE_12_CONTEXT.md`
 first. See AGENTS.md

@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.115.0 — 2026-12-20
+
+The act button, the big button beside your plate, now follows one standard.
+
+- **It never jumps.** Every kind of act button is the same size, in the same place, with the same rounded corners. Nothing grows or shrinks when it changes.
+- **There is always one.** While a window holds your choice, it says "Your move" with what the window asks, such as "Keep your hand?" or "Scry 1".
+- **Short words.** Each button says what pressing it does and one short fact, such as "Next / To Main 2" or "Cancel / Back to your hand (Esc)".
+- **Point at it for the details.** The card's name, why you're passing, or what Cancel undoes is in the button's note.
+- **With "List choices" open,** the attack, block and Cancel buttons wait, greyed, until the list closes. Next and Pass still work.
+- **Notes have rounded corners** like the game's windows.
+
 ## 1.114.0 — 2026-12-20
 
 A new attack arrow, new pictures on the act button, and clearer paying.

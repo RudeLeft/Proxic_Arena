@@ -1,6 +1,6 @@
 # 0255 — The act button: one place, one size, one shape, always there
 
-**Status:** **Approved by the owner 2026-12-20 (Decision 122, by prompt on Canvas 53).** Building.
+**Status:** **Approved by the owner 2026-12-20 (Decision 122, by prompt on Canvas 53).** Built, released in 1.115.0 (2026-12-20).
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-53-act-standard/` (sections 2, 5, 6, 7).
 

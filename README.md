@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.114.0 (2026-12-20).** The main build was completed in 1.1.0,
+**Version 1.115.0 (2026-12-20).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -140,6 +140,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.112.0 has a new player plate in one clear style, smoother casting and tidier windows.
 1.113.0 fixes what the first games on it found, and says why a creature can't block.
 1.114.0 has a fire arrow that follows the mouse when you attack, new pictures on the act button, and paying for an ability under its own card.
+1.115.0 keeps the act button in one place and one size, always there, with short words and the details in its hover note.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -156,7 +157,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.114.0; no
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.115.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
 2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`).
 
