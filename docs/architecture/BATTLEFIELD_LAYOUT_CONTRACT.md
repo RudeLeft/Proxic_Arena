@@ -526,7 +526,9 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
 
 - **Tapping lands moves only lands.** A side's land row keeps room for up to
   `TAPPED_ROOM` tapped piles beside its lands from the start (`LandRow.room`),
-  so where its other permanents stand never depends on what is tapped. The
+  so where its other permanents stand never depends on what is tapped (a
+  land that comes may widen that room, up to `TAPPED_ROOM`; tapping never
+  does, so lands dealt or played after the tidy-up tap in place too). The
   tapped group overlaps itself to fit that room (`closeUp`, down to
   `TAPPED_SLIVER` of a card, its tap mark and count showing) before any other
   card gives way; places that emptied at the row's end are lent to it. The row
