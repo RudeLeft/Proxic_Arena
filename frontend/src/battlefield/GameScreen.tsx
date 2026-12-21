@@ -313,7 +313,9 @@ import {
   totalPower,
   unblockedPower,
   waitingLine,
+  type ActWords,
 } from "./stops";
+import { fitted } from "./actFit";
 import { whoIsChoosing } from "./stackRead";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
@@ -2917,6 +2919,24 @@ export function GameScreen({
   // nothing to say has no window -- the table and the act button are the
   // question (AMENDMENT 12) -- and a screen reader is still told whose move
   // it is (YourMoveSaid).
+  // The question window's title; spec 0255: what "Your move" says the window asks.
+  const windowHeading =
+    decision && board
+      ? decision.actedForSeat !== mine?.seatNumber
+        ? playingFor(board, decision.actedForSeat)
+        : decision.kind === "chooseOptionalCosts"
+          ? optionalCostTitle(decision)
+          : (voteTitle(decision, board) ??
+            decision.about?.title ??
+            payTitle(decision) ??
+            binaryTitle(decision) ??
+            targetsTitle(
+              decision,
+              // Spec 0055: the action ("Deal 1 damage"), when the card's words say;
+              // spec 0172: an equip's "Equip Bonesplitter".
+              targetTitle(decision) ?? headingOf(decision) ?? headingFor(decision.kind),
+            ))
+      : null;
   const quietMove =
     !!decision &&
     !!question &&
@@ -3041,21 +3061,7 @@ export function GameScreen({
       anchor,
       busy,
       notice: game.notice,
-      heading:
-        decision.actedForSeat !== mine?.seatNumber
-          ? playingFor(board, decision.actedForSeat)
-          : decision.kind === "chooseOptionalCosts"
-            ? optionalCostTitle(decision)
-            : (voteTitle(decision, board) ??
-              decision.about?.title ??
-              payTitle(decision) ??
-              binaryTitle(decision) ??
-              targetsTitle(
-                decision,
-                // Spec 0055: the action ("Deal 1 damage"), when the card's words say;
-                // spec 0172: an equip's "Equip Bonesplitter".
-                targetTitle(decision) ?? headingOf(decision) ?? headingFor(decision.kind),
-              )),
+      heading: windowHeading ?? "",
       passWord: passWordFor(decision, question, listOpen),
       artUrl,
       onAnswer: answer,
@@ -3556,7 +3562,7 @@ export function GameScreen({
                     onPick={pickLatest}
                     onPass={() => answer(null)}
                     combat={
-                      decision && question && COMBAT_KINDS.has(decision.kind) && !listOpen
+                      decision && question && COMBAT_KINDS.has(decision.kind)
                         ? {
                             kind: decision.kind,
                             heading:
@@ -3582,11 +3588,16 @@ export function GameScreen({
                       decision &&
                       question &&
                       // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
-                      actCancel(decision, cancelKind(decision) && question.canPass) &&
-                      !listOpen
+                      actCancel(decision, cancelKind(decision) && question.canPass)
                         ? { ...cancelWords(decision.about), answer: question.cancel }
                         : null
                     }
+                    ask={
+                      decision && question?.context !== "priority" && windowHeading
+                        ? yourMoveWords(windowHeading, decision.kind)
+                        : null
+                    }
+                    held={listOpen}
                     onAnswer={answer}
                     countdown={countdown}
                     windowPaused={windowPaused}
@@ -5612,6 +5623,7 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
       className="gs-waiting gs-catchup"
       data-catching-up="true"
       onClick={onSkip}
+      {...noteAttrs("Catching up…", "The table is playing what it missed; this skips to now.")}
     >
       <span className="gs-coin" aria-hidden="true">
         <CoinPicture name="fastforward" />
@@ -5692,27 +5704,69 @@ export function useSteadyAct(
     return () => clearTimeout(timer);
   }, [quiet]);
   const placingNode = (
-    <div className="gs-waiting gs-waiting-placing" role="status">
-      <Coin emblem="wait" />
-      <span className="gs-act-text">
-        <span className="gs-waiting-word">One moment</span>
-        <span className="gs-waiting-sub">Putting triggers on the stack</span>
-      </span>
-    </div>
+    <QuietAct
+      words={{
+        word: "One moment",
+        sub: "Stacking triggers",
+        note: "Putting triggers on the stack",
+      }}
+      emblem="wait"
+      className="gs-waiting-placing"
+      caps
+    />
   );
   // A trigger question the page answers itself: no button of its own.
   if (!quiet) return placing === "answering" ? placingNode : act;
   const held = since === null ? 0 : Date.now() - since;
   if (wasPlacing.current && held < PLACING_QUIET_MS) return placingNode;
-  if (live.current && held < STEADY_MS) {
-    return (
-      // A disabled fieldset: every button in it is disabled, clicked or not.
-      <fieldset className="gs-act-held" disabled aria-hidden="true">
-        {live.current}
-      </fieldset>
-    );
-  }
+  if (live.current && held < STEADY_MS) return <HeldAct>{live.current}</HeldAct>;
   return act;
+}
+
+/**
+ * Spec 0058, item 5 -- the act button held as it was, not clickable (between
+ * questions; spec 0255: while List choices is open, greyed).
+ */
+function HeldAct({ children }: { children: ReactNode }) {
+  return (
+    // A disabled fieldset: every button in it is disabled, clicked or not.
+    <fieldset className="gs-act-held" disabled aria-hidden="true">
+      {children}
+    </fieldset>
+  );
+}
+
+/**
+ * Spec 0255 (Decision 122) -- the quiet act button: whose move it is ("Pat's
+ * move", "Your move", "One moment"), the short line under it, and its note.
+ * Not clickable. Plain letters (W-25); [caps] for "One moment" while
+ * triggers go on the stack.
+ */
+function QuietAct({
+  words,
+  emblem,
+  className = "",
+  caps = false,
+}: {
+  words: { word: string; sub: string; note: string };
+  emblem: ActPicture;
+  className?: string;
+  caps?: boolean;
+}) {
+  return (
+    <div
+      className={`gs-waiting ${className}`.trim()}
+      role="status"
+      data-act={emblem === "ask" ? "your-move" : undefined}
+      {...noteAttrs(words.word, words.note || null)}
+    >
+      <Coin emblem={emblem} />
+      <span className="gs-act-text">
+        <span className={caps ? "gs-waiting-word" : "gs-waiting-name"}>{words.word}</span>
+        {words.sub && <span className="gs-waiting-sub">{words.sub}</span>}
+      </span>
+    </div>
+  );
 }
 
 /**
@@ -5750,7 +5804,7 @@ export function DiscardAct({
   busy,
   onDiscard,
 }: {
-  discard: { heading: string; word: string; sub: string; ready: boolean };
+  discard: { heading: string; word: string; sub: string; note: string; ready: boolean };
   busy: boolean;
   onDiscard?: (() => void) | undefined;
 }) {
@@ -5762,6 +5816,7 @@ export function DiscardAct({
         className={`gs-act gs-act-discard${discard.ready ? "" : " gs-act-discard-idle"}`}
         disabled={busy || !discard.ready}
         onClick={onDiscard}
+        {...noteAttrs(discard.word, discard.note)}
       >
         <Coin emblem="cancel" />
         <span className="gs-act-text">
@@ -5819,7 +5874,13 @@ export function Rail({
   stackFocus = null,
   stackHidden = null,
   resting = false,
+  ask = null,
+  held = false,
 }: {
+  /** Spec 0255 (Decision 122) -- a window holds your choice: "Your move", what it asks, and its note. */
+  ask?: { sub: string; note: string } | null;
+  /** Spec 0255 -- List choices is open: the act button stays, greyed, until it closes. */
+  held?: boolean;
   /** P11-D6 (spec 0119, Q3 A) -- catching up after a stall: the sign, how far, and a skip. */
   catchingUp?: { progress: number; onSkip: () => void } | null;
   /** Spec 0105 -- the top of the stack is resting (nobody can answer it), its card landed here. */
@@ -5859,7 +5920,13 @@ export function Rail({
   /** A question whose "no" backs out (a target, a payment): what Cancel
    * says, and the answer it sends (null: a pass; Amendment 17: a target
    * question's own cancel, since there a pass can mean "no more"). */
-  cancel: { word: string; of?: string; sub: string; answer: string | null } | null;
+  cancel: {
+    word: string;
+    of?: string;
+    sub: string;
+    act: { word: string; sub: string };
+    answer: string | null;
+  } | null;
   onAnswer: (actionId: string | null) => void;
   /** Spec 0005 — seconds left in a response window, or null when none is counting. */
   countdown: number | null;
@@ -5889,7 +5956,7 @@ export function Rail({
    */
   placing?: "answering" | "asking" | null;
   /** Spec 0061, item 3 -- discarding to hand size: what the button says, and whether it can. */
-  discard?: { heading: string; word: string; sub: string; ready: boolean } | null;
+  discard?: { heading: string; word: string; sub: string; note: string; ready: boolean } | null;
   onDiscard?: () => void;
 }) {
   const me = board.players.find((p) => p.seat === mySeat);
@@ -5916,10 +5983,18 @@ export function Rail({
     !over && !combat && !cancel && !myPriority && !question && !passing
       ? waitingLine(board, board.spectator ? -1 : mySeat, asking, lastAsked, resolving, resting)
       : null;
+  // Spec 0255 -- the words of the combat button waiting to be pointed, and of the countdown.
+  const chosen = markedWords(combat?.marked ?? 0, combat?.kind ?? "");
+  const ticking = resolveWords(top?.name ?? null, countdown ?? 0);
   const act = over?.aside ? (
     // W-24 — the banner put away to look at the board: this leaves.
     <div className="gs-act-group">
-      <button type="button" className="gs-act gs-act-leave" onClick={onLeave}>
+      <button
+        type="button"
+        className="gs-act gs-act-leave"
+        onClick={onLeave}
+        {...noteAttrs(over.leaveWord, overWhy(over.sub, over.turn) || over.word)}
+      >
         <Coin emblem="leave" />
         <span className="gs-act-text">
           <span className="gs-act-word">{over.leaveWord}</span>
@@ -5936,11 +6011,19 @@ export function Rail({
       </ul>
     </div>
   ) : over ? (
-    <div className="gs-waiting" role="status">
+    <div
+      className="gs-waiting"
+      role="status"
+      {...noteAttrs(over.word, overWhy(over.sub, over.turn) || null)}
+    >
       <Coin emblem="flag" />
       <span className="gs-act-text">
         <span className="gs-waiting-word">{over.word}</span>
-        {(over.sub || over.turn) && <span className="gs-waiting-sub">{over.sub || over.turn}</span>}
+        {(over.sub || over.turn) && (
+          <span className="gs-waiting-sub">
+            {over.sub ? fitted("line", over.sub, over.turn || over.sub) : over.turn}
+          </span>
+        )}
       </span>
     </div>
   ) : combat ? (
@@ -5967,11 +6050,12 @@ export function Rail({
           type="button"
           className={`gs-act gs-act-combat ${combatTone(combat.kind)} gs-act-waiting`}
           disabled
+          {...noteAttrs(chosen.word, chosen.note)}
         >
           <Coin emblem={combat.kind === "declareAttackers" ? "sword" : "shield"} />
           <span className="gs-act-text">
-            <span className="gs-act-word">{markedWords(combat.marked, combat.kind).word}</span>
-            <span className="gs-act-sub">{markedWords(combat.marked, combat.kind).sub}</span>
+            <span className="gs-act-word">{chosen.word}</span>
+            <span className="gs-act-sub">{chosen.sub}</span>
           </span>
         </button>
       ) : (
@@ -5980,7 +6064,8 @@ export function Rail({
           className={`gs-act gs-act-combat ${combatTone(combat.kind)}`}
           disabled={busy || !combat.canPass}
           onClick={() => onAnswer(null)}
-          aria-label={`Pass: ${combat.word}. ${combat.sub}`}
+          aria-label={`Pass: ${combat.word}. ${combat.note}`}
+          {...noteAttrs(combat.word, combat.note)}
         >
           <Coin emblem={combat.kind === "declareAttackers" ? "sword" : "shield"} />
           <span className="gs-act-text">
@@ -5995,7 +6080,8 @@ export function Rail({
     <DiscardAct discard={discard} busy={busy} onDiscard={onDiscard} />
   ) : cancel ? (
     // Owner 2026-10-22: a misclick must be undoable where every other
-    // answer is -- the act button. Esc does the same.
+    // answer is -- the act button. Esc does the same. Spec 0255: the card
+    // and the whole sentence are its note.
     <button
       type="button"
       className="gs-act gs-act-cancel"
@@ -6006,9 +6092,8 @@ export function Rail({
     >
       <Coin emblem="cancel" />
       <span className="gs-act-text">
-        <span className="gs-act-word">{cancel.word}</span>
-        {cancel.of && <span className="gs-act-of">{cancel.of}</span>}
-        <span className="gs-act-sub">{cancel.sub} (Esc)</span>
+        <span className="gs-act-word">{cancel.act.word}</span>
+        <span className="gs-act-sub">{cancel.act.sub}</span>
       </span>
     </button>
   ) : myPriority && countdown !== null ? (
@@ -6021,13 +6106,14 @@ export function Rail({
         className="gs-act gs-act-window"
         disabled={busy}
         onClick={() => onAnswer(null)}
-        aria-label={resolveWords(top?.name ?? null, countdown).aria}
+        aria-label={ticking.aria}
+        {...noteAttrs(ticking.word, ticking.note)}
       >
         {/* Keyed: a new spell on top starts its ring again. */}
         <Coin key={top?.id} emblem="resolve" seconds={countdown} />
         <span className="gs-act-text">
-          <span className="gs-act-word">{resolveWords(top?.name ?? null, countdown).word}</span>
-          <span className="gs-act-sub">{resolveWords(top?.name ?? null, countdown).sub}</span>
+          <span className="gs-act-word">{ticking.word}</span>
+          <span className="gs-act-sub">{ticking.sub}</span>
         </span>
       </button>
       {/* Amendment 13 (item 1) -- the circle pauses the countdown. Its own
@@ -6056,11 +6142,15 @@ export function Rail({
       disabled={busy}
       onClick={() => onAnswer(null)}
       aria-label={`Pass: Resolve ${top?.name ?? "it"}. Paused.`}
+      {...noteAttrs(
+        "Paused",
+        `Resolve ${top ? owned("your ", top.name) : "it"} when you're ready.`,
+      )}
     >
       <Coin emblem="play" />
       <span className="gs-act-text">
         <span className="gs-act-word">Paused</span>
-        <span className="gs-act-sub">Resolve when you're ready</span>
+        <span className="gs-act-sub">Resolve when ready</span>
       </span>
     </button>
   ) : myPriority ? (
@@ -6076,7 +6166,8 @@ export function Rail({
         className={`gs-act${EMBLEM_TONE[passEmblem(words.word)] ?? ""}`}
         disabled={busy}
         onClick={onPass}
-        aria-label={`Pass: ${words.word}. ${words.sub}`}
+        aria-label={`Pass: ${words.word}. ${words.note}`}
+        {...noteAttrs(words.word, words.note)}
       >
         <Coin emblem={passEmblem(words.word)} />
         <span className="gs-act-text">
@@ -6091,31 +6182,36 @@ export function Rail({
       )}
     </div>
   ) : passing ? (
-    <div className="gs-waiting gs-passing" role="status" data-passing="true">
+    <div
+      className="gs-waiting gs-passing"
+      role="status"
+      data-passing="true"
+      {...noteAttrs("Passing", `Nothing to play: ${passing.why}`)}
+    >
       <Coin emblem="wait" />
       <span className="gs-act-text">
         <span className="gs-waiting-word">Passing</span>
-        <span className="gs-waiting-sub">Nothing to play: {passing.why}</span>
+        <span className="gs-waiting-sub">Nothing to play</span>
       </span>
     </div>
-  ) : waiting ? (
-    <div className="gs-waiting" role="status">
-      {/* W-25: whose move, in plain letters, and what they are doing. */}
-      <Coin emblem="wait" />
-      <span className="gs-act-text">
-        <span className="gs-waiting-name">{waiting.word}</span>
-        {waiting.sub && <span className="gs-waiting-sub">{waiting.sub}</span>}
-      </span>
-    </div>
-  ) : // Spec 0173 (Decision 41, D7) -- a window holds the answer: the action
-  // button shows only Cancel where backing out is legal (the branch above),
-  // otherwise nothing -- never words saying the choice is on the battlefield.
-  null;
+  ) : (
+    // W-25: whose move, in plain letters, and what they are doing. Spec 0255
+    // (Decision 122) -- a window holding your choice is "Your move" (it
+    // replaces Decision 41 D7's "nothing"), quiet as their move is.
+    <QuietAct
+      words={waiting ?? { word: "Your move", sub: ask?.sub ?? "", note: ask?.note ?? "" }}
+      emblem={waiting ? "wait" : "ask"}
+    />
+  );
   // Spec 0058, item 5 -- nothing asked of you: the last button, for a moment.
   // Spec 0097, item 2 -- "Passing" is not held over the turn line: it goes as
   // the turn does.
   const wasPassing = useRef(false);
-  const steadyAct = useSteadyAct(act, waiting !== null && !over && !wasPassing.current, placing);
+  const steadyAct = useSteadyAct(
+    held ? <HeldAct>{act}</HeldAct> : act,
+    waiting !== null && !over && !wasPassing.current,
+    placing,
+  );
   wasPassing.current = passing !== null;
   // Spec 0067 -- a spectator's "Switch sides": the plates swap ends with
   // the table, gliding there (P10-R1), each keyed by its seat so it is the
@@ -6433,6 +6529,8 @@ interface CombatButton {
   heading: string;
   word: string;
   sub: string;
+  /** Spec 0255 -- its hover note's line. */
+  note: string;
   /** "All attack": select every creature that can attack. */
   onAll: (() => void) | null;
   /** W-14 -- how many are selected and not yet pointed: the button waits. */
@@ -6444,13 +6542,29 @@ interface CombatButton {
 /** Spec 0113 (W1-045) -- the button that selects every creature that can attack. */
 export const ATTACK_ALL_WORDS = "Attack with everything";
 
-/** Spec 0113 (W1-042) -- the combat button while some are selected and not yet pointed. */
-export function markedWords(marked: number, kind: string): { word: string; sub: string } {
+/**
+ * Spec 0113 (W1-042) -- the combat button while some are selected and not
+ * yet pointed. Spec 0255: the short line; the note says Esc takes them back.
+ */
+export function markedWords(marked: number, kind: string): ActWords {
   const verb = kind === "declareAttackers" ? "attack" : "block";
-  const word = `${capitalNumber(marked)} chosen`;
   return {
-    word,
-    sub: `Choose what they ${verb}. Esc takes them back.`,
+    word: `${capitalNumber(marked)} chosen`,
+    sub: `Choose what to ${verb}`,
+    note: `Choose what they ${verb}. Esc takes them back.`,
+  };
+}
+
+/**
+ * Spec 0255 (Decision 122, Canvas 53 section 7 A) -- "Your move" while a
+ * window holds your choice: under it what the window asks ([heading], its
+ * title), or a short general form where that is too long for the line.
+ */
+export function yourMoveWords(heading: string, kind: string): { sub: string; note: string } {
+  const asked = /[.!?]$/.test(heading) ? heading : `${heading}.`;
+  return {
+    sub: fitted("line", heading, headingFor(kind), "Make a choice"),
+    note: `${asked} Choose in the window.`,
   };
 }
 
@@ -6459,13 +6573,11 @@ export function markedWords(marked: number, kind: string): { word: string; sub: 
  * button: the word keeps the ring's number ("Resolves in 3"); the line
  * under it, and what a screen reader hears, in words.
  */
-export function resolveWords(
-  name: string | null,
-  countdown: number,
-): { word: string; sub: string; aria: string } {
+export function resolveWords(name: string | null, countdown: number): ActWords & { aria: string } {
   return {
     word: `Resolves in ${countdown}`,
-    sub: `${name ? owned("Your ", name) : "Yours"}. Choose it to resolve it now.`,
+    sub: "Click to resolve now",
+    note: `${name ? owned("Your ", name) : "Yours"}. Choose it to resolve it now.`,
     aria: `Pass: Resolve ${name ?? "it"} now, or in ${countWords(countdown, "second")}.`,
   };
 }
@@ -6475,32 +6587,38 @@ export function resolveWords(
  * pressing it does, and how many are in -- "No attacks", then "Attack (2)"
  * as creatures are clicked; the same for blocks.
  */
-export function combatWords(
-  kind: string,
-  board: Snapshot,
-  mySeat: number,
-): { word: string; sub: string } {
+export function combatWords(kind: string, board: Snapshot, mySeat: number): ActWords {
   if (kind === "declareAttackers") {
     const attacking = board.battlefield.filter((c) => c.attacking && c.seat === mySeat);
-    // Spec 0034: and their total power.
+    // Spec 0034: and their total power. Spec 0255: how to change it, in the note.
     return attacking.length > 0
       ? {
           word: `Attack with ${numberWord(attacking.length)}`,
-          sub: `${totalPower(attacking)} power. Choose more, or click one to take it back.`,
+          sub: `${totalPower(attacking)} power`,
+          note: "Choose more, or click one to take it back.",
         }
-      : { word: "No attacks", sub: "Choose attackers, then what they attack" };
+      : {
+          word: "No attacks",
+          sub: "Choose attackers",
+          note: "Choose attackers, then what they attack.",
+        };
   }
   const n = board.battlefield.filter((c) => c.blocking && c.seat === mySeat).length;
   const through = unblockedPower(board);
+  const change = "Choose more, or click a blocker to take it back.";
   return n > 0
-    ? {
-        word: `Block with ${numberWord(n)}`,
-        sub:
-          through === null
-            ? "Choose more, or click a blocker to take it back"
-            : `${through} power still gets through`,
-      }
-    : { word: "No blocks", sub: "Choose blockers, then what they block" };
+    ? through === null
+      ? { word: `Block with ${numberWord(n)}`, sub: "Choose more", note: change }
+      : {
+          word: `Block with ${numberWord(n)}`,
+          sub: fitted("line", `${through} power gets through`, `${through} power`),
+          note: `${through} power still gets through. ${change}`,
+        }
+    : {
+        word: "No blocks",
+        sub: "Choose blockers",
+        note: "Choose blockers, then what they block.",
+      };
 }
 
 /**

@@ -336,7 +336,10 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
       arrange: { targets: { chosen: [], enough: false, more: 1, cancel: "target:cancel" } },
       options: options(true),
     });
-    expect(c.querySelector(".gs-act-cancel .gs-act-of")?.textContent).toBe("Shock");
+    // Spec 0255: the card is named in the act button's note.
+    expect(c.querySelector<HTMLElement>(".gs-act-cancel")?.dataset["hoverNote"]).toBe(
+      "Cancel Shock",
+    );
     expect(c.querySelector(".gs-win-decline")).toBeNull();
   });
 });

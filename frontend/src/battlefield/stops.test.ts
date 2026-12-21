@@ -41,27 +41,39 @@ const creature = (id: string, seat: number, power: number, more: object = {}) =>
 describe("passWords", () => {
   it("says what passing does next, as MTG Arena's button does", () => {
     expect(passWords(board("UPKEEP", 1), 1).word).toBe("Next");
-    expect(passWords(board("MAIN2", 1), 1)).toEqual({ word: "End turn", sub: "Over to Bob" });
+    // Spec 0255 (Canvas 53 section 5): a short line; the note says it whole.
+    expect(passWords(board("MAIN2", 1), 1)).toEqual({
+      word: "End turn",
+      sub: "Their turn next",
+      note: "Over to Bob",
+    });
     const attack = [creature("card:1", 1, 2, { attacking: true })];
     expect(passWords(board("COMBAT_DECLARE_BLOCKERS", 1, [], attack), 1)).toEqual({
       word: "Next",
       sub: "To damage",
+      note: "To damage",
     });
     // Nobody attacked: combat is over, on either side of the table.
     expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 1), 1).sub).toBe("To Main 2");
-    expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2), 1).sub).toBe("Bob goes on to Main 2");
-    expect(passWords(board("COMBAT_END", 1), 1)).toEqual({ word: "Next", sub: "To Main 2" });
+    expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2), 1).sub).toBe("On to Main 2");
+    expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2), 1).note).toBe("Bob goes on to Main 2");
+    expect(passWords(board("COMBAT_END", 1), 1)).toEqual({
+      word: "Next",
+      sub: "To Main 2",
+      note: "To Main 2",
+    });
   });
 
   it("from Main 1, says where a pass lands: attacks only when something could attack (spec 0034)", () => {
     const ready = board("MAIN1", 1, [], [creature("card:1", 1, 2)] as never[]);
-    expect(passWords(ready, 1)).toEqual({ word: "Next", sub: "To attacks" });
+    expect(passWords(ready, 1)).toEqual({ word: "Next", sub: "To attacks", note: "To attacks" });
     // Tapped, summoning sick or a defender: nothing can attack.
     for (const more of [{ tapped: true }, { sick: true }, { keywords: ["Defender"] }]) {
       const idle = board("MAIN1", 1, [], [creature("card:1", 1, 2, more)] as never[]);
       expect(passWords(idle, 1)).toEqual({
         word: "Next",
-        sub: "Nothing can attack. On to Main 2.",
+        sub: "To Main 2",
+        note: "Nothing can attack, so this goes on to Main 2.",
       });
     }
     // Haste attacks the turn it arrives.
@@ -72,26 +84,34 @@ describe("passWords", () => {
   });
 
   it("on the opponent's turn says where they go next (spec 0034)", () => {
-    expect(passWords(board("MAIN1", 2), 1)).toEqual({ word: "Pass", sub: "Bob goes on to combat" });
-    expect(passWords(board("UPKEEP", 2), 1).sub).toBe("Bob goes on to their draw");
-    expect(passWords(board("MAIN2", 2), 1).sub).toBe("Bob goes on to their end step");
+    expect(passWords(board("MAIN1", 2), 1)).toEqual({
+      word: "Pass",
+      sub: "On to combat",
+      note: "Bob goes on to combat",
+    });
+    expect(passWords(board("UPKEEP", 2), 1).sub).toBe("On to their draw");
+    expect(passWords(board("UPKEEP", 2), 1).note).toBe("Bob goes on to their draw");
+    expect(passWords(board("MAIN2", 2), 1).note).toBe("Bob goes on to their end step");
     expect(passWords(board("END_OF_TURN", 2), 1).sub).toBe("Your turn next");
   });
 
   it("names whose spell resolves and what it targets (spec 0034)", () => {
     const bolt = (controller: number, targets: object[]) =>
-      board("MAIN1", 1, [{ name: "Lightning Bolt", controller, targets } as never]);
+      board("MAIN1", 1, [{ name: "Lightning Bolt", kind: "spell", controller, targets } as never]);
+    // Spec 0255: the button says whose and what; the note names it and its target.
     expect(passWords(bolt(2, [{ player: 1 }]), 1)).toEqual({
       word: "Resolve",
-      sub: "Bob's Lightning Bolt at you",
+      sub: "Their spell",
+      note: "Bob's Lightning Bolt at you",
     });
-    expect(passWords(bolt(1, [{ player: 2 }]), 1).sub).toBe("Your Lightning Bolt at Bob");
+    expect(passWords(bolt(1, [{ player: 2 }]), 1).sub).toBe("Your spell");
+    expect(passWords(bolt(1, [{ player: 2 }]), 1).note).toBe("Your Lightning Bolt at Bob");
     const atBear = {
       ...bolt(2, [{ object: "card:7" }, { player: 1 }]),
       battlefield: [creature("card:7", 1, 2)],
     } as unknown as Snapshot;
-    expect(passWords(atBear, 1).sub).toBe("Bob's Lightning Bolt at Bear card:7 (and one more)");
-    expect(passWords(bolt(2, []), 1).sub).toBe("Bob's Lightning Bolt");
+    expect(passWords(atBear, 1).note).toBe("Bob's Lightning Bolt at Bear card:7 (and one more)");
+    expect(passWords(bolt(2, []), 1).note).toBe("Bob's Lightning Bolt");
   });
 
   it("while they attack, says the blocks come next, with the power coming (owner 2026-10-22, spec 0034)", () => {
@@ -102,7 +122,8 @@ describe("passWords", () => {
     ];
     expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2, [], attacking), 1)).toEqual({
       word: "To blocks",
-      sub: "2 attackers with 7 power coming",
+      sub: "2 attackers, 7 power",
+      note: "2 attackers with 7 power coming",
     });
     const blocked = {
       ...board("COMBAT_DECLARE_BLOCKERS", 2, [], attacking),
@@ -114,7 +135,11 @@ describe("passWords", () => {
         blocks: [{ blocker: "card:3", attacker: "card:2" }],
       },
     } as unknown as Snapshot;
-    expect(passWords(blocked, 1)).toEqual({ word: "To damage", sub: "3 power gets through" });
+    expect(passWords(blocked, 1)).toEqual({
+      word: "To damage",
+      sub: "3 power gets through",
+      note: "3 power gets through",
+    });
     // No attack, or another step of their turn: back to them.
     expect(passWords(board("COMBAT_DECLARE_ATTACKERS", 2, [], []), 1).word).toBe("Pass");
     expect(passWords(board("COMBAT_END", 2, [], attacking), 1).word).toBe("Pass");
@@ -221,16 +246,23 @@ describe("waitingLine", () => {
   const krenko = { name: "Krenko, Mob Boss", controller: 1 };
   const table = (prioritySeat: number, stack: object[] = []) =>
     ({ ...board("MAIN1", 1, stack as { name: string }[]), prioritySeat }) as Snapshot;
-  const moment = { word: "One moment", sub: "", seat: null };
+  const moment = { word: "One moment", sub: "", note: "", seat: null };
 
   it("while nobody is asked, both players read Resolving, naming the top of the stack", () => {
     const busy = table(2, [krenko]);
-    const resolving = { word: "Resolving…", sub: "Krenko, Mob Boss", seat: null };
-    expect(waitingLine(busy, 1, { seat: null }, 2, true)).toEqual(resolving);
-    expect(waitingLine(busy, 2, { seat: null }, 2, true)).toEqual(resolving);
+    // Spec 0255: whose it is on the button, the card named in the note.
+    const resolving = (sub: string) => ({
+      word: "Resolving…",
+      sub,
+      note: "Krenko, Mob Boss",
+      seat: null,
+    });
+    expect(waitingLine(busy, 1, { seat: null }, 2, true)).toEqual(resolving("Your ability"));
+    expect(waitingLine(busy, 2, { seat: null }, 2, true)).toEqual(resolving("Their ability"));
     expect(waitingLine(table(2), 1, { seat: null }, 2, true)).toEqual({
       word: "Resolving…",
       sub: "",
+      note: "",
       seat: null,
     });
   });
@@ -240,6 +272,7 @@ describe("waitingLine", () => {
     expect(waitingLine(table(2), 2, { seat: 1 }, 1, false)).toEqual({
       word: "Alice's move",
       sub: "Main 1, their turn",
+      note: "Main 1, their turn",
       seat: 1,
     });
     expect(waitingLine(table(2), 1, { seat: 1 }, 1, false)).toEqual(moment);
@@ -249,6 +282,7 @@ describe("waitingLine", () => {
     expect(waitingLine(table(2), 1, { seat: null }, 2, false)).toEqual({
       word: "Bob's move",
       sub: "Main 1, your turn",
+      note: "Main 1, your turn",
       seat: 2,
     });
     expect(waitingLine(table(2), 1, { seat: null }, null, false)).toEqual(moment);
@@ -267,18 +301,30 @@ describe("waitingLine", () => {
     expect(sub(at("COMBAT_DECLARE_BLOCKERS", 1, [{ seat: 2, blocking: true }]))).toBe(
       "Combat, your turn",
     );
-    expect(sub(at("MAIN1", 1, [], [{ name: "Shock", controller: 1 }]))).toBe(
-      "May respond to your Shock",
-    );
+    expect(sub(at("MAIN1", 1, [], [{ name: "Shock", controller: 1 }]))).toBe("May respond");
+    expect(
+      waitingLine(at("MAIN1", 1, [], [{ name: "Shock", controller: 1 }]), 1, { seat: 2 }, 2, false)
+        .note,
+    ).toBe("May respond to your Shock");
     // Phase 9 Amendment 21: the server's word for what they are doing wins,
     // and a choice that isn't priority is never "May respond".
     // Spec 0173 (Decision 39): "for" names the decision's SUBJECT, never the
     // stack's top; no subject, no "for".
+    // Spec 0255: the card is named in the note; the button says what.
     const doing = (b: Snapshot, word: string | null, subject: string | null = null) =>
+      waitingLine(b, 1, { seat: 2, doing: word, subject }, 2, false).note;
+    const doingShort = (b: Snapshot, word: string | null, subject: string | null = null) =>
       waitingLine(b, 1, { seat: 2, doing: word, subject }, 2, false).sub;
     const fof = at("MAIN1", 1, [], [{ id: "stack:1", name: "Fact or Fiction", controller: 1 }]);
     expect(doing(fof, "Splitting the cards")).toBe("Splitting the cards");
     expect(doing(fof, "Choosing", "stack:1")).toBe("Making a choice for your Fact or Fiction");
+    expect(doingShort(fof, "Choosing", "stack:1")).toBe("Making a choice");
+    expect(doingShort(fof, null)).toBe("May respond");
+    // A server word too long for the button's line: said short, whole in the note.
+    expect(doingShort(fof, "Choosing the order of the cards to put back")).toBe("Making a choice");
+    expect(doing(fof, "Choosing the order of the cards to put back")).toBe(
+      "Choosing the order of the cards to put back",
+    );
     // The stack's top is never guessed at.
     expect(doing(fof, "Choosing")).toBe("Making a choice");
     expect(
@@ -291,7 +337,7 @@ describe("waitingLine", () => {
     expect(doing(fof, null)).toBe("May respond to your Fact or Fiction");
     // A name that starts with "The" takes no whose: never "your The Monarch".
     const crown = at("MAIN1", 1, [], [{ id: "stack:2", name: "The Monarch", controller: 1 }]);
-    expect(sub(crown)).toBe("May respond to The Monarch");
+    expect(waitingLine(crown, 1, { seat: 2 }, 2, false).note).toBe("May respond to The Monarch");
     expect(doing(crown, "Choosing", "stack:2")).toBe("Making a choice for The Monarch");
     expect(
       doing(
@@ -312,10 +358,20 @@ describe("waitingLine", () => {
       prioritySeat: 2,
     } as Snapshot;
     const line = (doing: string, subject: string | null) =>
-      waitingLine(shenanigans, 1, { seat: 2, doing, subject }, 2, false).sub;
+      waitingLine(shenanigans, 1, { seat: 2, doing, subject }, 2, false).note;
     expect(line("Choosing a target", "card:41")).toBe(
       "Choosing a target for their Boggart Shenanigans",
     );
+    // Spec 0255: no card name on the button.
+    expect(
+      waitingLine(
+        shenanigans,
+        1,
+        { seat: 2, doing: "Choosing a target", subject: "card:41" },
+        2,
+        false,
+      ).sub,
+    ).toBe("Choosing a target");
     // A face-down card is never named; an unknown subject neither.
     expect(line("Choosing", "card:42")).toBe("Making a choice");
     expect(line("Choosing a target", "card:99")).toBe("Choosing a target");
@@ -326,7 +382,7 @@ describe("waitingLine", () => {
     } as unknown as Snapshot;
     expect(
       waitingLine(casting, 1, { seat: 2, doing: "Choosing a target", subject: "casting" }, 2, false)
-        .sub,
+        .note,
     ).toBe("Choosing a target for their Shock");
   });
 
@@ -338,6 +394,7 @@ describe("waitingLine", () => {
     expect(waitingLine(theirs, 1, null, null, false)).toEqual({
       word: "Bob's move",
       sub: "Main 1, your turn",
+      note: "Main 1, your turn",
       seat: 2,
     });
   });
@@ -352,7 +409,8 @@ describe("waitingLine", () => {
           { seat: 2, name: "Bob", mulligans },
         ],
       }) as unknown as Snapshot;
-    expect(waitingLine(pregame(0), 1, { seat: 2 }, 2, false).sub).toBe(
+    expect(waitingLine(pregame(0), 1, { seat: 2 }, 2, false).sub).toBe("Choosing their hand");
+    expect(waitingLine(pregame(0), 1, { seat: 2 }, 2, false).note).toBe(
       "Choosing their opening hand",
     );
     expect(waitingLine(pregame(1), 1, { seat: 2 }, 2, false).sub).toBe("Mulliganed once");

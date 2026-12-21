@@ -4,7 +4,8 @@
 // Both players hold the Karn deck (56 Plains, 4 Karn Liberated): once a
 // Plains is down there is nothing else to play for turns, so the game passes
 // the rest of that player's turn for them. The act button says so --
-// "Passing" over "Nothing to play · N lands, ..." -- with no grey notice at
+// "Passing" over "Nothing to play", its note "Nothing to play: N lands, ..."
+// (spec 0255) -- with no grey notice at
 // the top right, and it is gone once the next turn begins.
 //
 // PASSING_CLIPS=<dir> records each seat's page (the act button's line, at
@@ -71,10 +72,12 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
       await watch.check();
       for (const page of [host, guest]) {
         if ((await passing(page).count()) > 0) {
+          // Spec 0255: the reason is the button's note.
+          const button = passing(page).first();
           seen = {
             page,
             turn: await turnOf(page),
-            words: (await passing(page).first().textContent()) ?? "",
+            words: `${await button.textContent()} | ${await button.getAttribute("data-hover-note-line")}`,
           };
           break;
         }
@@ -183,7 +186,10 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
       const passing = document.querySelector("[data-passing]");
       const life = document.querySelector(".gs-seat-viewer .gs-life");
       return {
-        passing: passing ? (passing.textContent ?? "") : null,
+        // Spec 0255: the button says "Passing / Nothing to play"; the reason is its note.
+        passing: passing
+          ? `${passing.textContent ?? ""} | ${passing.getAttribute("data-hover-note-line") ?? ""}`
+          : null,
         waiting: [...document.querySelectorAll(".gs-waiting")]
           .map((e) => e.textContent ?? "")
           .join(" | "),
@@ -466,7 +472,10 @@ test("spec 0124: passing up a playable card keeps Passing away for the rest of t
     page.evaluate(() => {
       const passing = document.querySelector("[data-passing]");
       return {
-        passing: passing ? (passing.textContent ?? "") : null,
+        // Spec 0255: the button says "Passing / Nothing to play"; the reason is its note.
+        passing: passing
+          ? `${passing.textContent ?? ""} | ${passing.getAttribute("data-hover-note-line") ?? ""}`
+          : null,
         step: document.querySelector(".gs-steps")?.getAttribute("data-step") ?? "",
         act: [...document.querySelectorAll(".gs-act, .gs-waiting, .gs-pass")]
           .map((e) => e.textContent ?? "")

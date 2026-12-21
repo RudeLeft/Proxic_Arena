@@ -4,8 +4,9 @@
 // One standard look for every drop (owner answer 7), whichever seat drops
 // and whatever the game was doing (canvas pause-1119.html "Q1" option B):
 //   - the table dims a little (not the rail);
-//   - the act button: a pause sign, "Connection dropped", "<name> · game
-//     paused · 0:04" (the clock counting up);
+//   - the act button: a pause sign, "Game paused", "<name> dropped · 0:04"
+//     (the clock counting up; spec 0255: one line each, the window's sentence
+//     its hover note);
 //   - the plate: a sign on the picture, the picture greyed, a pill: "Dropped"
 //     for the first minute, then "Away · N min" (answer 4);
 //   - a window beside the plate: "<name>'s connection dropped", "The game is
@@ -26,6 +27,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CoinPicture, type ActPicture } from "./actPictures";
+import { fitsAct } from "./actFit";
+import { noteAttrs } from "./ControlNote";
 import type { SeatPaused } from "../match";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { T } from "./lookValues";
@@ -38,6 +41,15 @@ export const BACK_LOOK_MS = T[1000]; // not paced: a wait
 export const FLAP_MS = 10_000; // not paced: a limit
 /** Answer 4 -- "Dropped" for this long, then "Away · N min". */
 export const DROPPED_WORD_MS = 60_000; // not paced: a limit
+
+/** Spec 0255 -- the widest the act button's clock is measured at. */
+export const LONGEST_CLOCK = "59:59";
+
+/** Spec 0255 -- "Bob dropped" before the clock, or "Dropped" where the name leaves it no room. */
+function droppedLine(name: string): string {
+  const who = `${name} dropped`;
+  return fitsAct(`${who} · ${LONGEST_CLOCK}`, "line") ? who : "Dropped";
+}
 
 /** "0:04", "1:30", "12:05": the act button's clock. */
 export function pauseClock(ms: number): string {
@@ -170,14 +182,22 @@ export function PauseAct({
 }: {
   look: PauseLook;
   onEnd?: () => void;
-  /** A click on "Connection dropped" (a player's): a move tried, refused (it nudges). */
+  /** A click on "Game paused" (a player's): a move tried, refused (it nudges). */
   onPoke?: (() => void) | undefined;
   /** This page's own connection is down (Bob's screen while his line is out). */
   mine?: boolean;
 }): ReactNode {
   if (mine) {
     return (
-      <div className="gs-waiting gs-paused gs-paused-mine" role="status" data-paused="mine">
+      <div
+        className="gs-waiting gs-paused gs-paused-mine"
+        role="status"
+        data-paused="mine"
+        {...noteAttrs(
+          "Reconnecting…",
+          "Your connection dropped. The game is paused until you're back.",
+        )}
+      >
         <PauseCoin picture="wait" />
         <span className="gs-act-text">
           <span className="gs-waiting-name">Reconnecting…</span>
@@ -193,6 +213,7 @@ export function PauseAct({
         className="gs-waiting gs-paused gs-paused-back"
         data-paused="goes-on"
         onClick={onEnd}
+        {...noteAttrs(`${look.goesOn.name} is back`, "The game goes on.")}
       >
         <PauseCoin picture="check" />
         <span className="gs-act-text">
@@ -206,7 +227,12 @@ export function PauseAct({
   if (!d) return null;
   if (d.at.back) {
     return (
-      <div className="gs-waiting gs-paused gs-paused-catching" role="status" data-paused="back">
+      <div
+        className="gs-waiting gs-paused gs-paused-catching"
+        role="status"
+        data-paused="back"
+        {...noteAttrs(`${d.name} is back`, "The game goes on once they have caught up.")}
+      >
         <PauseCoin picture="fastforward" />
         <span className="gs-act-text">
           <span className="gs-waiting-name">{d.name} is back</span>
@@ -222,14 +248,18 @@ export function PauseAct({
       role="status"
       data-paused="dropped"
       onClick={onPoke}
+      {...noteAttrs(
+        "Game paused",
+        `${d.name}'s connection dropped. The game is paused until ${d.name} is back.`,
+      )}
     >
       <PauseCoin picture="pause" />
       <span className="gs-act-text">
-        <span className="gs-waiting-name">Connection dropped</span>
+        <span className="gs-waiting-name">Game paused</span>
         <span className="gs-waiting-sub">
           {/* Spec 0238 -- the clock is out of the live text: a screen reader says the
-              pause once, never every second. */}
-          {d.name} · game paused
+              pause once, never every second. Spec 0255: the name where it fits. */}
+          {droppedLine(d.name)}
           <span aria-hidden="true"> · {pauseClock(look.now - d.at.since)}</span>
         </span>
       </span>

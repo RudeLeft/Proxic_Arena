@@ -1036,6 +1036,7 @@ describe("what Cancel says", () => {
       word: "Cancel",
       of: "Arc Trail",
       sub: "It goes back to your hand. Nothing is spent.",
+      act: { word: "Cancel", sub: "Back to your hand (Esc)" },
     });
     expect(
       cancelWords({
@@ -1046,11 +1047,25 @@ describe("what Cancel says", () => {
         copies: null,
       }).sub,
     ).toBe("It goes back to your graveyard. Nothing is spent.");
+    // Spec 0255: a zone too long for the button's line is said short there.
+    expect(
+      cancelWords({
+        name: "Faithless Looting",
+        kind: "spell",
+        from: "graveyard",
+        copy: null,
+        copies: null,
+      }).act.sub,
+    ).toBe("Back where it was (Esc)");
     expect(
       cancelWords({ name: "Gingerbrute", kind: "ability", from: null, copy: null, copies: null })
         .sub,
     ).toBe("The ability is not used. Nothing is spent.");
-    expect(cancelWords(null)).toEqual({ word: "Cancel", sub: "Back out. Nothing is spent." });
+    expect(cancelWords(null)).toEqual({
+      word: "Cancel",
+      sub: "Back out. Nothing is spent.",
+      act: { word: "Cancel", sub: "Nothing is spent (Esc)" },
+    });
   });
 });
 

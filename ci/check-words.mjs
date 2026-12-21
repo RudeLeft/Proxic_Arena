@@ -192,6 +192,12 @@ const WHO_CARD =
  */
 export const ALLOW = [
     [
+        "frontend/src/battlefield/GameScreen.tsx",
+        "click",
+        /^Click to resolve now$/,
+        'Decision 122\'s countdown line, "Resolves in 5 / Click to resolve now", as Canvas 53 section 5 has it (owner-approved)',
+    ],
+    [
         "frontend/src/battlefield/RevealTray.tsx",
         "middle dot",
         /^earlier · in the play log$/,

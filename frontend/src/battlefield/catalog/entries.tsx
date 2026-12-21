@@ -3065,6 +3065,7 @@ function RailOf({
   cancel = null,
   discard = null,
   combat = null,
+  ask = null,
   seat,
   link,
   watching,
@@ -3079,8 +3080,10 @@ function RailOf({
   question?: Parameters<typeof Rail>[0]["question"];
   asking?: { seat: number | null } | null;
   countdown?: number | null;
-  cancel?: { word: string; of?: string; sub: string; answer: string | null } | null;
-  discard?: { heading: string; word: string; sub: string; ready: boolean } | null;
+  cancel?: Parameters<typeof Rail>[0]["cancel"];
+  discard?: Parameters<typeof Rail>[0]["discard"];
+  /** Spec 0255 -- a window holds your choice: "Your move". */
+  ask?: Parameters<typeof Rail>[0]["ask"];
 }) {
   const ctx = useCtx();
   return (
@@ -3104,6 +3107,7 @@ function RailOf({
       onLeave={() => {}}
       discard={discard}
       onDiscard={() => {}}
+      ask={ask}
     />
   );
 }
@@ -3338,10 +3342,11 @@ function combatAct(kind: "declareAttackers" | "declareBlockers") {
   return {
     kind,
     heading: attack ? "Choose attackers" : "Choose blockers",
-    word: attack ? "Attack with two" : "Block with one",
-    sub: attack
-      ? "5 power. Choose more, or click one to take it back."
-      : "2 power still gets through",
+    word: attack ? "Attack with 2" : "Block with one",
+    sub: attack ? "5 power" : "2 power gets through",
+    note: attack
+      ? "Choose more, or click one to take it back."
+      : "2 power still gets through. Choose more, or click a blocker to take it back.",
     onAll: null,
     marked: 0,
     canPass: true,
@@ -3378,6 +3383,20 @@ const BUTTONS: EntryDef[] = [
     draw: (ctx) => <ActTable asking={{ seat: ctx.viewer === 1 ? 2 : 1 }} />,
   },
   {
+    id: "act-your-move",
+    name: "The act bar: your move",
+    what: "A window holds your choice: whose move it is and what the window asks, quiet (spec 0255, Decision 122).",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail ask> (gs-waiting)",
+    example: "Your move / Keep this hand?",
+    draw: () => (
+      <ActTable
+        question={{ ...PRIORITY, context: "choose" }}
+        ask={{ sub: "Keep this hand?", note: "Keep this hand? Choose in the window." }}
+      />
+    ),
+  },
+  {
     id: "act-cancel",
     name: "The act button: cancel",
     what: "Backing out where it is legal: Cancel, with what it undoes.",
@@ -3390,6 +3409,7 @@ const BUTTONS: EntryDef[] = [
           word: "Cancel",
           of: "Lightning Bolt",
           sub: "It goes back to your hand. Nothing is spent.",
+          act: { word: "Cancel", sub: "Back to your hand (Esc)" },
           answer: null,
         }}
       />
@@ -3409,8 +3429,9 @@ const BUTTONS: EntryDef[] = [
           <DiscardAct
             discard={{
               heading: "Discard to seven",
-              word: "Discard",
-              sub: "Two cards",
+              word: "Discard 2 cards",
+              sub: "Or choose another",
+              note: "Discard 2 cards, or choose another card.",
               ready: true,
             }}
             busy={false}
@@ -3428,8 +3449,9 @@ const BUTTONS: EntryDef[] = [
               <DiscardAct
                 discard={{
                   heading: "Discard to seven",
-                  word: "Discard",
-                  sub: "Choose two cards",
+                  word: "Discard 2",
+                  sub: "Choose 2 cards",
+                  note: "Choose 2 cards in your hand.",
                   ready: false,
                 }}
                 busy={false}

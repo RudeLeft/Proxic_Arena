@@ -3282,6 +3282,19 @@
       "spec": "spec 0124"
     },
     {
+      "id": "act-your-move",
+      "family": "buttons",
+      "meets": "yes",
+      "checked": "2026-12-20",
+      "tests": [
+        "frontend/src/battlefield/fixes0255act.test.tsx",
+        "frontend/e2e/match-act-button.spec.ts"
+      ],
+      "standard": "Standard 4 item 7",
+      "decisions": "Decision 122",
+      "spec": "spec 0255"
+    },
+    {
       "id": "act-cancel",
       "family": "buttons",
       "meets": "yes",

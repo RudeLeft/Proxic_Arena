@@ -2367,7 +2367,8 @@ img.bf-makes-pip {
   color: var(--c-sigil-more-edge);
 }
 /* Pointing at a sigil (spec 0178): its own note, in the window family,
-   beside it, over the cards (the pop-out layer); never takes the pointer. */
+   beside it, over the cards (the pop-out layer); never takes the pointer.
+   Spec 0255 (Decision 122): every hover note has the windows' 12 px corners. */
 .bf-sigil-note {
   position: absolute;
   display: flex;
@@ -2376,7 +2377,7 @@ img.bf-makes-pip {
   max-width: 280px;
   padding: var(--space-8) var(--space-12);
   border: var(--border-1) solid var(--c-window-edge);
-  border-radius: var(--radius-8);
+  border-radius: var(--radius-12);
   background: var(--c-window);
   box-shadow: var(--gs-window-shadow);
   color: var(--c-window-ink);

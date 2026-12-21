@@ -221,16 +221,16 @@ describe("F-0238-D · the pause is said once", () => {
     } as unknown as PauseLook;
     const c = render(<PauseAct look={look} />).container;
     const live = c.querySelector<HTMLElement>('[role="status"]')!;
-    expect(live.textContent).toBe("Connection droppedBob · game paused · 0:04");
+    expect(live.textContent).toBe("Game pausedBob dropped · 0:04");
     for (const el of live.querySelectorAll('[aria-hidden="true"]')) el.remove();
-    expect(live.textContent).toBe("Connection droppedBob · game paused");
+    expect(live.textContent).toBe("Game pausedBob dropped");
   });
 });
 
 describe("F-0238-E · the other player chooses to play or draw first", () => {
   const line = (doing: string | null) => {
     const board = { ...snapshot(), turn: 0, stack: [] };
-    return waitingLine(board, 1, { seat: 2, doing }, 2, false).sub;
+    return waitingLine(board, 1, { seat: 2, doing }, 2, false).note;
   };
   it("is not told as choosing an opening hand", () => {
     // Spec 0245 (Decision 107 S10) -- and says what is being chosen (the server's words, AskingWords.kt).

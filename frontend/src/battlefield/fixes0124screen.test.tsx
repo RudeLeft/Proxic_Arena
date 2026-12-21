@@ -178,7 +178,10 @@ describe("F-0124-A · while Bob acts during your passing turn: Bob's move, then 
       vi.advanceTimersByTime(6000);
     });
     expect(passingNow(c)).not.toBeNull();
-    expect(passingNow(c)!.textContent).toContain("Nothing to play: Two lands; no land in hand");
+    expect(passingNow(c)!.textContent).toContain("Nothing to play");
+    expect(passingNow(c)!.getAttribute("data-hover-note-line")).toBe(
+      "Nothing to play: Two lands; no land in hand",
+    );
   });
 
   it("Bob asked with an empty stack (his chance before your attack): Bob's move", () => {

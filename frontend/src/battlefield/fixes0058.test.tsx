@@ -219,7 +219,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
     look();
     hook.rerender({ node: resolves, quiet: false, placing: null as never });
     look();
-    expect(seen).toEqual(["One momentPutting triggers on the stack", "Resolves in 5"]);
+    expect(seen).toEqual(["One momentStacking triggers", "Resolves in 5"]);
   });
 
   it("after a trigger question you answer, the gap says the same, for a while", () => {
@@ -232,7 +232,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
     );
     expect(words(hook.result.current)).toBe("Cancel · Boggart Shenanigans");
     hook.rerender({ quiet: true, placing: null as never });
-    expect(words(hook.result.current)).toBe("One momentPutting triggers on the stack");
+    expect(words(hook.result.current)).toBe("One momentStacking triggers");
     act(() => {
       vi.advanceTimersByTime(PLACING_QUIET_MS + 10);
     });

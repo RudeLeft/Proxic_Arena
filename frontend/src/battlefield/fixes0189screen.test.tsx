@@ -156,7 +156,8 @@ describe("F-0189-B · no ring on a card shown on the stack", () => {
     frame(snap(ROUND.barter.seat2, 139));
     expect(c.querySelector('[data-object-id="stack:17"]')!.className).toContain("bf-stack-theirs");
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: "stack:17" });
-    expect(c.querySelector(".gs-waiting .gs-waiting-sub")!.textContent).toBe(
+    expect(c.querySelector(".gs-waiting .gs-waiting-sub")!.textContent).toBe("Making a choice");
+    expect(c.querySelector(".gs-waiting")!.getAttribute("data-hover-note-line")).toBe(
       "Making a choice for their Barter in Blood",
     );
     expect(ring(c)).toBeNull();

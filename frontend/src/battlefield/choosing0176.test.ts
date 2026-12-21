@@ -155,6 +155,7 @@ describe("F-0176-E · Cancel says what comes back, what was paid first", () => {
     expect(cancelWords(shock({ cancel: "stop" }))).toEqual({
       word: "Stop choosing",
       sub: "Shock keeps the targets it had.",
+      act: { word: "Stop choosing", sub: "Targets stay (Esc)" },
     });
   });
 });

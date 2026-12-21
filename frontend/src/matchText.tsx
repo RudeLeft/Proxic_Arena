@@ -6,6 +6,7 @@
 import type { Decision, DecisionAbout } from "./match";
 import type { MatchView } from "./lobby";
 import { article, capital, numberWord, orList } from "./words";
+import { fitted } from "./battlefield/actFit";
 
 /**
  * Spec 0056 — a game the server stopped under (an update, a restart): told
@@ -538,16 +539,33 @@ export function matchUrl(matchId: string): string {
  * Treasure sacrificed, a pain land) stays in the pool -- and, while new
  * targets are chosen for a spell on the stack, backing out only stops the
  * choosing ("Stop choosing").
+ *
+ * Spec 0255 (Decision 122, Canvas 53 section 5) -- the act button says only
+ * `act`: its heading and the cancel's own short result, no card name
+ * ("Cancel / Back to your hand (Esc)"); the rest is its hover note.
  */
 export function cancelWords(about: DecisionAbout | null): {
   word: string;
-  /** Spec 0253 -- the card it is about, on a line of its own. */
+  /** Spec 0253 -- the card it is about (the note and the list say it). */
   of?: string;
   sub: string;
+  /** Spec 0255 -- the act button's two lines. */
+  act: { word: string; sub: string };
 } {
-  if (!about) return { word: "Cancel", sub: "Back out. Nothing is spent." };
+  const act = (word: string, sub: string) => ({ word, sub: `${sub} (Esc)` });
+  if (!about) {
+    return {
+      word: "Cancel",
+      sub: "Back out. Nothing is spent.",
+      act: act("Cancel", "Nothing is spent"),
+    };
+  }
   if (about.cancel === "stop") {
-    return { word: "Stop choosing", sub: `${about.name} keeps the targets it had.` };
+    return {
+      word: "Stop choosing",
+      sub: `${about.name} keeps the targets it had.`,
+      act: act("Stop choosing", "Targets stay"),
+    };
   }
   const spent = spentWords(about);
   // Spec 0176 -- what was paid comes first: the act button shows one line
@@ -560,6 +578,7 @@ export function cancelWords(about: DecisionAbout | null): {
     return {
       word: "Don't pay",
       sub: happens ? (paid ? `${happens} ${spent}` : happens) : spent,
+      act: act("Don't pay", "Decline it"),
     };
   }
   switch (about.kind) {
@@ -570,6 +589,10 @@ export function cancelWords(about: DecisionAbout | null): {
         word: `Don't ${about.tax === "block" ? "block" : "attack"} with`,
         of: about.creature ?? "it",
         sub: spent,
+        act: act(
+          `Don't ${about.tax === "block" ? "block" : "attack"}`,
+          paid ? "Back out" : "Nothing is spent",
+        ),
       };
     case "spell":
       return {
@@ -578,17 +601,35 @@ export function cancelWords(about: DecisionAbout | null): {
         sub: paid
           ? `${spent} It goes back to your ${about.from ?? "hand"}.`
           : `It goes back to your ${about.from ?? "hand"}. ${spent}`,
+        act: {
+          word: "Cancel",
+          sub: fitted(
+            "line",
+            `Back to your ${about.from ?? "hand"} (Esc)`,
+            "Back where it was (Esc)",
+          ),
+        },
       };
     case "ability":
       return {
         word: "Cancel",
         of: about.name,
         sub: paid ? `${spent} The ability is not used.` : `The ability is not used. ${spent}`,
+        act: act("Cancel", "Ability not used"),
       };
     case "trigger":
-      return { word: "Cancel", of: about.name, sub: "The trigger does nothing." };
+      return {
+        word: "Cancel",
+        of: about.name,
+        sub: "The trigger does nothing.",
+        act: act("Cancel", "Trigger not used"),
+      };
     default:
-      return { word: "Cancel", sub: `Nothing is done with ${about.name}.` };
+      return {
+        word: "Cancel",
+        sub: `Nothing is done with ${about.name}.`,
+        act: act("Cancel", "Nothing is done"),
+      };
   }
 }
 

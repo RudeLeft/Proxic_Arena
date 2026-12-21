@@ -383,15 +383,16 @@ test("S10: who goes first, the piles, and a rebalanced card", async ({ browser }
       },
       guest: { battlefield: ["Forest"] },
       look: async (pages) => {
-        // Whoever is not asked reads what is being chosen.
-        const words = async () =>
-          (await Promise.all([pages[1], pages[2]].map((q) => q.locator("body").innerText()))).join(
-            " ",
-          );
+        // Whoever is not asked reads what is being chosen: the act button's note (spec
+        // 0255: "Making a choice" on the button, the server's words in full in its note).
+        const said = async (q: Page) =>
+          (await q
+            .locator(".gs-rail .gs-waiting")
+            .getAttribute("data-hover-note-line", { timeout: 1_000 })
+            .catch(() => null)) ?? "";
+        const words = async () => (await Promise.all([pages[1], pages[2]].map(said))).join(" ");
         await expect.poll(words, { timeout: 120_000 }).toContain("Choosing who goes first");
-        const waiting = (await pages[1].locator("body").innerText()).includes(
-          "Choosing who goes first",
-        )
+        const waiting = (await said(pages[1])).includes("Choosing who goes first")
           ? pages[1]
           : pages[2];
         await shot(waiting, "s10-1-choosing-who-goes-first");

@@ -632,7 +632,8 @@ describe("the act button's words", () => {
   it("W1-040 and W1-292: your own spell's countdown", () => {
     expect(resolveWords("Lightning Bolt", 3)).toEqual({
       word: "Resolves in 3",
-      sub: "Your Lightning Bolt. Choose it to resolve it now.",
+      sub: "Click to resolve now",
+      note: "Your Lightning Bolt. Choose it to resolve it now.",
       aria: "Pass: Resolve Lightning Bolt now, or in 3 seconds.",
     });
   });
@@ -640,7 +641,8 @@ describe("the act button's words", () => {
   it("W1-042: some selected, not yet pointed", () => {
     expect(markedWords(2, "declareAttackers")).toEqual({
       word: "2 chosen",
-      sub: "Choose what they attack. Esc takes them back.",
+      sub: "Choose what to attack",
+      note: "Choose what they attack. Esc takes them back.",
     });
   });
 
@@ -653,7 +655,8 @@ describe("the act button's words", () => {
     });
     expect(combatWords("declareAttackers", b, 1)).toEqual({
       word: "Attack with 2",
-      sub: "5 power. Choose more, or click one to take it back.",
+      sub: "5 power",
+      note: "Choose more, or click one to take it back.",
     });
     const blocks = snap({
       battlefield: [

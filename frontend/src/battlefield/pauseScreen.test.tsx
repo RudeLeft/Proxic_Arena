@@ -236,8 +236,9 @@ describe("F-0120-H · the pause on the game screen", () => {
     expect(act0(c)).toBeNull();
     expect(dim(c)).toBeNull();
     tick(100);
-    expect(actText(c)).toContain("Connection dropped");
-    expect(actText(c)).toContain("Bob · game paused · 0:01");
+    // Spec 0255: one line each; the window's sentence is the button's note.
+    expect(actText(c)).toContain("Game paused");
+    expect(actText(c)).toContain("Bob dropped · 0:01");
     expect(dim(c)).not.toBeNull();
     expect(pill(c, 2)).toBe("Dropped");
     expect(c.querySelector('.gs-seat[data-seat="2"] .gs-seat-dropsign')).not.toBeNull();
@@ -264,7 +265,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     expect(act0(c)).toBeNull();
     fireEvent.click(c.querySelector<HTMLElement>("button.gs-act")!);
     expect(socket.answers).toEqual([]);
-    expect(actText(c)).toContain("Connection dropped");
+    expect(actText(c)).toContain("Game paused");
     expect(act0(c)!.className).toContain("gs-paused-nudge");
   });
 
@@ -371,7 +372,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     resumed(2);
     tick(3_000);
     pausedAt(2);
-    expect(actText(c)).toContain("Connection dropped");
+    expect(actText(c)).toContain("Game paused");
   });
 
   it("the plate says Dropped for a minute, then Away N min; the away window replaces the pause window at its time", () => {
@@ -401,7 +402,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     const c = open(true);
     pausedAt(2);
     tick(1_500);
-    expect(actText(c)).toContain("Connection dropped");
+    expect(actText(c)).toContain("Game paused");
     expect(pill(c, 2)).toBe("Dropped");
     expect(dim(c)).toBeNull();
     expect(pauseWin(c)).toBeNull();

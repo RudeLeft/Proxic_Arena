@@ -144,6 +144,8 @@ const open = (me: string) =>
 const waiting = (c: ParentNode) => ({
   word: c.querySelector(".gs-waiting .gs-waiting-name")?.textContent ?? null,
   sub: c.querySelector(".gs-waiting .gs-waiting-sub")?.textContent ?? null,
+  // Spec 0255: the whole line is the act button's hover note.
+  note: c.querySelector(".gs-waiting")?.getAttribute("data-hover-note-line") ?? null,
 });
 const sacrificeWindow = (c: ParentNode) =>
   c.querySelector<HTMLElement>('.gs-win[data-kind="choosePermanentsToSacrifice"]');
@@ -154,16 +156,21 @@ describe("F-0112-D · the waiting line, from a real board and the server's word"
     const c = open("u-2");
     frame(snap(B, 139));
     frame({ type: "MATCH_ASKING", seat: 1, doing: NEXT });
-    expect(waiting(c)).toEqual({ word: "Alice's move", sub: NEXT });
+    expect(waiting(c)).toEqual({ word: "Alice's move", sub: "Making a choice", note: NEXT });
     // The plain words for a reader who is not next (Alice's line while Bob chooses).
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing what to sacrifice" });
-    expect(waiting(c)).toEqual({ word: "Alice's move", sub: "Choosing what to sacrifice" });
+    expect(waiting(c)).toEqual({
+      word: "Alice's move",
+      sub: "Making a choice",
+      note: "Choosing what to sacrifice",
+    });
     // The catch-all word keeps its "for their {card}" -- the subject the
     // server names (spec 0173: Barter in Blood resolving), never the stack's top.
     const stack = (snap(B, 139)["state"] as { stack: { id: string; name: string }[] }).stack;
     const entry = stack.find((e) => e.name === "Barter in Blood")!;
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: entry.id });
-    expect(waiting(c).sub).toBe("Making a choice for their Barter in Blood");
+    expect(waiting(c).sub).toBe("Making a choice");
+    expect(waiting(c).note).toBe("Making a choice for their Barter in Blood");
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing" });
     expect(waiting(c).sub).toBe("Making a choice");
   });

@@ -12,6 +12,7 @@
 
 import type { Decision } from "../match";
 import { capitalNumber, countWords, numberWord } from "../words";
+import { fitted } from "./actFit";
 
 /** Forge's question: discard down to the maximum hand size. */
 export const DISCARD_KIND = "chooseCardsToDiscardToMaximumHandSize";
@@ -36,29 +37,38 @@ export function togglePick(picked: readonly string[], id: string, count: number)
 /**
  * What the act button says: idle until the picks are made, then what it
  * discards. Spec 0113 (W1-049..W1-051): counts as words ("Discard two cards").
+ * Spec 0255 (Decision 122): one line each, the card named where it fits; the
+ * note says it whole.
  */
 export function discardWords(
   pickedNames: readonly string[],
   count: number,
-): { word: string; sub: string; ready: boolean } {
+): { word: string; sub: string; note: string; ready: boolean } {
   const k = pickedNames.length;
   if (k >= count && k > 0) {
+    const whole =
+      count === 1 ? `Discard ${pickedNames[0]}` : `Discard ${countWords(count, "card")}`;
     return {
-      word: count === 1 ? `Discard ${pickedNames[0]}` : `Discard ${countWords(count, "card")}`,
-      sub: "Or choose another card",
+      word: fitted("heading", whole, "Discard it"),
+      // Spec 0255: "Or choose another card" is a letter too wide for the line.
+      sub: "Or choose another",
+      note: `${whole}, or choose another card.`,
       ready: true,
     };
   }
   if (k === 0) {
+    const sub = count === 1 ? "Choose a card" : `Choose ${countWords(count, "card")}`;
     return {
       word: `Discard ${numberWord(count)}`,
-      sub: count === 1 ? "Choose a card" : `Choose ${countWords(count, "card")}`,
+      sub,
+      note: `${sub} in your hand.`,
       ready: false,
     };
   }
   return {
     word: `Discard ${numberWord(count)}`,
-    sub: `${capitalNumber(k)} chosen. Choose ${numberWord(count - k)} more.`,
+    sub: `${k} of ${count} chosen`,
+    note: `${capitalNumber(k)} chosen. Choose ${numberWord(count - k)} more.`,
     ready: false,
   };
 }

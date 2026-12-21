@@ -151,16 +151,26 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
     expect(discardWords([], 1)).toEqual({
       word: "Discard one",
       sub: "Choose a card",
+      note: "Choose a card in your hand.",
       ready: false,
     });
+    // Spec 0255: one line each -- the card named where it fits (the note always).
+    expect(discardWords(["Shock"], 1)).toEqual({
+      word: "Discard Shock",
+      sub: "Or choose another",
+      note: "Discard Shock, or choose another card.",
+      ready: true,
+    });
     expect(discardWords(["Elvish Warrior"], 1)).toEqual({
-      word: "Discard Elvish Warrior",
-      sub: "Or choose another card",
+      word: "Discard it",
+      sub: "Or choose another",
+      note: "Discard Elvish Warrior, or choose another card.",
       ready: true,
     });
     expect(discardWords(["Shock"], 2)).toEqual({
       word: "Discard 2",
-      sub: "One chosen. Choose one more.",
+      sub: "1 of 2 chosen",
+      note: "One chosen. Choose one more.",
       ready: false,
     });
     expect(discardWords(["Shock", "Overrun"], 2).word).toBe("Discard 2 cards");
@@ -186,7 +196,8 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
       />,
     ).container;
     const red = ready.querySelector<HTMLButtonElement>("button.gs-act-discard")!;
-    expect(red.textContent).toContain("Discard Elvish Warrior");
+    expect(red.textContent).toContain("Discard it");
+    expect(red.dataset["hoverNoteLine"]).toBe("Discard Elvish Warrior, or choose another card.");
     expect(red.classList.contains("gs-act-discard-idle")).toBe(false);
     fireEvent.click(red);
     expect(onDiscard).toHaveBeenCalledTimes(1);

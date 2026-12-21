@@ -501,8 +501,8 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
       : [];
     console.log(`act button after Yes to all: ${JSON.stringify(words)}`);
     expect(
-      words.some((w) => w.includes("Putting triggers on the stack")),
-      `the button said "Putting triggers on the stack": ${JSON.stringify(words)}`,
+      words.some((w) => w.includes("Stacking triggers")),
+      `the button said "Stacking triggers": ${JSON.stringify(words)}`,
     ).toBe(true);
   } finally {
     await clearEverything(host).catch(() => undefined);

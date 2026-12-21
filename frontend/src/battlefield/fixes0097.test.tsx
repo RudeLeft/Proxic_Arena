@@ -242,7 +242,9 @@ describe("F-0097-B · your turn passing for you: the act button says why", () =>
     const act = c.querySelector<HTMLElement>("[data-passing]")!;
     expect(act).not.toBeNull();
     expect(act.textContent).toContain("Passing");
-    expect(act.textContent).toContain("Nothing to play: 2 lands, no land in hand");
+    // Spec 0255: why is the button's hover note; the button says it short.
+    expect(act.textContent).toContain("Nothing to play");
+    expect(act.dataset["hoverNoteLine"]).toBe("Nothing to play: 2 lands, no land in hand");
     expect(notes(c)).toEqual([]);
     expect(c.textContent).not.toContain("Nothing you can play");
   });

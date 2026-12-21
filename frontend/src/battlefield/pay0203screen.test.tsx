@@ -231,8 +231,10 @@ describe("F-0203-F · Propaganda's tax names Propaganda; the coins go with the B
     const picture = win(c).querySelector(".gs-win-picture");
     expect(picture?.textContent).toContain("Propaganda");
     const cancel = cancelOf(c);
-    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't attack with");
-    expect(cancel.querySelector(".gs-act-of")?.textContent).toBe("Grizzly Bears");
+    // Spec 0255: the button's two lines; the creature is named in its note.
+    expect(cancel.querySelector(".gs-act-word")?.textContent).toBe("Don't attack");
+    expect(cancel.querySelector(".gs-act-sub")?.textContent).toBe("Nothing is spent (Esc)");
+    expect(cancel.dataset["hoverNote"]).toBe("Don't attack with Grizzly Bears");
     expect(cancel.dataset["hoverNoteLine"]).toBe("Nothing is spent. (Esc)");
     fireEvent.click(cancel);
     expect(socket.answers).toEqual([null]);
@@ -276,8 +278,8 @@ describe("F-0203-G · the block form, and two taxes at once", () => {
     expect(win(c).textContent).toContain(
       "War Cadence: pay it, or pass and Wall of Wood doesn't block.",
     );
-    expect(cancelOf(c).querySelector(".gs-act-word")?.textContent).toBe("Don't block with");
-    expect(cancelOf(c).querySelector(".gs-act-of")?.textContent).toBe("Wall of Wood");
+    expect(cancelOf(c).querySelector(".gs-act-word")?.textContent).toBe("Don't block");
+    expect(cancelOf(c).dataset["hoverNote"]).toBe("Don't block with Wall of Wood");
     expect(c.querySelector('.bf-owe-foot[data-pay-for="card:6"]')).not.toBeNull();
   });
 
@@ -377,11 +379,13 @@ describe("F-0203-I · the words", () => {
       word: "Don't attack with",
       of: "Grizzly Bears",
       sub: "Nothing is spent.",
+      act: { word: "Don't attack", sub: "Nothing is spent (Esc)" },
     });
     expect(cancelWords(about({ tax: "block", creature: "Wall of Wood" }))).toEqual({
       word: "Don't block with",
       of: "Wall of Wood",
       sub: "Nothing is spent.",
+      act: { word: "Don't block", sub: "Nothing is spent (Esc)" },
     });
     expect(cancelWords(about({ tax: "block", creature: "Wall of Wood", untap: true })).sub).toBe(
       "What you tapped untaps.",
@@ -399,7 +403,11 @@ describe("F-0203-I · the words", () => {
       unless: "Giant Growth",
       decline: "Giant Growth is countered.",
     });
-    expect(cancelWords(unless)).toEqual({ word: "Don't pay", sub: "Giant Growth is countered." });
+    expect(cancelWords(unless)).toEqual({
+      word: "Don't pay",
+      sub: "Giant Growth is countered.",
+      act: { word: "Don't pay", sub: "Decline it (Esc)" },
+    });
     expect(cancelWords({ ...unless, untap: true }).sub).toBe(
       "Giant Growth is countered. What you tapped untaps.",
     );
@@ -414,6 +422,7 @@ describe("F-0203-I · the words", () => {
     expect(cancelWords(study)).toEqual({
       word: "Don't pay",
       sub: "Rhystic Study: Bob draws a card.",
+      act: { word: "Don't pay", sub: "Decline it (Esc)" },
     });
     // Never the old words for backing out of your own spell.
     expect(cancelWords(unless).sub).not.toContain("goes back to your hand");

@@ -416,7 +416,7 @@ describe("F-0183-D · one legal mode is still a button", () => {
 });
 
 describe("F-0183-E · the Cancel says its whole sentence", () => {
-  it("the act button carries every word, not a cut", () => {
+  it("the act button says it short, its note carries every word (spec 0255)", () => {
     const c = open();
     send(board({ casting: [{ ...strike, name: "Abrade" }] }));
     ask({
@@ -436,7 +436,10 @@ describe("F-0183-E · the Cancel says its whole sentence", () => {
         { actionId: "mode:1:card:9", label: "Destroy target artifact.", objectId: "card:9" },
       ],
     });
-    const sub = c.querySelector(".gs-act-cancel .gs-act-sub");
-    expect(sub?.textContent).toBe("It goes back to your hand. Nothing is spent. (Esc)");
+    const cancel = c.querySelector<HTMLElement>(".gs-act-cancel");
+    expect(cancel?.querySelector(".gs-act-sub")?.textContent).toBe("Back to your hand (Esc)");
+    expect(cancel?.dataset["hoverNoteLine"]).toBe(
+      "It goes back to your hand. Nothing is spent. (Esc)",
+    );
   });
 });

@@ -11,7 +11,7 @@
 //  1. A silent drop: the server's 2 s pings go unanswered and it closes the
 //     guest's connection when one has had no pong for 5 s: the host is told
 //     MATCH_PAUSED 5-7 s after the line died (measured), and 1.5 s later shows the look: the dim,
-//     "Connection dropped / <guest> · game paused · 0:0N", the plate's
+//     "Game paused / <guest> dropped · 0:0N" (spec 0255), the plate's
 //     "Dropped", the window. While paused no move is made by anybody: the
 //     host's bot tries (real clicks), and a raw answer sent on the host's
 //     socket is refused with PAUSED. The spectator sees the words and the
@@ -190,8 +190,13 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     expect(pausedIn).toBeLessThan(8_000);
     const paused = host.locator('[data-paused="dropped"]');
     await expect(paused).toBeVisible({ timeout: 3_000 });
-    await expect(paused).toContainText("Connection dropped");
-    await expect(paused).toContainText(new RegExp(`${guestName} · game paused · 0:0\\d`));
+    // Spec 0255: "Game paused / Pat dropped · 0:04", the whole sentence in its note.
+    await expect(paused).toContainText("Game paused");
+    await expect(paused).toContainText(new RegExp(`${guestName} dropped · 0:0\\d`));
+    await expect(paused).toHaveAttribute(
+      "data-hover-note-line",
+      `${guestName}'s connection dropped. The game is paused until ${guestName} is back.`,
+    );
     await expect(host.locator(".gs-pause-dim")).toBeVisible();
     await expect(host.locator(".gs-seat-opponent .gs-seat-away")).toHaveText("Dropped");
     const window = host.getByRole("alertdialog", { name: `${guestName}'s connection dropped` });

@@ -229,6 +229,7 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
       word: "Cancel",
       of: "Shock",
       sub: "It goes back to your hand. Nothing is spent.",
+      act: { word: "Cancel", sub: "Back to your hand (Esc)" },
     });
     expect(cancelWords({ ...about, name: "Cave", kind: "ability" }).sub).toBe(
       "The ability is not used. Nothing is spent.",
@@ -271,12 +272,13 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
   it("W1-034: Resolve names the target and how many more", () => {
     expect(passWords(bolt([{ player: 1 }, { player: 2 }]), 1)).toEqual({
       word: "Resolve",
-      sub: "Bob's Lightning Bolt at you (and one more)",
+      sub: "Their ability",
+      note: "Bob's Lightning Bolt at you (and one more)",
     });
   });
   it("W1-290: no 'Their's'", () => {
     const b = bolt([], [{ seat: 1, name: "Alice", life: 20 }]);
-    expect(passWords(b, 1).sub).toBe("Their Lightning Bolt");
+    expect(passWords(b, 1).note).toBe("Their Lightning Bolt");
     const over = board({
       players: [
         { seat: 1, name: "Alice", life: 20 },
@@ -304,17 +306,19 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     });
     expect(passWords(b, 1)).toEqual({
       word: "To blocks",
-      sub: "2 attackers with 5 power coming",
+      sub: "2 attackers, 5 power",
+      note: "2 attackers with 5 power coming",
     });
   });
   it("W1-036: nothing can attack", () => {
     expect(passWords(board(), 1)).toEqual({
       word: "Next",
-      sub: "Nothing can attack. On to Main 2.",
+      sub: "To Main 2",
+      note: "Nothing can attack, so this goes on to Main 2.",
     });
   });
   it("W1-356: Pat goes on to attack", () => {
-    expect(passWords(board({ activeSeat: 2, phase: "COMBAT_BEGIN" }), 1).sub).toBe(
+    expect(passWords(board({ activeSeat: 2, phase: "COMBAT_BEGIN" }), 1).note).toBe(
       "Bob goes on to attack",
     );
   });
@@ -325,7 +329,8 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     });
     expect(waitingLine(b, 1, { seat: null }, null, false, true)).toEqual({
       word: "One moment",
-      sub: "Resolving. Nobody can respond.",
+      sub: "Nobody can respond",
+      note: "Resolving. Nobody can respond.",
       seat: null,
     });
   });
@@ -378,9 +383,11 @@ describe("W1 discard.ts", () => {
     expect(discardWords([], 2)).toEqual({
       word: "Discard 2",
       sub: "Choose 2 cards",
+      note: "Choose 2 cards in your hand.",
       ready: false,
     });
-    expect(discardWords(["Shock"], 2).sub).toBe("One chosen. Choose one more.");
+    expect(discardWords(["Shock"], 2).sub).toBe("1 of 2 chosen");
+    expect(discardWords(["Shock"], 2).note).toBe("One chosen. Choose one more.");
     expect(discardWords(["Shock", "Bolt"], 2).word).toBe("Discard 2 cards");
   });
 });

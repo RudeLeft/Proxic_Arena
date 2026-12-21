@@ -7,7 +7,8 @@
 // Island and one Swamp. The guest (Pat) holds and draws Swamps only.
 //
 // 1. The host's first Main 1, no creature on the table: the act button reads
-//    "Nothing can attack. On to Main 2." (W1-036).
+//    "Next / To Main 2", its note "Nothing can attack, so this goes on to
+//    Main 2." (W1-036; spec 0255 put the sentence in the note).
 // 2. The host REALLY clicks Nagging Thoughts and pays; of the two cards it
 //    looks at, the host picks the Swamp, so the Island goes to the graveyard
 //    (seen by the guest) and the hidden card is "the other card". The
@@ -59,13 +60,21 @@ const CLIPS = process.env.PROXIC_CLIPS;
 
 /** The new words (docs/features/wording/0113-wording-table.md). */
 const WORDS = {
-  act: "Nothing can attack. On to Main 2.",
+  act: "To Main 2",
+  actNote: "Nothing can attack, so this goes on to Main 2.",
   dig: `${testUser} looked at the top 2 cards of their library, putting an Island into their graveyard and the other card into their hand.`,
   cost: "Put 2 +1/+1 counters on Weaponcraft Enthusiast?",
 };
 
 type Seen = {
-  act: null | { step: string; word: string; sub: string; aria: string; creatures: number };
+  act: null | {
+    step: string;
+    word: string;
+    sub: string;
+    note: string;
+    aria: string;
+    creatures: number;
+  };
   dig: null | {
     said: string;
     aria: string;
@@ -86,7 +95,8 @@ function checkWords(seen: Seen) {
   console.log(`0113 words seen: ${JSON.stringify(seen, null, 1)}`);
   if (LOG_ONLY) return;
   expect(seen.act!.sub, "the act button in Main 1 with nothing to attack").toBe(WORDS.act);
-  expect(seen.act!.aria).toBe(`Pass: Next. ${WORDS.act}`);
+  expect(seen.act!.note, "its hover note").toBe(WORDS.actNote);
+  expect(seen.act!.aria).toBe(`Pass: Next. ${WORDS.actNote}`);
   // Spec 0172 (Decision 30): the WHO line names the player, so the sentence does not.
   expect(seen.dig!.said, "the guest's report window for Nagging Thoughts").toBe(
     WORDS.dig.replace(`${testUser} looked`, "Looked"),
@@ -150,6 +160,7 @@ const actOn = (page: Page) =>
       step: document.querySelector(".gs-steps")?.getAttribute("data-step") ?? "",
       word: btn.querySelector(".gs-act-word")?.textContent?.trim() ?? "",
       sub: btn.querySelector(".gs-act-sub")?.textContent?.trim() ?? "",
+      note: btn.dataset["hoverNoteLine"] ?? "",
       aria: btn.getAttribute("aria-label") ?? "",
       // The deal's only creature is Weaponcraft Enthusiast.
       creatures: [

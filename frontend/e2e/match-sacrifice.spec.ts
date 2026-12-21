@@ -244,6 +244,8 @@ const seenOn = (page: Page) =>
       asked: !!document.querySelector('[data-kind="choosePermanentsToSacrifice"]'),
       word: text(".gs-waiting .gs-waiting-name"),
       sub: text(".gs-waiting .gs-waiting-sub"),
+      // Spec 0255: the server's words in full are the act button's note.
+      note: document.querySelector(".gs-waiting")?.getAttribute("data-hover-note-line") ?? null,
       earlierSaid: earlier?.querySelector(".gs-earlier-said")?.textContent ?? null,
       earlierBy: earlier?.querySelector(".gs-reveal-by")?.textContent ?? null,
       earlierFace: !!earlier?.querySelector(".gs-reveal-face"),
@@ -371,7 +373,7 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
             if (!st.guestWhileHost) {
               // The guest's line while the host chooses (polled: the asking word arrives on its own).
               await expect
-                .poll(async () => (await seenOn(guest)).sub, { timeout: 15_000 })
+                .poll(async () => (await seenOn(guest)).note, { timeout: 15_000 })
                 .toBe(NEXT_WORDS);
               st.guestWhileHost = await seenOn(guest);
               await host.screenshot({ path: join(SHOTS, "0112-1-host-chooses-host.png") });
@@ -384,7 +386,7 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
           if (!st.guestAsked) {
             st.guestAsked = await seenOn(guest);
             await expect
-              .poll(async () => (await seenOn(host)).sub, { timeout: 15_000 })
+              .poll(async () => (await seenOn(host)).note, { timeout: 15_000 })
               .toBe(SAC_WORDS);
             st.hostWhileGuest = await seenOn(host);
             await guest.screenshot({ path: join(SHOTS, "0112-2-guest-window-guest.png") });
@@ -476,7 +478,9 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
     // 1. The guest, waiting: whose move, what they are choosing, and that the guest is next.
     const hostName = (st.guestWhileHost!.word ?? "").replace(/'s move$/, "");
     expect(st.guestWhileHost!.word).toMatch(/'s move$/);
-    expect(st.guestWhileHost!.sub).toBe(NEXT_WORDS);
+    // Spec 0255: too long for the button's line, so it says "Making a choice"; the note has them.
+    expect(st.guestWhileHost!.sub).toBe("Making a choice");
+    expect(st.guestWhileHost!.note).toBe(NEXT_WORDS);
     // 2. The guest's window: the host's medallion, WHO · CARD, the sentence,
     //    the two pictures (the cards the host clicked, in that order), first.
     const named = st.hostPicks.map((p) => p.name.match(/Typhoid Rats|Walking Corpse/)![0]);
@@ -488,7 +492,8 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
     expect(st.guestAsked!.earlierPics.map((p) => p.id)).toEqual(st.hostPicks.map((p) => p.id));
     expect(st.guestAsked!.earlierPics.every((p) => p.picture)).toBe(true);
     // 3. The host, waiting on the guest: nobody chooses after the guest.
-    expect(st.hostWhileGuest!.sub).toBe(SAC_WORDS);
+    expect(st.hostWhileGuest!.sub).toBe("Making a choice");
+    expect(st.hostWhileGuest!.note).toBe(SAC_WORDS);
   } finally {
     await host.screenshot({ path: join(SHOTS, "0112-last-host.png") }).catch(() => undefined);
     await guest.screenshot({ path: join(SHOTS, "0112-last-guest.png") }).catch(() => undefined);

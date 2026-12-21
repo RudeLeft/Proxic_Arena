@@ -487,7 +487,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
                 Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
                 Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
               for (const f of seen) {
-                // Spec 0181b -- "Resolving. Nobody can respond." on the button,
+                // Spec 0181b -- "Nobody can respond" on the button (spec 0255),
                 // never "... may respond" on the plaque in the same frame.
                 if (f.act.includes("Nobody can respond")) {
                   st.restFrames += 1;

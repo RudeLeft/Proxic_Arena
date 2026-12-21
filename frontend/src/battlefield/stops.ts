@@ -7,8 +7,9 @@
 
 import type { MatchOutcome } from "../lobby";
 import type { Snapshot } from "../match";
-import { capital, capitalNumber, numberWord, timesWord } from "../words";
+import { capital, numberWord, timesWord } from "../words";
 import { FAILED_WORDS, winWords } from "../matchText";
+import { fitted } from "./actFit";
 
 type BoardCard = Snapshot["battlefield"][number];
 
@@ -99,13 +100,38 @@ const NEXT_STEP: Record<string, string> = {
 };
 
 /**
+ * Spec 0255 (Decision 122) -- what an act button says: its heading, one
+ * short line under it (no card names, no sentences), and its hover note's
+ * line, which keeps the whole of what the short line leaves out.
+ */
+export interface ActWords {
+  word: string;
+  sub: string;
+  note: string;
+}
+
+/** "Your spell", "Their ability": whose the top of the stack is, and what (spec 0255). */
+export function stackWhose(board: Snapshot, mySeat: number): string {
+  const top = board.stack[0];
+  if (!top) return "";
+  const what = top.kind === "spell" ? "spell" : "ability";
+  if (top.controller === mySeat) return `Your ${what}`;
+  // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
+  const name = mySeat < 0 ? board.players.find((p) => p.seat === top.controller)?.name : undefined;
+  return fitted("line", name ? `${name}'s ${what}` : `Their ${what}`, `Their ${what}`);
+}
+
+/**
  * What passing does, in the player's words (§7.53 extra) — the way MTG
  * Arena's button says "Next", "Resolve" or "End turn". Words only: the
  * pass itself is the same answer whatever the button says. Spec 0034:
  * where it really lands, whose spell it is, and the power in combat.
+ * Spec 0255 (Canvas 53 section 5): the line is short; the note says it whole.
  */
-export function passWords(board: Snapshot, mySeat: number): { word: string; sub: string } {
-  if (board.stack[0]) return { word: "Resolve", sub: stackLine(board, mySeat) };
+export function passWords(board: Snapshot, mySeat: number): ActWords {
+  if (board.stack[0]) {
+    return { word: "Resolve", sub: stackWhose(board, mySeat), note: stackLine(board, mySeat) };
+  }
   const other = board.players.find((p) => p.seat !== mySeat)?.name ?? "your opponent";
   const active = board.players.find((p) => p.seat === board.activeSeat);
   if (board.activeSeat !== mySeat) {
@@ -115,53 +141,63 @@ export function passWords(board: Snapshot, mySeat: number): { word: string; sub:
     const attacking =
       board.battlefield?.filter((c) => c.attacking && c.seat === board.activeSeat) ?? [];
     if (board.phase === "COMBAT_DECLARE_ATTACKERS" && attacking.length > 0) {
+      const n = attacking.length;
+      const attackers = `${numberWord(n)} ${n === 1 ? "attacker" : "attackers"}`;
+      const power = totalPower(attacking);
       return {
         word: "To blocks",
-        sub: `${capitalNumber(attacking.length)} ${attacking.length === 1 ? "attacker" : "attackers"} with ${totalPower(attacking)} power coming`,
+        sub: fitted("line", `${capital(attackers)}, ${power} power`, capital(attackers)),
+        note: `${capital(attackers)} with ${power} power coming`,
       };
     }
     if (board.phase === "COMBAT_DECLARE_BLOCKERS" && attacking.length > 0) {
       const through = unblockedPower(board);
-      return {
-        word: "To damage",
-        sub: through === null ? "Combat damage is dealt next" : `${through} power gets through`,
-      };
+      return through === null
+        ? { word: "To damage", sub: "Combat damage next", note: "Combat damage is dealt next" }
+        : {
+            word: "To damage",
+            sub: fitted("line", `${through} power gets through`, `${through} power`),
+            note: `${through} power gets through`,
+          };
     }
     // Nobody attacking: combat is over, whatever its step.
     const next =
       board.phase.startsWith("COMBAT_") && board.phase !== "COMBAT_BEGIN" && attacking.length === 0
         ? "Main 2"
         : NEXT_STEP[board.phase];
-    return { word: "Pass", sub: next ? `${them} goes on to ${next}` : "Your turn next" };
+    return next
+      ? { word: "Pass", sub: `On to ${next}`, note: `${them} goes on to ${next}` }
+      : { word: "Pass", sub: "Your turn next", note: "Your turn next" };
   }
+  const next = (sub: string, note = sub) => ({ word: "Next", sub, note });
   switch (board.phase) {
     case "UPKEEP":
     case "DRAW":
-      return { word: "Next", sub: "To your main phase" };
+      return next("To your main phase");
     case "MAIN1": {
-      if (couldAttack(board, mySeat)) return { word: "Next", sub: "To attacks" };
+      if (couldAttack(board, mySeat)) return next("To attacks");
       // Spec 0035: Main 2 is always a stop when you have something to do.
-      return { word: "Next", sub: "Nothing can attack. On to Main 2." };
+      return next("To Main 2", "Nothing can attack, so this goes on to Main 2.");
     }
     case "COMBAT_BEGIN":
-      return { word: "Next", sub: "To attacks" };
+      return next("To attacks");
     case "COMBAT_DECLARE_ATTACKERS":
     case "COMBAT_DECLARE_BLOCKERS":
     case "COMBAT_FIRST_STRIKE_DAMAGE":
       // Nobody attacking: combat is over.
       return board.battlefield.some((c) => c.attacking && c.seat === mySeat)
-        ? { word: "Next", sub: "To damage" }
-        : { word: "Next", sub: "To Main 2" };
+        ? next("To damage")
+        : next("To Main 2");
     case "MAIN2":
     case "END_OF_TURN":
     case "CLEANUP":
-      return { word: "End turn", sub: `Over to ${other}` };
+      return { word: "End turn", sub: "Their turn next", note: `Over to ${other}` };
     default:
-      return { word: "Next", sub: "To Main 2" };
+      return next("To Main 2");
   }
 }
 
-/** Spec 0105 -- the act line while the top of the stack rests (canvas feedback-1119 "Q2"). */
+/** Spec 0105 -- the act line while the top of the stack rests (canvas feedback-1119 "Q2"); spec 0255: its note. */
 export const RESTING_WORDS = "Resolving. Nobody can respond.";
 
 /** The canvas's eight steps; Forge's phase names fold into them. */
@@ -200,7 +236,8 @@ export const STEPS: { label: string; phases: string[] }[] = [
  *
  * Spec 0105 -- `resting`: the top of the stack rests before it resolves,
  * nobody able to answer it, its card landed on this screen: "One moment /
- * Resolving. Nobody can respond." (spec 0113, W1-037), whoever's it is.
+ * Nobody can respond" (spec 0113, W1-037; spec 0255: its note "Resolving.
+ * Nobody can respond."), whoever's it is.
  */
 export function waitingLine(
   board: Snapshot,
@@ -209,10 +246,10 @@ export function waitingLine(
   lastAsked: number | null,
   resolving: boolean,
   resting = false,
-): { word: string; sub: string; seat: number | null } {
+): ActWords & { seat: number | null } {
   const top = board.stack[0];
-  const moment = { word: "One moment", sub: "", seat: null };
-  if (resting && top?.rest) return { ...moment, sub: RESTING_WORDS };
+  const moment = { word: "One moment", sub: "", note: "", seat: null };
+  if (resting && top?.rest) return { ...moment, sub: "Nobody can respond", note: RESTING_WORDS };
   if (asking === null) {
     // Never told (an older server): guessed from priority, as before. Their
     // spell on the stack and you not asked: it is theirs that is going on.
@@ -221,7 +258,12 @@ export function waitingLine(
     return movesLine(board, mySeat, theirSpell ? theirSpell.controller! : board.prioritySeat);
   }
   if (asking.seat === null && resolving) {
-    return { word: "Resolving…", sub: top ? top.name : "", seat: null };
+    return {
+      word: "Resolving…",
+      sub: top ? stackWhose(board, mySeat) : "",
+      note: top ? top.name : "",
+      seat: null,
+    };
   }
   // Nobody, but only for a moment: questions follow each other in
   // milliseconds, so the line stays on whoever was last asked.
@@ -236,13 +278,20 @@ export function waitingLine(
   );
 }
 
+/** Spec 0255 -- a line said short on the button and whole in its note. */
+interface Said {
+  sub: string;
+  note: string;
+}
+const said = (sub: string, note = sub): Said => ({ sub, note });
+
 function movesLine(
   board: Snapshot,
   mySeat: number,
   seat: number | null,
   doing: string | null = null,
   subject: string | null = null,
-): { word: string; sub: string; seat: number | null } {
+): ActWords & { seat: number | null } {
   const player = board.players.find((p) => p.seat === seat);
   const name = player?.name;
   // Phase 9 W-15: before the first turn, they are choosing their hand;
@@ -253,20 +302,21 @@ function movesLine(
   const pregame =
     board.turn === 0 && (doing === null || doing === "Choosing" || mulligans > 0)
       ? mulligans > 0
-        ? `Mulliganed ${timesWord(mulligans)}`
-        : "Choosing their opening hand"
+        ? said(
+            fitted("line", `Mulliganed ${timesWord(mulligans)}`, "Mulliganed"),
+            `Mulliganed ${timesWord(mulligans)}`,
+          )
+        : said("Choosing their hand", "Choosing their opening hand")
       : null;
-  return {
-    word: name ? `${name}'s move` : "The other player's move",
-    sub:
-      seat === null
-        ? ""
-        : (pregame ??
-          doingLine(board, mySeat, doing, subject) ??
-          whatTheyDo(board, mySeat, seat) ??
-          stepLine(board, mySeat)),
-    seat,
-  };
+  const line =
+    seat === null
+      ? said("")
+      : (pregame ??
+        doingLine(board, mySeat, doing, subject) ??
+        whatTheyDo(board, mySeat, seat) ??
+        stepLine(board, mySeat));
+  // Spec 0255: "Their move" when no name is known (one line).
+  return { word: name ? `${name}'s move` : "Their move", ...line, seat };
 }
 
 /**
@@ -281,23 +331,31 @@ function movesLine(
  * Shenanigans". Never the stack's top (a trigger is chosen for before it is
  * on the stack). A subject this reader can't see, or can't name (face
  * down), is not named: "Choosing a target", "Making a choice".
+ *
+ * Spec 0255 -- the button says what (a server word too long for its line
+ * says "Making a choice"); the card is named in its note.
  */
 function doingLine(
   board: Snapshot,
   mySeat: number,
   doing: string | null,
   subject: string | null = null,
-): string | null {
+): Said | null {
   if (!doing) return null;
   // Spec 0172 (Decision 29) -- a target question: "Choosing a target for Shock".
   const what = doing === "Choosing a target" ? "Choosing a target" : "Making a choice";
-  if (doing !== "Choosing" && doing !== "Choosing a target") return doing;
+  if (doing !== "Choosing" && doing !== "Choosing a target") {
+    return said(fitted("line", doing, "Making a choice"), doing);
+  }
   const named = subjectNamed(board, subject);
-  if (!named) return what;
-  if (named.seat === mySeat) return `${what} for ${owned("your ", named.name)}`;
+  if (!named) return said(what);
+  if (named.seat === mySeat) return said(what, `${what} for ${owned("your ", named.name)}`);
   // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
   const owner = board.players.find((p) => p.seat === named.seat)?.name;
-  return `${what} for ${owned(mySeat < 0 && owner ? `${owner}'s ` : "their ", named.name)}`;
+  return said(
+    what,
+    `${what} for ${owned(mySeat < 0 && owner ? `${owner}'s ` : "their ", named.name)}`,
+  );
 }
 
 /**
@@ -324,13 +382,14 @@ export function subjectNamed(
 }
 
 /** W-25 — the step, and whose turn it is: "Main 1, their turn" (spec 0113, W1-039). */
-function stepLine(board: Snapshot, mySeat: number): string {
+function stepLine(board: Snapshot, mySeat: number): Said {
   const step = STEPS.find((s) => s.phases.includes(board.phase))?.label;
-  if (!step) return "";
-  if (board.activeSeat === mySeat) return `${step}, your turn`;
+  if (!step) return said("");
+  if (board.activeSeat === mySeat) return said(`${step}, your turn`);
   // Spec 0067 -- a spectator (mySeat -1) reads whose turn by name.
   const active = board.players.find((p) => p.seat === board.activeSeat)?.name;
-  return `${step}, ${mySeat < 0 && active ? `${active}'s` : "their"} turn`;
+  const whole = `${step}, ${mySeat < 0 && active ? `${active}'s` : "their"} turn`;
+  return said(fitted("line", whole, step), whole);
 }
 
 /**
@@ -338,9 +397,11 @@ function stepLine(board: Snapshot, mySeat: number): string {
  * only (the step and the stack), never from their question; null when
  * the screen cannot tell.
  */
-function whatTheyDo(board: Snapshot, mySeat: number, seat: number): string | null {
+function whatTheyDo(board: Snapshot, mySeat: number, seat: number): Said | null {
   const top = board.stack[0];
-  if (top && top.controller === mySeat) return `May respond to ${owned("your ", top.name)}`;
+  if (top && top.controller === mySeat) {
+    return said("May respond", `May respond to ${owned("your ", top.name)}`);
+  }
   if (top) return null;
   // Once some are declared, the step's priority follows: not choosing.
   const theirs = board.battlefield.filter((c) => c.seat === seat);
@@ -349,14 +410,14 @@ function whatTheyDo(board: Snapshot, mySeat: number, seat: number): string | nul
     seat === board.activeSeat &&
     !theirs.some((c) => c.attacking)
   ) {
-    return "Choosing attackers";
+    return said("Choosing attackers");
   }
   if (
     board.phase === "COMBAT_DECLARE_BLOCKERS" &&
     seat !== board.activeSeat &&
     !theirs.some((c) => c.blocking)
   ) {
-    return "Choosing blockers";
+    return said("Choosing blockers");
   }
   return null;
 }
