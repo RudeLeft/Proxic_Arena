@@ -252,6 +252,10 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await castFrost([onBoard(host, "opponent", /^Shinka/)]);
     const one = await lookAt(host);
     await shoot(host, "one-1920");
+    await host.setViewportSize(LARGE);
+    await host.waitForTimeout(500);
+    await shoot(host, "one-2560");
+    await host.setViewportSize(SMALL);
     expect.soft(one.lines).toEqual(["Next", "Your Early Frost", "→ Shinka, the Bloodsoaked Keep"]);
     expect.soft(one.over).toEqual([]);
 
@@ -266,6 +270,11 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await expect(why).toBeVisible();
     await still(host);
     await shoot(host, "not-enough-1920");
+    await host.setViewportSize(LARGE);
+    await still(host);
+    await shoot(host, "not-enough-2560");
+    await host.setViewportSize(SMALL);
+    await still(host);
     const words = await contrast(why);
     expect.soft(words.ratio, "Not enough mana right now can be read").toBeGreaterThan(4.5);
     expect.soft(words.behind, "on the dark, not the ready gold").toBeLessThan(0.1);
