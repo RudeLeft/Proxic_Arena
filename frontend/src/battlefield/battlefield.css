@@ -4035,8 +4035,8 @@ img.bf-makes-pip {
   transform: translate(-50%, 0);
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  padding: 0.33em 0.75em 0.33em 0.6em;
+  gap: 0.3em;
+  padding: 0.4em 0.45em;
   border: var(--border-1) solid var(--c-gold-line);
   border-radius: var(--radius-999);
   background: var(--c-moss-8b);

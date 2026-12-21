@@ -10611,7 +10611,8 @@ export function Board({
         })}
         {(splits ?? []).map((split) => {
           // Spec 0107 -- on its attacker, as drawn now; spec 0256 (item 17): over its
-          // picture, below the names of its line and above its attack sign.
+          // picture, no wider than it (its side tabs show), below the names of its line and
+          // above its attack sign.
           const at = positions.get(split.attacker);
           if (!at) return null;
           const box = at.box;
@@ -10627,7 +10628,7 @@ export function Board({
                 left: box.x + box.w / 2,
                 top: box.y + g.cardH * 0.2,
                 zIndex: LEVEL.stackSplit,
-                fontSize: Math.max(12, g.cardH * 0.1),
+                fontSize: Math.max(12, g.cardH * 0.088),
               }}
               onClick={() => onSplit?.(split.actionId)}
             >

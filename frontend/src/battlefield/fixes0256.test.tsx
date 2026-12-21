@@ -430,8 +430,8 @@ describe("F-0256-17 · Change split covers no card's name", () => {
     const cardH = parseFloat(slot.style.height);
     const card1 = placed(slot.style.transform);
     const from = (parseFloat(button.style.top) - card1.y) / cardH;
-    // Its words' line and the sheet's 0.33em above and below.
-    const to = from + (parseFloat(button.style.fontSize) * 1.66 + 2) / cardH;
+    // Its words' line and the sheet's 0.4em above and below.
+    const to = from + (parseFloat(button.style.fontSize) * 1.8 + 2) / cardH;
     expect(from).toBeGreaterThan(0.132); // the name bar's foot (.bf-bar)
     expect(to).toBeLessThan(0.45);
   });

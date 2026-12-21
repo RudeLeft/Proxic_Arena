@@ -342,7 +342,7 @@ const STEPS: Record<string, StepHandler> = {
       await page.waitForTimeout(900);
       const over = await split.evaluate((button) => {
         const b = button.getBoundingClientRect();
-        return [...document.querySelectorAll(".bf-cards .bf-slot .bf-name")]
+        return [...document.querySelectorAll(".bf-cards :is(.bf-name, .bf-tag-name)")]
           .filter((name) => {
             const n = name.getBoundingClientRect();
             return n.left < b.right && n.right > b.left && n.top < b.bottom && n.bottom > b.top;
