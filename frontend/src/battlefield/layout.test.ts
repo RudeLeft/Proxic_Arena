@@ -3085,6 +3085,27 @@ describe("the battlefield holds still (spec 0256)", () => {
         }
   });
 
+  it("F-0256-2: lands that all come after the tidy-up still tap without moving the others", () => {
+    const land = (name: string) =>
+      card({ seat: 1, name, kind: "land", types: "Basic Land", power: null, toughness: null });
+    const names = ["Island", "Forest", "Mountain", "Plains", "Swamp"];
+    const lands = [...names, ...names, "Island", "Forest", "Mountain", "Wastes"].map(land);
+    const rest = [...many(7, 1, "creature"), ...many(9, 1, "other")];
+    for (const vp of VPS) {
+      // The row is laid with no land at all; then they come, then four tap.
+      const taps = [1, 2, 3, 4].map((n) => [
+        ...rest,
+        ...lands.map((c, i) => (i < n ? { ...c, tapped: true } : c)),
+      ]);
+      const outs = play([rest, [...rest, ...lands], ...taps], vp);
+      for (const out of outs.slice(2))
+        for (const c of rest)
+          expect(placeOf(out.boxes.get(c.id)!), `${vp.width}x${vp.height}: ${c.name}`).toEqual(
+            placeOf(outs[1]!.boxes.get(c.id)!),
+          );
+    }
+  });
+
   it("F-0256-7: a card that taps or leaves steps out beside its pile, which stays before the Bears", () => {
     const vp = VPS[0]!;
     const elf = () => card({ seat: 1, name: "Llanowar Elves", power: 1, toughness: 1 });
