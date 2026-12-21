@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.116.0 — 2026-12-21
+
+A check of the battlefield: a clearer "Next" label, a chat button, steadier rows, and fixes for what the check found.
+
+- **The Next label sits under the act button.** It says what will happen next, whose it is, and names every target, with no "and 1 more". It never covers a card. The act button's note names every target too.
+- **Chat & Log** is now a button beside List choices, with unread lines as a gold number. The tab on the left edge is gone. Spectators see "Play Log".
+- **Tapping lands moves only lands.** Your artifacts and enchantments keep their places; the tapped lands overlap instead and tidy up at your next untap.
+- **Piles stay put.** When one creature of a pile taps or leaves, the rest stay where they were.
+- **Attacking creatures** no longer show the sleep sign, and their sword sign always shows.
+- **A token that enters attacking** isn't asked which defender to attack when there is only one choice.
+- **Fixes:** a click no longer empties the countdown rings; an equipped creature keeps its shadow and ring; blockers keep their order; Switch sides leaves no gap in the lands; a copy no longer piles with the real card; two graveyard targets show as two cards; "Not enough mana right now" can be read; "Change split" no longer covers a card's name; resizing the window, flyers and dying cards no longer jump; the graveyard target window keeps its cards still.
+
 ## 1.115.0 — 2026-12-20
 
 The act button, the big button beside your plate, now follows one standard.

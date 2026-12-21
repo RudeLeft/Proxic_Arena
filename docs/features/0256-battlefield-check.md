@@ -1,6 +1,6 @@
 # 0256 — The battlefield check: the Next label, steady rows, Chat & Log, and the faults found
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 123, by prompt on Canvases 54 and 55).** Building.
+**Status:** **Approved by the owner 2026-12-21 (Decision 123, by prompt on Canvases 54 and 55).** Built, released in 1.116.0 (2026-12-21).
 
 The drawings are the target: `local/notes/phase-12/canvases/canvas-54-battlefield/` and `canvas-55-label-and-chat/`. The evidence for
 each fault is in `local/notes/phase-12/deep-dive-4-battlefield/` (`1-board-layout.md`, `2-board-motion.md`, `3-live.md`).
