@@ -19,9 +19,12 @@ import {
 const note = (key: string): Notice => ({ key, tone: "gold", label: "L", title: key, actions: [] });
 
 describe("the stack", () => {
-  it("shows the newest three on top, and counts the rest", () => {
-    expect(arrange(["a", "b"])).toEqual({ shown: ["b", "a"], more: 0 });
-    expect(arrange(["a", "b", "c", "d", "e"])).toEqual({ shown: ["e", "d", "c"], more: 2 });
+  it("shows the newest three on top, and the rest wait, the next to come up first", () => {
+    expect(arrange(["a", "b"])).toEqual({ shown: ["b", "a"], waiting: [] });
+    expect(arrange(["a", "b", "c", "d", "e"])).toEqual({
+      shown: ["e", "d", "c"],
+      waiting: ["b", "a"],
+    });
   });
 
   it("closing one brings the next up", () => {

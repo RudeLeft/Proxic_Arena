@@ -26,9 +26,9 @@ export function voiceFold(
   return { listed: people.slice(0, SHOWN), folded: people.slice(SHOWN) };
 }
 
-/** The strip's words: "+8 more in voice". */
-export function moreWords(count: number): string {
-  return `+${count} more in voice`;
+/** The strip's words: "See all 11", everyone in voice (spec 0257, Decision 124: never "more"). */
+export function seeAllWords(people: readonly VoicePerson[]): string {
+  return `See all ${people.length}`;
 }
 
 /** Discord voice is set up and working: the box and the buttons show. */

@@ -1,13 +1,14 @@
 // Spec 0050 — the notice stack, top right of every page and of the table.
 //
-// Newest on top, three at a time and "+N more". A notice with a fade drains
+// Newest on top, three at a time; the rest named on one small line below
+// ("Waiting: ..."; spec 0257, Decision 124). A notice with a fade drains
 // a thin bar and goes; pointing at the stack pauses it. On the table
 // (Phase 9 W-22) a notice with nothing to click lets clicks through to the
 // card beneath and turns see-through under the pointer, so it never blocks
 // the board (Phase 7 Amendment 12). Notices never take the keyboard focus.
 
 import { useEffect, useRef, useState } from "react";
-import { arrange, type Notice } from "./notices";
+import { arrange, asTitle, type Notice } from "./notices";
 import { CloseMark } from "./battlefield/CloseMark";
 
 /** Runs `done` after `ms` of not being paused. */
@@ -104,8 +105,8 @@ export function NoticeStack({ notices, place }: { notices: Notice[]; place: "pag
     return () => window.removeEventListener("mousemove", moved);
   }, [place]);
 
-  const { shown, more } = arrange(notices);
-  // "*": the stack itself (between cards, "+N more").
+  const { shown, waiting } = arrange(notices);
+  // "*": the stack itself (between cards, the waiting line).
   const pointedShown =
     pointedAt !== null &&
     shown.length > 0 &&
@@ -130,7 +131,11 @@ export function NoticeStack({ notices, place }: { notices: Notice[]; place: "pag
       {shown.map((notice) => (
         <NoticeCard key={notice.key} notice={notice} paused={pointedShown} />
       ))}
-      {more > 0 && <span className="pa-notes-more">+{more} more</span>}
+      {waiting.length > 0 && (
+        <span className="pa-notes-more">
+          Waiting: {waiting.map((notice) => asTitle(notice.title)).join(" · ")}
+        </span>
+      )}
     </div>
   );
 }

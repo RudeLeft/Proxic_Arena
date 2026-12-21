@@ -39,13 +39,13 @@ export interface Notice {
 export const NEWS_MS = 8000;
 export const MAX_SHOWN = 3;
 
-/** Newest on top, three at most; how many wait below. */
+/** Newest on top, three at most; the ones waiting below, the next to come up first. */
 export function arrange<T>(
   oldestFirst: readonly T[],
   max = MAX_SHOWN,
-): { shown: T[]; more: number } {
+): { shown: T[]; waiting: T[] } {
   const shown = oldestFirst.slice(-max).reverse();
-  return { shown, more: oldestFirst.length - shown.length };
+  return { shown, waiting: oldestFirst.slice(0, -max).reverse() };
 }
 
 /** A title ends without a full stop. */

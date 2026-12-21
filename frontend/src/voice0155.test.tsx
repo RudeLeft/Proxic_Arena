@@ -4,7 +4,7 @@
 // message: hidden when Discord is not set up or down, "Voice list
 // unavailable" with the button still there when only the live list is down,
 // "No players connected." when empty, in the order they came in, three listed
-// and then the faces strip ("+8 more in voice · Show"), opened into the whole
+// and then the faces strip ("See all 11", spec 0257), opened into the whole
 // list and folded again, every face the Players box's Avatar at ICON, and the
 // big Discord-blue button opening the Lobby channel. The browser spec
 // (e2e/match-voice.spec.ts) drives the same against a stand-in Discord.
@@ -134,8 +134,9 @@ describe("the Voice Chat box", () => {
     render(<LobbyVoice voice={voice(11)} />);
     const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
-    const strip = within(box).getByRole("button", { name: /\+8 more in voice/ });
-    expect(strip.textContent).toContain("Show ▾");
+    // Spec 0257 (F-0257-F): the whole count, never "more".
+    const strip = within(box).getByRole("button", { name: "See all 11" });
+    expect(strip.textContent).toBe("See all 11");
     const faces = strip.querySelectorAll("img");
     expect(faces).toHaveLength(4);
     for (const face of faces) expect(face.getAttribute("width")).toBe(String(ICON));
