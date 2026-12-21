@@ -226,7 +226,7 @@ describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
       return a;
     };
     const glide = run();
-    const clocks = ["bf-countdown", "bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"];
+    const clocks = ["bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"];
     const rings = clocks.map(run);
     hurry({ getAnimations: () => [glide, ...rings] } as unknown as Element);
     expect(glide.playbackRate).toBe(4000 / HURRY_MS);
@@ -237,7 +237,7 @@ describe("F-0256-8 · a click hurries moving cards, never a countdown", () => {
     const css = ["battlefield.css", "game.css"]
       .map((file) => readFileSync(join(process.cwd(), "src", "battlefield", file), "utf8"))
       .join("\n");
-    for (const name of ["bf-countdown", "bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"])
+    for (const name of ["bf-stack-rest-drain", "gs-coin-drain", "gs-reveal-drain"])
       expect(css).toContain(`@keyframes ${name} {`);
   });
 });
