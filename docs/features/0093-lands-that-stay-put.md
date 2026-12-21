@@ -5,6 +5,9 @@
 
 From the owner's list of 2026-11-16, items 2 and 4. Players complained that tapping a land makes the lands jump away from where they were clicking.
 
+**Note 2026-12-21 (spec 0256, Decision 123):** tapping lands now moves no other permanent either. The tapped group keeps to
+a room held for it beside the lands and overlaps itself to fit (layout contract §7g).
+
 ## Why (researched)
 
 - Tapped is part of a pile's identity (spec 0036; `layout.ts`, `identity`), so tapping one of three Swamps splits the pile; the untapped Swamps re-form a new pile at the next member's arrival position. At 1920x1080, with Swamp, Island, Swamp, Dismal Backwater, Plains, Swamp, Island, tapping the first Swamp moves the two untapped Swamps 214 px right, past the Islands, and Backwater and Plains 113 px. A second click on the same spot hits the tapped Swamp.

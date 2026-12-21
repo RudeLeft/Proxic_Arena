@@ -211,3 +211,7 @@ lands take two lines and some of whose creatures stay home no longer drops its l
 a stay-home creature line. The lands keep the lines they have out of combat; the creatures that stay
 home stand at the front line's right end, `SHARE_GAP` left of its noncreatures
 (`docs/features/0164-stay-home-creatures-step-aside.md`; `layout.ts` `planSide`, `planRegionSide`).
+
+**Note 2026-12-21 (spec 0256, Decision 123):** the noncreatures' room beside the lands no longer depends
+on which lands are tapped: it is measured with a room for the tapped lands kept from the start, so
+artifacts and enchantments stay put while a turn lasts (layout contract §7g).

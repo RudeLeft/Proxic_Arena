@@ -40,6 +40,9 @@ front line's right end and no land moves (§7f).
 owner 2026-12-07): in combat the lands keep the lines they have out of it;
 creatures that stay home with no line left stand at the front line's
 right end (§7b, §7f).
+**Amended by** spec 0256 (`docs/features/0256-battlefield-check.md`, owner
+2026-12-21): tapping lands moves only lands, and a pile keeps its place when
+one of its cards changes (§7g).
 **As built:** the board is `frontend/src/battlefield/layout.ts` (React DOM
 + SVG, `BATTLEFIELD_RENDERING.md`). What §3 and §6 say about the Phase 0A
 spike -- `layout.mjs`, `BUILD_STATUS.md`, its pinned geometry -- describes
@@ -518,6 +521,31 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
   canvas board at 1920×1080). `layout.test.ts` "creatures that stay home
   step aside (spec 0164)".
   `layout.test.ts` "placement regions (spec 0150)".
+
+## 7g. Amendment — the battlefield holds still (spec 0256, owner 2026-12-21)
+
+- **Tapping lands moves only lands.** A side's land row keeps room for up to
+  `TAPPED_ROOM` tapped piles beside its lands from the start (`LandRow.room`),
+  so where its other permanents stand never depends on what is tapped. The
+  tapped group overlaps itself to fit that room (`closeUp`, down to
+  `TAPPED_SLIVER` of a card, its tap mark and count showing) before any other
+  card gives way; places that emptied at the row's end are lent to it. The row
+  tidies at that side's next untap step (§7d).
+- **Piles keep their order.** Each side's piles are remembered with their
+  cards (`Layout.order`, `LayoutInput.previousOrder`). When cards tap, attack,
+  block, change or leave, the pile that kept the most of the old one's cards
+  keeps its place (`keepOrder`), and the cards that left it stand right after
+  it; a new permanent stands last. Ties go to the older pile, never to the
+  sort's own order.
+- **Blockers of one attacker** stand in the order they came, lined up with the
+  attackers' own pile (`ridersOf`, `matchRiders`).
+- **What piles.** A copy piles only with copies of the same card, and a
+  prepared creature only with prepared ones (`identity`).
+- **Switch sides** hands each player's remembered rows to that player's side of
+  the screen (`Board.tsx` `ownSides`).
+
+`layout.test.ts` "the battlefield holds still (spec 0256)";
+`fixes0256.test.tsx`; `e2e/match-battlefield-steady.spec.ts`.
 
 ## 8. Provenance
 
