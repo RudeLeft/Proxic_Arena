@@ -7,7 +7,7 @@
 
 import type { MatchOutcome } from "../lobby";
 import type { Snapshot } from "../match";
-import { capital, numberWord, timesWord } from "../words";
+import { andList, capital, numberWord, timesWord } from "../words";
 import { FAILED_WORDS, winWords } from "../matchText";
 import { fitted } from "./actFit";
 
@@ -60,7 +60,7 @@ export function owned(whose: string, name: string): string {
 
 /**
  * Spec 0034 — "Pat's Lightning Bolt at you": whose it is, and its first
- * target; spec 0113 (W1-034) "(and one more)" for the rest, never "+1".
+ * target; spec 0256 (Decision 123) names every target, never "and N more".
  */
 function stackLine(board: Snapshot, mySeat: number): string {
   const top = board.stack[0]!;
@@ -71,17 +71,17 @@ function stackLine(board: Snapshot, mySeat: number): string {
         ? nameWhose(board.players.find((p) => p.seat === top.controller)?.name)
         : "";
   const targets = top.targets ?? [];
-  const first = targets[0];
-  if (!first) return owned(whose, top.name);
-  const at =
-    "player" in first
-      ? first.player === mySeat
+  if (!targets.length) return owned(whose, top.name);
+  const at = targets.map((t) =>
+    "player" in t
+      ? t.player === mySeat
         ? "you"
-        : (board.players.find((p) => p.seat === first.player)?.name ?? "a player")
-      : (board.battlefield.find((c) => c.id === first.object)?.name ??
-        board.stack.find((s) => s.id === first.object)?.name ??
-        "a card");
-  return `${owned(whose, top.name)} at ${at}${targets.length > 1 ? ` (and ${numberWord(targets.length - 1)} more)` : ""}`;
+        : (board.players.find((p) => p.seat === t.player)?.name ?? "a player")
+      : (board.battlefield.find((c) => c.id === t.object)?.name ??
+        board.stack.find((s) => s.id === t.object)?.name ??
+        "a card"),
+  );
+  return `${owned(whose, top.name)} at ${andList(at)}`;
 }
 
 /** Spec 0034 — where the active player goes after this step, for "Pat goes on to …". */

@@ -110,7 +110,7 @@ describe("passWords", () => {
       ...bolt(2, [{ object: "card:7" }, { player: 1 }]),
       battlefield: [creature("card:7", 1, 2)],
     } as unknown as Snapshot;
-    expect(passWords(atBear, 1).note).toBe("Bob's Lightning Bolt at Bear card:7 (and one more)");
+    expect(passWords(atBear, 1).note).toBe("Bob's Lightning Bolt at Bear card:7 and you");
     expect(passWords(bolt(2, []), 1).note).toBe("Bob's Lightning Bolt");
   });
 

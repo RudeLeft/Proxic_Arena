@@ -269,11 +269,11 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
       stack: [{ id: "stack:1", name: "Lightning Bolt", controller: 2, targets }] as never,
       ...(players ? { players: players as never } : {}),
     });
-  it("W1-034: Resolve names the target and how many more", () => {
+  it("W1-034: Resolve names every target (spec 0256)", () => {
     expect(passWords(bolt([{ player: 1 }, { player: 2 }]), 1)).toEqual({
       word: "Resolve",
       sub: "Their ability",
-      note: "Bob's Lightning Bolt at you (and one more)",
+      note: "Bob's Lightning Bolt at you and Bob",
     });
   });
   it("W1-290: no 'Their's'", () => {

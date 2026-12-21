@@ -656,14 +656,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   hidden. **Targets** wear the target pointer in the item owner's colour
   -- inside a table card, just under its name and clear of its marks;
   above a stack card -- never a beam and never a source thread; never
-  before their targets are sent or while their cast is hidden. **The
-  plaque** beside the stack's foot, level with the front card's foot, never
-  over your permanents, the stack, the casting card's place and pay row or
-  the rail: "Next: <item>, at <target>", then whose move it is
-  ("Your turn to respond", "<name> may respond", "Resolving. Nobody can
-  respond.", and "You are choosing" / "<name> is choosing" from the
-  server's asking message while a resolving item asks, never from the
-  priority seat). **Abilities** are paid like spells, their card at 1.5
+  before their targets are sent or while their cast is hidden. **The Next
+  label** under the act button (Decision 123, spec 0256): "Next", whose
+  spell, trigger or ability, and every target by name, never "N more"; it
+  never moves the act button or covers a plate; the act button says whose
+  move it is. **Abilities** are paid like spells, their card at 1.5
   times, at the stack's next spot also over a stack that is not empty (where
   a spell being cast waits, never on another card), for both players; the
   cost is small circles under that card, a casting spell's cost row with no
@@ -678,10 +675,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   `fixes0181.test.tsx`, `fixes0181b.test.tsx`, `fixes0184.test.tsx`,
   `fixes0189screen.test.tsx`, `fixes0190.test.tsx`,
   `fixes0202screen.test.tsx` (F-0202, "is choosing"),
-  `fixes0212.test.tsx` (F-0212-A the plaque, F-0212-B the pointer),
+  `fixes0212.test.tsx` (F-0212-B the pointer), `nextLabel.test.tsx`,
   `fixes0216.test.tsx` (F-0216-A the six, solid) and
   `fixes0254pay.test.tsx` (F-0254-F..I, paying on its own card); browser specs
-  `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`,
+  `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`, `match-next-label`,
   `match-cast-landing`, `match-cast-moves`, `match-cast-step-aside` (the
   journey measured frame by frame, steps per frame time, spec 0184c); the Lab's
   `check-stack-rests.py` and `check-hidden-information.py` (no face
