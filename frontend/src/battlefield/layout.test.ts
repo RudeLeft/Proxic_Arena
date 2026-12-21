@@ -268,6 +268,9 @@ describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
       // At a capacity point one card changes lines and its line-mates
       // re-centre by half a card: that group is exempt, nothing else.
       if (skip.has(`${c.seat}:${c.kind}`)) continue;
+      // Spec 0256: one more of the others up a line leaves the creatures beside
+      // it less room, and the tapped lands beside the rest more.
+      if (skip.has(`${c.seat}:other`) && (c.kind === "creature" || c.tapped)) continue;
       const ba = a.boxes.get(c.id)!;
       const bb = b.boxes.get(c.id)!;
       expect(Math.abs(ba.x - bb.x)).toBeLessThan(6);
@@ -1992,7 +1995,7 @@ describe("lands that stay put (spec 0093)", () => {
     expect(new Set(at(14).slots.map((sl) => sl.row)).size).toBe(2);
   });
 
-  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up, then carries on right of the spot; full size, the lands as with no others", () => {
+  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up, then carries on right of the spot; full size, the untapped lands as with no others", () => {
     const vp = { width: 1920, height: 1080 };
     // Creatures take the two lines from the middle (spec 0150: the others
     // stand at the land row's end, or the middle line's, never the lands').
@@ -2009,11 +2012,12 @@ describe("lands that stay put (spec 0093)", () => {
       vp,
     );
     const anchor = landAnchor(outs[0]!.geometry);
-    // Spec 0150's land guards: the lands stand as with no others at all.
+    // Spec 0150's land guards: the untapped lands stand as with no others at
+    // all (spec 0256: the tapped ones close up beside the others instead).
     const bare = play(boards, vp);
     for (let k = 1; k < outs.length; k++) {
       expect(outs[k]!.scales.viewer).toBe(1);
-      for (const c of boards[k]!)
+      for (const c of boards[k]!.filter((x) => !x.tapped))
         expect(placeOf(outs[k]!.boxes.get(c.id)!)).toEqual(placeOf(bare[k]!.boxes.get(c.id)!));
       expect(
         new Set(outs[k]!.slots.filter((sl) => sl.row.includes("land")).map((sl) => sl.row)).size,
@@ -2230,7 +2234,8 @@ describe("placement regions (spec 0150)", () => {
     for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
     // Crowded (lands enough to leave room for only a few): the planeswalker
     // and the battle are the ones on the middle line, nearest the creatures.
-    const crowdedLands = many(11, 1, "land").map((c, i) => ({ ...c, enteredAt: 10 + i }));
+    // (Spec 0256: nine, not eleven -- room for tapped lands is kept beside them.)
+    const crowdedLands = many(9, 1, "land").map((c, i) => ({ ...c, enteredAt: 10 + i }));
     const crowded = layout(
       {
         viewerSeat: 1,
@@ -2248,7 +2253,8 @@ describe("placement regions (spec 0150)", () => {
 
   it("the overflow stands right-aligned at the middle line's right end, a gap from the creatures -- never centred under them", () => {
     const creatures = many(20, 1, "creature");
-    const others = many(16, 1, "other");
+    // (Spec 0256: 14, not 16 -- room for tapped lands is kept beside the lands.)
+    const others = many(14, 1, "other");
     const out = layout(
       { viewerSeat: 1, hand: [], battlefield: [...creatures, ...others, ...many(8, 1, "land")] },
       vp,
@@ -2398,7 +2404,7 @@ describe("placement regions (spec 0150)", () => {
     expect(back).toBeLessThan(l);
   });
 
-  it("land guards: the noncreatures never move a land or change its line -- every land stands as with no noncreatures", () => {
+  it("land guards: the noncreatures never move an untapped land or change its line -- each stands as with no noncreatures", () => {
     let boards = 0;
     for (const viewport of VIEWPORTS) {
       for (const input of [
@@ -2421,10 +2427,14 @@ describe("placement regions (spec 0150)", () => {
           if (out.scales[side] !== bare.scales[side]) continue;
           boards++;
           for (const c of input.battlefield) {
-            if (kindOf(c) !== "land" || c.attachedTo !== null) continue;
+            // (Spec 0256: a tapped land closes up beside the others; the rest never move.)
+            if (kindOf(c) !== "land" || c.attachedTo !== null || c.tapped) continue;
             if ((c.seat === input.viewerSeat) !== (side === "viewer")) continue;
             expect(out.rowOf.get(c.id)).toBe(bare.rowOf.get(c.id));
-            expect(placeOf(out.boxes.get(c.id)!)).toEqual(placeOf(bare.boxes.get(c.id)!));
+            const at = out.boxes.get(c.id)!;
+            const alone = bare.boxes.get(c.id)!;
+            expect(at.x).toBeCloseTo(alone.x, 6);
+            expect({ ...placeOf(at), x: 0 }).toEqual({ ...placeOf(alone), x: 0 });
           }
         }
       }
@@ -2984,5 +2994,186 @@ describe("creatures that stay home step aside (spec 0164)", () => {
             placeOf(calm!.boxes.get(c.id)!),
           );
     }
+  });
+});
+
+// Spec 0256 (Decision 123, Canvas 54) -- a full board holds still.
+describe("the battlefield holds still (spec 0256)", () => {
+  const VPS: Viewport[] = [
+    { width: 1920, height: 1080 },
+    { width: 1920, height: 947 },
+    { width: 2560, height: 1440 },
+  ];
+  /** Lay out one board after another in turn 3, each from the one before, as the Board does. */
+  function play(
+    boards: LayoutCard[][],
+    vp: Viewport,
+    over: (i: number) => Partial<LayoutInput> = () => ({}),
+  ) {
+    let before: ReturnType<typeof layout> | null = null;
+    return boards.map((battlefield, i) => {
+      before = layout(
+        {
+          viewerSeat: 1,
+          hand: [],
+          battlefield,
+          landTurns: { viewer: 3 },
+          ...(before
+            ? {
+                previousLands: before.lands,
+                previousScale: before.scales,
+                previousOverflow: before.overflow,
+                previousOrder: before.order,
+              }
+            : {}),
+          ...over(i),
+        },
+        vp,
+      );
+      return before;
+    });
+  }
+  const left = (out: ReturnType<typeof layout>, id: string) => out.boxes.get(id)!.x;
+
+  it("F-0256-2: tapping lands on a full row moves the tapped lands and nothing else; the untap step lays it as it was", () => {
+    for (const vp of VPS)
+      for (const kinds of [2, 4, 6])
+        for (const others of [3, 7, 12, 15]) {
+          const lands = Array.from({ length: kinds * 2 }, (_, i) =>
+            card({
+              seat: 1,
+              name: `Land ${i % kinds}`,
+              kind: "land",
+              types: "Basic Land",
+              power: null,
+              toughness: null,
+            }),
+          );
+          const rest = [...many(8, 1, "creature"), ...many(others, 1, "other")];
+          // One of each pair taps, then the other one of each.
+          const boards = [
+            [...rest, ...lands],
+            ...lands.map((_, n) => [
+              ...rest,
+              ...lands.map((c, i) => (i <= n ? { ...c, tapped: true } : c)),
+            ]),
+          ];
+          const outs = play([...boards, boards[0]!], vp, (i) =>
+            i === boards.length ? { landTurns: { viewer: 5 } } : {},
+          );
+          outs.slice(1, -1).forEach((out, k) => {
+            const where = `${vp.width}x${vp.height}, ${kinds} kinds, ${others} others, ${k + 1} tapped`;
+            const now = boards[k + 1]!;
+            for (const c of now.filter((x) => !x.tapped))
+              expect(placeOf(out.boxes.get(c.id)!), `${where}: ${c.name}`).toEqual(
+                placeOf(outs[0]!.boxes.get(c.id)!),
+              );
+            // Every tapped pile shows its marks, clear of what stands beside it.
+            const landRow = out.slots.filter((s) => s.row === "viewer:land-1").map((s) => s.box);
+            const end = out.slots.filter((s) => s.row === "viewer:other-1").map((s) => s.box.x);
+            const xs = landRow.map((b) => b.x).sort((a, b) => a - b);
+            xs.slice(1).forEach((x, i) =>
+              expect(x - xs[i]!, where).toBeGreaterThanOrEqual(0.2 * landRow[0]!.w - EPS),
+            );
+            expect(Math.max(...landRow.map((b) => b.x + b.w)), where).toBeLessThan(
+              Math.min(Infinity, ...end),
+            );
+          });
+          const last = outs[outs.length - 1]!;
+          for (const c of boards[0]!)
+            expect(placeOf(last.boxes.get(c.id)!)).toEqual(placeOf(outs[0]!.boxes.get(c.id)!));
+        }
+  });
+
+  it("F-0256-7: a card that taps or leaves steps out beside its pile, which stays before the Bears", () => {
+    const vp = VPS[0]!;
+    const elf = () => card({ seat: 1, name: "Llanowar Elves", power: 1, toughness: 1 });
+    for (const kind of ["creature", "other"] as const) {
+      const [a, b, c] = [elf(), elf(), elf()].map((x) => ({ ...x, kind }));
+      const bears = card({ seat: 1, kind });
+      // The oldest Elves came before the Bears, the other two after.
+      const start = [a!, bears, b!, c!];
+      const tap = (ids: LayoutCard[]) =>
+        start.map((x) => (ids.includes(x) ? { ...x, tapped: true } : x));
+      const [whole, one, two, home, dead] = play(
+        [start, tap([a!]), tap([a!, b!]), start, start.slice(1)],
+        vp,
+      );
+      const order = (out: ReturnType<typeof layout>, ...ids: string[]) =>
+        [...ids].sort((p, q) => left(out, p) - left(out, q));
+      expect(left(whole!, a!.id)).toBeLessThan(left(whole!, bears.id));
+      expect(order(one!, bears.id, a!.id, b!.id)).toEqual([b!.id, a!.id, bears.id]);
+      expect(left(one!, c!.id)).toBe(left(one!, b!.id));
+      // A second one taps: the last stays, the tapped pair beside it.
+      expect(order(two!, bears.id, a!.id, c!.id)).toEqual([c!.id, a!.id, bears.id]);
+      expect(left(two!, a!.id)).toBe(left(two!, b!.id));
+      // All untapped: one pile again, in its place.
+      expect(placeOf(home!.boxes.get(c!.id)!)).toEqual(placeOf(whole!.boxes.get(c!.id)!));
+      // The oldest leaves: the rest stay where the pile stood.
+      expect(placeOf(dead!.boxes.get(c!.id)!)).toEqual(placeOf(whole!.boxes.get(c!.id)!));
+      expect(placeOf(dead!.boxes.get(bears.id)!)).toEqual(placeOf(whole!.boxes.get(bears.id)!));
+    }
+  });
+
+  it("F-0256-7: a pile keeps its place through one of its creatures' attack", () => {
+    const [a, b] = [card({ seat: 1, name: "Soldier" }), card({ seat: 1, name: "Soldier" })];
+    const wall = card({ seat: 1, name: "Wall" });
+    const at = [a, wall, b];
+    const [, away, back] = play(
+      [
+        at,
+        [{ ...a, attacking: true, tapped: true, attackPile: "player:2" }, wall, b],
+        [{ ...a, tapped: true }, wall, b],
+      ],
+      VPS[0]!,
+    );
+    expect(left(away!, b.id)).toBeLessThan(left(away!, wall.id));
+    expect(left(back!, b.id)).toBeLessThan(left(back!, a.id));
+    expect(left(back!, a.id)).toBeLessThan(left(back!, wall.id));
+  });
+
+  it("F-0256-11: two blockers of one attacker keep their places when one of them is pumped", () => {
+    const attacker = card({ seat: 1, attacking: true, tapped: true });
+    const first = card({ seat: 2, name: "Wall", power: 3, blocking: true, blocks: attacker.id });
+    const second = card({ seat: 2, name: "Elf", power: 5, blocking: true, blocks: attacker.id });
+    const pumped = { ...second, name: "Elf", power: 1 };
+    const outs = play(
+      [
+        [attacker, first, second],
+        [attacker, first, pumped],
+        [attacker, { ...first, damage: 2 }, pumped],
+        [attacker, { ...first, name: "Zombie" }, pumped],
+      ],
+      VPS[0]!,
+    );
+    for (const out of outs) {
+      expect(left(out, first.id)).toBeLessThan(left(out, second.id));
+      expect(left(out, first.id)).toBe(left(outs[0]!, first.id));
+    }
+  });
+
+  it("F-0256-11: twins blocked by twins still pile, each blocker with its twin", () => {
+    const [one, two] = [0, 1].map(() => card({ seat: 1, attacking: true, tapped: true }));
+    const by = (name: string, host: LayoutCard) =>
+      card({ seat: 2, name, blocking: true, blocks: host.id });
+    const blocks = [by("Wall", one!), by("Elf", one!), by("Elf", two!), by("Wall", two!)];
+    const [out] = play([[one!, two!, ...blocks]], VPS[0]!);
+    expect(left(out!, one!.id)).toBe(left(out!, two!.id));
+    expect(left(out!, blocks[0]!.id)).toBe(left(out!, blocks[3]!.id));
+    expect(left(out!, blocks[1]!.id)).toBe(left(out!, blocks[2]!.id));
+    expect(left(out!, blocks[0]!.id)).toBeLessThan(left(out!, blocks[1]!.id));
+  });
+
+  it("F-0256-13: a copy, or a prepared creature, stands apart from the plain one; copies of one card pile", () => {
+    const bear = () => card({ seat: 1 });
+    const plain = [bear(), bear()];
+    const copies = [0, 1].map(() => ({ ...bear(), copy: true, copyOf: "Grizzly Bears" }));
+    const ready = { ...bear(), prepared: { id: "p", name: "Bear Cub" } };
+    const [out] = play([[...plain, ...copies, ready]], VPS[0]!);
+    expect(out!.slots.map((s) => s.ids)).toEqual([
+      plain.map((c) => c.id),
+      copies.map((c) => c.id),
+      [ready.id],
+    ]);
   });
 });

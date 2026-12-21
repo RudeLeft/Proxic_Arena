@@ -209,6 +209,10 @@ export interface LayoutCard {
   /** Spec 0186 -- its states (state sigils), and who is who for their notes: a stack compares them too. */
   states?: CardStates | undefined;
   statePeople?: StatePeople | undefined;
+  /** Spec 0256 (item 13) -- a copy, of what (when sent), and prepared: a stack compares them. */
+  copy?: boolean | undefined;
+  copyOf?: string | undefined;
+  prepared?: object | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards it holds: each a picture tab on its
@@ -278,6 +282,19 @@ export interface LayoutInput {
    * here; absent, every noncreature goes where it fits best.
    */
   previousOverflow?: Partial<Record<Side, readonly string[]>> | undefined;
+  /**
+   * Spec 0256 (item 7) -- each side's piles (all but its lands) in the order
+   * the layout before this one gave them (Layout.order): a pile keeps its
+   * place when one of its cards taps or leaves. Passed in, never stored here;
+   * absent, arrival order.
+   */
+  previousOrder?: Partial<Record<Side, readonly PilePlace[]>> | undefined;
+}
+
+/** Spec 0256 -- one pile (or single) in a side's order: what it is, and who is in it. */
+export interface PilePlace {
+  key: string;
+  ids: readonly string[];
 }
 
 /**
@@ -292,6 +309,11 @@ export interface LandRow {
   ends: readonly string[];
   /** Each land's slot key, so a held spot (spec 0079) takes its card's place. */
   at: Readonly<Record<string, string>>;
+  /**
+   * Spec 0256 (item 2) -- how many tapped piles the side's other permanents
+   * leave room for beside the row: set at the tidy-up, kept till the next.
+   */
+  room: number;
 }
 
 export interface Viewport {
@@ -395,6 +417,8 @@ export interface Layout {
    * row's end), every pile member: the next layout's previousOverflow.
    */
   overflow: Record<Side, string[]>;
+  /** Spec 0256 -- each side's piles in order, for the next layout's previousOrder. */
+  order: Record<Side, PilePlace[]>;
 }
 
 // --- geometry ---------------------------------------------------------------
@@ -503,6 +527,11 @@ function identity(card: LayoutCard): string {
     card.seat,
     card.name,
     card.token === true,
+    // Spec 0256 (item 13) -- a copy piles only with copies of the same card, a
+    // prepared creature only with prepared ones: each keeps its mark.
+    card.copy === true,
+    card.copyOf ?? null,
+    card.prepared !== undefined,
     card.types,
     card.power,
     card.toughness,
@@ -559,6 +588,51 @@ function pileKey(
   }
   if (card.attacking && card.attackPile === undefined) return null;
   return JSON.stringify([card.attacking ? card.attackPile : null, identity(card)]);
+}
+
+/** [riders] in the order of the twins they have in [lead] (the same cards, one for one). */
+function matchRiders(lead: readonly LayoutCard[], riders: readonly LayoutCard[]): LayoutCard[] {
+  const left = [...riders];
+  return lead.map((card) => {
+    const key = identity(card);
+    return left.splice(
+      left.findIndex((r) => identity(r) === key),
+      1,
+    )[0]!;
+  });
+}
+
+/**
+ * Spec 0256 (item 7) -- [now], in the order [before] had them. Each pile of
+ * before leaves its place to one pile of now: the one that is still the same
+ * (its key), else the one with the most of its cards. The cards that left it
+ * stand right after it; a newcomer stands last. Ties go to arrival order.
+ */
+function keepOrder<P extends PilePlace>(now: readonly P[], before: readonly PilePlace[]): P[] {
+  const wasIn = new Map(before.flatMap((p, i) => p.ids.map((id) => [id, i] as const)));
+  // Spec 0079: a held spot stands where the card it is held for stood.
+  const from = new Map(
+    now.map((p) => [p, p.ids.flatMap((id) => wasIn.get(id.replace(/^held:/, "")) ?? [])]),
+  );
+  const shared = (p: P, i: number) => from.get(p)!.filter((at) => at === i).length;
+  const heirOf = new Map<P, number>();
+  const left = new Set(before.keys());
+  for (const same of [true, false]) {
+    for (const i of left) {
+      const heir = now
+        .filter((p) => !heirOf.has(p) && shared(p, i) > 0 && (!same || p.key === before[i]!.key))
+        .reduce<P | null>((best, p) => (best && shared(best, i) >= shared(p, i) ? best : p), null);
+      if (!heir) continue;
+      heirOf.set(heir, i);
+      left.delete(i);
+    }
+  }
+  const place = (p: P) =>
+    heirOf.get(p) ?? (from.get(p)!.length > 0 ? Math.min(...from.get(p)!) + 0.5 : before.length);
+  return now
+    .map((p, i) => ({ p, i, at: place(p) }))
+    .sort((a, b) => a.at - b.at || a.i - b.i)
+    .map(({ p }) => p);
 }
 
 /**
@@ -631,6 +705,11 @@ interface LinePlan {
    * row's untapped places (its tapped group may close up further).
    */
   fit?: number;
+  /**
+   * Spec 0256 (item 2) -- the least share its untapped places show, the first
+   * tapped one's step among them: how far the tapped group closes up is left out.
+   */
+  open?: number;
 }
 
 /**
@@ -841,6 +920,44 @@ export const LAND_ANCHOR_HAND = 7;
 /** Spec 0093 (C) -- the gap before the tapped group, in reference pitches (the canvas's). */
 export const END_GAP = 0.25;
 
+/** Spec 0256 (item 2) -- the other permanents always leave room for this many tapped piles... */
+const TAPPED_ROOM = 3;
+/** ...and past it the tapped group closes up to this before anything else moves. */
+const TAPPED_SLIVER = 0.2;
+
+/** A land stretch's steps, by whose they are: between tapped cards, into the tapped group, the rest. */
+type Steps = Record<"ends" | "into" | "rest", number>;
+
+/** Whose step place i's is. */
+const partAt = (places: readonly LandPlace[], i: number): keyof Steps =>
+  !places[i]!.end ? "rest" : i > 0 && places[i - 1]!.end ? "ends" : "into";
+
+/**
+ * Spec 0093 -- how much of each step is left when a land stretch must fit
+ * `avail`: the tapped group closes up first, to `SLIVER` of a card, then the
+ * untapped places; past that, all alike. Spec 0256 (`tight`, a row beside other
+ * permanents) -- the tapped group closes up onto itself, to `tight` of a card,
+ * before its first card comes over the last untapped land.
+ */
+function closeUp(avail: number, sums: Steps, w: number, step: number, tight?: number): Steps {
+  const q: Steps = { ends: 1, into: 1, rest: 1 };
+  const total = sums.ends + sums.into + sums.rest;
+  let over = total - avail;
+  const stages: (keyof Steps)[][] =
+    tight === undefined ? [["ends", "into"], ["rest"]] : [["ends"], ["into"], ["rest"]];
+  for (const stage of stages) {
+    if (over <= 1e-9) return q;
+    const sum = stage.reduce((n, part) => n + sums[part], 0);
+    if (sum === 0) continue;
+    const show = stage[0] === "ends" ? (tight ?? SLIVER) : SLIVER;
+    const take = Math.min(over, sum * (1 - Math.min(1, (show * w) / step)));
+    for (const part of stage) q[part] = 1 - take / sum;
+    over -= take;
+  }
+  if (over <= 1e-9) return q;
+  return { ends: avail / total, into: avail / total, rest: avail / total };
+}
+
 /** Spec 0093 -- where the land rows grow from (x, px): the left edge of a 7-card hand. */
 export function landAnchor(g: Geometry): number {
   const least = g.play.x + g.inset + g.cardW * 1.2;
@@ -873,7 +990,7 @@ interface LandLinePlan {
  * Spec 0093 -- one land line's places, nearest the anchor first, laid right to
  * left from `anchor`, every slot with room for a lean (C: a lean never shifts
  * its neighbours) and END_GAP before the tapped group. Past the room to `x0`
- * the tapped group closes up first (to SLIVER), then everything squeezes.
+ * the tapped group closes up first (closeUp), then everything squeezes.
  * `fit` is the least share of a card the untapped places show: what sizes a
  * side, so a tapped group closing up never shrinks it.
  */
@@ -883,10 +1000,11 @@ function planLeft(
   anchor: number,
   s: number,
   g: Geometry,
+  tight?: number,
 ): LandLinePlan & { full: boolean } {
   const n = places.length;
   const slots = places.flatMap((p) => (p.slot === null ? [] : [p.slot]));
-  if (n === 0) return { slots, plan: { xs: [], showing: 1, used: 0, fit: 1 }, full: true };
+  if (n === 0) return { slots, plan: { xs: [], showing: 1, used: 0, fit: 1, open: 1 }, full: true };
   const w = g.cardW * s;
   const { left: L, right: R } = tiltOverhang(w, g.cardH * s);
   const step = g.referencePitch * s + L + R;
@@ -898,35 +1016,22 @@ function planLeft(
   );
   const first = anchor - g.inset - R - places[0]!.extra * s - w;
   const avail = Math.max(0, first - L - x0);
-  const ends = steps.reduce((t, d, i) => t + (places[i]!.end ? d : 0), 0);
-  const rest = steps.reduce((t, d) => t + d, 0) - ends;
-  let qe = 1;
-  let qp = 1;
-  if (rest + ends > avail + 1e-9) {
-    // Spec 0093: the tapped group closes up first, to the least sliver
-    // (SLIVER), so tapping a land in a full row moves no place you click.
-    const least = Math.min(1, (SLIVER * w) / step);
-    if (ends > 0 && rest + ends * least <= avail) qe = (avail - rest) / ends;
-    else if (rest > 0 && (avail - ends * least) / rest >= least) {
-      // Then the places squeeze, the tapped group at its sliver.
-      qe = least;
-      qp = (avail - ends * least) / rest;
-    } else {
-      // Then all alike, as any line squeezes.
-      qe = avail / (rest + ends);
-      qp = qe;
-    }
-  }
+  const sums = { ends: 0, into: 0, rest: 0 };
+  steps.forEach((d, i) => (sums[partAt(places, i)] += d));
+  const q = closeUp(avail, sums, w, step, tight);
   const at: number[] = [];
   let x = first;
   let showing = 1;
   let fit = 1;
-  places.forEach((p, i) => {
+  let open = 1;
+  places.forEach((_, i) => {
     if (i > 0) {
-      const d = steps[i]! * (p.end ? qe : qp);
+      const part = partAt(places, i);
+      const d = steps[i]! * q[part];
       x -= d;
       showing = Math.min(showing, d / w);
-      if (!p.end || d / w < SLIVER - 1e-9) fit = Math.min(fit, d / w);
+      if (part === "rest" || d / w < SLIVER - 1e-9) fit = Math.min(fit, d / w);
+      if (part !== "ends") open = Math.min(open, d / w);
     }
     at.push(x);
   });
@@ -934,13 +1039,14 @@ function planLeft(
   const order = places.flatMap((p, i) => (p.slot === null ? [] : [Math.max(0, 49 - i)]));
   // Places squeezed at all have moved, though they may not overlap yet: say
   // so, and the row asks for a line (planSide) before any place moves.
-  if (qp < 1) fit = Math.min(fit, 1 - 1e-6);
+  if (q.rest < 1) fit = Math.min(fit, 1 - 1e-6);
+  if (q.rest < 1 || q.into < 1) open = Math.min(open, 1 - 1e-6);
   const used = anchor - g.inset - (at[n - 1]! - L);
   return {
     slots,
     places: order,
-    plan: { xs, showing: Math.min(1, showing), used, fit: Math.min(1, fit) },
-    full: qe === 1 && qp === 1,
+    plan: { xs, showing: Math.min(1, showing), used, fit: Math.min(1, fit), open },
+    full: q.ends === 1 && q.into === 1 && q.rest === 1,
   };
 }
 
@@ -963,8 +1069,9 @@ function planLandLine(
   x1: number | null,
   s: number,
   g: Geometry,
+  tight?: number,
 ): LandLinePlan {
-  const whole = planLeft(places, x0, anchor, s, g);
+  const whole = planLeft(places, x0, anchor, s, g, tight);
   if (x1 === null || (whole.plan.fit ?? 1) >= 1 - 1e-9) return whole;
   // The left stretch: as many as stand there side by side.
   let k = 1;
@@ -983,35 +1090,27 @@ function planLandLine(
   const start = anchor + g.inset + L + gapBefore(k);
   const reach = w + right[right.length - 1]!.extra * s + R;
   const avail = Math.max(0, x1 - reach - start);
-  const ends = steps.reduce((t, d, j) => t + (right[j]!.end ? d : 0), 0);
-  const rest = steps.reduce((t, d) => t + d, 0) - ends;
-  let qe = 1;
-  let qp = 1;
-  if (rest + ends > avail + 1e-9) {
-    const least = Math.min(1, (SLIVER * w) / step);
-    if (ends > 0 && rest + ends * least <= avail) qe = (avail - rest) / ends;
-    else if (rest > 0 && (avail - ends * least) / rest >= least) {
-      qe = least;
-      qp = (avail - ends * least) / rest;
-    } else {
-      qe = avail / (rest + ends);
-      qp = qe;
-    }
-  }
+  const partOf = (j: number) => (j === 0 ? "rest" : partAt(places, k + j));
+  const sums = { ends: 0, into: 0, rest: 0 };
+  steps.forEach((d, j) => (sums[partOf(j)] += d));
+  const q = closeUp(avail, sums, w, step, tight);
   let x = start;
   let showing = left.plan.showing;
   let fit = left.plan.fit ?? 1;
+  let open = left.plan.open ?? 1;
   const at: number[] = [];
-  right.forEach((p, j) => {
+  right.forEach((_, j) => {
     if (j > 0) {
-      const d = steps[j]! * (p.end ? qe : qp);
+      const d = steps[j]! * q[partOf(j)];
       x += d;
       showing = Math.min(showing, d / w);
-      if (!p.end || d / w < SLIVER - 1e-9) fit = Math.min(fit, d / w);
+      if (partOf(j) === "rest" || d / w < SLIVER - 1e-9) fit = Math.min(fit, d / w);
+      if (partOf(j) !== "ends") open = Math.min(open, d / w);
     }
     at.push(x);
   });
-  if (qp < 1) fit = Math.min(fit, 1 - 1e-6);
+  if (q.rest < 1) fit = Math.min(fit, 1 - 1e-6);
+  if (q.rest < 1 || q.into < 1) open = Math.min(open, 1 - 1e-6);
   return {
     slots: [...left.slots, ...right.flatMap((p) => (p.slot === null ? [] : [p.slot]))],
     places: [
@@ -1023,6 +1122,7 @@ function planLandLine(
       showing: Math.min(1, showing),
       used: left.plan.used + (x + reach - anchor),
       fit: Math.min(1, fit),
+      open,
     },
   };
 }
@@ -1042,6 +1142,8 @@ function planLandLines(
   g: Geometry,
   /** Amendment 1 -- each line's right end (null: shared, no land right of the spot). */
   x1Of: (line: number) => number | null = () => null,
+  /** Spec 0256 -- beside other permanents: how little a tapped card may show (closeUp). */
+  tight?: number,
 ): LandLinePlan[] {
   const out: LandLinePlan[] = [];
   let from = 0;
@@ -1053,7 +1155,15 @@ function planLandLines(
         (planLandLine(places.slice(from, k), x0, anchor, x1Of(j), s, g).plan.fit ?? 1) >= 1 - 1e-9;
       while (to < places.length && holds(to + 1)) to++;
     }
-    const line: LandLinePlan = planLandLine(places.slice(from, to), x0, anchor, x1Of(j), s, g);
+    const line: LandLinePlan = planLandLine(
+      places.slice(from, to),
+      x0,
+      anchor,
+      x1Of(j),
+      s,
+      g,
+      tight,
+    );
     out.push(line);
     from = to;
   }
@@ -1099,7 +1209,13 @@ function landRow(
       ...places.map((key) => place(placeNow.get(key), false)),
       ...ends.map((key) => place(endNow.get(key), true)),
     ],
-    row: { turn, places, ends, at },
+    row: {
+      turn,
+      places,
+      ends,
+      at,
+      room: before?.room ?? Math.max(ends.length, Math.min(TAPPED_ROOM, places.length)),
+    },
   };
 }
 
@@ -1394,6 +1510,10 @@ function planRegionSide(
   lands: readonly LandPlace[] | undefined,
   fill: readonly number[],
   wasOverflow: ReadonlySet<number> | undefined,
+  /** Spec 0256 -- how many tapped piles the others leave room for (LandRow.room)... */
+  tappedRoom: number,
+  /** ...and how little a tapped card may show (closeUp). */
+  tight: number,
 ): SidePlan | null {
   const half = g.halves[side];
   const lineH = g.lineH * s;
@@ -1430,19 +1550,39 @@ function planRegionSide(
   if (!alone.fits) return null;
   const aloneLands = alone.lines.filter((l) => l.kind === "land");
   const landCount = Math.max(1, aloneLands.length);
-  /** The land guards: every land on the same line, at the same place, as with no others. */
+  const rowsOf = (places: readonly LandPlace[], first: number | null) => {
+    return planLandLines(places, landCount, x0, anchor, s, g, (i) => (i === 0 ? first : x1), tight);
+  };
+  /** The lands as drawn: a tapped group closed up tight takes the emptied places next to it. */
+  const landRows = (first: number | null) => {
+    for (let places = landPlaces; ;) {
+      const rows = rowsOf(places, first);
+      const last = places.filter((p) => !p.end).pop();
+      const shown = Math.min(...rows.map((row) => row.plan.showing));
+      if (!last || last.slot !== null || shown >= SLIVER - 1e-9) return rows;
+      places = places.filter((p) => p !== last);
+    }
+  };
+  // Spec 0256 (item 2) -- the land guards ask of the untapped places alone, with
+  // `tappedRoom` tapped piles beside them whatever is tapped now: so a land that
+  // taps changes nothing about where the others may stand.
+  const guard = [
+    ...landPlaces.filter((p) => !p.end),
+    ...Array.from({ length: tappedRoom }, () => ({ slot: null, end: true, extra: 0 })),
+  ];
+  const free = rowsOf(guard, x1);
+  /** Every untapped land on the same line, at the same place, as with no others. */
   const landsKept = (rows: readonly LandLinePlan[]) =>
     rows.every((row, i) => {
-      const was = aloneLands[i];
-      if (!was) return row.slots.length === 0;
+      const was = free[i]!;
       return (
+        row.plan.fit! >= was.plan.fit! - 1e-9 &&
+        row.plan.open! >= was.plan.open! - 1e-9 &&
         row.slots.length === was.slots.length &&
         row.slots.every((slot, n) => slot === was.slots[n]) &&
         row.plan.xs.every((x, n) => Math.abs(x - was.plan.xs[n]!) < 1e-6)
       );
     });
-  const landRows = (first: number | null) =>
-    planLandLines(landPlaces, landCount, x0, anchor, s, g, (line) => (line === 0 ? first : x1));
 
   // 2. The land row's end holding fill's first k (and, with `spare`, room for
   // one more untapped card) -- or null when any land would move for it.
@@ -1467,13 +1607,12 @@ function planRegionSide(
     // land right of the anchor, it keeps left of it (spec 0093).
     const room = start - gap - (anchor + g.inset);
     const first = room >= tilt.left + w + tilt.right ? start - gap : null;
-    const rows = landRows(first);
-    return landsKept(rows) ? { start, first, rows } : null;
+    return landsKept(rowsOf(guard, first)) ? { start, first, rows: landRows(first) } : null;
   };
   // A cheap bound first (cost only, the same answer): every land the first
   // line has right of the spot must end, a lean's room on, before the
   // others' gap -- a land past it could only keep its place by squeezing.
-  const line0 = aloneLands[0];
+  const line0 = free[0];
   const landEdge = Math.max(
     anchor + g.inset - gap,
     ...(line0?.plan.xs ?? []).map((x, n) =>
@@ -1764,7 +1903,7 @@ function planRegionSide(
   return {
     scale: s,
     lines: chosen.lines,
-    showing: Math.min(1, ...chosen.lines.map((l) => l.plan.fit ?? l.plan.showing)),
+    showing: Math.min(1, ...chosen.lines.map((l) => l.plan.open ?? l.plan.showing)),
     fits: true,
     sharing: k > 0 ? "land" : chosen.sharesCreatures ? "creature" : null,
   };
@@ -1786,13 +1925,19 @@ function sizeSide(
   lands: readonly LandPlace[],
   fill: readonly number[],
   wasOverflow: ReadonlySet<number> | undefined,
+  tappedRoom: number,
+  tight: number,
 ): SidePlan & { overcrowded: boolean } {
   let floor: SidePlan | null = null;
-  for (const s of SIZE_STEPS) {
+  // Spec 0256: a size that shows enough only with no more room than the lands
+  // tapped now take comes before a smaller one.
+  const rooms = fill.length > 0 ? [tappedRoom, lands.filter((p) => p.end).length] : [0];
+  const tries = SIZE_STEPS.flatMap((s) => rooms.map((room) => ({ s, room })));
+  for (const { s, room } of tries) {
     const needed = previous !== undefined && s > previous + 1e-9 ? GROW_SHOW : SHOW_MIN;
     const plan =
       fill.length > 0
-        ? planRegionSide(side, kinds, s, g, extras, pres, lands, fill, wasOverflow)
+        ? planRegionSide(side, kinds, s, g, extras, pres, lands, fill, wasOverflow, room, tight)
         : planSide(side, kinds, s, g, extras, pres, lands);
     // Phase 10 A-11/A-12: a size whose band holds fewer lines than the side
     // needs is never taken (its lines would cover each other).
@@ -1830,12 +1975,12 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   const byId = new Map(input.battlefield.map((card) => [card.id, card]));
   // Arrival order (§7.52a L6): Forge's timestamp, else Forge's zone order.
-  const order = new Map(
+  const arrived = new Map(
     input.battlefield.map((card, index) => [card.id, [card.enteredAt ?? index, index] as const]),
   );
   const arrival = (a: LayoutCard, b: LayoutCard): number => {
-    const [ta, ia] = order.get(a.id)!;
-    const [tb, ib] = order.get(b.id)!;
+    const [ta, ia] = arrived.get(a.id)!;
+    const [tb, ib] = arrived.get(b.id)!;
     return ta - tb || ia - ib;
   };
 
@@ -1878,8 +2023,6 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     ridersOf.set(host.id, list);
   }
   const riding = new Set([...ridersOf.values()].flat().map((card) => card.id));
-  // The same order for every pair, so a stack's k-th blockers are twins.
-  for (const list of ridersOf.values()) list.sort((a, b) => (identity(a) < identity(b) ? -1 : 1));
 
   // Group the free-standing permanents into slots, per side and kind; a
   // side's attackers are its front line (Phase 10 A-11).
@@ -1890,9 +2033,18 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   // place, "e:" one in the tapped group (tapped, or picked to pay).
   const slotKey = new Map<LayoutCard[], string>();
   const pileCount = new Map<string, number>();
+  const ordered: Record<Side, (PilePlace & { members: LayoutCard[] })[]> = {
+    viewer: [],
+    opponent: [],
+  };
   for (const card of [...input.battlefield].sort(arrival)) {
-    if (isAttachment(card) || riding.has(card.id)) continue;
+    if (isAttachment(card)) continue;
     const side: Side = card.seat === input.viewerSeat ? "viewer" : "opponent";
+    if (riding.has(card.id)) {
+      // Facing its attacker: placed there, but its own place at home is kept.
+      ordered[side].push({ key: `id:${card.id}`, ids: [card.id], members: [card] });
+      continue;
+    }
     const kind: LineKind = card.attacking && !isAttachment(card) ? "front" : kindOf(card);
     const groupKey = `${side}:${kind}`;
     let group = groups.get(groupKey);
@@ -1905,6 +2057,9 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     // Spec 0036: a full stack stays full; the next twin starts another.
     if (pile && pile.length < PILE_MAX) {
       pile.push(card);
+      // Its k-th blockers are the pile's: twins of the first card's, in that order.
+      const lead = ridersOf.get(pile[0]!.id);
+      if (lead) ridersOf.set(card.id, matchRiders(lead, ridersOf.get(card.id)!));
     } else {
       const slot = [card];
       group.slots.push(slot);
@@ -1913,7 +2068,19 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       const nth = pileCount.get(base) ?? 0;
       pileCount.set(base, nth + 1);
       slotKey.set(slot, `${card.tapped || card.paying ? "e" : "p"}:${base}#${nth}`);
+      if (kind !== "land") ordered[side].push({ key: base, ids: [], members: slot });
     }
+  }
+  // Spec 0256 (item 7): the piles in the order they stood in, not by who is now
+  // the oldest of each -- so a card that taps or leaves moves out beside them.
+  const order = {} as Record<Side, PilePlace[]>;
+  for (const side of ["viewer", "opponent"] as const) {
+    const places = ordered[side].map((p) => ({ ...p, ids: p.members.map((c) => c.id) }));
+    const kept = keepOrder(places, input.previousOrder?.[side] ?? []);
+    order[side] = kept.map(({ key, ids }) => ({ key, ids }));
+    const at = new Map(kept.map((p, i) => [p.members, i]));
+    for (const kind of ["front", "creature", "other"] as const)
+      groups.get(`${side}:${kind}`)?.slots.sort((a, b) => at.get(a)! - at.get(b)!);
   }
 
   // Spec 0040 — each side's lines and size, then every slot's box. The
@@ -2015,6 +2182,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       row.places,
       fill,
       wasOverflow,
+      row.row.room,
+      row.row.ends.length > row.row.room ? TAPPED_SLIVER : SLIVER,
     );
     overflow[side] = plan.lines.flatMap((line) =>
       line.kind === "other" && line.index > 0
@@ -2157,7 +2326,19 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   });
 
   if (input.previousLayout) keepUnchanged(input.previousLayout, slots, boxes, lines);
-  return { geometry: g, boxes, slots, rowOf, lines, scales, sharing, overcrowded, lands, overflow };
+  return {
+    geometry: g,
+    boxes,
+    slots,
+    rowOf,
+    lines,
+    scales,
+    sharing,
+    overcrowded,
+    lands,
+    overflow,
+    order,
+  };
 }
 
 /**
