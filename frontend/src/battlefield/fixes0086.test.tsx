@@ -1014,11 +1014,11 @@ describe("a trigger the hit caused rises only once the hit has landed", () => {
     expect(rise.frames[0]!.opacity).toBe(0);
   });
 
-  it("Amendment 3: the line under the stack waits for its card -- held for the fights, then rising", () => {
+  it("Amendment 3: the Next label waits for its card -- held for the fights, then rising", () => {
     vi.useFakeTimers();
     const view = render(draw([], null, true));
     view.rerender(draw([monarch], wave, true));
-    const caption = () => view.container.querySelector(".bf-stack-caption")?.textContent ?? null;
+    const caption = () => view.container.querySelector(".gs-next-name")?.textContent ?? null;
     // Held for the Bears' blows: no words for a card not there yet.
     expect(caption()).toBeNull();
     const clock = calls.find((c) => c.options.id === "fight-clock")!;
@@ -1030,7 +1030,7 @@ describe("a trigger the hit caused rises only once the hit has landed", () => {
     act(() => {
       vi.advanceTimersByTime(30_000);
     });
-    expect(caption()).toBe("Next: Bob's trigger");
+    expect(caption()).toBe("The Monarch's trigger");
   });
 
   it("Amendment 3: a card already there keeps its words while a new one arrives on top", () => {
@@ -1048,15 +1048,15 @@ describe("a trigger the hit caused rises only once the hit has landed", () => {
     act(() => {
       vi.advanceTimersByTime(30_000);
     });
-    const caption = () => view.container.querySelector(".bf-stack-caption")?.textContent ?? null;
-    expect(caption()).toBe("Next: your Lightning Bolt");
+    const caption = () => view.container.querySelector(".gs-next-name")?.textContent ?? null;
+    expect(caption()).toBe("Your Lightning Bolt");
     view.rerender(draw([monarch, bolt], null, true));
     // The trigger still rising: the line tells only what has landed.
-    expect(caption()).toBe("Next: your Lightning Bolt");
+    expect(caption()).toBe("Your Lightning Bolt");
     act(() => {
       vi.advanceTimersByTime(30_000);
     });
-    expect(caption()).toBe("Next: Bob's trigger");
+    expect(caption()).toBe("The Monarch's trigger");
   });
 
   it("with no fights playing it rises at once", () => {

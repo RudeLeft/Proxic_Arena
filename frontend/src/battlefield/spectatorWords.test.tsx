@@ -233,7 +233,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     expect(said).toContain("Alice");
     expect(view.container.querySelector('[data-fight="number"]')!.textContent).toBe("−2");
     expect(said).toContain("Main 1, Bob's turn");
-    expect(said).toContain("Next: Alice's trigger");
+    expect(said).toContain("NextAlice's Soul Warden's trigger");
     expect(said).not.toMatch(PLAYER_WORDS);
 
     // Switch sides: Bob at the bottom, still nobody's "you".

@@ -4,7 +4,7 @@
 // (the table's geometry carries it: `Geometry.companions`, set by layout.ts
 // from `LayoutInput.companions`): that side's lines end left of it, its hand
 // closes up and its pile fan (spec 0087) stands left of it, and the stack's
-// lane -- its cards, its plaque, the casting card's place with its pay row --
+// lane -- its cards, the casting card's place with its pay row --
 // runs between the two players' companions, below the other player's and
 // above yours. Nothing on the table is ever drawn under a companion.
 //

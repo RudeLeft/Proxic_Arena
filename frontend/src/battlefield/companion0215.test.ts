@@ -8,11 +8,9 @@
 //           with hands of 0-12 cards and pile fans
 //           of 0-7: neither side's companion meets a permanent, a land, a hand
 //           card (resting or risen to be read), a pile-fan card or its "+N",
-//           the stack's cards and number badges, the stack's plaque, or the
-//           casting card's place with its pay row; and it stands on the table
-//           beside its plate, never under the rail. With companions waiting
-//           the stack's plaque still meets none of your permanents on
-//           F-0212-A's tables.
+//           the stack's cards and number badges, or the casting card's
+//           place with its pay row; and it stands on the table beside its
+//           plate, never under the rail.
 // F-0215-W  game.css draws the block companion.ts measures (one source).
 // F-0215-X  the sides passed to the board: a companion's owner's side.
 
@@ -35,14 +33,7 @@ import {
   type CompanionSides,
 } from "./companion";
 import { cornerButtons } from "./cornerButtons";
-import {
-  PLAQUE_H,
-  STACK_READ_SCALE,
-  STACK_SCALE,
-  stackBadgeRects,
-  stackPlaqueBox,
-  stackSpotBoxes,
-} from "./effects";
+import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
 import {
   geometry,
   HAND_ORIGIN,
@@ -232,15 +223,6 @@ function clearOf(
       spots.forEach((b, i) => out.push({ what: `${where}: card ${i}`, r: b }));
       for (const b of stackBadgeRects(spots, g.cardH))
         out.push({ what: `${where}: badge`, r: rect(b) });
-      const plaque = rect(stackPlaqueBox(spots[0]!, g));
-      out.push({ what: `${where}: plaque`, r: plaque });
-      // F-0212-A's tables: the plaque meets none of your permanents.
-      if (t.lands <= 8 && t.others === 0)
-        for (const slot of l.slots)
-          if (slot.row.startsWith("viewer"))
-            expect(meets(plaque, slot.box), `${where}: the plaque over your ${slot.ids[0]}`).toBe(
-              false,
-            );
       const cast = castingStackBox(g, count, scale);
       out.push({
         what: `${where}: the casting card and its pay row`,
@@ -252,11 +234,10 @@ function clearOf(
 
 describe("F-0215-V · the companion's column is kept clear", () => {
   for (const screen of SCREENS)
-    it(`${screen.width}x${screen.height}: neither companion meets a card, a hand, a fan, the stack, its plaque or the pay row`, () => {
+    it(`${screen.width}x${screen.height}: neither companion meets a card, a hand, a fan, the stack or the pay row`, () => {
       const s = uiScaleFor(screen.height);
       for (const v of [{ width: screen.width / s, height: screen.height / s }, screen]) {
         const g = geometry(v);
-        expect(PLAQUE_H).toBeGreaterThan(0);
         const both: CompanionSides = { viewer: true, opponent: true };
         for (const t of TABLES)
           for (const handN of [0, 7, 12, 30])

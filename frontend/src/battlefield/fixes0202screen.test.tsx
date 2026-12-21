@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
 // Spec 0202 (Phase 12 Decision 70, Canvas 24 A; Gate 9 defect G9-B3-D01) --
-// the stack plaque says who is choosing. While the top of the stack resolves
-// and asks its question (scry, search, discard...), the plaque's second line
-// reads "You are choosing" on the asked player's screen and "<name> is
-// choosing" on the other, from the same "who is being asked" fact the side
-// panel reads -- never "<name> may respond" from the priority seat, which
-// Forge leaves on whoever passed last for the whole resolution. The real game
+// the screen says who is choosing. While the top of the stack resolves and
+// asks its question (scry, search, discard...), the act button (since spec
+// 0256 the one place whose move it is stands) reads "Your move" on the asked
+// player's screen and "<name>'s move" on the other -- never from the priority
+// seat, which Forge leaves on whoever passed last for the whole resolution. The real game
 // screen, its socket replaced, handed the boards and questions the worker
 // sends (TEST-003).
 //
@@ -18,7 +17,6 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { moveSaid, whoIsChoosing } from "./stackRead";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -210,7 +208,7 @@ const entry = (id: string, source: string, seat: number, name: string) => ({
 });
 // Alice's Opt resolving: stack:2, its card card:5.
 const opt = entry("stack:2", "card:5", 1, "Opt");
-const plaqueLine = (c: ParentNode) => c.querySelector<HTMLElement>("[data-stack-move]");
+const actSays = (c: ParentNode) => c.querySelector(".gs-act, .gs-waiting")!.textContent;
 
 /** Alice's Opt on the stack, priority left on `passedLast`, as seen from `seat`. */
 function optOnStack(seat: number, passedLast: number) {
@@ -233,45 +231,36 @@ function scryAsked(viewer: number) {
   advance(500);
 }
 
-describe('F-0202-A · the asked player reads "You are choosing"', () => {
+describe('F-0202-A · the asked player reads "Your move"', () => {
   for (const passedLast of [2, 1]) {
     it(`with priority left on seat ${passedLast}`, () => {
       const c = open("u-1");
       optOnStack(1, passedLast);
       scryAsked(1);
-      const line = plaqueLine(c);
-      expect(line?.textContent).toBe("You are choosing");
-      expect(line?.dataset["stackMove"]).toBe("choosing");
-      expect(c.textContent).not.toContain("may respond");
-      // No countdown ring: nobody is being given a chance to respond.
-      expect(c.querySelector(".bf-stack-move-ring")).toBeNull();
+      expect(actSays(c)).toMatch(/^Your move/);
     });
   }
 });
 
-describe('F-0202-B · the other player reads "Alice is choosing"', () => {
+describe('F-0202-B · the other player reads "Alice\'s move"', () => {
   for (const passedLast of [2, 1]) {
     it(`with priority left on seat ${passedLast}`, () => {
       const c = open("u-2");
       optOnStack(2, passedLast);
       scryAsked(2);
-      const line = plaqueLine(c);
-      expect(line?.textContent).toBe("Alice is choosing");
-      expect(line?.dataset["stackMove"]).toBe("choosing");
-      expect(c.textContent).not.toContain("may respond");
+      expect(actSays(c)).toBe("Alice's moveMaking a choice");
     });
   }
 });
 
 describe("F-0202-C · a priority question is read as before", () => {
-  it('Alice has priority: "Your turn to respond" on hers, "Alice may respond" on Bob\'s', () => {
+  it('Alice has priority: "Resolve" on hers', () => {
     const mine = open("u-1");
     optOnStack(1, 1);
     message({ type: "MATCH_ASKING", seat: 1 });
     ask("chooseSpellAbilityToPlay", { window: true });
     advance(500);
-    expect(plaqueLine(mine)?.textContent).toMatch(/^Your turn to respond/);
-    expect(plaqueLine(mine)?.dataset["stackMove"]).toBe("mine");
+    expect(actSays(mine)).toMatch(/Resolve/);
   });
 
   it("Bob's screen while Alice has priority", () => {
@@ -279,28 +268,6 @@ describe("F-0202-C · a priority question is read as before", () => {
     optOnStack(2, 1);
     message({ type: "MATCH_ASKING", seat: 1 });
     advance(500);
-    expect(plaqueLine(theirs)?.textContent).toBe("Alice may respond");
-    expect(plaqueLine(theirs)?.dataset["stackMove"]).toBe("theirs");
-  });
-
-  it("whoIsChoosing: nobody for a priority question, a casting question or nobody asked", () => {
-    const names = (seat: number) => (seat === 1 ? "Alice" : "Bob");
-    expect(whoIsChoosing(2, { seat: 1 }, null, names)).toBeNull();
-    expect(whoIsChoosing(2, { seat: null }, null, names)).toBeNull();
-    expect(whoIsChoosing(2, null, null, names)).toBeNull();
-    // A target chosen while casting: not a resolving entry's question.
-    expect(
-      whoIsChoosing(2, { seat: 1, doing: "Choosing a target", subject: "casting" }, null, names),
-    ).toBeNull();
-    expect(whoIsChoosing(1, null, { resolving: null, priority: false }, names)).toBeNull();
-    expect(whoIsChoosing(1, null, { resolving: "stack:2", priority: true }, names)).toBeNull();
-    // A spectator reads the name.
-    expect(
-      whoIsChoosing(null, { seat: 2, doing: "Choosing", subject: "stack:7" }, null, names),
-    ).toEqual({ mine: false, name: "Bob" });
-    // Resting still wins; with no one choosing the old words stand.
-    expect(moveSaid({ mine: false, name: "Bob", countdown: null, choosing: null })).toBe(
-      "Bob may respond",
-    );
+    expect(actSays(theirs)).toBe("Alice's moveMain 1, their turn");
   });
 });

@@ -14,7 +14,6 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { RESTING_WORDS } from "./stops";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -166,6 +165,7 @@ const card = (id: string, seat: number, name: string, extra: Record<string, unkn
   art: null,
   ...extra,
 });
+const actSays = (c: ParentNode) => c.querySelector(".gs-act, .gs-waiting")?.textContent ?? "";
 const ring = (c: HTMLElement) => c.querySelector<HTMLElement>("[data-rest-ring]");
 const record = () =>
   (
@@ -211,16 +211,9 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
     expect(r!.textContent).toBe("");
     expect(r!.closest("button")).toBeNull();
     expect(r!.querySelector(".gs-coin-pause")).toBeNull();
-    // The act line says it, in the canvas's words.
+    // The act button says it.
     advance(500);
-    expect(c.textContent).toContain(RESTING_WORDS);
-    // Spec 0181b -- the plaque says the same, from the same fact: never
-    // "<name> may respond" (the board's priority seat is the caster's)
-    // while the button says nobody can.
-    const move = c.querySelector<HTMLElement>("[data-stack-move]")!;
-    expect(move.textContent).toBe(RESTING_WORDS);
-    expect(move.dataset["stackMove"]).toBe("resting");
-    expect(move.querySelector(".bf-stack-move-ring")).toBeNull();
+    expect(actSays(c)).toBe("One momentNobody can respond");
     // Long past the rest, no board: the game has not resolved it, so neither has the screen.
     advance(20000);
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeTruthy();
@@ -235,7 +228,7 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeNull();
     expect(ring(c)).toBeNull();
     expect(record()[0]!.left).not.toBeNull();
-    expect(c.textContent).not.toContain(RESTING_WORDS);
+    expect(actSays(c)).not.toContain("Nobody can respond");
   });
 
   it("no rest, no ring: an entry without `rest` never wears one", () => {
@@ -246,9 +239,7 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
     advance(1000);
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeTruthy();
     expect(ring(c)).toBeNull();
-    expect(c.textContent).not.toContain(RESTING_WORDS);
-    // Spec 0181b -- not resting: the plaque names who may respond.
-    expect(c.querySelector("[data-stack-move]")!.textContent).toMatch(/ may respond$/);
+    expect(actSays(c)).not.toContain("Nobody can respond");
   });
 
   it("only the top of the stack wears the ring", () => {

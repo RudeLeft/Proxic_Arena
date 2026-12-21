@@ -3,12 +3,6 @@
 // Spec 0212 (Phase 12 Decision 86, Canvas 35 A) -- the Gate 9 closure layout
 // fixes.
 //
-// F-0212-A  the stack's plaque stands beside the stack's foot, level with
-//           the front card's foot: it never meets your bottom-right permanent
-//           (nor any permanent of yours on an ordinary table), the stack's
-//           cards or number badges, the casting card's place with its pay
-//           row, or the rail -- at 1920x1080, 2560x1440 and 3840x2160, at
-//           both stack sizes and every stack count; Board draws that box.
 // F-0212-B  the target pointer on a table card stands inside it, just under
 //           its name bar, within its outline: never above its top edge (the
 //           card in the row above), and meeting none of the card's own marks
@@ -27,16 +21,8 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { CardBadges, badgeRoof, pointerRoof } from "./CardBadges";
-import {
-  PLAQUE_H,
-  STACK_READ_SCALE,
-  STACK_SCALE,
-  stackBadgeRects,
-  stackPlaqueBox,
-  stackSpotBoxes,
-} from "./effects";
 import { combatScript } from "./fixture";
-import { geometry, layout, SIZE_STEPS, type LayoutCard, type Viewport } from "./layout";
+import { geometry, SIZE_STEPS } from "./layout";
 import { BADGE_ROOF_PILE, tapRoof } from "./CardBadges";
 import {
   CARD_W,
@@ -48,7 +34,6 @@ import {
   stripPlace,
   tapPlace,
 } from "./SigilParts";
-import { castingStackBox, UNDER } from "./stepAside";
 import { pointerBoxes, pointerFoot, pointerTop } from "./TargetPointer";
 import { screenZoom, uiScaleFor, uiScaleStyle, unzoomRect } from "./uiScale";
 
@@ -63,105 +48,6 @@ const meets = (a: R, b: R) =>
   b.x < a.x + a.w - 1e-6 &&
   a.y < b.y + b.h - 1e-6 &&
   b.y < a.y + a.h - 1e-6;
-const rect = (r: { x0: number; y0: number; x1: number; y1: number }): R => ({
-  x: r.x0,
-  y: r.y0,
-  w: r.x1 - r.x0,
-  h: r.y1 - r.y0,
-});
-
-const SCREENS: Viewport[] = [
-  { width: 1920, height: 1080 },
-  { width: 2560, height: 1440 },
-  { width: 3840, height: 2160 },
-];
-
-// --- an ordinary table, with a permanent in your bottom-right corner --------
-
-let next = 1;
-function card(over: Partial<LayoutCard> & { seat: number }): LayoutCard {
-  return {
-    id: `card:${next++}`,
-    name: "Grizzly Bears",
-    kind: "creature",
-    types: "Creature — Bear",
-    tapped: false,
-    attacking: false,
-    blocking: false,
-    sick: false,
-    faceDown: false,
-    known: true,
-    power: 2,
-    toughness: 2,
-    keywords: [],
-    counters: [],
-    attachedTo: null,
-    ...over,
-  };
-}
-/** Gate 9's stack scene: three lands, three creatures and Leyline of Sanctity each side (more lands too). */
-function table(lands: number): LayoutCard[] {
-  const out: LayoutCard[] = [];
-  for (const seat of [1, 2]) {
-    for (let i = 0; i < lands; i++)
-      out.push(card({ seat, kind: "land", types: "Basic Land — Forest", name: `Forest ${i}` }));
-    for (const name of ["Grizzly Bears", "Craw Wurm", "Hill Giant", "Serra Angel"])
-      out.push(card({ seat, name }));
-    out.push(card({ seat, kind: "other", types: "Enchantment", name: "Leyline of Sanctity" }));
-  }
-  return out;
-}
-
-describe("F-0212-A · the plaque beside the stack's foot", () => {
-  for (const screen of SCREENS)
-    it(`${screen.width}x${screen.height}: it meets nothing of yours, the stack, the casting card's place or the rail`, () => {
-      // As drawn (the game screen laid out 1080 tall and zoomed, F-0212-C)
-      // and, the same rule, laid out at the screen's own size.
-      const s = uiScaleFor(screen.height);
-      for (const v of [{ width: screen.width / s, height: screen.height / s }, screen]) {
-        const g = geometry(v);
-        for (const lands of [3, 8]) {
-          const l = layout({ battlefield: table(lands), hand: [], viewerSeat: 1 }, v);
-          const yours = l.slots.filter((slot) => slot.row.startsWith("viewer"));
-          expect(yours.length).toBeGreaterThan(0);
-          // Your bottom-right permanent: the slot furthest right in your half.
-          const corner = yours.reduce((a, b) => (b.box.x + b.box.w > a.box.x + a.box.w ? b : a));
-          for (const scale of [STACK_SCALE, STACK_READ_SCALE])
-            for (let count = 1; count <= 8; count++) {
-              const spots = stackSpotBoxes(g, count, scale);
-              const front = spots[0]!;
-              const p = rect(stackPlaqueBox(front, g));
-              const where = `${v.width}x${v.height} x${scale} ${count} card(s), ${lands} lands`;
-              // Level with the front card's foot, PLAQUE_H tall, left of the stack.
-              expect(p.y + p.h, where).toBeCloseTo(front.y + front.h, 6);
-              expect(p.h).toBeCloseTo(PLAQUE_H, 6);
-              expect(p.x + p.w, where).toBeLessThan(front.x);
-              // On the table, never under the rail.
-              expect(p.x, where).toBeGreaterThanOrEqual(g.play.x);
-              expect(p.x + p.w, where).toBeLessThanOrEqual(g.rail.x);
-              expect(meets(p, g.rail), where).toBe(false);
-              // Your bottom-right permanent, and every other of yours.
-              expect(meets(p, corner.box), `${where}: over your ${corner.ids[0]}`).toBe(false);
-              for (const slot of yours)
-                expect(meets(p, slot.box), `${where}: over your ${slot.ids[0]}`).toBe(false);
-              // The stack's cards and their number badges.
-              for (const b of spots) expect(meets(p, b), `${where}: over a stack card`).toBe(false);
-              for (const b of stackBadgeRects(spots, g.cardH))
-                expect(meets(p, rect(b)), `${where}: over a stack badge`).toBe(false);
-              // The casting card's place with its pay row under it: beside
-              // the readable stack while answering, or at its landing slot
-              // while paying.
-              const cast = castingStackBox(g, count, scale);
-              const withRow = { x: cast.x, y: cast.y, w: cast.w, h: cast.h + UNDER };
-              expect(meets(p, withRow), `${where}: over the casting card or its pay row`).toBe(
-                false,
-              );
-            }
-        }
-      }
-    });
-});
-
 // --- the target pointer inside its card ---------------------------------------
 
 /** Every card height the supported screens draw (as 0211's gate): Normal and Compact. */
@@ -366,25 +252,6 @@ describe("F-0212-B · on the board", () => {
     const pile = render(board([counter, myShock])).container;
     const slot = pile.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
     expect(slot.querySelector<HTMLElement>("[data-pointer]")!.dataset["pointerAt"]).toBe("above");
-  });
-
-  it("Board draws the plaque where stackPlaqueBox says, PLAQUE_H tall", () => {
-    const c = render(board([theirShock])).container;
-    const plaque = c.querySelector<HTMLElement>(".bf-stack-caption")!;
-    expect(parseFloat(plaque.style.height)).toBeCloseTo(PLAQUE_H, 3);
-    const g = geometry(size);
-    const front = c
-      .querySelector('[data-object-id="stack:2"]')!
-      .closest<HTMLElement>(".bf-stack-slot")!;
-    expect(front).not.toBeNull();
-    // Its foot on the front card's foot, its right edge left of it.
-    const left = parseFloat(plaque.style.left);
-    const width = parseFloat(plaque.style.width);
-    const spot = stackSpotBoxes(g, 1, STACK_READ_SCALE)[0]!;
-    const want = stackPlaqueBox(spot, g);
-    expect(left).toBeCloseTo(want.x0, 1);
-    expect(left + width).toBeCloseTo(want.x1, 1);
-    expect(Number(plaque.dataset["keepBottom"])).toBeCloseTo(spot.y + spot.h, 1);
   });
 });
 

@@ -75,6 +75,7 @@ import {
 } from "./FanCards";
 import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
+import { NextLabel } from "./NextLabel";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
@@ -95,15 +96,7 @@ import {
   chooseUnderStack,
   covers,
 } from "./stepAside";
-import {
-  moveSaid,
-  nextSaid,
-  stripSaid,
-  type Named,
-  type Said,
-  type Speaker,
-  type StackMove,
-} from "./stackRead";
+import { nextSaid, stripSaid, type Named, type Said, type Speaker } from "./stackRead";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { AbilityPaying } from "./AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
@@ -188,7 +181,6 @@ import {
   facingPort,
   arc,
   arcToRing,
-  stackPlaqueBox,
   pointOn,
   routeAt,
   shownShare,
@@ -623,7 +615,7 @@ export interface StackView {
   flipped?: boolean;
   /** "spell" | "ability" | "trigger" */
   kind?: string;
-  /** Who cast or controls it, as the players read it (the stack caption). */
+  /** Who cast or controls it, as the players read it (the Next label). */
   by?: string | null;
   /** The permanent it came from, if one is on the battlefield (an
    * activated ability); null for a spell, whose line starts at the stack. */
@@ -749,7 +741,7 @@ export interface Return {
   hidden: boolean;
 }
 
-interface BoardBaseProps {
+export interface BoardProps {
   battlefield: readonly BoardCard[];
   hand: readonly BoardHandCard[];
   /** Spec 0031 — the opponent's hand, fanned down from the top edge. */
@@ -888,8 +880,6 @@ interface BoardBaseProps {
    */
   restPause?: { held: boolean; epoch: number };
   quietStack?: ReadonlySet<string>;
-  /** Spec 0181 (Decision 47 E4 a) -- whose move it is, for the plaque's second line. */
-  stackMove?: StackMove | null;
   /**
    * Spec 0062 -- the cost of the ability or trigger being paid, every
    * symbol kept and each lit as it is paid (in the colour of the mana that
@@ -1026,22 +1016,6 @@ interface BoardBaseProps {
   overlay?: (at: (objectId: string) => Box | null, geometry: Geometry) => ReactNode;
 }
 
-/**
- * Spec 0028 -- the response window's countdown round the front stack card:
- * a key for the countdown now running (a new key restarts the ring), or null
- * for none, and how long it runs, which comes with it (GameScreen's
- * RESPONSE_WINDOW_MS). No length of its own here: a fallback once said 2 s
- * after the window had become 5 (cleaned up 2026-12-06).
- */
-type BoardClock =
-  | { clock?: null; clockMs?: undefined }
-  | {
-      clock: string | null;
-      clockMs: number;
-    };
-
-export type BoardProps = BoardBaseProps & BoardClock;
-
 /** The canvas's palette, by what a card is (§7.40: the type also shows
  * as a glyph and words, never colour alone). */
 export type Look = "land" | "creature" | "artifact" | "walker";
@@ -1095,25 +1069,6 @@ const STACK_KIND: Record<string, string> = {
  * Spec 0181 (Decision 47 E4 a, Decision 46 side answer) -- words whose names
  * wear their owner's colour: yours gold, theirs red.
  */
-/**
- * Spec 0181b -- the plaque's first line, "Next: Pat's Counterspell," with
- * "at your Shock" on a line of its own (the same words, read the same).
- */
-function NextParts({ parts }: { parts: readonly Said[] }) {
-  const at = parts.findIndex((p) => p.text === ", at ");
-  if (at < 0) return <SaidParts parts={parts} />;
-  return (
-    <>
-      <SaidParts parts={parts.slice(0, at)} />
-      {", "}
-      <span className="bf-stack-at">
-        {"at "}
-        <SaidParts parts={parts.slice(at + 1)} />
-      </span>
-    </>
-  );
-}
-
 function SaidParts({ parts }: { parts: readonly Said[] }) {
   return (
     <>
@@ -3858,7 +3813,6 @@ export function Board({
   onFrontArriving,
   restPause = NOT_PAUSED,
   quietStack,
-  stackMove = null,
   stackPay = null,
   stackPayLive = false,
   stackPayCard = null,
@@ -3868,8 +3822,6 @@ export function Board({
   stack,
   copying = NO_STACK,
   pointedStack,
-  clock,
-  clockMs,
   handCosts,
   damage,
   life,
@@ -10303,12 +10255,11 @@ export function Board({
     };
   });
   // Spec 0043: every object, a "×9" card counting nine.
-  // Spec 0086, Amendment 3 (owner 2026-11-14) -- the line under the stack
-  // tells only the cards that have landed there: one still held for the
+  // Spec 0086, Amendment 3 (owner 2026-11-14) -- the Next label tells only
+  // the cards that have landed there: one still held for the
   // fights, rising out of its card or sliding in is not "next" yet. Its
   // words come when it lands (a click hurries its arrival, and so them).
   const landed = (stack ?? []).filter((s) => !stackWaiting(s));
-  const landedTotal = landed.reduce((n, s) => n + (s.count ?? 1), 0);
   // Spec 0181 (E3 A, E4 a) -- the stack's words: who is who, what is what.
   const speaker: Speaker = {
     viewerSeat,
@@ -10467,6 +10418,8 @@ export function Board({
         }}
       >
         {rail}
+        {/* Spec 0256 item 1 -- what resolves next, under the act button. */}
+        {landed[0] && <NextLabel {...nextSaid(landed[0], nameOfTarget, speaker)} />}
       </aside>
       {top && (
         <div
@@ -10964,74 +10917,6 @@ export function Board({
             {m.count} more
           </button>
         ))}
-        {/* The stack's words, beside its front card's foot since spec 0212
-            (owner 2026-10-22: the cards ARE the stack; the column's Stack
-            box is gone). */}
-        {/* Spec 0066: not before its only card has landed. Spec 0086,
-            Amendment 3: not before ANY card it tells has landed. */}
-        {landed.length > 0 && spot[0] && (
-          <div
-            className="bf-stack-caption"
-            aria-hidden="true"
-            // Spec 0181b -- where arrows keep clear to: the plaque's frame stays above it.
-            data-keep-bottom={stackPlaqueBox(spot[0], g).y1}
-            style={{
-              // Spec 0212 (Decision 86 F-A) -- beside the stack's foot, its
-              // lines at the bottom of its box: level with the front card's foot.
-              left: stackPlaqueBox(spot[0], g).x0,
-              top: stackPlaqueBox(spot[0], g).y0,
-              width: stackPlaqueBox(spot[0], g).x1 - stackPlaqueBox(spot[0], g).x0,
-              height: stackPlaqueBox(spot[0], g).y1 - stackPlaqueBox(spot[0], g).y0,
-              zIndex: LEVEL.stackCaption,
-            }}
-          >
-            {/* Spec 0181 (Decision 47 E4 a) -- a framed plaque: what resolves
-                next and at what, names in their owner's colour; then whose
-                move it is, with a white ring while your countdown runs. The
-                count is on the numbered badges and the arrow marks (Amendment 13
-                item 12's one line becomes these two). */}
-            <span className="bf-stack-next" data-stack-total={landedTotal}>
-              <NextParts parts={nextSaid(landed[0]!, nameOfTarget, speaker)} />
-            </span>
-            {moveSaid(stackMove) !== null && (
-              <span
-                className={`bf-stack-move${stackMove?.mine && !stackMove.resting && !stackMove.choosing ? " bf-stack-move-mine" : ""}`}
-                data-stack-move={
-                  stackMove?.resting
-                    ? "resting"
-                    : stackMove?.choosing
-                      ? "choosing"
-                      : stackMove?.mine
-                        ? "mine"
-                        : "theirs"
-                }
-              >
-                {/* Spec 0181 (owner 2026-12-11) -- the one countdown: the
-                    ring round the front card (spec 0028) is gone. Spec 0174
-                    (E0 0.2): only once the front card has landed. */}
-                {stackMove?.mine &&
-                  !stackMove.resting &&
-                  !stackMove.choosing &&
-                  stackMove.countdown !== null &&
-                  clock &&
-                  clockMs !== undefined &&
-                  stack?.[0] &&
-                  !stackWaiting(stack[0]) && (
-                    <svg
-                      key={clock}
-                      className="bf-stack-move-ring"
-                      viewBox="0 0 20 20"
-                      aria-hidden="true"
-                      style={{ ["--clock-ms" as string]: `${clockMs}ms` }}
-                    >
-                      <circle cx="10" cy="10" r="8" pathLength={100} />
-                    </svg>
-                  )}
-                {moveSaid(stackMove)}
-              </span>
-            )}
-          </div>
-        )}
         {/* Spec 0063 (R2): an attacked player's life circle glows, with
             how many attack it; brighter while one of them is pointed at. */}
         {underAttack.map((u) => (

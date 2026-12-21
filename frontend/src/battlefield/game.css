@@ -562,6 +562,56 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-4) 100%);
   box-shadow: var(--shadow-act);
 }
+/* Spec 0256 item 1 (Canvas 55 A) -- what resolves next, as wide as the act
+   button and 10 under its foot (NextLabel.tsx keeps it off your plate). */
+.gs-next {
+  position: absolute;
+  left: calc(9.7px * var(--rail-scale, 1));
+  top: calc(552px * var(--rail-scale, 1));
+  width: 216px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-11);
+  display: flex;
+  flex-direction: column;
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-25);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: scale(var(--rail-scale, 1));
+  transform-origin: top left;
+}
+.gs-next-cap {
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gs-next-cap,
+.gs-next-arrow {
+  color: var(--c-slate-72);
+}
+.gs-next-name {
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+}
+.gs-next-small,
+.gs-next-counted {
+  padding-block: var(--space-4);
+  font-size: var(--pa-size-sm);
+}
+.gs-next-small > .gs-next-name,
+.gs-next-counted > .gs-next-name {
+  font-size: var(--pa-size-md);
+}
+.gs-next-none {
+  visibility: hidden;
+}
 .gs-act {
   margin: 0;
   border: var(--border-1) solid var(--c-gold-edge);
@@ -4217,7 +4267,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-xs);
 }
 /* Spec 0191 (Decision 63) -- the folded line's sentence in the windows'
-   reading text, 16 px, as the stack plaque's (was the card font, 14 px bold);
+   reading text, 16 px (was the card font, 14 px bold);
    no small picture at its right. */
 .gs-report-row-said {
   display: block;

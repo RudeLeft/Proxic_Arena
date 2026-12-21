@@ -24,8 +24,6 @@ import {
   type Route,
   STACK_READ_SCALE,
   STACK_SCALE,
-  stackCaptionBottom,
-  stackPlaqueBox,
   stackSpotBoxes,
   STACK_PEEK,
   STACK_PEEK_MIN,
@@ -401,7 +399,7 @@ describe("soft arcs (F-0066-C)", () => {
     }
   });
 
-  it("from a stack card's stud (F-0066-B): out to the left and rising, down onto the top of any permanent or a life circle; one bend; never over its target, the caption or a life total", () => {
+  it("from a stack card's stud (F-0066-B): out to the left and rising, down onto the top of any permanent or a life circle; one bend; never over its target or a life total", () => {
     let checked = 0;
     for (const size of screens) {
       for (const name of boards) {
@@ -413,20 +411,12 @@ describe("soft arcs (F-0066-C)", () => {
           const box = spots[0]!;
           const clear = {
             top: Math.min(...spots.map((b) => b.y)) - g.cardH * 0.05,
-            bottom: stackCaptionBottom(box, g),
+            bottom: box.y + box.h,
           };
           const stud = {
             at: { x: box.x - box.h * 0.02, y: box.y + box.h * STUD_AT },
             out: { x: -1, y: 0 },
           };
-          // The plaque under the front card (Board.tsx: its box), all of its frame.
-          const p = stackPlaqueBox(box, g);
-          const caption = [
-            { x: p.x0, y: p.y0 },
-            { x: p.x1, y: p.y0 },
-            { x: p.x1, y: p.y1 },
-            { x: p.x0, y: p.y1 },
-          ];
           const where = `${name} ${size.width}x${size.height} x${scale}`;
           for (const slot of l.slots) {
             const route = arc(
@@ -460,13 +450,6 @@ describe("soft arcs (F-0066-C)", () => {
               pts.filter((p) => within(p, corners(slot.box), 2)).length,
               `${where}: over ${id}`,
             ).toBe(0);
-            // (A permanent lower on the table than the caption: the arc
-            // passes under the caption, which is drawn over the lines.)
-            if (only.end.y < caption[0]!.y)
-              expect(
-                pts.filter((p) => within(p, caption, 0)).length,
-                `${where}: ${id} over the caption`,
-              ).toBe(0);
             checked++;
           }
         }
@@ -479,9 +462,9 @@ describe("soft arcs (F-0066-C)", () => {
   }, 60_000);
 
   // Owner, 2026-11-08 (folded into 0066 items 2-3): an arrow at a player
-  // never passes behind a stack card -- its own or another -- nor under the
-  // caption: it leaves the stud away from the stack and goes round it.
-  it("a stack card's arrow at a player goes round the stack, never behind a stack card or the caption (F-0066-B)", () => {
+  // never passes behind a stack card -- its own or another:
+  // it leaves the stud away from the stack and goes round it.
+  it("a stack card's arrow at a player goes round the stack, never behind a stack card (F-0066-B)", () => {
     let checked = 0;
     for (const size of screens) {
       for (const name of boards) {
@@ -492,21 +475,12 @@ describe("soft arcs (F-0066-C)", () => {
           for (const scale of [STACK_SCALE, STACK_READ_SCALE]) {
             for (const count of [1, 3]) {
               const spots = stackSpotBoxes(g, count, scale);
-              const wide = spots[0]!.x + spots[0]!.w - stackPlaqueBox(spots[0]!, g).x0;
               const clear = {
                 top: Math.min(...spots.map((b) => b.y)) - g.cardH * 0.05,
-                bottom: stackCaptionBottom(spots[0]!, g),
-                captionLeft: spots[0]!.x + spots[0]!.w - wide,
-                captionTop: spots[0]!.y + spots[0]!.h,
+                bottom: spots[0]!.y + spots[0]!.h,
                 badges: stackBadgeRects(spots, g.cardH),
                 right: Math.max(...spots.map((b) => b.x + b.w)),
               };
-              const caption = [
-                { x: spots[0]!.x + spots[0]!.w - wide, y: spots[0]!.y + spots[0]!.h },
-                { x: spots[0]!.x + spots[0]!.w, y: spots[0]!.y + spots[0]!.h },
-                { x: spots[0]!.x + spots[0]!.w, y: stackPlaqueBox(spots[0]!, g).y1 },
-                { x: spots[0]!.x + spots[0]!.w - wide, y: stackPlaqueBox(spots[0]!, g).y1 },
-              ];
               // The front card's stud, and one further back's (pointed at, it comes to the front).
               for (const box of [spots[0]!, spots[spots.length - 1]!]) {
                 const stud = {
@@ -528,12 +502,8 @@ describe("soft arcs (F-0066-C)", () => {
                   const limit = clear.bottom >= ring.y - LIFE_R * g.height - gap;
                   softArc(route, where, g.cardH, limit, true);
                   // Owner, 2026-11-08 ("tighter path"): no wide sweep -- never
-                  // more than 0.6 card heights left of the stack's badges
-                  // (or its caption, going under it).
-                  const leftmost = Math.min(
-                    ...clear.badges.map((b) => b.x0),
-                    ring.y > clear.bottom ? clear.captionLeft : Infinity,
-                  );
+                  // more than 0.6 card heights left of the stack's badges.
+                  const leftmost = Math.min(...clear.badges.map((b) => b.x0));
                   const far = Math.min(...routePoints(route, 48).map((p) => p.x));
                   expect(far, `${where}: a wide sweep`).toBeGreaterThanOrEqual(
                     leftmost - 0.6 * g.cardH,
@@ -551,7 +521,7 @@ describe("soft arcs (F-0066-C)", () => {
                   // Out from the stud, away from the stack.
                   expect(only.c1.x, `${where}: out`).toBeLessThan(stud.at.x);
                   const pts = routePoints(route, 96);
-                  // Past its first few px, never inside any stack card or the caption.
+                  // Past its first few px, never inside any stack card.
                   const away = pts.filter(
                     (p) => Math.hypot(p.x - stud.at.x, p.y - stud.at.y) > g.cardH * 0.05,
                   );
@@ -560,10 +530,6 @@ describe("soft arcs (F-0066-C)", () => {
                       away.filter((p) => within(p, corners(b), 0)).length,
                       `${where}: behind a stack card`,
                     ).toBe(0);
-                  expect(
-                    away.filter((p) => within(p, caption, 0)).length,
-                    `${where}: under the caption`,
-                  ).toBe(0);
                   expect(
                     away.filter(
                       (p) =>

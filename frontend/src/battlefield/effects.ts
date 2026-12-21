@@ -271,7 +271,7 @@ export function arc(
       // beyond the stack): spec 0066 (owner, 2026-11-08) -- never behind a
       // stack card on its way. Out from the stud, away from the stack, and
       // round it: over its top (`clear.top`) to a circle above the stack's
-      // middle, under its caption (`clear.bottom`) to one below; then onto
+      // middle, under its foot (`clear.bottom`) to one below; then onto
       // the circle.
       const over = clear?.top;
       const below = clear !== undefined && end.y > (clear.top + clear.bottom) / 2;
@@ -285,9 +285,6 @@ export function arc(
               Math.max(
                 0.5 * cardH,
                 climb * 0.6,
-                below && clear?.captionLeft !== undefined
-                  ? s.x - clear.captionLeft + 0.3 * cardH
-                  : 0,
                 // (Wide of the badges beside the cards' name bars.)
                 clear?.badges?.length ? s.x - leftOf(clear.badges) + 0.6 * cardH : 0,
               ),
@@ -300,18 +297,17 @@ export function arc(
       // Round the stack: no point past the stud inside its rows.
       const inside = (c: Curve) => clear !== undefined && throughStack(c, start, clear, cardH);
       if (below && avoid) {
-        // A permanent below the stack's foot: under the caption, then down
+        // A permanent below the stack's foot: under it, then down
         // onto its top (else, with no room, the plain arc below).
         const low = clear.bottom + 0.15 * cardH;
         const c = hook(low);
         if (low < end.y - 0.1 * cardH && !inside(c) && !crosses(c, avoid) && oneBend(c)) return [c];
       } else if (below) {
-        // Out to the left of the stack and its caption, down past them,
-        // and round under the caption onto the circle.
+        // Out to the left of the stack, down past it, and round under its
+        // foot onto the circle.
         // The first shape that clears them, lowest first.
-        const edge = Math.min(s.x, clear.captionLeft ?? s.x);
         const under = (y: number, out: number, down: number, along: number): Curve => {
-          const left = edge - out * cardH;
+          const left = s.x - out * cardH;
           return {
             start: s,
             c1: { x: left, y: s.y + (y - s.y) * down },
@@ -384,7 +380,7 @@ export function arc(
 
 /**
  * Spec 0066 -- does an arc from a stud pass behind the stack (past the
- * stud, within its rows) or under its caption?
+ * stud, within its rows) or its badges?
  */
 function throughStack(c: Curve, start: Port, clear: Clear, cardH: number): boolean {
   const s = start.at;
@@ -394,11 +390,6 @@ function throughStack(c: Curve, start: Port, clear: Clear, cardH: number): boole
       ((p.x - s.x) * -start.out.x > 0 &&
         (clear.right === undefined || p.x < clear.right + m) &&
         p.y > clear.top &&
-        p.y < clear.bottom + m) ||
-      (clear.captionLeft !== undefined &&
-        p.x > clear.captionLeft - m &&
-        (clear.right === undefined || p.x < clear.right + m) &&
-        p.y > (clear.captionTop ?? clear.bottom) &&
         p.y < clear.bottom + m) ||
       // (Its way out, level with the stud: a card further back has its
       // stud in the badges' column.)
@@ -456,14 +447,11 @@ export function cornersOf(box: Box, origin: { x: number; y: number }): Point[] {
 
 /**
  * Spec 0066 -- what an arrow from a stack card's stud goes round: the
- * stack's rows (`top` to `bottom`, from the stud rightward) and its caption
- * (from `captionLeft`, below `captionTop`).
+ * stack's rows (`top` to `bottom`, from the stud rightward).
  */
 export interface Clear {
   top: number;
   bottom: number;
-  captionLeft?: number;
-  captionTop?: number;
   /** The number and face badges beside the stack cards' name bars. */
   badges?: readonly Rect[];
   /** Spec 0181b -- the stack's right edge: an arrow past it is not behind the stack. */
@@ -532,13 +520,13 @@ export function arcToRing(
   const first = arc(start, rim, cardH, undefined, clear);
   if (keepOut.length === 0 || !entersAny(first[0]!, keepOut)) return first;
   // A stack card's arrow to a circle below the stack's foot (your own, under
-  // the stack): out left of the stack and its caption, round under the
-  // caption, and down onto the circle's top -- two pieces, the second its
+  // the stack): out left of the stack, round under its foot,
+  // and down onto the circle's top -- two pieces, the second its
   // landing turn (2026-11-08 review: never across the plate's picture).
   if (clear && Math.abs(start.out.x) > 0.7 && ring.y > clear.bottom) {
     const s = start.at;
     const end = { x: ring.x, y: ring.y - r };
-    const left = Math.min(s.x, clear.captionLeft ?? s.x) - 0.25 * cardH;
+    const left = s.x - 0.25 * cardH;
     for (const d of [0.35, 0.25, 0.5, 0.15]) {
       const w = {
         x: left,
@@ -584,7 +572,7 @@ export function arcToRing(
           const c2 = { x: end.x + n.x * reach, y: end.y + n.y * reach };
           // (Rising sooner, to pass over a plate near the board's top.)
           const high = Math.min(c2.y, end.y);
-          // (Or, round the stack's foot, dipping lower: under its caption.)
+          // (Or, round the stack's foot, dipping lower: under it.)
           const c1 =
             lift >= 0
               ? { x: cx, y: base.c1.y + Math.min(0, high - base.c1.y) * lift }
@@ -687,7 +675,7 @@ export const STUD_CLEAR = 0.2;
  * Owner, 2026-11-08 ("tighter path") -- a stack card's arrow to a life
  * circle beyond the stack: out level from the stud to just past the
  * badges' column (`STUD_CLEAR` card heights), then straight up past the
- * stack's top (or down past its caption), over (or under) to the plate,
+ * stack's top (or down past its foot), over (or under) to the plate,
  * and onto the circle's top from above, never over the plate's picture,
  * name or tiles. Three pieces, each corner rounded. Null when it cannot
  * be done clear of them.
@@ -702,18 +690,15 @@ function studRound(
 ): Route | null {
   const s = start.at;
   const end = { x: ring.x, y: ring.y - r };
-  // (Going under the caption needs room to turn under its corner.)
-  const x =
-    Math.min(s.x, leftOf(clear.badges, s.x), clear.captionLeft ?? s.x) - 2 * STUD_CLEAR * cardH;
-  // (`x`: badges first, the caption too when going under it.)
   const above = end.y < clear.top;
-  const lane = above ? Math.min(s.x, leftOf(clear.badges, s.x)) - STUD_CLEAR * cardH : x;
+  // (Going under the stack's foot needs room to turn under its corner.)
+  const lane = Math.min(s.x, leftOf(clear.badges, s.x)) - (above ? 1 : 2) * STUD_CLEAR * cardH;
   const head = keepOut.find((k) => ring.y > k.y0 && ring.y < k.y1);
   return studRoundOn(above, lane, head) ?? (above ? null : overAndDown());
 
   /**
-   * Spec 0181b -- a circle below the stack with no way under the plaque
-   * (the plaque's frame reaching down past the circle's top): out level to
+   * Spec 0181b -- a circle below the stack with no way under its foot
+   * (the front card reaching down past the circle's top): out level to
    * just past the badges, up past the stack's top, a rounded corner, along
    * over the stack, and down onto the circle from above, past the stack's
    * right edge. Each corner rounded.
@@ -759,7 +744,7 @@ function studRound(
 
   function studRoundOn(above: boolean, lane: number, head: Rect | undefined): Route | null {
     // The level the arrow crosses to the plate at: over the stack (and over
-    // the plate's head, for the top circle), or under the caption -- as close
+    // the plate's head, for the top circle), or under its foot -- as close
     // to it as stays clear.
     for (const gap of [0.15, 0.25, 0.35])
       for (const k of [0.7, 0.9, 1]) {
@@ -853,7 +838,7 @@ export function routePoints(r: Route, per = 24): Point[] {
  *    right corner, straight up, bending right over the plate's top and down
  *    onto the banner's top;
  *  - below the card (the bottom player): from the card's bottom-right corner
- *    (right of the stack's caption), out to the right, bending down onto the
+ *    (right of the stack), out to the right, bending down onto the
  *    banner's top, under the turn panel's button;
  *  - beside it: a plain arc from the card's facing side.
  */
@@ -1066,20 +1051,6 @@ export function stackManyW(g: Geometry, many: number): number {
 }
 
 /**
- * Spec 0181b -- the plaque's text: the type scale's reading size
- * (`--pa-size-base`, 16 px; battlefield.css), so it reads at a glance.
- */
-export const PLAQUE_FONT = 16;
-/**
- * Its whole frame, at most three lines ("Next: Pat's Counterspell," / "at
- * your Shock" / "Your turn to respond · 4"): 3 x 1.25 line heights, 1.15 em
- * of padding, 2 + 2 px of edge. (At 16 px the "at ..." takes its own line:
- * a plaque wide enough for one line pushes a window beside a card under the
- * stack to the far spot -- pointing.test.ts, F-0173-A.)
- */
-export const PLAQUE_H = PLAQUE_FONT * (3 * 1.25 + 1.15) + 4;
-
-/**
  * Spec 0174 / 0110 -- the casting card's size: 2.5 table cards, at most half
  * the screen tall (stepAside.ts castingStackBox reads it from here).
  */
@@ -1088,44 +1059,6 @@ export const CAST_GROW = 2.5;
 export function castCardH(g: Geometry): number {
   return Math.min(g.cardH * CAST_GROW, g.height * 0.5);
 }
-/** Spec 0212 -- the room between the plaque and the stack (or the casting card's place). */
-export const PLAQUE_GAP = 12;
-
-/**
- * Spec 0212 (Phase 12 Decision 86 F-A, Canvas 35 A) -- the stack's plaque
- * beside the stack's foot: its bottom level with the front (bottom) stack
- * card's foot, its right edge one gap left of the stack column. It was
- * under the front card (specs 0066, 0181b), where it hid the name of your
- * own bottom-right permanent. It never meets the stack cards, their number
- * badges (left of the front card it stands below them, else left of them),
- * the place the casting card lands on while you pay (the stack's next slot,
- * right-aligned on the column: its pay row under it) or the rail. Wide
- * enough for its words, as before. Board draws it here; arrows and windows
- * keep clear of all of it.
- */
-export function stackPlaqueBox(front: Box, g: Geometry): Rect {
-  const w = Math.max(front.w, g.cardW * 2.6);
-  const y1 = front.y + front.h;
-  const y0 = y1 - PLAQUE_H;
-  // The stack column's right edge (stackSpotBoxes) and the casting card's
-  // width there (stepAside.ts castingStackBox, its paying place).
-  const right = g.play.x + g.play.w - g.inset * 2;
-  const castW = (castCardH(g) * g.cardW) / g.cardH;
-  let x1 = Math.min(front.x, right - castW) - PLAQUE_GAP;
-  const badge = stackBadgeRects([front], g.cardH)[0]!;
-  if (y0 < badge.y1 + PLAQUE_GAP) x1 = Math.min(x1, badge.x0 - PLAQUE_GAP);
-  return { x0: x1 - w, x1, y0, y1 };
-}
-
-/**
- * Spec 0066 -- the bottom of the stack's caption ("Next: ..."): an arrow to
- * a life circle beyond the stack passes below it. Spec 0181b: the whole
- * plaque's frame; spec 0212: level with the front card's foot.
- */
-export function stackCaptionBottom(front: Box, g: Geometry): number {
-  return stackPlaqueBox(front, g).y1;
-}
-
 /**
  * Spec 0066 -- where each stack card's number and face badges are drawn
  * (Board.tsx's `.bf-stack-tag`: two badges 0.15 card heights each and

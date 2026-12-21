@@ -11,7 +11,7 @@
 // cards it isn't asking about (your lands, then the other player's lands, then
 // the rest); 4 the fixed spot above the action button, with a gold ring on the
 // card and a thin dashed gold line. It never covers the card, a card you can
-// choose now, the stack with its caption and badges, or a life total you can
+// choose now, the stack with its badges, or a life total you can
 // choose. The notch sits on the edge facing the card, slid along it to aim at
 // the card's middle, and its tip is NOTCH_GAP from the card on every side.
 //
@@ -20,7 +20,7 @@
 
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { cornerButtons } from "./cornerButtons";
-import { stackBadgeRects, stackPlaqueBox } from "./effects";
+import { stackBadgeRects } from "./effects";
 import type { Question } from "./interaction";
 import type { Box, Geometry, Rect } from "./layout";
 
@@ -57,7 +57,7 @@ export interface PointAsk {
   card: Rect | null;
   /** A card in the hand (lifted): above it first. */
   inHand?: boolean;
-  /** Never covered (the card itself is added): choosable cards, the stack and its caption, choosable life totals. */
+  /** Never covered (the card itself is added): choosable cards, the stack, choosable life totals. */
   keep: readonly Rect[];
   /** Step 3's order: covered only when needed, cheapest first. */
   yourLands: readonly Rect[];
@@ -303,7 +303,7 @@ function far(
     w: size.w,
     h: size.h,
   };
-  // Left or up a little when the spot would cover a kept box (a caption).
+  // Left or up a little when the spot would cover a kept box.
   let box: Rect = base;
   search: for (let up = 0; up <= 4; up++) {
     for (let left = 0; left <= 4; left++) {
@@ -427,14 +427,11 @@ export function handSubjectId(
   return id && board.hand.some((c) => c.id === id) ? id : null;
 }
 
-/** The stack's cards, caption and badges: never under a window. */
+/** The stack's cards and badges: never under a window. */
 export function stackKeep(spots: readonly Box[], geometry: Geometry): Rect[] {
   const front = spots[0];
   if (!front) return [];
   const out: Rect[] = spots.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
-  // The plaque: beside the stack's foot since spec 0212 (Board.tsx draws it here).
-  const plaque = stackPlaqueBox(front, geometry);
-  out.push({ x: plaque.x0, y: plaque.y0, w: plaque.x1 - plaque.x0, h: plaque.y1 - plaque.y0 });
   for (const r of stackBadgeRects(spots, geometry.cardH)) {
     out.push({ x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 });
   }
@@ -446,7 +443,7 @@ const isLand = (card: SnapshotCard) => card.kind === "land";
 /**
  * Spec 0173 -- the request for a question's window: the subject, what it
  * must leave clear (the corner buttons, the subject, every object the question lets you click,
- * the stack with its caption and badges, the casting card when it is not
+ * the stack with its badges, the casting card when it is not
  * the subject) and the step-3 lists.
  */
 export function windowAsk({

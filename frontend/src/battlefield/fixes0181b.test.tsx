@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 
-// Spec 0181b -- the plaque reads at the body size and arrows keep clear of
-// all of its frame (F-0181b-A); every stack number is drawn over the sight
-// corners a targeted stack card wears (F-0181b-B). The routes round the
-// plaque are effects.test.ts (F-0066-B); the real-click game is
+// Spec 0181b -- every stack number is drawn over the sight corners a targeted
+// stack card wears (F-0181b-B). The real-click game is
 // `e2e/match-stack-read.spec.ts` (F-0181b-C).
 
 import { readFileSync } from "node:fs";
@@ -13,10 +11,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
 import { combatScript } from "./fixture";
-import { PLAQUE_FONT, PLAQUE_H, stackPlaqueBox } from "./effects";
 import { REST_RING, REST_RING_X, REST_RING_Y } from "./Board";
-import { moveSaid } from "./stackRead";
-import { RESTING_WORDS } from "./stops";
 import { geometry } from "./layout";
 import { INSIDE } from "./layers";
 
@@ -115,53 +110,6 @@ const rule = (sel: string) => {
   return found.join("\n");
 };
 
-describe("F-0181b-A · the plaque at the reading size, all of it kept clear", () => {
-  it("its text is the type scale's body size, 16 px, and its frame is PLAQUE_H high", () => {
-    expect(rule(".bf-stack-caption")).toMatch(/font-size: var\(--pa-size-base\);/);
-    expect(readFileSync(resolve(__dirname, "../styles.css"), "utf8")).toMatch(
-      /--pa-size-base: 1rem;/,
-    );
-    expect(PLAQUE_FONT).toBe(16);
-    // Lines of 1.25; padding 0.4 + 0.15 (first) and 0.15 + 0.45 (second); 2 + 2 px of edge.
-    expect(rule(".bf-stack-caption")).toMatch(/line-height: 1\.25;/);
-    expect(rule(".bf-stack-next")).toMatch(/padding-block: 0\.4em 0\.15em;/);
-    expect(rule(".bf-stack-move")).toMatch(/padding-block: 0\.15em 0\.45em;/);
-    expect(rule(".bf-stack-next")).toMatch(/border-top: 2px solid/);
-    expect(rule(".bf-stack-move")).toMatch(/border-bottom: 2px solid/);
-    // Three lines at most: "Next: ...," / "at ..." / whose move.
-    expect(PLAQUE_H).toBeCloseTo(16 * (3.75 + 0.4 + 0.15 + 0.15 + 0.45) + 4, 5);
-  });
-
-  it("the plaque is drawn where the arrows keep clear of: its box, no inline text size", () => {
-    const c = render(board(pile)).container;
-    const plaque = c.querySelector<HTMLElement>(".bf-stack-caption")!;
-    expect(plaque.style.fontSize).toBe("");
-    const left = parseFloat(plaque.style.left);
-    const top = parseFloat(plaque.style.top);
-    const width = parseFloat(plaque.style.width);
-    const keep = Number(plaque.dataset.keepBottom);
-    expect(keep - top).toBeCloseTo(PLAQUE_H, 2);
-    const g = geometry(size);
-    // "at ..." on its own line: the same words, read the same.
-    expect(c.querySelector(".bf-stack-next")!.textContent).toBe(
-      "Next: Bree's Counterspell, at your Shock",
-    );
-    expect(c.querySelector(".bf-stack-next .bf-stack-at")!.textContent).toBe("at your Shock");
-    expect(rule(".bf-stack-at")).toMatch(/display: block;/);
-    const front = c
-      .querySelector<HTMLElement>('[data-object-id="stack:14"]')!
-      .closest<HTMLElement>(".bf-stack-slot")!;
-    expect(front).not.toBeNull();
-    expect(left + width).toBeGreaterThan(0);
-    expect(g.cardH).toBeGreaterThan(0);
-    // (stackPlaqueBox is what Board, the arrows and the windows all read.)
-    expect(
-      stackPlaqueBox({ x: 0, y: 0, w: 100, h: 100, scale: 1, rotation: 0, z: 0 }, g).y1 -
-        stackPlaqueBox({ x: 0, y: 0, w: 100, h: 100, scale: 1, rotation: 0, z: 0 }, g).y0,
-    ).toBeCloseTo(PLAQUE_H, 2);
-  });
-});
-
 describe("F-0181b-B · every stack number fully seen", () => {
   it("the number and caster tag is drawn over a targeted stack card's pointer outline (0190)", () => {
     expect(rule(".bf-tpointer")).toMatch(/z-index: var\(--inside-low\);/);
@@ -173,32 +121,6 @@ describe("F-0181b-B · every stack number fully seen", () => {
     const slot = c.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
     expect(slot.querySelector(".bf-tpointer")).not.toBeNull();
     expect(slot.querySelector(".bf-stack-tag .bf-stack-n")!.textContent).toBe("2");
-  });
-});
-
-describe("F-0181b-D · the plaque and the act button never disagree", () => {
-  it("resting (nobody asked): the move line is the button's words, whoever has priority", () => {
-    expect(moveSaid({ mine: false, name: "Pat", countdown: null, resting: true })).toBe(
-      RESTING_WORDS,
-    );
-    expect(moveSaid({ mine: true, name: null, countdown: 4, resting: true })).toBe(RESTING_WORDS);
-    expect(moveSaid({ mine: false, name: "Pat", countdown: null, resting: false })).toBe(
-      "Pat may respond",
-    );
-  });
-
-  it("resting: no white ring, even with the move and a clock", () => {
-    const c = render(
-      board(pile, {
-        stackMove: { mine: true, name: null, countdown: 4, resting: true },
-        clock: "c1",
-        clockMs: 5000,
-      }),
-    ).container;
-    const move = c.querySelector<HTMLElement>("[data-stack-move]")!;
-    expect(move.textContent).toBe(RESTING_WORDS);
-    expect(move.dataset["stackMove"]).toBe("resting");
-    expect(c.querySelector(".bf-stack-move-ring")).toBeNull();
   });
 });
 

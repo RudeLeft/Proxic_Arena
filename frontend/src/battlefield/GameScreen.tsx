@@ -319,7 +319,6 @@ import {
   type ActWords,
 } from "./stops";
 import { fitted } from "./actFit";
-import { whoIsChoosing } from "./stackRead";
 import { groupCopies, lookedOn, sinceThen, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
@@ -1669,7 +1668,7 @@ export function GameScreen({
   // readable stack. Spec 0179 (Decision 47 E1 A+, Decision 46 E2 B) -- every
   // casting card, yours too: the stack keeps one size, so a spell cast while
   // others are on the stack (an answer: Counterspell at Pat's Shock) waits
-  // beside it, never over the spell it answers or its caption; onto an empty
+  // beside it, never over the spell it answers; onto an empty
   // stack it waits at the next slot, where it will land.
   const castBox = (geometry: Geometry, card: SnapshotCard): Box => {
     const under = stackUnder(board, card.id);
@@ -1956,8 +1955,7 @@ export function GameScreen({
   const quietStack = useRef(new Set<string>());
   if (hiddenStack) quietStack.current.add(hiddenStack);
   // Spec 0105 -- the top of the stack resting, nobody asked about it, its
-  // card landed: the act button says "Resolving. Nobody can respond." and
-  // (spec 0181b) the plaque's move line says the same, from this one fact.
+  // card landed: the act button says nobody can respond.
   const restingNow = !!board?.stack[0]?.rest && board.stack[0].id !== hiddenStack;
   const arrived = useRef<number | null>(null);
   // Spec 0131 (the "Yes to all" blink) -- the copy the page answered itself
@@ -3432,33 +3430,7 @@ export function GameScreen({
               combat={data.combat}
               stack={stackShown}
               copying={data.copying}
-              clock={counting && windowId !== null ? String(windowId) : null}
-              // Spec 0181 (Decision 47 E4 a) -- the plaque's "whose move".
-              stackMove={{
-                mine: !board.spectator && question?.context === "priority",
-                // The other player by name (a spectator: either); never your own name.
-                name:
-                  board.prioritySeat !== null &&
-                  board.prioritySeat !== undefined &&
-                  (board.spectator || board.prioritySeat !== board.seat)
-                    ? (board.players.find((p) => p.seat === board.prioritySeat)?.name ?? null)
-                    : null,
-                countdown,
-                resting: restingNow,
-                // Spec 0202 (Decision 70) -- while the resolving entry asks its
-                // question, who is choosing (the side panel's fact), not who
-                // passed last.
-                choosing: whoIsChoosing(
-                  board.spectator ? null : board.seat,
-                  game.asking,
-                  decision
-                    ? { resolving: decision.resolving, priority: question?.context === "priority" }
-                    : null,
-                  (seat) => board.players.find((p) => p.seat === seat)?.name ?? null,
-                ),
-              }}
               onFrontArriving={setFrontArriving}
-              clockMs={RESPONSE_WINDOW_MS}
               handCosts={handCosts}
               damage={data.damage}
               life={data.life}

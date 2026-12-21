@@ -18,12 +18,10 @@
 
 import {
   castCardH,
-  PLAQUE_GAP,
   STACK_READ_SCALE,
   STACK_SCALE,
   stackBadgeRects,
   stackManyW,
-  stackPlaqueBox,
   stackSpotBoxes,
 } from "./effects";
 import type { Box, Geometry } from "./layout";
@@ -78,12 +76,7 @@ export function castingStackBox(
     const mark = STACK_MARK_W * g.cardH + stackManyW(g, many);
     const left = n > spots.length ? badges - mark : badges;
     const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
-    // Spec 0212 (Decision 86 F-A) -- the plaque now stands beside the
-    // stack's foot: the card and its pay row (the cost pips under it) wait
-    // just above it, never over it (UI-013).
-    const plaque = stackPlaqueBox(front, g);
-    const under = x < plaque.x1 && x + w > plaque.x0 ? plaque.y0 - PLAQUE_GAP - UNDER : bottom;
-    const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h, under - h);
+    const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h);
     return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
   }
   const slot = stackSpotBoxes(g, n + 1, STACK_SCALE)[0]!;
