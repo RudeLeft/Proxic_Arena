@@ -501,7 +501,8 @@ const SAMPLE: Partial<Record<SigilId, Partial<CardMark>>> = {
   sector: { letter: "A" },
   sprocket: { n: 2 },
   classlevel: { n: 2 },
-  more: { n: 3 },
+  // Spec 0257 (Decision 124): its note as a card shows it, "Other abilities" and the list.
+  more: { n: 3, words: "Other abilities", meaning: "Prowess, Exalted, Bushido 2" },
   used: { n: 2 },
 };
 
