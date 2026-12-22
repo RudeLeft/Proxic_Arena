@@ -197,6 +197,10 @@ rather than teleports.
    `data-face` is `up` or `down`.
    Ids are the Phase 6 typed ids (`card:51`, `stack:3`), never bare
    integers. This is what makes §7.42 and §7.45 assertions one-liners.
+   *Since Decision 127 (2026-12-22):* a test finds a card by what a player
+   sees -- its name bar, its picture, or its hover note -- never by these
+   ids; an id only follows a card already found (where it went, whether it
+   tapped) or counts cards.
 
 3. **Each card is a real `<button>`** (§7.20). Inspect, selection and the
    contextual action surface (§7.28) hang off real elements with real

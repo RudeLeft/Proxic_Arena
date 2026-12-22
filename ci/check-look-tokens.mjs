@@ -56,7 +56,7 @@
 // place (top, left, translate), a letter spacing, an outline's offset; an unpaced
 // movement in a sheet (motion.test.ts holds the code's).
 //
-// Spec 0259 item 2 and spec 0260 item 3 (Decision 125) -- the page sheets (shell/*.css,
+// Spec 0259 item 2 and its leftover, built in spec 0260 part 2 (Decision 125) -- the page sheets (shell/*.css,
 // report.css, styles.css) are read whole for two families, gated, no longer counted: every
 // corner radius (`pageCornerFaults`) and every spacing (`pageSpacingFaults`) is a name from
 // the list, and a name only a page sheet uses is used.
@@ -821,7 +821,7 @@ export function check(dir = BATTLEFIELD) {
     for (const s of code)
         for (const f of mirrorRefFaults(s.text, tokens, colours))
             out.push(`frontend/src/battlefield/${s.name}:${f.line}: ${f.what}`);
-    // Spec 0260 item 3: a name only the page sheets use is used (not over another tree).
+    // Spec 0260 part 2 (spec 0259 item 2's leftover): a name only the page sheets use is used (not over another tree).
     const pages = dir === BATTLEFIELD ? pageSheets().map((s) => s.text) : [];
     for (const f of listFaults(
         tokens,
@@ -847,7 +847,7 @@ export function pageFaults() {
 export const PAGE_SHEETS = ["frontend/src/report.css", "frontend/src/styles.css"];
 
 /**
- * Spec 0259 item 2 (Canvas 57 S9 A) and spec 0260 item 3: every corner radius and
+ * Spec 0259 item 2 (Canvas 57 S9 A) and its leftover in spec 0260 part 2: every corner radius and
  * every spacing in the page sheets is named from the list -- gated, no longer
  * counted. The other families on the pages are still those counted for the game's
  * pieces ([pageFaults]).
@@ -1133,7 +1133,7 @@ function selfTest() {
     expect("a page's raw round corner", page(".pa-x { border-radius: 50%; }"), 1);
     expect("a page's named corner", page(".pa-x { border-radius: var(--radius-12); padding: 3px; }"), 0);
     expect("the page sheets' corners", pageCornerFaults().join("\n"), "");
-    // Spec 0260 item 3: a raw spacing on a page is caught, in any rule; a named one passes.
+    // Spec 0260 part 2 (spec 0259 item 2's leftover): a raw spacing on a page is caught, in any rule; a named one passes.
     const spacing = (text) => pageSpacingFaults([{ file: "page.css", text }]).length;
     expect("a page's raw padding", spacing(".pa-x { padding: 6px 10px; }"), 2);
     expect("a page's raw negative margin", spacing("@media (min-width: 9px) { .pa-x { margin-top: -3px; } }"), 1);

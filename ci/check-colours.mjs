@@ -23,8 +23,8 @@
 //
 // Scope: frontend/src/battlefield (its code and its sheets), the report
 // dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
-// from outside the folder (spec 0238), and since spec 0260 (Decision 125, item 3)
-// the page sheets whole: every rule of frontend/src/shell/*.css and styles.css,
+// from outside the folder (spec 0238), and since spec 0260 part 2 (spec 0259 item 2's
+// leftover, Decision 125) the page sheets whole: every rule of frontend/src/shell/*.css and styles.css,
 // gated, no longer counted. A page's own `--pa-*` name stays, its value a
 // `var(--c-...)`.
 //
@@ -54,7 +54,7 @@ const LIST_CSS = join(BATTLEFIELD, "colours.css");
 const EXTRA = [
     ...new Set(["ReportDialog.tsx", "report.css", "Hourglass.tsx", ...sharedPieces(SRC)]),
 ].map((f) => join(SRC, f));
-/** Spec 0260 item 3: the page sheets, whole (report.css is in EXTRA). */
+/** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (report.css is in EXTRA). */
 const PAGES = [
     ...readdirSync(join(SRC, "shell"))
         .filter((n) => n.endsWith(".css"))
@@ -461,7 +461,7 @@ function selfTest() {
         0,
         "a mix of names",
     );
-    // Spec 0260 item 3: every page sheet is read whole; a colour in any rule, or in a
+    // Spec 0260 part 2 (spec 0259 item 2's leftover): every page sheet is read whole; a colour in any rule, or in a
     // page name's value, fails; names pass.
     const scope = scopeFiles().map((f) => relative(root, f).replace(/\\/g, "/"));
     for (const sheet of ["shell/app.css", "shell/base.css", "report.css", "styles.css"]) {

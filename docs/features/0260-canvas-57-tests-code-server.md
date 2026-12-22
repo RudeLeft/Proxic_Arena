@@ -173,8 +173,9 @@ those are part 2, after 0258 and 0259 merge.
    No note where the name is already written beside the picture (`BigCard named`: the card trays, the pile tiles, the
    earlier-row and picked tiles, the reveal and trigger windows), nor where the card already has its own note.
    **Not done: the card being cast.** It is see-through to the pointer by design (spec 0068: what is under it can be
-   clicked), so a note there could never show; that is the owner's question. Tests that need its name use what the
-   player chose to cast. *Proof:* `fixes0260notes.test.tsx` (F-0260-N), on the real game screen: pointing at each of
+   clicked), so a note there could never show; settled in Decision 127's "As built". Tests that need its name use the
+   card the player chose to cast; under Mindslaver they read the gold chain on the controlled player's plate (spec
+   0102). *Proof:* `fixes0260notes.test.tsx` (F-0260-N), on the real game screen: pointing at each of
    those cards shows its name, and a trigger tile with its name written beside it gets no note; 4 of its 5 cases fail
    with the change taken out.
    The game tests read these notes as a player reads the picture: `wordsOf` puts a card's note name before a choice's
@@ -191,9 +192,11 @@ those are part 2, after 0258 and 0259 merge.
    stale or missing `colours.css` (self-tested).
 
 
-*(2026-12-22, a documentation check: "item 3" in part 2c above, in commit fb42b046 and in the checks' comments
-(`check-colours.mjs`, `check-look-tokens.mjs`) and AGENTS UI-009, UI-010 and UI-015 ("spec 0260, Decision 125 item 3") is
-the page sheets' colours and spacing, spec 0259 item 2's leftover, built here once spec 0258 had merged -- not this spec's
-item 3, the game records' days. Commit fb42b046: 385 page colours named from colours.ts (187 new palette names at their
-exact values), 869 px spacings named `var(--space-N)` (`pageSpacingFaults`), `ci/page-looks.json` no longer counting
-colours or spacing; every declaration resolved to the same value before and after.)*
+*(2026-12-22, a documentation check: "item 3" in parts 2 and 2c above ("a 1-level colour rounding from item 3", "item
+3's longer colour list", "(page colours, follow-up)") and in commit fb42b046 (branch p0260b) is the page sheets' colours
+and spacing -- spec 0259 item 2's leftover, built in this spec's part 2 once spec 0258 had merged -- not this spec's item
+3, the game records' days. Commit fb42b046: 385 page colours named from colours.ts (187 new palette names at their exact
+values), 869 px spacings named `var(--space-N)` (`pageSpacingFaults`), `ci/page-looks.json` no longer counting colours or
+spacing; every declaration resolved to the same value before and after. The checks' comments (`check-colours.mjs`,
+`check-look-tokens.mjs`) and AGENTS UI-009, UI-010 and UI-015, which said "spec 0260 (Decision 125) item 3", now say
+spec 0260 part 2, spec 0259 item 2's leftover.)*
