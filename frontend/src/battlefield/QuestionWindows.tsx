@@ -1087,7 +1087,15 @@ export function dialWords(
   decision: Decision,
   name: string | null,
   energy: number | null,
-): { title: string; says: string; button: (n: number) => string } {
+): {
+  title: string;
+  says: string;
+  button: (n: number) => string;
+  /** Spec 0258 item 10 -- under the dial: "You have 7 mana". */
+  have?: string | null;
+  /** Spec 0258 item 10 -- the second button, a spell's X: "Back to your hand" (Esc too). */
+  back?: string | null;
+} {
   const layout = decision.arrange?.number;
   const card = name ?? "it";
   const said = layout?.says ? `${layout.says} ` : "";
@@ -1113,11 +1121,15 @@ export function dialWords(
     };
   }
   if (decision.kind === "announceRequirements") {
+    // Spec 0258 item 10 (Decision 125, owner's version) -- the card's words
+    // alone; the mana you have under the dial; a spell backs out to the hand.
     const spell = decision.about?.kind !== "ability";
     return {
       title: "Choose X",
-      says: `${said}${make}`.trim(),
+      says: said.trim(),
       button: (n) => (spell ? `Cast ${card} with X = ${n}` : `X = ${n}`),
+      have: layout?.canMake != null ? `You have ${layout.canMake} mana` : null,
+      back: spell ? "Back to your hand" : null,
     };
   }
   if (decision.kind === "chooseNumberForKeywordCost") {
@@ -1212,7 +1224,18 @@ export function NumberWindow(props: Common) {
           >
             {words.button(n)}
           </WindowButton>
-          <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+          {words.back && props.question.canPass ? (
+            <WindowButton
+              look="quiet"
+              data-key="esc"
+              disabled={busy}
+              onClick={() => onAnswer(null)}
+            >
+              {words.back}
+            </WindowButton>
+          ) : (
+            <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+          )}
         </>
       }
     >
@@ -1244,6 +1267,7 @@ export function NumberWindow(props: Common) {
           +
         </button>
       </div>
+      {words.have && <p className="gs-win-prompt gs-dial-have">{words.have}</p>}
       <div className="gs-dial-quick">
         <button type="button" className="gs-win-chip-btn" disabled={busy} onClick={() => setAt(0)}>
           {values[0] === 0 ? "None" : `Least: ${values[0]}`}
@@ -1264,7 +1288,8 @@ export function NumberWindow(props: Common) {
           {/* Spec 0113 (W1-031): one sentence, no " · ". */}
           {cost && (
             <>
-              Costs <ManaText text={cost} />
+              {/* Spec 0258 item 10 -- "Cost:" and the symbols for the number picked ("Cost: 6 W"). */}
+              Cost: <ManaText text={cost} />
             </>
           )}
           {!payable(at) && (

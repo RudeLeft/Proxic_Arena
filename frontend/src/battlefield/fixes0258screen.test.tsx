@@ -545,3 +545,68 @@ describe("F-0258-G · item 21: trigger tiles are named", () => {
     expect(captions.sort()).toEqual(["Nadaar, Selfless Paladin", "Soul Warden"]);
   });
 });
+
+describe("F-0258-I · item 10: Choose X", () => {
+  const SAYS = "Create X 1/1 colorless Thopter artifact creature tokens with flying.";
+  const values = Array.from({ length: 8 }, (_, i) => i);
+  /** Secure the Wastes' X as the worker sends it (MatchController.announceRequirements), 7 mana up. */
+  const chooseX = {
+    kind: "announceRequirements",
+    prompt: "Choose X for Secure the Wastes.",
+    about: { name: "Secure the Wastes", kind: "spell", from: "hand" },
+    arrange: { number: { values, canMake: 7, says: SAYS } },
+    options: values.map((n) => ({
+      actionId: `number:${n}`,
+      label: String(n),
+      objectId: null,
+      payable: n <= 6,
+      cost: n === 0 ? "{W}" : `{${n}}{W}`,
+    })),
+  };
+  const dialWin = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-dial")!.closest(".gs-win")!;
+
+  it("Secure the Wastes with 7 mana: the card's words alone, 'You have 7 mana', 'Cost: {6}{W}' at X = 6", () => {
+    const c = open();
+    send({
+      hand: [
+        card("card:7", 1, "Secure the Wastes", {
+          kind: "instant",
+          types: "Instant",
+          power: null,
+          toughness: null,
+        }),
+      ],
+    });
+    ask(chooseX);
+    const win = dialWin(c);
+    expect(wordsOf(win.querySelector(".gs-question-prompt"))).toBe(SAYS);
+    expect(wordsOf(win)).not.toContain("You can make");
+    expect(wordsOf(win)).toContain("You have 7 mana");
+    // It opens at the most that can be paid: 6.
+    expect(wordsOf(win.querySelector(".gs-dial-n"))).toBe("6");
+    expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {6}{W}");
+    fireEvent.click(win.querySelectorAll<HTMLButtonElement>(".gs-dial-step")[0]!);
+    expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {5}{W}");
+    const buttons = [...win.querySelectorAll(".gs-win-btn")].map((b) => wordsOf(b));
+    expect(buttons.slice(-2)).toEqual(["Cast Secure the Wastes with X = 5", "Back to your hand"]);
+    expect(wordsOf(actOf(c))).toBe("Your move Choose X");
+  });
+
+  it("Esc does what 'Back to your hand' does: the cast is backed out of", () => {
+    const c = open();
+    send({
+      hand: [
+        card("card:7", 1, "Secure the Wastes", {
+          kind: "instant",
+          types: "Instant",
+          power: null,
+          toughness: null,
+        }),
+      ],
+    });
+    ask(chooseX);
+    expect(dialWin(c)).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(socket.answers).toEqual([null]);
+  });
+});
