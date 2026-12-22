@@ -384,7 +384,12 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
                     ),
                   ].find((el) => {
                     const r = el.getBoundingClientRect();
-                    return r.height > r.width && !el.closest("[data-peek-of]");
+                    // An untapped card: a tapped one is tilted, and its box is taller.
+                    return (
+                      r.height > r.width &&
+                      el.getAttribute("data-tapped") !== "true" &&
+                      !el.closest("[data-peek-of]")
+                    );
                   }) ?? null,
                 ),
                 beams: beams.length,
