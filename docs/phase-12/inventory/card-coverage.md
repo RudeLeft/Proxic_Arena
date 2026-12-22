@@ -22,11 +22,13 @@ Rerun: `python -I -X utf8 scripts/phase12/population.py <forge-src> <out-dir> do
 
 | | Card scripts | Card faces | Token scripts |
 |---|---|---|---|
-| Accounted for | 33,966 | 34,955 | 864 |
+| Accounted for | 34,011 | 35,000 | 864 |
 | Unknown | 0 | 0 | 0 |
-| Unsupported (Arena refuses today) | 93 | 93 | 0 |
-| Excluded (not reachable in Open Format, two players) | 406 | 406 | 0 |
+| Unsupported (Arena refuses today) | 0 | 0 | 0 |
+| Excluded (not reachable in Open Format, two players) | 454 | 454 | 0 |
 | **Total** | **34,465** | **35,454** | **864** |
+
+*(2026-12-22, a documentation check: the register rebuilt for spec 0218 (Decision 92, 1.107.0). Until then it filed 93 scripts as unsupported; the 45 cards that use stickers are now accounted, the 48 sticker sheets excluded. Before: 33,966 accounted, 93 unsupported, 406 excluded.)*
 
 Every script appears exactly once: 34,465 card scripts + 864 token scripts = 35,329, the same totals as the population. Behaviour lines mapped: 109,195. Groups: **400**, 399 with at least one script (BG-311, the planar die, has none since its one card moved to BG-399). Checked by machine and seen on screen: `group-verification.md` (this register makes no claim about either).
 
@@ -44,9 +46,9 @@ The population's own numbers changed a little with the fixed reader: effect kind
 
 ## Excluded, unsupported and unknown
 
-**Excluded: 406 card scripts.** 102 archenemy scheme, 159 planechase plane, 25 conspiracy (draft-only), 106 vanguard avatar, 14 planechase phenomenon. Why (SOURCE): Forge files these types as variant cards, and Arena takes only Contraptions and Attractions from the variant cards, so none can be in a deck; the game types that use them (Planechase, Archenemy, Vanguard, Conspiracy draft) are not offered. The one dungeon script is not excluded: a dungeon is never in a deck, but venturing reaches it, so it is accounted under its own group.
+**Excluded: 454 card scripts.** 102 archenemy scheme, 159 planechase plane, 25 conspiracy (draft-only), 106 vanguard avatar, 14 planechase phenomenon, 48 Unfinity sticker sheets (a sheet is never a deck line; Arena brings ten to a deck with a card that uses stickers, spec 0218). Why (SOURCE): Forge files these types as variant cards, and Arena takes only Contraptions and Attractions from the variant cards, so none can be in a deck; the game types that use them (Planechase, Archenemy, Vanguard, Conspiracy draft) are not offered. The one dungeon script is not excluded: a dungeon is never in a deck, but venturing reaches it, so it is accounted under its own group.
 
-**Unsupported: 93 card scripts**: 48 sticker sheets and 45 cards that use stickers. Arena refuses them today (spec 0129); they are in Phase 12 by Decision 2. The full list is in `register/coverage-summary.json`. *(2026-12-22, a documentation check: since spec 0218 (Decision 92, 1.107.0) the 45 cards that use stickers play: a sticker deck is given ten sheets and the three sticker questions are asked (`Stickers.java`; BG-309 and BG-270 are verified in `group-verification.md`). The register (`scripts/phase12/groups.py`) still files the 93 as unsupported, "refused at import"; the 48 sheets are still not deck cards.)*
+**Unsupported: 0 card scripts.** Until spec 0218 these were 93: 48 sticker sheets and 45 cards that use stickers, refused since spec 0129 (in Phase 12 by Decision 2). *(2026-12-22, a documentation check: since spec 0218 (Decision 92, 1.107.0) the 45 cards that use stickers play: a sticker deck is given ten sheets and the three sticker questions are asked (`Stickers.java`; BG-309 and BG-270 are verified in `group-verification.md`). The register now files those 45 as accounted and the 48 sheets as excluded.)*
 
 **Unknown: none (since 2026-12-18).** The first build left 24 cards unknown: 13 continuous statics the mapper had no group for, 10 deck cards with a Planechase part, and two that search outside the game with no destination written. Each was played by hand in the Mechanics Lab (`scripts/check-worked-cards.py`, which names all 24) and then placed: 10 new groups, BG-390 to BG-399, numbered after the rest so no older number moved; Divine Purge fits groups that were already there. Their games found that an opponent's permanent never offers what its controller's opponent may do with it, so the mapper now reads who may activate an ability (`Activator$`): BG-400, 52 cards. Placed is not the same as working: five of the 11 new groups are recorded as defects in `register/group-evidence/`, so their cards are accounted for and not verified.
 
@@ -613,7 +615,7 @@ Reading: almost every status on the list can be read from Forge without a patch 
 ## Limits of the method
 
 - **Accounted is the weakest label.** The mapper places a line by its kind and a chosen set of parameters. It does not read every parameter: 158 trigger parameter names, 830 ability parameter names, 69 replacement parameter names, 117 static parameter names are never looked at (the commonest are listed in `coverage-summary.json`). Many are wording or AI hints; some change what the screen must do (conditions, "only if", who pays, where the rest of the cards go). So two cards in one group can still differ. Decision 8's spot checks exist for this.
-- **An empty unknown list is not a pass mark.** It means the tables cover Forge's kinds, not that 33,966 cards are understood.
+- **An empty unknown list is not a pass mark.** It means the tables cover Forge's kinds, not that 34,011 cards are understood.
 - **Groups are by line, not by sentence.** A card's follow-up steps are separate lines, so "choose a target, then put counters on it" is two groups on one card, not one combined group. Combined groups (Decision 8's own example) are the next refinement.
 - **Keyword cards are grouped by the keyword's kind.** What Forge builds from a keyword in code (for example the trigger behind Visit, or the two abilities behind cycling) is not in the script, so it is not broken down here.
 - **Screen pieces are named, not seen.** The question names and snapshot fields are real (SOURCE); whether each is the right piece for the group, and how it looks, is THINK until seen on screen.

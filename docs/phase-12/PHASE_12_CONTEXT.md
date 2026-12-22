@@ -110,18 +110,17 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 | Keyword lines seen on cards (distinct) | 255 |
 | Effect kinds / trigger kinds / static kinds / replacement kinds | 195 / 141 / 97 / 38 |
 | Behaviour groups | 400 |
-| Accounted for (mapped to behaviour groups) | 33,966 cards (34,955 faces) + 864 tokens |
+| Accounted for (mapped to behaviour groups) | 34,011 cards (35,000 faces) + 864 tokens |
 | Unknown | 0 (24 until 2026-12-18, worked through by hand) |
-| Unsupported (stickers, in scope by Decision 2) | 93 in the register (built 2026-12-09); playable since spec 0218 (1.107.0) |
-| Excluded (Forge variant cards Arena never offers) | 406 |
+| Unsupported | 0 (the 93 sticker scripts until 2026-12-22: the 45 cards that use stickers play since spec 0218, 1.107.0, and are accounted; the 48 sheets are excluded) |
+| Excluded (Forge variant cards Arena never offers as deck cards) | 454 (406 variant cards + 48 sticker sheets) |
 | Behaviour groups checked by machine (PASS) | 385 of 400 |
 | Behaviour groups seen on screen | 385 of 400 (367 live, 18 replay) |
 | Behaviour groups verified / defect / owner-decided / open | 385 / 0 / 15 / 0 |
-| Accounted cards verified (all their groups verified) | 33,958 of 33,966 |
+| Accounted cards verified (all their groups verified) | 34,003 of 34,011 |
 
-As of 2026-12-19 (1.111.0): the register was first built 2026-12-09 and
-rebuilt 2026-12-18 for the 24 cards (the Forge pin is unchanged, so the population holds; its "unsupported" stickers became playable with
-spec 0218). The checked counts are Gate 9's, from `inventory/group-verification.md`
+As of 2026-12-22 (1.118.0): the register was first built 2026-12-09 and
+rebuilt 2026-12-18 for the 24 cards and 2026-12-22 for spec 0218's stickers (the Forge pin is unchanged, so the population holds). The checked counts are Gate 9's, from `inventory/group-verification.md`
 (`scripts/phase12/evidence.py`, from `register/group-evidence/`).
 
 ## Open conflicts and questions

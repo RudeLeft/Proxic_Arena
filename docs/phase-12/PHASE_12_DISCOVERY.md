@@ -134,8 +134,8 @@ turn (dash, blitz, other delayed effects) and "can't attack or block for a time"
 with card counts is in `inventory/card-coverage.md`.
 
 *(2026-12-22, a documentation check: these are the 2026-12-09 numbers. Today: 400 groups, no unknown card
-(the 24 were worked through 2026-12-18, `scripts/check-worked-cards.py`), 33,966 accounted; the sticker
-cards play since spec 0218; machine and on-screen checks in `inventory/group-verification.md`.)*
+(the 24 were worked through 2026-12-18, `scripts/check-worked-cards.py`), 34,011 accounted; the 45 sticker
+cards play since spec 0218 and are accounted, the 48 sheets excluded (454); machine and on-screen checks in `inventory/group-verification.md`.)*
 
 ## Finding 8 — Real-screen check (RUN, 2026-12-09)
 

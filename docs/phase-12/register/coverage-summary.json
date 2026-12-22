@@ -1,6 +1,6 @@
 {
  "what": "Coverage register summary, made by scripts/phase12/groups.py from the pinned Forge card scripts (forge-2.0.16, 583714b8).",
- "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and Resolution.usesStickers).",
+ "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and giveStickerSheets).",
  "meaning": {
   "accounted": "every rules line of the script was placed in at least one behaviour group; says nothing about playing correctly",
   "unknown": "at least one line could not be placed; listed, never counted as passing",
@@ -19,16 +19,15 @@
   "token": 866
  },
  "statusByKind": {
-  "card/accounted": 33966,
-  "card/excluded": 406,
-  "card/unsupported": 93,
+  "card/accounted": 34011,
+  "card/excluded": 454,
   "token/accounted": 864
  },
  "cardScripts": {
-  "accounted": 33966,
+  "accounted": 34011,
   "unknown": 0,
-  "unsupported": 93,
-  "excluded": 406
+  "unsupported": 0,
+  "excluded": 454
  },
  "tokenScripts": {
   "accounted": 864,
@@ -37,10 +36,10 @@
   "excluded": 0
  },
  "cardFacesByStatus": {
-  "accounted": 34955,
+  "accounted": 35000,
   "unknown": 0,
-  "unsupported": 93,
-  "excluded": 406
+  "unsupported": 0,
+  "excluded": 454
  },
  "reconciles": true,
  "behaviourLines": 109195,
@@ -51,380 +50,7 @@
   "zone pair PlanarDeck>PlanarDeck": 3
  },
  "unknownCards": [],
- "unsupported": [
-  {
-   "name": "A Good Day to Pie",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Aerialephant",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Ambassador Blorpityblorpboop",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Ancestral Hot Dog Minotaur",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____ _____ Rocketship",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____ _____ _____ Trespasser",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____ Balls of Fire",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____ Bird Gets the Worm",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____ Goblin",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "_____-o-saurus",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Baaallerina",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Big Winner",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Bioluminary",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Carnival Carnivore",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Carnival Elephant Meteor",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Chicken Troupe",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Clandestine Chameleon",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Command Performance",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Contortionist Otter Storm",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Cool Fluffy Loxodon",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Costume Shop",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Croakid Amphibonaut",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Cursed Firebreathing Yogurt",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Deep-Fried Plague Myr",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Demonic Tourist Laser",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Done for the Day",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Eldrazi Guacamole Tightrope",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Elemental Time Flamingo",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Eternal Acrobat Toast",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Familiar Beeble Mascot",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Fight the _____ Fight",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Finishing Move",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Geek Lotus Warrior",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Giant Mana Cake",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Glitterflitter",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Goblin Airbrusher",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Goblin Coward Parade",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Grabby Tabby",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Happy Dead Squirrel",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Jetpack Death Seltzer",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Last Voyage of the _____",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Lineprancers",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Make a _____ Splash",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Minotaur de Force",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Misunderstood Trapeze Elf",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Mystic Doom Sandwich",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Narrow-Minded Baloney Fireworks",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Night Brushwagg Ringmaster",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Notorious Sliver War",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Park Bleater",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Phyrexian Midway Bamboozle",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Pin Collection",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Playable Delusionary Hydra",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Primal Elder Kitty",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Prize Wall",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Proficient Pyrodancer",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Robo-Piñata",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Roxi, Publicist to the Stars",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Sanguine Sipper",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Sassy Gremlin Blood",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Scampire",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Scared Stiff",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Slimy Burrito Illusion",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Snazzy Aether Homunculus",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Space Fungus Snickerdoodle",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Spooky Clown Mox",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Squid Fire Knight",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Squishy Sphinx Ninja",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Sticky Kavu Daredevil",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Stiltstrider",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Sword-Swallowing Seraph",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Ticketomaton",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Trained Blessed Mind",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Trendy Circus Pirate",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Tusk and Whiskers",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unassuming Gelatinous Serpent",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unglued Pea-Brained Dinosaur",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unhinged Beast Hunt",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unique Charmed Pants",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unlawful Entry",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unsanctioned Ancient Juggler",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Unstable Robot Dragon",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Urza's Dark Cannonball",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Vampire Champion Fury",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Wee Champion",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Weird Angel Flame",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Werewolf Lightning Mage",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Wild Ogre Bupkis",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Wizards of the _____",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Wolf in _____ Clothing",
-   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Wrinkly Monkey Shenanigans",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Yawgmoth Merfolk Soul",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  },
-  {
-   "name": "Zombie Cheese Magician",
-   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-  }
- ],
+ "unsupported": [],
  "excluded": {
   "Archenemy scheme": {
    "count": 102,
@@ -464,6 +90,16 @@
     "Arcbound Overseer Avatar",
     "Ashling, the Extinguisher Avatar",
     "Ashling the Pilgrim Avatar"
+   ]
+  },
+  "Unfinity sticker sheet": {
+   "count": 48,
+   "examples": [
+    "Ancestral Hot Dog Minotaur",
+    "Carnival Elephant Meteor",
+    "Contortionist Otter Storm",
+    "Cool Fluffy Loxodon",
+    "Cursed Firebreathing Yogurt"
    ]
   },
   "Planechase phenomenon": {
