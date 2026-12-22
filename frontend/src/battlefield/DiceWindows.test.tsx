@@ -234,6 +234,34 @@ describe("sectors and sprockets (W-17)", () => {
     expect(onLight).toHaveBeenLastCalledWith(["card:1", "card:2"]);
   });
 
+  it("spec 0258 item 3: repeats grouped, '6 Warrior Tokens', never one name six times", () => {
+    const tokens = Array.from({ length: 6 }, (_, i) =>
+      card({ id: `card:${10 + i}`, seat: 2, name: "Warrior Token", sector: "Beta" }),
+    );
+    const b = board({
+      battlefield: [
+        ...tokens,
+        card({ id: "card:1", name: "Grizzly Bears", sector: "Beta" }),
+        card({ id: "card:2", name: "Grizzly Bears", sector: "Beta" }),
+        card({ id: "card:3", sector: "Beta" }),
+      ],
+    });
+    const d = decision({
+      kind: "chooseSector",
+      mandatory: true,
+      prompt: "Assign Hill Giant to a sector.",
+      options: ["Alpha", "Beta", "Gamma"].map((l, i) => ({
+        actionId: `chooseSector:${i}`,
+        label: l,
+      })),
+    });
+    const c = render(<SectorWindow {...common(d, b)} onLight={() => {}} />).container;
+    const beta = c.querySelectorAll(".gs-place")[1]!;
+    expect(beta.querySelector("span")!.textContent).toBe(
+      "their 6 Warrior Tokens, your 2 Grizzly Bears, your Savannah Lions",
+    );
+  });
+
   it("each sprocket says when it cranks and what is on it", () => {
     const b = board({
       battlefield: [card({ id: "card:5", name: "Boomflinger", kind: "artifact", sprocket: 3 })],

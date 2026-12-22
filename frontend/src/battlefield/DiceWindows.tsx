@@ -16,7 +16,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { cardOf } from "./windowParts";
-import { andList, capitalNumber, numberWord } from "../words";
+import { andList, capitalNumber, countWords, numberWord, plural } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
@@ -238,6 +238,26 @@ function whose(board: Snapshot, card: SnapshotCard): string {
   return `${card.seat === board.seat ? "your" : "their"} ${card.name}`;
 }
 
+/**
+ * Spec 0258 item 3 (Decision 125) -- who is in a sector, repeats grouped:
+ * "your Grizzly Bears, their 6 Warrior Tokens", never one name six times.
+ */
+export function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
+  const groups = new Map<string, { card: SnapshotCard; n: number }>();
+  for (const c of cards) {
+    const key = whose(board, c);
+    const was = groups.get(key);
+    groups.set(key, { card: c, n: (was?.n ?? 0) + 1 });
+  }
+  return [...groups.values()]
+    .map(({ card, n }) =>
+      n === 1
+        ? whose(board, card)
+        : `${card.seat === board.seat ? "your" : "their"} ${countWords(n, card.name, /s$/.test(card.name) ? card.name : plural(card.name))}`,
+    )
+    .join(", ");
+}
+
 /** W-17 -- one choice of several places (a sector, a sprocket): what is there, lit when pointed at. */
 function PlaceChoices({
   options,
@@ -320,7 +340,7 @@ export function SectorWindow(props: Common & { onLight: (ids: readonly string[])
       )}
       <PlaceChoices
         options={options}
-        words={(cards) => (cards.length ? cards.map((c) => whose(board, c)).join(", ") : "empty")}
+        words={(cards) => (cards.length ? sectorWords(board, cards) : "empty")}
         busy={busy}
         onAnswer={onAnswer}
         onLight={onLight}
