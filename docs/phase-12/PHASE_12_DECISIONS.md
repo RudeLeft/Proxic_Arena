@@ -1525,3 +1525,97 @@ Spec 0257. Every pick was the recommended A:
 - **The lobby's Voice Chat box:** the faces strip ends "See all 11" (everyone, not "more").
 - **The long stack's arrow marks keep "8 more"** (spec 0245's pick): naming the spells would cover the board.
 Left as they are: instructions ("Choose 2 more") and the administrators' report email.
+
+## Decision 125 — deep dive 5 (Canvas 57)
+
+**Owner, by prompt, 2026-12-21,** on Canvas 57 (`local/notes/phase-12/canvases/canvas-57-deep-dive-5/`, `index.html` and
+`item-22.html`; every answer in its `ANSWERS.md`), after deep dive 5's four reports (`local/notes/phase-12/deep-dive-5/`:
+live games on big and scaled screens, every browser and the keyboard, the tests, the code). Specs 0258 (the game screen),
+0259 (the pages and the Lobby) and 0260 (tests, code and the server), built side by side.
+
+**The game screen (spec 0258):**
+- **S1 Tab order (A):** Tab goes through the cards in screen order, row by row, top to bottom, left to right, the same way
+  every game. This replaces spec 0256's order of arrival. The buttons on the right still come first.
+- **S3 a choice that can't be picked (A):** Cryptic Command with nothing on the stack shows "Counter target spell" greyed
+  in its place, with "No spell to counter"; the same for any card's choice that can't be picked right now.
+- **S4 Space Beleren's sectors (A):** each sector's list groups repeats ("6 Warrior Tokens"), and each player puts all
+  their creatures in sectors in one window, if the rules engine allows it. If it doesn't, B (grouped names, one window per
+  creature) and the owner is told before release.
+- **S5 the Next label (B, never disappears):** short of room, its words shrink and wrap but the names always stay;
+  pointing at it shows every target in a note; no count, never gone. This replaces spec 0256's count and its "not drawn".
+- **S6 "See all" (A):** stays as today: two lines of names, then "…"; the list it opens names every mark.
+- **S7 what is on top (A):** a picked attacker stays above the steal tether (and the day/night wash, as today), one step
+  above the raised cards (owner, after real screenshots).
+- **S13 graveyard targets (C, "with the spell"):** while a spell aims at cards in a graveyard, the spell steps down to its
+  1.5 size and its targets stand beside it at table-card size (1.0), labelled whose graveyard they're from. Three fit; four
+  or more overlap with every name showing. This replaces the November pick of 0.8 and 1.116.0's 0.65 in the strip by the
+  plate. The owner asked for options that meet the table-card size with nothing covered; C was picked from three.
+- **S14 the act button's hover note (A):** no note when it only repeats the button ("To attacks", "To damage", "To your
+  main phase", "Your turn next"); notes that say more stay.
+- **S15 the attacker list (A):** "Choose attackers, then what they attack." is said once.
+- **S16 paid circles (A):** paying for a spell, each paid circle shows the symbol of the land that paid it, as abilities
+  have since 1.114.0.
+- **S12, the game screen's fixes ("Build, but change some"):**
+  1. **Choose X** (A, changed by the owner): the card's own words alone; "You have 7 mana" under the picker; the cost line
+     is just "Cost:" and the symbols for the X picked ("Cost: 6 W"); the second button "Back to your hand", and Esc does the
+     same.
+  2. The name window (Pithing Needle) stays where it opened while you type.
+  3. The damage window sits clear of the cards it deals with (it covered your own attacker at 125%).
+  4. Pick and damage numbers move off the card's name bar, onto the picture.
+  5. An attacker you can also click keeps its orange ring and the gold glow, both.
+  6. The hand starts clear of Chat & Log (at 150%).
+  7. Invasion of Zendikar's "which effect first" question is answered for the player (A): only this battle pair, where the
+     order never matters.
+  8. The act button's second line says what the window asks ("Split these into 2 piles", "Which resolves first?").
+  9. Fact or Fiction says "Split these into two piles" and "Choose a pile", never "Chooser:".
+  10. Foretell is called foretell: "Pay 2 to foretell Saw It Coming"; the big card says "Foretell"; the button "Not
+      foretold (Esc)".
+  11. **Morph** (changed by the owner): "Cast face down · 3 mana", with the hint "A hidden 2/2. Turn it face up later for
+      its morph cost."
+  12. Trigger order tiles show the cards' names.
+  13. No lone "…" on a card: with room for one mark, the first mark shows.
+  14. **The report window** (changed by the owner): shows the last 10 entries; older ones are named in its footer
+      ("Earlier: Ponder and Opt — in the play log"). Owner: players dismiss these quickly.
+- **Checked faults (deep dive 5's notes):** N8, the land row shifting when foretell tapped lands: a fault; the tapped
+  group stays far left and closes up. N10, a hover note left behind when its card slides: a fault; it closes or moves with
+  the card. N5, Gideon's -4 in dark red: by design. N9, the report window over the other player's first card at 3840:
+  Decision 86 F-C stands.
+
+**The pages and the Lobby (spec 0259):**
+- **S2 badges (A):** one Tab stop for the whole badge wall; the arrow keys move inside it, each badge showing its note.
+- **S9 the pages' look (A):** the pages take the game's look rules (corners of 2, 4, 8 or 12; the game's colour names)
+  and the same checks; one page at a time; only corners change, a point or two rounder.
+- **S12, the pages' fixes:** 15. during a game, Tab skips the hidden page header. 16. The header tabs get the white focus
+  ring; **the Proxic logo is never a Tab stop** (still clickable to the Lobby) (changed by the owner). 17. Signed out
+  elsewhere, Deck Depot says so and offers Sign In, which comes back to Deck Depot. 18. A bad watch link says "That game
+  wasn't found" with Back to Lobby. 19. **A room name never wraps** (changed by the owner): the limit becomes as many
+  characters as fit on one line in the Players box with the widest letters, measured (today 40). 21. The Account page says
+  "Loading…" while it loads.
+- **S12 item 22 and S17, the deck check (the owner's own design):** the Lobby's red "Your deck needs attention" card
+  says "Some cards in this deck can't be played yet. They're marked in Deck Depot." with an OPEN DECK DEPOT button (S17
+  part 1, A), and names no cards. Deck Depot marks each such card with a red "NOT PLAYABLE YET" tag and a red line under
+  the deck's name naming every one: "Can't be played yet: Oracle of the Alpha and Faceless Agent" (S17 part 2, A). This
+  replaces spec 0114's W2-107 sentence ("These cards are not supported yet: A, B, C and two more.").
+- **Checked faults:** B-N2, Chrome putting "41" alone on a line at 150% ("on turn / 41"): a fault; "turn" and its number
+  never part. B-N3, "The server could not be reached" left up after the connection is back: a fault; it clears on
+  reconnect.
+
+**Tests, code and the server (spec 0260):**
+- **S8 Admin's "Board drawing" check (A, drop it, "and make sure the code is cleaned up"):** the row, its check and the
+  unused drawing engine (PixiJS) go, with everything only they used. If the spare plan is ever needed, it comes back with it.
+- **S10 test machines (A):** two short checks share one machine, so a run needs 20, GitHub's limit; nothing dropped.
+- **S11 game records (A):** the server's setup passes the "days kept" setting on, as it does the idle-room times; unset
+  stays 30.
+- **S12 item 20, screen readers (changed by the owner):** **no screen-reader work at all.** No screen-reader code is
+  added, and the existing screen-reader-only code is removed wherever no test or game function needs it. The keyboard
+  items (Tab order, badges, focus ring) are separate and stay. The canvas's "Card 1 of 7" and "Your life, 20" are not built.
+- **S12, the tests and code:** 23. real tests that fail when hidden cards leak (a player sent the other's hand, the
+  opponent's draws named in the log, watchers sent a hand). 24. Tests that check something the game never draws are
+  rewritten to check the screen, or deleted. 25. Tests that hang on the clock or wait 5 minutes on a miss stop depending on
+  the clock and fail at once with the reason. 26. The test helper that finds board cards counts only the battlefield. 27. A
+  page left open across an update notices the newer server and asks for a reload, in the update notice players already
+  see. 28. The Lobby gets the game's connection guards, so there is only ever one. 29. Leftovers tidied (unused looks and
+  functions, one colour table, stray timers); nothing a player sees changes. Deck Depot's signed-out check goes with item 17
+  (spec 0259).
+
+All questions on Canvas 57 were answered on 2026-12-21.

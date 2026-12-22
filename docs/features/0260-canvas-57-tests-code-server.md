@@ -1,0 +1,84 @@
+# 0260 — Canvas 57, tests, code and the server: real tests, one connection, no unused drawing engine, no screen-reader code nobody needs
+
+**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Building.
+
+The canvas: `local/notes/phase-12/canvases/canvas-57-deep-dive-5/` (sections 8, 10, 11 and 12; the owner's answers in
+`ANSWERS.md`). The evidence is in `local/notes/phase-12/deep-dive-5/C-tests.md` (C-01 to C-41) and `D-code.md` (D1-D21),
+each with the file, the test name and the mutation that proved it.
+
+Built beside specs 0258 (game screen) and 0259 (pages and Lobby). **This spec owns** `frontend/e2e/**` helpers
+(`match-helpers.ts`, `groups-driver.ts`, game-kit) and the existing tests the findings name (frontend, e2e, server,
+worker), `.github/workflows/ci.yml` and `ci/` (`check-spoken.mjs`, `browser-shard.mjs`), the compose files and
+`.env.example`, `frontend/package.json` and its lock, `boardCheck.ts`, `renderer.ts`, `pixi-unsafe-eval.d.ts`,
+`AdminPage.tsx`, `protocol.ts`, `match.ts` `connectMatch`, `lobby.ts` `connectLobby`, `updateReload.ts`, and
+`docs/operations/` and `BATTLEFIELD_RENDERING.md`. **Part 1** (items 1-3, 5-10) runs beside 0258 and 0259. **Part 2**
+(item 4, and item 11 in files they own: GameScreen, Board, CardBadges, marks, RevealTray, QuestionWindows, closeUpLines,
+`game.css`, DecksPage, `base.css`, `app.css`) starts once both are merged.
+
+Every new gate checks what a player sees or what a player is sent; tight code, nothing beyond each item.
+
+## Items
+
+1. **Admin's "Board drawing" check goes, and PixiJS with it** (S8 A, "make sure the code is cleaned up"). *Today:* Admin →
+   Server and Checks has a "Board drawing" row whose Run check mounts a PixiJS canvas the board stopped using in October;
+   `pixi.js` ships for it (D17). *After:* the row, `boardCheck.ts`, `renderer.ts` and its test, `pixi-unsafe-eval.d.ts`,
+   the `pixi.js` dependency and anything only they used (a CSP allowance, the Admin row's style) are gone;
+   `SOFTWARE_INDEX.md`, `UNRAID_INSTALL.md` and `BATTLEFIELD_RENDERING.md` ("PixiJS stays installed") say so; the
+   contingency plan stays written, to be reinstalled if ever needed. *Gate:* Admin → Server and Checks shows no Board
+   drawing row; `npm ls pixi.js` finds nothing; no source file names pixi; the game build is smaller.
+2. **CI needs 20 machines** (S10 A). *Today:* the wave after the build needs 21 (server 2, Lab 4, other engines 2, browser
+   13); one always waits. *After:* the two shortest jobs of that wave, by the last runs' times, share one machine. Nothing
+   dropped. *Gate:* `ci.yml` starts 20 jobs in that wave, every step of both joined jobs still runs (`ci/preflight.mjs
+   --self-test`), and the wave's comment in `ci.yml` says 20.
+3. **Game records' days pass through** (S11 A). *Today:* `PROXIC_MATCH_RECORD_DAYS` is read by the server
+   (`ServerConfig.kt`) but no compose file passes it, so it is always 30. *After:* passed like the idle-room times,
+   default 30; `.env.example` and `UNRAID_INSTALL.md` say it works. *Gate:* the server started from the compose file with
+   60 set: Admin shows "Game records kept 60 days"; unset, 30.
+4. **No screen-reader code nobody needs** (12.20, owner's version; part 2). *Today:* screen-reader-only words, marks and
+   hidden text (`aria-*`, `role`, visually hidden text) are spread over the game and the pages; Decision 109 counted 483
+   used by nobody. *After:* none added, and each one no test and no game function reads is removed: kept only where a test
+   finds or clicks by it, game code reads it (a report, a note), or it is a picture-only button's name (Decision 109).
+   Nothing on the screen changes. *Gate:* `ci/check-spoken.mjs`'s limit lowered to the new count; the whole vitest and
+   browser suites pass (nothing still needed was taken).
+5. **Real hidden-card tests** (12.23). *Today:* the game was broken on purpose (the other player's hand sent to every
+   viewer, `ViewerSnapshot.java`; opponents' draws named in the log, `PlayLog.cardFor`; a seat's board, hand included, sent
+   to watchers, `MatchHub.deliver`) and every test passed (C-01, C-02, C-03; also C-04 and C-19). *After:* a test for each
+   on a real game: Bob's snapshot carries none of Alice's hand; Alice's and the public log lines carry no name or id of
+   Bob's draw; a spectator receives nothing of a seat's hand; a room is spectatable only once its game runs; the browser
+   checks read the whole visible page. *Gate:* each new test fails with its mutation put back (TEST-004), both seats
+   (HID-003).
+6. **Always-pass tests rewritten or deleted** (12.24). *Today:* tests check classes or words the game never draws, inputs
+   that make the claim true, or the source text (C-05 to C-14, C-20 to C-29, C-33, C-35 to C-37). *After:* each checks
+   what is on screen, or is deleted where nothing real is left; names say what they check. *Gate:* for each rewritten
+   test, the finding's mutation makes it fail.
+7. **No clock, no 5-minute wait** (12.25). *Today:* stopwatch windows (`DecisionGateHoldTest`, `LostWorkerFrames0236Test`)
+   and steps that return false and wait out the 300 s deadline (`groups-driver.ts` `playLive`, game-kit `stepOf`,
+   `match-battlefield-steady`) (C-17, C-18, C-31, C-32, C-38). *After:* a fake clock or an awaited event; a failing step
+   ends the game at once with its reason. *Gate:* a planted miss in each fails in seconds, naming the reason.
+8. **`boardCards` counts the battlefield only** (12.26). *Today:* `match-helpers.ts` `boardCards` keeps the opponent's
+   hand (C-15, C-16). *After:* any hand left out, as `tableCards` does. *Gate:* on a real board, "opponent" returns no hand
+   card; `match-card-name`'s Mountain pick reads the battlefield.
+9. **A page notices a newer server** (12.27). *Today:* the game and Lobby connections never read `protocolVersion`;
+   `protocol.ts` `parseEnvelope` runs only in tests (D1). *After:* both connections check it; on a mismatch the page shows
+   the update notice players already see, asking for a reload. *Gate:* a browser test sends a frame with the next version:
+   the update notice shows and nothing in the frame is acted on.
+10. **One Lobby connection** (12.28). *Today:* `connectLobby` lacks the game's guards: coming Back can open a second hidden
+    connection (D2). *After:* the three guards `connectMatch` has (clear the waiting retry on Back; an old socket's drop and
+    messages are ignored). *Gate:* leave the Lobby while a retry waits and come Back: the server sees one Lobby connection.
+11. **Leftovers tidied** (12.29). Unused looks (D16: `.gs-leaving`, `.gs-win-tile-num`, `.pa-title`, `.pa-page-sub`,
+    `.pa-offline-toggle`), functions only tests call (D15: the dead features with their tests; true test hooks marked),
+    `COMBAT_KINDS` (D7), the one export nobody uses (D18 `REPORT_HAND_GAP`), the colour table written five times made one
+    (D8), stray timers (D6). Deck Depot's signed-out check is spec 0259 item 5. Nothing a player sees changes. *Gate:*
+    `tsc`, eslint and the suites pass; a grep finds each removed name nowhere.
+
+**Not in this spec** (deep dive 5, not on the canvas): D3, D5, D9-D14, D19-D21 and the C-34 attribute reads, which stay
+for Phase 14's code review.
+
+## AGENTS rules and documents to change, in the same change as the code
+
+- **TEST-014:** "Add no new screen reader words…" becomes "Add no screen reader words, marks or announcements, and remove
+  those no test or game function reads (Decision 125)"; the picture-only button's name stays.
+- **UI-017:** "The control keeps its `aria-label`" holds only where a test or game function reads it (item 4).
+- **UI-016:** its gate's mention of a hand-written `role` stays as is unless item 4 removes the shell's own.
+- `BATTLEFIELD_RENDERING.md` and the AGENTS document map's line for it: PixiJS a written contingency, no longer installed.
+- `SOFTWARE_INDEX.md` (ENV-005): the PixiJS row goes; `check-software-index.py` passes.
