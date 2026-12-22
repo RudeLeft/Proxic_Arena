@@ -280,7 +280,11 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
           ? [
               {
                 label: "Open Deck Depot",
-                run: () => void navigate(`/decks?deck=${encodeURIComponent(deckId)}`),
+                // The card goes, so it never covers the deck it opened.
+                run: () => {
+                  setLobby((previous) => ({ ...previous, setupProblem: null }));
+                  void navigate(`/decks?deck=${encodeURIComponent(deckId)}`);
+                },
               },
             ]
           : [],

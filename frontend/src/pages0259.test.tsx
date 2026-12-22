@@ -142,6 +142,8 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Open Deck Depot" }));
     expect(screen.getByTestId("where").textContent).toBe("/decks?deck=d-oracle");
+    // The card goes with the click, so it never covers the deck it opened.
+    expect(screen.queryByText("Your deck needs attention")).toBeNull();
   });
 
   it("any other deck problem has no button", () => {
