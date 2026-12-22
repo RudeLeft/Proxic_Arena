@@ -200,16 +200,26 @@ describe("F-0239-F · G9: a page that seemed to leave and did not", () => {
     g.now().opened();
     g.now().says({ type: "MATCH_HELLO", matchId: "m", seat: 1 });
     g.now().says({ type: "MATCH_SNAPSHOT", state: board() });
+    g.now().says({
+      type: "DECISION_REQUEST",
+      decisionId: 7,
+      actedForSeat: 1,
+      kind: "chooseSpellAbilityToPlay",
+      stateVersion: rev,
+      options: [{ actionId: "action:0:card:7", label: "Mountain - tap" }],
+    });
+    expect(g.state().decision?.decisionId).toBe(7);
     window.dispatchEvent(new Event("beforeunload"));
     expect(pageIsLeaving()).toBe(true);
     // A refresh closes the line on its way out: nothing is said.
     g.now().dropped();
     expect(g.state().connection).not.toBe("reconnecting");
     expect(FakeSocket.made).toHaveLength(1);
-    // The page is still here: it was Discord's link.
+    // The page is still here: it was Discord's link. The question waits for the server to ask again.
     vi.advanceTimersByTime(STAYED_MS);
     expect(pageIsLeaving()).toBe(false);
     expect(g.state().connection).toBe("reconnecting");
+    expect(g.state().decision).toBeNull();
     expect(FakeSocket.made).toHaveLength(2);
     // And the next drop is an ordinary one.
     g.now().opened();
@@ -219,11 +229,18 @@ describe("F-0239-F · G9: a page that seemed to leave and did not", () => {
   });
 
   it("a page that does leave says nothing however long it takes to go", () => {
+    const g = game();
+    g.now().opened();
+    g.now().says({ type: "MATCH_HELLO", matchId: "m", seat: 1 });
     window.dispatchEvent(new Event("beforeunload"));
     window.dispatchEvent(new Event("pagehide"));
+    g.now().dropped();
     vi.advanceTimersByTime(STAYED_MS * 3);
     expect(pageIsLeaving()).toBe(true);
+    expect(g.state().connection).not.toBe("reconnecting");
+    expect(FakeSocket.made).toHaveLength(1);
     window.dispatchEvent(new Event("pageshow"));
     expect(pageIsLeaving()).toBe(false);
+    g.socket.close();
   });
 });

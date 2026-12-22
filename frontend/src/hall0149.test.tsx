@@ -4,11 +4,9 @@
 // it, then the Badges. Read off the real page from a served /api/hall: the
 // order, "Season N Standings" (the server's number), the leaderboard as tall
 // as its header and five rows (useFiveRows), the rival as one pill. The look
-// itself is CSS, so the rules that make it are read from app.css; the
-// browser half is lobby.spec.ts's spec 0149 test.
+// itself (heights, widths, scrolling) is measured in the browser:
+// lobby.spec.ts's spec 0149 test.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -218,69 +216,5 @@ describe("spec 0149 (3) · Your rival, one compact pill", () => {
     expect([...pill.children].map((c) => c.textContent)).toEqual(["You", "6 to 16", "Pat"]);
     // The two faces the Hall already names: no new picture.
     expect(pill.querySelectorAll("img.pa-avatar")).toHaveLength(2);
-  });
-});
-
-/** app.css without comments, and each rule's selector and body, media queries included. */
-const css = readFileSync(join(__dirname, "shell", "app.css"), "utf-8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
-function rule(selector: string): string {
-  const bodies = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((m) => m[1]!.split(",").some((s) => s.trim() === selector))
-    .map((m) => m[2]!);
-  expect(bodies.length, selector).toBeGreaterThan(0);
-  return bodies.join("\n");
-}
-
-describe("spec 0149 · the look, in app.css", () => {
-  it("(2) the Records box has a fixed height on a desktop, its list scrolling inside", () => {
-    const desktop = /@media \(min-width: 1100px\) \{([\s\S]*?)\n\}/.exec(css)![1]!;
-    expect(desktop).toMatch(/\.pa-hall-page \.pa-hp-side \{\s*height: 470px;\s*\}/);
-    expect(rule(".pa-hp-tab-body")).toMatch(/overflow-y: auto;/);
-    expect(rule(".pa-hp-tab-body")).toMatch(/flex: 1;/);
-  });
-
-  it("(2) record cards stay narrow, six to a row at 1920; the other tabs' cards 360 px or more", () => {
-    expect(rule(".pa-hp-rec-cards")).toMatch(
-      /grid-template-columns: repeat\(auto-fill, minmax\(270px, 1fr\)\);/,
-    );
-    expect(rule(".pa-hp-cards")).toMatch(
-      /grid-template-columns: repeat\(auto-fill, minmax\(360px, 1fr\)\);/,
-    );
-  });
-
-  it("(4) the header stays put while the rows scroll", () => {
-    const th = rule(".pa-hp-table th");
-    expect(th).toMatch(/position: sticky;/);
-    expect(th).toMatch(/top: 0;/);
-    expect(th).toMatch(/background: /);
-    expect(rule(".pa-hp-table-wrap")).toMatch(/overflow-y: auto;/);
-    expect(rule(".pa-hp-table-wrap")).toMatch(/flex: none;/);
-  });
-
-  it("(5) the columns size to their content; only a very long deck name ends in an ellipsis", () => {
-    expect(rule(".pa-hp-table")).toMatch(/table-layout: auto;/);
-    expect(css).not.toMatch(/\.pa-hp-c-/);
-    const name = rule(".pa-hp-deck .pa-name");
-    expect(name).toMatch(/max-width: 340px;/);
-    expect(name).toMatch(/white-space: nowrap;/);
-    expect(name).toMatch(/text-overflow: ellipsis;/);
-  });
-
-  it("(3) the rival strip centres one pill", () => {
-    expect(rule(".pa-hp-rival")).toMatch(/justify-content: center;/);
-    const pill = rule(".pa-hp-rival .pa-hp-h2h");
-    expect(pill).toMatch(/display: flex;/);
-    expect(pill).toMatch(/border-radius: 999px;/);
-    expect(rule(".pa-hp-rival .pa-hp-h2h-side")).toMatch(/flex: none;/);
-  });
-
-  it("is real rules: nothing on the Hall forced with !important", () => {
-    const forced = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
-      (m) => /\.pa-hp-/.test(m[1]!) && /!important/.test(m[2]!),
-    );
-    expect(forced.map((m) => m[1]!.trim())).toEqual([]);
   });
 });

@@ -139,7 +139,6 @@ describe("no logo on the table or the loading screen (F-0065-A)", () => {
     expect(c.querySelector(".gs-loading")).toBeNull();
     const corner = c.querySelector(".gs-corner")!;
     expect(corner.querySelector("img")).toBeNull();
-    expect(corner.querySelector(".gs-logo")).toBeNull();
     expect(corner.querySelector(".gs-status")!.textContent).toBe("The game is running.");
     expect(logos(c)).toHaveLength(0);
   });

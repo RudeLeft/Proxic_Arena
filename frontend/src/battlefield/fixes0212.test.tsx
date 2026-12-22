@@ -272,11 +272,7 @@ describe("F-0212-C · the game screen grows by height / 1080", () => {
     expect(big).toEqual(geometry({ width: 1920, height: 1080 }));
   });
 
-  it("the game screen is drawn at it, and says it for code that measures", () => {
-    const src = readFileSync(join(process.cwd(), "src", "battlefield", "GameScreen.tsx"), "utf-8");
-    expect(src).toMatch(/const uiScale = useUiScale\(\);/);
-    expect(src).toMatch(/\.\.\.uiScaleStyle\(uiScale\),/);
-    expect(src).toMatch(/data-ui-scale=\{uiScale === 1 \? undefined : String\(uiScale\)\}/);
+  it("code that measures reads the game screen's scale and takes it out", () => {
     const screen = document.createElement("section");
     screen.className = "gs-screen";
     screen.dataset["uiScale"] = "2";

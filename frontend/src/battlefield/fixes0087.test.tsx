@@ -134,8 +134,9 @@ const ALICE_CASTS = { uses: [{ seat: 1, how: "cast" }] };
 
 /** Light Up the Stage's two, Think Twice, the Giant on its adventure, a foretold card: Alice's turn. */
 function stageBoard(seat: number) {
-  const hidden =
-    seat === 1 ? {} : { known: false, name: "Face-down", faceDown: true, kind: "unknown" };
+  // Bob may not know card:14; its real name is kept in the input, so a page that
+  // drew a hidden card's name would show it.
+  const hidden = seat === 1 ? {} : { known: false, faceDown: true, kind: "unknown" };
   return snap(seat, {
     graveyard: [pileRow("card:10", 1, "Think Twice", ALICE_CASTS)],
     exile: [

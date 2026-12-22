@@ -269,34 +269,40 @@ describe("synthetic changes (the dev page's Next change)", () => {
     expect(applyChanges(start, 0, 1).board).toEqual(start);
   });
 
-  it("each does what it says", () => {
+  it("each does what it says, and each kind of step is met", () => {
+    const met = { dies: 0, resolves: 0, land: 0, back: 0 };
     let before = start;
     for (let n = 1; n <= 16; n++) {
       const step = applyChanges(start, n, 1);
       const was = new Set(before.battlefield.map((c) => c.id));
       const is = new Set(step.board.battlefield.map((c) => c.id));
       if (step.what.endsWith("dies")) {
+        met.dies += 1;
         expect(step.departures.size).toBeGreaterThan(0);
         for (const id of step.departures.keys()) expect(is.has(id)).toBe(false);
       }
       if (step.what.includes("resolves")) {
+        met.resolves += 1;
         const [id, from] = [...step.arrivals][0]!;
         expect(from).toBe("stack");
         expect(was.has(id)).toBe(false);
         expect(is.has(id)).toBe(true);
       }
       if (step.what === "a land is played from the hand") {
+        met.land += 1;
         const moved = before.hand[0]!.id;
         expect(is.has(moved)).toBe(true);
         expect(step.board.hand.some((c) => c.id === moved)).toBe(false);
       }
       if (step.what.endsWith("returns to your hand")) {
+        met.back += 1;
         const back = step.board.hand[step.board.hand.length - 1]!.id;
         expect(was.has(back)).toBe(true);
         expect(is.has(back)).toBe(false);
       }
       before = step.board;
     }
+    expect(met).toEqual({ dies: 2, resolves: 2, land: 2, back: 2 });
   });
 });
 

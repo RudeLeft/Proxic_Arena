@@ -33,7 +33,7 @@ describe("mana costs", () => {
     expect(container.querySelectorAll("img.bf-pip")).toHaveLength(1);
     expect(getByRole("img").getAttribute("aria-label")).toBe("Costs one red, less than printed");
     // Spec 0058, item 2: no ring for a lower cost; a higher one keeps its edge.
-    expect(container.querySelector(".bf-cost-down")).toBeNull();
+    expect(container.querySelector(".bf-cost")!.className).toBe("bf-cost");
     const up = render(<ManaCost cost="{2}{R}" change="up" />).container;
     expect(up.querySelector(".bf-cost-up")).not.toBeNull();
   });

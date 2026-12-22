@@ -193,6 +193,15 @@ describe("F-0111-C · the link mark on both cards, the partner lit, the close-up
     // Pointing at Tandem Lookout lights Elder Cathar, and nothing else; both marks glow.
     const none = [LOOKOUT, CATHAR, WOLFIR, GEIST].map((id) => lit(c, id));
     expect(none).toEqual([false, false, false, false]);
+    // Each card's see-through, filter and dimming, as drawn.
+    const look = () =>
+      [...c.querySelectorAll<HTMLElement>(".bf-card")].map((el) => [
+        el.style.opacity,
+        el.style.filter,
+        el.className.includes("faded"),
+        /\bbf-dim\b/.test(el.className),
+      ]);
+    const before = look();
     act(() => void fireEvent.pointerEnter(cardButton(c, LOOKOUT)));
     expect([LOOKOUT, CATHAR, WOLFIR, GEIST].map((id) => lit(c, id))).toEqual([
       false,
@@ -202,7 +211,7 @@ describe("F-0111-C · the link mark on both cards, the partner lit, the close-up
     ]);
     expect(cardButton(c, LOOKOUT).getAttribute("data-pair-pointed")).toBe("true");
     // Nothing dims.
-    expect(c.querySelectorAll(".bf-dim-all, [data-dimmed='true']")).toHaveLength(0);
+    expect(look()).toEqual(before);
     act(() => void fireEvent.pointerLeave(cardButton(c, LOOKOUT)));
     expect(lit(c, CATHAR)).toBe(false);
     // Pointing at Chapel Geist lights Wolfir Silverheart only.

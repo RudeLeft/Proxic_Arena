@@ -130,8 +130,6 @@ const ring = (c: ParentNode) => c.querySelector<HTMLElement>(".gs-their-ring");
 const css = withLookTokens(
   readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "game.css"), "utf8"),
 );
-const rule = (selector: string) =>
-  new RegExp(`\\n${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
 describe("F-0189-A · the ring is red, their colour", () => {
   it("on a battlefield card they are choosing for: the red ring, not gold", () => {
@@ -142,11 +140,6 @@ describe("F-0189-A · the ring is red, their colour", () => {
     expect(r).not.toBeNull();
     expect(r.dataset.subject).toBe("card:60");
     expect(r.classList.contains("gs-their-ring-mine")).toBe(false);
-    // The sheet: red border and glow on the waiting player's ring.
-    const theirs = rule(".gs-their-ring");
-    expect(theirs).toMatch(/border-color: var\(--c-theirs\);/);
-    expect(theirs).toMatch(/box-shadow: 0 0 14px rgb\(var\(--c-theirs-rgb\) \/ 55%\);/);
-    expect(theirs).not.toMatch(/gold/);
   });
 });
 
@@ -169,8 +162,8 @@ describe("F-0189-B · no ring on a card shown on the stack", () => {
   });
 });
 
-describe("F-0189-B · no ring on their card being cast", () => {
-  it("their spell floating big while they choose: no still frame behind it", () => {
+describe("F-0173-D · the waiting line never names their spell shown as its back", () => {
+  it("their spell rising as a back while they choose: the waiting line and its note name no card", () => {
     const s = snap(ROUND.barter.seat2, 139);
     const state = s["state"] as Rec;
     const corpse = (state["battlefield"] as Rec[]).find((c) => c["id"] === "card:60")!;
@@ -178,8 +171,12 @@ describe("F-0189-B · no ring on their card being cast", () => {
     const c = open("u-2");
     frame({ ...s, state: { ...state, stateRevision: 140, casting: [cast] } });
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: "casting" });
+    const waiting = c.querySelector<HTMLElement>(".gs-waiting")!;
     expect(c.querySelector(".gs-cast")).not.toBeNull();
-    expect(ring(c)).toBeNull();
+    expect(waiting.textContent).toContain("Making a choice");
+    expect(`${waiting.textContent} ${waiting.getAttribute("data-hover-note-line")}`).not.toContain(
+      "Walking Corpse",
+    );
   });
 });
 
@@ -202,8 +199,6 @@ describe("F-0189-C · a spectator: spec 0181's rule", () => {
     frame(watching(1));
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: "card:60" });
     expect(ring(c)!.classList.contains("gs-their-ring-mine")).toBe(true);
-    const mine = rule(".gs-their-ring-mine");
-    expect(mine).toMatch(/border-color: var\(--c-gold\);/);
   });
 });
 

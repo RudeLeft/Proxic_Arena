@@ -117,10 +117,18 @@ describe("Avatar that fails to load", () => {
     expect(FakeImage.made).toHaveLength(0);
   });
 
-  it("leaves the built-in outline alone", () => {
-    // The outline is never a player's picture; built in, nothing to retry.
-    expect(DEFAULT).not.toBe(NO_AVATAR);
-    expect(AVATARS.map(avatarUrl)).not.toContain(DEFAULT);
+  it("a picture built into the page (the outline, an inlined one) is never retried", () => {
+    const inlined = "data:image/webp;base64,AAAA";
+    for (const src of [DEFAULT, inlined]) {
+      const { container, unmount } = render(<Avatar avatar={null} src={src} size={40} />);
+      fireEvent.error(picture(container));
+      act(() => {
+        vi.advanceTimersByTime(120_000);
+      });
+      expect(FakeImage.made).toHaveLength(0);
+      expect(picture(container).getAttribute("src")).toBe(src);
+      unmount();
+    }
   });
 
   it("spec 0151: the no-avatar picture, a file, waits behind the outline and comes back like any other", () => {

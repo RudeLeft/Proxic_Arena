@@ -4,14 +4,7 @@
 // never as a result (F-0056-D).
 
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_LOBBY,
-  UPDATE_WAITING_ROOM,
-  reduceLobby,
-  updateReason,
-  type MatchView,
-  type RoomView,
-} from "./lobby";
+import { EMPTY_LOBBY, reduceLobby, updateReason, type MatchView, type RoomView } from "./lobby";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "./match";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./matchText";
 import { updateNoticeFor, updateWaitingNotice } from "./notices";
@@ -56,7 +49,9 @@ describe("the lobby while an update waits (F-0056-A)", () => {
     expect(updateReason(on, room("OPEN"))).toBe(
       "An update is coming. New games start again in a few minutes.",
     );
-    expect(updateReason(on, room("READY_FOR_MATCH"))).toBe(UPDATE_WAITING_ROOM);
+    expect(updateReason(on, room("READY_FOR_MATCH"))).toBe(
+      "An update is coming. New games start again in a few minutes.",
+    );
     // A game already being played is not stopped, and its room says nothing.
     expect(updateReason(on, room("IN_MATCH"))).toBeNull();
     expect(updateReason(EMPTY_LOBBY, room("OPEN"))).toBeNull();

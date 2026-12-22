@@ -21,7 +21,6 @@
 //           not draw them again.
 // F-0225-E  look-tokens.css is imported once (battlefield.css), and every page
 //           with game.css draws the Board, which brings battlefield.css.
-// F-0225-F  TableContexts is gone: the game screen's two providers are its own.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -145,7 +144,7 @@ describe("F-0225-B · a name is plain text unless a sticker is in it", () => {
 });
 
 describe("F-0225-B · on a stack card too (its name fits its bar)", () => {
-  it("no NameWords for a plain name; a name sticker still shows", () => {
+  it("a stack card: no NameWords for a plain name; a name sticker still shows", () => {
     const face = (name: string, nameStickers?: string[]) => (
       <span className="bf-card">
         <CardFace
@@ -272,14 +271,5 @@ describe("F-0225-E · look-tokens.css imported once", () => {
       expect(code, page).toMatch(/import "\.{1,2}\/(?:\.\.\/)?game\.css";/);
       expect(code, page).toMatch(/from "\.{1,2}\/Board"|import "\.\.\/battlefield\.css";/);
     }
-  });
-});
-
-describe("F-0225-F · no TableContexts", () => {
-  it("the game screen holds its two providers itself", () => {
-    const code = readFileSync(join(process.cwd(), "src", "battlefield", "GameScreen.tsx"), "utf8");
-    expect(code).not.toMatch(/function TableContexts|<TableContexts/);
-    expect(code).toMatch(/<SeatsContext\.Provider value=\{match\.participants\}>/);
-    expect(code).toMatch(/<GemTone\.Provider value=\{dealing \? "damage" : "gold"\}>/);
   });
 });

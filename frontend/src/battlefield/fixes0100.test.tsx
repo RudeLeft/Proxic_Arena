@@ -410,10 +410,13 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
       });
     const view = render(draw(bolt(GOBLIN.id).data));
     expect(pointerOn(view.container, GOBLIN.id)).toBeTruthy();
+    clocks.length = 0;
     view.rerender(draw(bolt(SKITE.id).data));
     expect(pointerOn(view.container, SKITE.id)).toBeTruthy();
-    expect(pointerOn(view.container, GOBLIN.id)).toBeNull();
-    expect(view.container.querySelector("[data-swing], .bf-swing-sight")).toBeNull();
+    // Nothing holds: one pointer on the table, Spellskite's.
+    expect(view.container.querySelectorAll("[data-pointer]")).toHaveLength(1);
+    // Nothing swings: no motion started on the pointer as it moves.
+    expect(clocks.filter((k) => k.element.closest("[data-pointer]"))).toHaveLength(0);
     expect(beams(view.container)).toHaveLength(0);
   });
 
@@ -450,7 +453,6 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     expect(c.querySelector(`[data-object-id="${ANGEL.id}"]`)!.className).toContain("bf-lifted");
     // Nothing dims: no card's opacity or filter changed, no stack card faded.
     expect(look()).toEqual(was);
-    expect(c.querySelector(".bf-stack-faded")).toBeNull();
     // Point at the Bolt: the lift moves to its target, the Kavu.
     fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:5"]')!);
     expect(

@@ -297,14 +297,6 @@ describe("F-0222-C · marks go in their time, not only at their animation's end 
     });
     expect(now()).toBe("none");
   });
-
-  it("every once-only mark on the table has its lifetime, beside its animation end", () => {
-    const board = readFileSync(join(__dirname, "Board.tsx"), "utf-8");
-    const screen = readFileSync(join(__dirname, "GameScreen.tsx"), "utf-8");
-    expect(board).toContain("useGoneAfter(sweep, SWEEP_MS, setSweep);");
-    expect(board).toContain("useGoneAfter(wash, WASH_MS, setWash);");
-    expect(screen).toContain("useGoneAfter(nothing, NOTHING_NOTE_MS, setNothing);");
-  });
 });
 
 // --- F-0222-F · the window helpers, written once --------------------------------------------

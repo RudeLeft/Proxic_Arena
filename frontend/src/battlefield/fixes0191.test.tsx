@@ -109,7 +109,6 @@ describe("F-0191-B · no × and no small corner picture", () => {
 
   it("a folded line has no picture: only its medallion, WHO · CARD and the sentence", () => {
     const c = column(1920, 1080);
-    expect(c.querySelector(".gs-report-row-pic")).toBeNull();
     for (const row of c.querySelectorAll<HTMLElement>(".gs-report-row")) {
       expect(row.querySelector("img")).toBeNull();
       expect(row.querySelector("[style*='background-image']")).toBeNull();

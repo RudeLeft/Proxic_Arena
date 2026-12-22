@@ -8,7 +8,8 @@
 //           times?", the card's own line, the dial at 0 with "Cast Taste of
 //           Paradise", then "Pay it once", "Pay it twice", "Pay it three
 //           times"; the Pass kept; the count chosen is the answer sent.
-// F-0204-F  a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n".
+// F-0204-F  a real X (Fireball) keeps "Choose X" and "Cast Fireball with X = n":
+//           bid0201screen.test.tsx.
 // F-0204-G  a clash's top or bottom: "Clash: top or bottom?", "<card>: both
 //           players saw these cards", the game's own line; never "Scry" or
 //           "only you can see". A scry of one card keeps its scry words.
@@ -213,29 +214,6 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
       about: { name: "Intrepid Adversary", kind: "ability", from: "stack" },
     });
     expect(go(c).textContent).toBe("Don't pay");
-  });
-});
-
-describe("F-0204-F · a real X keeps its words", () => {
-  it("Fireball being cast: Choose X, Cast Fireball with X = n, Pass", () => {
-    const c = open();
-    send(state());
-    ask({
-      prompt: "Choose X for Fireball.",
-      mandatory: false,
-      about: { name: "Fireball", kind: "spell", from: "hand" },
-      arrange: { number: { values: [0, 1, 2, 3], canMake: 3, says: "Fireball deals X damage." } },
-      options: [0, 1, 2, 3].map((n) => ({
-        actionId: `number:${n}`,
-        label: `X = ${n}`,
-        objectId: null,
-        payable: true,
-      })),
-    });
-    const win = dial(c);
-    expect(win.textContent).toContain("Choose X");
-    expect(go(c).textContent).toBe("Cast Fireball with X = 3");
-    expect(buttons(win)).toContain("Pass");
   });
 });
 

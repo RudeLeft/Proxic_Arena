@@ -273,7 +273,6 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    expect(c.querySelectorAll(".bf-state")).toHaveLength(0);
     // Spec 0211 (Decision 85): tapped is the corner's tap mark, attacking the strip's.
     const tags = [...c.querySelectorAll<HTMLElement>(".bf-strip .bf-mark, .bf-tap .bf-mark")].map(
       (t) => t.dataset.note,

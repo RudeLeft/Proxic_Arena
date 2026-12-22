@@ -430,4 +430,26 @@ describe("F-0213-G · no mark over another", () => {
       "Must block Grizzly Bears this turn if able. From Hunt Down.",
     );
   });
+
+  it("an attacker this viewer may not identify is named a face-down creature in the note", () => {
+    const snap = snapshot({
+      battlefield: [
+        creature("card:7", "Face-down", 2, { attacking: true, faceDown: true, known: false }),
+        creature("card:8", "Runeclaw Bear", 1, {
+          states: { mustBlock: { attackers: ["card:7"], from: "Hunt Down" } },
+        }),
+      ],
+    });
+    const c = render(
+      <Board battlefield={tableCards(snap, null)} hand={[]} viewerSeat={1} artUrl={(x) => x} />,
+    ).container;
+    const at = c
+      .querySelector('button[data-object-id="card:8"] [data-sigil="mustblock"]')!
+      .closest(".bf-badge-at")!;
+    document.body.appendChild(document.createElement("div")).className = "gs-popouts";
+    fireEvent.pointerEnter(at, { pointerType: "mouse" });
+    expect(document.querySelector(".bf-sigil-note")?.textContent ?? "").toContain(
+      "Must block a face-down creature this turn if able.",
+    );
+  });
 });

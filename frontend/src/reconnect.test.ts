@@ -346,10 +346,19 @@ describe("the game connection", () => {
     return () => state;
   }
 
-  it("reconnects on its own and sets the question aside meanwhile", () => {
+  it("reconnects on its own and sets the question on screen aside meanwhile", () => {
     const now = game();
     FakeSocket.made[0]!.opened();
     FakeSocket.made[0]!.says({ type: "MATCH_HELLO", seat: 1 });
+    FakeSocket.made[0]!.says({
+      type: "DECISION_REQUEST",
+      decisionId: 7,
+      actedForSeat: 1,
+      kind: "chooseSpellAbilityToPlay",
+      stateVersion: 42,
+      options: [{ actionId: "action:0:card:7", label: "Mountain - tap" }],
+    });
+    expect(now().decision?.decisionId).toBe(7);
     FakeSocket.made[0]!.dropped();
     expect(now().connection).toBe("reconnecting");
     expect(now().decision).toBeNull();

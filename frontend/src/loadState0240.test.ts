@@ -32,10 +32,12 @@ describe("what could not be loaded", () => {
     expect(ownFailures('<LoadFailed text="Your decks could not be loaded." />')).toHaveLength(0);
   });
 
-  it("a page that draws kept data looks at whether the read failed", () => {
+  it("a page that draws kept data reads the kept read's failed", () => {
     const users = pages.filter((page) => /\buseKept\(/.test(page.text));
     expect(users.length).toBeGreaterThan(3);
+    // `kept.failed`, or `failed` taken from what useKept returns.
+    const readsFailed = /\.failed\b|\bfailed\b[^;=]*\}\s*=\s*useKept\(/;
     for (const page of users)
-      expect([page.name, /\bfailed\b/.test(page.text)]).toEqual([page.name, true]);
+      expect([page.name, readsFailed.test(page.text)]).toEqual([page.name, true]);
   });
 });

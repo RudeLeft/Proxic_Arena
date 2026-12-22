@@ -382,7 +382,7 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
 // --- F-0097-E: no casting caption ---------------------------------------------------------
 
 describe("F-0097-E · Bob's rising back has no caption", () => {
-  it("a back, named for a screen reader, with no words under it", () => {
+  it("a back with no words on or under it", () => {
     const c = open();
     send(state({ otherHands: [] }));
     send(
@@ -406,7 +406,6 @@ describe("F-0097-E · Bob's rising back has no caption", () => {
     const cast = c.querySelector<HTMLElement>(".gs-cast");
     expect(cast).not.toBeNull();
     expect(cast!.querySelector(".gs-cast-back")).not.toBeNull();
-    expect(cast!.textContent).not.toContain("is casting a spell");
-    expect(c.querySelector(".gs-cast-caption")).toBeNull();
+    expect(cast!.textContent.trim()).toBe("");
   });
 });

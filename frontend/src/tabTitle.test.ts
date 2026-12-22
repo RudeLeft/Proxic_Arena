@@ -9,6 +9,7 @@ import { pageTitleOf, setTitleCount, setTitlePage } from "./tabTitle";
 describe("the tab's name", () => {
   afterEach(() => {
     setTitleCount("chat", 0);
+    setTitleCount("questions", 0);
     setTitlePage(null);
   });
 
@@ -17,6 +18,10 @@ describe("the tab's name", () => {
     expect(document.title).toBe("Deck Depot - Proxic Arena");
     setTitleCount("chat", 2);
     expect(document.title).toBe("(2) Deck Depot - Proxic Arena");
+    // Unread chat and waiting questions count together.
+    setTitleCount("questions", 1);
+    expect(document.title).toBe("(3) Deck Depot - Proxic Arena");
+    setTitleCount("questions", 0);
     setTitlePage(pageTitleOf("/game"));
     expect(document.title).toBe("(2) Your Game - Proxic Arena");
   });
