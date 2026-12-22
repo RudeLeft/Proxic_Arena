@@ -66,6 +66,45 @@ export function checksJobCommands(workflowText) {
   return out;
 }
 
+/**
+ * Spec 0260 item 2: CI's jobs that start once the build is done, each with its machines
+ * (a matrix's list values multiplied, or its include entries when it has no list), and
+ * where each part of the server suite runs (server-tests `parts`, browser-tests `server`).
+ */
+export function afterBuildWave(workflowText) {
+  const lines = workflowText.split("\n");
+  const jobs = [];
+  for (let i = 0; i < lines.length; i++) {
+    const head = lines[i].match(/^ {2}([\w-]+):\s*$/);
+    if (!head) continue;
+    let end = i + 1;
+    while (end < lines.length && !/^ {2}[\w-]+:\s*$/.test(lines[end]) && !/^\S/.test(lines[end])) end++;
+    jobs.push({ id: head[1], body: lines.slice(i + 1, end) });
+  }
+  const wave = [];
+  const serverParts = [];
+  for (const { id, body } of jobs) {
+    const needs = body.map((l) => l.match(/^ {4}needs: \[(.*)\]/)).find(Boolean);
+    const after = needs ? needs[1].split(",").map((n) => n.trim()) : [];
+    if (!after.includes("build") || after.some((n) => !["changes", "build"].includes(n))) continue;
+    const start = body.findIndex((l) => /^ {6}matrix:\s*$/.test(l));
+    let machines = 1;
+    if (start >= 0) {
+      const matrix = [];
+      for (let j = start + 1; j < body.length && /^ {8}/.test(body[j]); j++) matrix.push(body[j]);
+      const lists = matrix.map((l) => l.match(/^ {8}\w+: \[(.*)\]/)).filter(Boolean);
+      const includes = matrix.filter((l) => /^ {10}- /.test(l)).length;
+      machines = lists.length ? lists.reduce((n, m) => n * m[1].split(",").length, 1) : includes;
+      for (const l of matrix) {
+        const part = l.match(/^\s+(?:- )?(parts|server): "([\d ]+)"/);
+        if (part) serverParts.push(...part[2].split(" ").map((p) => `${id}:${p}`));
+      }
+    }
+    wave.push({ id, machines });
+  }
+  return { wave, total: wave.reduce((n, j) => n + j.machines, 0), serverParts };
+}
+
 /** The gate's steps: { name, cmd (bash), cwd, after: [names], needs: [phase events] }. */
 export function gateSteps({ res, checks }) {
   const q = (s) => `'${s.replace(/'/g, "'\\''")}'`;
@@ -572,6 +611,19 @@ function selfTest() {
     "node ci/touch.mjs --self-test",
   ])
     expect(`gate runs: ${want}`, names.includes(want));
+  // Spec 0260 item 2: the wave after the build fits GitHub's 20 jobs, and every part of
+  // the server suite still runs, once, with its skip check, wherever it was moved to.
+  const ciText = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  const { wave, total, serverParts } = afterBuildWave(ciText);
+  expect(`the wave after the build is 20 machines (${wave.map((j) => `${j.id} ${j.machines}`).join(", ")})`, total === 20);
+  expect("browser-tests: 13 machines", wave.find((j) => j.id === "browser-tests")?.machines === 13);
+  const partsRun = serverParts.map((p) => p.split(":")[1]).sort().join(" ");
+  expect(`server parts 1, 2, 3 each run once (${serverParts.join(", ")})`, partsRun === "1 2 3");
+  for (const job of new Set(serverParts.map((p) => p.split(":")[0]))) {
+    const block = ciText.split(/\n(?= {2}[\w-]+:\s*\n)/).find((b) => b.startsWith(`  ${job}:`)) ?? "";
+    expect(`${job}: runs the server tests and checks their skips`, /-PtestShard=\$p/.test(block) && /ci\/check-skips\.sh/.test(block));
+  }
+  expect("the wave's comment says 20", /the wave after the build is 20/.test(ciText));
   for (const want of ["mvn -q -o test", "reversealphabetical", "-PtestShard=1", "-PtestShard=2", "-PtestShard=3", "ktlintCheck", "tsc -b", "tsconfig.e2e.json", "eslint", "prettier", "vitest run", "vite build", "npm-ci"])
     expect(`gate runs: ${want}`, names.some((n) => n.includes(want)));
   // The browser plan: every 'other' spec and the selected ones, each once; speed specs apart.

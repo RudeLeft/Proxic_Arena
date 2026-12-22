@@ -26,11 +26,13 @@
 # "the checks take longer and longer"): server tests in three parts on
 # two machines, the Mechanics Lab on four, the browser suite on thirteen.
 # The repository is public, so the machines cost nothing -- but GitHub runs
-# at most 20 jobs at once, and the wave after the build was exactly 20 (spec
-# 0152 Amendment 2), so a machine added makes a job wait; it has been 21
-# since the Lab's fourth machine (2026-12-13, Gate 9 Batch 0). Every part is
-# defined as "the rest" or dealt from the folder itself -- a new test
-# can never fall between them.
+# at most 20 jobs at once, so the wave after the build is 20: server 1, Lab
+# 4, engines 2, browser 13, one of which (other 2/2) also runs the server
+# tests' parts 2 and 3 (spec 0260 item 2: it was 21 from the Lab's fourth
+# machine, 2026-12-13, so one job always waited; the two shortest by the
+# last twelve green runs' times, other 2/2 ~8.5 min and server 2/2 ~10 min,
+# share a machine). Every part is defined as "the rest" or dealt from the
+# folder itself -- a new test can never fall between them.
 #
 # 2026-11-05, owner's "Faster CI Plan" (nothing tests less): the game
 # specs are dealt over six machines by measured time (eight since
@@ -347,6 +349,9 @@ jobs:
     # machines: part 1 (deck, admin; the longest) and then the Lab's two
     # timings, which need a machine to themselves (they were the job
     # "Mechanics Lab timings"); parts 2 and 3 one after the other.
+    # Spec 0260 item 2: parts 2 and 3 (machine 2) run on the browser machine
+    # "other 2/2" after its specs (the browser-tests job, its last steps), so
+    # this wave is 20; this job is machine 1 alone.
     strategy:
       fail-fast: false
       matrix:
@@ -354,9 +359,6 @@ jobs:
           - machine: 1
             parts: "1"
             timings: true
-          - machine: 2
-            parts: "2 3"
-            timings: false
     steps:
       - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
@@ -757,7 +759,7 @@ jobs:
       - run: python3 -I -X utf8 scripts/check-group-witness.py witness/*.txt
 
   browser-tests:
-    name: Browser tests (${{ matrix.part }})
+    name: ${{ matrix.server && format('Browser tests ({0}) and server tests (2/2)', matrix.part) || format('Browser tests ({0})', matrix.part) }}
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
@@ -772,7 +774,9 @@ jobs:
     # again, add machines or refresh ci/browser-durations.json, do not
     # raise this. Refreshed 2026-12-17 (spec 0228, run 50143550111): the
     # deal had drifted to 10-14 min of games a machine; ~12 min each now.
-    timeout-minutes: 25
+    # "other 2/2" also runs server tests parts 2 and 3 (spec 0260 item 2):
+    # ~8.5 + ~10 min, so twice that.
+    timeout-minutes: ${{ matrix.server && 35 || 25 }}
     # Thirteen machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
     # spec that is not a game spec, dealt over two by measured time; the
@@ -781,15 +785,19 @@ jobs:
     # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
     # machine, the slowest job once the Lab was dealt by time) on two.
     # Thirteen because GitHub runs at most 20 jobs of a free account at once,
-    # and this wave was exactly 20 (server 2, Lab 3, engines 2, browser 13;
-    # spec 0152 Amendment 2): a machine added anywhere makes a job wait. (21
-    # since the Lab's fourth machine, 2026-12-13.) Playwright's
+    # and this wave is exactly 20 (server 1, Lab 4, engines 2, browser 13;
+    # spec 0260 item 2): a machine added anywhere makes a job wait. Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
       fail-fast: false
       matrix:
         part: [other 1/2, other 2/2, match 1/11, match 2/11, match 3/11, match 4/11, match 5/11, match 6/11, match 7/11, match 8/11, match 9/11, match 10/11, match 11/11]
+        # Spec 0260 item 2: the shortest browser machine runs server tests
+        # parts 2 and 3 after its specs (the server-tests job's machine 2 until then).
+        include:
+          - part: other 2/2
+            server: "2 3"
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -951,6 +959,69 @@ jobs:
       - name: Fail on undeclared browser skips
         if: ${{ !cancelled() }}
         run: node ci/check-browser-skips.mjs frontend/playwright-report/results.json
+
+      # Spec 0260 item 2: server tests parts 2 and 3 on this machine, after the
+      # browser specs and whatever they did; the same steps as the server-tests
+      # job (its comments say why each is there).
+      - if: ${{ !cancelled() && matrix.server }}
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          problem-matcher: true
+          java-version: |
+            25
+            17
+      - if: ${{ !cancelled() && matrix.server }}
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-server-${{ runner.os }}-${{ hashFiles('server/gradle.lockfile', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: |
+            gradle-server-${{ runner.os }}-
+            gradle-${{ runner.os }}-
+      - name: Take the Forge worker and resources from the image
+        if: ${{ !cancelled() && matrix.server }}
+        run: |
+          id=$(docker create "$IMAGE:$CANDIDATE_TAG")
+          mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
+          docker cp "$id:/app/forge/forge-worker.jar" \
+            forge-worker/target/forge-worker-0.1.0.jar
+          docker cp "$id:/app/forge/res" \
+            spikes/forge-phase0a/forge-upstream/forge-gui/res
+          docker rm "$id" > /dev/null
+          ls -la forge-worker/target/
+      - name: Resolve server dependencies (two retries)
+        if: ${{ !cancelled() && matrix.server }}
+        run: |
+          resolve() { for c in compileClasspath testRuntimeClasspath; do ./gradlew :server:dependencies --configuration "$c" --no-daemon -q > /dev/null || return 1; done; }
+          resolve || { sleep 60; resolve; } || { sleep 120; resolve; }
+      - name: Install the WebP tools (cwebp, dwebp)
+        if: ${{ !cancelled() && matrix.server }}
+        run: |
+          install() { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends webp; }
+          install || { sleep 30; install; }
+          cwebp -version
+      - name: Server tests, parts ${{ matrix.server }}
+        if: ${{ !cancelled() && matrix.server }}
+        env:
+          PARTS: ${{ matrix.server }}
+        run: |
+          failed=0
+          for p in $PARTS; do
+            echo "== part $p of 3"
+            ./gradlew :server:test -PtestShard=$p -PtestResults=part-$p --no-daemon || failed=1
+          done
+          exit $failed
+      - name: Fail on undeclared server skips
+        if: ${{ !cancelled() && matrix.server }}
+        env:
+          PARTS: ${{ matrix.server }}
+        run: |
+          failed=0
+          for p in $PARTS; do sh ci/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
+          exit $failed
 
       - name: Server log, if anything failed
         # cancelled(): a shard stopped at its time limit leaves its evidence
