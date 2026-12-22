@@ -36,8 +36,10 @@ Every new gate checks what a player sees or what a player is sent; tight code, n
    60 set: Admin shows "Game records kept 60 days"; unset, 30.
 4. **No screen-reader code nobody needs** (12.20, owner's version; part 2). *Today:* screen-reader-only words, marks and
    hidden text (`aria-*`, `role`, visually hidden text) are spread over the game and the pages; Decision 109 counted 483
-   used by nobody. *After:* none added, and each one no test and no game function reads is removed: kept only where a test
-   finds or clicks by it, game code reads it (a report, a note), or it is a picture-only button's name (Decision 109).
+   used by nobody. *After:* all removed (owner, 2026-12-21, by prompt: "If we remove all of them wouldnt it make tests
+   better at finding issues?" -- yes: a test that finds a button by a hidden name passes even when its picture is gone).
+   Tests that found a control by a hidden name find it by what a player sees instead: its words, its picture, or its
+   hover note. Kept only where game code itself reads the attribute to work (say which, in the As-built note).
    Nothing on the screen changes. *Gate:* `ci/check-spoken.mjs`'s limit lowered to the new count; the whole vitest and
    browser suites pass (nothing still needed was taken).
 5. **Real hidden-card tests** (12.23). *Today:* the game was broken on purpose (the other player's hand sent to every
@@ -77,8 +79,8 @@ for Phase 14's code review.
 ## AGENTS rules and documents to change, in the same change as the code
 
 - **TEST-014:** "Add no new screen reader words…" becomes "Add no screen reader words, marks or announcements, and remove
-  those no test or game function reads (Decision 125)"; the picture-only button's name stays.
-- **UI-017:** "The control keeps its `aria-label`" holds only where a test or game function reads it (item 4).
+  all that exist (Decision 125); tests find controls by what a player sees.
+- **UI-017:** "The control keeps its `aria-label`" is removed; the hover note is what names a picture-only control (item 4).
 - **UI-016:** its gate's mention of a hand-written `role` stays as is unless item 4 removes the shell's own.
 - `BATTLEFIELD_RENDERING.md` and the AGENTS document map's line for it: PixiJS a written contingency, no longer installed.
 - `SOFTWARE_INDEX.md` (ENV-005): the PixiJS row goes; `check-software-index.py` passes.

@@ -1609,6 +1609,8 @@ live games on big and scaled screens, every browser and the keyboard, the tests,
 - **S12 item 20, screen readers (changed by the owner):** **no screen-reader work at all.** No screen-reader code is
   added, and the existing screen-reader-only code is removed wherever no test or game function needs it. The keyboard
   items (Tab order, badges, focus ring) are separate and stay. The canvas's "Card 1 of 7" and "Your life, 20" are not built.
+  Follow-up the same day, by prompt: hidden names that tests find buttons by go too ("If we remove all of them wouldnt
+  it make tests better at finding issues?"); tests find controls by what a player sees.
 - **S12, the tests and code:** 23. real tests that fail when hidden cards leak (a player sent the other's hand, the
   opponent's draws named in the log, watchers sent a hand). 24. Tests that check something the game never draws are
   rewritten to check the screen, or deleted. 25. Tests that hang on the clock or wait 5 minutes on a miss stop depending on
