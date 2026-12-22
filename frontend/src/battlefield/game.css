@@ -3280,7 +3280,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   letter-spacing: var(--pa-track-button);
   text-transform: uppercase;
 }
+/* At most two lines, so a plate with many marks never grows past its room; the list names every one. */
 .gs-mark-more span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   max-width: 100%;
   color: var(--c-slate-81);
   font-family: var(--pa-text);
