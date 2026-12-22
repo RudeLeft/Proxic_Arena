@@ -19,6 +19,8 @@ import {
   type RoomView,
 } from "./lobby";
 import { EMPTY_MATCH, connectMatch, type MatchState } from "./match";
+import { PROTOCOL_VERSION } from "./protocol";
+import { onServerNewer } from "./updateReload";
 
 const PING = JSON.stringify({ type: "PING" });
 
@@ -74,6 +76,9 @@ function room(overrides: Partial<RoomView> = {}): RoomView {
   };
 }
 
+/** Every connection a test opened, closed after it (each listens for the page coming back). */
+const opened: { close(): void }[] = [];
+
 /** A lobby wired to a fake socket; returns the state as it stands. */
 function lobby(onReopen = () => {}) {
   let state: LobbyState = EMPTY_LOBBY;
@@ -85,6 +90,7 @@ function lobby(onReopen = () => {}) {
     FakeSocket as unknown as typeof WebSocket,
     { onReopen, delays: [100, 200] },
   );
+  opened.push(socket);
   return { socket, now: () => state };
 }
 
@@ -93,6 +99,7 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 afterEach(() => {
+  for (const socket of opened.splice(0)) socket.close();
   vi.useRealTimers();
 });
 
@@ -327,7 +334,7 @@ describe("catching up after a reconnect", () => {
 describe("the game connection", () => {
   function game() {
     let state: MatchState = { ...EMPTY_MATCH };
-    connectMatch(
+    const socket = connectMatch(
       "ws://x/ws/matches/m",
       (apply) => {
         state = apply(state);
@@ -335,6 +342,7 @@ describe("the game connection", () => {
       (url) => new FakeSocket(url) as unknown as WebSocket,
       [100],
     );
+    opened.push(socket);
     return () => state;
   }
 
@@ -393,5 +401,103 @@ describe("the game connection", () => {
     expect(now().connection).toBe("closed");
     vi.advanceTimersByTime(10_000);
     expect(FakeSocket.made).toHaveLength(1);
+  });
+});
+
+/**
+ * Spec 0260 item 10 (deep dive 5, D2): back from the browser's back/forward
+ * cache while a retry waits. One connection, not two: the waiting retry is
+ * the one that opens, and the old connection's late close and messages are
+ * not this page's.
+ */
+describe("spec 0260 item 10: one Lobby connection", () => {
+  it("back while a retry waits: one new connection, and the old one's close and messages are ignored", () => {
+    const { now } = lobby();
+    const old = FakeSocket.made[0]!;
+    old.opened();
+    old.dropped();
+    expect(now().connection).toBe("reconnecting");
+    // Away and back (the back/forward cache) before the retry's 100 ms.
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
+    expect(FakeSocket.made).toHaveLength(2);
+    vi.advanceTimersByTime(1_000);
+    expect(FakeSocket.made, "the waiting retry opened a second connection").toHaveLength(2);
+    const current = FakeSocket.made[1]!;
+    current.opened();
+    expect(now().connection).toBe("open");
+    // The old connection's late words and close change nothing.
+    old.says({ type: "UPDATE_WAITING", on: true });
+    expect(now().updateWaiting).toBe(false);
+    old.dropped();
+    expect(now().connection).toBe("open");
+    vi.advanceTimersByTime(1_000);
+    expect(FakeSocket.made).toHaveLength(2);
+  });
+
+  it("a connection still closing when the page comes back: its close, when it comes, opens nothing", () => {
+    const { now } = lobby();
+    const old = FakeSocket.made[0]!;
+    old.opened();
+    old.readyState = 2; // closing; the browser has not said "close" yet
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
+    expect(FakeSocket.made).toHaveLength(2);
+    FakeSocket.made[1]!.opened();
+    old.dropped();
+    expect(now().connection).toBe("open");
+    vi.advanceTimersByTime(1_000);
+    expect(FakeSocket.made, "the old connection's close started a retry").toHaveLength(2);
+  });
+});
+
+/**
+ * Spec 0260 item 9 (deep dive 5, D1): a frame of the next protocol version,
+ * on the Lobby's connection and on a game's, is acted on by neither; the page
+ * is told the server is newer (its update notice asks for a reload).
+ */
+describe("spec 0260 item 9: a newer server's frame", () => {
+  it("the Lobby and a game act on nothing in it, and the page is told once", () => {
+    const told = vi.fn();
+    const stop = onServerNewer(told);
+    const { now } = lobby();
+    FakeSocket.made[0]!.opened();
+    FakeSocket.made[0]!.says({
+      protocolVersion: PROTOCOL_VERSION + 1,
+      type: "UPDATE_WAITING",
+      on: true,
+    });
+    expect(now().updateWaiting).toBe(false);
+    expect(told).toHaveBeenCalledTimes(1);
+    // The same frame from this version is acted on.
+    FakeSocket.made[0]!.says({
+      protocolVersion: PROTOCOL_VERSION,
+      type: "UPDATE_WAITING",
+      on: true,
+    });
+    expect(now().updateWaiting).toBe(true);
+
+    let game: MatchState = EMPTY_MATCH;
+    const match = connectMatch(
+      "ws://x/ws/match/m",
+      (apply) => {
+        game = apply(game);
+      },
+      (url) => new FakeSocket(url) as unknown as WebSocket,
+    );
+    opened.push(match);
+    const socket = FakeSocket.made[FakeSocket.made.length - 1]!;
+    socket.opened();
+    socket.says({
+      protocolVersion: PROTOCOL_VERSION + 1,
+      type: "MATCH_HELLO",
+      matchId: "m",
+      seat: 1,
+    });
+    expect(game).toEqual(EMPTY_MATCH);
+    socket.says({ protocolVersion: PROTOCOL_VERSION, type: "MATCH_HELLO", matchId: "m", seat: 1 });
+    expect(game).not.toEqual(EMPTY_MATCH);
+    expect(told).toHaveBeenCalledTimes(1);
+    stop();
   });
 });
