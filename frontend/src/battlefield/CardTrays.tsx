@@ -563,10 +563,10 @@ export function HiddenZoneTray(props: TrayProps) {
       {!few && mixed && (
         <div className="gs-win-filters">
           {(["all", "spells", "lands"] as const).map((f) => (
-            <button
+            <WindowButton
               key={f}
-              type="button"
-              className={`gs-win-chip-btn${filter === f ? " gs-win-chip-on" : ""}`}
+              look="quiet"
+              className={`gs-btn-small${filter === f ? " gs-btn-on" : ""}`}
               onClick={() => {
                 const now = list.current;
                 setHeld((was) => was ?? { width: now?.offsetWidth, minHeight: now?.offsetHeight });
@@ -574,7 +574,7 @@ export function HiddenZoneTray(props: TrayProps) {
               }}
             >
               {f === "all" ? "All" : f === "spells" ? "Spells" : "Lands"}
-            </button>
+            </WindowButton>
           ))}
         </div>
       )}

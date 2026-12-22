@@ -15,6 +15,9 @@
 // (S4's quiet words: look.test.ts. The worker's half: ActionReportsTest,
 // scripts/check-worked-cards.py opposition-agent*, rainbow-dash*.)
 
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -142,7 +145,7 @@ describe("F-0242-C · the last old buttons", () => {
     const tabs = [...draw("win-zone-viewer").querySelectorAll<HTMLElement>(".gs-ztray-tab")];
     expect(tabs.length).toBeGreaterThan(1);
     for (const t of tabs) expect(t.className).toContain("gs-win-btn");
-    const on = tabs.filter((t) => t.classList.contains("gs-ztray-tab-on"));
+    const on = tabs.filter((t) => t.classList.contains("gs-btn-on"));
     expect(on).toHaveLength(1);
     expect(on[0]!.className).not.toContain("gs-win-btn-main");
   });
@@ -196,5 +199,58 @@ describe("F-0242-E · a search another player controls", () => {
         "Opposition Agent",
       ),
     ).toBe("Searched your library for you and exiled Grizzly Bears.");
+  });
+});
+
+// Spec 0262 (Decision 128 S1 A; deep dive 6 B-02) -- the six buttons that were
+// left out join the one button set: the second button (outlined), the main
+// button, and one soft tint for "this one is on".
+describe("F-0262-B · six buttons join the one button set", () => {
+  const set = (b: Element) => b.classList.contains("gs-win-btn");
+  const main = (b: Element) => b.classList.contains("gs-win-btn-main");
+
+  it("the number dial's − and + are second buttons", () => {
+    const steps = [...draw("win-number").querySelectorAll(".gs-dial button")].filter(
+      (b) => !b.classList.contains("gs-dial-n"),
+    );
+    expect(steps.map((b) => b.textContent)).toEqual(["−", "+"]);
+    for (const b of steps) expect(set(b) && !main(b)).toBe(true);
+  });
+
+  it("the opening hand's answers: the main button and the second, from the one rule", () => {
+    const answers = [...draw("win-opening-hand").querySelectorAll(".gs-opening-buttons button")];
+    const keep = answers.find((b) => b.textContent?.startsWith("Keep"))!;
+    const again = answers.find((b) => b.textContent?.startsWith("Mulligan"))!;
+    expect(set(keep) && main(keep)).toBe(true);
+    expect(set(again) && !main(again)).toBe(true);
+  });
+
+  it("the game sheet: none of the six paints its own edge, ground or ink; the filters' on is the soft tint", () => {
+    const sheet = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), "game.css"),
+      "utf8",
+    );
+    for (const piece of [
+      "gs-cw-ib",
+      "gs-icon-button",
+      "gs-dial-step",
+      "gs-log-jump",
+      "gs-opening-button",
+    ]) {
+      // The button's own rules (one for a part inside it, `.gs-opening-button small`, aside).
+      const rules = [
+        ...sheet.matchAll(new RegExp(`([^{}]*\\.${piece}(?::[\\w()-]+)*)\\s*\\{([^}]*)\\}`, "g")),
+      ];
+      expect(rules.length, piece).toBeGreaterThan(0);
+      for (const [, selector, body] of rules) {
+        expect(selector, piece).toMatch(/\.gs-win-btn\./);
+        expect(body, piece).not.toMatch(/(?:^|[\s;])(?:border(?:-color)?|color):/);
+        expect(body, piece).not.toMatch(/gradient/);
+      }
+    }
+    expect(sheet).not.toMatch(/gs-win-chip-on|gs-icon-button-on|gs-opening-quiet/);
+    expect(sheet).toMatch(
+      /\.gs-win-btn\.gs-btn-on \{[^}]*background: rgb\(var\(--c-gold-line-rgb\) \/ 18%\)/,
+    );
   });
 });

@@ -824,7 +824,7 @@ describe("F-0239-R · G16: the opening hand asks once", () => {
     fireEvent.click(tiles[0]!);
     fireEvent.click(tiles[1]!);
     fireEvent.click(
-      c.querySelector<HTMLElement>(".gs-opening-button:not(.gs-opening-quiet):not(:disabled)")!,
+      c.querySelector<HTMLElement>(".gs-opening-button.gs-win-btn-main:not(:disabled)")!,
     );
     took(101);
     ask(102, begin(["card:71", "card:72"]));

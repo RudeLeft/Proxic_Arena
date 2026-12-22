@@ -171,7 +171,7 @@ export function OwnRoomVoice({
 /** The canvas's headset (spec 0157), white, in the round Discord-blue badge. */
 function HeadsetIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
       <path
         fill={COLOUR.white}
         d="M12 3a8 8 0 0 0-8 8v5.5A2.5 2.5 0 0 0 6.5 19H8v-6.5H5.6V11a6.4 6.4 0 0 1 12.8 0v1.5H16V19h1.5a2.5 2.5 0 0 0 2.5-2.5V11a8 8 0 0 0-8-8Z"
@@ -183,7 +183,7 @@ function HeadsetIcon() {
 /** The canvas's chat bubble with text lines (spec 0157), gold, for the lobby Chat's title. */
 export function ChatBubbleIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
       <path
         fill={COLOUR.gold81e}
         d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z"

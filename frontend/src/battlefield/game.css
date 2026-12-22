@@ -653,8 +653,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Each picture fitted inside its circle (actPictures.tsx): 3px clear of the ring. */
 .gs-coin-pic {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 /* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
    button wears combat's own colours (Standard 2, Decision 26): attack orange
@@ -2248,8 +2248,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   margin: var(--space-12) 0 var(--space-16);
 }
 /* Spec 0242 (Decision 105 S5 B): the tabs are the game's buttons; the open one
-   is softly tinted (solid gold is a question's main answer). */
-.gs-win-btn.gs-ztray-tab-on {
+   is softly tinted (solid gold is a question's main answer). Spec 0262
+   (Decision 128 S1 A): the one "this one is on" -- pile tabs, the card filters,
+   the open game menu. */
+.gs-win-btn.gs-btn-on {
   border-color: var(--c-gold-line);
   background: rgb(var(--c-gold-line-rgb) / 18%);
   color: var(--c-gold-86);
@@ -2500,20 +2502,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-transform: uppercase;
   color: var(--c-slate-86);
 }
-.gs-cw-ib {
-  margin: 0;
+/* Spec 0262 (Decision 128 S1 A) -- the chat's head buttons: the second button, small, their signs in the text face. */
+.gs-win-btn.gs-cw-ib {
   padding: var(--space-2) var(--space-8);
-  border: var(--border-1) solid var(--c-slate-28);
-  border-radius: var(--radius-8);
-  background: transparent;
-  color: var(--c-slate-81);
+  font-family: var(--pa-text);
   font-size: var(--pa-size-md);
   line-height: var(--lh-1-3);
-  cursor: pointer;
-}
-.gs-cw-ib:hover {
-  border-color: var(--c-hover);
-  color: var(--c-white);
+  letter-spacing: 0;
 }
 .gs-cw-blocked {
   flex: none;
@@ -2778,24 +2773,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-white);
   border-bottom-color: var(--c-hover);
 }
-.gs-log-jump {
+/* Spec 0262 (Decision 128 S1 A) -- a small second button over the log, on the chat's own ground. */
+.gs-win-btn.gs-log-jump {
   position: absolute;
   left: 50%;
   bottom: 12px;
   z-index: var(--inside-higher);
   transform: translateX(-50%);
-  margin: 0;
-  padding: var(--space-5) var(--space-14);
-  border: var(--border-1) solid var(--c-gold-edge);
-  border-radius: var(--radius-999);
-  background: var(--c-gold-6);
-  color: var(--c-gold-86b);
-  font-family: var(--pa-text);
-  font-size: var(--pa-size-sm);
-  font-weight: var(--weight-600);
+  background: var(--c-slate-4);
   white-space: nowrap;
   box-shadow: var(--shadow-log-jump);
-  cursor: pointer;
 }
 .gs-log-peek {
   position: fixed;
@@ -3022,26 +3009,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-8);
 }
-.gs-icon-button {
+/* Spec 0262 (Decision 128 S1 A) -- the gear: the second button, round. */
+.gs-win-btn.gs-icon-button {
   position: relative;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  margin: 0;
   padding: 0;
-  border: var(--border-1) solid var(--c-slate-28);
   border-radius: var(--radius-round);
-  background: rgb(var(--c-slate-7-rgb) / 90%);
-  color: var(--c-slate-86);
-  cursor: pointer;
-}
-.gs-icon-button:hover {
-  border-color: var(--c-hover);
-}
-.gs-icon-button.gs-icon-button-on {
-  border-color: var(--c-gold-edge);
-  color: var(--c-gold-88b);
 }
 /* Somebody said something while the chat was closed: its button pulses
    (owner 2026-10-28) and says how many. */
@@ -3217,7 +3193,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  height: 29px;
+  height: 28px;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -3267,7 +3243,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   justify-content: center;
   gap: var(--space-2);
   height: auto;
-  min-height: 29px;
+  min-height: 28px;
   padding: var(--space-4) var(--space-8);
   border-color: var(--c-slate-35);
   background: var(--c-slate-12);
@@ -3356,8 +3332,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex: none;
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
+  width: 28px;
+  height: 28px;
 }
 .gs-mark-tile img {
   position: absolute;
@@ -4436,11 +4412,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   cursor: pointer;
 }
-.gs-win-chip-btn.gs-win-chip-on {
-  border-color: var(--c-main-edge);
-  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
-  color: var(--c-main-ink);
-}
 .gs-win-chip-btn:hover:not(:disabled) {
   border-color: var(--c-hover);
 }
@@ -4450,23 +4421,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   align-items: center;
   gap: var(--space-14);
 }
-.gs-dial-step {
-  margin: 0;
+/* Spec 0262 (Decision 128 S1 A) -- the dial's - and +: the second button, round. */
+.gs-win-btn.gs-dial-step {
   width: 40px;
   height: 40px;
+  padding: 0;
   border-radius: var(--radius-round);
-  border: var(--border-1) solid var(--c-grey-43);
-  background: var(--c-moss-13b);
-  color: var(--c-grey-92);
   font: var(--weight-600) var(--pa-size-xl) / var(--lh-1) var(--pa-text);
-  cursor: pointer;
-}
-.gs-dial-step:disabled {
-  opacity: var(--o-35);
-  cursor: default;
-}
-.gs-dial-step:hover:not(:disabled) {
-  border-color: var(--c-hover);
+  letter-spacing: 0;
 }
 .gs-dial-n {
   min-width: 64px;
@@ -5026,8 +4988,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-gold-edge);
 }
 .gs-spectating-eye svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
 }
 /* Spec 0067 (item 9, B) -- the spectator's game over: one slim card over
    the final board, in the table's middle. */
@@ -5067,8 +5029,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: var(--space-10);
 }
 .gs-spectate-another svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 /* Spec 0067 (checklist 7) -- Switch sides: the table fades to its own
    felt, turns round under it, and fades back (the plates glide). */
@@ -5250,19 +5212,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   transform: translateY(-50%);
   white-space: nowrap;
 }
-.gs-opening-button {
+/* Spec 0262 (Decision 128 S1 A) -- the main (or second) button, larger. */
+.gs-win-btn.gs-opening-button {
   min-width: 170px;
   padding: var(--space-14) var(--space-24);
-  border: var(--border-1) solid var(--c-main-edge);
-  border-radius: var(--radius-8);
-  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
-  color: var(--c-main-ink);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
   font-size: var(--pa-size-lg);
   letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
-  cursor: pointer;
 }
 .gs-opening-button small {
   display: block;
@@ -5272,15 +5227,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   letter-spacing: 0;
   text-transform: none;
-}
-.gs-opening-quiet {
-  border-color: rgb(var(--c-gold-line-rgb) / 55%);
-  background: transparent;
-  color: var(--c-gold-line);
-}
-.gs-opening-button:disabled {
-  opacity: var(--o-60);
-  cursor: default;
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-opening-card {
@@ -5536,8 +5482,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   flex: none;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border: var(--border-1) solid var(--c-grey-50);
   border-radius: var(--radius-4);
   font-size: var(--pa-size-xs);
@@ -5642,8 +5588,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-count-pill svg,
 .gs-count-pill img {
   position: static;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: none;
 }
 /* Spec 0086 (8) -- the dungeon's tile: a small map, as a cut-corner card. */
@@ -5837,8 +5783,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   left: -16px;
   top: -16px;
-  width: 37px;
-  height: 37px;
+  width: 40px;
+  height: 40px;
   box-sizing: border-box;
   overflow: hidden;
   border: var(--border-2-5) solid var(--c-gold-81);
@@ -5975,8 +5921,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-thisturn svg {
   flex: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
@@ -6428,8 +6374,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   place-items: center;
 }
 .gs-seat-dropsign svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .gs-seat-dropsign path {
   fill: none;

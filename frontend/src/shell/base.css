@@ -486,8 +486,8 @@ html:has(main.pa-frame) {
 }
 .pa-notice-mark {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   box-sizing: border-box;
   border-radius: var(--radius-round);
   display: grid;
@@ -848,8 +848,8 @@ html:has(main.pa-frame) {
   position: absolute;
   top: 23px;
   right: 12px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-round);
   background: var(--pa-ok-strong);
   color: var(--c-white);

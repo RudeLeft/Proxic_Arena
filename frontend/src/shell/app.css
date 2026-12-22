@@ -779,8 +779,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin-top: var(--space-1);
   border-radius: var(--radius-round);
   background: var(--pa-brass);
@@ -2485,8 +2485,8 @@
 }
 .pa-around-mark {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-4);
@@ -5187,8 +5187,8 @@ main.pa-main.pa-account {
   box-shadow: 0 0 6px rgb(var(--c-gold-77c-rgb) / 35%);
 }
 .pa-hp-chip svg {
-  width: 11px;
-  height: 11px;
+  width: 16px;
+  height: 16px;
 }
 /* Hover or focus names it (and its tier, in words). */
 .pa-hp-chip-tip {
@@ -5393,8 +5393,8 @@ main.pa-main.pa-account {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   fill: var(--c-sand-39b);
 }
 .pa-hp-rec-label {
@@ -5526,8 +5526,8 @@ main.pa-main.pa-account {
   color: var(--pa-brass-hi);
 }
 .pa-hp-lt-mark svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 .pa-hp-lt-what {
@@ -5799,8 +5799,8 @@ main.pa-main.pa-account {
   inset: 6px;
 }
 .pa-hp-medal svg {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 .pa-hp-medal-name {
   font-size: var(--pa-size-base);
@@ -6064,8 +6064,8 @@ main.pa-main.pa-account {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-round);
 }
 .pa-title-badge-voice {

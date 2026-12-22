@@ -517,7 +517,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/src` and fails on an `<Avatar>` or `<DeckIcon>` sized by a
   number, a face or deck icon `<img>` not sized by `--pa-picture-*`, a
   stylesheet rule sizing a picture any other way, or a picture rule with
-  an edge inside its size (`border-box` with a border or padding). _AUTO._
+  an edge inside its size (`border-box` with a border or padding); since
+  spec 0262 it finds a face by what draws it (the classes `<Avatar>` and
+  `<DeckIcon>` draw and the box each sits in alone), not only by its name.
+  **Small icons (spec 0262, Phase 12 Decision 128 S2 A):** every other icon
+  (an `<svg>` sized in code, an icon component's `size`, a stylesheet rule
+  sizing an svg, img or a `-mark`/`-eye`/`-icon`/`-sign`/`-tick`/`-medal`/
+  `-pic`/`-pause`/`-badge`/`-tile`) is 16, 20, 24, 28 or 40 px; mana symbols
+  are words and follow the text. Gate: F-0262-I in the same file. _AUTO._
 - **UI-009 — MUST:** Give every layer number on the game screen a name
   from ONE list (owner 2026-12-09, Phase 12 Standard 1, Decisions 18-22,
   spec 0170): `frontend/src/battlefield/layers.ts` (`LAYER`, bottom to

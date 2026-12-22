@@ -384,7 +384,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
     expect(viewer).toBeTruthy();
     expect(viewer.querySelector(".gs-viewer-title")!.textContent).toBe("Your graveyard");
-    expect(viewer.querySelector(".gs-ztray-tab-on")!.textContent).toContain("Your graveyard");
+    expect(viewer.querySelector(".gs-btn-on")!.textContent).toContain("Your graveyard");
     // The hidden cards are there to see.
     expect(viewer.textContent).toContain("Think Twice 1");
   });

@@ -526,7 +526,7 @@ function ReportBody({
                   />
                 </svg>
                 <span className="gs-reveal-replay-sign">
-                  <svg viewBox="0 0 20 20" width="13" height="13">
+                  <svg viewBox="0 0 20 20" width="16" height="16">
                     <path
                       d="M15.5 10a5.5 5.5 0 1 1-1.8-4.1"
                       fill="none"

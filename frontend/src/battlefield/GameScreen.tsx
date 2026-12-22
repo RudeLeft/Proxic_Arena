@@ -7241,7 +7241,7 @@ export function ZoneViewer({
             <WindowButton
               key={`${t.seat}:${t.zone}`}
               look="quiet"
-              className={`gs-btn-small gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
+              className={`gs-btn-small gs-ztray-tab${on ? " gs-btn-on" : ""}`}
               onClick={() => onZone(t)}
             >
               {t.zone === "hand"
@@ -7522,9 +7522,8 @@ function GameMenu({
       </div>
       <div className="gs-dock-row">
         {live && (
-          <button
-            type="button"
-            className={`gs-icon-button${menuOpen ? " gs-icon-button-on" : ""}`}
+          <WindowButton
+            className={`gs-icon-button${menuOpen ? " gs-btn-on" : ""}`}
             {...noteAttrs(
               "Game menu",
               `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon game"])}.`,
@@ -7532,7 +7531,7 @@ function GameMenu({
             onClick={() => setMenuOpen((open) => !open)}
           >
             <GearIcon />
-          </button>
+          </WindowButton>
         )}
         {/* Spec 0039 — a problem or an idea, beside the gear. */}
         <ReportButton place="game" {...(report ? { game: report } : {})} />

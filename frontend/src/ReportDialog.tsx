@@ -186,7 +186,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           onClick={() => void press()}
           data-report-skip="true"
         >
-          <BugIcon size={18} />
+          <BugIcon size={20} />
           {busy ? "One moment…" : "Report"}
         </button>
       ) : (
@@ -200,7 +200,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           data-hover-note="Report a problem or an idea"
           data-report-skip="true"
         >
-          <BugIcon size={22} />
+          <BugIcon size={24} />
         </button>
       )}
       {open &&

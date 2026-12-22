@@ -1213,23 +1213,21 @@ export function NumberWindow(props: Common) {
         </p>
       )}
       <div className="gs-dial">
-        <button
-          type="button"
+        <WindowButton
           className="gs-dial-step"
           disabled={busy || at <= 0}
           onClick={() => setAt(at - 1)}
         >
           −
-        </button>
+        </WindowButton>
         <b className="gs-dial-n">{n}</b>
-        <button
-          type="button"
+        <WindowButton
           className="gs-dial-step"
           disabled={busy || at >= values.length - 1}
           onClick={() => setAt(at + 1)}
         >
           +
-        </button>
+        </WindowButton>
       </div>
       {words.have && <p className="gs-win-prompt gs-dial-have">{words.have}</p>}
       <div className="gs-dial-quick">

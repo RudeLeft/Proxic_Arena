@@ -564,8 +564,7 @@ function ChatWindow({
       >
         <span className="gs-cw-title">{logOnly ? "Play log (read only)" : "Game chat"}</span>
         {mode === "docked" && (
-          <button
-            type="button"
+          <WindowButton
             className="gs-cw-ib"
             {...noteAttrs(
               "Float the chat",
@@ -574,41 +573,37 @@ function ChatWindow({
             onClick={onUndock}
           >
             ⇱
-          </button>
+          </WindowButton>
         )}
         {mode === "floating" && (
-          <button
-            type="button"
+          <WindowButton
             className="gs-cw-ib"
             {...noteAttrs("Dock the chat", "Put it back on the edge of the battlefield.")}
             onClick={onDock}
           >
             ⇲
-          </button>
+          </WindowButton>
         )}
         {mode !== "popped" && canPopOut && (
-          <button
-            type="button"
+          <WindowButton
             className="gs-cw-ib"
             {...noteAttrs("Open the chat in its own window", "It stays in step with the game.")}
             onClick={onPopOut}
           >
             ⧉
-          </button>
+          </WindowButton>
         )}
         {mode === "popped" && (
-          <button
-            type="button"
+          <WindowButton
             className="gs-cw-ib"
             {...noteAttrs("Put the chat back in the game", "Its own window closes.")}
             onClick={onComeBack}
           >
             ⇲
-          </button>
+          </WindowButton>
         )}
         {mode !== "popped" && (
-          <button
-            type="button"
+          <WindowButton
             className="gs-cw-ib"
             {...noteAttrs(
               logOnly ? "Close the play log" : "Close the chat",
@@ -617,7 +612,7 @@ function ChatWindow({
             onClick={onClose}
           >
             <CloseMark />
-          </button>
+          </WindowButton>
         )}
       </div>
       {blocked && <p className="gs-cw-blocked">{POPUP_BLOCKED}</p>}
@@ -931,9 +926,9 @@ export function PlayLogView({
         })}
       </div>
       {!atBottom && (
-        <button type="button" className="gs-log-jump" onClick={jump}>
+        <WindowButton className="gs-btn-small gs-log-jump" onClick={jump}>
           Jump to latest
-        </button>
+        </WindowButton>
       )}
       {peek && (
         <div className="gs-log-peek" style={{ left: peek.left, top: peek.top }}>
