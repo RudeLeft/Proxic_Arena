@@ -26,9 +26,14 @@ The battlefield is rendered in **React DOM**, with cards as real elements
 positioned by CSS transform, and **SVG overlays** for anything drawn
 between or over them. There is **one renderer**.
 
-PixiJS stays installed (Phase 1 §1.17–1.18 are discharged and remain
-true) as a **measured contingency** for the card layer only. It is not
-part of the architecture until a benchmark in §6 is missed.
+PixiJS is a **written contingency** for the card layer only, and it is
+**not installed**: spec 0260 (Decision 125, 2026-12-21) removed the
+`pixi.js` package, its lifecycle module (`renderer.ts`) and Admin's
+"Board drawing" check, which mounted a Pixi canvas the board never used.
+It is not part of the architecture until a benchmark in §6 is missed; if
+one is, PixiJS is reinstalled then, with a new lifecycle test and its
+Content-Security-Policy needs (a no-eval stand-in, `worker-src blob:`)
+stated again.
 
 ```text
 Layer        Technology                              Owns                              Takes input
@@ -431,8 +436,8 @@ of the old project's order, and the point.
   ladder. This document consumes them.
 - Phase 6 — protocol, identity, characteristics, visibility, asset
   authorization. §6.134's list is preserved item for item.
-- Phase 1 §1.17–§1.18 — discharged and still true; PixiJS remains
-  installed and its lifecycle test remains green.
+- Phase 1 §1.17–§1.18 — discharged; PixiJS and its lifecycle test were
+  removed with it in spec 0260 (§1), to come back only through §6.
 - Phase 6's scope exclusions naming "final PixiJS battlefield" — they
   exclude building the final board in Phase 6, which is unchanged
   whatever renders it.

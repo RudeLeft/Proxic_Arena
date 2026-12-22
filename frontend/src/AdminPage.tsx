@@ -3,7 +3,7 @@
 // Spec 0139 (owner 2026-12-03): the full width (up to 1,800 px), a title row
 // with the server's health on the right, and the sections down the left in
 // four titled groups (People, Play, Help, Server) in place of the tab row;
-// Status's rows and the board-drawing check folded into "Server and Checks".
+// Status's rows folded into "Server and Checks".
 //
 // Showing this page only to administrators is the courtesy; the server
 // refusing every admin route to anybody else is the protection (§7.62,
@@ -71,7 +71,6 @@ import { useLobbyConnection } from "./shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "./earlyPages";
 import { forgetKept, keptFor, readAhead, supersede, useKept, type KeptData } from "./kept";
 import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "./status";
-import type { BoardCheck } from "./boardCheck";
 
 /** How often the open section's list and the numbers re-read themselves, while the page is seen. */
 const REFRESH_MS = 30_000;
@@ -1160,8 +1159,6 @@ const LIVE_WORDS: Record<string, [string, Tone]> = {
  * (`fetchStatus`, GET /api/version and /api/system/status), read once when the
  * section opens, never on a timer; the live connection is the page's own
  * (the lobby's), and the server's state and uptime come with the overview.
- * The board-drawing check loads only on "Run check" (a dynamic import), so
- * PixiJS never loads into Admin before then (P11-E7).
  */
 function ServerPanel({
   server,
@@ -1176,8 +1173,6 @@ function ServerPanel({
   live: string;
 }) {
   const [snap, setSnap] = useState<Snapshot>(INITIAL_SNAPSHOT);
-  const [board, setBoard] = useState<BoardCheck | "running" | null>(null);
-  const host = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -1188,13 +1183,6 @@ function ServerPanel({
       gone = true;
     };
   }, []);
-
-  const runCheck = async () => {
-    setBoard("running");
-    const { runBoardCheck } = await import("./boardCheck");
-    const at = host.current;
-    setBoard(at ? await runBoardCheck(at) : "unavailable");
-  };
 
   const version = snap.version;
   const build = version?.buildId ? ` · build ${version.buildId.slice(0, 7)}` : "";
@@ -1252,20 +1240,6 @@ function ServerPanel({
             </dd>
           </div>
         ))}
-        <div className="pa-admin-check">
-          <dt>Board drawing</dt>
-          <dd className="pa-admin-check-note">Checks this browser can draw the game board</dd>
-          <dd className="pa-admin-check-state">
-            {board === null && (
-              <button type="button" className="pa-btn pa-btn-sm" onClick={() => void runCheck()}>
-                Run check
-              </button>
-            )}
-            {board === "running" && <span className="pa-status-word">Checking…</span>}
-            {board === "ready" && <span className={toneClass("ok")}>Ready</span>}
-            {board === "unavailable" && <span className={toneClass("bad")}>Unavailable</span>}
-          </dd>
-        </div>
         {keepDays !== null && (
           <div className="pa-admin-check">
             <dt>Game records kept</dt>
@@ -1274,8 +1248,6 @@ function ServerPanel({
           </div>
         )}
       </dl>
-      {/* Where the check draws its one frame; taken down at once. */}
-      <div ref={host} className="pa-admin-board-host" aria-hidden="true" />
     </section>
   );
 }

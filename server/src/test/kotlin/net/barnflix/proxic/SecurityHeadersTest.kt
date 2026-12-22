@@ -115,7 +115,6 @@ class SecurityHeadersTest {
 
         // What the app genuinely needs.
         assertTrue(policy.contains("style-src 'self' 'unsafe-inline'"), policy)
-        assertTrue(policy.contains("worker-src 'self' blob:"), policy)
         assertTrue(policy.contains("img-src 'self' data: blob:"), policy)
         assertTrue(policy.contains("connect-src 'self'"), policy)
 
@@ -123,6 +122,8 @@ class SecurityHeadersTest {
         // make the whole policy decorative.
         assertFalse(policy.contains("script-src 'self' 'unsafe-inline'"), policy)
         assertFalse(policy.contains("unsafe-eval"), policy)
+        // Spec 0260: the drawing engine's blob workers went with it; no worker runs.
+        assertFalse(policy.contains("worker-src"), policy)
         assertTrue(policy.contains("object-src 'none'"), policy)
         assertTrue(policy.contains("frame-ancestors 'none'"), policy)
         assertTrue(policy.contains("base-uri 'self'"), policy)

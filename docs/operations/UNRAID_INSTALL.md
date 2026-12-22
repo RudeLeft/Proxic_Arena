@@ -190,7 +190,7 @@ Expected, exactly:
 checks are in Admin under **Server and Checks**, which needs an
 administrator's sign-in, so open `https://proxic.barnflix.net/admin?tab=server` after Step 5:
 Server, Database, Live connection and Rules engine should all have a green
-dot, and **Run check** beside Board drawing should end in **Ready**.
+dot.
 
 > **Signing in will not work on the LAN address, by design.** A browser
 > will not keep a `Secure` cookie delivered over plain HTTP, so the
@@ -206,7 +206,6 @@ If an indicator is not Ready:
 | Database | `docker compose logs postgres`; check `POSTGRES_PASSWORD` |
 | Rules engine | the five-state table in `FOUNDATION.md` |
 | Live connection | the tunnel must pass `Upgrade` (Step 9, item 3) |
-| Board drawing | the browser console |
 
 ## Step 7 — Confirm the database is not exposed
 

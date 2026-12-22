@@ -129,10 +129,8 @@
         "frontend/src/match.ts",
         "frontend/src/delta.ts",
         "frontend/src/protocol.ts",
-        "frontend/src/renderer.ts",
         "frontend/src/early.ts",
         "frontend/src/earlyPages.ts",
-        "frontend/src/boardCheck.ts",
         "frontend/src/GamePage.tsx",
         "frontend/src/WatchPage.tsx"
       ],
