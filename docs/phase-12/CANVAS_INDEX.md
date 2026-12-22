@@ -76,9 +76,10 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 57 | v1 | `canvas-57-deep-dive-5/index.html` and `item-22.html` (pictures: `section-1.png` .. `section-17`, `shots/`; answers in `ANSWERS.md`) | Deep dive 5: Tab order, badges, windows, graveyard targets, pages, tests, code and the deck check | picked (Decision 125; specs 0258-0260) |
 | Canvas 58 | v3 | `canvas-58-stack-target-names/index.html` (pictures: `section-1.png`, `section-2.png`, `shots/`; answers in `ANSWERS.md`) | What a spell on the stack aims at: the stack card's line of words, two targets with one name | picked (Decision 126; spec 0261) |
 | Canvas 59 | v1 | `canvas-59-picture-card-names/index.html` (picture: `section-1.jpg`, `shots/`) | Naming a card that is only a picture, for tests, after the screen-reader words went | picked: A, a name in a hover note (Decision 127; spec 0260 part 2c) |
+| Canvas 60 | v1 | `canvas-60-tidy-up-6/index.html` (`css/`, `shots/`, `mana/`; answers in `ANSWERS.md`) | Deep dive 6: off-standard buttons, small icon sizes, the close-up without a picture, "This turn" before turn 1, mana-only choices, the tidy-up list | picked (Decision 128; spec 0262) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 60. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 61. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

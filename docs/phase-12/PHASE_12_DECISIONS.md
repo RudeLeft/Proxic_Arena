@@ -1654,3 +1654,29 @@ A player reads the name printed on the picture; a test can't.
   gold chain on the controlled player's plate (spec 0102), which the screen already draws.
 
 All questions on Canvas 59 were answered on 2026-12-22. Built in spec 0260 (part 2, item 4 follow-up).
+
+## Decision 128 — deep dive 6: buttons, icon sizes, the close-up, "This turn", and the tidy-up (Canvas 60)
+
+**Owner, 2026-12-22, by prompt, Canvas 60 shown in the browser pane; every section A.** Deep dive 6's findings are in
+`local/notes/phase-12/deep-dive-6/` (A-keyboard-and-tests, B-standards, C-code, D-live).
+
+- **S1 (A):** the six game buttons outside the one button set join it (Decisions 102, 105): the card and dice filter
+  chips take the pile tabs' soft tint when on, never solid gold; the gear, the number dial's − and +, and the chat's head
+  buttons take the outlined second-button look, still round where they were round; "Jump to latest" is a small outlined
+  button; the opening-hand button moves onto the main button's rule.
+- **S2 (A):** small icons outside UI-008 follow one scale, 16, 20, 24, 28 and 40 px; each moves to the nearest step, and
+  a check keeps new ones on it.
+- **S3 (A):** when a card's picture fails to load, the close-up shows the card's name and type on the block; with a
+  picture, nothing changes.
+- **S4 (A):** the "This turn" button appears when turn 1 begins, in its place, not while opening hands are chosen.
+- **S5 (A):** a choice drawn only in mana symbols needs no note; the symbols are its words.
+- **S6 (A):** every fix that changes nothing a player sees is built: keyboard reach (attachment tabs, "Change split",
+  a picture-only card's note on Tab focus, Tab state read from the page's focus tracking); the notes and page titles
+  UI-017 already requires ("Close" on the × buttons, the in-game report button's note, Deck Depot's close-up arrows and
+  close, the phone menu, the Library fold); tests that read the shown note, arrow-key and Tab-order tests, check-notes'
+  two holes closed; the colour list tidied (unused names removed, near twins merged, the pages' gold pointing at the
+  main button's names, one reader for every check); dead code and duplicate test helpers removed; counts written in
+  English; Admin's game length in the game's time words; the standards page brought up to date. The long stack keeps
+  "8 more" (Canvas 56, 1.117.0).
+
+All questions on Canvas 60 were answered on 2026-12-22. Spec 0262.
