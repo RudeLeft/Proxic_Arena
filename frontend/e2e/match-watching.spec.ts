@@ -45,6 +45,7 @@ import {
   startAMatch,
   watchDeltas,
   watchGame,
+  gameMenu,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -263,7 +264,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
 
     // F-0067-C: the host concedes; the spectator is told who won and why.
     const menu = matchPanel(host);
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(menu).click();
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
       .locator(".gs-end-ask")

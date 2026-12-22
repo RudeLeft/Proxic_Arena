@@ -82,7 +82,7 @@ describe("a deck's icon", () => {
     for (const name of all) expect(iconOf({ icon: name, colors: null })).toBe(name);
   });
 
-  it("has words for a screen reader", () => {
+  it("names an icon in words, as the picker shows it", () => {
     expect(iconWords("storm-orb")).toBe("Storm orb");
   });
 });

@@ -46,6 +46,7 @@ import {
   startAMatch,
   whoseTurn,
   yourRoom,
+  gameMenu,
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
@@ -376,7 +377,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // The game menu's Join voice opens it.
     const menu = matchPanel(host);
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(menu).click();
     const join = menu.getByRole("link", { name: /Join voice/ });
     await expect(join).toBeVisible({ timeout: 15_000 });
     await shot(host, "game-menu-join-voice");
@@ -386,20 +387,20 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // moves them into the table's channel, with no Discord window.
     standIn.join(guestMe.id, guestMe.name, lobby.id);
     const guestMenu = matchPanel(guest);
-    await guestMenu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(guestMenu).click();
     const guestJoin = guestMenu.getByRole("link", { name: /Join voice/ });
     await expect(guestJoin).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
     let guestTabs = 0;
     guest.context().on("page", () => (guestTabs += 1));
     await guestJoin.click();
     await expect.poll(() => standIn.voice.get(guestMe.id)).toBe(table.id);
-    await guestMenu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(guestMenu).click();
     await expect(guestMenu.getByRole("link", { name: /In voice/ })).toBeVisible({
       timeout: 15_000,
     });
     await expect(guestMenu.getByText("You're in the voice chat for your table.")).toBeVisible();
     await shot(guest, "game-menu-in-voice");
-    await guestMenu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(guestMenu).click();
     expect(guestTabs).toBe(0);
 
     // Spec 0157 -- the game in Games Being Played, its JOIN ROOM VOICE CHAT on one line.
@@ -421,7 +422,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await lobbyTab.context().close();
 
     // The game ends; the room stays open, and so does its channel.
-    await guestMenu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(guestMenu).click();
     await guestMenu.getByRole("button", { name: "Abandon game" }).click();
     await guestMenu.getByRole("button", { name: "End the game" }).click();
     await host.goto("/play");

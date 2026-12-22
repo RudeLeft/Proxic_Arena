@@ -411,8 +411,8 @@ describe("the obsidian pointer on the game screen (F-0068-D)", () => {
             <button type="button" disabled>
               Attack
             </button>
-            <input type="text" aria-label="Say" />
-            <textarea aria-label="Chat" />
+            <input type="text" />
+            <textarea />
           </section>
           <main className="lobby">
             <button type="button">Join</button>

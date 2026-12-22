@@ -40,6 +40,7 @@ import {
   PRIORITY,
   startAMatch,
   whoseTurn,
+  gameMenu,
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
@@ -336,7 +337,7 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
 
     // The guest abandons, not the host: ANY participant may, and
     // the trapped case is precisely the one where the host is gone.
-    await guest.locator('[data-hover-note="Game menu"]').click({ timeout: 30_000 });
+    await gameMenu(guest).click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "Abandon game" }).click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "End the game" }).click({ timeout: 30_000 });
 

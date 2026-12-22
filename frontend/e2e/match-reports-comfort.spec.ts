@@ -47,6 +47,7 @@ import {
   realClickUnless,
   sharedDeck,
   startAMatch,
+  gameMenu,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -493,7 +494,7 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const off = await size();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-bigger-off.png") });
             moment(`host turns on Bigger text (item 6)`);
-            await realClick(page, page.locator('[data-hover-note="Game menu"]'));
+            await realClick(page, gameMenu(page));
             const sw = page.locator(".gs-dock-item-switch").filter({ hasText: "Bigger text" });
             await expect(sw).toBeVisible({ timeout: 5_000 });
             await realClick(page, sw);

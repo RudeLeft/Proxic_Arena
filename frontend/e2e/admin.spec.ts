@@ -33,6 +33,7 @@ import {
   sharedDeck,
   startAMatch,
   whoseTurn,
+  gameMenu,
 } from "./match-helpers";
 
 async function asAdmin(browser: Browser): Promise<Page> {
@@ -663,7 +664,7 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
 
     // The host concedes: a real finish, by Forge.
     const menu = matchPanel(host);
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(menu).click();
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
       .locator(".gs-end-ask", { hasText: "Concede this game?" })

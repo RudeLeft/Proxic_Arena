@@ -25,6 +25,7 @@ import {
   discardIfAsked,
   isAsked,
   matchPanel,
+  noteOf,
   passButton,
   passes,
   PAYING,
@@ -74,12 +75,12 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
       await watch.check();
       for (const page of [host, guest]) {
         if ((await passing(page).count()) > 0) {
-          // Spec 0255: the reason is the button's note.
+          // Spec 0255: the reason is the button's note -- as drawn when pointed at (spec 0262, A-07).
           const button = passing(page).first();
           seen = {
             page,
             turn: await turnOf(page),
-            words: `${await button.textContent()} | ${await button.getAttribute("data-hover-note-line")}`,
+            words: `${await button.textContent()} | ${(await noteOf(page, button))?.line ?? ""}`,
           };
           break;
         }

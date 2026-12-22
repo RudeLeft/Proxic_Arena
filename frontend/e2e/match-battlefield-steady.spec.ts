@@ -27,7 +27,7 @@ import {
   type StepHandler,
 } from "./groups-driver";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { cardsAtRest, clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { cardsAtRest, clearEverything, sharedDeck, startAMatch, tableCards } from "./match-helpers";
 
 test.describe.configure({ timeout: 420_000 });
 
@@ -137,18 +137,15 @@ const frames = (page: Page) =>
 
 /** Cards of [name] on a page's table, left to right: how many each pile holds, and where. */
 const piles = (page: Page, name: string) =>
-  page
-    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])')
-    .filter({ hasText: name })
-    .evaluateAll((cards) =>
-      cards
-        .map((card) => ({
-          count: Number((card as HTMLElement).dataset["pile"] ?? 1),
-          tapped: (card as HTMLElement).dataset["tapped"] === "true",
-          x: Math.round(card.closest(".bf-slot")!.getBoundingClientRect().x),
-        }))
-        .sort((a, b) => a.x - b.x),
-    );
+  tableCards(page, name).evaluateAll((cards) =>
+    cards
+      .map((card) => ({
+        count: Number((card as HTMLElement).dataset["pile"] ?? 1),
+        tapped: (card as HTMLElement).dataset["tapped"] === "true",
+        x: Math.round(card.closest(".bf-slot")!.getBoundingClientRect().x),
+      }))
+      .sort((a, b) => a.x - b.x),
+  );
 const shadow = (card: Locator) => card.evaluate((el) => getComputedStyle(el).boxShadow);
 
 async function shot(page: Page, name: string) {

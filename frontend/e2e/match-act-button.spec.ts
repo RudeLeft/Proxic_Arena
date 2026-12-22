@@ -38,6 +38,7 @@ import {
   settlePregame,
   sharedDeck,
   startAMatch,
+  gameMenu,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -230,7 +231,7 @@ test("the act button: one box, always there, from the deal to leaving the game",
 
     // The other player concedes: game over on both pages, then the button that leaves.
     const menu = matchPanel(other);
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(menu).click();
     await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
     await menu
       .locator(".gs-end-ask")

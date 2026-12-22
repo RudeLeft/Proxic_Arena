@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
+import { leave, noteOn, point, wordsOf } from "../test-renders";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -163,32 +164,6 @@ const card = (id: string, seat: number, name: string, over: Record<string, unkno
   ...over,
 });
 const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
-/**
- * What a piece shows, its pieces of text apart: its words, and each mana
- * picture as its symbol ("{2}", read from the picture drawn); nothing hidden
- * from sight.
- */
-function wordsOf(el: Element | null): string {
-  if (!el) return "";
-  const walk = (n: Node): string => {
-    if (n.nodeType === 3) return n.textContent ?? "";
-    const e = n as Element;
-    if (e.tagName === "IMG") {
-      const sym = /sym_([^./]+)\.png/.exec(e.getAttribute("src") ?? "");
-      return sym ? `{${sym[1]}}` : "";
-    }
-    return Array.from(e.childNodes, walk).join(" ");
-  };
-  return walk(el).replace(/\s+/g, " ").replace(/\} \{/g, "}{").trim();
-}
-/** The hover note drawn on the screen now, or null. */
-const noteOn = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-notes .gs-control-note");
-const point = (el: Element) => {
-  fireEvent.pointerOver(el, { pointerType: "mouse" });
-};
-const leave = (el: Element) => {
-  fireEvent.pointerOut(el, { pointerType: "mouse", relatedTarget: document.body });
-};
 
 /** A card picture, by its content hash, as the game sends it. */
 const ART = "f0".repeat(32);
