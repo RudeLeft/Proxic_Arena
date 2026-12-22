@@ -552,8 +552,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   a window. **Since spec 0238 (Decision 103)** the gate also reads a layer
   that is chosen, kept in a constant, set by `setProperty` or written on the
   next line, and the page sheets' rules for the game's pieces (the chat, the
-  Belt mark: `ci/game-scope.mjs`), whose older values are counted in
-  `ci/page-looks.json` and only shrink. An opening window takes the keyboard
+  Belt mark: `ci/game-scope.mjs`), whose older layer numbers are counted in `ci/page-looks.json` and only
+  shrink (since spec 0260, Decision 125 item 3, their colours and spacing are
+  gated: UI-010, UI-015). An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
   someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). **Since
   spec 0258 (Decision 125):** a card picked to attack or block stands one step
@@ -581,10 +582,13 @@ Release-blocking. Treat every rule here as security, not presentation.
   `look.test.ts` (F-0171-A..F) holds the meanings, the window family,
   the button set, the focus ring, the bubble, the one close mark and the
   corner list; `typeScale.test.ts` reads `battlefield.css` and every
-  `font:` shorthand. Since spec 0238 the gate also reads every shared piece
-  the game draws, the page sheets' rules for them (older values counted in
-  `ci/page-looks.json`, only shrinking) and `oklch()`, `hwb()`, `lab()`,
-  `lch()` and `color()`. _AUTO._
+  `font:` shorthand. Since spec 0238 the gate also reads every shared piece the game draws
+  and `oklch()`, `hwb()`, `lab()`, `lch()` and `color()`. Since spec 0260
+  (Decision 125, item 3) every colour in the page sheets (`shell/*.css`,
+  `report.css`, `styles.css`) is gated, not counted: every rule names a
+  colour from the list, a page's own `--pa-*` name holds a `var(--c-…)`, and
+  the pages' own colours are named in the palette at their exact values;
+  `ci/page-looks.json` no longer counts colours. _AUTO._
 - **UI-011 — MUST:** Write the battlefield's words from ONE word list
   (owner 2026-12-10, Phase 12 Standard 3, Decisions 29-34, spec 0172):
   "Choose" for every decision ("Click" only to take a pick back),
@@ -823,12 +827,15 @@ Release-blocking. Treat every rule here as security, not presentation.
   `cubicBezier(<numbers>)` in a string or call; an opacity other than 0 or
   1; a shadow, drop shadow or `translate()` that types a px length; a mirror
   that differs from the list; a mirror name the list lacks; and a list name
-  neither a sheet nor the code reads; `lookValues.test.ts` (F-0235-A). Since
-  spec 0238: an opacity in %, and the page sheets' rules for the game's
-  pieces (older values counted in `ci/page-looks.json`, only shrinking).
+  neither a sheet nor the code reads; `lookValues.test.ts` (F-0235-A). Since spec 0238: an opacity in %, and the page sheets' rules for the game's
+  pieces (their older shadows, border widths, weights and line heights
+  counted in `ci/page-looks.json`, only shrinking).
   Since spec 0259 (Decision 125, item 2) every corner radius in the page
   sheets (`shell/*.css`, `report.css`, `styles.css`) is gated, not counted:
-  named `var(--radius-…)` from the list (`pageCornerFaults`). _AUTO._
+  named `var(--radius-…)` from the list (`pageCornerFaults`). Since spec 0260
+  (Decision 125, item 3) every spacing in the page sheets is gated the same
+  way: named `var(--space-…)` from the list (`pageSpacingFaults`), and a list
+  name only a page sheet uses counts as used. _AUTO._
 - **UI-016 — MUST:** Draw every game window with ONE shell (owner
   2026-12-17, Phase 12 Decision 99, spec 0231): `WindowShell` in
   `frontend/src/battlefield/GameWindow.tsx`. The shell owns the frame (its
