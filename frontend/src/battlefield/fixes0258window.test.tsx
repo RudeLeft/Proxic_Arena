@@ -47,7 +47,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const ask = (results: Decision["results"] = undefined) =>
+const ask = (results: Decision["results"] = null) =>
   ({
     decisionId: 9,
     kind: "chooseCardName",
