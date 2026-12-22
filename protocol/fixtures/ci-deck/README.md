@@ -25,7 +25,7 @@ repository is the thing the gitignore exists to prevent.
 per card name (`real_cards/<Name> [CI].webp`, a lossless WebP written by
 hand; spec 0165, a PNG before) to the built package (and
 a small art crop, `art_crops/<Name> [CI].webp`, only with `--crops`,
-which CI uses for the crop deck alone), so
+which CI uses for the crop and WebP decks), so
 an imported deck shows different cards rather than blanks; they are
 not real card images.
 

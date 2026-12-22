@@ -10,5 +10,5 @@ EF-MANA-FIXED EF-MANA-CHOICE EF-MANA-OTHER EF-GAME-END EF-RESTART EF-MONARCH EF-
 EF-DAYNIGHT EF-VENTURE
 ```
 
-Every other batch 3 recipe plays with part a. Not built on CI (the shots are local); build it with
+Every other batch 3 recipe plays with part a, but EF-SPEED, which brings `groups-0213`. Not built on CI (the shots are local); build it with
 `node scripts/make-ci-deck.mjs --pictures "Test Deck/Testing Deck/real_cards" <folder>/groups-3-pictures.zip protocol/fixtures/groups-3b`.

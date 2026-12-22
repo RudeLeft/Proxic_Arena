@@ -10,7 +10,7 @@ Wording Test Deck.txt   28 Island
                           library. Put one of them into your hand and the other
                           into your graveyard." (W1-141's report window)
                         4 Weaponcraft Enthusiast: Fabricate 2, whose cost is
-                          "Put two +1/+1 counters on it?" (W1-223's cost window)
+                          "Put 2 +1/+1 counters on Weaponcraft Enthusiast?" (W1-223's cost window)
 ```
 
 Both seats bring it; spec 0098's test deal gives the host Islands, Swamps,

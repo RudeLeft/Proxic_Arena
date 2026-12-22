@@ -13,7 +13,7 @@ Each card is there as many times as the one seat of one recipe that needs the mo
 Grizzly Bears, seven Mountains for Karn Liberated); each game is its own, so nothing adds up.
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land.
 
-One recipe is not in it: TR-UNSET (Wrench-Rigger and Goblin Slingshot) names its own Lab deck with a
-Contraption deck, which no browser package carries yet; it runs in the Lab only.
+One recipe is not in it: TR-UNSET (Wrench-Rigger and Goblin Slingshot) needs a Contraption deck, so
+it brings `groups-5d` (its `"fixture"`, since spec 0219).
 
 CI builds the package with `scripts/make-ci-deck.mjs "Test Deck/groups-2-deck.zip" protocol/fixtures/groups-2`.

@@ -211,7 +211,7 @@ Choose another deck.
 
 ---
 
-## "You cannot use that deck"
+## "You can't use that deck"
 
 > **DECK_NOT_USABLE** — 422
 

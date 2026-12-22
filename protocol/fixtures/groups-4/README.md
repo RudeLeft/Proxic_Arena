@@ -10,6 +10,9 @@ Groups 4 Deck.txt   97 cards: 18 basic lands (7 Forest, 4 Mountain, 3 Swamp, 2 I
                     and one of each of the 78 other cards the 65 recipes deal (two Bruvac)
 ```
 
+Those 65 were the batch when the deck was made. Since spec 0237 DUR-PERMANENT brings `groups-0213`
+(its Mind Bend is still here), and the eight recipes added since bring their own decks (`"fixture"`).
+
 Each card appears as many times as one seat's deal in one recipe names it (both seats bring this
 deck, and a deal takes its cards from the seat's own copy). The recipes' lands were chosen so the
 whole batch fits one Open Format deck (100 cards at most).

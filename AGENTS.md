@@ -508,7 +508,9 @@ Release-blocking. Treat every rule here as security, not presentation.
 
   The engines stand for the brands: Playwright's bundled Chromium for
   Chrome and Edge, its Firefox for Firefox, its WebKit for Safari. Firefox
-  does not start on the owner's PC, so its runs are CI's. **Gate:** CI's
+  starts on the owner's PC since 2026-12-21 (browsers in `C:\ms-playwright`,
+  `PLAYWRIGHT_BROWSERS_PATH`; frontend/playwright.config.ts); its gate
+  runs are CI's. **Gate:** CI's
   full browser suite in Chromium and its "Other engines (firefox)" job:
   every page loads, a hidden tab keeps its connection, WebP pictures draw,
   and a game is played to its end. `publish` needs both. The same job in

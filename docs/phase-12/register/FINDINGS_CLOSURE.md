@@ -17,8 +17,9 @@ reading today's code (named by file and symbol).
 - **Fixed**: a released spec changed it (the spec named).
 - **Partly fixed**: a spec fixed part; the rest is named and is open or deferred.
 - **Kept**: an owner decision (Phase 12, or an earlier spec the owner approved) keeps it as it is.
-- **Deferred**: a spec named it as later work. None of the three is an owner deferral, and none has
-  a ROADMAP row: each was deferred by spec 0172's "Decided here" list to "the later words spec".
+- **Deferred**: a spec named it as later work. None of the three that were (F-WIN-03, -04 and -25,
+  fixed by spec 0221 since) was an owner deferral, and none had a ROADMAP row: each was deferred by
+  spec 0172's "Decided here" list to "the later words spec".
 - **Open**: no spec, decision or deferral closes it.
 - **Clean**: the finding was a check that found nothing wrong.
 
@@ -42,8 +43,8 @@ Partly fixed. *(2026-12-18, a documentation check: specs 0220-0224 were released
 
 The 36 findings the Gate 9 audit found cited nowhere were checked first; 21 of them turned out to be
 fixed or kept (19 fixed by a spec that cites the standard instead of the ID, such as L-01 to L-10,
-L-12, L-13 and L-17 by spec 0171; F-CARD-08 and F-LAY-06 kept by a Decision); 5 are partly fixed
-and 10 open.
+L-12, L-13 and L-17 by spec 0171; F-CARD-08 and F-LAY-06 kept by a Decision); 5 were partly fixed
+and 10 open then, all closed since (see Counts).
 
 ---
 

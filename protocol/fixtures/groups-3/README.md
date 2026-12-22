@@ -6,7 +6,8 @@ Every card a batch 3 recipe (`scripts/phase12/recipes/groups-3.json`) deals -- t
 top or the battlefield (spec 0195) -- must be in the deck that recipe is played with: the deal takes
 the named cards from the deck.
 
-Batch 3's 75 recipes name 86 different cards, more than one Open Format deck holds (60-100 cards, at
+Batch 3's 75 recipes name 86 different cards (a 76th, EF-SPEED, came with spec 0213 and brings
+`groups-0213`), more than one Open Format deck holds (60-100 cards, at
 most 4 of a card that is not a basic land), so the batch is split in two:
 
 ```text
