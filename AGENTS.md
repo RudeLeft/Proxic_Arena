@@ -886,8 +886,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   a picture is named by its note (spec 0260: no `aria-label`), and so is a
   card drawn only as its picture: a choice list's card, a whole stack card,
   an opening-hand card, the pile viewer's cards (Decision 127, spec 0260
-  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast,
-  which the pointer passes through, spec 0068). A piece shared with the pages (`FitName`, `BeltMark`,
+  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast
+  nor the ability being paid for, which the pointer passes through, spec
+  0068, spec 0262). A card in a button carries its note on the button
+  (`cardNote`), so the Tab key's focus shows it (spec 0262, F-0262-N). A piece shared with the pages (`FitName`, `BeltMark`,
   `Avatar`, `LobbyChat`) takes the note when the game draws it and keeps
   its `title` on the pages. **Gate:** `node ci/check-notes.mjs` in CI's
   checks job (self-tested) fails a `title=` on an element (or on
@@ -904,7 +906,13 @@ Release-blocking. Treat every rule here as security, not presentation.
   (Decision 125):** a note that only repeats the control's own words is not
   drawn ("Next / To attacks" on the button "Next / To attacks");
   `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
-  moments and at one whose note adds something. _AUTO._
+  moments and at one whose note adds something. **Since spec 0262 (Decision
+  128):** a component that draws only a picture (`PICTURES`: `CloseMark`,
+  `BigCard`, `Avatar` ...) is not words, and a spread names a button only
+  when it is a note (`noteAttrs`, `hint`, a `*Note` helper, or a name set
+  from one); mana symbols are words (Decision 128 S5 A); and on the pages
+  (every other component) a button with no words, no title and no note
+  fails, its `ALLOW` entries named. _AUTO._
 - **UI-018 — MUST:** Every movement on the game screen obeys the player's
   reduced-motion setting (owner 2026-12-18, Phase 12 Decision 103, spec
   0238): with it on, what would glide, turn, grow, shake or loop is at its

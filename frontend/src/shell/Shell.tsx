@@ -201,7 +201,12 @@ function Header() {
       <NavLink to="/play" className="pa-logo" tabIndex={-1} onClick={visit("/play")}>
         <img src={logo} alt="" width={156} height={52} />
       </NavLink>
-      <button type="button" className="pa-menu-toggle" onClick={() => setMenuOpen((open) => !open)}>
+      <button
+        type="button"
+        className="pa-menu-toggle"
+        onClick={() => setMenuOpen((open) => !open)}
+        title="Menu"
+      >
         <svg width="20" height="20" viewBox="0 0 20 20">
           <path d="M3 5h14M3 10h14M3 15h14" />
         </svg>

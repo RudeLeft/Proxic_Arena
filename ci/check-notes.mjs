@@ -75,16 +75,23 @@ export const ALLOW = [
         "a Hall medal on the pages; the game's faces are `noted` (spec 0234)",
     ],
     [
+        "frontend/src/AccountPage.tsx",
+        /pa-avatar-choice/,
+        "the avatar picker's pictures are the choice itself; no title was asked for (spec 0262 reported it to the owner)",
+    ],
+    [
         "frontend/src/avatars.tsx",
         /title=\{statusLabel \?\? status\}/,
         "the presence dot, drawn only on the pages (the game never gives a face a status)",
     ],
-    [
-        "frontend/src/ReportDialog.tsx",
-        /title="Report a problem or an idea"/,
-        "the report coin in the corner of the pages; the game's own report button says its words (found by spec 0238)",
-    ],
 ];
+
+/**
+ * Spec 0262 (A-05) -- components that draw only a picture: inside a button they
+ * say nothing, so the button needs words or the game's note. Mana symbols are
+ * the game's own words (Decision 128 S5 A), so ManaText and ManaCost say.
+ */
+export const PICTURES = ["CloseMark", "BigCard", "SharpCard", "Avatar", "DeckIcon", "Glyph"];
 
 const blank = (s) => s.replace(/[^\n]/g, " ");
 
@@ -153,6 +160,21 @@ export function faultsOf(text) {
         .map((f) => ({ line: lineOf(src, f.at), what: f.what, text: src.slice(f.at, f.at + 80).split("\n")[0] }));
 }
 
+/**
+ * Spec 0262 (A-10) -- on the pages a title is their way (UI-017), so only a
+ * button that says nothing at all (no words, no title, no note) is a fault.
+ */
+export function pageFaultsOf(text) {
+    const src = code(text);
+    return hiddenTitles(text)
+        .filter((f) => f.silent)
+        .map((f) => ({
+            line: lineOf(src, f.at),
+            what: "a page button that says nothing: give it words or a title",
+            text: f.silent,
+        }));
+}
+
 /** Spec 0238 -- what the text patterns above can't follow, read by the compiler. */
 function hiddenTitles(text) {
     const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -169,6 +191,17 @@ function hiddenTitles(text) {
         ts.forEachChild(n, gather);
     };
     gather(src);
+    // Spec 0262 (A-05) -- what holds the game's note: noteAttrs(...), hint(...) (the chat: a title on
+    // the pages, the note in the game), a *Note(...) helper, or a const set from one.
+    const NOTE_CALL = /^(?:noteAttrs|hint|\w+Note)$/;
+    const noteCall = (e) => ts.isCallExpression(e) && NOTE_CALL.test(e.expression.getText(src));
+    const notes = new Set();
+    const gatherNotes = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name) && noteCall(n.initializer))
+            notes.add(n.name.text);
+        ts.forEachChild(n, gatherNotes);
+    };
+    gatherNotes(src);
     const openOf = (n) => (ts.isJsxElement(n) ? n.openingElement : n);
     const isTag = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n);
     /** Does this part of a button say something, or may it (a value, another component)? */
@@ -178,7 +211,8 @@ function hiddenTitles(text) {
         if (ts.isJsxFragment(n)) return n.children.some(says);
         if (!isTag(n)) return false;
         const open = openOf(n);
-        if (/^[A-Z]/.test(open.tagName.getText(src))) return true;
+        const tag = open.tagName.getText(src);
+        if (/^[A-Z]/.test(tag)) return !PICTURES.includes(tag);
         const alt = open.attributes.properties.find(
             (a) => ts.isJsxAttribute(a) && a.name.getText(src) === "alt",
         );
@@ -207,15 +241,16 @@ function hiddenTitles(text) {
                 what: "createElement with a title: the browser's grey box -- use the game's note",
             });
         if (isTag(n) && openOf(n).tagName.getText(src) === "button") {
-            const named = openOf(n).attributes.properties.some(
-                (a) =>
-                    ts.isJsxSpreadAttribute(a) ||
-                    /^(?:data-hover-note|title)$/.test(a.name.getText(src)),
+            const named = openOf(n).attributes.properties.some((a) =>
+                ts.isJsxSpreadAttribute(a)
+                    ? noteCall(a.expression) || (ts.isIdentifier(a.expression) && notes.has(a.expression.text))
+                    : /^(?:data-hover-note|title)$/.test(a.name.getText(src)),
             );
             if (!named && !(ts.isJsxElement(n) && n.children.some(says)))
                 out.push({
                     at: openOf(n).getStart(src),
                     what: "a button that says nothing: give it words, or the game's note (noteAttrs)",
+                    silent: openOf(n).getText(src).replace(/\s+/g, " "),
                 });
         }
         ts.forEachChild(n, visit);
@@ -258,12 +293,23 @@ export function checkRepo(root = here) {
             faults.push({ file, line: f.line, why: f.what });
         }
     }
+    // Spec 0262 (A-10) -- every other component under frontend/src: the pages.
+    const game = new Set(files);
+    const pages = filesIn(src, root).filter((f) => f.endsWith(".tsx") && !game.has(f));
+    for (const file of pages) {
+        const text = readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n");
+        for (const f of pageFaultsOf(text)) {
+            const allow = ALLOW.findIndex(([af, re]) => af === file && re.test(f.text));
+            if (allow >= 0) used.add(allow);
+            else faults.push({ file, line: f.line, why: f.what });
+        }
+    }
     const stale = ALLOW.filter((_, i) => !used.has(i)).map(([file, re]) => ({
         file,
         line: 0,
         why: `ALLOW entry ${re} matches nothing: remove it`,
     }));
-    return { faults, stale, scanned: files.length };
+    return { faults, stale, scanned: files.length + pages.length };
 }
 
 function selfTest() {
@@ -310,6 +356,25 @@ function selfTest() {
     expect('const a = <button type="button" data-hover-note="Close"><svg /></button>;', 0, "a button with a note");
     expect('const a = <button type="button"><span>Close</span></button>;', 0, "a button with words");
     expect('const a = <button type="button">{words}</button>;', 0, "a button with a value");
+    // Spec 0262 (A-05): a picture drawn by a component is not words; a spread is a note only when it is one.
+    expect('const a = <button type="button"><CloseMark /></button>;', 1, "a button with only a picture component");
+    expect('const a = <button type="button"><BigCard card={c} /></button>;', 1, "a button with only a card picture");
+    expect('const a = <button type="button" {...handlers}><CloseMark /></button>;', 1, "a spread that is not a note");
+    expect('const a = <button type="button" {...noteAttrs("Close")}><CloseMark /></button>;', 0, "a picture with its note");
+    expect('const n = noteAttrs("Close");\nconst a = <button {...n}><CloseMark /></button>;', 0, "a note kept in a name");
+    expect('const a = <button type="button"><BigCard card={c} /><span>Bears</span></button>;', 0, "a picture with words");
+    expect('const a = <button type="button"><FitName name={n} /></button>;', 0, "a component that writes words");
+    const page = (text, n, what) => {
+        cases++;
+        const got = pageFaultsOf(text).length;
+        if (got !== n) {
+            console.error(`self-test: page: ${what}: expected ${n} fault(s), got ${got}`, pageFaultsOf(text));
+            process.exit(1);
+        }
+    };
+    page('const a = <button type="button"><svg /></button>;', 1, "a page button that says nothing");
+    page('const a = <button type="button" title="Menu"><svg /></button>;', 0, "a page button with its title");
+    page('const a = <button type="button">Report</button>;', 0, "a page button with words");
     cases += scopeSelfTest();
     // The repository.
     const live = checkRepo();

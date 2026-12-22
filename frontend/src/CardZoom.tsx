@@ -94,13 +94,18 @@ export function CardZoom({
           }
         }}
       >
-        <button type="button" className="pa-zoom-close" onClick={onClose}>
+        <button type="button" className="pa-zoom-close" onClick={onClose} title="Close">
           <svg width="18" height="18" viewBox="0 0 18 18">
             <path d="M4 4l10 10M14 4 4 14" />
           </svg>
         </button>
         <div className="pa-zoom-stage">
-          <button type="button" className="pa-zoom-step" onClick={() => step(-1)}>
+          <button
+            type="button"
+            className="pa-zoom-step"
+            onClick={() => step(-1)}
+            title="Previous card"
+          >
             <svg width="22" height="22" viewBox="0 0 22 22">
               <path d="M14 4 7 11l7 7" />
             </svg>
@@ -125,7 +130,7 @@ export function CardZoom({
               <span className="pa-zoom-art pa-zoom-noart">{name}</span>
             )}
           </div>
-          <button type="button" className="pa-zoom-step" onClick={() => step(1)}>
+          <button type="button" className="pa-zoom-step" onClick={() => step(1)} title="Next card">
             <svg width="22" height="22" viewBox="0 0 22 22">
               <path d="m8 4 7 7-7 7" />
             </svg>

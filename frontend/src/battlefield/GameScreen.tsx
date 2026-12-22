@@ -7213,7 +7213,13 @@ export function ZoneViewer({
               ? "Empty"
               : `${capital(countWords(count, "card"))}, ${sorted}`}
         </span>
-        <button ref={close} type="button" className="gs-ztray-close" onClick={onClose}>
+        <button
+          ref={close}
+          type="button"
+          className="gs-ztray-close"
+          onClick={onClose}
+          {...noteAttrs("Close")}
+        >
           <CloseMark />
         </button>
       </div>

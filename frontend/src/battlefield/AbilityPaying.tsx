@@ -15,7 +15,6 @@
 import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { Embers, emberColour } from "./CastingCard";
-import { noteAttrs } from "./ControlNote";
 import { ManaText } from "./ManaCost";
 
 /** The ability being paid for: its card (the source) and what it does, as the payer is told. */
@@ -55,8 +54,8 @@ export function AbilityPaying({
       <div className="gs-cast-sway bf-pay-ability-card">
         <div
           className={`bf-card bf-stack-card bf-look-artifact ${theirs ? "bf-stack-theirs" : "bf-stack-mine"}`}
-          // Decision 127 -- its picture, its words: the card's name is its hover note.
-          {...(ability.art && ability.does ? noteAttrs(ability.name) : {})}
+          // No hover note (spec 0262, A-03): the pointer passes through the card being paid for,
+          // as through the card being cast (Decision 127).
         >
           {ability.art ? (
             <>

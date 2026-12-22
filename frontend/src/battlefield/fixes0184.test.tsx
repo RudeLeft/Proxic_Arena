@@ -374,6 +374,25 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     );
     expect(view.container.querySelector("[data-face]")).toBeTruthy();
   });
+
+  it("spec 0262 (A-03): no hover note on it, which the pointer passing through could never show", () => {
+    const view = render(
+      <AbilityPaying
+        ability={{
+          id: "card:40",
+          name: "Bonesplitter",
+          art: "b.jpg",
+          manaCost: "{1}",
+          does: "Equip {1}",
+        }}
+        artUrl={(a) => a}
+        face={null}
+        pips={null}
+      />,
+    );
+    expect(view.container.querySelector("[data-paying-ability] img")).toBeTruthy();
+    expect(view.container.querySelector("[data-hover-note]")).toBeNull();
+  });
 });
 
 describe("F-0184-E · paid: its stack card rises from the paying card, solid, a slight grow", () => {

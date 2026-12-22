@@ -743,7 +743,7 @@ export function Tray({
         <WindowFactLines title={title} />
       </div>
       {onClose && (
-        <button type="button" className="gs-ztray-close" onClick={onClose}>
+        <button type="button" className="gs-ztray-close" onClick={onClose} {...noteAttrs("Close")}>
           <CloseMark />
         </button>
       )}

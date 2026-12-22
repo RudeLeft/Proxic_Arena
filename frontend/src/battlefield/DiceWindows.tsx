@@ -25,6 +25,7 @@ import { labelOf } from "./noLabel";
 import {
   BigCard,
   CantMode,
+  cardNote,
   PassButton,
   Picture,
   beingCast,
@@ -407,9 +408,10 @@ export function CrankWindow(props: Common) {
             className="gs-option gs-crank-card"
             disabled={busy}
             onClick={() => onAnswer(option.actionId)}
+            {...cardNote(card)}
           >
             {/* Spec 0251 -- three stand two to a row, so the buttons stay on the screen. */}
-            <BigCard card={card} artUrl={artUrl} small={cards.length > 2} />
+            <BigCard card={card} artUrl={artUrl} small={cards.length > 2} named />
           </button>
         </li>
       ))}
