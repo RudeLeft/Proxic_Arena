@@ -458,7 +458,9 @@ is x 1386-1630, y 369-710 (the middle of the table, x 819, is clear); each
 entry already on the stack moves it down the column with the stack's
 centring (y 390 with one, 431 with three, 554 with nine). The step aside
 (spec 0091), the aim line (spec 0069) and the question window
-(`castingWindowAnchor`: left of it, else above it) are measured from it.
+(the window shell's `placeWindow`, `pointing.ts`, from `askOf` in
+`GameWindow.tsx`, spec 0231; `castingWindowAnchor` is gone) are measured
+from it.
 
 ---
 

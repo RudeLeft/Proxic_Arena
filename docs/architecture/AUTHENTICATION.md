@@ -532,7 +532,7 @@ the lifetime of the process.
   the IO threads (`SlowWork.kt` `onSlowThreads`, mounted once on `/api`;
   `SlowWorkTest`), and the lobby socket hands its queries over the same
   way (`slowWork`). Passwords are worked out a few at a time
-  (`PasswordHasher`: one per core, at most 8, 64 MB each) and with no
+  (`PasswordHasher`: one per core, at least 2 and at most 8, 64 MB each) and with no
   database connection held.
 - **A change of several saves is one job** (spec 0241): a new password,
   the reset links it cancels, the computers and the sessions it ends are

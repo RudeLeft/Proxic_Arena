@@ -308,5 +308,6 @@ P0A-K  Zone coverage: enumerate playable actions from every zone Forge
   Note that §7.10's zone-membership question is **unchanged**:
   enchantments and planeswalkers still have nowhere to go, and Open
   Format's unrestricted pool guarantees they will appear. (Since
-  answered: they have a noncreature line of their own --
-  `BATTLEFIELD_LAYOUT_CONTRACT.md` §7, `Kind` in `layout.ts`.)
+  answered: since spec 0150 they stand at the land row's right end,
+  and the rest at the middle line's right end --
+  `BATTLEFIELD_LAYOUT_CONTRACT.md` §7f, `planRegionSide` in `layout.ts`.)

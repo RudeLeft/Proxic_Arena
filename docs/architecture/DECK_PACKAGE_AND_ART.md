@@ -292,5 +292,7 @@ refused `DECK_NAME_TAKEN` under a name that owner already uses
 
 *As of 2026-11-04:* the new stack is the live one on Unraid
 (`docs/operations/UNRAID_INSTALL.md`); the old project is a read-only
-reference (AGENTS ISO-001). No migration path between the two was
+reference (AGENTS ISO-001). *(2026-12-22, a documentation check: the owner
+deleted the old project on 2026-12-02 and ISO-001 is retired; its lessons
+are in `docs/history/`.)* No migration path between the two was
 built — the new build is a replacement, not an upgrade.

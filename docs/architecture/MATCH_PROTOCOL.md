@@ -174,8 +174,11 @@ MATCH_ENDED             spec 0067, to spectators only: the game is over --
                         the socket is then closed (1000 "game over")
 DECISION_REQUEST        decisionId, actedForSeat, kind, stateVersion, gameEpoch,
                         mandatory, prompt?, options: [{actionId, label,
-                        objectId?, payable?, cost?, types?, use?, fight?}], searchable?,
-                        optionCount?,
+                        objectId?, payable?, cost?, types?, use?, fight?, role?}]
+                        (role: a yes/no question's "yes" or "no", spec 0172),
+                        searchable?, optionCount?,
+                        resolving?: "stack:N" -- the stack entry the question
+                        belongs to while it resolves (spec 0173, Decision 35),
                         unavailable?: {objectId: reason}  -- why each of your
                         cards NOT offered cannot act now (PHASE_07 B7),
                         about?: {name, kind, from?} -- the spell or ability a
@@ -217,7 +220,9 @@ MATCH_ASKING            seat: the seat being asked now, or null -- nobody is,
                         on every change and on connect (spec 0002);
                         doing?: a fixed word for what that seat is doing
                         ("Choosing blockers"), none at priority (Phase 9
-                        Amendment 21)
+                        Amendment 21); subject?: what everyone can see
+                        it is about, only with doing (spec 0173,
+                        Decision 39)
 DECISION_OPTIONS        decisionId, query, total, options   (search results; each
                         with cost? and types?, Phase 9 W-12, and use?)
 DECISION_SEARCH_REFUSED decisionId, reason

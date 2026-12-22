@@ -182,9 +182,11 @@ The browser's frames carry only `type` and their fields (`{"type":
 item 9 the lobby page checks `protocolVersion` on every frame: a frame of
 another version is not acted on, and the page shows its "Proxic Arena has
 been updated" notice with Reload (`protocol.ts` `otherProtocol`,
-`updateReload.ts` `serverIsNewer`). The foundation socket and
-`/api/version` are checked as before (§1.32), and a newer build is still
-caught by the version notice (spec 0050).
+`updateReload.ts` `serverIsNewer`). The Admin page checks
+`/api/version`'s `protocolVersion` (`status.ts` `versionState`); no page
+has opened the foundation socket (`/ws/system`) since spec 0244, though
+the server still answers it; a newer build is still caught by the
+version notice (spec 0050).
 
 ### Client → server
 
@@ -478,8 +480,9 @@ game), `MESSAGE_TOO_LONG`, `TOO_FAST`, `UNKNOWN_TYPE`, and since spec 0158
 or is not yours to see), `NOT_YOURS` (somebody else's line to edit, or to
 delete without being an administrator) and `CHAT_UNAVAILABLE` (the
 database failed; try again). The socket sends
-`INVALID_REQUEST` too, for a frame missing its player, room or line,
-or a reaction that is not one of the six.
+`INVALID_REQUEST` too, for a frame missing its player or room, a
+reaction missing its line (an edit or delete with none is
+`MESSAGE_GONE`), or a reaction that is not one of the six.
 
 ### `SETUP_NOT_READY`, and who learns what
 

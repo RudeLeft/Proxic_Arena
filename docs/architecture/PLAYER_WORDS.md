@@ -159,5 +159,6 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   failure detail stays in the server log. The admin pages stay outside the
   CI source sweep (`PAGE_EXEMPT`, `SERVER_EXEMPT`).
 - **PROTO-006.** No page behaviour and no test locator hangs on these
-  words: tests read the words from a window's role and assert them; they
-  find things by role or data attribute.
+  words: tests read a window's words from the window and assert them; they
+  find a card by its name bar, picture or hover note (Decision 127) and a
+  page control by its native role or a data attribute.

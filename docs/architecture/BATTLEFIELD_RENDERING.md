@@ -419,8 +419,9 @@ longer than 300 ms or loops. Numbers, the machine and the browser: spec
 **Only a missed budget opens the PixiJS door**, and then only for the
 card layer. Because positions come from `layout()` and the tests assert
 rendered geometry, a swap is contained to one module and the tests
-survive it. What would be lost is stated in §2: the DOM accessibility
-tree and the one-line assertions. That trade is to be made with numbers.
+survive it. What would be lost is stated in §2: real clicks on what the
+browser drew, the hidden-card check on what is rendered, and the
+one-line assertions. That trade is to be made with numbers.
 
 ---
 
