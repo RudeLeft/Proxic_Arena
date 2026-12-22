@@ -111,7 +111,7 @@ test("F-0233-E words when the Deck Depot's pictures fail, none while they load, 
     if (request.url().includes("/api/pictures/")) asked.push(request.url());
   });
   await page.goto("/play");
-  await openRoom(page, "Picture words 0233");
+  await openRoom(page, "Picture 0233");
   await chooseDeck(page, NAME);
   await page.waitForTimeout(1500);
   expect(asked, "the Lobby asks for no card picture").toEqual([]);

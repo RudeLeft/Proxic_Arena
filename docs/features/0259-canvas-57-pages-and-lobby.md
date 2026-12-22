@@ -81,3 +81,42 @@ Each gate above in a browser test (Chrome; items 4 and 7 also Firefox and Edge) 
 - **W2-107** (`docs/features/wording/0114-wording-table.md`, spec 0114): the new red-card sentence, marked Decision 125.
 - `LOBBY_PROTOCOL.md`: the room-name limit (item 7) and the deck check's card list (item 9); `DECK_DEPOT.md`: the marks.
 - **UI-006:** unchanged (item 7 is measured at 1920 x 1080, the narrowest supported screen).
+
+## As built (2026-12-21) -- what was built, not a change to the spec
+
+Branch `p0259`. Browser tests `frontend/e2e/pages-0259.spec.ts` (items 1, 5, 6, 9, 10, 11),
+`pages-0259-browsers.spec.ts` (items 4 and 7) and `match-header-0259.spec.ts` (item 3); vitest
+`frontend/src/pages0259.test.tsx` (items 6, 8, 9, 10, 11); `MatchPreflightTest` "0259 cards that can't be played yet are
+marked, not named" (real worker) and `LobbyDirectoryTest` (item 7). Each failed with its fix taken back out (TEST-004).
+
+1. `hallChips.tsx` `BadgeChips`: a roving Tab stop (the first badge; ← → move and show each note), on Account and the Hall.
+   From the badges one Tab reaches the next control, the Sounds switch under the wall; the Email box is the stop after it
+   (the gate's "Email box" is one stop further than written: Account's left column comes first).
+2. Corners only: every corner radius in the page sheets (`shell/*.css`, `report.css`, `styles.css`) is a named
+   `var(--radius-…)` (3→4, 5 and 6→8, 9→8, 10→12, the zoomed picture's 14→12, pill shapes→`--radius-999`) and gated by
+   `ci/check-look-tokens.mjs` (`pageCornerFaults`, self-tested); `ci/page-looks.json` lost its five radius counts. **Not
+   built:** the page sheets' colours and spacing moving from counted to gated -- naming them needs new entries in
+   `battlefield/colours.ts` and `battlefield/look-tokens.css`, which spec 0258 owns; UI-009 and UI-010 are unchanged, UI-015
+   says the corners.
+3. `Shell.tsx`: the header is `inert` on a game route.
+4. `Shell.tsx`: the logo has `tabIndex={-1}` (still a link to the Lobby); `base.css` gives `.pa-tab:focus-visible` the
+   buttons' white ring.
+5. `decks.ts` `getDeck` and `listShares` go through `heard()`; `RequireAuth` keeps the page a signed-out player was on in
+   the history entry (never the address) and Sign In returns there, otherwise the Lobby as before.
+6. `watchRoomAnswer` answers a 400 as `notFound`; `WatchPage` shows "That game wasn't found" and Back to Lobby.
+7. Measured with W at 1920 x 1080 in Chrome, Edge and Firefox (Windows, Segoe UI): **17** in all three, set by the
+   narrowest row (a room member's row as a third player sees it, with its button; 22 in a member's own row). The field,
+   `RoomNames.MAX_LENGTH` and `LOBBY_PROTOCOL.md` say 17; open rooms keep their names. The browser test holds one line only
+   where Segoe UI is the face (CI's Linux face is wider) and the refusal of 18 everywhere.
+8. "Loading…" in the Email box's placeholder and the "Your place" tile until each answer lands.
+9. `MatchPreflight` answers `NOT_PLAYABLE_YET` with "Some cards in this deck can't be played yet. They're marked in Deck
+   Depot." and writes `deck_entry.not_playable` (V051) for every line of the deck on each answered check;
+   `GET /api/decks/{id}` entries carry `notPlayable`. The red card's OPEN DECK DEPOT opens `/decks?deck=<id>` (the
+   player's own seat's `selectedDeckId`); Deck Depot shows the red line under the deck's name and the NOT PLAYABLE YET tag
+   on each picture at every size. `FORGE_RESOLUTION_ERROR` now means only "could not be checked right now".
+10. `lobbyView.ts`: "on turn\u00a0N".
+11. `PageNotices.tsx`: the NETWORK notice goes when the connection is back after Reconnecting.
+
+Existing tests changed for the new behaviour: `account0138`, `hall0141`, `hall0149`, `lobby0133` (vitest);
+`lobby.spec.ts` (the 17 limit; two room names shortened to fit it) and `picture-words.spec.ts` (a room name shortened).
+Screenshots: `local/notes/phase-12/shots-0259/`.

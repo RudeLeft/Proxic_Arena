@@ -501,7 +501,8 @@
   left: 8px;
   top: 8px;
   z-index: 1;
-  max-width: calc(100% - 16px);
+  /* Clear of the copy-count coin on the top right. */
+  max-width: calc(100% - 38px);
   padding: 3px 7px;
   box-sizing: border-box;
   border: 1px solid var(--c-red-47);
@@ -515,6 +516,16 @@
   text-transform: uppercase;
   color: var(--pa-ink-hi);
   pointer-events: none;
+}
+/* Small pictures are too narrow beside the coin: the tag sits under it, one line. */
+.pa-card-grid[data-size="small"] .pa-card-not-playable {
+  top: 28px;
+  left: 4px;
+  max-width: calc(100% - 8px);
+  padding: 2px 4px;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .pa-deck-not-playable {
   font-weight: 700;

@@ -1,6 +1,6 @@
-// Spec 0259 items 4 and 7 (Canvas 57 12.16 and 12.19, Decision 125), in every
-// engine (playwright.config.ts ENGINE_SPEC: Firefox and WebKit in CI's engines
-// job; Chrome and Edge by PROXIC_E2E_CHANNEL):
+// Spec 0259 items 4 and 7 (Canvas 57 12.16 and 12.19, Decision 125), in the
+// main browsers: Chrome and Edge by PROXIC_E2E_CHANNEL, Firefox as an
+// ENGINE_SPEC project (PROXIC_E2E_ENGINES=firefox, playwright.config.ts):
 //
 //   4. the header's keyboard: Tab from the page's start reaches LOBBY first
 //      (the Proxic logo is never a stop) with the buttons' white ring, and a
@@ -23,9 +23,12 @@ test("item 4: Tab reaches LOBBY first with the white ring; the logo is no stop b
   page,
 }) => {
   await signIn(page);
-  await page.goto("/decks");
+  // To Deck Depot by its tab (a second load straight after signing in is
+  // dropped by Firefox), then loaded again: the keyboard from the page's start.
+  await page.getByRole("link", { name: "Deck Depot" }).click();
   await expect(page.getByRole("heading", { name: "Deck Depot" })).toBeVisible();
-  await page.locator("body").focus();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Deck Depot" })).toBeVisible();
   await page.keyboard.press("Tab");
   const first = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement;

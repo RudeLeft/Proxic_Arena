@@ -210,10 +210,10 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(message(one, line).getByRole("button", { name: /^😂/ })).toHaveCount(0);
 
     // C5 -- no lobby news in the chat (owner 2026-10-24): opening a room says nothing there.
-    await openRoom(one, `Chat ${stamp}`);
+    await openRoom(one, `C ${stamp}`);
     // The other player's room list has it, so any news would have come by now.
-    await expect(two.getByText(`Chat ${stamp}`).first()).toBeVisible();
-    await expect(chat(two)).not.toContainText(`Chat ${stamp}`);
+    await expect(two.getByText(`C ${stamp}`).first()).toBeVisible();
+    await expect(chat(two)).not.toContainText(`C ${stamp}`);
 
     // C7 -- a line that comes in while the tab is in the background is
     // counted in the title, and sits under "New" when you come back.
@@ -265,7 +265,7 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
   await twoPlayers(
     browser,
     async (host, guest) => {
-      await openRoom(host, `Away ${Date.now()}`);
+      await openRoom(host, `A ${Date.now()}`);
       await inviteIn(host, guest, secondUser);
       const line = `brb ${Date.now()}`;
       await guest.getByLabel("Message the lobby").fill(line);
@@ -535,7 +535,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     const button = head.getByRole("button", { name: "Open a room" });
     const name = head.getByRole("textbox", { name: "Room name (optional)" });
     await expect(name).toHaveAttribute("placeholder", "Room name (optional)");
-    await expect(name).toHaveAttribute("maxlength", "40");
+    await expect(name).toHaveAttribute("maxlength", "17");
     // One line, uncut, inside the panel -- and still so 20% wider (CI's Linux fonts).
     await expectOneLine(button);
 

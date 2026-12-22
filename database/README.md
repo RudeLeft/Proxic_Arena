@@ -20,8 +20,8 @@ If you are adding a migration:
 
 1. Create it in `server/src/main/resources/db/migration/`.
 2. Name it `V0NN__short_description.sql` (three digits), continuing the
-   sequence: the last is `V050__deck_entry_words.sql`, so the next
-   is `V051__...` (V034 was never used). `scripts/check-doc-refs.py`
+   sequence: the last is `V051__deck_entry_not_playable.sql`, so the next
+   is `V052__...` (V034 was never used). `scripts/check-doc-refs.py`
    fails when this line falls behind the folder.
 3. Never edit a migration that has already been applied anywhere —
    Flyway records a checksum and will refuse the next run. Add a new

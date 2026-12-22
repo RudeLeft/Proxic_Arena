@@ -13,6 +13,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
   chooseDeck,
@@ -22,6 +23,7 @@ import {
   openRoom,
   realClick,
   seatOf,
+  sharedDeck,
 } from "./match-helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
@@ -52,10 +54,12 @@ test("item 1: Account's 25 badges are one Tab stop; the arrow keys step through 
   page,
 }) => {
   await signIn(page);
-  const me = ((await (await page.request.get("/api/auth/me")).json()) as { userId: string }).userId;
+  const me = (
+    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
+  ).user.userId;
+  // 25 of the Hall's badges (not the Belt or Season Champion, which the
+  // season's own facts carry).
   const keys = [
-    "belt",
-    "season-champion",
     "flawless",
     "nemesis",
     "iron-wall",
@@ -79,6 +83,8 @@ test("item 1: Account's 25 badges are one Tab stop; the arrow keys step through 
     "board-wipe",
     "mana-screwed",
     "on-fire",
+    "podium",
+    "upset",
   ];
   // The Hall's real answer, with this player holding 25 badges.
   await page.route("**/api/hall", async (route) => {
@@ -181,12 +187,15 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
   const guest = await guestContext.newPage();
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
+  // RudeLeft's two decks, both shared with Pat: Pat plays the playable one.
+  const decks = join(process.cwd(), "..", "Test Deck");
+  await sharedDeck(host, guest, join(decks, "interaction-deck.zip"));
+  const playable = await sharedDeck(host, guest, join(decks, "menace-prevention-deck.zip"));
 
   const deckId = sql(
     `SELECT d.deck_id FROM imported_deck d JOIN app_user u ON u.user_id = d.owner_user_id ` +
       `WHERE u.display_name = '${testUser}' AND d.display_name = 'interaction-deck'`,
   );
-  test.skip(!deckId, "RudeLeft has no interaction-deck on this stack");
   const unknown = { "Hill Giant": "Mistyped Giant", "Gray Ogre": "Mistyped Ogre" };
   const rename = (from: string, to: string) =>
     sql(
@@ -199,7 +208,7 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
     await openRoom(host);
     await inviteIn(host, guest, secondUser);
     await chooseDeck(host, "interaction-deck");
-    await chooseDeck(guest, "ci-deck");
+    await chooseDeck(guest, playable, testUser);
     for (const [page, who, others] of [
       [host, testUser, [] as string[]],
       [guest, secondUser, [testUser]],
@@ -234,18 +243,17 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
       await expect(host.getByText("Not playable yet").first()).toBeVisible();
     }
 
-    // The guest's playable deck has neither.
-    await guest.goto("/decks");
-    await guest
+    // The guest's deck, checked by the same Start, is playable: neither.
+    await host
       .getByRole("region", { name: "My Decks" })
       .getByRole("listitem")
-      .filter({ hasText: "ci-deck" })
+      .filter({ hasText: playable })
       .getByRole("button", { name: /^Open / })
       .first()
       .click();
-    await expect(guest.getByRole("heading", { name: "ci-deck" })).toBeVisible();
-    await expect(guest.getByText(/Can't be played yet/)).toHaveCount(0);
-    await expect(guest.getByText("Not playable yet")).toHaveCount(0);
+    await expect(host.getByRole("heading", { name: playable })).toBeVisible();
+    await expect(host.getByText(/Can't be played yet/)).toHaveCount(0);
+    await expect(host.getByText("Not playable yet")).toHaveCount(0);
   } finally {
     for (const [real, wrong] of Object.entries(unknown)) rename(wrong, real);
     sql(`UPDATE deck_entry SET not_playable = false WHERE deck_id = '${deckId}'`);
