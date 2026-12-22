@@ -5,7 +5,7 @@ section 12. Decisions: **"Releases only"**, **"Yes, automatic"**, safety net **"
 Research: today's "Before an update" (spec 0056, renamed in 0139) *(2026-12-06, a documentation check: titled "Before an Update" since spec 0151, 5fa363e6, `AdminUpdate.tsx`.)* is a hand switch, in memory only,
 that blocks starting games but not making rooms; Unraid's Update Stack stops the container after
 `stop_grace_period: 30s` and a running game is ended (no resume after a restart); and `:latest` is
-retagged on **every green push to main** (`.github/workflows/ci.yml`), not only on releases.
+retagged on **every green push to main** (`.github/workflows/ci.yml`), not only on releases. *(2026-12-22, a documentation check: released in 1.83.0.)*
 
 **Owner request** (2026-12-04): "make this feature permanent so that any time i push an update it
 makes sure that no one is playing a game or in a room. the main goal is to ensure an update never

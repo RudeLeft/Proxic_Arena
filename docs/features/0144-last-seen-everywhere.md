@@ -4,7 +4,7 @@
 `local/canvases/last-seen-standard.html` (every place, today vs proposed, with the real Lobby
 Players box and Admin pages from stack B). Follows spec 0143. Bound by spec 0132's **Phase 11
 limits**: no new request, no new socket message; the Lobby's `lastSeenAt` and Admin's list already
-carry the time.
+carry the time. *(2026-12-22, a documentation check: released in 1.82.1.)*
 
 **Owner request** (2026-12-04): "Can we standardize the last seen wording for all pages that use
 it to include the players box on in the lobby."

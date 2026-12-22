@@ -1,6 +1,6 @@
 # 0125 — Phase 11 P11-A6: menace's pop at a refused block, and "prevent the next N" on a player
 
-**Status:** **Approved by the owner 2026-11-27 (by prompt: menace "At the refusal", prevention "On the life shield")**; built 2026-11-28 (As built, at the end). Phase 11, item P11-A6 (0101's leftovers).
+**Status:** **Approved by the owner 2026-11-27 (by prompt: menace "At the refusal", prevention "On the life shield")**; built 2026-11-28 (As built, at the end). Phase 11, item P11-A6 (0101's leftovers). *(2026-12-22, a documentation check: released in 1.77.0.)*
 **Owner decisions** (2026-11-27, by prompt, from the canvas `Proxic canvases/a6-menace-and-prevention.html`):
 
 1. **Menace: "At the refusal" (Option A).** When a block is refused because the attacker has menace, the attacker's menace square pops on BOTH screens at the refusal, with the same pulse the other combat squares use. The lone block stays where the defender put it; the defender's button note stays as today. No window, no pill.
@@ -59,6 +59,8 @@ Out (and why):
 None.
 
 ## As built (2026-11-27)
+
+*(2026-12-22, a documentation check: spec 0250 (Decision 115, 1.112.0) removed `PreventBadge.tsx` and `PoisonBadge.tsx` (the prevention count is drawn by `PlateRows.tsx` `useShownPrevent`); each player mark is now a row on the plate, `PlateRows.tsx`.)*
 
 Built on origin/main a63a8445. RUN = run here on this tree; SOURCE = read from the code (EVID-001).
 

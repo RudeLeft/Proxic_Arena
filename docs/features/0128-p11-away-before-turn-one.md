@@ -1,6 +1,6 @@
 # 0128 — A player leaves before the first turn: "End the game" ends it with no winner
 
-**Status:** **Approved by the owner 2026-11-29 (by prompt: Option B "No winner, like Abandon", plus the part common to both options: the away window comes to the front)**; built 2026-11-29 (As built, at the end). Phase 11, follows spec 0127. Canvas: `Proxic canvases/away-before-turn-one.html` (Option B and "Part of both options"); background: `Proxic canvases/phase11-last-questions.html` sections 1 and 2.
+**Status:** **Approved by the owner 2026-11-29 (by prompt: Option B "No winner, like Abandon", plus the part common to both options: the away window comes to the front)**; built 2026-11-29 (As built, at the end). Phase 11, follows spec 0127. Canvas: `Proxic canvases/away-before-turn-one.html` (Option B and "Part of both options"); background: `Proxic canvases/phase11-last-questions.html` sections 1 and 2. *(2026-12-22, a documentation check: released in 1.77.0.)*
 **Owner decisions** (2026-11-29, by prompt):
 
 1. **Option B, "It ends with no winner, like Abandon match"**: before the first turn the away window's button reads **End the game** (no "You win"), and pressing it ends the game with nobody winning, nothing in the standings, and the room back. From turn 1 on nothing changes.

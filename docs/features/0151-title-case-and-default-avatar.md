@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-04 (by prompt)**: canvas
 `local/canvases/titles-and-default-avatar.html` (the real pages on stack B, before and after). The
 owner's picture is kept as `local/notes/default-avatar/owner-default-original.webp`, and the approved
-face crop as `local/notes/default-avatar/owner-default-crop.png`.
+face crop as `local/notes/default-avatar/owner-default-crop.png`. *(2026-12-22, a documentation check: released in 1.85.0.)*
 
 **Owner request** (2026-12-04): "the title capitalization is not standardized lobby shows Open rooms
 but … Around the Arena has the two main words capitalized which is what i want. Also if a new

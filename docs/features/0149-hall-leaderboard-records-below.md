@@ -4,7 +4,7 @@
 `local/canvases/hall-records-below.html` (the real Hall on stack B with each change applied; the
 injections are `local/canvases/hall-records-below-preview.cjs`). Follows specs 0134 and 0141. Bound
 by spec 0132's **Phase 11 limits** (no new request, no extra avatars, no CSS `filter` on
-medallions — `hallNoFilter.test.ts`).
+medallions — `hallNoFilter.test.ts`). *(2026-12-22, a documentation check: released in 1.84.0.)*
 
 **Owner request and decisions** (2026-12-04, by prompt, verbatim where quoted):
 

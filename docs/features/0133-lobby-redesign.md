@@ -7,7 +7,7 @@ Spec 0157 (approved 2026-12-06) changes two words below: an empty chat says "No 
 and the Hall button is **Open Hall of Champions**; the body is unchanged.
 *(2026-12-06: spec 0159, approved by the owner by prompt, moved the room-name box and **Open a
 room** from the title row (scope item 1) into the Open Rooms panel's title row; "Lobby" now stands
-alone. The body below is unchanged.)*
+alone. The body below is unchanged.)* *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-2-hall.html` (pin 6 and the two lists marked "Today" and
 "Have the data"). Built on specs 0132 and 0134, and bound by 0132's **Phase 11 limits** section.
-The badges and records marked "New recording" are spec 0136.
+The badges and records marked "New recording" are spec 0136. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

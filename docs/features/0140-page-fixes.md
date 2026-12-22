@@ -4,7 +4,7 @@
 `local/canvases/fixes-1203.html` (before/after pictures from the real app). Follows specs 0132-0139
 (released in 1.81.0) and is bound by spec 0132's **Phase 11 limits**.
 Spec 0157 (approved 2026-12-06) renames the button **Open Hall of Champions**; the body below is
-unchanged.
+unchanged. *(2026-12-22, a documentation check: released in 1.82.0.)*
 
 **Owner decisions** (2026-12-03), verbatim where quoted:
 

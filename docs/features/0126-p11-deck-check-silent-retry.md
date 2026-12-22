@@ -1,6 +1,6 @@
 # 0126 — Phase 11 P11-B3: a deck check that gets no answer is asked once more, and says why
 
-**Status:** **Approved by the owner 2026-11-28 (by prompt; all three "Recommended")**; built 2026-11-28 (As built, at the end). Phase 11, item P11-B3 (the open flakes): ROADMAP's flake row for `match-stolen-picture` (CI run 46174852258).
+**Status:** **Approved by the owner 2026-11-28 (by prompt; all three "Recommended")**; built 2026-11-28 (As built, at the end). Phase 11, item P11-B3 (the open flakes): ROADMAP's flake row for `match-stolen-picture` (CI run 46174852258). *(2026-12-22, a documentation check: released in 1.77.0.)*
 **Owner decisions** (2026-11-28, by prompt):
 
 1. **"Log why it was silent":** when a deck check gives no answer, the server logs why: how long it took, whether the checker process exited and with what code, whether it timed out, and the last lines of its stderr. Keep stderr in a bounded buffer: the tail only, a few KB, never unbounded. It is invisible to players. No player-facing text changes.

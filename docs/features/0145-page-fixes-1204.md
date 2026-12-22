@@ -4,7 +4,7 @@
 ring")**: canvas `local/canvases/fixes-1204.html` (items 1-11, before/after on the real pages from
 stack B; build script `scratchpad b12-canvas.cjs`). Bound by spec 0132's **Phase 11 limits** (no
 new request; no extra avatars on the Hall; no PixiJS check in Admin). Item 12 of the same canvas is
-spec 0146.
+spec 0146. *(2026-12-22, a documentation check: released in 1.83.0.)*
 
 ## The eleven changes (canvas section numbers)
 

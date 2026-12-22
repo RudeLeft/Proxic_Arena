@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-0-style.html` ("Headings and names", "Yes, as shown").
 First of the page work 0132-0139, which builds the 2026-12-03 redesign of the
-pages outside the game (Lobby, Hall of Champions, Deck Depot, Account, Admin).
+pages outside the game (Lobby, Hall of Champions, Deck Depot, Account, Admin). *(2026-12-22, a documentation check: released in 1.81.0.)*
 **Owner decisions** (2026-12-03, by prompt):
 
 1. The brief, verbatim: "standardize the use of the custom MTG font for headers … a more
@@ -225,6 +225,6 @@ the first measure (below) showed Sign in and the Deck Depot fetching a second Ba
 
 - The page title row, status words, tags, group labels and names are built but not put on any page (0133-0139).
   The lobby's and the game chat's `.pa-panel-head` labels keep their small capitals.
-- The /status page (`App.tsx`) keeps its buttons (its look is 0139's). *(2026-12-06, a documentation check: spec 0139, 2733b5f2, moved them into the family; `App.tsx` uses `.pa-btn`.)*
+- The /status page (`App.tsx`) keeps its buttons (its look is 0139's). *(2026-12-06, a documentation check: spec 0139, 2733b5f2, moved them into the family; `App.tsx` uses `.pa-btn`.)* *(2026-12-22, a documentation check: spec 0244 (1.111.0) removed the `/status` page and `App.tsx`; Admin's Server and Checks reads `GET /api/system/status`.)*
 - F-0132-C is not pixel-identical (above): an owner call.
 - WebKit and Firefox were not measured (as the baseline).

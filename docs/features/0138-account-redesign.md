@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-4-account.html`. Built on spec 0132's style, and bound by its
-**Phase 11 limits** section. It includes review #10.
+**Phase 11 limits** section. It includes review #10. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

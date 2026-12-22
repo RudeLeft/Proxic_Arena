@@ -461,6 +461,8 @@ rule).
   on the screen (the board drawn, by game and revision: the browser test's
   check). `CatchUpAct` (the act button's sign, canvas "Q3" A) and
   `MissedWindow.tsx` (new, the report window's look, canvas "Q4" A).
+  *(2026-12-22, a documentation check: spec 0221 (1.108.0) removed `MissedWindow.tsx`: missed
+  moves now open the play log at the first one, under "While you were away".)*
 
 **Found by the browser test (RUN) and fixed:** a page that gives up on a
 silent line called `close()` and waited for the socket's close event to

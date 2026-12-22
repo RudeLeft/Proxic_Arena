@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-04 (by prompt, "Yes, as shown")**: before/after
 pictures `local/canvases/admin-last-seen/{before,after}.png` (the real Admin page on stack B).
 Bound by spec 0132's **Phase 11 limits** (no new request: the field rides on the accounts list
-the page already reads).
+the page already reads). *(2026-12-22, a documentation check: released in 1.82.1.)*
 
 **Owner report** (2026-12-04): "the last seen shows Signed in 450h ago for some users."
 

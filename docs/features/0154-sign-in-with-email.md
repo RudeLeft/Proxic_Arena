@@ -193,6 +193,11 @@ shows it when there is no display name). Dropping it is the Deck Builder chat's 
 `decks.ts`, `shell/base.css`. Bootstrap: `ci/local-stack.sh`, `.github/workflows/ci.yml`,
 `frontend/e2e/match-accounts.json` (name, email, password), `frontend/e2e/helpers.ts` (`emailOf`,
 `signInAs` by email), `.env.example`, `scripts/phase5-acceptance.mjs`.
+*(2026-12-22, a documentation check: spec 0246 (Decision 108) removed `auth/EmailSwitch.kt`,
+`admin/AdminEmailSwitch.kt`, the start-up hold, the `beforeEmailSignIn` answer and Admin's "Before
+Email Sign-In" box; an account still without an email is given an unusable address before V045 by
+`auth/NoEmailYet.kt`. `scripts/phase5-acceptance.mjs` was deleted 2026-12-19 by the owner's
+Decision 111 list, in 1.111.0.)*
 
 **A TEST ONLY switch, added for the real-click run:** `PROXIC_TEST_MAIL_DIR` (in
 `docker-compose.local.yml` only, empty unless the shell names a folder; `scripts/check-test-switch.py`

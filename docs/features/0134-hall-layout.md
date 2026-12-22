@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-2-hall.html` (the page picture, pins 1-5). Built on spec 0132's
 style, and bound by its **Phase 11 limits** section. The badge wall (pin 6) and the new
-badges and records are specs 0135 and 0136.
+badges and records are specs 0135 and 0136. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

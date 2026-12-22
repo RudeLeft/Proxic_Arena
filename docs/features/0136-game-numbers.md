@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-2-hall.html` (the rows marked "New recording" in its two lists,
 and the "What new recording means" note). Built after 0135. Bound by 0132's **Phase 11 limits**
-section.
+section. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decision** (2026-12-03, by prompt): **"All of them"**. The badges and records that need
 life and damage numbers are built. They count games played after this ships; earlier games have

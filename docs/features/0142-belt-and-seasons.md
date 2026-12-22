@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas `local/canvases/redesign-1203-7-hall2.html`,
 items 5 and 6. The analysis is there: the Belt's rules are read from `hall/Belt.kt`. The season
 simulation is a scratch script (six players of known strength, 4,000 seasons per rule); its results are
-in the canvas and below. Bound by spec 0132's **Phase 11 limits**.
+in the canvas and below. Bound by spec 0132's **Phase 11 limits**. *(2026-12-22, a documentation check: released in 1.82.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

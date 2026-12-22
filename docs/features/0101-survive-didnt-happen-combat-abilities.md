@@ -163,7 +163,7 @@ On the coordinator's stragglers list (2026-11-18):
 - **Menace's pop when a single blocker is refused** (combat Q1): the refusal reaches only the defender's decision (`refused`), not the damage wave the pops read. The other pops (first/double strike, deathtouch, lifelink, trample) are built.
 - **A "prevent the next N" badge on a player** (row 7): the worker sends `preventNext` on players, but the approved canvas shows only the creature's square.
 
-*(2026-12-07, a documentation check: both are built now, by spec 0125 (P11-A6, 6fcca419, 1.77.0): menace pops at a refused lone block from the worker's `blockRefused` (`BlockRefusals.java`; `Board.tsx`, the `menacePopped` effect), and a player's "prevent the next N" is a badge on the life shield (`PreventBadge.tsx`).)*
+*(2026-12-07, a documentation check: both are built now, by spec 0125 (P11-A6, 6fcca419, 1.77.0): menace pops at a refused lone block from the worker's `blockRefused` (`BlockRefusals.java`; `Board.tsx`, the `menacePopped` effect), and a player's "prevent the next N" is a badge on the life shield (`PreventBadge.tsx`).)* *(2026-12-22, a documentation check: spec 0250 (Decision 115, 1.112.0) removed `PreventBadge.tsx`; each player mark is now a row on the plate, `PlateRows.tsx`.)*
 
 ### Fixed while finishing: a false "countered" window (pre-existing, coordinator 2026-11-18)
 

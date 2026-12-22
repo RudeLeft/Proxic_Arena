@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-04 (by prompt)**: canvas `local/canvases/report-emails.html`.
 Decisions: content **"B: the full report"**, timing **"Each straight away"**. Bound by spec 0132's
 **Phase 11 limits** (nothing added to any player page's loading; the send happens on the server,
-after the report is saved, and never slows or fails the player's Report).
+after the report is saved, and never slows or fails the player's Report). *(2026-12-22, a documentation check: released in 1.84.0.)*
 
 **Owner request** (2026-12-04): "Can we setup an email to me if an issue or idea is submitted." The
 same day the owner dropped the idea of posting reports to GitHub ("lets abandon this idea. i will do

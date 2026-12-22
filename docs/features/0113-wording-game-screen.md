@@ -111,6 +111,8 @@ First of the three wording steps, after 0112. Inside: (1) the CI check in report
 
 ## As built (2026-11-20)
 
+*(2026-12-22, a documentation check: spec 0250 (Decision 115, 1.112.0) removed `StatusTray.tsx` and `PoisonBadge.tsx`; each player mark is now a row on the plate, `PlateRows.tsx`.)*
+
 Built on main at 5d9d48e1 (Spec 0112), not committed. Labels: SOURCE (read in the code), RUN (run here, this build). Built by a lead and four builders working in one tree (worker words; page windows; page board and screen-reader text; the real-click game); the ledger below says which built each row.
 
 ### (1) The two safety nets

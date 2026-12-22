@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-5-admin.html`. Built on spec 0132's style, and bound by its
 **Phase 11 limits** section. It includes the review items picked on 2026-12-03:
-#7 (Status into Admin), #12, #13, #14 and #19.
+#7 (Status into Admin), #12, #13, #14 and #19. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 
@@ -152,6 +152,9 @@ overview, no new request). Dead CSS removed (the old tab row, health pill, chips
   and every section fetched 18 scripts, none of PixiJS's; Run check then fetched 19 new ones, PixiJS's among
   them (`shots-facts.json`; `admin.spec.ts` "Server and checks…" asserts Run check fetches code not fetched
   before); (3) unit: `AdminPage.tsx` imports no PixiJS, `renderer` or `boardCheck` up front.
+  *(2026-12-22, a documentation check: spec 0260 (1.118.0) removed Admin's Board drawing row,
+  `boardCheck.ts`, `renderer.ts` and PixiJS itself.)*
+  *(2026-12-22, a documentation check: spec 0244 (1.111.0) removed the `/status` page and `App.tsx`; Admin's Server and Checks reads `GET /api/system/status`.)*
 - **F-0139-D**: Run check reports Ready (browser, `1920-server-after-run-check.png`; e2e).
 - **F-0139-E**: Games: `1920-games.png` (never-started hidden: "2 that never started hidden"),
   `1920-games-filter-off.png` (shown, 46 games, no read), Lasted, "Pat won · RudeLeft conceded"; the e2e

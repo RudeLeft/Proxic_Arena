@@ -223,7 +223,7 @@ Built on branch `p12-words` (from main 3b3fc149), 2026-12-10. Not released. *(20
   3", "Choose each one", "No to both"; "Don't pay"); `triggers.ts` (`Copies.decline`,
   `autoAnswer`, `afterAuto`); `words.ts` `allWord`. No checkbox anywhere in the windows.
 - **Words.** Across the battlefield files, `matchText.tsx`, `stops.ts`, `pause.tsx`,
-  `StatusTray.tsx`, `discard.ts`, `payPicks.ts`, `OpeningHand.tsx`, `DiceWindows.tsx`,
+  `StatusTray.tsx` *(removed by spec 0250, 1.112.0; 2026-12-22, a documentation check)*, `discard.ts`, `payPicks.ts`, `OpeningHand.tsx`, `DiceWindows.tsx`,
   `CardTrays.tsx`, `GameChat.tsx`, `Board.tsx`; worker `CombatChoices` (the attack and block
   prompts, "That block isn't allowed: ...", ": N damage so far"); server `AskingWords.kt`
   ("Choosing a target", "... You choose next."). Every curly apostrophe in the battlefield files

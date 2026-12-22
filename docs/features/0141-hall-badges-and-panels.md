@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvases
 `local/canvases/redesign-1203-7-hall2.html` (items 1-4) and `local/canvases/redesign-1203-8-badges48.html`
 (the 48 badges). Follows specs 0134-0136 and 0140 and is bound by spec 0132's **Phase 11 limits**. The
-Belt's clock and the season length are spec 0142.
+Belt's clock and the season length are spec 0142. *(2026-12-22, a documentation check: released in 1.82.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 

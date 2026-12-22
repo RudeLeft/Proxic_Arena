@@ -1,6 +1,6 @@
 # 0131 — eslint-plugin-react-hooks 7, the 13 real minor React risks, and the "Yes to all" blink
 
-**Status:** **Approved by the owner 2026-12-02 (by prompt)**; built 2026-12-02 (As built, at the end). Follows spec 0130 step 7, which held `eslint-plugin-react-hooks` at 5.2.0 for this decision.
+**Status:** **Approved by the owner 2026-12-02 (by prompt)**; built 2026-12-02 (As built, at the end). Follows spec 0130 step 7, which held `eslint-plugin-react-hooks` at 5.2.0 for this decision. *(2026-12-22, a documentation check: released in 1.79.0.)*
 **Owner decisions** (2026-12-02, by prompt), verbatim as given:
 
 1. **"Fix the 13 + newest checker"**: take `eslint-plugin-react-hooks` 7.1.1 (the newest) with only the two rules 5.x had, and fix the 13 real minor risks the study found. The React Compiler is not adopted.

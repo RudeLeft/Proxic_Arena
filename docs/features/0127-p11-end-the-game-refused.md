@@ -1,6 +1,6 @@
 # 0127 — "End the game" refused by the game: the player who pressed it is told
 
-**Status:** **Approved by the owner 2026-11-29 (by prompt: "Fix it now (Recommended)")**; built 2026-11-29 (As built, at the end). Phase 11, found by the documentation audit's pass 14. Canvas: `Proxic canvases/end-the-game-refused.html`, Option A.
+**Status:** **Approved by the owner 2026-11-29 (by prompt: "Fix it now (Recommended)")**; built 2026-11-29 (As built, at the end). Phase 11, found by the documentation audit's pass 14. Canvas: `Proxic canvases/end-the-game-refused.html`, Option A. *(2026-12-22, a documentation check: released in 1.77.0.)*
 **Owner decisions** (2026-11-29, by prompt):
 
 1. **"Fix it now"** (Option A): a refused ending goes to the player who pressed the button, in the standard report window, and the button comes back so they can leave the game another way. The exact words are checked against the player-words rules when built.

@@ -5,7 +5,7 @@ initiative (owner brief "Pre-Phase 12 — Dynamic Battlefield Placement Analysis
 brief, the code audit, the baseline, the prototypes and the report are kept in
 `local/notes/pre-phase-12-placement/` (`BRIEF.md`, `audit-code.md`, `measure/`, `proto/RESULTS.md`,
 `REPORT.md`). The canvas is `local/canvases/battlefield-placement.html`. The approved candidate is
-the prototype `proto/layoutD.ts` configured with `rev: true` ("D+F, reversed order").
+the prototype `proto/layoutD.ts` configured with `rev: true` ("D+F, reversed order"). *(2026-12-22, a documentation check: released in 1.85.0.)*
 
 **Owner decisions** (2026-12-04, by prompt):
 1. **"D+F"**:

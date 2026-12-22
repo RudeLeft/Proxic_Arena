@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-3-depot.html`. Built on spec 0132's style, and bound by its
-**Phase 11 limits** section. It includes review #11, picked 2026-12-03.
+**Phase 11 limits** section. It includes review #11, picked 2026-12-03. *(2026-12-22, a documentation check: released in 1.81.0.)*
 
 **Owner decisions** (2026-12-03, by prompt):
 
