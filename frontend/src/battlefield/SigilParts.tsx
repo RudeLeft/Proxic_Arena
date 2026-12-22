@@ -350,14 +350,24 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
-    if (!holder) return;
+    if (!holder) return undefined;
     // Spec 0212 -- in the screen's own units (its zoom undone).
-    const z = screenZoom(holder);
-    const next = notePlace(
-      unzoomRect(anchor.getBoundingClientRect(), z),
-      unzoomRect(holder.getBoundingClientRect(), z),
-    );
-    setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    const place = () => {
+      const z = screenZoom(holder);
+      const next = notePlace(
+        unzoomRect(anchor.getBoundingClientRect(), z),
+        unzoomRect(holder.getBoundingClientRect(), z),
+      );
+      setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    place();
+    // Spec 0258 item 25 (Decision 125) -- it moves with its card while the
+    // card slides (a row closing up), never left where the card was.
+    let frame = requestAnimationFrame(function follow() {
+      place();
+      frame = requestAnimationFrame(follow);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [anchor, holder, note]);
   if (!holder || !style) return null;
   return createPortal(
