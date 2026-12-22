@@ -80,7 +80,10 @@ export interface NotNowRow {
 
 /** Spec 0057, item 5 -- an option of a play-or-discard card. */
 export interface OptionUse {
-  /** "land" | "spell" (the play) or "cycling" | "landcycling" | "channel" (discards it). */
+  /**
+   * "land" | "spell" (the play), "cycling" | "landcycling" | "channel" (discards
+   * it), or "facedown" (cast face down, spec 0258 item 20).
+   */
   kind: string;
   /** "Play it as your land", "Cast it", "Cycle it instead"… */
   title: string;

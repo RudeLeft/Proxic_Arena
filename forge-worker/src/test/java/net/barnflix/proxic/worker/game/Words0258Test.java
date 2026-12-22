@@ -19,4 +19,20 @@ class Words0258Test {
         assertEquals("Nothing it can target", MatchController.cantChooseWhy("Each opponent loses 2 life.", true));
         assertEquals("Can't be chosen now", MatchController.cantChooseWhy("Draw a card.", false));
     }
+
+    @Test
+    void aForetellIsPaidToForetell() {
+        // Item 19: "Pay {2} to foretell Saw It Coming", never "for Saw It Coming's ability".
+        String[] words = PlainWords.payFor("foretell", "Saw It Coming", "Counter target spell.");
+        assertEquals("to foretell Saw It Coming", words[0]);
+        assertEquals(null, words[1]);
+    }
+
+    @Test
+    void castingFaceDownIsSaidAsAChoice() {
+        // Item 20: Exalted Angel's morph, never the reminder in brackets.
+        assertEquals("Cast face down · 3 mana", MatchController.faceDownTitle(3));
+        assertEquals("A hidden 2/2. Turn it face up later for its morph cost.",
+                MatchController.faceDownLine("morph"));
+    }
 }

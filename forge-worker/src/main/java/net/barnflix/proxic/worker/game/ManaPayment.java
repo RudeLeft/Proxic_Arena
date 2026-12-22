@@ -510,7 +510,8 @@ final class ManaPayment {
             return;
         }
         Card card = paidFor.getHostCard();
-        String way = paidFor.isCycling() ? "cycling" : paidFor.isEquip() ? "equip" : "other";
+        String way = paidFor.isCycling() ? "cycling" : paidFor.isEquip() ? "equip"
+                : paidFor.isForetelling() ? "foretell" : "other";
         String effect = PlainWords.effectWords(
                 paidFor.getParamOrDefault("SpellDescription", String.valueOf(paidFor.getDescription())),
                 card.getName());

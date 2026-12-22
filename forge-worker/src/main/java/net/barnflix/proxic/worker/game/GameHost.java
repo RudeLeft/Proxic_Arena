@@ -3047,6 +3047,10 @@ public final class GameHost {
             about.addProperty("keyword", "Equip");
         } else if (sa.isKeyword(forge.game.keyword.Keyword.FORTIFY)) {
             about.addProperty("keyword", "Fortify");
+        } else if (sa.isForetelling()) {
+            // Spec 0258 item 19 (Decision 125) -- foretelling is a special
+            // action, not an ability: "Foretell" on its card and its Cancel.
+            about.addProperty("keyword", "Foretell");
         }
         // Spec 0057, item 6 -- WHICH card, so the window can sit by it: a
         // card on the battlefield (public), or the asker's own in hand.

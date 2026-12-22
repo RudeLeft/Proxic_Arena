@@ -344,6 +344,9 @@ def foretell():
         w.see()
         if f["authorisedSeat"] == 2:
             return seat2_plays("Grizzly Bears")(g, f)
+        # Spec 0258 item 19: the foretell's payment says foretell, never "ability".
+        if st["card"] and f.get("kind") == "applyManaToCost" and "pay" not in st:
+            st["pay"] = f.get("about") or {}
         if f.get("kind") == "chooseSpellAbilityToPlay":
             land = hand_land(g, f)
             if land:
@@ -380,7 +383,12 @@ def foretell():
     steady(w, card, problems, "the foretold card")
     if any("Saw It Coming" in json.dumps(b) for b in w.boards(2)):
         problems.append("Bob was sent the name Saw It Coming")
-    return result(problems, "foretold: Alice sees Saw It Coming, usable; Bob a face-down foretold card, never named", found)
+    pay = st.get("pay") or {}
+    found["pay"] = pay
+    if pay.get("keyword") != "Foretell" or pay.get("pay") != "to foretell Saw It Coming":
+        problems.append(f"the payment says 'to foretell Saw It Coming', keyword Foretell: {pay}")
+    return result(problems, "foretold: paid 'to foretell'; Alice sees Saw It Coming, usable; Bob a face-down "
+                  "foretold card, never named", found)
 
 
 # --- F-0087-D: suspend ---------------------------------------------------------------------------

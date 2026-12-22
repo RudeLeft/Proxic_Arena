@@ -910,7 +910,14 @@ export interface BoardProps {
    * the stack's next spot, also over a stack that is not empty, paid like a
    * spell. Null for anything else (a trigger's pips sit under its stack card).
    */
-  stackPayCard?: { id: string; name: string; does: string | null; theirs?: boolean } | null;
+  stackPayCard?: {
+    id: string;
+    name: string;
+    does: string | null;
+    theirs?: boolean;
+    /** Spec 0258 item 19 -- a special action's name on its card ("Foretell"). */
+    keyword?: string;
+  } | null;
   /**
    * Spec 0203 (Decision 72) -- an attack or block tax: the card being paid
    * for ("card:N"). Its pips sit at its foot (spec 0066: the
@@ -10669,7 +10676,7 @@ export function Board({
                       <CardFace
                         name={source?.name ?? paying.name}
                         look="artifact"
-                        type="Ability"
+                        type={paying.keyword ?? "Ability"}
                         pt=""
                         art={null}
                         crop={null}

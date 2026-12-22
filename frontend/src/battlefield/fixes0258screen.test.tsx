@@ -167,16 +167,25 @@ function actOf(c: HTMLElement): HTMLElement {
   expect(boxes).toHaveLength(1);
   return boxes[0]!;
 }
-/** The words a piece shows, its pieces of text apart. */
-const wordsOf = (el: Element | null): string =>
-  !el
-    ? ""
-    : Array.from(el.childNodes, (n) =>
-        n.nodeType === 3 ? (n.textContent ?? "") : wordsOf(n as Element),
-      )
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
+/**
+ * What a piece shows, its pieces of text apart: its words, and each mana
+ * picture as its symbol ("{2}", read from the picture drawn); nothing hidden
+ * from sight.
+ */
+function wordsOf(el: Element | null): string {
+  if (!el) return "";
+  const walk = (n: Node): string => {
+    if (n.nodeType === 3) return n.textContent ?? "";
+    const e = n as Element;
+    if (e.classList?.contains("pa-visually-hidden")) return "";
+    if (e.tagName === "IMG") {
+      const sym = /sym_([^./]+)\.png/.exec(e.getAttribute("src") ?? "");
+      return sym ? `{${sym[1]}}` : "";
+    }
+    return Array.from(e.childNodes, walk).join(" ");
+  };
+  return walk(el).replace(/\s+/g, " ").replace(/\} \{/g, "}{").trim();
+}
 /** The hover note drawn on the screen now, or null. */
 const noteOn = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-notes .gs-control-note");
 const point = (el: Element) => {
@@ -415,5 +424,94 @@ describe("F-0258-D · item 2: a choice that can't be picked stands in its place"
     expect(listed[0]).toContain("No noncreature spell to counter");
     expect(listed).toHaveLength(3);
     expect(c.querySelectorAll(".gs-win .gs-win-list > li button")).toHaveLength(2);
+  });
+});
+
+describe("F-0258-E · item 19: foretell is called foretell", () => {
+  it("Saw It Coming foretold: 'Pay {2} to foretell Saw It Coming', its card 'Foretell', and 'Not foretold (Esc)'", () => {
+    const c = open();
+    const saw = card("card:9", 1, "Saw It Coming", {
+      kind: "instant",
+      types: "Instant",
+      power: null,
+      toughness: null,
+    });
+    send({
+      hand: [saw],
+      battlefield: [
+        card("card:5", 1, "Island", {
+          kind: "land",
+          types: "Basic Land",
+          power: null,
+          toughness: null,
+        }),
+        card("card:6", 1, "Island", {
+          kind: "land",
+          types: "Basic Land",
+          power: null,
+          toughness: null,
+        }),
+      ],
+    });
+    // The worker's payment question for the foretell (GameHost.offerSubject, PlainWords.payFor).
+    ask({
+      kind: "applyManaToCost",
+      prompt: "Pay {2} to foretell Saw It Coming.",
+      owing: "{2}",
+      about: {
+        name: "Saw It Coming",
+        kind: "ability",
+        keyword: "Foretell",
+        card: "card:9",
+        pay: "to foretell Saw It Coming",
+      },
+      options: [
+        { actionId: "mana:card:5", label: "Island", objectId: "card:5" },
+        { actionId: "mana:card:6", label: "Island", objectId: "card:6" },
+      ],
+    });
+    const screenWords = wordsOf(c);
+    expect(screenWords).toContain("Pay {2} to foretell Saw It Coming");
+    // The card being paid for, at the stack's spot: its type line.
+    expect(wordsOf(c.querySelector(".bf-pay-ability .bf-type"))).toBe("Foretell");
+    expect(screenWords).not.toMatch(/\bAbility\b/);
+    const box = actOf(c);
+    expect(wordsOf(box)).toBe("Cancel Not foretold (Esc)");
+  });
+});
+
+describe("F-0258-F · item 20: casting face down is said as a choice", () => {
+  it("Exalted Angel's menu: 'Cast face down · 3 mana' and its hint, never the reminder", () => {
+    const c = open();
+    const angel = card("card:30", 1, "Exalted Angel", { power: 4, toughness: 5 });
+    send({ hand: [angel] });
+    ask({
+      kind: "chooseSpellAbilityToPlay",
+      options: [
+        {
+          actionId: "play:1",
+          label: "Exalted Angel · {4}{W}{W} · 4/5 creature",
+          objectId: "card:30",
+        },
+        {
+          actionId: "play:2",
+          label:
+            "Exalted Angel · {3} · (You may cast this card face down as a 2/2 creature for {3}.)",
+          objectId: "card:30",
+          // The worker's words for it (MatchController.faceDownUse).
+          use: {
+            kind: "facedown",
+            title: "Cast face down · 3 mana",
+            line: "A hidden 2/2. Turn it face up later for its morph cost.",
+          },
+        },
+      ],
+    });
+    fireEvent.click(c.querySelector<HTMLElement>('[data-object-id="card:30"]')!);
+    const rows = [...c.querySelectorAll(".gs-popup-actions > li")].map((li) => wordsOf(li));
+    expect(rows).toContain(
+      "Cast face down · 3 mana A hidden 2/2. Turn it face up later for its morph cost.",
+    );
+    expect(wordsOf(c.querySelector(".gs-popup"))).not.toContain("You may cast this card face down");
   });
 });

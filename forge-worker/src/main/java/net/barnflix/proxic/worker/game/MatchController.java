@@ -741,6 +741,14 @@ public final class MatchController extends GeneratedControllerBase {
         // which, so the menu can make the play the main choice and mark the
         // one that discards the card.
         java.util.Map<String, com.google.gson.JsonObject> uses = usesFor(byId);
+        // Spec 0258 item 20 (Decision 125) -- casting it face down (morph,
+        // disguise): said as a choice, never the reminder in brackets.
+        byId.forEach((id, sa) -> {
+            com.google.gson.JsonObject down = faceDownUse(sa);
+            if (down != null) {
+                uses.put(id, down);
+            }
+        });
         host.offerUses(uses);
 
         // B7 (owner 2026-10-21) -- a card in hand with nothing offered:
@@ -7461,6 +7469,44 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
         return uses;
+    }
+
+    /**
+     * Spec 0258 item 20 -- a spell cast face down (morph, disguise, a card
+     * cast face down by another's permission): "Cast face down · 3 mana",
+     * "A hidden 2/2. Turn it face up later for its morph cost." Null for any
+     * other option.
+     */
+    static com.google.gson.JsonObject faceDownUse(SpellAbility sa) {
+        if (sa == null || !sa.isSpell() || !sa.isCastFaceDown()) {
+            return null;
+        }
+        forge.game.cost.Cost costs = sa.getPayCosts();
+        int mana = costs == null || !costs.hasManaCost() ? 0 : costs.getTotalMana().getCMC();
+        forge.game.card.Card card = sa.getHostCard();
+        String keyword = null;
+        for (forge.game.keyword.Keyword k : java.util.List.of(forge.game.keyword.Keyword.MORPH,
+                forge.game.keyword.Keyword.MEGAMORPH, forge.game.keyword.Keyword.DISGUISE)) {
+            if (card != null && card.hasKeyword(k)) {
+                keyword = k.toString().toLowerCase(java.util.Locale.ROOT);
+            }
+        }
+        com.google.gson.JsonObject use = new com.google.gson.JsonObject();
+        use.addProperty("kind", "facedown");
+        use.addProperty("title", faceDownTitle(mana));
+        use.addProperty("line", faceDownLine(keyword));
+        return use;
+    }
+
+    /** "Cast face down · 3 mana". */
+    static String faceDownTitle(int mana) {
+        return "Cast face down · " + mana + " mana";
+    }
+
+    /** "A hidden 2/2. Turn it face up later for its morph cost." */
+    static String faceDownLine(String keyword) {
+        return keyword == null ? "A hidden 2/2."
+                : "A hidden 2/2. Turn it face up later for its " + keyword + " cost.";
     }
 
     /**

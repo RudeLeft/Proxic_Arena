@@ -205,6 +205,8 @@ for line in Frames(proc):
                 pick = land[0]
             elif was_hidden is None and face_down_cast and len(untapped) >= 3:
                 pick = face_down_cast[0]
+                # Spec 0258 item 20: the choice in words, never the reminder.
+                found["face_down_use"] = pick.get("use")
             elif turn_up and found["attacked_face_down"] and len(untapped) >= 2:
                 pick = turn_up[0]
         else:
@@ -252,5 +254,8 @@ labels = found["controller_labels"]
 # down) — 2/2" is a take-back, offered since spec 0042.
 if not labels or any(f"{NAME} (face down)" not in label for label in labels):
     problems.append(f"the controller's own questions do not name it: {labels}")
+if found.get("face_down_use") != {"kind": "facedown", "title": "Cast face down · 3 mana",
+                                  "line": "A hidden 2/2. Turn it face up later for its morph cost."}:
+    problems.append(f"the face-down cast is offered as 'Cast face down · 3 mana': {found.get('face_down_use')}")
 verdict(found, problems, f"the controller sees {NAME} face down; the opponent sees only 'Face-down' "
       f"across {found['opponent_frames_checked']} frames, then {NAME} under the same number once Forge turns it up")

@@ -1201,9 +1201,7 @@ export function GameScreen({
   });
   const setAskedTitle = useCallback(
     (title: string | null) =>
-      setTitled((was) =>
-        was.asking === asking && was.title === title ? was : { asking, title },
-      ),
+      setTitled((was) => (was.asking === asking && was.title === title ? was : { asking, title })),
     [asking],
   );
   const askedTitle = titled.asking === asking ? titled.title : null;
@@ -6727,7 +6725,8 @@ export function ActionPopup({
                   <button
                     ref={i === 0 ? first : undefined}
                     type="button"
-                    className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
+                    // Spec 0258 item 20 -- cast face down: neither the main play nor a discard.
+                    className={`gs-option gs-ab gs-ab-use${plays ? " gs-ab-play" : use.kind === "facedown" ? "" : " gs-ab-discard"}${
                       o.payable ? "" : " gs-option-unpayable"
                     }`}
                     data-use={use.kind}
