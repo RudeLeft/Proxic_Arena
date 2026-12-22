@@ -10,7 +10,7 @@ amendment (PHASE-002). A big feature simply has a longer spec.
 
 Name: `NNNN-short-name.md`, numbered in order (`0001-sacrifice-and-surveil.md`).
 List every spec in `ROADMAP.md`, with its status; the release a spec
-shipped in is recorded there ("Done in 1.88.0"), and nowhere else. A spec's long tables can sit beside it in a subfolder
+shipped in is recorded there ("Done in 1.88.0") and in its Status line, not in AGENTS "Current work". A spec's long tables can sit beside it in a subfolder
 (`wording/` holds the wording tables of specs 0113-0115 and 0244).
 
 *(2026-12-07, a documentation check:)* specs since about 0100 write the

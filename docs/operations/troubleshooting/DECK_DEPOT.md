@@ -122,7 +122,7 @@ be used while the account is disabled, and works again when the
 account is re-enabled. That is the account's state talking, not the
 share's.
 
-## "Already shared"
+## Sharing says "<name> already had this deck."
 
 Not an error. Sharing twice is idempotent (§4.33): the answer is
 `200` instead of `201`, and the recipient list is unchanged. Nothing

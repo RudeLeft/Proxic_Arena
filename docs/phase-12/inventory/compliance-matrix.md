@@ -25,7 +25,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="colours"></a>
 
-34 of 34 entries meet their standard.
+35 of 35 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
@@ -105,7 +105,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="sigils"></a>
 
-83 of 83 entries meet their standard.
+84 of 84 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
@@ -238,7 +238,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="windows"></a>
 
-30 of 30 entries meet their standard.
+40 of 40 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
@@ -287,7 +287,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="stack"></a>
 
-6 of 6 entries meet their standard.
+5 of 5 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
@@ -301,7 +301,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="player-plate"></a>
 
-11 of 11 entries meet their standard.
+10 of 10 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
@@ -320,7 +320,7 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 <a id="buttons"></a>
 
-13 of 13 entries meet their standard.
+14 of 14 entries meet their standard.
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
