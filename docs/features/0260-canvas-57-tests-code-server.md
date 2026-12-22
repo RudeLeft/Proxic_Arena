@@ -84,3 +84,49 @@ for Phase 14's code review.
 - **UI-016:** its gate's mention of a hand-written `role` stays as is unless item 4 removes the shell's own.
 - `BATTLEFIELD_RENDERING.md` and the AGENTS document map's line for it: PixiJS a written contingency, no longer installed.
 - `SOFTWARE_INDEX.md` (ENV-005): the PixiJS row goes; `check-software-index.py` passes.
+
+## As-built note (part 1, branch p0260)
+
+Part 1 is every item but item 4 (screen reader code) and the part of item 11 in files specs 0258 and 0259 are changing;
+those are part 2, after 0258 and 0259 merge.
+
+1. **PixiJS removed.** `boardCheck.ts`, `renderer.ts` (and its test), `pixi-unsafe-eval.d.ts`, Admin's Board drawing row,
+   the `pixi.js` dependency and the 11 packages only it brought (package-lock), the CSP's `worker-src 'self' blob:`
+   (`img-src blob:` stays: `/dev/bench` makes its pictures with `URL.createObjectURL`), the touch map's entries, the
+   software index row; README, UNRAID_INSTALL, `BATTLEFIELD_RENDERING.md` §1 and §8 and the AGENTS map line say it is a
+   written contingency, not installed. The built page: 6,864,887 to 6,310,198 bytes, 393 to 374 files. Admin's two
+   now-unused looks (`.pa-admin-check-note`, `.pa-admin-board-host`, app.css) are part 2.
+2. **CI wave 21 to 20.** By 12 green runs' times, the two shortest jobs of the wave were Browser tests (other 2/2, 507 s
+   on average) and Server tests (2/2, 600 s). They share one machine: "Browser tests (other 2/2) and server tests
+   (2/2)" runs the browser half, then server parts 2 and 3 with their skip check. Server tests (1/2) keeps part 1.
+   `ci/preflight.mjs --self-test` counts the wave (20) and that each server part runs once, with its skip check.
+3. **Game records' days** reach the server through `docker-compose.yml` (`PROXIC_MATCH_RECORD_DAYS`, default 30) and
+   `.env.example`; Admin shows the days set.
+5. **Hidden-card tests**, each failing with its leak put back: `HiddenCards0260Test` (worker, both seats: no other hand in
+   a board; a draw named to the drawer only, in the log each seat and the spectators are sent); `BoardDeltaTest` (a seat's
+   board never reaches a spectator); `SpectatingTest` (watchable only once the game runs past the opening hands with its
+   worker alive; `spectatableRoom`'s rule is now `spectatable(games, roomId, alive)`). Browser checks: `seenText`
+   (match-helpers) reads every visible word on a page; match-face-down and game-choices S9 read the whole page but the
+   player's own cards (the deck is shared); match-watching checks the spectator's hands are the card back's picture with
+   no words; match-private-attack checks the guest's Elves does not step forward until the attack is sent. The image build
+   runs the worker tests, so a leak in `ViewerSnapshot` stops the image being built at all.
+6. **Always-pass tests.** C-05 to C-12, C-20 to C-29, C-33, C-35 to C-37 rewritten or deleted (commit "item 6"). Deleted
+   source-text tests whose claim another check measures: `repaintLayers.test.ts` (`tools/measure/repaint.spec.ts`),
+   fixes0216 F2 (`ci/check-stack-fades.mjs`), hall0149's app.css block (`e2e/lobby.spec.ts`, spec 0149). Not measured
+   anywhere: the target pointer's look (fixes0190 F-0190-E) and the game screen's scale on large screens (fixes0212).
+   C-13: the take-back reads the Bears' place on the guest's screen. C-14: the hand is sampled until "Playing for".
+7. **No clock.** `DecisionGate` reads its wait's time from a clock it is given (the machine's by default); its tests give
+   their own. `LostWorkerFrames0236Test` awaits the last readable frame's event. A groups step may return why it failed and
+   the game ends at once with it (`groups-driver.ts`); `stepOf` gives up in a second; match-battlefield-steady fails with
+   its reason when Change split, the Goblin's ring or the countdown ring is missing.
+   C-38: the three whole-catalog renders, layers' check-layers run and pauseScreen F-0120-H get a 30 s bound (each took
+   over the 5 s default while both vitest halves ran), routes'
+   15 s wait sits in a 20 s test, and early's 50 ms sleep is one tick.
+8. **`boardCards`** leaves out either seat's hand; the card-name Mountain is a battlefield card.
+9. **A newer server.** `protocol.ts` `otherProtocol` (the envelope parser only tests used is gone): the game and Lobby
+   connections act on no frame of another protocol version, and the page shows its "Proxic Arena has been updated" notice
+   with Reload (`updateReload.ts` `serverIsNewer`; `shell/PageNotices.tsx`, in a game too, since it cannot go on).
+10. **One Lobby connection.** `connectLobby` has `connectMatch`'s guards: Back clears a waiting retry and opens nothing
+    while a socket is opening or open; an older socket's close and messages are ignored.
+11. **Leftovers (part 1).** Only what sat in part 1's files: the envelope parser and the drawing engine. Everything else
+    of D6, D7, D8, D15, D16 and D18 is part 2.
