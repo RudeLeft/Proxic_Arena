@@ -4,6 +4,25 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.118.0 — 2026-12-22
+
+A deep check of the game and the pages: steadier windows, clearer words, and the deck check marked in Deck Depot.
+
+- **Tab moves across the board in the order you see it,** left to right and top to bottom. During a game, Tab never lands on the hidden page header, and the Proxic logo is never a Tab stop (a click still takes you to the Lobby). Badges on Account and the Hall are one Tab stop; the arrow keys move between them.
+- **The stack card's line of words is gone.** What a spell aims at is shown by the pointer on its targets and named in the Next label.
+- **The Next label never disappears.** Short of room, it names what it can, then "…"; its note names everything.
+- **Choices you can't pick** (Cryptic Command with nothing on the stack) are shown greyed with the reason.
+- **Graveyard targets** stand beside the spell, labelled "Your graveyard" or "Pat's graveyard".
+- **Choose X** shows "Cost:" and the mana symbols. The name window stays where it opened. The damage window keeps clear of its own cards. Pick and damage numbers sit off the card's name.
+- **Paid circles show the land** that paid them. Trigger tiles show their cards. A card with room for one mark shows that mark, not a lone "…".
+- **Fact or Fiction** says "Split these into 2 piles" and "Choose a pile". **Foretell** and **Morph** say "Foretell" and "Cast face down · 3 mana" instead of rules text. Invasion of Zendikar's choice is answered for you when there is only one way.
+- **The report window** shows the last 10 cards and names the rest: "Earlier: Ponder and Opt, in the play log".
+- **Cards shown only as a picture** (choice lists, the stack, opening hands, the pile viewer) show their name when you point at them.
+- **The deck check:** the Lobby says "Some cards in this deck can't be played yet", with an Open Deck Depot button. Deck Depot marks each such card "Not playable yet" and names them under the deck's name.
+- **Pages:** a room name stops at 17 letters so it never wraps; Account says "Loading…" while it loads; a bad watch link says "That game wasn't found" with Back to Lobby; signed out elsewhere, Deck Depot says so; "turn" and its number never part; "The server could not be reached" clears itself on reconnect; a page left open across an update asks you to reload.
+- **For whoever runs the server:** the game-records setting (days kept) is passed through the setup like the idle-room times; unset stays 30. Database update V051 runs on start.
+- **Behind the scenes:** the unused second drawing engine and all screen-reader code are gone; tests now check what a player sees, and new tests prove a player is never sent the other player's hidden cards.
+
 ## 1.117.0 — 2026-12-21
 
 No more "+N more": the game names what is tucked away.

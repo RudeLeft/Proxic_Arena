@@ -1,6 +1,6 @@
 # 0260 — Canvas 57, tests, code and the server: real tests, one connection, no unused drawing engine, no screen-reader code nobody needs
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0260, p0260b, p0260c), on main, not released.
+**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0260, p0260b, p0260c), released in 1.118.0 (2026-12-22).
 
 The canvas: `local/notes/phase-12/canvases/canvas-57-deep-dive-5/` (sections 8, 10, 11 and 12; the owner's answers in
 `ANSWERS.md`). The evidence is in `local/notes/phase-12/deep-dive-5/C-tests.md` (C-01 to C-41) and `D-code.md` (D1-D21),

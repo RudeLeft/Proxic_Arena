@@ -1,6 +1,6 @@
 # 0261 — The stack card's line of words goes
 
-**Status:** **Approved by the owner 2026-12-22 (Decision 126, by prompt on Canvas 58).** Built (branch p0260c), on main, not released.
+**Status:** **Approved by the owner 2026-12-22 (Decision 126, by prompt on Canvas 58).** Built (branch p0260c), released in 1.118.0 (2026-12-22).
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-58-stack-target-names/` (index.html,
 section-1.png, section-2.png, ANSWERS.md).

@@ -1,6 +1,6 @@
 # 0259 — Canvas 57, the pages and the Lobby: the keyboard, the game's look rules, rare page states, and the deck check marked in Deck Depot
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0259), on main, not released.
+**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0259), released in 1.118.0 (2026-12-22).
 
 The drawings are the target: `local/notes/phase-12/canvases/canvas-57-deep-dive-5/` (`index.html` sections 2, 9, 12 and
 17; `item-22.html`; the owner's answers in `ANSWERS.md`, which win wherever they differ from the drawing). The evidence is
