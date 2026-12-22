@@ -99,3 +99,5 @@ card's own order (`OneMove.printed`: the engine sorts a cost as it reads it). `d
 
 CR 118.3, 118.8, 118.12, 601.2b, 601.2f-h, 602.2b, 605.3, 701.38, 120.6, 704.5f-h, 724.3
 (`docs/phase-12/register/RULES_FIDELITY.md`).
+
+*(2026-12-22, a documentation check: the card's spoken name went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

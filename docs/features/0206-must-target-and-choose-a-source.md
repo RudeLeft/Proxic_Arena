@@ -132,3 +132,5 @@ None open.
 ## Amendments
 
 None.
+
+*(2026-12-22, a documentation check: `role="alert"` on the combat and refusal notes went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

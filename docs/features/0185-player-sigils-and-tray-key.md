@@ -141,3 +141,5 @@ asks for them. A touch screen has no pointing; the tray key carries the words th
   plate's note cut off at the screen's top and covering the plate's name. That was fixed
   (F-0185-F); the game was run again and passed, and the eight shots were looked at
   (`local/notes/phase-12/shots/0185/`).
+
+*(2026-12-22, a documentation check: the marks' words for a screen reader went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

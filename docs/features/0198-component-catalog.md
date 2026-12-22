@@ -66,3 +66,5 @@ says "yes" over an entry "not yet", or either output is stale; `--self-test` pla
   lands on it; 2560 and 3840 with the other seat draw whole.
 - `scripts/phase12/matrix.py --self-test`: a removed row, a piece removed from the page, a missing
   test file, a stale `.md` and a stale page copy each fail the check.
+
+*(2026-12-22, a documentation check: the hidden spoken text the catalog kept hidden went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

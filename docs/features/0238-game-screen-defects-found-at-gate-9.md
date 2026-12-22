@@ -131,3 +131,5 @@ tooltip on the pages' report coin.
 apostrophes and "pick from this game" out of `ReportDialog.tsx`; Decision 111 gave its facts commas
 for the middle dot; the pages' report coin keeps its browser tooltip, an allowed place in
 `ci/check-notes.mjs`.)*
+
+*(2026-12-22, a documentation check: the pause said to a screen reader went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

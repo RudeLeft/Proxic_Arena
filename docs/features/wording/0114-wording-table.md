@@ -19,6 +19,9 @@ tests and the As built; they are stable once the spec is approved.
 
 158 lines.
 
+*(2026-12-22, a documentation check: the rows for an `aria-label` or other words only a screen reader read are no longer on
+the page since spec 0260 item 4 (Decision 125). The rows are not edited.)*
+
 *(2026-12-07, a documentation check: the rows are as approved and are
 not edited. Later approved specs changed these lines: W2-008 (spec 0138,
 `AccountPage.tsx` `DISPLAY_NAME_HINT`); W2-010, W2-011, W2-109, W2-110

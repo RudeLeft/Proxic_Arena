@@ -210,3 +210,5 @@ date box in the delete form is the browser's own control.
   - `11-admin-records-delete-box.png`: the Belt "Defend by Mon, Dec 21 · 2 days left" (this shot
     found "defended 1 time", fixed to "defended once").
   - `12-admin-reports.png`: "Dec 6, 2:31 AM".
+
+*(2026-12-22, a documentation check: the "Screen reader" row's words went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

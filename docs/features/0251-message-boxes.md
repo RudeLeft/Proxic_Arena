@@ -25,3 +25,5 @@ even; seven cards of a hand in one row (spec 0104).
 ## Rules check
 
 No question, option or answer changes: every card the game offers is still in the window, by scrolling.
+
+*(2026-12-22, a documentation check: the boxes' spoken alert went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

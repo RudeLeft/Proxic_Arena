@@ -113,3 +113,5 @@ Those findings came from reading the code: here each one was first made to fail 
 window by spec 0245 (S10: "Pat puts one pile into their hand ..."); the spoken words by Decision 109,
 which adds no new screen reader words, so a card's spoken name stays its size and its damage. Under
 the same decision spec 0247 took out the fight words this spec had a screen reader read out (G22).)*
+
+*(2026-12-22, a documentation check: a card's spoken name and the keyboard's spoken words (the white ring stays) went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*
