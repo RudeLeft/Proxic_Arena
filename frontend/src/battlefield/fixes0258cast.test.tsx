@@ -50,8 +50,8 @@ describe("F-0258-J · item 9: a spell's paid plain circles show the land", () =>
         owing={["1", "R"]}
         cost={["3", "R"]}
         paid={[
-          { colour: "R", shard: "1", from: "card:5" },
-          { colour: "G", shard: "1", from: "card:6" },
+          { n: 10, k: 0, seat: 1, colour: "R", shard: "1", from: "card:5" },
+          { n: 11, k: 0, seat: 1, colour: "G", shard: "1", from: "card:6" },
         ]}
         artUrl={(a) => a}
       />,
