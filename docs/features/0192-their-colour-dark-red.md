@@ -5,6 +5,7 @@ Canvas 21 v2: "I like option A. lets darken the purple a little more"). **Releas
 **Follows:** spec 0171 (Standard 2, Decisions 25-26: one colour, one meaning), spec 0181 (theirs on the
 stack), spec 0178 (sigil rims), spec 0189 (the ring while they choose, the lit source).
 **Canvas:** `local/notes/phase-12/canvases/canvas-21-v2-their-colour.html`.
+*(2026-12-21, a documentation check: `loseInk` is gone: spec 0254 item 9 (Decision 121) gave the act button a dark coin holding the owner's pictures, so no figure sits on a `lose` fill. The plaque named above was removed by spec 0256; `theirsText` now colours the Next label under the act button and the stack strip.)*
 
 ## What changes
 

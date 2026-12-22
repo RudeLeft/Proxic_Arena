@@ -127,3 +127,9 @@ one.
   TS times were already one table (`motion.ts` `PACE`, `motion.test.ts`).
 - `report.css` (the report dialog) and the pages outside the game are outside the battlefield's
   sheets and not in the list.
+
+*(2026-12-21, a documentation check: three of these were taken up later. The paddings, with corner
+radii, opacity, weights, line heights and border widths, were named by spec 0226; the looks written
+in code by spec 0235 (`lookValues.ts`, the list's mirror in TypeScript); and since spec 0234 the
+pages' `shell/base.css` imports the list for their buttons. `PoisonBadge.tsx` went with spec 0250's
+plate: the poison drop of `iconPaths.ts` is now used by `plateMarks.tsx`.)*

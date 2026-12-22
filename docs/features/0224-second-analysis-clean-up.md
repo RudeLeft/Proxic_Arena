@@ -99,3 +99,10 @@ Nothing else a player sees changes.
   marks, card words on picture-less cards, the companion window's statement title.
 - `TidyTest` still feeds the engine's "Alice picked cards from ..." text (it tests the plural
   tidy, which never changes verbs); the player sees the reworded `revealTitle`.
+
+*(2026-12-21, a documentation check: what became of the items left. The code-written looks were moved
+by spec 0235. Spec 0251 gave five of the nine windows their catalog entries; `DealWindow`,
+`SectorWindow`, `SprocketWindow` and `DungeonWindow` are still pending in `catalogWindows.test.ts`.
+The owner's questions were answered on Canvas 41 (Decision 98): L-15's paddings by spec 0226, the
+pile fan's marks, card words and the companion's title by spec 0227. The `plate-mana-button`
+entry went with the status tray in spec 0250.)*

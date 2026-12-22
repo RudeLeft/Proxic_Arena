@@ -41,6 +41,9 @@ at their card), 0005 and 0035 (the response countdown).
    pointer passes over a card it covers, so you can click that card. Today any card on the stack
    did it, even one you cannot choose. Now only a card you can choose does (a stack card does when
    Counterspell asks for its target).
+   *(2026-12-21, a documentation check: spec 0179 (Decision 46 E2 B) then took the stack out of it:
+   no stack card, choosable or not, fades the big card (`CastingCard.tsx` `NEVER_SEE_THROUGH`);
+   choosable table cards still do.)*
 
 ## Technical plan
 

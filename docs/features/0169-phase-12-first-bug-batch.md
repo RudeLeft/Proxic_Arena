@@ -117,6 +117,10 @@ prop), `Board.tsx` (`topRaised`, the `bf-top-over` class), `game.css` (`.bf-top.
 `QuestionWindows.tsx` `plainHint` and every call site (`GameScreen.tsx` `QuestionBar`,
 `QuestionWindows.tsx` `TableQuestionWindow`, `ChoiceWindow`, `ListTray`); B7
 `scripts/check-integrity.py` and `docs/testing/evidence/p6-bm-integrity.json`.
+*(2026-12-21, a documentation check: three of these names have since gone. B4's `topRaised` /
+`.bf-top-over` state became the game-state layer, `.bf-gamestate`, in spec 0170; `QuestionBar` was
+removed in spec 0222; B1's words live in `GameScreen.tsx` `TurnBarView` since spec 0250 replaced
+`StepLadderView`. The fixes themselves stand.)*
 
 **Tests (RUN).** Frontend: `tsc -b`, `eslint .`, prettier clean; vitest 186 files, 2,447 tests passed
 (`fixes0169screen.test.tsx` new, 4 tests; `wording0113b.test.tsx` W1-351 updated). Worker: `mvn -o -B

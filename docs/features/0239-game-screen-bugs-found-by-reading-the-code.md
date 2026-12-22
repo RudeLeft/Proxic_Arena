@@ -107,3 +107,9 @@ Those findings came from reading the code: here each one was first made to fail 
   caster's. The line above it names the caster.
 - "Take this pile" became "Choose this pile": the card may sacrifice the pile, and UI-011 says Choose.
 - G19 and the damage points' spoken words (above) need a choice.
+
+*(2026-12-21, a documentation check: all three were answered, released in 1.111.0. G19 by spec
+0245 (Decision 107 S8: the long stack rolls, an arrow mark counts what is out of sight); the split
+window by spec 0245 (S10: "Pat puts one pile into their hand ..."); the spoken words by Decision 109,
+which adds no new screen reader words, so a card's spoken name stays its size and its damage. Under
+the same decision spec 0247 took out the fight words this spec had a screen reader read out (G22).)*

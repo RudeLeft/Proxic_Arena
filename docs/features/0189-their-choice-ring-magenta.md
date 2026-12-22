@@ -8,6 +8,7 @@ stack, the strip's words), spec 0176 (Decision 40, the wrong-click note), spec 0
 glow's paint rule), specs 0028 / 0066 / 0181c (the source thread, now removed).
 **Canvases:** `local/notes/phase-12/canvases/canvas-15-their-choice-ring.html`,
 `canvas-16-nothing-note.html`, `canvas-17-life-shield-glow.html`.
+*(2026-12-21, a documentation check: "magenta" below is dark red since spec 0192 (Decision 64, released with this spec in 1.99.0): the class and the colour name `--c-theirs` are unchanged, its value is not. The plaque named under Decision 58 was removed by spec 0256; whose a stack card is is said by its edge and by the Next label under the act button.)*
 
 ## Decision 57 — the ring while the other player chooses
 

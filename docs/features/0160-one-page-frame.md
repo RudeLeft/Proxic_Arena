@@ -75,7 +75,9 @@ Built on branch `p0160-page-frame` from `9433c527`. "RUN" = run here on this tre
 from the code (EVID-001). Screenshots and measurements in the owner's git-ignored `local/notes/p0160/`.
 
 **Where.** Each page's `<main>` carries `pa-frame` (`LobbyPage.tsx`, `HallPage.tsx`, `DecksPage.tsx`,
-`AccountPage.tsx`, `AdminPage.tsx`, and `AdminOnly.tsx`'s refusal). `frontend/src/shell/base.css`,
+`AccountPage.tsx`, `AdminPage.tsx`, and `AdminOnly.tsx`'s refusal; *(2026-12-21, a documentation
+check: that refusal went in spec 0244, where a player who opens Admin lands in the Lobby
+(`RequireAdmin`))*). `frontend/src/shell/base.css`,
 "one page frame (spec 0160)":
 
 - `html:has(main.pa-frame)` keeps the scrollbar's place (`scrollbar-gutter: stable`); no other page

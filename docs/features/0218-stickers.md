@@ -52,6 +52,9 @@ pass.
 
 **Q4 C, sheets only in the window.** No Stickers row on the plates; tickets stay the plate's
 ticket badge (spec 0086).
+*(2026-12-21, a documentation check: replaced by spec 0250 item 6 (Decision 115, 1.112.0): a player
+with sticker sheets has a Stickers row on their plate, and a click shows that player's sheets to
+both players, used ones marked, nothing to choose there; tickets are a row too.)*
 
 **Q5 A, a stickered card.** The name word is drawn as a little white sticker on the card's name
 bar ("Squishy Goblin", the word on its sticker), and the card carries one bone Stickers sigil

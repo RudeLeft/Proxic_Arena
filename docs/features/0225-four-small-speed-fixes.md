@@ -45,7 +45,8 @@ it.
    (`pick`: the card's pick id, the pile's ids and the board's two stable callbacks) and makes the
    handlers itself with the card's own `actHandlers`, moved to `cardClicks.ts` so both can use it.
    Its click and right-click are the card's, as before (spec 0183's take-back through it).
-5. **`look-tokens.css` imported once** (from `battlefield.css`; spec 0223 imported it from
+5. **`look-tokens.css` imported once** *(2026-12-21, a documentation check: since spec 0234 the pages'
+   `shell/base.css` imports it as well, so their buttons read the same names)* (from `battlefield.css`; spec 0223 imported it from
    `game.css` too, so its `:root` block shipped twice). Every page with `game.css` draws the Board,
    which brings `battlefield.css`. The CSS shipped falls from 348,762 to 334,891 bytes (66,202 to
    63,686 gzipped). Size only: no drawing time changes.

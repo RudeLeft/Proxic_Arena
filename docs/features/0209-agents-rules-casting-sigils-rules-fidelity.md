@@ -97,6 +97,13 @@ rule; that stays review (ARCH-007).
 
   Whether these break Standard 5 ("no swap, dim, swell, vanish or fade-in"; item 1 keeps the big
   casting card's floating) is the owner's call; each is one line to change once decided.
+  *(2026-12-21, a documentation check: the owner decided (Phase 12 Decision 91) and spec 0216,
+  released in 1.106.0, removed all six; `check-stack-fades.mjs`'s `PENDING` is empty.)*
+
+*(2026-12-21, a documentation check, later changes to what the gates read: `PlayerSigils.tsx` was
+removed by spec 0250 (the player plate) and `check-sigils.mjs`'s `SIGIL_FILES` now names
+`plateMarks.tsx` in its place; the plaque UI-013 named was taken away by spec 0256 (Decision 123),
+whose Next label under the act button UI-013 now names.)*
 
 ## Checks
 

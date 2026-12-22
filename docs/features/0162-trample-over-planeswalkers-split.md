@@ -267,3 +267,5 @@ below Thrasta (0107's placement, unchanged); the window's line still says
 ## Amendments
 
 **Amendment 1 (owner, by prompt, 2026-12-07: "Yes, use that").** After a real-page screenshot of the unblocked window, the owner asked why it spoke of blockers when none were there. When the planeswalker is the only row (nothing blocked), the window's line now reads "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."; with a blocker it keeps "enough to destroy each blocker, then the planeswalker's loyalty, ...". `CardTrays.tsx` `DamageTray` (`walkerOnly`); `wording0113a.test.tsx` pins both (the unblocked case fails without the change).
+
+*(2026-12-21, a documentation check: spec 0177 (Phase 12 Decision 38) replaced the damage window with damage dealt by clicking (`DealWindow.tsx`, `battlefield/dealing.ts`): it opens empty, not filled in with the usual split, and its line reads "Choose a blocker or <the planeswalker or player> to give it 1 damage. N left." (`dealLine`). `DamageTray`, `walkerOnly` and the "Already filled in" lines above are gone; the worker side here is unchanged.)*

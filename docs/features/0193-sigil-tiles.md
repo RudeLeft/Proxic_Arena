@@ -6,6 +6,7 @@ Phase 12 Decision 65. **Released in 1.99.0.**
 (the states as sigils), 0187 (the close-up). Supersedes the sigil look of Decision 50; the groups,
 meanings, order and hover words stay.
 **Canvas:** Canvas 20 v2 (`local/notes/phase-12/canvases/canvas-20-v2-sigil-style.html`, picture
+*(2026-12-21, a documentation check: the player sigils this spec left round were answered by spec 0250 (Decision 115): every player mark is a row on the plate in the same cut-corner tile, and `PlayerSigils.tsx` and the tray key are gone. The "+N" fold named under "Unchanged" is a "…" mark since spec 0257 (Decision 124; built after 1.116.0).)*
 `canvas-20-v2.png`).
 
 ## What the player sees (plain English)

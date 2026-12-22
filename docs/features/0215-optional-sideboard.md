@@ -2,6 +2,11 @@
 
 **Status:** **Approved by the owner 2026-12-16 (by prompt, Canvas 37: R1-R6, S1 A, S2 B, S3 A,
 S4 B and "Leave them out"; Phase 12 Decision 90).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.106.0.)*
+*(2026-12-21, a documentation check: later specs moved three things here. The Sideboard tile is a pile
+in the plate's one row of piles, its note "Your sideboard" (spec 0250 item 8; `GameScreen.tsx`); the
+companion's block is placed from the plate's fixed edges, with no Curse tabs any more (spec 0250;
+`companion.ts`). The stack's plaque is gone (spec 0256: the "Next" label under the act button), and
+the pile fan's "+N" card is an "Open pile" card (spec 0257).)*
 **Follows:** spec 0214 (Decision 88: a wish that finds nothing says so; the optional sideboard
 put on the ROADMAP), Decision 89 (the sideboard brought into Phase 12, canvas first).
 **Supersedes:** the owner's 2026-10-15 "Sideboards are not allowed": AGENTS FMT-002 and

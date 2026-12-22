@@ -6,6 +6,7 @@
 items 3-9 (whose beam, kicked, overloaded, evoked, shares, the swing), spec 0181 (every stack
 item's beam, the owner's edge colours), Decision 61 / spec 0189 (no source thread).
 **Canvas:** Canvas 18, option D (`local/notes/phase-12/canvases/canvas-18-target-mark.html`).
+*(2026-12-21, a documentation check: two changes since. "Magenta" is dark red (spec 0192, Decision 64, the same release). On a table card the pointer now sits inside its target, just under the name (spec 0212, Decision 86 F-B, `TargetPointer.tsx` `pointerTop`), so it no longer stands over the row above; a stack card's and the life shield's stay above. The open point at the end was settled by Decision 66: kept.)*
 
 ## What the player sees (plain English)
 

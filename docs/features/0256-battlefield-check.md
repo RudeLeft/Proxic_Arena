@@ -11,6 +11,8 @@ each fault is in `local/notes/phase-12/deep-dive-4-battlefield/` (`1-board-layou
    the spell or ability with whose it is (yours gold, theirs red); then "→" and every target by name, wrapping. No "and N more", no
    count of what waits behind, no countdown line. It never moves the act button and never covers the player's plate. The strip on
    the stack card's edge says "2 targets" where it said "(and one more)".
+   *(2026-12-21, a documentation check: as built, a label short of room first takes smaller words, then says its targets as
+   a count ("2 targets"), and is not drawn at all when even that would reach the plate: `NextLabel.tsx`, `FITS`.)*
 2. **Tapping lands moves only lands.** While a turn lasts, a side's artifacts, enchantments and the rest keep their places when
    lands tap; the tapped group overlaps itself to fit. The row tidies at that side's next untap.
 3. **"Chat & Log"** is a button beside List choices, in the same button look, with the unread count in gold. A spectator's says

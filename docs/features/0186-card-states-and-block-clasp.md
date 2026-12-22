@@ -2,6 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7, Decisions 49-52
 (Standard 6 step (e) of spec 0178). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.97.0.)*
+*(2026-12-21, a documentation check: the "crimson" sigils below are dark violet since spec 0192 (Decision 64: crimson became the lose violet, rim class `.bf-rim-violet`), and every sigil is a cut-corner tile since spec 0193 (Decision 65).)*
 **Follows:** spec 0178 (sigils on cards: the pictures, the column, the notes), spec 0109 (a
 borrowed card crosses to its controller's side), spec 0069 (the shield-and-steel block marks it
 replaces), Phase 10 A-12 (a blocker stands in line with its attacker).

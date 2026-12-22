@@ -29,6 +29,8 @@ other player's card back and its turn), 0028 and 0100 (pointing at a stack strip
    keeps its readable size while you are asked something, so Pat's Shock does not shrink as you aim
    at it. It steps back to the small size only when a card you can choose lies under the readable
    column, or while the "Still to pay" pill shows (that is left to the abilities step).
+   *(2026-12-21, a documentation check: that pill is gone. Spec 0184 paid abilities on their own big
+   card, and spec 0254 item 6 finished it for every ability and trigger.)*
 4. **Pat's card turns over where it waits.** Pat answers your Shock with Counterspell. You see Pat's
    card back rise beside your Shock. Once it is cast, that same card turns face up where it waits,
    holds for a moment so you can read it, then glides onto the stack. Before, a separate card did the

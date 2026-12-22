@@ -2,6 +2,12 @@
 
 **Status:** **Approved by the owner 2026-12-14 (by prompt)**, Canvas 24 "A: \"is choosing\""
 (Phase 12 Decision 70). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
+*(2026-12-21, a documentation check: spec 0256 (Phase 12 Decision 123, released in 1.116.0) took
+the stack's plaque away; the Next label under the act button says what resolves next, and the act
+button says whose move it is -- "Your move" on the asked player's screen, "<name>'s move" on the
+other -- still from the server's asking message, never the priority seat. `stackRead.ts`'s
+`whoIsChoosing` and `choosingSaid` and `Board.tsx`'s `data-stack-move` line are gone;
+`fixes0202screen.test.tsx` now checks the act button. The body below is the spec as it was built.)*
 **Follows:** Phase 12 Gate 9, batch 3's defect G9-B3-D01
 (`local/notes/phase-12/gate-9/defects-batch3.md`), researched in
 `local/notes/phase-12/gate-9/fix-research-screen.md` item 1; spec 0181 (the plaque, Decision 47

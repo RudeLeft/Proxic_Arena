@@ -104,6 +104,9 @@ None open.
   real cards and spells.
 - **Page** (`GameScreen`): the priority rail shows `decision.refused` in the existing
   `.gs-combat-notice` look (until now it showed only during combat and in the naming window).
+  *(2026-12-21, a documentation check: since spec 0251 (1.112.0) the note is the one message-note
+  look, `MessageNote` with `.gs-refusal-note`, `role="alert"`, in `GameScreen.tsx`;
+  `.gs-combat-notice` is gone and `mustTarget0206screen.test.tsx` reads `.gs-refusal-note`.)*
 - **Tests**: `MustTarget0206Test` (F-0206-A..D) and `mustTarget0206screen.test.tsx` (F-0206-E).
   Bites: filter removed -> A fails (all four targets offered); refusal removed -> C fails;
   heading drop removed -> D fails (`card:-1`, `card:-2` offered); `refused={null}` -> E fails.

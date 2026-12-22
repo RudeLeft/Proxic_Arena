@@ -102,6 +102,8 @@ And it holds the shell to its job: `WindowShell` draws `FRAMES[frame]`, calls `u
 faults, 4 clean texts, the shell's 9). **Bite check:** run over the tree before this spec
 (a99ca97b, `--root`), it reports **158 faults** in 12 files (the away window 18, the game screen
 48, the trigger windows 21, the pause window 17, the card trays 14 ...); over this tree, 0.
+*(2026-12-21, a documentation check: spec 0238 widened this gate to a role kept in a constant,
+`<dialog>` and the shared pieces outside `battlefield/`; its self-test is now 40 cases.)*
 
 ## Rules and boundaries
 

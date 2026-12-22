@@ -46,6 +46,8 @@ draws no focus ring; the first Tab shows it on a button.
 The server says "Making a choice" for `chooseStartingPlayer` (`AskingWords.kt`), an approved
 sentence; `stops.ts` says "Choosing their opening hand" only when the server names nothing else. The
 word list has nothing more exact ("Choosing who goes first" would be a new sentence, for the owner).
+*(2026-12-21, a documentation check: the owner chose "Choosing who goes first" (Decision 107 S10);
+spec 0245 put it in `AskingWords.kt`.)*
 
 ### 4. The checks (findings 3, 11, 12)
 
@@ -124,3 +126,8 @@ pictures and the game's script are in `local/notes/phase-12/shots/0238/` (the ow
 Found by the wider checks, left alone because the player would see a change: the report window's
 curly apostrophes, its middle dot and "pick from this game" (`ReportDialog.tsx`), and the browser
 tooltip on the pages' report coin.
+
+*(2026-12-21, a documentation check: spec 0244 (Decision 109) took the report window's curly
+apostrophes and "pick from this game" out of `ReportDialog.tsx`; Decision 111 gave its facts commas
+for the middle dot; the pages' report coin keeps its browser tooltip, an allowed place in
+`ci/check-notes.mjs`.)*

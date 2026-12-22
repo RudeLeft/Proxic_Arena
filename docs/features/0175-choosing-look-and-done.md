@@ -70,6 +70,11 @@ cheap to add next: the worker already holds the targets chosen so far in one loo
 10. Gems on combat choices (attackers and blockers keep their own colours) and on the tray tiles of
     trays other than a cost's.
 
+*(2026-12-21, a documentation check: all ten were then built, and released with this spec in 1.97.0.
+Items 1, 2, 4 (targets), 7 (Decision 53: the "may" is asked at resolution, which settles the rules
+note above), 8 (the words), 9 and 10 in spec 0176; items 3, 5 and 6 in spec 0177; Cancel at the mode
+step in spec 0180; taking back a land tapped for mana in spec 0183.)*
+
 ## How it is built
 
 - **Worker** (`forge-worker/.../game/`):

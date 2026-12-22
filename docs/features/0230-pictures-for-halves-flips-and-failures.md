@@ -208,5 +208,7 @@ told apart:
 ## Not done
 
 - A picture that fails outside the game screen's board and its question (Deck Depot, the lobby)
-  keeps its empty frame, as before.
+  keeps its empty frame, as before. *(2026-12-21, a documentation check: spec 0233, released in
+  1.110.0, did this for Deck Depot through `cardPicture.tsx` on this spec's `artFailures.ts`
+  record; the lobby pages show no card picture.)*
 - Roles as tokens is Decision 100's Deck Builder brief, not this spec.

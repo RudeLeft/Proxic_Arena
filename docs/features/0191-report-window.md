@@ -65,6 +65,8 @@ can we get rid of the X's")**, Phase 12 Decision 63. **Released in 1.99.0.**
 
 Recorded at Gate 9, 2026-12-12 (read from the code; no new game run).
 
+*(2026-12-21, a documentation check: both points are settled. The tag no longer wraps (d14853a6, released in 1.100.0). The column over a choosable land is kept: Decision 63, and Decision 86 F-C ("It can stay the way it is"). Since then the GAME CHAT side tab has become the "Chat & Log" button beside List choices (spec 0256), and the plaque named above is gone (spec 0256).)*
+
 - **The "→ battlefield" tag wraps under a report card (a plain bug, open).** Each card in a report
   is an 84 px column (`.gs-report-column .gs-reveal-card`, `game.css`), and its destination tag
   (`RevealTray.tsx` `destination`, `.gs-reveal-to`: `white-space: normal`, `max-width: 112px`) is

@@ -166,5 +166,9 @@ only `.d.ts` files, which are not imported). The tools are in
   shared names", not this spec.
 - **The pages' sheets** (`shell/app.css`, `base.css`, `styles.css`, `report.css`) are outside the
   battlefield's list; the sweep removed their dead rules only.
+
+*(2026-12-21, a documentation check: the code-written looks were moved onto the names by spec 0235
+(`lookValues.ts`), and since spec 0234 `shell/base.css` imports the list so the pages' buttons read
+the game's names.)*
 - **Test-only exports kept:** a few exports are used only by tests (`window helpers` the catalog
   reads); they are the tests' seam, not dead code.

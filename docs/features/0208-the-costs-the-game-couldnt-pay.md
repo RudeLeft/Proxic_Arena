@@ -116,3 +116,7 @@ own spell or ability, takes the action back instead of ending the game.
   safety net on a player's own ability.
 - RD-001's fix: a Forge patch proposal for the owner
   (`local/notes/phase-12/gate-9/rd-001-proposal.md`, VEND-002); nothing patched.
+  *(2026-12-21, a documentation check: RD-001 was fixed by spec 0217, released in 1.106.0, with
+  `forge_patches/0003-combat-tax-refund.patch`; `check-cost-forms.py`'s `rd-001` is now a check
+  (F-0208-O no longer only records) and `rd-001-block` was added. Since spec 0243 (1.111.0) a cost
+  with several parts is asked first and paid together; see that spec for the order.)*

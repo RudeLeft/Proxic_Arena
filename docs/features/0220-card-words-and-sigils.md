@@ -2,6 +2,12 @@
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40; Phase 12 Decision 95 S1-S4).**
 **Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
+*(2026-12-21, a documentation check: two parts were changed by later specs. S3's map is a row on the
+plate since spec 0250 (Decision 115; `plateMarks.tsx` `completedLine`, `PlateRows.tsx`), and
+`PlayerSigils.tsx` with its `PLAYER_SIGILS`, `plateSigils` and `dungeonNote` is gone. S4's server
+rule that drops `rulesText` from a pictured card (`MatchArt.wearing`) was replaced by spec 0230
+(Decision 100, 1.109.0): the words are sent for every card the viewer may identify, so a picture
+that fails to load shows them.)*
 **Follows:** spec 0193 (protection from a colour holds its mana symbol, Decision 65); specs 0178 /
 0187 (the regeneration shield sigil and its note); spec 0185 (the plate's player sigils); the
 findings-closure re-check (`docs/phase-12/register/FINDINGS_CLOSURE.md`: F-CARD-13, -15, -16, -23,

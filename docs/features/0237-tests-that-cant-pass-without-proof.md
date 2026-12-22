@@ -132,6 +132,10 @@ settle it:
   needs. Example: the same game turns CI red until the test deals Alice the Bolt. Cost: some red runs until
   each such scenario is dealt its cards.
 
+*(2026-12-21, a documentation check: the owner chose A on 2026-12-19 (Decision 111), written into
+AGENTS TEST-013 item 4; still to bring into line then: 16 Lab scripts that play such a game up to
+three times themselves.)*
+
 ## Planted faults
 
 Each fault was put into a copy of the scripts, or into what the worker's boards say, and the check run as it was

@@ -119,5 +119,8 @@ the short title is what a window asking the same question with a few cards shows
   for every card so a picture that fails to load still shows them -- waits on the owner's answer:
   the owner asked how many cards cannot show a picture first ("If we properly setup deck builder
   this should never happen"). Trigger (PHASE-004): the owner's answer to that count.
+  *(2026-12-21, a documentation check: answered by Decision 100 and built by spec 0230, released with
+  this spec in 1.109.0: the server sends the words for every card the viewer may identify, and a
+  picture that fails to load shows them.)*
 - `MatchController.java`'s comment still quotes the old companion words; the worker is untouched
   (no worker change in this spec).

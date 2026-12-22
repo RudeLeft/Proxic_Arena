@@ -9,6 +9,7 @@ can't change stays on the plate) and 11 (safety); the research is
 `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (finding G7-09, item 10 of its summary).
 Step (d) of the table in `docs/features/0178-sigils-on-cards.md`.
 **Built:** on branch `p12-players` (from main ac41e541); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
+*(2026-12-21, a documentation check: the worker's `player.states` (`PlayerStates.java`) stands as built. The page's half was redrawn: the round sigils became cut-corner tiles (spec 0193, Decision 65), then spec 0250 (Decision 115, 1.112.0) made every player mark a row on the plate with its note, and a click opens the player's list in the standard window; the row across the plate's top edge, the tray key and the crown and initiative on the picture are gone, and `PlayerSigils.tsx` and `StatusTray.tsx` with them (now `PlateRows.tsx` and `plateMarks.tsx`).)*
 **Follows:** spec 0086 (the crown and the initiative on the face picture, the tray's list), 0125
 (prevent on a player), 0170 (the pop-out layer), 0178 (sigils, their note).
 

@@ -77,7 +77,7 @@ which hidden card was which. The last 24 cards nobody had classified brought fiv
   `pickUntilDone` for the costs with their own Done, `DecisionGate.index` for every "which one"
   answer.
 - **C1**: a message from the worker that can't be read was ignored without a word. It is now logged
-  (`WORKER_MESSAGE_UNREADABLE`), and one the game can't go on without (`NEEDED` in `MatchWorker.kt`:
+  (`WORKER_MESSAGE_UNREADABLE`), and one the game can't go on without (`NEEDED` in `WorkerReading.kt`, read by `MatchWorker.kt`:
   the start, a question, the end) ends the match with a reason instead of leaving it waiting. **C2**: every lobby connection has its own queue
   (`SendQueue`); one that stops reading is closed (4002) and holds nobody up.
 - **Abilities others may use**: `MatchController.forOthers` adds a card on another player's side of
@@ -97,6 +97,12 @@ which hidden card was which. The last 24 cards nobody had classified brought fiv
 - The score of coolness and Opposition Agent's new sentence: Canvas 44.
 - Disproved: restricted floating mana offered for nothing, "the first guide is missed" (E9), a card
   searched for and seen later (E11), the "must" of energy and exile costs (right already).
+
+*(2026-12-21, a documentation check: all four were built after this spec, each released in 1.111.0:
+E8 by spec 0243 (one window asks for the whole cost first); the coolness score and Opposition
+Agent's sentence by spec 0242 (Canvas 44 S6 A and S9 B); the seen hand by spec 0245 (card backs
+again once a card leaves it in a way the viewer can't be sure of). BG-398 was verified in spec
+0242.)*
 
 ## Proof
 

@@ -117,6 +117,11 @@ player plate now "yes").
   `.gs-zone-empty` unchanged; `.gs-zone-playable` gold unchanged.
 - **Q3.** `GameScreen.tsx` `combatTone`; `game.css` `.gs-act-combat.gs-act-attack` (`attack`,
   `orange42`, `attackInk`) and `.gs-act-block` (`block`, `blue43`, `blockInk`).
+  *(2026-12-21, a documentation check: since spec 0254 item 9 (Decision 121) the act button's coin is
+  a dark coin holding the owner's picture, its ring in the button's colour: `game.css`
+  `.gs-act.gs-act-attack` and `.gs-act.gs-act-block` now set the edge and `--coin-ring` only, and a
+  pass that wears the sword or the shield takes them too (spec 0253). The words are digits since
+  spec 0232: "Attack with 2".)*
 - **Q4.** `sigils.tsx` `seen` (state, bone rim), `sigilEmblems.tsx` its eye; `SigilParts.tsx`
   `SeenMark` and `seenPlace` (left of the hand's pick gem by `TAP_GAP`, floored at 20 px by
   `sigilH`); `Board.tsx` draws it on your hand (top-left), their hand (bottom-left) and the

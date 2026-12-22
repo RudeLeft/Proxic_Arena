@@ -2,6 +2,11 @@
 
 **Status:** **Approved by the owner 2026-12-16 (by prompt, Canvas 36 Q2 "Sideboard later + report
 now"; Phase 12 Decision 88).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.105.0.)*
+*(2026-12-21, a documentation check: a release later spec 0215 (Decision 90, 1.106.0) gave decks an
+optional sideboard. This spec's sentence still fires for a deck with none; a wish whose sideboard
+holds nothing it may take says "... found nothing: your sideboard has no card it can take.", and the
+companion note goes only to a deck with no sideboard (`ActionReports` `foundNothingWords`,
+`tellCompanions`).)*
 **Follows:** the Gate 9 open-groups round (`local/notes/phase-12/gate-9/open-groups-round.md`,
 Canvas 36 in `local/notes/phase-12/canvases/canvas-36-open-groups/`); spec 0124 (the ante report,
 the game's own report to a deck's owner); spec 0208 (a report to one player alone about their own

@@ -25,6 +25,11 @@ The owner's words and pictures: `local/notes/phase-12/owner-feedback-2026-12-20/
    "Choose what they block. Esc takes them back." replaces a sentence that was cut off.
 10. **A shield is always on a blue button, a sword on an orange one:** "To blocks" and "To damage" too.
 
+*(2026-12-21, a documentation check: two items were changed by later specs. Item 7: since spec 0254 (item 7) a target lights
+gold where it is and no longer lifts. Item 9: since spec 0255 the side button is one 216 x 58 box with a short heading; Cancel
+says "Back to your hand (Esc)" and the card's name moved to its hover note, as did "Choose what they block. Esc takes them
+back.")*
+
 ## Rules check
 
 - Which blocks are legal is the game's own answer, unchanged. Only the offer and the words change.

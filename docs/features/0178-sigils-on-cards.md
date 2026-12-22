@@ -54,6 +54,11 @@ which still bind).
   are the gold gem with a tick. A sector's word is a sigil with its Greek letter (α β γ), a
   sprocket's a gear with its number.
 
+*(2026-12-21, a documentation check: three of these looks have changed since. The "something you
+lose" rim is dark violet, not crimson (spec 0192); every sigil is a metal tile whose frame light
+gives the group, with no ring (spec 0193); and the folded sigils are a "…" mark whose note, "Also on
+this card", names each, not a "+N" (spec 0257). The groups, order and fold order stand.)*
+
 ## The whole Standard, split into steps
 
 Standard 6 is built in five steps, each its own spec from 0178 up, all shipped in one release with
@@ -63,9 +68,9 @@ Standards 4 and 5 (Decision 52):
 |---|---|---|
 | (a) | **0178 (this)** | Sigils on cards: the picture family, rims, sizes, left column and its order, "+N", pointing notes, the middle strip for attacking / blocking / tapped, no words across cards. Haste on the turn it matters (one new worker field). |
 | (b) | 0182 | Given abilities: the plain "+" corner, pointing lights the attachment tab or the source card, a tab lights what it gives; power and toughness by the owner's rule (current size only, damage as the toughness taken down in orange, "7/5", reset at cleanup); counters' rare kinds as a word; a battle's defense in its bottom bar; one keyword counter shows once. Worker: the source of each given ability (never guessed). |
-| (c) | next | The close-up rework (Standard 6 item 6): "Power and toughness" with one line per source, printed and given abilities, counters with where they came from, attachments and the pairing each on its own line, the sigil key (D7), the owner, Turn over. |
+| (c) | 0187 | The close-up rework (Standard 6 item 6): "Power and toughness" with one line per source, printed and given abilities, counters with where they came from, attachments and the pairing each on its own line, the sigil key (D7), the owner, Turn over. |
 | (d) | 0185 | Player sigils and the tray key (item 7): the ice shield, the lock, the crown; plate notes; the tray list with source and how long; "life can't change" stays on the plate. |
-| (e) | next | The states the game does not send yet (worker work, each sent only on change and measured, PROTO-002, HID rules): can't attack / can't block / must attack / must be blocked, goaded (naming the creature it must attack), detained, doesn't untap, exerted, borrowed (D8c, with its owner and how long), monstrous, renowned, suspected, saddled, Class level, a chosen colour / type, leaves at end of turn, a face-down ward; the blue block clasp (D8b, replacing the numbered shields). Their pictures are already in `sigils.tsx`. |
+| (e) | 0186 | The states the game does not send yet (worker work, each sent only on change and measured, PROTO-002, HID rules): can't attack / can't block / must attack / must be blocked, goaded (naming the creature it must attack), detained, doesn't untap, exerted, borrowed (D8c, with its owner and how long), monstrous, renowned, suspected, saddled, Class level, a chosen colour / type, leaves at end of turn, a face-down ward; the blue block clasp (D8b, replacing the numbered shields). Their pictures are already in `sigils.tsx`. |
 
 ## Calls made in this step
 

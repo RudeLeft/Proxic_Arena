@@ -106,6 +106,7 @@ words and their keys); a 100-card deck of distinct cards with long texts would a
 | F-0233-S1 | A deck from before V050 is asked once by the fill and keeps Forge's words | server `Words0233Test` (stand-in checker `FakeChecker` `words`) |
 | F-0233-S2 | The deck reply carries each card's words to the owner and a shared player; a third player gets nothing | server `Words0233Test` |
 | F-0233-S3 | A deck not yet asked sends no words | server `Words0233Test` |
+| F-0233-S4 | An import keeps Forge's words with each line, through the real worker | server `Words0233Test` |
 | F-0233-A | The shared piece: the picture while loading; after its error the name, rules text (lines, mana symbols) and type line on every card wearing it; another picture, a sharp copy or a non-card picture failing changes nothing; a picture the game's listener saw fail is words at once; the name alone with no words | `pictureWords0233.test.tsx` |
 | F-0233-B | The Deck Depot: a failed card's words, the others' pictures kept; a vanilla card, a line not yet asked and a token | `pictureWords0233.test.tsx` |
 | F-0233-C | The close-up: every word, never cut; a turned card's failed back says its name | `pictureWords0233.test.tsx` |
@@ -151,6 +152,11 @@ every `ci/check-*.mjs` (with `--self-test` where it has one), `ci/browser-shard.
 `picture-words.spec.ts` and `decks.spec.ts` on stack B. On stack B the fill was also seen working:
 the deck's words cleared and `words_checked` reset, the server restarted, "deck category fill: 1
 deck(s) sorted", and 7 of its 8 lines had their words back (Hill Giant has none).
+
+*(2026-12-21, a documentation check: the S4 row above was missing from this table though the bite
+checks name it. F-0233-B later failed once on CI under load; fixed 2026-12-20 (e8f19687) in the page
+itself: the picture's own `error` also redraws its card (`cardPicture.tsx` `CardPicture`), as the
+ROADMAP Flakes table records.)*
 
 **Shots** (looked at, each one) are in `local/notes/phase-12/shots/0233/`, every card picture
 blocked:

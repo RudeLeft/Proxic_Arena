@@ -5,6 +5,7 @@ Decisions 54 and 55 (`docs/phase-12/PHASE_12_DECISIONS.md`). The research is
 `local/notes/phase-12/mode-cancel-research.md`. It finishes the part of spec 0176 that 0176 could
 not build ("Not built", item 1).
 **Built:** on branch `p12-modecancel` (from main 5faac9ca); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
+*(2026-12-21, a documentation check: since spec 0255 (Decision 122, 1.115.0) the act button reads "Cancel" over "Back to your hand (Esc)" (`matchText.tsx` `cancelWords`); the whole sentence with the card's name is its hover note.)*
 **Follows:** spec 0176 (Cancel says what comes back), spec 0175 (Decision 37: one "no", and Cancel
 only where legal).
 

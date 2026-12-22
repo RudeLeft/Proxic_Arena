@@ -16,7 +16,8 @@ which still bind; the one-key-one-owner rule of 0170 is extended here, not repla
 Spec 0175's later steps are ten items. This spec builds items 1, 2, 4 (targets), 7, 8, 9 and 10.
 Items 3 (ordering by clicking pictures), 5 (damage dealt by clicking, orange damage gems) and 6
 (attackers private until sent) each change what the worker sends and how a whole window works;
-they go to a later spec, its number given by the coordinator. Two parts of the items built here
+they go to a later spec, its number given by the coordinator *(2026-12-21, a documentation check:
+spec 0177)*. Two parts of the items built here
 are not built (see "Not built").
 
 ## What the player sees (plain English)

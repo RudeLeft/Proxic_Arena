@@ -2,6 +2,12 @@
 
 **Status:** **Approved by the owner 2026-12-17 (by prompt, Canvas 40 section 9, "A: fix all
 seven"; Phase 12 Decision 95, S9 A).** **Built (on main), not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
+*(2026-12-21, a documentation check: later specs moved three of these. Since spec 0231 (one window
+shell) the Tab hold is registered once, in `GameWindow.tsx`'s shell, for every window. Since spec
+0250 (the player plate) floating mana is its own line at the plate's inner edge (`PlateRows.tsx`):
+`StatusTray.tsx`, its `.gs-mana-button` and the catalog's `plate-mana-button` are gone, and with the
+Curse tab went its thread and `CURSE_THREAD_MS` (a Curse's light is `PlateRows.tsx`'s
+`CURSE_LIGHT_MS`, through the same `useGoneAfter`). `NameSearch` was removed by spec 0226.)*
 **Follows:** the findings-closure re-check (`local/notes/phase-12/gate-9/findings-round-research.md`)
 and Canvas 40 section 9 (`local/notes/phase-12/canvases/canvas-40-findings/`); the Gate 2
 inventory findings F-LAY-12, F-LAY-13, F-LAY-14 (`docs/phase-12/inventory/layers-and-input.json`),

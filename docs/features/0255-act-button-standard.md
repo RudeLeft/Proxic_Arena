@@ -17,6 +17,9 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-53-act-standard
    / Choosing a target (Making a choice, May respond, Choosing attackers...; no card name); Passing / Nothing to play; One moment /
    Nobody can respond; Cancel / Back to your hand (Esc) (the cancel's own short result for other cancels); Attack with two / 5
    power; Block with one / 2 power gets through. Discard, game over, pause screen and catching up keep their words where they fit.
+   *(2026-12-21, a documentation check: as built, Paused's second line is "Resolve when ready", and its hover note says
+   "Resolve your ... when you're ready.": `GameScreen.tsx`, the `windowPaused` button. Since spec 0256 the hover note names
+   every target, and the Next label under the button says what resolves next.)*
 3. **A hover note on every act button** (UI-017's one note), carrying what left the button: the card's name ("For Boggart
    Shenanigans", "Your Lightning Bolt"), why you're passing (the server's reason), "Nothing can attack", what Cancel undoes and that
    nothing is spent, how to change an attack. The screen reader keeps a full sentence (`aria-label`), as today.

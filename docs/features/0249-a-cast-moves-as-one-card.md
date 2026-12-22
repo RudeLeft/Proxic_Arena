@@ -31,6 +31,9 @@ The "Next" plaque comes about 0.2 seconds after the card lands on the stack. You
 not rise as the big card; it slides onto the stack. While the box is on its way, Escape does not press a "no" that only
 the box has; where Cancel is offered, it works.
 
+*(2026-12-21, a documentation check: the "Next" plaque is gone since spec 0256 (item 1); the Next label under the act
+button took its place. Item 4's orb was put right again by spec 0253 (item 2), for the last land of a payment.)*
+
 ## Checks
 
 | | |

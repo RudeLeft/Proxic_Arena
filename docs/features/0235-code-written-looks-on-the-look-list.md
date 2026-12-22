@@ -124,6 +124,11 @@ template expressions apart from code. It fails:
 prints the count by family. Colours stay with `ci/check-colours.mjs` (UI-010), which already fails
 a colour typed in any battlefield code.
 
+*(2026-12-21, a documentation check: spec 0238 widened this gate to an opacity written in % and to
+the page sheets' rules for the shared pieces the game draws (their hand-written values counted in
+`ci/page-looks.json`, which only shrinks); a movement that ignores reduced motion is
+`ci/check-motion.mjs`'s, AGENTS UI-018.)*
+
 ## Rules and boundaries
 
 - **Presentation only, and nothing drawn or timed changes.** Every value is the same number or the

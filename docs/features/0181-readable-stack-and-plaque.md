@@ -11,6 +11,7 @@ The approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard
 The research is `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` sections B1, B2, E3, E4
 and G1 row 3.
 **Built:** on branch `p12-stackread` (from main at 2fc13a06); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
+*(2026-12-21, a documentation check: much of this look was changed later. The other player's colour is dark red, not magenta (spec 0192, Decision 64). No arrow leaves a stack card any more; a pointer stands above the target (spec 0190, Decision 62), so the faint arrows and one stud per item are gone. "+N" is gone: arrow marks say "8 more" and roll the pile (spec 0245). The plaque was reworked by specs 0181b and 0202 and removed by spec 0256 (the Next label under the act button; `moveSaid` and Board's `stackMove` are gone), and a second target now reads "2 targets" (spec 0256).)*
 **Follows:** spec 0028 (the cascade), 0066 (the stud, the caption's place), 0069 and 0100 (the
 beams), 0043 (×N), 0086 Amendment 3 (the line tells only landed items), 0113 (W1-100 wording),
 0174 and 0179 (steps 1 and 2: all kept).

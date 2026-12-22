@@ -207,6 +207,8 @@ Built on branch `p12-words` (from main 3b3fc149), 2026-12-10. Not released. *(20
   `.gs-report-x`, `.gs-report-earlier`, the reading card `.gs-report-read`, a picture's aria
   "Show X on the battlefield"); `GameScreen.tsx` (`closedOne`, the link opens the play log via
   `GameChat` `logAsk`); `game.css` (the spec 0172 block, `--layer-reports` under the chat).
+  *(2026-12-21, a documentation check: spec 0191 (Decision 63) took the × off every report, so
+  CLOSE is the one way to close the column, and widened it: `COLUMN_W` is 440.)*
 - **Target windows.** `matchText.tsx` `targetWords` (keeps "target", the counts, "may" and "up
   to"; "Choose any target." / "Choose any other target."; Arc Trail's `damage` gives "Deal 2
   damage"; the decline "Don't deal damage"), `costLine`, `targetTitle` ("Equip Bonesplitter");

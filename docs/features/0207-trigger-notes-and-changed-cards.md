@@ -123,6 +123,8 @@ None open.
 
 - **Deck Builder sends the five faces** of each Specialize card (95 faces, 19 cards): the brief.
   Trigger: the owner opens the Deck Builder session. Decks sent before then show the name tile.
+  *(2026-12-21, a documentation check: done in Proxic Deck Builder 1.5.0, "Send sideboards and
+  Specialize faces to Proxic Arena (Arena specs 0215, 0207)", its rule ARN-019.)*
 
 ## Amendments
 

@@ -48,3 +48,7 @@ Presentation only: no question, answer, option or state of a game changes.
 | The plate: life, poison, pile counts, whose turn | `wording0113b.test.tsx`, `fixes0092.test.tsx`; `e2e/match.spec.ts`, `e2e/match-karn.spec.ts`, `e2e/match-alternate-win.spec.ts` |
 | The status list, opened | `StatusTray.test.tsx`, `wording0113b.test.tsx`; `e2e/match-ring.spec.ts`, `e2e/match-state.spec.ts` |
 | The screen before and after, the same table drawn by both builds | `local/notes/phase-12/shots/0247/` |
+
+*(2026-12-21, a documentation check: `StatusTray.tsx` and `StatusTray.test.tsx` went with spec 0250's plate (commit
+586312b0), which put every mark in a row on the plate; the status list is now the player's list, opened from a row or
+"See all".)*

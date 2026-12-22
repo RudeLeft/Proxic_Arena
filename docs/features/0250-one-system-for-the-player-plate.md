@@ -53,6 +53,10 @@ counting down, the bar filling through the steps and gliding back for another co
 Unchanged: the companion card on the table, the gold chain when someone else plays your turn, the connection mark, the win
 and lose looks, this turn's counts under the name, the crown's flight between players.
 
+*(2026-12-21, a documentation check: two parts were changed by later specs. Item 4's last row is "See all" with the
+folded marks named under it, no count (spec 0257, Decision 124; `PlateRows.tsx`). "This turn's counts under the name" became
+one "This turn" button that opens the list (spec 0254, item 8; `thisTurn.tsx`).)*
+
 ## Rules check
 
 No rule, question, option or answer changes. Every mark and number is the game's own, as today. The sheets a player's row

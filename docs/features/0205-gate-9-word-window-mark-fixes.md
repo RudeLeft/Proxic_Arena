@@ -157,10 +157,16 @@ Six things a player sees were wrong in 1.100.0:
   MECH:UnlockDoor, CH-TYPE verified). ST-LEAVES-EOT keeps defect B4-D1 for the part still
   open -- another card's delayed "exile it at the next end step" is not marked (proposed
   partial-backlog, for the owner) -- with the dash and blitz part noted as resolved.
+  *(2026-12-21, a documentation check: BG-183 / ST-LEAVES-EOT was re-run and verified on
+  2026-12-17 by Phase 12 Decision 93 (spec 0219); the other card's delayed "exile it at the next
+  end step" stays unmarked as a known limit, STUB-005 (`States.leaves`), per
+  `docs/phase-12/register/group-evidence/batch-4.json`.)*
 
 **Follow-up seen, not fixed here:** Extort's stack words show the engine's raw object text
 ("[Card: Battlegrowth, Activator: Alice, SpellAbility: ...]") in a Lab game (batch 4); the
-scan's rules do not cover it.
+scan's rules do not cover it. *(2026-12-21, a documentation check: fixed by spec 0207, released in
+1.103.0 -- the engine's bracketed note is cut where the worker makes the words, Extort's included,
+and `check-wording.py` gained the `note` rule.)*
 
 ## Amendments
 

@@ -2,6 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-14** (the fix proposed in the Gate 9 research; worker
 only, no new look, released on its own). **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
+*(2026-12-21, a documentation check: everything this spec left open has since been settled. Spec 0207 (Decisions 75 and 76, 1.103.0): a specialized face wears its own picture, and the other player's report says "... specialized into ..." with no "→ battlefield" tag; Canvas 31 chose no chosen-colour sigil (found items 1-3). Spec 0208 (Decision 81, 1.103.0): the 17 other cost forms are paid, and the safety net takes back a cost the worker still can't pay on a player's own action (Follow-ups). The KW-FACE-DOWN witness failure was the Lab runner, fixed 2026-12-14 (ROADMAP Flakes).)*
 **Follows:** Phase 12 Gate 9, batch 1's defect B1-D1 (`local/notes/phase-12/gate-9/defects-batch1.md`),
 researched in `local/notes/phase-12/gate-9/specialize-research.md`; Phase 8's question record
 (`forge-worker/src/test/resources/forge-questions.tsv`).

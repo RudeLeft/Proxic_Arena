@@ -2,6 +2,11 @@
 
 **Status:** **Approved by the owner 2026-12-16 (by prompt, Canvas 36 Q4 and Q5: "All six, as
 drawn"; Phase 12 Decision 87).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.105.0.)*
+*(2026-12-21, a documentation check: spec 0250 (Decision 115, 1.112.0) redrew the player plate: speed,
+the extra land plays and no maximum hand size (items 4 and 5) are rows on the plate, each with its
+number in the row's shaded end, and a click opens the player's list in place of the tray key
+(`plateMarks.tsx`, `PlateRows.tsx`); a skipped step (item 6) is hatched on the turn bar and its note
+shows the card's picture (0250 items 9 and 13). The card sigils (items 1-3) are unchanged.)*
 **Follows:** the Gate 9 open-groups round (`local/notes/phase-12/gate-9/open-groups-round.md`),
 asked on Canvas 36 (`local/notes/phase-12/canvases/canvas-36-open-groups/`); Standard 6 and its
 sigils (specs 0178, 0186, 0193; Decisions 49-52 and 65), the six statuses (specs 0196 and 0197,

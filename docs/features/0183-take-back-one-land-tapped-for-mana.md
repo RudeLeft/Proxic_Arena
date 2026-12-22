@@ -4,6 +4,7 @@
 "Both", `docs/phase-12/PHASE_12_DECISIONS.md`). It finishes the part of spec 0176 that 0176 could
 not build ("Not built", item 2). Two small fixes the owner found in 0180's pictures come with it.
 **Built:** on branch `p12-untap` (from main c4bb1767); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
+*(2026-12-21, a documentation check: two looks here were changed later. The gold TAP sign is gone: a land in the payment wears a gold edge and the one grey tap mark on its top-left corner, and a click on the land or that mark still takes it back (spec 0211, Decision 85). Fix b is gone: no act button grows any more, and Cancel reads "Cancel" over its short result, the rest in its hover note (spec 0255, Decision 122).)*
 **Follows:** spec 0176 (a wrong click says why; Cancel says what comes back), spec 0070 (cards
 picked for a cost wear a sign, and a click takes one back), spec 0062 (each mana flies to the
 symbol it paid).

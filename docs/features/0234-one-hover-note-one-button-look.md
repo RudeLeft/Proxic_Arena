@@ -144,6 +144,11 @@ places: 27 in the battlefield, the game chat's 5, `BeltMark` and the medal. It d
 `FitName`'s old `<Tag title={name}>` (an element held in a capitalised variable reads as a
 component); that one is held by `fixes0234.test.tsx` instead.
 
+*(2026-12-21, a documentation check: spec 0238 widened this gate (`createElement`, a props object
+kept in a name, sub-folders, the shared pieces found by `ci/game-scope.mjs`) and added a fifth
+allowed place, the pages' report coin in `ReportDialog.tsx`; spec 0250 widened `BeltMark`'s entry
+to any `title=` there. The self-test is now 36 cases.)*
+
 ## Rules and boundaries
 
 - Presentation only: no question, answer, option or state reaches the engine differently.

@@ -139,12 +139,15 @@ None open: Decision 71 (`docs/phase-12/PHASE_12_DECISIONS.md`).
 - **"RudeLeft may respond" while the spell resolves** (seen in Pat's shots, not this spec's
   change): the stack card's caption under Pain's Reward says the caster may respond while the
   spell is resolving and asking its questions. Trigger: the owner wants the caption to say "being
-  resolved" during a resolution's questions.
+  resolved" during a resolution's questions. *(2026-12-21, a documentation check: settled by spec
+  0202 in the same release, 1.101.0, whose plaque said "You are choosing" / "<name> is choosing";
+  since spec 0256 (1.116.0) the plaque is gone and the act button says whose move it is.)*
 - **The caster is asked to top their own bid first** (the engine's bidding order, noted in the
   defect): left as the engine has it. Trigger: the owner asks for the caster's own "Top the bid?" to
   be skipped.
 - **The extra-cost dial words** (Taste of Paradise, G9-B2-D01) wait for their own canvas; `counts`
-  is the field they will use.
+  is the field they will use. *(2026-12-21, a documentation check: done by spec 0204, released in
+  1.102.0, with `counts: "extra"`.)*
 
 ## Amendments
 

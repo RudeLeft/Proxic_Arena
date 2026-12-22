@@ -180,6 +180,9 @@ Built on `p12-clicks` 2026-12-10 (not pushed, not released). *(2026-12-17, a doc
   `subjectNamed` (never the stack's top; a face-down or unknown card unnamed; the other player's
   spell still rising as its back, cast from the hand, unnamed: "Choosing a target"); the ring
   `.gs-asking-ring.gs-their-ring` at the table light layer on the other player's screen.
+  *(2026-12-21, a documentation check: that ring is no longer gold. Spec 0189 (Decision 57) drew it
+  in their colour, with none on a card already shown on the stack or on the card being cast, and spec
+  0192 made their colour dark red. The asker's own far-spot ring stays gold.)*
 - **The action button** -- the "Your answer / Your choice is on the battlefield" branch draws
   nothing; Cancel where legal is unchanged.
 - **Gate** -- `frontend/src/battlefield/pointing.test.ts` (AGENTS UI-012): F-0173-A (13 families x 8

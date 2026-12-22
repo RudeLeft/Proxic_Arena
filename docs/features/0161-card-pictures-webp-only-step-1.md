@@ -146,6 +146,9 @@ Step 2 is `docs/features/0165-card-pictures-webp-only-step-2.md`. What it change
 
 - **Scope 1-2 (the one-time job and its Admin row)** are removed: the live server showed "All card pictures
   are WebP" on 2026-12-07, so their work is done. `WebpOnly.kt` and Admin's "Card pictures" row are gone.
+  *(2026-12-21, a documentation check: so is spec 0121's pass the As built below says was kept,
+  `ZoomCopy.fill` and `fillInBackground`; `Application.kt` `startCategoryFill` asks once for the WebP tools
+  in their place.)*
 - **Scope 3 (retired files kept 30 days)** stays until its 30 days are over (`PictureCleanup.deleteRetired`;
   ROADMAP's row says when it can go).
 - **Scope 4 (convert on arrival)** is replaced: a PNG or a JPEG card picture or art crop refuses the whole

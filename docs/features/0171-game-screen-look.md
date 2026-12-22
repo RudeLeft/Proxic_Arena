@@ -57,6 +57,12 @@ the Report dialog call it at load). Code uses `COLOUR.x` and `tint(colour, alpha
 | `offInk` / `offEdge` | `#6f7a74` / `#2e3a34` | Unavailable |
 | `payHand` | `#4fc9c0` | Paying from the hand |
 
+*(2026-12-21, a documentation check: spec 0192 (Decision 64) changed two meanings' colours. Their
+colour is dark red, not magenta (`theirs` `#a81c1c`, `theirsCore` `#ffd9d4`, `theirsRing` `#e8605a`,
+and a new `theirsText` `#f47870` for words), and "something you lose" is dark violet, not crimson
+(`lose` `#6a2aa8`, `loseText` `#b48ae6`, a new `loseInk`). Where this spec says magenta or crimson
+below, read those. The list has grown with later specs.)*
+
 Then the palette: every other colour the game screen draws, named by family and lightness
 (`gold82b`, `slate7`, `moss30`...), near-duplicates (less than 3 apart in CIELAB) under one name,
 the merged values in a comment; the card-type frames (`landFrame`...), the mana colours and the

@@ -63,6 +63,8 @@ their own (`PaySign` tone `tap` is still drawn there, unchanged); the close-up's
   heights right of the gem. The name bar is padded so the name starts after the sign. On a card
   under about 100 px the 20 px sign reaches down to the left column's top, so the column's roof
   is lowered on a tapped card and folds one sigil sooner into "+N" (the column already folds).
+  *(2026-12-21, a documentation check: since spec 0257 (Decision 124) the fold is a "…" mark with
+  no count, its note "Also on this card" naming each folded sigil: `CardBadges.tsx`.)*
 - AGENTS UI-014 amended in the same edit: the middle strip is attacking and blocking only; tapped
   is the one tap mark on the top-left corner; its gate lists `fixes0211.test.tsx` and
   `check-sigils.mjs`'s `checkTapMark`.

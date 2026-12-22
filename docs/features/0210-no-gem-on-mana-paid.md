@@ -1,7 +1,10 @@
 # 0210 — No numbered gem on a card tapped to pay mana
 
 **Status:** **Approved by the owner 2026-12-15 (by prompt, "Fix it in 1.103.0").** **Built (on
-main), not released.** *(2026-12-17, a documentation check: released in 1.103.0.)*
+main), not released.** *(2026-12-17, a documentation check: released in 1.103.0.)* *(2026-12-21, a
+documentation check: the gold TAP sign this spec keeps on a paying card was replaced a release later
+by the one grey tap mark on the card's top-left corner (spec 0211, Decision 85); the no-gem rule is
+unchanged.)*
 **Follows:** the owner's report that tapping several lands puts the numbered diamond on each
 land's corner, analysed in `local/notes/phase-12/gate-9/diamond-analysis.md` (shots in
 `local/notes/phase-12/shots/diamond/`); spec 0175 (the gold gem, Decision 36), spec 0183

@@ -56,6 +56,10 @@ land), S7 (votes) and S8 (Zilortha's numbers).
 - One real game, two players and someone watching, by real clicks at 1920x1080: every pick
   photographed beside its canvas picture.
 
+*(2026-12-21, a documentation check: spec 0250 (items 1 and 12, Decision 117) redrew this plate. It shows no hand count
+and no Belt: pointing at the picture shows the Belt, only if true. The counts under the name became spec 0254's "This turn"
+button. The pill, the name's fit, the game window for conceding, `quiet` and the plain buttons stand as written.)*
+
 ## Part 2: what the player sees
 
 | Pick | Was | Now |
@@ -76,7 +80,8 @@ and a "may search" refused says nothing.
 
 - **The score** is `players[i].coolness` (`PlayerMarks#coolness`): 20 for each of the badges the
   game keeps in that player's command zone, as her own ability counts them; absent at 0. The chip
-  and its words are in `StatusTray.tsx`.
+  and its words are in `StatusTray.tsx`. *(2026-12-21, a documentation check: since spec 0250 the status row is gone;
+  "Coolness" with its percentage is a row on the player's plate, `plateMarks.tsx`.)*
 - **The two sentences** are reports of their own, SEARCH_CONTROL and SEARCHED_FOR
   (`ActionReports`), to the searching player only. The game says when control begins and ends
   (`GameEventPlayerControl`); the first report leaves the book as it ends (`ReportBook#remove`), so

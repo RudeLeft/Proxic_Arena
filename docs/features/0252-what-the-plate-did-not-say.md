@@ -28,6 +28,8 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-49-plate-comple
 2. **Each row's note names the card** that does it, and how long it lasts when the game knows.
 3. **A fuller "this turn" list.** Pointing at the counts under the name shows: spells cast, cards drawn, land played, life
    gained, life lost, attacked, a permanent left, crime committed. The plate itself keeps its three counts.
+   *(2026-12-21, a documentation check: since spec 0254 (item 8) the three counts are gone; one "This turn" button under
+   the name opens this list, `thisTurn.tsx`.)*
 4. **"Extra combat next"** stands under the turn bar while another combat phase is waiting this turn; with more than one,
    "2 extra combats next".
 5. **The Curse's light comes back** (Decision 118). When a Curse lands on a player, a thin gold light runs once from its card

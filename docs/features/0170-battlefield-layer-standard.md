@@ -116,6 +116,12 @@ follows them above the hand, in its own order unchanged.
    inline) removed; the three fight marks inside the effects box (5004-5006) are `INSIDE` order
    now, not screen numbers.
 
+*(2026-12-21, a documentation check: the list is still these 24 layers. Since this spec the question
+bar it names in "prompts" was removed (spec 0222), the ladder's `StepLadderView` and `StatusTray.tsx`
+went with spec 0250's player plate (the turn bar is `TurnBarView`), and the closeups layer also holds
+the hover note (`LEVEL.note`, spec 0234). `ESCAPE_ORDER` and `SPACE_ORDER` are written in
+`layers.ts`; `keys.ts` reads them.)*
+
 ## The arrow place, the input rule and the keys (items 4, 6, 7)
 
 - **Arrows (Decision 21, place 2):** `LAYER.arrows` over the table's cards, the raised cards, the

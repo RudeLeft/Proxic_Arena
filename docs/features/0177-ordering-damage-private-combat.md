@@ -42,6 +42,8 @@ this spec replaces).
 
 Cancel at the mode step and taking back a land tapped for mana stay as spec 0176 left them: the
 coordinator is asking the owner.
+*(2026-12-21, a documentation check: both were then built, Cancel at the mode step as spec 0180 and
+taking back a land as spec 0183, and released with this spec in 1.97.0.)*
 
 ## Calls I made (Standard 4 is silent)
 
