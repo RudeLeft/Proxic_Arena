@@ -161,11 +161,12 @@ describe("F-0258-R · item 12: the damage window clear of the fight", () => {
 // viewer's computer language: a German browser reads "1,234" too.
 describe("F-0262-C · the name window's count in the game's words", () => {
   it("Showing 8 of 1,234 on a German browser", () => {
-    const own = Number.prototype.toLocaleString;
-    // A German browser: the computer's language is the default.
-    Number.prototype.toLocaleString = function (this: number, locales?: string | string[]) {
-      return own.call(this, locales ?? "de-DE");
-    };
+    const spy = vi
+      .spyOn(Number.prototype, "toLocaleString")
+      // A German browser: the computer's language is the default.
+      .mockImplementation(function (this: number, locales?: Intl.LocalesArgument) {
+        return Intl.NumberFormat(locales ?? "de-DE").format(this);
+      });
     try {
       const options = Array.from({ length: 8 }, (_, i) => ({
         actionId: `name:${i}`,
@@ -183,7 +184,7 @@ describe("F-0262-C · the name window's count in the game's words", () => {
       view.rerender(<NameWindow {...props(ask({ query: "Ll", total: 1234, options }))} />);
       expect(view.container.textContent).toContain("Showing 8 of 1,234.");
     } finally {
-      Number.prototype.toLocaleString = own;
+      spy.mockRestore();
     }
   });
 });

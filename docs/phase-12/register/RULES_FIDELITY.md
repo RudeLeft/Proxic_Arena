@@ -143,6 +143,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0259 | Canvas 57, the pages and the Lobby (Decision 125): keyboard, page looks, rare page states, the room-name limit, the deck check's words and Deck Depot's marks | Presentation only (no rule applied or changed; which cards are playable is still the engine's answer) | Faithful: no question, answer or game state changes |
 | 0260 | Canvas 57, tests, code and the server (Decision 125): tests, CI, a setting passed on, screen-reader code removed, connection guards, leftovers | Presentation only (no rule applied or changed) | Test only for the tests; Faithful for the rest: nothing a player is asked or sent changes, and the new tests hold that hidden cards stay hidden |
 | 0261 | The stack card's line of words goes (Decision 126): the target pointer and the Next label say what a stack item aims at | Presentation only (115.1, 601.2c: targets are still chosen and shown by the pointer; no rule applied or changed) | Faithful: no question, answer or game state changes; every target is still shown |
+| 0262 | Deep dive 6 (Decision 128): six buttons join the button set, one small-icon scale, the close-up names a card without its picture, "This turn" from turn 1, keyboard reach, notes, tests and tidy-up | Presentation only (no rule applied or changed) | Faithful: no question, answer or game state change |
 
 ## Summary
 

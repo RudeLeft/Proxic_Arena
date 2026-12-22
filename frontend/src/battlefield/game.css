@@ -653,8 +653,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Each picture fitted inside its circle (actPictures.tsx): 3px clear of the ring. */
 .gs-coin-pic {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
 }
 /* Spec 0216 (Phase 12 Decision 91 Q3 A, Canvas 38) -- combat on the act
    button wears combat's own colours (Standard 2, Decision 26): attack orange

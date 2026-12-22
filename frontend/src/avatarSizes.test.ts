@@ -382,13 +382,17 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
 // code, an icon component's size, and a stylesheet rule sizing an icon (an svg
 // or img, or a class that names one: -mark, -eye, -icon, -sign, -tick, -medal,
 // -pic, -pause, -badge, -tile). Faces and deck icons are UI-008's above; mana
-// symbols are words (Decision 128 S5 A) and follow the text.
+// symbols are words (Decision 128 S5 A) and follow the text; the act coin's
+// picture is sized by its ring (Decision 122).
 describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
   const ICON_SIZES = [16, 20, 24, 28, 40];
   const SMALL = 40;
   const ICON =
     /(?:^|[\s>+~])(?:svg|img)$|\.[\w-]+-(?:mark|eye|icon|sign|tick|medal|pic|pause|badge|tile)$/;
   const MANA = /^\.(?:gs-mana-n|gs-win-colour) img$/;
+  // The act coin's picture is its ring's inside less its clearance (46 - 2 x 3 - 2 x 3,
+  // Decision 122: "each inside its circle"), not an icon size.
+  const COIN = /^\.gs-coin-pic$/;
   const off = (n: number) => n <= SMALL && !ICON_SIZES.includes(n);
 
   it("every stylesheet's icons", () => {
@@ -402,7 +406,7 @@ describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
         if (!w || w !== h || !off(Number(w))) continue;
         for (const selector of m[1]!.split(",").map((s) => s.trim().replace(/\s+/g, " "))) {
           const plain = selector.replace(/::?[\w-]+(\([^)]*\))?/g, "");
-          if (ICON.test(plain) && !MANA.test(plain))
+          if (ICON.test(plain) && !MANA.test(plain) && !COIN.test(plain))
             found.push(`${sheet.name}: ${selector} ${w}px`);
         }
       }
