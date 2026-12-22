@@ -67,7 +67,7 @@ export function resetKeyOwners(
   listening = false;
 }
 
-/** The ranks registered for a key right now, lowest first (tests and the dev note). */
+/** TEST ONLY -- the ranks registered for a key right now, lowest first. */
 export function keyOwners(key: OwnedKey): number[] {
   return [...(owners.get(key) ?? [])].map((o) => o.rank).sort((a, b) => a - b);
 }

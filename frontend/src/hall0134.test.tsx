@@ -163,7 +163,6 @@ describe("spec 0134 · the title row", () => {
     const fetched = await open(hall(), pat);
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
     // Spec 0140 (1): the title stands alone; the countdown moved under the podium.
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,0763 badges");
     // F-0134-D (unit): one read of the Hall.
     expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);

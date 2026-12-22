@@ -48,7 +48,7 @@ import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { DECKS_KEY, useKept } from "./kept";
-import { andList, capital, capitalNumber, countWords } from "./words";
+import { andList, capital, capitalNumber, colourWord, countWords } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "./battlefield/manaPictures";
@@ -62,18 +62,10 @@ export const FIND_FROM = 8;
 
 // --- colors (spec 0012's `colors`, WUBRG order) --------------------------------
 
-const COLOR_NAMES: Record<string, string> = {
-  W: "white",
-  U: "blue",
-  B: "black",
-  R: "red",
-  G: "green",
-};
-
 /** "Mono-green", "White and blue", "Three colors", "Colorless"; null when not known yet. */
 export function colorWords(colors: string | null | undefined): string | null {
   if (colors === null || colors === undefined) return null;
-  const names = [...colors].map((c) => COLOR_NAMES[c]).filter((n): n is string => !!n);
+  const names = [...colors].map(colourWord).filter((n) => n !== undefined);
   if (names.length === 0) return "Colorless";
   if (names.length === 1) return `Mono-${names[0]}`;
   if (names.length === 2) return capital(`${names[0]} and ${names[1]}`);
@@ -83,7 +75,7 @@ export function colorWords(colors: string | null | undefined): string | null {
 /** The deck's colors as the board's mana symbols. Nothing until its colors are known. */
 function ColorPips({ colors, size }: { colors: string | null | undefined; size: number }) {
   if (colors === null || colors === undefined) return null;
-  const symbols = colors === "" ? ["C"] : [...colors].filter((c) => c in COLOR_NAMES);
+  const symbols = colors === "" ? ["C"] : [...colors].filter((c) => colourWord(c));
   return (
     <span className="pa-pips" role="img" aria-label={colorWords(colors) ?? ""}>
       {symbols.map((symbol) => (

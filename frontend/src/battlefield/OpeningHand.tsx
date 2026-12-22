@@ -639,14 +639,18 @@ function OpeningGhost({ ghost, artUrl }: { ghost: Leaving; artUrl: (art: string)
       easing: "linear",
       fill: "both",
     });
-    back.current?.animate(ghost.back0, {
+    const b = back.current?.animate(ghost.back0, {
       duration: ghost.duration,
       delay: ghost.delay,
       easing: "linear",
       fill: "both",
     });
     a.onfinish = () => setDone(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      a.cancel();
+      b?.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once: a ghost's frames are fixed when it is made
   }, []);
   if (done) return null;
   const card = ghost.card;

@@ -149,17 +149,28 @@ export function orList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 }
 
+// --- The five colours: ONE table for every page and the game (spec 0260, D8) --------
+
+/** The five colours' mana letters, in WUBRG order. */
+export const WUBRG = ["W", "U", "B", "R", "G"] as const;
+export type ColourLetter = (typeof WUBRG)[number];
+/** The five colours' words, in the same order. */
+export const COLOUR_WORDS = ["white", "blue", "black", "red", "green"] as const;
+export type ColourWord = (typeof COLOUR_WORDS)[number];
+
+/** A colour's word from its mana letter ("R" "red"); undefined for any other letter. */
+export function colourWord(letter: string): ColourWord | undefined {
+  return COLOUR_WORDS[WUBRG.indexOf(letter as ColourLetter)];
+}
+
+/** A colour's mana letter from its word, in any case ("Red" "R"); undefined for any other word. */
+export function colourLetter(word: string): ColourLetter | undefined {
+  return WUBRG[COLOUR_WORDS.indexOf(word.trim().toLowerCase() as ColourWord)];
+}
+
 // --- Mana, said in words (screen readers, alt text, tooltips) -------------------
 
-const COLOR_WORDS: Record<string, string> = {
-  W: "white",
-  U: "blue",
-  B: "black",
-  R: "red",
-  G: "green",
-  C: "colorless",
-  S: "snow",
-};
+const OTHER_MANA_WORDS: Record<string, string> = { C: "colorless", S: "snow" };
 
 /**
  * One mana symbol's words, without its braces: "R" "red", "2" "2 generic",
@@ -175,7 +186,8 @@ export function symbolWords(symbol: string): string {
   if (s === "E") return "energy";
   if (s === "X" || s === "Y" || s === "Z") return s;
   if (s === "CHAOS") return "chaos";
-  if (COLOR_WORDS[s]) return COLOR_WORDS[s];
+  const word = colourWord(s) ?? OTHER_MANA_WORDS[s];
+  if (word) return word;
   const parts = s.split("/");
   if (parts.length === 2) {
     const [a, b] = parts as [string, string];

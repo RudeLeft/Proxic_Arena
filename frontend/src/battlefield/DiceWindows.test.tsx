@@ -22,7 +22,6 @@ import {
   SprocketWindow,
   binaryTitle,
   diceWords,
-  isCoinCall,
   rollWords,
 } from "./DiceWindows";
 import type { Geometry } from "./layout";
@@ -112,8 +111,6 @@ describe("2-way choices (W-17)", () => {
     expect(binaryTitle(binary("OddsOrEvens"))).toBe("Odd or even?");
     expect(binaryTitle(binary("PlayOrDraw"))).toBe("Play first or draw first?");
     expect(binaryTitle(binary(null))).toBeNull();
-    expect(isCoinCall(binary("IncreaseOrDecrease"))).toBe(false);
-    expect(isCoinCall(binary("HeadsOrTails"))).toBe(true);
   });
 });
 

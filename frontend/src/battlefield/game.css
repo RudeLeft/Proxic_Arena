@@ -4335,18 +4335,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-md);
   font-weight: var(--weight-700);
 }
-.gs-win-tile-num {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  z-index: var(--inside-low);
-  width: 28px;
-  height: 28px;
-  font-size: var(--pa-size-md);
-  font-weight: var(--weight-700);
-  line-height: var(--lh-28px);
-  text-align: center;
-}
 /* PHASE_09 group 3 -- the card trays (CardTrays.tsx: W-07..W-10). */
 .gs-win-tile[aria-pressed="true"] .gs-win-bigcard {
   outline: var(--border-3) solid var(--c-gold-line);
@@ -5803,12 +5791,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-flight-pill {
   position: absolute;
-}
-/* A completed dungeon's map card, shrinking away where it was. */
-.gs-leaving {
-  flex: none;
-  display: inline-flex;
-  pointer-events: none;
 }
 /* Spec 0086 (8) raised the whole rail while a dungeon's map lifted; since
    spec 0170 the stepping map is a pop-out (PopOut.tsx, --layer-popouts). */

@@ -18,7 +18,7 @@ import {
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
 import { stateCards } from "./stateCards";
-import { andList, capital, someWords, withArticle } from "../words";
+import { andList, capital, colourLetter, someWords, withArticle } from "../words";
 
 /** One line of the "Power and toughness" table. */
 export interface PtRow {
@@ -177,9 +177,8 @@ export function givenAbilities(
 }
 
 /** Spec 0187 -- its counters, one line each, with the rewritten source sentence. */
-const COLOUR_WORDS = new Set(["white", "blue", "black", "red", "green"]);
 /** A changed word as the card says it: colour words in lower case, land types as they are. */
-const said = (word: string) => (COLOUR_WORDS.has(word.toLowerCase()) ? word.toLowerCase() : word);
+const said = (word: string) => (colourLetter(word) ? word.toLowerCase() : word);
 
 /**
  * Spec 0213 (Decision 87, Canvas 36 Q4 3 A) -- the close-up's "Changed"

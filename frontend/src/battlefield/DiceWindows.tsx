@@ -65,12 +65,6 @@ export function binaryTitle(decision: Decision): string | null {
   return kind ? (BINARY_TITLES[kind] ?? "Choose one") : null;
 }
 
-/** W-17 -- whether a two-way choice is a coin call (the coin words belong to it alone). */
-export function isCoinCall(decision: Decision): boolean {
-  const kind = decision.arrange?.binary;
-  return decision.kind === "chooseBinary" && (kind == null || kind === "HeadsOrTails");
-}
-
 /** "4", "4 and 5", "1, 4 and 6". */
 export function rollWords(rolls: readonly number[]): string {
   return andList(rolls.map(String));

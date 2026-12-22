@@ -21,7 +21,7 @@ import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";
-import { andList } from "../words";
+import { andList, capital, colourLetter } from "../words";
 import { reducedMotion } from "./reducedMotion";
 
 /** Where a revealed card went, as the tray says it. */
@@ -55,21 +55,6 @@ export function wentWords(to: string | null | undefined): string | null {
 }
 
 /**
- * Spec 0071, item 1 -- how far above the resting hand's top a report's
- * bottom edge stays: clear of the cards, so the hand (and the eye on a card
- * just seen) is never under it.
- */
-export const REPORT_HAND_GAP = 10;
-
-const COLOUR_WORDS = {
-  white: ["W", "White"],
-  blue: ["U", "Blue"],
-  black: ["B", "Black"],
-  red: ["R", "Red"],
-  green: ["G", "Green"],
-} as const;
-
-/**
  * Spec 0075 -- a picture that is not a card, the size of the cards beside
  * it: the colour chosen (its mana symbol), a coin flipped (won: bright gold
  * with a tick; lost: dull bronze with a cross).
@@ -88,7 +73,8 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
     );
   }
   if (mark.kind === "color") {
-    const [symbol, word] = COLOUR_WORDS[mark.color];
+    const word = capital(mark.color);
+    const symbol = colourLetter(mark.color) ?? "C";
     const url = symbolUrl(symbol);
     return (
       <span
@@ -204,7 +190,7 @@ export function reportWho(
 
 /** Spec 0075 -- the words under a picture that is not a card. */
 function markWords(mark: ReportMark): [string, string] {
-  if (mark.kind === "color") return [COLOUR_WORDS[mark.color][1], "Chosen"];
+  if (mark.kind === "color") return [capital(mark.color), "Chosen"];
   if (mark.kind === "dungeon") return [mark.dungeon, "Completed"];
   return ["Coin flip", mark.won ? "Won" : "Lost"];
 }

@@ -30,7 +30,7 @@ export function logLine(kind: string, text: string, now: number = Date.now()): v
   if (drop) lines.splice(0, drop);
 }
 
-/** The kept lines, oldest first. */
+/** TEST ONLY -- the kept lines, oldest first. */
 export function recentLines(): readonly LogLine[] {
   return lines;
 }

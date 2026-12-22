@@ -1599,28 +1599,6 @@
   opacity: 0.45;
   filter: grayscale(0.7);
 }
-.pa-offline-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: calc(100% - 20px);
-  min-height: 44px;
-  margin: 4px 10px 0;
-  padding: 0 8px;
-  border: 0;
-  border-top: 1px solid var(--pa-line-soft);
-  background: none;
-  color: var(--pa-muted);
-  font: inherit;
-  font-size: var(--pa-size-md);
-  letter-spacing: var(--pa-track-button);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.pa-offline-toggle:hover {
-  color: var(--pa-sub);
-  background: none;
-}
 
 /* Avatars */
 .pa-avatar {
@@ -3219,21 +3197,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.pa-admin-check-note {
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-}
 .pa-admin-check-state {
   justify-self: end;
   white-space: nowrap;
-}
-/* Where the board-drawing check draws its one frame: out of sight. */
-.pa-admin-board-host {
-  position: absolute;
-  width: 320px;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
 }
 
 /* Hold new games (spec 0139, review #13). */

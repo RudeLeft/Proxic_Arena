@@ -439,9 +439,3 @@ export function useShownPlate(
   }
   return { life: now.life, hits: hits.current, poison: now.poison, poisonHits: poisonHits.current };
 }
-
-/** The plate's life now (spec 0067's A): the number, and a count of the hits that landed. */
-export function useShownLife(seat: number, life: number): { life: number; hits: number } {
-  const plate = useShownPlate(seat, life);
-  return { life: plate.life, hits: plate.hits };
-}

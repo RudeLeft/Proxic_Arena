@@ -711,7 +711,6 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
     page.getByRole("heading", { name: `Season ${hall.season.number} Standings` }),
   ).toBeVisible();
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
-  await expect(page.locator(".pa-page-sub")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Leaderboard" })).toBeVisible();
   await expect(page.getByRole("img", { name: "The Champion's Belt" })).toBeVisible();
   await page.screenshot({ path: "test-results/seen/hall-of-champions.png" });

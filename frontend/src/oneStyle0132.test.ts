@@ -47,7 +47,6 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-note-button": "a notice's button (shared with the table; page look in app.css)",
   "pa-note-close": "a notice's close cross",
   "pa-menu-toggle": "the phone menu (best effort, UI-006)",
-  "pa-offline-toggle": "a fold",
   "pa-library-fold": "a fold",
   "pa-voice-strip": "a fold: the Voice Chat box's faces strip (spec 0155)",
   "pa-voice-fewer": "a fold: the Voice Chat box's Show fewer (spec 0155)",

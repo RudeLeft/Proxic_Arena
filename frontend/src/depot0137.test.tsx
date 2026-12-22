@@ -139,7 +139,6 @@ describe("spec 0137: arriving", () => {
     expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Deck Depot", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.queryByText("2 decks of yours · one shared with you")).toBeNull();
     expect(screen.queryByLabelText("3 decks")).toBeNull();
     const mine = screen.getByRole("region", { name: "My Decks" });

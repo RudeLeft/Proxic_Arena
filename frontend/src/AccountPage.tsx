@@ -11,7 +11,7 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
 import { Ask } from "./Ask";
@@ -410,8 +410,21 @@ function SoundsSection() {
   );
 }
 
-function PasswordPanel() {
+/** How long a "Signing you out" message shows before the sign-out. */
+const SIGN_OUT_AFTER_MS = 1200;
+
+/** Sign out once the message has shown; not once the page is left (spec 0260, D6). */
+function useSignOutSoon(): () => void {
   const { signOut } = useAuth();
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return () => {
+    timer.current = window.setTimeout(() => void signOut(), SIGN_OUT_AFTER_MS);
+  };
+}
+
+function PasswordPanel() {
+  const signOutSoon = useSignOutSoon();
   const [passwordMessage, setPasswordMessage] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -435,7 +448,7 @@ function PasswordPanel() {
       // one. Being signed out here is the rule working, and saying
       // so is better than letting the next click look broken.
       setPasswordMessage({ ok: true, text: "Password changed. Signing you out of every device…" });
-      window.setTimeout(() => void signOut(), 1200);
+      signOutSoon();
     } else {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null;
       setPasswordMessage({
@@ -548,7 +561,8 @@ function PasswordPanel() {
 
 /** §3.34 — signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
 function SignOutEverywhere() {
-  const { signOut, signOutEverywhere } = useAuth();
+  const { signOutEverywhere } = useAuth();
+  const signOutSoon = useSignOutSoon();
   const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [asking, setAsking] = useState(false);
   const button = useRef<HTMLButtonElement | null>(null);
@@ -566,7 +580,7 @@ function SignOutEverywhere() {
       ok: true,
       text: `Signed out of ${countWords(revoked, "session")}. You'll be taken to sign in.`,
     });
-    window.setTimeout(() => void signOut(), 1200);
+    signOutSoon();
   };
 
   return (

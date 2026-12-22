@@ -25,7 +25,7 @@ import {
 import { createPortal } from "react-dom";
 import { useFit } from "../FitName";
 import type { SnapshotPlayer } from "../match";
-import { symbolWords } from "../words";
+import { symbolWords, WUBRG } from "../words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { focusByKey, plateNotePlace } from "./ControlNote";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
@@ -232,7 +232,7 @@ function MarkRow({
 
 // --- floating mana ----------------------------------------------------------------
 
-const MANA_ORDER = ["W", "U", "B", "R", "G", "C"] as const;
+const MANA_ORDER = [...WUBRG, "C"] as const;
 
 /** Floating mana, on its own line: each colour's count steps up as its mana flies in (poolHeld.ts). */
 function ManaLine({

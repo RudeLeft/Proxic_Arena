@@ -30,7 +30,16 @@ import {
   type Holds,
   type SigilId,
 } from "./sigils";
-import { andList, capital, orList, someWords, withArticle } from "../words";
+import {
+  andList,
+  capital,
+  colourLetter,
+  colourWord,
+  orList,
+  someWords,
+  withArticle,
+  WUBRG,
+} from "../words";
 import type { GivenBy } from "../match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 
@@ -166,14 +175,6 @@ const BY_TITLE: ReadonlySet<SigilId> = new Set<SigilId>([
   "bandswith",
 ]);
 
-const COLOUR_WORDS: Record<string, string> = {
-  white: "W",
-  blue: "U",
-  black: "B",
-  red: "R",
-  green: "G",
-};
-
 /**
  * "Protection from red", "Protection from white and from blue": the colours
  * named, in WUBRG order. Spec 0220: "Hexproof from black" too.
@@ -181,10 +182,7 @@ const COLOUR_WORDS: Record<string, string> = {
 export function protectionColours(title: string): string[] {
   const words = title.toLowerCase().replace(/^(?:protection|hexproof) from /, "");
   if (words === title.toLowerCase()) return [];
-  const found = new Set<string>();
-  for (const [word, c] of Object.entries(COLOUR_WORDS))
-    if (new RegExp(`\\b${word}\\b`).test(words)) found.add(c);
-  return ["W", "U", "B", "R", "G"].filter((c) => found.has(c));
+  return WUBRG.filter((c) => new RegExp(`\\b${colourWord(c)}\\b`).test(words));
 }
 
 /**
@@ -242,7 +240,7 @@ export function hexproofFrom(title: string): string | null {
   if (!m) return null;
   const what = m[1]!;
   const colours = what.split(/\s*(?:,|\band\b|\bfrom\b)\s*/).filter(Boolean);
-  if (colours.length > 0 && colours.every((c) => c in COLOUR_WORDS)) {
+  if (colours.length > 0 && colours.every((c) => colourLetter(c))) {
     const q = orList(colours);
     return `Your opponents can't target it with ${q} spells or with abilities from ${q} sources.`;
   }

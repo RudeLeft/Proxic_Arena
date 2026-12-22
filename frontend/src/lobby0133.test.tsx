@@ -206,7 +206,6 @@ describe("the Lobby page (spec 0133)", () => {
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
     // Spec 0140 (1): the title stands alone.
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(
       screen.queryByText("Five players online · two rooms open · one game being played"),
     ).toBeNull();

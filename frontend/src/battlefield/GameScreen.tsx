@@ -2967,7 +2967,7 @@ export function GameScreen({
     question.listed.length === 0 &&
     !game.notice &&
     !decision.prompt;
-  const noWindow = !!decision && !listOpen && (quietMove || COMBAT_KINDS.has(decision.kind));
+  const noWindow = !!decision && !listOpen && (quietMove || DECLARE_KINDS.has(decision.kind));
   const windowed = !!decision && (answeredForYou || !noWindow);
   const artUrl = pictureUrl;
   // Phase 9 W-15 -- the start of the game, the opening hand laid out.
@@ -3570,7 +3570,7 @@ export function GameScreen({
                     onPick={pickLatest}
                     onPass={() => answer(null)}
                     combat={
-                      decision && question && COMBAT_KINDS.has(decision.kind)
+                      decision && question && DECLARE_KINDS.has(decision.kind)
                         ? {
                             kind: decision.kind,
                             heading:
@@ -6473,8 +6473,6 @@ function cancelKind(decision: Decision): boolean {
   return CANCEL_KINDS.has(decision.kind) || cancelsCast(decision);
 }
 
-/** The two combat questions, answered on the board and the act button. */
-const COMBAT_KINDS = new Set(["declareAttackers", "declareBlockers"]);
 /** Forge's "every creature still offered" (CombatChoices.ALL_ATTACK). */
 const ALL_ATTACK = "attackers:all";
 

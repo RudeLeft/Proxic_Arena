@@ -49,13 +49,6 @@ export function zoneNotes(card: SnapshotCard, zone: ZoneName): string[] {
   return notes;
 }
 
-/** Phase 9 W-19 -- "2/3" when counters or effects have changed it, else null. */
-export function printedPt(card: SnapshotCard): string | null {
-  if (card.basePower === undefined || card.baseToughness === undefined) return null;
-  if (card.basePower === card.power && card.baseToughness === card.toughness) return null;
-  return `${card.basePower}/${card.baseToughness}`;
-}
-
 /** "1 Opt", "2 cards": digits, as the canvas has them. */
 const counted = (row: SeenSince) =>
   `${row.count} ${row.name ?? (row.count === 1 ? "card" : "cards")}`;

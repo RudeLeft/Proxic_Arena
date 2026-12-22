@@ -378,6 +378,7 @@ import {
   ZZ_GAP_MS,
   ZZ_SYNC_AT,
   bobInStep,
+  stopBobTimers,
   driftInStep,
   followStarted,
   pauseFlyers,
@@ -10012,8 +10013,10 @@ export function Board({
   // is hidden. Once more on the next frame, for anything started late.
   // Spec 0095: only the cards that started moving (followStarted); the
   // next frame's look does nothing when nothing started since.
+  const bobRoot = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const root = ref.current;
+    bobRoot.current = root;
     followStarted(root);
     if (typeof document !== "undefined" && document.hidden) pauseFlyers(root, true);
     else {
@@ -10031,7 +10034,10 @@ export function Board({
       if (!document.hidden && zzStepRef.current) driftInStep(ref.current);
     };
     document.addEventListener("visibilitychange", seen);
-    return () => document.removeEventListener("visibilitychange", seen);
+    return () => {
+      document.removeEventListener("visibilitychange", seen);
+      stopBobTimers(bobRoot.current);
+    };
   }, []);
 
   // P11-C4 -- "where is it", for the game screen's overlay (a spell cast

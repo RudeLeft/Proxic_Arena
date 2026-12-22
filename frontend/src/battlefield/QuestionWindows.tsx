@@ -24,7 +24,7 @@ import type {
 import { entryCard } from "./theirCast";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
-import { andList, capital, countWords, numberWord, timesWord } from "../words";
+import { andList, capital, colourLetter, countWords, numberWord, timesWord } from "../words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
@@ -78,16 +78,9 @@ export function optionWords(option: DecisionOption, name: string | null, kind = 
 
 /** The mana symbol a colour choice stands for, or null. */
 export function colourSymbol(label: string | null): string | null {
-  const colours: Record<string, string> = {
-    white: "W",
-    blue: "U",
-    black: "B",
-    red: "R",
-    green: "G",
-    colorless: "C",
-    colourless: "C",
-  };
-  return colours[(label ?? "").trim().toLowerCase()] ?? null;
+  const word = (label ?? "").trim().toLowerCase();
+  if (word === "colorless" || word === "colourless") return "C";
+  return colourLetter(word) ?? null;
 }
 
 /** Whether W-02 puts these choices in a bubble (else the tray). */

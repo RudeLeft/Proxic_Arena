@@ -10,7 +10,7 @@
 
 import { sameProps } from "./sameProps";
 import { memo } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { manaTextParts, manaWords } from "../words";
 import { symbolUrl } from "./manaPictures";
 
@@ -87,13 +87,6 @@ function ManaCostView({
 }
 
 export const ManaCost = memo(ManaCostView, sameProps);
-
-/** Card text with every cost in it ("Spectacle {R}") drawn as symbols. */
-export function withSymbols(text: string): ReactNode[] {
-  return text
-    .split(/((?:\{[^}]+\})+)/)
-    .map((part, i) => (part.startsWith("{") ? <ManaCost key={i} cost={part} /> : part));
-}
 
 /**
  * Game words with every mana symbol in them ("{T}: Add {R}.", "still

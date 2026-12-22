@@ -17,8 +17,6 @@ import {
   splitSteps,
   stepAnswer,
   trayOf,
-  usualDivide,
-  usualSplit,
 } from "./cardPlans";
 
 const card = (id: string, name: string, types = "Instant"): SnapshotCard =>
@@ -276,28 +274,6 @@ describe("combat damage among blockers (owner 2026-11-01, item 5)", () => {
     { card: "card:2", lethal: 4 },
   ];
 
-  it("starts from lethal to each in order, the rest to the last", () => {
-    expect(usualSplit({ damage: 6, blockers: two, trample: false, divides: false })).toEqual({
-      blockers: [2, 4],
-      player: 0,
-    });
-    expect(usualSplit({ damage: 8, blockers: two, trample: false, divides: false })).toEqual({
-      blockers: [2, 6],
-      player: 0,
-    });
-    expect(usualSplit({ damage: 3, blockers: two, trample: false, divides: false })).toEqual({
-      blockers: [2, 1],
-      player: 0,
-    });
-  });
-
-  it("with trample, the rest goes to the player", () => {
-    expect(usualSplit({ damage: 8, blockers: two, trample: true, divides: false })).toEqual({
-      blockers: [2, 4],
-      player: 2,
-    });
-  });
-
   it("answers the one-point questions: each blocker's points, then the player's", () => {
     const kind = "assignCombatDamage";
     expect(damageSteps(kind, ["card:1", "card:2"], { blockers: [2, 1], player: 2 })).toEqual([
@@ -343,23 +319,6 @@ describe("the split", () => {
     at: 0,
     values: [1, 2, 3],
   };
-
-  it("starts with enough to kill each creature in order, the rest to the player", () => {
-    expect(usualDivide(thunder)).toEqual([1, 3, 1]);
-    expect(usualDivide({ ...thunder, total: 9 })).toEqual([4, 3, 2]);
-    // Too little to kill anything: 1 each.
-    expect(usualDivide({ ...thunder, total: 3 })).toEqual([1, 1, 1]);
-    // No player: the rest to the last target.
-    expect(
-      usualDivide({
-        total: 7,
-        targets: [
-          { object: "card:1", lethal: 2 },
-          { object: "card:2", lethal: 2 },
-        ],
-      }),
-    ).toEqual([2, 5]);
-  });
 
   it("answers only the shares the game asks: never the last, never one with no choice", () => {
     const kind = "divideAsYouChoose";

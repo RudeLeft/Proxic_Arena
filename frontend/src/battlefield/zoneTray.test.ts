@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { SnapshotCard } from "../match";
-import { groupCopies, printedPt, zoneNotes } from "./zoneTray";
+import { groupCopies, zoneNotes } from "./zoneTray";
 
 const card = (id: string, name: string, more: Partial<SnapshotCard> = {}) =>
   ({
@@ -47,21 +47,5 @@ describe("the graveyard and exile tray (W-18)", () => {
     expect(zoneNotes(suspended, "exile")).toEqual(["A time counter"]);
     // In a graveyard, exile's words never show.
     expect(zoneNotes(lit, "graveyard")).toEqual([]);
-  });
-});
-
-describe("the close-up's power and toughness (W-19)", () => {
-  it("gives the printed numbers only when they differ from now", () => {
-    expect(
-      printedPt(
-        card("card:1", "Storm", { power: 4, toughness: 5, basePower: 2, baseToughness: 3 }),
-      ),
-    ).toBe("2/3");
-    expect(
-      printedPt(
-        card("card:1", "Storm", { power: 2, toughness: 3, basePower: 2, baseToughness: 3 }),
-      ),
-    ).toBeNull();
-    expect(printedPt(card("card:1", "Storm", { power: 2, toughness: 3 }))).toBeNull();
   });
 });

@@ -139,7 +139,6 @@ describe("Account, spec 0138", () => {
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeTruthy();
     // Spec 0140 (1): the title stands alone (the role is the Profile's tag).
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.queryByText("Signed in as Pat · Player")).toBeNull();
     const columns = [...document.querySelectorAll(".pa-account-column")].map((column) =>
       [...column.querySelectorAll("h2")].map((h) => h.textContent),

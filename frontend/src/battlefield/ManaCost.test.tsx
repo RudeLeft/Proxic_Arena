@@ -4,7 +4,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ManaCost, ManaText, costChange, manaSymbols, manaValue, withSymbols } from "./ManaCost";
+import { ManaCost, ManaText, costChange, manaSymbols, manaValue } from "./ManaCost";
 
 describe("mana costs", () => {
   it("reads Forge's notation into the symbols' names", () => {
@@ -36,15 +36,6 @@ describe("mana costs", () => {
     expect(container.querySelector(".bf-cost")!.className).toBe("bf-cost");
     const up = render(<ManaCost cost="{2}{R}" change="up" />).container;
     expect(up.querySelector(".bf-cost-up")).not.toBeNull();
-  });
-});
-
-describe("card text with costs in it", () => {
-  it("draws each cost in the text as symbols and keeps the words", () => {
-    const { container } = render(<p>{withSymbols("Spectacle {R}, Kicker {1}{G}")}</p>);
-    expect(container.textContent).toContain("Spectacle");
-    expect(container.querySelectorAll(".bf-cost")).toHaveLength(2);
-    expect(container.querySelectorAll("img.bf-pip")).toHaveLength(3);
   });
 });
 

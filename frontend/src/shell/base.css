@@ -239,13 +239,6 @@ html:has(main.pa-frame) {
     overflow-y: auto;
   }
 }
-.pa-title {
-  margin: 0 0 4px;
-  font-family: var(--pa-display);
-  font-weight: 600;
-  font-size: var(--pa-size-2xl);
-  letter-spacing: normal;
-}
 .pa-section {
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-4);
@@ -596,11 +589,6 @@ html:has(main.pa-frame) {
   line-height: var(--pa-leading-heading);
   letter-spacing: 0.005em;
   color: var(--pa-ink-hi);
-}
-.pa-page-sub {
-  margin-top: 6px;
-  font-size: var(--pa-size-base);
-  color: var(--pa-muted);
 }
 .pa-page-actions {
   margin-left: auto;
