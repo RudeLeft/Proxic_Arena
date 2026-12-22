@@ -19,7 +19,7 @@ import { signIn } from "./helpers";
 
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
-/** The reports scene played to its end: three in the column, the newest with [cards] cards. */
+/** The reports scene played to its end: five in the column, the newest with [cards] cards. */
 async function reports(page: Page, cards: number) {
   await page.goto(`/dev/bench?scene=reports${cards ? `&reportCards=${cards}` : ""}`);
   await expect
@@ -36,10 +36,12 @@ async function reports(page: Page, cards: number) {
   await page.getByRole("button", { name: "Show board" }).click();
   await page.locator(".bf-card").first().waitFor();
   await page.getByRole("button", { name: "Play" }).click();
-  await expect(page.locator(".gs-report-column .gs-report-row")).toHaveCount(2, {
+  // Spec 0258 item 23: the column holds ten, so all five stand in it (four
+  // folded rows) and no "Earlier:" footer is needed.
+  await expect(page.locator(".gs-report-column .gs-report-row")).toHaveCount(4, {
     timeout: 10_000,
   });
-  await expect(page.locator(".gs-report-earlier")).toBeVisible();
+  await expect(page.locator(".gs-report-earlier")).toHaveCount(0);
   await page.waitForTimeout(800); // the last fold played out
 }
 
@@ -115,7 +117,7 @@ test.describe("F-0191-E · the report window in a real browser (spec 0191)", () 
       expect(m.exes).toBe(0);
       expect(m.crossButtons).toBe(0);
       expect(m.rowPictures).toBe(0);
-      expect(m.rowButtons).toEqual([1, 1]);
+      expect(m.rowButtons).toEqual([1, 1, 1, 1]);
       for (const f of [m.said, m.rowSaid]) {
         expect(f.size).toBe("16px");
         expect(f.family).toMatch(/^"?Segoe UI"?/);
