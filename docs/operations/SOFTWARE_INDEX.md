@@ -171,7 +171,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | @testing-library/dom | `10.4.2` | `frontend/package.json` `@testing-library/dom` | Test | Current. |
 | Playwright (drives real browsers) | `1.64.1` | `frontend/package.json` `@playwright/test` | Test | **Held**: 1.65.x's Firefox crashes our pages in CI on Linux (spec 0130, step 1 follow-up). 1.65.2 (2026-12-01) ships the same Firefox (159, rev 1572) and was tried on CI 2026-12-02 (owner, by prompt): same crash (spec 0130, step 8e). Lifts with a Playwright whose Firefox passes the "Other engines" job. The weekly version watch opens an issue for any Playwright newer than 1.65.2 (`scripts/version-watch.py` `PLAYWRIGHT_TRIED`; raise it after each refused trial). |
 | Playwright's browsers | Chromium 156, Firefox 157, WebKit 27.2 | follow Playwright | Test | Held with Playwright. **Behind the browsers players use**: Chrome is at 159 and Firefox at 161 today, and AGENTS UI-007 supports each one's current and previous version, so CI's Chromium and Firefox are older than any supported version. 1.65.2 would bring Chromium 159 (Firefox still 159). |
-| The rest of `frontend/package-lock.json` (256 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
+| The rest of `frontend/package-lock.json` (229 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
 
 ## 6. CI (GitHub Actions)
 
@@ -198,7 +198,7 @@ Actions are pinned by exact tag, not by commit.
 | Node in CI | `24.23.0` | `ci.yml` `node-version` | Build | Held on 24 (above). |
 | Python 3 (runs `scripts/` and `ci/` checks; standard library only) | the runner's, 3.14.4 | not set | Build | Unpinned on purpose: every script uses only Python's own library. |
 | `webp` (apt, for the server's picture tests) | the runner's, 1.5.0 | `ci.yml` `apt-get install webp` | Test | Unpinned. Older than the image's libwebp 1.6.0; the browser tests use the image, so 1.6.0 is still tested end to end. |
-| Playwright's system libraries and fonts | Ubuntu's | `ci.yml` `playwright install --with-deps` | Test | Unpinned (Ubuntu's packages). |
+| Playwright's system libraries and fonts | Ubuntu's | `ci/browser-deps.sh` (`npx playwright install-deps`, the packages cached between runs) | Test | Unpinned (Ubuntu's packages). |
 | Docker Engine, Compose, Buildx | the runner's (29.4.2, 5.1.3, 0.39.1 on 20261122.9) | not set | Build | Follow the runner. |
 | BuildKit (`moby/buildkit:buildx-stable-1`) | floating tag | setup-buildx-action's default | Build | Floating by design of the action. |
 | GitHub CLI (`gh`, the Forge and version watches) | the runner's | not set | Build | Follows the runner. |

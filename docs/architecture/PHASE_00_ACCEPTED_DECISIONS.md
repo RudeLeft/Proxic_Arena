@@ -275,7 +275,7 @@ therefore carry both identities. Runtime verification is Phase 0B
 Open Format is the ONLY supported mode.
   60-65 cards, max 4 copies of a card, basic lands unlimited,
   no sideboard, 2 players, unrestricted card pool.
-  (Amended since: 60-100 cards, spec 0049; an optional sideboard, spec 0215.)
+  (Amended since: 60-100 cards, spec 0051; an optional sideboard, spec 0215.)
 
 Commander             REMOVED from scope by owner decision.
 Two-Headed Giant      REMOVED, and UNSUPPORTED by Forge at this pin

@@ -68,7 +68,7 @@ and 10 open.
 | F-CARD-15 | Dungeons completed were sent and shown nowhere | **Fixed** by spec 0220 (Decision 95 S3 A: a map sigil with the count on the player plate, its note naming the dungeons; `PlayerSigils.tsx` `plateSigils`, `dungeonNote`; since spec 0250 a dungeon row on the plate, `plateMarks.tsx`, and `PlayerSigils.tsx` is gone) |
 | F-CARD-16 | The regeneration shield count was not drawn | **Fixed** by specs 0178 / 0187 (the count in the note and the close-up) and spec 0220 (Decision 95 S2 A: several shields are one sigil with the count drawn on it, as prevent damage and a sprocket; `marks.tsx` `columnSigils`) |
 | F-CARD-17 | Counters without a picture read as two letters ("DE", "Fl") | **Fixed** by spec 0182 (rare kinds as a word, a battle's defense in its bottom bar, one keyword counter shown once; Decision 50 D4) |
-| F-CARD-18 | Three icon families and three picture boxes for one job | **Fixed** for card sigils by specs 0178 and 0193 (one tile family, Decisions 50 D2 and 65). Player sigils keep their own look by Standard 6 item 3 (spec 0193 kept them) |
+| F-CARD-18 | Three icon families and three picture boxes for one job | **Fixed** for card sigils by specs 0178 and 0193 (one tile family, Decisions 50 D2 and 65). Player sigils keep their own look by Standard 6 item 3 (spec 0193 kept them); since spec 0250 the plate's rows wear the same tile (Decision 115) |
 | F-CARD-19 | Game-screen colours were almost all raw values | **Fixed** by spec 0171 (one named colour list, `colours.ts` `COLOUR`; AGENTS UI-010 with `ci/check-colours.mjs`) |
 | F-CARD-20 | "Inter" named for mark numbers but never shipped | **Fixed** by spec 0171 (Standard 2 item 6: "Inter" removed; F-0171-F) |
 | F-CARD-21 | Mark and badge sizes had no named token and no minimum | **Fixed** by spec 0178 (sigils grow with the card, never under 20 px; F-0178-D). Not an AGENTS gate |
@@ -124,15 +124,15 @@ and 10 open.
 |---|---|---|
 | F-SCR-01 | An attack at a player draws no blade unless the attacker is pointed at | **Kept**: this is spec 0069's owner-approved design ("Attack A2": at a player only when pointed at), kept by Decision 7. The finding was the inventory's wording, not a fault |
 | F-SCR-02 | A report left open was drawn over the "You won" banner | **Fixed** by spec 0169 B4 (Decision 17) |
-| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (released in 1.108.0): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game *(2026-12-22, a documentation check: the fight caption went with spec 0247's unused screen-reader words, and visually hidden text with spec 0260)* |
+| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (released in 1.108.0): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game *(2026-12-22, a documentation check: the fight caption went with spec 0247's unused screen-reader words, and visually hidden text with spec 0260, which also took the `shell/app.css` import out of `DevBoardPage`)* |
 | F-SCR-04 | Equipping asked a second, empty question | **Fixed** by spec 0169 B5 |
 | F-SCR-05 | The mode bubble's passing hint showed when passing was impossible | **Fixed** by spec 0169 B6 |
 | F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |
-| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (released in 1.108.0): the tray's floating mana is a button that opens the status list |
+| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Fixed** by spec 0222 (released in 1.108.0): the tray's floating mana is a button that opens the status list (since spec 0250 floating mana is its own line on the plate, `PlateRows.tsx` `ManaLine`) |
 | F-SCR-08 | One trigger showed three different "no" words at once | **Fixed** by spec 0172 (Decision 29: one word per idea) and spec 0175 (the duplicate "no" removed; Decision 53) |
 | F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Clean.** Decision 95 (Canvas 40 research): "F-SCR-09 does not reproduce" on today's `/dev/board?script=combat`; nothing to fix (updated 2026-12-17, spec 0224) |
 | F-SCR-10 | "Your choice is above the board" was false for the bubbles beside the stack | **Fixed** by spec 0172 (the words retired, `ci/check-words.mjs`) and spec 0173 (Decision 41 D7) |
-| F-SCR-11 | Act-button sub-lines cut with an ellipsis ("It goes back to your han...") | **Fixed by spec 0183 (fix b)**, as Decision 95 records ("F-SCR-11 is fixed (spec 0183 fix b)"): Cancel's sub-line wraps up to five lines (`game.css` rule `.gs-act-cancel .gs-act-sub`, `-webkit-line-clamp: 5`), proved by F-0183-E in `fixes0183screen.test.tsx` (updated 2026-12-17, spec 0224) |
+| F-SCR-11 | Act-button sub-lines cut with an ellipsis ("It goes back to your han...") | **Fixed by spec 0183 (fix b)**, as Decision 95 records ("F-SCR-11 is fixed (spec 0183 fix b)"): Cancel's sub-line wraps up to five lines (`game.css` rule `.gs-act-cancel .gs-act-sub`, `-webkit-line-clamp: 5`), proved by F-0183-E in `fixes0183screen.test.tsx` (updated 2026-12-17, spec 0224); since spec 0255 the sub-line is short ("Back to your hand (Esc)") and the hover note carries the whole sentence, which F-0183-E now checks |
 
 ## Windows and messages (F-WIN, Gate 5 / Standard 3)
 
@@ -178,8 +178,8 @@ and 10 open.
   mapping, the play log in active voice, the attack refusal's words, missed moves into the play log)
   was built as spec 0221 (Decision 95 S7 A: now, inside Phase 12).
 - **Open (0):** the last two were closed by Decision 95's
-  research (F-SCR-11 fixed by spec 0183 fix b, F-SCR-09 does not reproduce; spec 0224); the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, built on
-  main, not released) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
+  research (F-SCR-11 fixed by spec 0183 fix b, F-SCR-09 does not reproduce; spec 0224); the word leftovers F-WIN-09, F-WIN-20, F-WIN-24 were fixed by spec 0221). Spec 0222 (Decision 95 S9 A, released
+  in 1.108.0) fixed seven: F-LAY-12, F-LAY-13, F-LAY-14, F-WIN-05, F-SCR-07, F-WIN-23 and
   F-SCR-03. Rules text for cards with no picture (F-CARD-24) and dungeons completed and the
   mulligan count on the plate (F-CARD-15, F-CARD-23) were answered by Decision 95 (S3 A, S4 A) and
   built or kept by spec 0220 (released in 1.108.0). Mana colours, shadows,

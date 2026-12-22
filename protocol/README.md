@@ -213,7 +213,7 @@ seenHands    spec 0245: each hand this viewer was shown whose cards it can
              "seen:SEAT:N": no card on the table), since [{what "played" |
              "put" | "cast" | "discarded" | "exiled" | "faceDown" |
              "exiledFaceDown" | "foretold" | "onLibrary" | "underLibrary" |
-             "intoLibrary" | "left" | "drawn" | "taken", count, name? (everybody read it), then? (what became of a
+             "intoLibrary" | "left" | "drawn" | "taken" | "shown" | "returned", count, name? (everybody read it), then? (what became of a
              hidden one: "up", "graveyard", "hand"...)}]}]. Built only from
              what is public, so it never says which card it was. Absent when
              there is none; never in the public view
@@ -536,7 +536,8 @@ passing                   spec 0097, item 2: this seat's own turn is being
                           passed for it, nothing it can play: {turn, why
                           ("Two lands; no land in hand", spec 0113)}, in
                           that seat's boards during that turn only; the act
-                          button says "Passing" / "Nothing to play: {why}". The
+                          button says "Passing" / "Nothing to play" (spec 0255; "Nothing
+                          to play: {why}" is its hover note). The
                           grey "Nothing you can play this turn" notice is
                           no longer sent. Spec 0124 (owner Q1 "Every
                           step"): re-checked at every priority point of
@@ -653,7 +654,10 @@ decision.arrange.binary   chooseBinary: Forge's BinaryChoiceType
 decision.arrange.crankNext chooseSprocket: the sprocket cranked next turn
 decision.arrange.modes     Phase 9 Amendment 21, chooseModeForAbility: {num,
                           min, repeat, budget?, spent?, chosen [labels],
-                          paws [per option], escalate?}
+                          paws [per option], escalate?, cant? [{at, text,
+                          why}]: spec 0258 item 2, a printed mode the rules
+                          leave out now, greyed in its place with why; `at`
+                          is how many offered modes come before it}
 WATCHING.names            spec 0067: who is watching, by display name, each
                           person once, sorted; to the players only
 MATCH_ENDED               spec 0067: the game is over, to spectators only:
@@ -934,7 +938,11 @@ action.gathered           spec 0088 (Q2 A, Q3 C): a report is no longer
                           cleared when a turn begins. `action` is the
                           newest report this reader has not closed; the
                           older ones are `gathered` with it, oldest first,
-                          at most three (Amendment 1: older ones drop off),
+                          at most nine (Amendment 1: older ones drop off;
+                          three until spec 0258 item 23, ReportBook.ROWS),
+                          and the ones dropped are named, in this reader's
+                          words, in the newest report's `earlierCards`
+                          [names] ("Earlier: ..." in the column's footer),
                           each a whole report of its own (key, stamp, by,
                           source, said, cards, marks -- never `gathered`),
                           its cards under its own ids ("action:N:I"), a card
@@ -1810,6 +1818,10 @@ players[i].labDeal.dice   ["dN:R"], optional (spec 0219). The game's next
                      checked against Forge's GameEventRollDie and a roll
                      that is not the planned one stops the game. A die no
                      die shows ("d6:7") is refused before the game.
+players[i].labDeal.cantPayYet   [names], optional (spec 0208, at most
+                     10). Cards whose cost the safety net takes back as
+                     "can't pay yet" (GameHost.labCantPayYet); none in a
+                     real game.
 ```
 
 Why a player cannot use it:
@@ -1842,6 +1854,7 @@ With the switch on (only then):
 POST /api/matches/test-deal        signed in + CSRF, like every /api/matches route
   {"players": [{"email": "<RudeLeft's>", "hand": [names], "top": [names],
                 "battlefield": [names],      (battlefield: spec 0195, optional)
+                "cantPayYet": [names],       (spec 0208, optional)
                 "contraptions": [names], "attractions": [names],
                 "dice": ["d6:6", ...]},      (spec 0219, each optional)
                {"email": "<Pat's>", ...}]}
@@ -1850,7 +1863,7 @@ POST /api/matches/test-deal        signed in + CSRF, like every /api/matches rou
   204   queued for the NEXT match between exactly these two accounts
         (taken once; forgotten after 10 minutes)
   400   not two different players, more than 7 for a hand, 60 for the top,
-        40 for the battlefield, 15 Contraptions, 10 Attractions or 20 dice,
+        40 for the battlefield, 10 that can't pay yet, 15 Contraptions, 10 Attractions or 20 dice,
         a die that is not dN:R showing one of its faces, or a blank or
         over-200-character card name
   403   NOT_YOUR_MATCH -- the caller is not one of the two

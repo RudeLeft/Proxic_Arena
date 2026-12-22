@@ -225,8 +225,10 @@ echo '{"type":"VERIFY_RESOURCES"}' | java -jar forge-worker/target/forge-worker-
 
 ## Protocol version mismatch
 
-The page shows **Version mismatch**, and the socket closes with
-`CANNOT_ACCEPT`.
+A player's page shows "Proxic Arena has been updated" with Reload (the
+game and Lobby pages act on no frame of another `protocolVersion`), and
+Admin's server checks say **Version mismatch**. Only the server's
+`/ws/system` socket closes with `CANNOT_ACCEPT`.
 
 The browser is running an older build than the server — almost always
 a cached page after a deploy. Hard-refresh. If it persists, the client
