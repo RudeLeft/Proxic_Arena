@@ -273,7 +273,11 @@ rather than teleports.
    (2026-11-09) changed the looks, not the layer:* an attack is a molten
    blade (`Arrows.tsx` `AttackBlade`, `effects.ts` `bladePath`), at a
    player only while pointed at, at a planeswalker or battle always and
-   never across its card; a spell or ability's pointer is a gold beam that
+   never across its card (*2026-12-22, a documentation check: since spec
+   0254 the blade is a fire arrow, `Arrows.tsx` `FireArrow` and
+   `fireArrow.ts`, one joined arrow per place attacked; at a player it
+   shows about a second after the attack, then fades, and again while an
+   attacker is pointed at*); a spell or ability's pointer is a gold beam that
    stops at its target card's top edge, with a ripple and sparks on the
    target (a card's picture, a player's life shield -- `beamToBanner`, one
    arc from the stack card's top edge or bottom corner -- or a card on the

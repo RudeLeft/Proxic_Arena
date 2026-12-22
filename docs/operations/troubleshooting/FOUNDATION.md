@@ -187,7 +187,13 @@ fallback serves `index.html` for them. If one 404s:
 carry `protocolVersion`. This was a real bug: the default JSON
 serializer omits properties equal to their default, so the server's
 own HELLO was rejected by its own client parser. Both sides use
-`encodeDefaults = true`.
+`encodeDefaults = true`. *(2026-12-22, a documentation check: the page's
+envelope parser is gone since spec 0260 item 9. The server's `/ws/system`
+socket still answers `MALFORMED_MESSAGE` and `PROTOCOL_VERSION_MISMATCH`;
+the game and Lobby pages act on no frame of another `protocolVersion` and
+show "Proxic Arena has been updated" with Reload instead (`protocol.ts`
+`otherProtocol`). A player who sees that notice after an update only needs
+to reload.)*
 
 ## The Forge runtime is not ready
 
