@@ -98,7 +98,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   fixed in spec 0248 (1.111.1).
 - **Side gate 7a (Decisions 45-47): casting and the stack.** Answered on Canvas 11 and 11 v2; Gate 7a approved (Decision 48); Standard 5 built in specs 0174, 0179, 0181, 0181b, 0184. Gate 7 (card information): APPROVED 2026-12-11 (Standard 6, Decisions 49-52), built in specs 0178, 0182, 0185-0187. Later changes (Decisions 56-95) are written into `PHASE_12_APPROVED_STANDARDS.md`.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
-- **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`. The last closure comparison is 1.102.0 against 1.92.0 (`local/notes/phase-12/gate-9/speed/closure/`); nothing measured since (second analysis, finding 1).
+- **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`. The last closure comparison is 1.102.0 against 1.92.0 (`local/notes/phase-12/gate-9/speed/closure/`); nothing measured since (second analysis, finding 1). *(2026-12-22, a documentation check: since measured: main
+  (b8f99375) against 1.92.0 on 2026-12-17, `SPEED_main_vs_1.92.0.md` in the same folder (no budget fails; renders per board
+  update +36..44%), and spec 0225's four fixes before and after, `SPEED_0225.md` (Decision 98 S1 A).)*
 - **Next authorized action (2026-12-22):** documentation passes until one finds nothing (owner, 2026-12-22) and deep
   dive 6; Gate 10 when the owner wants it. Release only with the owner's OK.
 

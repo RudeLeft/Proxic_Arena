@@ -158,4 +158,5 @@ for (not visible from Forge's files).
 *(2026-12-22, a documentation check: three of these have since been looked at: the Phase 11 baseline
 for this build was taken 2026-12-09 (`PHASE_12_CONTEXT.md`); Unfinity's stickers were designed and built
 (Decision 92, spec 0218); and each behaviour group's Lab / e2e evidence is in `inventory/group-verification.md`
-(Gate 9).)*
+(Gate 9).)* *(2026-12-22, a later documentation check: a fourth: the play log's lines were reworded as a family,
+in the active voice and naming who did it, by spec 0221 (Decision 95 S7 A, `PlayLog`).)*
