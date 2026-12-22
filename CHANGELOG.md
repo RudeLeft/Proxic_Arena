@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.117.0 — 2026-12-21
+
+No more "+N more": the game names what is tucked away.
+
+- **Your plate's marks:** past six, the "See all" button names the ones behind it.
+- **A card's marks that don't fit** fold into a "…" mark; pointing at it lists each one ("Also on this card").
+- **A card's other abilities** are titled "Other abilities", not "Three more abilities".
+- **Cards you may play from a pile:** the last place is an "Open pile" card; pointing at it names the cards behind it.
+- **Notices:** past the three shown, a small line names the ones waiting.
+- **The lobby's Voice Chat box** says "See all 11" instead of "+8 more in voice".
+- The long stack's arrows keep "8 more", as before.
+
 ## 1.116.0 — 2026-12-21
 
 A check of the battlefield: a clearer "Next" label, a chat button, steadier rows, and fixes for what the check found.

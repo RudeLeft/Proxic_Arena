@@ -1,6 +1,6 @@
 # 0257 — No "+N more": name what is folded away
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 124, by prompt on Canvas 56).** Building.
+**Status:** **Approved by the owner 2026-12-21 (Decision 124, by prompt on Canvas 56).** Built, released in 1.117.0 (2026-12-21).
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-56-n-more/` (index.html, section-1..7.png, ANSWERS.md).
 
