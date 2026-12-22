@@ -555,7 +555,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   Belt mark: `ci/game-scope.mjs`), whose older values are counted in
   `ci/page-looks.json` and only shrink. An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
-  someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). _AUTO._
+  someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). **Since
+  spec 0258 (Decision 125):** a card picked to attack or block stands one step
+  above the raised cards (`LEVEL.picked`, `LAYER.raised + 1`), over the steal
+  tether and the wash; `fixes0258board.test.tsx` (F-0258-L) holds it there. _AUTO._
 - **UI-010 — MUST:** Give every colour on the game screen a name from
   ONE list (owner 2026-12-10, Phase 12 Standard 2, Decisions 24-27,
   spec 0171): `frontend/src/battlefield/colours.ts` (`COLOUR`: the
@@ -872,7 +875,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   (F-0234-A..C: the note's behaviour, no `title` in any catalog drawing,
   one button look on the pages). Since spec 0238: `createElement` with a
   title, a props object kept in a name, sub-folders, every shared piece the
-  game draws, and a button that says nothing at all. _AUTO._
+  game draws, and a button that says nothing at all. **Since spec 0258
+  (Decision 125):** a note that only repeats the control's own words is not
+  drawn ("Next / To attacks" on the button "Next / To attacks");
+  `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
+  moments and at one whose note adds something. _AUTO._
 - **UI-018 — MUST:** Every movement on the game screen obeys the player's
   reduced-motion setting (owner 2026-12-18, Phase 12 Decision 103, spec
   0238): with it on, what would glide, turn, grow, shake or loop is at its

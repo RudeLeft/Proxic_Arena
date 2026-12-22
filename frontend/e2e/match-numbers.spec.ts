@@ -168,7 +168,11 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           const most = dial.getByRole("button", { name: /^Most you can pay/ });
           if (kind === "announceRequirements") {
             expect(title).toBe("Choose X");
-            expect(says, "what can be made").toMatch(/You can make \w+ mana\./);
+            // Spec 0258 item 10: the card's words alone; the mana under the dial.
+            expect(says, "the card's words alone").not.toMatch(/You can make/);
+            await expect(dial.locator(".gs-dial-have"), "the mana you have").toHaveText(
+              /^You have \d+ mana$/,
+            );
           } else if (kind === "chooseNumberForKeywordCost") {
             expect(title).toBe("Kick it how many times?");
             expect(says).toContain("Each time costs");
@@ -189,7 +193,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           }
           if (kind !== "chooseNumber") {
             await expect(dial.locator(".gs-dial-cost"), "the cost as it changes").toContainText(
-              "Costs",
+              "Cost:",
             );
           }
           if (!seen.has(kind)) {

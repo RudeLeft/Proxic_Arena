@@ -192,7 +192,7 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
     [1, "u-1"],
     [2, "u-2"],
   ] as const)
-    it(`seat ${seat}: no beam; the peek card and the opened pile wear the pointer`, () => {
+    it(`seat ${seat}: no beam; the card stands by the trigger, saying whose graveyard (spec 0258 item 6); the opened pile wears the pointer`, () => {
       const c = open(me);
       send(state(seat, { battlefield: [meren], graveyard: [elves] }));
       send(state(seat, { battlefield: [meren], graveyard: [elves], stack: [trigger] }));
@@ -204,9 +204,10 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
       expect(c.querySelector('[data-line="target"]')).toBeNull();
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      // Alice's (seat 1's) trigger: gold on her screen, red on Bob's.
-      expect(peek.querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe(
-        seat === 1 ? "mine" : "theirs",
+      // Spec 0258 item 6: beside the trigger it says whose graveyard instead of a pointer.
+      expect(peek.querySelector("[data-pointer]")).toBeNull();
+      expect(peek.querySelector(".bf-peek-whose")?.textContent).toBe(
+        seat === 1 ? "Your graveyard" : "Alice's graveyard",
       );
       // It peeks out of the tile of the side it lies on.
       const tile = c.querySelector<HTMLElement>(

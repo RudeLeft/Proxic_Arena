@@ -215,8 +215,8 @@ describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
   });
 });
 
-describe("F-0201-D · a real X keeps its words and its Pass", () => {
-  it("Fireball being cast: Choose X, Cast Fireball with X = n, Pass", () => {
+describe("F-0201-D · a real X keeps its words and its way back", () => {
+  it("Fireball being cast: Choose X, Cast Fireball with X = n, Back to your hand (spec 0258 item 10)", () => {
     const c = open();
     send(state());
     ask({
@@ -234,6 +234,6 @@ describe("F-0201-D · a real X keeps its words and its Pass", () => {
     const win = dial(c);
     expect(win.textContent).toContain("Choose X");
     expect(go(c).textContent).toBe("Cast Fireball with X = 3");
-    expect(buttons(win)).toContain("Pass");
+    expect(buttons(win)).toContain("Back to your hand");
   });
 });

@@ -207,6 +207,41 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
   );
 }
 
+/**
+ * Spec 0258 item 2 (Decision 125) -- a mode the rules leave out now, in its
+ * place among the others: greyed, not a button, and why ("No spell to counter").
+ */
+export function CantMode({ text, why, tick }: { text: string; why: string; tick: boolean }) {
+  return (
+    <li>
+      <div className="gs-mode gs-mode-cant">
+        {tick && <span className="gs-mode-tick" />}
+        <span className="gs-mode-words">
+          <ManaText text={text} />
+          {why && <small className="gs-mode-why">{why}</small>}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** Spec 0258 item 2 -- the offered options with the modes left out set in their places. */
+export function withCantModes<T>(
+  offered: readonly T[],
+  decision: Pick<Decision, "arrange">,
+  row: (cant: { text: string; why: string }, key: string) => T,
+): T[] {
+  const cant = decision.arrange?.modes?.cant ?? [];
+  if (cant.length === 0) return [...offered];
+  const out: T[] = [];
+  offered.forEach((o, i) => {
+    cant.filter((c) => c.at === i).forEach((c, j) => out.push(row(c, `cant:${i}:${j}`)));
+    out.push(o);
+  });
+  cant.filter((c) => c.at >= offered.length).forEach((c, j) => out.push(row(c, `cant:end:${j}`)));
+  return out;
+}
+
 function OptionButton({
   option,
   name,
@@ -812,15 +847,21 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           chipList(choices)
         ) : (
           <ul className="gs-win-list">
-            {choices.map((o) => (
-              <OptionButton
-                key={o.actionId}
-                option={o}
-                name={name}
-                busy={busy}
-                onAnswer={onAnswer}
-              />
-            ))}
+            {withCantModes(
+              choices.map((o) => (
+                <OptionButton
+                  key={o.actionId}
+                  option={o}
+                  name={name}
+                  busy={busy}
+                  onAnswer={onAnswer}
+                />
+              )),
+              decision,
+              (c, key) => (
+                <CantMode key={key} text={c.text} why={c.why} tick={false} />
+              ),
+            )}
           </ul>
         )}
         {hint && (
@@ -1000,11 +1041,13 @@ export function ListTray(props: Common & { onClose: () => void }) {
       {!decision.prompt && decision.kind === "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">Dimmed ones can't be paid for right now.</p>
       )}
-      {decision.kind !== "chooseSpellAbilityToPlay" && (
-        <p className="gs-win-prompt">
-          <ManaText text={costHint(decision)} />
-        </p>
-      )}
+      {/* Spec 0258 item 8 -- a hint that is the game's question is not said twice. */}
+      {decision.kind !== "chooseSpellAbilityToPlay" &&
+        costHint(decision) !== promptOf(decision) && (
+          <p className="gs-win-prompt">
+            <ManaText text={costHint(decision)} />
+          </p>
+        )}
       <div className="gs-win-groups">
         {groups.map(({ card, count, options }) => (
           <div className="gs-win-group" key={card?.id ?? "other"}>
@@ -1044,7 +1087,15 @@ export function dialWords(
   decision: Decision,
   name: string | null,
   energy: number | null,
-): { title: string; says: string; button: (n: number) => string } {
+): {
+  title: string;
+  says: string;
+  button: (n: number) => string;
+  /** Spec 0258 item 10 -- under the dial: "You have 7 mana". */
+  have?: string | null;
+  /** Spec 0258 item 10 -- the second button, a spell's X: "Back to your hand" (Esc too). */
+  back?: string | null;
+} {
   const layout = decision.arrange?.number;
   const card = name ?? "it";
   const said = layout?.says ? `${layout.says} ` : "";
@@ -1070,11 +1121,15 @@ export function dialWords(
     };
   }
   if (decision.kind === "announceRequirements") {
+    // Spec 0258 item 10 (Decision 125, owner's version) -- the card's words
+    // alone; the mana you have under the dial; a spell backs out to the hand.
     const spell = decision.about?.kind !== "ability";
     return {
       title: "Choose X",
-      says: `${said}${make}`.trim(),
+      says: said.trim(),
       button: (n) => (spell ? `Cast ${card} with X = ${n}` : `X = ${n}`),
+      have: layout?.canMake != null ? `You have ${layout.canMake} mana` : null,
+      back: spell ? "Back to your hand" : null,
     };
   }
   if (decision.kind === "chooseNumberForKeywordCost") {
@@ -1169,7 +1224,18 @@ export function NumberWindow(props: Common) {
           >
             {words.button(n)}
           </WindowButton>
-          <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+          {words.back && props.question.canPass ? (
+            <WindowButton
+              look="quiet"
+              data-key="esc"
+              disabled={busy}
+              onClick={() => onAnswer(null)}
+            >
+              {words.back}
+            </WindowButton>
+          ) : (
+            <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+          )}
         </>
       }
     >
@@ -1201,6 +1267,7 @@ export function NumberWindow(props: Common) {
           +
         </button>
       </div>
+      {words.have && <p className="gs-win-prompt gs-dial-have">{words.have}</p>}
       <div className="gs-dial-quick">
         <button type="button" className="gs-win-chip-btn" disabled={busy} onClick={() => setAt(0)}>
           {values[0] === 0 ? "None" : `Least: ${values[0]}`}
@@ -1221,7 +1288,8 @@ export function NumberWindow(props: Common) {
           {/* Spec 0113 (W1-031): one sentence, no " · ". */}
           {cost && (
             <>
-              Costs <ManaText text={cost} />
+              {/* Spec 0258 item 10 -- "Cost:" and the symbols for the number picked ("Cost: 6 W"). */}
+              Cost: <ManaText text={cost} />
             </>
           )}
           {!payable(at) && (

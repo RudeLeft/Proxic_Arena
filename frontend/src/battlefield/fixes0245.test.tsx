@@ -397,9 +397,11 @@ describe("F-0245-F · small words", () => {
     const says = [...c.querySelectorAll(".gs-win-tile")].map(
       (t) => t.querySelector(".gs-win-tile-says")?.textContent ?? null,
     );
-    expect(says.filter(Boolean).sort()).toEqual([
+    // Spec 0258 item 21: every tile is named; the lone one's ability is not repeated.
+    expect(says.sort()).toEqual([
       "Omnath, Locus of Creation When this creature enters, draw a card.",
       "Omnath, Locus of Creation Whenever a land you control enters, you gain 4 life.",
+      "Soul Warden",
     ]);
   });
 

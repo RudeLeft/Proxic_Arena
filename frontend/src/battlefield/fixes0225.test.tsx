@@ -199,11 +199,10 @@ describe("F-0225-C · the tap mark drawn again only when it changes", () => {
     expect(second).toHaveBeenCalledWith(land.id, [land.id]);
     expect(first).not.toHaveBeenCalled();
 
-    // A gem in the corner moves it: drawn again, just right of the gem.
+    // Spec 0258 item 13: a gem stands on the picture, so the tap mark stays as it was.
     renders.clear();
     view.rerender(board([land, bear], { onPick: second, gems: new Map([[land.id, 1]]) }));
-    expect(n("TapMarkView")).toBeGreaterThan(0);
-    expect(tapOf(view.container, land.id)!.dataset["tapAt"]).toBe("after-gem");
+    expect(n("TapMarkView")).toBe(0);
 
     // Untapped: gone. Tapped again: a new tap mark, at once.
     view.rerender(board([{ ...land, tapped: false }, bear], { onPick: second }));
@@ -211,7 +210,6 @@ describe("F-0225-C · the tap mark drawn again only when it changes", () => {
     renders.clear();
     view.rerender(board([land, bear], { onPick: second }));
     expect(n("TapMarkView")).toBe(1);
-    expect(tapOf(view.container, land.id)!.dataset["tapAt"]).toBe("corner");
   });
 });
 

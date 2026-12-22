@@ -56,10 +56,20 @@ export function liftFrames(liftMs: number, moveMs: number, cardH: number): Keyfr
 export function payingAbility(
   asked: boolean,
   about:
-    { kind: string; name: string; card?: string | null; effect?: string | null } | null | undefined,
-): { id: string; name: string; does: string | null } | null {
+    | {
+        kind: string;
+        name: string;
+        card?: string | null;
+        effect?: string | null;
+        keyword?: string | null;
+      }
+    | null
+    | undefined,
+): { id: string; name: string; does: string | null; keyword?: string } | null {
   if (!asked || !about || about.kind !== "ability" || !about.card) return null;
-  return { id: about.card, name: about.name, does: about.effect ?? null };
+  // Spec 0258 item 19 -- a foretell is named on its card ("Foretell", not "Ability").
+  const keyword = about.keyword === "Foretell" ? { keyword: about.keyword } : {};
+  return { id: about.card, name: about.name, does: about.effect ?? null, ...keyword };
 }
 
 /**

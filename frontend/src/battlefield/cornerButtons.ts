@@ -11,8 +11,12 @@ import type { Geometry, Rect } from "./layout";
 const RIGHT = 408;
 const TOP = 60;
 
-/** Where the corner buttons stand, from the screen's corner. */
+/**
+ * Where the corner buttons stand, from the screen's corner. Spec 0258 item 15:
+ * below 1080 tall they keep 1080's size (uiScale.ts: the screen's words and
+ * buttons never shrink), so the room kept for them does not either.
+ */
 export function cornerButtons(g: Geometry): Rect {
-  const k = g.height / 1080;
+  const k = Math.max(1, g.height / 1080);
   return { x: g.play.x, y: g.height - TOP * k, w: RIGHT * k, h: TOP * k };
 }

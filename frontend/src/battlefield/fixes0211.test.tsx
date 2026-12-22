@@ -38,7 +38,8 @@ import type { PayMark } from "./payPicks";
 import {
   CARD_W,
   COLUMN_LEFT,
-  GEM_AT,
+  GEM_LEFT,
+  GEM_TOP,
   GEM_SIZE,
   NAME_BAR_H,
   SIGIL_MIN_PX,
@@ -157,7 +158,7 @@ const COMBOS: readonly Combo[] = [
 function boxes(H: number, c: Combo): Box[] {
   const S = sigilH(H);
   const W = CARD_W * H;
-  const at = tapPlace(S, Boolean(c.gem));
+  const at = tapPlace(S);
   const out: Box[] = [{ name: "tap mark", x: at.left * H, y: at.top * H, w: S * H, h: S * H }];
   const inside = (name: string, x: number, y: number, w: number, h: number) =>
     out.push({ name, x: BORDER + x * H, y: BORDER + y * H, w: w * H, h: h * H });
@@ -184,7 +185,13 @@ function boxes(H: number, c: Combo): Box[] {
     });
   }
   if (c.gem)
-    out.push({ name: "pick gem", x: GEM_AT * H, y: GEM_AT * H, w: GEM_SIZE * H, h: GEM_SIZE * H });
+    out.push({
+      name: "pick gem",
+      x: GEM_LEFT * H,
+      y: GEM_TOP * H,
+      w: GEM_SIZE * H,
+      h: GEM_SIZE * H,
+    });
   // Spec 0212 (Decision 86 F-B) -- a table card's pointer stands inside it,
   // under the name bar (TargetPointer.pointerBoxes, its bob included).
   if (c.pointer)
@@ -290,8 +297,8 @@ describe("F-0211-A · the style sheets say what tapPlace says", () => {
   it("the boxes the geometry reads are the style sheets' own numbers", () => {
     expect(factor(rule(".bf-bar"), "height")).toBe(NAME_BAR_H);
     const gem = rule(".bf-gem");
-    expect(factor(gem, "left")).toBe(GEM_AT);
-    expect(factor(gem, "top")).toBe(GEM_AT);
+    expect(factor(gem, "left")).toBe(GEM_LEFT);
+    expect(factor(gem, "top")).toBe(GEM_TOP);
     expect(factor(gem, "width")).toBe(GEM_SIZE);
     const pile = css.match(
       /\.bf-pile \{[^}]*left: calc\(var\(--card-h\) \* ([\d.]+)\);\s*top: calc\(var\(--card-h\) \* ([\d.]+)\)/,
@@ -334,11 +341,8 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
           );
         // Never under 20 px.
         expect(tap!.w).toBeGreaterThanOrEqual(SIGIL_MIN_PX - 1e-9);
-        // Sharing the corner: just right of the gem, on the same top edge.
-        if (combo.gem) {
-          const gem = rest.find((b) => b.name === "pick gem")!;
-          expect(tap!.x - (gem.x + gem.w)).toBeCloseTo(TAP_GAP * H, 6);
-        } else expect(tap!.x).toBeCloseTo(COLUMN_LEFT * H, 6);
+        // The corner is its own (spec 0258 item 13: the gem is on the picture).
+        expect(tap!.x).toBeCloseTo(COLUMN_LEFT * H, 6);
         // It stays on the card's own width.
         expect(tap!.x + tap!.w).toBeLessThanOrEqual(CARD_W * H);
       }
@@ -384,20 +388,19 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
     expect(tapped.top).toBeLessThanOrEqual(tapRoof(H) + 1e-6);
   });
 
-  it("the name starts after the tap mark, with the gem and without", () => {
-    for (const { H } of HEIGHTS)
-      for (const gem of [false, true]) {
-        const at = tapPlace(sigilH(H), gem);
-        expect(at.nameClear).toBeCloseTo(at.left + sigilH(H) + TAP_GAP, 9);
-        // Some of the name is still seen.
-        expect(CARD_W - at.nameClear).toBeGreaterThan(0.2);
-      }
+  it("the name starts after the tap mark", () => {
+    for (const { H } of HEIGHTS) {
+      const at = tapPlace(sigilH(H));
+      expect(at.nameClear).toBeCloseTo(at.left + sigilH(H) + TAP_GAP, 9);
+      // Some of the name is still seen.
+      expect(CARD_W - at.nameClear).toBeGreaterThan(0.2);
+    }
   });
 
   it("it rises at most TAP_POKE above its card; a taller sigil on a small card reaches lower", () => {
     for (const { H } of HEIGHTS) {
       const S = sigilH(H);
-      const at = tapPlace(S, false);
+      const at = tapPlace(S);
       expect(at.top).toBeGreaterThanOrEqual(-TAP_POKE - 1e-9);
       // Its foot on the name bar's foot when it can be.
       if (S - NAME_BAR_H <= TAP_POKE) expect(at.top + S).toBeCloseTo(NAME_BAR_H, 9);
@@ -410,7 +413,7 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
       const g = geometry(v);
       const gap = (g.linePitch - g.cardH) * s;
       const S = sigilH(H);
-      const place = tapPlace(S, false);
+      const place = tapPlace(S);
       // The tile's painted outline (SigilTile's oct(1): a 120 box, corners
       // cut 26 at 1 in), turned about the card's TAPPED_ORIGIN.
       const ox = TAPPED_ORIGIN.x * CARD_W * H;
@@ -479,11 +482,10 @@ describe("F-0211-C · on the board", () => {
     for (const card of all.filter((x) => x.tapped)) {
       const tap = tapOf(c, card.id);
       expect(tap, card.name).not.toBeNull();
-      expect(tap!.dataset["tapAt"]).toBe("corner");
       const h = num(tap!, "--sigil-h");
-      expect(num(tap!, "--tap-left")).toBeCloseTo(tapPlace(h, false).left, 4);
-      expect(num(tap!, "--tap-top")).toBeCloseTo(tapPlace(h, false).top, 4);
-      expect(num(cardOf(c, card.id), "--tap-clear")).toBeCloseTo(tapPlace(h, false).nameClear, 4);
+      expect(num(tap!, "--tap-left")).toBeCloseTo(tapPlace(h).left, 4);
+      expect(num(tap!, "--tap-top")).toBeCloseTo(tapPlace(h).top, 4);
+      expect(num(cardOf(c, card.id), "--tap-clear")).toBeCloseTo(tapPlace(h).nameClear, 4);
       // The middle never holds tapped.
       const strip = cardOf(c, card.id).querySelector<HTMLElement>(".bf-strip");
       expect(strip?.dataset["strip"] ?? "").not.toContain("tapped");
@@ -505,7 +507,7 @@ describe("F-0211-C · on the board", () => {
     expect(cardOf(c, upright.id).style.getPropertyValue("--tap-clear")).toBe("");
   });
 
-  it("with a gem in the corner it stands just right of it: number, tick and the damage gem", () => {
+  it("with a gem (number, tick, damage) it keeps the corner: the gem stands on the picture (spec 0258 item 13)", () => {
     const target = permanent({ name: "Savannah Lions" });
     const chosen = permanent({ name: "Thraben Inspector" });
     const damaged = permanent({ name: "Hill Giant" });
@@ -522,10 +524,9 @@ describe("F-0211-C · on the board", () => {
     for (const id of [target.id, chosen.id]) {
       const tap = tapOf(c, id)!;
       expect(placeOf(c, id).querySelector(":scope > .bf-gem")).not.toBeNull();
-      expect(tap.dataset["tapAt"]).toBe("after-gem");
       const h = num(tap, "--sigil-h");
-      expect(num(tap, "--tap-left")).toBeCloseTo(GEM_AT + GEM_SIZE + TAP_GAP, 4);
-      expect(num(cardOf(c, id), "--tap-clear")).toBeCloseTo(tapPlace(h, true).nameClear, 4);
+      expect(num(tap, "--tap-left")).toBeCloseTo(COLUMN_LEFT, 4);
+      expect(num(cardOf(c, id), "--tap-clear")).toBeCloseTo(tapPlace(h).nameClear, 4);
     }
     // The chosen target wears the pointer too, over the same wrapper.
     expect(placeOf(c, chosen.id).querySelector(".bf-tpointer")).not.toBeNull();
@@ -541,7 +542,7 @@ describe("F-0211-C · on the board", () => {
       </GemTone.Provider>,
     ).container;
     expect(placeOf(dmg, damaged.id).querySelector(".bf-gem-damage")).not.toBeNull();
-    expect(tapOf(dmg, damaged.id)!.dataset["tapAt"]).toBe("after-gem");
+    expect(num(tapOf(dmg, damaged.id)!, "--tap-left")).toBeCloseTo(COLUMN_LEFT, 4);
   });
 
   it("paying: the gold edge and the tap mark, no TAP corner sign; another cost keeps its sign", () => {
@@ -587,12 +588,11 @@ describe("F-0211-C · on the board", () => {
     expect(cardOf(c, land.id).className).toContain("bf-pay-tap");
     expect(placeOf(c, land.id).querySelector(".bf-pay-sign")).toBeNull();
     expect(c.querySelector('.bf-pay-sign[data-sign="tap"]')).toBeNull();
-    expect(tapOf(c, land.id)!.dataset["tapAt"]).toBe("corner");
     // The flame stays on the top-right; the tap mark sits right of the gem.
     expect(
       placeOf(c, victim.id).querySelector(':scope > .bf-pay-sign[data-sign="sacrifice"]'),
     ).not.toBeNull();
-    expect(tapOf(c, victim.id)!.dataset["tapAt"]).toBe("after-gem");
+    expect(num(tapOf(c, victim.id)!, "--tap-left")).toBeCloseTo(COLUMN_LEFT, 4);
     // A click on the tap mark is the card's own click.
     fireEvent.click(tapOf(c, land.id)!);
     expect(onPick).toHaveBeenCalledWith(land.id, [land.id]);
@@ -627,7 +627,6 @@ describe("F-0211-C · on the board", () => {
     ).container;
     expect(cardOf(c, hero.id).dataset["tapped"]).toBe("false");
     expect(cardOf(c, hero.id).dataset["tapMark"]).toBe("true");
-    expect(tapOf(c, hero.id)!.dataset["tapAt"]).toBe("corner");
     expect(num(cardOf(c, hero.id), "--tap-clear")).toBeGreaterThan(0);
     expect(placeOf(c, hero.id).querySelector(".bf-pay-sign")).toBeNull();
     // Picked to sacrifice, untapped: no tap mark (its flame says it).

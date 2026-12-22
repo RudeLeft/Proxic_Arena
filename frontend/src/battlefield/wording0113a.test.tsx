@@ -460,7 +460,9 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const ask = (kind: string, number: Record<string, unknown>, over = {}) =>
       decision({ kind, arrange: { number: { values: [0, 1, 2], ...number } }, ...over });
     const x = dialWords(ask("announceRequirements", { canMake: 3 }), "Fireball", null);
-    expect(x.says).toBe("You can make 3 mana.");
+    // Spec 0258 item 10: the card's words alone; the mana under the dial.
+    expect(x.says).toBe("");
+    expect(x.have).toBe("You have 3 mana");
     expect(x.button(3)).toBe("Cast Fireball with X = 3");
     const kick = dialWords(
       ask("chooseNumberForKeywordCost", { keyword: "Multikicker", canMake: null }),
@@ -487,7 +489,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     });
     const c = render(<NumberWindow {...common(d, board())} />).container;
     expect(text(c, ".gs-dial-over")).toBe(", which is more than you can pay now");
-    expect(text(c, ".gs-dial-cost")!.startsWith("Costs ")).toBe(true);
+    expect(text(c, ".gs-dial-cost")!.startsWith("Cost: ")).toBe(true);
   });
   it("W1-032: the name window", () => {
     const d = decision({

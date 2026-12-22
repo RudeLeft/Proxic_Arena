@@ -194,7 +194,12 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
               const exposed = cur.x - prev.x;
               const group = rowId.startsWith("viewer") ? "viewer" : "opponent";
               const crowded = out.overcrowded.some((k) => k.startsWith(group));
-              if (!crowded) expect(exposed).toBeGreaterThanOrEqual(0.33 * prev.w - EPS);
+              // (Spec 0258 item 24, Decision 123: a land row's tapped group may
+              // overlap itself at the row's far left, an edge of each showing.)
+              const tappedLands =
+                rowId.includes("land") && prev.rotation !== 0 && cur.rotation !== 0;
+              const least = tappedLands ? 0.05 : 0.33;
+              if (!crowded) expect(exposed).toBeGreaterThanOrEqual(least * prev.w - EPS);
               // The minimum hit region, crowded or not: something of every
               // card stays clickable.
               expect(exposed).toBeGreaterThan(0);
@@ -1996,7 +2001,7 @@ describe("lands that stay put (spec 0093)", () => {
     expect(new Set(at(14).slots.map((sl) => sl.row)).size).toBe(2);
   });
 
-  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up, then carries on right of the spot; full size, the untapped lands as with no others", () => {
+  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up at the row's far left (spec 0258 item 24); full size, the untapped lands as with no others", () => {
     const vp = { width: 1920, height: 1080 };
     // Creatures take the two lines from the middle (spec 0150: the others
     // stand at the land row's end, or the middle line's, never the lands').
@@ -2026,10 +2031,11 @@ describe("lands that stay put (spec 0093)", () => {
       for (const c of boards[k]!.filter((x) => !x.tapped))
         expect(outs[k]!.boxes.get(c.id)).toEqual(outs[0]!.boxes.get(c.id));
     }
-    // Three tapped: no longer room to close up on the left -- on right of the spot.
-    expect(
-      boards[3]!.filter((c) => c.tapped).some((c) => outs[3]!.boxes.get(c.id)!.x > anchor),
-    ).toBe(true);
+    // Spec 0258 item 24 (Decision 123): every tapped one stays left of the
+    // spot, overlapping the others (was: three tapped carried on right of it).
+    for (let k = 1; k < outs.length; k++)
+      for (const c of boards[k]!.filter((x) => x.tapped))
+        expect(outs[k]!.boxes.get(c.id)!.x, `${k} tapped`).toBeLessThan(anchor);
   });
 
   it("capacity (Amendment 1) as amended by 0150: when the others share the land line, the lands stand as with no others and end a gap before them", () => {
@@ -3069,13 +3075,18 @@ describe("the battlefield holds still (spec 0256)", () => {
               expect(placeOf(out.boxes.get(c.id)!), `${where}: ${c.name}`).toEqual(
                 placeOf(outs[0]!.boxes.get(c.id)!),
               );
-            // Every tapped pile shows its marks, clear of what stands beside it.
+            // Every pile shows its marks, clear of what stands beside it --
+            // but the tapped group may overlap itself to stay at the row's far
+            // left (spec 0258 item 24, Decision 123: an edge of each shows).
             const landRow = out.slots.filter((s) => s.row === "viewer:land-1").map((s) => s.box);
             const end = out.slots.filter((s) => s.row === "viewer:other-1").map((s) => s.box.x);
-            const xs = landRow.map((b) => b.x).sort((a, b) => a - b);
-            xs.slice(1).forEach((x, i) =>
-              expect(x - xs[i]!, where).toBeGreaterThanOrEqual(0.2 * landRow[0]!.w - EPS),
-            );
+            const sorted = [...landRow].sort((a, b) => a.x - b.x);
+            sorted.slice(1).forEach((b, i) => {
+              const both = b.rotation !== 0 && sorted[i]!.rotation !== 0;
+              expect(b.x - sorted[i]!.x, where).toBeGreaterThanOrEqual(
+                (both ? 0.05 : 0.2) * landRow[0]!.w - EPS,
+              );
+            });
             expect(Math.max(...landRow.map((b) => b.x + b.w)), where).toBeLessThan(
               Math.min(Infinity, ...end),
             );

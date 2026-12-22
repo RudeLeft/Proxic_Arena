@@ -472,13 +472,18 @@ export function OrderTray({
               {at >= 0 && <PickGem n={at + 1} />}
               {many && <span className="gs-win-tile-many">{many.trim()}</span>}
               <BigCard card={card} name={name} words={words} artUrl={artUrl} />
-              {(source || sameCard(group, name)) && (
-                // Item 8: its card and its ability, always in words. Spec 0245:
-                // also where another tile is the same card (two pictures alike).
-                <span className="gs-win-tile-says">
-                  <b>{name}</b> <ManaText text={words} />
-                </span>
-              )}
+              {/* Spec 0258 item 21 -- every tile's card named under it. Item 8:
+                  its ability too, in words, for a mutated creature's; spec 0245:
+                  also where another tile is the same card (two pictures alike). */}
+              <span className="gs-win-tile-says">
+                <b>{name}</b>
+                {(source || sameCard(group, name)) && (
+                  <>
+                    {" "}
+                    <ManaText text={words} />
+                  </>
+                )}
+              </span>
             </button>
           );
         })}

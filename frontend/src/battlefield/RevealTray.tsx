@@ -21,6 +21,7 @@ import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { COLOUR } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, SPACE } from "./lookValues";
+import { andList } from "../words";
 import { reducedMotion } from "./reducedMotion";
 
 /** Where a revealed card went, as the tray says it. */
@@ -300,7 +301,7 @@ export function RevealTray({
   artUrl: (art: string) => string;
   /** CLOSE: every report in the column closes (spec 0191: the only way; no × per report). */
   onClose: () => void;
-  /** Spec 0172 -- the "N earlier · in the play log" link: opens the play log. */
+  /** Spec 0172 -- the footer's "… in the play log" link (spec 0258: "Earlier: Ponder and Opt"): opens the play log. */
   onEarlier?: (() => void) | null;
 }) {
   // Spec 0088 (Q3 C) -- the older reports gathered with this one fold into
@@ -399,7 +400,7 @@ export function RevealTray({
       });
   }, [full.key]);
   const scale = geometry.height / 1080;
-  const earlier = reveal.earlier ?? 0;
+  const earlier = reveal.earlierCards ?? [];
   return (
     // Amendment 18 -- Space or Peek fades this window too. Not a dialog: the
     // column waits beside the game while you play on, so Tab stays the table's.
@@ -444,15 +445,15 @@ export function RevealTray({
           ),
         )}
       </div>
-      {earlier > 0 && (
-        // Spec 0172 (Decision 30) -- the older ones are in the play log.
+      {earlier.length > 0 && (
+        // Spec 0258 item 23 (Decision 125) -- the older ones named; they are in the play log.
         <button
           type="button"
           className="gs-report-earlier"
           onClick={() => onEarlier?.()}
           disabled={!onEarlier}
         >
-          {earlier} earlier · in the play log
+          Earlier: {andList(earlier)}, in the play log
         </button>
       )}
       {/* Spec 0057, item 2 -- Peek on the left, Close (all) on the right. */}

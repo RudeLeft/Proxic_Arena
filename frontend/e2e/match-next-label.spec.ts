@@ -323,18 +323,35 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     expect
       .soft(ability.lines)
       .toEqual(["Next", "Your Faerie Macabre's ability", "→ 2 Early Frost"]);
-    // A plate grown by rows of marks, up to the act button: the label gives way.
-    for (const rows of [60, 90, 120, 150, 180]) {
-      await host.evaluate((h) => {
+    // A plate grown by rows of marks, up to the act button. Spec 0258 item 4
+    // (Decision 125): the label never gives way and never counts: it shrinks
+    // to its smallest words, still naming the first target, and lies clear of
+    // the plate wherever that smallest label has room.
+    const grow = (h: number) =>
+      host.evaluate((rows) => {
         const plate = document.querySelector(".gs-seat-viewer")!;
         plate.querySelector("[data-grown]")?.remove();
         const grown = document.createElement("div");
         grown.dataset["grown"] = "";
-        grown.style.height = `${h}px`;
+        grown.style.height = `${rows}px`;
         plate.prepend(grown);
-      }, rows);
+      }, h);
+    await grow(180);
+    await host.waitForTimeout(100);
+    const least = (await look(host)).box!.h;
+    for (const rows of [60, 90, 120, 150, 180]) {
+      await grow(rows);
       await host.waitForTimeout(100);
-      expect.soft((await look(host)).over, `a plate ${rows} taller`).toEqual([]);
+      const seen = await look(host);
+      expect.soft(seen.box, `a plate ${rows} taller: the label drawn`).toBeTruthy();
+      expect.soft(seen.lines.join(" "), `a plate ${rows} taller`).toContain("Early Frost");
+      expect.soft(seen.lines.join(" "), `a plate ${rows} taller`).not.toMatch(/\d+ targets/);
+      const room = await host.evaluate(
+        () =>
+          document.querySelector(".gs-seat-viewer")!.getBoundingClientRect().top -
+          document.querySelector(".gs-next")!.getBoundingClientRect().top,
+      );
+      if (room >= least) expect.soft(seen.over, `a plate ${rows} taller`).toEqual([]);
     }
     await host.evaluate(() => document.querySelector("[data-grown]")!.remove());
 

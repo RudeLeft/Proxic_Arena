@@ -844,7 +844,22 @@ export function CastingCard({
               "data-ball": pip.ball,
               "data-paid-by": pip.paid ? (pip.colour ?? "") : undefined,
             };
-            // Spec 0058, item 6 -- a point of generic mana: a plain grey pip.
+            // Spec 0058, item 6 -- a point of generic mana: a plain grey pip;
+            // spec 0258 item 9 (Decision 125) -- once paid, the paying mana's
+            // symbol, as an ability's (Board PayPips).
+            const paidBy =
+              pip.generic && pip.paid && pip.colour ? symbolUrl(pip.colour) : undefined;
+            if (paidBy)
+              return (
+                <img
+                  key={i}
+                  className="gs-cast-pip gs-cast-pip-paid"
+                  src={paidBy}
+                  alt={pipWords(pip, true)}
+                  style={lit}
+                  {...data}
+                />
+              );
             if (pip.generic) {
               return (
                 <span

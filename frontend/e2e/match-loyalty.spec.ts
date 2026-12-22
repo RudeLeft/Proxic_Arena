@@ -291,7 +291,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           await expect(panel.locator("button.gs-dial-go")).toHaveText(
             /^Cast Secure the Wastes with X = \d+$/,
           );
-          await expect(panel.getByText(/You can make \w+ mana\./)).toBeVisible();
+          // Spec 0258 item 10: the mana you have, under the dial.
+          await expect(panel.getByText(/^You have \d+ mana$/)).toBeVisible();
 
           // Every value is still an option, in "List choices": consecutive,
           // starting at the minimum, so the player is not quietly offered

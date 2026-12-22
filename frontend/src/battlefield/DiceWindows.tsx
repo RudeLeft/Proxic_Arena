@@ -16,13 +16,22 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { cardOf } from "./windowParts";
-import { andList, capitalNumber, numberWord } from "../words";
+import { andList, capitalNumber, countWords, numberWord, plural } from "../words";
 import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble, WindowButton } from "./GameWindow";
 import { ManaText } from "./ManaCost";
 import { labelOf } from "./noLabel";
-import { BigCard, PassButton, Picture, beingCast, sourceOf, type Common } from "./QuestionWindows";
+import {
+  BigCard,
+  CantMode,
+  PassButton,
+  Picture,
+  beingCast,
+  sourceOf,
+  withCantModes,
+  type Common,
+} from "./QuestionWindows";
 import { T } from "./lookValues";
 
 export const DICE_KINDS = new Set([
@@ -229,6 +238,26 @@ function whose(board: Snapshot, card: SnapshotCard): string {
   return `${card.seat === board.seat ? "your" : "their"} ${card.name}`;
 }
 
+/**
+ * Spec 0258 item 3 (Decision 125) -- who is in a sector, repeats grouped:
+ * "your Grizzly Bears, their 6 Warrior Tokens", never one name six times.
+ */
+export function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
+  const groups = new Map<string, { card: SnapshotCard; n: number }>();
+  for (const c of cards) {
+    const key = whose(board, c);
+    const was = groups.get(key);
+    groups.set(key, { card: c, n: (was?.n ?? 0) + 1 });
+  }
+  return [...groups.values()]
+    .map(({ card, n }) =>
+      n === 1
+        ? whose(board, card)
+        : `${card.seat === board.seat ? "your" : "their"} ${countWords(n, card.name, /s$/.test(card.name) ? card.name : plural(card.name))}`,
+    )
+    .join(", ");
+}
+
 /** W-17 -- one choice of several places (a sector, a sprocket): what is there, lit when pointed at. */
 function PlaceChoices({
   options,
@@ -311,7 +340,7 @@ export function SectorWindow(props: Common & { onLight: (ids: readonly string[])
       )}
       <PlaceChoices
         options={options}
-        words={(cards) => (cards.length ? cards.map((c) => whose(board, c)).join(", ") : "empty")}
+        words={(cards) => (cards.length ? sectorWords(board, cards) : "empty")}
         busy={busy}
         onAnswer={onAnswer}
         onLight={onLight}
@@ -670,67 +699,73 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
         </p>
       )}
       <ul className="gs-win-list gs-modes">
-        {decision.options.map((o, i) => {
-          const label = o.label ?? o.actionId;
-          const n = ticked[label] ?? 0;
-          const open = canAdd(i);
-          const set = (to: number) => setTicked((t) => ({ ...t, [label]: Math.max(0, to) }));
-          return (
-            <li key={o.actionId}>
-              {modes.repeat ? (
-                <div
-                  className={`gs-mode${n ? " gs-mode-on" : ""}${!open && !n ? " gs-mode-off" : ""}`}
-                >
-                  <span className="gs-mode-words">
-                    <ManaText text={label} />
-                    {paws(i) > 0 && (
-                      <small>
-                        {" "}
-                        ({paws(i)} paw {paws(i) === 1 ? "print" : "prints"})
-                      </small>
-                    )}
-                  </span>
-                  <span className="gs-win-stepper">
-                    <button
-                      type="button"
-                      className="gs-win-chip-btn"
-                      aria-label={`One less: ${label}`}
-                      disabled={busy || n === 0}
-                      onClick={() => set(n - 1)}
-                    >
-                      −
-                    </button>
-                    <b>{n}</b>
-                    <button
-                      type="button"
-                      className="gs-win-chip-btn"
-                      aria-label={`One more: ${label}`}
-                      disabled={busy || !open}
-                      onClick={() => set(n + 1)}
-                    >
-                      +
-                    </button>
-                  </span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className={`gs-option gs-mode${n ? " gs-mode-on" : ""}${!open && !n ? " gs-mode-off" : ""}`}
-                  aria-pressed={n > 0}
-                  disabled={busy || (!open && !n)}
-                  onClick={() => set(n ? 0 : 1)}
-                >
-                  <span className="gs-mode-tick" aria-hidden="true">
-                    {n ? "✓" : ""}
-                  </span>
-                  <span className="gs-mode-words">
-                    <ManaText text={label} />
-                  </span>
-                </button>
-              )}
-            </li>
-          );
-        })}
+        {withCantModes(
+          decision.options.map((o, i) => {
+            const label = o.label ?? o.actionId;
+            const n = ticked[label] ?? 0;
+            const open = canAdd(i);
+            const set = (to: number) => setTicked((t) => ({ ...t, [label]: Math.max(0, to) }));
+            return (
+              <li key={o.actionId}>
+                {modes.repeat ? (
+                  <div
+                    className={`gs-mode${n ? " gs-mode-on" : ""}${!open && !n ? " gs-mode-off" : ""}`}
+                  >
+                    <span className="gs-mode-words">
+                      <ManaText text={label} />
+                      {paws(i) > 0 && (
+                        <small>
+                          {" "}
+                          ({paws(i)} paw {paws(i) === 1 ? "print" : "prints"})
+                        </small>
+                      )}
+                    </span>
+                    <span className="gs-win-stepper">
+                      <button
+                        type="button"
+                        className="gs-win-chip-btn"
+                        aria-label={`One less: ${label}`}
+                        disabled={busy || n === 0}
+                        onClick={() => set(n - 1)}
+                      >
+                        −
+                      </button>
+                      <b>{n}</b>
+                      <button
+                        type="button"
+                        className="gs-win-chip-btn"
+                        aria-label={`One more: ${label}`}
+                        disabled={busy || !open}
+                        onClick={() => set(n + 1)}
+                      >
+                        +
+                      </button>
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={`gs-option gs-mode${n ? " gs-mode-on" : ""}${!open && !n ? " gs-mode-off" : ""}`}
+                    aria-pressed={n > 0}
+                    disabled={busy || (!open && !n)}
+                    onClick={() => set(n ? 0 : 1)}
+                  >
+                    <span className="gs-mode-tick" aria-hidden="true">
+                      {n ? "✓" : ""}
+                    </span>
+                    <span className="gs-mode-words">
+                      <ManaText text={label} />
+                    </span>
+                  </button>
+                )}
+              </li>
+            );
+          }),
+          decision,
+          (c, key) => (
+            <CantMode key={key} text={c.text} why={c.why} tick={!modes.repeat} />
+          ),
+        )}
       </ul>
     </Bubble>
   );

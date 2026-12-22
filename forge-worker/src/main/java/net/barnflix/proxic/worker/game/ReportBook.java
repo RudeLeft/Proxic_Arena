@@ -29,24 +29,23 @@ final class ReportBook<P, R> {
     static final int KEPT = 40;
 
     /**
-     * Spec 0088, Amendment 1 (owner 2026-11-14, "keep only 3 rows") -- the
-     * window holds at most this many older reports beside the newest; older
-     * ones drop off. Spec 0172 (Phase 12 Standard 3, Decision 30): the page's
-     * column shows three at most (the newest and two older, reports.ts ROWS);
-     * the one more sent lets the page close one report alone (its ×) and
-     * still show three, and the ones dropped are counted ({@link #earlier})
-     * for the column's "N earlier · in the play log" link.
+     * Spec 0088, Amendment 1 (owner 2026-11-14) -- the window holds at most
+     * this many older reports beside the newest; older ones drop off.
+     * Spec 0258 item 23 (Decision 125, owner's version): the column shows
+     * the last 10 (the newest and nine older, reports.ts ROWS); the ones
+     * dropped are named ({@link #dropped}) in the column's footer, "Earlier:
+     * Ponder and Opt -- in the play log". Was three (spec 0172).
      */
-    static final int ROWS = 3;
+    static final int ROWS = 9;
 
     /** What one reader's window holds, oldest first: the newest and at most ROWS before it. */
     static <T> List<T> window(List<T> open) {
         return open.size() <= ROWS + 1 ? open : new ArrayList<>(open.subList(open.size() - ROWS - 1, open.size()));
     }
 
-    /** Spec 0172 -- how many open reports are older than the window sends (the "earlier" link's count). */
-    static int earlier(int open) {
-        return Math.max(0, open - ROWS - 1);
+    /** Spec 0258 item 23 -- the open reports older than the window sends, oldest first (the footer names them). */
+    static <T> List<T> dropped(List<T> open) {
+        return open.size() <= ROWS + 1 ? List.of() : new ArrayList<>(open.subList(0, open.size() - ROWS - 1));
     }
 
     /** One report: its stamp (rising), and the one reader it is for, or null for every reader. */

@@ -39,6 +39,7 @@ import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { andList } from "../words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;
@@ -91,18 +92,23 @@ function stripAt(w: number, h: number): { left: number; clears: boolean } {
  * the card was tapped. The owner's condition: it never covers another sigil
  * or icon, nor the card's name. So it stands inside the name bar's band (its
  * foot on the bar's foot, poking at most TAP_POKE above the card), its left
- * edge on the left column's; the name starts after it (`nameClear`); and
- * where a pick gem holds the corner it stands just right of the gem. Every
+ * edge on the left column's; the name starts after it (`nameClear`). Every
  * box here is in card heights from the card's top-left corner, the numbers
  * the style sheets use (battlefield.css `.bf-tap`, `.bf-bar`; game.css
  * `.bf-gem`), held by fixes0211.test.tsx.
  */
 /** The name bar's height (battlefield.css .bf-bar). */
 export const NAME_BAR_H = 0.132;
-/** The pick gem's box (game.css .bf-gem): its left and top, and its side. */
-export const GEM_AT = -0.12;
-export const GEM_SIZE = 0.34;
-/** Between the tap mark and what it stands beside (the gem; the name after it). */
+/**
+ * The pick gem's box (game.css .bf-gem): its side, and its left and top. Spec
+ * 0258 item 13 (Decision 125): on the picture, at its right, under the target
+ * pointer and its share, right of the middle strip and the left column (was
+ * 0.34 over the top-left corner and the name).
+ */
+export const GEM_SIZE = 0.19;
+export const GEM_LEFT = 0.51;
+export const GEM_TOP = 0.37;
+/** Between the tap mark and what it stands beside (the name after it). */
 export const TAP_GAP = 0.02;
 /**
  * The most the tap mark rises above the card: clear of the target pointer
@@ -114,12 +120,14 @@ export const TAP_GAP = 0.02;
  */
 export const TAP_POKE = 0.068;
 
-/** Where the tap mark stands on a card whose sigils are [h] of its height, with or without a gem. */
-export function tapPlace(
-  h: number,
-  gem: boolean,
-): { left: number; top: number; size: number; nameClear: number } {
-  const left = gem ? GEM_AT + GEM_SIZE + TAP_GAP : COLUMN_LEFT;
+/** Where the tap mark stands on a card whose sigils are [h] of its height. */
+export function tapPlace(h: number): {
+  left: number;
+  top: number;
+  size: number;
+  nameClear: number;
+} {
+  const left = COLUMN_LEFT;
   const top = Math.max(NAME_BAR_H - h, -TAP_POKE);
   return { left, top, size: h, nameClear: left + h + TAP_GAP };
 }
@@ -201,6 +209,11 @@ export interface NoteText {
   mark?: CardMark | undefined;
   /** "+N": what folded, one per line. */
   list?: readonly string[] | undefined;
+  /**
+   * Spec 0258 item 22 (Decision 125) -- the one mark a card has room for: the
+   * marks that did not fit, named ("Also on this card: Lifelink and Ward").
+   */
+  also?: readonly string[] | undefined;
 }
 
 /**
@@ -337,14 +350,24 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
-    if (!holder) return;
+    if (!holder) return undefined;
     // Spec 0212 -- in the screen's own units (its zoom undone).
-    const z = screenZoom(holder);
-    const next = notePlace(
-      unzoomRect(anchor.getBoundingClientRect(), z),
-      unzoomRect(holder.getBoundingClientRect(), z),
-    );
-    setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    const place = () => {
+      const z = screenZoom(holder);
+      const next = notePlace(
+        unzoomRect(anchor.getBoundingClientRect(), z),
+        unzoomRect(holder.getBoundingClientRect(), z),
+      );
+      setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+    };
+    place();
+    // Spec 0258 item 25 (Decision 125) -- it moves with its card while the
+    // card slides (a row closing up), never left where the card was.
+    let frame = requestAnimationFrame(function follow() {
+      place();
+      frame = requestAnimationFrame(follow);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [anchor, holder, note]);
   if (!holder || !style) return null;
   return createPortal(
@@ -374,6 +397,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
         {note.list?.map((l) => (
           <span key={l}>{l}</span>
         ))}
+        {note.also && note.also.length > 0 && <span>Also on this card: {andList(note.also)}</span>}
       </span>
     </div>,
     holder,
@@ -435,23 +459,22 @@ export interface TapPick {
 
 /**
  * Spec 0211 (Decision 85) -- the tap mark on a tapped card's top-left corner
- * (tapPlace), just right of the gem when one is there. It stands beside the
+ * (tapPlace). It stands beside the
  * card (the card clips its edge, as the gem's), so a click or a right click
  * on it is the card's own (spec 0183's take-back works through it); pointing
  * at it shows its note. Spec 0225 (fix 4): it makes its clicks from [pick],
  * so a card drawn again with the same size, gem and pick keeps it as it was
  * (`TapMark`, below).
  */
-function TapMarkView({ h, gem, pick }: { h: number; gem: boolean; pick?: TapPick | undefined }) {
+function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
   const { pointed, on } = useSigilPointing();
-  const at = tapPlace(h, gem);
+  const at = tapPlace(h);
   const { onClick, onContextMenu } = pick
     ? actHandlers(pick.id, pick.ids, pick.onPick, pick.onInspect)
     : { onClick: undefined, onContextMenu: undefined };
   return (
     <span
       className="bf-tap"
-      data-tap-at={gem ? "after-gem" : "corner"}
       style={{
         ["--sigil-h" as string]: h.toFixed(4),
         ["--tap-left" as string]: at.left.toFixed(4),

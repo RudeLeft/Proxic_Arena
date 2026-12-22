@@ -273,6 +273,7 @@ import {
 } from "./DiceWindows";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import {
+  AskedTitle,
   PeekFoot,
   WindowActions,
   WindowButton,
@@ -837,6 +838,12 @@ export function GameScreen({
           crop: card.crop ?? null,
           faceDown: card.faceDown && !card.known,
           look: card.kind,
+          // Spec 0258 item 6 -- "Your graveyard" / "Bob's graveyard" (as the tiles' notes).
+          pile: `${
+            card.seat === board.seat && !board.spectator
+              ? "Your"
+              : `${board.players.find((p) => p.seat === card.seat)?.name ?? "Their"}'s`
+          } ${zone}`,
         });
     }
     return out;
@@ -1191,6 +1198,19 @@ export function GameScreen({
   // A new question (or none) starts without what the last one had picked
   // (spec 0131: kept with its question, not cleared a render late).
   const [listOpen, setListOpen] = useQuestionState(asking, false);
+  // Spec 0258 item 17 -- the open window's own title, for the act button's
+  // line, kept with the question it was said for (a window says it before
+  // this screen's own effects run).
+  const [titled, setTitled] = useState<{ asking: number | null; title: string | null }>({
+    asking: null,
+    title: null,
+  });
+  const setAskedTitle = useCallback(
+    (title: string | null) =>
+      setTitled((was) => (was.asking === asking && was.title === title ? was : { asking, title })),
+    [asking],
+  );
+  const askedTitle = titled.asking === asking ? titled.title : null;
 
   // PHASE_09 W-06 (owner 2026-10-30) -- what the player chose to answer
   // once for many copies of one trigger: one target for them all, and "Yes
@@ -2768,7 +2788,7 @@ export function GameScreen({
   const trayShowsReveal =
     !!decision &&
     (trayOf(decision) === "split" || trayOf(decision) === "piles" || trayOf(decision) === "hidden");
-  // Spec 0172 -- the column's "N earlier · in the play log" opens the log.
+  // Spec 0172 -- the column footer's "… in the play log" (spec 0258: "Earlier: Ponder and Opt") opens the log.
   const [logAsk, setLogAsk] = useState(0);
   // Spec 0088 (Q3 C) -- the reports not closed yet: the newest, and the
   // older ones gathered with it (each its own stamp).
@@ -3019,10 +3039,10 @@ export function GameScreen({
     );
   };
   const gameWindow = (geometry: Geometry) => (
-    <>
+    <AskedTitle.Provider value={setAskedTitle}>
       {openingWindow(geometry)}
       {questionWindow(geometry)}
-    </>
+    </AskedTitle.Provider>
   );
   // Spec 0173 (Decision 35) -- the other player's hand backs, for the
   // windows' step 3 ("the rest"): covered only when nothing better fits.
@@ -3159,6 +3179,11 @@ export function GameScreen({
                   at,
                   casting: castingAt(geometry),
                   extra: theirHand(),
+                  // Spec 0258 item 12: clear of every card of the fight.
+                  clear: [
+                    ...dealing.targets.map((t) => t.id),
+                    ...board.battlefield.filter((c) => c.attacking || c.blocking).map((c) => c.id),
+                  ],
                 })
               : anchor
           }
@@ -3577,7 +3602,7 @@ export function GameScreen({
                     }
                     ask={
                       decision && question?.context !== "priority" && windowHeading
-                        ? yourMoveWords(windowHeading, decision.kind)
+                        ? yourMoveWords(askedTitle ?? windowHeading, decision.kind)
                         : null
                     }
                     held={listOpen}
@@ -6711,7 +6736,8 @@ export function ActionPopup({
                   <button
                     ref={i === 0 ? first : undefined}
                     type="button"
-                    className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
+                    // Spec 0258 item 20 -- cast face down: neither the main play nor a discard.
+                    className={`gs-option gs-ab gs-ab-use${plays ? " gs-ab-play" : use.kind === "facedown" ? "" : " gs-ab-discard"}${
                       o.payable ? "" : " gs-option-unpayable"
                     }`}
                     data-use={use.kind}

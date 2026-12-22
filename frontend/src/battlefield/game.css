@@ -601,17 +601,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
 }
-.gs-next-small,
-.gs-next-counted {
+.gs-next-small {
   padding-block: var(--space-4);
   font-size: var(--pa-size-sm);
 }
-.gs-next-small > .gs-next-name,
-.gs-next-counted > .gs-next-name {
+.gs-next-small > .gs-next-name {
   font-size: var(--pa-size-md);
 }
-.gs-next-none {
-  visibility: hidden;
+/* Spec 0258 item 4 -- showing only the first names: pointing at it names every target. */
+.gs-next[data-hover-note] {
+  pointer-events: auto;
 }
 .gs-act {
   margin: 0;
@@ -1793,10 +1792,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0175 (Phase 12 Standard 4 item 2, Decision 36 "a: gold gem") -- the
    one "chosen" mark: a gold edge on the card and a faceted gold gem with its
-   number in the card-title lettering on the card's top left (the pay sign
-   keeps the top right), popping in with a small burst of golden light. On a
-   hand card it sits at the top middle (each card hides the right of the one
-   before it, and the left holds the pay sign). PickGem.tsx draws it. */
+   number in the card-title lettering, popping in with a small burst of
+   golden light. Spec 0258 item 13 (Decision 125): on the picture, at its
+   right, between the target pointer and the attack seal above and the left
+   column, middle strip and mana symbol around it (SigilParts GEM_LEFT,
+   GEM_TOP, GEM_SIZE), never over the name. On a hand card it sits in the middle (each card hides the right of
+   the one before it, and the left holds the pay sign). PickGem.tsx draws it. */
 .bf-card.bf-gem-chosen,
 .bf-card.bf-choosable.bf-gem-chosen {
   animation: none;
@@ -1807,11 +1808,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem {
   position: absolute;
-  left: calc(var(--card-h) * -0.12);
-  top: calc(var(--card-h) * -0.12);
+  left: calc(var(--card-h) * 0.51);
+  top: calc(var(--card-h) * 0.37);
   z-index: var(--inside-mid);
-  width: calc(var(--card-h) * 0.34);
-  height: calc(var(--card-h) * 0.34);
+  width: calc(var(--card-h) * 0.19);
+  height: calc(var(--card-h) * 0.19);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -1828,7 +1829,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   font-family: var(--pa-card);
   font-weight: var(--weight-700);
-  font-size: calc(var(--card-h) * 0.17);
+  font-size: calc(var(--card-h) * 0.095);
   line-height: var(--lh-1);
   color: var(--c-main-ink);
   text-shadow: var(--text-shadow-gem-b);
@@ -1845,7 +1846,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem-top {
   left: 50%;
-  margin-left: calc(var(--card-h) * -0.17);
+  margin-left: calc(var(--card-h) * -0.095);
 }
 .gs-win-tile-picked .bf-gem {
   --card-h: 120px;
@@ -5573,6 +5574,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-mode-words {
   flex: 1;
 }
+/* Spec 0258 item 2 -- a mode the rules leave out now: in its place, greyed, and why. */
+.gs-mode-cant {
+  border-style: dashed;
+  color: var(--c-grey-59);
+  cursor: default;
+}
+.gs-mode-why {
+  display: block;
+  font-size: var(--pa-size-xs);
+}
 /* Amendment 22 -- answering for another seat (Mindslaver), in every window. */
 .gs-win-acting {
   color: var(--c-gold-86);
@@ -6541,8 +6552,8 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 /* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
    report column: docked at the top left of the battlefield
    (RevealTray sets its place and width), the newest open at the
-   top, at most two older folded under it; "N earlier · in the play log"
-   under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
+   top, at most nine older folded under it (spec 0258: the last 10);
+   "Earlier: Ponder and Opt, in the play log" under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
    B): 440 wide at 1080, the sentences in the 16 px reading text, the cards
    centred, no × (CLOSE closes the column). The chat opens over it
    (--layer-chat is above --layer-reports). */

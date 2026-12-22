@@ -587,21 +587,25 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(openReports({ ...report(1, "x"), stamp: 0 }, 9)?.key).toBe("action:1");
   });
 
-  it("Spec 0172 (Decision 30): three at most; the rest are counted as earlier, in the play log", () => {
-    const five = {
-      ...report(5, "Bob surveilled 1."),
-      gathered: [1, 2, 3, 4].map((n) => report(n, `report ${n}`)),
-      earlier: 2,
+  it("Spec 0258 item 23: the last 10; the rest are named as earlier, in the play log", () => {
+    const twelve = {
+      ...report(12, "Bob surveilled 1."),
+      gathered: Array.from({ length: 11 }, (_, i) => report(i + 1, `report ${i + 1}`)),
+      earlierCards: ["Ponder", "Opt"],
     };
-    const open = openReports(five, 0)!;
-    expect(open.key).toBe("action:5");
-    expect(open.gathered!.map((r) => r.key)).toEqual(["action:3", "action:4"]);
-    // The worker's two beyond what it sent, and the two the column has no room for.
-    expect(open.earlier).toBe(4);
+    const open = openReports(twelve, 0)!;
+    expect(open.key).toBe("action:12");
+    expect(open.gathered!.map((r) => r.key)).toEqual(
+      Array.from({ length: 9 }, (_, i) => `action:${i + 3}`),
+    );
+    // The worker's two beyond what it sent, then the two the column has no room for.
+    expect(open.earlierCards).toEqual(["Ponder", "Opt", "Polluted Delta", "Flooded Strand"]);
     const c = render(tray(open)).container;
     expect(c.querySelectorAll(".gs-report-row")).toHaveLength(ROWS);
     expect(c.querySelector('[data-report="action:1"]')).toBeNull();
-    expect(c.querySelector(".gs-report-earlier")!.textContent).toBe("4 earlier · in the play log");
+    expect(c.querySelector(".gs-report-earlier")!.textContent).toBe(
+      "Earlier: Ponder, Opt, Polluted Delta and Flooded Strand, in the play log",
+    );
   });
 
   it("Spec 0191 (Decision 63): no report closes alone; CLOSE closes the column", () => {
@@ -633,7 +637,7 @@ describe("F-0088-C · reports gather in one window", () => {
     const rule = /\.gs-report-rows \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).not.toMatch(/max-height/);
     expect(rule).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
-    expect(ROWS).toBe(2);
+    expect(ROWS).toBe(9); // spec 0258 item 23: the last 10
   });
 
   it("layoutOf: the newest in full, the others its rows; a clicked row opens in full", () => {

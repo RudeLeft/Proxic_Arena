@@ -900,7 +900,7 @@ public final class PlainWords {
      * Spec 0061, item 5 -- what the mana paid for an ability is for, after
      * "Pay {R}": {"to cycle Forgotten Cave", "Then Forgotten Cave goes to
      * your graveyard and you draw a card."}. `way`: "cycling" (cycling and
-     * landcycling), "equip", or anything else; `effect` the ability's words
+     * landcycling), "equip", "foretell", or anything else; `effect` the ability's words
      * (effectWords). An ability whose words read on after "to" ("Draw a
      * card.") is "to draw a card with Jayemdae Tome"; any other is "for
      * Prodigal Sorcerer's ability", its words the line under it. Index 1 is
@@ -925,6 +925,10 @@ public final class PlainWords {
         }
         if ("equip".equals(way)) {
             return new String[] {"to equip a creature with " + card, null};
+        }
+        // Spec 0258 item 19 -- "Pay {2} to foretell Saw It Coming".
+        if ("foretell".equals(way)) {
+            return new String[] {"to foretell " + card, null};
         }
         int stop = does.indexOf(". ");
         String first = stop < 0 ? does : does.substring(0, stop + 1);

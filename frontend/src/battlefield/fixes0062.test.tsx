@@ -321,7 +321,8 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     expect((ball.element as HTMLElement).style.background).toContain(asColour(MANA_BALL.B!.body));
     expect(ball.options.duration).toBe(BALL_MS);
     const pip = document.querySelector('[data-ball="13:0"]')!;
-    expect(pip.classList.contains("gs-cast-pip-generic")).toBe(true);
+    // The second generic, paid by black: its symbol (spec 0258 item 9).
+    expect(pip.getAttribute("src")).toContain("sym_B");
     // Until it lands the pip is held unlit; then it pops.
     expect(made.some((m) => m.element === pip && m.frames[0]?.opacity === 0.5)).toBe(true);
     expect(pending(ledger, 13)).toBe(true);

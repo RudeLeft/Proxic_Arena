@@ -91,6 +91,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
    | Ice | Protection | Shield, ward, prevented damage, phased out |
    | White ring + dark halo | Keyboard focus only | Whatever the Tab key reaches: cards, the act button, window buttons, options, menu rows, chat. Replaces seven looks; never colour alone |
 
+   **The Tab order (Decision 125, spec 0258 item 1, as built):** Tab and Shift+Tab move through the table's cards in
+   the order they stand on screen, row by row from the top, left to right in a row (`tabOrder.ts`), then on to what
+   follows the table; never in the order the cards came into play.
+
    Hover, count bubbles and other non-meanings move off gold; count bubbles become one light
    bubble with dark figures. No red on the combat act buttons (Decision 91 Q3 A: "dark red is 'the
    other player's'", Decision 64).
@@ -184,6 +188,12 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     ("8 more") roll too; the mark is gold while one out of sight there can be chosen; it rolls back
     by itself when the stack changes, never under a pressed pointer; strips glide. The card being cast stands
     left of the marks, clear of them (Decision 110).
+    - **Graveyard targets with the spell (Decision 125, Canvas 57 S13 C, spec 0258 item 6, as built):** while the front
+      spell or ability aims at cards in a graveyard, it steps down to its 1.5 size at the top of the space its big card
+      takes, and those cards stand beside it at table-card size, each saying whose graveyard ("Your graveyard", "Bob's
+      graveyard") on the line above it: two under it, the third left of it; four or more overlap down its left, each name
+      bar showing (`effects.ts` `withSpellBoxes`). Nothing new is covered and no row moves. While a card under the column
+      may be chosen, they stand in the strip by the plate as before (spec 0256), and so do exile targets.
 20. **Even windows (Decision 116, Canvas 48, spec 0251):** every game window has the same space on its
     left and its right. Its cards, piles, dice, colors and short answers stand in the middle, each
     wrapped row too; words start at the left and wrap, and never widen the window, which is as wide
@@ -226,6 +236,9 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    column is 440 px wide at 1920 x 1080 (was 340), scaling as before; every report sentence, open
    or folded, in the 16 px reading text in the windows' text font (was 14 px bold card font); no
    small card picture on a folded line; the cards centred in the window, wrapping in centred lines.
+   **Since Decision 125 (spec 0258 item 23, owner's version):** the column holds the last 10 (was
+   three); the older ones are named in its footer, "Earlier: Ponder and Opt, in the play log" (was
+   "N earlier · in the play log").
    The owner kept 440 px knowing it covers the left half of the other player's first land at
    1920 x 1080 (Decision 63). **Decision 86 F-C (Canvas 35, kept as it is):** "It can stay the way
    it is. It should only be open long enough for the player to read it then close it." A report
@@ -441,9 +454,11 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    instead of naming whoever passed priority last."
    **The Next label (Decision 123, Canvas 55 A "Tidy box", spec 0256; replaces the plaque and Decision 86 F-A's place):** on
    the plate column under the act button, never over a card: a small "Next", the spell or ability in its owner's colour, then
-   its targets by name. "Your turn to respond" and its countdown go: the act button says both. No "N more" wording. As
-   built, a label short of room takes smaller words, then says its targets as a count ("2 targets"), then is not drawn
-   (`NextLabel.tsx`, `FITS`).
+   its targets by name. "Your turn to respond" and its countdown go: the act button says both. No "N more" wording.
+   **Since Decision 125 (spec 0258 item 4, as built):** a label short of room takes smaller words and wraps, then shows
+   its targets' first names, as many as fit ("→ Grizzly Bears, Hill Giant, …", down to the first one); pointing at it
+   then shows every target in a note. Never a count, never gone (`NextLabel.tsx`, `fitOf`; was "says its targets as a
+   count, then is not drawn").
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),
@@ -492,7 +507,7 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 3. **The sigils** (Decision 50 D2; the look since Decision 65): rims by group (ice protection
    and survival, orange combat and evasion, violet can't / must (crimson until Decision 64), bone the rest), never gold; they grow
    with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
-   "…" mark you can point at, its note "Also on this card" naming each (Decision 124, spec 0257; was "+N"). Each evasion kind has its own picture, never a letter as the meaning.
+   "…" mark you can point at, its note "Also on this card" naming each (Decision 124, spec 0257; was "+N"); with room for one mark the first mark shows, never a lone "…", its note also naming the rest (Decision 125, spec 0258 item 22). Each evasion kind has its own picture, never a letter as the meaning.
    **The tile (Decision 65, Canvas 20 v2 "Pair 1", spec 0193; was "one original outline picture
    family"):** every card sigil is a cut-corner tile with a silver metal frame whose rim light is its
    group's colour (the blocking sigil blue, tapped grey; never gold, never theirs), and a raised ivory
@@ -542,8 +557,9 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 8. **No words across cards** (D8a): attacking and blocking are state sigils where the word was;
    every other state is a sigil in the left column; TARGET and CHOSEN are gold gems. **Tapped
    (Decision 85, Canvas 34 A, spec 0211; was a state sigil in the middle strip):** one grey tap
-   mark on the top-left corner of every tapped card, however it was tapped, just right of the gem
-   when both are there, never over another mark; no gold TAP sign on a table card. Its picture is the owner's Tapped.svg
+   mark on the top-left corner of every tapped card, however it was tapped, never over another
+   mark (the gem stands on the picture since Decision 125, spec 0258 item 13: off the name bar, at
+   the picture's right, 0.19 of the card's height; the tap mark no longer steps right of it); no gold TAP sign on a table card. Its picture is the owner's Tapped.svg
    inside the silver tile (Decision 120 D, Canvas 51, spec 0254 item 4). **The "seen" eye
    (Decision 91 Q4 A, spec 0216):** "the 'seen' eye sits on the cut-corner mark tile like every other
    card mark, no ring (Decision 65)." **The pile fan's marks (Decision 98 S4 A, Canvas 41, spec

@@ -119,8 +119,6 @@ export interface NextSaid {
   name: Said;
   /** Every target by name, the same name said once: "2 Grizzly Bears". */
   targets: string[];
-  /** All of them as a number, where their names don't fit: "12 targets". */
-  many: string;
 }
 
 export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speaker): NextSaid {
@@ -134,7 +132,6 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
       const n = names.filter((other) => other === text).length;
       return n === 1 ? text : text.startsWith("a ") ? `${n} ${text.slice(2)}s` : `${n} ${text}`;
     }),
-    many: countWords(names.length, "target"),
   };
 }
 

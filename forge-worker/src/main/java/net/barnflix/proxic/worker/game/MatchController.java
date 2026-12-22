@@ -741,6 +741,14 @@ public final class MatchController extends GeneratedControllerBase {
         // which, so the menu can make the play the main choice and mark the
         // one that discards the card.
         java.util.Map<String, com.google.gson.JsonObject> uses = usesFor(byId);
+        // Spec 0258 item 20 (Decision 125) -- casting it face down (morph,
+        // disguise): said as a choice, never the reminder in brackets.
+        byId.forEach((id, sa) -> {
+            com.google.gson.JsonObject down = faceDownUse(sa);
+            if (down != null) {
+                uses.put(id, down);
+            }
+        });
         host.offerUses(uses);
 
         // B7 (owner 2026-10-21) -- a card in hand with nothing offered:
@@ -2477,6 +2485,14 @@ public final class MatchController extends GeneratedControllerBase {
             sameNotAsked(possible);
             return first;
         }
+        // Spec 0258 item 16 (Decision 125, RULES_COVERAGE "answered without
+        // asking") -- a battle entering: its protector and its defense
+        // counters both happen whichever goes first, so the order is not
+        // asked. Only this pair; any other "which first" still asks.
+        forge.game.replacement.ReplacementEffect protector = battleProtectorOfPair(possible);
+        if (protector != null) {
+            return protector;
+        }
 
         java.util.LinkedHashMap<String, forge.game.replacement.ReplacementEffect> byId =
                 new java.util.LinkedHashMap<>();
@@ -2508,6 +2524,34 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return first;
         }
+    }
+
+    /**
+     * Spec 0258 item 16 -- the protector of a battle entering (Invasion of
+     * Zendikar), when the only two effects are that battle's own: choosing
+     * its protector and entering with its defense counters; else null.
+     */
+    static forge.game.replacement.ReplacementEffect battleProtectorOfPair(
+            List<forge.game.replacement.ReplacementEffect> possible) {
+        if (possible.size() != 2) {
+            return null;
+        }
+        forge.game.card.Card battle = possible.get(0).getHostCard();
+        if (battle == null || !battle.isBattle() || possible.get(1).getHostCard() != battle) {
+            return null;
+        }
+        forge.game.replacement.ReplacementEffect protector = null;
+        boolean counters = false;
+        for (forge.game.replacement.ReplacementEffect effect : possible) {
+            SpellAbility does = effect.getOverridingAbility();
+            if (effect.hasParam("BattleProtector")) {
+                protector = effect;
+            } else if (does != null && does.getApi() == forge.game.ability.ApiType.PutCounter
+                    && "DEFENSE".equals(does.getParam("CounterType"))) {
+                counters = true;
+            }
+        }
+        return counters ? protector : null;
     }
 
     /** "Leyline of the Void (37) - If a card..." -> "Leyline of the Void - If a card...". */
@@ -2689,7 +2733,7 @@ public final class MatchController extends GeneratedControllerBase {
             // Phase 9 Amendment 21: how many, so the window can count and
             // the player can tick them all at once.
             com.google.gson.JsonObject before = host.arrange();
-            host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint));
+            host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint, possible));
             // Spec 0173 (Decision 35) -- which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
             // Spec 0180b -- another player's card is named as this chooser may
@@ -6267,8 +6311,28 @@ public final class MatchController extends GeneratedControllerBase {
     private com.google.gson.JsonObject modesLayout(SpellAbility sa,
             List<forge.game.spellability.AbilitySub> offered,
             List<forge.game.spellability.AbilitySub> chosen, int min, int num, boolean allowRepeat,
-            int spentPawprint) {
+            int spentPawprint, List<forge.game.spellability.AbilitySub> possible) {
         com.google.gson.JsonObject modes = new com.google.gson.JsonObject();
+        // Spec 0258 item 2 (Decision 125) -- a printed mode the rules leave
+        // out (Cryptic Command's "Counter target spell" with nothing on the
+        // stack) still stands in its place, greyed, with why: `at` is how many
+        // offered modes come before it.
+        com.google.gson.JsonArray cant = new com.google.gson.JsonArray();
+        int before = 0;
+        for (forge.game.spellability.AbilitySub mode : sa.getAdditionalAbilityList("Choices")) {
+            if (offered.contains(mode)) {
+                before++;
+            } else if (!possible.contains(mode)) {
+                com.google.gson.JsonObject row = new com.google.gson.JsonObject();
+                row.addProperty("at", before);
+                row.addProperty("text", PlainWords.tidy(mode.toUnsuppressedString()));
+                row.addProperty("why", cantChooseWhy(mode.toUnsuppressedString(), mode.usesTargeting()));
+                cant.add(row);
+            }
+        }
+        if (!cant.isEmpty()) {
+            modes.add("cant", cant);
+        }
         boolean paws = sa.hasParam("Pawprint");
         modes.addProperty("num", num);
         modes.addProperty("min", min);
@@ -6298,6 +6362,26 @@ public final class MatchController extends GeneratedControllerBase {
         com.google.gson.JsonObject layout = new com.google.gson.JsonObject();
         layout.add("modes", modes);
         return layout;
+    }
+
+    /**
+     * Spec 0258 item 2 -- why a printed mode can't be chosen, in the card's
+     * own words: "Counter target spell." -> "No spell to counter", "Return
+     * target permanent to its owner's hand." -> "No permanent to return". A
+     * mode Forge left out for another reason (chosen before, the card's own
+     * limit) says so.
+     */
+    static String cantChooseWhy(String text, boolean targets) {
+        if (!targets) {
+            return "Can't be chosen now";
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^\\s*(\\w+) (?:up to \\w+ )?(?:another )?target ([^.,;]+?)(?: to | with | and | from | on |[.,;]|$)")
+                .matcher(text == null ? "" : text);
+        if (!m.find()) {
+            return "Nothing it can target";
+        }
+        return "No " + m.group(2).trim() + " to " + m.group(1).toLowerCase(java.util.Locale.ROOT);
     }
 
     /** What one mode costs out of a Pawprint budget. */
@@ -6901,6 +6985,17 @@ public final class MatchController extends GeneratedControllerBase {
                 && sa != null && sa.hasParam("Chooser")) {
             return candidates.get(0);
         }
+        // Spec 0258 item 18 (Decision 125) -- the same for the player who
+        // splits or chooses the piles (Fact or Fiction's `Separator$
+        // Opponent`, a TwoPiles `Chooser$`): with one player it could be, the
+        // card has said who, and Forge's "Chooser:" is not asked. The
+        // windows that follow say what is done: "Split these into 2 piles",
+        // "Choose a pile".
+        if (!isOptional && candidates.size() == 1 && candidates.get(0) instanceof Player
+                && sa != null && sa.getApi() == forge.game.ability.ApiType.TwoPiles
+                && (sa.hasParam("Separator") || sa.hasParam("Chooser"))) {
+            return candidates.get(0);
+        }
         // Spec 0169 (B5) -- the same thing asked twice: Forge's attach effect
         // asks "which one" over the target the player has already clicked
         // (Bonesplitter's equip: "Attach to a creature you control", then a
@@ -7374,6 +7469,44 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
         return uses;
+    }
+
+    /**
+     * Spec 0258 item 20 -- a spell cast face down (morph, disguise, a card
+     * cast face down by another's permission): "Cast face down · 3 mana",
+     * "A hidden 2/2. Turn it face up later for its morph cost." Null for any
+     * other option.
+     */
+    static com.google.gson.JsonObject faceDownUse(SpellAbility sa) {
+        if (sa == null || !sa.isSpell() || !sa.isCastFaceDown()) {
+            return null;
+        }
+        forge.game.cost.Cost costs = sa.getPayCosts();
+        int mana = costs == null || !costs.hasManaCost() ? 0 : costs.getTotalMana().getCMC();
+        forge.game.card.Card card = sa.getHostCard();
+        String keyword = null;
+        for (forge.game.keyword.Keyword k : java.util.List.of(forge.game.keyword.Keyword.MORPH,
+                forge.game.keyword.Keyword.MEGAMORPH, forge.game.keyword.Keyword.DISGUISE)) {
+            if (card != null && card.hasKeyword(k)) {
+                keyword = k.toString().toLowerCase(java.util.Locale.ROOT);
+            }
+        }
+        com.google.gson.JsonObject use = new com.google.gson.JsonObject();
+        use.addProperty("kind", "facedown");
+        use.addProperty("title", faceDownTitle(mana));
+        use.addProperty("line", faceDownLine(keyword));
+        return use;
+    }
+
+    /** "Cast face down · 3 mana". */
+    static String faceDownTitle(int mana) {
+        return "Cast face down · " + mana + " mana";
+    }
+
+    /** "A hidden 2/2. Turn it face up later for its morph cost." */
+    static String faceDownLine(String keyword) {
+        return keyword == null ? "A hidden 2/2."
+                : "A hidden 2/2. Turn it face up later for its " + keyword + " cost.";
     }
 
     /**

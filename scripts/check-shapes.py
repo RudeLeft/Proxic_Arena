@@ -38,8 +38,10 @@ by them: each half must be offered under its own name at its own cost.
   meld       Graf Rats + Midnight Scavengers meld at the beginning of
              combat: the Rats' id is now Chittering Host; both seats told
              the Scavengers went battlefield -> exile `into` the Rats
-  battle     Invasion of Zendikar: the Siege enters, is attacked until
-             defeated, and comes back as Awakened Skyclave
+  battle     Invasion of Zendikar: the Siege enters with 3 defense counters
+             and its protector, the order of those two never asked (spec 0258
+             item 16), is attacked until defeated, and comes back as
+             Awakened Skyclave
   prepare    Studious First-Year and Emeritus of Ideation enter prepared;
              each prepared spell's copy is cast. Spec 0082, both seats: the
              creature names its spell (`prepared`), the spell is a copy of
@@ -695,6 +697,13 @@ def battle():
         if f["authorisedSeat"] == 2:
             return seat2(g, f)
         kind = f.get("kind")
+        # Spec 0258 item 16: the battle's two effects are not asked; seen as it lands.
+        if st["cast"]:
+            if kind == "chooseSingleReplacementEffect":
+                st.setdefault("replacement", []).append(Game.labels(f))
+            for c in g.mine(1, name="Invasion of Zendikar"):
+                st.setdefault("entered", {"counters": c.get("counters"),
+                                          "protector": (c.get("states") or {}).get("protector")})
         if kind == "chooseSpellAbilityToPlay":
             land = g.play_land(f)
             if land:
@@ -741,6 +750,7 @@ def battle():
     found = {"cast": st["cast"], "attacks": st["attacked"],
              "battle": [{k: c.get(k) for k in ("counters", "kind", "types")} for c in battle_],
              "skyclave": [{k: c.get(k) for k in ("kind", "types", "power", "toughness")} for c in skyclave],
+             "entered": st.get("entered"), "replacement": st.get("replacement"),
              "stopped": g.stopped_badly()}
     if not st["cast"]:
         return "inconclusive", "Invasion of Zendikar was never cast", found
@@ -749,7 +759,14 @@ def battle():
         problems.append("the battle was never defeated and cast transformed")
     if st.get("wrong"):
         problems.append(f"the attack question doesn't name Bob and Alice's own Siege: {st['wrong']}")
-    return result(problems, "a Siege entered, was attacked to defeat, and came back as Awakened Skyclave", found)
+    if st.get("replacement"):
+        problems.append(f"the battle's two effects were asked: {st['replacement']}")
+    entered = st.get("entered") or {}
+    if not any("DEFENSE" in str(k.get("name")).upper() and k.get("count") == 3
+               for k in entered.get("counters") or []) or entered.get("protector") != 2:
+        problems.append(f"the battle entered with 3 defense counters, Bob its protector: {entered}")
+    return result(problems, "a Siege entered with 3 defense counters and its protector, its two effects not "
+                  "asked; attacked to defeat, it came back as Awakened Skyclave", found)
 
 
 def prepare():

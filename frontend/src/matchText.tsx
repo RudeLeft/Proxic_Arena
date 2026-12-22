@@ -611,6 +611,14 @@ export function cancelWords(about: DecisionAbout | null): {
         },
       };
     case "ability":
+      // Spec 0258 item 19 -- foretelling is no ability: it is not foretold.
+      if (about.keyword === "Foretell")
+        return {
+          word: "Cancel",
+          of: about.name,
+          sub: paid ? `${spent} It is not foretold.` : `It is not foretold. ${spent}`,
+          act: act("Cancel", "Not foretold"),
+        };
       return {
         word: "Cancel",
         of: about.name,

@@ -38,7 +38,14 @@
  * middle line, sharing it with the creatures' last row with a gap. Creature
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
-import { handKeep, rightEdge, withCompanions, type CompanionSides } from "./companion";
+import {
+  handCornerKeep,
+  handKeep,
+  handRightKeep,
+  rightEdge,
+  withCompanions,
+  type CompanionSides,
+} from "./companion";
 import { LAYER } from "./layers";
 import type { GivenBy } from "../match";
 import type { CardStates, StatePeople } from "../cardStates";
@@ -927,6 +934,13 @@ export const END_GAP = 0.25;
 const TAPPED_ROOM = 3;
 /** ...and past it the tapped group closes up to this before anything else moves. */
 const TAPPED_SLIVER = 0.2;
+/**
+ * Spec 0258 item 24 (Decision 123, "the tapped lands overlap each other
+ * instead") -- where the tapped group would otherwise carry on right of the
+ * spot, or move an untapped land, it overlaps itself down to this edge of a
+ * card at the row's far left (closeUp's `overlap`).
+ */
+const TAPPED_EDGE = 0.05;
 
 /** A land stretch's steps, by whose they are: between tapped cards, into the tapped group, the rest. */
 type Steps = Record<"ends" | "into" | "rest", number>;
@@ -942,19 +956,45 @@ const partAt = (places: readonly LandPlace[], i: number): keyof Steps =>
  * permanents) -- the tapped group closes up onto itself, to `tight` of a card,
  * before its first card comes over the last untapped land.
  */
-function closeUp(avail: number, sums: Steps, w: number, step: number, tight?: number): Steps {
+function closeUp(
+  avail: number,
+  sums: Steps,
+  w: number,
+  step: number,
+  tight?: number,
+  overlap = false,
+): Steps {
   const q: Steps = { ends: 1, into: 1, rest: 1 };
   const total = sums.ends + sums.into + sums.rest;
   let over = total - avail;
-  const stages: (keyof Steps)[][] =
-    tight === undefined ? [["ends", "into"], ["rest"]] : [["ends"], ["into"], ["rest"]];
-  for (const stage of stages) {
+  // Each stage: the parts that close up, and the least share of a card a step of theirs then shows.
+  const stages: [(keyof Steps)[], number][] = overlap
+    ? // Spec 0258 item 24: the last untapped land keeps half of it showing
+      // (SHOW_MIN: the side keeps its size) while the tapped group overlaps itself.
+      [
+        [["ends"], tight ?? SLIVER],
+        [["into"], SHOW_MIN],
+        [["ends"], TAPPED_EDGE],
+        [["rest"], SLIVER],
+      ]
+    : tight === undefined
+      ? [
+          [["ends", "into"], SLIVER],
+          [["rest"], SLIVER],
+        ]
+      : [
+          [["ends"], tight],
+          [["into"], SLIVER],
+          [["rest"], SLIVER],
+        ];
+  for (const [stage, show] of stages) {
     if (over <= 1e-9) return q;
-    const sum = stage.reduce((n, part) => n + sums[part], 0);
-    if (sum === 0) continue;
-    const show = stage[0] === "ends" ? (tight ?? SLIVER) : SLIVER;
-    const take = Math.min(over, sum * (1 - Math.min(1, (show * w) / step)));
-    for (const part of stage) q[part] = 1 - take / sum;
+    // What the stage's parts take now, and the least they may take.
+    const now = stage.reduce((n, part) => n + sums[part] * q[part], 0);
+    const least = stage.reduce((n, part) => n + sums[part], 0) * Math.min(1, (show * w) / step);
+    if (now <= least) continue;
+    const take = Math.min(over, now - least);
+    for (const part of stage) q[part] *= 1 - take / now;
     over -= take;
   }
   if (over <= 1e-9) return q;
@@ -1004,6 +1044,7 @@ function planLeft(
   s: number,
   g: Geometry,
   tight?: number,
+  overlap = false,
 ): LandLinePlan & { full: boolean } {
   const n = places.length;
   const slots = places.flatMap((p) => (p.slot === null ? [] : [p.slot]));
@@ -1021,7 +1062,9 @@ function planLeft(
   const avail = Math.max(0, first - L - x0);
   const sums = { ends: 0, into: 0, rest: 0 };
   steps.forEach((d, i) => (sums[partAt(places, i)] += d));
-  const q = closeUp(avail, sums, w, step, tight);
+  const q = closeUp(avail, sums, w, step, tight, overlap);
+  // A tapped group overlapping itself (spec 0258 item 24) is as it should be.
+  const least = (part: keyof Steps) => (part === "ends" && overlap ? TAPPED_EDGE : SLIVER);
   const at: number[] = [];
   let x = first;
   let showing = 1;
@@ -1033,7 +1076,7 @@ function planLeft(
       const d = steps[i]! * q[part];
       x -= d;
       showing = Math.min(showing, d / w);
-      if (part === "rest" || d / w < SLIVER - 1e-9) fit = Math.min(fit, d / w);
+      if (part === "rest" || d / w < least(part) - 1e-9) fit = Math.min(fit, d / w);
       if (part !== "ends") open = Math.min(open, d / w);
     }
     at.push(x);
@@ -1073,9 +1116,19 @@ function planLandLine(
   s: number,
   g: Geometry,
   tight?: number,
+  overlap = false,
 ): LandLinePlan {
   const whole = planLeft(places, x0, anchor, s, g, tight);
-  if (x1 === null || (whole.plan.fit ?? 1) >= 1 - 1e-9) return whole;
+  if ((whole.plan.fit ?? 1) >= 1 - 1e-9) return whole;
+  // Spec 0258 item 24 (Decision 123) -- a land row drawn beside other
+  // permanents keeps its tapped group at the far left, overlapping itself,
+  // while that keeps every untapped land where it is and half of the last
+  // one showing (so the side keeps its size).
+  if (overlap) {
+    const kept = planLeft(places, x0, anchor, s, g, tight, true);
+    if ((kept.plan.fit ?? 1) >= 1 - 1e-9 && (kept.plan.open ?? 1) >= SHOW_MIN - 1e-9) return kept;
+  }
+  if (x1 === null) return whole;
   // The left stretch: as many as stand there side by side.
   let k = 1;
   while (k < places.length && planLeft(places.slice(0, k + 1), x0, anchor, s, g).full) k++;
@@ -1147,6 +1200,8 @@ function planLandLines(
   x1Of: (line: number) => number | null = () => null,
   /** Spec 0256 -- beside other permanents: how little a tapped card may show (closeUp). */
   tight?: number,
+  /** Spec 0258 item 24 -- the row as drawn: its tapped group may overlap itself (planLandLine). */
+  overlap = false,
 ): LandLinePlan[] {
   const out: LandLinePlan[] = [];
   let from = 0;
@@ -1166,6 +1221,7 @@ function planLandLines(
       s,
       g,
       tight,
+      overlap,
     );
     out.push(line);
     from = to;
@@ -1554,13 +1610,14 @@ function planRegionSide(
   if (!alone.fits) return null;
   const aloneLands = alone.lines.filter((l) => l.kind === "land");
   const landCount = Math.max(1, aloneLands.length);
-  const rowsOf = (places: readonly LandPlace[], first: number | null) => {
-    return planLandLines(places, landCount, x0, anchor, s, g, (i) => (i === 0 ? first : x1), tight);
+  const rowsOf = (places: readonly LandPlace[], first: number | null, drawn = false) => {
+    const x1Of = (i: number) => (i === 0 ? first : x1);
+    return planLandLines(places, landCount, x0, anchor, s, g, x1Of, tight, drawn);
   };
   /** The lands as drawn: a tapped group closed up tight takes the emptied places next to it. */
   const landRows = (first: number | null) => {
     for (let places = landPlaces; ;) {
-      const rows = rowsOf(places, first);
+      const rows = rowsOf(places, first, true);
       const last = places.filter((p) => !p.end).pop();
       const shown = Math.min(...rows.map((row) => row.plan.showing));
       if (!last || last.slot !== null || shown >= SLIVER - 1e-9) return rows;
@@ -1960,10 +2017,28 @@ function sizeSide(
 
 /** A hand of [n] cards fanned across the play area: where the first
  * card's left edge is, the step between cards, and the middle index. */
-function handFan(n: number, g: Geometry, keep = 0): { left: number; pitch: number; mid: number } {
+function handFan(
+  n: number,
+  g: Geometry,
+  keep = 0,
+  /** Spec 0258 item 15 -- the stretch between your corner buttons and the right side's keep. */
+  between?: { left: number; right: number },
+): { left: number; pitch: number; mid: number } {
   // Spec 0087 -- centred as ever; a fan beside the plate narrows it on both
   // sides alike, so the hand never moves over, it only closes up.
   const room = g.play.w - 2 * Math.max(g.inset, keep) - g.cardW;
+  if (room < 0 && between) {
+    // Spec 0258 item 15 -- a table too narrow to keep it centred clear of the
+    // corner buttons (1280x720 at 150%): centred in the stretch right of them.
+    const span = Math.max(0, between.right - between.left - g.cardW);
+    const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, span / (n - 1)) : 0;
+    const groupW = Math.max(0, n - 1) * pitch + g.cardW;
+    return {
+      left: between.left + Math.max(0, span + g.cardW - groupW) / 2,
+      pitch,
+      mid: (n - 1) / 2,
+    };
+  }
   const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, room / (n - 1)) : 0;
   const groupW = Math.max(0, n - 1) * pitch + g.cardW;
   return { left: g.play.x + (g.play.w - groupW) / 2, pitch, mid: (n - 1) / 2 };
@@ -2297,7 +2372,11 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   // The viewer's hand: a shallow arc along the baseline, centred in the
   // play area, partly below the edge (§7.52a, from the canvas).
-  const fan = handFan(input.hand.length, g, handKeep(g, "viewer", input.keepRight?.viewer));
+  const reach = input.keepRight?.viewer;
+  const fan = handFan(input.hand.length, g, handKeep(g, "viewer", reach), {
+    left: g.play.x + handCornerKeep(g, "viewer"),
+    right: g.play.x + g.play.w - Math.max(g.inset, handRightKeep(g, "viewer", reach)),
+  });
   input.hand.forEach((card, i) => {
     const off = i - fan.mid;
     boxes.set(card.id, {

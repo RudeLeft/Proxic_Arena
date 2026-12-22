@@ -27,7 +27,8 @@ import { BADGE_ROOF_PILE, tapRoof } from "./CardBadges";
 import {
   CARD_W,
   COLUMN_LEFT,
-  GEM_AT,
+  GEM_LEFT,
+  GEM_TOP,
   GEM_SIZE,
   NAME_BAR_H,
   sigilH,
@@ -62,13 +63,13 @@ const HEIGHTS = [
 function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[] {
   const S = sigilH(H);
   const B = 1 / H; // the 1 px border
-  const tap = tapPlace(S, gem);
+  const tap = tapPlace(S);
   const strip = stripPlace(1, S);
   const roof = Math.min(badgeRoof(H), tapRoof(H), pointerRoof(H, share));
   return [
     { name: "name bar", x: 0, y: 0, w: CARD_W, h: NAME_BAR_H },
     { name: "tap mark", x: tap.left, y: tap.top, w: S, h: S },
-    ...(gem ? [{ name: "pick gem", x: GEM_AT, y: GEM_AT, w: GEM_SIZE, h: GEM_SIZE }] : []),
+    ...(gem ? [{ name: "pick gem", x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_SIZE }] : []),
     // The left column at its roof (a counter's badge is its widest piece).
     {
       name: "left column",
@@ -92,6 +93,25 @@ function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[
     },
   ];
 }
+
+describe("F-0258-M · item 13: the pick and damage gems stand on the picture", () => {
+  it("off the name bar, inside the card, meeting none of its marks nor the pointer, at every card height", () => {
+    const gem = { x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_SIZE };
+    for (const H of HEIGHTS)
+      for (const share of [false, true]) {
+        const where = `${H.toFixed(1)} px card${share ? " with a share" : ""}`;
+        expect(gem.y, `${where}: under the name bar`).toBeGreaterThanOrEqual(NAME_BAR_H);
+        expect(gem.x + gem.w, where).toBeLessThanOrEqual(CARD_W);
+        expect(gem.y + gem.h, `${where}: over the bottom bar`).toBeLessThanOrEqual(1 - NAME_BAR_H);
+        const others = [
+          ...marks(H, false, share).filter((m) => m.name !== "pick gem"),
+          ...pointerBoxes(H, share),
+        ];
+        for (const m of others)
+          expect(meets(gem, m), `${where}: the gem meets the ${m.name}`).toBe(false);
+      }
+  });
+});
 
 describe("F-0212-B · the target pointer inside its target", () => {
   it("within its card's outline, under the name bar, at every card height", () => {

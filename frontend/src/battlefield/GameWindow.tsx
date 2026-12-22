@@ -225,7 +225,7 @@ export function useMeasuredHeight(
   given?: RefObject<HTMLDivElement | null>,
   /** Spec 0231 -- measured only for a window that is placed by it (the shell's other frames are not). */
   active = true,
-): [RefObject<HTMLDivElement | null>, number] {
+): [RefObject<HTMLDivElement | null>, number, boolean] {
   const own = useRef<HTMLDivElement | null>(null);
   const self = given ?? own;
   const [height, setHeight] = useState<number | null>(null);
@@ -237,7 +237,7 @@ export function useMeasuredHeight(
     const h = self.current?.offsetHeight ?? 0;
     if (h > 0 && (height === null || Math.abs(h - height) > 0.5)) setHeight(h);
   });
-  return [self, height ?? ESTIMATE_H];
+  return [self, height ?? ESTIMATE_H, height !== null];
 }
 
 /**
@@ -395,14 +395,29 @@ export function WindowShell({
 }) {
   const own = usePeek(given === undefined);
   const peek = given ?? own;
-  const [self, height] = useMeasuredHeight(rootRef, place !== undefined);
+  const [self, height, measured] = useMeasuredHeight(rootRef, place !== undefined);
   // Spec 0222 (F-LAY-12) -- Tab stays inside the open window.
   useHoldsFocus(self, holds === "closeUp", holds !== "none");
   // Spec 0170 (Decision 22) -- Escape's one owner at this window's place.
   useKeyOwner("Escape", escape?.rank ?? ESCAPE_ORDER.closeUp, !!escape, escape?.on ?? NOTHING);
   const ask = place ? askOf(place.anchor) : null;
+  const table = place ? tableFor(place.geometry) : null;
+  const fresh =
+    place && ask && table ? placeWindow(ask, { w: place.width, h: height }, table) : null;
+  // Spec 0258 item 11 (Decision 125) -- placed once its height is measured,
+  // a window keeps its place while its words change its height (a name typed,
+  // its results coming); it moves up only as far as keeps it on the table.
+  // Placed again when what it points at, or the table, changes.
+  const placeKey = place && ask ? JSON.stringify([ask, place.width, table]) : "";
+  const [kept, setKept] = useState<{ key: string; placed: Placed } | null>(null);
+  if (fresh && measured && kept?.key !== placeKey) setKept({ key: placeKey, placed: fresh });
   const placed =
-    place && ask ? placeWindow(ask, { w: place.width, h: height }, tableFor(place.geometry)) : null;
+    fresh && table && kept?.key === placeKey
+      ? {
+          ...kept.placed,
+          y: Math.max(table.y, Math.min(kept.placed.y, table.y + table.h - height)),
+        }
+      : fresh;
   const sided = placed && SIDED[frame] ? ` ${SIDED[frame]}${placed.side}` : "";
   const faded = peek && !backdrop ? " gs-win-peek" : "";
   const where =
@@ -556,6 +571,22 @@ export function WindowButton({
 }
 
 /**
+ * Spec 0258 item 17 -- the open question window says its title here, so the
+ * act button's second line is the window's own question ("Split these into 2
+ * piles", "Assign 9 damage"), never a general "Make a choice".
+ */
+export const AskedTitle = createContext<((title: string | null) => void) | null>(null);
+
+function useAskedTitle(title: string) {
+  const say = useContext(AskedTitle);
+  useLayoutEffect(() => {
+    if (!say) return undefined;
+    say(title);
+    return () => say(null);
+  }, [say, title]);
+}
+
+/**
  * A quick question, pointing at the card it is about (spec 0173, Decision
  * 35: placed by pointing.ts, its notch on the edge facing the card; at the
  * far spot with a ring and a dashed line; mid-table with no notch when it is
@@ -598,6 +629,7 @@ export function Bubble({
   width?: number;
 }) {
   const width = wanted ?? windowWidth(geometry);
+  useAskedTitle(title);
   return (
     <WindowShell
       frame="bubble"
@@ -679,6 +711,7 @@ export function Tray({
   /** A cross in its corner, and a click outside it, close it (spec 0253). */
   onClose?: () => void;
 }) {
+  useAskedTitle(title);
   // As wide as its cards need (owner 2026-10-30: no dead space), centred
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;

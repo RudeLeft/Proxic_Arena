@@ -98,6 +98,28 @@ export function notedOf(target: EventTarget | null): HTMLElement | null {
   return el.closest<HTMLElement>("[data-hover-note]");
 }
 
+/** A note's or a control's words, lower case, without the marks between them. */
+function wordsOf(text: string): string[] {
+  return text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+}
+
+/**
+ * Spec 0258 item 7 (Decision 125, AGENTS UI-017) -- true when a note only
+ * repeats what its control already says ("Next / To attacks" on the button
+ * "Next / To attacks"): such a note is not drawn.
+ */
+export function onlyRepeats(el: HTMLElement, text: ControlNoteText): boolean {
+  const shown = new Set(wordsOf(textOf(el)));
+  const said = wordsOf(`${text.title} ${text.line ?? ""}`);
+  return shown.size > 0 && said.every((w) => shown.has(w));
+}
+
+/** The words a control shows, each piece of text apart (the act button's two lines are two spans). */
+function textOf(node: Node): string {
+  if (node.nodeType === 3) return node.textContent ?? "";
+  return Array.from(node.childNodes, textOf).join(" ");
+}
+
 /** The note an element carries now. */
 export function noteTextOf(el: HTMLElement): ControlNoteText {
   return {
@@ -194,7 +216,7 @@ export function ControlNotes() {
   }, [shown?.el]);
   return (
     <div ref={holderRef} className="gs-notes">
-      {shown && shown.el.isConnected && holderRef.current && (
+      {shown && shown.el.isConnected && holderRef.current && !onlyRepeats(shown.el, shown.text) && (
         <ControlNote anchor={shown.el} text={shown.text} holder={holderRef.current} />
       )}
     </div>
