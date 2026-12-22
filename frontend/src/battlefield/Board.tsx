@@ -10669,6 +10669,7 @@ export function Board({
                       // Its sparks in the colours of the cost being paid.
                       manaCost: pips.map((p) => `{${p.symbol}}`).join(""),
                       does: paying.does,
+                      keyword: paying.keyword,
                     }}
                     theirs={!!paying.theirs}
                     artUrl={artUrl}

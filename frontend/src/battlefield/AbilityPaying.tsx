@@ -28,6 +28,8 @@ export interface PayingAbility {
   manaCost: string | null;
   /** What the ability does ("Attach to target creature you control."), when told. */
   does: string | null;
+  /** Spec 0258 item 19 -- what it is called when not "Ability" ("Foretell"). */
+  keyword?: string | undefined;
 }
 
 export function AbilityPaying({
@@ -63,7 +65,7 @@ export function AbilityPaying({
                 className="bf-stack-whole"
               />
               <span className="bf-stack-words">
-                <b>Ability</b>
+                <b>{ability.keyword ?? "Ability"}</b>
                 <span className="bf-stack-said">
                   {/* What it does when told; else whose ability it is. */}
                   <ManaText text={ability.does ?? ability.name} />
