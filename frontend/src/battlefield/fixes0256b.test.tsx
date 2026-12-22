@@ -238,6 +238,19 @@ describe("spec 0256 items 3 and 15 · the corner buttons", () => {
     }
   });
 
+  it("F-0258-Q · item 15: at 1280x720 at 150% (853x480) the buttons keep their size and no hand card reaches them", () => {
+    const [width, height] = [853, 480];
+    const corner = cornerButtons(geometry({ width, height }));
+    // The row as game.css draws it: 1080's size below 1080 tall.
+    expect(corner.w).toBe(408);
+    for (const n of [3, 7, 11]) {
+      const hand = Array.from({ length: n }, (_, i) => ({ id: `card:${i}` }));
+      const out = layout({ battlefield: [], hand, viewerSeat: 1 }, { width, height });
+      for (const { id } of hand)
+        expect(overlap(out.boxes.get(id)!, corner), `${n}: ${id}`).toBe(false);
+    }
+  });
+
   it("a hand card's window stands off them, still next to its card", () => {
     const g = geometry({ width: 1920, height: 1080 });
     const hand = Array.from({ length: 5 }, (_, i) => ({ id: `card:${i}` }));

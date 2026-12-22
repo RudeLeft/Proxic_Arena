@@ -38,7 +38,14 @@
  * middle line, sharing it with the creatures' last row with a gap. Creature
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
-import { handKeep, rightEdge, withCompanions, type CompanionSides } from "./companion";
+import {
+  handCornerKeep,
+  handKeep,
+  handRightKeep,
+  rightEdge,
+  withCompanions,
+  type CompanionSides,
+} from "./companion";
 import { LAYER } from "./layers";
 import type { GivenBy } from "../match";
 import type { CardStates, StatePeople } from "../cardStates";
@@ -2010,10 +2017,28 @@ function sizeSide(
 
 /** A hand of [n] cards fanned across the play area: where the first
  * card's left edge is, the step between cards, and the middle index. */
-function handFan(n: number, g: Geometry, keep = 0): { left: number; pitch: number; mid: number } {
+function handFan(
+  n: number,
+  g: Geometry,
+  keep = 0,
+  /** Spec 0258 item 15 -- the stretch between your corner buttons and the right side's keep. */
+  between?: { left: number; right: number },
+): { left: number; pitch: number; mid: number } {
   // Spec 0087 -- centred as ever; a fan beside the plate narrows it on both
   // sides alike, so the hand never moves over, it only closes up.
   const room = g.play.w - 2 * Math.max(g.inset, keep) - g.cardW;
+  if (room < 0 && between) {
+    // Spec 0258 item 15 -- a table too narrow to keep it centred clear of the
+    // corner buttons (1280x720 at 150%): centred in the stretch right of them.
+    const span = Math.max(0, between.right - between.left - g.cardW);
+    const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, span / (n - 1)) : 0;
+    const groupW = Math.max(0, n - 1) * pitch + g.cardW;
+    return {
+      left: between.left + Math.max(0, span + g.cardW - groupW) / 2,
+      pitch,
+      mid: (n - 1) / 2,
+    };
+  }
   const pitch = n > 1 ? Math.min(HAND_PITCH * g.cardW, room / (n - 1)) : 0;
   const groupW = Math.max(0, n - 1) * pitch + g.cardW;
   return { left: g.play.x + (g.play.w - groupW) / 2, pitch, mid: (n - 1) / 2 };
@@ -2347,7 +2372,11 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   // The viewer's hand: a shallow arc along the baseline, centred in the
   // play area, partly below the edge (§7.52a, from the canvas).
-  const fan = handFan(input.hand.length, g, handKeep(g, "viewer", input.keepRight?.viewer));
+  const reach = input.keepRight?.viewer;
+  const fan = handFan(input.hand.length, g, handKeep(g, "viewer", reach), {
+    left: g.play.x + handCornerKeep(g, "viewer"),
+    right: g.play.x + g.play.w - Math.max(g.inset, handRightKeep(g, "viewer", reach)),
+  });
   input.hand.forEach((card, i) => {
     const off = i - fan.mid;
     boxes.set(card.id, {

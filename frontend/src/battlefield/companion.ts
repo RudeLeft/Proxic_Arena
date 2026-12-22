@@ -79,10 +79,18 @@ export function rightEdge(g: Geometry, side: Side): number {
  * corner buttons (spec 0256) -- its end cards lean out by about an inset.
  */
 export function handKeep(g: Geometry, side: Side, fanReach = 0): number {
+  return Math.max(handRightKeep(g, side, fanReach), handCornerKeep(g, side));
+}
+
+/** Spec 0258 item 15 -- handKeep's right side alone: the pile fan's reach and the companion. */
+export function handRightKeep(g: Geometry, side: Side, fanReach = 0): number {
   const c = g.companions?.[side];
-  const companion = c ? g.play.x + g.play.w - c.x + g.inset : 0;
-  const corner = side === "viewer" ? cornerButtons(g).w + 2 * g.inset : 0;
-  return Math.max(fanReach, companion, corner);
+  return Math.max(fanReach, c ? g.play.x + g.play.w - c.x + g.inset : 0);
+}
+
+/** Spec 0258 item 15 -- handKeep's left side alone: your corner buttons. */
+export function handCornerKeep(g: Geometry, side: Side): number {
+  return side === "viewer" ? cornerButtons(g).w + 2 * g.inset : 0;
 }
 
 /**
