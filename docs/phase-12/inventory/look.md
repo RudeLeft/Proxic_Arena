@@ -1,5 +1,7 @@
 # Phase 12 inventory: the look of the game screen
 
+*A snapshot of 1.93.0 (2026-12-09), kept as it was written. Today's look is `../PHASE_12_APPROVED_STANDARDS.md` Standard 2; how each finding ended is `../register/FINDINGS_CLOSURE.md`. (2026-12-22, a documentation check.)*
+
 Every file:line reference below is pinned to commit 54114fbe (release 1.93.0), where it was measured. <!-- pinned -->
 
 Gate 3 (Battlefield Design System), read-only. Written 2026-12-09 from the worktree `p12-layers`, equal to `origin/main`, release 1.93.0. Nothing in the game was changed to make this.

@@ -1,5 +1,7 @@
 # Phase 12 — plan and Gate 1 package
 
+*A snapshot of 2026-12-08 (Gate 1), kept as it was written: "nothing has been changed" was true then. Where things stand now is `PHASE_12_CONTEXT.md`. (2026-12-22, a documentation check.)*
+
 The "first response" the master prompt asks for (section 13). Written 2026-12-08. Plain English.
 Nothing in the game has been changed.
 

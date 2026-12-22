@@ -1,5 +1,7 @@
 # Phase 12 inventory: windows and messages
 
+*A snapshot of 2026-12-09 (1.91.1); only a few rows were marked later (spec 0251's search box, for one), so most of it is the game screen as it was then. Today's rules are `../PHASE_12_APPROVED_STANDARDS.md` Standards 3 and 4; how each finding ended is `../register/FINDINGS_CLOSURE.md`. (2026-12-22, a documentation check.)*
+
 Gate 2, read-only. Written 2026-12-09 from branch `p12` (equal to main, 1.91.1). Nothing in the game was changed to make this.
 
 This lists everything on the game screen that tells or asks the player something, every question the game can ask and what draws it, the game's own words, and what was found against the master prompt's sections 5, 6, 7 and 8A. It records; it does not propose designs.

@@ -1,5 +1,7 @@
 # Phase 12 inventory: what the real screen shows
 
+*A snapshot of 2026-12-09 (1.91.1), kept as it was written; the game screen has changed since. How each finding ended is `../register/FINDINGS_CLOSURE.md`. (2026-12-22, a documentation check.)*
+
 Gate 2, read-only. The three code-only inventories (`windows-and-messages.md`, `layers-and-input.md`,
 `card-and-player-state.md`) made claims from the source. This file puts real screenshots behind them:
 the dev board (`/dev/board`, signed in as the first test account) and one real game between the two

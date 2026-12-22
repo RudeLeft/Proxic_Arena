@@ -1,5 +1,7 @@
 # Phase 12 — Gate 2: the inventory
 
+*A snapshot of 2026-12-09 (Gate 2, 1.91.1), kept as it was written. How each finding ended is `register/FINDINGS_CLOSURE.md`; where things stand now is `PHASE_12_CONTEXT.md`. (2026-12-22, a documentation check.)*
+
 What the game screen does today, found by reading every piece of its code and by looking at it
 on the test server. Written 2026-12-09 for the owner's Gate 2 review. Nothing in the game has
 been changed. Labels follow AGENTS EVID-001: RUN = ran it, SOURCE = read it in the code, THINK =

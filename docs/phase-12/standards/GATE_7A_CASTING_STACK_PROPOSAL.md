@@ -1,5 +1,7 @@
 # Gate 7a proposal: casting a card and the stack
 
+*A dated proposal, kept as it was written. What the owner approved is `../PHASE_12_APPROVED_STANDARDS.md` Standard 5, with its Decisions. (2026-12-22, a documentation check.)*
+
 **Side gate 7a (Decision 45).** Research only: no game code was changed. Phase 1 of the research was
 code, documents and history, read at commit f6d1c573 (main plus the Phase 12 records, 1.95.0 code).
 Phase 2, the film, was shot on 2026-12-10 on stack B (port 8081) running main at a1b288a2 (1.95.0

@@ -1,5 +1,7 @@
 # Gate 6 proposal: clicks and choices (the Interaction Standard)
 
+*A dated proposal, kept as it was written. What the owner approved is `../PHASE_12_APPROVED_STANDARDS.md` Standard 4, with its Decisions. (2026-12-22, a documentation check.)*
+
 Phase 12, Gate 6, interaction and gameplay flow standard (master prompt section 7, with the section
 8A rows for card interaction states, turn and priority, gameplay efficiency, player perspectives and
 error handling). Written 2026-12-10 from main at 1.95.0 (spec 0172 released). A proposal only:

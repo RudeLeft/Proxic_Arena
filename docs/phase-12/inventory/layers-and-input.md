@@ -1,5 +1,7 @@
 # Phase 12 inventory: layers and input on the game screen
 
+*A snapshot of 2026-12-09 (1.91.1), kept as it was written; the game screen has changed since. Today's rules are `../PHASE_12_APPROVED_STANDARDS.md` Standard 1; how each finding ended is `../register/FINDINGS_CLOSURE.md`. (2026-12-22, a documentation check.)*
+
 Gate 2, read-only. Made 2026-12-09 on branch `p12` (main 76621859, 1.91.1). Nothing in the game was
 changed. The machine-readable copy is `layers-and-input.json` beside this file.
 

@@ -1,5 +1,7 @@
 # Gate 5 proposal: how the game talks (channels and words)
 
+*A dated proposal, kept as it was written. What the owner approved is `../PHASE_12_APPROVED_STANDARDS.md` Standard 3, with its Decisions. (2026-12-22, a documentation check.)*
+
 Phase 12, Gate 5, communication standard (master prompt section 5) and language standard (section 6).
 Written 2026-12-10 from main at 1.94.0 (spec 0171 released). A proposal only: nothing here is
 approved and nothing in the game changes until the owner answers on the Gate 5 canvas (next canvas

@@ -1,5 +1,7 @@
 # Gate 4 proposal: the battlefield's layers (what sits above what, and who takes the click)
 
+*A dated proposal, kept as it was written. What the owner approved is `../PHASE_12_APPROVED_STANDARDS.md` Standard 1, with its Decisions. (2026-12-22, a documentation check.)*
+
 Phase 12, Gate 4, Battlefield Presentation Layer Architecture (master prompt section 4).
 Written 2026-12-09 on branch `p12` (main 76621859, 1.91.1). A proposal only: nothing here is
 approved, nothing in the game changes until the owner picks an option on Canvas 4 (master

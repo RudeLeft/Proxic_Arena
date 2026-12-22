@@ -51,6 +51,8 @@ THINK = my reading, not yet proven. Nothing here is approved for change.
   called supported or unsupported.
 - **Evidence:** `register/keywords-rules-vs-forge.json`.
 - **Status:** open. Gate 2.
+  *(2026-12-22, a documentation check: answered by Finding 7 below: all nine are built by Forge another way,
+  none is missing; the mechanisms are in `inventory/card-coverage.md`.)*
 
 ## Finding 5 — The population reader's known limits
 
@@ -59,6 +61,8 @@ THINK = my reading, not yet proven. Nothing here is approved for change.
   `unparsedLineKeys`). Known weakness: some static-ability kinds inside named sub-abilities are
   counted under triggers (for example "Continuous", "CantBlockBy").
 - **Status:** to fix before the behaviour groups are built (Gate 2). Tool only; no game code.
+  *(2026-12-22, a documentation check: fixed at Gate 2 (990f4de2): `population.py` classifies a line inside a
+  named sub-ability by its real structure, so a "Continuous" line there is a static.)*
 
 ## Finding 6 — Gate 2 code inventories (2026-12-09): 66 findings in four files
 
@@ -98,6 +102,9 @@ evidence labels and a "keep as is" list. They are the detail; this record points
 going to the wrong audience; all arrow and effect overlays already let clicks through; arrows are
 derived from state, not timers.
 
+*(2026-12-22, a documentation check: every Gate 2 finding, these and Finding 8's F-SCR, is closed in
+`register/FINDINGS_CLOSURE.md`: fixed by a spec, kept by a decision or clean; none is open.)*
+
 ## Finding 7 — The card register, first real version (RUN, 2026-12-09)
 
 Every one of the 34,465 card scripts and 864 token scripts appears exactly once:
@@ -125,6 +132,10 @@ is readable from Forge's public game state without a patch (`Card.isGoaded`, `Ca
 ones partly shown. Three rows are "unsure" and need a small experiment: cards that leave at end of
 turn (dash, blitz, other delayed effects) and "can't attack or block for a time". The full table
 with card counts is in `inventory/card-coverage.md`.
+
+*(2026-12-22, a documentation check: these are the 2026-12-09 numbers. Today: 400 groups, no unknown card
+(the 24 were worked through 2026-12-18, `scripts/check-worked-cards.py`), 33,966 accounted; the sticker
+cards play since spec 0218; machine and on-screen checks in `inventory/group-verification.md`.)*
 
 ## Finding 8 — Real-screen check (RUN, 2026-12-09)
 

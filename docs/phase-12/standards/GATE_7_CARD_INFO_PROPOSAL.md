@@ -1,5 +1,7 @@
 # Gate 7 proposal: card information (the Inspection and Information Standard)
 
+*A dated proposal, kept as it was written. What the owner approved is `../PHASE_12_APPROVED_STANDARDS.md` Standard 6, with its Decisions. (2026-12-22, a documentation check.)*
+
 Phase 12, Gate 7: inspection, card and player states, and ability indicators (master prompt
 section 8, the section 10 status backlog and mark key, and the section 8A rows for card interaction
 states, information density, graphical asset quality and player perspectives; section 2A for full

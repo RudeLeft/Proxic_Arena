@@ -1,5 +1,7 @@
 # Card and player state: what is sent, what is shown
 
+*A snapshot of 2026-12-09 (1.91.1), kept as it was written; much of what it lists as not sent or not shown is sent and shown now. Today's rules are `../PHASE_12_APPROVED_STANDARDS.md` Standard 6; how each finding ended is `../register/FINDINGS_CLOSURE.md`. (2026-12-22, a documentation check.)*
+
 Phase 12, Gate 2 inventory (read-only). Written 2026-12-09 from branch `p12` (equal to main, 1.91.1). Nothing here is a design or an approved change.
 
 **Labels** (AGENTS EVID-001): RUN = a command was run here; SOURCE = read in the code; THINK = a reading not yet proven. Unless a line says otherwise it is SOURCE. **Nothing in this file was seen on the running game**: no server was started for this pass.
