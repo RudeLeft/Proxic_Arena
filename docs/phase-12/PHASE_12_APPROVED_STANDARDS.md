@@ -545,8 +545,9 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 8. **No words across cards** (D8a): attacking and blocking are state sigils where the word was;
    every other state is a sigil in the left column; TARGET and CHOSEN are gold gems. **Tapped
    (Decision 85, Canvas 34 A, spec 0211; was a state sigil in the middle strip):** one grey tap
-   mark on the top-left corner of every tapped card, however it was tapped, just right of the gem
-   when both are there, never over another mark; no gold TAP sign on a table card. Its picture is the owner's Tapped.svg
+   mark on the top-left corner of every tapped card, however it was tapped, never over another
+   mark (the gem stands on the picture since Decision 125, spec 0258 item 13: off the name bar, at
+   the picture's right, 0.19 of the card's height; the tap mark no longer steps right of it); no gold TAP sign on a table card. Its picture is the owner's Tapped.svg
    inside the silver tile (Decision 120 D, Canvas 51, spec 0254 item 4). **The "seen" eye
    (Decision 91 Q4 A, spec 0216):** "the 'seen' eye sits on the cut-corner mark tile like every other
    card mark, no ring (Decision 65)." **The pile fan's marks (Decision 98 S4 A, Canvas 41, spec
