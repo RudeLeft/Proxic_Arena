@@ -238,3 +238,92 @@ describe("F-0258-B · item 8: the attacker list says it once", () => {
     expect(text.split("Choose attackers, then what they attack.").length - 1).toBe(1);
   });
 });
+
+describe("F-0258-C · item 17: the act button names the window's question", () => {
+  const goblin = card("card:61", 1, "Craw Wurm", { power: 6, toughness: 4, attacking: true });
+  const bears = card("card:60", 2, "Grizzly Bears", { blocking: true });
+  const giant = card("card:65", 2, "Hill Giant", { power: 3, toughness: 3, blocking: true });
+  const looking = Array.from({ length: 12 }, (_, i) => card(`card:${200 + i}`, 1, `Forest ${i}`));
+  const windows: [string, Record<string, unknown>, Record<string, unknown>, string][] = [
+    [
+      "Fact or Fiction's split",
+      {},
+      {
+        kind: "chooseEntitiesForEffect",
+        prompt: "Divide cards into two piles.",
+        about: { name: "Fact or Fiction", kind: "spell" },
+        arrange: { split: "piles" },
+        looking: looking.slice(0, 5),
+        options: looking
+          .slice(0, 5)
+          .map((c) => ({ actionId: c.id, objectId: c.id, label: c.name })),
+      },
+      "Split these into 2 piles",
+    ],
+    [
+      "a search of your library",
+      {},
+      {
+        kind: "chooseSingleEntityForEffect",
+        prompt: "Choose a basic land card.",
+        about: { name: "Invasion of Zendikar", kind: "trigger" },
+        arrange: { zone: "library", owner: 1 },
+        looking,
+        options: looking.map((c) => ({ actionId: c.id, objectId: c.id, label: c.name })),
+      },
+      "Search your library",
+    ],
+    [
+      "dealing 9 damage",
+      { phase: "COMBAT_DAMAGE", battlefield: [goblin, bears, giant] },
+      {
+        kind: "assignCombatDamage",
+        mandatory: true,
+        about: { name: "Craw Wurm", kind: null },
+        arrange: {
+          damage: {
+            attacker: "card:61",
+            damage: 9,
+            trample: false,
+            divides: false,
+            blockers: [
+              { card: "card:60", lethal: 2 },
+              { card: "card:65", lethal: 3 },
+            ],
+          },
+        },
+        options: [
+          { actionId: "damage:card:60", objectId: "card:60", label: "Grizzly Bears 0" },
+          { actionId: "damage:card:65", objectId: "card:65", label: "Hill Giant 0" },
+        ],
+      },
+      "Assign 9 damage",
+    ],
+    [
+      "triggers at once",
+      {},
+      {
+        kind: "orderSimultaneousAbilities",
+        mandatory: true,
+        options: ["Soul Warden: gain 1 life", "Nadaar, Selfless Paladin: venture"].map((n, i) => ({
+          actionId: `order:${i}`,
+          objectId: null,
+          label: n,
+        })),
+      },
+      "Which resolves first?",
+    ],
+  ];
+  for (const [name, over, question, title] of windows) {
+    it(`${name}: the window asks "${title}", and so does the act button`, () => {
+      const c = open();
+      send(over);
+      ask(question);
+      const win = c.querySelector(".gs-win")!;
+      expect(wordsOf(win.querySelector(".gs-win-title"))).toBe(title);
+      const box = actOf(c);
+      expect(wordsOf(box.querySelector(".gs-waiting-name"))).toBe("Your move");
+      expect(wordsOf(box.querySelector(".gs-waiting-sub"))).toBe(title);
+    });
+  }
+});

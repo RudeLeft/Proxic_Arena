@@ -273,6 +273,7 @@ import {
 } from "./DiceWindows";
 import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import {
+  AskedTitle,
   PeekFoot,
   WindowActions,
   WindowButton,
@@ -1191,6 +1192,21 @@ export function GameScreen({
   // A new question (or none) starts without what the last one had picked
   // (spec 0131: kept with its question, not cleared a render late).
   const [listOpen, setListOpen] = useQuestionState(asking, false);
+  // Spec 0258 item 17 -- the open window's own title, for the act button's
+  // line, kept with the question it was said for (a window says it before
+  // this screen's own effects run).
+  const [titled, setTitled] = useState<{ asking: number | null; title: string | null }>({
+    asking: null,
+    title: null,
+  });
+  const setAskedTitle = useCallback(
+    (title: string | null) =>
+      setTitled((was) =>
+        was.asking === asking && was.title === title ? was : { asking, title },
+      ),
+    [asking],
+  );
+  const askedTitle = titled.asking === asking ? titled.title : null;
 
   // PHASE_09 W-06 (owner 2026-10-30) -- what the player chose to answer
   // once for many copies of one trigger: one target for them all, and "Yes
@@ -3019,10 +3035,10 @@ export function GameScreen({
     );
   };
   const gameWindow = (geometry: Geometry) => (
-    <>
+    <AskedTitle.Provider value={setAskedTitle}>
       {openingWindow(geometry)}
       {questionWindow(geometry)}
-    </>
+    </AskedTitle.Provider>
   );
   // Spec 0173 (Decision 35) -- the other player's hand backs, for the
   // windows' step 3 ("the rest"): covered only when nothing better fits.
@@ -3577,7 +3593,7 @@ export function GameScreen({
                     }
                     ask={
                       decision && question?.context !== "priority" && windowHeading
-                        ? yourMoveWords(windowHeading, decision.kind)
+                        ? yourMoveWords(askedTitle ?? windowHeading, decision.kind)
                         : null
                     }
                     held={listOpen}

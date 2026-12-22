@@ -556,6 +556,22 @@ export function WindowButton({
 }
 
 /**
+ * Spec 0258 item 17 -- the open question window says its title here, so the
+ * act button's second line is the window's own question ("Split these into 2
+ * piles", "Assign 9 damage"), never a general "Make a choice".
+ */
+export const AskedTitle = createContext<((title: string | null) => void) | null>(null);
+
+function useAskedTitle(title: string) {
+  const say = useContext(AskedTitle);
+  useLayoutEffect(() => {
+    if (!say) return undefined;
+    say(title);
+    return () => say(null);
+  }, [say, title]);
+}
+
+/**
  * A quick question, pointing at the card it is about (spec 0173, Decision
  * 35: placed by pointing.ts, its notch on the edge facing the card; at the
  * far spot with a ring and a dashed line; mid-table with no notch when it is
@@ -598,6 +614,7 @@ export function Bubble({
   width?: number;
 }) {
   const width = wanted ?? windowWidth(geometry);
+  useAskedTitle(title);
   return (
     <WindowShell
       frame="bubble"
@@ -679,6 +696,7 @@ export function Tray({
   /** A cross in its corner, and a click outside it, close it (spec 0253). */
   onClose?: () => void;
 }) {
+  useAskedTitle(title);
   // As wide as its cards need (owner 2026-10-30: no dead space), centred
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
