@@ -1621,3 +1621,20 @@ live games on big and scaled screens, every browser and the keyboard, the tests,
   (spec 0259).
 
 All questions on Canvas 57 were answered on 2026-12-21.
+
+## Decision 126 — the stack card's line of words goes (Canvas 58)
+
+**Owner, 2026-12-22, by prompt, Canvas 58 shown in the browser pane.** On the strip "yours → 3 targets": "is
+there anything else that show what the card on the stack effects i think this text line doesnt work we need to find a
+better way. please canvas it". On a redrawn canvas: "What do you think of option D. I dont like the numbers but im open
+for you to convince me" (D was a line from the spell to each target, Decision 62's removed beam). Then, on the corrected
+canvas: **"A: Arrows only"**.
+
+- **S1 (A):** the line of words on a stack card ("yours → Raging Goblin", "Pat's → 3 targets"; Standard 6 item 5, E3 A)
+  is removed, for one target and for many; nothing replaces it. What a stack item aims at is shown by the target pointer
+  and outline (Decision 62: always the front item's targets, a lower item's while it is pointed at) and named by the Next
+  label (Decision 123). No line from a stack item to its targets, all the time or while pointed at (Decision 62 stands);
+  no numbered pointers.
+- **S2 (A):** two targets with the same name stay "2 Grizzly Bears" in the Next label (no change).
+
+All questions on Canvas 58 were answered on 2026-12-22. Spec 0261.

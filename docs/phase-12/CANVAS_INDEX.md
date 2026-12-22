@@ -74,6 +74,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 55 | v1 | `canvas-55-label-and-chat/index.html` (pictures: `section-1.png` .. `section-3`, `shots/`; answers in `ANSWERS.md`) | The "Next" label's look and the "Chat & Log" button | picked: A, "Tidy box"; S2 A, S3 A (Decision 123; spec 0256) |
 | Canvas 56 | v1 | `canvas-56-n-more/index.html` (pictures: `section-1.png` .. `section-7`; answers in `ANSWERS.md`) | No "+N more": seven places that count what is folded away | picked: every A (Decision 124; spec 0257) |
 | Canvas 57 | v1 | `canvas-57-deep-dive-5/index.html` and `item-22.html` (pictures: `section-1.png` .. `section-17`, `shots/`; answers in `ANSWERS.md`) | Deep dive 5: Tab order, badges, windows, graveyard targets, pages, tests, code and the deck check | picked (Decision 125; specs 0258-0260) |
+| Canvas 58 | v3 | `canvas-58-stack-target-names/index.html` (pictures: `section-1.png`, `section-2.png`, `shots/`; answers in `ANSWERS.md`) | What a spell on the stack aims at: the stack card's line of words, two targets with one name | picked (Decision 126; spec 0261) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
