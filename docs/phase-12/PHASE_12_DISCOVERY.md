@@ -14,6 +14,8 @@ THINK = my reading, not yet proven. Nothing here is approved for change.
   case itself is reproduced.
 - **Affects:** every overlay on the game screen.
 - **Status:** open. Belongs to Gate 4 (layers). No change proposed yet.
+  *(2026-12-21, a documentation check: answered by Standard 1 (Gate 4, Decisions 18-22), built in spec 0170 as one
+  list, `frontend/src/battlefield/layers.ts`, released in 1.93.0.)*
 
 ## Finding 2 — Granted abilities are already sent; the question is where they show
 
@@ -24,6 +26,8 @@ THINK = my reading, not yet proven. Nothing here is approved for change.
   or no new data, which protects Phase 11. What is missing is likely the on-card display and the
   choice of which abilities show up front (Decision 5). THINK until checked on screen.
 - **Status:** open. Belongs to Gate 7 (inspection).
+  *(2026-12-21, a documentation check: answered by Standard 6 (Gate 7, Decision 50 D3), built in spec 0182, released
+  in 1.97.0.)*
 
 ## Finding 3 — The Forge integrity check does not run from a fresh worktree
 
@@ -34,6 +38,7 @@ THINK = my reading, not yet proven. Nothing here is approved for change.
 - **Why it matters:** master prompt 1A asks for the Forge baseline to be verified before every
   handover and release. The check must be runnable where the work happens.
 - **Status:** open. A plain fix (Decision 4): canvas at Gate 2.
+  *(2026-12-21, a documentation check: fixed by spec 0169 B7 (Canvas 3, Decision 17), released in 1.92.0.)*
 
 ## Finding 4 — Nine rule-book keyword abilities have no same-named entry in Forge's keyword list
 

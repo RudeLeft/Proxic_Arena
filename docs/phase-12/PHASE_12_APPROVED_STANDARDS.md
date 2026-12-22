@@ -9,6 +9,9 @@ on 2026-12-18 (spec 0226): where a later decision changed
 an item, the item says what holds now and names the decision; "was ..." keeps what it replaced.
 Each later item is the decision's own words, shortened only; the decision in
 `PHASE_12_DECISIONS.md` is the authority.
+*(2026-12-21, a documentation check: later specs wrote in Decisions 101-119 and 124 as they were built; Decisions 120-123
+(the arrow, the tap sign, paying under the card, "This turn", the act button, the Next label, Chat & Log, tapping lands) were
+missing and are added below, each marked with its decision.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -33,7 +36,8 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
    (spec 0066) stays. **A window wins over an arrow (Decision 19)**; Peek shows the arrow through it.
 5. **The chat stays on top (Decision 20):** docked or floating, above every game window including
    decision windows; only close-ups and loading above it. It is a communication tool outside the
-   game; players move or close it.
+   game; players move or close it. **Its button (Decision 123 S3 A, Canvases 54 and 55, spec 0256):** the side tab becomes
+   "Chat & Log", a button beside List choices in the small buttons' look, the unread count in gold; the chat still opens on top.
 6. **Input:** arrows, table light, flights and effects, player marks, notices and the replay never
    take the pointer; windows, cards and pop-outs take it on their own shapes; a required decision
    is never covered below the close-ups except by a game-state window; a window faded by Peek takes
@@ -145,7 +149,8 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     the pile tabs take it "with the open tab softly tinted", never solid gold; List choices, Stop,
     Switch sides and the card pop-up's Look closer and Close are the outlined button.
 14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242; the plate since Decisions 115 and
-    117, spec 0250):** a name, and under it this turn's counts; "Dropped" or "Away 12 min" takes
+    117, spec 0250):** a name, and under it this turn's counts (a "This turn" button since Decision 120,
+    spec 0254 item 8: one click opens the turn's list, which stays until the button, a click elsewhere or Esc); "Dropped" or "Away 12 min" takes
     their place while the game is paused; a long name shrinks and is never cut. The plate shows a
     plain picture and no hand count; pointing at the picture says who it is, their place in the Hall
     of Champions and the Belt. Nothing on it overlaps, with Bigger text too (`plate-lines.spec.ts`).
@@ -191,6 +196,12 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     beside the act button, "This card can't do anything right now" and a wrong click's reason are
     drawn by one `MessageNote` (`ControlNote.tsx`) in item 12's note: a title, and the reason below
     it when there is one. A problem line inside a window or menu is the orange `orange-78`.
+22. **The act button (Decisions 121 and 122, Canvases 52 and 53, specs 0254 item 9 and 0255; AGENTS UI-020):** one place,
+    one size (216 x 58), one shape, always there. It says what pressing it does, or whose move it is, and one short fact; no
+    card names, no sentences: the details are in its hover note. While a window holds the choice it reads "Your move" with what
+    the window asks under it (replacing Decision 41 D7's "or nothing"). Its coin is dark, its ring in the button's own colour
+    (gold; attack orange, block blue, discard violet, cancel and waiting grey), holding the owner's pictures, each inside its
+    circle.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -370,7 +381,14 @@ question, window and choice, now and in future.
     used ones marked, to look at only. "Q7 A: the player
     selects nothing": a sticker deck gets 10 of the 48 sheets from Arena at random, the game dealing
     3 (CR 123.2a).
-13. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
+13. **Attacking and blocking on the board (Decisions 120 and 123, Canvases 51 and 54, specs 0254 and 0256):** a fire arrow
+    follows the mouse from the attackers you pick and snaps to what you point at; several going to one place join in smooth
+    curves into one arrow with one head. After you choose it strikes, then fades; pointing at an attacker shows it again.
+    Blocking the same way, in blue. Tapping lands never moves your other permanents: the tapped lands overlap each other, and
+    the row tidies at your next untap. No zZz on an attacking creature; swords on the part of an attacker that shows; a token
+    entering attacking isn't asked about when only one defender is possible; tapping one creature of a pile leaves the rest in
+    place.
+14. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
 
 ## Standard 5 — Casting a card and the stack (Gate 7a; Decisions 45-48, 2026-12-11)
 
@@ -395,10 +413,11 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    nothing forward; the big card steps aside only when a stack card must be chosen; the stack keeps
    one size for both players.
 5. **A readable pile** (E3 A): a strip says what the item aims at ("yours → Raging Goblin"); many
-   items fold into name bars with "+N", none hidden. The other player's items have a **dark red**
+   items fold into name bars with "+N", none hidden (a long stack rolls instead since Decision 107 S8, Standard 2 item 19). The other player's items have a **dark red**
    edge (magenta until Decision 64).
    - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
-     no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is.
+     no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is (the plaque is gone
+     since Decision 123; see item 6).
    - **The target pointer, no beams (Decision 62, Canvas 18 D "pointer above", "Always, front card";
      spec 0190):** nothing is drawn from a stack item to what it targets (was "every item's arrow is
      drawn, the front bright, the rest faint"). The target wears a small glowing arrow bobbing just
@@ -420,12 +439,18 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    **While someone answers mid-spell (Decision 70, Canvas 24 A, spec 0202):** "the stack plaque's
    second line reads 'You are choosing' / '<name> is choosing', the same words as the side panel,
    instead of naming whoever passed priority last."
+   **The Next label (Decision 123, Canvas 55 A "Tidy box", spec 0256; replaces the plaque and Decision 86 F-A's place):** on
+   the plate column under the act button, never over a card: a small "Next", the spell or ability in its owner's colour, then
+   its targets by name. "Your turn to respond" and its countdown go: the act button says both. No "N more" wording. As
+   built, a label short of room takes smaller words, then says its targets as a count ("2 targets"), then is not drawn
+   (`NextLabel.tsx`, `FITS`).
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),
    turns over in place, and that same card settles in. Hidden cards stay hidden (spec 0044 kept).
 9. **Abilities and triggers** (E7 b): a small card paid like a spell at about 1.5× today's size, one
-   face throughout, then the same glide.
+   face throughout, then the same glide. **Paid under its own card (Decision 120, Canvas 51 A, spec 0254 item 6):** also when
+   the stack is not empty; no "Still to pay" words; each mana symbol lands in its circle.
 10. **Plain bugs fixed regardless** (Canvas 11 E0): blank frames, the late countdown, their back over
     your spell, Abrade's missing big card while choosing a mode, fades over cards you can't choose.
 11. **Safety:** timings never delay priority or the countdown wrongly (the worker's stack-rest
@@ -518,7 +543,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    every other state is a sigil in the left column; TARGET and CHOSEN are gold gems. **Tapped
    (Decision 85, Canvas 34 A, spec 0211; was a state sigil in the middle strip):** one grey tap
    mark on the top-left corner of every tapped card, however it was tapped, just right of the gem
-   when both are there, never over another mark; no gold TAP sign on a table card. **The "seen" eye
+   when both are there, never over another mark; no gold TAP sign on a table card. Its picture is the owner's Tapped.svg
+   inside the silver tile (Decision 120 D, Canvas 51, spec 0254 item 4). **The "seen" eye
    (Decision 91 Q4 A, spec 0216):** "the 'seen' eye sits on the cut-corner mark tile like every other
    card mark, no ring (Decision 65)." **The pile fan's marks (Decision 98 S4 A, Canvas 41, spec
    0227; were spec 0087's gold-rimmed squares):** "the foretold, plotted and usable-from-there marks

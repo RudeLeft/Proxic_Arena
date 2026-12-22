@@ -67,7 +67,8 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   0224 did its items that need no owner choice.
 - **Gate history:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2). Gate 5 approved (Decisions 29-34, Standard 3). Gate 6 approved 2026-12-11 (Decision 44, Standard 4); Gate 7a approved (Decision 48, Standard 5); Gate 7 approved 2026-12-11 (Decisions 49-52, Standard 6). Gate 8 (build plan and specs) done by specs 0169-0193. Gate 9 (evidence) from 2026-12-12: Decisions 66-95, Canvases 22-40, specs 0194-0224.
 - **Code state:** 1.116.0 released 2026-12-21 (spec 0256: the battlefield check -- the Next label under the act button, Chat & Log, steady rows and piles, the faults found); 1.115.0 released 2026-12-20 (spec 0255: the act button standard, AGENTS UI-020); 1.114.0 released 2026-12-20 (spec 0254: the fire attack arrow, the owner's tap sign and act-button pictures, paying under the ability's card, a "This turn" button); 1.113.0 released 2026-12-20 (spec 0253, the owner's play-through fixes); 1.112.0 released 2026-12-19 (specs 0249-0252); 1.111.1 the same day (spec 0248); 1.111.0 the same day (specs 0236-0247). Phase 12 releases: 1.92.0 (0169), 1.93.0 (0170), 1.94.0 (0171), 1.95.0 (0172), 1.96.0 (0173), 1.97.0 (0174-0187), 1.98.0 (0188), 1.99.0 (0189-0193), 1.100.0 (0194, 0196, 0197), 1.101.0 (0195, 0198-0203), 1.102.0 (0204-0206), 1.103.0 (0207-0210b), 1.104.0 (0211, 0212), 1.105.0 (0213, 0214), 1.106.0 (0215-0217), 1.107.0 (0218, 0219), 1.108.0 (0220-0224), 1.109.0 (0184d, 0225, 0227-0230), 1.110.0 (0226, 0231-0235), 1.111.0 (0236-0247), 1.112.0 (0249-0252), 1.113.0 (0253), 1.114.0 (0254), 1.115.0 (0255), 1.116.0 (0256). Forge pin forge-2.0.16 (583714b8) with patches 0001 and 0003 (spec 0217).
-- **Next numbers:** spec 0257; Canvas 56; Decision 124.
+- **Next numbers:** spec 0258; Canvas 57; Decision 125. *(2026-12-21, a documentation check: spec 0257, Canvas 56 and
+  Decision 124 (no "+N more") were written the same day; 0257 is building, not yet in a release.)*
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -126,5 +127,7 @@ spec 0218). The checked counts are Gate 9's, from `inventory/group-verification.
    unless a standard says otherwise, then listed for the owner (Decision 7).
 5. The Forge integrity check (`scripts/check-integrity.py`) cannot run from a fresh worktree
    (Finding 3). Needs a small fix or a Phase 12 baseline file: plain fix, canvas at Gate 2.
+   *(2026-12-21, a documentation check: SETTLED: fixed as B7 of the first bug batch, spec 0169 (Canvas 3, Decision 17),
+   released in 1.92.0.)*
 6. The two 1.99.0 notes the 2026-12-12 version of this file waited on: SETTLED by Decision 66
    ("Leave it": the stack-pile pointer) and Decision 86 F-C (the report column kept).

@@ -7,6 +7,10 @@ is a standing rule, in the approved standards.
 
 Phase 12 has not started. Nothing here authorizes building anything.
 
+*(2026-12-21, a documentation check: written before Phase 12 began. It began with Gate 1 on 2026-12-08; every later decision
+below says what it approves, and specs build only what a decision approves. `PHASE_12_CONTEXT.md` has where the phase
+stands.)*
+
 ---
 
 ## Decision 1 — Simple canvas numbering
