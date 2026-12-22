@@ -467,7 +467,7 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 3. **The sigils** (Decision 50 D2; the look since Decision 65): rims by group (ice protection
    and survival, orange combat and evasion, violet can't / must (crimson until Decision 64), bone the rest), never gold; they grow
    with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
-   "+N" you can point at. Each evasion kind has its own picture, never a letter as the meaning.
+   "…" mark you can point at, its note "Also on this card" naming each (Decision 124, spec 0257; was "+N"). Each evasion kind has its own picture, never a letter as the meaning.
    **The tile (Decision 65, Canvas 20 v2 "Pair 1", spec 0193; was "one original outline picture
    family"):** every card sigil is a cut-corner tile with a silver metal frame whose rim light is its
    group's colour (the blocking sigil blue, tapped grey; never gold, never theirs), and a raised ivory
@@ -498,8 +498,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    tray): every mark of a player is a row on their plate, one look and one order. A row is one box:
    the tile, the name, and the number in its shaded end. Violet hurts the player (poison, rad, a
    Curse), ice protects them, bone is the rest, never gold. Counts first, then titles, then rules.
-   At most six rows, five while mana floats; past that the most important stay and the last row says
-   "+N more, See all". Pointing at a row says what it means, its card and how long; a click opens the
+   At most six rows, five while mana floats; past that the most important stay and the last row is a
+   "See all" button naming the marks behind it (Decision 124, spec 0257; was "+N more, See all"). Pointing at a row says what it means, its card and how long; a click opens the
    player's list, every mark explained in the same order. Floating mana has its own line at the
    plate's inner edge. The shield holds only the life. Rows grow toward the middle: life, the piles,
    the turn bar and the main button never move.

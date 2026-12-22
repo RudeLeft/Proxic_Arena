@@ -56,7 +56,7 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
 - **Pictures are the same size and frame as the Players box's** (the `Avatar` component at
   `ICON`, 40 px), wherever a face is shown in the box.
 - **Show more, "A: Faces strip":** up to 3 people are listed. Past that, a strip of overlapping
-  faces reads "+N more in voice · Show ▾". Opened, the list scrolls inside the box (about 7 rows
+  faces reads "+N more in voice · Show ▾" (Decision 124, spec 0257: now "See all 11", everyone in voice). Opened, the list scrolls inside the box (about 7 rows
   tall, so Chat is never pushed off) with "Show fewer ▴".
 - **The button, look 1:** a big Discord-blue button with a headset icon, **JOIN LOBBY DISCORD**, a
   second line "Voice chat · opens in Discord", and an arrow. It opens the Lobby voice channel in
