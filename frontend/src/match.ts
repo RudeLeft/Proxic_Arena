@@ -1149,11 +1149,12 @@ export interface SnapshotReveal {
    */
   gathered?: SnapshotReveal[];
   /**
-   * Spec 0172 (Decision 30) -- how many open reports are older than the
-   * ones sent: the column's "N earlier · in the play log" link. The page
-   * adds the ones it does not show itself.
+   * Spec 0258 item 23 (Decision 125) -- the open reports older than the ones
+   * sent, oldest first, each named by its card: the column's footer "Earlier:
+   * Ponder and Opt — in the play log". The page adds the ones it does not
+   * show itself. Was spec 0172's count, "N earlier".
    */
-  earlier?: number;
+  earlierCards?: string[];
 }
 
 /** Spec 0075 -- one picture in a report window that is not a card. */
@@ -2587,8 +2588,8 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
     ...(asString(row["byWords"]) ? { byWords: asString(row["byWords"])! } : {}),
     ...(marks.length ? { marks } : {}),
     ...(gathered.length ? { gathered } : {}),
-    ...(!nested && (asNumber(row["earlier"]) ?? 0) > 0
-      ? { earlier: asNumber(row["earlier"])! }
+    ...(!nested && Array.isArray(row["earlierCards"]) && row["earlierCards"].length > 0
+      ? { earlierCards: (row["earlierCards"] as unknown[]).map((n) => asString(n) ?? "") }
       : {}),
   };
 }

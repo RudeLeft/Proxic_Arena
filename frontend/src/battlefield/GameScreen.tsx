@@ -2782,7 +2782,7 @@ export function GameScreen({
   const trayShowsReveal =
     !!decision &&
     (trayOf(decision) === "split" || trayOf(decision) === "piles" || trayOf(decision) === "hidden");
-  // Spec 0172 -- the column's "N earlier · in the play log" opens the log.
+  // Spec 0172 -- the column footer's "… in the play log" (spec 0258: "Earlier: Ponder and Opt") opens the log.
   const [logAsk, setLogAsk] = useState(0);
   // Spec 0088 (Q3 C) -- the reports not closed yet: the newest, and the
   // older ones gathered with it (each its own stamp).

@@ -35,4 +35,16 @@ class Words0258Test {
         assertEquals("A hidden 2/2. Turn it face up later for its morph cost.",
                 MatchController.faceDownLine("morph"));
     }
+
+    @Test
+    void anEarlierReportIsNamedByItsCard() {
+        // Item 23: the footer names each older report by its card, else its heading.
+        com.google.gson.JsonObject ponder = new com.google.gson.JsonObject();
+        ponder.addProperty("title", "Ponder:");
+        ponder.addProperty("source", "Ponder");
+        assertEquals("Ponder", ActionReports.nameOf(ponder));
+        com.google.gson.JsonObject coin = new com.google.gson.JsonObject();
+        coin.addProperty("title", "Coin flip:");
+        assertEquals("Coin flip", ActionReports.nameOf(coin));
+    }
 }

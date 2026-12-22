@@ -2438,10 +2438,13 @@ final class ActionReports {
         if (open.isEmpty()) {
             return null;
         }
-        // Spec 0172 (Decision 30) -- the newest and a few older ones (the page
-        // shows three); how many older still are open goes as `earlier`, the
-        // "N earlier · in the play log" link.
-        int earlier = ReportBook.earlier(open.size());
+        // Spec 0258 item 23 (Decision 125) -- the last 10; the older ones still
+        // open are named as `earlierCards`, in this reader's words, for the
+        // footer "Earlier: Ponder and Opt -- in the play log".
+        JsonArray earlier = new JsonArray();
+        for (JsonObject one : ReportBook.dropped(open)) {
+            earlier.add(nameOf(one));
+        }
         open = ReportBook.window(open);
         JsonObject newest = open.get(open.size() - 1);
         if (open.size() > 1) {
@@ -2449,10 +2452,20 @@ final class ActionReports {
             open.subList(0, open.size() - 1).forEach(older::add);
             newest.add("gathered", older);
         }
-        if (earlier > 0) {
-            newest.addProperty("earlier", earlier);
+        if (!earlier.isEmpty()) {
+            newest.add("earlierCards", earlier);
         }
         return newest;
+    }
+
+    /** Spec 0258 item 23 -- a report as the footer names it: its card, else its heading without the colon. */
+    static String nameOf(JsonObject report) {
+        if (report.has("source") && !report.get("source").isJsonNull()
+                && !report.get("source").getAsString().isBlank()) {
+            return report.get("source").getAsString();
+        }
+        String title = report.has("title") && !report.get("title").isJsonNull() ? report.get("title").getAsString() : "";
+        return title.replaceAll(":\\s*$", "").trim();
     }
 
     /** One report as [reader] reads it, or null when it tells them nothing. */

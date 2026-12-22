@@ -81,17 +81,19 @@ describe("F-0172-A · the report column", () => {
     expect(c.querySelector(".gs-reveal-said")!.textContent).toBe("Scried 1: on top.");
   });
 
-  it("three at most, newest open at the top; the rest behind the earlier link, which opens the log", () => {
-    const five = {
-      ...report(5, "RudeLeft scried 1.", "Opt"),
-      gathered: [1, 2, 3, 4].map((n) => report(n, `RudeLeft drew ${n}.`, "Divination")),
+  it("the last 10, newest open at the top; the older ones named in the footer, which opens the log (spec 0258 item 23)", () => {
+    // Twelve reports: Ponder and Opt are the oldest two.
+    const older = ["Ponder", "Opt", ...Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`)];
+    const twelve = {
+      ...report(12, "RudeLeft scried 1.", "Scry Card"),
+      gathered: older.slice(0, 11).map((name, i) => report(i + 1, `RudeLeft cast ${name}.`, name)),
     } as SnapshotReveal;
     let asked = 0;
-    const c = column(openReports(five, 0)!, () => (asked += 1));
+    const c = column(openReports(twelve, 0)!, () => (asked += 1));
     expect(c.querySelectorAll(".gs-report-full")).toHaveLength(1);
-    expect(c.querySelectorAll(".gs-report-row")).toHaveLength(2);
+    expect(c.querySelectorAll(".gs-report-row")).toHaveLength(9);
     const link = c.querySelector<HTMLButtonElement>(".gs-report-earlier")!;
-    expect(link.textContent).toBe("2 earlier · in the play log");
+    expect(link.textContent).toBe("Earlier: Ponder and Opt — in the play log");
     fireEvent.click(link);
     expect(asked).toBe(1);
   });

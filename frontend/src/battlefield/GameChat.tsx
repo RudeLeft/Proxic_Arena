@@ -170,8 +170,8 @@ export function GameChat({
   /** Spec 0067 -- a spectator: the play log only, read-only; no chat and no box to type in. */
   logOnly?: boolean;
   /**
-   * Spec 0172 (Decision 30) -- grows each time the report column's "N
-   * earlier · in the play log" link is clicked: the play log tab opens.
+   * Spec 0172 (Decision 30) -- grows each time the report column's footer
+   * link ("Earlier: Ponder and Opt — in the play log") is clicked: the play log tab opens.
    */
   logAsk?: number;
   /** Spec 0221 -- the moves missed while away: the play log opens at them. */

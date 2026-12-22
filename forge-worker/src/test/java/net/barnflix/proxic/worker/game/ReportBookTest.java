@@ -55,16 +55,15 @@ class ReportBookTest {
     }
 
     @Test
-    void theWindowHoldsTheNewestAndAtMostThreeOlderOnes() {
-        // Amendment 1 (owner): two fetch lands and three Considers -- the first search drops off.
-        assertEquals(List.of("Strand", "C1", "C2", "C3"),
-                ReportBook.window(List.of("Delta", "Strand", "C1", "C2", "C3")));
+    void theWindowHoldsTheNewestAndAtMostNineOlderOnes() {
+        // Spec 0258 item 23 (Decision 125): the last 10; the two before them
+        // are named in the footer, "Earlier: Ponder and Opt -- in the play log".
+        List<String> twelve = List.of("Ponder", "Opt", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10");
+        assertEquals(twelve.subList(2, 12), ReportBook.window(twelve));
+        assertEquals(List.of("Ponder", "Opt"), ReportBook.dropped(twelve));
         assertEquals(List.of("Delta", "Strand"), ReportBook.window(List.of("Delta", "Strand")));
-        assertEquals(3, ReportBook.ROWS);
-        // Spec 0172 (Decision 30): the ones dropped are counted, "N earlier · in the play log".
-        assertEquals(1, ReportBook.earlier(5));
-        assertEquals(0, ReportBook.earlier(4));
-        assertEquals(0, ReportBook.earlier(2));
+        assertEquals(List.of(), ReportBook.dropped(List.of("Delta", "Strand")));
+        assertEquals(List.of(), ReportBook.dropped(twelve.subList(2, 12)));
     }
 
     @Test

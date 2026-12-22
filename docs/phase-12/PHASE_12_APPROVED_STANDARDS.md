@@ -226,6 +226,9 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    column is 440 px wide at 1920 x 1080 (was 340), scaling as before; every report sentence, open
    or folded, in the 16 px reading text in the windows' text font (was 14 px bold card font); no
    small card picture on a folded line; the cards centred in the window, wrapping in centred lines.
+   **Since Decision 125 (spec 0258 item 23, owner's version):** the column holds the last 10 (was
+   three); the older ones are named in its footer, "Earlier: Ponder and Opt — in the play log" (was
+   "N earlier · in the play log").
    The owner kept 440 px knowing it covers the left half of the other player's first land at
    1920 x 1080 (Decision 63). **Decision 86 F-C (Canvas 35, kept as it is):** "It can stay the way
    it is. It should only be open long enough for the player to read it then close it." A report

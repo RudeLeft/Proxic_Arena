@@ -9,17 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Spec 0172 (Phase 12 Standard 3) -- the worker's part of the battlefield's
- * words: the reports' "earlier" count, the yes/no roles, the combat
+ * words: the yes/no roles, the combat
  * lines, the engine-text record, and the failure record's where.
  */
 class Words0172Test {
-
-    @Test
-    void theReportWindowCountsTheOnesDropped() {
-        assertEquals(3, ReportBook.ROWS);
-        assertEquals(List.of("b", "c", "d", "e"), ReportBook.window(List.of("a", "b", "c", "d", "e")));
-        assertEquals(1, ReportBook.earlier(5));
-    }
 
     @Test
     void yesAndNoAreRolesNotWords() {

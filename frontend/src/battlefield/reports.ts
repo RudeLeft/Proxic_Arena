@@ -18,9 +18,9 @@ import { T } from "./lookValues";
 /**
  * The reports the player has not closed (stamps above [closedUpTo]; spec
  * 0191: CLOSE is the only close, no report closes alone): the newest, carrying the
- * older open ones as `gathered`, oldest first, and how many older still are
- * open as `earlier` (the column's "N earlier · in the play log"); null when
- * none is open.
+ * older open ones as `gathered`, oldest first, and the older ones still open
+ * beyond those named as `earlierCards` (spec 0258 item 23: the footer
+ * "Earlier: Ponder and Opt — in the play log"); null when none is open.
  */
 export function openReports(
   action: SnapshotReveal | null,
@@ -39,15 +39,18 @@ export function openReports(
     .sort((a, b) => (a.stamp ?? 0) - (b.stamp ?? 0));
   const newest = all[all.length - 1];
   if (!newest) return null;
-  // Spec 0172 (Decision 30): at most three in the column, the newest and
-  // ROWS before it; a fourth pushes the oldest out to the play log.
+  // Spec 0258 item 23 (Decision 125): the last 10 in the column, the newest
+  // and ROWS before it; an eleventh pushes the oldest out to the play log.
   const open = all.slice(0, -1);
   const older = open.slice(-ROWS);
-  const earlier = (action.earlier ?? 0) + (open.length - older.length);
+  const earlier = [
+    ...(action.earlierCards ?? []),
+    ...open.slice(0, open.length - older.length).map((r) => r.source || r.title),
+  ];
   const out: SnapshotReveal = { ...newest };
-  delete out.earlier;
+  delete out.earlierCards;
   if (older.length > 0) out.gathered = older;
-  if (earlier > 0) out.earlier = earlier;
+  if (earlier.length > 0) out.earlierCards = earlier;
   return out;
 }
 
@@ -71,12 +74,11 @@ export function layoutOf(
 }
 
 /**
- * Spec 0172 (Phase 12 Standard 3, Decision 30) -- at most this many older
- * reports, folded under the newest: three in the column at most; older
- * ones are counted in the "earlier" link (the play log has them). Was spec
- * 0088 Amendment 1's three rows.
+ * Spec 0258 item 23 (Decision 125, owner's version) -- at most this many
+ * older reports, folded under the newest: the last 10 in the column; older
+ * ones are named in the footer (the play log has them). Was spec 0172's two.
  */
-export const ROWS = 2;
+export const ROWS = 9;
 /**
  * The report column's width at 1920 x 1080: spec 0191 (Phase 12 Decision 63,
  * Canvas 19 B) 440, so most sentences fit on one or two lines at the 16 px
