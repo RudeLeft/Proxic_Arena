@@ -1,0 +1,315 @@
+// @vitest-environment jsdom
+
+// Spec 0259 (Canvas 57, Decision 125) -- the pages' items read off the real
+// components, by what a player sees: the deck check's red card and its OPEN
+// DECK DEPOT button, Deck Depot's marks, a bad watch link, Account while it
+// loads, the stale "could not be reached" notice, and "turn 41" kept whole.
+// The keyboard items (1, 3, 4) and the room name (7) are browser tests
+// (e2e/pages-0259.spec.ts): jsdom has no Tab key and no letters' widths.
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./lobby";
+import { forgetKept } from "./kept";
+
+// The shell's lobby connection, as a little store a test changes.
+const store = vi.hoisted(() => {
+  const listeners = new Set<() => void>();
+  return {
+    lobby: null as unknown as LobbyState,
+    listeners,
+    set(next: LobbyState) {
+      store.lobby = next;
+      for (const tell of listeners) tell();
+    },
+  };
+});
+vi.mock("./shell/LobbyConnection", () => ({
+  useLobbyConnection: () => {
+    const lobby = useSyncExternalStore(
+      (tell) => {
+        store.listeners.add(tell);
+        return () => store.listeners.delete(tell);
+      },
+      () => store.lobby,
+    );
+    return {
+      lobby,
+      setLobby: (change: LobbyState | ((previous: LobbyState) => LobbyState)) =>
+        store.set(typeof change === "function" ? change(store.lobby) : change),
+      send: () => {},
+    };
+  },
+}));
+vi.mock("./AuthContext", () => ({
+  useAuth: () => ({
+    state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
+    signOut: () => Promise.resolve(),
+    setUser: () => {},
+  }),
+}));
+// The watch page's table is not under test here.
+vi.mock("./battlefield/GameScreen", () => ({
+  SPECTATE_LOADING_WORDS: ["Finding the game…"],
+  GameScreen: () => <div>a game</div>,
+}));
+
+import DecksPage from "./DecksPage";
+import WatchPage from "./WatchPage";
+import { AccountEmail } from "./AccountEmail";
+import { NoticeStack } from "./NoticeStack";
+import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
+import { resultWords } from "./lobbyView";
+
+const json = (body: unknown, status = 200) =>
+  Promise.resolve(
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
+  );
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+  });
+
+/** Where the page went. */
+function Where() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="where">{pathname + search}</output>;
+}
+
+beforeEach(() => {
+  forgetKept();
+  store.lobby = EMPTY_LOBBY;
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+});
+
+describe("item 9: the deck check, marked in Deck Depot", () => {
+  const room: RoomView = {
+    roomId: "r1",
+    name: "Me's room",
+    hostUserId: "u-me",
+    presetId: "open",
+    desiredPlayerCount: 2,
+    status: "OPEN",
+    revision: 3,
+    everyoneReady: true,
+    members: [
+      {
+        userId: "u-me",
+        displayName: "Me",
+        seatNumber: 1,
+        ready: true,
+        isHost: true,
+        deckSelected: true,
+        selectedDeckId: "d-oracle",
+        selectedDeckName: "interaction-deck",
+      },
+    ],
+  };
+
+  function Notices() {
+    return <NoticeStack notices={usePageNotices()} place="page" />;
+  }
+
+  it("the red card says the sentence, names no card, and OPEN DECK DEPOT opens Deck Depot on that deck", () => {
+    store.lobby = {
+      ...EMPTY_LOBBY,
+      connection: "open",
+      room,
+      setupProblem: {
+        roomId: "r1",
+        errorCode: "NOT_PLAYABLE_YET",
+        detail: "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
+      },
+    };
+    render(
+      <MemoryRouter initialEntries={["/play"]}>
+        <PageNoticesProvider>
+          <Notices />
+          <Where />
+        </PageNoticesProvider>
+      </MemoryRouter>,
+    );
+    const card = screen.getByRole("alert");
+    expect(card.textContent).toContain("Your deck needs attention");
+    expect(card.textContent).toContain(
+      "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open Deck Depot" }));
+    expect(screen.getByTestId("where").textContent).toBe("/decks?deck=d-oracle");
+  });
+
+  it("any other deck problem has no button", () => {
+    store.lobby = {
+      ...EMPTY_LOBBY,
+      connection: "open",
+      room,
+      setupProblem: { roomId: "r1", errorCode: "DECK_REQUIRED", detail: "Choose a deck." },
+    };
+    render(
+      <MemoryRouter>
+        <PageNoticesProvider>
+          <Notices />
+        </PageNoticesProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("alert").textContent).toContain("Choose a deck.");
+    expect(screen.queryByRole("button", { name: "Open Deck Depot" })).toBeNull();
+  });
+
+  const entry = (lineNumber: number, cardName: string, notPlayable = false) => ({
+    lineNumber,
+    quantity: 4,
+    cardName,
+    resolutionStatus: "RESOLVED",
+    category: "CREATURE" as const,
+    notPlayable,
+  });
+  const decks = {
+    "d-oracle": [
+      entry(1, "Raging Goblin"),
+      entry(2, "Oracle of the Alpha", true),
+      entry(3, "Faceless Agent", true),
+    ],
+    "d-fine": [entry(1, "Raging Goblin"), entry(2, "Gray Ogre")],
+  } as const;
+
+  function depotAt(path: string) {
+    vi.stubGlobal("fetch", (url: string) => {
+      if (url === "/api/decks") {
+        const summary = (deckId: string, displayName: string) => ({
+          deckId,
+          displayName,
+          totalCards: 60,
+          distinctCards: 3,
+          importedAt: "2026-12-18T00:00:00Z",
+          ownerDisplayName: "Me",
+        });
+        return json({
+          mine: [summary("d-oracle", "interaction-deck"), summary("d-fine", "fine-deck")],
+          sharedWithMe: [],
+        });
+      }
+      const id = /\/api\/decks\/([^/]+)$/.exec(url)?.[1] as keyof typeof decks | undefined;
+      if (id && decks[id]) {
+        return json({
+          access: "OWNER",
+          ownerDisplayName: "Me",
+          deckId: id,
+          displayName: id === "d-oracle" ? "interaction-deck" : "fine-deck",
+          totalCards: 60,
+          distinctCards: decks[id].length,
+          importedAt: "2026-12-18T00:00:00Z",
+          entries: decks[id],
+        });
+      }
+      return json({ shares: [], candidates: [] });
+    });
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <DecksPage />
+      </MemoryRouter>,
+    );
+  }
+
+  it("opened from the button, the deck's line names every card and each wears the tag", async () => {
+    depotAt("/decks?deck=d-oracle");
+    await settle();
+    expect(screen.getByRole("heading", { name: "interaction-deck" })).toBeTruthy();
+    expect(
+      screen.getByText("Can't be played yet: Oracle of the Alpha and Faceless Agent"),
+    ).toBeTruthy();
+    const tagged = screen
+      .getAllByText("Not playable yet")
+      .map((tag) => tag.closest("figure")?.querySelector("figcaption")?.textContent);
+    expect(tagged).toEqual(["Oracle of the Alpha", "Faceless Agent"]);
+  });
+
+  it("a playable deck has neither", async () => {
+    depotAt("/decks?deck=d-fine");
+    await settle();
+    expect(screen.getByRole("heading", { name: "fine-deck" })).toBeTruthy();
+    expect(screen.queryByText(/Can't be played yet/)).toBeNull();
+    expect(screen.queryByText("Not playable yet")).toBeNull();
+  });
+});
+
+describe("item 6: a bad watch link", () => {
+  it("says the game wasn't found, and Back to Lobby opens the Lobby", async () => {
+    vi.stubGlobal("fetch", () =>
+      json({ errorCode: "INVALID_ROOM_ID", detail: "No such room." }, 400),
+    );
+    render(
+      <MemoryRouter initialEntries={["/watch/nope"]}>
+        <Routes>
+          <Route path="/watch/:roomId" element={<WatchPage />} />
+          <Route path="/play" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await settle();
+    expect(screen.getByRole("heading", { name: "That game wasn't found" })).toBeTruthy();
+    expect(screen.queryByText("Finding the game…")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to Lobby" }));
+    expect(screen.getByTestId("where").textContent).toBe("/play");
+  });
+});
+
+describe("item 8: Account while it loads", () => {
+  it("the Email box says Loading…, never the sample address, until the address comes", async () => {
+    let answer: (response: Response) => void = () => {};
+    vi.stubGlobal("fetch", () => new Promise<Response>((resolve) => (answer = resolve)));
+    render(<AccountEmail />);
+    const box = screen.getByLabelText<HTMLInputElement>("Email address");
+    expect(box.placeholder).toBe("Loading…");
+    expect(box.placeholder).not.toContain("example.com");
+    await act(async () => {
+      answer(new Response(JSON.stringify({ email: "me@proxic.test" }), { status: 200 }));
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(box.value).toBe("me@proxic.test");
+  });
+});
+
+describe("item 11: 'could not be reached' goes when the connection is back", () => {
+  it("is gone once Reconnecting ends", () => {
+    store.lobby = { ...EMPTY_LOBBY, connection: "open" };
+    render(
+      <MemoryRouter>
+        <PageNoticesProvider>
+          <NoticesHere />
+        </PageNoticesProvider>
+      </MemoryRouter>,
+    );
+    act(() => store.set({ ...store.lobby, connection: "reconnecting" }));
+    // A click made while the connection was down.
+    act(() =>
+      store.set({
+        ...store.lobby,
+        notice: { kind: "error", errorCode: "NETWORK", detail: "The server could not be reached." },
+      }),
+    );
+    expect(document.body.textContent).toContain("The server could not be reached.");
+    act(() => store.set({ ...store.lobby, connection: "open" }));
+    expect(document.body.textContent).not.toContain("The server could not be reached.");
+  });
+
+  function NoticesHere() {
+    return <NoticeStack notices={usePageNotices()} place="page" />;
+  }
+});
+
+describe("item 10: 'turn' and its number never part", () => {
+  it("joins them with a no-break space", () => {
+    const words = resultWords(
+      { winner: "u-a", loser: "u-b", draw: false, turn: 41, conceded: false },
+      (id) => (id === "u-a" ? "RudeLeft" : "Pat"),
+    );
+    expect(words.rest).toBe("beat Pat on turn\u00a041");
+  });
+});

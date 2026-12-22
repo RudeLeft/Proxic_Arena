@@ -22,6 +22,7 @@ import { useAuth } from "../AuthContext";
 import { buildTagOf, isNewBuild } from "../status";
 import { useSettled } from "../useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
+import type { LobbyState } from "../lobby";
 import {
   LOBBY_PATH,
   NEWS_MS,
@@ -102,6 +103,16 @@ function useNewVersion(): boolean {
   return stale;
 }
 
+/** Spec 0259 item 9 -- the deck check's code for cards Deck Depot marks (room/MatchPreflight.kt). */
+const NOT_PLAYABLE_YET = "NOT_PLAYABLE_YET";
+/** lobby.ts's code for a request that never reached the server. */
+const NETWORK = "NETWORK";
+
+/** The deck you chose in your room, if any: only your own seat carries one (§5.47). */
+function myDeckId(room: LobbyState["room"]): string | null {
+  return room?.members.find((member) => member.selectedDeckId)?.selectedDeckId ?? null;
+}
+
 const PageNoticesContext = createContext<Notice[]>([]);
 
 /** The page's notices, for the game screen to draw on the table. */
@@ -158,6 +169,18 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     if (auth.status === "authenticated") setUser({ ...auth.user, displayName: lobby.renamedTo });
     setLobby((previous) => ({ ...previous, renamedTo: null }));
   }, [lobby.renamedTo, auth, setUser, setLobby]);
+
+  // Spec 0259 item 11 (B-N3): "The server could not be reached" from a click
+  // made while the connection was down goes once it is back.
+  const wasDown = useRef(false);
+  useEffect(() => {
+    if (lobby.connection === "reconnecting") wasDown.current = true;
+    if (lobby.connection !== "open" || !wasDown.current) return;
+    wasDown.current = false;
+    setLobby((previous) =>
+      previous.notice?.errorCode === NETWORK ? { ...previous, notice: null } : previous,
+    );
+  }, [lobby.connection, setLobby]);
 
   const toLobby = useCallback(() => {
     if (pathname !== LOBBY_PATH) void navigate(LOBBY_PATH);
@@ -243,13 +266,24 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     }
     if (lobby.setupProblem) {
       // §5.100 — about YOUR deck, sent only to you; goes when the room changes.
+      // Spec 0259 item 9: cards that can't be played yet are marked in Deck
+      // Depot, and the button opens it on your deck.
+      const deckId = myDeckId(lobby.room);
+      const marked = lobby.setupProblem.errorCode === NOT_PLAYABLE_YET && deckId !== null;
       list.push({
         key: "setup",
         tone: "red",
         label: "Your deck",
         title: "Your deck needs attention",
         line: setupProblemLine(lobby.setupProblem),
-        actions: [],
+        actions: marked
+          ? [
+              {
+                label: "Open Deck Depot",
+                run: () => void navigate(`/decks?deck=${encodeURIComponent(deckId)}`),
+              },
+            ]
+          : [],
         close: () => setLobby((previous) => ({ ...previous, setupProblem: null })),
       });
     }
@@ -298,6 +332,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     lobby.invitation,
     lobby.askedBy,
     lobby.setupProblem,
+    lobby.room,
     lobby.notice,
     lobby.updateWaiting,
     reconnecting,

@@ -224,7 +224,7 @@ describe("the Lobby page (spec 0133)", () => {
     const name = within(form).getByRole<HTMLInputElement>("textbox", {
       name: "Room name (optional)",
     });
-    expect(name.maxLength).toBe(40);
+    expect(name.maxLength).toBe(17); // spec 0259 item 7
     expect(screen.getAllByRole("button", { name: "Open a room" })).toHaveLength(1);
     expect(screen.queryByText("Play a game")).toBeNull();
   });
@@ -325,9 +325,9 @@ describe("the Lobby page (spec 0133)", () => {
     expect(within(around).getByText(/^Defended twice · defend by /)).toBeTruthy();
     const lines = [...around.querySelectorAll(".pa-around-result")].map((li) => li.textContent);
     expect(lines).toEqual([
-      "WPat beat RudeLeft on turn 12",
-      "WAsh beat Cole on turn 9 · Cole conceded",
-      "DDana and Bree drew on turn 15",
+      "WPat beat RudeLeft on turn\u00a012",
+      "WAsh beat Cole on turn\u00a09 · Cole conceded",
+      "DDana and Bree drew on turn\u00a015",
     ]);
     // Spec 0140 (3, F-0140-C): a link styled as a second button, no arrow.
     const hallLink = within(around).getByRole("link", { name: "Open Hall of Champions" });

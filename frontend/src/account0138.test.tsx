@@ -198,8 +198,9 @@ describe("Account, spec 0138", () => {
       });
     page();
     await settle();
-    // Not landed: the three tiles and their labels are already drawn.
-    expect(tiles()).toEqual(["Your place", "Rating", "Badges"]);
+    // Not landed: the three tiles and their labels are already drawn, and
+    // the place says it is loading (spec 0259 item 8).
+    expect(tiles()).toEqual(["Your place | Loading…", "Rating", "Badges"]);
     expect(document.querySelectorAll(".pa-season-tile")).toHaveLength(3);
     expect(document.querySelectorAll(".pa-season-sub")).toHaveLength(2);
     land();
@@ -306,8 +307,9 @@ describe("Account, spec 0145 (7): Your season, Option A", () => {
     await as("u-pat");
     const chips = [...document.querySelectorAll(".pa-season-badges .pa-hp-chip")];
     expect(chips).toHaveLength(3);
+    // Spec 0259 item 1: the wall is one Tab stop, the first badge.
+    expect(chips.map((c) => c.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
     for (const chip of chips) {
-      expect(chip.getAttribute("tabindex")).toBe("0");
       expect(chip.querySelector(".pa-hp-chip-tip")!.textContent).toBeTruthy();
       expect(chip.querySelector("use")!.getAttribute("href")).toMatch(/^#/);
     }

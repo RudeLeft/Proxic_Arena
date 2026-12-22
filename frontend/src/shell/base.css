@@ -102,6 +102,12 @@ body {
 .pa-tab:hover {
   color: var(--pa-ink-bright);
 }
+/* Spec 0259 item 4: the buttons' white keyboard ring, not the browser's. */
+.pa-tab:focus-visible {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: -2px;
+  box-shadow: var(--shadow-focus-visible);
+}
 .pa-tab-active {
   border-bottom-color: var(--pa-brass);
   background: linear-gradient(transparent 60%, rgb(224 164 74 / 8%));
@@ -125,7 +131,7 @@ body {
   gap: 7px;
   padding: 6px 12px;
   border: 1px solid var(--pa-line);
-  border-radius: 16px;
+  border-radius: var(--radius-999);
   font-size: var(--pa-size-sm);
   color: var(--pa-sub);
 }
@@ -135,7 +141,7 @@ body {
 .pa-connection-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-ok);
 }
 /* Not colour alone: the word ("Connecting…", "Reconnecting…", "Signed
@@ -242,7 +248,7 @@ html:has(main.pa-frame) {
 }
 .pa-section {
   border: 1px solid var(--pa-line);
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: var(--pa-panel);
   overflow: hidden;
 }
@@ -285,7 +291,7 @@ html:has(main.pa-frame) {
   padding: 0 13px;
   box-sizing: border-box;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-4);
   background: var(--pa-field);
   color: var(--pa-ink);
   font: inherit;
@@ -450,7 +456,7 @@ html:has(main.pa-frame) {
   margin: 12px 0 0;
   padding: 12px 14px;
   border: 1px solid #6b3a33;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: rgb(229 89 78 / 8%);
   font-size: var(--pa-size-base);
   color: var(--pa-ink);
@@ -483,7 +489,7 @@ html:has(main.pa-frame) {
   box-sizing: border-box;
   border: 1px solid var(--pa-line);
   border-left: 3px solid var(--pa-muted);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: var(--pa-raised);
 }
 .pa-notice-mark {
@@ -491,7 +497,7 @@ html:has(main.pa-frame) {
   width: 22px;
   height: 22px;
   box-sizing: border-box;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
   background: var(--pa-off-dot);
@@ -689,7 +695,7 @@ html:has(main.pa-frame) {
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-off-dot);
 }
 .pa-status-word-ok::before {
@@ -706,7 +712,7 @@ html:has(main.pa-frame) {
 .pa-tag {
   display: inline-block;
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: #1d2530;
   color: #c1c8d2;
   font-family: var(--pa-display);
@@ -754,7 +760,7 @@ html:has(main.pa-frame) {
   box-sizing: border-box;
   padding: 24px 22px;
   border: 1px solid var(--pa-line);
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   background: var(--pa-panel);
 }
 .pa-signin-form .pa-input {
@@ -857,7 +863,7 @@ html:has(main.pa-frame) {
   right: 12px;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-ok-strong);
   color: #fff;
   display: grid;
@@ -902,7 +908,7 @@ html:has(main.pa-frame) {
   margin-top: 2px;
   box-sizing: border-box;
   border: 2px solid var(--pa-line-strong);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
   font-size: var(--pa-size-xs);
@@ -924,7 +930,7 @@ html:has(main.pa-frame) {
   margin-top: 10px;
   padding: 9px 12px;
   border: 1px solid var(--pa-line);
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: var(--pa-panel);
   font-size: var(--pa-size-md);
   color: var(--pa-sub);

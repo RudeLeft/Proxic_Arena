@@ -3,7 +3,7 @@
 // Deliberately UI-free, like status.ts. Since spec 0022 decks arrive
 // from a linked Proxic Deck Builder, so there is no upload here.
 
-import { apiFetch } from "./auth";
+import { apiFetch, heard } from "./auth";
 import { primedFetch } from "./early";
 import { learnAvatars } from "./knownAvatars";
 
@@ -66,6 +66,11 @@ export interface DeckEntryView {
    */
   typeLine?: string | null;
   rulesText?: string | null;
+  /**
+   * Spec 0259 item 9 -- the Lobby's last deck check could not build this card:
+   * marked "NOT PLAYABLE YET" and named under the deck's name.
+   */
+  notPlayable?: boolean;
 }
 
 export type CardCategory = "LAND" | "CREATURE" | "SPELL";
@@ -166,7 +171,8 @@ export async function getDeck(
   fetchFn: typeof fetch = fetch,
 ): Promise<DeckDetail | null> {
   try {
-    const response = await fetchFn(`/api/decks/${deckId}`, { credentials: "same-origin" });
+    // Spec 0259 item 5: a 401 here tells the page you were signed out.
+    const response = heard(await fetchFn(`/api/decks/${deckId}`, { credentials: "same-origin" }));
     if (!response.ok) return null;
     return (await response.json()) as DeckDetail;
   } catch {
@@ -215,7 +221,9 @@ export async function listShares(
   fetchFn: typeof fetch = fetch,
 ): Promise<ShareList | null> {
   try {
-    const response = await fetchFn(`/api/decks/${deckId}/shares`, { credentials: "same-origin" });
+    const response = heard(
+      await fetchFn(`/api/decks/${deckId}/shares`, { credentials: "same-origin" }),
+    );
     if (!response.ok) return null;
     const body = (await response.json()) as Partial<ShareList>;
     learnRecipients(body.shares ?? []);

@@ -1,6 +1,5 @@
 package net.barnflix.proxic.room
 
-import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.deck.CardResolution
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckEntry
@@ -48,8 +47,16 @@ enum class DeckVerdict {
     /** Proxic's Open Format bounds. The detail says which one. */
     INVALID_FOR_PRESET,
 
-    /** Forge could not build it: a card no longer resolves. */
+    /** The deck could not be checked right now (no answer, even asked again: spec 0126). */
     FORGE_RESOLUTION_ERROR,
+
+    /**
+     * Spec 0259 item 9 -- the rules engine could not build some of its cards.
+     * Those lines are marked in Deck Depot (`deck_entry.not_playable`), and
+     * the Lobby's card says so and opens Deck Depot on the deck. Was
+     * FORGE_RESOLUTION_ERROR, with the cards named in the detail (W2-107).
+     */
+    NOT_PLAYABLE_YET,
 
     /** The deck is gone, or the share was revoked (§5.50). */
     ACCESS_REVOKED,
@@ -127,8 +134,10 @@ class MatchPreflight(
         // Spec 0114 (W2-100): the card checker could not be asked, said once.
         if (!built.checked) return notChecked()
 
+        // Spec 0259 item 9: the answer marks the deck's lines, cleared or set.
+        markNotPlayable(deckId, built.unresolved.toSet())
         if (built.unresolved.isNotEmpty()) {
-            return DeckCheck(DeckVerdict.FORGE_RESOLUTION_ERROR, refused(built))
+            return DeckCheck(DeckVerdict.NOT_PLAYABLE_YET, NOT_PLAYABLE_YET)
         }
 
         return DeckCheck(DeckVerdict.VALID, "")
@@ -172,29 +181,23 @@ class MatchPreflight(
     private fun sentences(violations: List<DeckViolation>) = violations.joinToString(" ") { it.detail }
 
     /**
-     * The refused cards as spec 0114 has them. (Spec 0129's sentence for a
-     * card that uses stickers went with spec 0218: such a deck plays.)
+     * Spec 0259 item 9 -- each line of [deckId] marked not playable when the
+     * engine could not build its card ([unresolved], by the names the deck
+     * sent it), and unmarked otherwise; Deck Depot reads the mark.
      */
-    private fun refused(built: ForgeDeckBuild): String =
-        built.unresolved
-            .takeIf { it.isNotEmpty() }
-            ?.let(::notSupported)
-            .orEmpty()
-
-    /** Spec 0114 (W2-107): "These cards are not supported yet: A, B, C and 2 more." */
-    private fun notSupported(unresolved: List<String>): String {
-        val named = unresolved.take(MAX_NAMED)
-        val more = unresolved.size - named.size
-        val list =
-            when {
-                more > 0 -> "${named.joinToString(", ")} and ${PlayerWords.number(more)} more"
-                named.size == 1 -> named.single()
-                else -> "${named.dropLast(1).joinToString(", ")} and ${named.last()}"
-            }
-        return if (unresolved.size == 1) {
-            "This card is not supported yet: $list."
-        } else {
-            "These cards are not supported yet: $list."
+    private fun markNotPlayable(
+        deckId: UUID,
+        unresolved: Set<String>,
+    ) {
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "UPDATE deck_entry SET not_playable = (card_name = ANY(?)) WHERE deck_id = ?",
+                ).use { statement ->
+                    statement.setArray(1, connection.createArrayOf("text", unresolved.toTypedArray()))
+                    statement.setObject(2, deckId)
+                    statement.executeUpdate()
+                }
         }
     }
 
@@ -253,8 +256,11 @@ class MatchPreflight(
                 }
         }
 
-    private companion object {
-        /** Enough to act on, short enough not to be a wall of text. */
-        const val MAX_NAMED = 3
+    companion object {
+        /**
+         * Spec 0259 item 9 (Canvas 57 S17 A, W2-107 since Decision 125): the
+         * Lobby's card names no cards; Deck Depot marks them.
+         */
+        const val NOT_PLAYABLE_YET = "Some cards in this deck can't be played yet. They're marked in Deck Depot."
     }
 }

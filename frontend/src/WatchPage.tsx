@@ -36,6 +36,8 @@ export default function WatchPage() {
   const [match, setMatch] = useState<MatchView | null>(null);
   // The room has no game to spectate, and we had none on screen.
   const [none, setNone] = useState(false);
+  // Spec 0259 item 6: the address names no room at all.
+  const [notFound, setNotFound] = useState(false);
   // Another room (Spectate another game): start afresh, while the new room
   // is drawn (spec 0131: an effect did it a render later, so the last
   // room's game was drawn once more under the new address).
@@ -44,6 +46,7 @@ export default function WatchPage() {
     setShownRoom(roomId);
     setMatch(null);
     setNone(false);
+    setNotFound(false);
   }
 
   useEffect(() => {
@@ -56,6 +59,8 @@ export default function WatchPage() {
           setMatch((was) => (was?.matchId === answer.match.matchId ? was : answer.match));
         } else if (answer.kind === "none") {
           setNone(true);
+        } else if (answer.kind === "notFound") {
+          setNotFound(true);
         }
         // "unknown": no answer (a hiccup) -- ask again next time.
       });
@@ -71,8 +76,8 @@ export default function WatchPage() {
   // Spec 0122 -- the early game connection goes with the page: no game to
   // watch, or the page left before its table took it.
   useEffect(() => {
-    if (none) endEarlyGame();
-  }, [none]);
+    if (none || notFound) endEarlyGame();
+  }, [none, notFound]);
   useEffect(() => () => endEarlyGame(), []);
 
   const me = state.status === "authenticated" ? state.user.userId : null;
@@ -85,6 +90,23 @@ export default function WatchPage() {
   );
 
   if (none && !match) return <Navigate to="/play" replace />;
+  if (notFound && !match) {
+    return (
+      // In the game screen's place, as its loading ring was (the header stays covered).
+      <section className="gs-screen pa-watch-gone">
+        <div className="pa-panel pa-watch-gone-card">
+          <h1 className="pa-panel-title">That game wasn&apos;t found</h1>
+          <button
+            type="button"
+            className="pa-btn pa-btn-main"
+            onClick={() => void navigate("/play")}
+          >
+            Back to Lobby
+          </button>
+        </div>
+      </section>
+    );
+  }
   if (!match || !me) {
     return (
       <section className="gs-screen" aria-busy="true">

@@ -193,11 +193,17 @@ function Header() {
     <header
       ref={bar}
       className={`pa-header${menuOpen ? " pa-header-open" : ""}${scrolled ? " pa-header-scrolled" : ""}`}
+      // Spec 0259 item 3: under a game the header is covered, so Tab never
+      // reaches it (Sign out was one of eight stops under the battlefield).
+      inert={isGameRoute(pathname)}
     >
+      {/* Spec 0259 item 4: the logo is never a Tab stop; a click still opens
+          the Lobby (LOBBY is the first stop). */}
       <NavLink
         to="/play"
         className="pa-logo"
         aria-label="Proxic Arena lobby"
+        tabIndex={-1}
         onClick={visit("/play")}
       >
         <img src={logo} alt="Proxic Arena" width={156} height={52} />

@@ -87,7 +87,7 @@
 .pa-deck-icon {
   display: block;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #1b2430;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
@@ -132,7 +132,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: transparent;
   cursor: pointer;
   aspect-ratio: 1;
@@ -209,7 +209,7 @@
   gap: 9px;
   padding: 5px 7px 5px 6px;
   border: 1px solid #4c5563;
-  border-radius: 18px;
+  border-radius: var(--radius-999);
   font-size: var(--pa-size-base);
 }
 .pa-chip-button {
@@ -220,7 +220,7 @@
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-999);
   background: transparent;
   color: #a9b0ba;
   font: inherit;
@@ -254,7 +254,7 @@
   appearance: none;
   cursor: pointer;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-4);
   background: var(--pa-panel);
   color: var(--pa-ink);
   font: inherit;
@@ -324,7 +324,7 @@
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid #2b333f;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: var(--pa-field);
   font: inherit;
   cursor: zoom-in;
@@ -438,7 +438,7 @@
   display: block;
   width: 1.1em;
   height: 1.1em;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-card-words .bf-pip-text {
   display: grid;
@@ -483,7 +483,7 @@
   display: grid;
   place-items: center;
   border: 2px solid var(--pa-brass);
-  border-radius: 15px;
+  border-radius: var(--radius-999);
   background: #0c1016;
   font-family: var(--pa-display);
   font-weight: 700;
@@ -492,6 +492,33 @@
   color: var(--pa-ink-hi);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+/* Spec 0259 item 9 (Canvas 57 S17 A) -- a card the Lobby's deck check could
+   not build: a red tag on its picture's top left, at every card size, and the
+   deck's name line naming each one. */
+.pa-card-not-playable {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  padding: 3px 7px;
+  box-sizing: border-box;
+  border: 1px solid var(--c-red-47);
+  border-radius: var(--radius-4);
+  background: var(--c-red-29);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pa-ink-hi);
+  pointer-events: none;
+}
+.pa-deck-not-playable {
+  font-weight: 700;
+  color: var(--c-red-56);
 }
 .pa-card figcaption {
   text-align: center;
@@ -593,7 +620,7 @@
 }
 .pa-depot .pa-panel {
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
 .pa-depot .pa-library-fold {
@@ -638,7 +665,7 @@
   padding: 12px 14px;
   box-sizing: border-box;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -696,7 +723,7 @@
 .pa-depot-add {
   margin: 14px 16px 0;
   border: 1px solid #4a3a22;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: rgb(240 196 119 / 4%);
 }
 .pa-depot-add-line {
@@ -734,7 +761,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-brass);
   color: #17110a;
   font-family: var(--pa-display);
@@ -752,7 +779,7 @@
   width: 18px;
   height: 18px;
   margin-top: 1px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-brass);
   color: #17110a;
   font-family: var(--pa-display);
@@ -944,7 +971,7 @@
 .pa-deck-record-line {
   width: 12px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-2);
   background: currentColor;
 }
 .pa-deck-stat .pa-mix {
@@ -952,7 +979,7 @@
   height: 8px;
   margin-top: 12px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: var(--pa-line-soft);
 }
 .pa-mix i {
@@ -995,7 +1022,7 @@
 .pa-deck-share .pa-chip {
   padding: 4px 6px 4px 4px;
   border-color: var(--pa-line);
-  border-radius: 24px;
+  border-radius: var(--radius-999);
   background: #1a212b;
   font-weight: 600;
 }
@@ -1014,7 +1041,7 @@
 }
 .pa-deck-share .pa-select {
   min-height: 40px;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #0c1016;
 }
 .pa-deck-share .pa-share-message {
@@ -1023,7 +1050,7 @@
 
 /* The cards' panel. */
 .pa-depot .pa-card-art {
-  border-radius: 9px;
+  border-radius: var(--radius-8);
   box-shadow: 0 6px 16px rgb(0 0 0 / 50%);
 }
 
@@ -1074,7 +1101,7 @@
   display: block;
   aspect-ratio: 5 / 7;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-12);
   background: var(--pa-field);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
 }
@@ -1110,7 +1137,7 @@
 .pa-zoom-step {
   width: 52px;
   height: 52px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-zoom-close {
   position: fixed;
@@ -1184,7 +1211,7 @@
   .pa-zoom-step {
     width: 36px;
     height: 64px;
-    border-radius: 8px;
+    border-radius: var(--radius-8);
   }
 }
 
@@ -1324,7 +1351,7 @@
 .pa-room {
   border: 1px solid var(--pa-line);
   border-left: 3px solid #4c5563;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: #161c25;
   overflow: hidden;
 }
@@ -1355,7 +1382,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 0 11px;
-  border-radius: 16px;
+  border-radius: var(--radius-999);
   font-size: var(--pa-size-md);
   font-weight: 600;
 }
@@ -1433,7 +1460,7 @@
   box-sizing: border-box;
   padding: 22px 24px 24px;
   border: 1px solid var(--pa-button-line);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #161c25;
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
 }
@@ -1544,7 +1571,7 @@
   gap: 10px;
   padding: 7px 8px;
   border-top: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
 }
 .pa-lobby .pa-player-row:hover {
   background: #161c25;
@@ -1588,7 +1615,7 @@
 .pa-avatar {
   display: block;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #1b2430;
 }
 /* Spec 0009 — online, away, offline: a badge on the avatar's corner. The
@@ -1610,7 +1637,7 @@
   display: grid;
   place-items: center;
   border: 2px solid var(--pa-panel);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-seat .pa-presence {
   border-color: var(--pa-field);
@@ -1640,7 +1667,7 @@
    moves. */
 .pa-rank {
   box-sizing: border-box;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   isolation: isolate;
   --pa-ring-1: #fff1b8;
   --pa-ring-2: #f0c44c;
@@ -1652,7 +1679,7 @@
   position: absolute;
   inset: calc(-1 * var(--pa-ring, 3px));
   z-index: -1;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: conic-gradient(
     from 210deg,
     var(--pa-ring-1),
@@ -1696,7 +1723,7 @@
   padding: 0 3px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   border: 2px solid var(--pa-panel);
   font-family: var(--pa-display);
   font-weight: 700;
@@ -1727,7 +1754,7 @@
   gap: 10px;
   padding: 12px 16px;
   border: 1px solid var(--pa-brass);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: var(--pa-panel);
   font-size: var(--pa-size-base);
   font-weight: 600;
@@ -1772,7 +1799,7 @@
   margin: 0 24px 12px;
   padding: 10px 14px;
   border: 1px solid #e8a87c;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: rgb(232 168 124 / 12%);
   color: var(--pa-text, #f0e9dc);
   font-weight: 600;
@@ -1834,7 +1861,7 @@
   flex: none;
   padding: 4px 10px;
   border: 1px solid var(--pa-button-line);
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   font-size: var(--pa-size-md);
   color: var(--pa-sub);
 }
@@ -1956,7 +1983,7 @@
   box-sizing: border-box;
   border: 2px solid var(--pa-line-strong);
   border-top-color: var(--pa-brass);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   animation: pa-start-spin 0.9s linear infinite;
 }
 @keyframes pa-start-spin {
@@ -2062,7 +2089,7 @@
   height: var(--pa-picture-s);
   box-sizing: border-box;
   border: 1px dashed #4c5563;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-room-line {
   display: inline-flex;
@@ -2074,7 +2101,7 @@
 .pa-room-line-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: currentColor;
 }
 .pa-room-line-open {
@@ -2108,7 +2135,7 @@
   gap: 5px;
   padding: 1px 6px;
   border: 1px solid #6b2a24;
-  border-radius: 3px;
+  border-radius: var(--radius-4);
   background: #2a1210;
   color: #ff7b6b;
   font-family: var(--pa-display);
@@ -2119,7 +2146,7 @@
 .pa-live i {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #ff4a3a;
   animation: pa-live-pulse 1.4s ease-in-out infinite;
 }
@@ -2188,7 +2215,7 @@
   gap: 24px;
 }
 .pa-lobby .pa-panel {
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
 .pa-lobby .pa-lobby-players {
@@ -2219,7 +2246,7 @@
 }
 .pa-lobby .pa-player-row {
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
 }
 .pa-lobby .pa-player-row-you {
   background: var(--pa-raised);
@@ -2254,7 +2281,7 @@
 /* Your room: the gold hero. */
 .pa-lobby .pa-room-mine {
   border: 1px solid #4a3a22;
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #1a1812, #121620 160px);
   box-shadow: inset 0 1px 0 rgb(240 196 119 / 25%);
 }
@@ -2263,7 +2290,7 @@
 }
 .pa-lobby .pa-room-mine .pa-seat,
 .pa-lobby .pa-room-mine .pa-step {
-  border-radius: 8px;
+  border-radius: var(--radius-8);
 }
 
 /* Open rooms: cards. */
@@ -2278,7 +2305,7 @@
   gap: 14px 18px;
   padding: 16px 18px;
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: var(--pa-raised);
 }
 .pa-lobby .pa-room-invited {
@@ -2332,7 +2359,7 @@
   min-height: 60px;
   padding: 10px 12px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: var(--pa-field);
 }
 .pa-lobby .pa-room-seat-name small {
@@ -2375,7 +2402,7 @@
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
 }
 .pa-game-row:hover {
   background: var(--pa-raised);
@@ -2488,7 +2515,7 @@
   height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: rgb(79 182 127 / 18%);
   color: var(--pa-ok);
   font-family: var(--pa-display);
@@ -2646,7 +2673,7 @@
   gap: 2px;
   padding: 2px;
   border: 1px solid #344055;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #1b2330;
   box-shadow: 0 4px 10px rgb(0 0 0 / 40%);
 }
@@ -2663,7 +2690,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: none;
   color: #c9cfd6;
   font-size: var(--pa-size-sm);
@@ -2719,7 +2746,7 @@
   gap: 2px;
   padding: 4px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   background: #1b222c;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
@@ -2732,7 +2759,7 @@
   height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   font-size: var(--pa-size-lg);
   line-height: 1;
@@ -2756,7 +2783,7 @@
   gap: 4px;
   padding: 0 8px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   background: #11161d;
   color: var(--pa-ink);
   font-size: var(--pa-size-md);
@@ -2776,7 +2803,7 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: #161c25;
   box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.4);
 }
@@ -2784,7 +2811,7 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: none;
   font-size: var(--pa-size-xl);
   line-height: 1;
@@ -2923,7 +2950,7 @@
   height: 30px;
   padding: 0 12px;
   border: 1px solid #2c3746;
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   background: #121820;
   white-space: nowrap;
 }
@@ -2948,7 +2975,7 @@
   flex: none;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-off-dot);
 }
 .pa-admin-chip-ok {
@@ -2990,7 +3017,7 @@
 .pa-admin-tile {
   padding: 14px 18px;
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: var(--pa-panel);
 }
 .pa-admin-tile dt {
@@ -3031,7 +3058,7 @@
 .pa-admin-side {
   padding: 4px 10px 14px;
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: var(--pa-panel);
 }
 .pa-admin-side-label {
@@ -3053,7 +3080,7 @@
   justify-content: space-between;
   gap: 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: none;
   color: #c3cad3;
   font-family: var(--pa-card);
@@ -3097,7 +3124,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-bad-dot);
 }
 .pa-admin-content {
@@ -3121,7 +3148,7 @@
 .pa-admin-panel {
   min-width: 0;
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
 .pa-admin-panel .pa-group-empty {
@@ -3335,7 +3362,7 @@
   flex-direction: column;
   padding: 6px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: #161c25;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
@@ -3367,7 +3394,7 @@
   min-height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: none;
   color: var(--pa-ink);
   font: inherit;
@@ -3744,7 +3771,7 @@ main.pa-main.pa-account {
 .pa-account .pa-panel {
   min-width: 0;
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
 .pa-account .pa-account-hero {
@@ -3768,7 +3795,7 @@ main.pa-main.pa-account {
 .pa-account .pa-input {
   min-height: 40px;
   margin-bottom: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
 }
 .pa-account .pa-check-mark {
   top: 20px;
@@ -3785,7 +3812,7 @@ main.pa-main.pa-account {
   padding: 10px 14px;
   border: 1px solid var(--pa-line);
   border-left: 3px solid var(--pa-brass);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: rgb(224 164 74 / 8%);
   font-size: var(--pa-size-base);
   line-height: 1.45;
@@ -3866,7 +3893,7 @@ main.pa-main.pa-account {
   width: calc(var(--pa-picture-xl) + 6px);
   height: calc(var(--pa-picture-xl) + 6px);
   border: 3px solid #6b5328;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   line-height: 0;
 }
 /* Spec 0140 (7) -- the picture fills the ring's inside (the face is a
@@ -3916,7 +3943,7 @@ main.pa-main.pa-account {
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: var(--pa-raised);
 }
 .pa-season-label {
@@ -3964,7 +3991,7 @@ main.pa-main.pa-account {
   width: 84px;
   height: 84px;
   border: 3px solid var(--pa-season-ring);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(circle at 50% 35%, #2a2215, #11151c);
   font-size: var(--pa-size-title);
   line-height: 1;
@@ -4065,7 +4092,7 @@ main.pa-main.pa-account {
   width: 44px;
   height: 24px;
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--pa-off-dot);
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -4077,7 +4104,7 @@ main.pa-main.pa-account {
   left: 3px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #fff;
   transition: left 0.15s ease;
 }
@@ -4142,7 +4169,7 @@ main.pa-main.pa-account {
   overflow-y: auto;
   margin: 16px 0 0;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
 }
 .pa-avatar-grid {
   display: grid;
@@ -4161,7 +4188,7 @@ main.pa-main.pa-account {
   height: calc(var(--pa-picture-l) + 12px);
   padding: 4px;
   border: 2px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   cursor: pointer;
 }
@@ -4321,7 +4348,7 @@ main.pa-main.pa-account {
   min-width: 0;
   padding: 16px 18px;
   border: 1px solid var(--pa-line);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: var(--pa-field);
 }
 .pa-admin-records-box h3 {
@@ -4489,7 +4516,7 @@ main.pa-main.pa-account {
   overflow: hidden;
   border: 1px solid #2e3a44;
   border-left: 4px solid var(--pa-note-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: #151c22;
   box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
   color: var(--pa-label);
@@ -4536,7 +4563,7 @@ main.pa-main.pa-account {
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid #8a6d3b;
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   background: transparent;
   color: #f0dcb6;
   font: 700 var(--pa-size-sm) / 1 var(--pa-display, inherit);
@@ -4591,7 +4618,7 @@ main.pa-main.pa-account {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   background: none;
   color: #a9b3bd;
   font-size: var(--pa-size-lg);
@@ -4742,7 +4769,7 @@ main.pa-main.pa-account {
 }
 .pa-hall-page .pa-panel {
   border: 1px solid var(--pa-line);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
   min-width: 0;
   min-height: 0;
@@ -4870,7 +4897,7 @@ main.pa-main.pa-account {
   max-width: 260px;
   height: 3px;
   margin-top: 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-2);
   background: var(--pa-line);
   overflow: hidden;
 }
@@ -4909,7 +4936,7 @@ main.pa-main.pa-account {
   gap: 6px;
   padding: 12px 10px 14px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: linear-gradient(180deg, rgb(255 255 255 / 3%), transparent);
   text-align: center;
 }
@@ -5132,7 +5159,7 @@ main.pa-main.pa-account {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-ring);
   color: var(--pa-ring-ink);
   box-shadow: var(--pa-ring-glow, none);
@@ -5142,7 +5169,7 @@ main.pa-main.pa-account {
   content: "";
   position: absolute;
   inset: 3px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(circle at 35% 30%, #2a3240, #121821);
 }
 .pa-hp-chip svg,
@@ -5184,7 +5211,7 @@ main.pa-main.pa-account {
   max-width: 260px;
   padding: 6px 10px;
   border: 1px solid var(--pa-line);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #0d1118;
   font-size: var(--pa-size-sm);
   line-height: 1.35;
@@ -5241,7 +5268,7 @@ main.pa-main.pa-account {
 .pa-hp-form span {
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   display: grid;
   place-items: center;
   font-family: var(--pa-display);
@@ -5291,7 +5318,7 @@ main.pa-main.pa-account {
   width: 120px;
   height: 6px;
   margin-right: 8px;
-  border-radius: 3px;
+  border-radius: var(--radius-4);
   background: #222a35;
   overflow: hidden;
   vertical-align: middle;
@@ -5320,7 +5347,7 @@ main.pa-main.pa-account {
   width: 16px;
   height: 16px;
   border: 1px solid currentcolor;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   font-family: var(--pa-text);
   font-size: var(--pa-size-xs);
   font-weight: 700;
@@ -5336,7 +5363,7 @@ main.pa-main.pa-account {
   width: 340px;
   padding: 10px 12px;
   border: 1px solid var(--pa-line-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #161c25;
   box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
   font-size: var(--pa-size-md);
@@ -5369,7 +5396,7 @@ main.pa-main.pa-account {
   flex-direction: column;
   padding: 14px 14px 12px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: #161c25;
 }
 .pa-hp-rec-mark {
@@ -5428,7 +5455,7 @@ main.pa-main.pa-account {
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: #161c25;
 }
 .pa-hp-rv {
@@ -5492,7 +5519,7 @@ main.pa-main.pa-account {
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-sm);
@@ -5649,7 +5676,7 @@ main.pa-main.pa-account {
   gap: 22px;
   padding: 8px 22px;
   border: 1px solid var(--pa-line);
-  border-radius: 999px;
+  border-radius: var(--radius-999);
   background: #151b24;
   font-size: var(--pa-size-md);
 }
@@ -5734,7 +5761,7 @@ main.pa-main.pa-account {
   align-self: center;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-ring);
   box-shadow: var(--pa-ring-glow, none);
 }
@@ -5769,7 +5796,7 @@ main.pa-main.pa-account {
   align-items: center;
   padding: 16px 10px 14px;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: #161c26;
   text-align: center;
 }
@@ -5824,7 +5851,7 @@ main.pa-main.pa-account {
   display: inline-flex;
   margin-left: min(-8px, (100cqw - var(--n, 1) * 44px) / max(var(--n, 1) - 1, 1));
   border: 2px solid #161c26;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   outline: none;
 }
 .pa-hp-face:hover,
@@ -5845,7 +5872,7 @@ main.pa-main.pa-account {
   display: none;
   padding: 6px 10px;
   border: 1px solid var(--pa-line);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: #0d1118;
   font-size: var(--pa-size-sm);
   white-space: nowrap;
@@ -6039,7 +6066,7 @@ main.pa-main.pa-account {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-title-badge-voice {
   background: #5865f2;
@@ -6064,7 +6091,7 @@ main.pa-main.pa-account {
   width: 7px;
   height: 7px;
   margin-right: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--pa-ok-dot);
   vertical-align: 1px;
 }
@@ -6094,7 +6121,7 @@ main.pa-main.pa-account {
   overflow-y: auto;
   padding: 2px 4px 2px 0;
   border: 1px solid var(--pa-line-soft);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
 }
 .pa-voice-who {
   display: flex;
@@ -6107,7 +6134,7 @@ main.pa-main.pa-account {
 }
 .pa-voice-who .pa-avatar {
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .pa-voice-name {
   min-width: 0;
@@ -6125,7 +6152,7 @@ main.pa-main.pa-account {
   margin: 6px 0 0;
   padding: 6px 10px;
   border: 1px solid var(--pa-line);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: var(--pa-raised);
   color: var(--pa-brass-hi);
   font: inherit;
@@ -6141,7 +6168,7 @@ main.pa-main.pa-account {
   flex: none;
 }
 .pa-voice-faces .pa-avatar {
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   box-shadow: 0 0 0 2px var(--pa-raised);
 }
 .pa-voice-faces .pa-avatar + .pa-avatar {
@@ -6172,7 +6199,7 @@ main.pa-main.pa-account {
   gap: 10px;
   margin-top: 12px;
   padding: 9px 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: linear-gradient(#6873f5, #4f5ae6);
   box-shadow:
     0 2px 0 #3a43b8,
@@ -6230,7 +6257,7 @@ main.pa-main.pa-account {
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: #7f88ff;
 }
 .pa-room-top .pa-room-voice {
@@ -6254,7 +6281,7 @@ main.pa-main.pa-account {
   overflow-wrap: anywhere;
   padding: 7px 10px;
   border: 1px solid var(--pa-line, #333b45);
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: #0e1216;
   font-size: var(--pa-size-sm);
 }
@@ -6314,4 +6341,17 @@ main.pa-main.pa-account {
     height: 70vh;
     min-height: 440px;
   }
+}
+
+/* Spec 0259 item 6 -- a watch address that names no game: said, with the way back. */
+.pa-watch-gone {
+  display: grid;
+  place-items: center;
+}
+.pa-watch-gone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 40px;
 }

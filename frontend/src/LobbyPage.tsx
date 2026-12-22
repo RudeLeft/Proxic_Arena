@@ -92,6 +92,13 @@ import { Hourglass } from "./Hourglass";
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
 const SETTLE_MS = 2200;
 
+/**
+ * Spec 0259 item 7: a room name's most letters, the server's
+ * `RoomNames.MAX_LENGTH`: 17 W's stay on one line in every Players row at
+ * 1920 x 1080 in Chrome, Edge and Firefox (was 40).
+ */
+const ROOM_NAME_MAX = 17;
+
 /** The deck list as `useKept` reads it. */
 type DecksRead = Pick<KeptData<DeckLibrary>, "value" | "failed" | "refresh">;
 
@@ -316,7 +323,8 @@ export default function LobbyPage() {
         id={nameId}
         className="pa-input"
         value={roomName}
-        maxLength={40}
+        // Spec 0259 item 7: what fits one line in the Players box (RoomNames.MAX_LENGTH).
+        maxLength={ROOM_NAME_MAX}
         placeholder="Room name (optional)"
         autoComplete="off"
         onChange={(event) => setRoomName(event.target.value)}

@@ -115,7 +115,8 @@ export function AccountEmail() {
             id="account-email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            // Spec 0259 item 8: no sample address while the real one is read.
+            placeholder={email === undefined && !failed ? "Loading…" : "you@example.com"}
             aria-describedby="account-email-hint"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

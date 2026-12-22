@@ -309,7 +309,8 @@ export function resultWords(
   nameOf: (userId: string) => string | null,
 ): { first: string; rest: string } {
   const name = (userId: string) => nameOf(userId) ?? "a former player";
-  const turn = result.turn !== null ? ` on turn ${result.turn}` : "";
+  // Spec 0259 item 10 (B-N2): a no-break space, so "turn" and its number never part.
+  const turn = result.turn !== null ? ` on turn\u00a0${result.turn}` : "";
   const first = capital(name(result.winner));
   if (result.draw) return { first, rest: `and ${name(result.loser)} drew${turn}` };
   return {

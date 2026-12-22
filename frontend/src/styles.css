@@ -204,7 +204,7 @@ button {
   background: #22303d;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   padding: 3px 10px;
   margin-left: 8px;
   cursor: pointer;
@@ -222,7 +222,7 @@ input[type="file"] {
 
 .card img {
   width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   display: block;
   background: #0b0e12;
 }
@@ -255,7 +255,7 @@ form label {
 form input {
   background: #0f141a;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--radius-8);
   color: var(--text);
   padding: 7px 9px;
   font-size: var(--pa-size-base);

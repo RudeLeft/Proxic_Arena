@@ -823,7 +823,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   neither a sheet nor the code reads; `lookValues.test.ts` (F-0235-A). Since
   spec 0238: an opacity in %, and the page sheets' rules for the game's
   pieces (older values counted in `ci/page-looks.json`, only shrinking).
-  _AUTO._
+  Since spec 0259 (Decision 125, item 2) every corner radius in the page
+  sheets (`shell/*.css`, `report.css`, `styles.css`) is gated, not counted:
+  named `var(--radius-…)` from the list (`pageCornerFaults`). _AUTO._
 - **UI-016 — MUST:** Draw every game window with ONE shell (owner
   2026-12-17, Phase 12 Decision 99, spec 0231): `WindowShell` in
   `frontend/src/battlefield/GameWindow.tsx`. The shell owns the frame (its

@@ -180,6 +180,12 @@ data class DeckEntryView(
      */
     val typeLine: String? = null,
     val rulesText: String? = null,
+    /**
+     * Spec 0259 item 9 -- the rules engine could not build this card at the
+     * Lobby's last deck check (room/MatchPreflight.kt): Deck Depot marks it
+     * "NOT PLAYABLE YET" and names it under the deck's name.
+     */
+    val notPlayable: Boolean = false,
 )
 
 /** Spec 0022 — a token card the deck brought for its picture. */
@@ -457,7 +463,8 @@ private fun deckDetail(
                     """
                     SELECT e.line_number, e.quantity, e.card_name, e.set_code, e.collector_number,
                            e.resolution_status, e.art_sha256, e.card_category,
-                           e.back_face_name, f.art_sha256, e.section, e.type_line, e.rules_text
+                           e.back_face_name, f.art_sha256, e.section, e.type_line, e.rules_text,
+                           e.not_playable
                       FROM deck_entry e
                       LEFT JOIN deck_face_art f
                         ON f.deck_id = e.deck_id AND f.face_name = lower(e.back_face_name)
@@ -485,6 +492,7 @@ private fun deckDetail(
                                         sideboard = rows.getString(11) == "SIDEBOARD",
                                         typeLine = rows.getString(12),
                                         rulesText = rows.getString(13),
+                                        notPlayable = rows.getBoolean(14),
                                     ),
                                 )
                             }

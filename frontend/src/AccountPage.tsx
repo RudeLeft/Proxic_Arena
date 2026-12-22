@@ -292,7 +292,7 @@ function SeasonPanel() {
         className="pa-account-body pa-season-tiles pa-season-tiles-ranked"
         aria-busy={!facts && !failed}
       >
-        <SeasonStanding facts={facts} />
+        <SeasonStanding facts={facts} loading={!facts && !failed} />
       </div>
       {/* Spec 0140 (1): the panel note is gone; a failed read still says so,
           as a body line. */}
@@ -312,7 +312,7 @@ function SeasonPanel() {
  * panel is one height whatever the Hall says and nothing below it moves
  * (F-0138-C).
  */
-function SeasonStanding({ facts }: { facts: SeasonFacts | null }) {
+function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading: boolean }) {
   const ranked = facts?.kind === "ranked" ? facts : null;
   const qualifying = facts?.kind === "qualifying" ? facts : null;
   const ring = ranked && ranked.place <= 3 ? String(ranked.place) : "n";
@@ -332,6 +332,8 @@ function SeasonStanding({ facts }: { facts: SeasonFacts | null }) {
               </span>
             )}
             {qualifying && <span className="pa-number">{qualifying.games} of 5 games</span>}
+            {/* Spec 0259 item 8: said while the Hall is read, not empty boxes. */}
+            {loading && "Loading…"}
           </div>
           <div className="pa-season-sub">
             {ranked &&

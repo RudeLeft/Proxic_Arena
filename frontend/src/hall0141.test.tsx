@@ -303,8 +303,9 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
     expect(tiers.slice(0, 2)).toEqual(["legendary", "legendary"]);
     expect(document.querySelector('[data-testid="row-badges"]')!.textContent).not.toMatch(/\+\d/);
     // Hover or focus names it: each can take the focus, and its tooltip says name and tier.
+    // Spec 0259 item 1: one Tab stop on the row, the first; the arrows reach the rest.
+    expect(chips.map((c) => c.tabIndex)).toEqual(chips.map((_, i) => (i === 0 ? 0 : -1)));
     const fire = chips.find((c) => c.dataset["badge"] === "on-fire")!;
-    expect(fire.tabIndex).toBe(0);
     expect(fire.getAttribute("aria-label")).toBe("On Fire, Rare");
     expect(fire.querySelector(".pa-hp-chip-tip")!.textContent).toBe(
       "On Fire, Rare: 4 wins in a row (a loss or a draw ends the run).",

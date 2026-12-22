@@ -1683,12 +1683,19 @@ export function createRoom(fetchFn: typeof fetch = fetch, name?: string): Promis
  * out a network hiccup instead of ending the game for them (the plain
  * yes-or-no form had no caller left and went in spec 0226). `match` when
  * there is a game to spectate; `none` when the server says there is none;
- * `unknown` on no answer.
+ * `notFound` when the address names no room at all (400, spec 0259 item 6:
+ * it was taken as "no answer" and the page looked for ever); `unknown` on no
+ * answer.
  */
 export async function watchRoomAnswer(
   roomId: string,
   fetchFn: typeof fetch = primedFetch,
-): Promise<{ kind: "match"; match: MatchView } | { kind: "none" } | { kind: "unknown" }> {
+): Promise<
+  | { kind: "match"; match: MatchView }
+  | { kind: "none" }
+  | { kind: "notFound" }
+  | { kind: "unknown" }
+> {
   try {
     const response = await apiFetch(
       `/api/matches/watch/${encodeURIComponent(roomId)}`,
@@ -1696,6 +1703,7 @@ export async function watchRoomAnswer(
       fetchFn,
     );
     if (response.status === 404 || response.status === 409) return { kind: "none" };
+    if (response.status === 400) return { kind: "notFound" };
     if (!response.ok) return { kind: "unknown" };
     const body = (await response.json()) as Record<string, unknown>;
     const match = asMatch(body["match"]);

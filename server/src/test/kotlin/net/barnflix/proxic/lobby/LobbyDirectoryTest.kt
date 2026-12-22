@@ -154,12 +154,13 @@ class LobbyDirectoryTest {
         }
 
     @Test
-    fun `a room name is optional, one line, at most 40 characters`() =
+    fun `a room name is optional, one line, at most 17 characters`() =
         testApplication {
             application { module(config()) }
-            assertEquals(422, createRoomStatus("RudeLeft", "x".repeat(41)))
+            // Spec 0259 item 7: what fits one line in the Players box (was 40).
+            assertEquals(422, createRoomStatus("RudeLeft", "W".repeat(18)))
             assertEquals(422, createRoomStatus("RudeLeft", "two\nlines"))
-            assertEquals(201, createRoomStatus("RudeLeft", "x".repeat(40)))
+            assertEquals(201, createRoomStatus("RudeLeft", "W".repeat(17)))
         }
 
     @Test

@@ -38,7 +38,7 @@ All under `/api`. Every one requires a session.
 
 | Method | Path | Who | Answer |
 | --- | --- | --- | --- |
-| `POST` | `/rooms` | any | `201` + room; optional body `{"name": "…"}` (PHASE_07 Amendment 9: one line, ≤ 40 characters, `422 INVALID_ROOM_NAME`). Spec 0067: every game can be spectated -- spec 0047's `watchable` is gone (an old page's field is ignored) |
+| `POST` | `/rooms` | any | `201` + room; optional body `{"name": "…"}` (PHASE_07 Amendment 9: one line; spec 0259 item 7: ≤ 17 characters, what fits one line in every Players row, was 40; a room already open keeps its name; `422 INVALID_ROOM_NAME`). Spec 0067: every game can be spectated -- spec 0047's `watchable` is gone (an old page's field is ignored) |
 | `GET` | `/rooms/current` | any | `200` + room **or `null`** |
 | `GET` | `/rooms/{roomId}` | members | `200` + room |
 | `POST` | `/rooms/{roomId}/leave` | members | `200` + room |
@@ -453,7 +453,7 @@ the calls a non-member is meant to make.
 | `DECK_NOT_USABLE` | `422` | §5.42, and the answer for a deck that does not exist |
 | `DECK_REQUIRED` | `422` | §5.56 — ready needs a deck |
 | `INVALID_ROOM_CONFIGURATION` | `422` | §5.35, unsupported preset, host removing themselves |
-| `INVALID_ROOM_NAME` | `422` | PHASE_07 Amendment 9: one line, ≤ 40 characters |
+| `INVALID_ROOM_NAME` | `422` | PHASE_07 Amendment 9: one line; ≤ 17 characters (spec 0259 item 7, was 40) |
 | `SETUP_NOT_READY` | `409` | §5.100 — with per-seat `needsAttention` |
 | `INVALID_ROOM_ID` / `INVALID_USER_ID` / `INVALID_DECK_ID` | `400` | not a uuid |
 | `INVALID_REQUEST` | `400` | the body is not the expected shape |
@@ -498,7 +498,18 @@ with the table.
 
 Per-player codes (§5.100): `DECK_REQUIRED`, `NOT_READY`,
 `NOT_CONNECTED`, `ACCESS_REVOKED`, `INVALID_FOR_PRESET`,
-`FORGE_RESOLUTION_ERROR`.
+`NOT_PLAYABLE_YET`, `FORGE_RESOLUTION_ERROR`.
+
+Spec 0259 item 9 (Decision 125): `NOT_PLAYABLE_YET` is a deck the engine
+answered for with cards it can't build. Its detail names no card ("Some cards
+in this deck can't be played yet. They're marked in Deck Depot."); the cards
+are the deck's own entries marked `notPlayable: true` in
+`GET /api/decks/{deckId}` (`DECK_DEPOT.md`), written by the same check. The
+page reads the code, never the words (PROTO-006), to offer Open Deck Depot
+on the player's own seat's `selectedDeckId` (§5.47). A client that does not
+know the code shows the detail as before; a client that ignores
+`notPlayable` loses nothing else. `FORGE_RESOLUTION_ERROR` is now only "the
+deck could not be checked right now".
 
 §5.99: these are application-level messages. No stack traces, no
 filesystem paths, no raw Forge diagnostics reach a browser.

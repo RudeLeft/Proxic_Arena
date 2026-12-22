@@ -3,7 +3,7 @@
 // carries the basics' styles and nothing of the signed-in pages.
 
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import type { LoginFailure } from "./auth";
 import logo from "./assets/logo-840.webp";
@@ -51,19 +51,31 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
   return null;
 }
 
+/**
+ * Spec 0259 item 5: where a player signed out on a page goes after signing in
+ * again (RequireAuth keeps it); the Lobby otherwise. A path of this site only.
+ */
+function backTo(state: unknown): string {
+  const back = (state as { back?: unknown } | null)?.back;
+  return typeof back === "string" && back.startsWith("/") && !back.startsWith("//")
+    ? back
+    : "/play";
+}
+
 export function LoginPage() {
   const { state, signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [busy, setBusy] = useState(false);
 
   // §3.66 — an already-authenticated visitor goes to the app, not a
-  // login form they do not need. Always the lobby (owner 2026-10-24):
-  // there is no "return to the page you asked for" any more, and so no
-  // address a link could bounce a fresh sign-in to.
-  if (state.status === "authenticated") return <Navigate to="/play" replace />;
+  // login form they do not need: the lobby (owner 2026-10-24), or the page
+  // a player was signed out on (spec 0259 item 5), never an address a link
+  // carries. A sign-in lands here too, before submit's own navigate.
+  if (state.status === "authenticated") return <Navigate to={backTo(location.state)} replace />;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -79,7 +91,7 @@ export function LoginPage() {
       setPassword("");
       return;
     }
-    void navigate("/play", { replace: true });
+    void navigate(backTo(location.state), { replace: true });
   };
 
   return (

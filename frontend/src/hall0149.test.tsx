@@ -273,7 +273,7 @@ describe("spec 0149 · the look, in app.css", () => {
     expect(rule(".pa-hp-rival")).toMatch(/justify-content: center;/);
     const pill = rule(".pa-hp-rival .pa-hp-h2h");
     expect(pill).toMatch(/display: flex;/);
-    expect(pill).toMatch(/border-radius: 999px;/);
+    expect(pill).toMatch(/border-radius: var\(--radius-999\);/);
     expect(rule(".pa-hp-rival .pa-hp-h2h-side")).toMatch(/flex: none;/);
   });
 

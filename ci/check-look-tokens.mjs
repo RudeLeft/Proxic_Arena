@@ -836,6 +836,34 @@ export function pageFaults() {
     );
 }
 
+/** Spec 0259 item 2: the sheets of the pages, whole (every rule, not only the game's pieces). */
+export const PAGE_SHEETS = ["frontend/src/report.css", "frontend/src/styles.css"];
+
+/**
+ * Spec 0259 item 2 (Canvas 57 S9 A): every corner radius in the page sheets is
+ * named from the list -- gated, no longer counted. The other families on the
+ * pages are still those counted for the game's pieces ([pageFaults]).
+ */
+export function pageCornerFaults(sheets = pageSheets()) {
+    const tokens = tokensOf(readFileSync(join(BATTLEFIELD, LIST_NAME), "utf8"));
+    return sheets.flatMap((s) =>
+        sheetFaults(s.text, tokens)
+            .filter((f) => /radius/.test(f.what))
+            .map((f) => `${s.file}:${f.line}: ${f.what}`),
+    );
+}
+
+function pageSheets() {
+    const shell = readdirSync(join(root, "frontend", "src", "shell"))
+        .filter((n) => n.endsWith(".css"))
+        .sort()
+        .map((n) => `frontend/src/shell/${n}`);
+    return [...shell, ...PAGE_SHEETS].map((file) => ({
+        file,
+        text: readFileSync(join(root, file), "utf8"),
+    }));
+}
+
 /** Spec 0235: write lookValues.ts from the list. */
 function writeMirror(dir = BATTLEFIELD) {
     const tokens = tokensOf(readFileSync(join(dir, LIST_NAME), "utf8"));
@@ -1089,6 +1117,12 @@ function selfTest() {
     expect("opacity: 100%", familyFaults("opacity", "100%").length, 0);
     scopeSelfTest();
     expect("the page sheets' game rules", pageFaults().join("\n"), "");
+    // Spec 0259 item 2: a raw corner on a page is caught; a named one passes.
+    const page = (text) => pageCornerFaults([{ file: "page.css", text }]).length;
+    expect("a page's raw corner", page(".pa-x { border-radius: 10px; }"), 1);
+    expect("a page's raw round corner", page(".pa-x { border-radius: 50%; }"), 1);
+    expect("a page's named corner", page(".pa-x { border-radius: var(--radius-12); padding: 3px; }"), 0);
+    expect("the page sheets' corners", pageCornerFaults().join("\n"), "");
     if (failed) process.exit(1);
     const n =
         planted.length +
@@ -1123,7 +1157,7 @@ function familyOf(fault) {
 function runRepo() {
     // `--dir <battlefield folder>`: run over another tree (the bite check: the tree before 0235).
     const at = process.argv.indexOf("--dir");
-    const faults = at > 0 ? check(process.argv[at + 1]) : [...check(), ...pageFaults()];
+    const faults = at > 0 ? check(process.argv[at + 1]) : [...check(), ...pageFaults(), ...pageCornerFaults()];
     if (faults.length) {
         for (const f of faults) console.error(f);
         const families = {};

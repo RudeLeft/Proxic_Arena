@@ -18,7 +18,7 @@ import { LoadFailed } from "./LoadState";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   bandsOf,
   SIDEBOARD_BAND,
@@ -48,7 +48,7 @@ import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { DECKS_KEY, useKept } from "./kept";
-import { capital, capitalNumber, countWords } from "./words";
+import { andList, capital, capitalNumber, countWords } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "./battlefield/manaPictures";
@@ -506,6 +506,9 @@ function OpenDeck({
   };
 
   const sent = sentOn(detail.importedAt);
+  const notPlayable = [
+    ...new Set(detail.entries.filter((e) => e.notPlayable).map((e) => realName(e.cardName))),
+  ];
 
   return (
     <section className="pa-section pa-panel pa-deck-hero" aria-labelledby="open-heading">
@@ -562,6 +565,13 @@ function OpenDeck({
                   symbols' own label for a screen reader. */}
               <div className="pa-deck-head-colors">
                 <ColorPips colors={summary?.colors} size={22} />
+                {/* Spec 0259 item 9 (Canvas 57 S17 A): every card the Lobby's
+                    deck check could not build, named, never "and N more". */}
+                {notPlayable.length > 0 && (
+                  <span className="pa-deck-not-playable">
+                    Can&apos;t be played yet: {andList(notPlayable)}
+                  </span>
+                )}
               </div>
             </>
           )}
@@ -908,6 +918,9 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                       <span className="pa-card-noart">No art</span>
                     )}
                   </button>
+                  {entry.notPlayable && (
+                    <span className="pa-card-not-playable">Not playable yet</span>
+                  )}
                   {/* The copy count on a gold-ringed coin over the corner
                       (spec 0137); outside the picture's clipped box. */}
                   <span
@@ -997,6 +1010,9 @@ export default function DecksPage() {
   const findId = useId();
 
   const refresh = kept.refresh;
+  // Spec 0259 item 9: the Lobby's OPEN DECK DEPOT opens this page on the deck.
+  const [params] = useSearchParams();
+  const askedFor = params.get("deck");
 
   const view = useCallback((deckId: string) => {
     asked.current = deckId;
@@ -1012,6 +1028,10 @@ export default function DecksPage() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (askedFor) view(askedFor);
+  }, [askedFor, view]);
 
   const shown = library === null || library === "failed" ? null : library;
   const mine = shown?.mine ?? [];

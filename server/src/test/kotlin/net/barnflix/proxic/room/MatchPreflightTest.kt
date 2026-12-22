@@ -215,8 +215,9 @@ class MatchPreflightTest {
     @Test
     fun `0126 a real refusal is not asked again`() {
         val (check, starts, log) = checkWith("refuse,built")
-        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
-        assertEquals("This card is not supported yet: Test Creature 1.", check.detail)
+        // Spec 0259 item 9: the card is marked in Deck Depot, not named here.
+        assertEquals(DeckVerdict.NOT_PLAYABLE_YET, check.verdict, check.detail)
+        assertEquals(MatchPreflight.NOT_PLAYABLE_YET, check.detail)
         assertEquals(1, starts)
         assertTrue(log.none { it.startsWith("deck check") }, "$log")
     }
@@ -266,36 +267,65 @@ class MatchPreflightTest {
         )
     }
 
-    /** Spec 0114 (W2-107): the cards the rules engine does not know, named, the rest counted in words. */
+    /** The deck's lines the last answered check marked not playable (spec 0259 item 9). */
+    private fun marked(deckId: UUID): List<String> =
+        database!!.dataSource().connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT card_name FROM deck_entry WHERE deck_id = ? AND not_playable ORDER BY line_number",
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+                }
+        }
+
+    /**
+     * Spec 0259 item 9 (Canvas 57 S17 A; W2-107 since Decision 125): a deck with
+     * two cards the rules engine does not know gets the one sentence, naming no
+     * card, and exactly those two lines are marked for Deck Depot; once the deck
+     * builds, the next check clears the marks. A playable deck is never marked.
+     */
     @Test
-    fun `W2-107 cards not supported yet`() {
+    fun `0259 cards that can't be played yet are marked, not named`() {
         val workerJar = java.io.File("../forge-worker/target/forge-worker-0.1.0.jar")
         val resRoot = java.io.File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
-        val deckId =
-            deckWith(
-                55 to "Mountain",
-                1 to "Not A Card One",
-                1 to "Not A Card Two",
-                1 to "Not A Card Three",
-                1 to "Not A Card Four",
-                1 to "Not A Card Five",
-            )
         val withWorker = config().copy(forgeWorkerJar = workerJar.path, forgeResRoot = resRoot.path)
-        val check = MatchPreflight(database!!.dataSource(), CardResolver(withWorker)).validate(deckId)
-        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
-        assertEquals(
-            "These cards are not supported yet: Not A Card One, Not A Card Two, Not A Card Three and 2 more.",
-            check.detail,
-        )
+        val preflight = MatchPreflight(database!!.dataSource(), CardResolver(withWorker))
+        val deckId = deckWith(58 to "Mountain", 1 to "Not A Card One", 1 to "Not A Card Two")
+
+        val check = preflight.validate(deckId)
+        assertEquals(DeckVerdict.NOT_PLAYABLE_YET, check.verdict, check.detail)
+        assertEquals("Some cards in this deck can't be played yet. They're marked in Deck Depot.", check.detail)
+        assertEquals(listOf("Not A Card One", "Not A Card Two"), marked(deckId))
+
+        rename(deckId, "Not A Card One", "Mountain")
+        rename(deckId, "Not A Card Two", "Mountain")
+        val again = preflight.validate(deckId)
+        assertEquals(DeckVerdict.VALID, again.verdict, again.detail)
+        assertEquals(emptyList(), marked(deckId), "a deck that builds keeps no mark")
+    }
+
+    private fun rename(
+        deckId: UUID,
+        from: String,
+        to: String,
+    ) {
+        database!!.dataSource().connection.use { connection ->
+            connection.prepareStatement("UPDATE deck_entry SET card_name = ? WHERE deck_id = ? AND card_name = ?").use {
+                it.setString(1, to)
+                it.setObject(2, deckId)
+                it.setString(3, from)
+                it.executeUpdate()
+            }
+        }
     }
 
     /**
      * Spec 0218, F-0218-A (the room's half; Phase 12 Decision 92): a deck with
      * a card that uses stickers plays (spec 0129's refusal undone); a refused
-     * card beside it keeps spec 0114's sentence, and the sticker card is not
-     * named.
+     * card beside it refuses the deck (spec 0259's sentence).
      */
     @Test
     fun `0218 a card that uses stickers is not refused`() {
@@ -308,8 +338,8 @@ class MatchPreflightTest {
         val alone = preflight.validate(deckWith(59 to "Mountain", 1 to "_____ Goblin"))
         assertEquals(DeckVerdict.VALID, alone.verdict, alone.detail)
         val mixed = preflight.validate(deckWith(58 to "Mountain", 1 to "_____ Goblin", 1 to "Not A Card One"))
-        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, mixed.verdict, mixed.detail)
-        assertEquals("This card is not supported yet: Not A Card One.", mixed.detail)
+        assertEquals(DeckVerdict.NOT_PLAYABLE_YET, mixed.verdict, mixed.detail)
+        assertEquals(MatchPreflight.NOT_PLAYABLE_YET, mixed.detail)
     }
 
     /**

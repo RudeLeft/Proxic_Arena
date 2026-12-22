@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import {
   fetchAuthState,
   login as loginRequest,
@@ -167,13 +167,19 @@ export function useAuth(): AuthContextValue {
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { state } = useAuth();
+  const { pathname, search } = useLocation();
 
   // A blank page for the moment the session check takes: the page then
   // appears as it is, not after a line of text (owner 2026-10-24).
   if (state.status === "loading")
     return <p className="pa-visually-hidden">Checking your session…</p>;
-  // Straight to Sign in, carrying nothing: after signing in everybody
-  // lands in the lobby (owner 2026-10-24), so no address is remembered.
-  if (state.status === "anonymous") return <Navigate to="/login" replace />;
+  // Straight to Sign in: after signing in everybody lands in the lobby
+  // (owner 2026-10-24) -- except someone signed out while on a page (spec
+  // 0259 item 5), who goes back to it. Kept in the history entry, never in
+  // the address, so no link can bounce a fresh sign-in anywhere.
+  if (state.status === "anonymous") {
+    const back = state.reason === "expired" ? { back: pathname + search } : undefined;
+    return <Navigate to="/login" replace state={back} />;
+  }
   return <>{children}</>;
 }

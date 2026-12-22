@@ -18,7 +18,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--c-gold-69b);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--c-gold-6);
   color: var(--c-gold-86);
   cursor: pointer;
@@ -45,7 +45,7 @@
   flex-direction: column;
   box-sizing: border-box;
   border: 1px solid var(--c-slate-42);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--c-slate-7);
   box-shadow: 0 20px 50px rgb(var(--c-black-rgb) / 70%);
   color: var(--c-slate-92);
@@ -80,7 +80,7 @@
 .pa-report-facts span {
   padding: 4px 10px;
   border: 1px solid var(--c-slate-23);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--c-slate-12);
 }
 .pa-report-pair {
@@ -105,7 +105,7 @@
 .pa-report-cards input {
   box-sizing: border-box;
   border: 1px solid var(--c-slate-35);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: var(--c-slate-4);
   color: var(--c-slate-96);
   font: inherit;
@@ -156,7 +156,7 @@
   box-sizing: border-box;
   padding: 5px 8px;
   border: 1px solid var(--c-slate-35);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: var(--c-slate-4);
 }
 .pa-report-cards input {
@@ -170,7 +170,7 @@
   margin: 0;
   padding: 3px 9px;
   border: 1px solid var(--c-gold-69b);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--c-sand-13);
   color: var(--c-gold-86);
   font: inherit;
@@ -208,7 +208,7 @@
 .pa-report-drop {
   padding: 6px 12px;
   border: 1px dashed var(--c-slate-35);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   color: var(--c-slate-66);
   font-size: var(--pa-size-sm);
   cursor: pointer;
@@ -225,7 +225,7 @@
   gap: 6px;
   padding: 12px 14px;
   border: 1px solid var(--c-slate-18);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: var(--c-slate-4);
   font-size: var(--pa-size-sm);
   line-height: 1.45;
@@ -268,7 +268,7 @@
   box-sizing: border-box;
   padding: 22px 24px 0;
   border: 1px solid var(--c-slate-42);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--c-slate-7);
   color: var(--c-slate-92);
   font-size: var(--pa-size-md);
@@ -288,7 +288,7 @@
 .pa-admin-tab-new {
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: 9px;
+  border-radius: var(--radius-999);
   /* White on a darker red (spec 0244): 6.3 to 1. */
   background: var(--c-red-43);
   color: var(--c-white);
@@ -351,7 +351,7 @@
 .pa-reports-kind {
   justify-self: start;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   font-size: var(--pa-size-xs);
   font-weight: 700;
 }
@@ -367,7 +367,7 @@
   justify-self: start;
   padding: 2px 8px;
   border: 1px solid var(--c-slate-35);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   font-size: var(--pa-size-xs);
   color: var(--c-slate-81);
 }
@@ -434,7 +434,7 @@
   margin: 0;
   padding: 16px 18px;
   border: 1px solid var(--c-slate-18);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   background: var(--c-slate-7);
   font-size: var(--pa-size-md);
 }
@@ -457,7 +457,7 @@
   box-sizing: border-box;
   padding: 6px 8px;
   border: 1px solid var(--c-slate-35);
-  border-radius: 6px;
+  border-radius: var(--radius-8);
   background: var(--c-slate-4);
   color: var(--c-slate-96);
   font: inherit;
@@ -470,13 +470,13 @@
   display: block;
   width: 100%;
   border: 1px solid var(--c-slate-18);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
 }
 .pa-report-logs {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--c-slate-18);
-  border-radius: 10px;
+  border-radius: var(--radius-12);
   overflow: hidden;
 }
 .pa-report-logtabs {
@@ -513,7 +513,7 @@
 .gs-screen .pa-report,
 .gs-screen .pa-report-sent {
   border: 1px solid var(--c-window-edge);
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: var(--c-window);
   box-shadow: var(--gs-window-shadow);
   color: var(--c-window-ink);
@@ -524,7 +524,7 @@
 }
 .gs-screen :is(.pa-report, .pa-report-sent) .pa-btn {
   border: 1px solid rgb(var(--c-gold-line-rgb) / 55%);
-  border-radius: 8px;
+  border-radius: var(--radius-8);
   background: transparent;
   color: var(--c-gold-line);
 }

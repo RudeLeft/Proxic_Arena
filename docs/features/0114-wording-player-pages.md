@@ -247,7 +247,7 @@ Built by: server / pages (the builders), lead. "Proved by": server tests in `ser
 | W2-104 | server | done | "A Contraption deck can have only one copy of each card. This deck has two copies of "Auto-Key"." | D |
 | W2-105 | server | done | "Open Format allows at most four copies of "Lightning Bolt". This deck has five." (also "Open Format requires at least 60 cards. This deck has 52.") | D; `MatchPreflightTest`; e2e (2) |
 | W2-106 | server | done | one sentence per problem, joined with a space | `MatchPreflightTest` (an exact two-problem line); e2e (2) |
-| W2-107 | server | done | "These cards are not supported yet: A, B, C and two more." / "This card is not supported yet: X." (the worker's " (NOT_FOUND)" after each name, which players read until now, removed) | `MatchPreflightTest` (real worker) |
+| W2-107 | server | done | Decision 125 (spec 0259 item 9): "Some cards in this deck can't be played yet. They're marked in Deck Depot." Was "These cards are not supported yet: A, B, C and two more." / "This card is not supported yet: X." (the worker's " (NOT_FOUND)" after each name, which players read until now, removed) | `MatchPreflightTest` (real worker) |
 | W2-108 | server | done | "This room needs two players and has one." | code |
 | W2-109 | server | done | "A username must be at least three characters long." (and "A username can be at most 32 characters.") | W "W2-109 to W2-113 ..." |
 | W2-110 | server | done | "A username can use only letters, numbers, dots (.), underscores (_) and hyphens (-)." | same |

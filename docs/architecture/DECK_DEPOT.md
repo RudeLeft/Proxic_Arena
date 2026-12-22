@@ -234,6 +234,21 @@ deck's **name and icon** may be shown to other players -- the Hall of
 Champions names the deck a player plays most -- but its **cards** never
 are, except to whoever it is shared with.
 
+### Cards that can't be played yet (spec 0259 item 9)
+
+Each entry of `GET /api/decks/{deckId}` carries `notPlayable` (`false`
+unless marked). The Lobby's deck check (`MatchPreflight`) writes it each
+time the engine answers for the deck: the cards it can't build are marked,
+every other card cleared (`deck_entry.not_playable`, V051). A deck never
+checked since its import shows no marks (the import refuses cards the
+engine doesn't know already). The check's red card in the Lobby names no
+card (`NOT_PLAYABLE_YET`, `LOBBY_PROTOCOL.md`) and its Open Deck Depot
+button opens `/decks?deck=<deckId>`; there each marked card's picture wears
+a red NOT PLAYABLE YET tag (Small, Medium and Large), and under the deck's
+name one red line names every such card ("Can't be played yet: Oracle of
+the Alpha and Faceless Agent", never "and N more"). Such a deck is still
+refused at the table (owner decision D2).
+
 ### Share, revoke, delete
 
 Open a deck you own and the Share panel appears: a **Share with a
