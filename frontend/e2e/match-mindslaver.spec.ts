@@ -29,13 +29,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -86,9 +89,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
     const theirHand = matchPanel(host)
       .locator('[data-zone="opponent:hand"][data-face="up"]')
       .first();
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let sawHandBefore = false;
     let used = false;
@@ -111,9 +112,9 @@ test("under Mindslaver the controller answers for the other player and sees thei
         continue;
       }
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -126,7 +127,7 @@ test("under Mindslaver the controller answers for the other player and sees thei
           live !== host || mulligans >= 2 || hand.some((name) => name.includes("Mindslaver"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put a card back/.test(heading)) {
+      } else if (/Put \w+ cards? back/.test(heading)) {
         pick = find(/^Mountain/);
       } else if (live === host) {
         const mine = panel.locator(
@@ -148,17 +149,13 @@ test("under Mindslaver the controller answers for the other player and sees thei
       } else {
         pick = find(/Play land/);
       }
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      ) {
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }
@@ -172,12 +169,13 @@ test("under Mindslaver the controller answers for the other player and sees thei
     expect(sawHandBefore, "the host saw the guest's hand before controlling them").toBe(false);
     await expect(theirHand).toBeVisible();
     await theirHand.click();
-    // Found by its role, its words read (PROTO-006, spec 0113).
-    await expect(host.getByRole("dialog")).toBeVisible();
-    await expect(host.getByRole("dialog")).toHaveAccessibleName(
+    // Found by its title, its words read (PROTO-006, spec 0113).
+    const viewer = host.locator("[data-window]:has(.gs-viewer-title)");
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator(".gs-viewer-title")).toHaveText(
       `${secondUser}'s hand: the cards you can see`,
     );
-    await host.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+    await viewer.locator(".gs-ztray-close").click();
 
     // Spec 0102, item 2 -- never a seat number in a heading.
     await expect(matchPanel(host).getByText(/Playing for seat/)).toHaveCount(0);
@@ -219,12 +217,12 @@ test("under Mindslaver the controller answers for the other player and sees thei
         break;
       }
       const options = await choices(host);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const land = labels.findIndex((label) => /Play land/.test(label));
       if (land >= 0) {
         if (await answer(options.nth(land))) await host.waitForTimeout(1_500);
-      } else if ((await matchPanel(host).getByRole("button", { name: "Pass" }).count()) > 0) {
-        await answer(matchPanel(host).getByRole("button", { name: "Pass" }));
+      } else if ((await passes(host).count()) > 0) {
+        await answer(passes(host));
       } else {
         await host.waitForTimeout(100);
       }

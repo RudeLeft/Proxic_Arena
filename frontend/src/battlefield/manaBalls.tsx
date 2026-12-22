@@ -19,7 +19,6 @@ import type { SnapshotPayment } from "../match";
 import type { Box, Geometry } from "./layout";
 import { paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
-import { pictureSymbol, symbolWords } from "../words";
 import { COLOUR } from "./colours";
 import { O, T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
@@ -198,19 +197,6 @@ export function assignBalls(
 }
 
 /**
- * Spec 0113 (W1-275, W1-276) -- one pip, said: "red" / "red, paid" (the
- * pay pills), or with `mana` "red mana, paid" / "one generic mana" (the
- * card being cast).
- */
-export function pipWords(
-  pip: { symbol: string; paid: boolean; generic?: true },
-  mana = false,
-): string {
-  const what = pip.generic ? "one generic" : symbolWords(pictureSymbol(pip.symbol));
-  return `${what}${mana || pip.generic ? " mana" : ""}${pip.paid ? ", paid" : ""}`;
-}
-
-/**
  * What the board knows of the balls: which steps were seen (each plays
  * once), which have landed, and when. Steps on the first board seen (a
  * reload, a late join) never fly.
@@ -319,7 +305,6 @@ export function ManaBalls({
   if (layer.current === null && typeof document !== "undefined") {
     const el = document.createElement("div");
     el.className = "gs-balls";
-    el.setAttribute("aria-hidden", "true");
     layer.current = el;
   }
   // Where each permanent last stood untapped: a ball leaves from where its land
@@ -559,7 +544,6 @@ export function ManaBalls({
     <div
       ref={anchor}
       className="gs-balls-anchor"
-      aria-hidden="true"
       style={{ width: geometry.width, height: geometry.height }}
     />
   );

@@ -199,10 +199,7 @@ describe("F-0171-D one button set", () => {
 
 describe("F-0171-E one keyboard focus look", () => {
   it("a white ring with a dark halo on :focus-visible, and no other focus look", () => {
-    const ring = rule(
-      GAME,
-      '.gs-screen :focus-visible:not(:where([role$="dialog"], [data-scrolls]))',
-    );
+    const ring = rule(GAME, ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls]))");
     expect(ring).toContain("outline: 2px solid var(--c-focus);");
     expect(ring).toContain("box-shadow: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);");
     for (const [sheet, css] of Object.entries(SHEETS)) {
@@ -212,7 +209,7 @@ describe("F-0171-E one keyboard focus look", () => {
         // The exemptions: a typing box's ring waits for the Tab key; an open window
         // holds the keyboard itself with no ring round it (spec 0238), or its
         // scrolling cards do (spec 0251).
-        if (sel === '.gs-screen :is([role$="dialog"], [data-scrolls]):focus') continue;
+        if (sel === ".gs-screen :is([data-window], [data-scrolls]):focus") continue;
         if (/^\.gs-screen :|^html\[data-focus-by/.test(sel)) continue;
         expect(m[2], `${sheet}: ${sel}`).not.toContain("outline: none");
         if (!/:focus/.test(sel)) continue;

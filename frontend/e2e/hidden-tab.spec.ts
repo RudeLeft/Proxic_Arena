@@ -22,7 +22,7 @@
 // check.
 
 import { expect, test, type BrowserContext, type Page, type WebSocket } from "@playwright/test";
-import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 
 /** Every lobby connection a page of [context] opens, and what happened to it. */
 function watchLobbySockets(context: BrowserContext) {
@@ -39,7 +39,7 @@ function watchLobbySockets(context: BrowserContext) {
   return { opened, said };
 }
 
-const connected = (page: Page) => page.getByRole("status").filter({ hasText: "Connected" });
+const connected = (page: Page) => page.locator(".pa-connection").filter({ hasText: "Connected" });
 
 /** The server's PONG to the PING the page's next beat sends. */
 const pong = (ws: WebSocket) =>
@@ -105,12 +105,12 @@ test("a page that runs no script for 40 s stays connected, and online to the oth
     await signInAs(frozen, secondUser, secondPassword);
     await expect(connected(watcher)).toBeVisible();
     await expect(connected(frozen)).toBeVisible();
-    const row = watcher
-      .getByRole("region", { name: "Players" })
+    const row = section(watcher, "Players", true)
       .getByRole("listitem")
       .filter({ hasText: secondUser });
+    // The presence badge, by its tip: the player and the state.
     const badge = (state: RegExp) =>
-      row.getByRole("img", { name: new RegExp(`^${secondUser}, ${state.source}`, "i") });
+      row.getByTitle(new RegExp(`^${secondUser}, ${state.source}`, "i"));
     await expect(badge(/online/)).toBeVisible();
 
     // The page's own thread held for 40 s: no timer, no message, no script

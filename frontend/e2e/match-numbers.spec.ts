@@ -111,8 +111,8 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
     // instead of watching a finished table until the deadline.
     const ended = async () =>
       [
-        ...(await host.locator("#gs-over-text").allTextContents()),
-        ...(await guest.locator("#gs-over-text").allTextContents()),
+        ...(await host.locator(".gs-over-title, .gs-over-why").allTextContents()),
+        ...(await guest.locator(".gs-over-title, .gs-over-why").allTextContents()),
       ].join(" ");
 
     const watch = driveGame([host, guest], {
@@ -278,7 +278,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
                 title: await bubble.locator(".gs-win-title").textContent(),
                 chosen: await bubble.locator(".gs-targets-chosen").textContent(),
                 done: await done.textContent(),
-                cancel: await cancel.getAttribute("aria-label"),
+                cancel: await cancel.getAttribute("data-hover-note"),
                 // Never textContent: it waits for a line spec 0109 may have taken out.
                 says: (await bubble.locator(".gs-win-prompt").allTextContents()).join(" / "),
               });

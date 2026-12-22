@@ -60,9 +60,8 @@ function ConnectionState() {
   return (
     <span
       className={`pa-connection pa-connection-${state}${shown === null ? " pa-connection-quiet" : ""}`}
-      role="status"
     >
-      <span aria-hidden="true" className="pa-connection-dot" />
+      <span className="pa-connection-dot" />
       {label}
     </span>
   );
@@ -199,28 +198,15 @@ function Header() {
     >
       {/* Spec 0259 item 4: the logo is never a Tab stop; a click still opens
           the Lobby (LOBBY is the first stop). */}
-      <NavLink
-        to="/play"
-        className="pa-logo"
-        aria-label="Proxic Arena lobby"
-        tabIndex={-1}
-        onClick={visit("/play")}
-      >
-        <img src={logo} alt="Proxic Arena" width={156} height={52} />
+      <NavLink to="/play" className="pa-logo" tabIndex={-1} onClick={visit("/play")}>
+        <img src={logo} alt="" width={156} height={52} />
       </NavLink>
-      <button
-        type="button"
-        className="pa-menu-toggle"
-        aria-expanded={menuOpen}
-        aria-controls="pa-pages"
-        aria-label="Menu"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+      <button type="button" className="pa-menu-toggle" onClick={() => setMenuOpen((open) => !open)}>
+        <svg width="20" height="20" viewBox="0 0 20 20">
           <path d="M3 5h14M3 10h14M3 15h14" />
         </svg>
       </button>
-      <nav className="pa-nav" id="pa-pages" aria-label="Pages">
+      <nav className="pa-nav">
         <NavLink to="/play" className={tab} onClick={visit("/play")}>
           Lobby
         </NavLink>

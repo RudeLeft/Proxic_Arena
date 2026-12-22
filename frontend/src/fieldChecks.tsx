@@ -69,33 +69,26 @@ export function CheckedInput({
   return (
     <span className={`pa-check-field${ok ? " pa-check-field-ok" : ""}`}>
       <input className="pa-input" {...input} />
-      <span aria-hidden="true" className="pa-check-mark">
-        ✓
-      </span>
+      <span className="pa-check-mark">✓</span>
     </span>
   );
 }
 
 /** The rule under a box: grey, green with a check once met, red when wrong. */
 export function CheckRule({
-  id,
   ok,
   wrong = false,
   children,
 }: {
-  id: string;
   ok: boolean;
   wrong?: boolean;
   children: ReactNode;
 }) {
   return (
     <span
-      id={id}
       className={`pa-check-rule${ok ? " pa-check-rule-ok" : wrong ? " pa-check-rule-wrong" : ""}`}
     >
-      <span aria-hidden="true" className="pa-check-dot">
-        {ok ? "✓" : ""}
-      </span>
+      <span className="pa-check-dot">{ok ? "✓" : ""}</span>
       <span>{children}</span>
     </span>
   );
@@ -105,7 +98,7 @@ export function CheckRule({
 export function StillMissing({ lead, items }: { lead: string; items: readonly string[] }) {
   if (items.length === 0) return null;
   return (
-    <div className="pa-still-missing" role="status">
+    <div className="pa-still-missing">
       {lead}
       <ul>
         {items.map((item) => (

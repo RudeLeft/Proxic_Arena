@@ -33,7 +33,6 @@ function NoticeCard({ notice, paused }: { notice: Notice; paused: boolean }) {
   return (
     <div
       className={`pa-note pa-note-${notice.tone}${through ? " pa-note-through" : ""}`}
-      role={notice.tone === "red" ? "alert" : "status"}
       data-notice={notice.key}
     >
       <span className="pa-note-label">{notice.label}</span>
@@ -54,18 +53,12 @@ function NoticeCard({ notice, paused }: { notice: Notice; paused: boolean }) {
         </span>
       )}
       {notice.close && (
-        <button
-          type="button"
-          className="pa-note-close"
-          aria-label={`Close: ${notice.title}`}
-          onClick={notice.close}
-        >
+        <button type="button" className="pa-note-close" onClick={notice.close}>
           <CloseMark />
         </button>
       )}
       {notice.fadeMs ? (
         <span
-          aria-hidden="true"
           className="pa-note-bar"
           style={{
             animationDuration: `${notice.fadeMs}ms`,
@@ -123,8 +116,6 @@ export function NoticeStack({ notices, place }: { notices: Notice[]; place: "pag
     <div
       ref={stack}
       className={`pa-notes pa-notes-${place}`}
-      aria-label="Notices"
-      role="region"
       onMouseOver={(event) => point(event.target)}
       onMouseLeave={() => setPointedAt(null)}
     >

@@ -2,8 +2,8 @@
 
 // Spec 0067 -- a spectator is nobody's "you". Every word the game screen
 // says to a spectator names the players: the fights' captions, the stack's
-// line, the move pill and its step, the step ladder, the trays, the plates'
-// screen-reader words, the result -- before and after Switch sides. A
+// line, the move pill and its step, the step ladder, the trays, the plates,
+// the result -- before and after Switch sides. A
 // player's own screen keeps "you" (checked last, so the test bites both
 // ways).
 
@@ -152,12 +152,13 @@ function board(more: Record<string, unknown>, spectator = true, life: [number, n
   });
 }
 
-/** Everything the screen says: its text and every label a screen reader reads. */
+/** Everything the screen says: each piece of its text apart, and every tooltip. */
 function words(root: Element): string {
-  const labels = [...root.querySelectorAll("[aria-label], [title]")].map(
-    (el) => `${el.getAttribute("aria-label") ?? ""} ${el.getAttribute("title") ?? ""}`,
-  );
-  return `${root.textContent ?? ""} ${labels.join(" ")}`.replace(/\s+/g, " ");
+  const texts: string[] = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) texts.push(walk.currentNode.textContent ?? "");
+  const titles = [...root.querySelectorAll("[title]")].map((el) => el.getAttribute("title"));
+  return [...texts, ...titles].join(" ").replace(/\s+/g, " ");
 }
 
 /** A player's words that are not a spectator's: you, your, yours, opponent, "their turn", "their <card>". */
@@ -233,7 +234,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     expect(said).toContain("Alice");
     expect(view.container.querySelector('[data-fight="number"]')!.textContent).toBe("−2");
     expect(said).toContain("Main 1, Bob's turn");
-    expect(said).toContain("NextAlice's Soul Warden's trigger");
+    expect(said).toContain("Next Alice's Soul Warden's trigger");
     expect(said).not.toMatch(PLAYER_WORDS);
 
     // Switch sides: Bob at the bottom, still nobody's "you".

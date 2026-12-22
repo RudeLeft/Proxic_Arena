@@ -135,7 +135,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
         </PageNoticesProvider>
       </MemoryRouter>,
     );
-    const card = screen.getByRole("alert");
+    const card = document.querySelector(".pa-note-red")!;
     expect(card.textContent).toContain("Your deck needs attention");
     expect(card.textContent).toContain(
       "Some cards in this deck can't be played yet. They're marked in Deck Depot.",
@@ -160,7 +160,7 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
         </PageNoticesProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByRole("alert").textContent).toContain("Choose a deck.");
+    expect(document.querySelector(".pa-note-red")!.textContent).toContain("Choose a deck.");
     expect(screen.queryByRole("button", { name: "Open Deck Depot" })).toBeNull();
   });
 

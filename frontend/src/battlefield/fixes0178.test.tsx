@@ -515,7 +515,6 @@ describe("F-0178-H · pointing at a sigil shows its own note", () => {
     fireEvent.pointerEnter(at);
     const note = holder.querySelector<HTMLElement>(".bf-sigil-note")!;
     expect(note.dataset.sigilNote).toBe("deathtouch");
-    expect(note.getAttribute("role")).toBe("tooltip");
     expect(note.querySelector(".bf-sigil-big svg")).toBeTruthy();
     expect(note.textContent).toContain("Deathtouch");
     expect(note.textContent).toContain("Any damage it deals to a creature destroys it.");

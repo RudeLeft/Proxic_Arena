@@ -58,12 +58,12 @@ describe("the Deck Builder panel", () => {
     await settle();
     // Spec 0140 (1): no count beside the panel's title; no list when none is linked.
     expect(screen.queryByText("none linked")).toBeNull();
-    expect(screen.queryByRole("list", { name: "Linked computers" })).toBeNull();
+    expect(screen.queryByRole("list")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Link a computer" }));
     await settle();
-    expect(screen.getByLabelText("Link code").textContent).toBe("K7QX-M4PD");
-    expect(screen.getByRole("status").textContent).toContain("It works once");
+    expect(screen.getByText("K7QX-M4PD")).toBeTruthy();
+    expect(screen.getByText(/It works once/)).toBeTruthy();
     const made = calls.find((c) => c.method === "POST")!;
     expect(made.headers.get("X-CSRF-Token")).toBe("csrf-123");
   });
@@ -76,14 +76,14 @@ describe("the Deck Builder panel", () => {
     expect(screen.getByText(/not used yet/)).toBeTruthy();
     expect(screen.queryByText("one linked")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Remove Pat's desktop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     // Spec 0244: it asks first, and stays until the answer.
     expect(screen.getByText("Pat's desktop")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await settle();
     expect(screen.queryByText("Pat's desktop")).toBeNull();
     // Spec 0140 (1): the emptied list is gone, with no "none linked" note.
-    expect(screen.queryByRole("list", { name: "Linked computers" })).toBeNull();
+    expect(screen.queryByRole("list")).toBeNull();
   });
 });
 

@@ -139,7 +139,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     const avatars = readFileSync(join(SRC, "avatars.tsx"), "utf8");
     expect(avatars).toMatch(/\n\s+size: PictureSize \| RailSize;\n/);
     const icons = readFileSync(join(SRC, "deckIcons.tsx"), "utf8");
-    expect(icons).toMatch(/\n\s+size: PictureSize;\n/);
+    expect(icons).toMatch(/\bsize: PictureSize \}/);
   });
 
   it("reads every source file, not a list of pages", () => {

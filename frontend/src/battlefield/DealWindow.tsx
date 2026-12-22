@@ -34,7 +34,6 @@ export function DealWindow({
     <Bubble
       anchor={anchor}
       geometry={geometry}
-      label={title}
       from={from}
       title={title}
       kind={dealing.decisionKind}

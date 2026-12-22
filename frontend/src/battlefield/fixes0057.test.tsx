@@ -359,7 +359,8 @@ describe("a card's play is the main choice; discarding it is marked (F-0057-H)",
     expect(rows[0]!.textContent).toContain("Play it as your land");
     expect(rows[0]!.textContent).toContain("It comes in tapped.");
     expect(rows[1]!.classList.contains("gs-ab-discard")).toBe(true);
-    expect(rows[1]!.querySelector(".gs-ab-title")!.textContent).toBe("Cycle it instead: {R}");
+    expect(rows[1]!.querySelector(".gs-ab-title")!.textContent).toBe("Cycle it instead: ");
+    expect(rows[1]!.querySelectorAll(".gs-ab-title img.bf-pip")).toHaveLength(1);
     expect(rows[1]!.querySelector(".gs-ab-line")!.textContent).toBe(
       "Discard Forgotten Cave and draw a card. You won't have it as a land.",
     );
@@ -477,7 +478,6 @@ describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", (
       <Bubble
         anchor={box(200, 400)}
         geometry={g2}
-        label="x"
         from="Elvish Eulogist"
         title="Sacrifice Elvish Eulogist?"
         actions={null}

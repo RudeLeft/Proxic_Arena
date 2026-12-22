@@ -4,8 +4,6 @@ import {
   article,
   capitalNumber,
   countWords,
-  manaTextWords,
-  manaWords,
   numberWord,
   ordinalWord,
   plural,
@@ -58,23 +56,5 @@ describe("mana in words (spec 0113, W1-271..W1-280)", () => {
     expect(symbolWords("G/P")).toBe("green Phyrexian");
     expect(symbolWords("C")).toBe("colorless");
     expect(symbolWords("T")).toBe("tap");
-  });
-
-  it("groups a cost", () => {
-    expect(manaWords("{1}{R}{R}")).toBe("one generic and 2 red");
-    expect(manaWords(["2", "R", "G"])).toBe("2 generic, one red and one green");
-    expect(manaWords("{X}{G}")).toBe("X and one green");
-    expect(manaWords("")).toBe("");
-  });
-
-  it("reads card text aloud without braces", () => {
-    expect(manaTextWords("{T}: Add {R}.")).toBe("Tap: add one red mana.");
-    expect(manaTextWords("{2}{G}, {T}: Draw a card.")).toBe(
-      "2 generic and one green, tap: Draw a card.",
-    );
-    expect(manaTextWords("Draw a card.")).toBe("Draw a card.");
-    // W1-031: a cost on its own reads on in its sentence ("Costs three generic").
-    expect(manaTextWords("{3}")).toBe("3 generic");
-    expect(manaTextWords("Cycling: {R}")).toBe("Cycling: one red");
   });
 });

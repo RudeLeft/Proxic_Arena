@@ -17,13 +17,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -94,17 +97,15 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
       (await seen(DUNGEON)) &&
       (await bearers(host).count()) > 0 &&
       (await bearers(guest).count()) > 0;
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     // A game that has ended shows nothing more: stop and say how it ended,
     // instead of watching a finished table until the deadline (CI
     // 41860617095 did for 16 minutes).
     const ended = async () =>
       [
-        ...(await host.locator("#gs-over-text").allTextContents()),
-        ...(await guest.locator("#gs-over-text").allTextContents()),
+        ...(await host.locator(".gs-over-title, .gs-over-why").allTextContents()),
+        ...(await guest.locator(".gs-over-title, .gs-over-why").allTextContents()),
       ].join(" ");
 
     const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 180_000 });
@@ -117,10 +118,10 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
         continue;
       }
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -167,7 +168,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }

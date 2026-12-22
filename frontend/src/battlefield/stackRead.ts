@@ -135,5 +135,5 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
   };
 }
 
-/** Plain text of some said parts (tests, screen readers). */
+/** Plain text of some said parts. */
 export const plain = (parts: readonly Said[]): string => parts.map((p) => p.text).join("");

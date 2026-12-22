@@ -2,8 +2,8 @@
 
 // Spec 0115 (F-0115-A) -- the Admin page's words as the owner reads them on
 // the page (docs/features/wording/0115-wording-table.md): the page is
-// rendered from what the Admin API answers and the words -- visible and
-// aria-label -- are read off it. The plain functions are in wording0115.test.ts.
+// rendered from what the Admin API answers and the words are read off it.
+// The plain functions are in wording0115.test.ts.
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -173,58 +173,63 @@ const row = (name: string) =>
   screen
     .getAllByRole("listitem")
     .find((li) => li.classList.contains("pa-admin-account") && li.textContent?.includes(name))!;
+/** A row's Manage button. */
+const manage = (name: string) => within(row(name)).getByRole("button", { name: "Manage ▾" });
+/** A Manage menu item on a row, by its words. */
+const menuItem = (name: string, words: string) =>
+  within(row(name)).getByText(words).closest("button")!;
+/** What the page says after an action. */
+const said = () => document.querySelector(".pa-admin-message")!.textContent;
 
 describe("spec 0115: the Admin page", () => {
   it("W3-011, W3-012: the Manage menu's words", async () => {
     page("/admin");
     await settle();
-    fireEvent.click(within(row("RudeLeft")).getByRole("button", { name: "Manage RudeLeft" }));
-    const last = within(row("RudeLeft")).getByRole("menuitem", {
-      name: "The last administrator can't be made a player or switched off",
-    });
-    expect((last as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(manage("RudeLeft"));
+    const last = menuItem(
+      "RudeLeft",
+      "The last administrator can't be made a player or switched off",
+    );
+    expect(last.disabled).toBe(true);
     expect(screen.queryByText(/Last Administrator: Cannot Remove/)).toBeNull();
-    fireEvent.click(within(row("Pat")).getByRole("button", { name: "Manage Pat" }));
-    expect(
-      within(row("Pat")).getByRole("menuitem", { name: "Sign Pat out everywhere" }),
-    ).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: /Revoke/ })).toBeNull();
+    fireEvent.click(manage("Pat"));
+    expect(menuItem("Pat", "Sign out everywhere")).toBeTruthy();
+    expect(screen.queryByText(/Revoke/)).toBeNull();
   });
 
   it("W3-010: a reset's own sentence, never the server's detail glued in", async () => {
     page("/admin");
     await settle();
-    fireEvent.click(within(row("Pat")).getByRole("button", { name: "Manage Pat" }));
-    fireEvent.click(
-      within(row("Pat")).getByRole("menuitem", { name: "Send Pat a password reset" }),
-    );
+    fireEvent.click(manage("Pat"));
+    fireEvent.click(menuItem("Pat", "Send password reset"));
     await settle();
-    expect(screen.getByRole("status").textContent).toContain(
+    expect(said()).toContain(
       "A reset link was sent to Pat. Pat chooses a new password from the link.",
     );
-    expect(screen.getByRole("status").textContent).not.toContain("Reset email sent");
+    expect(said()).not.toContain("Reset email sent");
   });
 
   it("W3-009, W3-035: Force close's sentence, and closes now", async () => {
     page("/admin?tab=rooms");
     await settle();
-    const rooms = screen.getByRole("region", { name: "Rooms" });
+    const rooms = screen.getByRole("heading", { name: "Rooms" }).closest("section")!;
     expect(rooms.textContent).toContain("3 hours · closes now");
     expect(rooms.textContent).not.toContain("closes in now");
-    fireEvent.click(within(rooms).getByRole("button", { name: "Force close Pat's room" }));
+    const patsRoom = within(rooms).getByText("Pat's room").closest("li")!;
+    fireEvent.click(within(patsRoom).getByRole("button", { name: "Force close" }));
     fireEvent.click(within(rooms).getByRole("button", { name: "Close room" }));
     await settle();
-    expect(screen.getByRole("status").textContent).toContain(
+    expect(said()).toContain(
       "Pat's room is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
     );
-    expect(screen.getByRole("status").textContent).not.toContain("..");
-    expect(screen.getByRole("status").textContent).not.toContain("Closed.");
+    expect(said()).not.toContain("..");
+    expect(said()).not.toContain("Closed.");
   });
 
   it("W3-013, W3-022: a game with no players is Nobody, its stop in words", async () => {
     page("/admin?tab=games");
     await settle();
-    const records = screen.getByRole("region", { name: "Games" }); // spec 0139: the section's name
+    const records = screen.getByRole("heading", { name: "Games" }).closest("section")!; // spec 0139: the section's name
     expect(within(records).getByText("Nobody")).toBeTruthy();
     expect(within(records).queryByText("none")).toBeNull();
     const outcome = within(records).getByText("Stopped · the rules engine stopped");
@@ -234,7 +239,7 @@ describe("spec 0115: the Admin page", () => {
   it("W3-014: made to wait, never throttled", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("region", { name: "Sign-Ins" }); // spec 0139
+    const signIns = screen.getByRole("heading", { name: "Sign-Ins" }).closest("section")!; // spec 0139
     expect(within(signIns).getByText("Made to wait")).toBeTruthy();
     expect(signIns.textContent).toContain("2 made to wait (too many tries)");
     expect(signIns.textContent?.toLowerCase()).not.toContain("throttled");

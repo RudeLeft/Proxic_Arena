@@ -52,7 +52,7 @@ export default function GamePage() {
   if (!match || state.status !== "authenticated") {
     return (
       // The game screen's own ground, so nothing changes when it arrives.
-      <section className="gs-screen" aria-label="Your game" aria-busy="true">
+      <section className="gs-screen">
         {ringDue && <LoadingRing words="Starting the game." />}
       </section>
     );

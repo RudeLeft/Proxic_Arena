@@ -171,8 +171,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   // A blank page for the moment the session check takes: the page then
   // appears as it is, not after a line of text (owner 2026-10-24).
-  if (state.status === "loading")
-    return <p className="pa-visually-hidden">Checking your session…</p>;
+  if (state.status === "loading") return null;
   // Straight to Sign in: after signing in everybody lands in the lobby
   // (owner 2026-10-24) -- except someone signed out while on a page (spec
   // 0259 item 5), who goes back to it. Kept in the history entry, never in

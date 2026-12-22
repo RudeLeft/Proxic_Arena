@@ -136,7 +136,7 @@ describe("spec 0136 · the ten badges from each game's numbers", () => {
     expect(card("flawless").textContent).toContain("Nobody yet");
     expect(card("flawless").classList.contains("pa-hp-locked")).toBe(true);
     expect(card("haymaker").textContent).not.toContain("Nobody yet");
-    expect(card("haymaker").querySelector(".pa-hp-face")!.getAttribute("aria-label")).toBe(
+    expect(card("haymaker").querySelector(".pa-hp-face-tip")!.textContent).toBe(
       "Ash earned it on Dec 12",
     );
   });

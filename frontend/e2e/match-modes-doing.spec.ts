@@ -109,7 +109,9 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
 
     // 1. Choose one to three: the window counts; tick two, Done.
     ask(1, [], true);
-    const window = panel.getByRole("dialog", { name: /^Choose one to 3/ });
+    const window = panel
+      .locator("[data-window]")
+      .filter({ has: guest.locator(".gs-win-title", { hasText: /^Choose one to 3/ }) });
     await expect(window).toBeVisible();
     await expect(window.locator(".gs-win-title")).toHaveText("Choose one to 3");
     await window.getByRole("button", { name: "Draw a card." }).click();

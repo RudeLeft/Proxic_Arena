@@ -71,7 +71,7 @@ async function coveredElf(page: Page) {
     for (const b of document.querySelectorAll<HTMLElement>(
       '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
     )) {
-      if (!new RegExp(elves).test(b.getAttribute("aria-label") ?? "")) continue;
+      if (!new RegExp(elves).test(b.querySelector(".bf-name")?.textContent ?? "")) continue;
       const box = b.getBoundingClientRect();
       const left = Math.max(box.left, r.left);
       const right = Math.min(box.right, r.right);

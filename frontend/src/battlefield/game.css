@@ -1091,7 +1091,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   }
 }
 
-/* The game's state in words, for a screen reader: top left (spec 0065: no logo). */
+/* Top left (spec 0065: no logo). */
 .gs-corner {
   position: absolute;
   left: 20px;
@@ -1353,8 +1353,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* The board's own marks for choosable, selected and unpayable cards.
    Amendment 13 (item 5, owner's option A) -- a card you can play or choose
    breathes: a soft gold glow that slowly brightens and fades, in place of
-   the dashed outline and the CHOOSE tag. A screen reader still hears "can
-   be chosen" (Board.tsx). */
+   the dashed outline and the CHOOSE tag. */
 /* Spec 0090 (2) -- the same breath, cheaper. It was the card's own
    box-shadow, animated, so every marked card was repainted on every frame.
    Now the card keeps the breath's still part (its drop shadow; the breath
@@ -2551,7 +2550,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-transform: uppercase;
   cursor: pointer;
 }
-.gs-cw-tabs button[aria-selected="true"] {
+.gs-cw-tabs button.gs-cw-tab-on {
   color: var(--c-slate-96);
   border-bottom-color: var(--c-gold-edge);
 }
@@ -2643,7 +2642,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   cursor: pointer;
 }
-.gs-log-filters button[aria-pressed="true"] {
+.gs-log-filters button.gs-log-filter-on {
   background: rgb(var(--c-gold-edge-rgb) / 13.3%);
   border-color: var(--c-gold-edge);
   color: var(--c-gold-86b);
@@ -3040,8 +3039,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-icon-button:hover {
   border-color: var(--c-hover);
 }
-.gs-icon-button[aria-expanded="true"],
-.gs-icon-button[aria-pressed="true"] {
+.gs-icon-button.gs-icon-button-on {
   border-color: var(--c-gold-edge);
   color: var(--c-gold-88b);
 }
@@ -3146,8 +3144,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
 }
 .gs-life-target {
-  /* Owner 2026-11-21 (spec 0113 item 10): the tag shows in capitals as
-   * before; its words stay ordinary for a screen reader. */
+  /* Owner 2026-11-21 (spec 0113 item 10): the tag shows in capitals as before. */
   text-transform: uppercase;
   position: absolute;
   left: 50%;
@@ -4057,18 +4054,18 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-tile-picked {
   --card-h: 150px;
 }
-.gs-win-tile.gs-win-tile-picked[aria-pressed="true"] .gs-win-bigcard {
+.gs-win-tile.gs-win-tile-picked.gs-win-tile-pressed .gs-win-bigcard {
   opacity: var(--o-50);
   outline: var(--border-2) solid var(--bf-pay);
   outline-offset: 2px;
   box-shadow: var(--shadow-viewer-card-ztray-card);
 }
 /* Spec 0256 item 20 -- a chosen target: full strength, its gem's gold edge. */
-.gs-win-tile.gs-win-tile-picked[aria-pressed="true"]:not([data-picked]) .gs-win-bigcard {
+.gs-win-tile.gs-win-tile-picked.gs-win-tile-pressed:not([data-picked]) .gs-win-bigcard {
   opacity: 1;
   outline-color: var(--c-gold);
 }
-.gs-win-tile.gs-win-tile-picked[aria-pressed="true"][data-picked]:hover:not(:disabled)
+.gs-win-tile.gs-win-tile-picked.gs-win-tile-pressed[data-picked]:hover:not(:disabled)
   .gs-win-bigcard {
   opacity: var(--o-70);
 }
@@ -4336,7 +4333,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-weight: var(--weight-700);
 }
 /* PHASE_09 group 3 -- the card trays (CardTrays.tsx: W-07..W-10). */
-.gs-win-tile[aria-pressed="true"] .gs-win-bigcard {
+.gs-win-tile.gs-win-tile-pressed .gs-win-bigcard {
   outline: var(--border-3) solid var(--c-gold-line);
   outline-offset: 2px;
   box-shadow: var(--shadow-win-bigcard-2);
@@ -4439,7 +4436,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
   cursor: pointer;
 }
-.gs-win-chip-btn[aria-pressed="true"] {
+.gs-win-chip-btn.gs-win-chip-on {
   border-color: var(--c-main-edge);
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   color: var(--c-main-ink);
@@ -4643,15 +4640,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-option .gs-option-note {
   color: var(--c-grey-70);
   font-size: var(--pa-size-sm);
-}
-/* The card's name, already shown by the window: kept in the text only. */
-.gs-win-option-card {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 /* Colours as the mana symbols. */
 .gs-win-colours {
@@ -6504,7 +6492,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    seven looks and eleven border-only focus rules. A typing box counts as
    focus-visible on a click too, so there the ring waits for the Tab key
    (`data-focus-by`, set by keys.ts). */
-.gs-screen :focus-visible:not(:where([role$="dialog"], [data-scrolls])) {
+.gs-screen :focus-visible:not(:where([data-window], [data-scrolls])) {
   outline: var(--border-2) solid var(--c-focus);
   outline-offset: 2px;
   box-shadow: var(--shadow-focus-visible);
@@ -6518,7 +6506,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0238 -- an open window holds the keyboard itself (focusHold.ts): no ring
    round the window, its first Tab shows it on a button. */
-.gs-screen :is([role$="dialog"], [data-scrolls]):focus {
+.gs-screen :is([data-window], [data-scrolls]):focus {
   outline: none;
 }
 .gs-screen :is(input, textarea, [contenteditable="true"]):focus-visible {

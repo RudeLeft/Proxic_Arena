@@ -63,7 +63,6 @@ export function PickGem({
       className={`bf-gem${corner ? ` bf-gem-${corner}` : ""}${tone === "damage" ? " bf-gem-damage" : ""}`}
       data-gem={n ?? "tick"}
       data-gem-tone={tone === "damage" ? "damage" : undefined}
-      aria-hidden="true"
     >
       <svg viewBox="0 0 24 24">
         <path d={OUTLINE} fill={edge} stroke={rim} strokeWidth="1.2" />
@@ -89,7 +88,7 @@ export function PickGem({
       )}
       {/* Spec 0177 -- pointing at a damage gem shows a − that takes one point back. */}
       {tone === "damage" && (
-        <i className="bf-gem-minus" data-gem-minus="" aria-hidden="true">
+        <i className="bf-gem-minus" data-gem-minus="">
           −
         </i>
       )}

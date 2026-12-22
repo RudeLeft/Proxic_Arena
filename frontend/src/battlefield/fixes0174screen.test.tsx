@@ -401,7 +401,7 @@ describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mo
     ask("chooseModeForAbility", modes);
     const card = castCard(c)!;
     expect(card).not.toBeNull();
-    expect(card.getAttribute("aria-label")).toBe("Being cast: Abrade");
+    expect(card.querySelector(".gs-cast-words b")!.textContent).toBe("Abrade");
     const place = castingStackBox(g, 0);
     expectNearPx(styleBox(card), { x: place.x, y: place.y, w: place.w, h: place.h });
     // Not also in the hand (its place there kept), and not lifted there.
@@ -459,7 +459,7 @@ describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mo
       act(() => (a.animation.onfinish as null | (() => void))?.call(a.animation));
     advance(120);
     expect(leaving(c)).toBeNull();
-    expect(castCard(c)?.getAttribute("aria-label")).toBe("Being cast: Abrade");
+    expect(castCard(c)?.querySelector(".gs-cast-words b")?.textContent).toBe("Abrade");
   });
 
   it("announcedFromHand: only a spell in this hand that the mode question names", () => {

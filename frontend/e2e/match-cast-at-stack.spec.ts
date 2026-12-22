@@ -85,7 +85,6 @@ type Place = {
   /** The casting card's own box (its place, not the sway). */
   card: Rect;
   back: boolean;
-  label: string;
   /** The play area's right edge (the rail's left) and the table's middle point. */
   playRight: number;
   middle: { x: number; y: number };
@@ -126,7 +125,6 @@ const placeOf = (page: Page, names: string[]) =>
     return {
       card,
       back: !!el.querySelector(".gs-cast-back"),
-      label: el.getAttribute("aria-label") ?? "",
       playRight,
       middle: { x: playRight / 2, y: window.innerHeight / 2 },
       stack,
@@ -398,7 +396,6 @@ test("the card being cast waits big at its stack spot through target and payment
     // 1. Victim of Night at the stack column, Gryff Vanguard uncovered.
     expect(st.first, "Victim of Night asked for its target").not.toBeNull();
     const first = st.first!;
-    expect(first.host.label).toBe("Being cast: Victim of Night");
     atStackColumn(first.host, "Victim of Night (host)");
     expect(
       first.host.covered["Gryff Vanguard"] ?? -1,
@@ -427,7 +424,6 @@ test("the card being cast waits big at its stack spot through target and payment
     // 2. Disfigure at the next slot, over the one entry.
     expect(st.second, "Disfigure was cast with Victim of Night on the stack").not.toBeNull();
     const second = st.second!;
-    expect(second.host.label).toBe("Being cast: Disfigure");
     atStackColumn(second.host, "Disfigure (host)");
     expect(second.host.stack, "one entry on the stack under it").toHaveLength(1);
     const entry = second.host.stack[0]!;

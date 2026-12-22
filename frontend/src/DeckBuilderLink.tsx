@@ -53,11 +53,9 @@ export function DeckBuilderLink() {
   };
 
   return (
-    <section className="pa-panel" aria-labelledby="deck-builder-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="deck-builder-head">
-          Deck Builder Computers
-        </h2>
+        <h2 className="pa-panel-title">Deck Builder Computers</h2>
         <div className="pa-panel-actions">
           <button
             type="button"
@@ -75,10 +73,8 @@ export function DeckBuilderLink() {
           account.
         </p>
         {code && (
-          <div className="pa-device-code" role="status" aria-live="polite">
-            <span className="pa-device-code-value" aria-label="Link code">
-              {code.code}
-            </span>
+          <div className="pa-device-code">
+            <span className="pa-device-code-value">{code.code}</span>
             <span className="pa-help">
               Type it into the Proxic Arena Export window in the Deck Builder. It works once, until{" "}
               {clockTime(code.expiresAt)}.
@@ -89,7 +85,7 @@ export function DeckBuilderLink() {
           <LoadFailed text="Your linked computers could not be loaded." onRetry={refresh} />
         )}
         {devices !== null && devices.length > 0 && (
-          <ul className="pa-device-list" aria-label="Linked computers">
+          <ul className="pa-device-list">
             {devices.map((device) => (
               <li className="pa-account-line pa-device-row" key={device.deviceId}>
                 <div className="pa-account-line-text">
@@ -118,7 +114,6 @@ export function DeckBuilderLink() {
                   <button
                     type="button"
                     className="pa-btn pa-btn-sm pa-btn-danger"
-                    aria-label={`Remove ${device.name}`}
                     ref={(button) => {
                       if (button && lastAsked.current === device.deviceId) asked.current = button;
                     }}
@@ -135,8 +130,8 @@ export function DeckBuilderLink() {
           </ul>
         )}
         {problem && (
-          <div role="alert" className="pa-notice pa-notice-bad pa-account-message">
-            <span aria-hidden="true" className="pa-notice-mark" />
+          <div className="pa-notice pa-notice-bad pa-account-message">
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{problem}</span>
           </div>
         )}

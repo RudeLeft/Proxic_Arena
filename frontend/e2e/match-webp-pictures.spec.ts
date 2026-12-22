@@ -42,6 +42,7 @@ import {
   matchPanel,
   passButton,
   passCombat,
+  PRIORITY,
   sharedDeck,
   startAMatch,
   watchGame,
@@ -188,14 +189,20 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     // --- the Deck Depot: a card's close-up --------------------------------
     await host.goto("/decks");
     await host
-      .getByRole("region", { name: "My Decks" })
-      .getByRole("listitem")
+      .locator(".pa-deck-group")
+      .filter({ has: host.locator("h3.pa-group", { hasText: "My Decks" }) })
+      .locator("button.pa-deck-row")
       .filter({ hasText: deckName })
-      .getByRole("button", { name: /^Open / })
       .first()
       .click();
-    await host.getByRole("button", { name: "Zoom Llanowar Elves" }).first().click();
-    const zoom = host.getByRole("dialog");
+    // The card's picture, found by the name under it.
+    await host
+      .locator("figure.pa-card")
+      .filter({ has: host.locator("figcaption", { hasText: /^Llanowar Elves$/ }) })
+      .locator("button.pa-card-art")
+      .first()
+      .click();
+    const zoom = host.locator(".pa-zoom");
     await expect(zoom.locator("img")).toHaveAttribute("src", /\?size=full$/, { timeout: 30_000 });
     const depot = await drawn(host, ".pa-zoom img");
     await expectWebp("Deck Depot close-up", depot, hostAnswers);
@@ -261,10 +268,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
           await passCombat(page);
           continue;
         }
-        const yourMove =
-          (await matchPanel(page)
-            .getByRole("heading", { name: /Your move/ })
-            .count()) > 0;
+        const yourMove = (await matchPanel(page).locator(PRIORITY).count()) > 0;
         const playable = page.locator(
           '.bf-cards [data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])',
         );

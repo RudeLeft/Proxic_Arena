@@ -13,7 +13,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { BADGES } from "../src/hallBadges";
-import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 
 /** The page fits its window: nothing to scroll, across or down. */
 async function fits(page: Page) {
@@ -24,6 +24,10 @@ async function fits(page: Page) {
     across: window.innerWidth,
   }));
 }
+
+/** The season panel has the Hall's answer: its badge count is shown. */
+const seasonShown = (page: Page) =>
+  expect(page.locator(".pa-season-label").last()).toHaveText(/^Badges · \d+$/);
 
 /** Where every panel on the page is drawn. */
 const panels = (page: Page) =>
@@ -43,8 +47,8 @@ for (const who of ["player", "administrator"] as const) {
     await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
     // Everything the page reads has landed: the email line, the computers' count, the season.
     await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-    await expect(page.getByRole("region", { name: "Deck Builder" })).toContainText(/linked/);
-    await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+    await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
+    await seasonShown(page);
     const size = await fits(page);
     expect(size.height, JSON.stringify(size)).toBeLessThanOrEqual(size.window);
     expect(size.width, JSON.stringify(size)).toBeLessThanOrEqual(size.across);
@@ -106,17 +110,17 @@ for (const who of ["player", "administrator"] as const) {
       await page.goto("/account");
       await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
       await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-      await expect(page.getByRole("region", { name: "Deck Builder" })).toContainText(/linked/);
-      await expect(page.getByRole("region", { name: "Discord" })).toBeVisible();
-      await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+      await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
+      await expect(section(page, "Discord", true)).toBeVisible();
+      await seasonShown(page);
       await expect(page.locator(".pa-season-label").last()).toHaveText(`Badges · ${count}`);
 
       // Every badge shown and named; the Hall's size; two lines at most.
       const chips = page.locator(".pa-season-badges .pa-hp-chip");
       await expect(chips).toHaveCount(count);
-      const names = await chips.evaluateAll((all) => all.map((c) => c.getAttribute("aria-label")));
+      const names = await chips.locator(".pa-hp-chip-tip").allTextContents();
       expect(new Set(names).size).toBe(count);
-      expect(names.every((name) => /, (Common|Rare|Epic|Legendary)$/.test(name ?? ""))).toBe(true);
+      expect(names.every((name) => /, (Common|Rare|Epic|Legendary): /.test(name))).toBe(true);
       const boxes = await chips.evaluateAll((all) =>
         all.map((c) => {
           const box = c.getBoundingClientRect();
@@ -201,22 +205,22 @@ test("F-0138-C: Your season reads the Hall once, never after a Hall visit, and m
   });
   hallReads.length = 0;
   await page.goto("/account");
-  await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator(".pa-season-of")).toHaveText("Loading…");
   await expect(page.locator("#account-email-hint")).not.toHaveText(" ");
-  await expect(page.getByRole("region", { name: "Deck Builder" })).toContainText(/linked/);
+  await expect(section(page, "Deck Builder Computers", true)).toContainText(/linked/);
   const before = await panels(page);
   release();
-  await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+  await seasonShown(page);
   await expect(page.locator(".pa-season-value").first()).not.toBeEmpty();
   expect(await panels(page)).toEqual(before);
   await page.unroute("**/api/hall");
   expect(hallReads).toHaveLength(1);
 
   // Back to Account in the same tab: drawn from what was kept, nothing read.
-  const nav = page.getByRole("navigation", { name: "Pages" });
+  const nav = page.locator(".pa-nav");
   await nav.getByRole("link", { name: "Lobby" }).click();
   await nav.getByRole("link", { name: "Account" }).click();
-  await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+  await seasonShown(page);
   expect(hallReads).toHaveLength(1);
 
   // A fresh tab: the Hall first (its own read), then Account reads nothing new.
@@ -225,7 +229,7 @@ test("F-0138-C: Your season reads the Hall once, never after a Hall visit, and m
   await expect.poll(() => hallReads.length).toBe(2);
   await nav.getByRole("link", { name: "Account" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
-  await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+  await seasonShown(page);
   await expect(page.locator(".pa-season-value").first()).not.toBeEmpty();
   expect(hallReads).toHaveLength(2);
 });

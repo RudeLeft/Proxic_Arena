@@ -198,7 +198,7 @@ const inHand = { ...bolt, kind: "instant", types: "Instant", tapped: false, face
 function screen() {
   const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
   board(3, [TURN, DRAW, LAND, CAST], [], [inHand]);
-  const chat = () => view.getByRole("complementary", { name: "Game chat" });
+  const chat = () => chatOf(view.container);
   return { view, chat, c: view.container };
 }
 
@@ -207,7 +207,13 @@ const open = (chat: HTMLElement) => {
   fireEvent.click(chatButton());
   expect(within(chat).getByTestId("game-chat-window")).toBeTruthy();
 };
-const tab = (chat: HTMLElement, name: RegExp) => within(chat).getByRole("tab", { name });
+const chatOf = (c: HTMLElement) => c.querySelector<HTMLElement>("aside.gs-chat")!;
+const tab = (chat: ParentNode, name: RegExp) =>
+  [...chat.querySelectorAll<HTMLButtonElement>(".gs-cw-tabs button")].find((b) =>
+    name.test(b.textContent),
+  )!;
+const noted = (chat: HTMLElement, note: string) =>
+  chat.querySelector<HTMLButtonElement>(`[data-hover-note="${note}"]`)!;
 const text = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
 
 describe("the play log on the page", () => {
@@ -231,20 +237,20 @@ describe("the play log on the page", () => {
   it("shows two tabs; the log reads in turns, with the steps, names you can point at, and life", () => {
     const { chat, c } = screen();
     open(chat());
-    expect(tab(chat(), /^Chat/).getAttribute("aria-selected")).toBe("true");
+    expect(tab(chat(), /^Chat/).classList.contains("gs-cw-tab-on")).toBe(true);
     fireEvent.click(tab(chat(), /^Play log/));
-    const log = within(chat()).getByRole("log", { name: "Play log" });
+    const log = chat().querySelector<HTMLElement>(".gs-log-lines")!;
     expect(text(log.querySelector(".gs-log-head")!)).toBe("Turn 5, Alice(your turn)");
     const rows = [...log.querySelectorAll(".gs-log-ent")].map(text);
     expect(rows).toEqual([
-      "Alice drew Lightning Bolt (only you were told)",
+      "Alice drew Lightning Bolt",
       "Alice played a land",
       "Alice cast Lightning Bolt targeting Bob's Grizzly Bears",
     ]);
     expect(log.querySelector(".gs-log-step")!.textContent).toBe("Main 1");
     expect(log.querySelectorAll(".gs-log-private")).toHaveLength(1);
     // Pointing at a name shows the card; clicking one on the board opens its close-up.
-    const name = within(log).getAllByRole("button", { name: "Grizzly Bears: show the card" })[0]!;
+    const name = within(log).getAllByRole("button", { name: "Grizzly Bears" })[0]!;
     fireEvent.pointerEnter(name);
     expect(c.querySelector(".gs-log-peek")).not.toBeNull();
     fireEvent.click(name);
@@ -269,7 +275,6 @@ describe("the play log on the page", () => {
     board(4, [line(5, 4, "damage", [bolt, " dealt 3 damage to ", bears])]);
     board(5, [line(6, 5, "death", [bears, " died"])]);
     const plays = tab(chat(), /^Play log/);
-    expect(plays.getAttribute("aria-label")).toBe("Play log, 2 new");
     expect(plays.querySelector(".gs-cw-cnt-grey")!.textContent).toBe("2");
     fireEvent.click(plays);
     expect(tab(chat(), /^Play log/).querySelector(".gs-cw-cnt")).toBeNull();
@@ -287,8 +292,8 @@ describe("the play log on the page", () => {
       ],
     });
     const talk = tab(chat(), /^Chat/);
-    expect(talk.getAttribute("aria-label")).toBe("Chat, 1 new");
     const gold = talk.querySelector(".gs-cw-cnt")!;
+    expect(gold.textContent).toBe("1");
     expect(gold.classList.contains("gs-cw-cnt-grey")).toBe(false);
   });
 
@@ -308,7 +313,7 @@ describe("the play log on the page", () => {
     });
     expect([...chatButton().childNodes].map((n) => n.textContent)).toEqual(["Chat & Log", "2"]);
     open(chat());
-    fireEvent.click(within(chat()).getByRole("button", { name: "Close the game chat" }));
+    fireEvent.click(noted(chat(), "Close the chat"));
     expect(within(chat()).queryByTestId("game-chat-window")).toBeNull();
     expect(text(chatButton())).toBe("Chat & Log");
   });
@@ -326,12 +331,12 @@ describe("the play log on the page", () => {
       ...(old ? { old: true } : {}),
     });
     lobbyBecomes({ ...EMPTY_LOBBY, gameChat: [said("k1", true), said("k2", true)] });
-    expect(tab(chat(), /^Chat/).getAttribute("aria-label")).toBe("Chat");
+    expect(tab(chat(), /^Chat/).querySelector(".gs-cw-cnt")).toBeNull();
     lobbyBecomes({
       ...EMPTY_LOBBY,
       gameChat: [said("k1", true), said("k2", true), said("k3", false)],
     });
-    expect(tab(chat(), /^Chat/).getAttribute("aria-label")).toBe("Chat, 1 new");
+    expect(tab(chat(), /^Chat/).querySelector(".gs-cw-cnt")!.textContent).toBe("1");
   });
 
   it("never shows a line before the table shows its board (HID-005)", () => {
@@ -362,7 +367,7 @@ describe("the play log on the page", () => {
     const { chat } = screen();
     open(chat());
     fireEvent.click(tab(chat(), /^Play log/));
-    const log = within(chat()).getByRole("log", { name: "Play log" });
+    const log = chat().querySelector<HTMLElement>(".gs-log-lines")!;
     Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1000 });
     Object.defineProperty(log, "clientHeight", { configurable: true, value: 300 });
     log.scrollTop = 100;
@@ -378,9 +383,7 @@ describe("the floating window (F-0064-C)", () => {
   it("floats clear of the hand and the column, drags, resizes, and is remembered", () => {
     const { chat, view } = screen();
     open(chat());
-    fireEvent.click(
-      within(chat()).getByRole("button", { name: "Float the chat over the battlefield" }),
-    );
+    fireEvent.click(noted(chat(), "Float the chat"));
     const win = () => within(chat()).getByTestId("game-chat-window");
     const at = () => {
       const s = win().style;
@@ -417,7 +420,7 @@ describe("the floating window (F-0064-C)", () => {
     view.unmount();
     const again = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     board(3, [TURN]);
-    const aside = again.getByRole("complementary", { name: "Game chat" });
+    const aside = chatOf(again.container);
     open(aside);
     const style = within(aside).getByTestId("game-chat-window").style;
     expect({ x: parseFloat(style.left), y: parseFloat(style.top) }).toEqual({
@@ -425,7 +428,7 @@ describe("the floating window (F-0064-C)", () => {
       y: kept.y,
     });
     // ...and the dock button puts it back on the edge.
-    fireEvent.click(within(aside).getByRole("button", { name: "Dock the chat on the edge" }));
+    fireEvent.click(noted(aside, "Dock the chat"));
     expect(within(aside).getByTestId("game-chat-window").classList.contains("gs-cw-docked")).toBe(
       true,
     );
@@ -449,10 +452,8 @@ describe("the window of its own (F-0064-D)", () => {
     vi.stubGlobal("open", () => null);
     const { chat } = screen();
     open(chat());
-    fireEvent.click(
-      within(chat()).getByRole("button", { name: "Open the chat in its own window" }),
-    );
-    expect(within(chat()).getByRole("alert").textContent).toBe(POPUP_BLOCKED);
+    fireEvent.click(noted(chat(), "Open the chat in its own window"));
+    expect(chat().querySelector(".gs-cw-blocked")!.textContent).toBe(POPUP_BLOCKED);
   });
 
   it("draws the same window, chat and log, into its own browser window, and comes back when it closes", () => {
@@ -471,11 +472,9 @@ describe("the window of its own (F-0064-D)", () => {
     vi.stubGlobal("open", () => popup);
     const { chat } = screen();
     open(chat());
-    fireEvent.click(
-      within(chat()).getByRole("button", { name: "Open the chat in its own window" }),
-    );
+    fireEvent.click(noted(chat(), "Open the chat in its own window"));
     expect(doc.title).toBe("Game chat, Proxic Arena");
-    const tabs = [...doc.querySelectorAll('[role="tab"]')];
+    const tabs = [...doc.querySelectorAll(".gs-cw-tabs button")];
     expect(tabs.map(text)).toEqual(["Chat", "Play log"]);
     expect(doc.querySelector('input[placeholder="Type a message…"]')).not.toBeNull();
     fireEvent.click(tabs[1]!);
@@ -492,9 +491,7 @@ describe("the window of its own (F-0064-D)", () => {
       true,
     );
     popup.closed = false;
-    fireEvent.click(
-      within(chat()).getByRole("button", { name: "Open the chat in its own window" }),
-    );
+    fireEvent.click(noted(chat(), "Open the chat in its own window"));
     expect(within(chat()).queryByTestId("game-chat-window")).toBeNull();
     popup.closed = true;
     act(() => void vi.advanceTimersByTime(600));

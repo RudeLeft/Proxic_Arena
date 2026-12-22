@@ -1,40 +1,22 @@
-// Spec 0247 (Phase 12 Decision 109, AGENTS TEST-014) -- no new screen reader pieces.
+// Spec 0247, 0260 (Phase 12 Decisions 109 and 125, AGENTS TEST-014) -- no screen
+// reader pieces at all.
 //
 // The owner's players all see the screen, and words only a screen reader reads
-// made tests pass on things nobody saw. The pieces in frontend/src (the test
-// files aside) are counted: every aria-* mark (live regions included), role,
-// picture description (alt, when it says something) and visually hidden text.
-// More than LIMIT fails. Fewer fails too, until LIMIT is lowered to match, so
-// the limit only goes down; Phase 14 takes the rest away.
-//
-// Not counted: the name of a picture-only button, which the report log and the
-// browser tests know it by.
+// made tests pass on things nobody saw; spec 0260 took every one out. Any piece
+// in frontend/src (the test files aside) fails: an aria-* mark (live regions
+// included), a role on an element, a picture description (alt, when it says
+// something) or visually hidden text.
 //
 //   node ci/check-spoken.mjs              over the repository
 //   node ci/check-spoken.mjs --root <dir> over another checkout
-//   node ci/check-spoken.mjs --self-test  planted pieces are counted, clean code is not
+//   node ci/check-spoken.mjs --self-test  planted pieces are found, clean code is not
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rootOf, ts } from "./game-scope.mjs";
 
-/** How many are left. Only ever lower it. */
-const LIMIT = 742;
-
 const MARK = /^(?:aria-[a-z]+|aria[A-Z][a-z]+)$/;
-const HIDDEN = /\b(?:pa-visually-hidden|gs-win-option-card)\b/;
-const BUTTON = /^(?:button|WindowButton)$/;
-
-/** Does this part of a button show words? (A sign such as "×" or an emoji is a picture.) */
-function shows(n) {
-    if (ts.isJsxText(n) || ts.isStringLiteralLike(n)) return /[\p{L}\p{N}]/u.test(n.text);
-    if (ts.isJsxExpression(n)) return !!n.expression && shows(n.expression);
-    if (ts.isParenthesizedExpression(n)) return shows(n.expression);
-    if (ts.isConditionalExpression(n)) return shows(n.whenTrue) || shows(n.whenFalse);
-    if (ts.isBinaryExpression(n)) return shows(n.right);
-    if (ts.isJsxElement(n) || ts.isJsxFragment(n)) return n.children.some(shows);
-    return !ts.isJsxSelfClosingElement(n) && n.kind !== ts.SyntaxKind.NullKeyword;
-}
+const HIDDEN = /\b(?:pa-visually-hidden|visually-hidden|sr-only)\b/;
 
 /** The lines of one file's pieces. */
 export function piecesOf(text) {
@@ -44,15 +26,10 @@ export function piecesOf(text) {
     const visit = (n) => {
         if (ts.isJsxAttribute(n)) {
             const name = n.name.getText(src);
-            const open = n.parent.parent;
-            const tag = open.tagName.getText(src);
+            const tag = n.parent.parent.tagName.getText(src);
             const value = n.initializer?.getText(src) ?? "";
-            const pictureButton =
-                name === "aria-label" &&
-                BUTTON.test(tag) &&
-                !(ts.isJsxOpeningElement(open) && open.parent.children.some(shows));
             if (
-                (MARK.test(name) && !pictureButton) ||
+                MARK.test(name) ||
                 (name === "role" && /^[a-z]/.test(tag)) ||
                 (name === "alt" && value !== '""') ||
                 (name === "className" && HIDDEN.test(value))
@@ -68,7 +45,8 @@ export function piecesOf(text) {
         else if (
             ts.isBinaryExpression(n) &&
             n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-            /\.(?:aria[A-Z][a-z]+|role|alt)$/.test(n.left.getText(src))
+            /\.(?:aria[A-Z][a-z]+|role|alt)$/.test(n.left.getText(src)) &&
+            !(/\.alt$/.test(n.left.getText(src)) && /^["']{2}$/.test(n.right.getText(src)))
         )
             add(n);
         ts.forEachChild(n, visit);
@@ -77,7 +55,7 @@ export function piecesOf(text) {
     return lines;
 }
 
-/** Every file's count, the most first. */
+/** Every file's pieces, the most first. */
 function count(root) {
     const src = join(root, "frontend", "src");
     return readdirSync(src, { recursive: true })
@@ -88,13 +66,6 @@ function count(root) {
         .sort((a, b) => b[1] - a[1]);
 }
 
-/** What is wrong with a count of [n], or null. */
-export function verdict(n, limit = LIMIT) {
-    if (n > limit)
-        return `${n} screen reader pieces, ${n - limit} over the limit of ${limit}. Take the new one out: show it on the screen, and let the test read that (AGENTS TEST-014).`;
-    if (n < limit) return `${n} screen reader pieces, fewer than the limit of ${limit}: lower LIMIT to ${n}.`;
-    return null;
-}
 
 function selfTest() {
     const cases = [
@@ -109,12 +80,12 @@ function selfTest() {
         ['el.setAttribute("aria-label", x);', 1, "setAttribute"],
         ["el.ariaLabel = x;", 1, "a mark set by hand"],
         ['<button aria-label="Pass the turn">Pass</button>', 1, "a button with words of its own"],
-        ['<button aria-label="Pass">{words}</button>', 1, "a button that shows a value"],
-        ['<button aria-label="Close">×</button>', 0, "a picture-only button: a sign"],
-        ['<WindowButton aria-label="Close"><CloseIcon /></WindowButton>', 0, "a picture-only button: a drawing"],
-        ['<button aria-label="Sound">{on ? <On /> : <Off />}</button>', 0, "a picture-only button: one of two"],
-        ['<button aria-label="Close" aria-expanded={on}><X /></button>', 1, "only its name is free"],
+        ['<button aria-label="Close">×</button>', 1, "a picture-only button"],
+        ['<WindowButton aria-label="Close" aria-expanded={on}><X /></WindowButton>', 2, "every mark"],
+        ['<p className="sr-only">Your turn.</p>', 1, "hidden text by another name"],
         ['<img src={x} alt="" />', 0, "a picture that says nothing"],
+        ['img.alt = "";', 0, "a picture that says nothing, set by hand"],
+        ["img.alt = card.name;", 1, "a described picture, set by hand"],
         ['<End role="winner" />', 0, "a component's own prop"],
         ['// aria-label="x"\nconst a = "role";', 0, "words in a comment or a string"],
     ];
@@ -122,21 +93,20 @@ function selfTest() {
         const got = piecesOf(text).length;
         if (got !== n) throw new Error(`self-test: ${what}: expected ${n}, got ${got}`);
     }
-    if (!verdict(3, 2) || !verdict(1, 2) || verdict(2, 2)) throw new Error("self-test: the limit");
-    console.log(`check-spoken self-test: OK (${cases.length + 3} cases)`);
+    console.log(`check-spoken self-test: OK (${cases.length} cases)`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (process.argv.includes("--self-test")) selfTest();
     else {
         const files = count(rootOf());
-        const n = files.reduce((sum, [, c]) => sum + c, 0);
-        const wrong = verdict(n);
-        if (wrong) {
+        if (files.length > 0) {
             for (const [f, c] of files) console.error(`${String(c).padStart(5)}  ${f}`);
-            console.error(`check-spoken: ${wrong}`);
+            console.error(
+                "check-spoken: screen reader pieces found. Take them out: show it on the screen, and let the test read that (AGENTS TEST-014).",
+            );
             process.exit(1);
         }
-        console.log(`check-spoken: ${n} screen reader pieces, the limit`);
+        console.log("check-spoken: no screen reader pieces");
     }
 }

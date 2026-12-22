@@ -18,19 +18,23 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
-  openChatOn,
-  chatButton,
   answer,
+  askedWords,
   boardCards,
   cardCount,
+  chatButton,
   choices,
-  discardIfAsked,
   clearEverything,
+  discardIfAsked,
+  gameChat,
   isAsked,
   matchPanel,
+  openChatOn,
+  passes,
   sharedDeck,
   startAMatch,
   watchGame,
+  wordsOf,
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
@@ -40,7 +44,7 @@ const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixt
 // Where the pictures for the owner go (PROXIC_E2E_SHOTS), else test-results.
 const shots = process.env["PROXIC_E2E_SHOTS"] ?? join("test-results", "seen", "play-log");
 
-const chatOf = (page: Page) => page.getByRole("complementary", { name: "Game chat" });
+const chatOf = (page: Page) => gameChat(page);
 
 /** Lands, turn after turn, until each player has [lands] of them on the table. */
 async function playLands(host: Page, guest: Page, lands: number, enough?: () => Promise<boolean>) {
@@ -70,10 +74,8 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
       continue;
     }
     const options = await choices(live);
-    const labels = await options.allTextContents();
-    const heading = (await matchPanel(live).locator(".gs-question-title").allTextContents()).join(
-      " ",
-    );
+    const labels = await wordsOf(options);
+    const heading = await askedWords(live);
     let pick = labels.findIndex((label) =>
       (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
     );
@@ -83,7 +85,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
       pick = labels.findIndex((label) => /^(No(?![a-z])|Don.t|Decline|Skip)/i.test(label.trim()));
     if (pick < 0 && /discard|confirm/i.test(heading) && labels.length > 0) pick = 0;
     if (pick >= 0) await answer(options.nth(pick));
-    else if (!(await answer(matchPanel(live).getByRole("button", { name: "Pass" })))) {
+    else if (!(await answer(passes(live)))) {
       // A window with no Pass (a yes/no): its first answer.
       if (labels.length > 0) await answer(options.first());
     }
@@ -93,7 +95,7 @@ async function playLands(host: Page, guest: Page, lands: number, enough?: () => 
 
 async function openLog(page: Page): Promise<Locator> {
   const chat = await openChatOn(page, /^Play log/);
-  return chat.getByRole("log", { name: "Play log" });
+  return chat.locator(".gs-log-lines");
 }
 
 /** Each line of the log: its words, and the card names in it you can point at. */
@@ -196,7 +198,7 @@ test("each player's play log, the floating window and the window of its own", as
     ] as const) {
       const log = await openLog(page);
       await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
-      await expect(chatOf(page).getByRole("tab", { name: /^Chat/ })).toBeVisible();
+      await expect(chatOf(page).locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeVisible();
       opened[who] = log;
     }
     const me = { host: await playerName(host), guest: await playerName(guest) };
@@ -264,15 +266,15 @@ test("each player's play log, the floating window and the window of its own", as
     );
 
     // The docked window with its two tabs, for the owner.
-    await chatOf(host).getByRole("tab", { name: /^Chat/ }).click();
+    await chatOf(host).locator(".gs-cw-tabs button", { hasText: /^Chat/ }).click();
     await host.screenshot({ path: join(shots, "docked-tabs.png") });
 
     // --- F-0064-C: floating, clear of the hand and the column ------------------
-    await chatOf(host).getByRole("button", { name: "Float the chat over the battlefield" }).click();
+    await chatOf(host).locator('[data-hover-note="Float the chat"]').click();
     const win = chatOf(host).getByTestId("game-chat-window");
     await expect(win).toHaveClass(/gs-cw-floating/);
     await chatOf(host)
-      .getByRole("tab", { name: /^Play log/ })
+      .locator(".gs-cw-tabs button", { hasText: /^Play log/ })
       .click();
     const floated = await restingRect(win);
     for (const zone of await keepClear(host)) expect(overlap(floated, zone)).toBe(false);
@@ -310,12 +312,12 @@ test("each player's play log, the floating window and the window of its own", as
     // --- F-0064-D: its own browser window, in step with the game --------------
     const [popup] = await Promise.all([
       host.context().waitForEvent("page"),
-      back.getByRole("button", { name: "Open the chat in its own window" }).click(),
+      back.locator('[data-hover-note="Open the chat in its own window"]').click(),
     ]);
     await popup.setViewportSize({ width: 440, height: 720 });
-    await expect(popup.getByRole("tab", { name: /^Chat/ })).toBeVisible();
-    await popup.getByRole("tab", { name: /^Play log/ }).click();
-    const popLog = popup.getByRole("log", { name: "Play log" });
+    await expect(popup.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeVisible();
+    await popup.locator(".gs-cw-tabs button", { hasText: /^Play log/ }).click();
+    const popLog = popup.locator(".gs-log-lines");
     await expect(popLog.locator(".gs-log-ent").first()).toBeVisible();
     const inPopup = (await readLog(popLog)).length;
     // Its button stays in the game: a click brings the window back.
@@ -326,17 +328,17 @@ test("each player's play log, the floating window and the window of its own", as
       .poll(async () => (await readLog(popLog)).length, { timeout: 60_000 })
       .toBeGreaterThan(inPopup);
     // The chat works from there too.
-    await popup.getByRole("tab", { name: /^Chat/ }).click();
-    await popup.getByLabel("Message the game").fill("from my second screen");
+    await popup.locator(".gs-cw-tabs button", { hasText: /^Chat/ }).click();
+    await popup.getByPlaceholder("Type a message…").fill("from my second screen");
     await popup.getByRole("button", { name: "Send" }).click();
     await expect(chatOf(guest))
       .toContainText("from my second screen", { timeout: 15_000 })
       .catch(async () => {
-        await chatOf(guest).getByRole("tab", { name: /^Chat/ }).click();
+        await chatOf(guest).locator(".gs-cw-tabs button", { hasText: /^Chat/ }).click();
         await expect(chatOf(guest)).toContainText("from my second screen", { timeout: 15_000 });
       });
     await popup.screenshot({ path: join(shots, "popped-out-chat.png") });
-    await popup.getByRole("tab", { name: /^Play log/ }).click();
+    await popup.locator(".gs-cw-tabs button", { hasText: /^Play log/ }).click();
     await popup.screenshot({ path: join(shots, "popped-out-log.png") });
     await host.screenshot({ path: join(shots, "popped-out-table.png") });
     // Closing it puts the chat back in the game.

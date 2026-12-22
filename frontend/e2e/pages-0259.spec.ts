@@ -14,7 +14,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import {
+  noticeCard,
+  section,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+} from "./helpers";
 import {
   chooseDeck,
   clearEverything,
@@ -144,9 +152,7 @@ test("item 5: signed out while Deck Depot is open, a click on a deck says so, an
   test.skip(!container, "PROXIC_E2E_CONTAINER not set: the session is ended in the database");
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/decks");
-  const deck = page
-    .getByRole("region", { name: "My Decks" })
-    .getByRole("button", { name: /^Open / });
+  const deck = section(page, "My Decks").locator(".pa-deck-row");
   await expect(deck.first()).toBeVisible();
   // Ended elsewhere: every session of this account goes.
   sql(
@@ -244,11 +250,9 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
     }
 
     // The guest's deck, checked by the same Start, is playable: neither.
-    await host
-      .getByRole("region", { name: "My Decks" })
-      .getByRole("listitem")
+    await section(host, "My Decks")
+      .locator(".pa-deck-row")
       .filter({ hasText: playable })
-      .getByRole("button", { name: /^Open / })
       .first()
       .click();
     await expect(host.getByRole("heading", { name: playable })).toBeVisible();
@@ -352,9 +356,7 @@ test("item 11: 'The server could not be reached' goes once the connection is bac
   await page.route("**/api/rooms", (route) => route.abort());
   await expect(page.locator('[data-notice="reconnecting"]')).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Open a room" }).click();
-  const unreachable = page
-    .getByRole("alert")
-    .filter({ hasText: "The server could not be reached." });
+  const unreachable = noticeCard(page, "The server could not be reached.");
   await expect(unreachable).toBeVisible();
 
   // Back: once Reconnecting ends, the notice has gone too.

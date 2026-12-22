@@ -18,13 +18,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -104,9 +107,7 @@ test("attachments are drawn with what they modify, on either side of the table",
         "Grizzly Bears",
         /^Pacifism, attached to .*, yours/,
       ).count()) > 0;
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let intent: "pacifism" | "goblin" | null = null;
     let answered = 0;
@@ -135,7 +136,7 @@ test("attachments are drawn with what they modify, on either side of the table",
         await live.waitForTimeout(40);
         continue;
       }
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
       // Spec 0169 (B5, F-0169-E): equipping asks once. Before it, the
       // engine's attach effect asked "which one" a second time, over the
@@ -145,7 +146,7 @@ test("attachments are drawn with what they modify, on either side of the table",
         `a second ask after the target click (${heading} / ${prompt})`,
       ).toBe(0);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -215,16 +216,13 @@ test("attachments are drawn with what they modify, on either side of the table",
         pick = find(/^Grizzly Bears/);
       } else if (intent === "goblin" && find(/^Raging Goblin/) >= 0) {
         pick = find(/^Raging Goblin/);
-      } else if (
-        labels.length &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0
-      ) {
+      } else if (labels.length && (await passes(live).count()) === 0) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       answered += 1;
       await live.waitForTimeout(40);

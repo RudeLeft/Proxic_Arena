@@ -11,7 +11,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../test-css";
 import { Board, type StackView } from "./Board";
-import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS, fanWords } from "./FanCards";
+import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS } from "./FanCards";
 import {
   FAN_H,
   FAN_PLACES,
@@ -583,9 +583,6 @@ describe("F-0087-B · cast straight from the fan", () => {
     const c = render(draw(fanCards(s))).container;
     expect(fanEl(c, "card:30")!.querySelector('[data-square="ability"]')).toBeTruthy();
     expect(fanEl(c, "card:31")!.querySelector("[data-square]")).toBeNull();
-    expect(fanWords(fanCards(s)[0]!, "your")).toBe(
-      "Dregscape Zombie, in your graveyard, you may use its ability from there",
-    );
   });
 
   it("an ability or trigger of a fan card lifts off it; of any other pile card, off its tile", () => {
@@ -656,7 +653,6 @@ describe("F-0087-C · foretell: a face-down back with no name in the other playe
     expect(saw.querySelector('[data-face="down"]')).toBeTruthy();
     expect(saw.querySelector('[data-square="foretold"]')).toBeTruthy();
     expect(c.textContent).not.toContain("Saw It Coming");
-    expect(saw.querySelector("button")!.getAttribute("aria-label")).toContain("A face-down card");
   });
 
   it("Alice sees her own foretold card by name, with the eye", () => {

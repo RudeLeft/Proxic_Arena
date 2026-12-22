@@ -18,18 +18,22 @@
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
   answerCardTray,
+  askedWords,
   boardCards,
   cardCount,
+  cardNameOf,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -64,9 +68,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
     // The host's side of the board: the Treason deck has no creatures, so
     // a creature here is the guest's, taken.
     const stolen = boardCards(host, "viewer").filter({ hasText: CREATURE });
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 510_000 });
     while (watch.running() && (await stolen.count()) === 0) {
@@ -77,16 +79,15 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
         continue;
       }
       if (await answerCardTray(live)) continue;
-      const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
       if (/Keep this hand/.test(heading)) pick = find(/Keep/);
       else if (/Play first|go first|Play first or draw first/i.test(heading)) pick = 0;
-      else if (/Put a card back/.test(heading)) pick = find(/^Mountain/);
+      else if (/Put \w+ cards? back/.test(heading)) pick = find(/^Mountain/);
       else {
         pick = find(/Play land/);
         if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
@@ -106,17 +107,13 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
           pick = labels.findIndex((label) => CREATURE.test(label) && / [·—] \{/.test(label));
         }
       }
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      ) {
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }
@@ -132,7 +129,7 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
     });
     const src = await picture.getAttribute("src");
     expect(src).toBeTruthy();
-    const name = (await stolen.first().getAttribute("aria-label")) ?? "";
+    const name = await cardNameOf(stolen);
     // In plain sight, not under the steal spell's own card: the first run's
     // screenshot showed the spell on top of the creature, which "visible"
     // does not notice.
@@ -160,22 +157,15 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
     await guest.screenshot({ path: "test-results/seen/stolen-guest.png", fullPage: true });
 
     // The spent steal spell, in the host's graveyard, shows its picture.
-    await expect
-      .poll(
-        async () =>
-          (await matchPanel(host)
-            .getByRole("button", {
-              name: new RegExp(`^${testUser}'s graveyard, (?!empty)`) /* spec 0113: "one card" */,
-            })
-            .count()) > 0,
-        { timeout: 60_000 },
-      )
-      .toBe(true);
-    await matchPanel(host)
-      .getByRole("button", { name: new RegExp(`^${testUser}'s graveyard`) })
-      .click();
+    const graveyard = matchPanel(host).locator('[data-zone-tile="viewer:graveyard"]');
+    await expect(graveyard.locator(".gs-zone-n:not(.gs-zone-was)")).not.toHaveText("0", {
+      timeout: 60_000,
+    });
+    await graveyard.click();
     // Phase 9 W-18: your own pile is "Your graveyard".
-    const viewer = host.getByRole("dialog", { name: "Your graveyard" });
+    const viewer = host
+      .locator("[data-window]")
+      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your graveyard" }) });
     await viewer.locator("button.gs-viewer-card").first().click();
     await expect(
       host.locator("img.gs-inspect-art"),

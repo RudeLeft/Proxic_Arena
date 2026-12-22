@@ -132,7 +132,7 @@ function useRecoveringSrc(url: string): { src: string; onError: () => void } {
   };
 }
 
-/** Spec 0011 — what each place's medal says, for a screen reader. */
+/** Spec 0011 — what each place's medal says, in its hover note. */
 export const RANK_WORDS: Record<Rank, string> = {
   1: "Reigning Proxic Champion",
   2: "Second place",
@@ -141,13 +141,12 @@ export const RANK_WORDS: Record<Rank, string> = {
 };
 
 /**
- * A round portrait. Decorative beside a name (the name says who it is);
- * give [label] only where the picture stands alone.
+ * A round portrait.
  *
  * Spec 0009 — with [status], a badge on its corner: a green dot online,
  * a yellow clock away, a grey cross offline. The shape changes with the
- * colour, and [statusLabel] says it in words ("Dana, away for seven
- * minutes").
+ * colour, and [statusLabel] says it in words in its title ("Dana, away for
+ * seven minutes").
  *
  * Spec 0011 — with [rank], a gold, silver, bronze or muddy ring, and a
  * medal on the other corner (1, 2, 3 or a pile). Spec 0168 (Q2 A): the ring
@@ -170,7 +169,6 @@ export function Avatar({
   avatar,
   src: ownSrc,
   size,
-  label,
   status,
   statusLabel,
   rank,
@@ -185,7 +183,6 @@ export function Avatar({
    */
   src?: string;
   size: PictureSize | RailSize;
-  label?: string;
   status?: PresenceKind;
   statusLabel?: string;
   rank?: Rank | undefined;
@@ -210,7 +207,7 @@ export function Avatar({
       onError={onError}
       width={size}
       height={size}
-      alt={label ?? ""}
+      alt=""
       loading={eager ? "eager" : "lazy"}
       fetchPriority={first ? "high" : undefined}
       decoding="async"
@@ -232,8 +229,6 @@ export function Avatar({
       {rank && (
         <span
           className="pa-medal"
-          role="img"
-          aria-label={RANK_WORDS[rank]}
           {...(noted
             ? {
                 "data-hover-note": RANK_WORDS[rank],
@@ -248,13 +243,11 @@ export function Avatar({
       {status && (
         <span
           className={`pa-presence pa-presence-${status}`}
-          role="img"
-          aria-label={statusLabel ?? status}
           title={statusLabel ?? status}
           style={{ width: badge, height: badge }}
         >
           {status !== "online" && (
-            <svg aria-hidden="true" viewBox="0 0 10 10">
+            <svg viewBox="0 0 10 10">
               {status === "away" ? <path d="M5 2.4V5l1.8 1.2" /> : <path d="M3 3l4 4M7 3 3 7" />}
             </svg>
           )}

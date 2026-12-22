@@ -44,9 +44,9 @@ test("news fades after 8 s, waits while pointed at, and past three the waiting o
   await signIn(page);
   // By the link, not a reload: the socket the test holds stays the page's.
   await page.getByRole("link", { name: "Deck Depot" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
+  await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
   await expect.poll(() => socket() !== null).toBe(true);
-  const stack = page.getByRole("region", { name: "Notices" });
+  const stack = page.locator(".pa-notes");
 
   // Four at once: the newest three, then the waiting one named.
   for (const name of ["Ash", "Bea", "Cal", "Dee"]) socket()!.send(declined(name));
@@ -64,9 +64,7 @@ test("news fades after 8 s, waits while pointed at, and past three the waiting o
   await page.screenshot({ path: "test-results/seen/notices-stack.png" });
 
   // Closing the top one brings the waiting one up.
-  await noticeCard(page, "Dee declined")
-    .getByRole("button", { name: /^Close:/ })
-    .click();
+  await noticeCard(page, "Dee declined").locator(".pa-note-close").click();
   await expect(noticeCard(page, "Ash declined")).toBeVisible();
   await expect(stack.getByText(/^Waiting:/)).toHaveCount(0);
 

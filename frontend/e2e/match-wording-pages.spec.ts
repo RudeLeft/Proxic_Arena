@@ -142,9 +142,11 @@ test("deck import: an old Deck Builder's pictures are refused whole, in one sent
   test.skip(!existsSync(oldPictures), "no old-pictures package built");
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/account");
-  const panel = page.getByRole("region", { name: "Deck Builder" });
+  const panel = page
+    .locator("section.pa-panel")
+    .filter({ has: page.locator("h2", { hasText: /^Deck Builder/ }) });
   await panel.getByRole("button", { name: "Link a computer" }).click();
-  const code = (await panel.getByLabel("Link code").textContent()) ?? "";
+  const code = (await panel.locator(".pa-device-code-value").textContent()) ?? "";
   const computer = `Old Deck Builder ${Date.now() % 100_000}`;
   const deckBuilder = await playwright.request.newContext({
     // playwright.config.ts always sets it.
@@ -192,7 +194,10 @@ test("deck import: an old Deck Builder's pictures are refused whole, in one sent
   } finally {
     // Unlinked again with a real click, so the Account page is as it was.
     await page.reload();
-    await panel.getByRole("button", { name: `Remove ${computer}` }).click();
+    await panel
+      .locator(".pa-device-row", { hasText: computer })
+      .getByRole("button", { name: "Remove", exact: true })
+      .click();
     // Spec 0244: it asks first.
     await panel.locator(".pa-ask").getByRole("button", { name: "Remove", exact: true }).click();
     await expect(panel.getByText(computer)).toHaveCount(0);
@@ -252,7 +257,7 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
     await expect(start).toBeEnabled();
     expect(await realClick(host, start), "Start game takes a real click").toBe(true);
 
-    const notice = host.getByRole("region", { name: "Notices" }).locator('[data-notice="setup"]');
+    const notice = host.locator('.pa-notes [data-notice="setup"]');
     await expect(notice).toBeVisible({ timeout: 120_000 });
     const said = (await notice.innerText()).replace(/\s+/g, " ");
     console.log(`0114 five copies: ${said}`);
@@ -274,7 +279,7 @@ test("signing in too often says about 15 minutes, not seconds", async ({ page })
   const nobody = `nobody-0114-${Date.now().toString(36)}@proxic.test`;
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/login");
-  const alert = page.locator("form").getByRole("alert").or(page.getByRole("alert"));
+  const alert = page.locator(".pa-notice-warn, .pa-notice-bad");
   for (let attempt = 1; attempt <= 11; attempt++) {
     await page.getByLabel("Email").fill(nobody);
     await page.getByLabel("Password", { exact: true }).fill("not the password at all");

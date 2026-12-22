@@ -121,13 +121,7 @@ describe("the real Tray under the corner buttons (F-0205-G)", () => {
     );
     try {
       const { container } = render(
-        <Tray
-          geometry={geometry}
-          label="Choose a type"
-          from="Adaptive Automaton"
-          title="Choose a type"
-          actions={null}
-        >
+        <Tray geometry={geometry} from="Adaptive Automaton" title="Choose a type" actions={null}>
           <ul>
             {Array.from({ length: 382 }, (_, i) => (
               <li key={i}>Type {i}</li>

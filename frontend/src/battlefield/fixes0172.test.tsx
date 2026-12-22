@@ -113,7 +113,7 @@ describe("F-0172-A · the report column", () => {
     fireEvent.pointerEnter(pics[1]!);
     const read = c.querySelector<HTMLElement>(".gs-report-read")!;
     expect(read.textContent ?? "").not.toContain("Grizzly Bears");
-    expect(pics[1]!.getAttribute("aria-label")).toBe("Show the face-down card on the battlefield");
+    expect(pics[1]!.querySelector(".gs-reveal-name")!.textContent).toBe("Face-down card");
   });
 });
 

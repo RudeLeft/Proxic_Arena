@@ -4,7 +4,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ManaCost, ManaText, costChange, manaSymbols, manaValue } from "./ManaCost";
+import { ManaCost, ManaText, costChange, manaSymbols, manaValue, symbolUrl } from "./ManaCost";
 
 describe("mana costs", () => {
   it("reads Forge's notation into the symbols' names", () => {
@@ -28,10 +28,10 @@ describe("mana costs", () => {
     expect(costChange(null, "{1}{R}")).toBeNull();
   });
 
-  it("draws the symbol pictures, and says the cost in words", () => {
-    const { container, getByRole } = render(<ManaCost cost="{R}" change="down" />);
-    expect(container.querySelectorAll("img.bf-pip")).toHaveLength(1);
-    expect(getByRole("img").getAttribute("aria-label")).toBe("Costs one red, less than printed");
+  it("draws the symbol pictures", () => {
+    const { container } = render(<ManaCost cost="{R}" change="down" />);
+    const pips = [...container.querySelectorAll("img.bf-pip")];
+    expect(pips.map((pip) => pip.getAttribute("src"))).toEqual([symbolUrl("R")]);
     // Spec 0058, item 2: no ring for a lower cost; a higher one keeps its edge.
     expect(container.querySelector(".bf-cost")!.className).toBe("bf-cost");
     const up = render(<ManaCost cost="{2}{R}" change="up" />).container;
@@ -40,15 +40,12 @@ describe("mana costs", () => {
 });
 
 describe("game words with mana in them", () => {
-  it("draws the symbols, keeps the letters in the text, and names each run in words (spec 0113, W1-271)", () => {
+  it("draws each symbol as its picture among the words (spec 0113, W1-271)", () => {
     const { container } = render(<p>{<ManaText text="{T}: Add {R}. Still owing {1}{R}" />}</p>);
-    expect(container.querySelectorAll("img.bf-pip")).toHaveLength(4);
-    // The letters stay in the text (copying, the scripted games); each run is
-    // an image named in words, so a screen reader never reads a brace.
-    expect(container.textContent).toBe("{T}: Add {R}. Still owing {1}{R}");
-    const said = [...container.querySelectorAll('.bf-mana-inline[role="img"]')].map((e) =>
-      e.getAttribute("aria-label"),
+    const pips = [...container.querySelectorAll("img.bf-pip")];
+    expect(pips.map((pip) => pip.getAttribute("src"))).toEqual(
+      ["T", "R", "1", "R"].map((symbol) => symbolUrl(symbol)),
     );
-    expect(said).toEqual(["Tap", "one red mana", "one generic and one red"]);
+    expect(container.textContent).toBe(": Add . Still owing ");
   });
 });

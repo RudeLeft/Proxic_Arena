@@ -862,15 +862,16 @@ Release-blocking. Treat every rule here as security, not presentation.
   (F-0231-A..C), `catalogWindows.test.ts` (every `<WindowShell` window has
   a catalog entry). Since spec 0238: a role kept in a constant or chosen, the
   browser's `<dialog>`, a window built by hand under its own class, and the
-  shared pieces the game draws, with an `ALLOW` list naming each and why. _AUTO._
+  shared pieces the game draws, with an `ALLOW` list naming each and why
+  (empty since spec 0260, which took every role out). _AUTO._
 - **UI-017 — MUST:** Explain a game-screen control with the game's OWN
   note, never the browser's tooltip (owner 2026-12-17, Phase 12 Decision
   101 S2 A, spec 0234): `noteAttrs(title, line?)` in
   `frontend/src/battlefield/ControlNote.tsx` writes `data-hover-note` (and
   `data-hover-note-line`) on the control, and the screen's one
   `ControlNotes` draws the sigils' note window beside it on pointing and on
-  the Tab key's focus (not a click's, not a touch). The control keeps its
-  `aria-label`. A piece shared with the pages (`FitName`, `BeltMark`,
+  the Tab key's focus (not a click's, not a touch). A control that is only
+  a picture is named by its note (spec 0260: no `aria-label`). A piece shared with the pages (`FitName`, `BeltMark`,
   `Avatar`, `LobbyChat`) takes the note when the game draws it and keeps
   its `title` on the pages. **Gate:** `node ci/check-notes.mjs` in CI's
   checks job (self-tested) fails a `title=` on an element (or on
@@ -882,7 +883,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   (F-0234-A..C: the note's behaviour, no `title` in any catalog drawing,
   one button look on the pages). Since spec 0238: `createElement` with a
   title, a props object kept in a name, sub-folders, every shared piece the
-  game draws, and a button that says nothing at all. **Since spec 0258
+  game draws, and a button that says nothing at all (since spec 0260 an
+  `aria-label` does not count: words or a note). **Since spec 0258
   (Decision 125):** a note that only repeats the control's own words is not
   drawn ("Next / To attacks" on the button "Next / To attacks");
   `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
@@ -1083,14 +1085,17 @@ Release-blocking. Treat every rule here as security, not presentation.
   machine, `ci/check-browser-skips.mjs` over its own report, so the list of
   skips CI makes stays true.
   _REVIEW._
-- **TEST-014 — MUST:** Test what the player sees. A new test reads what is
-  on the screen (words, numbers, pictures, marks), never a hidden word or
-  sentence. Add no new screen reader words, marks or announcements
-  (`aria-*`, `role`, picture descriptions, visually hidden text). A button
-  that is only a picture keeps its name. *(added 2026-12-18, owner, by
-  prompt: Phase 12 Decision 109, spec 0247)* **Gate:**
-  `node ci/check-spoken.mjs` in CI's checks job; its limit only goes down.
-  _AUTO (no new pieces); REVIEW (what a test reads)._
+- **TEST-014 — MUST:** Test what the player sees. A test reads what is on
+  the screen (words, numbers, pictures, marks, hover notes), never a hidden
+  word or sentence, and finds a control by its visible words, its picture or
+  its hover note. Add no screen reader words, marks or announcements, and
+  remove all that exist (`aria-*`, `role`, picture descriptions -- a picture
+  takes `alt=""` --, visually hidden text). Keyboard play stays: Tab order,
+  focus rings, arrow keys, Enter and Space. *(added 2026-12-18, owner, by
+  prompt: Phase 12 Decision 109, spec 0247; since 2026-12-21 none at all,
+  Decision 125, spec 0260)* **Gate:** `node ci/check-spoken.mjs` in CI's
+  checks job (self-tested) fails any such piece in `frontend/src` (tests
+  aside). _AUTO (no pieces); REVIEW (what a test reads)._
 
 ---
 

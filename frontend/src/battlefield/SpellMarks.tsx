@@ -14,7 +14,7 @@ import { timesWord } from "../words";
 /** Round 2 Q1 B -- the X medallion on the stack card (0.8 the size it had on the casting card). */
 export function XMedallion({ x }: { x: number }) {
   return (
-    <span className="bf-xmed" data-x={x} role="img" aria-label={`X is ${x}`}>
+    <span className="bf-xmed" data-x={x}>
       X={x}
     </span>
   );
@@ -23,7 +23,7 @@ export function XMedallion({ x }: { x: number }) {
 /** Round 2 Q2 B -- every mode, the chosen lit, the rest struck through. */
 export function ModeLines({ modes }: { modes: readonly { text: string; chosen: boolean }[] }) {
   return (
-    <span className="bf-modes" data-modes={modes.length} aria-hidden="true">
+    <span className="bf-modes" data-modes={modes.length}>
       {modes.map((mode, i) => (
         <span
           key={i}

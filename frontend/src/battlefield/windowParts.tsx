@@ -94,7 +94,7 @@ export function Picture({
   const look = lookOf(card?.kind ?? "other", card?.types ?? "");
   const shown = art !== undefined ? art : (card?.art ?? null);
   const face = (
-    <div className={`bf-card bf-look-${look}`} aria-hidden="true">
+    <div className={`bf-card bf-look-${look}`}>
       <CardFace
         name={card?.name ?? name ?? ""}
         look={look}
@@ -116,7 +116,6 @@ export function Picture({
     <button
       type="button"
       className="gs-win-picture-open"
-      aria-label={`Look at ${card.name}`}
       {...noteAttrs(`Look at ${card.name}`, "Opens its close-up.")}
       onClick={() => onInspect(card.id)}
     >
@@ -148,7 +147,7 @@ export function BigCard({
 }) {
   const cls = `gs-win-bigcard${small ? " gs-win-bigcard-small" : ""}`;
   if (card?.faceDown && !card.known) {
-    return <span className={`${cls} gs-win-bigcard-back`} aria-label="Face-down card" />;
+    return <span className={`${cls} gs-win-bigcard-back`} />;
   }
   if (card?.art) {
     return (
@@ -157,7 +156,6 @@ export function BigCard({
         className={`${cls}${card.flipped ? " bf-scan-flipped" : ""}`}
         low={artUrl(card.art)}
         high={closeUpOf(artUrl(card.art))}
-        alt=""
       />
     );
   }

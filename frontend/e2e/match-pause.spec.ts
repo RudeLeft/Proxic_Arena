@@ -199,7 +199,9 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     );
     await expect(host.locator(".gs-pause-dim")).toBeVisible();
     await expect(host.locator(".gs-seat-opponent .gs-seat-away")).toHaveText("Dropped");
-    const window = host.getByRole("alertdialog", { name: `${guestName}'s connection dropped` });
+    const window = host.locator(".gs-away-win").filter({
+      has: host.locator(".gs-win-title", { hasText: `${guestName}'s connection dropped` }),
+    });
     await expect(window).toContainText(`The game is paused until ${guestName} is back.`);
     // The window's footer: "Peek · or hold Space" on one line (F-0120-I).
     const hint = window.locator(".gs-win-peek-hint");
@@ -210,7 +212,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     // The spectator: the words and the sign, no dim, no window.
     await expect(viewer.locator('[data-paused="dropped"]')).toBeVisible({ timeout: 5_000 });
     await expect(viewer.locator(".gs-pause-dim")).toHaveCount(0);
-    await expect(viewer.getByRole("alertdialog")).toHaveCount(0);
+    await expect(viewer.locator(".gs-away-win")).toHaveCount(0);
     await expect(viewer.locator(".gs-seat-away", { hasText: "Dropped" })).toBeVisible();
     await shot(viewer, "0120-pause-spectator.png");
 
@@ -254,7 +256,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await expect(host.locator('[data-paused="back"]')).toContainText(`${guestName} is back`);
     await expect(host.locator(".gs-seat-opponent .gs-seat-away")).toHaveText("Catching up");
     // OK was for the whole drop: the window does not come back with "back" (answer 2).
-    await expect(host.getByRole("alertdialog")).toHaveCount(0);
+    await expect(host.locator(".gs-away-win")).toHaveCount(0);
     await shot(host, "0120-back-catching-up.png");
     // "The game goes on" lasts only 1 s (pause.tsx BACK_LOOK_MS), so the
     // test waits for it in the page, frame by frame, and clicks at once.

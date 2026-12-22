@@ -16,13 +16,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -95,16 +98,14 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
       shown.monarch ||= await seen('.gs-seat [data-mark="monarch"]');
       return shown.poison && shown.energy && shown.monarch;
     };
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     // A game that has ended shows nothing more: stop and say how it ended,
     // instead of watching a finished table until the deadline.
     const ended = async () =>
       [
-        ...(await host.locator("#gs-over-text").allTextContents()),
-        ...(await guest.locator("#gs-over-text").allTextContents()),
+        ...(await host.locator(".gs-over-title, .gs-over-why").allTextContents()),
+        ...(await guest.locator(".gs-over-title, .gs-over-why").allTextContents()),
       ].join(" ");
 
     const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 150_000 });
@@ -117,9 +118,9 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
         continue;
       }
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
       const poisoned = shown.poison;
       const monarch = shown.monarch;
@@ -173,7 +174,7 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }

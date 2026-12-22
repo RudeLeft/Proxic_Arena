@@ -139,7 +139,7 @@ test("the running server says which build it is", async ({ page }) => {
 
 test("P1-E: a client-side route serves the app, and /api stays API", async ({ page }) => {
   await page.goto("/play");
-  await expect(page.getByRole("heading", { name: "PROXIC ARENA" })).toBeVisible();
+  await expect(page.locator(".pa-signin-logo img")).toBeVisible();
 
   // Signed in: a stranger gets the same 401 for every address, real
   // or not (owner 2026-10-24), so only a signed-in caller can tell.

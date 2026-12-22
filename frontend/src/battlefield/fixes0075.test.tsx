@@ -183,7 +183,6 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
     const mark = tray.querySelector<HTMLElement>('[data-mark="color"]')!;
     expect(mark).not.toBeNull();
     const picture = mark.querySelector<HTMLElement>(".gs-reveal-mark-white")!;
-    expect(picture.getAttribute("aria-label")).toBe("White, the color chosen");
     expect(picture.querySelector("img")!.getAttribute("src")).toMatch(/sym_W/);
     expect(mark.querySelector(".gs-reveal-name")!.textContent).toBe("White");
     // The card is still a card, and the colour comes after it.
@@ -208,9 +207,7 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
       },
     });
     let coin = c.querySelector<HTMLElement>('[data-mark="coin"]')!;
-    expect(coin.querySelector(".gs-reveal-mark-lost")!.getAttribute("aria-label")).toBe(
-      "A coin flip, lost",
-    );
+    expect(coin.querySelector(".gs-reveal-mark-lost")).not.toBeNull();
     expect(coin.querySelector(".gs-reveal-to")!.textContent).toBe("Lost");
     board({
       action: {
@@ -443,11 +440,11 @@ describe("a die roll is told by its die alone (F-0075-C)", () => {
       />,
     ).container;
 
-  it("tumbles at the stack's spot, says who rolled what, then lingers and goes", () => {
+  it("tumbles at the stack's spot, shows what was rolled, then lingers and goes", () => {
     const c = draw(1200, true);
     const die = c.querySelector<HTMLElement>("[data-roll]")!;
     expect(die).not.toBeNull();
-    expect(die.textContent).toContain("Goblin Tutor rolled 3");
+    expect(die.querySelector(".gs-die")!.getAttribute("data-value")).toBe("3");
     expect(parseFloat(die.style.left)).toBeCloseTo(spot.x - 60 * 0.55);
     // Never on the stack with its card: it tosses in and fades by itself
     // (born "fading" it would be invisible from the start).

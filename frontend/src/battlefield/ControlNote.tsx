@@ -19,7 +19,6 @@
 //   - over every window and the chat (LEVEL.note), since a window's own
 //     buttons have notes; it never takes the pointer.
 //
-// The control keeps its `aria-label`: a screen reader reads the same as before.
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
 import { capital, countWords } from "../words";
@@ -253,7 +252,6 @@ export function ControlNote({
       className="bf-sigil-note gs-control-note"
       data-control-note={text.title}
       style={style ?? { visibility: "hidden" }}
-      role="tooltip"
     >
       <NoteWords {...text} />
     </div>,

@@ -28,18 +28,23 @@ import { WholeBoards } from "../src/delta";
 import {
   answer,
   answerCardTray,
+  askedKinds,
   choices,
   clearEverything,
   clickNow,
   csrfOf,
   discardIfAsked,
+  gameRunning,
   isAsked,
   matchPanel,
+  orderTray,
   PAYING,
   passButton,
   passCombat,
+  passes,
   realClick,
   type SeatDeal,
+  wordsOf,
 } from "./match-helpers";
 
 export type SeatRecipe = {
@@ -385,22 +390,20 @@ function shotSeats(recipe: Recipe, step: Step): (1 | 2)[] {
 }
 
 /**
- * The kind of the question on this page now, or "" (priority, nothing asked). A window
+ * The kind of the question on this page now (your move's: chooseSpellAbilityToPlay), or ""
+ * (nothing asked). A window
  * with no data-kind (a yes/no with no card to know it by: "weren't blocked", optional
  * costs) is [UNKINDED]; the trigger-order tray, which has none either, is answered by
  * answerCardTray and so is not counted here.
  */
 export async function askedKind(page: Page): Promise<string> {
-  const kinds = await page
-    .locator(
-      ".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind], .gs-combat[data-kind]",
-    )
-    .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
+  const kinds = await askedKinds(page);
   if (kinds[0]) return kinds[0];
   if ((await page.locator("button.gs-act-discard").count()) > 0) return DISCARDING;
-  const bare = page.locator(
-    '.gs-win:not([data-kind]):not([aria-label="Choose the order your triggers resolve in"])',
-  );
+  // Not the trigger-order tray, which has no data-kind either.
+  const bare = page
+    .locator(".gs-win:not([data-kind])")
+    .filter({ hasNot: page.locator(".gs-win-title", { hasText: "Which resolves first?" }) });
   if ((await bare.count()) > 0) return UNKINDED;
   return "";
 }
@@ -418,8 +421,8 @@ async function pickListed(
   ok: (label: string) => boolean,
 ): Promise<boolean> {
   const options = await choices(page);
-  const labels = await options.allTextContents();
-  const i = labels.findIndex((l) => l.trim().startsWith(name) && ok(l));
+  const labels = await wordsOf(options);
+  const i = labels.findIndex((l) => l.startsWith(name) && ok(l));
   if (i < 0) return false;
   return answer(options.nth(i));
 }
@@ -452,7 +455,7 @@ async function trayMore(page: Page): Promise<boolean> {
   if ((await tray.count()) === 0) return false;
   const done = tray.locator("button.gs-win-btn-main:not(:disabled)");
   if ((await done.count()) > 0) return answer(done.first());
-  const next = tray.locator('button.gs-win-tile:not(:disabled):not([aria-pressed="true"])');
+  const next = tray.locator("button.gs-win-tile:not(:disabled):not(.gs-win-tile-pressed)");
   return (await next.count()) > 0 && answer(next.first());
 }
 
@@ -467,14 +470,10 @@ async function counted(combat: Locator, words: RegExp) {
 }
 
 /**
- * The words of each listed choice: its text, else its accessible name -- a colour choice is a
- * mana symbol with no text, named by its aria-label ("white"), spec 0199's Specialize colour.
+ * The words of each listed choice ([wordsOf]): a colour choice is a mana symbol with no
+ * text, named by its hover note ("white"), spec 0199's Specialize colour.
  */
-export async function labelsOf(options: Locator): Promise<string[]> {
-  return options.evaluateAll((els) =>
-    els.map((e) => (e.textContent ?? "").trim() || (e.getAttribute("aria-label") ?? "")),
-  );
-}
+export const labelsOf = (options: Locator): Promise<string[]> => wordsOf(options);
 
 /** The step for this seat's page, if the page shows its moment; true when it was done. */
 async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
@@ -615,7 +614,6 @@ export async function routine(page: Page, mayPass = true): Promise<"answered" | 
  * passed until its page has had [SETTLE_MS] to catch up.
  */
 const SETTLE_MS = 900;
-const ORDER_TRAY = '.gs-win.gs-tray[aria-label="Choose the order your triggers resolve in"]';
 const settled = (ctx: Ctx, seat: 1 | 2) =>
   Date.now() >= ((ctx.mark[`settle${seat}`] as number | undefined) ?? 0);
 const answered = (ctx: Ctx, seat: 1 | 2) => {
@@ -694,26 +692,19 @@ export async function freshDeck(host: Page, pkg: string) {
  * "Draw first". Every hand is kept; the other pregame questions take their first answer.
  */
 export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms = 300_000) {
-  const pregame =
-    /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/;
   const deadline = Date.now() + ms;
   const since = { gone: null as number | null };
   let asked = 0;
   while (Date.now() < deadline) {
-    if (
-      (await matchPanel(host)
-        .getByText(/The game is running/)
-        .count()) > 0
-    )
-      return;
+    if ((await gameRunning(host).count()) > 0) return;
     if (Date.now() - asked > 3_000) {
       asked = Date.now();
       await failedAtStartup(host, since);
     }
     let acted = false;
     for (const page of [host, guest]) {
-      const heading = matchPanel(page).getByRole("heading", { name: pregame });
-      if ((await heading.count()) === 0) continue;
+      // The pregame questions are the opening window.
+      if ((await matchPanel(page).locator(".gs-opening").count()) === 0) continue;
       const options = await choices(page);
       const labels = (await options.allTextContents()).map((l) => l.trim());
       if (labels.length === 0) continue;
@@ -819,8 +810,8 @@ export async function playLive(
       // routine's answerCardTray takes the suggested order.
       const asking =
         (await isAsked(page)) ||
-        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0 ||
-        (await page.locator(ORDER_TRAY).count()) > 0;
+        (await passes(page).count()) > 0 ||
+        (await orderTray(page).count()) > 0;
       if (!asking) continue;
       if (!step.pass && !step.custom && (await act(ctx, seat, step))) {
         answered(ctx, seat);

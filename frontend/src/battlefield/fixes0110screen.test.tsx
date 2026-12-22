@@ -212,7 +212,7 @@ describe("F-0110-B · Alice's Collective Brutality, from a Lab game: at the stac
     frame(A[80]!);
     frame(askOf("chooseTargetsFor", 0));
     const card = castCard(c)!;
-    expect(card.getAttribute("aria-label")).toBe("Being cast: Collective Brutality");
+    expect(card.querySelector(".gs-cast-words b")!.textContent).toBe("Collective Brutality");
     atPlace(card);
     // Never over the middle of the table, where Bob's Bears stand.
     const bears = slotBox(c, "card:70");

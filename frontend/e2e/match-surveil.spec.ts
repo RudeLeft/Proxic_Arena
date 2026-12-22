@@ -84,7 +84,11 @@ test("surveil and scry show their cards to the player looking, and are answered 
         if ((await rows.count()) > 0) {
           const kind = (await rows.getAttribute("data-kind")) ?? "";
           const cards = rows.locator("button.gs-win-tile");
-          const top = rows.locator('.gs-win-row[aria-label="Top of library"] button.gs-win-tile');
+          const topName = page.locator(".gs-win-row-name", { hasText: /^Top of library/ });
+          const top = rows
+            .locator(".gs-win-row")
+            .filter({ has: topName })
+            .locator("button.gs-win-tile");
           const count = await cards.count();
           const step = count === 1 ? "one" : !seen.has(`${kind}-away`) ? "away" : "order";
 
@@ -100,7 +104,7 @@ test("surveil and scry show their cards to the player looking, and are answered 
             // The last one across: it shows in the other row.
             await click(top.last());
             await expect(
-              rows.locator('.gs-win-row:not([aria-label="Top of library"]) button.gs-win-tile'),
+              rows.locator(".gs-win-row").filter({ hasNot: topName }).locator("button.gs-win-tile"),
               "the card moved to the other row",
             ).toHaveCount(1, { timeout: 15_000 });
           } else if ((await top.count()) > 1) {

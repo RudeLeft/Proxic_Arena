@@ -28,6 +28,7 @@ import {
   clickNow,
   clickUnlessCombat,
   discardIfAsked,
+  gameResult,
   matchPanel,
   passButton,
   PAYING,
@@ -42,7 +43,6 @@ test.describe.configure({ timeout: 1_200_000 });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip");
 const LANDS = /^(Mountain|Forest|Plains)/;
-const OVER = /You won on turn|You won\.|opponent won|was a draw|ended without a result/;
 
 test("a game played to its end by life: Bolts and a Brute until the guest is at 0", async ({
   browser,
@@ -194,19 +194,10 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     }
 
     // The game's own result, on the host's page: the host won.
-    await expect(matchPanel(host).getByText(OVER).first()).toBeVisible({ timeout: 30_000 });
-    await expect(
-      matchPanel(host)
-        .getByText(/You won/)
-        .first(),
-    ).toBeVisible();
+    await expect(gameResult(host)).toHaveText("You won", { timeout: 30_000 });
     // And the guest's: she lost, her opponent won.
-    await expect(matchPanel(guest).getByText(OVER).first()).toBeVisible({ timeout: 30_000 });
-    await expect(
-      matchPanel(guest)
-        .getByText(/Your opponent won/)
-        .first(),
-    ).toBeVisible();
+    await expect(gameResult(guest)).toHaveText(/ won$/, { timeout: 30_000 });
+    await expect(gameResult(guest)).not.toHaveText("You won");
     const life = (page: Page) => page.locator(".gs-seat-viewer .gs-life-n").first().textContent();
     const guestLife = Number((await life(guest))?.replace(/[^\d-−]/g, "").replace("−", "-"));
     console.log(

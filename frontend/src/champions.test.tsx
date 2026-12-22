@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Avatar } from "./avatars";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
@@ -72,7 +72,7 @@ describe("Avatar with a place", () => {
       expect(wrap.style.getPropertyValue("--pa-ring")).toBe(`${ring}px`);
       expect(wrap.querySelector("img.pa-avatar")?.getAttribute("width")).toBe(String(size));
       expect(wrap.className).toContain("pa-rank-2");
-      expect(screen.getByRole("img", { name: "Second place" }).textContent).toBe("2");
+      expect(wrap.querySelector(".pa-medal")!.textContent).toBe("2");
     },
   );
 

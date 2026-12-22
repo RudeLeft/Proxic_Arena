@@ -17,13 +17,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
   watchGame,
+  wordsOf,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 600_000 });
@@ -61,10 +64,8 @@ test("a printing Forge does not have plays, wearing the deck's own picture", asy
         continue;
       }
       const options = await choices(live);
-      const labels = await options.allTextContents();
-      const heading = (await matchPanel(live).locator(".gs-question-title").allTextContents()).join(
-        " ",
-      );
+      const labels = await wordsOf(options);
+      const heading = await askedWords(live);
       let pick = labels.findIndex((label) =>
         (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
       );
@@ -72,7 +73,7 @@ test("a printing Forge does not have plays, wearing the deck's own picture", asy
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(matchPanel(live).getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }

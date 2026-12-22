@@ -30,13 +30,14 @@ import {
   clearEverything,
   clickNow,
   clickUnless,
+  gameRunning,
   matchPanel,
   passCombat,
   realClick,
+  type SeatDeal,
   settlePregame,
   sharedDeck,
   startAMatch,
-  type SeatDeal,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -159,7 +160,7 @@ test("the act button: one box, always there, from the deal to leaving the game",
     await shoot(first, "your-move");
     await shoot(first, "your-move-hover", true);
     await settlePregame(host, guest);
-    await expect(matchPanel(host).getByText(/The game is running/)).toBeAttached({
+    await expect(gameRunning(host)).toBeVisible({
       timeout: 300_000,
     });
 
@@ -229,10 +230,11 @@ test("the act button: one box, always there, from the deal to leaving the game",
 
     // The other player concedes: game over on both pages, then the button that leaves.
     const menu = matchPanel(other);
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
     await menu
-      .getByRole("dialog", { name: "Concede this game?" })
+      .locator(".gs-end-ask")
+      .filter({ hasText: "Concede this game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
     const banner = active.locator(".gs-over");

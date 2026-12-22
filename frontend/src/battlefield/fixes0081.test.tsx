@@ -281,9 +281,8 @@ describe("F-0081-A · a free spell rises from where it was cast", () => {
     expect(card.dataset["objectId"]).toBe("card:75");
     // A back (which of his cards it was is never known), with who is casting.
     expect(card.querySelector(".gs-cast-back")).not.toBeNull();
-    // Spec 0097, item 8: no caption under the back; who is casting is its label.
+    // Spec 0097, item 8: no caption under the back.
     expect(card.textContent).not.toContain("is casting a spell");
-    expect(card.getAttribute("aria-label")).toBe("Bob is casting a spell");
     expect(card.textContent).not.toContain("Memnite");
     // Spec 0072's Glide: 450 ms, from exactly where the middle back was.
     const [rise] = glidesOf(card);
@@ -314,7 +313,7 @@ describe("F-0081-A · a free spell rises from where it was cast", () => {
     const card = castCard(c)!;
     expect(card).not.toBeNull();
     expect(card.querySelector(".gs-cast-back")).toBeNull();
-    expect(card.getAttribute("aria-label")).toBe("Being cast: Grizzly Bears");
+    expect(card.querySelector("img")!.getAttribute("src")).toContain("bears-art");
     const g = layoutGeometry(size);
     const pile = anchors(g)["opponent:exile"];
     const [rise] = glidesOf(card);

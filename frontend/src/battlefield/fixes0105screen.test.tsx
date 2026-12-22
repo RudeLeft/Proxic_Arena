@@ -207,7 +207,6 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
       `${5900 - landing}ms`,
     );
     // No words, nothing to click, no pause sign.
-    expect(r!.getAttribute("aria-hidden")).toBe("true");
     expect(r!.textContent).toBe("");
     expect(r!.closest("button")).toBeNull();
     expect(r!.querySelector(".gs-coin-pause")).toBeNull();

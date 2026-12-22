@@ -78,10 +78,11 @@ describe("the close-up (Z1)", () => {
       <CardZoom cards={cards} index={index} onIndex={(next) => (index = next)} onClose={onClose} />,
     );
     // The table copy until the close-up has arrived whole (spec 0015).
-    expect(screen.getByAltText("Mountain").getAttribute("src")).toBe(cards[0]!.artUrl);
+    expect(document.querySelector(".pa-zoom-art img")!.getAttribute("src")).toBe(cards[0]!.artUrl);
+    expect(screen.getByText("Mountain")).toBeTruthy();
     expect(screen.getByText("4 copies · 1 of 3")).toBeTruthy();
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = document.querySelector<HTMLElement>(".pa-zoom")!;
     fireEvent.keyDown(dialog, { key: "ArrowLeft" });
     expect(index).toBe(2); // round from the first to the last
     view.rerender(
@@ -100,9 +101,10 @@ describe("the close-up (Z1)", () => {
 
     view.rerender(<CardZoom cards={cards} index={1} onIndex={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Turn over" }));
-    expect(screen.getByAltText("Insectile Aberration").getAttribute("src")).toBe(
+    expect(document.querySelector(".pa-zoom-art img")!.getAttribute("src")).toBe(
       cards[1]!.backArtUrl,
     );
+    expect(screen.getByText("Insectile Aberration")).toBeTruthy();
   });
 });
 
@@ -148,8 +150,8 @@ describe("the page (C1)", () => {
         <DecksPage />
       </MemoryRouter>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Open Burn" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Goblins" }));
+    fireEvent.click(await screen.findByText("Burn"));
+    fireEvent.click(screen.getByText("Goblins"));
     expect(await screen.findByRole("heading", { name: "Goblins" })).toBeTruthy();
 
     // Burn's answer comes last: it must not replace the deck asked for last.

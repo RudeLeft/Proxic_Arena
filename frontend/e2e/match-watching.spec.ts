@@ -22,16 +22,16 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { extraPlayers, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
-  chatButton,
-  deltaSwitches,
-  watchDeltas,
   attackWithAll,
+  chatButton,
   clearEverything,
   clickIf,
   clickNow,
   clickUnlessCombat,
+  deltaSwitches,
   discardIfAsked,
   expectReady,
+  gameChat,
   lifeSettled,
   markReady,
   matchPanel,
@@ -41,9 +41,10 @@ import {
   seatOf,
   settlePregame,
   sharedDeck,
-  startAMatch,
-  watchGame,
   SOON,
+  startAMatch,
+  watchDeltas,
+  watchGame,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -162,8 +163,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(names).toContainText("Watching");
     await expect(names.locator("li")).toHaveCount(1);
     await expect(names.locator("li")).not.toHaveText("");
-    const label = (await pill.getAttribute("aria-label")) ?? "";
-    expect(label).toMatch(/^One watching: .+/);
+    await expect(pill).toHaveText("One watching");
     // Beside the column, over the table's edge: the ladder is not covered.
     const list = (await names.boundingBox())!;
     const ladder = (await host.locator(".gs-ladder-head").boundingBox())!;
@@ -228,13 +228,14 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     // F-0067-E: the public play log, read-only: no chat, no box to type in.
     await expect(chatButton(viewer)).toHaveText("Play Log");
     await chatButton(viewer).click();
-    const log = viewer.getByRole("complementary", { name: "Play log" });
-    await expect(log.getByRole("log")).toContainText(/drew/, { timeout: 30_000 });
+    const log = gameChat(viewer);
+    await expect(log.locator(".gs-cw-title")).toHaveText("Play log (read only)");
+    await expect(log.locator(".gs-log-lines")).toContainText(/drew/, { timeout: 30_000 });
     await expect(log.getByRole("textbox")).toHaveCount(0);
-    await expect(log.getByRole("tab", { name: /^Chat/ })).toHaveCount(0);
+    await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toHaveCount(0);
     await viewer.waitForTimeout(600); // the drawer slides in
     await viewer.screenshot({ path: shot("05-spectator-play-log.png") });
-    await log.getByRole("button", { name: "Close the play log" }).click();
+    await log.locator('[data-hover-note="Close the play log"]').click();
 
     // F-0067-F: Switch sides turns the table round, plates and all.
     const bottom = async () =>
@@ -262,10 +263,11 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
 
     // F-0067-C: the host concedes; the spectator is told who won and why.
     const menu = matchPanel(host);
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
-      .getByRole("dialog", { name: "Concede this game?" })
+      .locator(".gs-end-ask")
+      .filter({ hasText: "Concede this game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
     const over = viewer.getByTestId("spectator-over");
@@ -289,7 +291,10 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await viewer.screenshot({ path: shot("10-spectator-followed-rematch.png") });
 
     // Leaving: the players are told nobody is watching now.
-    await viewer.getByRole("button", { name: "Stop spectating" }).click();
+    await viewer
+      .getByTestId("spectating-chip")
+      .getByRole("button", { name: "Stop", exact: true })
+      .click();
     await expect(viewer).toHaveURL(/\/play$/);
     await expect(host.locator(".gs-watching")).toHaveCount(0, { timeout: 30_000 });
   } finally {

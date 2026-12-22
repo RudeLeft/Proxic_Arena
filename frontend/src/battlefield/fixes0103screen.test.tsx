@@ -482,9 +482,9 @@ describe("item 4 · the known library top: shown while you point at your Library
     const tile = c.querySelector<HTMLElement>('[data-zone-tile="viewer:library"]')!;
     fireEvent.mouseEnter(tile);
     const cards = [...c.querySelectorAll<HTMLElement>(".gs-known-card")];
-    expect(cards.map((k) => k.getAttribute("aria-label"))).toEqual([
-      "1: Lightning Bolt, your next draw",
-      "2: Forest",
+    expect(cards.map((k) => k.querySelector(".gs-known-face")!.textContent)).toEqual([
+      "Lightning Bolt",
+      "Forest",
     ]);
     expect(cards.map((k) => k.querySelector(".gs-known-n")!.textContent)).toEqual(["1", "2"]);
     fireEvent.mouseLeave(tile);
@@ -595,8 +595,8 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
 describe("F-0103-F · Bigger text: the gear menu's switch, kept in this browser", () => {
   const screen = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-screen")!;
   const flip = (c: HTMLElement) => {
-    fireEvent.click(c.querySelector('[aria-label="Game menu"]')!);
-    const sw = c.querySelector<HTMLElement>('[role="switch"]')!;
+    fireEvent.click(c.querySelector('[data-hover-note="Game menu"]')!);
+    const sw = c.querySelector<HTMLElement>(".gs-dock-item-switch")!;
     expect(sw.textContent).toContain("Bigger text");
     fireEvent.click(sw);
     return sw;
@@ -608,7 +608,7 @@ describe("F-0103-F · Bigger text: the gear menu's switch, kept in this browser"
     const c = view.container;
     expect(screen(c).classList.contains("gs-bigger")).toBe(false);
     const sw = flip(c);
-    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(sw.querySelector(".gs-dock-switch-on")).toBeTruthy();
     expect(screen(c).classList.contains("gs-bigger")).toBe(true);
     expect(window.localStorage.getItem(BIGGER_TEXT_KEY)).toBe("on");
     view.unmount();

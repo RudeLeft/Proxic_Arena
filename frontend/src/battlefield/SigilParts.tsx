@@ -371,14 +371,9 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
   }, [anchor, holder, note]);
   if (!holder || !style) return null;
   return createPortal(
-    <div
-      className="bf-sigil-note"
-      data-sigil-note={note.mark?.sigil ?? "more"}
-      style={style}
-      role="tooltip"
-    >
+    <div className="bf-sigil-note" data-sigil-note={note.mark?.sigil ?? "more"} style={style}>
       {note.mark && (
-        <span className={`${sigilClass(note.mark)} bf-sigil-big`} aria-hidden="true">
+        <span className={`${sigilClass(note.mark)} bf-sigil-big`}>
           {/* Spec 0193 -- drawn large: the full tile, bevel and rim light. */}
           <SigilTile
             mode="full"
@@ -532,7 +527,6 @@ export function SeenMark({ h, corner }: { h: number; corner: "top-left" | "botto
     <span
       className={`bf-seen bf-seen-${corner}`}
       data-sign="seen"
-      aria-hidden="true"
       style={{
         ["--sigil-h" as string]: h.toFixed(4),
         ["--seen-left" as string]: at.left.toFixed(4),
@@ -578,7 +572,6 @@ export function FanMark({ kind, h }: { kind: keyof typeof FAN_MARKS; h: number }
     <span
       className="bf-fan-mark"
       data-square={kind}
-      aria-hidden="true"
       style={{ ["--sigil-h" as string]: h.toFixed(4) }}
     >
       <Sigil mark={FAN_MARKS[kind]} />

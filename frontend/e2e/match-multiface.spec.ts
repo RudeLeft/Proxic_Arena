@@ -24,12 +24,15 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -64,9 +67,7 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
     );
     const front = mine.filter({ hasText: "Delver of Secrets" });
     const back = mine.filter({ hasText: "Insectile Aberration" });
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let sawFront = false;
     let frontPicture: string | null = null;
@@ -107,11 +108,12 @@ ${await screens()}`);
       const panel = matchPanel(live);
       // A window's title too (.gs-win-title): spec 0221 put a yes-or-no's question there,
       // its buttons saying only what happens.
-      const heading = (
-        await panel.locator(".gs-question-title, .gs-win-title").allTextContents()
-      ).join(" ");
+      const heading = [
+        await askedWords(live),
+        ...(await panel.locator(".gs-win-title:not(.gs-question-title)").allTextContents()),
+      ].join(" ");
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -127,7 +129,7 @@ ${await screens()}`);
           hand.some((name) => name.includes("Delver of Secrets"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put a card back/.test(heading)) {
+      } else if (/Put \w+ cards? back/.test(heading)) {
         pick = find(/^Island/);
       } else if (live === host && /reveal cards to other players/i.test(heading)) {
         // The look reached the player before the question did: the card,
@@ -148,17 +150,13 @@ ${await screens()}`);
       } else {
         pick = find(/Play land/);
       }
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      ) {
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       await live.waitForTimeout(40);
     }

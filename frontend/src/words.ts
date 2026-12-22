@@ -1,7 +1,7 @@
 /**
  * Spec 0113 -- the game's words as a player reads them: the one
  * number-word helper and the one mana-words helper every window, label
- * and screen-reader line uses (docs/architecture/PLAYER_WORDS.md).
+ * and note uses (docs/architecture/PLAYER_WORDS.md).
  *
  * The owner's rules (spec 0232, Phase 12 Decision 102 S1 A): every number
  * in our own words is a digit ("Draw 2 cards?", "Bob drew 7 cards", "3
@@ -168,7 +168,7 @@ export function colourLetter(word: string): ColourLetter | undefined {
   return WUBRG[COLOUR_WORDS.indexOf(word.trim().toLowerCase() as ColourWord)];
 }
 
-// --- Mana, said in words (screen readers, alt text, tooltips) -------------------
+// --- Mana, in words (hover notes) ------------------------------------------------
 
 const OTHER_MANA_WORDS: Record<string, string> = { C: "colorless", S: "snow" };
 
@@ -205,115 +205,23 @@ export function manaSymbols(cost: string): string[] {
   return [...cost.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]!);
 }
 
-/**
- * A run of mana symbols in words, like symbols grouped and counted:
- * "{1}{R}{R}" "one generic and 2 red", "{X}{G}" "X and one green",
- * "{W/U}{W/U}" "2 white or blue". Generic numbers are added up. Empty
- * for no symbols.
- */
-export function manaWords(cost: string | readonly string[]): string {
-  const symbols = typeof cost === "string" ? manaSymbols(cost) : [...cost];
-  let generic = 0;
-  let anyGeneric = false;
-  const counts = new Map<string, number>();
-  const order: string[] = [];
-  for (const raw of symbols) {
-    const s = raw.replace(/[{}]/g, "").toUpperCase();
-    if (/^\d+$/.test(s)) {
-      generic += Number(s);
-      anyGeneric = true;
-      continue;
-    }
-    if (!counts.has(s)) order.push(s);
-    counts.set(s, (counts.get(s) ?? 0) + 1);
-  }
-  const parts: string[] = [];
-  for (const s of ["X", "Y", "Z"]) {
-    const n = counts.get(s);
-    if (n) {
-      parts.push(n === 1 ? s : `${numberWord(n)} ${s}s`);
-      counts.delete(s);
-    }
-  }
-  if (anyGeneric) parts.push(`${numberWord(generic)} generic`);
-  for (const s of order) {
-    const n = counts.get(s);
-    if (!n) continue;
-    if (s === "T" || s === "Q" || s === "E") {
-      parts.push(n === 1 ? symbolWords(s) : `${symbolWords(s)} ${timesWord(n)}`);
-      continue;
-    }
-    parts.push(`${numberWord(n)} ${symbolWords(s)}`);
-  }
-  return andList(parts);
-}
-
-/**
- * Card text with its mana symbols said in words, for a screen reader:
- * "{T}: Add {R}." "Tap: add one red mana."; "{2}{G}, {T}: Draw a card."
- * "2 generic and one green, tap: Draw a card." Each run of symbols is
- * said once; a run straight after "Add" is mana made ("add one red
- * mana"); {T} and {Q} alone are "Tap" and "Untap".
- */
-export function manaTextWords(text: string): string {
-  const out = text.replace(/((?:\{[^}]+\})+)/g, (run, _m, at: number) => {
-    const before = text.slice(0, at);
-    const symbols = manaSymbols(run);
-    const onlyTaps = symbols.every((s) => /^[TQ]$/i.test(s));
-    let words = onlyTaps ? andList(symbols.map((s) => symbolWords(s))) : manaWords(symbols);
-    if (/\badd\s*$/i.test(before) && !onlyTaps) words = `${words} mana`;
-    // A capital only where a sentence begins: the text's start (when words
-    // follow), or after a full stop; never after a colon ("Costs three generic").
-    const startsSentence =
-      (before === "" && at + run.length < text.length) || /[.!?]\s*$/.test(before);
-    return startsSentence ? capital(words) : words;
-  });
-  // "Tap: Add one red mana." reads on as one sentence: "Tap: add ...".
-  return out.replace(/^(Tap|Untap): Add\b/, (_m, verb: string) => `${verb}: add`);
-}
-
-/**
- * Spec 0113 (page2) -- {@link manaTextWords} piece by piece, for a line
- * drawn with mana pictures: each piece's shown text and what a screen
- * reader says for it. The said pieces joined are exactly
- * `manaTextWords(text)`.
- */
-export function manaTextParts(text: string): { shown: string; said: string; mana: boolean }[] {
-  const pieces: { shown: string; said: string; mana: boolean }[] = [];
+/** Spec 0113 (page2) -- card text in pieces: plain words, and runs of mana symbols to draw. */
+export function manaTextParts(text: string): { shown: string; mana: boolean }[] {
+  const pieces: { shown: string; mana: boolean }[] = [];
   let at = 0;
   for (const m of text.matchAll(/((?:\{[^}]+\})+)/g)) {
-    const start = m.index;
-    if (start > at) {
-      const plain = text.slice(at, start);
-      pieces.push({ shown: plain, said: plain, mana: false });
-    }
-    const run = m[0];
-    const before = text.slice(0, start);
-    const symbols = manaSymbols(run);
-    const onlyTaps = symbols.every((s) => /^[TQ]$/i.test(s));
-    let words = onlyTaps ? andList(symbols.map((s) => symbolWords(s))) : manaWords(symbols);
-    if (/\badd\s*$/i.test(before) && !onlyTaps) words = `${words} mana`;
-    const startsSentence =
-      (before === "" && start + run.length < text.length) || /[.!?]\s*$/.test(before);
-    pieces.push({ shown: run, said: startsSentence ? capital(words) : words, mana: true });
-    at = start + run.length;
+    if (m.index > at) pieces.push({ shown: text.slice(at, m.index), mana: false });
+    pieces.push({ shown: m[0], mana: true });
+    at = m.index + m[0].length;
   }
-  if (at < text.length) {
-    const plain = text.slice(at);
-    pieces.push({ shown: plain, said: plain, mana: false });
-  }
-  const first = pieces[0];
-  const second = pieces[1];
-  if (first?.mana && /^(Tap|Untap)$/.test(first.said) && second && /^: Add\b/.test(second.said)) {
-    second.said = second.said.replace(/^: Add/, ": add");
-  }
+  if (at < text.length) pieces.push({ shown: text.slice(at), mana: false });
   return pieces;
 }
 
 /**
  * Spec 0113 (page2) -- a symbol as the pictures name it ("WU", "2W", "RP",
  * "WUP", "R", "1") back in the game's notation, without braces ("W/U",
- * "2/W", "R/P", "W/U/P"), for {@link symbolWords} and {@link manaWords}.
+ * "2/W", "R/P", "W/U/P"), for {@link symbolWords}.
  */
 export function pictureSymbol(symbol: string): string {
   const s = symbol.replace(/[{}]/g, "").toUpperCase();

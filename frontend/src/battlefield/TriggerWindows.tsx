@@ -125,7 +125,6 @@ export function ConfirmWindow({
     <Bubble
       anchor={anchor}
       geometry={geometry}
-      label={title}
       // Spec 0172 (Decision 32) -- WHO · CARD: "BOGGART SHENANIGANS · 2 TRIGGERS".
       from={
         many ? `${name} · ${copies} ${paying ? "payments" : "triggers"}` : name || "Your answer"
@@ -274,7 +273,6 @@ export function CopyTargetWindow({
     <Bubble
       anchor={anchor}
       geometry={geometry}
-      label={`${about.name}: ${title}`}
       kind={decision.kind}
       from={
         all
@@ -401,7 +399,6 @@ export function OrderTray({
   return (
     <Tray
       geometry={geometry}
-      label="Choose the order your triggers resolve in"
       from={`${capitalNumber(options.length)} triggers at once`}
       title="Which resolves first?"
       prompt={
@@ -456,7 +453,6 @@ export function OrderTray({
               type="button"
               className="gs-win-tile"
               disabled={busy}
-              aria-label={`${name}${many}${at >= 0 ? `, number ${at + 1}` : ""}`}
               // Spec 0177 (Decision 42) -- a numbered one clicked again takes
               // it back with the ones after it (the suggested order: starts
               // the player's own from it).

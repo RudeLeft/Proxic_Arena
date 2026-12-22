@@ -12,7 +12,7 @@
 // for that release. The server decides who may switch it (administrators,
 // with the CSRF token).
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LoadFailed } from "./LoadState";
 import {
   fetchUpdateWaiting,
@@ -35,7 +35,6 @@ export function UpdateWaitingPanel() {
   const [problem, setProblem] = useState<string | null>(null);
   // When the panel last read the server: the rooms' "closes in" counts from it.
   const [now, setNow] = useState(0);
-  const id = useId();
 
   const read = useCallback(async () => {
     const fresh = await fetchUpdateWaiting();
@@ -84,19 +83,15 @@ export function UpdateWaitingPanel() {
   // Spec 0146: the hold also comes on by itself for a new release, and waits
   // for rooms as well as games.
   return (
-    <section className="pa-admin-panel" aria-labelledby="update-waiting-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="update-waiting-heading" className="pa-panel-title">
-          Before an Update
-        </h2>
+        <h2 className="pa-panel-title">Before an Update</h2>
       </div>
       <div className="pa-admin-update-body">
         <div className="pa-admin-update-line">
           <div className="pa-admin-update-words">
-            <span className="pa-admin-update-name" id={`${id}-name`}>
-              Hold new games
-            </span>
-            <span className="pa-admin-update-help" id={`${id}-help`}>
+            <span className="pa-admin-update-name">Hold new games</span>
+            <span className="pa-admin-update-help">
               {state?.release
                 ? "Comes on by itself when a new release is out. Running games finish; nobody can open a room or start a game; a room with no game closes after 10 minutes. Switching it off cancels the hold for this release."
                 : "Running games finish; nobody can open a room or start a game; a room with no game closes after 10 minutes. Comes on by itself when a new release is out; switch it on to hold by hand."}
@@ -105,9 +100,6 @@ export function UpdateWaitingPanel() {
           <label className="pa-sound-switch">
             <input
               type="checkbox"
-              role="switch"
-              aria-labelledby={`${id}-name`}
-              aria-describedby={`${id}-help`}
               checked={on}
               disabled={busy || state === null}
               onChange={() => void toggle()}
@@ -116,8 +108,8 @@ export function UpdateWaitingPanel() {
           </label>
         </div>
         {problem && (
-          <p className="pa-notice pa-notice-bad" role="alert">
-            <span aria-hidden="true" className="pa-notice-mark" />
+          <p className="pa-notice pa-notice-bad">
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{problem}</span>
           </p>
         )}
@@ -128,7 +120,7 @@ export function UpdateWaitingPanel() {
             <p className="pa-admin-update-state">Reading the games…</p>
           ))}
         {headline && (
-          <p className="pa-admin-update-state" role="status">
+          <p className="pa-admin-update-state">
             <span
               className={`pa-status-word ${headline.safe ? "pa-status-word-ok" : "pa-status-word-warn"}`}
             >
@@ -142,14 +134,14 @@ export function UpdateWaitingPanel() {
           </p>
         )}
         {games.length > 0 && (
-          <ul className="pa-admin-games-running" aria-label="Games still running">
+          <ul className="pa-admin-games-running">
             {games.map((game) => (
               <li key={game.matchId}>{runningGameText(game)}</li>
             ))}
           </ul>
         )}
         {rooms.length > 0 && (
-          <ul className="pa-admin-games-running" aria-label="Rooms still open">
+          <ul className="pa-admin-games-running">
             {rooms.map((room) => (
               <li key={room.roomId}>{waitingRoomText(room, now)}</li>
             ))}

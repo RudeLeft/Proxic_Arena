@@ -300,7 +300,6 @@ describe("F-0088-D · the top of the library on its tile", () => {
     );
     const land = lib.querySelector<HTMLElement>('[data-library-top="card:71"]')!;
     expect(land.classList.contains("gs-libtop-playable")).toBe(true);
-    expect(land.getAttribute("aria-label")).toContain("may be played from there");
     // The one before fades where it stood.
     expect(lib.querySelector('[data-ghost-of="card:70"]')).toBeTruthy();
   });
@@ -391,7 +390,7 @@ describe("F-0088-D · the top of the library on its tile", () => {
       }),
     );
     const cast = c.querySelector<HTMLElement>(".gs-cast:not(.gs-cast-leaving)")!;
-    expect(cast.getAttribute("aria-label")).toBe("Being cast: Lightning Bolt");
+    expect(cast.querySelector(".gs-cast-words b")!.textContent).toBe("Lightning Bolt");
     const rise = animations.find(
       (a) => a.element === cast && String(a.frames[0]?.transform).includes("translate"),
     )!;

@@ -330,9 +330,10 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
     // Spec 0187: the pair is the close-up's own "Paired" section, one line
     // (the partner's picture, "Paired with Elder Cathar" and what it gives
     // while paired); the old "Paired with" facts row is gone.
-    const paired = host.locator(
-      '.gs-inspect section.gs-cu-section[aria-label="Paired"] .gs-cu-link',
-    );
+    const paired = host
+      .locator(".gs-inspect section.gs-cu-section")
+      .filter({ has: host.locator("h3.gs-cu-title", { hasText: /^Paired$/ }) })
+      .locator(".gs-cu-link");
     await expect(paired, "one Paired line").toHaveCount(1, { timeout: 10_000 });
     await expect(paired.locator("b")).toHaveText("Paired with Elder Cathar");
     await expect(host.locator(".gs-inspect .gs-inspect-facts")).toHaveCount(0);

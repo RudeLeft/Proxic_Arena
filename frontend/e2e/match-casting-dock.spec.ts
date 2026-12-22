@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
+  askedKinds,
   boardCards,
   castCentre,
   castRisen,
@@ -40,13 +41,7 @@ import {
 
 const castingPackage = join(process.cwd(), "..", "Test Deck", "casting-deck.zip");
 
-const kind = (page: Page) =>
-  page.evaluate(
-    () =>
-      document
-        .querySelector(".gs-win, .gs-question, .gs-your-move, .gs-combat")
-        ?.getAttribute("data-kind") ?? null,
-  );
+const kind = async (page: Page) => (await askedKinds(page))[0] ?? null;
 
 /** The card being cast as drawn now (not one flying away). */
 const castCard = (page: Page) =>
@@ -54,7 +49,6 @@ const castCard = (page: Page) =>
     const el = document.querySelector<HTMLElement>(".gs-cast:not(.gs-cast-leaving)");
     return el
       ? {
-          label: el.getAttribute("aria-label") ?? "",
           back: !!el.querySelector(".gs-cast-back"),
           text: el.textContent ?? "",
         }
@@ -140,7 +134,6 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
               .toBe(true);
             const seen = await castCard(other);
             expect(seen?.back).toBe(true);
-            expect(seen?.label).toMatch(/is casting a spell/);
             expect(seen?.text).not.toContain("Swords");
             // F-0044-A: a real mouse click on a creature reaches it.
             const target = page
@@ -247,9 +240,7 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             await clickNow(playable(page, "Archon's Glory").first());
             await expect.poll(() => kind(page), { timeout: 15_000 }).toBe("chooseOptionalCosts");
             // F-0044-C: the card is drawn for its optional cost (at its stack spot, spec 0110).
-            await expect
-              .poll(async () => (await castCard(page))?.label)
-              .toBe("Being cast: Archon's Glory");
+            await expect.poll(async () => (await castCard(page))?.back).toBe(false);
             await page.keyboard.press("Escape");
             await page.waitForTimeout(800);
             optional = true;

@@ -26,9 +26,6 @@ import { Board } from "./Board";
 import { applyChanges, combatScript, syntheticBoard, syntheticFans } from "./fixture";
 import { scenarioBoard, scenarioLabel } from "./scenarios";
 import { avatarUrl } from "../avatars";
-// Spec 0222 (F-SCR-03) -- the game's hiding rule (`pa-visually-hidden`): the
-// game screen has it from the Shell, which this page runs outside.
-import "../shell/app.css";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);
@@ -176,7 +173,7 @@ export default function DevBoardPage() {
         damage={scene?.damage ?? null}
         fans={fans}
       />
-      <div className="bf-dev-note" role="note">
+      <div className="bf-dev-note">
         <span>
           {script
             ? "Synthetic combat"

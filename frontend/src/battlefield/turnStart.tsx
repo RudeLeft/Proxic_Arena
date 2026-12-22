@@ -135,11 +135,7 @@ export function Rolling({ value, className }: { value: string; className?: strin
   useHurry(ref, old !== null);
   return (
     <span ref={ref} className="gs-turnword" data-rolling={old ? "true" : undefined}>
-      {old && (
-        <span className="gs-turnword-old" aria-hidden="true">
-          {old.text}
-        </span>
-      )}
+      {old && <span className="gs-turnword-old">{old.text}</span>}
       {/* Keyed: a word kept as it rolls can keep the last turn's inherited colour (Chromium). */}
       <span key={value} className={`gs-turnword-new${className ? ` ${className}` : ""}`}>
         {value}
@@ -190,7 +186,6 @@ export function TurnSweep({ board, geometry }: { board: YoursOf; geometry: Geome
     <div
       ref={ref}
       className="gs-turn-sweep"
-      aria-hidden="true"
       data-sweep={sweeping}
       style={{ left: play.x, width: play.w, height: Math.max(80, play.h * 0.13) }}
     />

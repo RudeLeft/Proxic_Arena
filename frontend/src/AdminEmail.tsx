@@ -106,7 +106,7 @@ export function EmailPanel() {
   };
 
   return (
-    <section className="pa-admin-panel pa-admin-email" aria-labelledby={`${id}-heading`}>
+    <section className="pa-admin-panel pa-admin-email">
       <div className="pa-panel-head">
         <h2 id={`${id}-heading`} className="pa-panel-title">
           Email Account
@@ -133,11 +133,8 @@ export function EmailPanel() {
         )}
 
         {notice && (
-          <div
-            className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}
-            role={notice.ok ? "status" : "alert"}
-          >
-            <span aria-hidden="true" className="pa-notice-mark" />
+          <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{notice.text}</span>
           </div>
         )}
@@ -183,12 +180,7 @@ export function EmailPanel() {
                   <span className="pa-label" id={`${id}-security`}>
                     Security
                   </span>
-                  <div
-                    className="pa-admin-invite-role"
-                    role="radiogroup"
-                    aria-labelledby={`${id}-security`}
-                    onKeyDown={arrowKeys("both")}
-                  >
+                  <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
                     {(
                       [
                         ["starttls", "STARTTLS (587)"],
@@ -198,9 +190,7 @@ export function EmailPanel() {
                       <button
                         key={value}
                         type="button"
-                        role="radio"
-                        aria-checked={security === value}
-                        className="pa-choice"
+                        className={`pa-choice${security === value ? " pa-choice-on" : ""}`}
                         onClick={() => {
                           setSecurity(value);
                           setPort(value === "ssl" ? "465" : "587");
@@ -324,7 +314,6 @@ export function EmailPanel() {
               {testResult && (
                 <p
                   className={`pa-admin-email-result ${testResult.sent ? "pa-admin-email-good" : "pa-admin-email-bad"}`}
-                  role={testResult.sent ? "status" : "alert"}
                 >
                   {testResult.sent ? "✓ " : ""}
                   {testResult.detail}

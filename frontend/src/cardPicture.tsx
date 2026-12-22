@@ -52,12 +52,10 @@ export function CardWords({
  */
 export function CardPicture({
   src,
-  alt,
   lazy = false,
   ...words
 }: CardWordsProps & {
   src: string;
-  alt: string;
   lazy?: boolean;
 }) {
   const failed = usePictureFailed(src);
@@ -72,7 +70,7 @@ export function CardPicture({
   return (
     <img
       src={src}
-      alt={alt}
+      alt=""
       loading={lazy ? "lazy" : undefined}
       onError={(event) => {
         notePictureError(event.currentTarget);

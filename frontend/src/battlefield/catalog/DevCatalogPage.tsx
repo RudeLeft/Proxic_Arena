@@ -51,7 +51,7 @@ function WhenNear({ all, children }: { all: boolean; children: ReactNode }) {
   }, [near]);
   return (
     <div ref={ref} className="ct-near" data-drawn={near ? "true" : "false"}>
-      {near ? children : <div className="ct-waiting" aria-hidden="true" />}
+      {near ? children : <div className="ct-waiting" />}
     </div>
   );
 }
@@ -294,32 +294,33 @@ export default function DevCatalogPage() {
       <header className="ct-top">
         <div className="ct-title">
           <h1>Component catalog</h1>
-          <span className="ct-label" role="note">
-            Not a game · drawn by the game's own code
-          </span>
+          <span className="ct-label">Not a game · drawn by the game's own code</span>
         </div>
-        <div className="ct-switch" role="group" aria-label="Size">
+        <div className="ct-switch">
           <span>Size</span>
           {(Object.keys(SIZES).map(Number) as ScreenSize[]).map((s) => (
             <button
               key={s}
               type="button"
-              aria-pressed={s === size}
+              className={s === size ? "ct-on" : undefined}
               onClick={() => set("size", s === 1920 ? null : String(s))}
             >
               {s}
             </button>
           ))}
         </div>
-        <div className="ct-switch" role="group" aria-label="Seat">
+        <div className="ct-switch">
           <span>Seat</span>
-          <button type="button" aria-pressed={!theirs} onClick={() => set("seat", null)}>
+          <button
+            type="button"
+            className={theirs ? undefined : "ct-on"}
+            onClick={() => set("seat", null)}
+          >
             Yours
           </button>
           <button
             type="button"
-            aria-pressed={theirs}
-            className="ct-theirs"
+            className={`ct-theirs${theirs ? " ct-on" : ""}`}
             onClick={() => set("seat", "theirs")}
           >
             Theirs
@@ -337,7 +338,6 @@ export default function DevCatalogPage() {
           className="ct-find"
           type="search"
           placeholder="Find a piece, word or file…"
-          aria-label="Find a piece, word or file"
           value={find}
           onChange={(e) => setFind(e.target.value)}
         />
@@ -345,7 +345,7 @@ export default function DevCatalogPage() {
           {build || "build unknown"}
         </span>
       </header>
-      <nav className="ct-index" aria-label="Families">
+      <nav className="ct-index">
         <h2>Families</h2>
         <ol>
           {FAMILIES.map((f) => (

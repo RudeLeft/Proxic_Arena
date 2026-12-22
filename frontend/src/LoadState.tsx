@@ -31,14 +31,9 @@ export function LoadFailed({
     if (alive.current) setBusy(false);
   };
   return (
-    <div className="pa-load-failed" role="alert">
+    <div className="pa-load-failed">
       <span>{text}</span>
-      <button
-        type="button"
-        className="pa-btn pa-btn-sm"
-        aria-busy={busy}
-        onClick={() => void again()}
-      >
+      <button type="button" className="pa-btn pa-btn-sm" onClick={() => void again()}>
         Try again
       </button>
     </div>

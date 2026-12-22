@@ -25,7 +25,7 @@
 
 import type { Page } from "@playwright/test";
 import { type Step, type StepHandler } from "./groups-driver";
-import { answer, choices, isAsked, PAYING, realClick } from "./match-helpers";
+import { answer, choices, isAsked, PAYING, realClick, wordsOf } from "./match-helpers";
 
 type Check = { stack?: string; turnAtLeast?: number; card?: string; top?: string };
 type BatchStep = Step & {
@@ -38,10 +38,11 @@ type BatchStep = Step & {
   sigil?: string;
 };
 
-// A spell reads "<name>, on the stack"; a trigger "<name>'s trigger, on
-// the stack". "on its way to the stack" (still paying) does not match.
+// A stack card showing the name, on the stack: not one on its way there (still paying).
 const onStack = (page: Page, name: string) =>
-  page.locator(`[data-zone="stack"][aria-label*="${name}"][aria-label*="on the stack"]`);
+  page
+    .locator('.bf-stack-slot:not([data-waiting="true"]) [data-zone="stack"]')
+    .filter({ hasText: name });
 
 // A card on the table that is not in a hand nor on the stack.
 const permanent = (page: Page, name: string) =>
@@ -125,11 +126,9 @@ const castWith: StepHandler = async (ctx, step) => {
     if (!mine || step !== label) return false;
   }
   const options = await choices(page);
-  const labels = await options.allTextContents();
+  const labels = await wordsOf(options);
   const i = labels.findIndex(
-    (l) =>
-      l.trim().startsWith(s.name ?? "") &&
-      l.toLowerCase().includes((s.contains ?? "").toLowerCase()),
+    (l) => l.startsWith(s.name ?? "") && l.toLowerCase().includes((s.contains ?? "").toLowerCase()),
   );
   if (i < 0) return false;
   return answer(options.nth(i));

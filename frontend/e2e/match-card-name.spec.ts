@@ -32,14 +32,18 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  askedWords,
   boardCards,
   choices,
   clearEverything,
   clickNow,
+  gameResult,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -88,14 +92,14 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       const nonland = /nonland/.test(heading);
 
       // Searchable: a box, and no list of thirty thousand buttons.
-      const box = panel.getByRole("searchbox", { name: "Card name" });
+      const box = panel.getByPlaceholder("Type any card's name");
       await expect(box).toBeVisible();
-      await expect(panel.getByRole("list", { name: "Matching names" })).toHaveCount(0);
+      await expect(panel.locator(".gs-name-results")).toHaveCount(0);
       // Mandatory: Forge's chooser has no cancel, so no Pass.
       await expect(panel.getByRole("button", { name: "Pass" })).toHaveCount(0);
 
       await box.fill("mountain");
-      const results = panel.getByRole("list", { name: "Matching names" }).getByRole("button");
+      const results = panel.locator(".gs-name-results").getByRole("button");
       await expect(results.first()).toBeVisible({ timeout: 30_000 });
       const names = await results.locator(".gs-name-result-name").allTextContents();
       // Each result says what it is: a type line on every one.
@@ -171,16 +175,11 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
         continue;
       }
 
-      const over = await matchPanel(host)
-        .getByText(
-          /The game is over|was a draw|ended without a result|You won on turn|You won\.|opponent won|won on turn|stopped before it finished|Something went wrong, so this game has no winner/,
-        )
-        .count();
+      const over = await gameResult(host).count();
       if (over > 0) break;
 
       const asking = async (page: Page) =>
-        (await isAsked(page)) ||
-        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+        (await isAsked(page)) || (await passes(page).count()) > 0;
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {
         await host.waitForTimeout(100);
@@ -191,7 +190,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       // otherwise, and nothing else: the game exists to ask the
       // question. Mana is paid from the first source offered.
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       // Nobody attacks or blocks. Forge labels a Revoker in combat
       // "Phyrexian Revoker — 2/1", which the cast pattern below also
       // matches: CI once sent Revokers in until somebody died, before
@@ -204,8 +203,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
         // Bounded, every click in this loop: an element that goes between
         // finding and clicking otherwise waits out the whole test (CI,
         // 2026-10-21 -- 15 minutes, no word of which one).
-        await matchPanel(live)
-          .getByRole("button", { name: "Pass" })
+        await passes(live)
           .click({ timeout: 10_000 })
           .catch(() => undefined);
         answered += 1;
@@ -217,15 +215,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
       );
       const land = labels.findIndex((label) => label.includes("Play land"));
       const paying =
-        labels.length > 0 &&
-        /Pay the mana|^\s*Pay \{/.test(
-          await matchPanel(live)
-            .locator(".gs-question-title")
-            .allTextContents()
-            .then((t) => t.join(" ")),
-        )
-          ? 0
-          : -1;
+        labels.length > 0 && /Pay the mana|^\s*Pay \{/.test(await askedWords(live)) ? 0 : -1;
       const pick = paying >= 0 ? paying : namer >= 0 ? namer : land;
       if (pick >= 0) {
         await options
@@ -233,7 +223,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
           .click({ timeout: 10_000 })
           .catch(() => undefined);
       } else {
-        const pass = matchPanel(live).getByRole("button", { name: "Pass" });
+        const pass = passes(live);
         if ((await pass.count()) === 0) {
           await options
             .first()

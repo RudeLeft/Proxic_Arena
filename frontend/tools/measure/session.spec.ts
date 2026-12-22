@@ -28,7 +28,7 @@
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { secondPassword, secondUser, signIn, signInAs } from "../../e2e/helpers";
+import { section, secondPassword, secondUser, signIn, signInAs } from "../../e2e/helpers";
 import { clearEverything, sharedDeck, startAMatch } from "../../e2e/match-helpers";
 import { drive, matchPanel, over } from "../../e2e/speed-kit";
 import { writeResult, type Row } from "./results";
@@ -156,7 +156,7 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
     const deck = await sharedDeck(host, guest, pkg);
     await host.goto("/play");
     await guest.goto("/play");
-    await expect(host.getByRole("region", { name: "Players" })).toBeVisible();
+    await expect(section(host, "Players", true)).toBeVisible();
     const cdp = await contexts[0]!.newCDPSession(host);
     const start = Date.now();
     const read = async (key: string) => {
@@ -216,7 +216,7 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
 
     // 1. The lobby, half an hour: the other player says something every two minutes.
     await read("lobby 0 min");
-    const chat = guest.getByLabel("Message the lobby");
+    const chat = section(guest, "Chat", true).getByPlaceholder("Type a message…");
     for (let minute = 1; minute <= LOBBY_MIN; minute++) {
       if (minute % 2 === 0 && (await chat.count()) > 0) {
         await chat.fill(`still here, minute ${minute}`);
@@ -243,10 +243,11 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
       await drive([host, guest], (GAME_S * 1000) / 2);
       if (!(await over(host))) {
         const menu = matchPanel(host);
-        await menu.getByRole("button", { name: "Game menu" }).click();
+        await menu.locator('[data-hover-note="Game menu"]').click();
         await menu.getByRole("button", { name: "Concede" }).click();
         await menu
-          .getByRole("dialog", { name: "Concede this game?" })
+          .locator(".gs-end-ask")
+          .filter({ hasText: "Concede this game?" })
           .getByRole("button", { name: "Concede", exact: true })
           .click();
       }

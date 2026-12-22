@@ -5,14 +5,6 @@
 
 /* --- shared small pieces ---------------------------------------------- */
 
-.pa-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .pa-notice-ok {
   border-left: 3px solid var(--pa-ok);
 }
@@ -145,7 +137,7 @@
 .pa-icon-choice:hover .pa-deck-icon {
   transform: scale(1.05);
 }
-.pa-icon-choice[aria-pressed="true"] {
+.pa-icon-choice.pa-icon-choice-on {
   box-shadow:
     0 0 0 3px var(--pa-field),
     0 0 0 5px var(--pa-brass);
@@ -1193,7 +1185,7 @@
 .pa-zoom-turn {
   flex: none;
 }
-.pa-zoom-turn[aria-pressed="true"] {
+.pa-zoom-turn.pa-zoom-turn-on {
   background: var(--c-orange-14c);
 }
 
@@ -2689,7 +2681,7 @@
 }
 .pa-chat-tool:hover,
 .pa-chat-tool:focus-visible,
-.pa-chat-tool[aria-expanded="true"] {
+.pa-chat-tool.pa-chat-tool-on {
   background: var(--c-slate-21d);
 }
 .pa-chat-tool-delete {
@@ -3055,7 +3047,7 @@
   margin: var(--space-14) var(--space-8) var(--space-8);
   font-weight: 700;
 }
-.pa-admin-side [role="tablist"] {
+.pa-admin-side-tabs {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -3084,7 +3076,7 @@
   background: var(--pa-raised);
   color: var(--pa-ink-hi);
 }
-.pa-admin-tab[aria-selected="true"] {
+.pa-admin-tab.pa-admin-tab-on {
   background: var(--c-slate-14c);
   color: var(--pa-ink-hi);
   box-shadow: inset 3px 0 0 var(--pa-brass);
@@ -3344,7 +3336,7 @@
   background: var(--c-slate-10d);
   box-shadow: 0 12px 30px rgb(var(--c-black-rgb) / 50%);
 }
-.pa-admin-menu [role="group"] {
+.pa-admin-menu-set {
   display: flex;
   flex-direction: column;
 }
@@ -4049,7 +4041,7 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-md);
 }
 
-/* Spec 0050 — the Sounds switch: a real checkbox (role="switch"), drawn as
+/* Spec 0050 — the Sounds switch: a real checkbox, drawn as
    a slider; "On" / "Off" beside it, so it is never colour alone. */
 .pa-sound-switch {
   flex: none;

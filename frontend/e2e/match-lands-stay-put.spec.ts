@@ -20,6 +20,8 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
+  askedKinds,
+  cardsAtRest,
   clearEverything,
   clickIf,
   clickNow,
@@ -31,7 +33,6 @@ import {
   PAYING,
   sharedDeck,
   startAMatch,
-  cardsAtRest,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -72,20 +73,14 @@ const hitAt = (page: Page, x: number, y: number) =>
             id: b.dataset["objectId"]!,
             tapped: b.dataset["tapped"] === "true",
             choosable: b.dataset["choosable"] === "true",
-            label: b.getAttribute("aria-label") ?? "",
+            label: b.querySelector(".bf-name")?.textContent ?? "",
             pile: Number(b.dataset["pile"] ?? 1),
           }
         : null;
     },
     [x, y],
   );
-const kind = (page: Page) =>
-  page.evaluate(
-    () =>
-      document
-        .querySelector(".gs-win, .gs-question, .gs-your-move, .gs-combat")
-        ?.getAttribute("data-kind") ?? null,
-  );
+const kind = async (page: Page) => (await askedKinds(page))[0] ?? null;
 /** Untapped Swamps on the viewer's side, counted through piles. */
 const untappedSwamps = (page: Page) =>
   page.evaluate(() =>
@@ -94,7 +89,7 @@ const untappedSwamps = (page: Page) =>
         '.bf-cards button[data-object-id][data-zone^="viewer:land"][data-tapped="false"]',
       ),
     ]
-      .filter((b) => /Swamp/.test(b.getAttribute("aria-label") ?? ""))
+      .filter((b) => /Swamp/.test(b.querySelector(".bf-name")?.textContent ?? ""))
       .reduce((n, b) => n + Number(b.dataset["pile"] ?? 1), 0),
   );
 

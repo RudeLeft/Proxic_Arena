@@ -47,8 +47,7 @@ async function creatures(page: Page) {
           const flight = el.closest(".bf-flight");
           return {
             id: el.getAttribute("data-object-id") ?? "",
-            name: (el.getAttribute("aria-label") ?? "").split(",")[0] ?? "",
-            label: el.getAttribute("aria-label") ?? "",
+            name: el.querySelector(".bf-name")?.textContent?.trim() ?? "",
             tapped: el.getAttribute("data-tapped") === "true",
             fly: el.classList.contains("bf-fly") && flight !== null,
             moving: flight !== null && getComputedStyle(flight).animationName.includes("bf-fly"),
@@ -123,7 +122,6 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
               c.fly && c.moving && c.shadow,
               `an untapped flyer hovers: ${JSON.stringify(c)}`,
             ).toBe(true);
-            expect(c.label).toContain("flying");
             if (!seen.has("fly")) {
               seen.add("fly");
               await page.waitForTimeout(800);
@@ -136,7 +134,6 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
           }
           if (c.zz > 0) {
             expect(c.zz).toBe(3);
-            expect(c.label).toContain("can attack next turn");
             if (!sickOn.has(c.id)) sickOn.set(c.id, { page, turn });
             if (!seen.has("zz")) {
               seen.add("zz");

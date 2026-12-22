@@ -55,7 +55,7 @@ export function PlateFace({
       {/* Spec 0168 (Q3 A, Q5 A): M 56 at 1920x1080, growing with the table. */}
       <Avatar avatar={avatar} size={inRail(PICTURE_M)} />
       {dropped && (
-        <span className="gs-seat-dropsign" aria-hidden="true">
+        <span className="gs-seat-dropsign">
           <svg viewBox="0 0 24 24">
             <path d="M9.5 14.5l-2.2 2.2a3 3 0 0 1-4.2-4.2l2.2-2.2M14.5 9.5l2.2-2.2a3 3 0 0 1 4.2 4.2l-2.2 2.2M9 3.5v2.5M3.5 9H6M15 20.5V18M20.5 15H18" />
           </svg>

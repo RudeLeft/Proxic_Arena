@@ -69,7 +69,7 @@ import { Avatar } from "./avatars";
 import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fieldChecks";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "./earlyPages";
-import { forgetKept, keptFor, readAhead, supersede, useKept, type KeptData } from "./kept";
+import { forgetKept, keptFor, readAhead, supersede, useKept } from "./kept";
 import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "./status";
 
 /** How often the open section's list and the numbers re-read themselves, while the page is seen. */
@@ -153,7 +153,6 @@ export default function AdminPage() {
   const [params, setParams] = useSearchParams();
   const asked = params.get("tab");
   const tab: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : "accounts";
-  const tabsId = useId();
 
   // P11-E7 — the open section's lists and the numbers; nothing else is read
   // until they are in (`readAhead`, below).
@@ -247,16 +246,6 @@ export default function AdminPage() {
   // The route sends anybody else to the Lobby (AdminOnly.tsx).
   if (me.role !== "ADMIN") return null;
 
-  const byList: Partial<Record<AdminList, KeptData<unknown>>> = {
-    accounts: accountsData,
-    rooms: roomsData,
-    matches: matchesData,
-    reports: reportsData,
-    signIns: signInsData,
-    computers: computersData,
-  };
-  const waiting = (d: KeptData<unknown> | undefined) => !!d && d.value === undefined && !d.failed;
-  const busy = [...needs].some((list) => waiting(byList[list])) || waiting(overviewData);
   const numbers = overviewNumbers(
     counted,
     lobby.presence.length,
@@ -339,9 +328,8 @@ export default function AdminPage() {
         {message && (
           <div
             className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-admin-message`}
-            role={message.ok ? "status" : "alert"}
           >
-            <span aria-hidden="true" className="pa-notice-mark" />
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{message.text}</span>
             <button type="button" className="pa-btn pa-btn-sm" onClick={() => setMessage(null)}>
               Dismiss
@@ -368,26 +356,16 @@ export default function AdminPage() {
         </dl>
 
         <div className="pa-admin-layout">
-          <nav className="pa-admin-side" aria-label="Admin sections" onKeyDown={arrowKeys("down")}>
+          <nav className="pa-admin-side" onKeyDown={arrowKeys("down")}>
             {GROUPS.map((group) => (
               <div key={group.label} className="pa-admin-side-group">
-                <div className="pa-group pa-admin-side-label" id={`${tabsId}-${group.label}`}>
-                  {group.label}
-                </div>
-                <div
-                  role="tablist"
-                  aria-orientation="vertical"
-                  aria-labelledby={`${tabsId}-${group.label}`}
-                >
+                <div className="pa-group pa-admin-side-label">{group.label}</div>
+                <div className="pa-admin-side-tabs">
                   {group.tabs.map((t) => (
                     <button
                       key={t.id}
                       type="button"
-                      role="tab"
-                      id={`${tabsId}-${t.id}`}
-                      aria-selected={tab === t.id}
-                      aria-controls={`${tabsId}-panel`}
-                      className="pa-admin-tab"
+                      className={`pa-admin-tab${tab === t.id ? " pa-admin-tab-on" : ""}`}
                       onClick={() => choose(t.id)}
                     >
                       <span className="pa-admin-tab-name">{t.label}</span>
@@ -405,11 +383,7 @@ export default function AdminPage() {
                       )}
                       {/* A problem shows from every section (spec 0020). */}
                       {t.id === "server" && server && !serverHealthy(server) && (
-                        <span
-                          className="pa-admin-tab-alert"
-                          role="img"
-                          aria-label="Server problem"
-                        />
+                        <span className="pa-admin-tab-alert" />
                       )}
                     </button>
                   ))}
@@ -418,15 +392,7 @@ export default function AdminPage() {
             ))}
           </nav>
 
-          {/* P11-E7: busy while the open section's own list is first being read
-              (nothing kept yet); a kept list is shown, not busy. */}
-          <div
-            role="tabpanel"
-            id={`${tabsId}-panel`}
-            className="pa-admin-content"
-            aria-labelledby={`${tabsId}-${tab}`}
-            aria-busy={busy}
-          >
+          <div className="pa-admin-content">
             {tab === "accounts" && (
               <AccountsPanel
                 accounts={accounts}
@@ -542,7 +508,7 @@ function HealthWord({ server, failed }: { server: ServerState | null; failed: bo
   return (
     <span className="pa-admin-health" title={`Version ${version.full}`}>
       <span className={`pa-admin-chip pa-admin-chip-${tone}`} data-testid="health-state">
-        <span className="pa-admin-chip-dot" aria-hidden="true" />
+        <span className="pa-admin-chip-dot" />
         <span className="pa-admin-chip-value">{words}</span>
       </span>
       <span className="pa-admin-chip">
@@ -587,7 +553,6 @@ function AccountsPanel({
 }) {
   const [creating, setCreating] = useState(false);
   const [find, setFind] = useState("");
-  const findId = useId();
   const all = accounts ?? [];
   const active = all.filter((a) => a.status === "ACTIVE");
   const disabled = all.filter((a) => a.status !== "ACTIVE");
@@ -595,17 +560,13 @@ function AccountsPanel({
   const disabledShown = disabled.filter((a) => matchesFind(a, find));
   return (
     <div className="pa-admin-stack">
-      <section className="pa-admin-panel" aria-labelledby="accounts-heading">
+      <section className="pa-admin-panel">
         <div className="pa-panel-head">
           <h2 id="accounts-heading" className="pa-panel-title">
             Accounts
           </h2>
           <div className="pa-panel-actions">
-            <label className="pa-visually-hidden" htmlFor={findId}>
-              Find a player
-            </label>
             <input
-              id={findId}
               className="pa-input pa-admin-find"
               type="search"
               autoComplete="off"
@@ -624,7 +585,7 @@ function AccountsPanel({
             </button>
           </div>
         </div>
-        <div className="pa-admin-table-head" aria-hidden="true">
+        <div className="pa-admin-table-head">
           <span>Player</span>
           <span>Role</span>
           <span>Status</span>
@@ -669,10 +630,6 @@ function AccountsPanel({
   );
 }
 
-function computersText(count: number): string {
-  return count === 1 ? "1 computer" : `${count} computers`;
-}
-
 /** Spec 0145 (10) — the Manage menu's small line icons (24-unit, drawn in the text's color). */
 const MENU_ICONS = {
   pen: "M4 20h4L19 9l-4-4L4 16z",
@@ -687,19 +644,15 @@ const MENU_ICONS = {
 
 function MenuIcon({ name }: { name: keyof typeof MENU_ICONS }) {
   return (
-    <svg className="pa-admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="pa-admin-menu-icon" viewBox="0 0 24 24">
       <path d={MENU_ICONS[name]} />
     </svg>
   );
 }
 
 /** Spec 0145 (10) — a group's small title in the Manage menu. */
-function MenuGroup({ id, title }: { id: string; title: string }) {
-  return (
-    <div id={id} className="pa-admin-menu-group" role="presentation">
-      {title}
-    </div>
-  );
+function MenuGroup({ title }: { title: string }) {
+  return <div className="pa-admin-menu-group">{title}</div>;
 }
 
 function AccountRow({
@@ -720,8 +673,6 @@ function AccountRow({
   const [emailDraft, setEmailDraft] = useState("");
   const [renaming, setRenaming] = useState(false);
   const [asking, setAsking] = useState<"out" | "admin" | "off" | null>(null);
-  const emailId = useId();
-  const menuId = useId();
   const email = account.email;
   const computers = account.computers ?? 0;
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -747,7 +698,7 @@ function AccountRow({
   useEffect(() => {
     if (!menuOpen) return undefined;
     const manage = manageRef.current;
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    menuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
     return () => {
       const at = document.activeElement;
       if (at === null || at === document.body) manage?.focus();
@@ -839,7 +790,6 @@ function AccountRow({
           <span className="pa-admin-account-meta">
             <span
               className={`pa-number pa-admin-account-computers${computers === 0 ? " pa-admin-zero" : ""}`}
-              aria-label={computersText(computers)}
             >
               {computers}
             </span>
@@ -856,30 +806,20 @@ function AccountRow({
             ref={manageRef}
             type="button"
             className="pa-btn pa-btn-sm"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-label={`Manage ${name}`}
             onClick={() => setMenuOpen((open) => !open)}
           >
             Manage ▾
           </button>
           {menuOpen && (
-            <div
-              className="pa-admin-menu"
-              role="menu"
-              aria-label={`Manage ${name}`}
-              onKeyDown={arrowKeys("down")}
-            >
+            <div className="pa-admin-menu" onKeyDown={arrowKeys("down", false)}>
               {/* Spec 0145 (10): grouped, each item with a small icon and no
                   "…"; the actions and their confirmations are unchanged. */}
-              <div role="group" aria-labelledby={`${menuId}-profile`}>
-                <MenuGroup id={`${menuId}-profile`} title="Profile" />
+              <div className="pa-admin-menu-set">
+                <MenuGroup title="Profile" />
                 {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name;
                     the email they sign in with is the next item. */}
                 <button
                   type="button"
-                  role="menuitem"
-                  aria-label={`Change ${name}'s display name`}
                   onClick={() => {
                     setMenuOpen(false);
                     setEditingEmail(false);
@@ -891,8 +831,6 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
-                  role="menuitem"
-                  aria-label={`Change ${name}'s email address`}
                   onClick={() => {
                     setMenuOpen(false);
                     setRenaming(false);
@@ -904,16 +842,14 @@ function AccountRow({
                   <span className="pa-admin-menu-text">Change email address</span>
                 </button>
               </div>
-              <div className="pa-admin-menu-sep" role="separator" />
-              <div role="group" aria-labelledby={`${menuId}-signin`}>
-                <MenuGroup id={`${menuId}-signin`} title="Sign-in" />
+              <div className="pa-admin-menu-sep" />
+              <div className="pa-admin-menu-set">
+                <MenuGroup title="Sign-in" />
                 {/* Spec 0026: Arena emails the player a link and they choose
                     their own password; nobody here sees it. The server says
                     why when it can't send (no address, no email account). */}
                 <button
                   type="button"
-                  role="menuitem"
-                  aria-label={`Send ${name} a password reset`}
                   onClick={() =>
                     act(
                       () => sendPasswordReset(account.userId),
@@ -928,7 +864,6 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
-                  role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
                     setParams({ tab: "computers", player: account.userId }, { replace: true });
@@ -940,8 +875,6 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
-                  role="menuitem"
-                  aria-label={`Sign ${name} out everywhere`}
                   disabled={account.sessions === 0}
                   onClick={() => askFirst("out")}
                 >
@@ -949,14 +882,14 @@ function AccountRow({
                   <span className="pa-admin-menu-text">Sign out everywhere</span>
                 </button>
               </div>
-              <div className="pa-admin-menu-sep" role="separator" />
-              <div role="group" aria-labelledby={`${menuId}-role`}>
-                <MenuGroup id={`${menuId}-role`} title="Role" />
+              <div className="pa-admin-menu-sep" />
+              <div className="pa-admin-menu-set">
+                <MenuGroup title="Role" />
                 {/* §7.67, owner decision 16: the last active administrator
                     is not offered Make player or Disable; the server refuses
                     either way. */}
                 {admin && account.lastAdmin ? (
-                  <button type="button" role="menuitem" disabled>
+                  <button type="button" disabled>
                     <MenuIcon name="stop" />
                     <span className="pa-admin-menu-text">
                       The last administrator can't be made a player or switched off
@@ -966,8 +899,6 @@ function AccountRow({
                   <>
                     <button
                       type="button"
-                      role="menuitem"
-                      aria-label={admin ? `Make ${name} a player` : `Make ${name} an administrator`}
                       onClick={() =>
                         admin
                           ? act(
@@ -984,9 +915,7 @@ function AccountRow({
                     </button>
                     <button
                       type="button"
-                      role="menuitem"
                       className={on ? "pa-admin-menu-warn" : undefined}
-                      aria-label={on ? `Disable ${name}` : `Enable ${name}`}
                       onClick={() =>
                         on
                           ? askFirst("off")
@@ -1031,11 +960,7 @@ function AccountRow({
           className="pa-form pa-form-inline pa-admin-password"
           onSubmit={(e) => void submitEmail(e)}
         >
-          <label className="pa-visually-hidden" htmlFor={emailId}>
-            Email address for {name}
-          </label>
           <input
-            id={emailId}
             className="pa-input"
             type="email"
             autoComplete="off"
@@ -1077,8 +1002,6 @@ function RenameForm({
 }) {
   const { state, setUser } = useAuth();
   const [draft, setDraft] = useState(account.displayName);
-  const fieldId = useId();
-  const ruleId = useId();
   const ok = displayNameOk(draft);
   const name = account.displayName;
 
@@ -1102,13 +1025,8 @@ function RenameForm({
       className="pa-form pa-form-inline pa-admin-password"
       onSubmit={(event) => void submit(event)}
     >
-      <label className="pa-visually-hidden" htmlFor={fieldId}>
-        Display name for {name}
-      </label>
       <CheckedInput
-        id={fieldId}
         ok={ok}
-        aria-describedby={ruleId}
         autoComplete="off"
         maxLength={MAX_DISPLAY_NAME}
         value={draft}
@@ -1121,9 +1039,7 @@ function RenameForm({
       <button type="button" className="pa-btn" onClick={onDone}>
         Cancel
       </button>
-      <CheckRule id={ruleId} ok={ok}>
-        Required, up to {MAX_DISPLAY_NAME} characters
-      </CheckRule>
+      <CheckRule ok={ok}>Required, up to {MAX_DISPLAY_NAME} characters</CheckRule>
       <p className="pa-help">
         Shown to everyone in the lobby, games and the Hall. No one else may have it.
       </p>
@@ -1224,11 +1140,9 @@ function ServerPanel({
   ];
 
   return (
-    <section className="pa-admin-panel" aria-labelledby="server-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="server-heading" className="pa-panel-title">
-          Server and Checks
-        </h2>
+        <h2 className="pa-panel-title">Server and Checks</h2>
       </div>
       <dl className="pa-admin-checks">
         {rows.map((row) => (
@@ -1267,9 +1181,9 @@ function RoomsPanel({
   const rooms = list ?? [];
   const heading = useRef<HTMLHeadingElement | null>(null);
   return (
-    <section className="pa-admin-panel" aria-labelledby="admin-rooms-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="admin-rooms-heading" className="pa-panel-title" ref={heading} tabIndex={-1}>
+        <h2 className="pa-panel-title" ref={heading} tabIndex={-1}>
           Rooms
         </h2>
       </div>
@@ -1285,7 +1199,7 @@ function RoomsPanel({
       <ul className="pa-admin-rooms">
         {rooms.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
-          <li className="pa-admin-list-head pa-admin-room" aria-hidden="true">
+          <li className="pa-admin-list-head pa-admin-room">
             <span>Room</span>
             <span>Players</span>
             <span>Status</span>
@@ -1317,7 +1231,6 @@ function RoomsPanel({
               </span>
               {confirming === room.roomId ? (
                 <Ask
-                  role="alert"
                   ask={`Close ${room.name}?`}
                   why={
                     playing
@@ -1349,7 +1262,6 @@ function RoomsPanel({
                   }}
                   type="button"
                   className="pa-btn pa-btn-sm pa-btn-danger"
-                  aria-label={`Force close ${room.name}`}
                   onClick={() => {
                     lastAsked.current = room.roomId;
                     setConfirming(room.roomId);
@@ -1389,18 +1301,15 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
   const kept = hideUnstarted ? every.filter((m) => m.status !== "FAILED_STARTUP") : every;
   const list = all ? kept : kept.slice(0, RECORD_LINES);
   return (
-    <section className="pa-admin-panel" aria-labelledby="records-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="records-heading" className="pa-panel-title">
-          Games
-        </h2>
+        <h2 className="pa-panel-title">Games</h2>
         <div className="pa-panel-actions">
           <label className="pa-sound-switch pa-admin-switch" htmlFor={switchId}>
             <span className="pa-admin-switch-words">Hide games that never started</span>
             <input
               id={switchId}
               type="checkbox"
-              role="switch"
               checked={hideUnstarted}
               onChange={(event) => setHideUnstarted(event.target.checked)}
             />
@@ -1423,7 +1332,7 @@ function GamesPanel({ matches, failed, refresh }: Loading & { matches: AdminMatc
       <ul className="pa-admin-records">
         {list.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
-          <li className="pa-admin-list-head pa-admin-record" aria-hidden="true">
+          <li className="pa-admin-list-head pa-admin-record">
             <span>Players</span>
             <span>Result</span>
             <span>Lasted</span>
@@ -1494,11 +1403,9 @@ function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEve
   const [open, setOpen] = useState<string | null>(null);
   const people = signInsByPerson(events ?? []);
   return (
-    <section className="pa-admin-panel" aria-labelledby="signins-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="signins-heading" className="pa-panel-title">
-          Sign-Ins
-        </h2>
+        <h2 className="pa-panel-title">Sign-Ins</h2>
       </div>
       {events === null && (
         <NotLoaded
@@ -1514,7 +1421,7 @@ function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEve
       <ul className="pa-admin-signins">
         {people.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
-          <li className="pa-admin-list-head pa-admin-signin-line" aria-hidden="true">
+          <li className="pa-admin-list-head pa-admin-signin-line">
             <span>Name</span>
             <span>Result</span>
             <span>Details</span>
@@ -1547,7 +1454,6 @@ function SignInsPanel({ events, failed, refresh }: Loading & { events: SignInEve
               <button
                 type="button"
                 className="pa-admin-signin-line"
-                aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : person.email)}
               >
                 <span className="pa-admin-signin-who">

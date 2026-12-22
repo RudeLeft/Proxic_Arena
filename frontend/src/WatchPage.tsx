@@ -109,7 +109,7 @@ export default function WatchPage() {
   }
   if (!match || !me) {
     return (
-      <section className="gs-screen" aria-busy="true">
+      <section className="gs-screen">
         <LoadingRing words={SPECTATE_LOADING_WORDS} />
       </section>
     );

@@ -76,7 +76,6 @@ describe("marks-seen-sign: the eye on the mark tile (spec 0216, Decision 91 Q4 A
     const sign = entry("marks-seen-sign").querySelector<HTMLElement>('[data-sign="seen"]')!;
     expect(sign.classList).toContain("bf-seen");
     expect(sign.classList).not.toContain("bf-pay-sign");
-    expect(sign.getAttribute("aria-hidden")).toBe("true");
     const tile = sign.querySelector<HTMLElement>('.bf-mark[data-sigil="seen"]')!;
     expect(tile.dataset["rim"]).toBe("bone");
     expect(tile.classList).toContain("bf-rim-bone");
@@ -92,7 +91,7 @@ describe("win-table-question: a short window that sends you to the table", () =>
   it("is one of the window family, pointing at its card", () => {
     const win = entry("win-table-question").querySelector<HTMLElement>(".gs-bubble")!;
     expect(win.classList).toContain("gs-win");
-    expect(win.getAttribute("role")).toBe("dialog");
+    expect(win.hasAttribute("data-window")).toBe(true);
     expect(win.dataset["side"]).toBeTruthy();
     expect(win.querySelector(".gs-bubble-pointer")).not.toBeNull();
   });

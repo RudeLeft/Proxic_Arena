@@ -449,9 +449,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await expect(page.locator(".gs-known-card")).toHaveCount(2, { timeout: 5_000 });
             await page.waitForTimeout(400);
             await page.screenshot({ path: join(SHOTS, "reports-comfort-known-top.png") });
-            const labels = await page
-              .locator(".gs-known-card")
-              .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
             const numbers = await page.locator(".gs-known-n").allTextContents();
             await page.mouse.move(0, 0);
             // Waited for, not read once after 300 ms (P11 test sweep, habit 3):
@@ -478,7 +475,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const spellsSeen = Number(/Spells cast(\d+)/.exec(plateList)?.[1] ?? 0);
             known = {
               spellsSeen,
-              labels,
               numbers,
               gone,
               guestRest,
@@ -497,11 +493,11 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const off = await size();
             await page.screenshot({ path: join(SHOTS, "reports-comfort-bigger-off.png") });
             moment(`host turns on Bigger text (item 6)`);
-            await realClick(page, page.locator('[aria-label="Game menu"]'));
-            const sw = page.locator('[role="switch"]').filter({ hasText: "Bigger text" });
+            await realClick(page, page.locator('[data-hover-note="Game menu"]'));
+            const sw = page.locator(".gs-dock-item-switch").filter({ hasText: "Bigger text" });
             await expect(sw).toBeVisible({ timeout: 5_000 });
             await realClick(page, sw);
-            await expect(sw).toHaveAttribute("aria-checked", "true");
+            await expect(sw.locator(".gs-dock-switch")).toHaveClass(/gs-dock-switch-on/);
             // The bigger size waited for (habit 3): the switch can be checked a
             // render before the life total's new size is drawn.
             await expect
@@ -714,7 +710,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
 
     // Item 4: the host's own known top, numbered from the top; the guest nothing.
     expect(known, "the host pointed at its Library").not.toBeNull();
-    expect(known!["labels"]).toEqual(["1: Consider, your next draw", "2: Swamp"]);
     expect(
       (known!["wire"] as { guestFramesWithKnownTop: number }).guestFramesWithKnownTop,
       "no frame the guest's page received named a knownTop",

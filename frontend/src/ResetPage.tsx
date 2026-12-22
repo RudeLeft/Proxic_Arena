@@ -99,7 +99,7 @@ export function ResetPage() {
     <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
-          <img src={logo} alt="Proxic Arena" width={420} height={140} />
+          <img src={logo} alt="" width={420} height={140} />
         </h1>
 
         {stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
@@ -111,10 +111,8 @@ export function ResetPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-signin-form" aria-labelledby="reset-dead">
-            <h2 id="reset-dead" className="pa-page-title pa-signin-title">
-              This reset link no longer works
-            </h2>
+          <section className="pa-signin-form">
+            <h2 className="pa-page-title pa-signin-title">This reset link no longer works</h2>
             <p className="pa-join-sub">
               It may have been used already or replaced by a newer one, or it may have expired
               (links last an hour). Ask the person who runs your Proxic Arena for a new one.
@@ -126,18 +124,15 @@ export function ResetPage() {
         ) : (
           <form
             className="pa-signin-form pa-signin-checked"
-            aria-labelledby="reset-title"
             onSubmit={(event) => void submit(event)}
           >
-            <h2 id="reset-title" className="pa-page-title pa-signin-title">
-              Choose a New Password
-            </h2>
+            <h2 className="pa-page-title pa-signin-title">Choose a New Password</h2>
             {stage.email && (
               <p className="pa-join-sub pa-signin-under pa-reset-email">{stage.email}</p>
             )}
             {problem && (
-              <div role="alert" className="pa-notice pa-notice-bad">
-                <span aria-hidden="true" className="pa-notice-mark" />
+              <div className="pa-notice pa-notice-bad">
+                <span className="pa-notice-mark" />
                 <span className="pa-notice-text">{problem}</span>
               </div>
             )}
@@ -151,12 +146,9 @@ export function ResetPage() {
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              aria-describedby="reset-password-check"
               required
             />
-            <CheckRule id="reset-password-check" ok={passwordOk(password)}>
-              {passwordRule(password)}
-            </CheckRule>
+            <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
 
             <label className="pa-label" htmlFor="reset-again">
               Confirm password
@@ -168,14 +160,9 @@ export function ResetPage() {
               autoComplete="new-password"
               value={again}
               onChange={(event) => setAgain(event.target.value)}
-              aria-describedby="reset-again-check"
               required
             />
-            <CheckRule
-              id="reset-again-check"
-              ok={againOk(password, again)}
-              wrong={again.length > 0}
-            >
+            <CheckRule ok={againOk(password, again)} wrong={again.length > 0}>
               {again.length === 0
                 ? "The same password again"
                 : againOk(password, again)

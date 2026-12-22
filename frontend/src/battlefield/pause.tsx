@@ -163,7 +163,7 @@ export function usePauseLook(
 /** Spec 0254 (Decision 121) -- the coin, with the owner's picture. */
 function PauseCoin({ picture }: { picture: ActPicture }) {
   return (
-    <span className="gs-coin" aria-hidden="true">
+    <span className="gs-coin">
       <CoinPicture name={picture} />
     </span>
   );
@@ -191,7 +191,6 @@ export function PauseAct({
     return (
       <div
         className="gs-waiting gs-paused gs-paused-mine"
-        role="status"
         data-paused="mine"
         {...noteAttrs(
           "Reconnecting…",
@@ -229,7 +228,6 @@ export function PauseAct({
     return (
       <div
         className="gs-waiting gs-paused gs-paused-catching"
-        role="status"
         data-paused="back"
         {...noteAttrs(`${d.name} is back`, "The game goes on once they have caught up.")}
       >
@@ -245,7 +243,6 @@ export function PauseAct({
     <div
       key={look.poked}
       className={`gs-waiting gs-paused${look.poked > 0 ? " gs-paused-nudge" : ""}`}
-      role="status"
       data-paused="dropped"
       onClick={onPoke}
       {...noteAttrs(
@@ -257,10 +254,9 @@ export function PauseAct({
       <span className="gs-act-text">
         <span className="gs-waiting-name">Game paused</span>
         <span className="gs-waiting-sub">
-          {/* Spec 0238 -- the clock is out of the live text: a screen reader says the
-              pause once, never every second. Spec 0255: the name where it fits. */}
+          {/* Spec 0255: the name where it fits. */}
           {droppedLine(d.name)}
-          <span aria-hidden="true"> · {pauseClock(look.now - d.at.since)}</span>
+          <span> · {pauseClock(look.now - d.at.since)}</span>
         </span>
       </span>
     </div>
@@ -283,7 +279,7 @@ export function PauseWindow({
 }) {
   const title = `${name}'s connection dropped`;
   return (
-    <WindowShell frame="pause" alert label={title} pointer="gs-away-pointer">
+    <WindowShell frame="pause" pointer="gs-away-pointer">
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"

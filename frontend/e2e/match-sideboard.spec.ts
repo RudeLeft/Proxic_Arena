@@ -34,6 +34,7 @@ import {
   clickNow,
   csrfOf,
   discardIfAsked,
+  gameRunning,
   matchPanel,
   passButton,
   PAYING,
@@ -151,14 +152,12 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     const deck = await sharedDeck(host, guest, pkg);
     // The deck page: the sideboard is its own band, after the deck's.
     await host.goto("/decks");
-    await host
-      .getByRole("button", { name: new RegExp(`^Open ${deck}`) })
-      .first()
-      .click();
-    await expect(host.getByRole("group", { name: /^Sideboard, 4 cards/ })).toBeVisible({
-      timeout: 30_000,
-    });
-    await host.getByRole("group", { name: /^Sideboard/ }).scrollIntoViewIfNeeded();
+    await host.locator("button.pa-deck-row").filter({ hasText: deck }).first().click();
+    const band = host
+      .locator(".pa-band-head")
+      .filter({ has: host.locator(".pa-band-title", { hasText: /^Sideboard$/ }) });
+    await expect(band.locator(".pa-band-count")).toHaveText("4", { timeout: 30_000 });
+    await band.scrollIntoViewIfNeeded();
     await shoot(host, "00-deck-page-sideboard-band-host");
 
     const lands = (n: number, name: string) => Array.from({ length: n }, () => name);
@@ -222,7 +221,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     }
     expect(answered).toEqual({ host: true, guest: true });
     await settlePregame(host, guest);
-    await expect(matchPanel(host).getByText(/The game is running/)).toBeAttached({
+    await expect(gameRunning(host)).toBeVisible({
       timeout: 600_000,
     });
 
@@ -272,11 +271,13 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
     await expect(guest.locator('[data-zone-tile="viewer:sideboard"] .gs-zone-n')).toHaveText("4");
     await shoot(guest, "03-plates-guest");
     await realClick(host, tile);
-    const look = host.getByRole("dialog", { name: "Your sideboard" });
+    const look = host
+      .locator("[data-window]")
+      .filter({ has: host.locator(".gs-viewer-title", { hasText: "Your sideboard" }) });
     await expect(look).toBeVisible();
     await expect(look.locator(".gs-ztray-card")).toHaveCount(3);
     await shoot(host, "03-sideboard-look-host");
-    await clickNow(look.getByRole("button", { name: "Close" }));
+    await clickNow(look.locator(".gs-ztray-close"));
 
     // 3. Burning Wish, then 4. Lurrus for {3}.
     let wished = false;
@@ -345,7 +346,7 @@ test("the optional sideboard: a companion chosen and paid for, the Sideboard til
           // Burning Wish has landed in exile and stopped moving: the shot is the
           // settled board, not the card in flight over the turn rail.
           await expect(
-            host.locator(`[aria-label^="RudeLeft's exile"] .gs-zone-n:not(.gs-zone-was)`),
+            host.locator('[data-zone-tile="viewer:exile"] .gs-zone-n:not(.gs-zone-was)'),
           ).toHaveText("1", { timeout: 30_000 });
           await host.waitForTimeout(1_500);
           await shoot(host, "05-wish-taken-host");

@@ -63,25 +63,16 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
   // Spec 0086 (8) -- a dungeon completed: its map.
   if (mark.kind === "dungeon") {
     return (
-      <span
-        className="gs-reveal-mark gs-reveal-mark-dungeon"
-        role="img"
-        aria-label={`${mark.dungeon}, completed`}
-      >
+      <span className="gs-reveal-mark gs-reveal-mark-dungeon">
         <DungeonPicture />
       </span>
     );
   }
   if (mark.kind === "color") {
-    const word = capital(mark.color);
     const symbol = colourLetter(mark.color) ?? "C";
     const url = symbolUrl(symbol);
     return (
-      <span
-        className={`gs-reveal-mark gs-reveal-mark-color gs-reveal-mark-${mark.color}`}
-        role="img"
-        aria-label={`${word}, the color chosen`}
-      >
+      <span className={`gs-reveal-mark gs-reveal-mark-color gs-reveal-mark-${mark.color}`}>
         {url ? <img src={url} alt="" draggable={false} /> : <b>{symbol}</b>}
       </span>
     );
@@ -90,10 +81,8 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
   return (
     <span
       className={`gs-reveal-mark gs-reveal-mark-coin${won ? " gs-reveal-mark-won" : " gs-reveal-mark-lost"}`}
-      role="img"
-      aria-label={won ? "A coin flip, won" : "A coin flip, lost"}
     >
-      <svg viewBox="0 0 100 100" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
         <defs>
           <radialGradient id={won ? "gs-coin-won" : "gs-coin-lost"} cx="38%" cy="32%" r="75%">
             <stop offset="0" stopColor={won ? COLOUR.gold94 : COLOUR.orange77} />
@@ -153,7 +142,6 @@ export function GameMedallion({ size = 44 }: { size?: number }) {
     <span
       className="gs-reveal-face gs-reveal-game"
       data-medallion="game"
-      aria-hidden="true"
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 24 24" width={size * 0.53} height={size * 0.53}>
@@ -220,12 +208,8 @@ function ReportRow({
     // row no longer lights the table; a click opens it.
     <div className="gs-report-row" data-report={report.key}>
       <button type="button" className="gs-report-row-open" onClick={onOpen}>
-        <b className="gs-report-n" aria-hidden="true">
-          {n}
-        </b>
-        <span className="gs-report-row-face" aria-hidden="true">
-          {by.face}
-        </span>
+        <b className="gs-report-n">{n}</b>
+        <span className="gs-report-row-face">{by.face}</span>
         <span className="gs-report-row-words">
           <span className="gs-reveal-by">{by.line}</span>
           <span className="gs-report-row-said">
@@ -393,7 +377,6 @@ export function RevealTray({
     <WindowShell
       frame="reports"
       region
-      label={full.said ?? full.title.replace(/:$/, "")}
       holds="none"
       data={{ "data-by": full.by || undefined, "data-gathered": all.length - 1 || undefined }}
       rootRef={trayRef}
@@ -405,7 +388,7 @@ export function RevealTray({
         width: Math.min(COLUMN_W * Math.max(scale, 0.75), geometry.play.w * 0.4),
       }}
     >
-      <div ref={rowsRef} className="gs-report-rows" role="group" aria-label="Reports">
+      <div ref={rowsRef} className="gs-report-rows">
         {column.map((r) =>
           r === full ? (
             <ReportBody
@@ -460,17 +443,13 @@ export function RevealTray({
         </WindowButton>
       </PeekFoot>
       {drainMs !== null && (
-        <span
-          className="gs-reveal-drain"
-          aria-hidden="true"
-          style={{ animationDuration: `${drainMs}ms` }}
-        />
+        <span className="gs-reveal-drain" style={{ animationDuration: `${drainMs}ms` }} />
       )}
       {readCard && (
         // Spec 0172 (Decision 30) -- the card pointed at, big beside the
         // column, as the hand's reading card; a face-down card stays
         // face-down (BigCard draws its back). Gone when the pointer leaves.
-        <div className="gs-report-read" aria-hidden="true" data-reading={readCard.id}>
+        <div className="gs-report-read" data-reading={readCard.id}>
           <BigCard card={readCard} artUrl={artUrl} />
         </div>
       )}
@@ -513,11 +492,7 @@ function ReportBody({
     <div className="gs-report-full" ref={bodyRef} data-report={reveal.key}>
       {/* Spec 0109, item 13 -- the top part points at nothing. */}
       <div className="gs-reveal-head">
-        {n !== null && (
-          <b className="gs-report-n gs-report-n-big" aria-hidden="true">
-            {n}
-          </b>
-        )}
+        {n !== null && <b className="gs-report-n gs-report-n-big">{n}</b>}
         {reveal.said ? (
           // Amendment 12 -- who did it, with which card, and the whole action.
           <div className="gs-reveal-who">
@@ -527,7 +502,6 @@ function ReportBody({
               <button
                 type="button"
                 className={`gs-reveal-replay${replay.playing ? " gs-reveal-replaying" : ""}`}
-                aria-label="Replay"
                 {...noteAttrs("Replay", "Play this move again on the battlefield.")}
                 data-replay-offered={replay.offered ? "true" : undefined}
                 onClick={() => {
@@ -535,7 +509,7 @@ function ReportBody({
                 }}
               >
                 {who?.face}
-                <svg className="gs-reveal-ring" viewBox="0 0 56 56" aria-hidden="true">
+                <svg className="gs-reveal-ring" viewBox="0 0 56 56">
                   <circle cx="28" cy="28" r="26" stroke={COLOUR.moss3} strokeWidth="5" />
                   <circle
                     className="gs-reveal-ring-pg"
@@ -551,7 +525,7 @@ function ReportBody({
                     }}
                   />
                 </svg>
-                <span className="gs-reveal-replay-sign" aria-hidden="true">
+                <span className="gs-reveal-replay-sign">
                   <svg viewBox="0 0 20 20" width="13" height="13">
                     <path
                       d="M15.5 10a5.5 5.5 0 1 1-1.8-4.1"
@@ -609,8 +583,6 @@ function ReportBody({
             // scripted games read list items' buttons as a question's choices.
             data-lit={litCard === card.id ? "true" : undefined}
             tabIndex={0}
-            aria-pressed={litCard === card.id}
-            aria-label={`Show ${card.faceDown && !card.known ? "the face-down card" : card.name} on the battlefield`}
             onClick={() => onPick(card)}
             onPointerEnter={() => onRead(card)}
             onPointerLeave={() => onRead(null)}
@@ -647,4 +619,4 @@ function ReportBody({
 }
 
 /** Spec 0109, item 13 -- a click inside one of these is not a click on the table. */
-const WINDOWS = ".gs-reveal, .gs-win, [role='dialog'], [role='menu']";
+const WINDOWS = ".gs-reveal, .gs-win, [data-window]";

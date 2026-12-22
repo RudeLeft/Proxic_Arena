@@ -548,7 +548,7 @@ export function SigilPicture({
   holds?: Holds | undefined;
 }) {
   return (
-    <svg className="bf-gl" viewBox="0 0 24 24" aria-hidden="true" strokeWidth="2">
+    <svg className="bf-gl" viewBox="0 0 24 24" strokeWidth="2">
       {sigilBody(id, colours, letter, false, holds)}
     </svg>
   );

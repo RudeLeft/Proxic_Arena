@@ -15,15 +15,18 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   boardCards,
   cardCount,
   choices,
   clearEverything,
   isAsked,
   matchPanel,
+  passes,
   seenText,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -53,9 +56,7 @@ test("a face-down creature is named for its controller and hidden from the oppon
     const faceDownMine = matchPanel(host).locator(
       '.bf-cards button.bf-card[data-controller="viewer"][data-face="down"]',
     );
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let answered = 0;
     const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 510_000 });
@@ -66,10 +67,9 @@ test("a face-down creature is named for its controller and hidden from the oppon
         await host.waitForTimeout(100);
         continue;
       }
-      const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -85,16 +85,13 @@ test("a face-down creature is named for its controller and hidden from the oppon
         }
       } else if ((/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0) {
         pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
-      } else if (
-        labels.length &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0
-      ) {
+      } else if (labels.length && (await passes(live).count()) === 0) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       answered += 1;
       await live.waitForTimeout(40);
@@ -117,7 +114,7 @@ test("a face-down creature is named for its controller and hidden from the oppon
     // creature, drawn among the creatures.
     await expect(hidden.first()).toContainText("2/2");
     await expect(hidden.first()).toHaveAttribute("data-zone", /creature/i);
-    await expect(hidden.first()).toHaveAttribute("aria-label", /^Face-down card/);
+    await expect(hidden.first().locator(".bf-type")).toHaveText("Face down");
     // Spec 0260 item 5 (C-19): nowhere on the opponent's page -- board,
     // stack, log, notes -- leaving out only the opponent's own cards (the
     // deck is shared, so their own hand may hold the same morphs).

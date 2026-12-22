@@ -24,7 +24,7 @@ import { expect, test, type Browser, type BrowserContext } from "@playwright/tes
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import { gameRunning, sharedDeck, startAMatch } from "./match-helpers";
 import {
   clearAll,
   dealOf,
@@ -228,7 +228,7 @@ async function sitDown(browser: Browser, recipe: Recipe) {
   const deckName = await sharedDeck(host, guest, pkg);
   await startAMatch(host, guest, deckName, { deal: dealOf(recipe), settle: false });
   await groupPregame(host, guest, 1);
-  await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
+  await expect(gameRunning(guest)).toBeVisible({
     timeout: 120_000,
   });
   const pages: Pages = { 1: host, 2: guest };

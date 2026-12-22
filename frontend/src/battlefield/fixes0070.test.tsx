@@ -227,9 +227,6 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     const picked = cardOnBoard(c, "card:10");
     expect(picked.dataset["payPicked"]).toBe("TAP");
     expect(picked.className).toContain("bf-pay-tap");
-    expect(picked.getAttribute("aria-label")).toContain(
-      "chosen to tap. Click again to take it back.",
-    );
     // Spec 0211: no TAP sign; the gold edge carries it.
     expect(ribbonOf(c, "card:10")).toBeNull();
     // Leans as a tapped card does -- never sideways -- and is not tapped yet.
@@ -476,7 +473,6 @@ describe("the seen eye, both ways (F-0070-G, F-0070-H)", () => {
     expect(cardOnBoard(c, "card:40").dataset["seen"]).toBe("true");
     expect(seenOf(c, "card:40")?.querySelector('[data-sigil="seen"]')).not.toBeNull();
     expect(ribbonOf(c, "card:40")).toBeNull();
-    expect(cardOnBoard(c, "card:40").getAttribute("aria-label")).toContain("has seen it");
     expect(cardOnBoard(c, "card:41").dataset["seen"]).toBeUndefined();
     expect(seenOf(c, "card:41")).toBeNull();
     expect(ribbonOf(c, "card:41")).toBeNull();
@@ -492,7 +488,6 @@ describe("the seen eye, both ways (F-0070-G, F-0070-H)", () => {
     const shown = cardOnBoard(c, "card:50");
     expect(shown.dataset["face"]).toBe("up");
     expect(shown.dataset["seen"]).toBe("true");
-    expect(shown.getAttribute("aria-label")).toContain("revealed to you");
     expect(placeOf(c, "card:50").querySelector('[data-sign="seen"]')).not.toBeNull();
     // It left their hand: the game stops sending it, and it is a back again.
     board({ otherHands: [] });

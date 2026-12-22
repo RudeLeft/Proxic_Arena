@@ -283,9 +283,8 @@ describe("Bob casts from his hand: it rises from the middle of his fan (F-0072-A
     expect(card).not.toBeNull();
     // Its back, and who is casting; no fade in on the spot.
     expect(card.querySelector(".gs-cast-back")).not.toBeNull();
-    // Spec 0097, item 8: no caption under the back; who is casting is its label.
+    // Spec 0097, item 8: no caption under the back.
     expect(card.textContent).not.toContain("is casting a spell");
-    expect(card.getAttribute("aria-label")).toBe("Bob is casting a spell");
     expect(card.classList.contains("gs-cast-glide")).toBe(true);
     // The A-00 Glide: 450 ms, linear over sampled frames (the easing in them).
     const [rise] = glidesOf(card);
@@ -360,7 +359,7 @@ describe("flashback from his graveyard rises face up (F-0072-B)", () => {
     board(5, { graveyard: [], casting: [think], moves: [toStack(think.id, "graveyard", 2)] });
     const card = castCard(c)!;
     expect(card.querySelector(".gs-cast-back")).toBeNull();
-    expect(card.getAttribute("aria-label")).toBe("Being cast: Think Twice");
+    expect(card.querySelector(".gs-cast-words b")!.textContent).toBe("Think Twice");
     expect(card.textContent).not.toContain("is casting a spell");
     const g = layoutGeometry(size);
     const pile = anchors(g)["opponent:graveyard"];

@@ -17,6 +17,7 @@ import { join } from "node:path";
 import {
   emailOf,
   noticeCard,
+  section,
   secondPassword,
   secondUser,
   signIn,
@@ -26,6 +27,7 @@ import {
 import {
   clearEverything,
   csrfOf,
+  gameResult,
   matchPanel,
   openRoom,
   sharedDeck,
@@ -43,7 +45,21 @@ async function asAdmin(browser: Browser): Promise<Page> {
 }
 
 const accountRow = (page: Page, name: string) =>
-  page.getByRole("region", { name: "Accounts" }).getByRole("listitem").filter({ hasText: name });
+  section(page, "Accounts", true).getByRole("listitem").filter({ hasText: name });
+
+/** The account whose name is exactly [name]. */
+const namedRow = (page: Page, name: string) =>
+  page
+    .locator("li.pa-admin-account")
+    .filter({ has: page.locator(".pa-admin-account-name", { hasText: new RegExp(`^${name}$`) }) });
+
+/** An item of the open Manage menu, by its words. */
+const menuItem = (row: ReturnType<typeof accountRow>, words: string | RegExp) =>
+  row.locator(".pa-admin-menu button").filter({ hasText: words });
+
+/** The page's own message under the title: green when done, red when refused. */
+const done = (page: Page) => page.locator(".pa-admin-message.pa-notice-ok");
+const refusedMessage = (page: Page) => page.locator(".pa-admin-message.pa-notice-bad");
 
 /** Spec 0010: each account's actions sit behind one Manage button. */
 const manage = (row: ReturnType<typeof accountRow>) =>
@@ -51,7 +67,10 @@ const manage = (row: ReturnType<typeof accountRow>) =>
 
 /** Spec 0010: one list at a time; spec 0139: the sections down the left (still tabs). */
 const openTab = (page: Page, name: string) =>
-  page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+  page
+    .locator(".pa-admin-tab")
+    .filter({ hasText: new RegExp(`^${name}`) })
+    .click();
 
 test("a player sees no Admin, and the API refuses them whatever they try", async ({ browser }) => {
   const context = await browser.newContext();
@@ -59,7 +78,7 @@ test("a player sees no Admin, and the API refuses them whatever they try", async
   await signInAs(page, secondUser, secondPassword);
   try {
     await page.goto("/play");
-    const pages = page.getByRole("navigation", { name: "Pages" });
+    const pages = page.locator(".pa-nav");
     await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
     await expect(pages.getByRole("link", { name: "Admin" })).toHaveCount(0);
 
@@ -105,7 +124,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     // Spec 0014 — by invitation. No email account on this stack, so the
     // dialog hands over the link to send by hand.
     await admin.getByRole("button", { name: "+ Invite" }).click();
-    const form = admin.getByRole("region", { name: "Invite someone" });
+    const form = section(admin, "Invite someone", true);
     await form.getByLabel("Their email address").fill(invited);
     // Spec 0154: the note never speaks of a username. (Its "They choose a
     // display name and password." shows only with an email account set up,
@@ -114,12 +133,10 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(form.locator(".pa-admin-invite-note")).toContainText("48 hours");
     await expect(form.locator(".pa-admin-invite-note")).not.toContainText(/username/i);
     await form.getByRole("button", { name: /Make the link|Send invitation/ }).click();
-    const link = await admin.getByRole("textbox", { name: "The link to send" }).inputValue();
+    const link = await admin.locator(".pa-admin-invite-link input").inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
     await admin.getByRole("button", { name: "Done" }).click();
-    await expect(
-      admin.getByRole("region", { name: "Invitations" }).getByText(invited),
-    ).toBeVisible();
+    await expect(section(admin, "Invitations", true).getByText(invited)).toBeVisible();
 
     // The person: the link, a display name and password, then the lobby.
     await playerPage.goto(link.replace(/^https?:\/\/[^/]+/, ""));
@@ -148,33 +165,27 @@ test("an administrator invites someone, who makes their own account; then sends 
     await expect(accountRow(admin, invited)).toContainText("Active");
     // Spec 0139 (F-0139-A, owner 2026-12-03): the accepted invitation has left
     // the list -- the person is in Accounts now; waiting and expired ones stay.
-    await expect(admin.getByRole("region", { name: "Invitations" }).getByText(invited)).toHaveCount(
-      0,
-    );
+    await expect(section(admin, "Invitations", true).getByText(invited)).toHaveCount(0);
 
     // Spec 0026: the invitation's address is the account's, and nobody
     // here can set a password -- Arena emails the player a link instead.
     const row = accountRow(admin, shown);
     await expect(row).toContainText(invited);
     await manage(row);
-    await expect(row.getByRole("menuitem", { name: /Set a new password/ })).toHaveCount(0);
-    await row.getByRole("menuitem", { name: `Send ${shown} a password reset` }).click();
+    await expect(menuItem(row, /Set a new password/)).toHaveCount(0);
+    await menuItem(row, "Send password reset").click();
     // No email account on this stack (or, while the Email tab test runs,
     // one nothing listens on): refused in words, and no link shown.
     await expect(
-      admin
-        .getByRole("alert")
-        .filter({ hasText: /No email account is set up|The email didn't go/ }),
+      refusedMessage(admin).filter({ hasText: /No email account is set up|The email didn't go/ }),
     ).toBeVisible({ timeout: 30_000 });
     expect(await admin.content()).not.toContain("/reset#");
 
     await manage(row);
-    await row.getByRole("menuitem", { name: /Change .*'s email address/ }).click();
-    await row.getByLabel(/Email address for/).fill(`${id}.new@example.com`);
+    await menuItem(row, "Change email address").click();
+    await row.getByPlaceholder(/Email address for/).fill(`${id}.new@example.com`);
     await row.getByRole("button", { name: "Save" }).click();
-    await expect(
-      admin.getByRole("status").filter({ hasText: "email address is saved" }),
-    ).toBeVisible();
+    await expect(done(admin).filter({ hasText: "email address is saved" })).toBeVisible();
     await expect(row).toContainText(`${id}.new@example.com`);
 
     // The player sees it on the Account page and asks to change it there,
@@ -184,14 +195,14 @@ test("an administrator invites someone, who makes their own account; then sends 
     // link itself: server tests, and the real-click run with test mail.)
     await playerPage.goto("/account");
     await expect(playerPage.getByText(`Email: ${id}.new@example.com`)).toBeVisible();
-    const email = playerPage.getByRole("region", { name: "Email", exact: true });
+    const email = section(playerPage, "Email", true);
     await expect(email.getByLabel("Email address", { exact: true })).toHaveValue(
       `${id}.new@example.com`,
     );
     await expect(email.getByLabel("Current password")).toHaveCount(0);
     await email.getByLabel("Email address", { exact: true }).fill(`${id}.mine@example.com`);
-    await email.getByRole("button", { name: "Change email" }).click();
-    await expect(email.getByRole("alert")).toContainText(/can't send email yet|didn't go/);
+    await email.getByRole("button", { name: "Change", exact: true }).click();
+    await expect(email.locator(".pa-notice-bad")).toContainText(/can't send email yet|didn't go/);
     await admin.reload();
     await expect(row).toContainText(`${id}.new@example.com`);
     await expect(row).not.toContainText(`${id}.mine@example.com`);
@@ -205,7 +216,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     // Disable: refused at sign-in from then on. A disabled account is
     // always listed, greyed, under its own "Disabled · N" label (spec 0139).
     await manage(row);
-    await row.getByRole("menuitem", { name: /^Disable/ }).click();
+    await menuItem(row, /^Disable/).click();
     // Spec 0244: it asks first; the keyboard starts on "Keep active".
     await expect(row.getByRole("button", { name: "Keep active" })).toBeFocused();
     await row.getByRole("button", { name: "Disable account" }).click();
@@ -235,14 +246,11 @@ test("an administrator renames a player, who is told once", async ({ browser }) 
   const to = `${was.slice(0, 8)} Two`.slice(0, 12);
   await player.goto("/play");
   try {
-    const row = admin
-      .getByRole("region", { name: "Accounts" })
-      .getByRole("listitem")
-      .filter({ has: admin.getByRole("button", { name: `Manage ${was}`, exact: true }) });
+    const row = namedRow(admin, was);
     await manage(row);
     await admin.screenshot({ path: "test-results/rename-manage-menu.png" });
-    await row.getByRole("menuitem", { name: `Change ${was}'s display name` }).click();
-    const field = row.getByLabel(`Display name for ${was}`);
+    await menuItem(row, "Change display name").click();
+    const field = row.locator(".pa-admin-password input");
     await expect(field).toHaveValue(was);
     // Required: blank cannot be saved (the box stops at 12 characters).
     await field.fill("   ");
@@ -251,10 +259,8 @@ test("an administrator renames a player, who is told once", async ({ browser }) 
     await expect(row.getByText("No one else may have it.", { exact: false })).toBeVisible();
     await admin.screenshot({ path: "test-results/rename-form.png" });
     await row.getByRole("button", { name: "Save" }).click();
-    await expect(
-      admin.getByRole("status").filter({ hasText: `${was} is now ${to}.` }),
-    ).toBeVisible();
-    await expect(admin.getByRole("button", { name: `Manage ${to}`, exact: true })).toBeVisible();
+    await expect(done(admin).filter({ hasText: `${was} is now ${to}.` })).toBeVisible();
+    await expect(namedRow(admin, to)).toBeVisible();
 
     // The player is told, once, and keeps signing in with their email.
     await expect(
@@ -293,12 +299,10 @@ test("the last administrator is not offered Disable or Make player", async ({ br
     await manage(row);
     await expect(
       // Spec 0115 (W3-011).
-      row.getByRole("menuitem", {
-        name: "The last administrator can't be made a player or switched off",
-      }),
+      menuItem(row, "The last administrator can't be made a player or switched off"),
     ).toBeDisabled();
-    await expect(row.getByRole("menuitem", { name: /^Disable/ })).toHaveCount(0);
-    await expect(row.getByRole("menuitem", { name: /a player$/ })).toHaveCount(0);
+    await expect(menuItem(row, /^Disable/)).toHaveCount(0);
+    await expect(menuItem(row, "Make player")).toHaveCount(0);
   } finally {
     await admin.context().close();
   }
@@ -318,7 +322,7 @@ test("the server's health is on the title row, seen from every section", async (
       /^Up (\d+ |less than 1 minute$)/,
     ]);
     await expect(head.getByTestId("health-state")).toHaveClass(/pa-admin-chip-ok/);
-    await expect(admin.getByRole("img", { name: "Server problem" })).toHaveCount(0);
+    await expect(admin.locator(".pa-admin-tab-alert")).toHaveCount(0);
     await openTab(admin, "Rooms");
     await expect(head.getByTestId("health-state")).toHaveText("Healthy");
   } finally {
@@ -349,9 +353,9 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
       "Server and Checks",
     ]) {
       await openTab(admin, name);
-      await expect(admin.getByRole("tabpanel")).not.toHaveAttribute("aria-busy", "true");
+      await expect(admin.locator(".pa-admin-content")).not.toContainText("Loading");
     }
-    const server = admin.getByRole("region", { name: "Server and Checks" });
+    const server = section(admin, "Server and Checks", true);
     for (const row of ["Version", "Server", "Database", "Live connection", "Rules engine"])
       await expect(
         server.locator(".pa-admin-check").filter({ hasText: row }).first(),
@@ -362,8 +366,13 @@ test("Server and Checks: Status's rows, and no Board drawing row", async ({ brow
     await expect(server).not.toContainText("Board drawing");
     await expect(server.getByRole("button", { name: "Run check" })).toHaveCount(0);
     // Hold new games, worded as review #13 asks.
-    const hold = admin.getByRole("region", { name: "Before an Update" });
-    await expect(hold.getByRole("switch", { name: "Hold new games" })).toBeVisible();
+    const hold = section(admin, "Before an Update", true);
+    await expect(
+      hold
+        .locator(".pa-admin-update-line")
+        .filter({ hasText: "Hold new games" })
+        .locator(".pa-sound-switch"),
+    ).toBeVisible();
     await expect(hold).toContainText(
       "Running games finish; nobody can open a room or start a game",
     );
@@ -476,10 +485,7 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
   const admin = await asAdmin(browser);
   try {
     await openTab(admin, "Sign-Ins");
-    const line = admin
-      .getByRole("region", { name: "Sign-Ins" })
-      .getByRole("listitem")
-      .filter({ hasText: name });
+    const line = section(admin, "Sign-Ins", true).getByRole("listitem").filter({ hasText: name });
     await expect(line).toContainText("Failed");
     // Spec 0139 (review #19): what was typed, in grey, only when no account matches.
     await expect(line).toContainText(`typed “${name}@proxic.test” · no such account`);
@@ -502,7 +508,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
 
     await admin.reload();
     await openTab(admin, "Rooms");
-    const rooms = admin.getByRole("region", { name: "Rooms" });
+    const rooms = section(admin, "Rooms", true);
 
     // Spec 0020 F-0020-B: every status fits its box, the longest included.
     const state = rooms
@@ -528,13 +534,17 @@ test("force close asks first, and the player in the room is told", async ({ brow
     });
     expect(spills).toEqual([]);
 
-    await rooms.getByRole("button", { name: "Force close Admin Closes This" }).click();
-    await expect(rooms.getByRole("alert")).toContainText("Close Admin Closes This?");
+    const forceClose = rooms
+      .getByRole("listitem")
+      .filter({ hasText: "Admin Closes This" })
+      .getByRole("button", { name: "Force close" });
+    await forceClose.click();
+    await expect(rooms.locator(".pa-ask")).toContainText("Close Admin Closes This?");
     await rooms.getByRole("button", { name: "Keep it open" }).click();
-    await rooms.getByRole("button", { name: "Force close Admin Closes This" }).click();
+    await forceClose.click();
     await rooms.getByRole("button", { name: "Close room" }).click();
     // Spec 0115 (F-0115-C, W3-009): the page's own sentence, really clicked.
-    await expect(admin.getByRole("status").and(admin.locator(".pa-admin-message"))).toContainText(
+    await expect(done(admin)).toContainText(
       "Admin Closes This is closed. Both players were told an administrator closed it.",
     );
     await expect(admin.locator(".pa-admin-message")).not.toContainText("Done.");
@@ -583,15 +593,15 @@ test("force closing a room mid-game ends the game with no winner, for both playe
 
     await admin.reload();
     await openTab(admin, "Rooms");
-    const rooms = admin.getByRole("region", { name: "Rooms" });
+    const rooms = section(admin, "Rooms", true);
     const row = rooms.getByRole("listitem").filter({ hasText: "In a game" });
-    await row.getByRole("button", { name: /^Force close/ }).click();
-    await expect(row.getByRole("alert")).toContainText(
+    await row.getByRole("button", { name: "Force close" }).click();
+    await expect(row.locator(".pa-ask")).toContainText(
       "The game ends with no winner, and both players are sent back to the lobby.",
     );
     await row.getByRole("button", { name: "Close room" }).click();
     // Spec 0115 (W3-009, W3-017): the page's sentence, the game said.
-    await expect(admin.getByRole("status").and(admin.locator(".pa-admin-message"))).toContainText(
+    await expect(done(admin)).toContainText(
       "is closed. The game in it ended with no winner. Both players were told an administrator closed it.",
     );
 
@@ -653,17 +663,17 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
 
     // The host concedes: a real finish, by Forge.
     const menu = matchPanel(host);
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     await menu.getByRole("button", { name: "Concede" }).click();
     await menu
-      .getByRole("dialog", { name: "Concede this game?" })
+      .locator(".gs-end-ask", { hasText: "Concede this game?" })
       .getByRole("button", { name: "Concede", exact: true })
       .click();
-    await expect(matchPanel(guest).getByText(/You won\.$/)).toBeVisible({ timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("You won", { timeout: 60_000 });
 
     await admin.reload();
     await openTab(admin, "Games");
-    const records = admin.getByRole("region", { name: "Games" });
+    const records = section(admin, "Games", true);
     // Newest first: this game's row, found by its record's address.
     const line = records
       .locator(".pa-admin-record")
@@ -695,21 +705,23 @@ test("the Email account tab saves the account, never shows the password, and a t
   const secret = `e2e-app-password-${Date.now()}`;
   try {
     await admin.goto("/admin?tab=email");
-    const tab = admin.getByRole("region", { name: "Email Account" });
+    const tab = section(admin, "Email Account", true);
     await tab.getByLabel("Email server").fill("127.0.0.1");
     await tab.getByLabel("Port").fill("1");
     await tab.getByLabel("Username").fill("me@example.com");
     await tab.getByLabel("Password").fill(secret);
     await tab.getByLabel("From").fill("Proxic Arena <me@example.com>");
     await tab.getByRole("button", { name: "Save" }).click();
-    await expect(tab.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    await expect(tab.locator(".pa-notice-ok").filter({ hasText: "Saved" })).toBeVisible();
     await expect(tab.getByLabel("Password")).toHaveValue("");
     await expect(tab.getByLabel("Password")).toHaveAttribute("placeholder", /A password is saved/);
     expect(await admin.content()).not.toContain(secret);
 
     await tab.getByLabel("Send a test email to").fill("me@example.com");
     await tab.getByRole("button", { name: "Send test" }).click();
-    const refused = tab.getByRole("alert").filter({ hasText: "Couldn't reach the email server" });
+    const refused = tab
+      .locator(".pa-notice-bad, .pa-admin-email-bad")
+      .filter({ hasText: "Couldn't reach the email server" });
     await expect(refused).toBeVisible({
       timeout: 30_000,
     });

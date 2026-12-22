@@ -141,7 +141,6 @@ export function AimPointer({
         className="bf-tab-preview"
         data-testid="tab-preview"
         data-off="true"
-        aria-hidden="true"
         style={{
           width: cardH * 0.12,
           fontSize: cardH * 0.07,
@@ -171,7 +170,6 @@ export function AimPointer({
         }}
         className="bf-pointer"
         data-testid="aim-pointer"
-        aria-hidden="true"
       >
         {drawing}
       </g>,
@@ -188,7 +186,6 @@ export function AimPointer({
       width={geometry.width}
       height={geometry.height}
       style={{ zIndex: LAYER.arrows }}
-      aria-hidden="true"
     >
       {drawing}
     </svg>

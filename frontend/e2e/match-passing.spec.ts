@@ -26,11 +26,13 @@ import {
   isAsked,
   matchPanel,
   passButton,
+  passes,
   PAYING,
   realClick,
   sharedDeck,
   startAMatch,
   TARGETING,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -96,10 +98,10 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
         continue;
       }
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const land = labels.findIndex((label) => /Play land/.test(label));
       const keep = labels.findIndex((label) => /Keep/.test(label));
-      const pass = panel.getByRole("button", { name: "Pass" });
+      const pass = passes(live);
       if (keep >= 0) await answer(options.nth(keep));
       else if (land >= 0) await answer(options.nth(land));
       else if ((await pass.count()) > 0) await answer(pass);

@@ -201,25 +201,17 @@ export function iconOf(deck: Pick<DeckSummary, "icon" | "colors">): string {
   return deck.icon && byName.has(deck.icon) ? deck.icon : suggestedIcon(deck.colors);
 }
 
-/** "storm-orb" -> "Storm orb", for a screen reader. */
+/** "storm-orb" -> "Storm orb", the icon's name as the picker shows it. */
 export function iconWords(name: string): string {
   const words = name.replace(/-/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
- * A round deck icon. Decorative beside the deck's name unless [label] is given.
+ * A round deck icon.
  * Spec 0168 (UI-008) -- [size] is one of the five standard sizes (pictureSizes.ts).
  */
-export function DeckIcon({
-  name,
-  size,
-  label,
-}: {
-  name: string;
-  size: PictureSize;
-  label?: string;
-}) {
+export function DeckIcon({ name, size }: { name: string; size: PictureSize }) {
   return (
     <img
       className="pa-deck-icon"
@@ -227,7 +219,7 @@ export function DeckIcon({
       src={byName.get(name) ?? byName.get("diamond")}
       width={size}
       height={size}
-      alt={label ?? ""}
+      alt=""
       loading="lazy"
       decoding="async"
     />

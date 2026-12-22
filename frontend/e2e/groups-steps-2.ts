@@ -38,24 +38,34 @@
 //       engine's list headings) and the card is offered (lit on the battlefield, or a button);
 //       not done while a heading shows (the recipe stalls and fails). The next step answers it.
 
-import { PAYING, answer, choices, isAsked, matchPanel, realClick } from "./match-helpers";
+import {
+  PAYING,
+  answer,
+  askedKinds,
+  choices,
+  isAsked,
+  matchPanel,
+  passes,
+  realClick,
+  wordsOf,
+} from "./match-helpers";
+import type { Page } from "@playwright/test";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
 
 type Batch2Step = Step & { name?: string; kind?: string; label?: string };
 
 async function onStack(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const name = step.name ?? ctx.recipe.card;
-  // Not the spell that aims at the card (its stack card names the target too): an entry
-  // that is no spell (data-rise-from marks a spell) and whose own name leads its label.
-  // The name anywhere in the label ("two copies of Mirkwood Bats, on the stack").
-  const label = name.replace(/"/g, '\\"');
-  const sel = `[data-zone="stack"]:not([data-rise-from])[aria-label*="${label}, "]`;
+  // Not the spell that aims at the card: an entry that is no spell (data-rise-from marks a
+  // spell) and shows the card's name.
+  const sel = (page: Page) =>
+    page.locator('[data-zone="stack"]:not([data-rise-from])').filter({ hasText: name });
   // Looked for a while before the routine goes on: a trigger lands with the priority that
   // the routine would pass at once, before the shot (no step can hold the routine back).
   const until = Date.now() + 4_000;
   do {
     for (const seat of [1, 2] as const) {
-      if ((await ctx.pages[seat].locator(sel).count()) > 0) return true;
+      if ((await sel(ctx.pages[seat]).count()) > 0) return true;
     }
     await ctx.pages[1].waitForTimeout(100);
   } while (Date.now() < until);
@@ -87,15 +97,13 @@ async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
 
 async function castWith(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const page = ctx.pages[step.seat ?? 1];
-  const asking =
-    (await isAsked(page)) ||
-    (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+  const asking = (await isAsked(page)) || (await passes(page).count()) > 0;
   if (!asking) return false;
   const options = await choices(page);
-  const labels = await options.allTextContents();
+  const labels = await wordsOf(options);
   const name = step.name ?? ctx.recipe.card;
   const i = labels.findIndex(
-    (l) => l.trim().startsWith(name) && (!step.contains || l.includes(step.contains)),
+    (l) => l.startsWith(name) && (!step.contains || l.includes(step.contains)),
   );
   if (i < 0) return false;
   return answer(options.nth(i));
@@ -103,11 +111,11 @@ async function castWith(ctx: Ctx, step: Batch2Step): Promise<boolean> {
 
 async function nameCard(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const panel = matchPanel(ctx.pages[step.seat ?? 1]);
-  const box = panel.getByRole("searchbox", { name: "Card name" });
+  const box = panel.getByPlaceholder("Type any card's name");
   if ((await box.count()) === 0) return false;
   const name = step.name ?? "";
   await box.fill(name);
-  const results = panel.getByRole("list", { name: "Matching names" }).getByRole("button");
+  const results = panel.locator(".gs-name-results button");
   const exact = results.filter({
     has: panel.page().locator(".gs-name-result-name", { hasText: name }),
   });
@@ -136,9 +144,7 @@ async function confirm(ctx: Ctx, step: Batch2Step): Promise<boolean> {
 
 async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const page = ctx.pages[step.seat ?? 1];
-  const kinds = await page
-    .locator(".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind]")
-    .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
+  const kinds = await askedKinds(page, ".gs-question[data-kind], .gs-win[data-kind]");
   if (kinds.includes(step.kind ?? "")) {
     // Spec 0203 -- with "contains", only once a window says those words.
     if (!step.contains) return true;
@@ -164,9 +170,11 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   const first = (await go.textContent())?.trim();
   if (first !== "Bid 0 life") return `the button says "${first}", not "Bid 0 life"`;
   // No pass on the bid: no Pass or Cancel, in the window or on the act button.
-  const pass = matchPanel(page).getByRole("button", { name: /^(Pass|Cancel)\b/ });
+  const pass = matchPanel(page)
+    .locator("button.gs-act:not(.gs-act-discard)")
+    .or(matchPanel(page).getByRole("button", { name: /^(Pass|Cancel)\b/ }));
   if ((await pass.count()) > 0) return "a Pass or Cancel is offered on the bid";
-  const more = win.getByRole("button", { name: "One more" });
+  const more = win.getByRole("button", { name: "+", exact: true });
   for (let i = 0; i < n; i++) await realClick(page, more);
   const said = (await go.textContent())?.trim();
   if (said !== `Bid ${n} life`) return `the button says "${said}", not "Bid ${n} life"`;
@@ -191,7 +199,7 @@ async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boole
   // The Pass is kept: the spell is still being cast.
   if ((await win.getByRole("button", { name: /^Pass$/ }).count()) === 0)
     return "no Pass in the window";
-  const more = win.getByRole("button", { name: "One more" });
+  const more = win.getByRole("button", { name: "+", exact: true });
   for (let i = 0; i < n; i++) await realClick(page, more);
   const want = EXTRA_WORDS[n];
   const said = (await go.textContent())?.trim();
@@ -215,7 +223,7 @@ async function noHeadings(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const page = ctx.pages[step.seat ?? 1];
   const win = page.locator(`.gs-win[data-kind="${step.kind ?? ""}"]`);
   if ((await win.count()) === 0) return false;
-  const labels = (await win.first().getByRole("button").allTextContents()).map((l) => l.trim());
+  const labels = await wordsOf(win.first().getByRole("button"));
   if (labels.some((l) => l.startsWith("--"))) return false;
   // A card on the battlefield is chosen there (lit), the rest in the window.
   const name = step.name ?? ctx.recipe.card;

@@ -8,18 +8,7 @@ import { login } from "./auth";
 import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
 import { badgeName, badgeTip } from "./hallBadges";
-import {
-  defendText,
-  everyDays,
-  formWords,
-  heldFor,
-  latestText,
-  moveWords,
-  shortDate,
-  timeLeft,
-  winsTo,
-  wonText,
-} from "./hall";
+import { defendText, everyDays, heldFor, latestText, shortDate, timeLeft, wonText } from "./hall";
 import {
   EMPTY_LOBBY,
   idleWords,
@@ -324,20 +313,6 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
   it("W2-058: the belt's rule days", () => {
     expect(everyDays(7)).toBe("7 days");
     expect(everyDays(1)).toBe("day");
-  });
-
-  it("W2-063: a rank's move, read aloud", () => {
-    expect(moveWords(2)).toBe("Up 2 places");
-    expect(moveWords(-1)).toBe("Down one place");
-  });
-
-  it("W2-066: the last 5, read aloud", () => {
-    expect(formWords("WLDWW")).toBe("won, lost, drawn, won, won");
-  });
-
-  it("W2-067: a rivalry, read aloud", () => {
-    expect(winsTo(3, 1)).toBe("3 wins to one");
-    expect(winsTo(1, 2)).toBe("one win to 2");
   });
 
   it("W2-068, W2-069: how long", () => {

@@ -32,17 +32,22 @@ import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { secondPassword, secondUser, signInAs, testPassword, testUser } from "./helpers";
 import {
+  askedWords,
   choices,
   chooseDeck,
   expectReady,
+  gameResult,
+  gameRunning,
   handCards,
   inviteIn,
   isAsked,
   markReady,
   matchPanel,
   openRoom,
+  passes,
   seatOf,
   settlePregame,
+  wordsOf,
 } from "./match-helpers";
 import { WholeBoards } from "../src/delta";
 
@@ -53,10 +58,6 @@ test.describe.configure({ timeout: 2_700_000 });
 test.use({ actionTimeout: 30_000, navigationTimeout: 60_000 });
 
 const OUT = "test-results/production";
-// The RESULT line only (see match-alternate-win.spec.ts: "You won the
-// die roll" must not end the loop).
-const OVER =
-  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished|Something went wrong, so this game has no winner/;
 
 type Card = { id: string; seat: number; name?: string; art?: string };
 type State = {
@@ -157,9 +158,7 @@ async function startWithDecks(host: Page, guest: Page, hostDeck: string, guestDe
   await start.click();
   await settlePregame(host, guest);
   for (const page of [host, guest]) {
-    await expect(matchPanel(page).getByText(/The game is running/)).toBeVisible({
-      timeout: 600_000,
-    });
+    await expect(gameRunning(page)).toBeVisible({ timeout: 600_000 });
   }
 }
 
@@ -275,10 +274,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
     };
 
     while (Date.now() < deadline) {
-      if (
-        (await matchPanel(host).getByText(OVER).count()) > 0 &&
-        (await matchPanel(guest).getByText(OVER).count()) > 0
-      ) {
+      if ((await gameResult(host).count()) > 0 && (await gameResult(guest).count()) > 0) {
         break;
       }
       const turn = Math.max(await turnOf(host), await turnOf(guest));
@@ -291,7 +287,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
           midShot = true;
         }
         await guest.reload();
-        await expect(matchPanel(guest).getByText(/The game is running|Game over/)).toBeVisible({
+        await expect(gameRunning(guest).or(gameResult(guest)).first()).toBeVisible({
           timeout: 120_000,
         });
         expect(
@@ -306,8 +302,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
       }
 
       const asking = async (page: Page) =>
-        (await isAsked(page)) ||
-        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+        (await isAsked(page)) || (await passes(page).count()) > 0;
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {
         if (Date.now() - lastProgress > 120_000) {
@@ -331,7 +326,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
       const me = live === host ? testUser : secondUser;
       const them = live === host ? secondUser : testUser;
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
       // Spec 0055: a target window's title is its action ("Deal 3 damage"),
       // so a target question is known by its kind.
@@ -341,7 +336,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
           .evaluateAll((els) => els.map((el) => el.getAttribute("data-kind")))
       ).join(" ");
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (test: (label: string) => boolean) => labels.findIndex(test);
 
       let pick = -1;
@@ -360,7 +355,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
             (label) =>
               !/\{T\}: Add/.test(label) &&
               !tried.has(`${me}|${turn}|${label}`) &&
-              / [·—] \{/.test(label),
+              /(^| [·—] )\{/.test(label),
           );
           if (pick >= 0) tried.add(`${me}|${turn}|${labels[pick]}`);
         }
@@ -378,7 +373,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
       // A short limit on every click: a button that went away as the
       // game moved on would otherwise be waited for until the test's
       // own 45-minute timeout (it stalled the first dry run that way).
-      const target = pick >= 0 ? options.nth(pick) : panel.getByRole("button", { name: "Pass" });
+      const target = pick >= 0 ? options.nth(pick) : passes(live).first();
       const clicked = await target
         .click({ timeout: 10_000 })
         .then(() => true)
@@ -412,21 +407,17 @@ test("one real game on the live site, both players, start to finish", async ({ b
 
     // 8. The match ended normally, and both pages agree who won.
     const hostLine =
-      (await matchPanel(host)
-        .getByText(OVER)
-        .first()
+      (await gameResult(host)
         .textContent({ timeout: 5_000 })
         .catch(() => "")) ?? "";
     const guestLine =
-      (await matchPanel(guest)
-        .getByText(OVER)
-        .first()
+      (await gameResult(guest)
         .textContent({ timeout: 5_000 })
         .catch(() => "")) ?? "";
     report.result = { [testUser]: hostLine, [secondUser]: guestLine };
     await shot(host, "4-end-host");
     await shot(guest, "4-end-guest");
-    expect(hostLine, "the game did not end in time").toMatch(OVER);
+    expect(hostLine, "the game did not end in time").not.toBe("");
     expect(/You won/.test(hostLine) !== /You won/.test(guestLine), "both or neither won").toBe(
       true,
     );
@@ -469,8 +460,7 @@ test("one real game on the live site, both players, start to finish", async ({ b
         const match = await current(page, "matches").catch(() => null);
         if (
           match?.matchId &&
-          !(await matchPanel(page)
-            .getByText(OVER)
+          !(await gameResult(page)
             .count()
             .catch(() => 0))
         ) {

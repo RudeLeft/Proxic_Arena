@@ -25,7 +25,7 @@ import {
 import { createPortal } from "react-dom";
 import { useFit } from "../FitName";
 import type { SnapshotPlayer } from "../match";
-import { symbolWords, WUBRG } from "../words";
+import { WUBRG } from "../words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { focusByKey, plateNotePlace } from "./ControlNote";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
@@ -167,7 +167,6 @@ function MarkNumber({ mark, side }: { mark: PlateMark; side: PlateSide }) {
       {pill && (
         <span
           className="gs-count-pill"
-          aria-hidden="true"
           style={
             look && { ["--count-col" as string]: look.col, ["--count-face" as string]: look.face }
           }
@@ -184,14 +183,12 @@ function MarkRow({
   mark,
   seat,
   side,
-  open,
   pointing,
   onOpen,
 }: {
   mark: PlateMark;
   seat: number;
   side: PlateSide;
-  open: boolean;
   pointing: ReturnType<typeof usePointing>["on"];
   onOpen: () => void;
 }) {
@@ -205,7 +202,6 @@ function MarkRow({
       className="gs-mark"
       data-row={mark.key}
       data-mark={kind}
-      aria-expanded={open}
       onClick={onOpen}
       // A poison hit still on its way: its row is there for it, and shows as it lands.
       style={kind === "poison" && mark.n === "0" ? { visibility: "hidden" } : undefined}
@@ -257,7 +253,7 @@ function ManaLine({
             data-pool={`${player.seat}:${c}`}
             style={n <= 0 ? { visibility: "hidden" } : undefined}
           >
-            <img src={symbolUrl(c)} alt={symbolWords(c)} draggable={false} />
+            <img src={symbolUrl(c)} alt="" draggable={false} />
             {Math.max(0, n)}
           </span>
         );
@@ -441,7 +437,6 @@ export function PlateRows({
             mark={mark}
             seat={player.seat}
             side={side}
-            open={open === what}
             pointing={on}
             onOpen={toggle(what)}
           />
@@ -449,13 +444,7 @@ export function PlateRows({
       })}
       {folded.length > 0 && (
         // Spec 0257 (Decision 124) -- "See all" names the marks behind it, no count.
-        <button
-          type="button"
-          className="gs-mark-more"
-          data-row="more"
-          aria-expanded={open === "list"}
-          onClick={toggle("list")}
-        >
+        <button type="button" className="gs-mark-more" data-row="more" onClick={toggle("list")}>
           <b>See all</b>
           <span>{folded.map((m) => m.name).join(", ")}</span>
         </button>
@@ -488,7 +477,7 @@ function RingSteps({ tempted }: { tempted: number }) {
     <ul className="gs-status-steps">
       {RING_WORDS.map((words, i) => (
         <li key={words} className={i < tempted ? "gs-status-lit" : "gs-status-off"}>
-          <span aria-hidden="true">{i < tempted ? "✓ " : "○ "}</span>
+          <span>{i < tempted ? "✓ " : "○ "}</span>
           {words}
         </li>
       ))}
@@ -556,13 +545,7 @@ export function PlateNote({
   }, [anchor, holder, name, lines, style]);
   if (!holder || !style) return null;
   return createPortal(
-    <div
-      ref={self}
-      className="bf-sigil-note gs-player-note"
-      data-player-note={of}
-      style={style}
-      role="tooltip"
-    >
+    <div ref={self} className="bf-sigil-note gs-player-note" data-player-note={of} style={style}>
       {tile}
       <span className="bf-sigil-note-words">
         <b>{name}</b>
@@ -619,10 +602,9 @@ function PlateWindow({
       <WindowShell
         frame="status"
         className={`gs-status-list-${side}${sheets ? " gs-status-sheets" : ""}`}
-        label={title}
         escape={{ rank: ESCAPE_ORDER.popOut, on: onClose }}
       >
-        <span className="gs-status-pointer" aria-hidden="true" />
+        <span className="gs-status-pointer" />
         <div className="gs-status-body">
           <h2 className="gs-status-title">{title}</h2>
           {children}
@@ -700,7 +682,7 @@ export function PlateList({
                           className={room.here ? "gs-status-lit" : "gs-status-off"}
                           data-room-here={room.here ? "true" : undefined}
                         >
-                          <span aria-hidden="true">{room.here ? "◆ " : "◇ "}</span>
+                          <span>{room.here ? "◆ " : "◇ "}</span>
                           {room.name}: <ManaText text={room.says} />
                         </li>
                       ))}

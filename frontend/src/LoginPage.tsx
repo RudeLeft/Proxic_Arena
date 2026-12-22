@@ -17,8 +17,8 @@ import "./shell/base.css";
 function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFailure | null }) {
   if (failure?.errorCode === "TOO_MANY_ATTEMPTS") {
     return (
-      <div role="alert" className="pa-notice pa-notice-warn">
-        <span aria-hidden="true" className="pa-notice-mark" />
+      <div className="pa-notice pa-notice-warn">
+        <span className="pa-notice-mark" />
         <span className="pa-notice-text">
           {failure.detail}
           <span className="pa-notice-sub">
@@ -31,8 +31,8 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
   }
   if (failure) {
     return (
-      <div role="alert" className="pa-notice pa-notice-bad">
-        <span aria-hidden="true" className="pa-notice-mark" />
+      <div className="pa-notice pa-notice-bad">
+        <span className="pa-notice-mark" />
         {/* The server's own sentence: the page never says "no such user"
             (§3.44). */}
         <span className="pa-notice-text">{failure.detail}</span>
@@ -42,8 +42,8 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
   if (expired) {
     // §3.74 — not an error treatment: nothing broke.
     return (
-      <div role="status" className="pa-notice">
-        <span aria-hidden="true" className="pa-notice-mark" />
+      <div className="pa-notice">
+        <span className="pa-notice-mark" />
         <span className="pa-notice-text">Your session ended. Please sign in again.</span>
       </div>
     );
@@ -98,7 +98,7 @@ export function LoginPage() {
     <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
-          <img src={logo} alt="Proxic Arena" width={420} height={140} />
+          <img src={logo} alt="" width={420} height={140} />
         </h1>
 
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>

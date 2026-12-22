@@ -18,6 +18,7 @@ import {
 import { SIDEBOARD_BAND, bandsOf, type DeckEntryView } from "../decks";
 import { HiddenZoneTray } from "./CardTrays";
 import type { Geometry } from "./layout";
+import { symbolUrl } from "./ManaCost";
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -148,8 +149,9 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
     expect(text(c, ".gs-win-title")).toBe("Use Lurrus of the Dream-Den as your companion?");
     expect(text(c, ".gs-win-from")).toBe("Before the opening hands");
     expect(text(c, ".gs-win-prompt")).toBe(
-      "Your deck meets Lurrus of the Dream-Den's condition. It starts outside the game, shown to both players; once per game, pay {3} any time you could cast a sorcery to put it into your hand.",
+      "Your deck meets Lurrus of the Dream-Den's condition. It starts outside the game, shown to both players; once per game, pay  any time you could cast a sorcery to put it into your hand.",
     );
+    expect(c.querySelector(".gs-win-prompt .bf-pip")!.getAttribute("src")).toBe(symbolUrl("3"));
     const buttons = [...c.querySelectorAll("button")].map((b) => b.textContent);
     expect(buttons).toContain("Not this game");
     expect(buttons).toContain("Use Lurrus of the Dream-Den");

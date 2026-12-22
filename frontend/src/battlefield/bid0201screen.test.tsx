@@ -204,7 +204,7 @@ describe("F-0201-C · the starting bid (Decision 71, Canvas 26 A)", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(socket.answers).toEqual([]);
     // + three times: "Bid 3 life", and that is the answer sent.
-    const more = win.querySelector<HTMLButtonElement>('[aria-label="One more"]')!;
+    const more = [...win.querySelectorAll("button")].find((b) => b.textContent === "+")!;
     fireEvent.click(more);
     fireEvent.click(more);
     fireEvent.click(more);

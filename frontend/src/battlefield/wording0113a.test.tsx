@@ -31,7 +31,6 @@ import {
   modesTitle,
   diceWords,
 } from "./DiceWindows";
-import { Die3D } from "./Die3D";
 import { discardWords } from "./discard";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
@@ -420,7 +419,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
     expect(text(none, ".gs-targets-done")).toBe("Done with no target");
   });
-  it("W1-027, W1-028: the list's hidden card prefix and its line", () => {
+  it("W1-028: the list's line", () => {
     const cave = card("card:5", "Forgotten Cave", { kind: "land", types: "Land" });
     const d = decision({
       kind: "chooseSpellAbilityToPlay",
@@ -433,8 +432,6 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const c = render(
       <ListTray {...common(d, board({ battlefield: [cave] }))} onClose={vi.fn()} />,
     ).container;
-    // W1-027 (lead): the card and its option, two facts on one button: " · " kept.
-    expect(text(c, ".gs-win-option-card")).toBe("Forgotten Cave · ");
     expect(c.textContent).toContain("Dimmed ones can't be paid for right now.");
     expect(text(c, ".gs-win-from")).toBe("2 choices");
   });
@@ -450,7 +447,7 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     );
     fireEvent.click(c.container.querySelector(".gs-win-from")!);
     expect(close).not.toHaveBeenCalled();
-    fireEvent.click(c.getByRole("button", { name: "Close" }));
+    fireEvent.click(c.container.querySelector(".gs-ztray-close")!);
     expect(close).toHaveBeenCalledTimes(1);
     fireEvent.click(c.getByRole("button", { name: "a card" }));
     expect(close).toHaveBeenCalledTimes(2);
@@ -752,7 +749,7 @@ describe("W1 CardTrays and cardPlans", () => {
   });
 });
 
-describe("W1 DiceWindows and Die3D", () => {
+describe("W1 DiceWindows", () => {
   const dice = (over: Record<string, unknown>) => ({
     how: "reroll",
     sides: 6,
@@ -770,7 +767,7 @@ describe("W1 DiceWindows and Die3D", () => {
         .main,
     ).toBe("Reroll for {1}");
   });
-  it("W1-075, W1-306, W1-360: the die's caption, its spoken words, no '(?)'", () => {
+  it("W1-075, W1-360: the die's caption, no '(?)'", () => {
     const d = decision({
       kind: "chooseRollSwapValue",
       options: [option("s:p", { label: "Power" }), option("s:t", { label: "Toughness" })],
@@ -782,10 +779,6 @@ describe("W1 DiceWindows and Die3D", () => {
       "Power (3)",
       "Toughness",
     ]);
-    const die = render(<Die3D value={4} sides={6} size={52} roll={1} />).container;
-    expect(die.querySelector("[aria-label]")!.getAttribute("aria-label")).toBe(
-      "a 6-sided die showing 4",
-    );
   });
   it("W1-076, W1-077: the sprocket window", () => {
     const d = decision({

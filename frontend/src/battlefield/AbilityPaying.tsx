@@ -57,11 +57,9 @@ export function AbilityPaying({
         >
           {ability.art ? (
             <>
-              <span className="pa-visually-hidden">{ability.name} Ability</span>
               <SharpCard
                 low={artUrl(ability.art)}
                 high={closeUpOf(artUrl(ability.art))}
-                alt=""
                 className="bf-stack-whole"
               />
               <span className="bf-stack-words">

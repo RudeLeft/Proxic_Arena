@@ -6,7 +6,7 @@
 import { gameDate, gameDay } from "./dates";
 import { learnAvatars } from "./knownAvatars";
 import { primedFetch } from "./early";
-import { countWords, numberWord } from "./words";
+import { countWords } from "./words";
 
 export interface HallDeck {
   name: string;
@@ -320,26 +320,6 @@ export function latestCard(
         line: [...turn, ...(item.beltTaken ? ["takes the Belt"] : [])],
       };
   }
-}
-
-/** Spec 0114 W2-063: "Up two places", "Down one place". */
-export function moveWords(move: number): string {
-  return `${move > 0 ? "Up" : "Down"} ${countWords(Math.abs(move), "place")}`;
-}
-
-const FORM_WORDS: Record<string, string> = { W: "won", L: "lost", D: "drawn" };
-
-/** Spec 0114 W2-066: "won, lost, drawn, won, won" for "WLDWW". */
-export function formWords(form: string): string {
-  return form
-    .split("")
-    .map((mark) => FORM_WORDS[mark] ?? mark)
-    .join(", ");
-}
-
-/** Spec 0114 W2-067: "three wins to one", "one win to two" (said aloud). */
-export function winsTo(a: number, b: number): string {
-  return `${countWords(a, "win")} to ${numberWord(b)}`;
 }
 
 /** Spec 0114 W2-058: "every three days", "every day". */

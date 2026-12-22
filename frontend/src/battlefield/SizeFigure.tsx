@@ -144,7 +144,6 @@ export function runSizeLooks(span: HTMLElement, playing: Playing): void {
     float.dataset["sizeFloat"] = change.card;
     float.dataset["look"] = look;
     float.textContent = change.float;
-    float.setAttribute("aria-hidden", "true");
     float.style.color = colour;
     float.style.top = `calc(var(--card-h) * ${floatFrom(card, change.fromBadge).toFixed(3)})`;
     float.style.opacity = "0";

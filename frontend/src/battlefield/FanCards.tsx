@@ -12,10 +12,9 @@ import { Breath } from "./Breath";
 import { TargetPointer } from "./TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
-import { fanName, type FanCard, type FanMore, type FanZone } from "./pileFan";
+import { type FanCard, type FanMore, type FanZone } from "./pileFan";
 import { noteAttrs } from "./ControlNote";
 import { paced } from "./motion";
-import { countWords } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR } from "./colours";
 import { FanMark, sigilH } from "./SigilParts";
@@ -39,7 +38,6 @@ export function FanCardView({
   className,
   breathes = false,
   sight = null,
-  label,
   data,
   handlers,
 }: {
@@ -53,7 +51,6 @@ export function FanCardView({
   className: string;
   /** Spec 0090 (2) -- it breathes "you can pick this": its soft glow layer (Breath). */
   breathes?: boolean;
-  label: string;
   data: Record<string, string | undefined>;
   handlers: {
     onClick?: (() => void) | undefined;
@@ -82,7 +79,6 @@ export function FanCardView({
       <button
         type="button"
         className={`bf-card bf-fan-face${className}${breathes ? " bf-breathes" : ""}`}
-        aria-label={label}
         {...data}
         {...handlers}
         data-object-id={card.id}
@@ -94,16 +90,12 @@ export function FanCardView({
       </button>
       {breathes && <Breath />}
       {sight && <TargetPointer theirs={sight === "theirs"} />}
-      <span
-        className={`bf-fan-sign bf-fan-sign-${card.zone}`}
-        data-sign={card.zone}
-        aria-hidden="true"
-      >
+      <span className={`bf-fan-sign bf-fan-sign-${card.zone}`} data-sign={card.zone}>
         <svg viewBox="0 0 20 20">{SIGN[card.zone]}</svg>
       </span>
       {square && <FanMark kind={square} h={sigilH(box.h)} />}
       {card.how === "suspended" && card.time !== null && (
-        <span className="bf-fan-time" data-time={card.time} aria-hidden="true">
+        <span className="bf-fan-time" data-time={card.time}>
           <span className="bf-fan-time-g">
             {/* Spec 0157 -- hourglass B, "glass only". */}
             <Hourglass />
@@ -152,30 +144,11 @@ export function FanMoreView({
         {...noteAttrs("Also playable", more.names.join(", "))}
         onClick={() => onOpen?.(more)}
       >
-        <span className="bf-card-back" aria-hidden="true" />
+        <span className="bf-card-back" />
         <b className="bf-fan-more-n">Open pile</b>
       </button>
     </div>
   );
-}
-
-/** The words a screen reader hears for a fan card (and pointing says). */
-export function fanWords(card: FanCard, whose: string): string {
-  const what = fanName(card);
-  const where = card.zone === "graveyard" ? `${whose} graveyard` : `${whose} exile`;
-  const how =
-    card.how === "suspended"
-      ? `suspended, with ${countWords(card.time ?? 0, "time counter")}`
-      : card.how === "ability"
-        ? card.mine
-          ? "you may use its ability from there"
-          : "its ability may be used from there"
-        : card.mine
-          ? "you may play it from there"
-          : "may be played from there";
-  const square =
-    card.square === "foretold" ? ", foretold" : card.square === "plotted" ? ", plotted" : "";
-  return `${what}, in ${where}${square}, ${how}`;
 }
 
 // --- the movements (the canvas's, on the board's clock) ------------------------

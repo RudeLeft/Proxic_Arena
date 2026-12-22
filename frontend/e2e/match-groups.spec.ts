@@ -23,7 +23,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import { gameRunning, sharedDeck, startAMatch } from "./match-helpers";
 import {
   contactSheet,
   dealOf,
@@ -96,7 +96,7 @@ async function sitDown(browser: Browser, recipe: Recipe): Promise<Table> {
       const deckName = await sharedDeck(host, guest, pkgOf(recipe));
       await startAMatch(host, guest, deckName, { deal: dealOf(recipe), settle: false });
       await groupPregame(host, guest, recipe.first ?? 1);
-      await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
+      await expect(gameRunning(guest)).toBeVisible({
         timeout: 120_000,
       });
       return { contexts, pages: { 1: host, 2: guest }, relays };

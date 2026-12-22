@@ -9,7 +9,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, openChatOn, sharedDeck, startAMatch } from "./match-helpers";
+import { clearEverything, gameChat, openChatOn, sharedDeck, startAMatch } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
 test.describe.configure({ timeout: 600_000 });
@@ -17,16 +17,15 @@ test.describe.configure({ timeout: 600_000 });
 const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 const shots = process.env["PROXIC_E2E_SHOTS"] ?? null;
 
-const gameChat = (page: Page) => page.getByRole("complementary", { name: "Game chat" });
 const row = (page: Page, text: string) => gameChat(page).locator(".pa-chat-msg", { hasText: text });
 
 async function openChat(page: Page) {
   const chat = await openChatOn(page, /^Chat/);
-  await expect(chat.getByLabel("Message the game")).toBeVisible();
+  await expect(chat.getByPlaceholder("Type a message…")).toBeVisible();
 }
 
 async function say(page: Page, text: string) {
-  await gameChat(page).getByLabel("Message the game").fill(text);
+  await gameChat(page).getByPlaceholder("Type a message…").fill(text);
   await gameChat(page).getByRole("button", { name: "Send" }).click();
 }
 
@@ -67,10 +66,9 @@ test("a game's chat survives a refresh, and an edit and a delete reach the other
       await expect(row(guest, line)).toBeVisible({ timeout: 30_000 });
     }
     // ...and none of it is news: no unread count on the Chat tab.
-    await expect(gameChat(guest).getByRole("tab", { name: /^Chat/ })).toHaveAttribute(
-      "aria-label",
-      "Chat",
-    );
+    await expect(
+      gameChat(guest).locator(".gs-cw-tabs button", { hasText: "Chat" }).locator(".gs-cw-cnt"),
+    ).toHaveCount(0);
     if (shots) {
       mkdirSync(shots, { recursive: true });
       await gameChat(guest).screenshot({ path: join(shots, "8-game-chat-after-refresh.png") });
@@ -79,8 +77,8 @@ test("a game's chat survives a refresh, and an edit and a delete reach the other
     // An edit in the game's chat reaches the other seat, marked edited.
     const mine = row(host, `my deck is all mountains ${stamp}`);
     await mine.hover();
-    await mine.getByRole("button", { name: "Edit your message" }).click();
-    const box = gameChat(host).getByRole("textbox", { name: "Edit your message" });
+    await mine.locator('[data-hover-note="Edit"]').click();
+    const box = gameChat(host).locator("input.pa-chat-edit");
     await box.fill(`my deck is mostly mountains ${stamp}`);
     await box.press("Enter");
     const edited = row(guest, `my deck is mostly mountains ${stamp}`);
@@ -91,16 +89,16 @@ test("a game's chat survives a refresh, and an edit and a delete reach the other
     // host (RudeLeft is an administrator on the test stacks, so Delete shows).
     const guestLine = row(host, `you too ${stamp}`);
     await guestLine.hover();
-    await expect(guestLine.getByRole("button", { name: "React to this line" })).toBeVisible();
-    await expect(guestLine.getByRole("button", { name: "Edit your message" })).toHaveCount(0);
-    await expect(guestLine.getByRole("button", { name: "Delete this message" })).toBeVisible();
+    await expect(guestLine.locator('[data-hover-note="React"]')).toBeVisible();
+    await expect(guestLine.locator('[data-hover-note="Edit"]')).toHaveCount(0);
+    await expect(guestLine.locator('[data-hover-note="Delete"]')).toBeVisible();
 
     // A delete of your own: asked once, then "Message deleted" for both.
     const theirs = row(guest, `you too ${stamp}`);
     await theirs.hover();
-    await theirs.getByRole("button", { name: "Delete this message" }).click();
+    await theirs.locator('[data-hover-note="Delete"]').click();
     await gameChat(guest)
-      .getByRole("group", { name: "Delete this message?" })
+      .locator(".pa-chat-confirm", { hasText: "Delete this message?" })
       .getByRole("button", { name: "Delete", exact: true })
       .click();
     await expect(gameChat(host).getByText(`you too ${stamp}`)).toHaveCount(0);

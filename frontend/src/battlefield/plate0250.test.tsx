@@ -30,6 +30,7 @@ import {
 } from "./plateMarks";
 import { PlateFace } from "./PlateFace";
 import { ROW_MS } from "./PlateRows";
+import { symbolUrl } from "./ManaCost";
 import { TestPlate, plainPlayer } from "./testPlate";
 import { RIM_COLOUR } from "./sigils";
 import { COLOUR } from "./colours";
@@ -195,7 +196,7 @@ const rows = (c: HTMLElement, seat: number) =>
   );
 const row = (c: HTMLElement, kind: string) =>
   c.querySelector<HTMLElement>(`button.gs-mark[data-mark="${kind}"]`)!;
-const list = () => document.querySelector<HTMLElement>('.gs-status-list[role="dialog"]');
+const list = () => document.querySelector<HTMLElement>(".gs-status-list");
 const note = () => document.querySelector<HTMLElement>(".gs-player-note");
 
 function open(seat: number | null) {
@@ -559,7 +560,7 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
       }),
     );
     fireEvent.click(row(c, "cantLose"));
-    expect(list()!.getAttribute("aria-label")).toBe("Alice: in effect for you");
+    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Alice: in effect for you");
     const said = [...list()!.querySelectorAll<HTMLElement>("[data-list-mark]")];
     expect(said.map((r) => r.dataset.listMark)).toEqual(rows(c, 1));
     expect([...list()!.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
@@ -629,10 +630,8 @@ describe("F-0250-E · the list: every mark explained, in the plate's order", () 
     fireEvent.click(row(c, "monarch"));
     act(() => void fireEvent.pointerDown(row(c, "initiative")));
     fireEvent.click(row(c, "initiative"));
-    const open2 = document.querySelectorAll('.gs-status-list[role="dialog"]');
-    expect([...open2].map((l) => l.getAttribute("aria-label"))).toEqual([
-      "Bob: in effect for them",
-    ]);
+    const open2 = document.querySelectorAll(".gs-status-list .gs-status-title");
+    expect([...open2].map((l) => l.textContent)).toEqual(["Bob: in effect for them"]);
     fireEvent.click(row(c, "initiative"));
     expect(list()).toBeNull();
   });
@@ -666,7 +665,9 @@ describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
     fireEvent.click(
       [...list()!.querySelectorAll("button")].find((b) => b.textContent === "Look at the sheets")!,
     );
-    expect(list()!.getAttribute("aria-label")).toBe("RudeLeft's sticker sheets");
+    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe(
+      "RudeLeft's sticker sheets",
+    );
     expect(list()!.textContent).toContain("1 used so far. RudeLeft has 2 tickets.");
     expect(list()!.textContent).toContain("Tightrope");
     expect(list()!.textContent).toContain("used");
@@ -679,7 +680,7 @@ describe("F-0250-F · the Stickers row opens the sheets, to look at", () => {
       <TestPlate player={plainPlayer({ stickerSheets: EVERYTHING.stickerSheets })} />,
     ).container;
     fireEvent.click(row(few, "stickers"));
-    expect(list()!.getAttribute("aria-label")).toBe("Your sticker sheets");
+    expect(list()!.querySelector(".gs-status-title")!.textContent).toBe("Your sticker sheets");
   });
 });
 
@@ -693,7 +694,10 @@ describe("F-0250-G · floating mana, on its own line", () => {
     expect(parts("viewer")).toEqual(["gs-mana", "gs-mark"]);
     expect(parts("opponent")).toEqual(["gs-mark", "gs-mana"]);
     const mana = document.querySelector(".gs-mana")!;
-    expect([...mana.querySelectorAll("img")].map((i) => i.alt)).toEqual(["blue", "red"]);
+    expect([...mana.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual([
+      symbolUrl("U"),
+      symbolUrl("R"),
+    ]);
     expect(mana.textContent).toBe("15floating mana");
   });
 });

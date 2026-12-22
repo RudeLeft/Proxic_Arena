@@ -52,6 +52,8 @@ import {
   matchPanel,
   PAYING,
   passButton,
+  PRIORITY,
+  PRIORITY_KIND,
   realClick,
 } from "./match-helpers";
 import { labelsOf, shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
@@ -70,9 +72,9 @@ const castFrom: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
   const page = ctx.pages[s.seat ?? 1];
   const options = await choices(page);
-  const labels = await options.allTextContents();
+  const labels = await labelsOf(options);
   const i = labels.findIndex((l) =>
-    s.contains ? l.includes(s.contains) : l.trim().startsWith(s.what ?? ""),
+    s.contains ? l.includes(s.contains) : l.startsWith(s.what ?? ""),
   );
   if (i < 0) return false;
   return answer(options.nth(i));
@@ -97,23 +99,30 @@ const answerKind: StepHandler = async (ctx: Ctx, step: Step) => {
  */
 const YES_NO = "yes/no";
 
-/** The question kinds open on this page now ("" when none); a kindless yes/no as YES_NO. */
+/**
+ * The question kinds open on this page now ("" when none); a kindless yes/no as YES_NO;
+ * your move (its act button) as chooseSpellAbilityToPlay.
+ */
 const kindsOn = (page: Page) =>
   page
     .locator(
-      ":is(.gs-question, .gs-win, .gs-your-move, .gs-combat)[data-kind], .gs-win.gs-bubble:not(.gs-away-win)",
+      `:is(.gs-question, .gs-win, .gs-combat)[data-kind], .gs-win.gs-bubble:not(.gs-away-win), ${PRIORITY}`,
     )
     .evaluateAll(
-      (els, yesNo) =>
+      (els, [yesNo, move]) =>
         els
           .map(
             (e) =>
               e.getAttribute("data-kind") ??
-              (e.querySelector('button[data-key="esc"]') ? yesNo : ""),
+              (e.matches(".gs-act")
+                ? move
+                : e.querySelector('button[data-key="esc"]')
+                  ? yesNo
+                  : ""),
           )
           .filter((k) => k !== "")
           .join(","),
-      YES_NO,
+      [YES_NO, PRIORITY_KIND] as const,
     );
 
 /**

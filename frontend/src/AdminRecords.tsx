@@ -36,11 +36,8 @@ type Notice = { ok: boolean; text: string } | null;
 function NoticeLine({ notice }: { notice: Notice }) {
   if (!notice) return null;
   return (
-    <div
-      className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}
-      role={notice.ok ? "status" : "alert"}
-    >
-      <span aria-hidden="true" className="pa-notice-mark" />
+    <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
+      <span className="pa-notice-mark" />
       <span className="pa-notice-text">{notice.text}</span>
     </div>
   );
@@ -64,7 +61,7 @@ export function BeltRecordsPanel({
 }) {
   const id = useId();
   return (
-    <section className="pa-admin-panel pa-admin-records" aria-labelledby={`${id}-heading`}>
+    <section className="pa-admin-panel pa-admin-records">
       <div className="pa-panel-head">
         <h2 id={`${id}-heading`} className="pa-panel-title">
           Belt and Records
@@ -104,7 +101,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <div className="pa-admin-records-box" aria-labelledby={`${id}-belt`} role="group">
+    <div className="pa-admin-records-box">
       <h3 id={`${id}-belt`}>The Champion&apos;s Belt</h3>
       {!belt ? (
         <NotLoaded
@@ -241,21 +238,14 @@ function PurgeBox({
   const refused = counts?.refused ?? null;
 
   return (
-    <div className="pa-admin-records-box" aria-labelledby={`${id}-purge`} role="group">
+    <div className="pa-admin-records-box">
       <h3 id={`${id}-purge`}>Delete Records</h3>
-      <div
-        className="pa-admin-invite-role"
-        role="radiogroup"
-        aria-labelledby={`${id}-purge`}
-        onKeyDown={arrowKeys("both")}
-      >
+      <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
         {KINDS.map((k) => (
           <button
             key={k.kind}
             type="button"
-            role="radio"
-            aria-checked={kind === k.kind}
-            className="pa-choice"
+            className={`pa-choice${kind === k.kind ? " pa-choice-on" : ""}`}
             onClick={() => {
               setKind(k.kind);
               setTyped("");
@@ -286,7 +276,7 @@ function PurgeBox({
                 </option>
               ))}
             </select>
-            <svg aria-hidden="true" width="11" height="7" viewBox="0 0 11 7">
+            <svg width="11" height="7" viewBox="0 0 11 7">
               <path d="M1 1 L5.5 5.5 L10 1" />
             </svg>
           </span>
@@ -312,7 +302,7 @@ function PurgeBox({
       )}
       {scope && why && <LoadFailed text={why} onRetry={() => setRound((n) => n + 1)} />}
       {scope && !why && (
-        <p className="pa-admin-records-what" data-testid="purge-preview" aria-live="polite">
+        <p className="pa-admin-records-what" data-testid="purge-preview">
           {counts ? purgeText(scope, counts, who) : "Counting…"}
         </p>
       )}

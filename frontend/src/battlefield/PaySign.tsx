@@ -103,7 +103,6 @@ export function PaySign({
       className={`bf-pay-sign${corner === "top-right" ? "" : ` bf-pay-sign-${corner}`}`}
       style={{ color: SIGN_COLOUR[tone], borderColor: SIGN_COLOUR[tone] }}
       data-sign={tone}
-      aria-hidden="true"
     >
       <svg
         viewBox="0 0 24 24"

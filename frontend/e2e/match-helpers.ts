@@ -435,7 +435,7 @@ export async function openRoom(page: Page, name?: string) {
 
 /** Spec 0133 — the invitation for you: the gold card at the top of Open rooms in the Lobby. */
 export const invitationCard = (page: Page) =>
-  page.getByRole("region", { name: "Open Rooms" }).locator("article.pa-room-invited");
+  page.locator(".pa-other-rooms article.pa-room-invited");
 
 /**
  * The host invites [guestName] from the Players list and the guest accepts
@@ -444,11 +444,14 @@ export const invitationCard = (page: Page) =>
  */
 export async function inviteIn(host: Page, guest: Page, guestName: string) {
   await host
-    .getByRole("region", { name: "Players" })
-    .getByRole("button", { name: new RegExp(`^Invite ${guestName}$`, "i") })
+    .locator(".pa-lobby-players .pa-player-row")
+    .filter({ has: host.locator(".pa-player-name").getByText(guestName, { exact: true }) })
+    .getByRole("button", { name: "Invite", exact: true })
     .click();
   await invitationCard(guest).getByRole("button", { name: "Accept" }).click();
-  await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "2/2");
+  // Both seats taken: two players' seats, no open one.
+  await expect(yourRoom(host).locator(".pa-seat:not(.pa-seat-open)")).toHaveCount(2);
+  await expect(yourRoom(host).locator(".pa-seat-open")).toHaveCount(0);
   await expect(yourRoom(guest)).toBeVisible();
 }
 
@@ -459,7 +462,7 @@ export async function inviteIn(host: Page, guest: Page, guestName: string) {
  * "the option that says the name" is not enough on its own.
  */
 export async function chooseDeck(page: Page, deckName: string, sharedBy?: string) {
-  const select = page.getByLabel("Your deck for this game");
+  const select = yourRoom(page).locator(".pa-deck-select select");
   await expect(select.locator("option", { hasText: deckName }).first()).toBeAttached();
   const value = await select.locator("option").evaluateAll(
     (options, [name, owner]) =>
@@ -501,7 +504,7 @@ export async function expectReady(seat: Locator) {
 }
 
 /** The game screen (PHASE_07 §7.60): the whole window during a match. */
-export const matchPanel = (page: Page) => page.getByRole("region", { name: "Your game" });
+export const matchPanel = (page: Page) => page.locator("section.gs-screen");
 
 // --- reading the game screen (PHASE_07) ----------------------------------------
 //
@@ -517,17 +520,49 @@ export async function question(page: Page): Promise<{ heading: string; prompt: s
   };
 }
 
+/**
+ * What this player is asked, read off the screen, for a scripted game to
+ * decide its move: the window's title ("Choose a target", "Pay the mana"),
+ * the opening window's ("Keep this hand?", "Put one card back", "Your
+ * opening hand", "Play first or draw first?"); with no window, the button
+ * that asks, by name -- "Declare attackers" or "Declare blockers" (the
+ * combat button), "Discard a card" (the discard button), "Your move" (the
+ * act button on your move). "" when nothing is asked.
+ */
+export async function askedWords(page: Page): Promise<string> {
+  const titles = (await wordsOf(matchPanel(page).locator(".gs-question-title, .gs-opening-title")))
+    .join(" ")
+    .trim();
+  if (titles) return titles;
+  return matchPanel(page)
+    .evaluate(
+      (screen, priority) => {
+        const combat = screen.querySelector(".gs-combat")?.getAttribute("data-kind");
+        if (combat === "declareAttackers") return "Declare attackers";
+        if (combat === "declareBlockers") return "Declare blockers";
+        if (screen.querySelector(".gs-discard")) return "Discard a card";
+        return screen.querySelector(priority) ? "Your move" : "";
+      },
+      PRIORITY,
+      { timeout: 2_000 },
+    )
+    .catch(() => "");
+}
+
+/** The result window's word, once the game is over: "You won", "Pat won", "A draw", "Game over". */
+export const gameResult = (page: Page) => matchPanel(page).locator(".gs-over-title");
+
 /** Whether this player is being asked something now. */
 export async function isAsked(page: Page): Promise<boolean> {
-  // On your move the question has no bar (AMENDMENT 12), only its heading;
-  // combat is the act button (owner 2026-10-22).
+  // On your move the question has no bar (AMENDMENT 12), only the act button
+  // ([PRIORITY]); combat is the act button too (owner 2026-10-22).
   // PHASE_09: a yes/no, a trigger's target or an order is a window (.gs-win);
   // the start of the game is the opening hand (.gs-opening, W-15).
   // Spec 0061: discarding to hand size is the act button (.gs-discard), no
   // window; "List choices" still lists the cards.
   return (
     (await page
-      .locator(".gs-question, .gs-your-move, .gs-combat, .gs-win, .gs-opening, .gs-discard")
+      .locator(`.gs-question, ${PRIORITY}, .gs-combat, .gs-win, .gs-opening, .gs-discard`)
       .count()) > 0
   );
 }
@@ -561,15 +596,18 @@ export async function orLookAgain(step: () => Promise<unknown>): Promise<boolean
  * order: the game menu's "List choices" opens them all, whether or not
  * the board could have been clicked instead (§7.29).
  */
+/** "List choices" opened: the tray of every choice, with its cross. */
+export const everyChoice = (page: Page) => page.locator(".gs-win.gs-tray:has(> .gs-ztray-close)");
+
 export async function choices(page: Page): Promise<Locator> {
   const list = page.getByRole("button", { name: /^List choices/ });
   // Read and click without waiting: the question can be answered (and
-  // the menu item go) between two calls, and getAttribute/click would
-  // then wait for it to come back -- for the rest of the test.
-  const expanded = await list.evaluateAll((els) =>
-    els.map((el) => el.getAttribute("aria-expanded")),
-  );
-  if (expanded.length > 0 && expanded[0] !== "true") {
+  // the menu item go) between two calls, and a click would then wait for
+  // it to come back -- for the rest of the test. The list is open when its
+  // tray, with its cross, is on screen.
+  const shown = await list.count();
+  const open = await everyChoice(page).count();
+  if (shown > 0 && open === 0) {
     await list
       .first()
       .click({ timeout: 2_000 })
@@ -577,6 +615,51 @@ export async function choices(page: Page): Promise<Locator> {
   }
   return page.locator(".gs-question, .gs-win").getByRole("listitem").getByRole("button");
 }
+
+/**
+ * What each of [elements] says, as the scripted games read a choice or a
+ * title: its words, each mana picture as its symbol ("{T}: Add {G}." -- the
+ * picture files are named by symbol, sym_G.png); a choice in the list, after
+ * the card it is for, pictured beside it -- "Llanowar Elves · {T}: Add {G}."
+ * That card is the one its hover note names, or the name on a card drawn
+ * without a picture. A picture-only button (a colour): its hover note.
+ */
+export async function wordsOf(elements: Locator): Promise<string[]> {
+  return elements.evaluateAll((buttons) => {
+    const words = (node: Node): string => {
+      if (node instanceof HTMLImageElement && node.classList.contains("bf-pip")) {
+        const symbol = /sym_([^-./?]+)/.exec(node.getAttribute("src") ?? "")?.[1];
+        return symbol ? `{${symbol}}` : "";
+      }
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+      return [...node.childNodes].map(words).join("");
+    };
+    return buttons.map((button) => {
+      const said = words(button).replace(/\s+/g, " ").trim();
+      const card = button.closest(".gs-win-group")?.querySelector(".gs-win-group-card");
+      const name =
+        card?.getAttribute("data-hover-note") ??
+        card?.querySelector("[data-hover-note]")?.getAttribute("data-hover-note") ??
+        card?.querySelector(".gs-win-bigcard-words b")?.textContent ??
+        "";
+      if (name) return `${name} · ${said}`;
+      return said || (button.getAttribute("data-hover-note") ?? "");
+    });
+  });
+}
+
+/**
+ * The name a card shows (the first of [card], "" when none): its hover note,
+ * else the name written on it -- its bar, or the words of a card drawn
+ * without its picture.
+ */
+export const cardNameOf = (card: Locator): Promise<string> =>
+  card.evaluateAll(
+    (els) =>
+      els[0]?.getAttribute("data-hover-note") ??
+      els[0]?.querySelector(".bf-name, b")?.textContent?.trim() ??
+      "",
+  );
 
 /**
  * PHASE_09 group 3 -- answer a card tray (CardTrays.tsx) the plain way, for
@@ -606,10 +689,8 @@ export async function answerCardTray(
     ? async (t: Locator) => void (await clickUnless(t, ":not(*)", saying))
     : clickNowOf;
   // The trigger-order tray: no data-kind and no tile ids, so the tray
-  // locator below never finds it; its label names it.
-  const order = matchPanel(page)
-    .locator(`.gs-win.gs-tray${not}[aria-label="Choose the order your triggers resolve in"]`)
-    .first();
+  // locator below never finds it; its title names it.
+  const order = matchPanel(page).locator(`.gs-win.gs-tray${not}`).and(orderTray(page)).first();
   if ((await order.count()) > 0) {
     // Spec 0177 (Decision 42): a numbered trigger clicked again is taken
     // back with the ones after it, and Done waits until all are numbered.
@@ -618,7 +699,7 @@ export async function answerCardTray(
     // each time: "Which resolves first?" unanswered for 120 s, CI run
     // 48825328865, match-what-happened.)
     const ready = order.locator("button.gs-win-btn-main:not(:disabled)");
-    const next = order.locator('button.gs-win-tile:not(:disabled):not([aria-label*=", number "])');
+    const next = order.locator("button.gs-win-tile:not(:disabled):not(:has(.bf-gem))");
     if ((await ready.count()) > 0) await clickNow(ready);
     else if ((await next.count()) > 0) await clickNow(next);
     return true;
@@ -640,7 +721,7 @@ export async function answerCardTray(
     return true;
   }
   if (kind === "orderMoveToZoneList" || kind.startsWith("arrangeFor")) {
-    const open = tray.locator('button.gs-win-tile:not(:disabled):not([aria-pressed="true"])');
+    const open = tray.locator("button.gs-win-tile:not(:disabled):not(.gs-win-tile-pressed)");
     if ((await open.count()) > 0) await clickNow(open);
     else await clickNow(done);
     return true;
@@ -713,7 +794,31 @@ export const PRIORITY =
  * click on the board meaning something else (CI 45050944578: Mogg Fanatic
  * activated, its sacrifice question unanswered for 120 s).
  */
-export const PAYING = ':is(.gs-question, .gs-your-move, .gs-win)[data-kind="applyManaToCost"]';
+export const PAYING = ':is(.gs-question, .gs-win)[data-kind="applyManaToCost"]';
+
+/** Your move's question kind: no window shows it (AMENDMENT 12), the act button ([PRIORITY]) does. */
+export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
+
+/**
+ * The kinds of the questions on screen, in page order, for the scripted games
+ * that read a question by kind: each of [shown] by its data-kind (by default a
+ * window or the combat button), and [PRIORITY_KIND] while your move's act
+ * button is shown.
+ */
+export async function askedKinds(
+  page: Page,
+  shown = ".gs-question[data-kind], .gs-win[data-kind], .gs-combat[data-kind]",
+): Promise<string[]> {
+  return page
+    .locator(`${shown}, ${PRIORITY}`)
+    .evaluateAll((els, move) => els.map((e) => e.getAttribute("data-kind") ?? move), PRIORITY_KIND);
+}
+
+/** The trigger-order tray, "Which resolves first?" (no data-kind, no tile ids). */
+export const orderTray = (page: Page) =>
+  page
+    .locator(".gs-win.gs-tray")
+    .filter({ has: page.locator(".gs-win-title", { hasText: "Which resolves first?" }) });
 
 /** A target question (a spell's or a trigger's): a step a bot usually aims itself. */
 export const TARGETING = '[data-kind="chooseTargetsFor"]';
@@ -880,6 +985,18 @@ export const passButton = (page: Page) =>
   page.locator("button.gs-act:not(.gs-act-discard):not(.gs-act-cancel), button.gs-pass");
 
 /**
+ * Every Pass on screen: the act button on your move, in combat or on a
+ * countdown -- its words say what passing does ("End turn", "No attacks",
+ * "Resolves in 3") -- and a window's own Pass.
+ */
+export const passes = (page: Page) =>
+  matchPanel(page)
+    .locator(
+      "button.gs-act:not(.gs-act-discard):not(.gs-act-cancel):not(.gs-act-leave):not(.gs-act-waiting)",
+    )
+    .or(matchPanel(page).getByRole("button", { name: "Pass" }));
+
+/**
  * Spec 0061, item 3 -- discarding down to hand size is pick, then confirm: a
  * click on a hand card only picks it; the act button ("Discard Elvish
  * Warrior") discards. Picks the first card not yet picked until the button
@@ -950,20 +1067,9 @@ export async function cardCount(cards: Locator): Promise<number> {
 export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waiting: Page }> {
   const deadline = Date.now() + 240_000;
   while (Date.now() < deadline) {
-    if (
-      (await matchPanel(a)
-        .getByRole("heading", { name: /Your move/ })
-        .count()) > 0
-    ) {
-      return { asked: a, waiting: b };
-    }
-    if (
-      (await matchPanel(b)
-        .getByRole("heading", { name: /Your move/ })
-        .count()) > 0
-    ) {
-      return { asked: b, waiting: a };
-    }
+    // On your move: the act button ([PRIORITY]).
+    if ((await matchPanel(a).locator(PRIORITY).count()) > 0) return { asked: a, waiting: b };
+    if ((await matchPanel(b).locator(PRIORITY).count()) > 0) return { asked: b, waiting: a };
     await a.waitForTimeout(500);
   }
   throw new Error("neither player was asked for a decision");
@@ -1165,25 +1271,29 @@ export async function startAMatch(
   await settlePregame(host, guest);
 
   // §6.17 — both learn Forge is up WITHOUT refreshing.
-  // Said to a screen reader, not shown (owner 2026-10-22): present, not visible.
-  await expect(matchPanel(host).getByText(/The game is running/)).toBeAttached({
-    timeout: 600_000,
-  });
-  await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
-    timeout: 600_000,
-  });
+  await expect(gameRunning(host)).toBeVisible({ timeout: 600_000 });
+  await expect(gameRunning(guest)).toBeVisible({ timeout: 600_000 });
 }
+
+/**
+ * The game is running: the turn bar shows the turn ("Turn 1"); before the
+ * first turn it says "Before the game".
+ */
+export const gameRunning = (page: Page) => matchPanel(page).locator(".gs-turn");
 
 /** The button that opens the chat and play log (spec 0256): Chat & Log, a spectator's Play Log. */
 export const chatButton = (page: Page) => page.locator("button.gs-chat-button");
+
+/** The game's chat and play log (a spectator's: the play log alone). */
+export const gameChat = (page: Page) => page.locator("aside.gs-chat");
 
 /**
  * The game's chat and play log, open on [tab]. The button is drawn with the
  * board (after a refresh, wait) and hidden while its window is open.
  */
 export async function openChatOn(page: Page, tab: RegExp): Promise<Locator> {
-  const chat = page.getByRole("complementary", { name: "Game chat" });
-  const shown = chat.getByRole("tab", { name: tab });
+  const chat = gameChat(page);
+  const shown = chat.locator(".gs-cw-tabs button", { hasText: tab });
   await expect(chatButton(page).or(shown).first()).toBeAttached({ timeout: 60_000 });
   if (await chatButton(page).isVisible()) await chatButton(page).click({ timeout: 15_000 });
   await shown.click({ timeout: 15_000 });
@@ -1244,27 +1354,22 @@ export async function queueDeal(page: Page, seats: Record<string, SeatDeal>) {
  * be asked several times: each mulligan asks again.
  */
 export async function settlePregame(host: Page, guest: Page) {
-  const pregame =
-    /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/;
+  // The pregame questions are the opening window (keep, put back, play
+  // first, begin with a card on the battlefield).
+  const pregame = ".gs-opening";
   const deadline = Date.now() + 300_000;
 
   while (Date.now() < deadline) {
-    const asked = (await matchPanel(host).getByRole("heading", { name: pregame }).count())
+    const asked = (await matchPanel(host).locator(pregame).count())
       ? host
-      : (await matchPanel(guest).getByRole("heading", { name: pregame }).count())
+      : (await matchPanel(guest).locator(pregame).count())
         ? guest
         : null;
 
     if (!asked) {
       // Either pregame is over, or the next question has not
       // arrived yet. Running is the signal that it is over.
-      if (
-        (await matchPanel(host)
-          .getByText(/The game is running/)
-          .count()) > 0
-      ) {
-        return;
-      }
+      if ((await gameRunning(host).count()) > 0) return;
       await host.waitForTimeout(100);
       continue;
     }
@@ -1336,12 +1441,12 @@ export async function sharedDeck(
       }
     ).sharedWithMe.some((deck) => deck.deckId === deckId);
   if (!(await guestCanSee())) {
-    // THIS deck's row, the whole of it a button: "Open <name>" (spec 0137).
+    // THIS deck's row under My Decks, the whole of it a button (spec 0137).
     await host
-      .getByRole("region", { name: "My Decks" })
-      .getByRole("listitem")
+      .locator(".pa-deck-group")
+      .filter({ has: host.locator("h3.pa-group", { hasText: "My Decks" }) })
+      .locator("button.pa-deck-row")
       .filter({ hasText: deckName })
-      .getByRole("button", { name: /^Open / })
       .first()
       .click();
     await shareOpenDeckWith(host, guestName);
@@ -1385,7 +1490,8 @@ export function watchGame(
             const text = (selector: string) =>
               (document.querySelector(selector)?.textContent ?? "").trim().slice(0, 160);
             return {
-              over: text("#gs-over-text"),
+              // The result window: its word and why ("You won", "on turn 5 ...").
+              over: `${text(".gs-over-title")} ${text(".gs-over-why")}`.trim(),
               table: [
                 `turn ${text(".gs-turn-value")}`,
                 `step ${document.querySelector(".gs-steps")?.getAttribute("data-step") ?? ""}`,
@@ -1394,8 +1500,8 @@ export function watchGame(
                 `stack ${count('[data-zone="stack"]')}`,
                 `mine ${count('.bf-cards [data-zone^="viewer:"]:not([data-zone="viewer:hand"])')}`,
                 `theirs ${count('.bf-cards [data-zone^="opponent:"]:not([data-zone="opponent:hand"])')}`,
-                `asked ${count(".gs-question, .gs-your-move, .gs-combat, .gs-win, .gs-opening, .gs-discard")}`,
-                `question "${text(".gs-question-title, .gs-win h2, .gs-your-move")}"`,
+                `asked ${count(".gs-question, button.gs-act, .gs-combat, .gs-win, .gs-opening, .gs-discard")}`,
+                `question "${text(".gs-question-title, .gs-win h2, .gs-opening-title, .gs-act-word")}"`,
               ].join(", "),
             };
           })

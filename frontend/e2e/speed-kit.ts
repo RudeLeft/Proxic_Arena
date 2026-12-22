@@ -238,11 +238,11 @@ export async function drive(pages: Page[], ms: number, until?: () => Promise<boo
   }
 }
 
+/** The result window is on screen ("You won", "You lost"). */
 export const over = (page: Page) =>
   page
-    .locator("#gs-over-text")
-    .textContent({ timeout: 200 })
-    .then((t) => (t ?? "").trim().length > 0)
+    .locator(".gs-over-title")
+    .isVisible()
     .catch(() => false);
 
 /** The host's own move, with nothing in combat. */

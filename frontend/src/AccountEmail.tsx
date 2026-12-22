@@ -99,11 +99,9 @@ export function AccountEmail() {
   };
 
   return (
-    <section className="pa-panel" aria-labelledby="email-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="email-head">
-          Email
-        </h2>
+        <h2 className="pa-panel-title">Email</h2>
       </div>
       <form className="pa-account-body" onSubmit={(event) => void save(event)}>
         <label className="pa-label" htmlFor="account-email">
@@ -117,7 +115,6 @@ export function AccountEmail() {
             autoComplete="email"
             // Spec 0259 item 8: no sample address while the real one is read.
             placeholder={email === undefined && !failed ? "Loading…" : "you@example.com"}
-            aria-describedby="account-email-hint"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             required
@@ -127,7 +124,6 @@ export function AccountEmail() {
           <button
             type="submit"
             className="pa-btn"
-            aria-label="Change email"
             disabled={draft.trim().toLowerCase() === (email ?? "")}
           >
             Change
@@ -152,10 +148,9 @@ export function AccountEmail() {
         )}
         {message && (
           <div
-            role={message.ok ? "status" : "alert"}
             className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
           >
-            <span aria-hidden="true" className="pa-notice-mark" />
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{message.text}</span>
           </div>
         )}

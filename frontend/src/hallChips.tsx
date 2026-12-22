@@ -8,7 +8,7 @@ import type { HallRow, HallRowBadge } from "./hall";
 import { badgeInfo, badgeName, badgeTip, rowBadges, tierOf, TIER_WORDS } from "./hallBadges";
 import { Glyph } from "./hallSymbols";
 
-/** A badge's words for its tooltip and a screen reader: "Belt Holder, Legendary: Holds the Champion's Belt right now." */
+/** A badge's words for its tooltip: "Belt Holder, Legendary: Holds the Champion's Belt right now." */
 export function badgeWords(badge: HallRowBadge): string {
   return `${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}: ${badgeTip(badge)}`;
 }
@@ -51,16 +51,12 @@ export function BadgeChips({
           <span
             key={badge.key}
             className={`pa-hp-chip pa-tier-${tierOf(badge)}`}
-            role="img"
             tabIndex={index === at ? 0 : -1}
-            aria-label={`${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}`}
             data-badge={badge.key}
             onFocus={() => setCurrent(index)}
           >
             <Glyph name={badgeInfo(badge.key)?.symbol ?? "star"} />
-            <span className="pa-hp-chip-tip" aria-hidden="true">
-              {words}
-            </span>
+            <span className="pa-hp-chip-tip">{words}</span>
           </span>
         );
       })}

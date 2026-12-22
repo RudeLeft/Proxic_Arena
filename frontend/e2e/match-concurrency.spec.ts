@@ -31,6 +31,7 @@ import {
 import {
   clearEverything,
   csrfOf,
+  gameRunning,
   matchPanel,
   settlePregame,
   sharedDeck,
@@ -45,7 +46,7 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 const anyPackage = () =>
   existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
 
-const pregame = /Play first or draw first|Keep this hand|Put a card back/;
+const pregame = /Play first or draw first|Keep this hand|Put \w+ cards? back/;
 
 /** A shell command inside the server container. */
 function inContainer(script: string): string {
@@ -136,8 +137,9 @@ async function pairs(browser: Browser, count = 3): Promise<Pair[]> {
 }
 
 async function asked(pair: Pair): Promise<Page | null> {
-  if (await matchPanel(pair.host).getByRole("heading", { name: pregame }).count()) return pair.host;
-  if (await matchPanel(pair.guest).getByRole("heading", { name: pregame }).count())
+  if (await matchPanel(pair.host).locator(".gs-opening-title", { hasText: pregame }).count())
+    return pair.host;
+  if (await matchPanel(pair.guest).locator(".gs-opening-title", { hasText: pregame }).count())
     return pair.guest;
   return null;
 }
@@ -224,9 +226,11 @@ test("three matches at once stay separate, and one crashing leaves the others pl
 
     // Decision routing: in every match exactly one player is asked.
     for (const pair of all) {
-      const hostAsked = await matchPanel(pair.host).getByRole("heading", { name: pregame }).count();
+      const hostAsked = await matchPanel(pair.host)
+        .locator(".gs-opening-title", { hasText: pregame })
+        .count();
       const guestAsked = await matchPanel(pair.guest)
-        .getByRole("heading", { name: pregame })
+        .locator(".gs-opening-title", { hasText: pregame })
         .count();
       expect(hostAsked + guestAsked, `${pair.label}: exactly one player is asked`).toBe(1);
     }
@@ -282,8 +286,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     // the server sees is a pipe that closed.
     inContainer(`kill -9 ${pids[0]}`);
     // The result banner's own line: the same words also sit in the
-    // waiting box and a screen-reader copy (three matches; first CI run
-    // of this spec, 2026-11-05).
+    // waiting box (first CI run of this spec, 2026-11-05).
     await expect(
       matchPanel(all[0]!.host)
         .locator(".gs-over-why")
@@ -304,10 +307,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     // pregame is played through to RUNNING after the crash.
     for (const pair of all.slice(1)) {
       await settlePregame(pair.host, pair.guest);
-      await expect(
-        matchPanel(pair.host).getByText(/The game is running/),
-        `${pair.label} survives`,
-      ).toBeAttached({
+      await expect(gameRunning(pair.host), `${pair.label} survives`).toBeVisible({
         timeout: 120_000,
       });
     }
@@ -427,7 +427,7 @@ test("a server restart during a match follows the documented policy", async ({ b
     // (the lobby's steps since spec 0016; this spec first ran in CI
     // 2026-11-05 and still looked for a Start game button).
     await pair!.host.goto("/play");
-    const roomCard = pair!.host.getByRole("article", { name: `${pair!.hostName}'s room` });
+    const roomCard = pair!.host.locator("article.pa-room-mine");
     await expect(roomCard.getByRole("button", { name: "I'm ready" })).toBeVisible({
       timeout: 30_000,
     });

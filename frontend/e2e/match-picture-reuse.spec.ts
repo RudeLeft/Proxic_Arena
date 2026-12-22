@@ -20,14 +20,16 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   boardCards,
   choices,
   clearEverything,
   isAsked,
-  matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
   watchGame,
+  wordsOf,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -65,16 +67,14 @@ async function playUntilAMountain(host: Page, guest: Page) {
       continue;
     }
     const options = await choices(live);
-    const labels = await options.allTextContents();
-    const heading = (await matchPanel(live).locator(".gs-question-title").allTextContents()).join(
-      " ",
-    );
+    const labels = await wordsOf(options);
+    const heading = await askedWords(live);
     let pick = labels.findIndex((label) =>
       (/Keep this hand/.test(heading) ? /Keep/ : /Play land/).test(label),
     );
     if (pick < 0 && /Play first|go first/i.test(heading + labels.join(" "))) pick = 0;
     if (pick >= 0) await answer(options.nth(pick));
-    else await answer(matchPanel(live).getByRole("button", { name: "Pass" }));
+    else await answer(passes(live));
     await live.waitForTimeout(40);
   }
   await expect(mine.first().locator("img.bf-crop")).toBeVisible({ timeout: 60_000 });

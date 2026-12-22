@@ -58,7 +58,6 @@ describe("Board", () => {
     for (const slot of out.slots) {
       const lead = container.querySelector(`[data-object-id="${slot.ids[0]}"]`)!;
       expect(lead.getAttribute("data-zone")).toBe(slot.row);
-      expect(lead.getAttribute("aria-label")).toBeTruthy();
     }
   });
 
@@ -109,7 +108,6 @@ describe("Board", () => {
     const down = [...container.querySelectorAll('[data-face="down"][data-controller="opponent"]')];
     expect(down.length).toBeGreaterThan(0);
     for (const card of down) {
-      expect(card.getAttribute("aria-label")).toMatch(/^Face-down card/);
       // §7.18: the back says what is public -- "Face down" and its
       // power/toughness -- and nothing that could be a name.
       expect(card.querySelector(".bf-name")).toBeNull();
@@ -138,13 +136,12 @@ describe("Board", () => {
     // The affordable one glows and carries no mark.
     expect(cardOf(cheap!.id).classList.contains("bf-choosable")).toBe(true);
     expect(cardOf(cheap!.id).hasAttribute("data-unpayable")).toBe(false);
-    // The unaffordable one: dimmed, no glow, said, still choosable.
+    // The unaffordable one: dimmed, no glow, still choosable.
     const card = cardOf(dear!.id);
     expect(card.classList.contains("bf-unpayable")).toBe(true);
     expect(card.classList.contains("bf-choosable")).toBe(false);
     expect(card.getAttribute("data-unpayable")).toBe("true");
     expect(card.getAttribute("data-choosable")).toBe("true");
-    expect(card.getAttribute("aria-label")).toContain("not enough mana right now");
     // The e2e filter "what I can afford" now leaves it out.
     expect(
       [
@@ -636,7 +633,6 @@ describe("Board movement", () => {
     expect(view.container.querySelector(`[data-object-id="${id}"]`)).toBeNull();
     const ghost = view.container.querySelector(`[data-ghost-of="${id}"]`)!;
     expect(ghost).toBeTruthy();
-    expect(ghost.getAttribute("aria-hidden")).toBe("true");
     expect(ghost.querySelector("button")).toBeNull();
     const call = calls.find((c) => c.element === ghost)!;
     expect(String(call.frames.at(-1)!.transform)).toContain("scale(0.3)");
@@ -791,9 +787,6 @@ describe("Board lines and effects", () => {
     expect(guide.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^blocking/);
     expect(guide.getAttribute("data-blocking")).toBe("true");
     expect(guide.classList.contains("bf-blocking")).toBe(true);
-    expect(guide.getAttribute("aria-label")).toContain("blocking Serra Angel");
-    // The lines layer takes no clicks.
-    expect(c.querySelector(".bf-lines")!.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("F-0063-A: no badge, no name pill; at rest (R2) attackers wear ATTACKING and what they attack glows", () => {
@@ -813,14 +806,13 @@ describe("Board lines and effects", () => {
     expect(
       c.querySelectorAll("[data-attack-badge], .bf-aim-at, .bf-aim, .bf-aim-name"),
     ).toHaveLength(0);
-    // Each attacker: the attacking sigil (spec 0178) and the warm edge; the words still say what it attacks.
+    // Each attacker: the attacking sigil (spec 0178) and the warm edge.
     for (const id of ["card:201", "card:202", "card:203"]) {
       const card = c.querySelector(`[data-object-id="${id}"]`)!;
       expect(card.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
       expect(card.classList.contains("bf-attacking")).toBe(true);
     }
     const token = c.querySelector('[data-object-id="card:203"]')!;
-    expect(token.getAttribute("aria-label")).toContain("attacking The Wandering Emperor");
     // Your life circle glows, "2 attacking" (Serra Angel and White Knight);
     // The Wandering Emperor's frame glows.
     const halo = c.querySelectorAll<HTMLElement>("[data-attacked-player]");
@@ -1382,7 +1374,6 @@ describe("Board lines and effects", () => {
       "stack:2 1",
       "stack:1 2",
     ]);
-    expect(cards[0]!.getAttribute("aria-label")).toContain("first to resolve");
   });
 
   it("F-0069-G: no line for an Aura or Equipment, before or after it is attached; a tab once attached", () => {

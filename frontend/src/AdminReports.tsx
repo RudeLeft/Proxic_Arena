@@ -166,11 +166,9 @@ export function ReportsPanel({
           : r.kind === filter,
   );
   return (
-    <section className="pa-admin-panel" aria-labelledby="reports-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="reports-heading" className="pa-panel-title">
-          Reports
-        </h2>
+        <h2 className="pa-panel-title">Reports</h2>
         {/* Spec 0140: the panel's title stands alone, so what the switch does is its tip.
             Shown once the list says how it is set, so it never flips on load. */}
         {list !== null && (
@@ -180,8 +178,6 @@ export function ReportsPanel({
               <input
                 id={emailId}
                 type="checkbox"
-                role="switch"
-                aria-description={EMAIL_HELP}
                 checked={emailOn}
                 disabled={emailBusy}
                 onChange={(event) => void switchEmails(event.target.checked)}
@@ -191,18 +187,17 @@ export function ReportsPanel({
         )}
       </div>
       {emailProblem && (
-        <p className="pa-notice pa-notice-bad" role="alert">
-          <span aria-hidden="true" className="pa-notice-mark" />
+        <p className="pa-notice pa-notice-bad">
+          <span className="pa-notice-mark" />
           <span className="pa-notice-text">{emailProblem}</span>
         </p>
       )}
-      <div className="pa-reports-filters" role="group">
+      <div className="pa-reports-filters">
         {FILTERS.map((f) => (
           <button
             type="button"
             key={f.id}
-            aria-pressed={filter === f.id}
-            className="pa-choice"
+            className={`pa-choice${filter === f.id ? " pa-choice-on" : ""}`}
             onClick={() => setFilter(f.id)}
           >
             {f.label}
@@ -407,7 +402,7 @@ function ReportView({
   const lines = readLog?.lines ?? null;
   const shownLines = lines ? lines.slice(-LOG_SHOWN) : null;
   return (
-    <section className="pa-admin-panel pa-report-view" aria-labelledby="report-heading">
+    <section className="pa-admin-panel pa-report-view">
       <button type="button" className="pa-report-link" onClick={onBack}>
         ‹ All reports
       </button>
@@ -419,7 +414,7 @@ function ReportView({
             </span>{" "}
             #{report.number}
           </span>
-          <h2 id="report-heading">{report.summary}</h2>
+          <h2>{report.summary}</h2>
           <span className="pa-report-note">
             From <b>{report.displayName}</b>
             {report.email ? ` (${report.email})` : ""} · {when(report.createdAt)}
@@ -457,7 +452,6 @@ function ReportView({
       </div>
       {confirming && (
         <Ask
-          role="alert"
           ask={`Delete #${number}?`}
           why="Its files go too. This can't be undone."
           no="Keep report"
@@ -467,11 +461,7 @@ function ReportView({
           onYes={() => void remove()}
         />
       )}
-      {message && (
-        <p className="pa-report-note" role="status">
-          {message}
-        </p>
-      )}
+      {message && <p className="pa-report-note">{message}</p>}
       <div className="pa-report-view-grid">
         <dl className="pa-report-answers">
           {ANSWER_LABELS.filter(([key]) => report.answers[key]).map(([key, label]) => {
@@ -518,7 +508,7 @@ function ReportView({
             <img
               className="pa-report-shot"
               src={`/api/admin/reports/${number}/files/${shot}`}
-              alt="Their screen when they pressed Report"
+              alt=""
             />
           </a>
         ) : (
@@ -527,14 +517,12 @@ function ReportView({
       </div>
       {LOG_TABS.some((t) => has(t.id)) && (
         <div className="pa-report-logs">
-          <div className="pa-report-logtabs" role="tablist" onKeyDown={arrowKeys("across")}>
+          <div className="pa-report-logtabs" onKeyDown={arrowKeys("across")}>
             {LOG_TABS.filter((t) => has(t.id)).map((t) => (
               <button
                 type="button"
-                role="tab"
                 key={t.id}
-                aria-selected={logTab === t.id}
-                className="pa-choice"
+                className={`pa-choice${logTab === t.id ? " pa-choice-on" : ""}`}
                 onClick={() => setLogTab(t.id)}
               >
                 {t.label}

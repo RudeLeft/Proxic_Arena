@@ -71,7 +71,7 @@ const watch = (page: Page, name: string) =>
           `.gs-cast, .bf-cards [data-object-id="${id}"], [data-ghost-of="${id}"] > .bf-card`,
         ),
         ...[...document.querySelectorAll('button[data-zone="stack"]')].filter((b) =>
-          (b.getAttribute("aria-label") ?? "").includes(name),
+          (b.querySelector(".bf-name")?.textContent ?? "").includes(name),
         ),
       ];
       const orbs = [...document.querySelectorAll(".gs-ball")].filter(

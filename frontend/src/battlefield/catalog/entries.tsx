@@ -1992,7 +1992,6 @@ const WINDOWS: EntryDef[] = [
           <Bubble
             anchor={a}
             geometry={ctx.g}
-            label="Sacrifice"
             from="Elvish Eulogist"
             title="Sacrifice Elvish Eulogist?"
             actions={<PassButton word="Don't sacrifice" busy={false} onPass={() => {}} />}
@@ -2445,7 +2444,6 @@ const WINDOWS: EntryDef[] = [
               leaveWord: "Back to the lobby",
               onShow: () => {},
             }}
-            sentence="You won: Pat conceded on turn 7."
             onLeave={() => {}}
             onAside={() => {}}
           />
@@ -3361,7 +3359,6 @@ function combatAct(kind: "declareAttackers" | "declareBlockers") {
   const attack = kind === "declareAttackers";
   return {
     kind,
-    heading: attack ? "Choose attackers" : "Choose blockers",
     word: attack ? "Attack with 2" : "Block with one",
     sub: attack ? "5 power" : "2 power gets through",
     note: attack
@@ -3448,7 +3445,6 @@ const BUTTONS: EntryDef[] = [
         <div className="gs-rail ct-rail ct-rail-act">
           <DiscardAct
             discard={{
-              heading: "Discard to seven",
               word: "Discard 2 cards",
               sub: "Or choose another",
               note: "Discard 2 cards, or choose another card.",
@@ -3468,7 +3464,6 @@ const BUTTONS: EntryDef[] = [
             <div className="gs-rail ct-rail ct-rail-act">
               <DiscardAct
                 discard={{
-                  heading: "Discard to seven",
                   word: "Discard 2",
                   sub: "Choose 2 cards",
                   note: "Choose 2 cards in your hand.",
@@ -3572,7 +3567,7 @@ const BUTTONS: EntryDef[] = [
     draw: () => (
       <ScreenStage height={80}>
         <div className="ct-buttons">
-          <button type="button" className="gs-win-btn" aria-label="Close">
+          <button type="button" className="gs-win-btn">
             <CloseMark />
           </button>
         </div>
@@ -3617,7 +3612,6 @@ BUTTONS.push(
           me={null}
           lines={[]}
           title="Game chat"
-          inputLabel="Message the game"
           className="gs-chat-panel"
           look="game"
           onSay={() => {}}

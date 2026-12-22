@@ -175,7 +175,6 @@ export function DiceWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={words.title}
       from={from}
       title={words.title}
       titleClass="gs-question-title"
@@ -313,7 +312,6 @@ export function SectorWindow(props: Common & { onLight: (ids: readonly string[])
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={source?.name ?? "Space sculptor"}
       title={title}
       titleClass="gs-question-title"
@@ -370,7 +368,6 @@ export function SprocketWindow(props: Common & { onLight: (ids: readonly string[
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={source?.name ?? "Assemble a Contraption"}
       title={title}
       titleClass="gs-question-title"
@@ -409,7 +406,6 @@ export function CrankWindow(props: Common) {
             type="button"
             className="gs-option gs-crank-card"
             disabled={busy}
-            aria-label={`Crank ${card.name}`}
             onClick={() => onAnswer(option.actionId)}
           >
             {/* Spec 0251 -- three stand two to a row, so the buttons stay on the screen. */}
@@ -423,7 +419,6 @@ export function CrankWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={sprocket ? `Sprocket ${sprocket} cranks` : "Your sprocket cranks"}
       title={title}
       titleClass="gs-question-title"
@@ -525,9 +520,6 @@ export function RollsOverlay({
                 <Die3D key={i} value={value} sides={roll.sides} size={ROLL_SIZE} roll={roll.n} />
               ))}
             </span>
-            <span className="pa-visually-hidden">
-              {`${roll.name ?? "A card"} rolled ${rollWords(roll.results)}`}
-            </span>
           </div>
         );
       })}
@@ -579,7 +571,6 @@ export function DungeonWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={asking}
       title={title}
       titleClass="gs-question-title"
@@ -663,7 +654,6 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={name}
       title={title}
       titleClass="gs-question-title"
@@ -718,7 +708,6 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
                       <button
                         type="button"
                         className="gs-win-chip-btn"
-                        aria-label={`One less: ${label}`}
                         disabled={busy || n === 0}
                         onClick={() => set(n - 1)}
                       >
@@ -728,7 +717,6 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
                       <button
                         type="button"
                         className="gs-win-chip-btn"
-                        aria-label={`One more: ${label}`}
                         disabled={busy || !open}
                         onClick={() => set(n + 1)}
                       >
@@ -740,13 +728,10 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
                   <button
                     type="button"
                     className={`gs-option gs-mode${n ? " gs-mode-on" : ""}${!open && !n ? " gs-mode-off" : ""}`}
-                    aria-pressed={n > 0}
                     disabled={busy || (!open && !n)}
                     onClick={() => set(n ? 0 : 1)}
                   >
-                    <span className="gs-mode-tick" aria-hidden="true">
-                      {n ? "✓" : ""}
-                    </span>
+                    <span className="gs-mode-tick">{n ? "✓" : ""}</span>
                     <span className="gs-mode-words">
                       <ManaText text={label} />
                     </span>

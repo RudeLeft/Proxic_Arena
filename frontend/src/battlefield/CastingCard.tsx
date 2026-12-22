@@ -44,7 +44,7 @@ import { figure } from "./Board";
 import { TWIN } from "./CardBadges";
 import type { Box, Geometry } from "./layout";
 import { manaSymbols, symbolUrl } from "./ManaCost";
-import { assignBalls, litShadow, pipWords, type PaidStep, type PayPip } from "./manaBalls";
+import { assignBalls, litShadow, type PaidStep, type PayPip } from "./manaBalls";
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "./colours";
@@ -371,9 +371,7 @@ export function Embers({ colour }: { colour: string }) {
     tick();
     return () => cancelAnimationFrame(frame);
   }, [colour]);
-  return (
-    <canvas ref={ref} className="gs-cast-embers" width={360} height={460} aria-hidden="true" />
-  );
+  return <canvas ref={ref} className="gs-cast-embers" width={360} height={460} />;
 }
 
 /**
@@ -382,11 +380,7 @@ export function Embers({ colour }: { colour: string }) {
  */
 function CastCopyMark({ card }: { card: SnapshotCard }) {
   return card.copy ? (
-    <span
-      className="bf-mark bf-mark-copy gs-cast-copy-mark"
-      data-copy-mark="true"
-      aria-hidden="true"
-    >
+    <span className="bf-mark bf-mark-copy gs-cast-copy-mark" data-copy-mark="true">
       {TWIN}
     </span>
   ) : null;
@@ -400,7 +394,6 @@ function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: string) => s
           className="gs-cast-picture"
           low={artUrl(card.art)}
           high={closeUpOf(artUrl(card.art))}
-          alt=""
         />
         <CastCopyMark card={card} />
       </>
@@ -422,11 +415,10 @@ function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: string) => s
 
 /**
  * The rising back. Spec 0097, item 8 (owner): no "Bob is casting a spell…"
- * caption under it -- the rising back already says it (the card keeps its
- * label for a screen reader).
+ * caption under it -- the rising back already says it.
  */
 function Back() {
-  return <span className="gs-cast-back" aria-hidden="true" />;
+  return <span className="gs-cast-back" />;
 }
 
 export function CastingCard({
@@ -811,8 +803,6 @@ export function CastingCard({
           : {}),
         ["--gs-cast-colour" as string]: colour,
       }}
-      role="img"
-      aria-label={hidden ? `${hiddenName} is casting a spell` : `Being cast: ${card.name}`}
     >
       <Embers colour={colour} />
       <div ref={swayRef} className="gs-cast-sway">
@@ -855,7 +845,7 @@ export function CastingCard({
                   key={i}
                   className="gs-cast-pip gs-cast-pip-paid"
                   src={paidBy}
-                  alt={pipWords(pip, true)}
+                  alt=""
                   style={lit}
                   {...data}
                 />
@@ -865,8 +855,6 @@ export function CastingCard({
                 <span
                   key={i}
                   className={`gs-cast-pip gs-cast-pip-generic${pip.paid ? " gs-cast-pip-paid" : ""}`}
-                  role="img"
-                  aria-label={pipWords(pip, true)}
                   style={lit}
                   {...data}
                 />
@@ -878,7 +866,7 @@ export function CastingCard({
                 key={i}
                 className={`gs-cast-pip${pip.paid ? " gs-cast-pip-paid" : ""}`}
                 src={url}
-                alt={pipWords(pip, true)}
+                alt=""
                 style={lit}
                 {...data}
               />
@@ -897,7 +885,7 @@ export function CastingCard({
       )}
       {/* Spec 0100, item 1 -- the X it was paid with rides it onto the stack card's corner. */}
       {leave && leave.x !== undefined && (
-        <span className="gs-cast-xmed" data-x={leave.x} aria-hidden="true">
+        <span className="gs-cast-xmed" data-x={leave.x}>
           X={leave.x}
         </span>
       )}
@@ -1145,7 +1133,6 @@ export function CastingFlight({
         ...(fromOffset ? { transform: `translate(${fromOffset.dx}px, ${fromOffset.dy}px)` } : {}),
         ["--gs-cast-colour" as string]: emberColour(card.manaCost),
       }}
-      aria-hidden="true"
     >
       {reveal ? (
         <>
@@ -1163,7 +1150,7 @@ export function CastingFlight({
         <Face card={card} artUrl={artUrl} />
       )}
       {x !== undefined && !back && !hidden && (
-        <span className="gs-cast-xmed" data-x={x} aria-hidden="true">
+        <span className="gs-cast-xmed" data-x={x}>
           X={x}
         </span>
       )}

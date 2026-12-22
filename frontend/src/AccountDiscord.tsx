@@ -111,11 +111,9 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
   };
 
   return (
-    <section className="pa-panel pa-account-discord" aria-labelledby="discord-head">
+    <section className="pa-panel pa-account-discord">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="discord-head">
-          Discord
-        </h2>
+        <h2 className="pa-panel-title">Discord</h2>
         <span
           className={`pa-status-word ${view.linked ? "pa-status-word-ok" : ""}`}
           data-testid="discord-link-state"
@@ -164,10 +162,9 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
         )}
         {message && (
           <div
-            role={message.ok ? "status" : "alert"}
             className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
           >
-            <span aria-hidden="true" className="pa-notice-mark" />
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{message.text}</span>
           </div>
         )}

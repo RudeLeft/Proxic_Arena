@@ -175,6 +175,10 @@ const extraCost = {
 };
 
 const dial = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-dial")!.closest(".gs-win")!;
+const step = (win: Element, sign: "+" | "−") =>
+  [...win.querySelectorAll<HTMLButtonElement>(".gs-dial-step")].find(
+    (b) => b.textContent === sign,
+  )!;
 const go = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".gs-dial-go")!;
 const buttons = (el: Element) =>
   [...el.querySelectorAll("button")].map((b) => b.textContent.trim());
@@ -189,18 +193,20 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
       "Pay the extra cost how many times?",
     );
     expect(win.textContent).not.toContain("Choose X");
-    expect(win.querySelector(".gs-question-prompt")?.textContent).toBe(SAYS);
+    // The mana symbols are drawn as pictures among the words.
+    expect(win.querySelector(".gs-question-prompt")?.textContent).toBe(SAYS.replace("{1}{G}", ""));
+    expect(win.querySelectorAll(".gs-question-prompt img.bf-pip")).toHaveLength(2);
     expect(win.querySelector(".gs-dial-n")?.textContent).toBe("0");
     expect(go(c).textContent).toBe("Cast Taste of Paradise");
     expect(buttons(win)).toContain("Pass");
-    const more = win.querySelector<HTMLButtonElement>('[aria-label="One more"]')!;
+    const more = step(win, "+");
     fireEvent.click(more);
     expect(go(c).textContent).toBe("Pay it once");
     fireEvent.click(more);
     expect(go(c).textContent).toBe("Pay it twice");
     fireEvent.click(more);
     expect(go(c).textContent).toBe("Pay it 3 times");
-    fireEvent.click(win.querySelector<HTMLButtonElement>('[aria-label="One less"]')!);
+    fireEvent.click(step(win, "−"));
     fireEvent.click(go(c));
     expect(socket.answers).toEqual(["number:2"]);
   });
@@ -267,7 +273,11 @@ describe("F-0204-G · a clash says it is a clash (Decision 73, Canvas 29 A)", ()
     expect(c.textContent).not.toMatch(/scry/i);
     expect(c.textContent).not.toMatch(/only you can see/i);
     // Rows and Done unchanged: moved to the bottom, Done sends "Bottom".
-    fireEvent.click(t.querySelector<HTMLButtonElement>('[aria-label^="Order of Succession"]')!);
+    fireEvent.click(
+      [...t.querySelectorAll(".gs-win-tile")].find((b) =>
+        b.textContent.includes("Order of Succession"),
+      )!,
+    );
     fireEvent.click([...t.querySelectorAll("button")].find((b) => b.textContent === "Done")!);
     expect(socket.answers).toEqual(["index:1"]);
   });

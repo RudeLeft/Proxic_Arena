@@ -187,7 +187,6 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     expect(med).toBeTruthy();
     expect(med.dataset.x).toBe("6");
     expect(med.textContent).toBe("X=6");
-    expect(med.getAttribute("aria-label")).toBe("X is 6");
   });
 
   it("Hydroid Krasis X=4 (no target) gets the same medallion; a spell with no X none", () => {

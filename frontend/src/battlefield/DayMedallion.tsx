@@ -11,7 +11,7 @@ import { T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
 
 const SUN = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <circle cx="10" cy="10" r="4" fill={COLOUR.gold96b} />
     <g stroke={COLOUR.gold96b} strokeWidth="1.6" strokeLinecap="round">
       <path d="M10 1.5V4M10 16V18.5M1.5 10H4M16 10H18.5M4 4L5.7 5.7M14.3 14.3L16 16M16 4L14.3 5.7M5.7 14.3L4 16" />
@@ -19,7 +19,7 @@ const SUN = (
   </svg>
 );
 const MOON = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <path d="M13.5 3.5 A7 7 0 1 0 16.5 13 A5.6 5.6 0 0 1 13.5 3.5 Z" fill={COLOUR.blue95} />
   </svg>
 );
@@ -87,7 +87,6 @@ export function DayMedallion({ night }: { night: boolean }) {
       ref={ref}
       className={`gs-medal${night ? " gs-medal-night" : ""}`}
       data-day-medallion={night ? "night" : "day"}
-      aria-hidden="true"
     >
       <span className="gs-medal-face gs-medal-sun">{SUN}</span>
       <span className="gs-medal-face gs-medal-moon">{MOON}</span>

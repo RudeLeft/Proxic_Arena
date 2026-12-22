@@ -134,7 +134,10 @@ describe("spec 0154: the pages", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
     const taken = await screen.findByText("Someone already uses that name. Try another.");
-    expect(taken.closest("#join-name-hint")).toBeTruthy();
+    // Under the Display name box, marked wrong.
+    const rule = taken.closest(".pa-check-rule")!;
+    expect(rule.className).toContain("pa-check-rule-wrong");
+    expect(rule.previousElementSibling!.contains(screen.getByLabelText("Display name"))).toBe(true);
     // Another name clears it.
     fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Cory B" } });
     expect(screen.queryByText("Someone already uses that name. Try another.")).toBeNull();
@@ -173,11 +176,11 @@ describe("spec 0154: the pages", () => {
           : json({ email: "pat@example.com" }),
       ),
     );
-    const panel = screen.getByRole("region", { name: "Email" });
+    const panel = screen.getByRole("heading", { name: "Email" }).closest("section") as HTMLElement;
     fireEvent.change(within(panel).getByLabelText("Email address", { exact: true }), {
       target: { value: "pat.new@example.com" },
     });
-    fireEvent.click(within(panel).getByRole("button", { name: "Change email" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Change" }));
     expect(
       await within(panel).findByText(
         "We sent a link to pat.new@example.com. Your email changes when you click it.",

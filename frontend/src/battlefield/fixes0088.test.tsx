@@ -671,7 +671,7 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(rows.map((r) => r.dataset["report"])).toEqual(["action:2", "action:1"]);
     expect(rows[1]!.textContent).toContain("Bob · Polluted Delta");
     // No row is a list item: a question's choices are list items' buttons (the scripted games).
-    expect(c.querySelector(".gs-report-row li, .gs-report-row[role='listitem']")).toBeNull();
+    expect(c.querySelector(".gs-report-row li")).toBeNull();
     expect(rows[1]!.textContent).toContain("put Island onto the battlefield");
     const full = c.querySelector<HTMLElement>(".gs-report-full")!;
     expect(full.dataset["report"]).toBe("action:3");
@@ -833,7 +833,6 @@ describe("F-0088-E · targeted: the pointer (0190, was four still corners); pick
     // Only the one Murder aims at wears the pointer.
     expect(target.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeTruthy();
     expect(other.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeNull();
-    expect(target.getAttribute("aria-label")).toContain("targeted");
   });
 
   it("the pointer is no script animation (its bob is CSS, spec 0190), and is drawn with reduce motion too", () => {

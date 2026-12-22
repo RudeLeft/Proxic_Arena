@@ -241,13 +241,13 @@ test("a drawn card lifts off its owner's Library tile, and the number drops as i
         }
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         if ((await cast.count()) > 0) {
-          const label = await cast.evaluateAll((els) => els[0]?.getAttribute("aria-label") ?? "");
           const choosable = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          // Village Rites' cost: a real click on the Agent.
+          // Village Rites' cost: a real click on the Agent (the only spell
+          // here whose cast offers a creature on the table).
           const agent = choosable.filter({ hasText: /^Agent of Kotis/ });
-          if (!isHost && /Village Rites/.test(label) && !agentId && (await agent.count()) > 0) {
+          if (!isHost && !agentId && (await agent.count()) > 0) {
             agentId = await agent.evaluateAll(
               (els) => els[0]?.getAttribute("data-object-id") ?? null,
             );

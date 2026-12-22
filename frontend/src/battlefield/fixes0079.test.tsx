@@ -333,9 +333,6 @@ describe("F-0079-B · a copied spell peels off the original; done, it breaks int
     expect(near(boltAt, ownAt, 10)).toBe(false);
     expect(slot.style.animation).toBe("none");
     expect(slot.querySelector(".bf-copy-on-stack")).toBeTruthy();
-    expect(slot.querySelector("button")!.getAttribute("aria-label")).toMatch(
-      /^a copy of Lightning Bolt/,
-    );
   });
 
   it("the copy resolves: it glows, then breaks into gold motes where it is -- no graveyard", () => {
@@ -557,7 +554,7 @@ describe("F-0079-D · Bolt at the Bears, Unsummoned: the held spot, nothing foun
           onClose={vi.fn()}
         />,
       ).container;
-      expect(c.querySelector(".gs-reveal")!.getAttribute("aria-label")).toBe(said);
+      expect(c.querySelector(".gs-reveal-said")!.textContent).toBe(said);
       expect([...c.querySelectorAll(".gs-reveal-to")].map((e) => e.textContent)).toEqual([
         "→ graveyard",
         at,

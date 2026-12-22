@@ -21,11 +21,13 @@ import {
   boardCards,
   choices,
   clearEverything,
+  discardIfAsked,
+  gameRunning,
   matchPanel,
   sharedDeck,
-  startAMatch,
-  discardIfAsked,
   SOON,
+  startAMatch,
+  wordsOf,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -48,8 +50,8 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
     const deckName = await sharedDeck(host, guest, leylinePackage);
     await startAMatch(host, guest, deckName, { settle: false });
 
-    const opening = /Begin with it on the battlefield/;
-    const other = /Keep this hand|Play first or draw first|Put a card back/;
+    const opening = /Your opening hand/;
+    const other = /Keep this hand|Play first or draw first|Put \w+ cards? back/;
     const began: { page: Page; name: string }[] = [];
     let offered = 0;
 
@@ -57,22 +59,17 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
     // asked once per pick: take the first one offered, then Pass.
     const deadline = Date.now() + 300_000;
     while (Date.now() < deadline) {
-      if (
-        (await matchPanel(host)
-          .getByText(/The game is running/)
-          .count()) > 0
-      )
-        break;
+      if ((await gameRunning(host).count()) > 0) break;
 
       let handled = false;
       for (const page of [host, guest]) {
         const panel = matchPanel(page);
         // Spec 0061: discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
-        if ((await panel.getByRole("heading", { name: opening }).count()) > 0) {
+        if ((await panel.locator(".gs-opening-title", { hasText: opening }).count()) > 0) {
           const options = await choices(page);
           await expect(options.first()).toBeVisible();
-          const labels = await options.allTextContents();
+          const labels = await wordsOf(options);
           const picked = began.filter((entry) => entry.page === page).length;
 
           if (picked === 0) {
@@ -111,7 +108,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
           handled = true;
           break;
         }
-        const generic = panel.getByRole("heading", { name: other });
+        const generic = panel.locator(".gs-opening-title", { hasText: other });
         const choice = await choices(page);
         if ((await generic.count()) > 0 && (await choice.count()) > 0) {
           await answer(choice);
@@ -123,7 +120,7 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
       else await host.waitForTimeout(150);
     }
 
-    await expect(matchPanel(host).getByText(/The game is running/)).toBeVisible({
+    await expect(gameRunning(host)).toBeVisible({
       timeout: 60_000,
     });
     expect(offered, "no player was offered a Leyline from the opening hand").toBeGreaterThan(0);

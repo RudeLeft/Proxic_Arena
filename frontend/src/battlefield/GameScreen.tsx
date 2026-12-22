@@ -48,15 +48,7 @@ import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
 import { ControlNotes, MessageNote, countNote, noteAttrs } from "./ControlNote";
-import {
-  andList,
-  capital,
-  capitalNumber,
-  countWords,
-  manaTextWords,
-  numberWord,
-  ordinalWord,
-} from "../words";
+import { andList, capital, capitalNumber, countWords, numberWord, ordinalWord } from "../words";
 import {
   EMPTY_MATCH,
   settleCatchUp,
@@ -116,7 +108,6 @@ import {
   type PayMark,
 } from "./payPicks";
 import { GemTone, PickGem } from "./PickGem";
-import { labelOf } from "./noLabel";
 import { DealWindow } from "./DealWindow";
 import {
   dealClick,
@@ -2262,7 +2253,6 @@ export function GameScreen({
   const discardButton =
     discarding && board && !answeredForYou
       ? {
-          heading: headingFor(DISCARD_KIND),
           ...discardWords(
             discardPick.map((id) => nameOf(board, id)),
             discardCount(discarding),
@@ -2609,8 +2599,7 @@ export function GameScreen({
     () => keyButton(document, "Enter")?.click(),
     (event) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("button, a, [role=button]") && !target.closest(".bf-card, .gs-life"))
-        return false;
+      if (target?.closest("button, a") && !target.closest(".bf-card, .gs-life")) return false;
       return keyButton(document, "Enter") !== null;
     },
   );
@@ -2939,8 +2928,7 @@ export function GameScreen({
   // of their own, and your move with a refusal to show have the standard
   // windows (questionWindow). Only your move with nothing to list and
   // nothing to say has no window -- the table and the act button are the
-  // question (AMENDMENT 12) -- and a screen reader is still told whose move
-  // it is (YourMoveSaid).
+  // question (AMENDMENT 12).
   // The question window's title; spec 0255: what "Your move" says the window asks.
   const windowHeading =
     decision && board
@@ -3348,7 +3336,6 @@ export function GameScreen({
           data-catching-up={catching ? "true" : undefined}
           // P11-D6 -- the board drawn now, by revision (tests read what a replay has reached).
           data-drawn={board ? `${board.gameEpoch}.${board.stateRevision}` : undefined}
-          aria-label={watching ? "The game" : "Your game"}
         >
           {data && board ? (
             <Board
@@ -3489,10 +3476,10 @@ export function GameScreen({
               asking={question?.context === "choose"}
               top={
                 <>
-                  {turning > 0 && <div key={turning} className="gs-turning" aria-hidden="true" />}
+                  {turning > 0 && <div key={turning} className="gs-turning" />}
                   {/* Spec 0120 -- the quiet dim over the table (not the rail); players only. */}
                   {!watching && !finished && pause.dropped && pause.shown && (
-                    <div className="gs-pause-dim" aria-hidden="true" />
+                    <div className="gs-pause-dim" />
                   )}
                   <KeptNoticeStack notices={tableNotices} place="table" />
                 </>
@@ -3513,7 +3500,6 @@ export function GameScreen({
                       ) : (
                         <ResultBanner
                           over={over}
-                          sentence={sentence}
                           onLeave={onLeave}
                           onAside={() => setResultAside(true)}
                         />
@@ -3573,10 +3559,6 @@ export function GameScreen({
                       decision && question && DECLARE_KINDS.has(decision.kind)
                         ? {
                             kind: decision.kind,
-                            heading:
-                              decision.actedForSeat === mine?.seatNumber
-                                ? (headingOf(decision) ?? headingFor(decision.kind))
-                                : playingFor(board, decision.actedForSeat),
                             ...combatWords(decision.kind, board, board.seat),
                             // W-14: "All attack" selects; you then point.
                             onAll:
@@ -3954,7 +3936,6 @@ export function GameScreen({
                           key={`their-ring-${subject}`}
                           className={`gs-asking-ring gs-their-ring${ring.theirs ? "" : " gs-their-ring-mine"}`}
                           data-subject={subject}
-                          aria-hidden="true"
                           style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
                         />
                       ) : null;
@@ -4073,19 +4054,6 @@ export function GameScreen({
                 onStop={onLeave}
               />
             )}
-            {/* Spec 0065 (owner 2026-11-07): no logo in the corner; nothing
-          replaces it. The game's state is still said to a screen reader. */}
-            <p className="gs-status pa-visually-hidden" role="status">
-              {finished
-                ? updated
-                  ? SERVER_UPDATE_WORDS
-                  : "Game over."
-                : match.status === "LAUNCHING"
-                  ? game.decision
-                    ? "Setting up the game. It needs an answer from you."
-                    : "Starting the game."
-                  : "The game is running."}
-            </p>
           </div>
 
           {/* Owner 2026-10-21: the game's controls at the bottom left, where no
@@ -4112,7 +4080,6 @@ export function GameScreen({
                 report={reportGame}
                 live={live && !finished}
                 choices={decision ? decision.options.length - (question?.cancel ? 1 : 0) : null}
-                listOpen={listOpen}
                 onList={toggleList}
                 concession={finished ? null : concessionText(game.concession)}
                 bigger={bigger}
@@ -4124,17 +4091,6 @@ export function GameScreen({
               />
             )}
           </div>
-
-          {decision && question && quietMove && !answeredForYou && (
-            <YourMoveSaid
-              kind={decision.kind}
-              heading={
-                decision.actedForSeat === mine?.seatNumber
-                  ? (headingOf(decision) ?? headingFor(decision.kind))
-                  : playingFor(board, decision.actedForSeat)
-              }
-            />
-          )}
 
           {inspecting && board && board.stack.some((entry) => entry.id === inspecting) && (
             <StackInspect
@@ -4186,7 +4142,7 @@ export function GameScreen({
 
           {/* A game that ended before the table was drawn: the result alone. */}
           {over && !over.aside && !drawn && (
-            <ResultBanner over={over} sentence={sentence} onLeave={onLeave} onAside={null} />
+            <ResultBanner over={over} onLeave={onLeave} onAside={null} />
           )}
 
           {/* Spec 0067 (checklist 5) -- a spectator reads the public play log,
@@ -4558,17 +4514,11 @@ function TurnBarView({
           <span
             ref={pill}
             className="gs-watching"
-            role="status"
             tabIndex={0}
             onMouseEnter={() => setWatchingOpen(true)}
             onMouseLeave={() => setWatchingOpen(false)}
             onFocus={() => setWatchingOpen(true)}
             onBlur={() => setWatchingOpen(false)}
-            aria-label={
-              watchers.length > 0
-                ? `${capitalNumber(watching)} watching: ${andList(watchers)}`
-                : `${capitalNumber(watching)} watching`
-            }
           >
             {`${capitalNumber(watching)} watching`}
           </span>
@@ -4582,7 +4532,7 @@ function TurnBarView({
           dx={-(PLATE_LEFT + 14)}
           dy={0}
         >
-          <div className="gs-watching-list" aria-hidden="true" data-testid="watching-list">
+          <div className="gs-watching-list" data-testid="watching-list">
             <span className="gs-status-pointer gs-watching-pointer" />
             <p className="gs-watching-head">Watching</p>
             <ul>
@@ -4970,7 +4920,7 @@ interface PlateFacts {
   /** Which cards made the mana floating now. */
   manaFrom: readonly string[];
   /** Spec 0102 -- another player plays this turn: who, and the card that did it. */
-  control: { by: number; name: string; from: SnapshotCard | null } | null;
+  control: { by: number; from: SnapshotCard | null } | null;
   /** Spec 0086 (10 B) -- what says a turn began for this player. */
   turn: { gameEpoch: number; turn: number; activeSeat: number };
   /**
@@ -5043,8 +4993,6 @@ function plateFacts(
         ? null
         : {
             by: player.controlledBy,
-            name:
-              board.players.find((p) => p.seat === player.controlledBy)?.name ?? "another player",
             from: player.controlledFrom
               ? ([...board.graveyard, ...board.exile, ...board.battlefield].find(
                   (card) => card.id === player.controlledFrom,
@@ -5244,7 +5192,7 @@ function SeatBlockView({
       data-library={player.libraryCount}
       data-priority={priority ? "true" : undefined}
     >
-      <span ref={runRef} className="gs-seat-run" aria-hidden="true" />
+      <span ref={runRef} className="gs-seat-run" />
       {/* Spec 0102, item 2 (owner, missed Q7 A) -- another player plays this turn. */}
       {facts.control && <ControlChain control={facts.control} />}
       {/* Spec 0215 (Decision 90, S2 B) -- the companion waiting beside the plate. */}
@@ -5258,7 +5206,7 @@ function SeatBlockView({
           onPick={onPick}
         />
       )}
-      {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" aria-hidden="true" />}
+      {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" />}
       {mine && rows}
       <div className="gs-seat-head">
         <PlateFace
@@ -5301,7 +5249,7 @@ function SeatBlockView({
         >
           {/* Spec 0089 (Q1 A) -- the shield itself (its picture), and, broken,
               its three pieces and the crack across them. */}
-          <span className="gs-life-shield" aria-hidden="true">
+          <span className="gs-life-shield">
             {broken &&
               SHARD_CLIPS.map((clip) => (
                 <span key={clip} className="gs-life-shard" style={{ clipPath: clip }} />
@@ -5341,11 +5289,7 @@ function SeatBlockView({
           {chosenGem !== null ? (
             <PickGem n={chosenGem} />
           ) : (
-            chosenTarget && (
-              <span className="gs-life-target" aria-hidden="true">
-                Target
-              </span>
-            )
+            chosenTarget && <span className="gs-life-target">Target</span>
           )}
         </button>
       </div>
@@ -5364,13 +5308,10 @@ function SeatBlockView({
                   libraryWords(player.libraryCount, mine && !spectator ? null : player.name)) ||
                   `${countNote(player.libraryCount, "card")}.`,
               ))}
-          aria-label={`${player.name}'s library, ${pileWords(player.libraryCount)}${libWarn ? `. ${libraryWords(player.libraryCount, mine && !spectator ? null : player.name)}` : ""}`}
           data-warning={libWarn ?? undefined}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:library`}
           onMouseEnter={mine && !spectator ? () => setPointingLibrary(true) : undefined}
           onMouseLeave={mine && !spectator ? () => setPointingLibrary(false) : undefined}
-          // Spec 0239 (G22) -- the cards you know on top, by keyboard too.
-          role={known.length > 0 ? "group" : undefined}
           tabIndex={known.length > 0 ? 0 : undefined}
           onFocus={known.length > 0 ? () => setPointingLibrary(true) : undefined}
           onBlur={known.length > 0 ? () => setPointingLibrary(false) : undefined}
@@ -5382,7 +5323,6 @@ function SeatBlockView({
         {pointingLibrary && <KnownTop cards={known} />}
         <LibraryTop
           card={libTop}
-          owner={mine && !spectator ? "your" : `${player.name}'s`}
           choosable={libTopChoosable}
           busy={busy}
           quiet={firstBoard.current}
@@ -5393,7 +5333,6 @@ function SeatBlockView({
           type="button"
           className={`gs-zone${glows.graveyard ? " gs-zone-playable" : ""}`}
           {...noteAttrs(`${whosePile}graveyard`, pileNote(player.graveyardCount, glows.graveyard))}
-          aria-label={`${player.name}'s graveyard, ${pileWords(player.graveyardCount)}${glows.graveyard ? ", with cards that may be played from it" : ""}`}
           onClick={() => onView({ seat: player.seat, zone: "graveyard" })}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:graveyard`}
           data-playable={glows.graveyard ? "true" : undefined}
@@ -5407,7 +5346,6 @@ function SeatBlockView({
           type="button"
           className={`gs-zone${glows.exile ? " gs-zone-playable" : ""}`}
           {...noteAttrs(`${whosePile}exile`, pileNote(exiled, glows.exile))}
-          aria-label={`${player.name}'s exile, ${pileWords(exiled)}${glows.exile ? ", with cards that may be played from it" : ""}`}
           onClick={() => onView({ seat: player.seat, zone: "exile" })}
           data-zone-tile={`${mine ? "viewer" : "opponent"}:exile`}
           data-playable={glows.exile ? "true" : undefined}
@@ -5495,7 +5433,6 @@ function CompanionCard({
         data-object-id={card.id}
         data-choosable={choosable ? "true" : undefined}
         disabled={busy && choosable}
-        aria-label={`${whose} companion, ${card.name}${choosable ? ": pay 3 to put it into your hand" : ""}`}
         {...noteAttrs(
           card.name,
           `${whose} companion.${mine ? " Pay 3 mana to put it into your hand." : ""}`,
@@ -5511,7 +5448,7 @@ function CompanionCard({
         )}
       </button>
       {/* Two short lines under a 64 px card: what it is, and (yours) its price. */}
-      <span className="gs-companion-key" aria-hidden="true">
+      <span className="gs-companion-key">
         Companion
         {mine && (
           <span className="gs-companion-pay">
@@ -5540,7 +5477,7 @@ const CompanionContext = createContext<{
   onInspect: (id: string) => void;
 }>({ artUrl: (art) => art, onInspect: () => undefined });
 
-/** Spec 0029 — the zone tiles' icons; the word is beside them (and read aloud). */
+/** Spec 0029 — the zone tiles' icons; the word is beside them. */
 /** Spec 0031 — the owner's pictures, drawn faded behind each tile's count. */
 const ZONE_ART = { library: libraryArt, graveyard: graveyardArt, exile: exileArt };
 
@@ -5575,7 +5512,7 @@ function passEmblem(word: string): ActPicture {
 function CoinView({ emblem, seconds }: { emblem: ActPicture; seconds?: number }) {
   if (seconds !== undefined) {
     return (
-      <span className="gs-coin gs-coin-timer" aria-hidden="true">
+      <span className="gs-coin gs-coin-timer">
         <svg className="gs-coin-dial" viewBox="0 0 46 46" width="46" height="46">
           <circle
             className="gs-coin-ring"
@@ -5593,7 +5530,7 @@ function CoinView({ emblem, seconds }: { emblem: ActPicture; seconds?: number })
     );
   }
   return (
-    <span className="gs-coin" aria-hidden="true">
+    <span className="gs-coin">
       <CoinPicture name={emblem} />
     </span>
   );
@@ -5637,7 +5574,7 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
       onClick={onSkip}
       {...noteAttrs("Catching up…", "The table is playing what it missed; this skips to now.")}
     >
-      <span className="gs-coin" aria-hidden="true">
+      <span className="gs-coin">
         <CoinPicture name="fastforward" />
         <svg className="gs-catchup-ring" viewBox="0 0 56 56">
           <circle cx="28" cy="28" r="25" />
@@ -5647,7 +5584,7 @@ function CatchUpAct({ progress, onSkip }: { progress: number; onSkip: () => void
         <span className="gs-waiting-name">Catching up…</span>
         <span className="gs-waiting-sub">Tap to skip</span>
       </span>
-      <span className="gs-catchup-bar" aria-hidden="true">
+      <span className="gs-catchup-bar">
         <i style={{ width: `${Math.round(progress * 100)}%` }} />
       </span>
     </button>
@@ -5742,7 +5679,7 @@ export function useSteadyAct(
 function HeldAct({ children }: { children: ReactNode }) {
   return (
     // A disabled fieldset: every button in it is disabled, clicked or not.
-    <fieldset className="gs-act-held" disabled aria-hidden="true">
+    <fieldset className="gs-act-held" disabled>
       {children}
     </fieldset>
   );
@@ -5768,7 +5705,6 @@ function QuietAct({
   return (
     <div
       className={`gs-waiting ${className}`.trim()}
-      role="status"
       data-act={emblem === "ask" ? "your-move" : undefined}
       {...noteAttrs(words.word, words.note || null)}
     >
@@ -5816,13 +5752,12 @@ export function DiscardAct({
   busy,
   onDiscard,
 }: {
-  discard: { heading: string; word: string; sub: string; note: string; ready: boolean };
+  discard: { word: string; sub: string; note: string; ready: boolean };
   busy: boolean;
   onDiscard?: (() => void) | undefined;
 }) {
   return (
     <div className="gs-act-group gs-discard" data-kind={DISCARD_KIND}>
-      <h2 className="gs-question-title pa-visually-hidden">{discard.heading}</h2>
       <button
         type="button"
         className={`gs-act gs-act-discard${discard.ready ? "" : " gs-act-discard-idle"}`}
@@ -5972,7 +5907,7 @@ export function Rail({
    */
   placing?: "answering" | "asking" | null;
   /** Spec 0061, item 3 -- discarding to hand size: what the button says, and whether it can. */
-  discard?: { heading: string; word: string; sub: string; note: string; ready: boolean } | null;
+  discard?: { word: string; sub: string; note: string; ready: boolean } | null;
   onDiscard?: () => void;
 }) {
   const me = board.players.find((p) => p.seat === mySeat);
@@ -6027,11 +5962,7 @@ export function Rail({
       </ul>
     </div>
   ) : over ? (
-    <div
-      className="gs-waiting"
-      role="status"
-      {...noteAttrs(over.word, overWhy(over.sub, over.turn) || null)}
-    >
+    <div className="gs-waiting" {...noteAttrs(over.word, overWhy(over.sub, over.turn) || null)}>
       <Coin emblem="flag" />
       <span className="gs-act-text">
         <span className="gs-waiting-word">{over.word}</span>
@@ -6046,10 +5977,7 @@ export function Rail({
     // Owner 2026-10-22: combat on the act button, as MTG Arena has it --
     // no bar over the table. It says what pressing it does, and counts.
     <div className="gs-combat" data-kind={combat.kind}>
-      <h2 className="gs-question-title pa-visually-hidden">{combat.heading}</h2>
-      {combat.notice && (
-        <MessageNote className="gs-refusal-note" role="alert" text={combat.notice} />
-      )}
+      {combat.notice && <MessageNote className="gs-refusal-note" text={combat.notice} />}
       {combat.onAll && (
         <ul className="gs-combat-options">
           <li>
@@ -6080,7 +6008,6 @@ export function Rail({
           className={`gs-act gs-act-combat ${combatTone(combat.kind)}`}
           disabled={busy || !combat.canPass}
           onClick={() => onAnswer(null)}
-          aria-label={`Pass: ${combat.word}. ${combat.note}`}
           {...noteAttrs(combat.word, combat.note)}
         >
           <Coin emblem={combat.kind === "declareAttackers" ? "sword" : "shield"} />
@@ -6103,7 +6030,6 @@ export function Rail({
       className="gs-act gs-act-cancel"
       disabled={busy}
       onClick={() => onAnswer(cancel.answer)}
-      aria-label={`${cancelLine(cancel)}: ${cancel.sub}`}
       {...noteAttrs(cancelLine(cancel), `${cancel.sub} (Esc)`)}
     >
       <Coin emblem="cancel" />
@@ -6122,7 +6048,6 @@ export function Rail({
         className="gs-act gs-act-window"
         disabled={busy}
         onClick={() => onAnswer(null)}
-        aria-label={ticking.aria}
         {...noteAttrs(ticking.word, ticking.note)}
       >
         {/* Keyed: a new spell on top starts its ring again. */}
@@ -6138,8 +6063,8 @@ export function Rail({
         <button
           type="button"
           className="gs-act-pause"
-          aria-label="Pause the countdown"
           onClick={onPauseWindow}
+          {...noteAttrs("Pause", "Pause the countdown.")}
         />
       )}
       {/* Spec 0043: pass until the stack is empty -- asked again if
@@ -6157,7 +6082,6 @@ export function Rail({
       className="gs-act gs-act-window"
       disabled={busy}
       onClick={() => onAnswer(null)}
-      aria-label={`Pass: Resolve ${top?.name ?? "it"}. Paused.`}
       {...noteAttrs(
         "Paused",
         `Resolve ${top ? owned("your ", top.name) : "it"} when you're ready.`,
@@ -6173,16 +6097,14 @@ export function Rail({
     <div className="gs-act-group">
       {/* Spec 0206 -- a spell the game took back says why, where the
               player acts (the combat button's note, spec 0097). */}
-      {refused && <MessageNote className="gs-refusal-note" role="alert" text={refused} />}
+      {refused && <MessageNote className="gs-refusal-note" text={refused} />}
       {/* The same pass whatever it says (§7.53 extra): the words say
-              what happens next, as MTG Arena's button does. Named "Pass"
-              for a screen reader, whatever it shows. */}
+              what happens next, as MTG Arena's button does. */}
       <button
         type="button"
         className={`gs-act${EMBLEM_TONE[passEmblem(words.word)] ?? ""}`}
         disabled={busy}
         onClick={onPass}
-        aria-label={`Pass: ${words.word}. ${words.note}`}
         {...noteAttrs(words.word, words.note)}
       >
         <Coin emblem={passEmblem(words.word)} />
@@ -6200,7 +6122,6 @@ export function Rail({
   ) : passing ? (
     <div
       className="gs-waiting gs-passing"
-      role="status"
       data-passing="true"
       {...noteAttrs("Passing", `Nothing to play: ${passing.why}`)}
     >
@@ -6342,17 +6263,17 @@ interface RestartHold {
  * motion simply shows it).
  */
 function ControlChain({ control }: { control: NonNullable<PlateFacts["control"]> }) {
-  const { by: controlledBy, name: by, from } = control;
+  const { by: controlledBy, from } = control;
   const art = from?.crop ?? from?.art ?? null;
   return (
     <span className="gs-control" data-controlled-by={controlledBy}>
-      <svg className="gs-control-chain" aria-hidden="true">
+      <svg className="gs-control-chain">
         <rect className="gs-control-under" x="0" y="0" width="100%" height="100%" rx="10" />
         <rect className="gs-control-links" x="0" y="0" width="100%" height="100%" rx="10" />
         <rect className="gs-control-shine" x="0" y="0" width="100%" height="100%" rx="10" />
       </svg>
       {from && (
-        <span className="gs-control-sign" aria-hidden="true" data-card={from.id}>
+        <span className="gs-control-sign" data-card={from.id}>
           {art && <img src={pictureUrl(art)} alt="" draggable={false} />}
           <svg viewBox="0 0 24 24">
             <path
@@ -6365,9 +6286,6 @@ function ControlChain({ control }: { control: NonNullable<PlateFacts["control"]>
           </svg>
         </span>
       )}
-      <span className="pa-visually-hidden">
-        {capital(by)} is playing this turn{from ? ` (${from.name})` : ""}.
-      </span>
     </span>
   );
 }
@@ -6404,19 +6322,6 @@ export function voteLine(
   const of = decision.about?.vote;
   if (of == null || of === decision.actedForSeat) return null;
   return `You choose how ${board?.players.find((p) => p.seat === of)?.name ?? "the other player"} votes.`;
-}
-
-/**
- * Spec 0222 (F-WIN-05) -- your move with nothing to list and nothing to say:
- * no window over the table (AMENDMENT 12), but a screen reader is told whose
- * move it is. (What remains of the old question bar: words only, never seen.)
- */
-function YourMoveSaid({ kind, heading }: { kind: string; heading: string }) {
-  return (
-    <div className="gs-your-move" data-kind={kind}>
-      <h2 className="gs-question-title pa-visually-hidden">{heading}</h2>
-    </div>
-  );
 }
 
 /**
@@ -6479,17 +6384,14 @@ const ALL_ATTACK = "attackers:all";
 /**
  * Phase 9 W-24 (owner 2026-11-02, option B) — the result across the
  * table, said once; Look at the battlefield (spec 0221) puts it away and the column's
- * button leaves instead. The full sentence is what a screen reader hears.
- * `onAside` null: no table to look at.
+ * button leaves instead. `onAside` null: no table to look at.
  */
 export function ResultBanner({
   over,
-  sentence,
   onLeave,
   onAside,
 }: {
   over: GameOver;
-  sentence: string;
   onLeave: () => void;
   onAside: (() => void) | null;
 }) {
@@ -6497,20 +6399,10 @@ export function ResultBanner({
     <WindowShell
       frame="over"
       className={`${over.won ? "gs-over-won" : ""}${onAside ? "" : " gs-over-alone"}`.trim()}
-      modal={false}
-      labelledBy="gs-over-title"
-      describedBy="gs-over-text"
       peek={false}
     >
-      <h2 id="gs-over-title" className="gs-over-title">
-        {over.word}
-      </h2>
-      <p className="gs-over-why" aria-hidden="true">
-        {overWhy(over.sub, over.turn)}
-      </p>
-      <p id="gs-over-text" className="pa-visually-hidden">
-        {sentence}
-      </p>
+      <h2 className="gs-over-title">{over.word}</h2>
+      <p className="gs-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-over-buttons">
         <WindowButton look="main" onClick={onLeave}>
           {over.leaveWord}
@@ -6540,7 +6432,6 @@ export interface GameOver {
 
 interface CombatButton {
   kind: string;
-  heading: string;
   word: string;
   sub: string;
   /** Spec 0255 -- its hover note's line. */
@@ -6585,14 +6476,13 @@ export function yourMoveWords(heading: string, kind: string): { sub: string; not
 /**
  * Spec 0113 (W1-040, W1-292) -- your own spell's countdown on the act
  * button: the word keeps the ring's number ("Resolves in 3"); the line
- * under it, and what a screen reader hears, in words.
+ * under it in words.
  */
-export function resolveWords(name: string | null, countdown: number): ActWords & { aria: string } {
+export function resolveWords(name: string | null, countdown: number): ActWords {
   return {
     word: `Resolves in ${countdown}`,
     sub: "Click to resolve now",
     note: `${name ? owned("Your ", name) : "Yours"}. Choose it to resolve it now.`,
-    aria: `Pass: Resolve ${name ?? "it"} now, or in ${countWords(countdown, "second")}.`,
   };
 }
 
@@ -6640,7 +6530,6 @@ export function combatWords(kind: string, board: Snapshot, mySeat: number): ActW
  * picture and name once; each ability with its cost first and large (a
  * green +1, a red -3, mana), then its words; the abilities it can't use
  * now greyed with why; and for a card that can't be played, the reason.
- * Each choice keeps the game's whole line for a screen reader.
  */
 export function ActionPopup({
   anchor,
@@ -6674,11 +6563,11 @@ export function ActionPopup({
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
   const cost = (c: string | null, kind: string | null) =>
     c ? (
-      <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`} aria-hidden="true">
+      <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`}>
         {kind === "mana" ? <ManaText text={c} /> : c.replace("-", "−")}
       </span>
     ) : (
-      <span className="gs-ab-cost gs-ab-none" aria-hidden="true" />
+      <span className="gs-ab-cost gs-ab-none" />
     );
   return (
     // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
@@ -6689,7 +6578,6 @@ export function ActionPopup({
     // same gap, never off the table.
     <WindowShell
       frame="popup"
-      label={`${name}: what it can do`}
       escape={{ rank: ESCAPE_ORDER.actionPopup, on: onClose }}
       pointer=""
       place={{ anchor, geometry, width: POPUP_W }}
@@ -6704,7 +6592,7 @@ export function ActionPopup({
         </span>
       </div>
       {why && (
-        <p className="gs-popup-why" role="status">
+        <p className="gs-popup-why">
           <b>Not now.</b> <ManaText text={why} />
         </p>
       )}
@@ -6739,9 +6627,6 @@ export function ActionPopup({
                       o.payable ? "" : " gs-option-unpayable"
                     }`}
                     data-use={use.kind}
-                    aria-label={`${use.title}${price ? ` ${price}` : ""}${use.line ? `. ${use.line}` : ""}${
-                      o.payable ? "" : ", not enough mana right now"
-                    }`}
                     disabled={busy}
                     onClick={() => onChoose(o.actionId)}
                   >
@@ -6772,7 +6657,6 @@ export function ActionPopup({
                   ref={i === 0 ? first : undefined}
                   type="button"
                   className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
-                  aria-label={`${o.label ? manaTextWords(o.label) : labelOf(o, "getAbilityToPlay")}${o.payable ? "" : ", not enough mana right now"}`}
                   disabled={busy}
                   onClick={() => onChoose(o.actionId)}
                 >
@@ -6838,7 +6722,6 @@ export function NothingNote({ box, text, onDone }: { box: Box; text: string; onD
   return (
     <MessageNote
       className="gs-nothing-note"
-      role="status"
       text={text}
       style={{ left: Math.max(box.x + box.w / 2, 160), top: box.y - 8 }}
       onAnimationEnd={onDone}
@@ -6880,7 +6763,6 @@ export function WrongNote({ box, text }: { box: Box; text: string }) {
     <MessageNote
       ref={self}
       className="gs-nothing-note gs-wrong-note"
-      role="status"
       text={text}
       data-wrong-note=""
       data-placed={at ? "true" : undefined}
@@ -6939,8 +6821,6 @@ export function Inspect({
     // holds the keyboard: Tab stays inside it.
     <WindowShell
       frame="closeUp"
-      modal
-      label={`${name}, close up`}
       holds="closeUp"
       escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
       backdrop={onClose}
@@ -6955,7 +6835,6 @@ export function Inspect({
           className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
           low={artUrl(shownArt)}
           high={closeUpOf(artUrl(shownArt))}
-          alt=""
         />
       ) : (
         <div
@@ -7021,11 +6900,7 @@ export function Inspect({
         {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
         <PeekFoot className="gs-inspect-foot">
           {card?.backArt && !hidden && (
-            <WindowButton
-              className="gs-inspect-turn"
-              aria-pressed={turned}
-              onClick={() => setTurned(!turned)}
-            >
+            <WindowButton className="gs-inspect-turn" onClick={() => setTurned(!turned)}>
               Turn over
             </WindowButton>
           )}
@@ -7126,19 +7001,12 @@ export function StackInspect({
     // Amendment 18, spec 0170, spec 0222 -- as the card's close-up.
     <WindowShell
       frame="closeUp"
-      modal
-      label={`${entry.name}, on the stack, close up`}
       holds="closeUp"
       escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
       backdrop={onClose}
     >
       {art ? (
-        <SharpCard
-          className="gs-inspect-art"
-          low={artUrl(art)}
-          high={closeUpOf(artUrl(art))}
-          alt=""
-        />
+        <SharpCard className="gs-inspect-art" low={artUrl(art)} high={closeUpOf(artUrl(art))} />
       ) : (
         <div className="gs-inspect-art gs-inspect-noart">{entry.name}</div>
       )}
@@ -7332,8 +7200,6 @@ export function ZoneViewer({
     // Escape and a click beside it close it, Tab stays inside it.
     <WindowShell
       frame="zone"
-      modal
-      label={title}
       holds="closeUp"
       escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
       backdrop={onClose}
@@ -7347,22 +7213,11 @@ export function ZoneViewer({
               ? "Empty"
               : `${capital(countWords(count, "card"))}, ${sorted}`}
         </span>
-        <button
-          ref={close}
-          type="button"
-          className="gs-ztray-close"
-          aria-label="Close"
-          onClick={onClose}
-        >
+        <button ref={close} type="button" className="gs-ztray-close" onClick={onClose}>
           <CloseMark />
         </button>
       </div>
-      <div
-        className="gs-ztray-tabs"
-        role="tablist"
-        aria-label={title}
-        onKeyDown={arrowKeys("across")}
-      >
+      <div className="gs-ztray-tabs" onKeyDown={arrowKeys("across")}>
         {tabs.map((t) => {
           const on = t.seat === seat && t.zone === zone;
           const n = pile(t.seat, t.zone).length;
@@ -7371,8 +7226,6 @@ export function ZoneViewer({
             <WindowButton
               key={`${t.seat}:${t.zone}`}
               look="quiet"
-              role="tab"
-              aria-selected={on}
               className={`gs-btn-small gs-ztray-tab${on ? " gs-ztray-tab-on" : ""}`}
               onClick={() => onZone(t)}
             >
@@ -7405,14 +7258,6 @@ export function ZoneViewer({
                 data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
                 data-object-id={card.id}
                 data-choosable={casts ? "true" : undefined}
-                aria-label={[
-                  `${card.name}${copies > 1 ? `, ${numberWord(copies)} copies` : ""}`,
-                  card.types,
-                  ...notes,
-                  casts ? "you may play it now" : "",
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
                 onClick={() =>
                   naming && onName
                     ? onName(card.id)
@@ -7483,13 +7328,12 @@ export function EndAsk({
   // Enter is this question's before the game's own (a focused button keeps its own).
   useKeyOwner("Enter", ENTER_ORDER.gameMenu, true, keep, (event) => {
     const at = event.target as HTMLElement | null;
-    return !at?.closest("button, a, [role=button]") || !!at.closest(".bf-card, .gs-life");
+    return !at?.closest("button, a") || !!at.closest(".bf-card, .gs-life");
   });
   return (
     <WindowShell
       frame="bubble"
       className="gs-end-ask"
-      label={title}
       escape={{ rank: ESCAPE_ORDER.gameMenu, on: keep }}
     >
       <WindowHead from={concede ? "Concede" : "Abandon game"} title={title} />
@@ -7516,7 +7360,6 @@ function GameMenu({
   report,
   live,
   choices,
-  listOpen,
   onList,
   concession,
   opponent,
@@ -7541,7 +7384,6 @@ function GameMenu({
   live: boolean;
   /** How many options the question on screen has, or null for none. */
   choices: number | null;
-  listOpen: boolean;
   onList: () => void;
   /** Where a concession stands, in words (§7.55). */
   concession: string | null;
@@ -7590,21 +7432,16 @@ function GameMenu({
           and what became of a concession or an abandon. */}
       <div className="gs-dock-pop">
         {live && menuOpen && (
-          <div className="gs-dock-menu" role="group" aria-label="Game menu">
+          <div className="gs-dock-menu">
             {/* Spec 0103, item 6 (Q7 A) -- "Bigger text": the menu stays open. */}
             <button
               type="button"
-              role="switch"
-              aria-checked={bigger}
               className="gs-dock-item gs-dock-item-switch"
               onClick={() => onBigger(!bigger)}
             >
               <span className="gs-dock-item-name">
                 Bigger text
-                <span
-                  className={`gs-dock-switch${bigger ? " gs-dock-switch-on" : ""}`}
-                  aria-hidden="true"
-                />
+                <span className={`gs-dock-switch${bigger ? " gs-dock-switch-on" : ""}`} />
               </span>
               <span className="gs-dock-item-what">
                 Power and toughness, counters and life totals 25% larger.
@@ -7662,24 +7499,14 @@ function GameMenu({
             onKeep={() => setConfirming(null)}
           />
         )}
-        {concession && (
-          <span className="gs-menu-failure" role="status">
-            {concession}
-          </span>
-        )}
-        {failure && (
-          <span className="gs-menu-failure" role="alert">
-            {failure}
-          </span>
-        )}
+        {concession && <span className="gs-menu-failure">{concession}</span>}
+        {failure && <span className="gs-menu-failure">{failure}</span>}
       </div>
       <div className="gs-dock-row">
         {live && (
           <button
             type="button"
-            className="gs-icon-button"
-            aria-label="Game menu"
-            aria-expanded={menuOpen}
+            className={`gs-icon-button${menuOpen ? " gs-icon-button-on" : ""}`}
             {...noteAttrs(
               "Game menu",
               `${andList(["Bigger text", ...(voiceUrl ? ["Join voice"] : []), "Concede", "Abandon game"])}.`,
@@ -7696,12 +7523,7 @@ function GameMenu({
           {choices !== null && choices > 0 && (
             // §7.29 and the keyboard: every answer, as a plain list, from
             // anywhere -- the board is the quick way, never the only way.
-            <WindowButton
-              look="quiet"
-              className="gs-btn-corner gs-list-choices"
-              aria-expanded={listOpen}
-              onClick={onList}
-            >
+            <WindowButton look="quiet" className="gs-btn-corner gs-list-choices" onClick={onList}>
               List choices ({choices})
             </WindowButton>
           )}
@@ -7714,7 +7536,7 @@ function GameMenu({
 
 function GearIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
       <path
         fill="currentColor"
         fillRule="evenodd"
@@ -7767,14 +7589,7 @@ export function turnedRound(board: Snapshot | null, flip: boolean): Snapshot | n
 }
 
 const EYE = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <path d={EYE_PATH} />
     <circle cx="12" cy="12" r="3" />
   </svg>
@@ -7788,12 +7603,7 @@ function SpectatingChip({ names, onStop }: { names: string[]; onStop: () => void
       <span>
         Spectating <b>{names.join(" vs ")}</b>
       </span>
-      <WindowButton
-        look="quiet"
-        className="gs-btn-chip"
-        onClick={onStop}
-        aria-label="Stop spectating"
-      >
+      <WindowButton look="quiet" className="gs-btn-chip" onClick={onStop}>
         Stop
       </WindowButton>
     </span>
@@ -7835,16 +7645,8 @@ export function SpectatorOver({
   onAnother: (() => void) | null;
 }) {
   return (
-    <WindowShell
-      frame="spectatorOver"
-      modal={false}
-      labelledBy="gs-spectator-over-title"
-      data={{ "data-testid": "spectator-over" }}
-      peek={false}
-    >
-      <h2 id="gs-spectator-over-title" className="gs-spectator-over-title">
-        {over.word}
-      </h2>
+    <WindowShell frame="spectatorOver" data={{ "data-testid": "spectator-over" }} peek={false}>
+      <h2 className="gs-spectator-over-title">{over.word}</h2>
       <p className="gs-spectator-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-spectator-over-buttons">
         <WindowButton look="main" onClick={onLeave}>

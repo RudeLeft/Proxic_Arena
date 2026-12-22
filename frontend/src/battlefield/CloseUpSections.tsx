@@ -22,7 +22,7 @@ import { SigilTile } from "./SigilTile";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="gs-cu-section" aria-label={title}>
+    <section className="gs-cu-section">
       <h3 className="gs-cu-title">{title}</h3>
       {children}
     </section>
@@ -35,7 +35,7 @@ function Link({ line, artUrl }: { line: LinkLine; artUrl: (art: string) => strin
       {line.art ? (
         <img className="gs-cu-thumb" src={artUrl(line.art)} alt="" />
       ) : (
-        <span className="gs-cu-thumb gs-cu-nothumb" aria-hidden="true" />
+        <span className="gs-cu-thumb gs-cu-nothumb" />
       )}
       <span>
         <b>{line.name}</b>
@@ -193,7 +193,6 @@ export function CloseUpSections({
                   className={`gs-cu-sigil-pic bf-rim-${SIGILS[mark.sigil].rim}`}
                   data-rim={SIGILS[mark.sigil].rim}
                   data-sigil={mark.sigil}
-                  aria-hidden="true"
                 >
                   <SigilTile
                     mode="full"

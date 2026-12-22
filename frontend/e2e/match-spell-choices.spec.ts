@@ -37,6 +37,7 @@ import {
   answerCardTray,
   boardCards,
   cardCount,
+  cardNameOf,
   clearEverything,
   clickIf,
   clickNow,
@@ -44,6 +45,7 @@ import {
   dealByClicking,
   dealOffer,
   discardIfAsked,
+  everyChoice,
   matchPanel,
   passButton,
   passCombat,
@@ -87,7 +89,12 @@ async function recorder(page: Page) {
         const on = card?.dataset.objectId ?? "";
         const tone = m.dataset.pointer ?? "";
         if (!w.__aims.some((a) => a.on === on && a.tone === tone))
-          w.__aims.push({ on, name: card?.getAttribute("aria-label") ?? "", tone, f: frame });
+          w.__aims.push({
+            on,
+            name: card?.querySelector(".bf-name")?.textContent?.trim() ?? "",
+            tone,
+            f: frame,
+          });
       }
       for (const r of document.querySelectorAll(".gs-reveal")) {
         const text = (r.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -402,10 +409,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
 
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         const targeting = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-        const label =
-          (await cast.count()) > 0
-            ? await cast.evaluateAll((els) => els[0]?.getAttribute("aria-label") ?? "")
-            : "";
+        const label = (await cast.count()) > 0 ? await cardNameOf(cast) : "";
         // Choosing targets: Arc Lightning at the host's Ogre, then the host;
         // the Bolt at the guest's Ogre; Spellskite's ability at the Bolt.
         if ((await targeting.count()) > 0 || (await cast.count()) > 0) {
@@ -461,7 +465,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           // the first that names it (before 0116 that was a plain
           // "Lightning Bolt", the Bolt's card, which did nothing).
           if (!isHost && skiteClicked && boltButtons === null && (await boltOnStack.count()) > 0) {
-            const every = page.getByRole("dialog", { name: "Every choice" });
+            const every = everyChoice(page);
             const named = every.getByRole("button").filter({ hasText: /Lightning Bolt/ });
             if ((await named.count()) > 0) {
               boltButtons = await named.evaluateAll((els) =>
@@ -478,14 +482,12 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
               continue;
             }
             const list = page.getByRole("button", { name: /^List choices/ });
-            const open = await list.evaluateAll((els) =>
-              els.map((el) => el.getAttribute("aria-expanded")),
-            );
-            if (open.length > 0 && open[0] !== "true") {
+            const open = (await every.count()) > 0;
+            if ((await list.count()) > 0 && !open) {
               await realClick(page, list.first());
               continue;
             }
-            if (open[0] === "true") {
+            if (open) {
               // Open, not drawn yet: wait for its buttons, never answer it blind.
               await named
                 .first()

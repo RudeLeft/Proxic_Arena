@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
+  askedKinds,
   boardCards,
   clearEverything,
   clickIf,
@@ -28,20 +29,14 @@ import {
   passButton,
   PAYING,
   sharedDeck,
+  SOON,
   startAMatch,
   watchGame,
-  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "what-happened-deck.zip");
 
-const kind = (page: Page) =>
-  page.evaluate(
-    () =>
-      document
-        .querySelector(".gs-win, .gs-question, .gs-your-move, .gs-combat")
-        ?.getAttribute("data-kind") ?? null,
-  );
+const kind = async (page: Page) => (await askedKinds(page))[0] ?? null;
 
 const playable = (page: Page, name: string) =>
   page.locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])', {
@@ -129,7 +124,10 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             .first()
             .click({ button: "right", timeout: 3_000 })
             .catch(() => undefined);
-          const dialog = page.getByRole("dialog", { name: /Ajani's Pridemate, on the stack/ });
+          const dialog = page
+            .locator(".gs-inspect")
+            .filter({ has: page.locator(".gs-inspect-name", { hasText: "Ajani's Pridemate" }) })
+            .filter({ has: page.locator(".gs-inspect-types", { hasText: /on the stack$/ }) });
           // Its opening waited for, a little (P11 test sweep, habit 3): one
           // read at once missed a close-up that opened a frame later.
           if (

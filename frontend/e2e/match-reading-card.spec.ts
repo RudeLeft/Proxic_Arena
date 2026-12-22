@@ -27,9 +27,10 @@ import {
   matchPanel,
   passButton,
   passCombat,
+  PRIORITY,
   sharedDeck,
-  startAMatch,
   SOON,
+  startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -56,7 +57,8 @@ async function handPoints(page: Page) {
           const x = r.x + r.width * fx;
           const y = Math.min(r.y + r.height * fy, window.innerHeight - 4);
           if (document.elementFromPoint(x, y)?.closest("[data-object-id]") === b) {
-            out.push({ id, name: (b.getAttribute("aria-label") ?? "").split(",")[0]!, x, y });
+            const name = b.querySelector(".bf-name")?.textContent?.trim() ?? "";
+            out.push({ id, name, x, y });
             break search;
           }
         }
@@ -106,7 +108,6 @@ async function seenAt(page: Page, id: string, x: number, y: number) {
       return {
         readings: document.querySelectorAll("[data-reading]").length,
         reading: reading ? rect(reading) : null,
-        hidden: reading?.getAttribute("aria-hidden") ?? null,
         pointerEvents: reading ? getComputedStyle(reading).pointerEvents : null,
         scan: scan
           ? {
@@ -198,7 +199,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
           await passCombat(page);
           continue;
         }
-        const yourMove = (await panel.getByRole("heading", { name: /Your move/ }).count()) > 0;
+        const yourMove = (await panel.locator(PRIORITY).count()) > 0;
         const playable = page.locator(
           '.bf-cards [data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])',
         );
@@ -256,7 +257,6 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
             expect(s.zoomed, `${where}: pointed at`).toBe("true");
             expect(s.readings, `${where}: one reading card`).toBe(1);
             expect(s.reading, `${where}: a reading card`).not.toBeNull();
-            expect(s.hidden, `${where}: hidden from screen readers`).toBe("true");
             // Spec 0170 (Standard 1, item 6): the reading card takes the
             // pointer only to hand a click to its own hand card; the pointer
             // stays on the hovered card (checked below).

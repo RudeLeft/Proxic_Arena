@@ -90,7 +90,6 @@ describe("F-0234-A · the game's note on a control", () => {
     const note = s.note()!;
     expect(note).not.toBeNull();
     expect(note.classList.contains("bf-sigil-note")).toBe(true);
-    expect(note.getAttribute("role")).toBe("tooltip");
     expect(note.querySelector("b")!.textContent).toBe("Your graveyard");
     expect(note.querySelector(".bf-sigil-note-words > span")!.textContent).toBe("3 cards.");
     act(() => {
@@ -189,10 +188,9 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
     expect([...noted].join(" ")).toMatch(/gs-peek-btn/);
   }, 30_000);
 
-  it("Peek keeps its accessible name; its note says how", () => {
+  it("Peek has no browser tooltip; its note says how", () => {
     const b = render(<PeekButton />).container.querySelector("button")!;
     expect(b.getAttribute("title")).toBeNull();
-    expect(b.getAttribute("aria-label")).toBe("Peek: hold to see the battlefield (or hold Space)");
     expect(b.getAttribute("data-hover-note-line")).toBe(
       "Hold to see the battlefield (or hold Space).",
     );
@@ -217,7 +215,6 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
     expect(medal(false).getAttribute("title")).toBe("Reigning Proxic Champion");
     expect(medal(true).getAttribute("title")).toBeNull();
     expect(medal(true).getAttribute("data-hover-note")).toBe("Reigning Proxic Champion");
-    expect(medal(true).getAttribute("aria-label")).toBe("Reigning Proxic Champion");
   });
 });
 
@@ -253,7 +250,7 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
     const page = rule(base, ".pa-btn:focus-visible");
     const screenRing = rule(
       game,
-      '.gs-screen :focus-visible:not(:where([role$="dialog"], [data-scrolls]))',
+      ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls]))",
     );
     for (const decl of [
       "outline: var(--border-2) solid var(--c-focus);",
@@ -296,7 +293,7 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
     expect(send.className).toBe("gs-win-btn gs-win-btn-main");
     const close = [...c.querySelectorAll("button")].find((b) => b.textContent === "Close")!;
     expect(close.className.split(" ")).toContain("gs-win-btn");
-    const smile = c.querySelector<HTMLElement>('button[aria-label="Emoji"]')!;
+    const smile = c.querySelector<HTMLElement>('button[data-hover-note="Emoji"]')!;
     expect(smile.className.split(" ")).toContain("gs-win-btn");
     expect(c.innerHTML).not.toMatch(/pa-button/);
     const chat = read("LobbyChat.tsx");

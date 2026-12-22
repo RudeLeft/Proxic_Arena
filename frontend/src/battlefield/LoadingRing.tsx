@@ -105,11 +105,10 @@ export function LoadingRing({
   return (
     <div
       className={`gs-loading${ready ? " gs-loading-ready" : ""}${still ? " gs-loading-still" : ""}`}
-      role="status"
       data-vortex={ready ? "burst" : "wait"}
     >
       {still ? null : <Vortex ready={ready} />}
-      <div className="gs-vortex" aria-hidden="true">
+      <div className="gs-vortex">
         {still
           ? WUBRG.map((symbol, i) => (
               <span
@@ -377,5 +376,5 @@ function Vortex({ ready }: { ready: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  return <canvas ref={canvasRef} className="gs-vortex-canvas" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="gs-vortex-canvas" />;
 }

@@ -57,9 +57,9 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
 
     // Pat answers the opening questions put to him until RudeLeft is asked
     // one of his own; RudeLeft answers none.
-    const pregame =
-      /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/;
-    const asked = (page: Page) => matchPanel(page).getByRole("heading", { name: pregame });
+    const pregame = /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/;
+    const asked = (page: Page) =>
+      matchPanel(page).locator(".gs-opening-title").filter({ hasText: pregame });
     const until = Date.now() + 120_000;
     while ((await asked(host).count()) === 0) {
       expect(Date.now(), "RudeLeft was never asked an opening question").toBeLessThan(until);
@@ -77,7 +77,9 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
 
     // Pat's page closes, RudeLeft's question unanswered.
     await guestContext.close();
-    const away = panel.getByRole("alertdialog", { name: /has been gone one minute$/ });
+    const away = panel
+      .locator(".gs-away-win")
+      .filter({ has: host.locator(".gs-win-title", { hasText: /has been gone one minute$/ }) });
     await expect(away).toBeVisible({ timeout: 150_000 });
     // Before turn 1 the window promises no win.
     await expect(away).toContainText(

@@ -20,7 +20,6 @@ export function CloseMark() {
       stroke="currentColor"
       strokeWidth={2.4}
       strokeLinecap="round"
-      aria-hidden="true"
       focusable="false"
       style={{ verticalAlign: "-0.125em" }}
     >

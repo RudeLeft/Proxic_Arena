@@ -423,7 +423,7 @@ html:has(main.pa-frame) {
   background: var(--c-slate-12c);
   color: var(--pa-ink-bright);
 }
-.pa-choice:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+.pa-choice.pa-choice-on {
   border-color: var(--c-gold-line);
   background: rgb(var(--c-gold-line-rgb) / 18%);
   color: var(--c-gold-86);

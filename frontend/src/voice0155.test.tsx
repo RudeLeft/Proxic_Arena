@@ -105,7 +105,7 @@ describe("the Voice Chat box", () => {
 
   it("with nobody in voice says so, and the button opens the Lobby channel in Discord", () => {
     render(<LobbyVoice voice={voice(0)} />);
-    const box = screen.getByRole("region", { name: "Voice Chat" });
+    const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getByText("empty")).toBeTruthy();
     expect(within(box).getByText("No players connected.")).toBeTruthy();
     const join = within(box).getByRole("link", { name: /Join Lobby Voice Chat/ });
@@ -117,7 +117,7 @@ describe("the Voice Chat box", () => {
 
   it("lists three people with their faces at the Players box's size", () => {
     render(<LobbyVoice voice={voice(3)} />);
-    const box = screen.getByRole("region", { name: "Voice Chat" });
+    const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getByText("3 in voice")).toBeTruthy();
     const rows = within(box).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual(["Person 10", "Person 11", "Person 12"]);
@@ -132,7 +132,7 @@ describe("the Voice Chat box", () => {
 
   it("folds eleven into three and a faces strip, opens to all eleven, and folds again", () => {
     render(<LobbyVoice voice={voice(11)} />);
-    const box = screen.getByRole("region", { name: "Voice Chat" });
+    const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
     // Spec 0257 (F-0257-F): the whole count, never "more".
     const strip = within(box).getByRole("button", { name: "See all 11" });
@@ -151,7 +151,7 @@ describe("the Voice Chat box", () => {
 
   it("says Voice list unavailable when the live list is down, and the button still works", () => {
     render(<LobbyVoice voice={voice(3, { live: false })} />);
-    const box = screen.getByRole("region", { name: "Voice Chat" });
+    const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     expect(within(box).getByText("Voice list unavailable")).toBeTruthy();
     expect(within(box).queryAllByRole("listitem")).toHaveLength(0);
     expect(
@@ -186,10 +186,8 @@ describe("Join voice", () => {
       tableVoiceUrl({ ...lobby, voice: { ...lobby.voice!, available: false } }, "r1"),
     ).toBeNull();
 
-    const { container, rerender } = render(
-      <JoinVoice url={tableVoiceUrl(lobby, "r1")} label="Join voice for Friday Night" />,
-    );
-    const link = screen.getByRole("link", { name: "Join voice for Friday Night" });
+    const { container, rerender } = render(<JoinVoice url={tableVoiceUrl(lobby, "r1")} />);
+    const link = screen.getByRole("link", { name: "Join Room Voice Chat" });
     expect(link.getAttribute("href")).toBe("https://discord.com/channels/1/9");
     expect(link.textContent).toBe("Join Room Voice Chat");
     rerender(<JoinVoice url={tableVoiceUrl(lobby, "r2")} />);

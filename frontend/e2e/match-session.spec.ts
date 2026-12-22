@@ -52,7 +52,7 @@ function watch(page: Page) {
   return seen;
 }
 
-const pregame = /Play first or draw first|Keep this hand|Put a card back/;
+const pregame = /Play first or draw first|Keep this hand|Put \w+ cards? back/;
 
 async function currentMatch(page: Page) {
   const body = (await (await page.request.get("/api/matches/current")).json()) as {
@@ -64,7 +64,8 @@ async function currentMatch(page: Page) {
 async function question(page: Page) {
   const panel = matchPanel(page);
   return {
-    heading: (await panel.getByRole("heading", { name: pregame }).first().textContent()) ?? "",
+    heading:
+      (await panel.locator(".gs-opening-title", { hasText: pregame }).first().textContent()) ?? "",
     options: await (await choices(page)).allTextContents(),
   };
 }
@@ -101,12 +102,14 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     await expect
       .poll(
         async () =>
-          (await matchPanel(host).getByRole("heading", { name: pregame }).count()) +
-          (await matchPanel(guest).getByRole("heading", { name: pregame }).count()),
+          (await matchPanel(host).locator(".gs-opening-title", { hasText: pregame }).count()) +
+          (await matchPanel(guest).locator(".gs-opening-title", { hasText: pregame }).count()),
         { timeout: 300_000 },
       )
       .toBeGreaterThan(0);
-    const asked = (await matchPanel(host).getByRole("heading", { name: pregame }).count())
+    const asked = (await matchPanel(host)
+      .locator(".gs-opening-title", { hasText: pregame })
+      .count())
       ? host
       : guest;
     const other = asked === host ? guest : host;
@@ -127,7 +130,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     // Not a new match, not a new player, not a new Forge, and the
     // same question still waiting. §6.113.
     await asked.reload();
-    await expect(matchPanel(asked).getByRole("heading", { name: pregame })).toBeVisible({
+    await expect(matchPanel(asked).locator(".gs-opening-title", { hasText: pregame })).toBeVisible({
       timeout: 60_000,
     });
     expect(await question(asked), "the same question survives a refresh").toEqual(original);
@@ -152,7 +155,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     const log = frames.get(asked)!;
     const mark = log.length;
     await asked.goto("/play");
-    await expect(matchPanel(asked).getByRole("heading", { name: pregame })).toBeVisible({
+    await expect(matchPanel(asked).locator(".gs-opening-title", { hasText: pregame })).toBeVisible({
       timeout: 60_000,
     });
     expect(await question(asked), "the same question is waiting on return").toEqual(original);
@@ -173,9 +176,11 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
     const second = await askedContext.newPage();
     frames.set(second, watch(second));
     await second.goto("/play");
-    await expect(matchPanel(second).getByRole("heading", { name: pregame })).toBeVisible({
-      timeout: 60_000,
-    });
+    await expect(matchPanel(second).locator(".gs-opening-title", { hasText: pregame })).toBeVisible(
+      {
+        timeout: 60_000,
+      },
+    );
     expect(await question(second), "the second tab sees the same question").toEqual(original);
 
     // Spec 0120 -- the disconnect above paused the game (a seat with no game

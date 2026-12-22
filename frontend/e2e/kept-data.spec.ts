@@ -11,7 +11,7 @@
 // - the Admin page sends no request at all while its browser tab is hidden.
 
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { emailOf, secondPassword, secondUser, signIn } from "./helpers";
+import { emailOf, section, secondPassword, secondUser, signIn } from "./helpers";
 
 /** Hold back every GET whose address [matches] until `release`. */
 async function holdReads(page: Page, matches: RegExp) {
@@ -32,16 +32,11 @@ async function holdReads(page: Page, matches: RegExp) {
 }
 
 const header = (page: Page, name: string) =>
-  page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
+  page.locator(".pa-nav").getByRole("link", { name, exact: true });
 
-const myDecks = (page: Page) =>
-  page
-    .getByRole("heading", { name: "My Decks", exact: true })
-    .locator("xpath=ancestor::section[1]")
-    .getByRole("listitem");
+const myDecks = (page: Page) => section(page, "My Decks").getByRole("listitem");
 
-const accountRows = (page: Page) =>
-  page.getByRole("region", { name: "Accounts" }).locator("li.pa-admin-account");
+const accountRows = (page: Page) => section(page, "Accounts", true).locator("li.pa-admin-account");
 
 async function signOut(page: Page) {
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -81,8 +76,11 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     await header(page, "Admin").click();
     await expect(accountRows(page).filter({ hasText: secondUser }).first()).toBeVisible();
     // A tab click: its list was read ahead, so it is drawn, not busy.
-    await page.getByRole("tab", { name: /^Games/ }).click();
-    await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-busy", "false");
+    await page
+      .locator(".pa-admin-tab")
+      .filter({ hasText: /^Games/ })
+      .click();
+    await expect(page.locator(".pa-admin-content")).not.toContainText("Loading");
     // Each page did ask again (held here), so a fresh answer follows the kept one.
     await expect
       .poll(() => reads.held.map((r) => new URL(r.request().url()).pathname))

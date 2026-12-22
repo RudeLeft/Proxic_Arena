@@ -299,9 +299,6 @@ describe("F-0186-E · from the wire to the card", () => {
     expect(notes("card:61")).toEqual(
       expect.arrayContaining(["Can't attack or block", "Goaded by you"]),
     );
-    // The spoken label says them too (Gate 7 found a goad unsaid on both seats).
-    const label = c.querySelector(`button[data-object-id="card:61"]`)!.getAttribute("aria-label")!;
-    expect(label).toContain("goaded by you");
   });
 
   it("a face-down card's public ward is a sigil; nothing else of it", () => {

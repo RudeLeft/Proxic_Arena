@@ -70,7 +70,6 @@ import {
   morePopFrames,
   TILE_PULSE_MS,
   closeFrames,
-  fanWords,
   riseFrames,
   sinkFrames,
 } from "./FanCards";
@@ -88,15 +87,7 @@ import { NextLabel } from "./NextLabel";
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
-import {
-  andList,
-  numberWord,
-  ordinalWord,
-  orList,
-  pictureSymbol,
-  someWords,
-  symbolWords,
-} from "../words";
+import { orList, pictureSymbol, someWords, symbolWords } from "../words";
 import {
   ASIDE_MS,
   abilityPayBox,
@@ -329,7 +320,7 @@ import {
   type SurviveMark,
 } from "./survive";
 import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./umbra";
-import { payWords, type PayMark, type PayTone } from "./payPicks";
+import { type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { actHandlers } from "./cardClicks";
@@ -354,7 +345,6 @@ import {
   type GoneMark,
 } from "./CardBadges";
 import { cardMarks, HEX_MARK, middleSigils, type CardMark } from "./marks";
-import { stateMarks } from "./states";
 import {
   FREED_WAIT_MS,
   HELD_ARC,
@@ -1108,7 +1098,7 @@ function SaidParts({ parts }: { parts: readonly Said[] }) {
 
 function Glyph({ look, className }: { look: Look; className: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24">
       <path d={GLYPH[look]} />
     </svg>
   );
@@ -1193,7 +1183,7 @@ function CardFaceView({
     // server told (the snapshot carries no name for anybody else).
     return (
       <>
-        <span className="bf-card-back" aria-hidden="true" />
+        <span className="bf-card-back" />
         {known && (
           <span className="bf-bar bf-bar-top bf-bar-secret">
             <span className="bf-name">{name}</span>
@@ -1220,7 +1210,7 @@ function CardFaceView({
         )}
         {cost && !costFirst && <ManaCost cost={cost} change={costChange ?? null} />}
       </span>
-      <span className={`bf-window${flipped ? " bf-flipped" : ""}`} aria-hidden="true">
+      <span className={`bf-window${flipped ? " bf-flipped" : ""}`}>
         {crop ? (
           // Spec 0051 -- the card's own art, as Scryfall cut it: filling
           // the window, with no frame or text box of any layout caught in
@@ -1277,8 +1267,7 @@ interface Reading {
 /**
  * Spec 0094 (owner 2026-11-16, A) -- the reading card: the whole printed
  * card at HAND_READ times the card's size, clear of the fan, with the hand
- * card's marks. It can't be clicked or pointed at, and screen readers skip
- * it (the hand card keeps its own label). Drawn at its real size, not
+ * card's marks. It can't be clicked or pointed at. Drawn at its real size, not
  * scaled, so the scan is sharp; its marks size off its own height.
  */
 /**
@@ -1306,7 +1295,6 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
   return (
     <div
       className={`bf-read bf-read-${r.side}${r.className}`}
-      aria-hidden="true"
       data-reading={r.id}
       data-read-side={r.side}
       // Spec 0170 (Standard 1, item 6) -- a click on the reading card goes to
@@ -1326,7 +1314,7 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
       }}
     >
       {r.art ? (
-        <SharpCard low={r.art} high={closeUpOf(r.art)} alt="" className="bf-read-scan" />
+        <SharpCard low={r.art} high={closeUpOf(r.art)} className="bf-read-scan" />
       ) : (
         <div
           className="bf-card bf-read-face"
@@ -1572,7 +1560,6 @@ function tickBadge(slot: HTMLElement, start: number, changes: readonly BadgeChan
     const held = document.createElement("span");
     held.className = "bf-pile bf-pile-was";
     held.textContent = `×${spell.n}`;
-    held.setAttribute("aria-hidden", "true");
     held.dataset["pileWas"] = String(spell.n);
     held.style.opacity = "0";
     card.appendChild(held);
@@ -1606,7 +1593,6 @@ function tickMany(slot: HTMLElement, start: number, changes: readonly BadgeChang
     const held = document.createElement("span");
     held.className = "bf-stack-many bf-stack-many-was";
     held.textContent = `×${spell.n}`;
-    held.setAttribute("aria-hidden", "true");
     held.dataset["manyWas"] = String(spell.n);
     held.style.opacity = "0";
     tag.appendChild(held);
@@ -1645,7 +1631,6 @@ function tickTile(n: HTMLElement, changes: readonly TileChange[]): Animation | u
     const held = document.createElement("span");
     held.className = "gs-zone-n gs-zone-was";
     held.textContent = String(spell.n);
-    held.setAttribute("aria-hidden", "true");
     held.dataset["zoneWas"] = String(spell.n);
     held.style.opacity = "0";
     n.after(held);
@@ -1845,7 +1830,7 @@ const LIFE_GLOW_MS = paced(T[600]);
 
 /** Spec 0077 -- the crack across a struck shield (the canvas's), on the shield's 46 x 54. */
 const CRACK = (
-  <svg viewBox="0 0 46 54" aria-hidden="true">
+  <svg viewBox="0 0 46 54">
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
@@ -1866,7 +1851,7 @@ const CRACK = (
 
 /** Spec 0083 (13 B) -- the same crack, drawn across a card (stretched to its box). */
 const CRACK_CARD = (
-  <svg viewBox="0 0 46 54" preserveAspectRatio="none" aria-hidden="true">
+  <svg viewBox="0 0 46 54" preserveAspectRatio="none">
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
@@ -1942,7 +1927,7 @@ const POISON_R = 13;
 
 /** Spec 0077 -- the poison drop, the poison mark's picture. */
 const POISON_DROP = (
-  <svg viewBox="-8 -11 16 18" aria-hidden="true" data-drop="poison">
+  <svg viewBox="-8 -11 16 18" data-drop="poison">
     <path d={POISON_DROP_PATH} />
   </svg>
 );
@@ -2024,7 +2009,7 @@ const SHUFFLE_AFTER_MS = paced(T[850]);
 // fighters LEVEL.fight above it (layers.ts, spec 0170).
 /** Spec 0107 -- the "Change split" button's mark (the canvas's): one line forking in two. */
 const SPLIT_ICON = (
-  <svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true">
+  <svg viewBox="0 0 20 20" width="1em" height="1em">
     <path
       d="M3 10 H9 M9 10 L16 4 M9 10 L16 16 M13 4 H16 V7 M13 16 H16 V13"
       fill="none"
@@ -2131,7 +2116,7 @@ function asMarks(marks: readonly SurviveMark[]): FightMark[] {
 function HexDome({ id }: { id: string }) {
   const grid = `bf-hex-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   return (
-    <svg viewBox="-60 -70 120 140" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox="-60 -70 120 140" preserveAspectRatio="none">
       <defs>
         <pattern id={grid} width="12" height="10.4" patternUnits="userSpaceOnUse">
           <path
@@ -2173,7 +2158,7 @@ function UmbraShield({
   const silver = tone === "silver";
   const heater = "M6 6 H94 V50 C94 84 72 104 50 116 C28 104 6 84 6 50 Z";
   return (
-    <svg viewBox="0 0 100 122" preserveAspectRatio="none" aria-hidden="true">
+    <svg viewBox="0 0 100 122" preserveAspectRatio="none">
       <defs>
         <clipPath id={clip}>
           <path d={heater} />
@@ -2344,7 +2329,6 @@ function PeekCard({
         zIndex: z,
         ["--card-h" as string]: `${box.h}px`,
       }}
-      aria-hidden="true"
     >
       {label === undefined ? (
         <TargetPointer theirs={theirs} drawnH={box.h} />
@@ -2472,7 +2456,6 @@ function marksOnly<M extends { handlers: unknown }>(marks: M): Omit<M, "handlers
 interface Marks {
   pickId: string;
   className: string;
-  words: string[];
   marks: number;
   chosen: boolean;
   /** Spec 0175 -- its gold gem number when chosen. */
@@ -2504,7 +2487,6 @@ interface TableCardKey {
   count: number;
   shownCount: number;
   side: "viewer" | "opponent";
-  label: string;
   /** The pile's members (a click picks with them all). */
   ids: readonly string[];
   act: Marks;
@@ -2528,8 +2510,6 @@ interface TableCardKey {
   /** Spec 0111 -- the one of a soulbond pair pointed at. */
   setPaired: (next: string | null | ((now: string | null) => string | null)) => void;
   viewerSeat: number;
-  viewerName: string | null;
-  opponentName: string;
 }
 
 /**
@@ -2648,7 +2628,7 @@ function UntilSizeShows({ card, onShown }: { card: string; onShown: () => void }
 
 /** Spec 0096 -- a permanent's drawing on the table, from its key alone. */
 function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
-  const { lead, attached, count, shownCount, side, label } = k;
+  const { lead, attached, count, shownCount, side } = k;
   const look = lookOf(lead.kind, lead.types);
   const pt = figure(lead);
   // Spec 0085 (4 A) -- the cards it holds in exile, each a picture tab.
@@ -2711,7 +2691,6 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
         {flies(lead) && (
           <span
             className={`bf-fly-shadow${k.crowded ? " bf-fly-bob" : ""}`}
-            aria-hidden="true"
             style={motionDelay(lead.id)}
           />
         )}
@@ -2726,7 +2705,6 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           <button
             type="button"
             className={`bf-card bf-look-${look}${lead.tapped ? " bf-dim" : ""}${lead.attacking ? " bf-attacking" : ""}${lead.blocking ? " bf-blocking" : ""}${k.act.className}${breathes ? " bf-breathes" : ""}${flyClass}`}
-            aria-label={label}
             {...k.act.data}
             {...handlers}
             data-object-id={lead.id}
@@ -2746,7 +2724,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             // Spec 0080 (Q2 A): a ghost in its place -- see-through and
             // grey, shimmering; never clicked or aimed at (battlefield.css).
             data-phased={lead.phasedOut ? "true" : undefined}
-            {...(lead.phasedOut ? { tabIndex: -1, "aria-disabled": true } : {})}
+            {...(lead.phasedOut ? { tabIndex: -1 } : {})}
             data-pt={pt || undefined}
             data-face={lead.faceDown ? "down" : "up"}
             data-pile={count > 1 ? count : undefined}
@@ -2814,12 +2792,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 {lead.makes.map((m) => {
                   const url = symbolUrl(m);
                   return url ? (
-                    <img
-                      key={m}
-                      className="bf-makes-pip"
-                      src={url}
-                      alt={symbolWords(pictureSymbol(m))}
-                    />
+                    <img key={m} className="bf-makes-pip" src={url} alt="" />
                   ) : (
                     <span key={m} className="bf-makes-pip">
                       {m}
@@ -2831,11 +2804,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             {/* Owner 2026-11-01 (item 3) -- came in this turn: drifting zZz. */}
             {sick(lead) && (
               // Spec 0092 (3) -- a third of a loop apart, so they never stack.
-              <span
-                className="bf-zz"
-                aria-hidden="true"
-                data-in-step={k.zzStep ? "true" : undefined}
-              >
+              <span className="bf-zz" data-in-step={k.zzStep ? "true" : undefined}>
                 <i style={zzDelay(lead.id, 0, k.zzStep)}>z</i>
                 <i style={zzDelay(lead.id, 1, k.zzStep)}>z</i>
                 <i style={zzDelay(lead.id, 2, k.zzStep)}>z</i>
@@ -2874,7 +2843,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           {/* Amendment 13 (item 10): the seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}
           {k.act.marks > 0 && (k.act.gem === undefined || count > 1) && (
-            <span className="bf-marked-n" aria-hidden="true">
+            <span className="bf-marked-n">
               <svg viewBox="0 0 20 20">
                 <path
                   d="M4 10.5 L8.5 15 L16 6"
@@ -2914,19 +2883,6 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                       {...actHandlers(tagAct.pickId, [card.id], k.onPick, k.onInspect)}
                       // Spec 0182 (Decision 50 D3) -- pointing at a tab lights everything it gives.
                       {...givenPointing(card.id)}
-                      aria-label={[
-                        `${card.name}, attached to ${lead.faceDown && !lead.known ? "a face-down card" : lead.name}`,
-                        (card.seat === k.viewerSeat ? "viewer" : "opponent") === "viewer"
-                          ? k.viewerName
-                            ? `${k.viewerName}'s`
-                            : "yours"
-                          : k.viewerName
-                            ? `${k.opponentName}'s`
-                            : "your opponent's",
-                        ...tagAct.words,
-                      ]
-                        .filter(Boolean)
-                        .join(", ")}
                       data-object-id={card.id}
                       data-zone={k.row}
                       data-controller={card.seat === k.viewerSeat ? "viewer" : "opponent"}
@@ -3061,7 +3017,6 @@ interface HandCardKey {
   now: string | null;
   zoomed: boolean;
   act: Marks;
-  opponentName: string;
   artUrl: (art: string) => string;
   onPick: ((objectId: string, members?: readonly string[]) => void) | undefined;
   onInspect: ((objectId: string) => void) | undefined;
@@ -3099,14 +3054,6 @@ function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
         <button
           type="button"
           className={`bf-card bf-hand bf-look-${look}${k.act.className}${handBreathes ? " bf-breathes" : ""}`}
-          aria-label={[
-            `${card.name}, in your hand`,
-            pt,
-            card.seen ? `${k.opponentName} has seen it` : "",
-            ...k.act.words,
-          ]
-            .filter(Boolean)
-            .join(", ")}
           {...k.act.data}
           {...actHandlers(k.act.pickId, [card.id], k.onPick, k.onInspect)}
           data-object-id={card.id}
@@ -3143,7 +3090,6 @@ interface TheirHandCardKey {
   nth: number;
   of: number;
   slid: boolean;
-  opponentName: string;
   artUrl: (art: string) => string;
   onOpponentHand: (() => void) | undefined;
   setPointed: SetPointed;
@@ -3153,7 +3099,7 @@ interface TheirHandCardKey {
 
 /** Spec 0096 -- a card in the other player's hand, from its key alone. */
 function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode } {
-  const { card, slid, opponentName } = k;
+  const { card, slid } = k;
   const shown = card.shown;
   const show = () => k.setPointed(card.id);
   const hide = () => k.setPointed((was) => (was === card.id ? null : was));
@@ -3186,11 +3132,6 @@ function theirHandCard(k: TheirHandCardKey): { drawn: Drawn; content: ReactNode 
         <button
           type="button"
           className={`bf-card bf-opp-hand${shown ? ` bf-look-${drawn.look} bf-opp-hand-shown` : ""}`}
-          aria-label={
-            shown
-              ? `${shown.name}, in ${opponentName}'s hand, ${shown.seen ? "revealed to you" : "shown to you"}`
-              : `Card ${numberWord(k.nth + 1)} of ${numberWord(k.of)} in ${opponentName}'s hand`
-          }
           disabled={!k.onOpponentHand}
           onClick={k.onOpponentHand}
           data-object-id={card.id}
@@ -3363,7 +3304,6 @@ function playFans({
         const held = document.createElement("span");
         held.className = "bf-fan-time-n bf-fan-time-was";
         held.textContent = String(prior.time);
-        held.setAttribute("aria-hidden", "true");
         held.dataset["timeWas"] = String(prior.time);
         badge.appendChild(held);
         const keep = held.animate([{ opacity: 1 }, { opacity: 1 }], {
@@ -3378,7 +3318,6 @@ function playFans({
         const float = document.createElement("span");
         float.className = `bf-fan-float ${by < 0 ? "bf-fan-float-down" : "bf-fan-float-up"}`;
         float.textContent = by < 0 ? `\u2212${-by}` : `+${by}`;
-        float.setAttribute("aria-hidden", "true");
         float.dataset["fanFloat"] = card.id;
         const b = badge.getBoundingClientRect();
         const root = cards.getBoundingClientRect();
@@ -3433,7 +3372,6 @@ function playFans({
       b.removeAttribute("data-object-id");
       b.setAttribute("tabindex", "-1");
     }
-    ghost.setAttribute("aria-hidden", "true");
     cards.appendChild(ghost);
     if (typeof ghost.animate !== "function") {
       ghost.remove();
@@ -4436,17 +4374,6 @@ export function Board({
       const shaking = shake && ids.includes(shake.objectId) ? ` bf-shake-${shake.n % 2}` : "";
       return {
         className: `${shaking}${gem !== undefined && !marks ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${liftedTheirsHere ? " bf-lifted-theirs" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
-        words: [
-          isPicked ? "chosen to discard" : "",
-          pay ? payWords(pay) : "",
-          canChoose ? "can be chosen" : "",
-          dim ? "not enough mana right now" : "",
-          isSelected ? "chosen" : "",
-          marks ? (ids.length > 1 ? `${marks} chosen` : "chosen") : "",
-          isTargeted ? "targeted" : "",
-          isChosen ? "chosen as a target" : "",
-          isLit ? "pointed at" : "",
-        ],
         marks,
         chosen: isChosen,
         gem,
@@ -4606,13 +4533,6 @@ export function Board({
     for (const b of combat?.blocks ?? []) {
       if (aimed !== null && leadOf.get(b.attacker) === aimed) litBlockers.add(b.blocker);
     }
-    const aimWords = (target: TargetRef) =>
-      "player" in target
-        ? target.player === viewerSeat
-          ? (viewerName ?? "you")
-          : opponentName
-        : (byId.get(target.object)?.name ?? "a permanent");
-
     for (const slot of result.slots) {
       const lead = byId.get(slot.ids[0]!)!;
       // Spec 0079 (owner) -- a held spot: the place of a permanent gone while
@@ -4637,7 +4557,7 @@ export function Board({
             side: slot.row.startsWith("viewer") ? "viewer" : sideOf(lead.seat),
           },
           content: (
-            <div className="bf-held" data-held={of} aria-hidden="true">
+            <div className="bf-held" data-held={of}>
               {name && <span className="bf-held-name">{name}</span>}
             </div>
           ),
@@ -4646,55 +4566,10 @@ export function Board({
       }
       const count = slot.ids.length;
       const side = slot.row.startsWith("viewer") ? "viewer" : sideOf(lead.seat);
-      const pt = figure(lead);
       const attached = slot.attached.map((id) => byId.get(id)!);
-      const aim = slot.ids.map((id) => aims.get(id)).find((t) => t !== undefined);
       const attacker = slot.ids.map((id) => attacks.get(id)).find((t) => t !== undefined);
       const glows = slot.ids.some((id) => attacked.has(id));
       const leadAct = act(slot.ids);
-      const label = [
-        lead.faceDown && !lead.known
-          ? "Face-down card"
-          : lead.faceDown
-            ? `${lead.name}, face down`
-            : lead.name,
-        count > 1 ? `${numberWord(count)} of them` : "",
-        pt,
-        // Spec 0078 (6 A): the damage it has taken, said as the close-up says it.
-        lead.damage ? `${lead.damage} damage` : "",
-        lead.tapped ? "tapped" : "",
-        lead.attacking ? (aim ? `attacking ${aimWords(aim)}` : "attacking") : "",
-        lead.blocking
-          ? `blocking ${byId.get(slot.faces ?? lead.blocks ?? "")?.name ?? "an attacker"}`
-          : "",
-        lead.ringBearer ? "Ring-bearer" : "",
-        // Spec 0186 -- its states, as their sigils' notes name them ("goaded by Pat").
-        ...stateMarks(lead.states, lead.statePeople).map(
-          (m) => m.words.charAt(0).toLowerCase() + m.words.slice(1),
-        ),
-        // Spec 0111 -- its soulbond partner, as this viewer may know it.
-        lead.pairedWith ? `paired with ${lead.pairedName ?? "another creature"}` : "",
-        flies(lead) ? "flying" : "",
-        // Spec 0239 (G17) -- on the other player's turn it may have come in turns ago.
-        sick(lead)
-          ? `${!turnSeat || turnSeat === lead.seat ? "came in this turn: " : ""}can attack next turn`
-          : "",
-        ...counterWords(lead),
-        lead.makes?.length ? `makes ${makesWords(lead.makes)}` : "",
-        lead.sector ? `sector ${lead.sector}` : "",
-        lead.sprocket ? `on sprocket ${lead.sprocket}` : "",
-        attached.length > 0 ? `with ${andList(attached.map((card) => card.name))}` : "",
-        side === "viewer"
-          ? viewerName
-            ? `${viewerName}'s`
-            : "yours"
-          : viewerName
-            ? `${opponentName}'s`
-            : "your opponent's",
-        ...leadAct.words,
-      ]
-        .filter(Boolean)
-        .join(", ");
       // Spec 0096 -- everything this card's drawing is made from; the same as
       // last update, it is the same drawing (and React skips it).
       const key: TableCardKey = {
@@ -4710,7 +4585,6 @@ export function Board({
             ? count - 1
             : count,
         side,
-        label,
         ids: slot.ids,
         act: marksOnly(leadAct),
         tags: attached.map((card) => marksOnly(act([card.id]))),
@@ -4730,8 +4604,6 @@ export function Board({
         setAimed,
         setPaired: setPointedPair,
         viewerSeat,
-        viewerName,
-        opponentName,
       };
       out.push(
         kept(
@@ -4761,7 +4633,6 @@ export function Board({
         now: handCosts?.get(card.id) ?? null,
         zoomed,
         act: marksOnly(act([card.id], true)),
-        opponentName,
         artUrl,
         onPick: onPick ? pickNow : undefined,
         onInspect: onInspect ? inspectNow : undefined,
@@ -4795,7 +4666,6 @@ export function Board({
         nth: i,
         of: opponentHand.length,
         slid,
-        opponentName,
         artUrl,
         onOpponentHand,
         setPointed,
@@ -10504,7 +10374,6 @@ export function Board({
           key={wash.key}
           className={`bf-wash bf-wash-${wash.to}`}
           data-wash={wash.to}
-          aria-hidden="true"
           onAnimationEnd={(event) => {
             if ((event.target as HTMLElement).classList.contains("bf-wash-tint")) setWash(null);
           }}
@@ -10516,7 +10385,6 @@ export function Board({
       <div className="bf-divider" style={{ top: g.height / 2, width: g.play.w }} />
       <aside
         className="bf-rail"
-        aria-label="Game status"
         style={{
           left: g.rail.x,
           width: g.rail.w,
@@ -10585,12 +10453,6 @@ export function Board({
           const box = fanBoxesNow.get(card.id);
           if (!box) return null;
           const a = act([card.id], true);
-          const whose =
-            card.side === "viewer"
-              ? viewerName
-                ? `${viewerName}'s`
-                : "your"
-              : `${opponentName}'s`;
           return (
             <FanCardView
               key={`fan:${card.id}`}
@@ -10599,7 +10461,6 @@ export function Board({
               className={a.className}
               breathes={a.breathing && !a.pay && !a.still}
               sight={a.targeted ? (a.theirs ? "theirs" : "mine") : null}
-              label={[fanWords(card, whose), ...a.words].filter(Boolean).join(", ")}
               data={a.data}
               handlers={a.handlers}
               face={
@@ -10634,8 +10495,6 @@ export function Board({
               type="button"
               className="bf-split"
               data-split={split.attacker}
-              // Spec 0239 (G22) -- by its attacker's name: two of them are two buttons.
-              aria-label={`Change split: how ${byId.get(split.attacker)?.name ?? "this attacker"}'s damage is shared out`}
               style={{
                 left: box.x + box.w / 2,
                 top: box.y + g.cardH * 0.2,
@@ -10846,16 +10705,6 @@ export function Board({
               <button
                 type="button"
                 className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
-                aria-label={[
-                  `${s.copy ? "a copy of " : ""}${s.count ? `${numberWord(s.count)} copies of ` : ""}${s.name}, ${waiting ? "on its way to the stack" : "on the stack"}`,
-                  s.splitSecond ? "split second" : "",
-                  s.cantBeCountered ? "can't be countered" : "",
-                  waiting ? "" : `${ordinalWord(i + 1)} to resolve`,
-                  s.by ? `from ${s.by}` : "",
-                  ...a.words,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
                 data-object-id={s.id}
                 data-zone="stack"
                 // Spec 0088 (Q1 A) -- a spell's own triggers (cascade) lift off it.
@@ -10883,14 +10732,9 @@ export function Board({
               >
                 {whole ? (
                   <>
-                    {/* The words the drawn card used to carry, for anything reading them. */}
-                    <span className="pa-visually-hidden">
-                      {s.name} {kind}
-                    </span>
                     <SharpCard
                       low={artUrl(s.art!)}
                       high={closeUpOf(artUrl(s.art!))}
-                      alt=""
                       className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
                     />
                     {kind !== "Spell" && s.does && (
@@ -10937,7 +10781,7 @@ export function Board({
               {/* Spec 0083 (18 B) -- split second: a gold ring closes round
                   the card while it is on the stack (nobody may answer). */}
               {s.splitSecond && !waiting && (
-                <span className="bf-split-ring" data-split-ring={s.id} aria-hidden="true" />
+                <span className="bf-split-ring" data-split-ring={s.id} />
               )}
               {/* Spec 0105 (owner Q2 B) -- the act button's "Resolves in" coin
                   on the card's corner, no words and nothing to click: its gold
@@ -10948,7 +10792,6 @@ export function Board({
                   className={`bf-stack-rest gs-coin-timer${restPause.held ? " bf-stack-rest-held" : ""}`}
                   data-rest-ring={s.id}
                   data-rest-ms={Math.round(ringMs)}
-                  aria-hidden="true"
                   style={{
                     width: g.cardW * REST_RING,
                     height: g.cardW * REST_RING,
@@ -10987,7 +10830,7 @@ export function Board({
                     (s.source ?? s.leftFrom) === payCard.id &&
                     !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
               {/* Beside the card's name bar, so neither covers the name. */}
-              <span className="bf-stack-tag" aria-hidden="true">
+              <span className="bf-stack-tag">
                 {!waiting && <span className="bf-stack-n">{i + 1}</span>}
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
@@ -10996,7 +10839,7 @@ export function Board({
                   at, on its strip under the name bar: "Pat's → Hill Giant".
                   Spec 0189 (Decision 58): nothing aimed at, no strip at all. */}
               {!waiting && stripParts.length > 0 && (
-                <span className="bf-stack-aim" data-stack-aim={s.id} aria-hidden="true">
+                <span className="bf-stack-aim" data-stack-aim={s.id}>
                   {/* One run of words: a flex box would drop the spaces round "→". */}
                   <span className="bf-stack-aim-words">
                     <SaidParts parts={stripParts} />
@@ -11039,7 +10882,6 @@ export function Board({
             data-attacked-player={u.seat}
             // The count sits on the side its arrows do not come from.
             data-count-side={u.at.y < middle ? "above" : "below"}
-            aria-hidden="true"
             style={{
               left: u.at.x,
               top: u.at.y,
@@ -11074,7 +10916,6 @@ export function Board({
           // 0066's routing round the stack stays (it was "under the stack"
           // until 0170). The aiming beam (AimPointer) draws in here too.
           style={{ zIndex: LAYER.arrows }}
-          aria-hidden="true"
         >
           <defs>
             <filter id="bf-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -11254,7 +11095,7 @@ export function Board({
               done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
             />
           ))}
-        <div className="bf-effects" style={{ zIndex: LEVEL.effectsBox }} aria-hidden="true">
+        <div className="bf-effects" style={{ zIndex: LEVEL.effectsBox }}>
           {marks
             .filter((m) => m.kind !== "dim")
             .map((m) => (
@@ -11305,7 +11146,6 @@ export function Board({
               ["--tether-ms" as string]: `${TETHER_MS}ms`,
               ["--pull-ms" as string]: `${PULL_MS}ms`,
             }}
-            aria-hidden="true"
           >
             {tethers.map((t) => (
               <path
@@ -11339,7 +11179,6 @@ export function Board({
             key={f.key}
             className="bf-merge"
             data-merge={f.kind}
-            aria-hidden="true"
             style={{
               ["--merge-ms" as string]: `${MERGE_MS}ms`,
               ["--merge-slam" as string]: `${MERGE_PULL_MS}ms`,
@@ -11640,7 +11479,6 @@ function GhostCard({
     <div
       ref={ref}
       className="bf-slot bf-ghost"
-      aria-hidden="true"
       data-ghost-of={ghost.id}
       data-fate={ghost.fate}
       data-chained={ghost.chained ? "true" : undefined}
@@ -11684,12 +11522,7 @@ function GhostCard({
       ) : ghost.stack ? (
         // Amendment 13 (item 13) -- as it was on the stack.
         <div className={`bf-card bf-stack-card bf-look-artifact${ghost.stack.whose}`}>
-          <SharpCard
-            low={ghost.stack.low}
-            high={ghost.stack.high}
-            alt=""
-            className="bf-stack-whole"
-          />
+          <SharpCard low={ghost.stack.low} high={ghost.stack.high} className="bf-stack-whole" />
           {ghost.returning?.back && <ReturnBack />}
           {ghost.mark && <CopyMark />}
           {ghost.stack.kind !== "Spell" && ghost.stack.does && (
@@ -11731,7 +11564,7 @@ function GhostCard({
 function HeldPicture({ held, artUrl }: { held: HeldCard; artUrl: (art: string) => string }) {
   const art = held.known ? (held.crop ?? held.art) : null;
   return (
-    <span className={`bf-tag-pic${held.known ? "" : " bf-tag-pic-back"}`} aria-hidden="true">
+    <span className={`bf-tag-pic${held.known ? "" : " bf-tag-pic-back"}`}>
       {art && <img src={artUrl(art)} alt="" />}
     </span>
   );
@@ -11793,15 +11626,12 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
         REGEN_SHIELD
       ) : mark.kind === "umbratab" && mark.heldTab ? (
         <>
-          <span className="bf-tag-glyph" aria-hidden="true" />
+          <span className="bf-tag-glyph" />
           <span className="bf-tag-name">{mark.heldTab.name}</span>
         </>
       ) : mark.kind === "heldtab" && mark.heldTab ? (
         <>
-          <span
-            className={`bf-tag-pic${mark.heldTab.known ? "" : " bf-tag-pic-back"}`}
-            aria-hidden="true"
-          >
+          <span className={`bf-tag-pic${mark.heldTab.known ? "" : " bf-tag-pic-back"}`}>
             {mark.heldTab.src && <img src={mark.heldTab.src} alt="" />}
           </span>
           {mark.heldTab.known && <span className="bf-tag-name">{mark.heldTab.name}</span>}
@@ -11867,7 +11697,6 @@ function StrikeView({
       className="bf-strike"
       data-strike={strike.of}
       data-tone={strike.tone}
-      aria-hidden="true"
       style={{ zIndex: LEVEL.strike }}
     >
       <svg width={width} height={height}>
@@ -11967,7 +11796,6 @@ function FizzleView({
       data-fizzle-of={fizzle.of}
       width={width}
       height={height}
-      aria-hidden="true"
       style={{ zIndex: LEVEL.fizzle }}
     >
       <path
@@ -12037,13 +11865,7 @@ function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => void }) 
   if (mark.kind === "spark")
     // Spec 0073 -- the flare a token grows out of, with its rays.
     return (
-      <div
-        ref={ref}
-        className="bf-token-spark"
-        data-spark={mark.of}
-        aria-hidden="true"
-        style={style}
-      >
+      <div ref={ref} className="bf-token-spark" data-spark={mark.of} style={style}>
         {Array.from({ length: 8 }, (_, i) => (
           <span
             key={i}
@@ -12060,7 +11882,6 @@ function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => void }) 
       data-riffle={mark.of}
       src={cardBack}
       alt=""
-      aria-hidden="true"
       draggable={false}
       style={style}
     />
@@ -12094,11 +11915,7 @@ function FateMarks({ fate }: { fate: Fate }) {
  */
 function CopyMark() {
   return (
-    <span
-      className="bf-mark bf-mark-copy bf-copy-on-stack"
-      data-copy-mark="true"
-      aria-hidden="true"
-    >
+    <span className="bf-mark bf-mark-copy bf-copy-on-stack" data-copy-mark="true">
       {TWIN}
     </span>
   );
@@ -12115,7 +11932,6 @@ function SpellMark({ splitSecond, above }: { splitSecond: boolean; above: boolea
     <span
       className={`bf-mark bf-spell-mark${above ? " bf-spell-mark-above" : ""}`}
       data-spell-mark={splitSecond ? "split-second" : "cant-be-countered"}
-      aria-hidden="true"
     >
       {splitSecond ? STOPWATCH : SEAL}
     </span>
@@ -12131,7 +11947,7 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
 }));
 function Motes({ ash = false, kind }: { ash?: boolean; kind?: "gold" | "smoke" }) {
   return (
-    <span className="bf-motes" aria-hidden="true">
+    <span className="bf-motes">
       {MOTES.map((m, i) => (
         <span
           key={i}

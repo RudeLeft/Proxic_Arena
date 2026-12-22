@@ -221,9 +221,10 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await still(guest);
     const closeUp = guest.locator(".gs-inspect");
     const lines = (section: string) =>
-      closeUp.locator(
-        `.gs-cu-section[aria-label="${section}"] li, .gs-cu-section[aria-label="${section}"] tr`,
-      );
+      closeUp
+        .locator(".gs-cu-section")
+        .filter({ has: guest.getByRole("heading", { name: section, exact: true }) })
+        .locator("li, tr");
     const open = async (id: string) => {
       await card(guest, id).click({ button: "right" });
       await expect(closeUp).toBeVisible(QUICK);
@@ -296,7 +297,6 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     const turn = closeUp.getByRole("button", { name: "Turn over" });
     await expect(turn).toBeVisible();
     await turn.click();
-    await expect(turn).toHaveAttribute("aria-pressed", "true");
     await expect(closeUp.locator(".gs-inspect-name")).toContainText("Storm-Charged Slasher");
     await expect.poll(() => art.getAttribute("src")).not.toBe(before);
     expect(await art.getAttribute("src")).toContain(String(otherArt));

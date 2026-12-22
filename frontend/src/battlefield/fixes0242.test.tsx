@@ -139,12 +139,11 @@ describe("F-0242-B · conceding and abandoning ask in the shared window", () => 
 
 describe("F-0242-C · the last old buttons", () => {
   it("the pile tabs: the game's button, the open one tinted and never solid gold", () => {
-    const tabs = [...draw("win-zone-viewer").querySelectorAll<HTMLElement>('[role="tab"]')];
+    const tabs = [...draw("win-zone-viewer").querySelectorAll<HTMLElement>(".gs-ztray-tab")];
     expect(tabs.length).toBeGreaterThan(1);
     for (const t of tabs) expect(t.className).toContain("gs-win-btn");
-    const on = tabs.filter((t) => t.getAttribute("aria-selected") === "true");
+    const on = tabs.filter((t) => t.classList.contains("gs-ztray-tab-on"));
     expect(on).toHaveLength(1);
-    expect(on[0]!.className).toContain("gs-ztray-tab-on");
     expect(on[0]!.className).not.toContain("gs-win-btn-main");
   });
 

@@ -16,8 +16,8 @@
 //     parts (PARTS below) in a string -- a className, a template, a variable;
 //     a selector naming one (".gs-win") is reading it, not drawing it, and
 //     passes;
-//   - writes role="dialog" or role="alertdialog", or aria-modal (the shell
-//     says what a window is: `alert`, `region`, `modal`);
+//   - writes role="dialog" or role="alertdialog", or aria-modal (spec 0260:
+//     no screen reader marks at all; check-spoken.mjs fails them anywhere);
 //     (spec 0238) however the role is given: in a constant, on one side of a
 //     choice, in an object, or by the browser's own <dialog>;
 //   - (spec 0238) draws an element named as a window (a class ending in win,
@@ -68,18 +68,7 @@ export const PARTS = Object.freeze([
 ]);
 
 /** Documented exceptions: [file, pattern on the fault, reason]. Each must match, or it is stale. */
-export const ALLOW = [
-    [
-        "frontend/src/LobbyChat.tsx",
-        /^role="dialog"/,
-        "the chat's emoji panel: a list of emoji in the chat box itself, the same on the lobby page (spec 0007); no title, buttons or Peek",
-    ],
-    [
-        "frontend/src/ReportDialog.tsx",
-        /^role="dialog"/,
-        "the report window belongs to every page, not to the table (spec 0171 reads its colours)",
-    ],
-];
+export const ALLOW = [];
 
 /** The hooks and pieces only the shell uses. */
 const SHELL_CALLS = /(?<!function\s+)\b(useHoldsFocus|usePeek|useMeasuredHeight|placeWindow)\s*\(|<FarMarks\b/g;
@@ -136,7 +125,7 @@ export function checkText(text, forbidden, file = "<text>") {
         faults.push({
             file,
             line: lineOf(code, m.index),
-            why: "aria-modal written by hand: the shell's `modal` says it",
+            why: "aria-modal written by hand: draw the window with <WindowShell>",
         });
     for (const m of code.matchAll(SHELL_CALLS))
         faults.push({
@@ -193,7 +182,7 @@ export function handWindows(text, file = "<text>") {
         ) {
             const role = roleIn(n.initializer);
             if (role)
-                add(n, `role="${role}" written by hand: draw the window with <WindowShell> (alert for an alert dialog)`);
+                add(n, `role="${role}" written by hand: draw the window with <WindowShell>`);
         }
         if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) {
             const open = ts.isJsxElement(n) ? n.openingElement : n;
@@ -333,7 +322,7 @@ function selfTest() {
     expect("<FarMarks placed={p} card={c} peek={false} />", 1, "a window drawing the far marks");
     // Clean: the shell used as meant; selectors and comments naming a frame.
     expect(
-        '<WindowShell frame="away" alert label={t} holds="closeUp" pointer="gs-away-pointer">\n  <WindowHead picture={f} from={a} title={t} />\n  <WindowActions>\n    <WindowButton look="main" onClick={go}>OK</WindowButton>\n  </WindowActions>\n</WindowShell>',
+        '<WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">\n  <WindowHead picture={f} from={a} title={t} />\n  <WindowActions>\n    <WindowButton look="main" onClick={go}>OK</WindowButton>\n  </WindowActions>\n</WindowShell>',
         0,
         "the shell used as meant",
     );

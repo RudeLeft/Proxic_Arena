@@ -172,7 +172,9 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
             timeout: 15_000,
           });
           await clickNow(theirs);
-          await expect(page.getByRole("dialog", { name: "Block how many" })).toHaveCount(0);
+          await expect(
+            page.locator(".gs-win-title").filter({ hasText: "Block how many" }),
+          ).toHaveCount(0);
           // Every block lands, each blocker standing facing its attacker.
           await expect
             .poll(

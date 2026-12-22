@@ -149,7 +149,7 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     // The page forgets the key at once: the box shows only that one is saved.
     expect(keyBox().value).toBe("");
     expect(keyBox().placeholder).toBe("Saved ✓ (hidden)");
-    expect(screen.getByRole("status").textContent).toContain("Saved");
+    expect(document.querySelector(".pa-notice-ok")!.textContent).toContain("Saved");
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await settle();
@@ -162,14 +162,14 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     fireEvent.change(screen.getByLabelText("Server ID"), { target: { value: "12345" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(screen.getByRole("alert").textContent).toContain("17 to 20 digits");
+    expect(document.querySelector(".pa-notice-bad")!.textContent).toContain("17 to 20 digits");
     expect(state().textContent).toBe("Not set up");
   });
 
   it("Turn Discord off asks first; Keep it on changes nothing; Turn off empties the box", async () => {
     await box(ON);
     fireEvent.click(screen.getByRole("button", { name: "Turn Discord off" }));
-    expect(screen.getByRole("alert").textContent).toContain("Voice hides for everyone");
+    expect(screen.getByText(/Voice hides for everyone/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep it on" }));
     expect(sent.some((s) => s.method === "DELETE")).toBe(false);
 

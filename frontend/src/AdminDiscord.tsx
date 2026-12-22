@@ -109,7 +109,7 @@ export function DiscordPanel() {
   const set = view !== null && (view.keySaved || view.serverId !== "");
 
   return (
-    <section className="pa-admin-panel pa-admin-discord" aria-labelledby={`${id}-heading`}>
+    <section className="pa-admin-panel pa-admin-discord">
       <div className="pa-panel-head">
         <h2 id={`${id}-heading`} className="pa-panel-title">
           Discord
@@ -142,11 +142,8 @@ export function DiscordPanel() {
         )}
 
         {notice && (
-          <div
-            className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}
-            role={notice.ok ? "status" : "alert"}
-          >
-            <span aria-hidden="true" className="pa-notice-mark" />
+          <div className={`pa-notice ${notice.ok ? "pa-notice-ok" : "pa-notice-bad"}`}>
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">{notice.text}</span>
           </div>
         )}
@@ -240,9 +237,7 @@ export function DiscordPanel() {
                   Redirect address
                 </span>
                 <div className="pa-admin-discord-redirect">
-                  <code aria-labelledby={`${id}-redirect`} data-testid="discord-redirect">
-                    {view.redirectUrl}
-                  </code>
+                  <code data-testid="discord-redirect">{view.redirectUrl}</code>
                   <button
                     type="button"
                     className="pa-btn pa-btn-sm"
@@ -281,7 +276,6 @@ export function DiscordPanel() {
             </div>
             {confirming && (
               <Ask
-                role="alert"
                 ask="Turn Discord off?"
                 why="Voice hides for everyone. Channels already made stay in Discord."
                 no="Keep it on"

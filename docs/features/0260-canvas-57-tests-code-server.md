@@ -130,3 +130,33 @@ those are part 2, after 0258 and 0259 merge.
     while a socket is opening or open; an older socket's close and messages are ignored.
 11. **Leftovers (part 1).** Only what sat in part 1's files: the envelope parser and the drawing engine. Everything else
     of D6, D7, D8, D15, D16 and D18 is part 2.
+
+## As-built note (part 2, branch p0260b)
+
+4. **No screen reader code at all.** Every `aria-*` and every `role` in `frontend/src` (tests aside) is gone, and so is
+   every visually hidden text: `.pa-visually-hidden` (its rule in app.css and all its elements: input labels, "Checking
+   your session…", the room's seat count, the game's status line, the hidden question headings, the result sentence
+   `#gs-over-text`, the dice, ability, stack and "only you were told" words, "X is playing this turn"), `.gs-win-option-card`
+   (the card name hidden in a choice), ManaText's hidden mana letters and the `YourMoveSaid` element. Every descriptive
+   `alt` is `alt=""` (an empty alt still keeps the browser's broken-picture box away). Code that only made those words
+   went with them: `manaWords`, `manaTextWords`, `pipWords`, `payWords`, `fanWords`, `formWords`, `moveWords`, `winsTo`,
+   `colorWords`, `resolveWords`' `aria`, the table card's `label`, the `label`/`alert`/`labelledBy`/`describedBy`/`modal`
+   props of the window shell, Bubble and Tray, and the `label`/`alt`/`says`/`inputLabel`/`id` props that fed a name;
+   `useId`s and `id`s that only served `aria-labelledby` (ids a test or a `<label htmlFor>` reads are kept).
+   **Kept attributes: none.** What game code read is now a class or a data attribute: the pressed/selected/open looks
+   (`ct-on`, `gs-cw-tab-on`, `gs-log-filter-on`, `gs-icon-button-on`, `gs-win-tile-pressed`, `gs-win-chip-on`,
+   `pa-icon-choice-on`, `pa-zoom-turn-on`, `pa-chat-tool-on`, `pa-admin-tab-on`, `pa-choice-on`); the focus ring's and
+   RevealTray's "inside a window" (`data-window`, written by the window shell, the report window and the emoji panel);
+   arrow keys (`arrowKeys.ts` moves between the box's enabled buttons); the report log's name for a click (its words,
+   then its hover note, then its title). Two picture-only buttons that had only an `aria-label` now have a hover note
+   like their neighbours: the countdown's pause circle ("Pause") and the chat's emoji button ("Emoji").
+   *Gate:* `ci/check-spoken.mjs` is a zero check (any piece fails; self-tested, and a planted `aria-label` fails it);
+   `check-notes` no longer counts an `aria-label` as naming a button; `check-windows`' ALLOW list is empty.
+   Screenshots at 1920x1080 before and after (`local/notes/phase-12/shots-0260/part2-*`): sign-in and both boards
+   identical; Lobby, Account, Hall, Deck Depot, Admin differ only by relative times and live numbers (and a 1-level colour
+   rounding from item 3); the catalog by 1 px text offsets and by item 3's longer colour list.
+11. **Leftovers (part 2):** dead looks (`.gs-leaving`, `.gs-win-tile-num`, `.pa-title`, `.pa-page-sub`,
+    `.pa-offline-toggle`, `.pa-admin-check-note`, `.pa-admin-board-host`, `--lh-28px`), D7 `DECLARE_KINDS`, D18, D8 one
+    colour table in `words.ts`, D6 timers stopped on unmount (OpeningGhost, breathMotion `stopBobTimers`, Account's
+    sign-out), D15 dead features deleted (`usualSplit`, `usualDivide`, `useShownLife`, `isCoinCall`, `withSymbols`,
+    `printedPt`).

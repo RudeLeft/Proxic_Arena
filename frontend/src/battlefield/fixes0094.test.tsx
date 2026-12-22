@@ -190,7 +190,6 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
         const read = reading(c)!;
         expect(read, x.id).not.toBeNull();
         expect(read.dataset["reading"]).toBe(x.id);
-        expect(read.getAttribute("aria-hidden")).toBe("true");
         // The whole scan, not the table face's art window.
         const scan = read.querySelector<HTMLImageElement>("img.bf-read-scan")!;
         expect(scan.getAttribute("src")).toContain(sha(Number(x.id.slice(5))));
@@ -213,7 +212,7 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
     });
   }
 
-  it("holds no button of its own; the hand card keeps its label; its click goes to its own card (spec 0170)", () => {
+  it("holds no button of its own; its click goes to its own card (spec 0170)", () => {
     // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
     // to hand a click to its own hand card (until then it was pointer-events:
     // none, and a click on it reached whatever lay under it, F-LAY-11).
@@ -224,7 +223,6 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
     board();
     fireEvent.pointerEnter(handButton(c, "card:3"));
     expect(reading(c)!.querySelector("button, [tabindex]")).toBeNull();
-    expect(handButton(c, "card:3").getAttribute("aria-label")).toContain("Bear 3, in your hand");
     const clicked: string[] = [];
     for (const b of c.querySelectorAll<HTMLButtonElement>('[data-zone="viewer:hand"]'))
       b.addEventListener("click", () => clicked.push(b.dataset["objectId"]!));

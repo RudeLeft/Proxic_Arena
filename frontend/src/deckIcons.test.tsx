@@ -102,16 +102,14 @@ describe("DeckIconPicker", () => {
         cancelLabel="Later"
       />,
     );
-    expect(screen.getByRole("tab", { name: "Colors" }).getAttribute("aria-selected")).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "Fire (suggested)" }).getAttribute("aria-pressed"),
-    ).toBe("true");
+    expect(screen.getByRole("button", { name: "Colors" }).className).toContain("pa-choice-on");
+    const fire = screen.getByTitle("Fire");
+    expect(fire.className).toContain("pa-icon-choice-on");
+    expect(fire.textContent).toBe("Suggested");
 
-    fireEvent.click(screen.getByRole("tab", { name: "Families" }));
-    fireEvent.click(screen.getByRole("button", { name: "Goblin" }));
-    expect(screen.getByRole("button", { name: "Goblin" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Families" }));
+    fireEvent.click(screen.getByTitle("Goblin"));
+    expect(screen.getByTitle("Goblin").className).toContain("pa-icon-choice-on");
     fireEvent.click(screen.getByRole("button", { name: "Use this icon" }));
     expect(onUse).toHaveBeenCalledWith("goblin");
     expect(screen.getByRole("button", { name: "Later" })).toBeTruthy();

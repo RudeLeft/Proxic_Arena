@@ -200,6 +200,10 @@ describe("STANDINGS for Around the Arena (spec 0133)", () => {
   });
 });
 
+/** A panel, found by its title. */
+const panel = (title: string) =>
+  screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
+
 describe("the Lobby page (spec 0133)", () => {
   it("1: one title row; no 'Play a game' panel (spec 0140: no count line; spec 0159: Open a room in Open Rooms)", async () => {
     held.lobby = patsLobby({ invitation: null });
@@ -213,16 +217,14 @@ describe("the Lobby page (spec 0133)", () => {
     // in the Open Rooms panel's title row, on the right of its title.
     const head = document.querySelector(".pa-page-head") as HTMLElement;
     expect(head.querySelector("form, input, button")).toBeNull();
-    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const rooms = panel("Open Rooms");
     const roomsHead = rooms.querySelector(":scope > .pa-panel-head") as HTMLElement;
     const form = roomsHead.querySelector("form.pa-panel-actions.pa-open-room") as HTMLElement;
     expect(form.previousElementSibling?.textContent).toBe("Open Rooms");
     expect(within(form).getByRole("button", { name: "Open a room" }).className).toBe(
       "pa-btn pa-btn-main pa-btn-sm",
     );
-    const name = within(form).getByRole<HTMLInputElement>("textbox", {
-      name: "Room name (optional)",
-    });
+    const name = within(form).getByPlaceholderText<HTMLInputElement>("Room name (optional)");
     expect(name.maxLength).toBe(17); // spec 0259 item 7
     expect(screen.getAllByRole("button", { name: "Open a room" })).toHaveLength(1);
     expect(screen.queryByText("Play a game")).toBeNull();
@@ -231,10 +233,8 @@ describe("the Lobby page (spec 0133)", () => {
   it("0159: the form in the Open Rooms title row opens a room with its name, then empties", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open Rooms" });
-    const name = within(rooms).getByRole<HTMLInputElement>("textbox", {
-      name: "Room name (optional)",
-    });
+    const rooms = panel("Open Rooms");
+    const name = within(rooms).getByPlaceholderText<HTMLInputElement>("Room name (optional)");
     fireEvent.change(name, { target: { value: "Friday fun" } });
     fireEvent.submit(name.form!);
     await settle();
@@ -246,14 +246,13 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-A: Online and Offline always open, last seen, words not faded buttons, (you)", async () => {
     await lobbyPage();
-    const players = screen.getByRole("region", { name: "Players" });
-    const online = within(players).getByRole("list", { name: /^Online/ });
-    const offline = within(players).getByRole("list", { name: /^Offline/ });
-    expect(within(players).getByRole("heading", { name: "Online 5" })).toBeTruthy();
-    expect(within(players).getByRole("heading", { name: "Offline 2" })).toBeTruthy();
+    const players = panel("Players");
+    const online = within(players).getByRole("heading", { name: "Online 5" })
+      .nextElementSibling as HTMLElement;
+    const offline = within(players).getByRole("heading", { name: "Offline 2" })
+      .nextElementSibling as HTMLElement;
     // Nothing to fold.
     expect(within(players).queryByRole("button", { name: /Offline/ })).toBeNull();
-    expect(players.querySelector("[aria-expanded]")).toBeNull();
     // Offline: greyed, with the last-seen line from PLAYERS.
     expect(within(offline).getByText("Last seen yesterday")).toBeTruthy();
     expect(within(offline).getByText("Offline")).toBeTruthy();
@@ -274,9 +273,8 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-B: the invitation is the gold card at the top of Open rooms, and Accept and Decline send", async () => {
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const rooms = panel("Open Rooms");
     const cards = within(rooms).getAllByRole("article");
-    expect(cards[0]!.getAttribute("aria-labelledby")).toBeTruthy();
     expect(within(cards[0]!).getByRole("heading", { name: "Friday night" })).toBeTruthy();
     expect(cards[0]!.className).toContain("pa-room-invited");
     expect(within(cards[0]!).getByText("Invitation for you")).toBeTruthy();
@@ -295,7 +293,7 @@ describe("the Lobby page (spec 0133)", () => {
   it("UI-004: an invitation whose room the list has not brought yet is still a gold card", async () => {
     held.lobby = patsLobby({ rooms: [ashRoom] });
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const rooms = panel("Open Rooms");
     const first = within(rooms).getAllByRole("article")[0]!;
     expect(within(first).getByText("Invitation for you")).toBeTruthy();
     fireEvent.click(within(first).getByRole("button", { name: "Accept" }));
@@ -304,10 +302,10 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-D: a running game is under Games being played, not Open rooms", async () => {
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open Rooms" });
-    const games = screen.getByRole("region", { name: "Games Being Played" });
+    const rooms = panel("Open Rooms");
+    const games = panel("Games Being Played");
     expect(within(rooms).queryByText("Late game")).toBeNull();
-    const game = within(games).getByRole("article", { name: "Late game" });
+    const game = within(games).getByRole("heading", { name: "Late game" }).closest("article")!;
     expect(game.textContent).toContain("Cole vs Dana");
     expect(within(game).getByText("Live")).toBeTruthy();
     expect(
@@ -319,7 +317,7 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-E: Around the Arena shows the holder, defences, defend-by and the last three results", async () => {
     await lobbyPage();
-    const around = screen.getByRole("region", { name: "Around the Arena" });
+    const around = panel("Around the Arena");
     expect(around.querySelector(".pa-around-holder")!.textContent).toContain("Pat");
     expect(within(around).getByText(/^Defended twice · defend by /)).toBeTruthy();
     const lines = [...around.querySelectorAll(".pa-around-result")].map((li) => li.textContent);
@@ -345,7 +343,7 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("7: the chat's title is a panel title, and an empty chat says so", async () => {
     await lobbyPage();
-    const chat = screen.getByRole("region", { name: "Chat" });
+    const chat = panel("Chat");
     expect(chat.querySelector("h2")!.className).toContain("pa-panel-title");
     expect(within(chat).getByText("No messages posted.")).toBeTruthy();
   });
@@ -382,7 +380,7 @@ describe("the Lobby page (spec 0133)", () => {
     expect(within(hero as HTMLElement).getByText("Your room")).toBeTruthy();
     expect(within(hero as HTMLElement).getByRole("heading", { name: "Pat's room" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open a room" })).toBeNull();
-    expect(screen.getByRole("list", { name: "Getting the game going" })).toBeTruthy();
+    expect(hero.querySelector("ol.pa-steps")).toBeTruthy();
   });
 });
 
@@ -432,16 +430,12 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
     held.lobby = patsLobby({ invitation: null, updateWaiting: true });
     const view = await lobbyPage();
     // Spec 0159: the button is in the Open Rooms title row.
-    const head = screen
-      .getByRole("region", { name: "Open Rooms" })
-      .querySelector(":scope > .pa-panel-head") as HTMLElement;
+    const head = panel("Open Rooms").querySelector(":scope > .pa-panel-head") as HTMLElement;
     const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" });
     expect(open.disabled).toBe(true);
     // Spec 0153 — the reason is the page's Update notice, not a line here.
     expect(head.querySelector(".pa-room-warning")).toBeNull();
-    expect(within(head).queryByRole("status")).toBeNull();
     expect(head.textContent).not.toContain("An update is coming");
-    expect(open.getAttribute("aria-describedby")).toBeNull();
 
     held.lobby = patsLobby({ invitation: null, updateWaiting: false });
     view.rerender(
@@ -453,7 +447,6 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
     expect(
       within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" }).disabled,
     ).toBe(false);
-    expect(within(head).queryByRole("status")).toBeNull();
   });
 });
 

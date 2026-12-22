@@ -83,7 +83,7 @@ describe("a picture chosen for a report", () => {
     const view = dialog();
     const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
     fireEvent.change(input, { target: { files: [png(MAX_PICTURE_BYTES + 1)] } });
-    expect(view.getByRole("alert").textContent).toBe(PICTURE_TOO_LARGE);
+    expect(view.getByText(PICTURE_TOO_LARGE).className).toBe("pa-report-failure");
     expect(PICTURE_TOO_LARGE).toBe("That picture is too large. Pictures can be up to 10 MB.");
     expect(view.queryByText(/Your picture is added/)).toBeNull();
   });
@@ -93,6 +93,6 @@ describe("a picture chosen for a report", () => {
     const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
     fireEvent.change(input, { target: { files: [png(MAX_PICTURE_BYTES)] } });
     expect(await view.findByText(/Your picture is added/)).toBeTruthy();
-    expect(view.queryByRole("alert")).toBeNull();
+    expect(view.queryByText(PICTURE_TOO_LARGE)).toBeNull();
   });
 });

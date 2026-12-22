@@ -23,8 +23,8 @@
 //   - (spec 0238) hands one over out of sight: an object with a `title` key
 //     kept in a constant and spread onto an element, or
 //     `createElement("span", { title })`;
-//   - (spec 0238) draws a button that says nothing at all: no words in it, no
-//     aria-label and no note.
+//   - (spec 0238) draws a button that says nothing at all: no words in it and
+//     no note (spec 0260: an aria-label no longer counts; there are none).
 //
 // Every folder under battlefield/ is read but catalog/, and every shared piece
 // the game draws from outside it (game-scope.mjs), so a new one is read without
@@ -180,7 +180,7 @@ function hiddenTitles(text) {
         const open = openOf(n);
         if (/^[A-Z]/.test(open.tagName.getText(src))) return true;
         const alt = open.attributes.properties.find(
-            (a) => ts.isJsxAttribute(a) && /^(?:alt|aria-label)$/.test(a.name.getText(src)),
+            (a) => ts.isJsxAttribute(a) && a.name.getText(src) === "alt",
         );
         if (alt?.initializer && alt.initializer.getText(src) !== '""') return true;
         return ts.isJsxElement(n) && n.children.some(says);
@@ -210,12 +210,12 @@ function hiddenTitles(text) {
             const named = openOf(n).attributes.properties.some(
                 (a) =>
                     ts.isJsxSpreadAttribute(a) ||
-                    /^(?:aria-label(?:ledby)?|data-hover-note|title)$/.test(a.name.getText(src)),
+                    /^(?:data-hover-note|title)$/.test(a.name.getText(src)),
             );
             if (!named && !(ts.isJsxElement(n) && n.children.some(says)))
                 out.push({
                     at: openOf(n).getStart(src),
-                    what: "a button that says nothing: give it words, or an aria-label and the game's note (noteAttrs)",
+                    what: "a button that says nothing: give it words, or the game's note (noteAttrs)",
                 });
         }
         ts.forEachChild(n, visit);
@@ -306,7 +306,8 @@ function selfTest() {
     expect('const a = createElement(Tray, { title: "Graveyard" });', 0, "createElement of a window");
     expect('const a = <button type="button"><svg /></button>;', 1, "a button that says nothing");
     expect('const a = <button type="button"><img src={x} alt="" /></button>;', 1, "a button with a nameless picture");
-    expect('const a = <button type="button" aria-label="Close"><svg /></button>;', 0, "a labelled button");
+    expect('const a = <button type="button" aria-label="Close"><svg /></button>;', 1, "an aria-label names nothing");
+    expect('const a = <button type="button" data-hover-note="Close"><svg /></button>;', 0, "a button with a note");
     expect('const a = <button type="button"><span>Close</span></button>;', 0, "a button with words");
     expect('const a = <button type="button">{words}</button>;', 0, "a button with a value");
     cases += scopeSelfTest();

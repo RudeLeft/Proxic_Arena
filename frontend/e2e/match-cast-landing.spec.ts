@@ -52,7 +52,7 @@ interface Frame {
   /** The cast card in the air (the big card leaving the hand), by card id. */
   flight: string | null;
   /** The stack cards drawn (not hidden), by object id and the ids they draw. */
-  stack: { id: string; members: string[]; label: string }[];
+  stack: { id: string; members: string[] }[];
   /** Whether the watched creature's own battlefield card is drawn (and not hidden). */
   shown: boolean;
 }
@@ -85,7 +85,6 @@ async function watch(page: Page, ms: number, startMs: number): Promise<Frame[]> 
               return {
                 id: b?.getAttribute("data-object-id") ?? "",
                 members: (b?.getAttribute("data-members") ?? "").split(" ").filter(Boolean),
-                label: b?.getAttribute("aria-label") ?? "",
               };
             });
           let shown = false;

@@ -219,7 +219,7 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
       const shown = c.querySelector<HTMLElement>('.gs-ztray-card[data-aimed="true"]')!;
       expect(shown).toBeTruthy();
       expect(shown.querySelector("[data-pointer]")).toBeTruthy();
-      expect(shown.getAttribute("aria-label")).toContain("Llanowar Elves");
+      expect(shown.dataset.objectId).toBe("card:28");
     });
 });
 

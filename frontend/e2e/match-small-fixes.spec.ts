@@ -83,7 +83,8 @@ const handCard = (page: Page, name: RegExp) =>
  */
 const canAttack = (page: Page, name: RegExp) =>
   onBoard(page, "viewer", name).and(
-    page.locator('[data-tapped="false"]:not([aria-label*="came in this turn"])'),
+    // Not its drifting zZz: it came in this turn.
+    page.locator('[data-tapped="false"]:not(:has(.bf-zz))'),
   );
 const untapped = async (page: Page, name: RegExp) =>
   cardCount(onBoard(page, "viewer", name).and(page.locator('[data-tapped="false"]')));
@@ -91,9 +92,9 @@ const tileN = async (page: Page, tile: string) =>
   Number((await page.locator(`[data-zone-tile="${tile}"] .gs-zone-n`).allTextContents())[0] ?? NaN);
 /** Slayer of the Wicked's trigger on the stack (not the spell: a spell's card rises from its cast). */
 const slayerTrigger = (page: Page) =>
-  page.locator(
-    'button[data-zone="stack"][aria-label^="Slayer of the Wicked"]:not([data-rise-from])',
-  );
+  page
+    .locator('button[data-zone="stack"]:not([data-rise-from])')
+    .filter({ hasText: "Slayer of the Wicked" });
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
 /** F-0108-H -- what every mark of a fight the page adds says ("" or a number: no words over the table). */
@@ -318,9 +319,9 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           const raven = onBoard(page, "opponent", /^Mist Raven/).and(
             page.locator('[data-tapped="false"]'),
           );
-          const fork = page.locator(
-            'button.bf-tag[data-object-id][aria-label^="Sharpened Pitchfork"]',
-          );
+          const fork = page
+            .locator("button.bf-tag[data-object-id]")
+            .filter({ has: page.locator(".bf-tag-name", { hasText: /^Sharpened Pitchfork/ }) });
           if ((await raven.count()) > 0 && (await fork.count()) > 0) {
             const ravenId = (await raven.first().getAttribute("data-object-id"))!;
             const forkId = (await fork.first().getAttribute("data-object-id"))!;
@@ -404,7 +405,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           }
           if (pick && (await pick.count()) > 0) {
             console.log(
-              `0108 target: ${isHost ? "host" : "guest"} -> ${await pick.first().getAttribute("aria-label")}`,
+              `0108 target: ${isHost ? "host" : "guest"} -> ${await pick.first().textContent()}`,
             );
             await realClick(page, pick.first());
             if (!isHost && st.equipping) st.equipping = false;
@@ -555,8 +556,10 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           if (
             (!pick || (await pick.count()) === 0) &&
             (await has(/^Mist Raven/)) &&
-            (await page.locator('button.bf-tag[aria-label^="Sharpened Pitchfork"]').count()) ===
-              0 &&
+            (await page
+              .locator("button.bf-tag")
+              .filter({ has: page.locator(".bf-tag-name", { hasText: /^Sharpened Pitchfork/ }) })
+              .count()) === 0 &&
             (await fork.count()) > 0
           ) {
             st.equipping = true;
@@ -753,7 +756,7 @@ test("the mill re-checked: Screeching Skaab's two and Thought Scour's two each s
               t: performance.now(),
               ghost: el.dataset.ghostOf,
               turn: el.dataset.turn,
-              what: `${el.className} ${el.getAttribute("aria-label") ?? ""} ${el.textContent?.slice(0, 40) ?? ""}`,
+              what: `${el.className} ${el.textContent?.slice(0, 40) ?? ""}`,
               // Where it starts: on this player's half of the window (their own
               // library) or the other player's (a draw into their hand).
               mine:
