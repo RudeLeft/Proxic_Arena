@@ -1649,5 +1649,8 @@ A player reads the name printed on the picture; a test can't.
 - **S1 (A):** each card drawn only as a picture carries the standard hover note (UI-017) with the card's name, shown
   while it is pointed at and never otherwise. Tests find such a card by that note, as a player would; never by the
   game's card numbers. Nothing else on screen changes.
+- **As built:** the card being cast has no note: the pointer passes through it so you can click what is under it
+  (spec 0068), so a note could never show. Tests use the card the player chose to cast. Under Mindslaver, tests read the
+  gold chain on the controlled player's plate (spec 0102), which the screen already draws.
 
 All questions on Canvas 59 were answered on 2026-12-22. Built in spec 0260 (part 2, item 4 follow-up).
