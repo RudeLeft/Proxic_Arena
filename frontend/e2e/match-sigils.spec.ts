@@ -223,7 +223,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     await expect(attacker.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking");
     await expect(tapOf(attacker)).toHaveCount(1);
     await expect(card(guest, TAPPED).locator(".bf-strip")).toHaveCount(0);
-    await expect(tapOf(card(guest, TAPPED))).toHaveAttribute("data-tap-at", "corner");
+    await expect(tapOf(card(guest, TAPPED))).toHaveCount(1);
     await expect(card(host, BLOCKER).locator(".bf-strip")).toHaveAttribute(
       "data-strip",
       "blocking",

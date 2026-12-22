@@ -1793,10 +1793,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 /* Spec 0175 (Phase 12 Standard 4 item 2, Decision 36 "a: gold gem") -- the
    one "chosen" mark: a gold edge on the card and a faceted gold gem with its
-   number in the card-title lettering on the card's top left (the pay sign
-   keeps the top right), popping in with a small burst of golden light. On a
-   hand card it sits at the top middle (each card hides the right of the one
-   before it, and the left holds the pay sign). PickGem.tsx draws it. */
+   number in the card-title lettering, popping in with a small burst of
+   golden light. Spec 0258 item 13 (Decision 125): on the picture, at its
+   right, between the target pointer and the attack seal above and the left
+   column, middle strip and mana symbol around it (SigilParts GEM_LEFT,
+   GEM_TOP, GEM_SIZE), never over the name. On a hand card it sits in the middle (each card hides the right of
+   the one before it, and the left holds the pay sign). PickGem.tsx draws it. */
 .bf-card.bf-gem-chosen,
 .bf-card.bf-choosable.bf-gem-chosen {
   animation: none;
@@ -1807,11 +1809,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem {
   position: absolute;
-  left: calc(var(--card-h) * -0.12);
-  top: calc(var(--card-h) * -0.12);
+  left: calc(var(--card-h) * 0.51);
+  top: calc(var(--card-h) * 0.37);
   z-index: var(--inside-mid);
-  width: calc(var(--card-h) * 0.34);
-  height: calc(var(--card-h) * 0.34);
+  width: calc(var(--card-h) * 0.19);
+  height: calc(var(--card-h) * 0.19);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -1828,7 +1830,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   font-family: var(--pa-card);
   font-weight: var(--weight-700);
-  font-size: calc(var(--card-h) * 0.17);
+  font-size: calc(var(--card-h) * 0.095);
   line-height: var(--lh-1);
   color: var(--c-main-ink);
   text-shadow: var(--text-shadow-gem-b);
@@ -1845,7 +1847,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem-top {
   left: 50%;
-  margin-left: calc(var(--card-h) * -0.17);
+  margin-left: calc(var(--card-h) * -0.095);
 }
 .gs-win-tile-picked .bf-gem {
   --card-h: 120px;

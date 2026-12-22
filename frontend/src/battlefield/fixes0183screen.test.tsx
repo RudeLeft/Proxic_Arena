@@ -271,7 +271,6 @@ describe("F-0211-T · spec 0211: one tap mark, no TAP badge, the take-back kept"
     expect(placeOf(c, "card:4").querySelector(":scope > .bf-pay-sign")).toBeNull();
     expect(c.querySelector('.bf-pay-sign[data-sign="tap"]')).toBeNull();
     const mark = placeOf(c, "card:4").querySelector<HTMLElement>(":scope > .bf-tap")!;
-    expect(mark.dataset["tapAt"]).toBe("corner");
     expect(mark.querySelector("[data-sigil='tapped']")).not.toBeNull();
     expect(land.querySelector(".bf-strip")).toBeNull();
     // The untapped lands wear none.

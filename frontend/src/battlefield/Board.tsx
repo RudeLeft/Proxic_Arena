@@ -2646,11 +2646,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   // (Decision 85): tapped is the tap mark on the top-left corner instead.
   const strip = middleSigils(lead);
   const handlers = actHandlers(k.act.pickId, [...k.ids], k.onPick, k.onInspect);
-  // Spec 0211 -- the tap mark, just right of a gem when one holds the corner
-  // (the gem is drawn on the same terms below), and the name starting after it.
-  const gemShown =
-    (k.act.gem !== undefined && !(k.act.marks > 0 && count > 1)) ||
-    (k.act.chosen && k.act.gem === undefined);
+  // Spec 0211 -- the tap mark, and the name starting after it.
   const tapH = sigilH(k.drawnH);
   // A card picked to tap but not tapped yet (spec 0070 item 2: Convoke, a
   // "tap an untapped creature" cost) leans as a tapped card does; it wears
@@ -2731,9 +2727,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             style={
               tapMarked
                 ? {
-                    ["--tap-clear" as string]: tapPlace(tapH, Boolean(gemShown)).nameClear.toFixed(
-                      4,
-                    ),
+                    ["--tap-clear" as string]: tapPlace(tapH).nameClear.toFixed(4),
                   }
                 : undefined
             }
@@ -2856,7 +2850,6 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             // handlers, so a card drawn again keeps its tap mark as it was.
             <TapMark
               h={tapH}
-              gem={Boolean(gemShown)}
               pick={{ id: k.act.pickId, ids: k.ids, onPick: k.onPick, onInspect: k.onInspect }}
             />
           )}

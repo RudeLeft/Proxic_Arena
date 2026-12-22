@@ -318,7 +318,7 @@ export function badgeRoof(drawnH: number | undefined): number {
 export function tapRoof(drawnH: number | undefined): number {
   if (drawnH === undefined || !(drawnH > 0)) return 1;
   const h = sigilH(drawnH);
-  const at = tapPlace(h, false);
+  const at = tapPlace(h);
   // The column stands in the padding box (1 px border): its top in the
   // card's box is drawnH - 1 - roof * drawnH.
   return 1 - 1 / drawnH - (at.top + h);

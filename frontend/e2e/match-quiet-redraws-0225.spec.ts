@@ -126,7 +126,7 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
     const st = {
       cast: false,
       forest: "",
-      tapped: null as null | { at: string | null; turning: boolean; guestSees: number },
+      tapped: null as null | { turning: boolean; guestSees: number },
       bears: "",
       attacked: null as null | { strip: string | null; tap: number; guestStrip: string | null },
     };
@@ -165,7 +165,6 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
             await host.screenshot({ path: join(SHOTS, "0225-1-forest-tap-mark-host.png") });
             await guest.screenshot({ path: join(SHOTS, "0225-1-forest-tap-mark-guest.png") });
             st.tapped = {
-              at: await tapOf(host, id).getAttribute("data-tap-at"),
               turning: (await seenOn(host, id)).turning,
               guestSees: await tapOf(guest, id).count(),
             };
@@ -241,7 +240,6 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
     console.log(`0225: ${JSON.stringify(st)}`);
     // 1. The tap mark: there at once, on the corner, turning with the land; the guest sees it.
     expect(st.tapped, "the host paid for the Elves with the Forest").not.toBeNull();
-    expect(st.tapped!.at).toBe("corner");
     expect(st.tapped!.turning, "the tap mark turned with its land").toBe(true);
     expect(st.tapped!.guestSees).toBe(1);
     // 2. The attack: the strip in the same drawing as the attack, the tap mark on the Bears.
