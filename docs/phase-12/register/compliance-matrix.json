@@ -3046,19 +3046,6 @@
       "spec": "specs 0181, 0216"
     },
     {
-      "id": "stack-strip",
-      "family": "stack",
-      "meets": "yes",
-      "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/fixes0181.test.tsx",
-        "frontend/e2e/match-stack-read.spec.ts"
-      ],
-      "standard": "Standard 5",
-      "decisions": "Decisions 46, 58",
-      "spec": "specs 0181, 0189"
-    },
-    {
       "id": "stack-fold",
       "family": "stack",
       "meets": "yes",

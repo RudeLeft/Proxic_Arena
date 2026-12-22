@@ -2712,21 +2712,6 @@ const STACK: EntryDef[] = [
     ),
   },
   {
-    id: "stack-strip",
-    name: "The stack card's strip",
-    what: 'Under its name bar: whose it is and what it aims at ("→ Grizzly Bears").',
-    file: "battlefield/Board.tsx",
-    component: "<Board stack> (bf-stack-aim)",
-    example: "Lightning Bolt at Grizzly Bears",
-    draw: (ctx) => (
-      <BoardStage
-        focus="[data-stack-aim]"
-        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
-        stack={stackOf(2, ctx.theirs)}
-      />
-    ),
-  },
-  {
     id: "stack-fold",
     name: "A long stack's arrow mark",
     what: "How many are out of sight at that end; the wheel, a drag or a click rolls the name strips behind the front card. Gold when one of them can be chosen.",

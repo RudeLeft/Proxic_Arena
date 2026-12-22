@@ -47,14 +47,12 @@ import {
 } from "react";
 import { useFit } from "../FitName";
 import "./battlefield.css";
-import { COLOUR, ensureColourStyles, tint } from "./colours";
+import { COLOUR, tint } from "./colours";
 import { noteAttrs } from "./ControlNote";
 import { EASE, O, SHADOW, T } from "./lookValues";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
-// Spec 0171 -- the colour list, the same way.
-ensureColourStyles();
 import cardBack from "../assets/card-back.webp";
 import {
   FAN_CLOSE_MS,
@@ -96,7 +94,7 @@ import {
   chooseUnderStack,
   covers,
 } from "./stepAside";
-import { nextSaid, stripSaid, type Named, type Said, type Speaker } from "./stackRead";
+import { nextSaid, type Named, type Speaker } from "./stackRead";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { AbilityPaying } from "./AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
@@ -1075,26 +1073,6 @@ const STACK_KIND: Record<string, string> = {
   ability: "Ability",
   trigger: "Trigger",
 };
-
-/**
- * Spec 0181 (Decision 47 E4 a, Decision 46 side answer) -- words whose names
- * wear their owner's colour: yours gold, theirs red.
- */
-function SaidParts({ parts }: { parts: readonly Said[] }) {
-  return (
-    <>
-      {parts.map((p, i) =>
-        p.tone ? (
-          <span key={i} className={`bf-said-${p.tone}`}>
-            {p.text}
-          </span>
-        ) : (
-          <Fragment key={i}>{p.text}</Fragment>
-        ),
-      )}
-    </>
-  );
-}
 
 function Glyph({ look, className }: { look: Look; className: string }) {
   return (
@@ -10636,8 +10614,6 @@ export function Board({
           const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
           // Spec 0105 -- resting, nobody able to answer: how long its ring runs here.
           const ringMs = restRing(s, i);
-          // Spec 0181 / 0189 -- its strip's words (none when nothing is aimed at).
-          const stripParts = waiting ? [] : stripSaid(s, nameOfTarget, speaker);
           return (
             <div
               key={`stack-spot:${rk}`}
@@ -10725,6 +10701,8 @@ export function Board({
                 }
                 {...a.data}
                 {...a.handlers}
+                // Decision 127 -- a whole card is only its picture: its name is its hover note.
+                {...(whole ? noteAttrs(s.name) : {})}
                 onPointerEnter={() => setPointedOnStack(s.id)}
                 onPointerLeave={() => setPointedOnStack((now) => (now === s.id ? null : now))}
                 onFocus={() => setPointedOnStack(s.id)}
@@ -10835,17 +10813,6 @@ export function Board({
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
               </span>
-              {/* Spec 0181 (Decision 46 E3 A) -- whose it is and what it aims
-                  at, on its strip under the name bar: "Pat's → Hill Giant".
-                  Spec 0189 (Decision 58): nothing aimed at, no strip at all. */}
-              {!waiting && stripParts.length > 0 && (
-                <span className="bf-stack-aim" data-stack-aim={s.id}>
-                  {/* One run of words: a flex box would drop the spaces round "→". */}
-                  <span className="bf-stack-aim-words">
-                    <SaidParts parts={stripParts} />
-                  </span>
-                </span>
-              )}
             </div>
           );
         })}

@@ -1,11 +1,10 @@
 /**
- * Spec 0181 (Phase 12 Standard 5 items 5 and 6; Decision 46 E3 A, Decision
- * 47 E4 a) -- the stack's words: each strip says whose it is and what it aims
- * at ("Pat's → Hill Giant"). Spec 0256 item 1 -- the Next label under the act
- * button says what resolves next and names every target. Pure: Board draws them.
+ * Spec 0256 item 1 -- the Next label under the act button says what resolves
+ * next and names every target. Pure: NextLabel draws it. (Spec 0261, Decision
+ * 126: the stack card's own line of words, "Pat's → Hill Giant", is gone.)
  */
 import type { TargetRef } from "./effects";
-import { capital, countWords } from "../words";
+import { capital } from "../words";
 
 /** Whose a part of the words is: it takes its owner's colour (yours gold, theirs red). */
 export type Tone = "mine" | "theirs" | null;
@@ -90,28 +89,6 @@ export function targetSaid(ref: TargetRef, find: (id: string) => Named | null, s
 const targetsOf = (e: StackSaid): TargetRef[] => [
   ...new Map(e.targets.map((t) => [JSON.stringify(t), t])).values(),
 ];
-
-/**
- * Item 5 (E3 A) -- the strip's line: whose it is, and what it aims at:
- * "yours → Raging Goblin", "Pat's → you", "Pat's → 2 targets".
- *
- * Spec 0189 (Phase 12 Decision 58) -- nothing aimed at, no line: "yours
- * trigger" / "Pat's trigger" only said whose it is and its kind, which the
- * card's gold or red outline and the Next label already say. Board draws no
- * strip for an empty line.
- */
-export function stripSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speaker): Said[] {
-  const targets = targetsOf(e);
-  if (targets.length === 0) return [];
-  const aimed: Said =
-    targets.length === 1
-      ? targetSaid(targets[0]!, find, sp)
-      : { text: countWords(targets.length, "target"), tone: null };
-  const name = e.by ?? (e.seat !== undefined ? sp.nameOf(e.seat) : null);
-  const owner = isYou(e.seat, sp) ? "yours" : name ? `${name}'s` : "";
-  const tone = toneOf(e.seat, sp);
-  return [...(owner ? [{ text: owner, tone }] : []), { text: " → ", tone: null }, aimed];
-}
 
 /** Spec 0256 item 1 -- the Next label's words. */
 export interface NextSaid {

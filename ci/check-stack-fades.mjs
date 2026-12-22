@@ -430,12 +430,12 @@ function selfTest() {
     expect(code('const a = <div className="bf-card bf-stack-card" style={{ opacity: O[60] }} />;'), 1, "a dim in a style");
     expect(code("const a = <div className={`gs-cast${x}`} style={{ opacity: see ? 0.4 : 1 }} />;"), 1, "a chosen dim in a style");
     expect(code('const a = <div className="bf-stack-card" style={{ ...(off ? { filter: "opacity(40%)" } : {}) }} />;'), 1, "a filter in a style");
-    expect(code('const a = <div className="bf-stack-aim" style={{ opacity: 0.4 }} />;'), 0, "a part of the card");
+    expect(code('const a = <div className="bf-stack-tag" style={{ opacity: 0.4 }} />;'), 0, "a part of the card");
     expect(code('const a = <div className={`bf-slot bf-stack-slot${w}`} style={{ ...(hiddenStack === s.id ? { opacity: 0 } : {}) }} />;'), 0, "hidden under its own flying copy, by name");
     expect(code("root.querySelector('.bf-stack-card')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 9 });"), 1, "a stack card faded in by the code");
     expect(code("const c = root.querySelector('.bf-stack .bf-stack-card');\nc.animate([{ opacity: O[40] }], 9);"), 1, "found first, faded after");
     expect(code("const c = root.querySelector('.bf-stack-card');\nc.style.opacity = '0.4';"), 1, "a dim set by hand");
-    expect(code("root.querySelector('.bf-stack-card .bf-stack-aim')?.animate([{ opacity: 0 }], 9);"), 0, "a part of the card, by the code");
+    expect(code("root.querySelector('.bf-stack-card .bf-stack-tag')?.animate([{ opacity: 0 }], 9);"), 0, "a part of the card, by the code");
     expect(code("root.querySelector('.bf-stack-card')?.animate([{ transform: 'x' }, { transform: 'y' }], 9);"), 0, "a stack card that only moves");
     const tsx = (body) =>
         checkCastingCard(

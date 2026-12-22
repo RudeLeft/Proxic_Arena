@@ -450,7 +450,7 @@ export function RevealTray({
         // column, as the hand's reading card; a face-down card stays
         // face-down (BigCard draws its back). Gone when the pointer leaves.
         <div className="gs-report-read" data-reading={readCard.id}>
-          <BigCard card={readCard} artUrl={artUrl} />
+          <BigCard card={readCard} artUrl={artUrl} named />
         </div>
       )}
     </WindowShell>
@@ -595,7 +595,7 @@ function ReportBody({
               onPick(card);
             }}
           >
-            <BigCard card={card} artUrl={artUrl} small />
+            <BigCard card={card} artUrl={artUrl} small named />
             <span className="gs-reveal-name">
               {card.faceDown && !card.known ? "Face-down card" : card.name}
             </span>

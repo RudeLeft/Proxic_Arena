@@ -1497,36 +1497,6 @@
 .bf-said-theirs {
   color: var(--c-theirs-text);
 }
-/* Spec 0181 (Decision 46 E3 A) -- each strip says whose it is and what it
-   aims at, on a dark band under its name bar (inside the part a strip
-   shows). Drawn at the card's size, so the slot's scale grows it. */
-.bf-stack-aim {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 11.5%;
-  height: 7%;
-  display: flex;
-  align-items: center;
-  padding: 0 4%;
-  box-sizing: border-box;
-  overflow: hidden;
-  border-radius: calc(var(--card-h) * 0.02);
-  background: rgb(var(--c-window-rgb) / 88%);
-  color: var(--c-window-ink);
-  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
-  font-size: calc(var(--card-h) * 0.05);
-  font-weight: var(--weight-600);
-  line-height: var(--lh-1);
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: var(--inside-low);
-}
-.bf-stack-aim-words {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits rolls
    behind its front card: the ones out of sight stand right behind the card
    that covers them, and are drawn until they have glided there (their

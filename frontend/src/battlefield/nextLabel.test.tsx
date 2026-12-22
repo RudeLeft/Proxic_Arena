@@ -129,13 +129,6 @@ describe("spec 0256 item 1 · the Next label's words", () => {
   it("is gone with the stack", () => {
     expect(label([])).toBeNull();
   });
-
-  it("the stack card's own strip counts its targets instead", () => {
-    label([item({ targets: at("card:1", "card:3") })]);
-    expect(document.querySelector('[data-stack-aim="stack:1"]')!.textContent).toBe(
-      "Pat's → 2 targets",
-    );
-  });
 });
 
 describe("spec 0256 item 1, spec 0258 item 4 · the Next label keeps off your plate, never gone", () => {

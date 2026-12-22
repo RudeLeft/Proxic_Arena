@@ -8,6 +8,7 @@
 // zooms are sharp from the first frame.
 
 import { useEffect, useState } from "react";
+import type { NoteAttrs } from "./battlefield/ControlNote";
 
 /** Close-ups already asked for in this tab: each is fetched once. */
 const asked = new Set<string>();
@@ -75,10 +76,13 @@ export function SharpCard({
   low,
   high,
   className,
+  data,
 }: {
   low: string;
   high: string;
   className?: string;
+  /** A picture-only card's hover note (Decision 127, `noteAttrs`). */
+  data?: NoteAttrs | undefined;
 }) {
   const [arrived, setArrived] = useState<string | null>(null);
 
@@ -98,5 +102,5 @@ export function SharpCard({
   }, [high]);
 
   const sharp = arrived === high || ready.has(high);
-  return <img className={className} src={sharp ? high : low} alt="" />;
+  return <img className={className} src={sharp ? high : low} alt="" {...data} />;
 }

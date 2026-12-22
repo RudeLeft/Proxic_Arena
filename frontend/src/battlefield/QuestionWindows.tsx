@@ -473,7 +473,7 @@ export function EarlierLines({
                 const card = cardOf(board, c.id);
                 return (
                   <li key={c.id} className="gs-earlier-card" data-earlier-id={c.id}>
-                    {card ? <BigCard card={card} artUrl={artUrl} small /> : null}
+                    {card ? <BigCard card={card} artUrl={artUrl} small named /> : null}
                     <span className="gs-reveal-name">{c.name}</span>
                   </li>
                 );
@@ -666,7 +666,7 @@ export function PickedTile({
       style={tone && { ["--bf-pay" as string]: SIGN_COLOUR[tone] }}
       onClick={() => onAnswer(answer)}
     >
-      <BigCard card={card} artUrl={artUrl} small={small ?? false} />
+      <BigCard card={card} artUrl={artUrl} small={small ?? false} named={named ?? false} />
       {tone && <PaySign tone={tone} />}
       {gem !== undefined && <PickGem n={gem} />}
       {named && <span className="gs-win-tile-name">{card.name}</span>}

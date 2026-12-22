@@ -99,7 +99,7 @@ function Tile({
       {/* Spec 0177 (Decision 42) -- an order's number is the gold gem. */}
       {num != null && <PickGem n={num} />}
       {many != null && many > 1 && <span className="gs-win-tile-many">×{many}</span>}
-      <BigCard card={card} artUrl={artUrl} small={small ?? false} />
+      <BigCard card={card} artUrl={artUrl} small={small ?? false} named />
       <span className="gs-win-tile-name">{card.name}</span>
       {caption && <span className="gs-win-tile-caption">{caption}</span>}
     </button>
@@ -726,7 +726,7 @@ export function PilesTray(props: TrayProps) {
                   const card = byId(id);
                   return card ? (
                     <div key={id} className="gs-win-tile gs-win-tile-small">
-                      <BigCard card={card} artUrl={artUrl} small />
+                      <BigCard card={card} artUrl={artUrl} small named />
                       <span className="gs-win-tile-name">{card.name}</span>
                     </div>
                   ) : null;

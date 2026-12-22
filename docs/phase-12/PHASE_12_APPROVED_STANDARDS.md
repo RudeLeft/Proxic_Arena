@@ -408,7 +408,7 @@ question, window and choice, now and in future.
 Canvas 11 and 11 v2. Research and film: `standards/GATE_7A_CASTING_STACK_PROPOSAL.md`. Binding on
 every spell, ability and trigger from the hand or table to the stack and off it, now and in future.
 Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 and 91 (specs 0202,
-0212, 0216). Binding as AGENTS UI-013 (Decision 80, "Add all three", spec 0209).
+0212, 0216), and 126 (spec 0261). Binding as AGENTS UI-013 (Decision 80, "Add all three", spec 0209).
 
 1. **Kept:** the big casting card the mana pops into, and its floating while casting (Decision 45).
 2. **One card, one journey** (Decision 47 E1): no swap, dim, swell, vanish or fade-in. After paying,
@@ -425,12 +425,14 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
 4. **No fades, no jumps, one size** (Decision 46 E2): pointing over the stack fades nothing and brings
    nothing forward; the big card steps aside only when a stack card must be chosen; the stack keeps
    one size for both players.
-5. **A readable pile** (E3 A): a strip says what the item aims at ("yours → Raging Goblin"); many
-   items fold into name bars with "+N", none hidden (a long stack rolls instead since Decision 107 S8, Standard 2 item 19). The other player's items have a **dark red**
+5. **A readable pile** (E3 A): **no line of words on a stack card (Decision 126, Canvas 58 A, spec 0261; was
+   "a strip says what the item aims at", "yours → Raging Goblin"):** what an item aims at is shown by the target
+   pointer and outline below and named by the Next label (item 6); no line from an item to its targets, no numbered
+   pointers. Many items fold into name bars with "+N", none hidden (a long stack rolls instead since Decision 107 S8, Standard 2 item 19). The other player's items have a **dark red**
    edge (magenta until Decision 64).
    - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
      no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is (the plaque is gone
-     since Decision 123; see item 6).
+     since Decision 123; see item 6). Since Decision 126 no item has a strip at all.
    - **The target pointer, no beams (Decision 62, Canvas 18 D "pointer above", "Always, front card";
      spec 0190):** nothing is drawn from a stack item to what it targets (was "every item's arrow is
      drawn, the front bright, the rest faint"). The target wears a small glowing arrow bobbing just
@@ -441,7 +443,7 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
      inside the target (Decision 86 F-B, Canvas 35 A, spec 0212):** just under its name bar, within
      its outline, never over the card in the row above nor over the target's own sigils or gems.
      **On a stack card, kept (Decision 66, "Leave it"):** the pointer above a stack card may sit on
-     the strip text of the card behind (spec 0190, As built).
+     the card behind (spec 0190, As built; its strip text is gone since Decision 126).
    - **No source thread (Decision 61, spec 0189):** no dotted thread from a stack item to the card
      it came from; pointing at the stack item lights its source in the item's owner's colour (gold
      yours, dark red theirs).

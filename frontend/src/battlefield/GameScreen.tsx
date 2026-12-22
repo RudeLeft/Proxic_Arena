@@ -7250,6 +7250,7 @@ export function ZoneViewer({
           const notes = zoneNotes(card, zone);
           const naming = !!nameable?.has(card.id);
           const casts = !naming && !!castable?.has(card.id) && !!onCast;
+          const picture = card.faceDown && !card.known ? null : card.art;
           return (
             <li key={card.id}>
               <button
@@ -7258,6 +7259,8 @@ export function ZoneViewer({
                 data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
                 data-object-id={card.id}
                 data-choosable={casts ? "true" : undefined}
+                // Decision 127 -- a card drawn only as its picture: its name is its hover note.
+                {...(picture ? noteAttrs(card.name) : {})}
                 onClick={() =>
                   naming && onName
                     ? onName(card.id)
@@ -7266,8 +7269,8 @@ export function ZoneViewer({
                       : onInspect(card.id)
                 }
               >
-                {card.art && !(card.faceDown && !card.known) ? (
-                  <img src={artUrl(card.art)} alt="" draggable={false} />
+                {picture ? (
+                  <img src={artUrl(picture)} alt="" draggable={false} />
                 ) : (
                   <span className="gs-ztray-plain">
                     <b>{card.faceDown && !card.known ? "Face down" : card.name}</b>

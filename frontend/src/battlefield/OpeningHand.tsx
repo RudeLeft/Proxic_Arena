@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
+import { noteAttrs } from "./ControlNote";
 import { PeekHint, WindowFactLines, WindowShell } from "./GameWindow";
 import {
   DEAL_FROM,
@@ -295,6 +296,8 @@ export function OpeningHand({
                   data-object-id={card.id}
                   data-zone="opening"
                   disabled={!can || busy || waiting || closing}
+                  // Decision 127 -- a card drawn only as its picture: its name is its hover note.
+                  {...(card.art ? noteAttrs(card.name) : {})}
                   onClick={() => toggle(card.id, most)}
                 >
                   {card.art ? (

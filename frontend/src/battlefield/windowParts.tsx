@@ -129,6 +129,8 @@ export function Picture({
  * picture; or, with no picture (a token, a deck imported without art), its
  * name, type and -- where the window gives them -- the ability's words on a
  * plain card. A card this player may not know is its back (Amendment 12).
+ * Decision 127 -- a picture whose name is written nowhere beside it carries
+ * the card's name as its hover note.
  */
 export function BigCard({
   card,
@@ -136,6 +138,7 @@ export function BigCard({
   words,
   artUrl,
   small,
+  named,
 }: {
   card: SnapshotCard | null;
   /** The name on the plain card, when not the card's own ("Goblin (graveyard)"). */
@@ -144,6 +147,8 @@ export function BigCard({
   words?: string;
   artUrl: (art: string) => string;
   small?: boolean;
+  /** Its name is written beside it: the picture takes no note. */
+  named?: boolean;
 }) {
   const cls = `gs-win-bigcard${small ? " gs-win-bigcard-small" : ""}`;
   if (card?.faceDown && !card.known) {
@@ -156,6 +161,7 @@ export function BigCard({
         className={`${cls}${card.flipped ? " bf-scan-flipped" : ""}`}
         low={artUrl(card.art)}
         high={closeUpOf(artUrl(card.art))}
+        data={named ? undefined : noteAttrs(name ?? card.name)}
       />
     );
   }
