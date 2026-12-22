@@ -601,17 +601,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
 }
-.gs-next-small,
-.gs-next-counted {
+.gs-next-small {
   padding-block: var(--space-4);
   font-size: var(--pa-size-sm);
 }
-.gs-next-small > .gs-next-name,
-.gs-next-counted > .gs-next-name {
+.gs-next-small > .gs-next-name {
   font-size: var(--pa-size-md);
 }
-.gs-next-none {
-  visibility: hidden;
+/* Spec 0258 item 4 -- showing only the first names: pointing at it names every target. */
+.gs-next[data-hover-note] {
+  pointer-events: auto;
 }
 .gs-act {
   margin: 0;

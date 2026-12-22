@@ -444,9 +444,11 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    instead of naming whoever passed priority last."
    **The Next label (Decision 123, Canvas 55 A "Tidy box", spec 0256; replaces the plaque and Decision 86 F-A's place):** on
    the plate column under the act button, never over a card: a small "Next", the spell or ability in its owner's colour, then
-   its targets by name. "Your turn to respond" and its countdown go: the act button says both. No "N more" wording. As
-   built, a label short of room takes smaller words, then says its targets as a count ("2 targets"), then is not drawn
-   (`NextLabel.tsx`, `FITS`).
+   its targets by name. "Your turn to respond" and its countdown go: the act button says both. No "N more" wording.
+   **Since Decision 125 (spec 0258 item 4, as built):** a label short of room takes smaller words and wraps, then shows
+   its targets' first names, as many as fit ("→ Grizzly Bears, Hill Giant, …", down to the first one); pointing at it
+   then shows every target in a note. Never a count, never gone (`NextLabel.tsx`, `fitOf`; was "says its targets as a
+   count, then is not drawn").
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),

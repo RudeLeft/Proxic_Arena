@@ -8,9 +8,9 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type StackView } from "./Board";
 
-/** Where your plate's top stands, and how tall the label is at each fit. */
+/** Where your plate's top stands, and how tall the label is: its look, and 20 px a name shown. */
 let plateTop = 1000;
-const HEIGHTS: Record<string, number> = { full: 150, small: 110, counted: 70, none: 70 };
+const HEIGHTS: Record<string, number> = { full: 110, small: 70 };
 beforeEach(() => {
   plateTop = 1000;
   vi.stubGlobal(
@@ -23,8 +23,13 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1920);
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1080);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const fit = /gs-next-(full|small|counted|none)/.exec(this.className)?.[1];
-    if (fit) return new DOMRect(0, 600, 216, HEIGHTS[fit]);
+    const fit = /gs-next-(full|small)/.exec(this.className)?.[1];
+    if (fit) {
+      const names = (this.querySelector(".gs-next-at")?.textContent ?? "")
+        .split(/,| and /)
+        .filter((part) => part.trim() !== "…").length;
+      return new DOMRect(0, 600, 216, HEIGHTS[fit]! + 20 * names);
+    }
     return this.className === "gs-seat-viewer"
       ? new DOMRect(0, plateTop, 216, 100)
       : new DOMRect(0, 0, 0, 0);
@@ -133,18 +138,30 @@ describe("spec 0256 item 1 · the Next label's words", () => {
   });
 });
 
-describe("spec 0256 item 1 · the Next label keeps off your plate", () => {
-  const bolt = [item({ targets: at("card:1", "card:3") })];
+describe("spec 0256 item 1, spec 0258 item 4 · the Next label keeps off your plate, never gone", () => {
+  const bolt = [
+    item({ targets: at("card:1", "card:3", "stack:2") }),
+    item({ id: "stack:2", name: "Shock", seat: 1, by: "Ash" }),
+  ];
   it.each([
-    // [your plate's top, the fit, the targets' line]
-    [1000, "full", "→ Grizzly Bears and Hill Giant"],
-    [740, "small", "→ Grizzly Bears and Hill Giant"],
-    [700, "counted", "→ 2 targets"],
-    [650, "none", "→ Grizzly Bears and Hill Giant"],
-  ])("a plate at %i: %s", (top, fit, targets) => {
+    // [your plate's top, the look, the targets' line]
+    [1000, "full", "→ Grizzly Bears, Hill Giant and your Shock"],
+    [750, "small", "→ Grizzly Bears, Hill Giant and your Shock"],
+    [740, "small", "→ Grizzly Bears, Hill Giant, …"],
+  ])("a plate at %i: %s", (top, look, targets) => {
     plateTop = top;
     const l = label(bolt);
-    expect(l!.className).toBe(`gs-next gs-next-${fit}`);
+    expect(l!.className).toBe(`gs-next gs-next-${look}`);
     expect(said(l)[2]).toBe(targets);
+  });
+
+  it("the least room: drawn, the first target named, no count; pointing at it names every target", () => {
+    plateTop = 500;
+    const l = label(bolt)!;
+    expect(getComputedStyle(l).visibility).not.toBe("hidden");
+    expect(said(l)[2]).toBe("→ Grizzly Bears, …");
+    expect(l.textContent).not.toMatch(/\d/);
+    expect(l.dataset["hoverNote"]).toBe("Next");
+    expect(l.dataset["hoverNoteLine"]).toBe("Pat's Hex → Grizzly Bears, Hill Giant and your Shock");
   });
 });
