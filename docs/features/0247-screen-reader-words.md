@@ -52,3 +52,7 @@ Presentation only: no question, answer, option or state of a game changes.
 *(2026-12-21, a documentation check: `StatusTray.tsx` and `StatusTray.test.tsx` went with spec 0250's plate (commit
 586312b0), which put every mark in a row on the plate; the status list is now the player's list, opened from a row or
 "See all".)*
+
+*(2026-12-22, a documentation check: spec 0260 item 4 (Decision 125) removed every screen-reader piece this spec kept,
+the picture-only buttons' names included; `ci/check-spoken.mjs` is now a zero check (any piece fails), and a button or card
+that is only a picture is named by its hover note (AGENTS UI-017, Decision 127).)*

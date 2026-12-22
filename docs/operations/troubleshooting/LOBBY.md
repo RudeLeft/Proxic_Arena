@@ -292,15 +292,16 @@ Per-player reasons:
 | `NOT_CONNECTED` | their socket is gone — they should reload |
 | `ACCESS_REVOKED` | their deck is no longer theirs to use |
 | `INVALID_FOR_PRESET` | Open Format: 60–100 cards, max 4 copies, at most 15 in the sideboard |
-| `FORGE_RESOLUTION_ERROR` | Forge could not build the deck |
+| `NOT_PLAYABLE_YET` | some of the deck's cards can't be built by the rules engine; they are marked in Deck Depot (spec 0259) |
+| `FORGE_RESOLUTION_ERROR` | the deck could not be checked right now |
 
 ---
 
 ## Forge preflight failure
 
-> **FORGE_RESOLUTION_ERROR** — This card is not supported yet: X. (or "These cards are not supported yet: A, B, C and two more.")
+> **NOT_PLAYABLE_YET** — Some cards in this deck can't be played yet. They're marked in Deck Depot.
 >
-> or: The deck could not be checked right now. Try again in a moment.
+> or **FORGE_RESOLUTION_ERROR** — The deck could not be checked right now. Try again in a moment.
 
 Preparation asks Forge to build each deck (§5.96). It does **not**
 start a game; it proves the cards still resolve.
@@ -318,8 +319,11 @@ Causes, most likely first:
    "Unreachable", the preflight
    deliberately **fails closed**: a server that cannot check decks
    must not launch matches with unchecked ones.
-2. **A card no longer resolves** after a Forge pin change. The
-   message names up to three.
+2. **A card no longer resolves** after a Forge pin change
+   (`NOT_PLAYABLE_YET`). Since spec 0259 the message names no card: the
+   red card's Open Deck Depot opens the deck (`/decks?deck=<id>`), where
+   each such card wears a red NOT PLAYABLE YET tag and a red line under
+   the deck's name names every one (`deck_entry.not_playable`, V051).
 3. The worker ran out of memory. One JVM per deck, ~611 MB each
    (Phase 0A).
 

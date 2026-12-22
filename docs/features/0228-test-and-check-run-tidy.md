@@ -129,3 +129,5 @@ job); its simulated old Lab deal matched the real one (17.3 / 12.1 / 13.4 / 15.0
 - match-speed's loop keeps its own deadline (its loop is the speed measure).
 - Loops with deadlines under 10 minutes keep them.
 - `pkg` paths (one deck per spec, 65 of them) stay per spec: each names its own deck.
+
+*(2026-12-22, a documentation check: match-wording's `onBoard` by aria-label went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

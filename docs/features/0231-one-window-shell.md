@@ -141,3 +141,6 @@ faults, 4 clean texts, the shell's 9). **Bite check:** run over the tree before 
 - Decisions 101 and 102 (the hover note; one button look on the pages and in the game chat): the
   next specs. `WindowButton` is the one place they change in the game's windows.
 - The game menu stays a menu (above).
+
+*(2026-12-22, a documentation check: since spec 0260 item 4 (Decision 125) the shell writes no `role` or `aria-modal`
+either; `ci/check-windows.mjs` still fails a hand-written one, and its `ALLOW` list is empty.)*

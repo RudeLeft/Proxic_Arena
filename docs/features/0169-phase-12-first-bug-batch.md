@@ -284,3 +284,5 @@ the game offered (no creature card in the graveyard, so three), with "Pick two m
 "pass" in either window (the spec asserted it). Not seen on a real screen: "Choose one or both",
 "Choose up to two", "Choose any number", "Choose one or more" (unit-tested only); an optional
 choose-one question with its new pass sentence (none in this deck).
+
+*(2026-12-22, a documentation check: the `aria-label` it left untouched went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

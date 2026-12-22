@@ -198,10 +198,13 @@ rather than teleports.
    Ids are the Phase 6 typed ids (`card:51`, `stack:3`), never bare
    integers. This is what makes §7.42 and §7.45 assertions one-liners.
 
-3. **Each card is a real `<button>`** with an accessible name carrying
-   the current characteristics (§7.20). Inspect, selection and the
+3. **Each card is a real `<button>`** (§7.20). Inspect, selection and the
    contextual action surface (§7.28) hang off real elements with real
-   focus order. No `role` on a `div`.
+   focus order. No `role` on a `div`. *As built since spec 0260 (Decision
+   125, AGENTS TEST-014):* a card carries no hidden name, no `aria-*` and
+   no `role` at all; its name is the one printed on its name bar, and a
+   card drawn only as its picture names itself in a hover note (Decision
+   127, UI-017).
 
 4. **Card art is an `<img>`**, `decoding="async"`. Decode, caching and
    eviction belong to the browser. As built there is no `srcset`: one

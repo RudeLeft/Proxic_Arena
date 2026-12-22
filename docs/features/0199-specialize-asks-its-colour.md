@@ -151,3 +151,5 @@ other player sees the discard and the new face once it happens.
 ## Amendments
 
 None.
+
+*(2026-12-22, a documentation check: the colour buttons' names, which the driver read when a button had no text, went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed, and the game tests tell a mana button by its picture (`match-helpers.ts` `wordsOf`).)*

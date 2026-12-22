@@ -39,3 +39,5 @@ The drawing is the target: `local/notes/phase-12/canvases/canvas-53-act-standard
 - A real game: every frame from the deal to a win has exactly one act button, always at the same box, through a window choice,
   List choices, combat, Cancel and passing.
 - AGENTS UI-020 and its check.
+
+*(2026-12-22, a documentation check: the act button's full sentence for a screen reader (`aria-label`) went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed, and its hover note carries the details.)*

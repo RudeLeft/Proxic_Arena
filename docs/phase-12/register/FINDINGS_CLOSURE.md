@@ -107,7 +107,7 @@ and 10 open.
 | L-05 | Window titles were sized and coloured five ways | **Fixed** by spec 0171 (titles in the card face at one size) |
 | L-06 | Five gold main-button recipes | **Fixed** by spec 0171 (one button set; F-0171-D) |
 | L-07 | Ten count bubbles | **Fixed** by spec 0171 (one light bubble; F-0171-F) |
-| L-08 | Colour tokens existed but the game screen ignored them | **Fixed** by spec 0171 (`colours.ts` `COLOUR` and `ensureColourStyles`, `ci/check-colours.mjs`) |
+| L-08 | Colour tokens existed but the game screen ignored them | **Fixed** by spec 0171 (`colours.ts` `COLOUR` and `ensureColourStyles`, `ci/check-colours.mjs`) *(2026-12-22, a documentation check: since spec 0260 part 2c the names are a style sheet, `colours.css`, written from colours.ts by `node ci/check-colours.mjs --write-css`; `ensureColourStyles` is gone)* |
 | L-09 | Near-duplicate colours everywhere | **Fixed** by spec 0171 (near-duplicates merged under one name in the colour list) |
 | L-10 | Keyboard focus looked seven ways, 11 controls by colour only | **Fixed** by spec 0171 (one white ring with a dark halo; F-0171-E) |
 | L-11 | Mixed icon styles; close drawn five ways | **Kept** by Decision 95 S8 B (was Partly fixed): close drawn one way by spec 0171 (`CloseMark.tsx`), card sigils one family by specs 0178 / 0193; the painted zone tiles and the mana pictures stay as they are (the owner: "the painted tiles stay"); spec 0223 wrote each line icon drawn in several places once (`iconPaths.ts`: the eye, the poison drop), with nothing on screen changed |
@@ -124,7 +124,7 @@ and 10 open.
 |---|---|---|
 | F-SCR-01 | An attack at a player draws no blade unless the attacker is pointed at | **Kept**: this is spec 0069's owner-approved design ("Attack A2": at a player only when pointed at), kept by Decision 7. The finding was the inventory's wording, not a fault |
 | F-SCR-02 | A report left open was drawn over the "You won" banner | **Fixed** by spec 0169 B4 (Decision 17) |
-| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (released in 1.108.0): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game |
+| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Fixed** by spec 0222 (released in 1.108.0): `DevBoardPage` imports `shell/app.css`, so the caption is visually hidden as in a game *(2026-12-22, a documentation check: the fight caption went with spec 0247's unused screen-reader words, and visually hidden text with spec 0260)* |
 | F-SCR-04 | Equipping asked a second, empty question | **Fixed** by spec 0169 B5 |
 | F-SCR-05 | The mode bubble's passing hint showed when passing was impossible | **Fixed** by spec 0169 B6 |
 | F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |

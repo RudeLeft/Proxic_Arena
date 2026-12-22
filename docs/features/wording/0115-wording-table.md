@@ -19,6 +19,9 @@ tests and the As built; they are stable once the spec is approved.
 
 35 lines.
 
+*(2026-12-22, a documentation check: the rows for an `aria-label` or other words only a screen reader read are no longer on
+the page since spec 0260 item 4 (Decision 125). The rows are not edited.)*
+
 *(2026-12-07, a documentation check: the rows are as approved and are
 not edited. Since spec 0154 the name in W3-025, W3-026, W3-031 and
 W3-032 is the account's display name (usernames were removed). The

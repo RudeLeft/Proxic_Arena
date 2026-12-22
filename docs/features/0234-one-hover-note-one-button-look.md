@@ -194,3 +194,7 @@ notes from a real game on stack C (`game-*.png`).
 
 - The pages' own `title` tooltips (lobby chat, plate pictures on the pages) stay: Decision 101 is
   the game screen's.
+
+*(2026-12-22, a documentation check: "every control keeps its `aria-label`" and the `role="img"` and `role="tooltip"` above
+held until spec 0260 item 4 (Decision 125) took every `aria-*` and `role` out; a picture-only control is named by its note,
+and `check-notes` no longer counts an `aria-label` as naming a button.)*

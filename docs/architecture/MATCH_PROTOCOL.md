@@ -15,9 +15,11 @@ internal (`FORGE_WORKER_RUNTIME.md`).
 
 Every frame the server sends carries `protocolVersion` (currently
 **1**), `type` and a fresh `messageId`; the browser's frames carry only
-`type` and their fields. `/api/version` reports the same number. The game
-page does not check `protocolVersion` on this socket (only the
-foundation socket and `/api/version` are checked); an unknown `type` is
+`type` and their fields. `/api/version` reports the same number. Since spec
+0260 item 9 the game page checks `protocolVersion` on every frame: a
+frame of another version is not acted on, and the page shows its "Proxic
+Arena has been updated" notice with Reload, in a game too (`protocol.ts`
+`otherProtocol`, `updateReload.ts` `serverIsNewer`). An unknown `type` is
 ignored rather than misread.
 
 ## Finding the match (HTTP)
@@ -32,7 +34,11 @@ GET  /api/matches/watch/{roomId}   spec 0047: the game a room is playing, to wat
                                    404 (sent as NOT_WATCHABLE, rewritten to
                                    NOT_FOUND like every 404) while there is
                                    none to watch (still starting, over),
-                                   409 YOUR_GAME for one of its players.
+                                   409 YOUR_GAME for one of its players,
+                                   400 for an address that is no room id
+                                   (spec 0259 item 6: the page says
+                                   "That game wasn't found" with Back to
+                                   Lobby instead of looking for ever).
                                    Spec 0067: every running game; the page
                                    asks it every 3 s to follow the players
                                    into their next game in the room

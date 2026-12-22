@@ -131,3 +131,5 @@ game.
 - `matchText.tsx` `NameSearch` is now used only by its own test (the bar was its last user); left
   for the words spec in flight (0221) to remove or keep.
 - The table is not made inert behind a window: targets on it must stay clickable. Only Tab is held.
+
+*(2026-12-22, a documentation check: the fight caption went with spec 0247; "Your move" said to a screen reader, `.pa-visually-hidden`, `role="alert"`, `aria-expanded` and the mana button's spoken label went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*

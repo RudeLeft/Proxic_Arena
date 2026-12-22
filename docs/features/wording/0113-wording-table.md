@@ -19,6 +19,9 @@ tests and the As built; they are stable once the spec is approved.
 
 368 lines.
 
+*(2026-12-22, a documentation check: the rows that are words only a screen reader read (a label, a hidden line) are no longer
+on the page: spec 0247 took out the unused ones and spec 0260 item 4 (Decision 125) every one left. The rows are not edited.)*
+
 *(2026-12-07, a documentation check: the rows are as approved and are
 not edited. The Where column locates each line as it stood on
 2026-11-20; some names in it were descriptions, not code symbols, and

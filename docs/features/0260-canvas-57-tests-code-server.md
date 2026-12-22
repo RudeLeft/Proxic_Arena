@@ -1,6 +1,6 @@
 # 0260 — Canvas 57, tests, code and the server: real tests, one connection, no unused drawing engine, no screen-reader code nobody needs
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Building.
+**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0260, p0260b, p0260c), on main, not released.
 
 The canvas: `local/notes/phase-12/canvases/canvas-57-deep-dive-5/` (sections 8, 10, 11 and 12; the owner's answers in
 `ANSWERS.md`). The evidence is in `local/notes/phase-12/deep-dive-5/C-tests.md` (C-01 to C-41) and `D-code.md` (D1-D21),
@@ -190,3 +190,10 @@ those are part 2, after 0258 and 0259 merge.
    `rgb(13, 16, 20)` and `--pa-bg` is `#0a0d11` before any script runs, the same as after. *Gate:* check-colours fails a
    stale or missing `colours.css` (self-tested).
 
+
+*(2026-12-22, a documentation check: "item 3" in part 2c above, in commit fb42b046 and in the checks' comments
+(`check-colours.mjs`, `check-look-tokens.mjs`) and AGENTS UI-009, UI-010 and UI-015 ("spec 0260, Decision 125 item 3") is
+the page sheets' colours and spacing, spec 0259 item 2's leftover, built here once spec 0258 had merged -- not this spec's
+item 3, the game records' days. Commit fb42b046: 385 page colours named from colours.ts (187 new palette names at their
+exact values), 869 px spacings named `var(--space-N)` (`pageSpacingFaults`), `ci/page-looks.json` no longer counting
+colours or spacing; every declaration resolved to the same value before and after.)*

@@ -12,6 +12,8 @@ Each later item is the decision's own words, shortened only; the decision in
 *(2026-12-21, a documentation check: later specs wrote in Decisions 101-119 and 124 as they were built; Decisions 120-123
 (the arrow, the tap sign, paying under the card, "This turn", the act button, the Next label, Chat & Log, tapping lands) were
 missing and are added below, each marked with its decision.)*
+*(2026-12-22, a documentation check: specs 0258 and 0261 wrote in Decisions 125 and 126; Decision 127 (a picture-only card's
+name note) and the end of the controls' `aria-label` (Decision 125) are added to Standard 2 item 12.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -140,8 +142,14 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     plate". Built as `ControlNote.tsx`: a control carries its title and line (`noteAttrs`), and the
     screen's one `ControlNotes` draws the sigils' note window beside it on pointing and on the Tab
     key's focus (not a click's, not a touch), at `LEVEL.note` (the close-ups' family, over windows
-    and the chat). Every control keeps its `aria-label`; no `title` on the game screen (AGENTS
-    UI-017, `ci/check-notes.mjs`).
+    and the chat). No `title` on the game screen (AGENTS UI-017, `ci/check-notes.mjs`). Controls kept
+    their `aria-label` until spec 0260 took every screen-reader name out (Decision 125, AGENTS
+    TEST-014): a control that is only a picture is named by its note. **A card drawn only as its
+    picture names itself (Decision 127, Canvas 59 A, spec 0260 part 2c):** a card in a choice list, a
+    whole card on the stack, an opening-hand card and the pile viewer's cards carry this note with the
+    card's name, shown while pointed at; none where the name is written beside the picture. As built,
+    the card being cast has none: the pointer passes through it (spec 0068), so a note could never
+    show.
 13. **One button set (Decision 102 S2 A, Canvas 42 section 1 A, Canvas 43 section 2, spec 0234):**
     "the game's button look (its gold, 8 px corners, the white focus ring with its dark halo, the
     outlined second button, its letter spacing) on every page and in the game chat, whose five old
@@ -420,8 +428,9 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    and F6 a spell that resolved before it was shown glides to its owner's graveyard." The stack-fade
    check's pending list is empty.
 3. **Answering a stack item** (E1 A+): the big card floats beside the stack, never over it or its
-   caption; an aim line to the target while choosing; after landing the target keeps its strip and
-   wears the target pointer (Decision 62; was "the arrow after landing").
+   caption; an aim line to the target while choosing; after landing the target wears the target
+   pointer (Decision 62; was "the arrow after landing"; the stack card's strip naming it is gone
+   since Decision 126, item 5).
 4. **No fades, no jumps, one size** (Decision 46 E2): pointing over the stack fades nothing and brings
    nothing forward; the big card steps aside only when a stack card must be chosen; the stack keeps
    one size for both players.

@@ -166,7 +166,10 @@ two can land either way round.
 
 **`/ws/user`** — the authenticated connection from Phase 3. There is
 no per-room socket, so §5.215's "direct room socket attack" has
-nothing to connect to.
+nothing to connect to. A page holds one: since spec 0260 item 10 coming Back to
+the Lobby clears a waiting retry and opens nothing while a socket is
+opening or open, and an older socket's close and messages are ignored
+(`lobby.ts` `connectLobby`, the guards `connectMatch` has).
 
 Every frame the server sends is a Phase 1 envelope:
 
@@ -175,10 +178,13 @@ Every frame the server sends is a Phase 1 envelope:
 ```
 
 The browser's frames carry only `type` and their fields (`{"type":
-"PING"}`), and the server reads only `type`. The lobby page does not
-check `protocolVersion`: only the foundation socket and `/api/version`
-are checked against the page's own version (§1.32); a newer server is
-caught by the version notice instead (spec 0050).
+"PING"}`), and the server reads only `type`. Since spec 0260
+item 9 the lobby page checks `protocolVersion` on every frame: a frame of
+another version is not acted on, and the page shows its "Proxic Arena has
+been updated" notice with Reload (`protocol.ts` `otherProtocol`,
+`updateReload.ts` `serverIsNewer`). The foundation socket and
+`/api/version` are checked as before (§1.32), and a newer build is still
+caught by the version notice (spec 0050).
 
 ### Client → server
 

@@ -26,14 +26,17 @@ tests named in `docs/architecture/MATCH_PROTOCOL.md` and
 Every message the SERVER sends carries:
 
 ```text
-protocolVersion   on the foundation socket a mismatch fails loudly
+protocolVersion   on the foundation socket a mismatch fails loudly; on the
+                  lobby and match sockets the frame is not acted on and the
+                  page asks for a reload (spec 0260 item 9)
 type              what this message is
 messageId         identity; duplicate/stale rejection depends on it
 ```
 
 The browser's lobby and match frames carry only `type` and their
-fields, and the pages check `protocolVersion` only on the foundation
-socket and `/api/version`.
+fields. The pages check `protocolVersion` on the foundation socket,
+`/api/version` and, since spec 0260 item 9, every lobby and match frame
+(`frontend/src/protocol.ts` `otherProtocol`).
 
 The infrastructure messages put the rest under `payload`. Lobby and
 match messages are flat: their fields sit beside `type`

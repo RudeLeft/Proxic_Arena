@@ -79,15 +79,14 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   "Sign-Ins", "Season 3 Standings"), except these small joining words,
   which stay small unless one comes first: a, an, the, and, or, of, in,
   on, at, to, for, with ("Shared with Me", "Before an Update", "Belt and
-  Records"). A title's own screen-reader name (a region named by its
-  heading, a tab's name) is the same words. Buttons (all capitals by
+  Records"). Buttons (all capitals by
   their style), sentences, form labels ("Display name") and menu items
   keep sentence case. New titles follow the same rule.
-- **No new screen-reader words** (spec 0247, Decision 109): what a player
-  needs to know is on the screen, and only a button that is just a picture
-  gets a name. What is left follows the same rules: mana in words
-  with digit counts ("one generic and 2 red"), counts in digits ("Bob's
-  hand, 7 cards").
+- **No screen-reader words at all** (spec 0247, Decision 109; since spec
+  0260, Decision 125, none are left: AGENTS TEST-014): what a player needs
+  to know is on the screen. A button or card that is only a picture is
+  named by its hover note (UI-017, Decision 127), whose words follow the
+  same rules as any other.
 
 ## Where the rules live in code
 

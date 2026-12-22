@@ -109,3 +109,5 @@ replaces), Phase 10 A-12 (a blocker stands in line with its attacker).
   (VEND-004).
 - A chosen colour kept by the game after an activated ability's choice may linger past its use
   (the game keeps it on the card).
+
+*(2026-12-22, a documentation check: the states said in the card's spoken label went with every other screen-reader piece in spec 0260 item 4 (Decision 125, AGENTS TEST-014); nothing on the screen changed.)*
