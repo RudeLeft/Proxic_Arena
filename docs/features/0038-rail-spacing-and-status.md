@@ -93,4 +93,4 @@ picture (spec 0086); both are still in the list a click on the tray
 opens. Energy, experience, rad, tickets, the city's blessing and the
 Ring's count are round badges in the tray now (spec 0086) (code:
 frontend/src/battlefield/StatusTray.tsx, `StatusTrayView`'s tray (its spec 0077 poison note and `CountBadge`s);
-playerMarks.tsx, `FaceMarks`).
+playerMarks.tsx, `FaceMarks`). *(2026-12-22, a documentation check: spec 0250 (Decision 115, 1.112.0) removed the status tray, `StatusTray.tsx`; each player mark is now a row on the plate, `PlateRows.tsx`.)*

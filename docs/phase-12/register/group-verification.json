@@ -198,12 +198,11 @@
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
   "evidenceDigest": "c88747db7cfb278738befaae212f466f5646e1abfe29bbaf800553c0eae363bf",
-  "accounted": 33966,
-  "verified": 33958,
+  "accounted": 34011,
+  "verified": 34003,
   "byStatus": {
-   "accounted": 33966,
-   "excluded": 406,
-   "unsupported": 93
+   "accounted": 34011,
+   "excluded": 454
   }
  },
  "groups": [

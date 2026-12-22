@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-22 (Decisions 126 and 127, Canvases 58 and 59; 1.118.0 = specs 0258-0261; Decisions to 127; Canvases to 59). Earlier: 2026-12-21 (Decision 125 and specs 0258-0260 from Canvas 57; 1.117.0 = spec 0257; 1.116.0 = spec 0256; Decisions to 124; Canvases to 57). Earlier: 2026-12-20 (1.115.0 = spec 0255; 1.114.0 = spec 0254; 1.113.0 = spec 0253). Earlier: 2026-12-19 (1.112.0 = specs 0249-0252; 1.111.1 = spec 0248; 1.111.0 = specs 0236-0247; Gate 9 closed; Decisions to 118; Canvases to 49). Earlier: 2026-12-18 (1.110.0 = specs 0226, 0231-0235); 2026-12-18 (1.109.0 = specs 0184d, 0225, 0227-0230); 2026-12-17 (spec 0224, after the second analysis Decision 95 S8 asks for: 1.108.0 released 2026-12-17 (specs 0220-0224); Decisions 1-95 and Canvases 1-40 recorded; Gate 9's 389 groups all accounted for); 2026-12-12 (1.99.0 = specs 0189-0193, Decisions 57-65; Gate 9 in progress); 2026-12-10 (1.94.0 = spec 0171; Gate 5, Decisions 29-34; spec 0172 in 1.95.0).
+Last updated: 2026-12-22 (Decisions 126-128, Canvases 58-60; 1.118.0 = specs 0258-0261; spec 0262 from Decision 128; Decisions to 128; Canvases to 60). Earlier: 2026-12-21 (Decision 125 and specs 0258-0260 from Canvas 57; 1.117.0 = spec 0257; 1.116.0 = spec 0256; Decisions to 124; Canvases to 57). Earlier: 2026-12-20 (1.115.0 = spec 0255; 1.114.0 = spec 0254; 1.113.0 = spec 0253). Earlier: 2026-12-19 (1.112.0 = specs 0249-0252; 1.111.1 = spec 0248; 1.111.0 = specs 0236-0247; Gate 9 closed; Decisions to 118; Canvases to 49). Earlier: 2026-12-18 (1.110.0 = specs 0226, 0231-0235); 2026-12-18 (1.109.0 = specs 0184d, 0225, 0227-0230); 2026-12-17 (spec 0224, after the second analysis Decision 95 S8 asks for: 1.108.0 released 2026-12-17 (specs 0220-0224); Decisions 1-95 and Canvases 1-40 recorded; Gate 9's 389 groups all accounted for); 2026-12-12 (1.99.0 = specs 0189-0193, Decisions 57-65; Gate 9 in progress); 2026-12-10 (1.94.0 = spec 0171; Gate 5, Decisions 29-34; spec 0172 in 1.95.0).
 
 ## The files
 
@@ -111,18 +111,17 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 | Keyword lines seen on cards (distinct) | 255 |
 | Effect kinds / trigger kinds / static kinds / replacement kinds | 195 / 141 / 97 / 38 |
 | Behaviour groups | 400 |
-| Accounted for (mapped to behaviour groups) | 33,966 cards (34,955 faces) + 864 tokens |
+| Accounted for (mapped to behaviour groups) | 34,011 cards (35,000 faces) + 864 tokens |
 | Unknown | 0 (24 until 2026-12-18, worked through by hand) |
-| Unsupported (stickers, in scope by Decision 2) | 93 in the register (built 2026-12-09); playable since spec 0218 (1.107.0) |
-| Excluded (Forge variant cards Arena never offers) | 406 |
+| Unsupported | 0 (the 93 sticker scripts until 2026-12-22: the 45 cards that use stickers play since spec 0218, 1.107.0, and are accounted; the 48 sheets are excluded) |
+| Excluded (Forge variant cards Arena never offers as deck cards) | 454 (406 variant cards + 48 sticker sheets) |
 | Behaviour groups checked by machine (PASS) | 385 of 400 |
 | Behaviour groups seen on screen | 385 of 400 (367 live, 18 replay) |
 | Behaviour groups verified / defect / owner-decided / open | 385 / 0 / 15 / 0 |
-| Accounted cards verified (all their groups verified) | 33,958 of 33,966 |
+| Accounted cards verified (all their groups verified) | 34,003 of 34,011 |
 
-As of 2026-12-19 (1.111.0): the register was first built 2026-12-09 and
-rebuilt 2026-12-18 for the 24 cards (the Forge pin is unchanged, so the population holds; its "unsupported" stickers became playable with
-spec 0218). The checked counts are Gate 9's, from `inventory/group-verification.md`
+As of 2026-12-22 (1.118.0): the register was first built 2026-12-09 and
+rebuilt 2026-12-18 for the 24 cards and 2026-12-22 for spec 0218's stickers (the Forge pin is unchanged, so the population holds). The checked counts are Gate 9's, from `inventory/group-verification.md`
 (`scripts/phase12/evidence.py`, from `register/group-evidence/`).
 
 ## Open conflicts and questions

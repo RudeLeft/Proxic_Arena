@@ -43,15 +43,14 @@
    "cardScripts": 19065,
    "tokenScripts": 790,
    "byStatus": {
-    "accounted": 19032,
-    "unsupported": 33
+    "accounted": 19065
    },
    "examples": [
     "A.I.M. Bot",
-    "Deranged Assistant",
-    "Hyena Pack",
-    "Order of the Golden Cricket",
-    "Spellscorn Coven"
+    "Depth Charge Colossus",
+    "Hydromorph Gull",
+    "Order of the Sacred Torch",
+    "Spellskite"
    ],
    "note": "The biggest group: every creature face. It only says the card attacks, blocks and shows power and toughness; everything else a creature does is in its other groups."
   },
@@ -68,15 +67,14 @@
    "cardScripts": 7786,
    "tokenScripts": 179,
    "byStatus": {
-    "accounted": 7776,
-    "unsupported": 10
+    "accounted": 7786
    },
    "examples": [
     "A Golden Opportunity",
-    "Dark Suspicions",
-    "Hobble",
-    "Opal Champion",
-    "Spinny Ride"
+    "Dark Sphere",
+    "Hoarder's Overflow",
+    "Opal Caryatid",
+    "Spinning Wheel"
    ],
    "note": "Artifacts and enchantments that stay on the board, creature or not. A vanilla artifact creature is in this group and in the creature group."
   },
@@ -93,15 +91,14 @@
    "cardScripts": 7663,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 7659,
-    "unsupported": 4
+    "accounted": 7663
    },
    "examples": [
     "A Good Day to Die",
-    "Deface",
-    "Heartless Conscription",
+    "Defabricate",
+    "Heartless Act",
     "Permission Denied",
-    "Spell Shrivel"
+    "Spell Snare"
    ],
    "note": "Every instant and sorcery face, including the spell halves of split, adventure and prepare cards."
   },
@@ -164,15 +161,14 @@
    "cardScripts": 1311,
    "tokenScripts": 16,
    "byStatus": {
-    "accounted": 1310,
-    "unsupported": 1
+    "accounted": 1311
    },
    "examples": [
     "Abduction",
     "Curse of Exhaustion",
-    "Gift of Fangs",
-    "Mythic Proportions",
-    "Skygames"
+    "Gift of Doom",
+    "Mystic Veil",
+    "Skyblade's Boon"
    ]
   },
   {
@@ -188,15 +184,14 @@
    "cardScripts": 659,
    "tokenScripts": 12,
    "byStatus": {
-    "accounted": 658,
-    "unsupported": 1
+    "accounted": 659
    },
    "examples": [
     "Accorder's Shield",
     "Daredevil's Billy Club",
     "Hulkbuster Armor",
     "Pact Weapon",
-    "Sting, Bilbo's Sword"
+    "Steelclaw Lance"
    ]
   },
   {
@@ -212,15 +207,14 @@
    "cardScripts": 245,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 244,
-    "unsupported": 1
+    "accounted": 245
    },
    "examples": [
     "Adrestia",
     "Cybership",
-    "Haunted Hellride",
-    "Passenger Ferry",
-    "Spider-Mobile"
+    "Heart of Kiran",
+    "Phantom Train",
+    "Spring-Loaded Sawblades"
    ]
   },
   {
@@ -347,15 +341,14 @@
    "cardScripts": 23,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 22,
-    "unsupported": 1
+    "accounted": 23
    },
    "examples": [
     "Balloon Stand",
     "Concession Stand",
-    "Fortune Teller",
-    "Information Booth",
-    "Roller Coaster"
+    "Foam Weapons Kiosk",
+    "Haunted House",
+    "Pick-a-Beeble"
    ]
   },
   {
@@ -665,15 +658,14 @@
    "cardScripts": 207,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 206,
-    "unsupported": 1
+    "accounted": 207
    },
    "examples": [
     "Agent Venom",
-    "Eleven, the Mage",
-    "Lizard, Connors's Curse",
-    "Rocket-Powered Goblin Glider",
-    "Spider-Woman, Stunning Savior"
+    "Electro's Bolt",
+    "Living Brain, Mechanical Marvel",
+    "Risky Research",
+    "Spider-Verse"
    ]
   },
   {
@@ -689,9 +681,8 @@
    "cardScripts": 7271,
    "tokenScripts": 16,
    "byStatus": {
-    "accounted": 7191,
-    "excluded": 61,
-    "unsupported": 19
+    "accounted": 7197,
+    "excluded": 74
    },
    "examples": [
     "A Good Day to Die",
@@ -739,16 +730,15 @@
    "cardScripts": 1393,
    "tokenScripts": 0,
    "byStatus": {
-    "unsupported": 5,
-    "accounted": 1363,
-    "excluded": 25
+    "accounted": 1367,
+    "excluded": 26
    },
    "examples": [
-    "Aang, Swift Savior",
+    "A Good Day to Pie",
     "Cruel Revival",
     "Illusionist's Stratagem",
     "Peerless Ropemaster",
-    "Spoils of War"
+    "Spreading Flames"
    ]
   },
   {
@@ -764,16 +754,15 @@
    "cardScripts": 416,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 403,
-    "excluded": 10,
-    "unsupported": 3
+    "accounted": 405,
+    "excluded": 11
    },
    "examples": [
     "Aerial Formation",
-    "Dewdrop Cure",
-    "Icy Blast",
-    "Omega, Heartless Evolution",
-    "Sontaran General"
+    "Diluvian Primordial",
+    "Immoral Bargain",
+    "Orca, Siege Demon",
+    "Spectral Adversary"
    ]
   },
   {
@@ -790,8 +779,7 @@
    "tokenScripts": 2,
    "byStatus": {
     "accounted": 1676,
-    "excluded": 29,
-    "unsupported": 3
+    "excluded": 32
    },
    "examples": [
     "Abandon Hope",
@@ -814,16 +802,15 @@
    "cardScripts": 1124,
    "tokenScripts": 9,
    "byStatus": {
-    "excluded": 15,
-    "accounted": 1107,
-    "unsupported": 2
+    "excluded": 16,
+    "accounted": 1108
    },
    "examples": [
     "Abuna Acolyte",
-    "Daru Healer",
-    "Heavy Arbalest",
-    "No Admittance",
-    "Sliv-Mizzet, Hivemind"
+    "Dark Nourishment",
+    "Heartwood Giant",
+    "Niv-Mizzet, the Firemind",
+    "Slick Sequence"
    ]
   },
   {
@@ -862,16 +849,15 @@
    "cardScripts": 1370,
    "tokenScripts": 3,
    "byStatus": {
-    "accounted": 1348,
-    "excluded": 18,
-    "unsupported": 4
+    "accounted": 1349,
+    "excluded": 21
    },
    "examples": [
     "Aberrant Mind Sorcerer",
     "Demilich",
     "Iname as One",
     "Pillardrop Rescuer",
-    "Song of Inspiration"
+    "Snapcaster Mage"
    ]
   },
   {
@@ -888,8 +874,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 124,
-    "excluded": 2,
-    "unsupported": 1
+    "excluded": 3
    },
    "examples": [
     "Abzan Charm",
@@ -936,16 +921,15 @@
    "cardScripts": 623,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 619,
-    "excluded": 3,
-    "unsupported": 1
+    "accounted": 620,
+    "excluded": 3
    },
    "examples": [
     "Abiding Grace",
-    "Debt to the Kami",
-    "Heroes' Hangout",
-    "Poison the Waters",
-    "Stone by Sunlight"
+    "Deceiver Exarch",
+    "HONK!",
+    "Power Conduit",
+    "Stray from History"
    ]
   },
   {
@@ -961,16 +945,15 @@
    "cardScripts": 221,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 218,
-    "unsupported": 1,
+    "accounted": 219,
     "excluded": 2
    },
    "examples": [
     "Against All Odds",
-    "Concord with the Kami",
-    "Hullbreaker Horror",
-    "Primal Command",
-    "Shadrix Silverquill"
+    "Command Performance",
+    "HULK SMASH!",
+    "Planewide Celebration",
+    "Settle Beyond Reality"
    ]
   },
   {
@@ -987,15 +970,14 @@
    "tokenScripts": 2,
    "byStatus": {
     "excluded": 22,
-    "accounted": 1060,
-    "unsupported": 29
+    "accounted": 1089
    },
    "examples": [
     "Aang, at the Crossroads",
-    "Cryptic Gateway",
-    "Hired Giant",
-    "Oko, Lord of the Fae",
-    "Spell Queller"
+    "Crawling Infestation",
+    "Herald of Amity",
+    "Oildeep Gearhulk",
+    "Spawnsire of Ulamog"
    ]
   },
   {
@@ -1011,16 +993,15 @@
    "cardScripts": 1485,
    "tokenScripts": 0,
    "byStatus": {
-    "unsupported": 16,
-    "accounted": 1442,
-    "excluded": 27
+    "accounted": 1454,
+    "excluded": 31
    },
    "examples": [
-    "Academy Raider",
-    "Death Pulse",
-    "Hawkeye, Master Marksman",
-    "Nacre Talisman",
-    "Shirei, Shizo's Caretaker"
+    "A Good Day to Pie",
+    "Dawning Purist",
+    "Haru-Onna",
+    "Myrkul, Lord of Bones",
+    "Shielded by Faith"
    ]
   },
   {
@@ -1106,16 +1087,15 @@
    "cardScripts": 1405,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1351,
-    "unsupported": 25,
+    "accounted": 1376,
     "excluded": 29
    },
    "examples": [
     "Abandoned Sarcophagus",
-    "Deadpool, Trading Card",
-    "Ill-Gotten Gains",
+    "Dawnbreak Reclaimer",
+    "Hydroponics Architect",
     "Paranormal Analyst",
-    "Split Decision"
+    "Spirit-Sister's Call"
    ]
   },
   {
@@ -1155,16 +1135,15 @@
    "cardScripts": 179,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 175,
-    "unsupported": 1,
+    "accounted": 176,
     "excluded": 3
    },
    "examples": [
     "A Killer Among Us",
-    "Defensive Maneuvers",
-    "Kindred Boon",
-    "Orcrist, Goblin-cleaver",
-    "Secluded Courtyard"
+    "Dawn-Blessed Pennant",
+    "Karona, False God",
+    "Oko, Lorwyn Liege",
+    "Sea Snidd"
    ]
   },
   {
@@ -1251,16 +1230,15 @@
    "cardScripts": 154,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 145,
-    "unsupported": 1,
+    "accounted": 146,
     "excluded": 8
    },
    "examples": [
     "Abundance",
     "Deathmist Raptor",
-    "Jinnie Fay, Jetmir's Second",
-    "Polygraph Orb",
-    "The Marvelous Scientist"
+    "Item Crate",
+    "Phenomenon Investigators",
+    "The Death of Gwen Stacy"
    ]
   },
   {
@@ -1441,15 +1419,14 @@
    "cardScripts": 133,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 132,
-    "unsupported": 1
+    "accounted": 133
    },
    "examples": [
     "Aberrant Mind Sorcerer",
     "Chicken Egg",
-    "Goblin Morningstar",
-    "Monoxa, Midway Manager",
-    "Spark Fiend"
+    "Goblin Bowling Team",
+    "Maddening Hex",
+    "Song of Inspiration"
    ]
   },
   {
@@ -1603,16 +1580,15 @@
    "cardScripts": 4504,
    "tokenScripts": 39,
    "byStatus": {
-    "accounted": 4479,
-    "excluded": 10,
-    "unsupported": 15
+    "accounted": 4483,
+    "excluded": 21
    },
    "examples": [
     "A.I.M. Labs",
-    "Deserted Beach",
-    "Imagecrafter",
-    "Panicked Altisaur",
-    "Sprouting Goblin"
+    "Deserted Temple",
+    "Immersturm Skullcairn",
+    "Papalymo Totolymo",
+    "Spymaster's Vault"
    ],
    "note": "Tap as a cost, mana abilities included (about half of these are lands and mana rocks)."
   },
@@ -1652,16 +1628,15 @@
    "cardScripts": 5976,
    "tokenScripts": 21,
    "byStatus": {
-    "accounted": 5916,
-    "excluded": 40,
-    "unsupported": 20
+    "accounted": 5925,
+    "excluded": 51
    },
    "examples": [
     "Abandoned Air Temple",
     "Dirty Wererat",
-    "Hungry Ghoul",
-    "Orzhov Cluestone",
-    "Spawnsire of Ulamog"
+    "Hunted Troll",
+    "Orzhov Locket",
+    "Spear of Heliod"
    ],
    "note": "Activated abilities with mana in the cost. Spells' own mana cost is not counted here."
   },
@@ -1703,8 +1678,7 @@
    "tokenScripts": 32,
    "byStatus": {
     "accounted": 2131,
-    "excluded": 9,
-    "unsupported": 2
+    "excluded": 11
    },
    "examples": [
     "A Golden Opportunity",
@@ -1776,8 +1750,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 354,
-    "excluded": 2,
-    "unsupported": 1
+    "excluded": 3
    },
    "examples": [
     "Abhorrent Oculus",
@@ -2034,16 +2007,15 @@
    "cardScripts": 945,
    "tokenScripts": 6,
    "byStatus": {
-    "accounted": 931,
-    "excluded": 11,
-    "unsupported": 3
+    "accounted": 934,
+    "excluded": 11
    },
    "examples": [
     "Abomination, Terrifying Titan",
     "DOT-7 Repair Squad",
     "Ifnir Deadlands",
     "Phyrexian Battleflies",
-    "Stardew Valley"
+    "Stalking Yeti"
    ]
   },
   {
@@ -2060,8 +2032,7 @@
    "tokenScripts": 12,
    "byStatus": {
     "accounted": 3667,
-    "excluded": 47,
-    "unsupported": 6
+    "excluded": 53
    },
    "examples": [
     "A Good Day to Die",
@@ -2086,8 +2057,7 @@
    "tokenScripts": 1,
    "byStatus": {
     "accounted": 799,
-    "excluded": 8,
-    "unsupported": 2
+    "excluded": 10
    },
    "examples": [
     "Abomination of Gudul",
@@ -2205,8 +2175,7 @@
    "tokenScripts": 1,
    "byStatus": {
     "accounted": 585,
-    "excluded": 5,
-    "unsupported": 1
+    "excluded": 6
    },
    "examples": [
     "Aberrant Researcher",
@@ -2229,9 +2198,8 @@
    "cardScripts": 1132,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 1113,
-    "excluded": 18,
-    "unsupported": 1
+    "accounted": 1114,
+    "excluded": 18
    },
    "examples": [
     "A Little Chat",
@@ -2279,8 +2247,7 @@
    "tokenScripts": 5,
    "byStatus": {
     "accounted": 442,
-    "unsupported": 1,
-    "excluded": 3
+    "excluded": 4
    },
    "examples": [
     "Aang's Iceberg",
@@ -2422,16 +2389,15 @@
    "cardScripts": 3805,
    "tokenScripts": 14,
    "byStatus": {
-    "accounted": 3729,
-    "excluded": 70,
-    "unsupported": 6
+    "accounted": 3731,
+    "excluded": 74
    },
    "examples": [
     "A Killer Among Us",
-    "Devout Invocation",
+    "Diabolical Salvation",
     "Howlsquad Heavy",
-    "Origin Spellbomb",
-    "Spirit Mirror"
+    "Ornitharch",
+    "Spiritual Visit"
    ],
    "note": "Token creation, including investigate, amass, incubate and the keywords that make tokens. Which token and how many are not split here."
   },
@@ -2591,16 +2557,15 @@
    "cardScripts": 1834,
    "tokenScripts": 2,
    "byStatus": {
-    "excluded": 44,
-    "accounted": 1786,
-    "unsupported": 4
+    "excluded": 47,
+    "accounted": 1787
    },
    "examples": [
     "Abbot of Keral Keep",
-    "Don't Blink",
-    "Interdict",
-    "Out of Time",
-    "Spider-Woman, Secret Agent"
+    "Don & Raph, Hard Science",
+    "Insult",
+    "Oubliette",
+    "Spider-Man, Hometown Hero"
    ]
   },
   {
@@ -2616,16 +2581,15 @@
    "cardScripts": 462,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 458,
-    "excluded": 3,
-    "unsupported": 1
+    "accounted": 459,
+    "excluded": 3
    },
    "examples": [
     "A Good Day to Die",
     "Dragon Mask",
     "Initiate of Blood",
-    "Phelia, Exuberant Shepherd",
-    "Storybook Ride"
+    "Phantom Whelp",
+    "Storm King's Thunder"
    ]
   },
   {
@@ -2642,15 +2606,14 @@
    "tokenScripts": 0,
    "byStatus": {
     "excluded": 2,
-    "accounted": 321,
-    "unsupported": 2
+    "accounted": 323
    },
    "examples": [
     "Ace, Fearless Rebel",
     "The Disciple of Vess",
-    "Intrepid Adversary",
-    "Psychic Pickpocket",
-    "Superior Spider-Man"
+    "Inti, Seneschal of the Sun",
+    "Prishe's Wanderings",
+    "Sunfire Torch"
    ]
   },
   {
@@ -2666,16 +2629,15 @@
    "cardScripts": 3272,
    "tokenScripts": 9,
    "byStatus": {
-    "accounted": 3200,
-    "unsupported": 31,
-    "excluded": 41
+    "accounted": 3222,
+    "excluded": 50
    },
    "examples": [
     "A Killer Among Us",
-    "Deathspore Thallid",
-    "Immersturm Predator",
-    "Paladin of Atonement",
-    "Sporogenesis"
+    "Death to Our Enemies",
+    "Illvoi Operative",
+    "Pako, Arcane Retriever",
+    "Spore Flower"
    ],
    "note": "Putting counters. The kind of counter is in the counter-kind groups beside it."
   },
@@ -2787,8 +2749,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 97,
-    "unsupported": 1,
-    "excluded": 1
+    "excluded": 2
    },
    "examples": [
     "Adaptive Sporesinger",
@@ -2835,16 +2796,15 @@
    "cardScripts": 2389,
    "tokenScripts": 9,
    "byStatus": {
-    "accounted": 2359,
-    "excluded": 22,
-    "unsupported": 8
+    "accounted": 2363,
+    "excluded": 26
    },
    "examples": [
     "A Killer Among Us",
     "Decorated Champion",
-    "Ingenious Smith",
-    "Origin of Thor",
-    "Spirit Mascot"
+    "Inhumaniac",
+    "Ormos, Archive Keeper",
+    "Splinter & Leo, Father & Son"
    ]
   },
   {
@@ -2861,8 +2821,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 116,
-    "excluded": 1,
-    "unsupported": 1
+    "excluded": 2
    },
    "examples": [
     "Ammit Eternal",
@@ -2956,13 +2915,13 @@
    "cardScripts": 178,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 157,
-    "unsupported": 21
+    "accounted": 176,
+    "excluded": 2
    },
    "examples": [
     "Aang, Airbending Master",
-    "Blaster Hulk",
-    "Glimmer of Genius",
+    "Blorbian Buddy",
+    "Glassblower's Puzzleknot",
     "Mizzix of the Izmagnus",
     "Shipwreck Moray"
    ]
@@ -3027,16 +2986,15 @@
    "cardScripts": 2664,
    "tokenScripts": 18,
    "byStatus": {
-    "excluded": 25,
-    "accounted": 2634,
-    "unsupported": 5
+    "excluded": 28,
+    "accounted": 2636
    },
    "examples": [
     "Abrade",
     "Darigaaz, the Igniter",
     "Hecatomb",
-    "Niv-Mizzet, the Firemind",
-    "Sorin, Imperious Bloodlord"
+    "No Admittance",
+    "Sorin of House Markov"
    ],
    "note": "Damage to a chosen target or a defined object; divided damage is also in the divide group."
   },
@@ -3077,15 +3035,14 @@
    "cardScripts": 152,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 151,
-    "unsupported": 1
+    "accounted": 152
    },
    "examples": [
     "Abomination, Terrifying Titan",
     "Contested Cliffs",
-    "Gut, Fanatical Priestess",
-    "Pitiless Fists",
-    "Temur Charm"
+    "Guild Feud",
+    "Pit Fight",
+    "Tail Swipe"
    ]
   },
   {
@@ -3149,16 +3106,15 @@
    "cardScripts": 1797,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 1779,
-    "excluded": 13,
-    "unsupported": 5
+    "accounted": 1780,
+    "excluded": 17
    },
    "examples": [
     "A.I.M. Labs",
     "Death Frenzy",
-    "Hurloon Battle Hymn",
-    "Planeswalker's Mirth",
-    "Spirit of Malevolence"
+    "HYDRA Infiltration",
+    "Plaza of Harmony",
+    "Spiritual Sanctuary"
    ]
   },
   {
@@ -3175,8 +3131,7 @@
    "tokenScripts": 9,
    "byStatus": {
     "accounted": 1146,
-    "excluded": 17,
-    "unsupported": 1
+    "excluded": 18
    },
    "examples": [
     "Aatchik, Emerald Radian",
@@ -3247,8 +3202,7 @@
    "tokenScripts": 3,
    "byStatus": {
     "accounted": 1472,
-    "excluded": 14,
-    "unsupported": 3
+    "excluded": 17
    },
    "examples": [
     "Aberrant",
@@ -3319,16 +3273,15 @@
    "cardScripts": 132,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 130,
-    "unsupported": 1,
+    "accounted": 131,
     "excluded": 1
    },
    "examples": [
     "Acidic Dagger",
     "Destined Confrontation",
     "Keldon Firebombers",
-    "Professor Onyx",
-    "Soul Tithe"
+    "Planetary Annihilation",
+    "Soul Shatter"
    ]
   },
   {
@@ -3344,16 +3297,15 @@
    "cardScripts": 2123,
    "tokenScripts": 2,
    "byStatus": {
-    "unsupported": 6,
-    "accounted": 2107,
-    "excluded": 10
+    "accounted": 2109,
+    "excluded": 14
    },
    "examples": [
-    "A.I.M. Labs",
-    "Dormant Gomazoa",
-    "Inspiring Vantage",
-    "Phyrexian Censor",
-    "Stirring Wildwood"
+    "A Good Day to Pie",
+    "Door to Nothingness",
+    "Inspired Sprite",
+    "Permafrost Trap",
+    "Sting, the Glinting Dagger"
    ]
   },
   {
@@ -3416,16 +3368,15 @@
    "cardScripts": 4586,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 4533,
-    "excluded": 34,
-    "unsupported": 19
+    "accounted": 4543,
+    "excluded": 43
    },
    "examples": [
     "A Good Day to Die",
-    "Decimate",
-    "Hidden Footblade",
+    "Deceive the Messenger",
+    "Hidden Blade",
     "Otherworldly Outburst",
-    "Spined Tyrranax"
+    "Spinerock Tyrant"
    ],
    "note": "Forge's Pump effect covers +N/+N, granted keywords, and plain 'remember this' steps with no visible change. The last kind should be split out by hand."
   },
@@ -3443,8 +3394,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 991,
-    "excluded": 13,
-    "unsupported": 3
+    "excluded": 16
    },
    "examples": [
     "Adeliz, the Cinder Wind",
@@ -3490,16 +3440,15 @@
    "cardScripts": 1110,
    "tokenScripts": 2,
    "byStatus": {
-    "accounted": 1085,
-    "unsupported": 6,
-    "excluded": 19
+    "accounted": 1088,
+    "excluded": 22
    },
    "examples": [
     "Abigale, Eloquent First-Year",
-    "Dracoplasm",
-    "Iron Fist, Living Weapon",
-    "Peacewalker Colossus",
-    "Streambed Aquitects"
+    "Down in the Valley",
+    "Invert the Skies",
+    "Paths of Tuinvale",
+    "Storm the Citadel"
    ]
   },
   {
@@ -3725,15 +3674,14 @@
    "cardScripts": 250,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 249,
-    "unsupported": 1
+    "accounted": 250
    },
    "examples": [
     "Adaptive Armorer",
-    "Convulsing Licid",
-    "Grip of Phyresis",
-    "Mind Carver",
-    "Shifting Shadow"
+    "Coral Sword",
+    "Halvar, God of Battle",
+    "Mithril Coat",
+    "Sidequest: Play Blitzball"
    ]
   },
   {
@@ -3797,15 +3745,14 @@
    "cardScripts": 27,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 26,
-    "unsupported": 1
+    "accounted": 27
    },
    "examples": [
     "Auriok Siege Sled",
     "Feral Contest",
     "Impetuous Devils",
-    "Monstrous Step",
-    "Tolsimir, Midnight's Light"
+    "Matsu-Tribe Decoy",
+    "Tangle Angler"
    ]
   },
   {
@@ -3821,16 +3768,15 @@
    "cardScripts": 1363,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 1353,
-    "unsupported": 3,
-    "excluded": 7
+    "accounted": 1354,
+    "excluded": 9
    },
    "examples": [
     "Abandoned Air Temple",
-    "Desert of the Fervent",
-    "Inkmoth Nexus",
-    "Phyrexian Adapter",
-    "Strixhaven Stadium"
+    "Desert Cenote",
+    "Initiates of the Ebon Hand",
+    "Petrified Hamlet",
+    "Strip Mine"
    ]
   },
   {
@@ -3847,8 +3793,7 @@
    "tokenScripts": 13,
    "byStatus": {
     "accounted": 1075,
-    "excluded": 6,
-    "unsupported": 1
+    "excluded": 7
    },
    "examples": [
     "A.I.M. Labs",
@@ -4285,7 +4230,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 81,
-    "unsupported": 1
+    "excluded": 1
    },
    "examples": [
     "Acolyte of the Inferno",
@@ -4354,16 +4299,15 @@
    "cardScripts": 362,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 360,
-    "excluded": 1,
-    "unsupported": 1
+    "accounted": 361,
+    "excluded": 1
    },
    "examples": [
     "\"Ach! Hans, Run!\"",
     "Dregscape Sliver",
     "Incandescent Soulstoke",
     "Network Marauder",
-    "Smog Smasher"
+    "Sliver Weftwinder"
    ]
   },
   {
@@ -4379,16 +4323,15 @@
    "cardScripts": 3601,
    "tokenScripts": 7,
    "byStatus": {
-    "excluded": 97,
-    "accounted": 3499,
-    "unsupported": 5
+    "excluded": 99,
+    "accounted": 3502
    },
    "examples": [
     "Aang's Iceberg",
-    "Deekah, Fractal Theorist",
-    "HYDRA Troopers",
-    "Otherworldly Journey",
-    "Sphinx Ambassador"
+    "Deep Space 9",
+    "Hydroponics Architect",
+    "Otterball Antics",
+    "Sphinx's Decree"
    ],
    "note": "Script steps a player never sees on their own (clean up, store a number, branch, repeat). Kept as a group so the lines are accounted for; it needs no screen check of its own, but a repeat may ask a question, which is in the choice groups."
   },
@@ -4405,16 +4348,15 @@
    "cardScripts": 5965,
    "tokenScripts": 5,
    "byStatus": {
-    "accounted": 5920,
-    "unsupported": 32,
-    "excluded": 13
+    "accounted": 5948,
+    "excluded": 17
    },
    "examples": [
     "A.I.M. Labs",
-    "Deep Gnome Terramancer",
-    "Hulk, Always Angry",
-    "Optimistic Scavenger",
-    "Species 8472"
+    "Decimator Beetle",
+    "Huatli, Poet of Unity",
+    "Opal Lake Gatekeepers",
+    "Spawn of Thraxes"
    ],
    "note": "Enters-the-battlefield triggers of every kind: the card's own, another permanent's, landfall, constellation. What the trigger then does is in the effect groups."
   },
@@ -4431,16 +4373,15 @@
    "cardScripts": 1755,
    "tokenScripts": 18,
    "byStatus": {
-    "accounted": 1730,
-    "excluded": 13,
-    "unsupported": 12
+    "accounted": 1732,
+    "excluded": 23
    },
    "examples": [
     "Aang, A Lot to Learn",
     "Dinosaur Egg",
     "Hooded Hydra",
-    "Odric's Outrider",
-    "Soulcage Fiend"
+    "Oculus Whelp",
+    "Soul Shredder"
    ]
   },
   {
@@ -4480,16 +4421,15 @@
    "cardScripts": 2464,
    "tokenScripts": 8,
    "byStatus": {
-    "accounted": 2365,
-    "excluded": 95,
-    "unsupported": 4
+    "accounted": 2367,
+    "excluded": 97
    },
    "examples": [
     "Aang, Airbending Master",
-    "Dark Confidant",
-    "Herald of Torment",
-    "Nim Abomination",
-    "SOLDIER Military Program"
+    "Daring Piracy",
+    "Henrika Domnathi",
+    "Nightshade Schemers",
+    "Sokka, Swordmaster"
    ],
    "note": "Beginning-of-step triggers. The step is not split here (upkeep, end step, combat)."
   },
@@ -4506,16 +4446,15 @@
    "cardScripts": 2279,
    "tokenScripts": 14,
    "byStatus": {
-    "accounted": 2252,
-    "excluded": 11,
-    "unsupported": 16
+    "accounted": 2253,
+    "excluded": 26
    },
    "examples": [
     "Aang and Katara",
-    "Cybermat",
-    "Howling Golem",
-    "Order of the Golden Cricket",
-    "Spectral Force"
+    "Cutthroat Negotiator",
+    "Hostile Hostel",
+    "Ordeal of Thassa",
+    "Spectral Bears"
    ]
   },
   {
@@ -4531,16 +4470,15 @@
    "cardScripts": 1287,
    "tokenScripts": 8,
    "byStatus": {
-    "accounted": 1264,
-    "excluded": 18,
-    "unsupported": 5
+    "accounted": 1265,
+    "excluded": 22
    },
    "examples": [
     "Aberrant",
     "Donna Noble",
-    "Iymrith, Desert Doom",
-    "Parapet Thrasher",
-    "Sporogenic Infection"
+    "Izzet Keyrune",
+    "Park Heights Pegasus",
+    "Squall, SeeD Mercenary"
    ]
   },
   {
@@ -4557,8 +4495,7 @@
    "tokenScripts": 5,
    "byStatus": {
     "accounted": 1634,
-    "excluded": 25,
-    "unsupported": 3
+    "excluded": 28
    },
    "examples": [
     "Aang, the Last Airbender",
@@ -4888,15 +4825,14 @@
    "cardScripts": 55,
    "tokenScripts": 0,
    "byStatus": {
-    "unsupported": 7,
-    "accounted": 48
+    "accounted": 55
    },
    "examples": [
-    "Accessories to Murder",
+    "A Good Day to Pie",
     "Dispatch Dispensary",
-    "Goblin Slingshot",
-    "Mandatory Friendship Shackles",
-    "Record Store"
+    "Guest List",
+    "Myra the Magnificent",
+    "Targeting Rocket"
    ]
   },
   {
@@ -4935,16 +4871,15 @@
    "cardScripts": 2177,
    "tokenScripts": 24,
    "byStatus": {
-    "accounted": 2154,
-    "excluded": 18,
-    "unsupported": 5
+    "accounted": 2157,
+    "excluded": 20
    },
    "examples": [
     "A Tale for the Ages",
-    "Curious Inquiry",
-    "Harvest Hand",
-    "Mythic Proportions",
-    "Soraya the Falconer"
+    "Curious Obsession",
+    "Haunted Plate Mail",
+    "Nadaar, Selfless Paladin",
+    "Sorin, Lord of Innistrad"
    ]
   },
   {
@@ -4960,16 +4895,15 @@
    "cardScripts": 1985,
    "tokenScripts": 7,
    "byStatus": {
-    "accounted": 1940,
-    "excluded": 38,
-    "unsupported": 7
+    "accounted": 1945,
+    "excluded": 40
    },
    "examples": [
     "Aang, A Lot to Learn",
-    "Darksteel Garrison",
-    "Hanna's Custody",
+    "Darksteel Forge",
+    "Hammerhand",
     "Ninja Teen",
-    "Spinehorn Minotaur"
+    "Spidersilk Net"
    ]
   },
   {
@@ -4985,16 +4919,15 @@
    "cardScripts": 784,
    "tokenScripts": 6,
    "byStatus": {
-    "accounted": 764,
-    "excluded": 18,
-    "unsupported": 2
+    "accounted": 766,
+    "excluded": 18
    },
    "examples": [
     "A Realm Reborn",
     "Diamond Pick-Axe",
-    "Idolized",
-    "Ordeal of Thassa",
-    "Starship Enterprise"
+    "Idris, Soul of the TARDIS",
+    "Outpost Siege",
+    "Stern Mentor"
    ]
   },
   {
@@ -5058,8 +4991,7 @@
    "tokenScripts": 1,
    "byStatus": {
     "accounted": 668,
-    "unsupported": 2,
-    "excluded": 10
+    "excluded": 12
    },
    "examples": [
     "Abandoned Sarcophagus",
@@ -5129,15 +5061,14 @@
    "cardScripts": 265,
    "tokenScripts": 15,
    "byStatus": {
-    "accounted": 264,
-    "unsupported": 1
+    "accounted": 265
    },
    "examples": [
     "Abominable Treefolk",
-    "Crackling Drake",
-    "Invasion of Kaladesh",
-    "Nethergoyf",
-    "Soulless One"
+    "Crowd of Cinders",
+    "Invasion of Xerex",
+    "Nightstalker Engine",
+    "Spellheart Chimera"
    ]
   },
   {
@@ -5200,16 +5131,15 @@
    "cardScripts": 1112,
    "tokenScripts": 24,
    "byStatus": {
-    "accounted": 1098,
-    "excluded": 12,
-    "unsupported": 2
+    "accounted": 1099,
+    "excluded": 13
    },
    "examples": [
     "Academic Probation",
-    "Deepfathom Skulker",
-    "Hobble",
-    "Ozox, the Clattering King",
-    "Splinter, Radical Rat"
+    "Deepchannel Mentor",
+    "Hipparion",
+    "Ox Drover",
+    "Spitting Dilophosaurus"
    ]
   },
   {
@@ -5820,8 +5750,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 39,
-    "excluded": 1,
-    "unsupported": 1
+    "excluded": 2
    },
    "examples": [
     "Aquamorph Entity",
@@ -5865,15 +5794,14 @@
    "cardScripts": 7484,
    "tokenScripts": 317,
    "byStatus": {
-    "accounted": 7472,
-    "unsupported": 12
+    "accounted": 7484
    },
    "examples": [
     "A.I.M. Bot",
-    "Dazzling Angel",
-    "Hunting Drake",
-    "Patched Plaything",
-    "Squad Captain"
+    "Dawnwing Marshal",
+    "Hunted Horror",
+    "Patagia Tiger",
+    "Sprouting Phytohydra"
    ],
    "note": "Printed combat keywords. Which of them show on the card itself and which only in the close-up is Decision 5, not settled here."
   },
@@ -5913,15 +5841,14 @@
    "cardScripts": 218,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 217,
-    "unsupported": 1
+    "accounted": 218
    },
    "examples": [
     "Aboleth Spawn",
-    "Elenda and Azor",
-    "Kitesail Larcenist",
-    "Rampaging Aetherhood",
-    "Sunset Saboteur"
+    "Edea, Possessed Sorceress",
+    "Kiora, Sovereign of the Deep",
+    "Raffine, Scheming Seer",
+    "Summon: Leviathan"
    ]
   },
   {
@@ -5960,15 +5887,14 @@
    "cardScripts": 664,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 663,
-    "unsupported": 1
+    "accounted": 664
    },
    "examples": [
     "Aang, Swift Savior",
     "Dire Fleet Poisoner",
     "Hullbreaker Horror",
-    "Pearl Lake Ancient",
-    "Spring-Loaded Sawblades"
+    "Paladin's Shield",
+    "Spontaneous Mutation"
    ]
   },
   {
@@ -6145,15 +6071,14 @@
    "cardScripts": 1063,
    "tokenScripts": 17,
    "byStatus": {
-    "accounted": 1061,
-    "unsupported": 2
+    "accounted": 1063
    },
    "examples": [
     "Abzan Battle Priest",
-    "Daredevil Dragster",
-    "Hulkbuster Armor",
-    "Paladin's Shield",
-    "Strandwalker"
+    "Dancing Sword",
+    "Hot Soup",
+    "Paladin's Arms",
+    "Stormforged Armor"
    ]
   },
   {
@@ -6424,15 +6349,15 @@
    "cardScripts": 75,
    "tokenScripts": 4,
    "byStatus": {
-    "unsupported": 49,
-    "accounted": 26
+    "excluded": 48,
+    "accounted": 27
    },
    "examples": [
     "Balloon Stand",
-    "Drop Tower",
-    "Hall of Mirrors",
-    "Monitor Monitor",
-    "Spinny Ride"
+    "Costume Shop",
+    "Gallery of Legends",
+    "Merry-Go-Round",
+    "Space Beleren"
    ]
   },
   {
@@ -6518,16 +6443,15 @@
    "cardScripts": 6769,
    "tokenScripts": 11,
    "byStatus": {
-    "accounted": 6674,
-    "excluded": 68,
-    "unsupported": 27
+    "accounted": 6684,
+    "excluded": 85
    },
    "examples": [
     "A Good Day to Die",
-    "Decree of Pain",
-    "Heroic Reinforcements",
+    "Decoy Gambit",
+    "Heroic Intervention",
     "Order",
-    "Speed, Young Avenger"
+    "Speedball, New Warrior"
    ],
    "note": "Includes effects with no written duration that Forge ends at end of turn by default (pump, animate, effect). The default was read from the effect kind, not from each card (THINK)."
   },
@@ -6592,7 +6516,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 279,
-    "unsupported": 1
+    "excluded": 1
    },
    "examples": [
     "Aang's Iceberg",
@@ -6615,16 +6539,15 @@
    "cardScripts": 805,
    "tokenScripts": 1,
    "byStatus": {
-    "accounted": 775,
-    "excluded": 27,
-    "unsupported": 3
+    "accounted": 778,
+    "excluded": 27
    },
    "examples": [
     "Abigale, Eloquent First-Year",
-    "Dream-Thief's Bandana",
-    "Karlach, Raging Tiefling",
-    "Possessed Goat",
-    "Sudden Storm"
+    "Dream Coat",
+    "Kang Prime",
+    "Planeswalker's Mischief",
+    "Storm Herald"
    ]
   },
   {
@@ -6640,15 +6563,14 @@
    "cardScripts": 2780,
    "tokenScripts": 6,
    "byStatus": {
-    "accounted": 2744,
-    "excluded": 27,
-    "unsupported": 9
+    "accounted": 2749,
+    "excluded": 31
    },
    "examples": [
     "A Killer Among Us",
     "Delay",
-    "Hunter's Talent",
-    "Panther Pounce",
+    "Hunting Wilds",
+    "Paragon of Eternal Wilds",
     "Squire's Lightblade"
    ],
    "note": "A keyword given for a time. The worker already sends gained keywords (Finding 2); where they show is the open question."
@@ -6666,16 +6588,15 @@
    "cardScripts": 1925,
    "tokenScripts": 7,
    "byStatus": {
-    "accounted": 1881,
-    "excluded": 37,
-    "unsupported": 7
+    "accounted": 1886,
+    "excluded": 39
    },
    "examples": [
     "Aang, A Lot to Learn",
-    "Damping Field",
-    "Halvar, God of Battle",
+    "Dalakos, Crafter of Wonders",
+    "Hallowed Haunting",
     "Ninja Teen",
-    "Spineseeker Centipede"
+    "Spinehorn Minotaur"
    ]
   },
   {
@@ -7269,15 +7190,14 @@
    "cardScripts": 22,
    "tokenScripts": 0,
    "byStatus": {
-    "accounted": 21,
-    "unsupported": 1
+    "accounted": 22
    },
    "examples": [
     "Coming Attraction",
-    "Discourtesy Clerk",
-    "Monitor Monitor",
-    "Quick Fixer",
-    "Soul Swindler"
+    "Dee Kay, Finder of the Lost",
+    "\"Lifetime\" Pass Holder",
+    "Pick-a-Beeble",
+    "Seasoned Buttoneer"
    ]
   },
   {
@@ -7316,7 +7236,7 @@
    "cardScripts": 36,
    "tokenScripts": 0,
    "byStatus": {
-    "unsupported": 36
+    "accounted": 36
    },
    "examples": [
     "Aerialephant",
@@ -7500,8 +7420,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 786,
-    "excluded": 11,
-    "unsupported": 1
+    "excluded": 12
    },
    "examples": [
     "Aang's Iceberg",
@@ -7544,8 +7463,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 670,
-    "excluded": 5,
-    "unsupported": 1
+    "excluded": 6
    },
    "examples": [
     "Absorb Identity",
@@ -7697,8 +7615,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 186,
-    "excluded": 7,
-    "unsupported": 1
+    "excluded": 8
    },
    "examples": [
     "Advanced Floral Invocations",
@@ -7743,8 +7660,7 @@
    "tokenScripts": 1,
    "byStatus": {
     "accounted": 257,
-    "excluded": 5,
-    "unsupported": 1
+    "excluded": 6
    },
    "examples": [
     "Abuelo, Ancestral Echo",
@@ -7837,16 +7753,15 @@
    "cardScripts": 802,
    "tokenScripts": 3,
    "byStatus": {
-    "accounted": 790,
-    "excluded": 10,
-    "unsupported": 2
+    "accounted": 792,
+    "excluded": 10
    },
    "examples": [
     "Abduction",
     "Defy Death",
     "Ichorid",
-    "Perigee Beckoner",
-    "Skin Invasion"
+    "Perennial Gravewarden",
+    "Sister Hospitaller"
    ]
   },
   {
@@ -7863,8 +7778,7 @@
    "tokenScripts": 0,
    "byStatus": {
     "accounted": 402,
-    "excluded": 2,
-    "unsupported": 1
+    "excluded": 3
    },
    "examples": [
     "Abyssal Harvester",
@@ -7887,16 +7801,15 @@
    "cardScripts": 759,
    "tokenScripts": 1,
    "byStatus": {
-    "unsupported": 3,
-    "accounted": 748,
-    "excluded": 8
+    "accounted": 750,
+    "excluded": 9
    },
    "examples": [
-    "Aberrant Mind Sorcerer",
+    "A Good Day to Pie",
     "Deliver Unto Evil",
-    "Gutterbones",
-    "Phantasmagorian",
-    "Soul Salvage"
+    "Halimar Tidecaller",
+    "Phyrexian Grimoire",
+    "Soul Transfer"
    ]
   },
   {

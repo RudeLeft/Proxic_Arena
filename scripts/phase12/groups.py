@@ -832,7 +832,6 @@ ALT = {"DoubleFaced": "FACE-TRANSFORM", "Modal": "FACE-MODAL", "Split": "FACE-SP
 # (CardPool.describe, ForgeRuntime.lookup: only Contraptions and Attractions are taken from the variant cards).
 EXCLUDED_TYPES = {"Plane": "Planechase plane", "Phenomenon": "Planechase phenomenon", "Scheme": "Archenemy scheme",
                   "Vanguard": "Vanguard avatar", "Conspiracy": "Conspiracy (draft-only)"}
-STICKER = re.compile(r"\$\s*PutSticker\b|Mode\$\s*StickerPlaced\b|[.+]stickered")
 API_QUESTIONS = {}
 
 
@@ -872,16 +871,6 @@ def edition_names(src):
                 if m2:
                     names.add(m2.group(1).split("|")[0].strip().lower())
     return names
-
-
-def raw_text(src, rec):
-    sub = "cardsfolder" if rec["kind"] == "card" else "tokenscripts"
-    base = os.path.join(src, "forge-gui", "res", sub)
-    path = os.path.join(base, rec["folder"], rec["script"] + ".txt") if rec["kind"] == "card" else os.path.join(base, rec["script"] + ".txt")
-    if not os.path.exists(path):
-        path = os.path.join(base, rec["script"] + ".txt")
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
 
 
 NOTES = {}
@@ -1001,16 +990,14 @@ def main():
             name = rec["faces"][0]["name"] or rec["script"]
             reason, status = None, "accounted"
             ex = [EXCLUDED_TYPES[t] for t in EXCLUDED_TYPES if t in types_all]
-            text = raw_text(src, rec) if (rec["kind"] == "card") else ""
             if ex:
                 status, reason = "excluded", ex[0] + ": Forge files it as a variant card; Arena's pool and lookup take only Contraptions and Attractions from those, so it cannot be in an Open Format deck"
                 excluded[ex[0]].append(name)
             elif "Stickers" in types_all:
-                status, reason = "unsupported", "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
-                unsupported.append({"name": name, "reason": reason})
-            elif rec["kind"] == "card" and STICKER.search(text):
-                status, reason = "unsupported", "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
-                unsupported.append({"name": name, "reason": reason})
+                # Spec 0218 (Decision 92): a sheet is never a deck line (ForgeRuntime.lookup); Arena brings ten to a deck
+                # with a card that uses stickers (ForgeRuntime.giveStickerSheets). Those cards play: they are placed below.
+                status, reason = "excluded", "sticker sheet: Forge files it as a variant card, never a deck line; Arena brings ten of them to a deck with a card that uses stickers (spec 0218, Decision 92)"
+                excluded["Unfinity sticker sheet"].append(name)
             elif card_unknown:
                 status, reason = "unknown", "; ".join(sorted(set(card_unknown)))[:400]
                 unknown_cards.append({"name": name, "why": sorted(set(card_unknown))})
@@ -1086,7 +1073,7 @@ def main():
     sc = {"%s/%s" % k: v for k, v in sorted(status_count.items())}
     summary = {
         "what": "Coverage register summary, made by scripts/phase12/groups.py from the pinned Forge card scripts (forge-2.0.16, 583714b8).",
-        "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and Resolution.usesStickers).",
+        "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and giveStickerSheets).",
         "meaning": {"accounted": "every rules line of the script was placed in at least one behaviour group; says nothing about playing correctly",
                     "unknown": "at least one line could not be placed; listed, never counted as passing",
                     "unsupported": "Forge has the card and Arena refuses it today",

@@ -4,7 +4,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 
 **400 groups:** 385 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 385 (FAIL 1); seen on screen 385 (367 live, 18 replay).
 
-**Cards** (accounted, from the card-to-group register): 33958 of 33966 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 34003 of 34011 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
