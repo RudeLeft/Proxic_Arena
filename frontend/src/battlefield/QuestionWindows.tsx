@@ -207,6 +207,41 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
   );
 }
 
+/**
+ * Spec 0258 item 2 (Decision 125) -- a mode the rules leave out now, in its
+ * place among the others: greyed, not a button, and why ("No spell to counter").
+ */
+export function CantMode({ text, why, tick }: { text: string; why: string; tick: boolean }) {
+  return (
+    <li>
+      <div className="gs-mode gs-mode-cant">
+        {tick && <span className="gs-mode-tick" />}
+        <span className="gs-mode-words">
+          <ManaText text={text} />
+          {why && <small className="gs-mode-why">{why}</small>}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** Spec 0258 item 2 -- the offered options with the modes left out set in their places. */
+export function withCantModes<T>(
+  offered: readonly T[],
+  decision: Pick<Decision, "arrange">,
+  row: (cant: { text: string; why: string }, key: string) => T,
+): T[] {
+  const cant = decision.arrange?.modes?.cant ?? [];
+  if (cant.length === 0) return [...offered];
+  const out: T[] = [];
+  offered.forEach((o, i) => {
+    cant.filter((c) => c.at === i).forEach((c, j) => out.push(row(c, `cant:${i}:${j}`)));
+    out.push(o);
+  });
+  cant.filter((c) => c.at >= offered.length).forEach((c, j) => out.push(row(c, `cant:end:${j}`)));
+  return out;
+}
+
 function OptionButton({
   option,
   name,
@@ -812,15 +847,21 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           chipList(choices)
         ) : (
           <ul className="gs-win-list">
-            {choices.map((o) => (
-              <OptionButton
-                key={o.actionId}
-                option={o}
-                name={name}
-                busy={busy}
-                onAnswer={onAnswer}
-              />
-            ))}
+            {withCantModes(
+              choices.map((o) => (
+                <OptionButton
+                  key={o.actionId}
+                  option={o}
+                  name={name}
+                  busy={busy}
+                  onAnswer={onAnswer}
+                />
+              )),
+              decision,
+              (c, key) => (
+                <CantMode key={key} text={c.text} why={c.why} tick={false} />
+              ),
+            )}
           </ul>
         )}
         {hint && (
@@ -1001,11 +1042,12 @@ export function ListTray(props: Common & { onClose: () => void }) {
         <p className="gs-win-prompt">Dimmed ones can't be paid for right now.</p>
       )}
       {/* Spec 0258 item 8 -- a hint that is the game's question is not said twice. */}
-      {decision.kind !== "chooseSpellAbilityToPlay" && costHint(decision) !== promptOf(decision) && (
-        <p className="gs-win-prompt">
-          <ManaText text={costHint(decision)} />
-        </p>
-      )}
+      {decision.kind !== "chooseSpellAbilityToPlay" &&
+        costHint(decision) !== promptOf(decision) && (
+          <p className="gs-win-prompt">
+            <ManaText text={costHint(decision)} />
+          </p>
+        )}
       <div className="gs-win-groups">
         {groups.map(({ card, count, options }) => (
           <div className="gs-win-group" key={card?.id ?? "other"}>

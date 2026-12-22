@@ -2689,7 +2689,7 @@ public final class MatchController extends GeneratedControllerBase {
             // Phase 9 Amendment 21: how many, so the window can count and
             // the player can tick them all at once.
             com.google.gson.JsonObject before = host.arrange();
-            host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint));
+            host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint, possible));
             // Spec 0173 (Decision 35) -- which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
             // Spec 0180b -- another player's card is named as this chooser may
@@ -6267,8 +6267,28 @@ public final class MatchController extends GeneratedControllerBase {
     private com.google.gson.JsonObject modesLayout(SpellAbility sa,
             List<forge.game.spellability.AbilitySub> offered,
             List<forge.game.spellability.AbilitySub> chosen, int min, int num, boolean allowRepeat,
-            int spentPawprint) {
+            int spentPawprint, List<forge.game.spellability.AbilitySub> possible) {
         com.google.gson.JsonObject modes = new com.google.gson.JsonObject();
+        // Spec 0258 item 2 (Decision 125) -- a printed mode the rules leave
+        // out (Cryptic Command's "Counter target spell" with nothing on the
+        // stack) still stands in its place, greyed, with why: `at` is how many
+        // offered modes come before it.
+        com.google.gson.JsonArray cant = new com.google.gson.JsonArray();
+        int before = 0;
+        for (forge.game.spellability.AbilitySub mode : sa.getAdditionalAbilityList("Choices")) {
+            if (offered.contains(mode)) {
+                before++;
+            } else if (!possible.contains(mode)) {
+                com.google.gson.JsonObject row = new com.google.gson.JsonObject();
+                row.addProperty("at", before);
+                row.addProperty("text", PlainWords.tidy(mode.toUnsuppressedString()));
+                row.addProperty("why", cantChooseWhy(mode.toUnsuppressedString(), mode.usesTargeting()));
+                cant.add(row);
+            }
+        }
+        if (!cant.isEmpty()) {
+            modes.add("cant", cant);
+        }
         boolean paws = sa.hasParam("Pawprint");
         modes.addProperty("num", num);
         modes.addProperty("min", min);
@@ -6298,6 +6318,26 @@ public final class MatchController extends GeneratedControllerBase {
         com.google.gson.JsonObject layout = new com.google.gson.JsonObject();
         layout.add("modes", modes);
         return layout;
+    }
+
+    /**
+     * Spec 0258 item 2 -- why a printed mode can't be chosen, in the card's
+     * own words: "Counter target spell." -> "No spell to counter", "Return
+     * target permanent to its owner's hand." -> "No permanent to return". A
+     * mode Forge left out for another reason (chosen before, the card's own
+     * limit) says so.
+     */
+    static String cantChooseWhy(String text, boolean targets) {
+        if (!targets) {
+            return "Can't be chosen now";
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^\\s*(\\w+) (?:up to \\w+ )?(?:another )?target ([^.,;]+?)(?: to | with | and | from | on |[.,;]|$)")
+                .matcher(text == null ? "" : text);
+        if (!m.find()) {
+            return "Nothing it can target";
+        }
+        return "No " + m.group(2).trim() + " to " + m.group(1).toLowerCase(java.util.Locale.ROOT);
     }
 
     /** What one mode costs out of a Pawprint budget. */
@@ -6899,6 +6939,17 @@ public final class MatchController extends GeneratedControllerBase {
         // the approved flow is one click, on the card (spec 0104, item 1).
         if (!isOptional && candidates.size() == 1 && candidates.get(0) == player
                 && sa != null && sa.hasParam("Chooser")) {
+            return candidates.get(0);
+        }
+        // Spec 0258 item 18 (Decision 125) -- the same for the player who
+        // splits or chooses the piles (Fact or Fiction's `Separator$
+        // Opponent`, a TwoPiles `Chooser$`): with one player it could be, the
+        // card has said who, and Forge's "Chooser:" is not asked. The
+        // windows that follow say what is done: "Split these into 2 piles",
+        // "Choose a pile".
+        if (!isOptional && candidates.size() == 1 && candidates.get(0) instanceof Player
+                && sa != null && sa.getApi() == forge.game.ability.ApiType.TwoPiles
+                && (sa.hasParam("Separator") || sa.hasParam("Chooser"))) {
             return candidates.get(0);
         }
         // Spec 0169 (B5) -- the same thing asked twice: Forge's attach effect

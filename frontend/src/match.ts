@@ -317,6 +317,12 @@ export interface DecisionArrange {
     chosen: string[];
     paws: number[];
     escalate: string | null;
+    /**
+     * Spec 0258 item 2 -- the printed modes the rules leave out now, each
+     * with why ("No spell to counter"); `at` is how many offered modes come
+     * before it.
+     */
+    cant?: { at: number; text: string; why: string }[];
   } | null;
   /** Phase 9 Amendment 20 -- the dungeons offered, each with its rooms (the game's words). */
   dungeons?: { name: string; rooms: { name: string; says: string; next: string[] }[] }[] | null;
@@ -3600,6 +3606,14 @@ function asModes(value: unknown): NonNullable<DecisionArrange["modes"]> | null {
     chosen: asNotices(v["chosen"]),
     paws: nums(v["paws"]),
     escalate: asString(v["escalate"]),
+    cant: Array.isArray(v["cant"])
+      ? (v["cant"] as unknown[]).flatMap((row) => {
+          if (typeof row !== "object" || row === null) return [];
+          const r = row as Record<string, unknown>;
+          const text = asString(r["text"]);
+          return text ? [{ at: asNumber(r["at"]) ?? 0, text, why: asString(r["why"]) ?? "" }] : [];
+        })
+      : [],
   };
 }
 

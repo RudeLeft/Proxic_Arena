@@ -171,7 +171,9 @@ function actOf(c: HTMLElement): HTMLElement {
 const wordsOf = (el: Element | null): string =>
   !el
     ? ""
-    : Array.from(el.childNodes, (n) => (n.nodeType === 3 ? (n.textContent ?? "") : wordsOf(n as Element)))
+    : Array.from(el.childNodes, (n) =>
+        n.nodeType === 3 ? (n.textContent ?? "") : wordsOf(n as Element),
+      )
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
@@ -326,4 +328,92 @@ describe("F-0258-C · item 17: the act button names the window's question", () =
       expect(wordsOf(box.querySelector(".gs-waiting-sub"))).toBe(title);
     });
   }
+});
+
+describe("F-0258-D · item 2: a choice that can't be picked stands in its place", () => {
+  const MODES = [
+    "Counter target spell.",
+    "Return target permanent to its owner's hand.",
+    "Tap all creatures your opponents control.",
+    "Draw a card.",
+  ];
+  /** Cryptic Command's question as the worker sends it: [offered] of the four, the rest left out. */
+  const cryptic = (offered: string[], cant: { at: number; text: string; why: string }[]) => ({
+    kind: "chooseModeForAbility",
+    mandatory: false,
+    prompt: "Choose a mode for Cryptic Command.",
+    about: { name: "Cryptic Command", kind: "spell", cancel: "cast" },
+    arrange: {
+      modes: { num: 2, min: 2, repeat: false, chosen: [], paws: offered.map(() => 0), cant },
+    },
+    options: offered.map((label, i) => ({ actionId: `mode:${i}`, objectId: null, label })),
+  });
+  const rows = (c: HTMLElement) =>
+    [...c.querySelectorAll(".gs-win .gs-modes > li")].map((li) => wordsOf(li));
+
+  it("nothing on the stack: four rows, the counter row greyed with its reason, and a click does nothing", () => {
+    const c = open();
+    send();
+    ask(cryptic(MODES.slice(1), [{ at: 0, text: MODES[0]!, why: "No spell to counter" }]));
+    expect(rows(c)).toEqual([
+      "Counter target spell. No spell to counter",
+      "Return target permanent to its owner's hand.",
+      "Tap all creatures your opponents control.",
+      "Draw a card.",
+    ]);
+    const counter = c.querySelector<HTMLElement>(".gs-win .gs-modes > li")!;
+    expect(counter.querySelector("button")).toBeNull();
+    const before = counter.innerHTML;
+    fireEvent.click(counter.firstElementChild!);
+    expect(counter.innerHTML).toBe(before);
+    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose 2 more");
+    expect(socket.answers).toEqual([]);
+  });
+
+  it("a spell on the stack: all four can be picked", () => {
+    const c = open();
+    send({
+      stack: [{ id: "stack:4", name: "Lightning Bolt", kind: "spell", controller: 2, targets: [] }],
+    });
+    ask(cryptic(MODES, []));
+    expect(rows(c)).toEqual(MODES);
+    const counter = c.querySelector<HTMLElement>(".gs-win .gs-modes > li button")!;
+    fireEvent.click(counter);
+    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose one more");
+  });
+
+  it("a choose-one card says it the same way: Izzet Charm with nothing to counter", () => {
+    const c = open();
+    send();
+    ask({
+      kind: "chooseModeForAbility",
+      mandatory: false,
+      prompt: "Choose a mode for Izzet Charm.",
+      about: { name: "Izzet Charm", kind: "spell", cancel: "cast" },
+      arrange: {
+        modes: {
+          num: 1,
+          min: 1,
+          repeat: false,
+          chosen: [],
+          paws: [0, 0],
+          cant: [
+            {
+              at: 0,
+              text: "Counter target noncreature spell unless its controller pays {2}.",
+              why: "No noncreature spell to counter",
+            },
+          ],
+        },
+      },
+      options: [
+        "Izzet Charm deals 2 damage to target creature.",
+        "Draw two cards, then discard two cards.",
+      ].map((label, i) => ({ actionId: `mode:${i}`, objectId: null, label })),
+    });
+    const listed = [...c.querySelectorAll(".gs-win .gs-win-list > li")].map((li) => wordsOf(li));
+    expect(listed[0]).toContain("No noncreature spell to counter");
+    expect(listed).toHaveLength(3);
+    expect(c.querySelectorAll(".gs-win .gs-win-list > li button")).toHaveLength(2);
+  });
 });
