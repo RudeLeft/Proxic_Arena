@@ -1089,7 +1089,12 @@ function FanTable({ seat, crowded = false }: { seat: number; crowded?: boolean }
   ];
   return (
     <NoLobby>
-      <BoardStage focus=".bf-fan-card" height={360} battlefield={lands()} fans={fans} />
+      <BoardStage
+        focus={crowded ? "[data-fan-more]" : ".bf-fan-card"}
+        height={360}
+        battlefield={lands()}
+        fans={fans}
+      />
     </NoLobby>
   );
 }
