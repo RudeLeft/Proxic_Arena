@@ -123,3 +123,27 @@ eye (TEST-011, TEST-012).
 - **UI-014:** none expected; item 22 keeps the one sigil language.
 - `PHASE_12_APPROVED_STANDARDS.md`: the Next label (item 4, replacing "then says its targets as a count… then is not
   drawn"), graveyard targets (item 6) and the Tab order (item 1), each marked Decision 125, as built.
+
+## As-built note
+
+Built on branch `p0258`, item by item; each item's test fails with its fault put back (TEST-004).
+
+- **Item 3 (Space Beleren):** grouping only. The engine asks each creature's sector one at a time (Forge's 704.5u
+  handling calls `chooseSector` per creature, and the server takes one answer per question), so one question for all
+  is not possible without changing the engine. The window now names the creatures grouped ("their 6 Warrior Tokens,
+  your 2 Grizzly Bears, your Savannah Lions").
+- **Item 13:** the pick and damage gems moved onto the picture's right middle and shrank to 0.19 of the card's height
+  (was 0.34) so they meet neither the name bar nor the target pointer.
+- **Item 18:** "Split these into 2 piles": Decision 102 writes numbers as digits ("one" aside).
+- **Item 22:** with room for one mark, the first shows; its hover note ends "Also on this card: …", naming the marks
+  that did not fit.
+- **Item 23:** the footer reads "Earlier: Ponder and Opt, in the play log" (a comma: the wording check keeps dashes
+  out of our sentences).
+- **Item 24:** beside other permanents, a tapped group that would have carried on right of the spot now overlaps
+  itself at the row's far left (down to 0.05 of a card), the last untapped land keeping half of it showing; the
+  layout tests that held "carries on right" and "a sliver of every tapped card" now hold this.
+- **Item 6:** the front spell or ability's graveyard targets stand with it (`effects.ts` `withSpellBoxes`); exile
+  targets, and any target while a card under the column may be chosen, stay in the strip.
+- **Item 15:** below 1080 tall the corner buttons keep 1080's size, so the room kept for them does too; where that
+  leaves too little room to keep the hand centred, it is centred right of them.
+- **Item 12:** the damage window keeps every attacking and blocking creature, and every damage target, clear.
