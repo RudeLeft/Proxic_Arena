@@ -35,6 +35,11 @@ W1-294), `manaText` (W1-280, now `poolWords` in `StatusTray.tsx`),
 `ZoneTray` (W1-288). W1-362 to W1-367 name Forge's own `lbl*` keys, in
 Forge's language file, not in this repository.)*
 
+*(2026-12-22, a documentation check: since spec 0250 `StepLadder` and
+`StatusTray.tsx` are gone too: the ladder is the turn bar, `TurnBarView`
+in `battlefield/GameScreen.tsx`, and floating mana is `ManaLine` in
+`battlefield/PlateRows.tsx`.)*
+
 *(2026-12-07, maintenance after the documentation audit, owner-approved by prompt: W1-048's sub, "The trigger does nothing", and `cancelWords`' default line, "Nothing is done with {card}", now end with a full stop, as every other sub there does; the row is not edited.)*
 
 | Id | From | Where (file, symbol) | Today | After | Why |

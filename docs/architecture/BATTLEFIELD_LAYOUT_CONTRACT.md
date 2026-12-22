@@ -182,6 +182,12 @@ while the fixed-coordinate renderer is active. That should be reversed.**
 
 ## 4. Zone membership is not yet defined, and must be
 
+*(2026-12-22: this section is the question as asked on 2026-10-14. The
+owner answered it on 2026-10-15 (§7): enchantments, planeswalkers and
+battles are noncreatures, which stand at the land row's right end (the
+rest at the middle line's) since spec 0150 (§7f); a permanent that changes type moves at once;
+face-down permanents are laid out per viewer.)*
+
 The blueprint has exactly three zone kinds: `land`, `artifact`, `creature`.
 
 Across all seven phase documents, "planeswalker" appears **0 times** and

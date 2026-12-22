@@ -366,4 +366,5 @@ Proven over Mechanics Lab traces by `scripts/check-hidden-log.py` (every
 card a line names is one that seat's own snapshots named; no line points
 at a card in another seat's hand; every line arrives in its own
 revision's snapshot), and from both seats by `scripts/check-play-log.py`
-(draws, a face-down cast, a Bolt, combat), both in CI.
+(draws, a face-down cast, a Bolt, combat); the first runs in CI, the
+second is a Lab game run by hand.
