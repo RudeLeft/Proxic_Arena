@@ -101,7 +101,9 @@ describe("F-0258-N · item 11: the name window stays put while you type", () => 
     const corner = () => [win().style.left, win().style.top];
     const before = corner();
     fireEvent.change(view.container.querySelector("input")!, { target: { value: "Ll" } });
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     const options = Array.from({ length: 8 }, (_, i) => ({
       actionId: `name:${i}`,
       label: `Llanowar ${i}`,
@@ -111,7 +113,7 @@ describe("F-0258-N · item 11: the name window stays put while you type", () => 
       types: "Creature",
     }));
     view.rerender(
-      <NameWindow {...props(ask({ query: "Ll", total: 8, options } as Decision["results"]))} />,
+      <NameWindow {...props(ask({ query: "Ll", total: 8, options }))} />,
     );
     expect(view.container.querySelectorAll(".gs-name-result")).toHaveLength(8);
     expect(corner()).toEqual(before);

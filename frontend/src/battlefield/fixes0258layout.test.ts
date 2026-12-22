@@ -42,8 +42,9 @@ function play(
     board = board.map((c, i) => {
       if (!tap.includes(i)) return c;
       if (pay) return { ...c, paying: "lean" as const };
-      const { paying: _, ...rest } = c;
-      return { ...rest, tapped: true };
+      const rest = { ...c, tapped: true };
+      delete rest.paying;
+      return rest;
     });
     const out = layout(
       {

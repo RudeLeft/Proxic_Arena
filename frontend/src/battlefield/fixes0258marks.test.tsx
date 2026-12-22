@@ -64,7 +64,9 @@ describe("F-0258-O · item 25: a hover note follows its card", () => {
     const note = () => document.querySelector<HTMLElement>(".bf-sigil-note")!;
     const before = parseFloat(note().style.left);
     cardLeft = 700;
-    act(() => vi.advanceTimersByTime(50));
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
     expect(parseFloat(note().style.left)).toBeCloseTo(before - 200, 3);
     spy.mockRestore();
     vi.useRealTimers();
