@@ -814,7 +814,7 @@ describe("F-0255-C · always there, and each says the rest in its note", () => {
     });
     fireEvent.click(c.querySelector<HTMLElement>(".gs-list-choices")!);
     const next = actOf(c);
-    expect(next.closest("fieldset, [aria-hidden='true']")).toBeNull();
+    expect(next.closest("fieldset")).toBeNull();
     expect(next.matches(":disabled")).toBe(false);
     // A click outside the list only closes it (GameWindow); the next one passes.
     fireEvent.click(next);

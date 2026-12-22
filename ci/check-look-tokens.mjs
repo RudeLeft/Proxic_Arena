@@ -73,7 +73,16 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest } from "./game-scope.mjs";
+import {
+    colourEntries,
+    cssName,
+    gameSheets,
+    pageLooks,
+    pageSheets,
+    ratchet,
+    rootOf,
+    scopeSelfTest,
+} from "./game-scope.mjs";
 
 const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
@@ -376,10 +385,6 @@ const MIRROR_FAMILIES = [
     ["space", "SPACE", "number"],
 ];
 const camel = (s) => s.replace(/-([a-z0-9])/g, (_m, c) => c.toUpperCase());
-/** colours.ts's CSS name for a COLOUR key, as colours.css writes it (check-colours.mjs). */
-const colourCssName = (name) =>
-    name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1");
-
 /** A token's family and its key in the mirror, or null (not mirrored). */
 function mirrorKey(name) {
     for (const [prefix, object, how] of MIRROR_FAMILIES) {
@@ -405,10 +410,7 @@ function mirrorUses(name) {
 
 /** COLOUR's keys by their CSS name, read from colours.ts. */
 export function colourKeys(coloursSource) {
-    const m = /export const COLOUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(coloursSource);
-    const out = new Map();
-    for (const k of (m?.[1] ?? "").matchAll(/^\s*(\w+):\s*"#/gm)) out.set(colourCssName(k[1]), k[1]);
-    return out;
+    return new Map(colourEntries(coloursSource).map(([key]) => [cssName(key), key]));
 }
 
 /** A token's value as the code writes it: a number, a quoted string or a template. */
@@ -822,7 +824,7 @@ export function check(dir = BATTLEFIELD) {
         for (const f of mirrorRefFaults(s.text, tokens, colours))
             out.push(`frontend/src/battlefield/${s.name}:${f.line}: ${f.what}`);
     // Spec 0260 part 2 (spec 0259 item 2's leftover): a name only the page sheets use is used (not over another tree).
-    const pages = dir === BATTLEFIELD ? pageSheets().map((s) => s.text) : [];
+    const pages = dir === BATTLEFIELD ? pageSheets(root).map((s) => s.text) : [];
     for (const f of listFaults(
         tokens,
         [...sheets.map((s) => s.text), ...tsx.map((s) => s.text), ...pages],
@@ -843,9 +845,6 @@ export function pageFaults() {
     );
 }
 
-/** Spec 0259 item 2: the sheets of the pages, whole (every rule, not only the game's pieces). */
-export const PAGE_SHEETS = ["frontend/src/report.css", "frontend/src/styles.css"];
-
 /**
  * Spec 0259 item 2 (Canvas 57 S9 A) and its leftover in spec 0260 part 2: every corner radius and
  * every spacing in the page sheets is named from the list -- gated, no longer
@@ -860,19 +859,8 @@ function pageFamilyFaults(sheets, family) {
             .map((f) => `${s.file}:${f.line}: ${f.what}`),
     );
 }
-export const pageCornerFaults = (sheets = pageSheets()) => pageFamilyFaults(sheets, /radius/);
-export const pageSpacingFaults = (sheets = pageSheets()) => pageFamilyFaults(sheets, /--space-/);
-
-function pageSheets() {
-    const shell = readdirSync(join(root, "frontend", "src", "shell"))
-        .filter((n) => n.endsWith(".css"))
-        .sort()
-        .map((n) => `frontend/src/shell/${n}`);
-    return [...shell, ...PAGE_SHEETS].map((file) => ({
-        file,
-        text: readFileSync(join(root, file), "utf8"),
-    }));
-}
+export const pageCornerFaults = (sheets = pageSheets(root)) => pageFamilyFaults(sheets, /radius/);
+export const pageSpacingFaults = (sheets = pageSheets(root)) => pageFamilyFaults(sheets, /--space-/);
 
 /** Spec 0235: write lookValues.ts from the list. */
 function writeMirror(dir = BATTLEFIELD) {

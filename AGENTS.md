@@ -534,7 +534,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/src` and fails on an `<Avatar>` or `<DeckIcon>` sized by a
   number, a face or deck icon `<img>` not sized by `--pa-picture-*`, a
   stylesheet rule sizing a picture any other way, or a picture rule with
-  an edge inside its size (`border-box` with a border or padding). _AUTO._
+  an edge inside its size (`border-box` with a border or padding); since
+  spec 0262 it finds a face by what draws it (the classes `<Avatar>` and
+  `<DeckIcon>` draw and the box each sits in alone), not only by its name.
+  **Small icons (spec 0262, Phase 12 Decision 128 S2 A):** every other icon
+  (an `<svg>` sized in code, an icon component's `size`, a stylesheet rule
+  sizing an svg, img or a `-mark`/`-eye`/`-icon`/`-sign`/`-tick`/`-medal`/
+  `-pic`/`-pause`/`-badge`/`-tile`) is 16, 20, 24, 28 or 40 px; mana symbols
+  are words and follow the text. Gate: F-0262-I in the same file. _AUTO._
 - **UI-009 — MUST:** Give every layer number on the game screen a name
   from ONE list (owner 2026-12-09, Phase 12 Standard 1, Decisions 18-22,
   spec 0170): `frontend/src/battlefield/layers.ts` (`LAYER`, bottom to
@@ -608,7 +615,12 @@ Release-blocking. Treat every rule here as security, not presentation.
   `ci/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
   custom properties are a sheet, `colours.css`, written from colours.ts by
   `node ci/check-colours.mjs --write-css` and read by `styles.css` (no script
-  writes them, so the first paint has them); the gate fails a stale one. _AUTO._
+  writes them, so the first paint has them); the gate fails a stale one.
+  **Since spec 0262 (Decision 128):** the gate also reads every page component
+  (each `.tsx` under `frontend/src`) and fails a name in the list that no code
+  or sheet draws; palette colours a player cannot tell apart (a CIE76
+  difference under 3) share one name, held by `look.test.ts`; the pages' main
+  button is the game's (`mainTop`, `mainBottom`, `mainEdge`). _AUTO._
 - **UI-011 — MUST:** Write the battlefield's words from ONE word list
   (owner 2026-12-10, Phase 12 Standard 3, Decisions 29-34, spec 0172):
   "Choose" for every decision ("Click" only to take a pick back),
@@ -878,16 +890,17 @@ Release-blocking. Treat every rule here as security, not presentation.
   `Dev*Page`s and `catalog/` aside) outside `GameWindow.tsx`, a frame class
   or one of the shell's parts (`gs-win-btn`, `gs-win-peek`, `gs-win-head`,
   `gs-backdrop` ...) written in a string (a selector reading one passes),
-  a hand-written `role="dialog"`/`"alertdialog"` or `aria-modal`, and a call
+  and a call
   of `useHoldsFocus`, `usePeek`, `useMeasuredHeight` or `placeWindow` or a
   `<FarMarks`; and it fails the shell itself if it stops drawing `FRAMES`,
   fading, holding Tab, owning Escape or placing, if Bubble or Tray is not
   drawn by it, or if a frame is drawn by no window; `fixes0231.test.tsx`
   (F-0231-A..C), `catalogWindows.test.ts` (every `<WindowShell` window has
-  a catalog entry). Since spec 0238: a role kept in a constant or chosen, the
+  a catalog entry). Since spec 0238: the
   browser's `<dialog>`, a window built by hand under its own class, and the
   shared pieces the game draws, with an `ALLOW` list naming each and why
-  (empty since spec 0260, which took every role out). _AUTO._
+  (empty since spec 0260, which took every role out). A role or `aria-*`
+  mark is TEST-014's gate (`check-spoken.mjs`) since spec 0262. _AUTO._
 - **UI-017 — MUST:** Explain a game-screen control with the game's OWN
   note, never the browser's tooltip (owner 2026-12-17, Phase 12 Decision
   101 S2 A, spec 0234): `noteAttrs(title, line?)` in
@@ -898,8 +911,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   a picture is named by its note (spec 0260: no `aria-label`), and so is a
   card drawn only as its picture: a choice list's card, a whole stack card,
   an opening-hand card, the pile viewer's cards (Decision 127, spec 0260
-  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast,
-  which the pointer passes through, spec 0068). A piece shared with the pages (`FitName`, `BeltMark`,
+  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast
+  nor the ability being paid for, which the pointer passes through, spec
+  0068, spec 0262). A card in a button carries its note on the button
+  (`cardNote`), so the Tab key's focus shows it (spec 0262, F-0262-N). A piece shared with the pages (`FitName`, `BeltMark`,
   `Avatar`, `LobbyChat`) takes the note when the game draws it and keeps
   its `title` on the pages. **Gate:** `node ci/check-notes.mjs` in CI's
   checks job (self-tested) fails a `title=` on an element (or on
@@ -916,7 +931,13 @@ Release-blocking. Treat every rule here as security, not presentation.
   (Decision 125):** a note that only repeats the control's own words is not
   drawn ("Next / To attacks" on the button "Next / To attacks");
   `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
-  moments and at one whose note adds something. _AUTO._
+  moments and at one whose note adds something. **Since spec 0262 (Decision
+  128):** a component that draws only a picture (`PICTURES`: `CloseMark`,
+  `BigCard`, `Avatar` ...) is not words, and a spread names a button only
+  when it is a note (`noteAttrs`, `hint`, a `*Note` helper, or a name set
+  from one); mana symbols are words (Decision 128 S5 A); and on the pages
+  (every other component) a button with no words, no title and no note
+  fails, its `ALLOW` entries named. _AUTO._
 - **UI-018 — MUST:** Every movement on the game screen obeys the player's
   reduced-motion setting (owner 2026-12-18, Phase 12 Decision 103, spec
   0238): with it on, what would glide, turn, grow, shake or loop is at its
@@ -1125,7 +1146,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   prompt: Phase 12 Decision 109, spec 0247; since 2026-12-21 none at all,
   Decision 125, spec 0260)* **Gate:** `node ci/check-spoken.mjs` in CI's
   checks job (self-tested) fails any such piece in `frontend/src` (tests
-  aside). _AUTO (no pieces); REVIEW (what a test reads)._
+  aside); since spec 0262 a role however it reaches an element (in a
+  constant, a choice, an object spread onto it, or `createElement`), and
+  an SVG's `focusable`; `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
 
 ---
 

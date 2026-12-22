@@ -25,7 +25,16 @@
 
 import type { Page } from "@playwright/test";
 import { type Step, type StepHandler } from "./groups-driver";
-import { answer, choices, isAsked, PAYING, realClick, wordsOf } from "./match-helpers";
+import {
+  answer,
+  choices,
+  isAsked,
+  PAYING,
+  realClick,
+  stackCard,
+  tableCards,
+  wordsOf,
+} from "./match-helpers";
 
 type Check = { stack?: string; turnAtLeast?: number; card?: string; top?: string };
 type BatchStep = Step & {
@@ -38,17 +47,10 @@ type BatchStep = Step & {
   sigil?: string;
 };
 
-// A stack card showing the name, on the stack: not one on its way there (still paying).
+// A stack card showing the name (on its bar or, drawn whole, in its hover note), on the
+// stack: not one on its way there (still paying).
 const onStack = (page: Page, name: string) =>
-  page
-    .locator('.bf-stack-slot:not([data-waiting="true"]) [data-zone="stack"]')
-    .filter({ hasText: name });
-
-// A card on the table that is not in a hand nor on the stack.
-const permanent = (page: Page, name: string) =>
-  page
-    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])')
-    .filter({ hasText: name });
+  stackCard(page, name, '.bf-stack-slot:not([data-waiting="true"]) [data-zone="stack"]');
 
 const turnNow = async (page: Page) =>
   Number(
@@ -90,7 +92,7 @@ const expect: StepHandler = async (ctx, step) => {
   // table; until then the step is not done and the routine plays on (passing the turn).
   const appear = checks.flatMap((c) => (c.card && Object.keys(c).length === 1 ? [c.card] : []));
   // Not on the stack: a meld trigger's own text names the card it makes.
-  for (const name of appear) if ((await permanent(ctx.pages[1], name).count()) === 0) return false;
+  for (const name of appear) if ((await tableCards(ctx.pages[1], name).count()) === 0) return false;
   const names = checks.flatMap((c) => (c.stack ? [c.stack] : []));
   if (names.length === 0) return true;
   // Pay here rather than leave it to the routine, which would also pass the other seat's

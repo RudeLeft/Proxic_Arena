@@ -9,7 +9,7 @@ import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
 import { noteAttrs } from "./ControlNote";
-import { PeekHint, WindowFactLines, WindowShell } from "./GameWindow";
+import { PeekHint, WindowButton, WindowFactLines, WindowShell } from "./GameWindow";
 import {
   DEAL_FROM,
   DEAL_MS,
@@ -329,16 +329,16 @@ export function OpeningHand({
       <div className="gs-opening-buttons">
         <PeekHint className="gs-opening-peek" />
         {buttons.map((b) => (
-          <button
+          <WindowButton
             key={b.key}
-            type="button"
-            className={`gs-opening-button${b.quiet ? " gs-opening-quiet" : ""}`}
+            look={b.quiet ? "plain" : "main"}
+            className="gs-opening-button"
             disabled={busy}
             onClick={b.act}
           >
             {b.word}
             {b.sub && <small>{b.sub}</small>}
-          </button>
+          </WindowButton>
         ))}
       </div>
     </WindowShell>

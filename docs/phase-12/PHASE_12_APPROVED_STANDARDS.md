@@ -21,6 +21,8 @@ line (Standard 3 item 9), a choice that can't be picked (Standard 4 item 9), and
 item 9). Decision 125's page items (spec 0259: the badge wall, the pages' corners, the deck check)
 and spec 0260's tests and code, and Decision 124's Lobby Voice Chat strip, are not battlefield standards and stay in
 `PHASE_12_DECISIONS.md` only.)*
+*(2026-12-22, spec 0262: Decision 128 (Canvas 60, deep dive 6) written into Standard 2 items 12, 13 and 23, Standard 5
+item 5 and Standard 6 items 6 and 7.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -158,7 +160,11 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     card's name, shown while pointed at; none where the name is written beside the picture. As built,
     the card being cast has none: the pointer passes through it (spec 0068), so a note could never
     show. **Every hover note has the windows' 12 px corners** (Decision 122, spec 0255), so they stay
-    one.
+    one. **Since Decision 128 S6 A (spec 0262):** the card's note is on the button that holds it, so
+    the Tab key's focus shows it too; the ability being paid for has none (the pointer passes through
+    it, as the card being cast); the four × buttons say "Close", and the game's report coin uses the
+    note, not the browser's box; a choice drawn only in mana symbols needs no note, the symbols are its
+    words (Decision 128 S5 A).
 13. **One button set (Decision 102 S2 A, Canvas 42 section 1 A, Canvas 43 section 2, spec 0234):**
     "the game's button look (its gold, 8 px corners, the white focus ring with its dark halo, the
     outlined second button, its letter spacing) on every page and in the game chat, whose five old
@@ -168,7 +174,12 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     the game's `gs-win-btn`. Re-measured on 17 page views and 84 buttons: nothing wraps, clips,
     overlaps or changes height. **The last old ones (Decision 105 S5 B, Canvas 44, spec 0242):**
     the pile tabs take it "with the open tab softly tinted", never solid gold; List choices, Stop,
-    Switch sides and the card pop-up's Look closer and Close are the outlined button.
+    Switch sides and the card pop-up's Look closer and Close are the outlined button. **The six left
+    out (Decision 128 S1 A, Canvas 60, spec 0262):** "the card and dice filter chips take the pile
+    tabs' soft tint when on, never solid gold; the gear, the number dial's − and +, and the chat's
+    head buttons take the outlined second-button look, still round where they were round; 'Jump to
+    latest' is a small outlined button; the opening-hand button moves onto the main button's rule."
+    One soft tint means "this one is on" (`gs-btn-on`).
 14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242; the plate since Decisions 115 and
     117, spec 0250):** a name, and under it this turn's counts (a "This turn" button since Decision 120,
     spec 0254 item 8: one click opens the turn's list, which stays until the button, a click elsewhere or Esc); "Dropped" or "Away 12 min" takes
@@ -233,6 +244,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     With List choices open, the combat and Cancel buttons are held (greyed); Next and Pass stay live. **No note that only
     repeats the button** (Decision 125 S14 A, spec 0258): "To attacks", "Your turn next" and the like have none; notes that
     say more stay.
+23. **One small-icon scale (Decision 128 S2 A, Canvas 60, spec 0262; AGENTS UI-008):** "small icons
+    outside UI-008 follow one scale, 16, 20, 24, 28 and 40 px; each moves to the nearest step, and a
+    check keeps new ones on it." Faces and deck icons keep UI-008's five sizes; mana symbols are words
+    and follow the text.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -455,7 +470,7 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
 5. **A readable pile** (E3 A): **no line of words on a stack card (Decision 126, Canvas 58 A, spec 0261; was
    "a strip says what the item aims at", "yours → Raging Goblin"):** what an item aims at is shown by the target
    pointer and outline below and named by the Next label (item 6); no line from an item to its targets, no numbered
-   pointers. Many items fold into name bars with "+N", none hidden (a long stack rolls instead since Decision 107 S8, Standard 2 item 19). The other player's items have a **dark red**
+   pointers. No item is hidden: a long stack rolls (Decision 107 S8, Standard 2 item 19; was "many items fold into name bars with '+N'"), and its arrow mark keeps "8 more" (Canvas 56, kept by Decision 128). The other player's items have a **dark red**
    edge (magenta until Decision 64).
    - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
      no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is (the plaque is gone
@@ -565,6 +580,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    a total, damage on its own orange line), printed abilities, given abilities (source and how long),
    counters (where they came from), each attached card and the pairing on its own line with what it
    gives, the sigils on this card (the mark key, D7), the owner, and Turn over for two-faced cards.
+   **A picture that fails to load (Decision 128 S3 A, spec 0262):** the close-up shows the card's name
+   and type on the block; with a picture, nothing changes.
 7. **Players** (Decision 115, Canvas 47, spec 0250; was Decision 50 D6's signs, crown, badges and
    tray): every mark of a player is a row on their plate, one look and one order. A row is one box:
    the tile, the name, and the number in its shaded end. Violet hurts the player (poison, rad, a
@@ -577,6 +594,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    **The turn is a bar:** whose turn, the day or night medal and the turn number; eight pieces; the
    step in words with combat's part, or the next step; "Game 2" and who is watching on a line below,
    with "Extra combat next" while another combat waits (Decision 117, spec 0252).
+   **"This turn" (Decision 128 S4 A, spec 0262):** the button appears when turn 1 begins, in its
+   place, not while opening hands are chosen.
    **The rules on a player** (Decision 117, Canvas 49, spec 0252): can't gain life, can't cast, one
    spell or draw a turn, no lands, a skipped turn or step, a smaller hand limit (violet), an extra turn,
    all damage prevented (ice), each a row while the game says so. "This turn" lists all the game keeps.

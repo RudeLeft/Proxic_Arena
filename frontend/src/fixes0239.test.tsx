@@ -115,9 +115,9 @@ describe("F-0239-Y · G22: tabs by the arrow keys", () => {
     const own = frame.contentDocument!;
     const chosen: string[] = [];
     const view = render(
-      <div role="tablist" onKeyDown={arrowKeys("across")}>
+      <div onKeyDown={arrowKeys("across")}>
         {["a", "b", "c"].map((t) => (
-          <button key={t} role="tab" onClick={() => chosen.push(t)}>
+          <button key={t} onClick={() => chosen.push(t)}>
             {t}
           </button>
         ))}

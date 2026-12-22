@@ -758,7 +758,7 @@ export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
   return { ...said, text, tone: text.startsWith("Draw") ? "plain" : "ok" };
 }
 
-/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · less than 1 minute", "1 h 05 min"; "" when not known. */
+/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · less than 1 minute", "1 hour 5 min"; "" when not known. */
 export function lastedText(match: AdminMatch): string {
   const turns =
     typeof match.turns === "number" && match.turns > 0
@@ -770,12 +770,14 @@ export function lastedText(match: AdminMatch): string {
   let time: string | null = null;
   if (!Number.isNaN(ms) && ms >= 0) {
     const minutes = Math.floor(ms / 60_000);
+    // Spec 0262 (B-09) -- the game's time words (words.ts shortTime): "2 hours 5 min", "1 hour".
+    const hours = shortTime(minutes - (minutes % 60));
     time =
       minutes < 1
         ? "less than 1 minute"
-        : minutes < 60
-          ? `${minutes} min`
-          : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+        : minutes < 60 || minutes % 60 === 0
+          ? shortTime(minutes)
+          : `${hours} ${minutes % 60} min`;
   }
   return [turns, time].filter(Boolean).join(" · ");
 }

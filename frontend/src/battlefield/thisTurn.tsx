@@ -27,16 +27,20 @@ const listRows = (c: ThisTurn): readonly (readonly [string, number | boolean])[]
 
 /**
  * The "This turn" button under a plate's name, and its list. [side]: which
- * plate (the list opens beside it, level with it).
+ * plate (the list opens beside it, level with it). [waiting]: no turn yet
+ * (opening hands): it keeps its place, unseen, until turn 1 (spec 0262,
+ * Decision 128 S4 A), so nothing moves when it appears.
  */
 export function ThisTurnButton({
   counts,
   name,
   side,
+  waiting = false,
 }: {
   counts: ThisTurn | undefined;
   name: string;
   side: "viewer" | "opponent";
+  waiting?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // Spec 0170 -- the list is a pop-out (PopOut.tsx) over the table, placed
@@ -63,13 +67,15 @@ export function ThisTurnButton({
         type="button"
         className={`gs-thisturn${open ? " gs-thisturn-open" : ""}`}
         onClick={() => setOpen((was) => !was)}
+        disabled={waiting}
+        style={waiting ? { visibility: "hidden" } : undefined}
       >
         <svg viewBox="0 0 24 24">
           <path d="M15 5l-7 7 7 7" />
         </svg>
         This turn
       </button>
-      {open && (
+      {open && !waiting && (
         // Where the rail's CSS put it: 12 rail units left of the plate
         // piece, level with its top (the opponent's) or bottom (yours).
         <PopOut

@@ -251,8 +251,15 @@ describe("spec 0139: the words", () => {
     expect(lastedText(match({ turns: 1, createdAt: ago(30_000), endedAt: ago(0) }))).toBe(
       "1 turn · less than 1 minute",
     );
+    // Spec 0262 (B-09): the game's time words, never "1 h 05 min".
     expect(lastedText(match({ turns: null, createdAt: ago(65 * 60_000), endedAt: ago(0) }))).toBe(
-      "1 h 05 min",
+      "1 hour 5 min",
+    );
+    expect(lastedText(match({ turns: 3, createdAt: ago(125 * 60_000), endedAt: ago(0) }))).toBe(
+      "3 turns · 2 hours 5 min",
+    );
+    expect(lastedText(match({ turns: 3, createdAt: ago(120 * 60_000), endedAt: ago(0) }))).toBe(
+      "3 turns · 2 hours",
     );
     expect(lastedText(match({ turns: null, endedAt: null }))).toBe("");
   });

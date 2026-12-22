@@ -16,10 +16,8 @@
 //     parts (PARTS below) in a string -- a className, a template, a variable;
 //     a selector naming one (".gs-win") is reading it, not drawing it, and
 //     passes;
-//   - writes role="dialog" or role="alertdialog", or aria-modal (spec 0260:
-//     no screen reader marks at all; check-spoken.mjs fails them anywhere);
-//     (spec 0238) however the role is given: in a constant, on one side of a
-//     choice, in an object, or by the browser's own <dialog>;
+//   - draws the browser's own <dialog> (spec 0238). A role or aria mark is
+//     check-spoken.mjs's: it fails them anywhere, however given (spec 0262);
 //   - (spec 0238) draws an element named as a window (a class ending in win,
 //     window, dialog, popup, modal or overlay) with a button in it: a
 //     window without a role is a window all the same;
@@ -27,8 +25,8 @@
 //     draws <FarMarks (the shell holds the keyboard, fades, measures and
 //     places).
 //
-// The shared pieces the game draws from outside the folder are held for roles
-// and windows too (game-scope.mjs). ALLOW lists each exception with its reason.
+// The shared pieces the game draws from outside the folder are held for
+// windows too (game-scope.mjs). ALLOW lists each exception with its reason.
 //
 // And it holds the shell to its job: WindowShell draws FRAMES[frame] and
 // calls usePeek, useHoldsFocus, useKeyOwner("Escape" ...) and placeWindow;
@@ -121,12 +119,6 @@ export function checkText(text, forbidden, file = "<text>") {
         }
     }
     faults.push(...handWindows(text, file));
-    for (const m of code.matchAll(/\baria-modal\b/g))
-        faults.push({
-            file,
-            line: lineOf(code, m.index),
-            why: "aria-modal written by hand: draw the window with <WindowShell>",
-        });
     for (const m of code.matchAll(SHELL_CALLS))
         faults.push({
             file,
@@ -136,30 +128,12 @@ export function checkText(text, forbidden, file = "<text>") {
     return faults;
 }
 
-/** Spec 0238 -- windows drawn by hand, read by the compiler: by their role, however given, or their name. */
+/** Spec 0238 -- windows drawn by hand, read by the compiler: the browser's <dialog>, or by their name. */
 export function handWindows(text, file = "<text>") {
     const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const faults = [];
     const add = (n, why) =>
         faults.push({ file, line: src.getLineAndCharacterOfPosition(n.getStart(src)).line + 1, why });
-    const consts = new Map();
-    const gather = (n) => {
-        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name))
-            consts.set(n.name.text, n.initializer);
-        ts.forEachChild(n, gather);
-    };
-    gather(src);
-    /** The dialog role this expression can give, if any (a string only compared is not given). */
-    const roleIn = (n, deep = false) => {
-        if (ts.isStringLiteralLike(n)) return /^(?:alert)?dialog$/.test(n.text) ? n.text : null;
-        if (ts.isBinaryExpression(n) && /^[=!]==?$/.test(n.operatorToken.getText(src))) return null;
-        if (ts.isIdentifier(n)) return !deep && consts.has(n.text) ? roleIn(consts.get(n.text), true) : null;
-        let got = null;
-        ts.forEachChild(n, (c) => {
-            got = got ?? roleIn(c, deep);
-        });
-        return got;
-    };
     const hasButton = (n) => {
         let got = false;
         const look = (c) => {
@@ -175,15 +149,6 @@ export function handWindows(text, file = "<text>") {
     };
     const WINDOW = /(?<![\w-])(?:gs|bf|pa)-[\w-]*(?:win|window|dialog|popup|modal|overlay)(?![\w-])/;
     const visit = (n) => {
-        if (
-            (ts.isJsxAttribute(n) || ts.isPropertyAssignment(n)) &&
-            n.name.getText(src).replace(/["']/g, "") === "role" &&
-            n.initializer
-        ) {
-            const role = roleIn(n.initializer);
-            if (role)
-                add(n, `role="${role}" written by hand: draw the window with <WindowShell>`);
-        }
         if (ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n)) {
             const open = ts.isJsxElement(n) ? n.openingElement : n;
             const tag = open.tagName.getText(src);
@@ -304,16 +269,14 @@ function selfTest() {
     // Planted: a window that builds its own frame (the away window as it was).
     expect(
         'return (\n  <div\n    ref={self}\n    className={`gs-win gs-bubble gs-away-win${peek ? " gs-win-peek" : ""}`}\n    role="alertdialog"\n  >\n    <span className="gs-bubble-pointer" aria-hidden="true" />\n  </div>\n);',
-        5,
-        "the hand-built away window (gs-win, gs-bubble, gs-win-peek, alertdialog, the pointer)",
+        4,
+        "the hand-built away window (gs-win, gs-bubble, gs-win-peek, the pointer)",
     );
     expect('<div className="gs-win-head"><h2 className="gs-win-title">x</h2></div>', 2, "a hand-built head");
     expect('<div className="gs-win-actions"><PeekHint /></div>', 1, "a hand-built button row");
     expect('<button type="button" className="gs-win-btn gs-win-btn-main">OK</button>', 2, "a hand-built window button");
     expect('const cls = "gs-popup";', 1, "a frame class in a variable");
     expect("<div className={`gs-popup${peek ? ' gs-win-peek' : ''}`} />", 2, "a frame class glued to a template");
-    expect('<div role="dialog" aria-modal="true" />', 2, "a hand-written dialog role and aria-modal");
-    expect("<div role={'dialog'} />", 1, "a role in braces");
     expect('<div className={`gs-backdrop${x}`} onClick={onClose} />', 1, "a hand-built backdrop");
     expect("const held = useRef(null);\nuseHoldsFocus(held, true);", 1, "a window holding Tab itself");
     expect("const peek = usePeek(true);", 1, "a window fading itself");
@@ -333,11 +296,7 @@ function selfTest() {
     );
     expect('<span className="gs-win-prompt gs-bubble-left gs-win-picture-open" />', 0, "the window's own body classes");
     expect("export function usePeek(active: boolean) {}", 0, "a definition is not a call");
-    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted.
-    expect('const kind = "dialog" as const;\nconst a = <div role={kind} />;', 1, "a role in a constant");
-    expect('const a = <div role={open ? "dialog" : undefined} />;', 1, "a chosen role");
-    expect('const p = { role: "alertdialog" };\nconst a = <div {...p} />;', 1, "a role in an object");
-    expect('const a = <div role={kind === "dialog" ? "note" : "status"} />;', 0, "a role only compared");
+    // Spec 0238 (deep dive 3, finding 12): each gap it found, planted (its role cases are check-spoken's since spec 0262).
     expect("const a = <dialog open />;", 1, "the browser's own dialog");
     expect('const a = <div className="gs-mywin"><h2>Choose a card</h2><button>Close</button></div>;', 1, "a window with no role");
     expect('const a = <span className="gs-my-win">2</span>;', 0, "a name with no button is not a window");

@@ -12,6 +12,7 @@
 
 import { expect } from "@playwright/test";
 import { shoot, type Step, type StepHandler } from "./groups-driver";
+import { tableCards } from "./match-helpers";
 import { STEPS as BATCH_3 } from "./groups-steps-3";
 
 type OwnStep = Step & { selector?: string; moment?: string; name?: string };
@@ -37,10 +38,7 @@ const inspect: StepHandler = async (ctx, step) => {
   const s = step as OwnStep;
   const seat = s.seat ?? 1;
   const page = ctx.pages[seat];
-  const card = page
-    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])')
-    .filter({ hasText: s.name ?? "" })
-    .first();
+  const card = tableCards(page, s.name ?? "").first();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.click({ button: "right" });
   await page.locator(".gs-cu-title").first().waitFor({ timeout: 10_000 });

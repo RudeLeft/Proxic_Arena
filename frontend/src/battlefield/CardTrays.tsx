@@ -387,11 +387,6 @@ export function RowsTray(props: TrayProps) {
   );
 }
 
-/** Spec 0113 (W1-302) -- a tile's spoken name: "Island, three copies, can't be chosen". */
-export function tileLabel(name: string, copies: number, why?: string | null): string {
-  return `${name}${copies > 1 ? `, ${numberWord(copies)} copies` : ""}${why ? `, ${why}` : ""}`;
-}
-
 /** W-09 -- choosing from a hidden zone: one picture per card, with a count. */
 export function HiddenZoneTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
@@ -563,10 +558,10 @@ export function HiddenZoneTray(props: TrayProps) {
       {!few && mixed && (
         <div className="gs-win-filters">
           {(["all", "spells", "lands"] as const).map((f) => (
-            <button
+            <WindowButton
               key={f}
-              type="button"
-              className={`gs-win-chip-btn${filter === f ? " gs-win-chip-on" : ""}`}
+              look="quiet"
+              className={`gs-btn-small${filter === f ? " gs-btn-on" : ""}`}
               onClick={() => {
                 const now = list.current;
                 setHeld((was) => was ?? { width: now?.offsetWidth, minHeight: now?.offsetHeight });
@@ -574,7 +569,7 @@ export function HiddenZoneTray(props: TrayProps) {
               }}
             >
               {f === "all" ? "All" : f === "spells" ? "Spells" : "Lands"}
-            </button>
+            </WindowButton>
           ))}
         </div>
       )}

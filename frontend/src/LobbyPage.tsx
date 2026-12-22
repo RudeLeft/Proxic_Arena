@@ -1474,7 +1474,7 @@ function YourRoom({
                 // dimmed, an hourglass, no pointer. Spec 0016 (4): it says
                 // what it is waiting for. Spec 0157: hourglass B, "glass only".
                 <span className="pa-start-box pa-start-wait">
-                  <Hourglass size={17} />
+                  <Hourglass size={16} />
                   {iHost && room.everyoneReady && !updating ? "Start game" : waitingFor}
                 </span>
               )}

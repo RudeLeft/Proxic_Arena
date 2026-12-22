@@ -588,6 +588,42 @@ describe('item 5 · "this turn" on both plates (spec 0254: one button), the list
     fireEvent.pointerDown(document.body);
     expect(c.querySelector(".gs-thisturn-list")).toBeNull();
   });
+
+  it("spec 0262 (Decision 128 S4 A): unseen while opening hands are chosen, in its place from turn 1", () => {
+    const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
+    const c = view.container;
+    const none = { spells: 0, lifeGained: 0, leftBattlefield: false };
+    const players = [
+      {
+        seat: 1,
+        name: "Alice",
+        life: 20,
+        handCount: 7,
+        libraryCount: 33,
+        graveyardCount: 0,
+        thisTurn: none,
+      },
+      {
+        seat: 2,
+        name: "Bob",
+        life: 20,
+        handCount: 7,
+        libraryCount: 33,
+        graveyardCount: 0,
+        thisTurn: none,
+      },
+    ];
+    const seen = () =>
+      [...c.querySelectorAll<HTMLElement>(".gs-thisturn")].map(
+        (b) => getComputedStyle(b).visibility !== "hidden" && !(b as HTMLButtonElement).disabled,
+      );
+    send(state({ turn: 0, phase: null, players }));
+    expect(seen()).toEqual([false, false]);
+    fireEvent.click(c.querySelector<HTMLElement>(".gs-seat-viewer .gs-thisturn")!);
+    expect(c.querySelector(".gs-thisturn-list")).toBeNull();
+    send(state({ turn: 1, phase: "UPKEEP", activeSeat: 1, players }));
+    expect(seen()).toEqual([true, true]);
+  });
 });
 
 // --- F-0103-F: Bigger text ----------------------------------------------------------------------

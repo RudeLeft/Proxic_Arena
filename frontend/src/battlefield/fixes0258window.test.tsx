@@ -112,9 +112,7 @@ describe("F-0258-N · item 11: the name window stays put while you type", () => 
       cost: "{G}",
       types: "Creature",
     }));
-    view.rerender(
-      <NameWindow {...props(ask({ query: "Ll", total: 8, options }))} />,
-    );
+    view.rerender(<NameWindow {...props(ask({ query: "Ll", total: 8, options }))} />);
     expect(view.container.querySelectorAll(".gs-name-result")).toHaveLength(8);
     expect(corner()).toEqual(before);
   });
@@ -156,5 +154,37 @@ describe("F-0258-R · item 12: the damage window clear of the fight", () => {
       placed.y < b.y + b.h &&
       b.y < placed.y + placed.h;
     expect(fight.filter((id) => meets(boxes[id]!))).toEqual([]);
+  });
+});
+
+// Spec 0262 (deep dive 6 B-07) -- a count is written by the game, never in the
+// viewer's computer language: a German browser reads "1,234" too.
+describe("F-0262-C · the name window's count in the game's words", () => {
+  it("Showing 8 of 1,234 on a German browser", () => {
+    const spy = vi
+      .spyOn(Number.prototype, "toLocaleString")
+      // A German browser: the computer's language is the default.
+      .mockImplementation(function (this: number, locales?: Intl.LocalesArgument) {
+        return Intl.NumberFormat(locales ?? "de-DE").format(this);
+      });
+    try {
+      const options = Array.from({ length: 8 }, (_, i) => ({
+        actionId: `name:${i}`,
+        label: `Llanowar ${i}`,
+        objectId: null,
+        payable: true,
+        cost: "{G}",
+        types: "Creature",
+      }));
+      const view = render(<NameWindow {...props(ask())} />);
+      fireEvent.change(view.container.querySelector("input")!, { target: { value: "Ll" } });
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      view.rerender(<NameWindow {...props(ask({ query: "Ll", total: 1234, options }))} />);
+      expect(view.container.textContent).toContain("Showing 8 of 1,234.");
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

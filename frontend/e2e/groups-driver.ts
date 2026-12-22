@@ -45,6 +45,7 @@ import {
   realClick,
   type SeatDeal,
   stackCard,
+  tableCards,
   wordsOf,
 } from "./match-helpers";
 
@@ -286,12 +287,6 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
   });
   return { host: seat(recipe.seat1), guest: seat(recipe.seat2) };
 }
-
-/** The cards on the table (not in a hand, not on the stack), by name. */
-const tableCards = (page: Page, name: string): Locator =>
-  page
-    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])')
-    .filter({ hasText: name });
 
 /** A card on the table (not in a hand, not on the stack: Batch 3), by name. */
 export const tableCard = (page: Page, name: string): Locator => tableCards(page, name).first();

@@ -40,60 +40,89 @@ const TABBABLE =
 
 const shown = (el: Element) => el.getClientRects().length > 0;
 
-/** The board's cards in screen order. */
-function cardsOf(board: HTMLElement): HTMLElement[] {
-  const cards = [...board.querySelectorAll<HTMLElement>(CARD)].filter(shown);
+/**
+ * The board's stops in screen order: its cards, each followed by its own
+ * controls -- whatever sits in the page between it and the next card (an
+ * Aura's or Equipment's tab), or a control naming it (`data-split`: "Change
+ * split" on its attacker). What comes after the last card stays outside.
+ * Spec 0262 (A-01).
+ */
+function stopsOf(board: HTMLElement): HTMLElement[] {
+  const all = [...board.querySelectorAll<HTMLElement>(TABBABLE)].filter(shown);
+  const cards = all.filter((el) => el.matches(CARD));
+  const own = new Map<HTMLElement, HTMLElement[]>(cards.map((c) => [c, []]));
+  let host: HTMLElement | null = null;
+  let waiting: HTMLElement[] = [];
+  for (const el of all) {
+    const named = el.dataset.split
+      ? cards.find((c) => c.dataset.objectId === el.dataset.split)
+      : undefined;
+    if (own.has(el)) {
+      if (host) own.get(host)!.push(...waiting);
+      host = el;
+      waiting = [];
+    } else if (named) own.get(named)!.push(el);
+    else if (host) waiting.push(el);
+  }
   const order = screenOrder(cards.map((c) => c.getBoundingClientRect()));
-  return order.map((i) => cards[i]!);
+  return order.flatMap((i) => [cards[i]!, ...own.get(cards[i]!)!]);
 }
 
-/** The first tabbable outside [cards], after (or before, [back]) all of them in the page. */
-function outside(cards: readonly HTMLElement[], back: boolean): HTMLElement | null {
+/** The first tabbable outside [stops], after (or before, [back]) all of them in the page. */
+function outside(stops: readonly HTMLElement[], back: boolean): HTMLElement | null {
   const all = [...document.querySelectorAll<HTMLElement>(TABBABLE)].filter(shown);
-  const at = all.map((el, i) => (cards.includes(el) ? i : -1)).filter((i) => i >= 0);
+  const at = all.map((el, i) => (stops.includes(el) ? i : -1)).filter((i) => i >= 0);
   if (at.length === 0) return null;
   if (back) return all.slice(0, Math.min(...at)).reverse()[0] ?? null;
   return all.slice(Math.max(...at) + 1)[0] ?? null;
 }
 
-/** Steers the Tab key among [board]'s cards into screen order. */
+/**
+ * Steers the Tab key among [board]'s stops into screen order. Focus that
+ * arrives from outside is steered only when it is this Tab's own move: the
+ * page's record says the keyboard moved it (`useFocusBy`, `<html
+ * data-focus-by>`, reset by any pointer) and the Tab key went down in this
+ * same turn of the page (cleared on the next), so a lost key-up cannot leave
+ * it stuck (C-01) and a focus the code gives later is not moved.
+ */
 export function useScreenTabOrder(board: RefObject<HTMLElement | null>): void {
   useEffect(() => {
-    let tabbing: "forward" | "back" | null = null;
+    let back = false;
+    let tabbing = false;
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey) return;
+      back = event.shiftKey;
+      tabbing = true;
+      setTimeout(() => {
+        tabbing = false;
+      });
       const root = board.current;
       const at = document.activeElement as HTMLElement | null;
-      tabbing = event.shiftKey ? "back" : "forward";
-      if (!root || !at || !root.contains(at) || !at.matches(CARD)) return;
-      const cards = cardsOf(root);
-      const i = cards.indexOf(at);
+      if (!root || !at || !root.contains(at)) return;
+      const stops = stopsOf(root);
+      const i = stops.indexOf(at);
       if (i < 0) return;
-      const next = cards[i + (event.shiftKey ? -1 : 1)] ?? outside(cards, event.shiftKey);
+      const next = stops[i + (back ? -1 : 1)] ?? outside(stops, back);
       if (!next) return;
       event.preventDefault();
       next.focus();
     };
-    const up = (event: KeyboardEvent) => {
-      if (event.key === "Tab") tabbing = null;
-    };
-    // Tabbing in from outside the cards: the first (or, going back, the last) in screen order.
+    // Tabbing in from outside the board's stops: the first (or, going back, the last).
     const focus = (event: FocusEvent) => {
       const root = board.current;
       const to = event.target as HTMLElement | null;
       const from = event.relatedTarget as HTMLElement | null;
-      if (!tabbing || !root || !to || !root.contains(to) || !to.matches(CARD)) return;
-      if (from && root.contains(from) && from.matches(CARD)) return;
-      const cards = cardsOf(root);
-      const want = tabbing === "back" ? cards[cards.length - 1] : cards[0];
+      if (!tabbing || document.documentElement.dataset.focusBy !== "key") return;
+      if (!root || !to || !from || !root.contains(to)) return;
+      const stops = stopsOf(root);
+      if (!stops.includes(to) || stops.includes(from)) return;
+      const want = back ? stops[stops.length - 1] : stops[0];
       if (want && want !== to) want.focus();
     };
     document.addEventListener("keydown", key);
-    document.addEventListener("keyup", up);
     document.addEventListener("focusin", focus);
     return () => {
       document.removeEventListener("keydown", key);
-      document.removeEventListener("keyup", up);
       document.removeEventListener("focusin", focus);
     };
   }, [board]);

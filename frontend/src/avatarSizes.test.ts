@@ -94,6 +94,42 @@ function attribute(tag: string, attr: string): string | null {
   return tag.slice(start, i).trim();
 }
 
+/**
+ * Spec 0262 (B-12) -- every class that draws a face or a deck icon: what
+ * <Avatar> and <DeckIcon> draw (avatars.tsx, deckIcons.tsx), the element each
+ * sits in alone (`<span className="gs-life-face"><Avatar .../></span>`), and
+ * the face <img>s drawn by hand.
+ */
+const BADGES = ["pa-medal", "pa-presence"];
+function pictureClasses(): Set<string> {
+  const found = new Set<string>();
+  const add = (cls: string | null) => {
+    for (const m of (cls ?? "").matchAll(/(?:^|[\s"`{])((?:pa|gs|bf)-[\w-]+)/g)) found.add(m[1]!);
+  };
+  for (const file of CODE) {
+    if (file.name === "avatars.tsx" || file.name === "deckIcons.tsx") {
+      // Each element's own class; a badge on the picture (rank medal, presence dot) sits outside it.
+      for (const m of file.text.matchAll(/className=\{?["`](pa-[\w-]+)/g)) {
+        if (!BADGES.includes(m[1]!)) found.add(m[1]!);
+      }
+    }
+    for (const m of file.text.matchAll(/<(Avatar|DeckIcon)\b/g)) {
+      const tag = tags(file.text.slice(m.index), m[1]!)[0]!;
+      const before = file.text.slice(0, m.index);
+      const after = file.text.slice(m.index + tag.length);
+      const open = /<([a-z]+)\b([^<>]*?)>\s*$/.exec(before);
+      if (!open || !tag.endsWith("/>") || !new RegExp(`^\\s*</${open[1]}>`).test(after)) continue;
+      add(attribute(open[0], "className"));
+    }
+    for (const img of tags(file.text, "img")) {
+      const src = attribute(img, "src") ?? "";
+      const cls = attribute(img, "className") ?? "";
+      if (/avatar|caster|face|deckicon|iconOf/i.test(src + cls)) add(cls);
+    }
+  }
+  return found;
+}
+
 const NAMES = "PICTURE_XS|PICTURE_S|PICTURE_M|PICTURE_L|PICTURE_XL|ICON|CHAT_FACE|SEAT_AVATAR";
 const BY_NAME = new RegExp(`^(${NAMES})$`);
 const IN_RAIL = new RegExp(`^inRail\\((${NAMES})\\)$`);
@@ -210,8 +246,28 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
 
   // The rules that size a picture, the ring round it or its own box. A
   // container of many (the avatar picker's scrolling grid) is not a picture.
+  // Spec 0262 (deep dive 6 B-12): also found by what draws them -- the classes
+  // <Avatar> and <DeckIcon> draw, the box each sits in alone, and the face
+  // <img>s drawn without them (above) -- so a face under any other name is held.
   const PICTURE_SELECTOR = /(avatar|deck-icon|stack-by|-face\b|portrait|seat-empty)/;
+  const PICTURE_CLASSES = pictureClasses();
   const NOT_A_PICTURE = /^\.pa-avatar-(grid|toggle)/;
+  const isPicture = (last: string) =>
+    (PICTURE_SELECTOR.test(last) ||
+      [...last.matchAll(/\.([\w-]+)/g)].some((m) => PICTURE_CLASSES.has(m[1]!))) &&
+    !NOT_A_PICTURE.test(last);
+
+  it("the pictures are found by what draws them", () => {
+    const drawn = [
+      "pa-avatar",
+      "pa-avatar-wrap",
+      "pa-deck-icon",
+      "gs-reveal-face",
+      "pa-deck-head-icon",
+    ];
+    for (const name of drawn) expect(PICTURE_CLASSES.has(name), name).toBe(true);
+    expect(PICTURE_CLASSES.has("pa-medal")).toBe(false);
+  });
   const SIZING =
     /^(width|height|min-width|min-height|max-width|max-height|inline-size|block-size|flex-basis)$/;
   const FILLS = /^(100%|auto|none|inherit)$/;
@@ -229,7 +285,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
               .split(/\s+|>|\+|~/)
               .filter(Boolean)
               .pop() ?? "";
-          return PICTURE_SELECTOR.test(last) && !NOT_A_PICTURE.test(last);
+          return isPicture(last);
         });
         if (pictures.length === 0) continue;
         for (const decl of m[2]!.split(";")) {
@@ -267,7 +323,7 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
               .split(/\s+|>|\+|~/)
               .filter(Boolean)
               .pop() ?? "";
-          if (!PICTURE_SELECTOR.test(last) || NOT_A_PICTURE.test(last) || NOT_A_FACE.test(last)) {
+          if (!isPicture(last) || NOT_A_FACE.test(last)) {
             continue;
           }
           const decls = rules.get(selector) ?? new Map<string, string>();
@@ -318,5 +374,61 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
     const source = readFileSync(join(SRC, "HallPage.tsx"), "utf8");
     const sizes = tags(source, "DeckIcon").map((tag) => attribute(tag, "size"));
     expect(sizes).toEqual(["ICON"]);
+  });
+});
+
+// Spec 0262 (Phase 12 Decision 128 S2 A; deep dive 6 B-12) -- every small icon
+// outside UI-008 is on one scale, 16, 20, 24, 28 or 40 px: an <svg> sized in
+// code, an icon component's size, and a stylesheet rule sizing an icon (an svg
+// or img, or a class that names one: -mark, -eye, -icon, -sign, -tick, -medal,
+// -pic, -pause, -badge, -tile). Faces and deck icons are UI-008's above; mana
+// symbols are words (Decision 128 S5 A) and follow the text; the act coin's
+// picture is sized by its ring (Decision 122).
+describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
+  const ICON_SIZES = [16, 20, 24, 28, 40];
+  const SMALL = 40;
+  const ICON =
+    /(?:^|[\s>+~])(?:svg|img)$|\.[\w-]+-(?:mark|eye|icon|sign|tick|medal|pic|pause|badge|tile)$/;
+  const MANA = /^\.(?:gs-mana-n|gs-win-colour) img$/;
+  // The act coin's picture is its ring's inside less its clearance (46 - 2 x 3 - 2 x 3,
+  // Decision 122: "each inside its circle"), not an icon size.
+  const COIN = /^\.gs-coin-pic$/;
+  const off = (n: number) => n <= SMALL && !ICON_SIZES.includes(n);
+
+  it("every stylesheet's icons", () => {
+    const found: string[] = [];
+    for (const sheet of SHEETS) {
+      if (sheet.name.startsWith("battlefield/catalog/")) continue;
+      const body = sheet.text.replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const m of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const w = /(?:^|[;\s])width:\s*([\d.]+)px/.exec(m[2]!)?.[1];
+        const h = /(?:^|[;\s])height:\s*([\d.]+)px/.exec(m[2]!)?.[1];
+        if (!w || w !== h || !off(Number(w))) continue;
+        for (const selector of m[1]!.split(",").map((s) => s.trim().replace(/\s+/g, " "))) {
+          const plain = selector.replace(/::?[\w-]+(\([^)]*\))?/g, "");
+          if (ICON.test(plain) && !MANA.test(plain) && !COIN.test(plain))
+            found.push(`${sheet.name}: ${selector} ${w}px`);
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it("every icon drawn in code", () => {
+    const found: string[] = [];
+    for (const file of CODE) {
+      if (file.name.startsWith("battlefield/catalog/") || /Dev\w*Page\.tsx$/.test(file.name))
+        continue;
+      for (const tag of tags(file.text, "svg")) {
+        if (/\sx=/.test(tag)) continue; // a drawing inside a drawing
+        const w = /\swidth="(\d+)"/.exec(tag)?.[1];
+        const h = /\sheight="(\d+)"/.exec(tag)?.[1];
+        if (w && w === h && Number(w) > 0 && off(Number(w))) found.push(`${file.name}: ${tag}`);
+      }
+      for (const m of file.text.matchAll(/<(\w*Icon|Hourglass)\b[^>]*\ssize=\{(\d+)\}/g)) {
+        if (off(Number(m[2]))) found.push(`${file.name}: <${m[1]} size={${m[2]}}>`);
+      }
+    }
+    expect(found).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
-import { noteAttrs } from "./ControlNote";
+import { noteAttrs, type NoteAttrs } from "./ControlNote";
 
 /**
  * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
@@ -125,6 +125,19 @@ export function Picture({
 }
 
 /**
+ * Decision 127 -- the hover note of a card drawn only as its picture, for the
+ * button that holds it, so the Tab key's focus shows it too (spec 0262, A-02).
+ * A card drawn in words, or its back, needs none.
+ */
+export function cardNote(
+  card: SnapshotCard | null,
+  name?: string,
+): NoteAttrs | Record<string, never> {
+  if (!card?.art || (card.faceDown && !card.known)) return {};
+  return noteAttrs(name ?? card.name);
+}
+
+/**
  * The card itself, large enough to read (owner 2026-10-30): its sharp
  * picture; or, with no picture (a token, a deck imported without art), its
  * name, type and -- where the window gives them -- the ability's words on a
@@ -147,7 +160,7 @@ export function BigCard({
   words?: string;
   artUrl: (art: string) => string;
   small?: boolean;
-  /** Its name is written beside it: the picture takes no note. */
+  /** Its name is written beside it, or its button carries its note (`cardNote`): the picture takes none. */
   named?: boolean;
 }) {
   const cls = `gs-win-bigcard${small ? " gs-win-bigcard-small" : ""}`;

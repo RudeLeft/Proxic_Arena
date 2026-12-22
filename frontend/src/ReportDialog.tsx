@@ -186,7 +186,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           onClick={() => void press()}
           data-report-skip="true"
         >
-          <BugIcon size={18} />
+          <BugIcon size={20} />
           {busy ? "One moment…" : "Report"}
         </button>
       ) : (
@@ -196,10 +196,11 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           className="pa-report-coin"
           disabled={busy}
           onClick={() => void press()}
-          title="Report a problem or an idea"
+          // Spec 0262 (D-01) -- the coin is drawn only in the game: the game's note (UI-017), not the browser's box.
+          data-hover-note="Report a problem or an idea"
           data-report-skip="true"
         >
-          <BugIcon size={22} />
+          <BugIcon size={24} />
         </button>
       )}
       {open &&
@@ -446,7 +447,13 @@ export function ReportDialog({
             {kind === "PROBLEM" ? "Report a problem" : "Suggest an idea"}
           </h2>
           <div className="pa-panel-actions">
-            <button type="button" className="pa-btn pa-btn-sm pa-btn-quiet" onClick={onClose}>
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm pa-btn-quiet"
+              onClick={onClose}
+              // Spec 0262 (A-04) -- the game's note when the game opened it (UI-017); the pages draw no notes.
+              data-hover-note={game ? "Close" : undefined}
+            >
               <CloseMark />
             </button>
           </div>

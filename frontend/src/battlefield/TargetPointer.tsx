@@ -143,7 +143,7 @@ export function TargetPointer({
     >
       <span className="bf-tpointer-outline" />
       <span className="bf-tpointer-arrow" data-pointer-arrow="true">
-        <svg viewBox="0 0 22 14" focusable="false">
+        <svg viewBox="0 0 22 14">
           <path d="M0 0H22L11 14Z" />
         </svg>
       </span>

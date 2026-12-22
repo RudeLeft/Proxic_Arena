@@ -33,7 +33,7 @@ import { payMarks, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { noteAttrs } from "./ControlNote";
-import { BigCard, Picture, cardOf, targetName } from "./windowParts";
+import { BigCard, Picture, cardNote, cardOf, targetName } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
 import {
   countLine,
@@ -48,7 +48,7 @@ import {
 } from "./choosing";
 
 // Spec 0222 (F-WIN-23) -- written once in windowParts.tsx; kept importable from here.
-export { BigCard, NO_LABEL, Picture };
+export { BigCard, NO_LABEL, Picture, cardNote };
 
 /** At most this many short choices in a bubble; more go to the tray. */
 export const BUBBLE_MOST = 6;
@@ -665,8 +665,9 @@ export function PickedTile({
       data-picked={tone}
       style={tone && { ["--bf-pay" as string]: SIGN_COLOUR[tone] }}
       onClick={() => onAnswer(answer)}
+      {...(named ? {} : cardNote(card))}
     >
-      <BigCard card={card} artUrl={artUrl} small={small ?? false} named={named ?? false} />
+      <BigCard card={card} artUrl={artUrl} small={small ?? false} named />
       {tone && <PaySign tone={tone} />}
       {gem !== undefined && <PickGem n={gem} />}
       {named && <span className="gs-win-tile-name">{card.name}</span>}
@@ -933,8 +934,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
                   disabled={busy || !o}
                   data-tile-of={card?.id}
                   onClick={() => o && onAnswer(o.actionId)}
+                  {...cardNote(card)}
                 >
-                  <BigCard card={card} artUrl={artUrl} small={smallTiles} />
+                  <BigCard card={card} artUrl={artUrl} small={smallTiles} named />
                 </button>
               </li>
             );
@@ -1211,23 +1213,21 @@ export function NumberWindow(props: Common) {
         </p>
       )}
       <div className="gs-dial">
-        <button
-          type="button"
+        <WindowButton
           className="gs-dial-step"
           disabled={busy || at <= 0}
           onClick={() => setAt(at - 1)}
         >
           −
-        </button>
+        </WindowButton>
         <b className="gs-dial-n">{n}</b>
-        <button
-          type="button"
+        <WindowButton
           className="gs-dial-step"
           disabled={busy || at >= values.length - 1}
           onClick={() => setAt(at + 1)}
         >
           +
-        </button>
+        </WindowButton>
       </div>
       {words.have && <p className="gs-win-prompt gs-dial-have">{words.have}</p>}
       <div className="gs-dial-quick">
@@ -1359,8 +1359,8 @@ export function NameWindow(
       )}
       {results && results.total > results.options.length && (
         <p className="gs-win-prompt">
-          Showing {results.options.length} of {results.total.toLocaleString()}. Type more to narrow
-          it down.
+          Showing {results.options.length} of {results.total.toLocaleString("en")}. Type more to
+          narrow it down.
         </p>
       )}
     </Bubble>
@@ -1416,8 +1416,9 @@ export function LookingWindow(props: Common) {
                 data-object-id={card.id}
                 data-choosable={pick ? "true" : undefined}
                 onClick={() => pick && onAnswer(pick.actionId)}
+                {...cardNote(card)}
               >
-                <BigCard card={card} artUrl={artUrl} small={small} />
+                <BigCard card={card} artUrl={artUrl} small={small} named />
                 {/* Spec 0178 (Standard 6 item 8): the gem with a tick, no word. */}
                 {chosen && <PickGem />}
               </button>

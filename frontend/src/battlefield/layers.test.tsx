@@ -475,7 +475,7 @@ describe("F-0170-F · one key, one owner (Standard 1, item 7; Decision 22)", () 
     };
     const c = render(
       <>
-        <textarea aria-label="chat" />
+        <textarea />
         <Resolve counting />
         <Peek />
       </>,

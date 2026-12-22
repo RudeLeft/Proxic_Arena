@@ -26,7 +26,12 @@
 // from outside the folder (spec 0238), and since spec 0260 part 2 (spec 0259 item 2's
 // leftover, Decision 125) the page sheets whole: every rule of frontend/src/shell/*.css and styles.css,
 // gated, no longer counted. A page's own `--pa-*` name stays, its value a
-// `var(--c-...)`.
+// `var(--c-...)`. Since spec 0262 (B-04) every page component too: each .tsx
+// under frontend/src.
+//
+// And the list holds no dead name (spec 0262, B-05): a name no code or sheet
+// draws (`COLOUR.<key>`, `var(--c-<name>)`, `--c-<name>-rgb`; the catalog,
+// which shows every name, and tests aside) fails.
 //
 // Not seen: a listed name used for another meaning (block's blue on an
 // attacker); look.test.ts and the catalog hold the meanings.
@@ -44,24 +49,18 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
+import { colourEntries, cssName, pageSheets, rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
 
 const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const LIST = join(BATTLEFIELD, "colours.ts");
 const LIST_CSS = join(BATTLEFIELD, "colours.css");
-const EXTRA = [
-    ...new Set(["ReportDialog.tsx", "report.css", "Hourglass.tsx", ...sharedPieces(SRC)]),
-].map((f) => join(SRC, f));
-/** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (report.css is in EXTRA). */
-const PAGES = [
-    ...readdirSync(join(SRC, "shell"))
-        .filter((n) => n.endsWith(".css"))
-        .sort()
-        .map((n) => join(SRC, "shell", n)),
-    join(SRC, "styles.css"),
-];
+const EXTRA = [...new Set(["ReportDialog.tsx", "Hourglass.tsx", ...sharedPieces(SRC)])].map((f) =>
+    join(SRC, f),
+);
+/** Spec 0260 part 2 (spec 0259 item 2's leftover): the page sheets, whole (game-scope.mjs pageSheets). */
+const PAGES = pageSheets(root).map((s) => join(root, s.file));
 const SKIP =
     /(?:\.test\.tsx?|[\\/]colours\.(?:ts|css)|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
 
@@ -245,20 +244,7 @@ export function codeLiterals(text) {
 }
 
 /** colours.ts's entries: [[css name, "#rrggbb"]], in its order. */
-function entriesOf(listSource) {
-    const m = /export const COLOUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(
-        listSource,
-    );
-    if (!m) throw new Error("colours.ts: no COLOUR block");
-    const dash = (s) =>
-        s
-            .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-            .replace(/(\d+)/g, "-$1");
-    return [...m[1].matchAll(/^\s*([a-zA-Z][a-zA-Z0-9]*):\s*"(#[0-9a-f]{6})"/gm)].map((k) => [
-        dash(k[1]),
-        k[2],
-    ]);
-}
+const entriesOf = (listSource) => colourEntries(listSource).map(([key, hex]) => [cssName(key), hex]);
 
 /** The CSS names the list writes (`--c-<name>` and `--c-<name>-rgb`). */
 export function namesOf(listSource) {
@@ -336,14 +322,39 @@ function* files(dir) {
     }
 }
 
+/** Spec 0262 (B-04): every page component too (.tsx under frontend/src), not only the pieces the game imports. */
 export function scopeFiles() {
-    return [...files(BATTLEFIELD), ...EXTRA, ...PAGES];
+    const pageCode = [...files(SRC)].filter((p) => p.endsWith(".tsx"));
+    return [...new Set([...files(BATTLEFIELD), ...EXTRA, ...PAGES, ...pageCode])];
+}
+
+/**
+ * Spec 0262 (B-05): a name no code or sheet uses fails -- as `COLOUR.<key>`, `var(--c-<name>)` or
+ * `--c-<name>-rgb` in [texts] (frontend/src without tests and the catalog, which shows every name).
+ */
+export function unusedNames(listSource, texts) {
+    const all = texts.join("\n");
+    // `import { COLOUR as C }` and `const C = COLOUR;` read `C.<key>`.
+    const owners = ["COLOUR", ...[...all.matchAll(/\bCOLOUR as (\w+)|\b(\w+) = COLOUR;/g)].map((m) => m[1] ?? m[2])].join("|");
+    return colourEntries(listSource)
+        .filter(([key]) => !new RegExp(`\\b(?:${owners})\\.${key}\\b|--c-${cssName(key)}(?:-rgb)?(?![\\w-])`).test(all))
+        .map(([key]) => ({
+            file: "frontend/src/battlefield/colours.ts",
+            line: listSource.slice(0, listSource.search(new RegExp(`^\\s*${key}:`, "m"))).split("\n").length,
+            text: key,
+            why: `"${key}" is drawn by nothing: take it out of the list`,
+        }));
+}
+
+/** The texts a colour name can be used in (see [unusedNames]). */
+function usingTexts() {
+    return [...files(SRC)].filter((p) => !/[\\/]catalog[\\/]/.test(p)).map((p) => readFileSync(p, "utf8"));
 }
 
 export function checkRepo() {
     const list = readFileSync(LIST, "utf8");
     const names = namesOf(list);
-    const faults = [...staleCss(list, readFileSync(LIST_CSS, "utf8"))];
+    const faults = [...staleCss(list, readFileSync(LIST_CSS, "utf8")), ...unusedNames(list, usingTexts())];
     for (const file of scopeFiles()) {
         faults.push(
             ...checkText(
@@ -499,6 +510,26 @@ function selfTest() {
     if (!made.includes("--c-gold-line: #d9b26a;\n  --c-gold-line-rgb: 217 178 106;")) {
         console.error("self-test: colours.css does not write a colour and its channels");
         process.exit(1);
+    }
+    // Spec 0262 (B-04): a page component is read; (B-05) a name nothing draws fails.
+    cases += 1;
+    if (!scope.includes("frontend/src/LobbyVoice.tsx")) {
+        console.error("self-test: the page component LobbyVoice.tsx is not read");
+        process.exit(1);
+    }
+    const two = 'export const COLOUR = Object.freeze({\n  gold: "#f2c46a",\n  slate7: "#11161d",\n});';
+    for (const [texts, n, what] of [
+        [["const c = COLOUR.gold;", ".x { color: rgb(var(--c-slate-7-rgb) / 50%); }"], 0, "names used in code and a sheet"],
+        [["const c = COLOUR.gold;", ".x { color: var(--c-slate-70); }"], 1, "a name nothing draws"],
+        [["const c = COLOUR.goldLine;", ".x { color: var(--c-slate-7); }"], 1, "a longer name is not a use"],
+        [['import { COLOUR as C } from "./colours";\nconst c = C.gold;', "--c-slate-7"], 0, "a name read through an alias"],
+        [["const K = COLOUR;\nconst c = K.gold;", "--c-slate-7"], 0, "a name read through a constant"],
+    ]) {
+        cases += 1;
+        if (unusedNames(two, texts).length !== n) {
+            console.error(`self-test: ${what}: expected ${n} unused name(s)`);
+            process.exit(1);
+        }
     }
     cases += scopeSelfTest();
     const live = checkRepo();

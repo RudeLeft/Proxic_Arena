@@ -22,6 +22,7 @@ import {
   everyChoice,
   gameRunning,
   matchPanel,
+  noteOf,
   settlePregame,
   sharedDeck,
   startAMatch,
@@ -71,7 +72,11 @@ async function peeks(page: Page, window: Locator) {
   await expect.poll(() => faded(window)).toBe(false);
   const peek = window.locator('[data-hover-note="Peek"]');
   await expect(peek).toBeVisible();
-  await peek.hover();
+  // Spec 0262 (A-07): pointed at, its note says what holding it does.
+  expect(await noteOf(page, peek)).toEqual({
+    title: "Peek",
+    line: "Hold to see the battlefield (or hold Space).",
+  });
   await page.mouse.down();
   await expect.poll(() => faded(window)).toBe(true);
   await page.mouse.up();
@@ -308,7 +313,9 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await expect(theirs).toHaveCount(0);
 
     // The graveyard viewer fades too.
-    await panel.locator('button[data-hover-note="Your graveyard"]').click();
+    const graveyard = panel.locator('button[data-hover-note="Your graveyard"]');
+    expect((await noteOf(guest, graveyard))?.title).toBe("Your graveyard");
+    await graveyard.click();
     const viewer = panel.locator(".gs-backdrop").filter({ has: guest.locator(".gs-viewer") });
     await expect(viewer).toBeVisible();
     await peeks(guest, viewer);

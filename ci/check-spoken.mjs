@@ -5,7 +5,11 @@
 // made tests pass on things nobody saw; spec 0260 took every one out. Any piece
 // in frontend/src (the test files aside) fails: an aria-* mark (live regions
 // included), a role on an element, a picture description (alt, when it says
-// something) or visually hidden text.
+// something) or visually hidden text. Since spec 0262 (C-07, C-08) a role
+// counts however it reaches an element: written on it, in an object spread
+// onto it (kept in a constant, or on one side of a choice), or handed to
+// createElement; check-windows.mjs no longer hunts dialog roles itself; and
+// an SVG's `focusable` (an old browser's keyboard hint, C-16) is one too.
 //
 //   node ci/check-spoken.mjs              over the repository
 //   node ci/check-spoken.mjs --root <dir> over another checkout
@@ -23,6 +27,27 @@ export function piecesOf(text) {
     const src = ts.createSourceFile("x.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const lines = [];
     const add = (n) => lines.push(src.getLineAndCharacterOfPosition(n.getStart(src)).line + 1);
+    const consts = new Map();
+    const gather = (n) => {
+        if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name))
+            consts.set(n.name.text, n.initializer);
+        ts.forEachChild(n, gather);
+    };
+    gather(src);
+    /** A `role` property in the object(s) this expression gives (a constant followed once). */
+    const roleIn = (n, deep = false) => {
+        if (ts.isIdentifier(n)) return !deep && consts.has(n.text) ? roleIn(consts.get(n.text), true) : false;
+        if (
+            (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n)) &&
+            n.name.getText(src).replace(/["']/g, "") === "role"
+        )
+            return true;
+        let got = false;
+        ts.forEachChild(n, (c) => {
+            got = got || roleIn(c, deep);
+        });
+        return got;
+    };
     const visit = (n) => {
         if (ts.isJsxAttribute(n)) {
             const name = n.name.getText(src);
@@ -31,11 +56,24 @@ export function piecesOf(text) {
             if (
                 MARK.test(name) ||
                 (name === "role" && /^[a-z]/.test(tag)) ||
-                (name === "alt" && value !== '""') ||
+                name === "focusable" ||
+                (name === "alt" && !/^(?:""|\{(?:""|'')\})$/.test(value)) ||
                 (name === "className" && HIDDEN.test(value))
             )
                 add(n);
-        } else if (ts.isPropertyAssignment(n) && MARK.test(n.name.getText(src).replace(/["']/g, ""))) add(n);
+        } else if (ts.isJsxSpreadAttribute(n) && /^[a-z]/.test(n.parent.parent.tagName.getText(src))) {
+            if (roleIn(n.expression)) add(n);
+        } else if (
+            ts.isCallExpression(n) &&
+            /\bcreateElement$/.test(n.expression.getText(src)) &&
+            n.arguments[0] &&
+            ts.isStringLiteralLike(n.arguments[0]) &&
+            /^[a-z]/.test(n.arguments[0].text) &&
+            n.arguments[1] &&
+            roleIn(n.arguments[1])
+        )
+            add(n);
+        else if (ts.isPropertyAssignment(n) && MARK.test(n.name.getText(src).replace(/["']/g, ""))) add(n);
         else if (
             ts.isCallExpression(n) &&
             /\.setAttribute$/.test(n.expression.getText(src)) &&
@@ -83,11 +121,25 @@ function selfTest() {
         ['<button aria-label="Close">×</button>', 1, "a picture-only button"],
         ['<WindowButton aria-label="Close" aria-expanded={on}><X /></WindowButton>', 2, "every mark"],
         ['<p className="sr-only">Your turn.</p>', 1, "hidden text by another name"],
+        ['<svg viewBox="0 0 24 24" focusable="false" />', 1, "an SVG kept from the keyboard (spec 0262, C-16)"],
         ['<img src={x} alt="" />', 0, "a picture that says nothing"],
         ['img.alt = "";', 0, "a picture that says nothing, set by hand"],
         ["img.alt = card.name;", 1, "a described picture, set by hand"],
         ['<End role="winner" />', 0, "a component's own prop"],
         ['// aria-label="x"\nconst a = "role";', 0, "words in a comment or a string"],
+        // Spec 0262 (C-07: moved from check-windows, any role; C-08): a role however it reaches an element.
+        ['const kind = "dialog" as const;\nconst a = <div role={kind} />;', 1, "a role in a constant"],
+        ['const a = <div role={open ? "dialog" : undefined} />;', 1, "a chosen role"],
+        ['const p = { role: "status" };\nconst a = <div {...p} />;', 1, "a role in an object kept in a constant"],
+        ['const a = <div {...{ role: "note" }} />;', 1, "a role in an object spread in place"],
+        ['const a = <div {...(on ? { role: "alertdialog" } : {})} />;', 1, "a role on one side of a choice"],
+        ['React.createElement("div", { role: "status" });', 1, "a role handed to createElement"],
+        ['const p = { role: "status" };\ncreateElement("span", p);', 1, "a role in a constant handed to createElement"],
+        ['React.createElement("div", { "aria-label": x });', 1, "a mark handed to createElement"],
+        ['const p = { role: "winner" };\nconst a = <End {...p} />;', 0, "a component's own prop, spread"],
+        ['const seat = { role: "host", name };\nconst a = <div {...rest} />;', 0, "a role kept as data, not spread"],
+        ['createElement(End, { role: "winner" });', 0, "a component's own prop, handed to createElement"],
+        ['<img src={x} alt={""} />', 0, "a picture that says nothing, in braces"],
     ];
     for (const [text, n, what] of cases) {
         const got = piecesOf(text).length;

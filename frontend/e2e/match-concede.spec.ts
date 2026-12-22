@@ -19,6 +19,8 @@ import {
   sharedDeck,
   startAMatch,
   whoseTurn,
+  gameMenu,
+  noteOf,
 } from "./match-helpers";
 import { ciFixture, realExport } from "./game-kit";
 
@@ -89,12 +91,20 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await expect(chat).toContainText("good game");
     const box = await chat.boundingBox();
     expect(box?.x ?? 99, "the chat should open on the left").toBeLessThan(10);
-    await chat.locator('[data-hover-note="Close the chat"]').click();
+    // Spec 0262 (A-07): the cross says what it does in the note a player sees on it.
+    const closeChat = chat.locator('[data-hover-note="Close the chat"]');
+    expect(await noteOf(host, closeChat)).toEqual({
+      title: "Close the chat",
+      line: "Open it again with Chat & Log.",
+    });
+    await closeChat.click();
     await expect(chatButton(host)).toBeVisible();
     await expect(chatButton(host)).toHaveText("Chat & Log");
 
-    // The gear holds Bigger text, Concede and Abandon game (spec 0035 took Stops out).
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    // The gear holds Bigger text, Concede and Abandon game (spec 0035 took Stops out);
+    // its note names it.
+    expect((await noteOf(host, gameMenu(menu)))?.title).toBe("Game menu");
+    await gameMenu(menu).click();
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();
     // It asks first, and keeping playing changes nothing.
@@ -106,7 +116,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
       if (keep === "button") await ask.getByRole("button", { name: "Keep playing" }).click();
       else await host.keyboard.press(keep);
       await expect(ask).toHaveCount(0);
-      await menu.locator('[data-hover-note="Game menu"]').click();
+      await gameMenu(menu).click();
       await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
     }
     await ask.getByRole("button", { name: "Concede", exact: true }).click();
@@ -169,7 +179,7 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
     await whoseTurn(host, guest);
 
     const menu = matchPanel(guest);
-    await menu.locator('[data-hover-note="Game menu"]').click();
+    await gameMenu(menu).click();
     await menu.getByRole("button", { name: "Abandon game" }).click();
     const ask = menu.locator(".gs-end-ask").filter({ hasText: "End this game for both players?" });
     await expect(ask).toContainText("Nobody wins, and it can't be resumed.");

@@ -27,7 +27,15 @@ function useFade(ms: number | undefined, paused: boolean, done: (() => void) | u
   }, [ms, paused]);
 }
 
-function NoticeCard({ notice, paused }: { notice: Notice; paused: boolean }) {
+function NoticeCard({
+  notice,
+  paused,
+  place,
+}: {
+  notice: Notice;
+  paused: boolean;
+  place: "page" | "table";
+}) {
   useFade(notice.fadeMs, paused, notice.close);
   const through = notice.actions.length === 0 && !notice.close;
   return (
@@ -53,7 +61,13 @@ function NoticeCard({ notice, paused }: { notice: Notice; paused: boolean }) {
         </span>
       )}
       {notice.close && (
-        <button type="button" className="pa-note-close" onClick={notice.close}>
+        <button
+          type="button"
+          className="pa-note-close"
+          onClick={notice.close}
+          // Spec 0262 (A-04) -- the game's note on the table (UI-017); the pages draw no notes.
+          data-hover-note={place === "table" ? "Close" : undefined}
+        >
           <CloseMark />
         </button>
       )}
@@ -120,7 +134,7 @@ export function NoticeStack({ notices, place }: { notices: Notice[]; place: "pag
       onMouseLeave={() => setPointedAt(null)}
     >
       {shown.map((notice) => (
-        <NoticeCard key={notice.key} notice={notice} paused={pointedShown} />
+        <NoticeCard key={notice.key} notice={notice} paused={pointedShown} place={place} />
       ))}
       {waiting.length > 0 && (
         <span className="pa-notes-more">

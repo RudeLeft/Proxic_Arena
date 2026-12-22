@@ -624,11 +624,10 @@ export async function choices(page: Page): Promise<Locator> {
  * picture drawn, matched by its bytes to the symbol pictures it is built from,
  * src/assets/mana/sym_G.png: a built file is named by its hash only); a choice in the list, after
  * the card it is for, pictured beside it -- "Llanowar Elves · {T}: Add {G}."
- * That card is the one its hover note names, or the name on a card drawn
- * without a picture. A card that is itself the button (an opening-hand card,
- * a tile): its picture's name first, the same way -- "Leyline of Sanctity ·
- * Start on the battlefield?" (Decision 127). A picture-only button (a
- * colour): its hover note.
+ * That card's name is read as [cardNameOf] reads it. A card that is itself
+ * the button (an opening-hand card, a tile): its name first, the same way --
+ * "Leyline of Sanctity · Start on the battlefield?" (Decision 127). A
+ * picture-only button (a colour): its hover note.
  */
 export async function wordsOf(elements: Locator): Promise<string[]> {
   const said = await elements.evaluateAll((buttons) => {
@@ -639,28 +638,39 @@ export async function wordsOf(elements: Locator): Promise<string[]> {
       if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
       return [...node.childNodes].map(words).join("");
     };
+    const groups = [...document.querySelectorAll(".gs-win-group")];
     return buttons.map((button) => {
-      const said = words(button).replace(/\s+/g, " ").trim();
-      const group = button.closest(".gs-win-group")?.querySelector(".gs-win-group-card");
-      const card = group ?? (button.matches("[data-object-id]") ? button : null);
-      const name =
-        card?.getAttribute("data-hover-note") ??
-        card?.querySelector("img[data-hover-note]")?.getAttribute("data-hover-note") ??
-        (group ?? card)?.querySelector(".gs-win-bigcard-words b, .gs-opening-plain b")
-          ?.textContent ??
-        "";
-      if (name) return `${name} · ${said}`;
-      return said || (button.getAttribute("data-hover-note") ?? "");
+      const group = button.closest(".gs-win-group");
+      const pictured = !!group?.querySelector(".gs-win-group-card");
+      return {
+        said: words(button).replace(/\s+/g, " ").trim(),
+        // Where the card it is for stands: its group's card, or the button itself.
+        group: pictured ? groups.indexOf(group!) : -1,
+        self: !pictured && button.matches("[data-object-id]"),
+        note: button.getAttribute("data-hover-note") ?? "",
+      };
     });
   });
-  const pictures = new Set(said.flatMap((s) => [...s.matchAll(/⟦([^⟧]*)⟧/g)].map((m) => m[1]!)));
-  for (const src of pictures) await symbolOf(elements.page(), src);
-  return said.map((s) =>
-    s.replace(/⟦([^⟧]*)⟧/g, (_m, src: string) => {
-      const symbol = SYMBOL_AT.get(src);
-      return symbol ? `{${symbol}}` : "";
-    }),
-  );
+  const page = elements.page();
+  const names = new Map<number, string>();
+  const name = async (i: number): Promise<string> => {
+    const { group, self } = said[i]!;
+    if (self) return cardNameOf(elements.nth(i));
+    if (group < 0) return "";
+    if (!names.has(group)) {
+      const card = page.locator(".gs-win-group").nth(group).locator(".gs-win-group-card");
+      names.set(group, await cardNameOf(card));
+    }
+    return names.get(group)!;
+  };
+  const read: string[] = [];
+  for (let i = 0; i < said.length; i += 1) {
+    const card = await name(i);
+    read.push(card ? `${card} · ${said[i]!.said}` : said[i]!.said || said[i]!.note);
+  }
+  const pictures = new Set(read.flatMap((s) => [...s.matchAll(/⟦([^⟧]*)⟧/g)].map((m) => m[1]!)));
+  for (const src of pictures) await symbolOf(page, src);
+  return read.map((s) => s.replace(/⟦([^⟧]*)⟧/g, (_m, src: string) => `{${SYMBOL_AT.get(src)!}}`));
 }
 
 /** Each mana symbol picture (src/assets/mana/sym_G.png), by a digest of its bytes. */
@@ -669,7 +679,10 @@ let symbolByBytes: Map<string, string> | null = null;
 const SYMBOL_AT = new Map<string, string>();
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** The mana symbol the picture at [src] is: the symbol picture with the same bytes. */
+/**
+ * The mana symbol the picture at [src] is: the symbol picture with the same
+ * bytes. A picture that is none of them fails here, not later as a missing word.
+ */
 async function symbolOf(page: Page, src: string): Promise<void> {
   if (SYMBOL_AT.has(src)) return;
   if (!symbolByBytes) {
@@ -680,29 +693,96 @@ async function symbolOf(page: Page, src: string): Promise<void> {
         .map((file) => [digest(readFileSync(join(folder, file))), file.slice(4, -4)]),
     );
   }
-  const bytes = src.startsWith("data:")
-    ? Buffer.from(src.slice(src.indexOf(",") + 1), "base64")
-    : await page.request
-        .get(src)
-        .then((response) => response.body())
-        .catch(() => null);
-  const symbol = bytes ? symbolByBytes.get(digest(bytes)) : undefined;
-  if (symbol) SYMBOL_AT.set(src, symbol);
+  // A mana picture is always a file (vite.config.ts never inlines one).
+  const bytes = await page.request.get(src).then((response) => response.body());
+  const symbol = symbolByBytes.get(digest(bytes));
+  if (!symbol) throw new Error(`unknown mana picture ${src}`);
+  SYMBOL_AT.set(src, symbol);
 }
 
 /**
- * The name a card shows (the first of [card], "" when none): its hover note
- * (or its picture's, Decision 127), else the name written on it -- its bar,
- * or the words of a card drawn without its picture.
+ * Spec 0262 (A-07) -- the hover note a player sees on [target]: the real mouse
+ * onto it, and the note drawn beside it read -- its title, and its line ("" when
+ * it has none). Null when no point of [target] can be reached, or no note shows
+ * (a note that only repeats the control's own words is not drawn).
  */
-export const cardNameOf = (card: Locator): Promise<string> =>
-  card.evaluateAll(
-    (els) =>
-      els[0]?.getAttribute("data-hover-note") ??
-      els[0]?.querySelector("img[data-hover-note]")?.getAttribute("data-hover-note") ??
-      els[0]?.querySelector(".bf-name, b")?.textContent?.trim() ??
-      "",
-  );
+export async function noteOf(
+  page: Page,
+  target: Locator,
+): Promise<{ title: string; line: string } | null> {
+  const note = page.locator(".gs-notes .gs-control-note").first();
+  await target
+    .first()
+    .scrollIntoViewIfNeeded({ timeout: 2_000 })
+    .catch(() => undefined);
+  for (let tries = 0; tries < 2; tries += 1) {
+    // Again from off it: after a press on a control its note waits for the pointer to leave.
+    if (tries > 0) await page.mouse.move(1, 1);
+    // A window or panel still sliding away (the chat closing) may cover it for a moment.
+    let at: Point | null = null;
+    for (const end = Date.now() + 3_000; !at && Date.now() < end;) {
+      at = await pointAt(page, target);
+      if (!at) await page.waitForTimeout(100);
+    }
+    if (!at) return null;
+    // Two frames (at most 100 ms: a page in the background draws none): the screen has
+    // drawn the note of the control now under the pointer.
+    await page.evaluate(
+      () =>
+        new Promise((done) => {
+          requestAnimationFrame(() => requestAnimationFrame(done));
+          setTimeout(done, 100);
+        }),
+    );
+    const shown = await note.waitFor({ state: "visible", timeout: 3_000 }).then(
+      () => true,
+      () => false,
+    );
+    if (!shown) continue;
+    return note.evaluate((el) => ({
+      title: el.querySelector("b")?.textContent ?? "",
+      line: el.querySelector(".bf-sigil-note-words > span")?.textContent ?? "",
+    }));
+  }
+  return null;
+}
+
+/** Card names read from their hover notes, by the picture they are on: each kind is pointed at once. */
+const NAME_BY_PICTURE = new Map<string, string>();
+
+/**
+ * The name a card shows (the first of [card], "" when none). A card drawn as
+ * its picture alone names itself in its hover note (Decision 127): pointed at
+ * and the note read ([noteOf]) the first time its picture is met. Else the
+ * name written on it -- its bar, or the words of a card drawn without its
+ * picture.
+ */
+export async function cardNameOf(card: Locator): Promise<string> {
+  const seen = await card.evaluateAll((els) => {
+    const el = els[0];
+    if (!el) return null;
+    const noted = el.matches("[data-hover-note]") ? el : el.querySelector("img[data-hover-note]");
+    return {
+      noted: !!noted,
+      self: noted === el,
+      picture:
+        (noted?.matches("img") ? noted : noted?.querySelector("img"))?.getAttribute("src") ?? "",
+      written: el.querySelector(".bf-name, b")?.textContent?.trim() ?? "",
+    };
+  });
+  if (!seen) return "";
+  if (!seen.noted) return seen.written;
+  const known = NAME_BY_PICTURE.get(seen.picture);
+  if (known) return known;
+  const target = seen.self ? card.first() : card.first().locator("img[data-hover-note]").first();
+  const note = await noteOf(card.page(), target);
+  if (!note) {
+    if ((await card.count()) === 0) return "";
+    throw new Error(`no hover note shows on the card pictured by ${seen.picture}`);
+  }
+  if (seen.picture) NAME_BY_PICTURE.set(seen.picture, note.title);
+  return note.title;
+}
 
 /**
  * PHASE_09 group 3 -- answer a card tray (CardTrays.tsx) the plain way, for
@@ -1069,6 +1149,17 @@ export const boardCards = (page: Page, side: "viewer" | "opponent") =>
   );
 
 /**
+ * The cards on the table, by [name] when given: in neither hand and not on
+ * the stack (spec 0262, C-10: one copy for the scripted batches).
+ */
+export const tableCards = (page: Page, name?: string) => {
+  const cards = page.locator(
+    '.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])',
+  );
+  return name === undefined ? cards : cards.filter({ hasText: name });
+};
+
+/**
  * Spec 0260 item 5 (C-19) -- every word a player can see on [page], wherever
  * it is (board, log, stack, windows, notes), leaving out what is inside [skip]
  * (a CSS selector, e.g. the player's own cards). For "nothing on the page
@@ -1334,6 +1425,9 @@ export async function startAMatch(
  * first turn it says "Before the game".
  */
 export const gameRunning = (page: Page) => matchPanel(page).locator(".gs-turn");
+
+/** The gear: the button that opens the game menu (spec 0262, C-10: one copy). */
+export const gameMenu = (scope: Page | Locator) => scope.locator('[data-hover-note="Game menu"]');
 
 /** The button that opens the chat and play log (spec 0256): Chat & Log, a spectator's Play Log. */
 export const chatButton = (page: Page) => page.locator("button.gs-chat-button");

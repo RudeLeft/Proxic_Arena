@@ -6,12 +6,15 @@
 //
 // F-0258-A  item 7: no hover note that only repeats the act button's words.
 // F-0258-B  item 8: the attacker list says its line once.
+// F-0262-A6 spec 0262 (A-06): the arrow keys move between the pile viewer's
+//           tabs and the Chat & Log window's, and what they show changes.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
+import { leave, noteOn, point, wordsOf } from "../test-renders";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -167,33 +170,6 @@ function actOf(c: HTMLElement): HTMLElement {
   expect(boxes).toHaveLength(1);
   return boxes[0]!;
 }
-/**
- * What a piece shows, its pieces of text apart: its words, and each mana
- * picture as its symbol ("{2}", read from the picture drawn); nothing hidden
- * from sight.
- */
-function wordsOf(el: Element | null): string {
-  if (!el) return "";
-  const walk = (n: Node): string => {
-    if (n.nodeType === 3) return n.textContent ?? "";
-    const e = n as Element;
-    if (e.classList?.contains("pa-visually-hidden")) return "";
-    if (e.tagName === "IMG") {
-      const sym = /sym_([^./]+)\.png/.exec(e.getAttribute("src") ?? "");
-      return sym ? `{${sym[1]}}` : "";
-    }
-    return Array.from(e.childNodes, walk).join(" ");
-  };
-  return walk(el).replace(/\s+/g, " ").replace(/\} \{/g, "}{").trim();
-}
-/** The hover note drawn on the screen now, or null. */
-const noteOn = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-notes .gs-control-note");
-const point = (el: Element) => {
-  fireEvent.pointerOver(el, { pointerType: "mouse" });
-};
-const leave = (el: Element) => {
-  fireEvent.pointerOut(el, { pointerType: "mouse", relatedTarget: document.body });
-};
 
 describe("F-0258-A · item 7: no hover note that only repeats the button", () => {
   const bears = card("card:62", 1, "Grizzly Bears");
@@ -608,5 +584,58 @@ describe("F-0258-I · item 10: Choose X", () => {
     expect(dialWin(c)).toBeTruthy();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(socket.answers).toEqual([null]);
+  });
+});
+
+describe("F-0262-A6 · the arrow keys choose a tab, as a click does", () => {
+  /** The words of what is shown, leaving out whatever is hidden. */
+  const shownWords = (el: Element) =>
+    [...el.querySelectorAll(".gs-cw-body")]
+      .filter((body) => !body.closest("[hidden]"))
+      .map((body) => wordsOf(body))
+      .join(" ");
+
+  it("the pile viewer: Right Arrow on the first tab opens the next pile, Left Arrow goes back", () => {
+    const c = open();
+    send({
+      players: [
+        { seat: 1, name: "Alice", life: 14, handCount: 2, libraryCount: 39, graveyardCount: 1 },
+        { seat: 2, name: "Bob", life: 14, handCount: 3, libraryCount: 38, graveyardCount: 0 },
+      ],
+      graveyard: [card("card:50", 1, "Lightning Bolt", { kind: "instant", types: "Instant" })],
+    });
+    const pile = [...c.querySelectorAll<HTMLElement>(".gs-seat-viewer .gs-zone")].find((b) =>
+      wordsOf(b).endsWith("Graveyard"),
+    )!;
+    fireEvent.click(pile);
+    const title = () => wordsOf(c.querySelector(".gs-viewer-title"));
+    expect(title()).toBe("Your graveyard");
+    const tabs = () => [...c.querySelectorAll<HTMLButtonElement>(".gs-ztray-tabs button")];
+    expect(wordsOf(tabs()[0]!)).toBe("Your graveyard · 1");
+    tabs()[0]!.focus();
+    fireEvent.keyDown(tabs()[0]!, { key: "ArrowRight" });
+    expect(title()).toBe("Your exile");
+    expect(document.activeElement).toBe(tabs()[1]);
+    fireEvent.keyDown(tabs()[1]!, { key: "ArrowLeft" });
+    expect(title()).toBe("Your graveyard");
+    expect(document.activeElement).toBe(tabs()[0]);
+  });
+
+  it("Chat & Log: Right Arrow on Chat shows the play log, Left Arrow the chat again", () => {
+    const c = open();
+    send();
+    const button = [...c.querySelectorAll("button")].find((b) => wordsOf(b) === "Chat & Log")!;
+    fireEvent.click(button);
+    const chat = c.querySelector("aside.gs-chat")!;
+    const tab = (says: string) =>
+      [...chat.querySelectorAll<HTMLButtonElement>("button")].find((b) => wordsOf(b) === says)!;
+    expect(shownWords(chat)).not.toContain("Nothing has happened yet.");
+    tab("Chat").focus();
+    fireEvent.keyDown(tab("Chat"), { key: "ArrowRight" });
+    expect(shownWords(chat)).toContain("Nothing has happened yet.");
+    expect(document.activeElement).toBe(tab("Play log"));
+    fireEvent.keyDown(tab("Play log"), { key: "ArrowLeft" });
+    expect(shownWords(chat)).not.toContain("Nothing has happened yet.");
+    expect(document.activeElement).toBe(tab("Chat"));
   });
 });

@@ -19,6 +19,7 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";
+import { NETWORK_FAILURE } from "../auth";
 import { buildTagOf, isNewBuild } from "../status";
 import { useSettled } from "../useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
@@ -106,8 +107,6 @@ function useNewVersion(): boolean {
 
 /** Spec 0259 item 9 -- the deck check's code for cards Deck Depot marks (room/MatchPreflight.kt). */
 const NOT_PLAYABLE_YET = "NOT_PLAYABLE_YET";
-/** lobby.ts's code for a request that never reached the server. */
-const NETWORK = "NETWORK";
 
 /** The deck you chose in your room, if any: only your own seat carries one (§5.47). */
 function myDeckId(room: LobbyState["room"]): string | null {
@@ -183,7 +182,9 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     if (lobby.connection !== "open" || !wasDown.current) return;
     wasDown.current = false;
     setLobby((previous) =>
-      previous.notice?.errorCode === NETWORK ? { ...previous, notice: null } : previous,
+      previous.notice?.errorCode === NETWORK_FAILURE.errorCode
+        ? { ...previous, notice: null }
+        : previous,
     );
   }, [lobby.connection, setLobby]);
 

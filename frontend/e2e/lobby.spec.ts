@@ -798,7 +798,8 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
     expect(seen.buttonGap, at).toBeGreaterThanOrEqual(6);
     expect(seen.cut, at).toEqual([]);
     expect(seen.fits, at).toBe(true);
-    if (seen.loss) expect(seen.loss, at).toBe("rgb(229, 89, 78)");
+    // Spec 0262 (C-04): the loss red is red56, its near twin #e5594e merged into it.
+    if (seen.loss) expect(seen.loss, at).toBe("rgb(224, 90, 74)");
     // A place's name is never cut whatever this database's names are:
     // spec 0041 -- the longest a name may be (12), with a space and without,
     // on ONE line, made smaller if need be (all-W names may still be cut:

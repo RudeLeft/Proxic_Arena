@@ -156,7 +156,7 @@ export const WUBRG = ["W", "U", "B", "R", "G"] as const;
 export type ColourLetter = (typeof WUBRG)[number];
 /** The five colours' words, in the same order. */
 export const COLOUR_WORDS = ["white", "blue", "black", "red", "green"] as const;
-export type ColourWord = (typeof COLOUR_WORDS)[number];
+type ColourWord = (typeof COLOUR_WORDS)[number];
 
 /** A colour's word from its mana letter ("R" "red"); undefined for any other letter. */
 export function colourWord(letter: string): ColourWord | undefined {

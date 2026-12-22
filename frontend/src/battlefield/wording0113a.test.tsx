@@ -13,14 +13,7 @@ import { awayEndText } from "../match";
 import { cancelWords, headingFor, hintFor, resultText, targetWords, winWords } from "../matchText";
 import { AwayWindow } from "./AwayWindow";
 import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
-import {
-  HiddenZoneTray,
-  tileLabel,
-  OrderCardsTray,
-  PilesTray,
-  RowsTray,
-  SplitTray,
-} from "./CardTrays";
+import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
 import { placeWords } from "./cardPlans";
 import {
   CrankWindow,
@@ -668,10 +661,6 @@ describe("W1 CardTrays and cardPlans", () => {
     const d = asking("chooseSingleEntityForEffect", { zone: "hand", owner: 2 });
     const c = render(<HiddenZoneTray {...tray(d, board())} />).container;
     expect(text(c, ".gs-win-title")).toBe("Look at Bob's hand");
-  });
-  it("W1-302: a hidden zone tile's spoken name (lead)", () => {
-    expect(tileLabel("Island", 3, "can't be chosen")).toBe("Island, 3 copies, can't be chosen");
-    expect(tileLabel("Island", 1, null)).toBe("Island");
   });
   it("W1-068: a split pile's label", () => {
     const c = render(<SplitTray {...tray(asking("chooseCardsPile", {}), board())} />).container;

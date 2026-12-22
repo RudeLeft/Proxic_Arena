@@ -970,8 +970,9 @@ export default function DecksPage() {
                 type="button"
                 className="pa-library-fold"
                 onClick={() => setLibraryFolded(!folded)}
+                title={folded ? "Open the library" : "Fold the library"}
               >
-                <svg width="12" height="12" viewBox="0 0 12 12">
+                <svg width="16" height="16" viewBox="0 0 12 12">
                   <path d={folded ? "M4 2 L8 6 L4 10" : "M2 4 L6 8 L10 4"} />
                 </svg>
               </button>

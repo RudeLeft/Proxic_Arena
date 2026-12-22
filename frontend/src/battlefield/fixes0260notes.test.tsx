@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { endLifeSteps } from "./lifeTicks";
+import { leave, noteOn, point, wordsOf } from "../test-renders";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -163,32 +164,6 @@ const card = (id: string, seat: number, name: string, over: Record<string, unkno
   ...over,
 });
 const open = () => render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
-/**
- * What a piece shows, its pieces of text apart: its words, and each mana
- * picture as its symbol ("{2}", read from the picture drawn); nothing hidden
- * from sight.
- */
-function wordsOf(el: Element | null): string {
-  if (!el) return "";
-  const walk = (n: Node): string => {
-    if (n.nodeType === 3) return n.textContent ?? "";
-    const e = n as Element;
-    if (e.tagName === "IMG") {
-      const sym = /sym_([^./]+)\.png/.exec(e.getAttribute("src") ?? "");
-      return sym ? `{${sym[1]}}` : "";
-    }
-    return Array.from(e.childNodes, walk).join(" ");
-  };
-  return walk(el).replace(/\s+/g, " ").replace(/\} \{/g, "}{").trim();
-}
-/** The hover note drawn on the screen now, or null. */
-const noteOn = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-notes .gs-control-note");
-const point = (el: Element) => {
-  fireEvent.pointerOver(el, { pointerType: "mouse" });
-};
-const leave = (el: Element) => {
-  fireEvent.pointerOut(el, { pointerType: "mouse", relatedTarget: document.body });
-};
 
 /** A card picture, by its content hash, as the game sends it. */
 const ART = "f0".repeat(32);
@@ -196,7 +171,8 @@ const ART = "f0".repeat(32);
 describe("F-0260-N · Decision 127: a picture-only card names itself in its hover note", () => {
   /** Points at [el]: the note on the screen says [name]; leaving, it goes. */
   function namesItself(c: HTMLElement, el: Element, name: string) {
-    expect(noteOn(c)).toBeNull();
+    // (jsdom counts the code's focus as the keyboard's, so a window's focused × may show its own note.)
+    expect(wordsOf(noteOn(c))).not.toBe(name);
     point(el);
     expect(wordsOf(noteOn(c))).toBe(name);
     leave(el);
@@ -304,5 +280,70 @@ describe("F-0260-N · Decision 127: a picture-only card names itself in its hove
     expect(wordsOf(tile.querySelector(".gs-win-tile-says"))).toBe("Soul Warden");
     point(tile.querySelector("img")!);
     expect(noteOn(c)).toBeNull();
+  });
+});
+
+// Spec 0262 (Decision 128 S6 A; deep dive 6 A-02, A-04, D-01) -- the notes a
+// keyboard player and a pointing player both see.
+describe("F-0262-N · notes on Tab focus and on the × and report buttons", () => {
+  /** The Tab key moves focus to [el], as a player's Tab does. */
+  function tabTo(el: HTMLElement) {
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    act(() => el.focus());
+  }
+
+  it("Choose from these: Tab on a card drawn only as its picture shows its name", () => {
+    const c = open();
+    const bears = card("card:60", 1, "Grizzly Bears", { art: ART });
+    const elves = card("card:61", 1, "Llanowar Elves", { power: 1, toughness: 1, art: ART });
+    send({
+      players: [
+        { seat: 1, name: "Alice", life: 14, handCount: 2, libraryCount: 39, graveyardCount: 2 },
+        { seat: 2, name: "Bob", life: 14, handCount: 3, libraryCount: 38, graveyardCount: 0 },
+      ],
+      graveyard: [bears, elves],
+    });
+    ask({
+      kind: "chooseSingleEntity",
+      mandatory: true,
+      prompt: "Choose a creature card in your graveyard.",
+      options: [
+        { actionId: "pick:0", label: "Grizzly Bears", objectId: "card:60" },
+        { actionId: "pick:1", label: "Llanowar Elves", objectId: "card:61" },
+      ],
+    });
+    const tile = c.querySelector<HTMLElement>("button.gs-win-tile")!;
+    expect(wordsOf(tile)).toBe("");
+    expect(noteOn(c)).toBeNull();
+    tabTo(tile);
+    expect(wordsOf(noteOn(c))).toBe("Grizzly Bears");
+  });
+
+  it("the pile viewer's × says Close when pointed at", () => {
+    const c = open();
+    send({
+      players: [
+        { seat: 1, name: "Alice", life: 14, handCount: 2, libraryCount: 39, graveyardCount: 1 },
+        { seat: 2, name: "Bob", life: 14, handCount: 3, libraryCount: 38, graveyardCount: 0 },
+      ],
+      graveyard: [card("card:50", 1, "Lightning Bolt", { kind: "instant", types: "Instant" })],
+    });
+    const pile = [...c.querySelectorAll<HTMLElement>(".gs-seat-viewer .gs-zone")].find((b) =>
+      wordsOf(b).endsWith("Graveyard"),
+    )!;
+    fireEvent.click(pile);
+    const close = c.querySelector<HTMLElement>(".gs-ztray-head button:last-child")!;
+    expect(wordsOf(close)).toBe("");
+    point(close);
+    expect(wordsOf(noteOn(c))).toBe("Close");
+  });
+
+  it("the report coin explains itself with the game's note", () => {
+    const c = open();
+    send();
+    const coin = c.querySelector<HTMLElement>(".pa-report-coin")!;
+    expect(wordsOf(coin)).toBe("");
+    point(coin);
+    expect(wordsOf(noteOn(c))).toBe("Report a problem or an idea");
   });
 });

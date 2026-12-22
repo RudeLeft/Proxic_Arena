@@ -94,7 +94,7 @@ import { fileURLToPath } from "node:url";
 // Spec 0223: the sheets name their shadows from look-tokens.css; a sigil rule is read
 // with the values put back, so a gold shadow behind a name is still seen.
 import { withLookTokens } from "./check-look-tokens.mjs";
-import { rootOf } from "./game-scope.mjs";
+import { colourEntries, cssName, rootOf } from "./game-scope.mjs";
 
 const root = rootOf();
 const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
@@ -141,15 +141,11 @@ const SIGIL_SELECTOR =
 /** The gold and theirs names (the main button is gold too), and every other name with one's value. */
 function goldNames() {
     const named = "\\bCOLOUR\\.(?:gold|theirs|main[A-Z])\\w*|--c-(?:gold|theirs|main)[\\w-]*";
-    const list = [
-        ...readFileSync(join(BATTLEFIELD, "colours.ts"), "utf8").matchAll(/^  (\w+): "(#[0-9a-f]{6})",/gm),
-    ];
+    const list = colourEntries(readFileSync(join(BATTLEFIELD, "colours.ts"), "utf8"));
     const gold = (name) => /^(?:gold|theirs|main[A-Z])/.test(name);
-    const values = new Set(list.filter((m) => gold(m[1])).map((m) => m[2]));
-    const twins = list.filter((m) => values.has(m[2]) && !gold(m[1])).map((m) => m[1]);
-    const css = twins.map((n) =>
-        n.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1"),
-    );
+    const values = new Set(list.filter(([name]) => gold(name)).map(([, hex]) => hex));
+    const twins = list.filter(([name, hex]) => values.has(hex) && !gold(name)).map(([name]) => name);
+    const css = twins.map(cssName);
     return new RegExp(
         twins.length
             ? `${named}|\\bCOLOUR\\.(?:${twins.join("|")})\\b|--c-(?:${css.join("|")})(?![\\w-])`
