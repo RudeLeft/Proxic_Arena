@@ -97,7 +97,9 @@ marked, not named" (real worker) and `LobbyDirectoryTest` (item 7). Each failed 
    `ci/check-look-tokens.mjs` (`pageCornerFaults`, self-tested); `ci/page-looks.json` lost its five radius counts. **Not
    built:** the page sheets' colours and spacing moving from counted to gated -- naming them needs new entries in
    `battlefield/colours.ts` and `battlefield/look-tokens.css`, which spec 0258 owns; UI-009 and UI-010 are unchanged, UI-015
-   says the corners.
+   says the corners. *(2026-12-22, a documentation check: done since, after 0258 merged, in commit fb42b046 (called
+   "spec 0260 item 3" there and in the checks): the page sheets' colours and spacing are gated, not counted; UI-009, UI-010
+   and UI-015 say so.)*
 3. `Shell.tsx`: the header is `inert` on a game route.
 4. `Shell.tsx`: the logo has `tabIndex={-1}` (still a link to the Lobby); `base.css` gives `.pa-tab:focus-visible` the
    buttons' white ring.

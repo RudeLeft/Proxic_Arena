@@ -190,3 +190,10 @@ those are part 2, after 0258 and 0259 merge.
    `rgb(13, 16, 20)` and `--pa-bg` is `#0a0d11` before any script runs, the same as after. *Gate:* check-colours fails a
    stale or missing `colours.css` (self-tested).
 
+
+*(2026-12-22, a documentation check: "item 3" in part 2c above, in commit fb42b046 and in the checks' comments
+(`check-colours.mjs`, `check-look-tokens.mjs`) and AGENTS UI-009, UI-010 and UI-015 ("spec 0260, Decision 125 item 3") is
+the page sheets' colours and spacing, spec 0259 item 2's leftover, built here once spec 0258 had merged -- not this spec's
+item 3, the game records' days. Commit fb42b046: 385 page colours named from colours.ts (187 new palette names at their
+exact values), 869 px spacings named `var(--space-N)` (`pageSpacingFaults`), `ci/page-looks.json` no longer counting
+colours or spacing; every declaration resolved to the same value before and after.)*

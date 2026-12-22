@@ -166,7 +166,10 @@ two can land either way round.
 
 **`/ws/user`** — the authenticated connection from Phase 3. There is
 no per-room socket, so §5.215's "direct room socket attack" has
-nothing to connect to.
+nothing to connect to. A page holds one: since spec 0260 item 10 coming Back to
+the Lobby clears a waiting retry and opens nothing while a socket is
+opening or open, and an older socket's close and messages are ignored
+(`lobby.ts` `connectLobby`, the guards `connectMatch` has).
 
 Every frame the server sends is a Phase 1 envelope:
 
