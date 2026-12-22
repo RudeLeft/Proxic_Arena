@@ -1680,3 +1680,26 @@ All questions on Canvas 59 were answered on 2026-12-22. Built in spec 0260 (part
   "8 more" (Canvas 56, 1.117.0).
 
 All questions on Canvas 60 were answered on 2026-12-22. Spec 0262.
+
+## Decision 129 — wrapping up Phase 12 (Canvas 61)
+
+**Owner, 2026-12-22, by prompt, Canvas 61 shown in the browser pane.** The owner asked for every open question so the
+work can be wrapped up before a large add-on is proposed ("ask me all the questions you need").
+
+- **Q1 (A):** Phase 12 is accepted and closed once 1.119.0 is released; its papers move to `docs/history/`. Gate 10
+  (the play-through) and the hand jump check become the first items of the owner's later phase. This replaces
+  Decision 97's "stays open". The automatic jump tests keep running on every change.
+- **Q2 (A):** spec 0262 and the documentation passes since 1.118.0 are released as 1.119.0 when CI is green.
+- **Q3 (A):** the seven AGENTS rules marked _AUTO._ with no gate (EVID-005, ARCH-001, UI-003, TEST-003, TEST-005,
+  TEST-007, TEST-012) are marked _REVIEW._
+- **Q4 (A):** the pages get one short section in the standards, "Standard 7 — Pages", listing only page decisions
+  already made (badges one Tab stop, the page corners, the "Not playable yet" mark, lists that name everything).
+- **Q5 (B):** the Account page's avatar buttons stay without words or a hover note; they stay on check-notes' allowed
+  list.
+- **Q6 (A):** the Deal, Sector, Sprocket and Dungeon windows are added to the component catalog, so every game window
+  is in it with no exception.
+- **Q7 (A):** the 48 sticker sheets stay counted as "not deck cards" (excluded) in the card register.
+- **Q8 (A):** after 1.119.0 the finished worktrees are removed, keeping those in use and p0206.
+- **Q9 (B):** documentation passes continue until one finds nothing.
+
+All questions on Canvas 61 were answered on 2026-12-22. Spec 0263.
