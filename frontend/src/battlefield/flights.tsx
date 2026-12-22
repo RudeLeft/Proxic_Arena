@@ -183,8 +183,7 @@ function cloneOf(el: Element): HTMLElement {
   const copy = el.cloneNode(true) as HTMLElement;
   for (const node of [copy, ...copy.querySelectorAll("*")]) {
     for (const name of [...node.getAttributeNames()])
-      if (name.startsWith("data-") || name === "id" || name === "aria-label")
-        node.removeAttribute(name);
+      if (name.startsWith("data-") || name === "id") node.removeAttribute(name);
   }
   copy.removeAttribute("title");
   return copy;
@@ -217,7 +216,6 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
   if (layer.current === null && typeof document !== "undefined") {
     const el = document.createElement("div");
     el.className = "gs-flights";
-    el.setAttribute("aria-hidden", "true");
     layer.current = el;
   }
   const was = useRef<Snapshot | null>(null);

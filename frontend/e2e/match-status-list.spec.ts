@@ -19,6 +19,8 @@ import { WholeBoards } from "../src/delta";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   clearEverything,
+  everyChoice,
+  gameRunning,
   matchPanel,
   settlePregame,
   sharedDeck,
@@ -67,7 +69,7 @@ async function peeks(page: Page, window: Locator) {
   await expect.poll(() => faded(window)).toBe(true);
   await page.keyboard.up("Space");
   await expect.poll(() => faded(window)).toBe(false);
-  const peek = window.getByRole("button", { name: /^Peek/ });
+  const peek = window.locator('[data-hover-note="Peek"]');
   await expect(peek).toBeVisible();
   await peek.hover();
   await page.mouse.down();
@@ -147,12 +149,12 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
       )
       .toBe(true);
     const opening = matchPanel(asked!).locator(".gs-opening");
-    await expect(opening.getByRole("button", { name: /^Peek/ })).toBeVisible();
+    await expect(opening.locator('[data-hover-note="Peek"]')).toBeVisible();
     await asked!.screenshot({ path: "test-results/seen/w21-opening-peek.png" });
     await peeks(asked!, opening);
 
     await settlePregame(host, guest);
-    await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
+    await expect(gameRunning(guest)).toBeVisible({
       timeout: 600_000,
     });
     // Said again only once the last board is a game board (turn 1 or
@@ -238,10 +240,10 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     // Opened, beside the plate: left of the column, clear of the steps,
     // the action button and both plates.
     await mine.locator(".gs-mark-more").click();
-    // Found by its role and whose it is, its words read (PROTO-006, spec 0113).
-    const list = panel.locator('.gs-status-list-viewer[role="dialog"]');
+    // Found by whose it is, its title read (PROTO-006, spec 0113).
+    const list = panel.locator(".gs-status-list-viewer[data-window]");
     await expect(list).toBeVisible();
-    await expect(list).toHaveAccessibleName(/: in effect for you/);
+    await expect(list.locator(".gs-status-title")).toHaveText(/: in effect for you/);
     const listBox = await box(list);
     const rail = await box(panel.locator(".bf-rail"));
     expect(listBox.x + listBox.width, "left of the right-hand column").toBeLessThanOrEqual(
@@ -287,9 +289,9 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await mine.locator(".gs-mark-more").click();
     await expect(list).toBeVisible();
     await theirRows.locator(".gs-mark").first().click();
-    const theirs = panel.locator('.gs-status-list-opponent[role="dialog"]');
+    const theirs = panel.locator(".gs-status-list-opponent[data-window]");
     await expect(theirs).toBeVisible();
-    await expect(theirs).toHaveAccessibleName(/: in effect for them/);
+    await expect(theirs.locator(".gs-status-title")).toHaveText(/: in effect for them/);
     await expect(list).toHaveCount(0);
     await expect(theirs).toContainText(
       "Theirs for the rest of the game: cards with ascend count it.",
@@ -331,7 +333,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
       )
       .toBe(true);
     await listChoices(chooser!).click();
-    const every = chooser!.getByRole("dialog", { name: "Every choice" });
+    const every = everyChoice(chooser!);
     await expect(every).toBeVisible();
     await chooser!.screenshot({ path: "test-results/seen/w21-tray-peek.png" });
     await peeks(chooser!, every);

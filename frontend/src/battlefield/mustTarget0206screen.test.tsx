@@ -151,7 +151,6 @@ describe("F-0206-E · a spell taken back for its targets says why, at the act bu
     expect(note?.querySelector("b + span")?.textContent).toBe(
       "You must choose a Flagbearer if you can.",
     );
-    expect(note?.getAttribute("role")).toBe("alert");
   });
 
   it("no refusal, no note", () => {

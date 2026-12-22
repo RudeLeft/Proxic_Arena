@@ -16,7 +16,7 @@
 
 import { LoadFailed } from "./LoadState";
 import { gameDate } from "./dates";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -48,7 +48,7 @@ import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { DECKS_KEY, useKept } from "./kept";
-import { andList, capital, capitalNumber, countWords } from "./words";
+import { andList, colourWord } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
 // asks only for its deck's colors, when it is drawn.
 import { symbolUrl } from "./battlefield/manaPictures";
@@ -62,30 +62,12 @@ export const FIND_FROM = 8;
 
 // --- colors (spec 0012's `colors`, WUBRG order) --------------------------------
 
-const COLOR_NAMES: Record<string, string> = {
-  W: "white",
-  U: "blue",
-  B: "black",
-  R: "red",
-  G: "green",
-};
-
-/** "Mono-green", "White and blue", "Three colors", "Colorless"; null when not known yet. */
-export function colorWords(colors: string | null | undefined): string | null {
-  if (colors === null || colors === undefined) return null;
-  const names = [...colors].map((c) => COLOR_NAMES[c]).filter((n): n is string => !!n);
-  if (names.length === 0) return "Colorless";
-  if (names.length === 1) return `Mono-${names[0]}`;
-  if (names.length === 2) return capital(`${names[0]} and ${names[1]}`);
-  return `${capitalNumber(names.length)} colors`;
-}
-
 /** The deck's colors as the board's mana symbols. Nothing until its colors are known. */
 function ColorPips({ colors, size }: { colors: string | null | undefined; size: number }) {
   if (colors === null || colors === undefined) return null;
-  const symbols = colors === "" ? ["C"] : [...colors].filter((c) => c in COLOR_NAMES);
+  const symbols = colors === "" ? ["C"] : [...colors].filter((c) => colourWord(c));
   return (
-    <span className="pa-pips" role="img" aria-label={colorWords(colors) ?? ""}>
+    <span className="pa-pips">
       {symbols.map((symbol) => (
         <img
           key={symbol}
@@ -138,19 +120,14 @@ function DeckGroup({
   openId: string | null;
   onOpen: (deckId: string) => void;
 }) {
-  const headingId = useId();
   return (
     // A named region each, so "My Decks" is a landmark a screen
     // reader can jump to (found by reading the page's own
     // accessibility tree, AGENTS TEST-011).
-    <section className="pa-deck-group" aria-labelledby={headingId}>
-      <h3 id={headingId} className="pa-group">
+    <section className="pa-deck-group">
+      <h3 className="pa-group">
         {title}
-        {count !== null && (
-          <span className="pa-group-n" aria-hidden="true">
-            {count}
-          </span>
-        )}
+        {count !== null && <span className="pa-group-n">{count}</span>}
       </h3>
       {decks.length === 0 && <p className="pa-deck-group-empty">{empty}</p>}
       <ul className="pa-decks">
@@ -161,8 +138,6 @@ function DeckGroup({
               <button
                 type="button"
                 className={`pa-deck-row${open ? " pa-deck-row-open" : ""}`}
-                aria-label={`Open ${deck.displayName}`}
-                aria-pressed={open}
                 onClick={() => onOpen(deck.deckId)}
               >
                 {/* Spec 0012 — the deck's icon, its owner's choice or the suggestion. */}
@@ -172,9 +147,7 @@ function DeckGroup({
                   <span className="pa-deck-meta">{rowLine(deck, owned)}</span>
                 </span>
                 <ColorPips colors={deck.colors} size={18} />
-                <span className="pa-deck-chev" aria-hidden="true">
-                  ›
-                </span>
+                <span className="pa-deck-chev">›</span>
               </button>
             </li>
           );
@@ -213,9 +186,7 @@ function GetDeckBuilder() {
       rel="noopener noreferrer"
     >
       Get the newest Deck Builder
-      <span className="pa-depot-out" aria-hidden="true">
-        ↗
-      </span>
+      <span className="pa-depot-out">↗</span>
     </a>
   );
 }
@@ -229,43 +200,28 @@ function GetDeckBuilder() {
  */
 function AddLine() {
   const [how, setHow] = useState(false);
-  const howId = useId();
   return (
     <div className="pa-depot-add" data-testid="deck-builder-box">
       <div className="pa-depot-add-line">
-        <span className="pa-depot-add-mark" aria-hidden="true">
-          i
-        </span>
+        <span className="pa-depot-add-mark">i</span>
         <span className="pa-depot-add-text">
           New decks come from the Proxic Deck Builder on a linked computer.
         </span>
       </div>
       <ol className="pa-depot-add-buttons">
         <li className="pa-depot-add-step">
-          <span className="pa-depot-step-n" aria-hidden="true">
-            1
-          </span>
+          <span className="pa-depot-step-n">1</span>
           <GetDeckBuilder />
         </li>
         <li className="pa-depot-add-step">
-          <span className="pa-depot-step-n" aria-hidden="true">
-            2
-          </span>
-          <button
-            type="button"
-            className="pa-btn pa-btn-sm"
-            aria-expanded={how}
-            aria-controls={howId}
-            onClick={() => setHow(!how)}
-          >
+          <span className="pa-depot-step-n">2</span>
+          <button type="button" className="pa-btn pa-btn-sm" onClick={() => setHow(!how)}>
             How to upload decks
-            <span className="pa-depot-out" aria-hidden="true">
-              {how ? "▴" : "▾"}
-            </span>
+            <span className="pa-depot-out">{how ? "▴" : "▾"}</span>
           </button>
         </li>
       </ol>
-      <div id={howId} className="pa-depot-how" hidden={!how}>
+      <div className="pa-depot-how" hidden={!how}>
         {how && <HowToUpload />}
       </div>
     </div>
@@ -300,13 +256,9 @@ function HowToUpload() {
 /** Spec 0137 — no decks at all: the whole explanation, with Link a computer. */
 function EmptyLibrary() {
   return (
-    <section className="pa-section pa-panel pa-depot-empty" aria-labelledby="empty-heading">
-      <span className="pa-depot-empty-mark" aria-hidden="true">
-        ⇣
-      </span>
-      <h2 id="empty-heading" className="pa-name pa-name-lg">
-        Your library is empty
-      </h2>
+    <section className="pa-section pa-panel pa-depot-empty">
+      <span className="pa-depot-empty-mark">⇣</span>
+      <h2 className="pa-name pa-name-lg">Your library is empty</h2>
       <p className="pa-depot-empty-lead">Decks come from the Proxic Deck Builder.</p>
       <WhereDecksComeFrom linkClass="pa-btn pa-btn-main" />
       <GetDeckBuilder />
@@ -322,7 +274,7 @@ function EmptyLibrary() {
  */
 function PickADeck({ failed }: { failed: boolean }) {
   return (
-    <section className="pa-section pa-panel pa-depot-empty" aria-labelledby="open-heading">
+    <section className="pa-section pa-panel pa-depot-empty">
       {!failed && (
         <img
           className="pa-depot-pick-picture"
@@ -334,11 +286,11 @@ function PickADeck({ failed }: { failed: boolean }) {
           data-testid="deck-default-picture"
         />
       )}
-      <h2 id="open-heading" className="pa-name pa-name-lg">
+      <h2 className="pa-name pa-name-lg">
         {failed ? "That deck could not be opened" : "Choose a deck from your library"}
       </h2>
       {failed && (
-        <p className="pa-depot-empty-lead pa-open-failed" role="alert">
+        <p className="pa-depot-empty-lead pa-open-failed">
           It may have been deleted, or the server did not answer. Pick it again to try once more.
         </p>
       )}
@@ -389,7 +341,7 @@ function DeckStats({
       </div>
       <div className="pa-deck-stat pa-deck-stat-mix">
         <dt>{parts.map((part) => `${part.label} ${part.count}`).join(" · ") || "Cards by type"}</dt>
-        <dd className="pa-mix" aria-hidden="true">
+        <dd className="pa-mix">
           {parts.map((part) => (
             <i
               key={part.label}
@@ -403,10 +355,7 @@ function DeckStats({
         <dt>Record</dt>
         {/* A score, not a sentence: the line between is drawn, so no dash
             is written (PLAYER_WORDS). */}
-        <dd
-          className="pa-number pa-deck-record"
-          aria-label={`${capital(countWords(wins, "win"))}, ${countWords(losses, "loss", "losses")}`}
-        >
+        <dd className="pa-number pa-deck-record">
           <span>{wins}</span>
           <span className="pa-deck-record-line" />
           <span>{losses}</span>
@@ -457,7 +406,6 @@ function OpenDeck({
   const deleteButton = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const renameButton = useRef<HTMLButtonElement | null>(null);
-  const nameId = useId();
   const owned = detail.access !== "SHARED";
 
   useEffect(() => {
@@ -511,7 +459,7 @@ function OpenDeck({
   ];
 
   return (
-    <section className="pa-section pa-panel pa-deck-hero" aria-labelledby="open-heading">
+    <section className="pa-section pa-panel pa-deck-hero">
       <div className="pa-deck-head">
         <span className="pa-deck-head-icon">
           <DeckIcon name={icon} size={PICTURE_XL} />
@@ -519,18 +467,12 @@ function OpenDeck({
         <div className="pa-deck-head-text">
           {renaming ? (
             <form onSubmit={(event) => void save(event)} className="pa-rename">
-              <label className="pa-visually-hidden" htmlFor={nameId}>
-                Deck name
-              </label>
               <input
-                id={nameId}
                 ref={inputRef}
                 className="pa-input pa-rename-input"
                 value={name}
                 maxLength={80}
                 required
-                aria-invalid={problem !== null}
-                aria-describedby={problem ? `${nameId}-problem` : undefined}
                 onChange={(event) => {
                   setName(event.target.value);
                   setProblem(null);
@@ -539,11 +481,7 @@ function OpenDeck({
                   if (event.key === "Escape") stop();
                 }}
               />
-              {problem && (
-                <p id={`${nameId}-problem`} className="pa-field-problem" role="alert">
-                  {problem}
-                </p>
-              )}
+              {problem && <p className="pa-field-problem">{problem}</p>}
               <div className="pa-btn-row">
                 <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
                   {busy ? "Saving…" : "Save"}
@@ -558,11 +496,8 @@ function OpenDeck({
               {/* Spec 0140 (1): the "Your deck" / "From Ash" words are gone
                   (the library row still says whose it is); the date stays. */}
               {sent && <div className="pa-deck-head-label">Sent {sent}</div>}
-              <h2 id="open-heading" className="pa-deck-head-name">
-                {detail.displayName}
-              </h2>
-              {/* Spec 0145 (3): the mana symbols only; their words are the
-                  symbols' own label for a screen reader. */}
+              <h2 className="pa-deck-head-name">{detail.displayName}</h2>
+              {/* Spec 0145 (3): the mana symbols only. */}
               <div className="pa-deck-head-colors">
                 <ColorPips colors={summary?.colors} size={22} />
                 {/* Spec 0259 item 9 (Canvas 57 S17 A): every card the Lobby's
@@ -582,7 +517,6 @@ function OpenDeck({
           <div className="pa-deck-head-actions">
             {confirming ? (
               <Ask
-                role="alert"
                 ask={`Delete ${detail.displayName}?`}
                 why="This can't be undone, and everyone it is shared with loses it."
                 no="Keep deck"
@@ -633,9 +567,7 @@ function OpenDeck({
               </>
             )}
             {deleteFailed && !confirming && (
-              <p className="pa-deck-delete-failed" role="alert">
-                That deck could not be deleted. Try again.
-              </p>
+              <p className="pa-deck-delete-failed">That deck could not be deleted. Try again.</p>
             )}
           </div>
         )}
@@ -674,8 +606,6 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
   const [chosen, setChosen] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const selectId = useId();
-  const helpId = useId();
 
   // A read again that fails keeps the list shown: emptying it would take the
   // whole line away, and with it the message saying what went wrong (React
@@ -726,10 +656,8 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
   };
 
   return (
-    <div className="pa-deck-share" role="group" aria-labelledby="shared-heading">
-      <h3 id="shared-heading" className="pa-deck-share-label">
-        Shared with
-      </h3>
+    <div className="pa-deck-share">
+      <h3 className="pa-deck-share-label">Shared with</h3>
       <div className="pa-chips">
         {list.shares.length === 0 && <span className="pa-deck-share-none">Nobody yet.</span>}
         {list.shares.map((recipient) => (
@@ -740,7 +668,6 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
             <button
               type="button"
               className="pa-chip-button"
-              aria-label={`Stop sharing with ${recipient.displayName}`}
               onClick={() => void revoke(recipient.userId, recipient.displayName)}
             >
               Stop sharing
@@ -749,15 +676,10 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
         ))}
       </div>
       <form className="pa-share-form" onSubmit={(event) => void share(event)}>
-        <label className="pa-visually-hidden" htmlFor={selectId}>
-          Share this deck with a player
-        </label>
         <span className="pa-select-wrap">
           <select
-            id={selectId}
             className="pa-select"
             value={chosen}
-            aria-describedby={helpId}
             onChange={(event) => setChosen(event.target.value)}
           >
             <option value="">
@@ -770,7 +692,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
               </option>
             ))}
           </select>
-          <svg aria-hidden="true" width="11" height="7" viewBox="0 0 11 7">
+          <svg width="11" height="7" viewBox="0 0 11 7">
             <path d="M1 1 L5.5 5.5 L10 1" />
           </svg>
         </span>
@@ -778,11 +700,8 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
           {busy ? "Sharing…" : "Share"}
         </button>
       </form>
-      <p id={helpId} className="pa-visually-hidden">
-        Players this deck is already shared with are not listed, and neither are you.
-      </p>
       {message && (
-        <p className={`pa-share-message${message.ok ? "" : " pa-share-message-bad"}`} role="status">
+        <p className={`pa-share-message${message.ok ? "" : " pa-share-message-bad"}`}>
           {message.text}
         </p>
       )}
@@ -855,19 +774,16 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
   };
 
   return (
-    <section className="pa-section pa-panel" aria-labelledby="cards-heading">
+    <section className="pa-section pa-panel">
       <div className="pa-panel-head">
-        <h2 id="cards-heading" className="pa-panel-title">
-          Cards
-        </h2>
+        <h2 className="pa-panel-title">Cards</h2>
         <div className="pa-panel-actions">
-          <div className="pa-size-switch" role="group">
+          <div className="pa-size-switch">
             {SIZES.map((option) => (
               <button
                 key={option.value}
                 type="button"
-                className="pa-choice"
-                aria-pressed={size === option.value}
+                className={`pa-choice${size === option.value ? " pa-choice-on" : ""}`}
                 onClick={() => choose(option.value)}
               >
                 {option.label}
@@ -877,12 +793,8 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
         </div>
       </div>
       {bands.map((band) => (
-        <div
-          key={band.label}
-          role="group"
-          aria-label={`${band.label}, ${countWords(band.count, "card")}`}
-        >
-          <div className="pa-band-head" aria-hidden="true">
+        <div key={band.label}>
+          <div className="pa-band-head">
             <span className="pa-band-title">{band.label}</span>
             <span className="pa-band-count">{band.count}</span>
           </div>
@@ -901,14 +813,12 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                     type="button"
                     className="pa-card-art"
                     data-zoom-index={index}
-                    aria-label={`Zoom ${realName(entry.cardName)}`}
                     onClick={() => setZoomed(index)}
                   >
                     {entry.artUrl ? (
                       // Spec 0233 -- its words when the picture fails to load.
                       <CardPicture
                         src={entry.artUrl}
-                        alt={realName(entry.cardName)}
                         lazy
                         name={realName(entry.cardName)}
                         typeLine={entry.typeLine}
@@ -923,12 +833,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                   )}
                   {/* The copy count on a gold-ringed coin over the corner
                       (spec 0137); outside the picture's clipped box. */}
-                  <span
-                    className="pa-card-qty"
-                    aria-label={capital(countWords(entry.quantity, "copy"))}
-                  >
-                    {entry.quantity}
-                  </span>
+                  <span className="pa-card-qty">{entry.quantity}</span>
                   <figcaption>{realName(entry.cardName)}</figcaption>
                 </figure>
               );
@@ -952,8 +857,8 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
   const tokens = detail.tokens ?? [];
   if (tokens.length === 0) return null;
   return (
-    <div role="group" aria-label={`Tokens, ${countWords(tokens.length, "picture")}`}>
-      <div className="pa-band-head" aria-hidden="true">
+    <div>
+      <div className="pa-band-head">
         <span className="pa-band-title">Tokens</span>
         <span className="pa-band-count">{tokens.length}</span>
       </div>
@@ -966,13 +871,7 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
             <div className="pa-card-art pa-token-art">
               {token.artUrl ? (
                 // Spec 0233 -- a token's name (Arena keeps no words for one) when its picture fails.
-                <CardPicture
-                  src={token.artUrl}
-                  alt={`${token.name} token`}
-                  lazy
-                  name={token.name}
-                  typeLine="Token"
-                />
+                <CardPicture src={token.artUrl} lazy name={token.name} typeLine="Token" />
               ) : (
                 <span className="pa-card-noart">No art</span>
               )}
@@ -1007,7 +906,6 @@ export default function DecksPage() {
   const asked = useRef<string | null>(null);
   const mainRef = useRef<HTMLDivElement | null>(null);
   const libraryHeading = useRef<HTMLHeadingElement | null>(null);
-  const findId = useId();
 
   const refresh = kept.refresh;
   // Spec 0259 item 9: the Lobby's OPEN DECK DEPOT opens this page on the deck.
@@ -1058,7 +956,6 @@ export default function DecksPage() {
         <div className="pa-depot-side">
           <section
             className={`pa-section pa-panel pa-depot-library${folded ? " pa-library-folded" : ""}`}
-            aria-labelledby="library-heading"
           >
             <div className="pa-panel-head">
               <h2
@@ -1072,11 +969,9 @@ export default function DecksPage() {
               <button
                 type="button"
                 className="pa-library-fold"
-                aria-expanded={!folded}
-                aria-label={folded ? "Show the deck library" : "Fold the deck library"}
                 onClick={() => setLibraryFolded(!folded)}
               >
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+                <svg width="12" height="12" viewBox="0 0 12 12">
                   <path d={folded ? "M4 2 L8 6 L4 10" : "M2 4 L6 8 L10 4"} />
                 </svg>
               </button>
@@ -1089,11 +984,7 @@ export default function DecksPage() {
               <div className="pa-library-groups">
                 {total > FIND_FROM && (
                   <div className="pa-depot-find">
-                    <label className="pa-visually-hidden" htmlFor={findId}>
-                      Find a deck
-                    </label>
                     <input
-                      id={findId}
                       type="search"
                       className="pa-input"
                       placeholder="Find a deck…"

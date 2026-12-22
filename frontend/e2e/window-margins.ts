@@ -26,7 +26,7 @@ export function marginsOf(win: Element): Margins {
       (el) =>
         !el.closest(words) &&
         // The outermost piece only: a card's button, not the picture in it.
-        el.parentElement!.closest(`${pieces}, [role$="dialog"]`) === (root === win ? win : root) &&
+        el.parentElement!.closest(`${pieces}, [data-window]`) === (root === win ? win : root) &&
         el.getBoundingClientRect().width > 0,
     );
     const lines: { top: number; bottom: number; left: number; right: number }[] = [];

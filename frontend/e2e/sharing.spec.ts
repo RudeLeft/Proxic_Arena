@@ -20,6 +20,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   importPackage,
+  section,
   secondPassword,
   secondUser,
   shareOpenDeckWith,
@@ -72,15 +73,11 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await owner.goto("/decks");
   await importPackage(owner, zip!);
   // The confirmation names the deck, the way decks.spec.ts waits.
-  await expect(
-    owner.getByRole("region", { name: "My Decks" }).getByRole("listitem").first(),
-  ).toBeVisible({ timeout: 180_000 });
+  await expect(section(owner, "My Decks").getByRole("listitem").first()).toBeVisible({
+    timeout: 180_000,
+  });
 
-  const deckName = await owner
-    .getByRole("region", { name: "My Decks" })
-    .locator(".pa-deck-name")
-    .first()
-    .innerText();
+  const deckName = await section(owner, "My Decks").locator(".pa-deck-name").first().innerText();
 
   // --- User B, before the share -----------------------------------
   const guestContext = await browser.newContext();
@@ -106,10 +103,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   expect((await guest.request.get(`/api/decks/${deckId}`)).status()).toBe(404);
 
   // --- User A shares ----------------------------------------------
-  await owner
-    .getByRole("button", { name: /^Open / })
-    .first()
-    .click();
+  await owner.locator(".pa-deck-row").first().click();
   await expect(owner.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
   await shareOpenDeckWith(owner, secondUser);
   // Specific, because `/Shared with/` also matches the
@@ -122,17 +116,14 @@ test("a deck is private until shared, visible once shared, and gone once revoked
 
   // --- User B, after the share ------------------------------------
   await guest.reload();
-  const sharedPanel = guest.getByRole("region", { name: "Shared with Me" });
+  const sharedPanel = section(guest, "Shared with Me");
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
   // §4.59, §4.73 — and it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
   await expect(sharedPanel.getByText(new RegExp(` cards · shared by ${testUser}$`))).toBeVisible();
 
   // §4.22 — the recipient may open it, artwork and all.
-  await guest
-    .getByRole("button", { name: /^Open / })
-    .first()
-    .click();
-  const art = guest.getByRole("region", { name: "Cards" }).getByRole("img").first();
+  await guest.locator(".pa-deck-row").first().click();
+  const art = section(guest, "Cards", true).locator(".pa-card-art img").first();
   await expect(art).toBeVisible();
   // Captured NOW, while the deck is still visible: after the revoke
   // the element is gone, and reading it then waits forever for a
@@ -184,9 +175,9 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
   await clearOwnDecks(owner);
   await owner.goto("/decks");
   await importPackage(owner, zip!);
-  await expect(
-    owner.getByRole("region", { name: "My Decks" }).getByRole("listitem").first(),
-  ).toBeVisible({ timeout: 180_000 });
+  await expect(section(owner, "My Decks").getByRole("listitem").first()).toBeVisible({
+    timeout: 180_000,
+  });
 
   const library = (await (await owner.request.get("/api/decks")).json()) as {
     mine: { deckId: string }[];

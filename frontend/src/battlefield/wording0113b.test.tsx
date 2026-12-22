@@ -3,25 +3,20 @@
 // Spec 0113 (F-0113-D, the game screen's half): the board, the plates, the
 // close-ups and the trays, in plain words. One
 // exact-string assertion per row id (docs/features/wording/0113-wording-table.md);
-// screen-reader text is read from aria-label, alt and visually hidden text
-// of the rendered components.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { geometry as layoutGeometry } from "./layout";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
 import { abilityParts } from "./abilities";
 import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
-import { fanWords, FanMoreView } from "./FanCards";
-import { ManaCost, ManaText } from "./ManaCost";
-import { pipWords } from "./manaBalls";
-import { payWords } from "./payPicks";
+import { FanMoreView } from "./FanCards";
 import { extraWords } from "./SpellMarks";
 import { TestPlate, plainPlayer, thisTurn } from "./testPlate";
 import { ThisTurnButton } from "./thisTurn";
 import { zoneNotes } from "./zoneTray";
-import { manaTextParts, manaTextWords, pictureSymbol } from "../words";
+import { symbolUrl } from "./ManaCost";
+import { manaTextParts, pictureSymbol } from "../words";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -44,7 +39,6 @@ vi.mock("../shell/LobbyConnection", () => ({
 }));
 
 const {
-  ActionPopup,
   ATTACK_ALL_WORDS,
   combatWords,
   GameScreen,
@@ -162,26 +156,17 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
 }
 
 const box = { x: 500, y: 600, w: 100, h: 140, scale: 1, rotation: 0, z: 0 };
-const aria = (c: Element, selector: string) =>
-  c.querySelector(selector)!.getAttribute("aria-label");
 
-// --- Screen-reader mana (List 2 2a) -------------------------------------------------------
+// --- Mana (List 2 2a) --------------------------------------------------------------------
 
 describe("mana said in words", () => {
   it("the helpers page2 added to words.ts (manaTextParts, pictureSymbol)", () => {
-    for (const text of [
-      "{T}: Add {R}.",
-      "{2}{G}, {T}: Draw a card.",
-      "Still owing {1}{R}",
-      "No mana",
-    ]) {
-      expect(
-        manaTextParts(text)
-          .map((p) => p.said)
-          .join(""),
-      ).toBe(manaTextWords(text));
-    }
-    expect(manaTextWords("{T}: Add {R}.")).toBe("Tap: add one red mana.");
+    expect(manaTextParts("{T}: Add {R}.")).toEqual([
+      { shown: "{T}", mana: true },
+      { shown: ": Add ", mana: false },
+      { shown: "{R}", mana: true },
+      { shown: ".", mana: false },
+    ]);
     expect(["WU", "2W", "RP", "WUP", "R", "10"].map(pictureSymbol)).toEqual([
       "W/U",
       "2/W",
@@ -190,40 +175,6 @@ describe("mana said in words", () => {
       "R",
       "10",
     ]);
-  });
-
-  it("W1-271: ManaText is read aloud in words, never the braces", () => {
-    const c = render(
-      <p>
-        <ManaText text="{T}: Add {R}." />
-      </p>,
-    ).container;
-    // What a screen reader reads: the line with each run of symbols an image
-    // named in words; the letters are out of sight and out of the reading.
-    const spoken = (el: Node): string =>
-      el instanceof Element && el.getAttribute("role") === "img"
-        ? (el.getAttribute("aria-label") ?? "")
-        : el instanceof Element && el.getAttribute("aria-hidden") === "true"
-          ? ""
-          : el.nodeType === Node.TEXT_NODE
-            ? (el.textContent ?? "")
-            : [...el.childNodes].map(spoken).join("");
-    expect(spoken(c)).toBe("Tap: Add one red mana.");
-    expect(c.textContent).toBe("{T}: Add {R}.");
-  });
-
-  it("W1-272: a cost's label in words", () => {
-    const c = render(<ManaCost cost="{1}{R}{R}" change="down" />).container;
-    expect(aria(c, '[role="img"]')).toBe("Costs one generic and 2 red, less than printed");
-  });
-
-  it("W1-276: the casting card's pips", () => {
-    expect(pipWords({ symbol: "1", paid: true, generic: true }, true)).toBe(
-      "one generic mana, paid",
-    );
-    expect(pipWords({ symbol: "1", paid: false, generic: true }, true)).toBe("one generic mana");
-    expect(pipWords({ symbol: "R", paid: true }, true)).toBe("red mana, paid");
-    expect(pipWords({ symbol: "WU", paid: false }, true)).toBe("white or blue mana");
   });
 
   it("W1-277, W1-278, W1-279: what a land makes", () => {
@@ -244,11 +195,10 @@ describe("mana said in words", () => {
     expect(c.querySelector(".bf-makes")!.getAttribute("data-hover-note-line")).toBe(
       "Green or blue mana.",
     );
-    expect([...c.querySelectorAll("img.bf-makes-pip")].map((i) => i.getAttribute("alt"))).toEqual([
-      "green",
-      "blue",
+    expect([...c.querySelectorAll("img.bf-makes-pip")].map((i) => i.getAttribute("src"))).toEqual([
+      symbolUrl("G"),
+      symbolUrl("U"),
     ]);
-    expect(aria(c, `[data-object-id="${land.id}"]`)).toContain("makes green or blue mana");
   });
 
   it("W1-280: floating mana", () => {
@@ -281,65 +231,6 @@ describe("the board's words", () => {
     expect(tags).toContain("Tapped");
   });
 
-  it("W1-101 and W1-293: a stack card's aria, its copies and place in words", () => {
-    const c = render(
-      <Board
-        battlefield={[]}
-        hand={[]}
-        viewerSeat={1}
-        artUrl={(a) => a}
-        stack={[
-          {
-            id: "stack:2",
-            name: "Boggart Shenanigans' trigger",
-            source: null,
-            targets: [],
-            kind: "trigger",
-            count: 7,
-          },
-          { id: "stack:1", name: "Shock", source: null, targets: [], kind: "spell" },
-        ]}
-      />,
-    ).container;
-    expect(aria(c, '[data-object-id="stack:2"]')).toBe(
-      "7 copies of Boggart Shenanigans' trigger, on the stack, first to resolve",
-    );
-    expect(aria(c, '[data-object-id="stack:1"]')).toBe("Shock, on the stack, second to resolve");
-  });
-
-  it("W1-102, W1-294, W1-355: a card's aria (count in words, came in this turn, your opponent's)", () => {
-    const bears = permanent({
-      id: "card:910",
-      seat: 2,
-      sick: true,
-      damage: 2,
-    });
-    const c = render(
-      <Board battlefield={[bears]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
-    ).container;
-    const label = aria(c, '[data-object-id="card:910"]')!;
-    expect(label).toContain("came in this turn: can attack next turn");
-    expect(label).toContain("2 damage");
-    expect(label).toContain("your opponent's");
-    expect(label).not.toContain("summoning sick");
-  });
-
-  it("W1-294: identical cards in one pile are '2 of them'", () => {
-    const one = permanent({
-      id: "card:920",
-      name: "Island",
-      kind: "land",
-      types: "Land",
-      power: null,
-      toughness: null,
-    });
-    const two = { ...one, id: "card:921" };
-    const c = render(
-      <Board battlefield={[one, two]} hand={[]} viewerSeat={1} artUrl={(a) => a} />,
-    ).container;
-    expect(aria(c, '[data-object-id="card:920"]')).toContain("Island, 2 of them");
-  });
-
   it("W1-282, W1-283: counters as players say them, counted in words", () => {
     expect(counterName("FIRST_STRIKE")).toBe("first strike");
     expect(counterName("LORE")).toBe("lore");
@@ -362,33 +253,6 @@ describe("the board's words", () => {
     );
   });
 
-  it("W1-295, W1-354: a hidden card in the other player's hand", () => {
-    const backs = Array.from({ length: 7 }, (_, i) => ({ id: `hidden-hand:2:${i}`, shown: null }));
-    const named = render(
-      <Board
-        battlefield={[]}
-        hand={[]}
-        opponentHand={backs}
-        opponentName="Bob"
-        viewerSeat={1}
-        artUrl={(a) => a}
-      />,
-    ).container;
-    expect(aria(named, '[data-object-id="hidden-hand:2:2"]')).toBe("Card 3 of 7 in Bob's hand");
-    const unnamed = render(
-      <Board battlefield={[]} hand={[]} opponentHand={backs} viewerSeat={1} artUrl={(a) => a} />,
-    ).container;
-    expect(aria(unnamed, '[data-object-id="hidden-hand:2:0"]')).toBe(
-      "Card one of 7 in your opponent's hand",
-    );
-  });
-
-  it("W1-103: a card chosen to pay", () => {
-    expect(
-      payWords({ word: "Tap", tone: "tap", lean: true, actionId: "unpick:card:1", mana: false }),
-    ).toBe("chosen to tap. Click again to take it back.");
-  });
-
   it("W1-104 and W1-107: the extra costs", () => {
     expect(extraWords(["kicked"], 3)).toEqual(["Kicked 3 times"]);
     expect(extraWords(["kicked"], 2)).toEqual(["Kicked twice"]);
@@ -401,11 +265,6 @@ describe("the board's words", () => {
       />,
     ).container;
     expect(c.querySelector("button")!.textContent).toBe("Open pile");
-  });
-
-  it("W1-284: a suspended card's time counters", () => {
-    const card = { known: true, name: "Rift Bolt", zone: "exile", how: "suspended", time: 3 };
-    expect(fanWords(card as never, "your")).toContain("suspended, with 3 time counters");
   });
 });
 
@@ -513,14 +372,6 @@ describe("close-ups and trays", () => {
       "graveyard",
     );
     expect(unnamed.querySelector(".gs-viewer-title")!.textContent).toBe("Their graveyard");
-    // W1-302's twin in this tray: copies said in words, not "×3".
-    const islands = [1, 2, 3].map((n) =>
-      snapCard({ id: `card:7${n}`, seat: 2, name: "Island", types: "Basic Land — Island" }),
-    );
-    const grouped = open(snap({ graveyard: islands }), "graveyard");
-    expect(grouped.querySelector(".gs-ztray-card")!.getAttribute("aria-label")).toMatch(
-      /^Island, 3 copies, /,
-    );
   });
 
   it("W1-112: counter notes in the tray use the players' name, in words", () => {
@@ -531,39 +382,6 @@ describe("close-ups and trays", () => {
       ],
     });
     expect(zoneNotes(card, "exile")).toEqual(["A +1/+1 counter", "3 time counters"]);
-  });
-
-  it("W1-300: an option with no label is 'This choice'", () => {
-    const c = render(
-      <ActionPopup
-        anchor={box}
-        geometry={layoutGeometry({ width: 1920, height: 1080 })}
-        name="Shock"
-        card={snapCard({ name: "Shock" })}
-        artUrl={(a) => a}
-        options={[
-          { actionId: "action:9", label: null, objectId: "card:1", payable: false } as never,
-          {
-            actionId: "action:3",
-            label: "Shock · {R} · Shock deals 2 damage to any target.",
-            objectId: "card:1",
-            payable: true,
-          } as never,
-        ]}
-        notNow={[]}
-        why={null}
-        busy={false}
-        onChoose={vi.fn()}
-        onInspect={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    ).container;
-    const labels = [...c.querySelectorAll("button.gs-option")].map((b) =>
-      b.getAttribute("aria-label"),
-    );
-    expect(labels).toContain("This choice, not enough mana right now");
-    expect(labels.join(" ")).not.toContain("action:9");
-    expect(labels.join(" ")).not.toMatch(/[{}]/);
   });
 });
 
@@ -591,7 +409,7 @@ describe("the plate's marks", () => {
       { designations: ["monarch"], ringTempted: 3, command: ["The Ring"] },
       "opponent",
     );
-    expect(list.getAttribute("aria-label")).toBe("Alice: in effect for them");
+    expect(list.querySelector(".gs-status-title")!.textContent).toBe("Alice: in effect for them");
     expect(list.textContent).toContain("It has tempted Alice 3 times.");
     expect(list.textContent).toContain(
       "Alice draws a card at the end of their turn. Deal combat damage to them to take it.",
@@ -624,7 +442,6 @@ describe("the act button's words", () => {
       word: "Resolves in 3",
       sub: "Click to resolve now",
       note: "Your Lightning Bolt. Choose it to resolve it now.",
-      aria: "Pass: Resolve Lightning Bolt now, or in 3 seconds.",
     });
   });
 
@@ -741,36 +558,16 @@ describe("the game screen's own words", () => {
       expect(shown(`[data-zone-tile="opponent:${pile}"] .gs-zone-n`)).toBe(n);
     const alice = document.querySelector<HTMLElement>('.gs-seat[data-seat="1"]')!;
     expect(
-      alice.querySelector('[data-zone-tile="viewer:library"]')!.getAttribute("aria-label"),
-    ).toBe(
-      "Alice's library, one card. One card left. Drawing from an empty library loses the game.",
+      alice
+        .querySelector('[data-zone-tile="viewer:library"]')!
+        .getAttribute("data-hover-note-line"),
+    ).toBe("One card left. Drawing from an empty library loses the game.");
+    expect(alice.querySelector('[data-zone-tile="viewer:graveyard"] .gs-zone-n')!.textContent).toBe(
+      "0",
     );
-    expect(
-      alice.querySelector('[data-zone-tile="viewer:graveyard"]')!.getAttribute("aria-label"),
-    ).toMatch(/^Alice's graveyard, empty/);
     // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
     expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
     expect(document.querySelector(".gs-game")!.textContent).toBe("Game 2");
-  });
-
-  it("W1-352: another player playing this turn, a sentence", () => {
-    render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
-    send({
-      players: [
-        {
-          seat: 1,
-          name: "Alice",
-          life: 20,
-          handCount: 7,
-          libraryCount: 40,
-          graveyardCount: 0,
-          controlledBy: 3,
-        },
-        { seat: 2, name: "Bob", life: 20, handCount: 7, libraryCount: 40, graveyardCount: 0 },
-      ],
-    });
-    const chain = document.querySelector(".gs-control .pa-visually-hidden")!;
-    expect(chain.textContent).toBe("Another player is playing this turn.");
   });
 
   it("W1-291: who is watching, in words", () => {
@@ -783,7 +580,10 @@ describe("the game screen's own words", () => {
     );
     const pill = document.querySelector(".gs-watching")!;
     expect(pill.textContent).toBe("2 watching");
-    expect(pill.getAttribute("aria-label")).toBe("2 watching: Ann and Cal");
+    fireEvent.mouseEnter(pill);
+    expect(
+      [...document.querySelectorAll(".gs-watching-list li")].map((l) => l.textContent),
+    ).toEqual(["Ann", "Cal"]);
   });
 
   it("W1-353, W1-289: a spectator's side and turn with no name to give", () => {

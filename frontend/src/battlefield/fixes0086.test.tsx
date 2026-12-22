@@ -405,9 +405,7 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
     const pic = render(
       <ReportMarkPicture mark={{ kind: "dungeon", dungeon: "Undercity" }} />,
     ).container;
-    expect(pic.querySelector(".gs-reveal-mark-dungeon")!.getAttribute("aria-label")).toBe(
-      "Undercity, completed",
-    );
+    expect(pic.querySelector(".gs-reveal-mark-dungeon svg")).not.toBeNull();
   });
 });
 

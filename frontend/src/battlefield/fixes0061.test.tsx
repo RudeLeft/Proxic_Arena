@@ -118,7 +118,8 @@ describe("a cycling card with only cycling offered opens its menu (F-0061-A)", (
       "You've already played a land this turn",
     );
     const red = rows[1]!.querySelector<HTMLButtonElement>("button.gs-ab-discard")!;
-    expect(red.querySelector(".gs-ab-title")!.textContent).toBe("Cycle it instead: {R}");
+    expect(red.querySelector(".gs-ab-title")!.textContent).toBe("Cycle it instead: ");
+    expect(red.querySelectorAll(".gs-ab-title img.bf-pip")).toHaveLength(1);
     expect(onChoose).not.toHaveBeenCalled(); // opening it did nothing
     fireEvent.click(red);
     expect(onChoose).toHaveBeenCalledWith(cycle.actionId);
@@ -179,18 +180,14 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
   it("only the button discards, and only once a card is picked", () => {
     const onDiscard = vi.fn();
     const idle = render(
-      <DiscardAct
-        discard={{ heading: "Discard a card", ...discardWords([], 1) }}
-        busy={false}
-        onDiscard={onDiscard}
-      />,
+      <DiscardAct discard={{ ...discardWords([], 1) }} busy={false} onDiscard={onDiscard} />,
     ).container;
     const grey = idle.querySelector<HTMLButtonElement>("button.gs-act-discard")!;
     expect(grey.disabled).toBe(true);
     expect(grey.classList.contains("gs-act-discard-idle")).toBe(true);
     const ready = render(
       <DiscardAct
-        discard={{ heading: "Discard a card", ...discardWords(["Elvish Warrior"], 1) }}
+        discard={{ ...discardWords(["Elvish Warrior"], 1) }}
         busy={false}
         onDiscard={onDiscard}
       />,
@@ -201,8 +198,6 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
     expect(red.classList.contains("gs-act-discard-idle")).toBe(false);
     fireEvent.click(red);
     expect(onDiscard).toHaveBeenCalledTimes(1);
-    // The scripted games find the question by its heading.
-    expect(ready.querySelector(".gs-question-title")!.textContent).toBe("Discard a card");
   });
 });
 

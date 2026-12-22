@@ -45,11 +45,9 @@ export function ComputersPanel({
   const shown = only ? all.filter((c) => c.userId === only) : all;
 
   return (
-    <section className="pa-admin-panel" aria-labelledby="computers-heading">
+    <section className="pa-admin-panel">
       <div className="pa-panel-head">
-        <h2 id="computers-heading" className="pa-panel-title">
-          Linked Computers
-        </h2>
+        <h2 className="pa-panel-title">Linked Computers</h2>
         {only && (
           <div className="pa-panel-actions">
             <button type="button" className="pa-btn pa-btn-sm" onClick={showAll}>
@@ -73,7 +71,7 @@ export function ComputersPanel({
       )}
       {shown.length > 0 && (
         <ul className="pa-admin-computers">
-          <li className="pa-admin-list-head pa-admin-computer-line" aria-hidden="true">
+          <li className="pa-admin-list-head pa-admin-computer-line">
             <span>Player</span>
             <span>Computer</span>
             <span>Linked</span>
@@ -112,8 +110,6 @@ export function ComputersPanel({
                     <button
                       type="button"
                       className="pa-btn pa-btn-sm"
-                      aria-label={`Remove ${computer.name} from ${computer.displayName}`}
-                      aria-expanded={asking}
                       onClick={(event) => {
                         asked.current = event.currentTarget;
                         setConfirming(asking ? null : computer.deviceId);
@@ -124,7 +120,7 @@ export function ComputersPanel({
                   </span>
                 </div>
                 {asking && (
-                  <div role="group" aria-label="Remove computer">
+                  <div>
                     <Ask
                       ask={`Remove ${computer.name}?`}
                       why={

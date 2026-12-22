@@ -109,11 +109,11 @@ describe("a cheaper card shows its real cost, and why, with no ring (F-0058-B)",
       />,
     ).container;
     const cost = c.querySelector(".gs-inspect-name .bf-cost")!;
-    expect(cost.getAttribute("aria-label")).toBe("Costs one red, less than printed");
+    expect(cost.querySelectorAll("img.bf-pip")).toHaveLength(1);
     expect(cost.className).toBe("bf-cost");
-    expect(c.querySelector(".gs-inspect-costwhy")!.textContent).toContain(
-      "Costs {1} less: Goblin Warchief",
-    );
+    const why = c.querySelector(".gs-inspect-costwhy")!;
+    expect(why.textContent).toContain("Costs  less: Goblin Warchief");
+    expect(why.querySelectorAll("img.bf-pip")).toHaveLength(1);
   });
 
   it("the card being cast draws the reduced cost before anything is paid", () => {
@@ -144,7 +144,6 @@ describe("the blue ring explains itself (F-0058-D)", () => {
     ).container;
     const note = c.querySelector(".gs-nothing-note")!;
     expect(note.textContent).toBe("Wait for your turn to act");
-    expect(note.getAttribute("role")).toBe("status");
     // Above the card's middle.
     expect((note as HTMLElement).style.left).toBe("350px");
     expect((note as HTMLElement).style.top).toBe("392px");
@@ -374,10 +373,13 @@ describe("a mutated creature makes sense (F-0058-H)", () => {
       />,
     ).container;
     const tiles = [...c.querySelectorAll(".gs-win-tile")];
-    expect(tiles.map((t) => t.getAttribute("aria-label"))).toEqual([
-      "Boneyard Lurker (top), number 1",
-      "Gemrazer (underneath), number 2",
-    ]);
+    // Each tile: its card's name and its gold number.
+    expect(
+      tiles.map(
+        (t) =>
+          `${t.querySelector(".gs-win-tile-says b")!.textContent} ${t.querySelector(".bf-gem")!.textContent}`,
+      ),
+    ).toEqual(["Boneyard Lurker (top) 1", "Gemrazer (underneath) 2"]);
     const says = tiles.map((t) => t.querySelector(".gs-win-tile-says")!.textContent);
     expect(says[0]).toBe(
       "Boneyard Lurker (top) Return a permanent card from your graveyard to your hand.",

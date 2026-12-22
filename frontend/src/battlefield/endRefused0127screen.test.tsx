@@ -13,7 +13,7 @@
 // (NOT_AWAY) stay in the away window, and a refused concession of your own
 // stays in the menu.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { arrive, type Arrival, type MatchState } from "../match";
@@ -210,7 +210,8 @@ describe("spec 0127: End the game refused by the game", () => {
     fireEvent.click(endButton(away));
     message({ type: "AWAY_END_ACCEPTED" });
     message({ type: "AWAY_END_REFUSED", reason: "GAME_OVER" });
-    const win = screen.getByRole("region", { name: "The game is already over." });
+    const win = reportWindow(c)!;
+    expect(win.textContent).toContain("The game is already over.");
     expect(win.querySelector(".gs-reveal-why")).toBeNull();
   });
 

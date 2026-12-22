@@ -11,14 +11,14 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { extraPlayers, section, secondPassword, secondUser, signIn, signInAs } from "./helpers";
 
 const shots = process.env["PROXIC_E2E_SHOTS"] ?? null;
 
 async function openLobby(page: Page) {
   if (new URL(page.url()).pathname !== "/play") await page.goto("/play");
   await expect(page.getByRole("heading", { name: "Players" })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
+  await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
 }
 
 async function player(browser: Browser, name: string | null, password = "") {
@@ -31,12 +31,12 @@ async function player(browser: Browser, name: string | null, password = "") {
   return page;
 }
 
-const chat = (page: Page) => page.getByRole("region", { name: "Chat", exact: true });
+const chat = (page: Page) => section(page, "Chat", true);
 const row = (page: Page, text: string) => chat(page).locator(".pa-chat-msg", { hasText: text });
 const deleted = (page: Page) => chat(page).getByText("Message deleted", { exact: true });
 
 async function say(page: Page, text: string) {
-  await page.getByLabel("Message the lobby").fill(text);
+  await chat(page).getByPlaceholder("Type a message…").fill(text);
   await page.getByRole("button", { name: "Send" }).click();
 }
 
@@ -76,28 +76,22 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     await openLobby(guest);
     await expect(row(guest, `Anyone up for a game? ${stamp}`)).toBeVisible();
     await expect(row(guest, `Deal ${stamp}`)).toBeVisible();
-    await expect(chat(guest).getByRole("separator", { name: "New messages" })).toHaveCount(0);
+    await expect(chat(guest).locator(".pa-chat-new")).toHaveCount(0);
     await shot(guest, "7-after-refresh");
 
     // The toolbar: react, edit and delete on your own; react only on theirs.
     await row(host, `Deal ${stamp}`).hover();
     const mine = row(host, `Deal ${stamp}`);
-    await expect(mine.getByRole("button", { name: "Edit your message" })).toBeVisible();
+    await expect(mine.getByTitle("Edit", { exact: true })).toBeVisible();
     await shot(host, "2-hover-toolbar");
     await row(guest, `Deal ${stamp}`).hover();
-    await expect(
-      row(guest, `Deal ${stamp}`).getByRole("button", { name: "React to this line" }),
-    ).toBeVisible();
-    await expect(
-      row(guest, `Deal ${stamp}`).getByRole("button", { name: "Edit your message" }),
-    ).toHaveCount(0);
-    await expect(
-      row(guest, `Deal ${stamp}`).getByRole("button", { name: "Delete this message" }),
-    ).toHaveCount(0);
+    await expect(row(guest, `Deal ${stamp}`).getByTitle("React", { exact: true })).toBeVisible();
+    await expect(row(guest, `Deal ${stamp}`).getByTitle("Edit", { exact: true })).toHaveCount(0);
+    await expect(row(guest, `Deal ${stamp}`).getByTitle("Delete", { exact: true })).toHaveCount(0);
 
     // Edit: in place, Enter saves; the other player sees the new words, (edited).
-    await mine.getByRole("button", { name: "Edit your message" }).click();
-    const box = chat(host).getByRole("textbox", { name: "Edit your message" });
+    await mine.getByTitle("Edit", { exact: true }).click();
+    const box = chat(host).locator(".pa-chat-edit");
     await box.fill(`Deal, I'll open a room called Friday night ${stamp}`);
     await shot(host, "3-editing");
     await box.press("Enter");
@@ -111,8 +105,8 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     const before = await deleted(guest).count();
     const editedMine = row(host, `Friday night ${stamp}`);
     await editedMine.hover();
-    await editedMine.getByRole("button", { name: "Delete this message" }).click();
-    const ask = chat(host).getByRole("group", { name: "Delete this message?" });
+    await editedMine.getByTitle("Delete", { exact: true }).click();
+    const ask = chat(host).locator(".pa-chat-confirm");
     await expect(ask).toBeVisible();
     await shot(host, "5-delete-confirm");
     await ask.getByRole("button", { name: "Delete", exact: true }).click();
@@ -123,9 +117,9 @@ test("the lobby chat is kept through a refresh; edits and deletes reach the othe
     // An administrator deletes somebody else's line.
     const patLine = row(host, `Give me two minutes, building a deck ${stamp}`);
     await patLine.hover();
-    await patLine.getByRole("button", { name: "Delete this message" }).click();
+    await patLine.getByTitle("Delete", { exact: true }).click();
     await chat(host)
-      .getByRole("group", { name: "Delete this message?" })
+      .locator(".pa-chat-confirm")
       .getByRole("button", { name: "Delete", exact: true })
       .click();
     await expect(deleted(guest)).toHaveCount(before + 2);

@@ -11,7 +11,7 @@
 // F-0140-F: Account's picture fills its ring's inside, measured.
 
 import { test, expect, type Page } from "@playwright/test";
-import { signIn } from "./helpers";
+import { section, signIn } from "./helpers";
 import { expectOneLine } from "./oneLine";
 
 /** The sub-lines and notes a page draws (the chat's unread count is allowed). */
@@ -53,7 +53,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   await expect(page.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Around the Arena" })).toBeVisible();
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
-  const around = page.getByRole("region", { name: "Around the Arena" });
+  const around = section(page, "Around the Arena", true);
   const hallLink = around.getByRole("link", { name: "Open Hall of Champions" });
   await expect(hallLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
   await expect(hallLink).toHaveText("Open Hall of Champions");
@@ -80,11 +80,11 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   // Account.
   await page.goto("/account");
   await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
-  await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator(".pa-season-label").last()).toHaveText(/^Badges · \d+$/);
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
-  const seasonLink = page
-    .getByRole("region", { name: "Your Season" })
-    .getByRole("link", { name: "Open Hall of Champions" });
+  const seasonLink = section(page, "Your Season", true).getByRole("link", {
+    name: "Open Hall of Champions",
+  });
   await expect(seasonLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
   await expect(seasonLink).toHaveAttribute("href", "/hall");
   await expectOneLine(seasonLink);
@@ -105,14 +105,12 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   // Admin, every section.
   await page.goto("/admin");
   await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
-  for (const section of ADMIN_SECTIONS) {
-    await page.getByRole("tab", { name: new RegExp(`^${section}`) }).click();
-    await expect(page.getByRole("tab", { name: new RegExp(`^${section}`) })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+  for (const name of ADMIN_SECTIONS) {
+    const tab = page.locator(".pa-admin-tab").filter({ hasText: new RegExp(`^${name}`) });
+    await tab.click();
+    await expect(tab).toHaveClass(/pa-admin-tab-on/);
     await expect(page.locator(".pa-admin-panel .pa-panel-title").first()).toBeVisible();
-    expect(await notes(page), section).toEqual({ subs: [], notes: [] });
+    expect(await notes(page), name).toEqual({ subs: [], notes: [] });
   }
 
   const before = asked.length;
@@ -120,7 +118,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
   // The Deck Depot.
   await page.goto("/decks");
   await expect(page.getByRole("heading", { level: 1, name: "Deck Depot" })).toBeVisible();
-  const library = page.getByRole("region", { name: "Library", exact: true });
+  const library = section(page, "Library", true);
   await expect(library.locator(".pa-deck-group").first()).toBeVisible();
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
   const empty = page.getByRole("heading", { name: "Your library is empty" });

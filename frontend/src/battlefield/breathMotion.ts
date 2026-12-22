@@ -171,6 +171,9 @@ const inStep = new WeakSet<Animation>();
  * or slower, and never hops; a new one, or `now` (the tab was hidden), at once.
  */
 export function bobInStep(root: Element | null, now = false) {
+  if (!root) return;
+  const timers = bobTimers.get(root) ?? new Set<number>();
+  bobTimers.set(root, timers);
   for (const a of flyAnimations(root)) {
     if (inStep.has(a) && !now) continue;
     inStep.add(a);
@@ -187,10 +190,20 @@ export function bobInStep(root: Element | null, now = false) {
     const late =
       ((((Number(a.startTime) - start + half) % FLY_LOOP_MS) + FLY_LOOP_MS) % FLY_LOOP_MS) - half;
     a.updatePlaybackRate(1 + late / FLY_LOOP_MS);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.delete(timer);
       if (a.playState === "running") set();
     }, FLY_LOOP_MS);
+    timers.add(timer);
   }
+}
+
+/** Spec 0260 (D6) -- a board's waiting "back to its own speed" timers, cleared when the board goes. */
+const bobTimers = new WeakMap<Element, Set<number>>();
+export function stopBobTimers(root: Element | null) {
+  if (!root) return;
+  for (const timer of bobTimers.get(root) ?? []) window.clearTimeout(timer);
+  bobTimers.delete(root);
 }
 
 const STILL_WHEN_HIDDEN: ReadonlySet<string> = new Set([...FLY_ANIMATIONS, ...ZZ_ANIMATIONS]);

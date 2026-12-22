@@ -21,6 +21,7 @@ import {
   clearEverything,
   clickNow,
   discardIfAsked,
+  gameChat,
   matchPanel,
   openChatOn,
   passButton,
@@ -282,7 +283,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
       const window = document
         .querySelector(".gs-ab")!
-        .closest("[role=dialog], .gs-question, .gs-win");
+        .closest("[data-window], .gs-question, .gs-win");
       const w = (window ?? document.querySelector(".gs-ab")!).getBoundingClientRect();
       const row = box(".gs-dock-row");
       return !!row && w.left < row.right && w.right > row.left && w.bottom > row.top;
@@ -365,7 +366,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await expect(chatButton(host)).toHaveText("Chat & Log");
     const said = await openChatOn(guest, /^Chat/);
     for (const line of ["good luck", "have fun"]) {
-      await said.getByLabel("Message the game").fill(line);
+      await said.getByPlaceholder("Type a message…").fill(line);
       await said.getByRole("button", { name: "Send" }).click();
     }
     await expect(chatButton(host)).toHaveText("Chat & Log2");
@@ -375,11 +376,11 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await shoot(host, "chat-unread-2560");
     await host.setViewportSize(SMALL);
     await chatButton(host).click();
-    const chat = host.getByRole("complementary", { name: "Game chat" });
+    const chat = gameChat(host);
     await expect(chat).toContainText("have fun");
     await still(host);
     await shoot(host, "chat-open-1920");
-    await chat.getByRole("button", { name: "Close the game chat" }).click();
+    await chat.locator('[data-hover-note="Close the chat"]').click();
     await expect(chatButton(host)).toHaveText("Chat & Log");
   } finally {
     await shoot(host, "last-host").catch(() => undefined);

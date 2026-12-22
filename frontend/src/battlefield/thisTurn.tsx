@@ -62,10 +62,9 @@ export function ThisTurnButton({
         ref={own}
         type="button"
         className={`gs-thisturn${open ? " gs-thisturn-open" : ""}`}
-        aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
           <path d="M15 5l-7 7 7 7" />
         </svg>
         This turn

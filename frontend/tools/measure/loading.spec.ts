@@ -444,14 +444,14 @@ const READY = `window.__ready = (() => {
     return false;
   };
   const adminData = () =>
-    q("[role=tabpanel]")?.getAttribute("aria-busy") !== "true" &&
-    (q('[role=tab] .pa-admin-tab-count')?.textContent || "0") !== "0";
+    !/Loading/.test(q(".pa-admin-content")?.textContent ?? "Loading") &&
+    (q(".pa-admin-tab .pa-admin-tab-count")?.textContent || "0") !== "0";
   return {
     signin: () => seen(q('input[autocomplete="username"]')),
     lobby: () =>
       seen(q("#players-heading")) &&
       / online/.test(q("#players-heading").closest("section")?.textContent || "") &&
-      text('[role="status"]', /Connected/),
+      text(".pa-connection", /Connected/),
     hall: () => text("h2", /^Leaderboard$/),
     decks: () => {
       if (!seen(q("#library-heading"))) return false;
@@ -464,10 +464,10 @@ const READY = `window.__ready = (() => {
     // P11-E7: the accounts themselves, not "Loading accounts…" (an li too,
     // which the check took for the list until 2026-11-25), and the open
     // tab's data in: the tab counts (0 until a read lands) and the panel not
-    // busy (aria-busy while the open tab's own list is being read).
+    // saying "Loading…" (while the open tab's own list is being read).
     admin: () =>
       seen(q("#accounts-heading")) && seen(q("li.pa-admin-account")) && adminData(),
-    tab: () => (q("[role=tabpanel]")?.textContent || "").trim().length > 20 && adminData(),
+    tab: () => (q(".pa-admin-content")?.textContent || "").trim().length > 20 && adminData(),
     room: (name) => seen(q("article.pa-room-mine")) && q("article.pa-room-mine").textContent.includes(name),
     game: () => seen(q(".gs-life-n")) && !!q('.bf-cards [data-zone="viewer:hand"]'),
     spectate: () => seen(q(".gs-life-n")),
@@ -679,7 +679,7 @@ test("every page: cold, reload, in the app, over each link", async ({ browser, b
               return performance.now();
             });
             await page
-              .getByRole("navigation", { name: "Pages" })
+              .locator(".pa-nav")
               .getByRole("link", { name: def.nav!, exact: true })
               .click();
             const t1 = await usableAt(page, def.check);
@@ -696,16 +696,16 @@ test("every page: cold, reload, in the app, over each link", async ({ browser, b
               ),
             );
           }
-        await page
-          .getByRole("navigation", { name: "Pages" })
-          .getByRole("link", { name: "Admin", exact: true })
-          .click();
+        await page.locator(".pa-nav").getByRole("link", { name: "Admin", exact: true }).click();
         await usableAt(page, "admin");
         for (const [tab, label] of ADMIN_TABS) {
           await page.waitForTimeout(300);
           rec.reset();
           const t0 = await now(page);
-          await page.getByRole("tab", { name: new RegExp(`^${label}`) }).click();
+          await page
+            .locator(".pa-admin-tab")
+            .filter({ hasText: new RegExp(`^${label}`) })
+            .click();
           const t1 = await usableAt(page, "tab");
           await expect(page).toHaveURL(new RegExp(`tab=${tab}`));
           rows.push(await row(`${name} Admin:${tab} tab-click`, t1 - t0, null, null, rec));

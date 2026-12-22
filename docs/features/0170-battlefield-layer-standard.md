@@ -219,7 +219,8 @@ below), Phase 12 Decision 7 (amended decisions listed), Decision 10 (targeted ju
 Updated for the new numbers or places: `Board.test.tsx` (the lines over the stack now),
 `fixes0073`, `fixes0087`, `fixes0086` (the stepping map is a new element in the layer),
 `fixes0169screen` (the banner in `.bf-gamestate`), `awayPregame0128screen` (reads layer names),
-`StatusTray.test` (Escape on the document), `repaintLayers.test` (`LEVEL.effectsBox`).
+`StatusTray.test` (Escape on the document), `repaintLayers.test` (`LEVEL.effectsBox`; deleted by spec
+0260, `frontend/tools/measure/repaint.spec.ts` measures the repaint).
 
 ## As built (2026-12-09, branch p12-layers) -- what was built, not a change to the spec
 

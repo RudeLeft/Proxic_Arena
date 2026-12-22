@@ -24,12 +24,12 @@ import type {
 import { entryCard } from "./theirCast";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
-import { andList, capital, countWords, numberWord, timesWord } from "../words";
+import { andList, capital, colourLetter, countWords, numberWord, timesWord } from "../words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./ManaCost";
-import { payMarks, payWords, type PayTone } from "./payPicks";
+import { payMarks, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { noteAttrs } from "./ControlNote";
@@ -78,16 +78,9 @@ export function optionWords(option: DecisionOption, name: string | null, kind = 
 
 /** The mana symbol a colour choice stands for, or null. */
 export function colourSymbol(label: string | null): string | null {
-  const colours: Record<string, string> = {
-    white: "W",
-    blue: "U",
-    black: "B",
-    red: "R",
-    green: "G",
-    colorless: "C",
-    colourless: "C",
-  };
-  return colours[(label ?? "").trim().toLowerCase()] ?? null;
+  const word = (label ?? "").trim().toLowerCase();
+  if (word === "colorless" || word === "colourless") return "C";
+  return colourLetter(word) ?? null;
 }
 
 /** Whether W-02 puts these choices in a bubble (else the tray). */
@@ -261,14 +254,6 @@ function OptionButton({
         disabled={busy}
         onClick={() => onAnswer(option.actionId)}
       >
-        {/* The card's name stays in the text (the scripted games read the
-            whole label); beside its picture it is only hidden from sight. */}
-        {/* Spec 0113 (W1-027, lead): the card and its option are two facts on one
-            button, so " · " stays between them (PLAYER_WORDS.md); the scripted
-            games read a choice as "Name · {cost} · ...". */}
-        {name && optionWords(option, name) !== (option.label ?? NO_LABEL) && (
-          <span className="gs-win-option-card">{name} · </span>
-        )}
         <ManaText text={optionWords(option, name)} />
         {!option.payable && <span className="gs-option-note"> (not enough mana right now)</span>}
       </button>
@@ -469,7 +454,7 @@ export function EarlierLines({
   const rows = decision.earlier ?? [];
   if (rows.length === 0) return null;
   return (
-    <div className="gs-earlier" role="group">
+    <div className="gs-earlier">
       {rows.map((row) => {
         const who = whoOf?.(row.seat, PICTURE_XS) ?? null;
         const name =
@@ -570,7 +555,6 @@ export function TableQuestionWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={name ?? "Your answer"}
       title={title}
       titleClass="gs-question-title"
@@ -650,9 +634,7 @@ export function TableQuestionWindow(props: Common) {
 export function PickedTile({
   card,
   answer,
-  says,
   tone,
-  label,
   artUrl,
   small,
   named,
@@ -663,11 +645,8 @@ export function PickedTile({
   card: SnapshotCard;
   /** What a click on it sends: its take-back. */
   answer: string;
-  /** What a screen reader hears after its name. */
-  says: string;
   /** What will happen to it, for its corner sign; a chosen target has only its gem (spec 0256). */
   tone?: PayTone | undefined;
-  label: string;
   artUrl: (art: string) => string;
   small?: boolean;
   /** The name under the picture, as the tray's other tiles have. */
@@ -680,10 +659,8 @@ export function PickedTile({
   return (
     <button
       type="button"
-      className={`gs-option gs-win-tile gs-win-tile-picked${small ? " gs-win-tile-small" : ""}`}
+      className={`gs-option gs-win-tile gs-win-tile-picked gs-win-tile-pressed${small ? " gs-win-tile-small" : ""}`}
       disabled={busy}
-      aria-pressed={true}
-      aria-label={`${label}, ${says}`}
       data-tile-of={card.id}
       data-picked={tone}
       style={tone && { ["--bf-pay" as string]: SIGN_COLOUR[tone] }}
@@ -805,7 +782,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       <Bubble
         anchor={props.anchor}
         geometry={props.geometry}
-        label={title}
         from={name ?? "Choose"}
         title={title}
         titleClass="gs-question-title"
@@ -833,7 +809,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
                     type="button"
                     className="gs-option gs-win-colour"
                     disabled={busy}
-                    aria-label={o.label ?? symbol}
                     {...noteAttrs(o.label ?? symbol)}
                     onClick={() => onAnswer(o.actionId)}
                   >
@@ -898,7 +873,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   return (
     <Tray
       geometry={props.geometry}
-      label={title}
       from={name ?? capital(countWords(choices.length, "choice"))}
       title={title}
       titleClass="gs-question-title"
@@ -912,7 +886,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           className="gs-win-search"
           type="search"
           placeholder={`Search ${choices.length} choices…`}
-          aria-label="Search the choices"
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -935,16 +908,12 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
               const mark = marks.get(t.picked);
               const answer = mark?.actionId ?? targetTakeBack(decision, [t.picked]);
               if (!card || !answer) return null;
-              const label =
-                decision.picking?.picked.find((p) => p.objectId === t.picked)?.label ?? card.name;
               return (
                 <li key={answer}>
                   <PickedTile
                     card={card}
                     answer={answer}
-                    says={mark ? payWords(mark) : "chosen. Click again to take it back."}
                     tone={mark?.tone}
-                    label={label}
                     artUrl={artUrl}
                     small={smallTiles}
                     busy={busy}
@@ -962,7 +931,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
                   type="button"
                   className={`gs-option gs-win-tile${smallTiles ? " gs-win-tile-small" : ""}`}
                   disabled={busy || !o}
-                  aria-label={o ? labelOf(o, decision.kind) : card?.name}
                   data-tile-of={card?.id}
                   onClick={() => o && onAnswer(o.actionId)}
                 >
@@ -1019,7 +987,6 @@ export function ListTray(props: Common & { onClose: () => void }) {
   return (
     <Tray
       geometry={props.geometry}
-      label="Every choice"
       from={capital(countWords(options.length, "choice"))}
       title={title}
       titleClass="gs-question-title"
@@ -1209,7 +1176,6 @@ export function NumberWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={words.title}
       from={name ?? "Your spell"}
       title={words.title}
       titleClass="gs-question-title"
@@ -1248,19 +1214,15 @@ export function NumberWindow(props: Common) {
         <button
           type="button"
           className="gs-dial-step"
-          aria-label="One less"
           disabled={busy || at <= 0}
           onClick={() => setAt(at - 1)}
         >
           −
         </button>
-        <b className="gs-dial-n" aria-live="polite">
-          {n}
-        </b>
+        <b className="gs-dial-n">{n}</b>
         <button
           type="button"
           className="gs-dial-step"
-          aria-label="One more"
           disabled={busy || at >= values.length - 1}
           onClick={() => setAt(at + 1)}
         >
@@ -1342,7 +1304,6 @@ export function NameWindow(
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={layout.title}
       from={name ?? "Your spell"}
       title={layout.title}
       titleClass="gs-question-title"
@@ -1362,8 +1323,6 @@ export function NameWindow(
       <input
         className="gs-win-search gs-name-search"
         type="search"
-        role="searchbox"
-        aria-label="Card name"
         placeholder="Type any card's name"
         autoComplete="off"
         autoFocus
@@ -1372,16 +1331,12 @@ export function NameWindow(
       />
       {/* Spec 0097, item 6 -- a name the card won't take, in red, here where
           the window asks again (never a grey notice). */}
-      {decision.refused && (
-        <p className="gs-win-prompt gs-name-refused" role="alert">
-          {decision.refused}
-        </p>
-      )}
+      {decision.refused && <p className="gs-win-prompt gs-name-refused">{decision.refused}</p>}
       {props.naming && <p className="gs-win-prompt">Naming {props.naming}…</p>}
       {asked && !results && <p className="gs-win-prompt">Searching…</p>}
       {results && results.total === 0 && <p className="gs-win-prompt">No card has that name.</p>}
       {results && results.options.length > 0 && (
-        <ul className="gs-name-results" aria-label="Matching names">
+        <ul className="gs-name-results">
           {results.options.map((option) => (
             <li key={option.actionId}>
               <button
@@ -1432,7 +1387,6 @@ export function LookingWindow(props: Common) {
   return (
     <Tray
       geometry={props.geometry}
-      label={props.heading}
       from={name ?? "Your answer"}
       title={props.heading}
       titleClass="gs-question-title"
@@ -1453,7 +1407,6 @@ export function LookingWindow(props: Common) {
         {decision.looking.map((card) => {
           const pick = byCard.get(card.id);
           const chosen = choosing && !pick;
-          const called = card.faceDown && !card.known ? "Face-down card" : card.name;
           return (
             <li key={card.id}>
               <button
@@ -1462,7 +1415,6 @@ export function LookingWindow(props: Common) {
                 disabled={busy || !pick}
                 data-object-id={card.id}
                 data-choosable={pick ? "true" : undefined}
-                aria-label={`${called}${pick ? ", can be chosen" : chosen ? ", chosen" : ""}`}
                 onClick={() => pick && onAnswer(pick.actionId)}
               >
                 <BigCard card={card} artUrl={artUrl} small={small} />

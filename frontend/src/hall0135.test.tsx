@@ -146,7 +146,7 @@ describe("spec 0135 · the badge wall", () => {
     await open(hall());
     fireEvent.click(screen.getByRole("button", { name: "Mine" }));
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
-    expect(screen.getByRole("button", { name: "Mine" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Mine" }).className).toContain("pa-choice-on");
     fireEvent.click(screen.getByRole("button", { name: "Still to earn" }));
     expect(cards()).toHaveLength(45);
     expect(cards()).not.toContain("first-blood");
@@ -179,18 +179,17 @@ describe("spec 0135 · the badge wall", () => {
     await open(hall());
     const faces = [...card("first-blood").querySelectorAll(".pa-hp-face")];
     // Spec 0141: every holder, no "+N".
-    expect(faces.map((f) => f.getAttribute("aria-label"))).toEqual([
+    expect(faces.map((f) => f.querySelector(".pa-hp-face-tip")!.textContent)).toEqual([
       "Ash earned it on Dec 10",
       "Pat earned it on Nov 3",
       "Old earned it on Oct 3",
     ]);
-    expect(faces[1]!.querySelector('[role="tooltip"]')!.textContent).toBe("Pat earned it on Nov 3");
     // Old has a picture, but the Hall names Old nowhere else: the default face, never Old's picture.
     expect(faces[2]!.querySelector("img")!.getAttribute("src")).toBe(avatarUrl(null));
     expect(faces[2]!.querySelector("img")!.getAttribute("src")).not.toBe(avatarUrl("avatar-09"));
     expect(card("first-blood").querySelector(".pa-hp-medal-more")).toBeNull();
     expect(card("first-blood").textContent).not.toMatch(/\+\d/);
-    expect(card("games").querySelector(".pa-hp-face")!.getAttribute("aria-label")).toBe(
+    expect(card("games").querySelector(".pa-hp-face-tip")!.textContent).toBe(
       "Pat: Veteran since Nov 20",
     );
   });

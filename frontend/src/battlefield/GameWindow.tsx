@@ -84,7 +84,7 @@ export function WindowFactLines({ title }: { title?: string }) {
         <p className="gs-win-prompt gs-win-acting">{actingFor}</p>
       )}
       {notice && (
-        <p className="gs-win-prompt gs-win-notice" role="alert">
+        <p className="gs-win-prompt gs-win-notice">
           <ManaText text={notice} />
         </p>
       )}
@@ -129,7 +129,6 @@ export function PeekButton({ className = "" }: { className?: string }) {
   return (
     <WindowButton
       className={`gs-peek-btn ${className}`.trim()}
-      aria-label="Peek: hold to see the battlefield (or hold Space)"
       {...noteAttrs("Peek", "Hold to see the battlefield (or hold Space).")}
       onPointerDown={(event) => {
         event.preventDefault();
@@ -141,7 +140,7 @@ export function PeekButton({ className = "" }: { className?: string }) {
       onLostPointerCapture={() => setPeeking(false)}
       onClick={(event) => event.preventDefault()}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="gs-peek-eye">
+      <svg viewBox="0 0 24 24" className="gs-peek-eye">
         <path d={EYE_PATH} />
         <circle cx="12" cy="12" r="3" />
       </svg>
@@ -257,12 +256,11 @@ export function FarMarks({
   const { from, to } = placed.line;
   return (
     <>
-      <svg className={`gs-far-line${peek ? " gs-win-peek" : ""}`} aria-hidden="true">
+      <svg className={`gs-far-line${peek ? " gs-win-peek" : ""}`}>
         <path d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />
       </svg>
       <span
         className={`gs-asking-ring gs-far-ring${peek ? " gs-win-peek" : ""}`}
-        aria-hidden="true"
         style={{ left: card.x, top: card.y, width: card.w, height: card.h }}
       />
     </>
@@ -334,7 +332,7 @@ const stay = (event: ReactMouseEvent) => event.stopPropagation();
 
 /**
  * Spec 0231 (Phase 12 Decision 99) -- the one shell every game window is drawn
- * in. It owns the frame (`FRAMES`), what a screen reader calls it, the Peek
+ * in. It owns the frame (`FRAMES`), the Peek
  * fade, the Tab hold (spec 0222), Escape at its place in the one order (spec
  * 0170, `escape`), a close-up's dimmed backdrop and its click-away
  * (`backdrop`), and the placement beside its card with the notch and the far
@@ -345,12 +343,7 @@ const stay = (event: ReactMouseEvent) => event.stopPropagation();
 export function WindowShell({
   frame,
   className,
-  alert = false,
   region = false,
-  label,
-  labelledBy,
-  describedBy,
-  modal,
   holds = "window",
   peek: given,
   escape,
@@ -365,15 +358,8 @@ export function WindowShell({
   frame: Frame;
   /** More classes after the frame's: its state ("gs-over-won"), its side. */
   className?: string | undefined;
-  /** An alert dialog (the away and pause windows): a screen reader says it at once. */
-  alert?: boolean;
-  /** Not a dialog: the reports column, which waits beside the game (a region). */
+  /** Not a window: the reports column, which waits beside the game. */
   region?: boolean;
-  label?: string | undefined;
-  labelledBy?: string | undefined;
-  describedBy?: string | undefined;
-  /** `aria-modal`, where the window says it. */
-  modal?: boolean | undefined;
   holds?: Holds;
   /**
    * Whether the windows are faded now, when the caller already knows (the
@@ -433,11 +419,7 @@ export function WindowShell({
     <div
       ref={self}
       className={`${FRAMES[frame]}${sided}${className ? ` ${className}` : ""}${faded}`}
-      role={region ? "region" : alert ? "alertdialog" : "dialog"}
-      aria-modal={modal}
-      aria-label={label}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
+      data-window={region ? undefined : ""}
       {...data}
       data-side={placed?.side}
       data-step={placed?.step}
@@ -445,7 +427,7 @@ export function WindowShell({
       onClick={backdrop ? stay : undefined}
     >
       {pointer !== undefined && (
-        <span className={`gs-bubble-pointer${pointer ? ` ${pointer}` : ""}`} aria-hidden="true" />
+        <span className={`gs-bubble-pointer${pointer ? ` ${pointer}` : ""}`} />
       )}
       {children}
     </div>
@@ -595,7 +577,6 @@ function useAskedTitle(title: string) {
 export function Bubble({
   anchor,
   geometry,
-  label,
   from,
   title,
   titleClass,
@@ -608,8 +589,6 @@ export function Bubble({
 }: {
   anchor: Anchor;
   geometry: Geometry;
-  /** What a screen reader calls the window. */
-  label: string;
   /** The small gold line: the card asking, and which copy it is. */
   from: string;
   title: string;
@@ -633,7 +612,6 @@ export function Bubble({
   return (
     <WindowShell
       frame="bubble"
-      label={label}
       data={{ "data-kind": kind }}
       pointer=""
       place={{ anchor, geometry, width, sized: true }}
@@ -682,7 +660,6 @@ export function liftedStyle(lift: number | null): { bottom?: number; maxHeight?:
 
 export function Tray({
   geometry,
-  label,
   from,
   title,
   titleClass,
@@ -694,7 +671,6 @@ export function Tray({
   onClose,
 }: {
   geometry: Geometry;
-  label: string;
   from: string;
   title: string;
   titleClass?: string;
@@ -752,7 +728,6 @@ export function Tray({
   return (
     <WindowShell
       frame="tray"
-      label={label}
       data={{ "data-kind": kind }}
       rootRef={self}
       style={{ left: centre, maxWidth, ...liftedStyle(lift) }}
@@ -768,7 +743,7 @@ export function Tray({
         <WindowFactLines title={title} />
       </div>
       {onClose && (
-        <button type="button" className="gs-ztray-close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="gs-ztray-close" onClick={onClose}>
           <CloseMark />
         </button>
       )}

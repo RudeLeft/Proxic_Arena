@@ -214,28 +214,6 @@ export function placeWords(index: number, to: string | null, first: string | nul
 export const DAMAGE_TO_PLAYER = "damage:defender";
 
 /**
- * Item 5 -- the usual split, to start from: lethal damage to each blocker
- * in the game's order; what is left to the player when it can take it,
- * else to the last blocker.
- */
-export function usualSplit(fight: {
-  damage: number;
-  blockers: readonly { card: string; lethal: number }[];
-  trample: boolean;
-  divides: boolean;
-}): { blockers: number[]; player: number } {
-  let left = fight.damage;
-  const blockers = fight.blockers.map((b) => {
-    const give = Math.min(b.lethal, left);
-    left -= give;
-    return give;
-  });
-  if (left > 0 && (fight.trample || fight.divides)) return { blockers, player: left };
-  if (left > 0 && blockers.length > 0) blockers[blockers.length - 1]! += left;
-  return { blockers, player: 0 };
-}
-
-/**
  * Item 5 -- the damage questions, one point each, from the split: every
  * blocker's points first (trample reaches the player only once each has
  * lethal, CR 702.19c), then the player's.
@@ -251,30 +229,6 @@ export function damageSteps(
   });
   for (let n = 0; n < split.player; n++) steps.push({ kind, action: DAMAGE_TO_PLAYER });
   return steps;
-}
-
-/**
- * W-11 (Amendment 14) -- a split to start from: 1 to each target, then
- * enough to kill each creature in the order chosen, the rest to the first
- * player chosen, else to the last target.
- */
-export function usualDivide(split: {
-  total: number;
-  targets: readonly { object: string | null; lethal: number | null }[];
-}): number[] {
-  const shares = split.targets.map(() => 1);
-  let left = split.total - shares.length;
-  split.targets.forEach((t, i) => {
-    if (t.lethal === null || left <= 0) return;
-    const more = Math.min(left, Math.max(0, t.lethal - 1));
-    shares[i]! += more;
-    left -= more;
-  });
-  if (left > 0 && shares.length > 0) {
-    const player = split.targets.findIndex((t) => t.object?.startsWith("player:"));
-    shares[player >= 0 ? player : shares.length - 1]! += left;
-  }
-  return shares;
 }
 
 /**

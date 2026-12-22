@@ -157,7 +157,6 @@ export function topBackFrames(): Keyframe[] {
  */
 function LibraryTopView({
   card,
-  owner,
   choosable,
   busy,
   quiet,
@@ -166,8 +165,6 @@ function LibraryTopView({
 }: {
   /** Null when there is none to show now (the one shown before fades where it stood). */
   card: SnapshotCard | null;
-  /** Whose library, as the players read it ("your", "Bob's"). */
-  owner: string;
   choosable: boolean;
   busy: boolean;
   quiet: boolean;
@@ -238,7 +235,6 @@ function LibraryTopView({
           data-playable={playable ? "true" : undefined}
           data-choosable={choosable ? "true" : undefined}
           disabled={busy && choosable}
-          aria-label={`${card.name}, on top of ${owner} library${playable ? ", may be played from there" : ""}${choosable ? ", can be chosen" : ""}`}
           onClick={() => onPick(card.id)}
         >
           <span
@@ -246,7 +242,7 @@ function LibraryTopView({
             style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}
           />
           <span className="gs-libtop-name">{card.name}</span>
-          <span ref={backRef} className="gs-libtop-back" aria-hidden="true" />
+          <span ref={backRef} className="gs-libtop-back" />
         </button>
       )}
       {/* Spec 0090 (2) -- its "you can pick this" glow, a soft layer over its edge. */}
@@ -287,13 +283,7 @@ function TopLeaving({
   }, []);
   const pic = card.crop ?? card.art;
   return (
-    <span
-      ref={ref}
-      style={place}
-      className="gs-libtop gs-libtop-leaving"
-      aria-hidden="true"
-      data-ghost-of={card.id}
-    >
+    <span ref={ref} style={place} className="gs-libtop gs-libtop-leaving" data-ghost-of={card.id}>
       <span
         className="gs-libtop-art"
         style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}

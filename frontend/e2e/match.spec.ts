@@ -36,6 +36,8 @@ import {
   clearEverything,
   handCards,
   matchPanel,
+  passButton,
+  PRIORITY,
   startAMatch,
   whoseTurn,
 } from "./match-helpers";
@@ -105,10 +107,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     };
 
     if (!(await guestCanSee())) {
-      await host
-        .getByRole("button", { name: /^Open / })
-        .first()
-        .click({ timeout: 30_000 });
+      await host.locator(".pa-deck-row").first().click({ timeout: 30_000 });
       await shareOpenDeckWith(host, secondUser);
       await expect.poll(guestCanSee, { timeout: 30_000 }).toBe(true);
     }
@@ -125,7 +124,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // The reported bug: BOTH browsers showed "Your move" at once,
     // one of them for a question that no longer existed. Only one
     // player holds priority in Magic.
-    await expect(matchPanel(waiting).getByRole("heading", { name: /Your move/ })).toHaveCount(0);
+    await expect(matchPanel(waiting).locator(PRIORITY)).toHaveCount(0);
     // PHASE_07: the rail says whose move it is, by name (Phase 9 W-25:
     // "Pat's move", with what they are doing under it), and the other
     // player's plate glows.
@@ -141,7 +140,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     // in a game is declined. What must always be true is that
     // the player can decline.
     const actions = await choices(asked);
-    await expect(matchPanel(asked).getByRole("button", { name: "Pass" })).toBeVisible();
+    await expect(passButton(asked)).toBeVisible();
 
     // --- THE BOARD, FOR BOTH OF THEM --------------------------
     //
@@ -172,12 +171,6 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       const theirs = page.locator('.bf-cards [data-zone="opponent:hand"]');
       await expect(theirs.first()).toBeVisible();
       await expect(theirs.and(page.locator('[data-face="up"]'))).toHaveCount(0);
-      for (const label of await theirs.evaluateAll((els) =>
-        els.map((el) => el.getAttribute("aria-label") ?? ""),
-      )) {
-        // Spec 0113 (W1-295): the position in words ("Card three of seven"), 11 and up in digits.
-        expect(label).toMatch(/^Card \w+ of \w+ in .+'s hand$/);
-      }
     }
 
     // --- ANSWER IT, AND SEE THE GAME MOVE ---------------------
@@ -202,7 +195,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     if (hadActions) {
       await affordable.first().click({ timeout: 30_000 });
     } else {
-      await matchPanel(asked).getByRole("button", { name: "Pass" }).click({ timeout: 30_000 });
+      await passButton(asked).click({ timeout: 30_000 });
     }
 
     // A new question, not the same one. Compared by LABEL because
@@ -214,9 +207,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
           // Through the list: on your move the board answers clicks
           // and the bar lists nothing until it is opened.
           const listed = await (await choices(asked)).allTextContents();
-          const waitingHas = await matchPanel(waiting)
-            .getByRole("heading", { name: /Your move/ })
-            .count();
+          const waitingHas = await matchPanel(waiting).locator(PRIORITY).count();
           // A land played with nothing else to list: the card is on the
           // table, so Forge took the answer.
           const played =
@@ -249,9 +240,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     for (let step = 0; step < 120; step++) {
       if ((await inPlay(asked).count()) > 2 && (await inPlay(waiting).count()) > 0) break;
 
-      const live = (await matchPanel(asked).getByRole("button", { name: "Pass" }).count())
-        ? asked
-        : waiting;
+      const live = (await passButton(asked).count()) ? asked : waiting;
       const land = matchPanel(live)
         .getByRole("listitem")
         .getByRole("button", { name: /Play land/ });
@@ -264,7 +253,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
         // the battlefield rather than only lands.
         await answer(options);
       } else {
-        const pass = matchPanel(live).getByRole("button", { name: "Pass" });
+        const pass = passButton(live);
         if ((await pass.count()) === 0) break;
         await answer(pass);
       }
@@ -347,7 +336,7 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
 
     // The guest abandons, not the host: ANY participant may, and
     // the trapped case is precisely the one where the host is gone.
-    await guest.getByRole("button", { name: "Game menu" }).click({ timeout: 30_000 });
+    await guest.locator('[data-hover-note="Game menu"]').click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "Abandon game" }).click({ timeout: 30_000 });
     await guest.getByRole("button", { name: "End the game" }).click({ timeout: 30_000 });
 

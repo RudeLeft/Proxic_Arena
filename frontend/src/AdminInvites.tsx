@@ -118,17 +118,11 @@ function InvitationList({
   onCancel: (invite: Invite) => Promise<void>;
 }) {
   return (
-    <section className="pa-admin-invites" aria-labelledby="invites-heading">
+    <section className="pa-admin-invites">
       <div className="pa-panel-head">
-        <h2 id="invites-heading" className="pa-panel-title">
-          Invitations
-        </h2>
+        <h2 className="pa-panel-title">Invitations</h2>
       </div>
-      {problem && (
-        <p className="pa-field-problem" role="alert">
-          {problem}
-        </p>
-      )}
+      {problem && <p className="pa-field-problem">{problem}</p>}
       {invites === null ? (
         <NotLoaded
           loading="Loading the invitations…"
@@ -143,7 +137,7 @@ function InvitationList({
       ) : (
         <ul className="pa-admin-invite-list">
           {/* Spec 0019 (12) — named columns, as Accounts has. */}
-          <li className="pa-admin-list-head pa-admin-invite" aria-hidden="true">
+          <li className="pa-admin-list-head pa-admin-invite">
             <span>Email</span>
             <span>Role</span>
             <span>Status</span>
@@ -177,7 +171,6 @@ function InvitationList({
                 <button
                   type="button"
                   className="pa-btn pa-btn-sm"
-                  aria-label={`Send ${invite.email} a new link`}
                   onClick={() => void onResend(invite)}
                 >
                   Send again
@@ -222,14 +215,8 @@ function Dialog({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section
-        ref={box}
-        className="pa-dialog pa-admin-new"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={id}
-      >
-        <section aria-labelledby={id}>
+      <section ref={box} className="pa-dialog pa-admin-new">
+        <section>
           <h2 id={id} className="pa-admin-new-title">
             {label}
           </h2>
@@ -283,19 +270,12 @@ function InviteDialog({
         <span className="pa-label" id={`${id}-role`}>
           They will be
         </span>
-        <div
-          className="pa-admin-invite-role"
-          role="radiogroup"
-          aria-labelledby={`${id}-role`}
-          onKeyDown={arrowKeys("both")}
-        >
+        <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
           {(["PLAYER", "ADMIN"] as const).map((choice) => (
             <button
               key={choice}
               type="button"
-              role="radio"
-              aria-checked={role === choice}
-              className="pa-choice"
+              className={`pa-choice${role === choice ? " pa-choice-on" : ""}`}
               onClick={() => setRole(choice)}
             >
               {choice === "PLAYER" ? "Player" : "Admin"}
@@ -344,7 +324,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
       onClose={onClose}
       first={copyButton}
     >
-      <p className="pa-admin-invite-note" role="status">
+      <p className="pa-admin-invite-note">
         {sent.emailed
           ? `Emailed to ${sent.email}. If it doesn't arrive, send them this link yourself.`
           : sent.emailProblem
@@ -359,7 +339,6 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
           className="pa-input"
           readOnly
           value={sent.link}
-          aria-label="The link to send"
           onFocus={(event) => event.target.select()}
         />
         <button ref={copyButton} type="button" className="pa-btn" onClick={copy}>

@@ -17,13 +17,17 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
+  gameResult,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -31,11 +35,6 @@ test.describe.configure({ timeout: 1_200_000 });
 
 const maniacPackage = join(process.cwd(), "..", "Test Deck", "maniac-deck.zip");
 const MANIAC = "Laboratory Maniac";
-// The RESULT line, and only that: the pregame question says "You won
-// the die roll", and a bare "You won" here once ended the loop before
-// anybody had answered anything.
-const OVER =
-  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished|Something went wrong, so this game has no winner/;
 
 // What each spell costs in Islands, so nothing unaffordable is
 // clicked: Forge offers spells it cannot pay for, and an unpaid cast
@@ -86,9 +85,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     const decksBefore = deckStorage();
     await startAMatch(host, guest, deckName, { settle: false });
 
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let mulligans = 0;
     let answered = 0;
@@ -98,7 +95,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       allowEnd: true,
     });
     while (watch.running()) {
-      if ((await matchPanel(host).getByText(OVER).count()) > 0) break;
+      if ((await gameResult(host).count()) > 0) break;
       await watch.check();
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
@@ -107,10 +104,10 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         continue;
       }
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -124,7 +121,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         const keep = live !== host || mulligans >= 2 || hand.some((name) => name.includes(MANIAC));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put a card back/.test(heading)) {
+      } else if (/Put \w+ cards? back/.test(heading)) {
         // Never the Maniac the hand was kept for. With too few Islands
         // to put back, Forge's first option could have been it.
         pick = find(/^Island/);
@@ -156,17 +153,13 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         pick = find(/Play land/);
       }
       // Mandatory questions with no rule above take Forge's first.
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      ) {
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       answered += 1;
       await live.waitForTimeout(40);
@@ -177,25 +170,20 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     const why = "won because of Laboratory Maniac.";
     // What the page said, so a failure names how the game DID end.
     const said = async () =>
-      (await matchPanel(host).locator(".gs-seat, .gs-status").allTextContents())
+      (await matchPanel(host).locator(".gs-seat, .gs-over").allTextContents())
         .filter((text) => /won|draw|stopped|life/.test(text))
         .join(" | ");
-    await expect(
-      matchPanel(host).getByText(/You won on turn \d+ because of Laboratory Maniac\./),
-      `after ${answered} decisions; the page said: ${await said()}`,
-    ).toBeVisible({ timeout: 120_000 });
     // Phase 9 W-24: the banner says it once -- who won, Forge's reason
     // (reworded by spec 0113, W1-131), and the turn.
     const banner = host.locator(".gs-over");
-    await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible();
+    await expect(
+      banner.getByRole("heading", { name: "You won" }),
+      `after ${answered} decisions; the page said: ${await said()}`,
+    ).toBeVisible({ timeout: 120_000 });
     await expect(banner.locator(".gs-over-why")).toHaveText(
       /^You won because of Laboratory Maniac\. Turn \d+\.$/, // spec 0172: whole sentences
     );
-    await expect(
-      matchPanel(guest).getByText(/Your opponent won on turn \d+ because of Laboratory Maniac\./),
-    ).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(gameResult(guest)).toHaveText(`${testUser} won`, { timeout: 30_000 });
     await expect(guest.locator(".gs-over .gs-over-why")).toContainText(why.slice(0, -1));
     // Life never moved, so it could not have decided anything; the
     // host's library is empty, which is the Maniac's condition.

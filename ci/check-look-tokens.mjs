@@ -56,6 +56,11 @@
 // place (top, left, translate), a letter spacing, an outline's offset; an unpaced
 // movement in a sheet (motion.test.ts holds the code's).
 //
+// Spec 0259 item 2 and spec 0260 item 3 (Decision 125) -- the page sheets (shell/*.css,
+// report.css, styles.css) are read whole for two families, gated, no longer counted: every
+// corner radius (`pageCornerFaults`) and every spacing (`pageSpacingFaults`) is a name from
+// the list, and a name only a page sheet uses is used.
+//
 // Not counted: comments, url() pictures, quoted strings. The dev catalog's own sheet
 // (catalog/) is not the game screen.
 //
@@ -816,9 +821,11 @@ export function check(dir = BATTLEFIELD) {
     for (const s of code)
         for (const f of mirrorRefFaults(s.text, tokens, colours))
             out.push(`frontend/src/battlefield/${s.name}:${f.line}: ${f.what}`);
+    // Spec 0260 item 3: a name only the page sheets use is used (not over another tree).
+    const pages = dir === BATTLEFIELD ? pageSheets().map((s) => s.text) : [];
     for (const f of listFaults(
         tokens,
-        [...sheets.map((s) => s.text), ...tsx.map((s) => s.text)],
+        [...sheets.map((s) => s.text), ...tsx.map((s) => s.text), ...pages],
         code.map((s) => s.text),
     ))
         out.push(`frontend/src/battlefield/${LIST_NAME}: ${f}`);
@@ -840,18 +847,21 @@ export function pageFaults() {
 export const PAGE_SHEETS = ["frontend/src/report.css", "frontend/src/styles.css"];
 
 /**
- * Spec 0259 item 2 (Canvas 57 S9 A): every corner radius in the page sheets is
- * named from the list -- gated, no longer counted. The other families on the
- * pages are still those counted for the game's pieces ([pageFaults]).
+ * Spec 0259 item 2 (Canvas 57 S9 A) and spec 0260 item 3: every corner radius and
+ * every spacing in the page sheets is named from the list -- gated, no longer
+ * counted. The other families on the pages are still those counted for the game's
+ * pieces ([pageFaults]).
  */
-export function pageCornerFaults(sheets = pageSheets()) {
+function pageFamilyFaults(sheets, family) {
     const tokens = tokensOf(readFileSync(join(BATTLEFIELD, LIST_NAME), "utf8"));
     return sheets.flatMap((s) =>
         sheetFaults(s.text, tokens)
-            .filter((f) => /radius/.test(f.what))
+            .filter((f) => family.test(f.what))
             .map((f) => `${s.file}:${f.line}: ${f.what}`),
     );
 }
+export const pageCornerFaults = (sheets = pageSheets()) => pageFamilyFaults(sheets, /radius/);
+export const pageSpacingFaults = (sheets = pageSheets()) => pageFamilyFaults(sheets, /--space-/);
 
 function pageSheets() {
     const shell = readdirSync(join(root, "frontend", "src", "shell"))
@@ -1123,6 +1133,18 @@ function selfTest() {
     expect("a page's raw round corner", page(".pa-x { border-radius: 50%; }"), 1);
     expect("a page's named corner", page(".pa-x { border-radius: var(--radius-12); padding: 3px; }"), 0);
     expect("the page sheets' corners", pageCornerFaults().join("\n"), "");
+    // Spec 0260 item 3: a raw spacing on a page is caught, in any rule; a named one passes.
+    const spacing = (text) => pageSpacingFaults([{ file: "page.css", text }]).length;
+    expect("a page's raw padding", spacing(".pa-x { padding: 6px 10px; }"), 2);
+    expect("a page's raw negative margin", spacing("@media (min-width: 9px) { .pa-x { margin-top: -3px; } }"), 1);
+    expect("a page's raw gap in calc", spacing(".pa-x { gap: calc(4px + 1em); }"), 1);
+    expect("a page's spacing name not in the list", spacing(".pa-x { gap: var(--space-9999); }"), 1);
+    expect(
+        "a page's named spacing, em, 0 and a fallback",
+        spacing(".pa-x { padding: var(--space-8) 0; margin: 0.5em var(--x, 12px); gap: 0; width: 12px; }"),
+        0,
+    );
+    expect("the page sheets' spacing", pageSpacingFaults().join("\n"), "");
     if (failed) process.exit(1);
     const n =
         planted.length +
@@ -1157,7 +1179,10 @@ function familyOf(fault) {
 function runRepo() {
     // `--dir <battlefield folder>`: run over another tree (the bite check: the tree before 0235).
     const at = process.argv.indexOf("--dir");
-    const faults = at > 0 ? check(process.argv[at + 1]) : [...check(), ...pageFaults(), ...pageCornerFaults()];
+    const faults =
+        at > 0
+            ? check(process.argv[at + 1])
+            : [...check(), ...pageFaults(), ...pageCornerFaults(), ...pageSpacingFaults()];
     if (faults.length) {
         for (const f of faults) console.error(f);
         const families = {};

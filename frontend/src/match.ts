@@ -24,7 +24,7 @@ import { onPageBack, pageIsLeaving } from "./pageLife";
 import { otherProtocol } from "./protocol";
 import { serverIsNewer } from "./updateReload";
 import { asOutcome, type MatchOutcome } from "./lobby";
-import { countWords } from "./words";
+import { COLOUR_WORDS, countWords } from "./words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";
@@ -2596,8 +2596,6 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
   };
 }
 
-const COLOURS = ["white", "blue", "black", "red", "green"] as const;
-
 /** Spec 0075 -- a report's pictures that are not cards; anything unknown is left out. */
 function asMarks(value: unknown): ReportMark[] {
   if (!Array.isArray(value)) return [];
@@ -2606,7 +2604,7 @@ function asMarks(value: unknown): ReportMark[] {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
     if (row["kind"] === "coin") out.push({ kind: "coin", won: row["won"] === true });
-    const color = COLOURS.find((c) => c === row["color"]);
+    const color = COLOUR_WORDS.find((c) => c === row["color"]);
     if (row["kind"] === "color" && color) out.push({ kind: "color", color });
     const dungeon = asString(row["dungeon"]);
     if (row["kind"] === "dungeon" && dungeon) out.push({ kind: "dungeon", dungeon });

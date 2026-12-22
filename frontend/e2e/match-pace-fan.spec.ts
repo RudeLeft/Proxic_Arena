@@ -28,6 +28,7 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
   boardCards,
+  cardNameOf,
   clearEverything,
   clickIf,
   clickNow,
@@ -40,9 +41,9 @@ import {
   PAYING,
   realClick,
   sharedDeck,
+  SOON,
   startAMatch,
   TARGETING,
-  SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { lit as inHand } from "./game-kit";
@@ -235,7 +236,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
             if (await realClick(page, moreOf(page).locator("button"))) {
               const viewer = page.locator(".gs-viewer");
               await viewer.waitFor({ timeout: 10_000 });
-              opened = await viewer.getAttribute("aria-label");
+              opened = await viewer.locator(".gs-viewer-title").textContent();
               const shown = await fanCardsOf(page).evaluateAll((els) =>
                 els.map((el) => (el as HTMLElement).dataset["fanCard"] ?? ""),
               );
@@ -249,7 +250,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
               const hidden = ids.find((id) => !shown.includes(id));
               castBehind = hidden !== undefined;
               const card = viewer.locator(`.gs-castable[data-object-id="${hidden ?? ids[0]}"]`);
-              const label = (await card.getAttribute("aria-label", SOON).catch(() => null)) ?? "";
+              const label = await cardNameOf(card);
               if (await realClick(page, card)) {
                 castName = /^(Think Twice|Deep Analysis|Dream Twist)/.exec(label)?.[1] ?? null;
                 await viewer.waitFor({ state: "detached", timeout: 10_000 });

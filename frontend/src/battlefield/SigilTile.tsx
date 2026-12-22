@@ -115,7 +115,6 @@ export function ensureSigilDefs(
   svg.id = SIGIL_DEFS_ID;
   svg.setAttribute("width", "0");
   svg.setAttribute("height", "0");
-  svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
   svg.innerHTML = `<defs>${sigilDefsMarkup()}</defs>`;
   doc.body.append(svg);
@@ -218,7 +217,7 @@ function SigilTileView({
     );
   if (mode === "card")
     return (
-      <svg className="bf-tile" data-tile="card" viewBox="0 0 120 120" aria-hidden="true">
+      <svg className="bf-tile" data-tile="card" viewBox="0 0 120 120">
         <path className="bf-tile-glow" d={O1} />
         <path className="bf-tile-metal" d={O1} />
         <path className="bf-tile-face" d={O9} />
@@ -227,7 +226,7 @@ function SigilTileView({
       </svg>
     );
   return (
-    <svg className="bf-tile" data-tile="full" viewBox="0 0 120 120" aria-hidden="true">
+    <svg className="bf-tile" data-tile="full" viewBox="0 0 120 120">
       <path className="bf-tile-glow bf-tile-glow-full" d={O1} />
       <path className="bf-tile-metal" d={O1} />
       <path className="bf-tile-bevel" d={O9} />

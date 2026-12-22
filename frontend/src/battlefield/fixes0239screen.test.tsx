@@ -204,6 +204,11 @@ function open(over: Message = {}) {
 }
 const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button.bf-card[data-object-id="${id}"]`)!;
+/** A window's card, by the name under its picture. */
+const tileOf = (c: HTMLElement, name: string) =>
+  [...c.querySelectorAll<HTMLElement>(".gs-win .gs-win-tile")].find(
+    (t) => t.querySelector(".gs-win-tile-name")?.textContent === name,
+  )!;
 const button = (c: HTMLElement, words: string) =>
   [...c.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
     (b.textContent ?? "").startsWith(words),
@@ -364,16 +369,14 @@ const cases: Case[] = [
     name: "the order of 3 cards on top",
     first: scry(["card:70", "card:71", "card:72"]),
     act: (c) => {
-      for (const id of ["card:70", "card:71", "card:72"])
-        fireEvent.click(c.querySelector<HTMLElement>(`.gs-win [aria-label^="${id}"]`)!);
+      for (const id of ["card:70", "card:71", "card:72"]) fireEvent.click(tileOf(c, id));
       press(c, "Done");
     },
     sent: "card:70",
     next: scry(["card:71", "card:72"]),
     auto: "card:71",
     again: (c) => {
-      for (const id of ["card:71", "card:72"])
-        fireEvent.click(c.querySelector<HTMLElement>(`.gs-win [aria-label^="${id}"]`)!);
+      for (const id of ["card:71", "card:72"]) fireEvent.click(tileOf(c, id));
       press(c, "Done");
     },
     resent: "card:71",
@@ -515,7 +518,7 @@ describe("F-0239-C · G10: Concede and End the game say so when they can't be se
   it("Concede with the line down", () => {
     const c = open();
     act(() => line().drop());
-    fireEvent.click(c.querySelector<HTMLElement>('[aria-label="Game menu"]')!);
+    fireEvent.click(c.querySelector<HTMLElement>('[data-hover-note="Game menu"]')!);
     press(c, "Concede");
     press(c.querySelector<HTMLElement>(".gs-end-ask")!, "Concede");
     expect(c.querySelector(".gs-menu-failure")?.textContent).toBe(
@@ -525,7 +528,7 @@ describe("F-0239-C · G10: Concede and End the game say so when they can't be se
 
   it("Concede sent on a line that was already dead", () => {
     const c = open();
-    fireEvent.click(c.querySelector<HTMLElement>('[aria-label="Game menu"]')!);
+    fireEvent.click(c.querySelector<HTMLElement>('[data-hover-note="Game menu"]')!);
     press(c, "Concede");
     press(c.querySelector<HTMLElement>(".gs-end-ask")!, "Concede");
     expect(c.querySelector(".gs-menu-failure")).toBeNull();
@@ -835,7 +838,7 @@ describe("F-0239-R · G16: the opening hand asks once", () => {
   });
 });
 
-describe("F-0239-S · G12, G13, G17: the words say what is so", () => {
+describe("F-0239-S · G12, G13: the words say what is so", () => {
   const library = (owner: number | null) => ({
     kind: "chooseSingleEntityForEffect",
     mandatory: false,
@@ -906,20 +909,6 @@ describe("F-0239-S · G12, G13, G17: the words say what is so", () => {
     expect(said).toContain("sacrifices all permanents in the pile of their choice");
     expect(said).not.toContain("graveyard");
     expect(said).not.toContain("spell");
-  });
-
-  it("their creature from their last turn didn't come in this turn", () => {
-    const c = open({
-      activeSeat: 1,
-      battlefield: [
-        { ...giant, sick: true },
-        { ...bears, sick: true },
-      ],
-    });
-    const theirs = cardOf(c, "card:60").getAttribute("aria-label")!;
-    expect(theirs).not.toContain("came in this turn");
-    expect(theirs).toContain("can attack next turn");
-    expect(cardOf(c, "card:62").getAttribute("aria-label")).toContain("came in this turn");
   });
 
   it("a card a name question won't take: the land rule only where the game says lands", () => {

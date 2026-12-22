@@ -30,6 +30,7 @@ import {
   answerCardTray,
   boardCards,
   cardCount,
+  cardNameOf,
   clearEverything,
   clickIf,
   clickNow,
@@ -322,10 +323,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         const targeting = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-        const label =
-          (await cast.count()) > 0
-            ? await cast.evaluateAll((els) => els[0]?.getAttribute("aria-label") ?? "")
-            : "";
+        const label = (await cast.count()) > 0 ? await cardNameOf(cast) : "";
         if ((await targeting.count()) > 0 || (await cast.count()) > 0) {
           const aiming = (await targeting.count()) > 0;
           // Murder on its way, however it was started: aimed at the Agent.

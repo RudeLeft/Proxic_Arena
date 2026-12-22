@@ -36,25 +36,18 @@ export function KnownTop({ cards }: { cards: readonly SnapshotCard[] }) {
 
 function known(cards: readonly SnapshotCard[]) {
   return (
-    <span className="gs-known" role="group">
+    <span className="gs-known">
       {cards.map((card, i) => {
         const pic = card.art;
         return (
-          <span
-            key={card.id}
-            className="gs-known-card"
-            data-known={i + 1}
-            aria-label={`${i + 1}: ${card.name}${i === 0 ? ", your next draw" : ""}`}
-          >
+          <span key={card.id} className="gs-known-card" data-known={i + 1}>
             <span
               className={`gs-known-face${pic ? "" : " gs-known-words"}`}
               style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}
             >
               {!pic && <b>{card.name}</b>}
             </span>
-            <b className="gs-known-n" aria-hidden="true">
-              {i + 1}
-            </b>
+            <b className="gs-known-n">{i + 1}</b>
           </span>
         );
       })}

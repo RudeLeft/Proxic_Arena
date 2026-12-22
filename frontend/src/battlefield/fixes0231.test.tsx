@@ -85,7 +85,6 @@ const DIRECT: Record<string, () => React.ReactElement> = {
     <Bubble
       anchor={{ x: 200, y: 400, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }}
       geometry={G}
-      label="Lightning Bolt: choose a target"
       from="Lightning Bolt"
       title="Choose a target"
       actions={<WindowButton look="main">Done</WindowButton>}
@@ -94,7 +93,6 @@ const DIRECT: Record<string, () => React.ReactElement> = {
   "win-order": () => (
     <Tray
       geometry={G}
-      label="Order your triggers"
       from="Your triggers"
       title="Put them in order"
       actions={<WindowButton look="main">Done</WindowButton>}
@@ -134,13 +132,7 @@ describe("F-0231-A · every game window is drawn by the one shell", () => {
       const c = drawEntry(w.id);
       const frame = c.querySelector<HTMLElement>(selector(w.frame));
       expect(frame, w.id).not.toBeNull();
-      expect(frame!.getAttribute("role")).toBe(
-        w.frame === "reports"
-          ? "region"
-          : w.frame === "away" || w.frame === "pause"
-            ? "alertdialog"
-            : "dialog",
-      );
+      expect(frame!.hasAttribute("data-window")).toBe(w.frame !== "reports");
       if (w.tab) {
         expect(holdingWindow()).toBe(frame);
         // From outside the window, Tab goes into it.
@@ -165,8 +157,6 @@ describe("F-0231-B · the shell owns Escape, the click-away and the placement", 
     const c = render(
       <WindowShell
         frame="closeUp"
-        modal
-        label="Grizzly Bears, close up"
         holds="closeUp"
         escape={{ rank: ESCAPE_ORDER.closeUp, on: close }}
         backdrop={close}
@@ -176,7 +166,6 @@ describe("F-0231-B · the shell owns Escape, the click-away and the placement", 
     ).container;
     const win = c.querySelector<HTMLElement>(".gs-inspect")!;
     expect(win.parentElement!.className).toBe("gs-backdrop");
-    expect(win.getAttribute("aria-modal")).toBe("true");
     fireEvent.click(win);
     expect(close).not.toHaveBeenCalled();
     fireEvent.click(win.parentElement!);

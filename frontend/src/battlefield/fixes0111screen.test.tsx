@@ -178,10 +178,9 @@ describe("F-0111-C · the link mark on both cards, the partner lit, the close-up
     expect(link(c, CATHAR)).not.toBeNull();
     expect(link(c, LOOKOUT)!.classList.contains("bf-mark-pair")).toBe(true);
     expect(c.querySelectorAll('[data-mark="paired"]')).toHaveLength(2);
-    // Its words: the mark's tooltip, and the card's own words for a screen reader.
+    // Its words: the mark's tooltip.
     expect(linkWords(c, LOOKOUT)).toContain("Paired with Elder Cathar");
     expect(linkWords(c, CATHAR)).toContain("Paired with Tandem Lookout");
-    expect(cardButton(c, LOOKOUT).getAttribute("aria-label")).toContain("paired with Elder Cathar");
 
     // Two pairs: Wolfir Silverheart pairs with Chapel Geist (6/7).
     frame(A[227]!);
@@ -285,7 +284,6 @@ describe("F-0111-D · the pair ends: the mark leaves both cards, shrinking away"
       expect(played.some((p) => p.el === leaving || p.el.contains(leaving))).toBe(true);
       // Its words and its close-up no longer say it.
       expect(linkWords(c, LOOKOUT)).not.toContain("Paired with");
-      expect(cardButton(c, LOOKOUT).getAttribute("aria-label")).not.toContain("paired with");
       expect(closeUpOf(c, LOOKOUT).join(" ")).not.toContain("Paired with");
       // Pointing at it lights nothing.
       act(() => void fireEvent.pointerEnter(cardButton(c, LOOKOUT)));

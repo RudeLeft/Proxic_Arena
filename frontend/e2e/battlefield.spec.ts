@@ -113,7 +113,6 @@ interface Drawn {
   zone: string;
   tag: boolean;
   attachedTo: string | null;
-  label: string;
   rect: { left: number; top: number; right: number; bottom: number };
 }
 
@@ -154,7 +153,6 @@ function readBoard(page: Page): Promise<Seen> {
         zone: el.dataset.zone!,
         tag: el.classList.contains("bf-tag"),
         attachedTo: el.dataset.attachedTo ?? null,
-        label: el.getAttribute("aria-label") ?? "",
         rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       };
     });
@@ -221,7 +219,6 @@ async function differences(
   const expected = layout({ ...board, keepRight, previousLands }, viewport);
   const byId = new Map(seen.drawn.map((d) => [d.id, d]));
   if (byId.size !== seen.drawn.length) wrong.push("an id is drawn twice");
-  for (const d of seen.drawn) if (d.label === "") wrong.push(`${d.id} has no name`);
   if (seen.ghosts > 0) wrong.push(`${seen.ghosts} ghost(s) still on the board`);
   let shrunk = 0;
 
@@ -243,7 +240,7 @@ async function differences(
     const want = bounds(corners(box, origin));
     for (const side of ["left", "top", "right", "bottom"] as const) {
       if (Math.abs(d.rect[side] - want[side]) >= TOLERANCE)
-        wrong.push(`${d.label}: ${side} is ${d.rect[side]}, layout() says ${want[side]}`);
+        wrong.push(`${d.id}: ${side} is ${d.rect[side]}, layout() says ${want[side]}`);
     }
     return d;
   };
@@ -251,7 +248,7 @@ async function differences(
     if (slot.box.scale < 1) shrunk++;
     const d = check(slot.ids[0]!, slot.box, TAPPED_ORIGIN);
     if (!d) continue;
-    if (d.zone !== slot.row) wrong.push(`${d.label} is in ${d.zone}, not ${slot.row}`);
+    if (d.zone !== slot.row) wrong.push(`${d.id} is in ${d.zone}, not ${slot.row}`);
     for (const member of slot.ids.slice(1))
       if (byId.has(member)) wrong.push(`pile member ${member} is drawn`);
     // Auras and Equipment: a tag on its host (AMENDMENT 4).
@@ -439,7 +436,7 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
     for (const [permanents, faces, seed] of BOARDS) {
       const where = `${permanents} permanents, seed ${seed}, ${viewport.width}x${viewport.height}`;
       await page.goto(`/dev/board?permanents=${permanents}&faces=${faces}&seed=${seed}`);
-      await expect(page.getByRole("note")).toContainText("Not a game");
+      await expect(page.locator(".bf-dev-note")).toContainText("Not a game");
       await page.locator(".bf-slot").first().waitFor();
 
       const result = await differences(
@@ -521,7 +518,7 @@ test("spec 0087: the fans stand where pileFan says, inside the table, covering n
       await page.goto(
         `/dev/board?permanents=${permanents}&faces=${faces}&seed=${seed}&fans=${mine},${theirs}`,
       );
-      await expect(page.getByRole("note")).toContainText("Not a game");
+      await expect(page.locator(".bf-dev-note")).toContainText("Not a game");
       await page.locator("[data-fan-card]").first().waitFor();
       const g = geometry(viewport);
       const fans = syntheticFans(mine, theirs);
@@ -708,7 +705,7 @@ test("after every change the board moves, then settles exactly where layout() sa
     const before = rows;
     rows = layout({ ...step.board, previousLands: before }, viewport).lands;
     await page.getByRole("button", { name: "Next change" }).click();
-    await expect(page.getByRole("note")).toContainText(`change ${n} `);
+    await expect(page.locator(".bf-dev-note")).toContainText(`change ${n} `);
     // Right after the change, something is on its way (AMENDMENT 6)...
     if ((await readBoard(page)).moving > 0) moved++;
     // ...and once it has had time to get there, nothing is, and the board
@@ -877,7 +874,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     const what = `step ${n} (${scene.what})`;
     await page.getByRole("button", { name: "Next change" }).click();
     await page.mouse.move(viewport.width / 2, 40);
-    await expect(page.getByRole("note")).toContainText(`change ${n} `);
+    await expect(page.locator(".bf-dev-note")).toContainText(`change ${n} `);
 
     // Damage: what plays. Phase 10 A-13 -- a combat damage step's wave plays
     // one fight at a time: every fighter's card moves (or, killed, its

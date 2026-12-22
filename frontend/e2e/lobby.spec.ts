@@ -15,8 +15,16 @@
 //
 //   docker compose exec arena-server /app/bin/arena-admin create pat@proxic.test --name Pat
 
-import { test, expect, type Page, type WebSocket } from "@playwright/test";
-import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import { test, expect, type Locator, type Page, type WebSocket } from "@playwright/test";
+import {
+  noticeCard,
+  section,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+} from "./helpers";
 import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
 import { BADGES } from "../src/hallBadges";
 import { expectOneLine } from "./oneLine";
@@ -51,12 +59,35 @@ async function openLobby(page: Page) {
   // The heading renders before the lobby socket is open; the header's
   // light says when it is. A line sent before the other player is
   // connected reaches them only as kept history (spec 0158), not live.
-  await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
+  await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
 }
 
-const players = (page: Page) => page.getByRole("region", { name: "Players" });
+const players = (page: Page) => section(page, "Players", true);
 const playerRow = (page: Page, name: string) =>
   players(page).getByRole("listitem").filter({ hasText: name });
+const inviteButton = (page: Page, name: string) =>
+  playerRow(page, name).getByRole("button", { name: "Invite", exact: true });
+const chat = (page: Page) => section(page, "Chat", true);
+const say = (page: Page, text: string) => chat(page).getByPlaceholder("Type a message…").fill(text);
+
+/** A room's card (or your own room), by the name on it. */
+const roomCard = (page: Page, name: string) =>
+  page.locator("article").filter({ has: page.getByRole("heading", { name }) });
+
+/** Your room's seats: [taken] players, and the open seat until both are taken. */
+async function seatsTaken(page: Page, taken: 1 | 2) {
+  const seats = yourRoom(page).locator(".pa-seats");
+  await expect(seats.locator(".pa-seat:not(.pa-seat-open)")).toHaveCount(taken);
+  await expect(seats.locator(".pa-seat-open")).toHaveCount(2 - taken);
+}
+
+/** A player's presence badge, by its tip: their name and the state. */
+const badge = (where: Locator, state: RegExp) =>
+  where.getByTitle(new RegExp(`^${secondUser}, ${state.source}`, "i"));
+
+/** The medal on the season leader's picture, by its tip or hover note. */
+const CHAMPION =
+  '.pa-medal:is([title="Reigning Proxic Champion"], [data-hover-note="Reigning Proxic Champion"])';
 
 async function twoPlayers(
   browser: import("@playwright/test").Browser,
@@ -94,24 +125,22 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
     // Amendment 9 — a room is opened on demand, and may be named.
     await openRoom(host, "Kitchen Table");
-    await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "1/2");
+    await seatsTaken(host, 1);
 
     // AMENDMENT 1 — no code is typed anywhere. The host clicks a
     // name, and that is the only door into the room.
-    await players(host)
-      .getByRole("button", { name: new RegExp(`^Invite ${secondUser}$`, "i") })
-      .click();
+    await inviteButton(host, secondUser).click();
     await expect(playerRow(host, secondUser)).toContainText("Invited to Kitchen Table");
 
     // Spec 0133 (F-0133-B) — on the Lobby the invitation is only the gold
     // card at the top of Open rooms, with Accept and Decline: no pop-up.
-    const kitchen = guest.getByRole("article", { name: "Kitchen Table" });
+    const kitchen = roomCard(guest, "Kitchen Table");
     await expect(kitchen).toHaveClass(/pa-room-invited/);
     await expect(kitchen).toContainText("Invitation for you");
     await expect(kitchen).toContainText(`${testUser} invited you`);
-    await expect(
-      guest.getByRole("region", { name: "Open Rooms" }).locator("article").first(),
-    ).toContainText("Kitchen Table");
+    await expect(section(guest, "Open Rooms", true).locator("article").first()).toContainText(
+      "Kitchen Table",
+    );
     await expect(kitchen.getByRole("button", { name: "Decline" })).toBeVisible();
     await expect(noticeCard(guest, "invited you to")).toHaveCount(0);
     await guest.screenshot({ path: "test-results/seen/lobby-invitation.png" });
@@ -119,7 +148,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
     // BOTH sides learn, from one message with one source of truth.
     await expect(yourRoom(guest)).toBeVisible();
-    await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "2/2");
+    await seatsTaken(host, 2);
     await expect(seatOf(host, secondUser)).toBeVisible();
     await expect(playerRow(host, secondUser)).toContainText("In your room");
 
@@ -154,7 +183,7 @@ test("a chat line reaches the other player", async ({ browser }) => {
     // Distinct per run: the channel is shared and kept (spec 0158), so a
     // fixed string would match a line left by the previous run.
     const line = `shall we play ${Date.now()}`;
-    await one.getByLabel("Message the lobby").fill(line);
+    await say(one, line);
     await one.getByRole("button", { name: "Send" }).click();
 
     // AMENDMENT 3 — one channel, everybody signed in.
@@ -169,21 +198,17 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
   // Spec 0007, C1-C7, between two real players.
   await twoPlayers(browser, async (one, two) => {
     const stamp = Date.now();
-    const chat = (page: Page) => page.getByRole("region", { name: "Chat", exact: true });
     const message = (page: Page, text: string) =>
       chat(page).locator(".pa-chat-msg", { hasText: text });
 
     // C3 -- an emoji from the panel goes into the line at the cursor.
-    await one.getByLabel("Message the lobby").fill(`gl hf ${stamp} `);
+    await say(one, `gl hf ${stamp} `);
     await one.getByRole("button", { name: "Emoji", exact: true }).click();
-    await chat(one)
-      .getByRole("dialog", { name: "Emoji" })
-      .getByRole("button", { name: "🔥" })
-      .click();
+    await chat(one).locator(".pa-emoji-panel").getByRole("button", { name: "🔥" }).click();
     await one.getByRole("button", { name: "Send" }).click();
     const line = `gl hf ${stamp} 🔥`;
     await expect(message(two, line)).toBeVisible();
-    await expect(chat(one).getByRole("dialog", { name: "Emoji" })).toHaveCount(0);
+    await expect(chat(one).locator(".pa-emoji-panel")).toHaveCount(0);
 
     // C1 and C2 -- the time beside the name; your own line is marked, theirs is not.
     const run = (page: Page) =>
@@ -197,17 +222,13 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     // C4 -- pointing at the line brings up its toolbar (spec 0158), and its 😊
     // the six; a reaction reaches both, and comes back off.
     await message(two, line).hover();
-    await message(two, line).getByRole("button", { name: "React to this line" }).click();
-    await message(two, line).getByRole("button", { name: "React with 😂" }).click();
-    await expect(message(one, line).getByRole("button", { name: /^😂 from / })).toBeVisible();
-    await expect(message(two, line).getByRole("button", { name: /^😂 from / })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await message(two, line)
-      .getByRole("button", { name: /^😂 from / })
-      .click();
-    await expect(message(one, line).getByRole("button", { name: /^😂/ })).toHaveCount(0);
+    await message(two, line).getByTitle("React", { exact: true }).click();
+    await message(two, line).locator(".pa-react-pick", { hasText: "😂" }).click();
+    const laugh = (page: Page) => message(page, line).locator(".pa-reaction", { hasText: "😂" });
+    await expect(laugh(one)).toBeVisible();
+    await expect(laugh(two)).toHaveClass(/pa-reaction-mine/);
+    await laugh(two).click();
+    await expect(laugh(one)).toHaveCount(0);
 
     // C5 -- no lobby news in the chat (owner 2026-10-24): opening a room says nothing there.
     await openRoom(one, `C ${stamp}`);
@@ -224,13 +245,13 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
       }, hidden);
     await background(two, true);
     const later = `still there ${stamp}?`;
-    await one.getByLabel("Message the lobby").fill(later);
+    await say(one, later);
     await one.getByRole("button", { name: "Send" }).click();
     await expect(two).toHaveTitle("(1) Lobby - Proxic Arena");
     await background(two, false);
     await expect(two).toHaveTitle("Lobby - Proxic Arena");
-    await expect(chat(two).getByRole("separator", { name: "New messages" })).toBeVisible();
-    await expect(chat(one).getByRole("separator", { name: "New messages" })).toHaveCount(0);
+    await expect(chat(two).locator(".pa-chat-new")).toBeVisible();
+    await expect(chat(one).locator(".pa-chat-new")).toHaveCount(0);
   });
 });
 
@@ -268,15 +289,12 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
       await openRoom(host, `A ${Date.now()}`);
       await inviteIn(host, guest, secondUser);
       const line = `brb ${Date.now()}`;
-      await guest.getByLabel("Message the lobby").fill(line);
+      await say(guest, line);
       await guest.getByRole("button", { name: "Send" }).click();
       await expect(host.getByText(line)).toBeVisible();
 
-      const badge = (where: ReturnType<Page["locator"]>, state: RegExp) =>
-        where.getByRole("img", { name: new RegExp(`^${secondUser}, ${state.source}`, "i") });
       const seat = seatOf(host, secondUser);
       const row = playerRow(host, secondUser);
-      const chat = host.getByRole("region", { name: "Chat", exact: true });
       await expect(badge(row, /online/)).toBeVisible();
 
       await guest.mouse.move(5, 5);
@@ -301,7 +319,7 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
       }
       await expect(row).toContainText(/Away for [a-z0-9]+ minutes? · in your room/);
       await expect(badge(seat, /away/)).toBeVisible();
-      await expect(badge(chat, /away/).first()).toBeVisible();
+      await expect(badge(chat(host), /away/).first()).toBeVisible();
 
       // A move: here again, for everybody.
       await guest.mouse.move(40, 40);
@@ -317,9 +335,7 @@ test("an invitation can be declined; the host is told and the seat stays open", 
 }) => {
   await twoPlayers(browser, async (host, guest) => {
     await openRoom(host);
-    await players(host)
-      .getByRole("button", { name: new RegExp(`^Invite ${secondUser}$`, "i") })
-      .click();
+    await inviteButton(host, secondUser).click();
 
     const card = invitationCard(guest);
     await expect(card).toBeVisible();
@@ -335,7 +351,7 @@ test("an invitation can be declined; the host is told and the seat stays open", 
     // Spec 0016 (16) — and a card says so (spec 0050), which × closes.
     const told = noticeCard(host, `${secondUser} declined your invitation`);
     await expect(told).toContainText("Your room is still open.");
-    await told.getByRole("button", { name: /^Close:/ }).click();
+    await told.locator(".pa-note-close").click();
     await expect(told).toHaveCount(0);
   });
 });
@@ -346,7 +362,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
   // Spec 0016 R2, R3 and the decline pop-up both ways.
   await twoPlayers(browser, async (host, guest) => {
     await openRoom(host, "Knock Knock");
-    const card = guest.getByRole("article", { name: "Knock Knock" });
+    const card = roomCard(guest, "Knock Knock");
     await card.getByRole("button", { name: "Ask to join" }).click();
 
     // The asker's card says so, with a way to take it back.
@@ -362,7 +378,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
 
     const told = noticeCard(guest, `${testUser} declined your request to join`);
     await expect(told).toContainText("You can ask again");
-    await told.getByRole("button", { name: /^Close:/ }).click();
+    await told.locator(".pa-note-close").click();
     await expect(card).toContainText("One seat open");
 
     // Asked again, and accepted: the guest is seated.
@@ -371,7 +387,7 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
       .getByRole("button", { name: "Accept" })
       .click();
     await expect(yourRoom(guest)).toBeVisible();
-    await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "2/2");
+    await seatsTaken(host, 2);
   });
 });
 
@@ -385,9 +401,7 @@ test("an invitation reaches you on another page as the pop-up, and Accept seats 
     await guest.getByRole("link", { name: "Hall of Champions", exact: true }).click();
     await expect(guest).toHaveURL(/\/hall$/);
     await openRoom(host, "Top Bar Table");
-    await players(host)
-      .getByRole("button", { name: new RegExp(`^Invite ${secondUser}$`, "i") })
-      .click();
+    await inviteButton(host, secondUser).click();
 
     const notice = noticeCard(guest, `${testUser} invited you to Top Bar Table`);
     await expect(notice).toBeVisible();
@@ -403,18 +417,14 @@ test("an invitation reaches you on another page as the pop-up, and Accept seats 
 test("a host withdraws an invitation, and the player is told", async ({ browser }) => {
   await twoPlayers(browser, async (host, guest) => {
     await openRoom(host);
-    const invite = players(host).getByRole("button", {
-      name: new RegExp(`^Invite ${secondUser}$`, "i"),
-    });
+    const invite = inviteButton(host, secondUser);
     await invite.click();
     const card = invitationCard(guest);
     await expect(card).toBeVisible();
 
     // Straight after Invite the button is a statement, not an undo;
     // it offers Withdraw once it has settled.
-    const withdraw = players(host).getByRole("button", {
-      name: new RegExp(`^Withdraw the invitation to ${secondUser}$`, "i"),
-    });
+    const withdraw = playerRow(host, secondUser).locator(".pa-invite-withdraw");
     await withdraw.click();
 
     // Spec 0050 (F-0050-E) — the invitation's card goes on its own, and
@@ -422,7 +432,7 @@ test("a host withdraws an invitation, and the player is told", async ({ browser 
     await expect(card).toHaveCount(0);
     const told = noticeCard(guest, `${testUser} withdrew the invitation`);
     await expect(told).toContainText("The seat is no longer held for you.");
-    await told.getByRole("button", { name: /^Close:/ }).click();
+    await told.locator(".pa-note-close").click();
     await expect(told).toHaveCount(0);
     // The host may ask again.
     await expect(invite).toBeEnabled();
@@ -450,7 +460,7 @@ test("leaving a room gives the lobby back without a refresh", async ({ browser }
     await expect(guest.getByRole("button", { name: "Open a room" })).toBeEnabled();
 
     // And the host sees the seat free again, also without a reload.
-    await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "1/2");
+    await seatsTaken(host, 1);
 
     // The HOST closes: the HTTP answer must not put the dead room back.
     await host.getByRole("button", { name: "Close room" }).click();
@@ -470,25 +480,20 @@ test("removing a player asks first; keeping them changes nothing", async ({ brow
     await openRoom(host);
     await inviteIn(host, guest, secondUser);
     const remove = yourRoom(host).getByRole("button", {
-      name: new RegExp(`^Remove ${secondUser}$`),
+      name: `Remove ${secondUser}`,
+      exact: true,
     });
 
     await remove.click();
-    const ask = host.getByRole("dialog");
+    const ask = host.locator(".pa-dialog");
     await expect(ask).toContainText(`Remove ${secondUser} from the room?`);
     await ask.getByRole("button", { name: "Keep them" }).click();
-    await expect(host.getByRole("dialog")).toHaveCount(0);
-    await expect(yourRoom(host).locator(".pa-room-taken"), "kept").toHaveAttribute(
-      "data-taken",
-      "2/2",
-    );
+    await expect(ask).toHaveCount(0);
+    await seatsTaken(host, 2);
 
     await remove.click();
-    await host.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
-    await expect(yourRoom(host).locator(".pa-room-taken"), "removed").toHaveAttribute(
-      "data-taken",
-      "1/2",
-    );
+    await ask.getByRole("button", { name: "Remove" }).click();
+    await seatsTaken(host, 1);
     await expect(guest.getByRole("button", { name: "Open a room" })).toBeEnabled();
   });
 });
@@ -507,8 +512,8 @@ test("the lobby survives a refresh, name and all", async ({ browser }) => {
 
     await page.reload();
 
-    await expect(page.getByRole("article", { name: "Refresh Proof" })).toBeVisible();
-    await expect(yourRoom(page).locator(".pa-room-taken")).toHaveAttribute("data-taken", "1/2");
+    await expect(roomCard(page, "Refresh Proof")).toBeVisible();
+    await seatsTaken(page, 1);
   } finally {
     await leaveAnyRoom(page);
     await context.close();
@@ -530,10 +535,10 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     await expect(pageHead.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
     await expect(pageHead.locator("form, input, button")).toHaveCount(0);
 
-    const rooms = page.getByRole("region", { name: "Open Rooms" });
+    const rooms = section(page, "Open Rooms", true);
     const head = rooms.locator(":scope > .pa-panel-head");
     const button = head.getByRole("button", { name: "Open a room" });
-    const name = head.getByRole("textbox", { name: "Room name (optional)" });
+    const name = head.getByPlaceholder("Room name (optional)");
     await expect(name).toHaveAttribute("placeholder", "Room name (optional)");
     await expect(name).toHaveAttribute("maxlength", "17");
     // One line, uncut, inside the panel -- and still so 20% wider (CI's Linux fonts).
@@ -542,7 +547,7 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     // The box and the button sit on the title's row, on the right, inside the
     // panel; 32 px tall; and the row is no taller than Around the Arena's,
     // which holds the other panel-head button (Open Hall of Champions).
-    const around = page.getByRole("region", { name: "Around the Arena" });
+    const around = section(page, "Around the Arena", true);
     await expect(around).toBeVisible();
     const geometry = await page.evaluate(() => {
       const box = (el: Element | null) => el!.getBoundingClientRect();
@@ -595,9 +600,9 @@ test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and 
     // Enter in the box opens the room with its name; in a room the form goes.
     await name.fill("Enter Proof 0159");
     await name.press("Enter");
-    await expect(page.getByRole("article", { name: "Enter Proof 0159" })).toBeVisible();
+    await expect(roomCard(page, "Enter Proof 0159")).toBeVisible();
     await expect(page.getByRole("button", { name: "Open a room" })).toHaveCount(0);
-    await expect(page.getByRole("textbox", { name: "Room name (optional)" })).toHaveCount(0);
+    await expect(page.getByPlaceholder("Room name (optional)")).toHaveCount(0);
 
     // Leaving gives it back, in the same place, empty.
     await yourRoom(page).getByRole("button", { name: "Close room" }).click();
@@ -621,7 +626,7 @@ test("a signed-in player can find the lobby by clicking", async ({ browser }) =>
   try {
     // PHASE_07 §7.62: the shared header, on every signed-in page.
     await page.goto("/decks");
-    const pages = page.getByRole("navigation", { name: "Pages" });
+    const pages = page.locator(".pa-nav");
     await pages.getByRole("link", { name: "Lobby" }).click();
     await expect(page).toHaveURL(/\/play/);
     await expect(page.getByRole("heading", { name: "Players" })).toBeVisible();
@@ -631,7 +636,7 @@ test("a signed-in player can find the lobby by clicking", async ({ browser }) =>
     await expect(page).toHaveURL(/\/decks/);
 
     // The logo returns to the Lobby from anywhere.
-    await page.getByRole("link", { name: "Proxic Arena lobby" }).click();
+    await page.locator("a.pa-logo").click();
     await expect(page).toHaveURL(/\/play/);
   } finally {
     await leaveAnyRoom(page);
@@ -673,7 +678,7 @@ test("every room is listed for everybody, with seats, no decks and no way in una
     const deck = mine[0]?.displayName ?? null;
     if (deck) await chooseDeck(host, deck);
 
-    const card = other.getByRole("article", { name: "Seen Not Entered" });
+    const card = roomCard(other, "Seen Not Entered");
     await expect(card).toBeVisible();
     await expect(card).toContainText(testUser);
     // Spec 0016 R1 — where it stands, for everybody.
@@ -696,7 +701,7 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   // their picture in the Players list (or beside your chat line).
   await signIn(page);
   await openLobby(page);
-  await expect(page.getByRole("region", { name: "This season" })).toHaveCount(0);
+  await expect(section(page, "This season")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Hall of Champions", exact: true }).click();
   await expect(page).toHaveURL(/\/hall$/);
@@ -711,9 +716,8 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
     page.getByRole("heading", { name: `Season ${hall.season.number} Standings` }),
   ).toBeVisible();
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
-  await expect(page.locator(".pa-page-sub")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Leaderboard" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "The Champion's Belt" })).toBeVisible();
+  await expect(section(page, "Leaderboard", true)).toBeVisible();
+  await expect(page.locator(".pa-hp-belt-art")).toBeVisible();
   await page.screenshot({ path: "test-results/seen/hall-of-champions.png" });
   // H6 — one screen, no scroll bar.
   expect(
@@ -730,16 +734,14 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   };
   await openLobby(page);
   if (me.user.userId === leader.userId) {
-    await page.getByLabel("Message the lobby").fill(`crowned ${Date.now()}`);
+    await say(page, `crowned ${Date.now()}`);
     await page.getByRole("button", { name: "Send" }).click();
-    const chat = page.getByRole("region", { name: "Chat", exact: true });
-    await expect(chat.getByRole("img", { name: "Reigning Proxic Champion" }).first()).toBeVisible();
+    await expect(chat(page).locator(CHAMPION).first()).toBeVisible();
     return;
   }
   // Spec 0133: the Offline group is always open, so a leader who signed out
   // a moment ago (another test's player) is still in the list.
-  const players = page.getByRole("region", { name: "Players" });
-  await expect(players.getByRole("img", { name: "Reigning Proxic Champion" }).first()).toBeVisible({
+  await expect(players(page).locator(CHAMPION).first()).toBeVisible({
     timeout: 20_000,
   });
 });
@@ -772,7 +774,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
         const cup = li.querySelector(".pa-hp-cup")!.getBoundingClientRect();
         const at = li.getBoundingClientRect();
         return {
-          label: li.getAttribute("aria-label"),
+          label: li.querySelector(".pa-hp-place-label")!.textContent,
           cup: cup.height,
           mid: at.left + at.width / 2,
         };
@@ -833,7 +835,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
     expect(
       seen.places.map((p) => p.label),
       at,
-    ).toEqual(["Second place", "First place", "Third place", "Last place"]);
+    ).toEqual(["Second", "First", "Third", "Last"]);
     const [second, first, third, last] = seen.places;
     expect(first!.mid, at).toBeGreaterThan(second!.mid);
     expect(first!.mid, at).toBeLessThan(third!.mid);
@@ -859,7 +861,7 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     if (r.resourceType() === "image") pictures.push(new URL(r.url()).pathname);
   });
   await page.goto("/hall");
-  const wall = page.getByRole("region", { name: "Badges" });
+  const wall = section(page, "Badges", true);
   await wall.locator(".pa-hp-medal-card").first().waitFor();
   const first = await page.evaluate(() => ({
     fits: document.documentElement.scrollHeight <= window.innerHeight,
@@ -895,8 +897,10 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     .last();
   if ((await face.count()) > 0) {
     await face.hover();
-    await expect(face.getByRole("tooltip")).toBeVisible();
-    await expect(face.getByRole("tooltip")).toHaveText(/(earned it on|since) [A-Z][a-z]{2} \d+$/);
+    await expect(face.locator(".pa-hp-face-tip")).toBeVisible();
+    await expect(face.locator(".pa-hp-face-tip")).toHaveText(
+      /(earned it on|since) [A-Z][a-z]{2} \d+$/,
+    );
   }
   // No picture comes from a medallion: they are <use> of the page's symbols.
   expect(await wall.locator(".pa-hp-medal img, .pa-hp-chip img").count()).toBe(0);
@@ -928,7 +932,7 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
     past: unknown[];
   };
   // C: Legendary, Epic, Rare, Common; 12 each, each card's ring its section's.
-  const wall = page.getByRole("region", { name: "Badges" });
+  const wall = section(page, "Badges", true);
   await wall.locator(".pa-hp-medal-card").first().waitFor();
   const sections = wall.locator(".pa-hp-tier-sec");
   await expect(sections).toHaveCount(4);
@@ -975,11 +979,12 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
   const scroll = await body.evaluate((el) => getComputedStyle(el).overflowY);
   expect(scroll).toBe("auto");
-  await page.getByRole("tab", { name: "Rivalries" }).click();
+  const tabs = page.locator(".pa-hp-tabs");
+  await tabs.getByRole("button", { name: "Rivalries" }).click();
   await expect(body.locator(".pa-hp-rv")).toHaveCount(hall.rivalries.length);
-  await page.getByRole("tab", { name: "Latest" }).click();
+  await tabs.getByRole("button", { name: "Latest" }).click();
   await expect(body.locator(".pa-hp-lt")).toHaveCount(hall.latest.length);
-  await page.getByRole("tab", { name: "Past Seasons" }).click();
+  await tabs.getByRole("button", { name: "Past Seasons" }).click();
   await expect(body.locator(".pa-hp-ps")).toHaveCount(hall.past.length);
   await page.screenshot({ path: "test-results/seen/hall-0141.png" });
 });

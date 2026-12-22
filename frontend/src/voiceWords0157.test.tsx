@@ -31,7 +31,7 @@ const voice: VoiceInfo = {
 describe("spec 0157 -- the Voice Chat box", () => {
   it("has the blue headset badge before its title, and the button no icon", () => {
     render(<LobbyVoice voice={voice} />);
-    const box = screen.getByRole("region", { name: "Voice Chat" });
+    const box = screen.getByRole("heading", { name: "Voice Chat" }).closest("section")!;
     const title = box.querySelector("h2")!;
     const badge = title.firstElementChild!;
     expect(badge.className).toBe("pa-title-badge pa-title-badge-voice");
@@ -46,8 +46,8 @@ describe("spec 0157 -- the Voice Chat box", () => {
   });
 
   it("a room's button says Join Room Voice Chat", () => {
-    render(<JoinVoice url="https://discord.com/channels/1/9" label="Join Room Voice Chat for T" />);
-    const link = screen.getByRole("link", { name: "Join Room Voice Chat for T" });
+    render(<JoinVoice url="https://discord.com/channels/1/9" />);
+    const link = screen.getByRole("link", { name: "Join Room Voice Chat" });
     expect(link.textContent).toBe("Join Room Voice Chat");
   });
 });
@@ -67,7 +67,7 @@ describe("spec 0157 -- the lobby Chat", () => {
 
   it("on a page: the gold bubble badge before Chat, and No messages posted.", () => {
     panel("page");
-    const chat = screen.getByRole("region", { name: "Chat" });
+    const chat = screen.getByRole("heading", { name: "Chat" }).closest("section")!;
     const badge = chat.querySelector("h2")!.firstElementChild!;
     expect(badge.className).toBe("pa-title-badge pa-title-badge-chat");
     expect(badge.querySelector("svg path")!.getAttribute("fill")).toBe("#f0c27a");
@@ -76,7 +76,7 @@ describe("spec 0157 -- the lobby Chat", () => {
 
   it("the game's chat window is unchanged: no badge", () => {
     panel("game");
-    const chat = screen.getByRole("region", { name: "Chat" });
+    const chat = screen.getByRole("heading", { name: "Chat" }).closest("section")!;
     expect(chat.querySelector(".pa-title-badge")).toBeNull();
     expect(chat.querySelector("h2")!.children).toHaveLength(0);
   });

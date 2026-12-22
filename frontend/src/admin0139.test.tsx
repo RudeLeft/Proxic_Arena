@@ -45,6 +45,18 @@ vi.mock("./shell/LobbyConnection", () => ({
 
 import AdminPage from "./AdminPage";
 
+/** A panel, found by its title. */
+const panel = (title: string) =>
+  screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
+/** An account's Manage button, on that account's line. */
+const manage = (who: string) =>
+  within(screen.getByText(who).closest(".pa-admin-account-line") as HTMLElement).getByRole(
+    "button",
+    { name: "Manage ▾" },
+  );
+/** A Manage menu item, by its words. */
+const menuItem = (words: string) => screen.getByText(words).closest("button")!;
+
 const NOW = Date.now();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
 const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
@@ -288,10 +300,10 @@ describe("spec 0139: the page", () => {
       "Up 3 days",
     ]);
     expect(screen.getByTestId("health-state").className).toBe("pa-admin-chip pa-admin-chip-ok");
-    const nav = screen.getByRole("navigation", { name: "Admin sections" });
-    expect(within(nav).getAllByRole("tablist")).toHaveLength(4);
+    const nav = screen.getByRole("navigation");
+    expect(nav.querySelectorAll(".pa-admin-side-tabs")).toHaveLength(4);
     const tabs = within(nav)
-      .getAllByRole("tab")
+      .getAllByRole("button")
       .map((t) => t.querySelector(".pa-admin-tab-name")?.textContent);
     expect(tabs).toEqual([
       "Accounts",
@@ -304,10 +316,10 @@ describe("spec 0139: the page", () => {
       "Server and Checks",
       "Email Account",
     ]);
-    expect(within(nav).getByRole("tab", { name: /^Accounts/ }).textContent).toContain(
+    expect(within(nav).getByRole("button", { name: /^Accounts/ }).textContent).toContain(
       "1 invite waiting",
     );
-    expect(within(nav).getByRole("tab", { name: /^Sign-Ins/ }).textContent).toContain("9 names");
+    expect(within(nav).getByRole("button", { name: /^Sign-Ins/ }).textContent).toContain("9 names");
     // The tiles in plainer words.
     expect(screen.getByText("and 1 that never started")).toBeTruthy();
   });
@@ -315,12 +327,12 @@ describe("spec 0139: the page", () => {
   it("accounts: tags and status words; disabled always listed; Find a player filters", async () => {
     page("/admin");
     await settle();
-    const accounts = screen.getByRole("region", { name: "Accounts" });
+    const accounts = panel("Accounts");
     expect(within(accounts).getByText("Disabled · 1")).toBeTruthy();
     expect(within(accounts).getByText("Old Test")).toBeTruthy();
     expect(accounts.querySelectorAll(".pa-tag").length).toBe(3);
     expect(accounts.querySelectorAll(".pa-status-word").length).toBe(3);
-    fireEvent.change(within(accounts).getByLabelText("Find a player"), {
+    fireEvent.change(within(accounts).getByPlaceholderText("Find a player…"), {
       target: { value: "pat" },
     });
     expect(within(accounts).queryByText("Old Test")).toBeNull();
@@ -330,7 +342,7 @@ describe("spec 0139: the page", () => {
   it("invitations: an accepted one is not shown (F-0139-A)", async () => {
     page("/admin");
     await settle();
-    const invites = screen.getByRole("region", { name: "Invitations" });
+    const invites = panel("Invitations");
     expect(within(invites).getByText("finn@example.com")).toBeTruthy();
     expect(within(invites).getByText("eli@example.com")).toBeTruthy();
     expect(within(invites).queryByText("joined@example.com")).toBeNull();
@@ -340,12 +352,12 @@ describe("spec 0139: the page", () => {
   it("games: never-started hidden by default, shown with no second read; Lasted; a concession (F-0139-E)", async () => {
     page("/admin?tab=games");
     await settle();
-    const games = screen.getByRole("region", { name: "Games" });
+    const games = panel("Games");
     expect(within(games).getByText("Ash won · Cole conceded")).toBeTruthy();
     expect(within(games).getByText("9 turns · 18 min")).toBeTruthy();
     expect(within(games).queryByText("Never vs Started")).toBeNull();
     const reads = asked.filter((a) => a === "/api/admin/matches").length;
-    const toggle = within(games).getByRole("switch", { name: "Hide games that never started" });
+    const toggle = within(games).getByRole("checkbox", { name: "Hide games that never started" });
     expect((toggle as HTMLInputElement).checked).toBe(true);
     fireEvent.click(toggle);
     expect(within(games).getByText("Never vs Started")).toBeTruthy();
@@ -355,7 +367,7 @@ describe("spec 0139: the page", () => {
   it("sign-ins: the account's name; what was typed only when no account matches (F-0139-E)", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("region", { name: "Sign-Ins" });
+    const signIns = panel("Sign-Ins");
     expect(within(signIns).getByText("Pat")).toBeTruthy();
     expect(signIns.textContent).toContain("typed “patt” · no such account");
     expect(signIns.textContent).not.toContain("typed “pat”");
@@ -364,7 +376,7 @@ describe("spec 0139: the page", () => {
   it("server and checks: Status's rows, read once, and no Board drawing row", async () => {
     page("/admin?tab=server");
     await settle();
-    const server = screen.getByRole("region", { name: "Server and Checks" });
+    const server = panel("Server and Checks");
     expect(server.textContent).toContain("1.80.0 · build a969f1e");
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
@@ -377,8 +389,9 @@ describe("spec 0139: the page", () => {
     expect(asked.filter((a) => a === "/api/system/status")).toHaveLength(1);
     expect(server.textContent).not.toContain("Board drawing");
     expect(within(server).queryByRole("button", { name: "Run check" })).toBeNull();
-    const hold = screen.getByRole("region", { name: "Before an Update" });
-    expect(within(hold).getByRole("switch", { name: "Hold new games" })).toBeTruthy();
+    const hold = panel("Before an Update");
+    expect(within(hold).getByText("Hold new games")).toBeTruthy();
+    expect(within(hold).getByRole("checkbox")).toBeTruthy();
     expect(hold.textContent).toContain(SAFE_TO_UPDATE);
     expect(hold.textContent).not.toMatch(/Update waiting|Switch on before updating/);
   });
@@ -404,7 +417,7 @@ describe("spec 0145: Admin's accounts and health", () => {
     try {
       page("/admin");
       await settle();
-      const accounts = screen.getByRole("region", { name: "Accounts" });
+      const accounts = panel("Accounts");
       const head = accounts.querySelector(".pa-admin-table-head")!;
       expect([...head.children].map((c) => c.textContent)).toEqual([
         "Player",
@@ -424,7 +437,6 @@ describe("spec 0145: Admin's accounts and health", () => {
       const [patSessions, patComputers] = cells("Pat");
       expect(patSessions!.textContent).toBe("1");
       expect(patComputers!.textContent).toBe("2");
-      expect(patComputers!.getAttribute("aria-label")).toBe("2 computers");
       expect(patComputers!.className).not.toContain("pa-admin-zero");
       const [, mine] = cells("RudeLeft");
       expect(mine!.textContent).toBe("0");
@@ -444,9 +456,9 @@ describe("spec 0145: Admin's accounts and health", () => {
     try {
       page("/admin");
       await settle();
-      fireEvent.click(screen.getByRole("button", { name: "Manage Pat" }));
-      const menu = screen.getByRole("menu", { name: "Manage Pat" });
-      const groups = within(menu).getAllByRole("group");
+      fireEvent.click(manage("Pat"));
+      const menu = document.querySelector<HTMLElement>(".pa-admin-menu")!;
+      const groups = [...menu.querySelectorAll<HTMLElement>(".pa-admin-menu-set")];
       expect(groups.map((g) => g.querySelector(".pa-admin-menu-group")!.textContent)).toEqual([
         "Profile",
         "Sign-in",
@@ -454,7 +466,7 @@ describe("spec 0145: Admin's accounts and health", () => {
       ]);
       const items = groups.map((g) =>
         within(g)
-          .getAllByRole("menuitem")
+          .getAllByRole("button")
           .map((b) => b.querySelector(".pa-admin-menu-text")!.textContent),
       );
       expect(items).toEqual([
@@ -463,15 +475,13 @@ describe("spec 0145: Admin's accounts and health", () => {
         ["Make admin", "Disable account"],
       ]);
       expect(menu.textContent).not.toContain("…");
-      for (const item of within(menu).getAllByRole("menuitem")) {
+      for (const item of within(menu).getAllByRole("button")) {
         expect(item.querySelector("svg.pa-admin-menu-icon")).toBeTruthy();
       }
       const hints = [...menu.querySelectorAll(".pa-admin-menu-hint")].map((h) => h.textContent);
       expect(hints).toEqual(["Email", "3"]);
       // Disable account in red; the same action as before (its name unchanged).
-      expect(within(menu).getByRole("menuitem", { name: "Disable Pat" }).className).toBe(
-        "pa-admin-menu-warn",
-      );
+      expect(menuItem("Disable account").className).toBe("pa-admin-menu-warn");
     } finally {
       restore();
     }
@@ -480,9 +490,8 @@ describe("spec 0145: Admin's accounts and health", () => {
   it("(10) a disabled player is offered Enable", async () => {
     page("/admin");
     await settle();
-    fireEvent.click(screen.getByRole("button", { name: "Manage Old Test" }));
-    const enable = screen.getByRole("menuitem", { name: "Enable Old Test" });
-    expect(enable.querySelector(".pa-admin-menu-text")!.textContent).toBe("Enable");
+    fireEvent.click(manage("Old Test"));
+    const enable = menuItem("Enable");
     expect(enable.className).toBe("");
   });
 

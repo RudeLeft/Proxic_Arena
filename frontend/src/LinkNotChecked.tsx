@@ -18,11 +18,11 @@ export async function notChecked(response: Response | null): Promise<NotChecked 
 
 export function LinkNotChecked({ why, onRetry }: { why: NotChecked; onRetry: () => void }) {
   return (
-    <section className="pa-signin-form" aria-labelledby="link-not-checked">
-      <h2 id="link-not-checked" className="pa-page-title pa-signin-title">
+    <section className="pa-signin-form">
+      <h2 className="pa-page-title pa-signin-title">
         {why.reached ? "That did not work" : "The server could not be reached"}
       </h2>
-      <p className="pa-join-sub" role="alert">
+      <p className="pa-join-sub">
         {why.reached
           ? (why.detail ?? "Try again in a moment.")
           : "Check your connection and try again."}

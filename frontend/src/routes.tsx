@@ -50,8 +50,7 @@ function Home() {
   const { state } = useAuth();
   // A blank page for the moment the session check takes: the page then
   // appears as it is, not after a line of text (owner 2026-10-24).
-  if (state.status === "loading")
-    return <p className="pa-visually-hidden">Checking your session…</p>;
+  if (state.status === "loading") return null;
   return <Navigate to={state.status === "authenticated" ? "/play" : "/login"} replace />;
 }
 

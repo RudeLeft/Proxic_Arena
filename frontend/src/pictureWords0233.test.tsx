@@ -13,7 +13,7 @@
 // F-0233-C: the Deck Depot's close-up: a failed picture is every word, a
 //           turned card with a failed back says its name.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { failedPictures, forgetFailures } from "./battlefield/artFailures";
@@ -23,6 +23,7 @@ import DecksPage from "./DecksPage";
 import type { DeckDetail, DeckEntryView } from "./decks";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept } from "./kept";
+import { symbolUrl } from "./battlefield/manaPictures";
 
 vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 vi.mock("./AuthContext", () => ({
@@ -43,6 +44,11 @@ const GIANT = {
 
 const fail = (img: Element) => act(() => void fireEvent.error(img));
 const words = (root: ParentNode = document) => [...root.querySelectorAll("[data-card-words]")];
+/** The picture drawn from [src]. */
+const pictureOf = (src: string, root: ParentNode = document) =>
+  root.querySelector<HTMLImageElement>(`img[src="${src}"]`)!;
+/** The close-up. */
+const zoomBox = () => document.querySelector<HTMLElement>(".pa-zoom")!;
 
 beforeEach(() => {
   forgetFailures();
@@ -58,26 +64,20 @@ afterEach(() => {
 
 describe("F-0233-A the shared piece", () => {
   it("draws the picture while it loads, never the words", () => {
-    render(<CardPicture src={picture(1)} alt="Bonecrusher Giant" {...GIANT} />);
-    const img = screen.getByRole("img", { name: "Bonecrusher Giant" });
-    expect(img.getAttribute("src")).toBe(picture(1));
+    render(<CardPicture src={picture(1)} {...GIANT} />);
+    expect(pictureOf(picture(1))).toBeTruthy();
     expect(words()).toHaveLength(0);
   });
 
   it("after the picture's error: name, rules text line by line and type line, on every card wearing it", () => {
     render(
       <>
-        <CardPicture src={picture(1)} alt="one" {...GIANT} />
-        <CardPicture src={picture(1)} alt="two" {...GIANT} />
-        <CardPicture
-          src={picture(2)}
-          alt="Hill Giant"
-          name="Hill Giant"
-          typeLine="Creature - Giant"
-        />
+        <CardPicture src={picture(1)} {...GIANT} />
+        <CardPicture src={picture(1)} {...GIANT} />
+        <CardPicture src={picture(2)} name="Hill Giant" typeLine="Creature - Giant" />
       </>,
     );
-    fail(screen.getByRole("img", { name: "one" }));
+    fail(pictureOf(picture(1)));
     expect(failedPictures().has(sha(1))).toBe(true);
     const shown = words();
     expect(shown).toHaveLength(2);
@@ -88,42 +88,43 @@ describe("F-0233-A the shared piece", () => {
       expect(lines).toEqual(GIANT.rulesText.split("\n"));
     }
     // Another picture keeps its picture.
-    expect(screen.getByRole("img", { name: "Hill Giant" })).toBeTruthy();
+    expect(pictureOf(picture(2))).toBeTruthy();
   });
 
   it("draws mana in the words as the game's symbols", () => {
     render(
       <CardPicture
         src={picture(3)}
-        alt="Mountain"
         name="Mountain"
         rulesText="{T}: Add {R}."
         typeLine="Basic Land - Mountain"
       />,
     );
-    fail(screen.getByRole("img", { name: "Mountain" }));
+    fail(pictureOf(picture(3)));
     const card = words()[0]!;
-    expect(card.querySelectorAll("img.bf-pip").length).toBe(2);
-    expect(within(card as HTMLElement).getByRole("img", { name: /Tap/ })).toBeTruthy();
+    expect([...card.querySelectorAll("img.bf-pip")].map((i) => i.getAttribute("src"))).toEqual([
+      symbolUrl("T"),
+      symbolUrl("R"),
+    ]);
   });
 
   it("a sharp copy, or a picture that is not a card's, failing changes nothing", () => {
     render(
       <>
-        <CardPicture src={picture(4)} alt="card" {...GIANT} />
-        <img src={`${picture(4)}?size=full`} alt="sharp" />
-        <img src="/assets/avatars/avatar-07.webp" alt="avatar" />
+        <CardPicture src={picture(4)} {...GIANT} />
+        <img src={`${picture(4)}?size=full`} alt="" />
+        <img src="/assets/avatars/avatar-07.webp" alt="" />
       </>,
     );
-    fail(screen.getByRole("img", { name: "sharp" }));
-    fail(screen.getByRole("img", { name: "avatar" }));
+    fail(pictureOf(`${picture(4)}?size=full`));
+    fail(pictureOf("/assets/avatars/avatar-07.webp"));
     expect(words()).toHaveLength(0);
-    expect(screen.getByRole("img", { name: "card" })).toBeTruthy();
+    expect(pictureOf(picture(4))).toBeTruthy();
   });
 
   it("a picture the game already found failing is words at once (one record for the game and the pages)", () => {
-    render(<CardPicture src={picture(5)} alt="in game" {...GIANT} />);
-    const img = screen.getByRole("img", { name: "in game" });
+    render(<CardPicture src={picture(5)} {...GIANT} />);
+    const img = pictureOf(picture(5));
     // The game screen's own listener on the document saw it first.
     const elsewhere = document.createElement("img");
     elsewhere.setAttribute("src", picture(5));
@@ -208,11 +209,16 @@ async function openGiants() {
       <DecksPage />
     </MemoryRouter>,
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Open Giants" }));
-  await screen.findByRole("button", { name: "Zoom Bonecrusher Giant" });
+  fireEvent.click(await screen.findByText("Giants", { selector: ".pa-deck-name" }));
+  await screen.findByText("Bonecrusher Giant", { selector: "figcaption" });
 }
 
-const cardButton = (name: string) => screen.getByRole("button", { name: `Zoom ${name}` });
+/** A card in the grid, found by the name under it. */
+const cardButton = (name: string) =>
+  screen
+    .getByText(name, { selector: "figcaption" })
+    .closest("figure")!
+    .querySelector<HTMLElement>(".pa-card-art")!;
 
 describe("F-0233-B the Deck Depot's cards and tokens", () => {
   it("pictures while they load; a failed one shows its words, the others keep theirs", async () => {
@@ -232,14 +238,16 @@ describe("F-0233-B the Deck Depot's cards and tokens", () => {
     await openGiants();
     fail(cardButton("Hill Giant").querySelector("img")!);
     fail(cardButton("Raging Goblin").querySelector("img")!);
-    fail(screen.getByRole("img", { name: "Goblin token" }));
+    fail(pictureOf(picture(9)));
     expect(cardButton("Hill Giant").querySelector("[data-card-words]")?.textContent).toBe(
       "Hill GiantCreature - Giant",
     );
     expect(cardButton("Raging Goblin").querySelector("[data-card-words]")?.textContent).toBe(
       "Raging Goblin",
     );
-    const tokens = screen.getByRole("group", { name: /^Tokens/ });
+    const tokens = screen
+      .getByText("Tokens", { selector: ".pa-band-title" })
+      .closest(".pa-band-head")!.parentElement!;
     expect(tokens.querySelector("[data-card-words]")?.textContent).toBe("GoblinToken");
   });
 });
@@ -264,8 +272,8 @@ describe("F-0233-D spec 0227's cut", () => {
 
   it("a card in the grid keeps the words that fit and ends in …; the close-up keeps every word", () => {
     tenWordsTall();
-    render(<CardPicture src={picture(8)} alt="grid" {...GIANT} />);
-    fail(screen.getByRole("img", { name: "grid" }));
+    render(<CardPicture src={picture(8)} {...GIANT} />);
+    fail(pictureOf(picture(8)));
     const grid = words()[0]!.querySelector<HTMLElement>("[data-rules-text]")!;
     expect(grid.dataset["cut"]).toBe("true");
     expect(grid.textContent.endsWith("…")).toBe(true);
@@ -278,9 +286,7 @@ describe("F-0233-D spec 0227's cut", () => {
         onClose={() => {}}
       />,
     );
-    const zoom = words(screen.getByRole("dialog"))[0]!.querySelector<HTMLElement>(
-      "[data-rules-text]",
-    )!;
+    const zoom = words(zoomBox())[0]!.querySelector<HTMLElement>("[data-rules-text]")!;
     expect(zoom.dataset["cut"]).toBeUndefined();
     expect(zoom.textContent).toContain("Stomp deals 2 damage to any target.");
   });
@@ -299,8 +305,8 @@ describe("F-0233-C the Deck Depot's close-up", () => {
 
   it("its picture while it loads; once it fails, every word of the card", () => {
     render(<CardZoom cards={cards} index={0} onIndex={() => {}} onClose={() => {}} />);
-    const dialog = screen.getByRole("dialog");
-    const img = within(dialog).getByRole("img", { name: "Bonecrusher Giant" });
+    const dialog = zoomBox();
+    const img = pictureOf(picture(1), dialog);
     expect(words(dialog)).toHaveLength(0);
     fail(img);
     const card = words(dialog)[0]!;
@@ -315,8 +321,8 @@ describe("F-0233-C the Deck Depot's close-up", () => {
   it("a turned card whose back picture fails says the back's name, never the front's words", () => {
     render(<CardZoom cards={cards} index={1} onIndex={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Turn over" }));
-    fail(within(screen.getByRole("dialog")).getByRole("img", { name: "Insectile Aberration" }));
-    const card = words(screen.getByRole("dialog"))[0]!;
+    fail(pictureOf(picture(7), zoomBox()));
+    const card = words(zoomBox())[0]!;
     expect(card.textContent).toBe("Insectile Aberration");
   });
 });

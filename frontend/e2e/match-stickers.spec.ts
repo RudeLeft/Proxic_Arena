@@ -25,7 +25,7 @@ import {
   clearEverything,
   clickNow,
   discardIfAsked,
-  matchPanel,
+  gameRunning,
   passButton,
   PAYING,
   realClick,
@@ -80,7 +80,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
       },
     });
     await settlePregame(host, guest);
-    await expect(matchPanel(host).getByText(/The game is running/)).toBeAttached({
+    await expect(gameRunning(host)).toBeVisible({
       timeout: 600_000,
     });
     // Q4 C: no sheet anywhere on the table, either page.
@@ -146,7 +146,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
                   f.right > b.right + 0.5
                 );
               })
-              .map((el) => el.getAttribute("aria-label")),
+              .map((el) => el.querySelector(".gs-sticker-face")?.textContent ?? ""),
           );
           expect(cut, `${size.width}x${size.height}`).toEqual([]);
           // A name sticker's word on one line, never broken ("Contortion / ist").
@@ -166,8 +166,7 @@ test("stickers: _____ Goblin gets a name sticker from the sheets, and the other 
           expect(broken, `${size.width}x${size.height}`).toEqual([]);
           if (size.width === 3840) await shoot(host, "03-sticker-window-host-3840");
         }
-        const label = (await offered.first().getAttribute("aria-label")) ?? "";
-        word = label.replace(/, name sticker.*$/, "").trim();
+        word = ((await offered.first().locator(".gs-sticker-face").textContent()) ?? "").trim();
         expect(word).not.toBe("");
         await realClick(host, offered.first());
         stuck = true;

@@ -71,7 +71,7 @@ export function ConfirmEmailPage() {
     <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
-          <img src={logo} alt="Proxic Arena" width={420} height={140} />
+          <img src={logo} alt="" width={420} height={140} />
         </h1>
 
         {stage.kind === "checking" ? null : stage.kind === "unchecked" ? (
@@ -84,10 +84,8 @@ export function ConfirmEmailPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-signin-form" aria-labelledby="confirm-dead">
-            <h2 id="confirm-dead" className="pa-page-title pa-signin-title">
-              This link no longer works
-            </h2>
+          <section className="pa-signin-form">
+            <h2 className="pa-page-title pa-signin-title">This link no longer works</h2>
             <p className="pa-join-sub">
               {stage.detail ??
                 "It may have been used already or replaced by a newer one, or it may have expired (links last an hour). Change your email again on the Account page to get a new one."}
@@ -97,10 +95,8 @@ export function ConfirmEmailPage() {
             </Link>
           </section>
         ) : (
-          <section className="pa-signin-form" aria-labelledby="confirm-done">
-            <h2 id="confirm-done" className="pa-page-title pa-signin-title">
-              Your email is changed
-            </h2>
+          <section className="pa-signin-form">
+            <h2 className="pa-page-title pa-signin-title">Your email is changed</h2>
             <p className="pa-join-sub">Your Proxic Arena email is now {stage.email}.</p>
             <Link className="pa-btn pa-btn-main pa-btn-wide" to={me ? "/play" : "/login"}>
               {me ? "Go to the lobby" : "Go to sign in"}

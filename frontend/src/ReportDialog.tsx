@@ -134,7 +134,7 @@ const BUG_PATH =
 
 function BugIcon({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24">
       <path
         d={BUG_PATH}
         fill="none"
@@ -187,7 +187,6 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           className="pa-btn pa-btn-sm pa-btn-second pa-report-button"
           disabled={busy}
           onClick={() => void press()}
-          aria-label="Report a problem or an idea"
           data-report-skip="true"
         >
           <BugIcon size={18} />
@@ -200,7 +199,6 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           className="pa-report-coin"
           disabled={busy}
           onClick={() => void press()}
-          aria-label="Report a problem or an idea"
           title="Report a problem or an idea"
           data-report-skip="true"
         >
@@ -257,8 +255,7 @@ function Choice({
           <button
             type="button"
             key={option}
-            aria-pressed={value === option}
-            className="pa-choice"
+            className={`pa-choice${value === option ? " pa-choice-on" : ""}`}
             onClick={() => onChange(value === option ? "" : option)}
           >
             {option}
@@ -418,7 +415,7 @@ export function ReportDialog({
   if (sent !== null) {
     return (
       <div className="pa-report-backdrop" data-report-skip="true">
-        <div className="pa-report-sent" role="status" ref={box}>
+        <div className="pa-report-sent" ref={box}>
           <span className="pa-report-sent-title">Thanks. Your report was sent.</span>
           <span>
             It went to the admins
@@ -442,9 +439,7 @@ export function ReportDialog({
       <div
         ref={box}
         className="pa-report"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Report a problem or an idea"
+        data-window=""
         onPaste={(event) => addPicture(event.clipboardData.files[0])}
       >
         {/* Spec 0132 (review #16) -- the window's title in the card-title face,
@@ -454,32 +449,23 @@ export function ReportDialog({
             {kind === "PROBLEM" ? "Report a problem" : "Suggest an idea"}
           </h2>
           <div className="pa-panel-actions">
-            <button
-              type="button"
-              className="pa-btn pa-btn-sm pa-btn-quiet"
-              aria-label="Close"
-              onClick={onClose}
-            >
+            <button type="button" className="pa-btn pa-btn-sm pa-btn-quiet" onClick={onClose}>
               <CloseMark />
             </button>
           </div>
         </div>
-        <div className="pa-report-tabs" role="tablist" onKeyDown={arrowKeys("across")}>
+        <div className="pa-report-tabs" onKeyDown={arrowKeys("across")}>
           <button
             ref={first}
             type="button"
-            role="tab"
-            aria-selected={kind === "PROBLEM"}
-            className="pa-choice"
+            className={`pa-choice${kind === "PROBLEM" ? " pa-choice-on" : ""}`}
             onClick={() => setKind("PROBLEM")}
           >
             Report a problem
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={kind === "IDEA"}
-            className="pa-choice"
+            className={`pa-choice${kind === "IDEA" ? " pa-choice-on" : ""}`}
             onClick={() => setKind("IDEA")}
           >
             Suggest an idea
@@ -535,7 +521,6 @@ export function ReportDialog({
                         type="button"
                         key={card}
                         className="pa-report-card"
-                        aria-label={`Remove ${card}`}
                         onClick={() => setCards(cards.filter((c) => c !== card))}
                       >
                         {card} <CloseMark />
@@ -545,7 +530,6 @@ export function ReportDialog({
                       list="pa-report-card-names"
                       value={cardText}
                       placeholder="Add a card…"
-                      aria-label="Add a card"
                       onChange={(e) => {
                         const value = e.target.value;
                         if (game?.cards.includes(value)) addCard(value);
@@ -704,11 +688,7 @@ export function ReportDialog({
               the Proxic Arena version.
             </span>
           )}
-          {failure && (
-            <p className="pa-report-failure" role="alert">
-              {failure}
-            </p>
-          )}
+          {failure && <p className="pa-report-failure">{failure}</p>}
         </div>
         <div className="pa-report-actions">
           <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose}>

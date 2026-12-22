@@ -392,7 +392,10 @@ describe("F-0187-H · the close-up, drawn", () => {
       "Damage (removed at cleanup)−1",
     );
     // One attached card per line, each with its picture.
-    expect([...c.querySelectorAll('[aria-label="Attached"] li img')].length).toBe(2);
+    const attached = [...c.querySelectorAll(".gs-cu-section")].find(
+      (s) => s.querySelector(".gs-cu-title")?.textContent === "Attached",
+    )!;
+    expect(attached.querySelectorAll("li img")).toHaveLength(2);
   });
 
   it("Turn over shows the other face's picture, and only with one", () => {
@@ -410,7 +413,6 @@ describe("F-0187-H · the close-up, drawn", () => {
     expect(art()).toContain("a".repeat(64));
     const turn = [...c.querySelectorAll("button")].find((b) => b.textContent === "Turn over")!;
     fireEvent.click(turn);
-    expect(turn.getAttribute("aria-pressed")).toBe("true");
     expect(c.querySelector(".gs-inspect-name")?.textContent).toContain("Storm-Charged Slasher");
     expect(art()).toContain("d".repeat(64));
     const plain = open(card({ id: "card:2" }), board([card({ id: "card:2" })]));

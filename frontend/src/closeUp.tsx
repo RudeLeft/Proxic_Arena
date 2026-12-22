@@ -74,12 +74,10 @@ export const pictureUrl = (sha: string) => `/api/pictures/${sha}`;
 export function SharpCard({
   low,
   high,
-  alt,
   className,
 }: {
   low: string;
   high: string;
-  alt: string;
   className?: string;
 }) {
   const [arrived, setArrived] = useState<string | null>(null);
@@ -100,5 +98,5 @@ export function SharpCard({
   }, [high]);
 
   const sharp = arrived === high || ready.has(high);
-  return <img className={className} src={sharp ? high : low} alt={alt} />;
+  return <img className={className} src={sharp ? high : low} alt="" />;
 }

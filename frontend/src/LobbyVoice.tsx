@@ -19,7 +19,7 @@
 // button JOIN ROOM VOICE CHAT (the game menu keeps "Join voice"). Every
 // button label stays on one line.
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import type { LobbyState, VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
 import { discordClick } from "./discordApp";
@@ -37,8 +37,6 @@ import {
 } from "./voice";
 
 export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
-  const headingId = useId();
-  const listId = useId();
   const [open, setOpen] = useState(false);
   if (!voiceOn(voice)) return null;
   const people = voice.live ? voice.people : [];
@@ -46,17 +44,17 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
   const opened = open && people.length > SHOWN;
 
   return (
-    <section className="pa-panel pa-voice" aria-labelledby={headingId}>
+    <section className="pa-panel pa-voice">
       <div className="pa-panel-head pa-voice-head">
-        <h2 id={headingId} className="pa-panel-title">
-          <span className="pa-title-badge pa-title-badge-voice" aria-hidden="true">
+        <h2 className="pa-panel-title">
+          <span className="pa-title-badge pa-title-badge-voice">
             <HeadsetIcon />
           </span>
           Voice Chat
         </h2>
         {voice.live && (
           <span className={`pa-voice-count${people.length ? " pa-voice-count-on" : ""}`}>
-            {people.length > 0 && <i aria-hidden="true" className="pa-voice-live" />}
+            {people.length > 0 && <i className="pa-voice-live" />}
             {voiceCount(people)}
           </span>
         )}
@@ -67,7 +65,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           <p className="pa-voice-empty">No players connected.</p>
         )}
         {listed.length > 0 && (
-          <ul id={listId} className={`pa-voice-list${opened ? " pa-voice-list-open" : ""}`}>
+          <ul className={`pa-voice-list${opened ? " pa-voice-list-open" : ""}`}>
             {listed.map((person) => (
               <li key={person.id} className="pa-voice-who">
                 <Avatar avatar={null} src={person.face} size={ICON} />
@@ -77,14 +75,8 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           </ul>
         )}
         {folded.length > 0 && (
-          <button
-            type="button"
-            className="pa-voice-strip"
-            aria-expanded={false}
-            aria-controls={listId}
-            onClick={() => setOpen(true)}
-          >
-            <span className="pa-voice-faces" aria-hidden="true">
+          <button type="button" className="pa-voice-strip" onClick={() => setOpen(true)}>
+            <span className="pa-voice-faces">
               {folded.slice(0, STRIP_FACES).map((person) => (
                 <Avatar key={person.id} avatar={null} src={person.face} size={ICON} />
               ))}
@@ -93,13 +85,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           </button>
         )}
         {opened && (
-          <button
-            type="button"
-            className="pa-voice-fewer"
-            aria-expanded={true}
-            aria-controls={listId}
-            onClick={() => setOpen(false)}
-          >
+          <button type="button" className="pa-voice-fewer" onClick={() => setOpen(false)}>
             Show fewer ▴
           </button>
         )}
@@ -114,9 +100,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
             <span className="pa-voice-join-title">Join Lobby Voice Chat</span>
             <span className="pa-voice-join-sub">Opens in Discord</span>
           </span>
-          <span className="pa-voice-join-go" aria-hidden="true">
-            ↗
-          </span>
+          <span className="pa-voice-join-go">↗</span>
         </a>
         {voice.inviteUrl && (
           <p className="pa-voice-invite">
@@ -137,16 +121,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
  * Nothing at all when Discord is not set up, is down, or has no channel for
  * the room yet.
  */
-export function JoinVoice({
-  url,
-  className = "",
-  label,
-}: {
-  url: string | null;
-  className?: string;
-  /** For a screen reader where the room is not named nearby. */
-  label?: string;
-}) {
+export function JoinVoice({ url, className = "" }: { url: string | null; className?: string }) {
   if (!url) return null;
   return (
     <a
@@ -155,9 +130,8 @@ export function JoinVoice({
       target="_blank"
       rel="noopener noreferrer"
       onClick={discordClick(url)}
-      aria-label={label}
     >
-      <i aria-hidden="true" className="pa-voice-dot" />
+      <i className="pa-voice-dot" />
       Join Room Voice Chat
     </a>
   );
@@ -173,11 +147,9 @@ export function useOwnVoice(lobby: LobbyState, roomId: string | null | undefined
 export function OwnRoomVoice({
   voice,
   className = "",
-  label,
 }: {
   voice: ReturnType<typeof useVoiceClick>;
   className?: string;
-  label?: string;
 }) {
   if (!voice.url) return null;
   return (
@@ -187,11 +159,9 @@ export function OwnRoomVoice({
       target="_blank"
       rel="noopener noreferrer"
       onClick={voice.onClick()}
-      aria-label={label}
-      aria-busy={voice.moving || undefined}
       data-voice={voice.plan ?? undefined}
     >
-      <i aria-hidden="true" className="pa-voice-dot" />
+      <i className="pa-voice-dot" />
       {voice.inVoice ? "In voice" : voice.moving ? "Joining…" : "Join Room Voice Chat"}
     </a>
   );
@@ -200,7 +170,7 @@ export function OwnRoomVoice({
 /** The canvas's headset (spec 0157), white, in the round Discord-blue badge. */
 function HeadsetIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
       <path
         fill="#fff"
         d="M12 3a8 8 0 0 0-8 8v5.5A2.5 2.5 0 0 0 6.5 19H8v-6.5H5.6V11a6.4 6.4 0 0 1 12.8 0v1.5H16V19h1.5a2.5 2.5 0 0 0 2.5-2.5V11a8 8 0 0 0-8-8Z"
@@ -212,7 +182,7 @@ function HeadsetIcon() {
 /** The canvas's chat bubble with text lines (spec 0157), gold, for the lobby Chat's title. */
 export function ChatBubbleIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
       <path
         fill="#f0c27a"
         d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z"

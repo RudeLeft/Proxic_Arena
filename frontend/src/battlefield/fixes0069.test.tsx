@@ -165,10 +165,9 @@ describe("choosing targets (F-0069-E, F-0069-G)", () => {
     const { c, el } = table(null);
     const beam = el(".bf-pointer-beam");
     const ripple = el(".bf-pointer-ripple");
-    // Nothing until the pointer moves; the layer never takes a click.
+    // Nothing until the pointer moves.
     expect(beam.dataset.off).toBe("true");
     expect(ripple.dataset.off).toBe("true");
-    expect(el(".bf-pointer").getAttribute("aria-hidden")).toBe("true");
     // Over the empty table: the beam from the card's edge to just short of the pointer.
     moveTo(el(".bf-board"), 200, 900);
     expect(beam.dataset.off).toBe("false");

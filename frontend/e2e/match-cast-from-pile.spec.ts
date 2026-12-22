@@ -25,6 +25,7 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
   answerCardTray,
+  askedWords,
   choices,
   clearEverything,
   discardIfAsked,
@@ -33,8 +34,9 @@ import {
   passButton,
   passCombat,
   sharedDeck,
-  startAMatch,
   SOON,
+  startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -45,10 +47,10 @@ const CLIP = process.env.PROXIC_E2E_CLIP ?? "";
 const SCREEN = { width: 1920, height: 1080 };
 const DIG = /^(Opt|Consider|Brainstorm|Impulse)\b/;
 
-/** A visible "Your move" window (the bar's own heading is for a screen reader only). */
+/** A "Your move" window (the act button's own words are not a window). */
 const yourMoveWindow = (page: Page) =>
   matchPanel(page)
-    .locator(".gs-question-title:not(.pa-visually-hidden)")
+    .locator(".gs-question-title")
     .filter({ hasText: /Your move/ });
 
 test("a card you may cast from your graveyard: no window, and a click on it casts it", async ({
@@ -92,12 +94,11 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       .locator('.bf-fan-card[data-fan-side="viewer"] button[data-zone="viewer:graveyard"]')
       .filter({ hasText: "Think Twice" });
     const castable = fan.and(panel.locator('[data-choosable="true"]:not([data-unpayable="true"])'));
-    const onStack = panel.locator('[data-zone="stack"][aria-label^="Think Twice"]');
+    const onStack = panel.locator('[data-zone="stack"]').filter({ hasText: "Think Twice" });
     const exiled = panel.locator('[data-zone-tile="viewer:exile"] .gs-zone-n:not(.gs-zone-was)');
     const asking = async (page: Page) =>
       (await isAsked(page)) || (await passButton(page).count()) > 0;
-    const heading = async (page: Page) =>
-      (await matchPanel(page).locator(".gs-question-title").allTextContents()).join(" ");
+    const heading = askedWords;
 
     let clicked: string | null = null;
     let castSeen = false;
@@ -184,7 +185,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       }
 
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
       let pick = -1;
       if (/Keep this hand/.test(asked)) {
@@ -195,7 +196,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
         pick = find(keep ? /Keep/ : /Mulligan/);
       } else if (/Play first or draw first/.test(asked)) {
         pick = 0;
-      } else if (/Put a card back/.test(asked)) {
+      } else if (/Put \w+ cards? back/.test(asked)) {
         pick = find(/^Island/);
         // A second put-back after two mulligans may have no Island left
         // (CI a03a3db stalled 120 s): any card but Think Twice.

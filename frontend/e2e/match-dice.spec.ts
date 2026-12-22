@@ -173,7 +173,10 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       client?.send(JSON.stringify(frame));
     };
     const panel = matchPanel(guest);
-    const window = (title: RegExp) => panel.getByRole("dialog", { name: title });
+    const window = (title: RegExp) =>
+      panel
+        .locator("[data-window]")
+        .filter({ has: guest.locator(".gs-win-title", { hasText: title }) });
 
     // 1. Ebony Fly rolls: the die tumbles out beside the card on the stack.
     const roll = { n: 1, seat: me, source: "card:903", name: "Ebony Fly", sides: 6, results: [4] };
@@ -228,7 +231,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     await expect(reroll.locator(".gs-dice .gs-die-cube")).toHaveCount(1);
     await expect(reroll.getByRole("button", { name: "Keep the 4" })).toBeVisible();
     await expect(reroll.getByRole("button", { name: /^Reroll/ })).toBeVisible();
-    await expect(reroll.getByRole("button", { name: /^Peek/ })).toBeVisible();
+    await expect(reroll.locator('[data-hover-note="Peek"]')).toBeVisible();
     await expect(reroll).not.toContainText("These are the actions you can take");
     await guest.waitForTimeout(1_300);
     await guest.screenshot({ path: "test-results/seen/w17-reroll.png" });

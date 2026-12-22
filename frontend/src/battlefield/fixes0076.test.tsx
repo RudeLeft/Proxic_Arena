@@ -108,9 +108,6 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badges[1]!.querySelector("svg path")!.getAttribute("d")).toMatch(/^M10 1\.5 L11\.9/);
     // No word pill, no counter word anywhere on the card's face.
     expect(card.textContent).not.toMatch(/\+1\/\+1|Stun/);
-    // The card's name for a screen reader still says them.
-    expect(card.getAttribute("aria-label")).toContain("2 +1/+1 counters");
-    expect(card.getAttribute("aria-label")).toContain("a stun counter");
   });
 
   // Spec 0182 (Decision 50 D4): a rare kind says its word, not two letters.
@@ -172,7 +169,6 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(ring.textContent).toBe("");
     expect(card.textContent).not.toContain("Ring-bearer");
     expect(notes(card)).toEqual(["Ring-bearer"]);
-    expect(card.getAttribute("aria-label")).toContain("Ring-bearer");
   });
 
   it("F-0076-D: badges never sit under or over the state word, zZz, x N, mana or name", () => {
@@ -419,10 +415,11 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       />,
     ).container;
     // Spec 0187 -- the close-up's Counters section, one line each, capitalised.
-    expect(
-      [...closeUp.querySelectorAll('.gs-cu-section[aria-label="Counters"] li')].map(
-        (p) => p.textContent,
-      ),
-    ).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);
+    const counters = [...closeUp.querySelectorAll(".gs-cu-section")].find(
+      (s) => s.querySelector(".gs-cu-title")?.textContent === "Counters",
+    )!;
+    expect([...counters.querySelectorAll("li")].map((p) => p.textContent)).toEqual([
+      words.charAt(0).toUpperCase() + words.slice(1),
+    ]);
   });
 });

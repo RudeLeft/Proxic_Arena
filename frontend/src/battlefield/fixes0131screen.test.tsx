@@ -205,7 +205,7 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
       [...c.querySelectorAll<HTMLButtonElement>("button.gs-list-choices")].find((b) =>
         /^List choices/.test(b.textContent ?? ""),
       ) ?? null;
-    look = () => listButton()?.getAttribute("aria-expanded") ?? "none";
+    look = () => (listButton() ? String(!!c.querySelector(".gs-win-groups")) : "none");
     const options = [
       { actionId: "a:1", label: "First" },
       { actionId: "a:2", label: "Second" },
@@ -213,7 +213,7 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
     ];
     ask("chooseSingleEntityForEffect", options, { prompt: "Choose one" });
     fireEvent.click(listButton()!);
-    expect(listButton()!.getAttribute("aria-expanded")).toBe("true");
+    expect(c.querySelector(".gs-win-groups")).toBeTruthy();
     take();
     ask("chooseSingleEntityForEffect", options, { prompt: "Choose another" });
     const seen = take();
@@ -294,7 +294,7 @@ describe("F-0131-C · a new name question is drawn without the last one's look-u
       });
     name("Choose a card name");
     const card = [...c.querySelectorAll<HTMLElement>(".bf-cards button")].find((el) =>
-      /Grizzly Bears/.test(el.getAttribute("aria-label") ?? el.textContent ?? ""),
+      /Grizzly Bears/.test(el.textContent ?? ""),
     );
     expect(card).toBeTruthy();
     fireEvent.click(card!);

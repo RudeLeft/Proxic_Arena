@@ -289,7 +289,6 @@ describe("F-0080-B · Teferi's Protection: ghosts in place with the mark, unclic
     );
     const face = faceOf(view.container, "card:12");
     expect(face.dataset["phased"]).toBe("true");
-    expect(face.getAttribute("aria-disabled")).toBe("true");
     expect(face.tabIndex).toBe(-1);
     expect(face.querySelector(".bf-mark-phased")).toBeTruthy();
     // No Banish, no flight to exile, no wipe flash.

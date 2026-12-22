@@ -244,8 +244,9 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
           // Mountains, and the opponent died on turn 37 before the next step.
           const untapped = await page
             .locator(
-              '.bf-cards button[data-controller="viewer"][data-tapped="false"][aria-label^="Mountain"]:not([data-zone="viewer:hand"])',
+              '.bf-cards button[data-controller="viewer"][data-tapped="false"]:not([data-zone="viewer:hand"])',
             )
+            .filter({ has: page.locator(".bf-name", { hasText: /^Mountain/ }) })
             .evaluateAll((els) =>
               els.reduce((n, el) => n + Number(el.getAttribute("data-pile") ?? "1"), 0),
             );

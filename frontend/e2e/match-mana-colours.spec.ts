@@ -46,9 +46,9 @@ async function record(page: Page) {
     w.__seen0092 = seen;
     const look = () => {
       for (const el of document.querySelectorAll(
-        ".gs-reveal, .gs-notice, .gs-notices li, [role='status']",
+        ".gs-reveal, .gs-notice, .gs-notices li, .gs-waiting",
       )) {
-        const text = `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`.trim();
+        const text = (el.textContent ?? "").trim();
         if (text && !seen.windows.includes(text)) seen.windows.push(text.slice(0, 200));
       }
       seen.dots += document.querySelectorAll(".gs-priority-dot").length;

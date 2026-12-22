@@ -16,6 +16,7 @@ import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { askedTitle, headingOf, promptOf, shortQuestion } from "../matchText";
 import { HiddenZoneTray } from "./CardTrays";
 import { FanCardView } from "./FanCards";
+import { symbolUrl } from "./ManaCost";
 import type { Box, Geometry } from "./layout";
 import type { FanCard } from "./pileFan";
 import { CardFace } from "./Board";
@@ -52,15 +53,7 @@ describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)"
   });
   const draw = (card: FanCard) =>
     render(
-      <FanCardView
-        card={card}
-        box={box}
-        face={<span />}
-        className=""
-        label="x"
-        data={{}}
-        handlers={{}}
-      />,
+      <FanCardView card={card} box={box} face={<span />} className="" data={{}} handlers={{}} />,
     ).container;
 
   it("foretold an eye, plotted a clock, an ability a bolt: each a bone-rimmed sigil tile", () => {
@@ -354,7 +347,10 @@ describe("F-0227-D · a long question gets a short title from its own words (S7 
     const [mutate] = REAL.find(([, t]) => t === null)!;
     const c = tray(asking(mutate, { zone: "library" }, [card("card:1", "Wall of Omens")]));
     expect(text(c, ".gs-win-title")).toBe("Choose from these");
-    expect(c.textContent).toContain("Mutate {3}{G}");
+    expect(c.textContent).toContain("for its mutate cost");
+    expect(
+      [...c.querySelectorAll(".bf-mana-inline .bf-pip")].map((p) => p.getAttribute("src")),
+    ).toEqual([symbolUrl("3"), symbolUrl("G")]);
   });
 
   it("over the survey's real questions: the title it gets, never a word the question doesn't say", () => {

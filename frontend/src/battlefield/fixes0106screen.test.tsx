@@ -341,10 +341,7 @@ const yourMove = (seat: number, decisionId: number, options: Record<string, unkn
       }),
     ),
   );
-const asked = () =>
-  screen
-    .queryAllByRole("heading", { name: /Your move/ })
-    .filter((h) => !h.classList.contains("pa-visually-hidden"))[0] ?? null;
+const asked = () => screen.queryAllByRole("heading", { name: /Your move/ })[0] ?? null;
 const cast = (id: string) => ({
   actionId: `${id}/flashback`,
   label: "Think Twice — Flashback {2}{U}",
@@ -386,10 +383,8 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     act(() => button.click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
     expect(viewer).toBeTruthy();
-    expect(viewer.getAttribute("aria-label")).toBe("Your graveyard");
-    expect(viewer.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toContain(
-      "Your graveyard",
-    );
+    expect(viewer.querySelector(".gs-viewer-title")!.textContent).toBe("Your graveyard");
+    expect(viewer.querySelector(".gs-ztray-tab-on")!.textContent).toContain("Your graveyard");
     // The hidden cards are there to see.
     expect(viewer.textContent).toContain("Think Twice 1");
   });
@@ -448,7 +443,6 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     const hidden = viewer.querySelector<HTMLElement>('[data-object-id="card:60"]')!;
     expect(hidden.classList.contains("gs-castable")).toBe(true);
     expect(hidden.dataset["choosable"]).toBe("true");
-    expect(hidden.getAttribute("aria-label")).toContain("you may play it now");
     // One it cannot pay for now does not breathe (as on the table).
     const dim = viewer.querySelector<HTMLElement>('[data-object-id="card:61"]')!;
     expect(dim.classList.contains("gs-castable")).toBe(false);
@@ -474,12 +468,12 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(asked()).toBeNull();
     act(() => c.querySelector<HTMLButtonElement>('[data-fan-more="opponent"] button')!.click());
     const tab = (name: string) =>
-      [...c.querySelectorAll<HTMLButtonElement>('.gs-viewer [role="tab"]')].find((t) =>
+      [...c.querySelectorAll<HTMLButtonElement>(".gs-viewer .gs-ztray-tab")].find((t) =>
         t.textContent.startsWith(name),
       )!;
     act(() => tab("Alice's exile").click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
-    expect(viewer.getAttribute("aria-label")).toBe("Alice's exile");
+    expect(viewer.querySelector(".gs-viewer-title")!.textContent).toBe("Alice's exile");
     const lets = viewer.querySelector<HTMLElement>('[data-object-id="card:95"]')!;
     expect(lets.classList.contains("gs-castable")).toBe(true);
     const hers = viewer.querySelector<HTMLElement>('[data-object-id="card:96"]')!;
@@ -597,7 +591,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     fireEvent.pointerOut(button, { pointerType: "mouse" });
     act(() => button.click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
-    expect(viewer.getAttribute("aria-label")).toBe("Alice's exile");
+    expect(viewer.querySelector(".gs-viewer-title")!.textContent).toBe("Alice's exile");
     const cards = [...viewer.querySelectorAll<HTMLElement>(".gs-ztray-card")];
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) expect(card.textContent).toContain("Face down");

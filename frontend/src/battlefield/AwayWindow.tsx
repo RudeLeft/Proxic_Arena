@@ -39,7 +39,7 @@ export function AwayWindow({
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
     // Spec 0222 (F-LAY-12) -- in front of every window, it holds the keyboard.
-    <WindowShell frame="away" alert label={title} holds="closeUp" pointer="gs-away-pointer">
+    <WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"
@@ -51,11 +51,7 @@ export function AwayWindow({
           ? `Ending the game counts as ${name} conceding: you win.`
           : "The game hasn't started, so ending it now means nobody wins."}
       </p>
-      {note && (
-        <p className="gs-win-prompt gs-win-notice" role="alert">
-          {note}
-        </p>
-      )}
+      {note && <p className="gs-win-prompt gs-win-notice">{note}</p>}
       <WindowActions>
         <WindowButton look="quiet" onClick={onWait}>
           Keep waiting

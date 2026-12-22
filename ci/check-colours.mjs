@@ -23,9 +23,10 @@
 //
 // Scope: frontend/src/battlefield (its code and its sheets), the report
 // dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
-// from outside the folder, and the page sheets' rules for the game's chat and
-// the Belt mark (spec 0238, game-scope.mjs: what those write today is counted
-// in page-looks.json; a new one fails).
+// from outside the folder (spec 0238), and since spec 0260 (Decision 125, item 3)
+// the page sheets whole: every rule of frontend/src/shell/*.css and styles.css,
+// gated, no longer counted. A page's own `--pa-*` name stays, its value a
+// `var(--c-...)`.
 //
 // Not seen: a listed name used for another meaning (block's blue on an
 // attacker); look.test.ts and the catalog hold the meanings.
@@ -36,7 +37,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gameSheets, pageLooks, ratchet, rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
+import { rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
 
 const root = rootOf();
 const SRC = join(root, "frontend", "src");
@@ -45,6 +46,14 @@ const LIST = join(BATTLEFIELD, "colours.ts");
 const EXTRA = [
     ...new Set(["ReportDialog.tsx", "report.css", "Hourglass.tsx", ...sharedPieces(SRC)]),
 ].map((f) => join(SRC, f));
+/** Spec 0260 item 3: the page sheets, whole (report.css is in EXTRA). */
+const PAGES = [
+    ...readdirSync(join(SRC, "shell"))
+        .filter((n) => n.endsWith(".css"))
+        .sort()
+        .map((n) => join(SRC, "shell", n)),
+    join(SRC, "styles.css"),
+];
 const SKIP =
     /(?:\.test\.tsx?|[\\/]colours\.ts|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
 
@@ -288,7 +297,7 @@ function* files(dir) {
 }
 
 export function scopeFiles() {
-    return [...files(BATTLEFIELD), ...EXTRA];
+    return [...files(BATTLEFIELD), ...EXTRA, ...PAGES];
 }
 
 export function checkRepo() {
@@ -303,8 +312,7 @@ export function checkRepo() {
             ),
         );
     }
-    const page = gameSheets(root).flatMap((s) => checkText(s.file, s.text, names));
-    return [...faults, ...ratchet(page, pageLooks("colours"), (f) => f.why.split(": ").pop())];
+    return faults;
 }
 
 function selfTest() {
@@ -412,6 +420,27 @@ function selfTest() {
         0,
         "a mix of names",
     );
+    // Spec 0260 item 3: every page sheet is read whole; a colour in any rule, or in a
+    // page name's value, fails; names pass.
+    const scope = scopeFiles().map((f) => relative(root, f).replace(/\\/g, "/"));
+    for (const sheet of ["shell/app.css", "shell/base.css", "report.css", "styles.css"]) {
+        cases += 1;
+        if (!scope.includes(`frontend/src/${sheet}`)) {
+            console.error(`self-test: the page sheet ${sheet} is not read`);
+            process.exit(1);
+        }
+    }
+    const page = "frontend/src/shell/app.css";
+    expectFaults(page, ".pa-x {\n  color: #c9a24a;\n}\n", 1, "a hex in a page rule");
+    expectFaults(page, ".pa-x {\n  background: rgba(0, 0, 0, 0.45);\n}\n", 1, "an rgba() in a page rule");
+    expectFaults(page, ".pa-x {\n  border: 1px solid white;\n}\n", 1, "a colour word in a page rule");
+    expectFaults(page, ":root {\n  --pa-ink: #e6e9ee;\n}\n", 1, "a page name's value a colour");
+    expectFaults(
+        page,
+        ":root {\n  --pa-ink: var(--c-slate-92);\n}\n.pa-x {\n  color: var(--pa-ink);\n  background: rgb(var(--c-black-rgb) / 45%);\n}\n",
+        0,
+        "a page name holding a colour name, and names",
+    );
     cases += scopeSelfTest();
     const live = checkRepo();
     if (live.length > 0) {
@@ -434,12 +463,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
             for (const f of faults)
                 console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
             console.error(
-                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen is a name from frontend/src/battlefield/colours.ts (spec 0171, AGENTS UI-010).`,
+                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen and in the page sheets is a name from frontend/src/battlefield/colours.ts (specs 0171 and 0260, AGENTS UI-010).`,
             );
             process.exit(1);
         }
         console.log(
-            "check-colours: every colour on the game screen is a name from colours.ts",
+            "check-colours: every colour on the game screen and in the page sheets is a name from colours.ts",
         );
     }
 }

@@ -190,6 +190,10 @@ describe("F-0218-P the wire", () => {
 });
 
 describe("F-0218-Q the sticker window (Q1 A)", () => {
+  const sticker = (c: HTMLElement, words: string) =>
+    [...c.querySelectorAll<HTMLButtonElement>("button[data-sticker]")].find((b) =>
+      b.textContent.startsWith(words),
+    )!;
   it("lays out the three sheets; a glowing sticker answers with its own option", () => {
     const onAnswer = vi.fn();
     const d = decision({ arrange: { stickers: window } });
@@ -202,7 +206,7 @@ describe("F-0218-Q the sticker window (Q1 A)", () => {
     ]);
     expect(c.textContent).toContain("It goes on Aerialephant.");
     expect(c.textContent).toContain("You have 3 tickets.");
-    const flying = c.querySelector('[aria-label^="Flying, ability sticker"]') as HTMLButtonElement;
+    const flying = sticker(c, "Flying");
     expect(flying.dataset["sticker"]).toBe("offered");
     expect(flying.querySelectorAll(".gs-sticker-ticket")).toHaveLength(3);
     fireEvent.click(flying);
@@ -213,11 +217,11 @@ describe("F-0218-Q the sticker window (Q1 A)", () => {
     const onAnswer = vi.fn();
     const d = decision({ arrange: { stickers: window } });
     const c = render(<StickerWindow {...common(d, board(), onAnswer)} />).container;
-    const used = c.querySelector('[aria-label^="Minotaur"]') as HTMLButtonElement;
+    const used = sticker(c, "Minotaur");
     expect(used.dataset["sticker"]).toBe("used");
     expect(used.textContent).toContain("used");
     expect(used.disabled).toBe(true);
-    const dear = c.querySelector('[aria-label^="8/6"]') as HTMLButtonElement;
+    const dear = sticker(c, "8/6");
     expect(dear.dataset["sticker"]).toBe("dimmed");
     expect(dear.disabled).toBe(true);
     fireEvent.pointerEnter(dear);

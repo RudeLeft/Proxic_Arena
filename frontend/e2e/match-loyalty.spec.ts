@@ -33,11 +33,15 @@ import {
 } from "./helpers";
 import {
   answer,
+  askedWords,
   choices,
   clearEverything,
+  gameResult,
   isAsked,
   matchPanel,
+  passes,
   startAMatch,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -105,12 +109,12 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       ).sharedWithMe.some((deck) => deck.displayName === deckName);
 
     if (!(await guestCanSee())) {
-      // THIS deck's row, the whole of it a button: "Open <name>" (spec 0137).
+      // THIS deck's row, the whole of it a button (spec 0137).
       await host
-        .getByRole("region", { name: "My Decks" })
-        .getByRole("listitem")
+        .locator(".pa-deck-group")
+        .filter({ has: host.locator("h3.pa-group", { hasText: "My Decks" }) })
+        .locator("button.pa-deck-row")
         .filter({ hasText: deckName })
-        .getByRole("button", { name: /^Open / })
         .first()
         .click();
       await shareOpenDeckWith(host, secondUser);
@@ -229,8 +233,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           // safe only because a decision goes to ONE seat. PHASE_09
           // W-09: as pictures in the tray, each named.
           const offered = await panel
-            .locator("button.gs-win-tile")
-            .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+            .locator("button.gs-win-tile .gs-win-tile-name")
+            .allTextContents();
           expect(offered.length).toBeGreaterThan(0);
           expect(offered.every((label) => label.length > 0 && !/\(\d+\)/.test(label))).toBe(true);
 
@@ -424,16 +428,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       // waiting for it is waiting for ever. Say that, rather than
       // timing out with "no counter-type decision was ever asked",
       // which is true and points at the wrong thing.
-      const over = await matchPanel(host)
-        .getByText(
-          // The EXACT endings resultText (matchText.tsx) can print, not words that
-          // sound final. The first version matched /draw/i and so
-          // declared every game over during its first draw STEP --
-          // four runs, fourteen to twenty-eight decisions each,
-          // all reporting that the decision was never asked.
-          /The game is over|was a draw|ended without a result|You won on turn|You won\.|opponent won|won on turn|stopped before it finished|Something went wrong, so this game has no winner/,
-        )
-        .count();
+      // The result window's title, not words that sound final: the first
+      // version matched /draw/i and so declared every game over during its
+      // first draw STEP.
+      const over = await gameResult(host).count();
       if (over > 0) {
         break;
       }
@@ -449,8 +447,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       // runs in four, 87 and 155 decisions in, both on a game that
       // was still perfectly healthy.
       const asking = async (page: Page) =>
-        (await isAsked(page)) ||
-        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+        (await isAsked(page)) || (await passes(page).count()) > 0;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
 
@@ -462,12 +459,10 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       }
 
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
 
       // --- the pregame: keep the dealt hand, never put her back --
-      const heading = (await matchPanel(live).locator(".gs-question-title").allTextContents()).join(
-        " ",
-      );
+      const heading = await askedWords(live);
       for (const title of await matchPanel(live).getByRole("heading").allTextContents()) {
         if (title.trim()) titles.add(title.trim());
       }
@@ -477,7 +472,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
         );
       }
       if (
-        /Keep this hand|Play first or draw first|Put a card back|Begin with it on the battlefield/.test(
+        /Keep this hand|Play first or draw first|Put \w+ cards? back|Your opening hand/.test(
           heading,
         )
       ) {
@@ -497,7 +492,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
             checkedDeal.add(live);
           }
           pregame = find(/Keep/);
-        } else if (/Put a card back/.test(heading)) {
+        } else if (/Put \w+ cards? back/.test(heading)) {
           // Never put her back.
           pregame = labels.findIndex((label) => !label.includes("Elspeth"));
         }
@@ -551,7 +546,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           if (pick === dig && digAt === null) digAt = Date.now();
         }
       } else {
-        const pass = matchPanel(live).getByRole("button", { name: "Pass" });
+        const pass = passes(live);
         if ((await pass.count()) === 0) {
           // Mandatory, and nothing above wanted any of it: Forge's first.
           if (labels.length === 0) break;

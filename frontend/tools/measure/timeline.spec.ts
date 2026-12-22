@@ -38,6 +38,7 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "../../e2e/helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
@@ -45,9 +46,11 @@ import {
   discardIfAsked as discardAsked,
   isAsked,
   matchPanel as panelOf,
+  passes,
   sharedDeck,
   startAMatch,
   watchGame,
+  wordsOf,
 } from "../../e2e/match-helpers";
 import {
   attackLeavingThemAlive,
@@ -378,9 +381,7 @@ async function karnGame(browser: Browser, cpu: number, into: Measured) {
     const deadline = Date.now() + 1_200_000;
     const watch = watchGame([host, guest], () => "", { allowEnd: true });
     let restarted = false;
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await panelOf(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
     while (!restarted && Date.now() < deadline) {
       await watch.check();
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
@@ -390,9 +391,9 @@ async function karnGame(browser: Browser, cpu: number, into: Measured) {
       }
       if (await discardAsked(live)) continue;
       const panel = panelOf(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
       if (live === host && find(/-14: Restart the game/) >= 0) {
         const ultimate = options.nth(find(/-14: Restart the game/));
@@ -405,7 +406,7 @@ async function karnGame(browser: Browser, cpu: number, into: Measured) {
           const end = Date.now() + 60_000;
           while (Date.now() < end && probes.some((p, k) => p.seen.epoch === epoch0[k])) {
             for (const p of [guest, host]) {
-              const pass = panelOf(p).getByRole("button", { name: "Pass" });
+              const pass = passes(p);
               const at = Date.now();
               if ((await pass.count()) > 0) await answer(pass);
               await settle(probes, at);
@@ -417,7 +418,7 @@ async function karnGame(browser: Browser, cpu: number, into: Measured) {
       }
       let pick = -1;
       if (/Keep or mulligan/.test(heading)) pick = find(/Keep/);
-      else if (/Put a card back/.test(heading)) pick = find(/^Plains/);
+      else if (/Put \w+ cards? back/.test(heading)) pick = find(/^Plains/);
       else if (live === host) {
         const mine = panel.locator(
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
@@ -426,21 +427,17 @@ async function karnGame(browser: Browser, cpu: number, into: Measured) {
         const lands = await cardCount(mine.filter({ hasText: "Plains" }));
         pick = find(/\+4: Target player/);
         if (pick < 0) pick = find(/Play land/);
-        if (pick < 0 && !karnOut && lands >= 7) pick = find(/^Karn Liberated · \{7\}/);
+        // Karn is the hand's only seven: its cast, by its cost.
+        if (pick < 0 && !karnOut && lands >= 7) pick = find(/(^| · )\{7\}/);
         if (pick < 0) pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
         if (pick < 0) pick = find(new RegExp(`^${secondUser}`));
       } else {
         pick = find(/Play land/);
         if (pick < 0 && /Choose one/.test(heading)) pick = 0;
       }
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      )
-        pick = 0;
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) pick = 0;
       if (pick >= 0) await answer(options.nth(pick));
-      else await answer(panel.getByRole("button", { name: "Pass" }));
+      else await answer(passes(live));
       await live.waitForTimeout(40);
     }
     expect(restarted, `the host (${testUser}) never reached Karn's -14`).toBe(true);

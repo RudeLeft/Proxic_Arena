@@ -30,7 +30,7 @@ export function logLine(kind: string, text: string, now: number = Date.now()): v
   if (drop) lines.splice(0, drop);
 }
 
-/** The kept lines, oldest first. */
+/** TEST ONLY -- the kept lines, oldest first. */
 export function recentLines(): readonly LogLine[] {
   return lines;
 }
@@ -48,10 +48,12 @@ export function clearLog(): void {
 /** What a clicked element is, in a few words: its card, its name or its text. */
 export function describeTarget(target: EventTarget | null): string | null {
   if (!(target instanceof Element)) return null;
-  const el =
-    target.closest("button, a, [role='button'], [data-object-id], input, select, label") ?? target;
+  const el = target.closest("button, a, [data-object-id], input, select, label") ?? target;
   const id = el.getAttribute("data-object-id");
-  const name = (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
+  // A picture-only button is known by its hover note (the game) or its title (the pages).
+  const words =
+    el.textContent?.trim() || el.getAttribute("data-hover-note") || el.getAttribute("title");
+  const name = (words ?? "").replace(/\s+/g, " ").trim();
   const what = [id, name.slice(0, 120)].filter(Boolean).join(" ");
   return what || el.tagName.toLowerCase();
 }

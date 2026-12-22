@@ -112,7 +112,7 @@ describe("Admin: nothing loaded is never told as none", () => {
     await page(<AdminPage />, "/admin?tab=rooms");
     expect(has("No rooms are open.")).toBe(false);
     routes["/api/admin/rooms"] = () => json({ rooms: [] });
-    const row = screen.getByText("The rooms could not be loaded.").closest("[role=alert]")!;
+    const row = screen.getByText("The rooms could not be loaded.").closest(".pa-load-failed")!;
     await click("Try again", row as HTMLElement);
     expect(has("The rooms could not be loaded.")).toBe(false);
     expect(has("No rooms are open.")).toBe(true);
@@ -172,7 +172,7 @@ describe("Admin: reports", () => {
       Promise.resolve(new Response("server line"));
     await open();
     const tabs = within(document.querySelector<HTMLElement>(".pa-report-logtabs")!).getAllByRole(
-      "tab",
+      "button",
     );
     const first = tabs.find((t) => /server/i.test(t.textContent))!;
     fireEvent.click(first);
@@ -368,14 +368,16 @@ describe("the keyboard", () => {
     opener.focus();
     fireEvent.click(opener);
     await settle();
-    let dialog = screen.getByRole("dialog");
+    let dialog = document.querySelector<HTMLElement>(".pa-dialog")!;
     expect(dialog.contains(document.activeElement)).toBe(true);
-    const [player, admin] = within(dialog).getAllByRole("radio");
+    const [player, admin] = within(
+      dialog.querySelector<HTMLElement>(".pa-admin-invite-role")!,
+    ).getAllByRole("button");
     player!.focus();
     fireEvent.keyDown(player!, { key: "ArrowRight" });
     await settle();
     expect(document.activeElement).toBe(admin);
-    expect(admin!.getAttribute("aria-checked")).toBe("true");
+    expect(admin!.className).toContain("pa-choice-on");
 
     const buttons = within(dialog).getAllByRole("button");
     const last = buttons.filter((b) => !(b as HTMLButtonElement).disabled).at(-1)!;
@@ -397,28 +399,27 @@ describe("the keyboard", () => {
     });
     fireEvent.submit(dialog.querySelector("form")!);
     await settle();
-    dialog = screen.getByRole("dialog", { name: "Invitation link" });
+    dialog = screen.getByRole("heading", { name: "Invitation link" }).closest(".pa-dialog")!;
     expect(dialog.contains(document.activeElement)).toBe(true);
     (document.activeElement as HTMLElement).blur();
     fireEvent.keyDown(document.body, { key: "Escape" });
     await settle();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.querySelector(".pa-dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
 
   it("Report: Tab is held and the arrow keys change its tab", async () => {
     await page(<ReportButton place="header" />);
-    const button = screen.getByRole("button", { name: "Report a problem or an idea" });
+    const button = screen.getByRole("button", { name: "Report" });
     button.focus();
     fireEvent.click(button);
     await settle();
-    const dialog = screen.getByRole("dialog");
-    expect(dialog.getAttribute("aria-modal")).toBe("true");
-    const tabs = within(dialog).getAllByRole("tab");
+    const dialog = document.querySelector<HTMLElement>("[data-window]")!;
+    const tabs = [...dialog.querySelectorAll<HTMLElement>(".pa-report-tabs button")];
     tabs[0]!.focus();
     fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
     expect(document.activeElement).toBe(tabs[1]);
-    expect(tabs[1]!.getAttribute("aria-selected")).toBe("true");
+    expect(tabs[1]!.className).toContain("pa-choice-on");
     const stops = [...dialog.querySelectorAll<HTMLElement>("button, input, select, textarea")];
     stops[0]!.focus();
     fireEvent.keyDown(stops[0]!, { key: "Tab", shiftKey: true });

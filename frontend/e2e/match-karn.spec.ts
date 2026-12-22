@@ -25,14 +25,17 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
+  askedWords,
   cardCount,
   choices,
   clearEverything,
+  discardIfAsked,
   isAsked,
   matchPanel,
+  passes,
   sharedDeck,
   startAMatch,
-  discardIfAsked,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -123,9 +126,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
 
     // Spec 0250: "Game 2" on its own line under the turn bar.
     const restarted = /^Game 2$/;
-    const asking = async (page: Page) =>
-      (await isAsked(page)) ||
-      (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+    const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     // Bounded by the clock: the host needs seven lands, then three
     // of its own turns with Karn out.
@@ -155,9 +156,9 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         continue;
       }
       const panel = matchPanel(live);
-      const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
+      const heading = await askedWords(live);
       const options = await choices(live);
-      const labels = await options.allTextContents();
+      const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
 
       let pick = -1;
@@ -172,7 +173,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
           live !== host || mulligans >= 2 || hand.some((name) => name.includes("Karn Liberated"));
         if (!keep) mulligans += 1;
         pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put a card back/.test(heading)) {
+      } else if (/Put \w+ cards? back/.test(heading)) {
         pick = find(/^Plains/);
       } else if (live === host) {
         const mine = panel.locator(
@@ -197,17 +198,13 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
         if (pick < 0 && /Choose one|^Choose|^Exile/.test(heading)) pick = 0;
       }
       // Mandatory questions with no rule above take Forge's first.
-      if (
-        pick < 0 &&
-        (await panel.getByRole("button", { name: "Pass" }).count()) === 0 &&
-        labels.length
-      ) {
+      if (pick < 0 && (await passes(live).count()) === 0 && labels.length) {
         pick = 0;
       }
       if (pick >= 0) {
         await answer(options.nth(pick));
       } else {
-        await answer(panel.getByRole("button", { name: "Pass" }));
+        await answer(passes(live));
       }
       answered += 1;
       await live.waitForTimeout(40);

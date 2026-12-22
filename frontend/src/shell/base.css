@@ -11,36 +11,36 @@
 @import "../battlefield/look-tokens.css";
 
 :root {
-  --pa-bg: #0a0d11;
-  --pa-header: #0d1117;
-  --pa-panel: #11161d;
-  --pa-field: #0f141b;
-  --pa-line: #262d36;
-  --pa-line-soft: #1a212a;
-  --pa-line-strong: #39424f;
-  --pa-ink: #e6e9ee;
-  --pa-ink-bright: #f1f4f8;
-  --pa-label: #cfd5dd;
-  --pa-sub: #c2c9d2;
-  --pa-muted: #8a8f98;
-  --pa-faint: #7a828d;
-  --pa-brass: #e0a44a;
-  --pa-button: #222b36;
-  --pa-button-line: #5c6472;
-  --pa-ok: #8fd6b0;
-  --pa-ok-strong: #2f8f5f;
-  --pa-ok-line: #3d7a5c;
-  --pa-bad: #f0b2a8;
-  --pa-warn: #e0d2a8;
+  --pa-bg: var(--c-slate-4b);
+  --pa-header: var(--c-slate-5c);
+  --pa-panel: var(--c-slate-7);
+  --pa-field: var(--c-slate-6b);
+  --pa-line: var(--c-slate-18);
+  --pa-line-soft: var(--c-slate-12c);
+  --pa-line-strong: var(--c-slate-28);
+  --pa-ink: var(--c-slate-92);
+  --pa-ink-bright: var(--c-slate-96);
+  --pa-label: var(--c-slate-85);
+  --pa-sub: var(--c-slate-81);
+  --pa-muted: var(--c-grey-59);
+  --pa-faint: var(--c-grey-54);
+  --pa-brass: var(--c-gold-71);
+  --pa-button: var(--c-slate-17b);
+  --pa-button-line: var(--c-slate-42);
+  --pa-ok: var(--c-green-80c);
+  --pa-ok-strong: var(--c-green-53b);
+  --pa-ok-line: var(--c-green-47);
+  --pa-bad: var(--c-red-78);
+  --pa-warn: var(--c-gold-84d);
   /* Spec 0132 -- the shared page style (canvas 0). */
-  --pa-ink-hi: #f6f1e6;
-  --pa-brass-hi: #f0c477;
-  --pa-brass-soft: #b49a6e;
-  --pa-raised: #161c25;
-  --pa-ok-dot: #4fb67f;
-  --pa-bad-dot: #e5594e;
-  --pa-bad-line: #b4574b;
-  --pa-off-dot: #59616c;
+  --pa-ink-hi: var(--c-gold-95c);
+  --pa-brass-hi: var(--c-gold-81e);
+  --pa-brass-soft: var(--c-gold-65b);
+  --pa-raised: var(--c-slate-10d);
+  --pa-ok-dot: var(--c-green-67);
+  --pa-bad-dot: var(--c-red-56b);
+  --pa-bad-line: var(--c-red-48b);
+  --pa-off-dot: var(--c-slate-41);
 }
 
 body {
@@ -63,8 +63,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 20px;
-  padding: 12px 20px;
+  gap: var(--space-14) var(--space-20);
+  padding: var(--space-12) var(--space-20);
   border-bottom: 1px solid var(--pa-line);
   background: var(--pa-header);
 }
@@ -81,14 +81,14 @@ body {
 .pa-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-4);
 }
 /* Spec 0132 -- the tabs in the buttons' Barlow capitals; the page you are
    on has a gold underline on the header's edge and a soft glow. */
 .pa-tab {
   display: flex;
   align-items: center;
-  padding: 10px 16px;
+  padding: var(--space-10) var(--space-16);
   border-bottom: 2px solid transparent;
   font-family: var(--pa-display);
   font-weight: 700; /* the preloaded weight, as the buttons */
@@ -97,7 +97,7 @@ body {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #aeb6c1;
+  color: var(--c-slate-74b);
 }
 .pa-tab:hover {
   color: var(--pa-ink-bright);
@@ -110,7 +110,7 @@ body {
 }
 .pa-tab-active {
   border-bottom-color: var(--pa-brass);
-  background: linear-gradient(transparent 60%, rgb(224 164 74 / 8%));
+  background: linear-gradient(transparent 60%, rgb(var(--c-gold-71-rgb) / 8%));
   color: var(--pa-ink-hi);
 }
 /* Wide screens: the tabs run the header's full height, so the underline
@@ -118,7 +118,7 @@ body {
 @media (min-width: 721px) {
   .pa-header .pa-nav {
     align-self: stretch;
-    margin: -12px 0 -13px;
+    margin: var(--space-n12) 0 var(--space-n13);
   }
 }
 .pa-connection {
@@ -128,8 +128,8 @@ body {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
+  gap: var(--space-7);
+  padding: var(--space-6) var(--space-12);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-999);
   font-size: var(--pa-size-sm);
@@ -170,7 +170,7 @@ main.pa-main {
   min-height: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 28px 20px 48px;
+  padding: var(--space-28) var(--space-20) var(--space-48);
 }
 
 /* --- one page frame (spec 0160 and its Amendment 1, owner 2026-12-07) ------
@@ -190,9 +190,9 @@ html:has(main.pa-frame) {
   scrollbar-gutter: stable;
 }
 main.pa-main.pa-frame {
-  padding-top: 24px;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-top: var(--space-24);
+  padding-left: var(--space-20);
+  padding-right: var(--space-20);
 }
 .pa-account > * {
   max-width: 1400px;
@@ -206,8 +206,8 @@ main.pa-main.pa-frame {
 /* One title row: the same height and the same 24 px to the first box on
    every page (the Hall's and Admin's rows add their own 20 px gap: app.css). */
 .pa-frame .pa-page-head {
-  margin-bottom: 24px;
-  padding-bottom: 16px;
+  margin-bottom: var(--space-24);
+  padding-bottom: var(--space-16);
 }
 
 /* --- the page bar stays at the top (spec 0166, owner 2026-12-07) ----------
@@ -227,7 +227,7 @@ main.pa-main.pa-frame {
   transition: box-shadow 160ms ease-out;
 }
 .pa-app:has(main.pa-frame) > .pa-header-scrolled {
-  box-shadow: 0 6px 18px rgb(0 0 0 / 55%);
+  box-shadow: 0 6px 18px rgb(var(--c-black-rgb) / 55%);
 }
 html:has(main.pa-frame) {
   scroll-padding-top: var(--pa-bar-height, 0px);
@@ -239,13 +239,6 @@ html:has(main.pa-frame) {
     overflow-y: auto;
   }
 }
-.pa-title {
-  margin: 0 0 4px;
-  font-family: var(--pa-display);
-  font-weight: 600;
-  font-size: var(--pa-size-2xl);
-  letter-spacing: normal;
-}
 .pa-section {
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-4);
@@ -256,7 +249,7 @@ html:has(main.pa-frame) {
  * column and every <button> carry a left margin. */
 .pa-form {
   display: block;
-  padding: 14px 16px 16px;
+  padding: var(--space-14) var(--space-16) var(--space-16);
   border-top: 1px solid var(--pa-line-soft);
 }
 .pa-form-inline {
@@ -264,11 +257,11 @@ html:has(main.pa-frame) {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-10);
 }
 .pa-help {
   flex: 1 1 100%;
-  margin: 2px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--pa-size-sm);
   line-height: 1.55;
   color: var(--pa-faint);
@@ -278,7 +271,7 @@ html:has(main.pa-frame) {
 
 .pa-label {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: var(--space-7);
   font-size: var(--pa-size-md);
   font-weight: 600;
   color: var(--pa-label);
@@ -287,8 +280,8 @@ html:has(main.pa-frame) {
   display: block;
   width: 100%;
   min-height: 46px;
-  margin-bottom: 16px;
-  padding: 0 13px;
+  margin-bottom: var(--space-16);
+  padding: 0 var(--space-13);
   box-sizing: border-box;
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-4);
@@ -329,10 +322,10 @@ html:has(main.pa-frame) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-8);
   min-height: 40px;
   margin: 0;
-  padding: 0 18px;
+  padding: 0 var(--space-18);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-8);
   background: transparent;
@@ -351,7 +344,7 @@ html:has(main.pa-frame) {
   cursor: pointer;
 }
 .pa-btn:hover:not(:disabled) {
-  background: #1a212a;
+  background: var(--c-slate-12c);
   color: var(--pa-ink-bright);
 }
 .pa-btn:focus-visible {
@@ -384,24 +377,24 @@ html:has(main.pa-frame) {
 }
 .pa-btn-quiet {
   border-color: transparent;
-  color: #aeb6c1;
-  padding: 0 10px;
+  color: var(--c-slate-74b);
+  padding: 0 var(--space-10);
 }
 .pa-btn-danger {
   border-color: var(--pa-bad-line);
   color: var(--pa-bad);
 }
 .pa-btn-danger:hover:not(:disabled) {
-  background: #22171a;
+  background: var(--c-mauve-9);
   color: var(--pa-bad);
 }
 .pa-btn-sm {
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 var(--space-12);
   font-size: var(--pa-size-md);
 }
 .pa-btn-quiet.pa-btn-sm {
-  padding: 0 8px;
+  padding: 0 var(--space-8);
 }
 /* --- choosing one of a few (spec 0244, Canvas 45 section 6 A) ------------
    Card size, deck icon groups, who an invitation is for, the report form's
@@ -413,7 +406,7 @@ html:has(main.pa-frame) {
   box-sizing: border-box;
   min-height: 32px;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 var(--space-14);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-8);
   background: transparent;
@@ -427,10 +420,10 @@ html:has(main.pa-frame) {
   cursor: pointer;
 }
 .pa-choice:hover {
-  background: #1a212a;
+  background: var(--c-slate-12c);
   color: var(--pa-ink-bright);
 }
-.pa-choice:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+.pa-choice.pa-choice-on {
   border-color: var(--c-gold-line);
   background: rgb(var(--c-gold-line-rgb) / 18%);
   color: var(--c-gold-86);
@@ -452,12 +445,12 @@ html:has(main.pa-frame) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  margin: 12px 0 0;
-  padding: 12px 14px;
-  border: 1px solid #6b3a33;
+  gap: var(--space-10) var(--space-14);
+  margin: var(--space-12) 0 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--c-red-30);
   border-radius: var(--radius-8);
-  background: rgb(229 89 78 / 8%);
+  background: rgb(var(--c-red-56b-rgb) / 8%);
   font-size: var(--pa-size-base);
   color: var(--pa-ink);
 }
@@ -484,8 +477,8 @@ html:has(main.pa-frame) {
 .pa-notice {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-14);
   box-sizing: border-box;
   border: 1px solid var(--pa-line);
   border-left: 3px solid var(--pa-muted);
@@ -501,7 +494,7 @@ html:has(main.pa-frame) {
   display: grid;
   place-items: center;
   background: var(--pa-off-dot);
-  color: #fff;
+  color: var(--c-white);
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-md);
@@ -520,16 +513,16 @@ html:has(main.pa-frame) {
 }
 .pa-notice-sub {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-4);
   font-size: var(--pa-size-sm);
-  color: #9aa1ac;
+  color: var(--c-slate-66d);
 }
 .pa-notice-bad {
   border-left-color: var(--pa-bad-dot);
 }
 .pa-notice-bad .pa-notice-mark {
   background: var(--pa-bad-dot);
-  color: #fff;
+  color: var(--c-white);
   /* The display face's cross is small; the reading face's reads at a glance. */
   font-family: var(--pa-text);
   font-size: var(--pa-size-lg);
@@ -538,24 +531,24 @@ html:has(main.pa-frame) {
   content: "\00d7";
 }
 .pa-notice-bad .pa-notice-text {
-  color: #f4cdc6;
+  color: var(--c-red-85);
 }
 .pa-notice-warn {
   border-left-color: var(--pa-brass);
 }
 .pa-notice-warn .pa-notice-mark {
   background: var(--pa-brass);
-  color: #1a1208;
+  color: var(--c-gold-6b);
 }
 .pa-notice-warn .pa-notice-text {
-  color: #eee2c4;
+  color: var(--c-gold-90c);
 }
 .pa-notice-ok {
   border-left-color: var(--pa-ok-dot);
 }
 .pa-notice-ok .pa-notice-mark {
   background: var(--pa-ok-dot);
-  color: #06140c;
+  color: var(--c-moss-5);
 }
 .pa-notice-ok .pa-notice-mark::before {
   content: "\2713";
@@ -574,9 +567,9 @@ html:has(main.pa-frame) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px 24px;
-  margin-bottom: 22px;
-  padding-bottom: 16px;
+  gap: var(--space-12) var(--space-24);
+  margin-bottom: var(--space-22);
+  padding-bottom: var(--space-16);
   border-bottom: 1px solid var(--pa-line);
 }
 .pa-page-head::after {
@@ -597,17 +590,12 @@ html:has(main.pa-frame) {
   letter-spacing: 0.005em;
   color: var(--pa-ink-hi);
 }
-.pa-page-sub {
-  margin-top: 6px;
-  font-size: var(--pa-size-base);
-  color: var(--pa-muted);
-}
 .pa-page-actions {
   margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-10);
 }
 
 /* The panel top: title, a grey note, the panel's own buttons; a hair line.
@@ -618,8 +606,8 @@ html:has(main.pa-frame) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 16px 20px 14px;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-16) var(--space-20) var(--space-14);
   border-bottom: 1px solid var(--pa-line-soft);
 }
 .pa-panel-title {
@@ -641,15 +629,15 @@ html:has(main.pa-frame) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 /* A group label inside a panel, with a hair line to the edge. */
 .pa-group {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 6px 0 10px;
+  gap: var(--space-10);
+  margin: var(--space-6) 0 var(--space-10);
   font-family: var(--pa-display);
   font-weight: 600;
   font-size: var(--pa-size-sm);
@@ -686,7 +674,7 @@ html:has(main.pa-frame) {
 .pa-status-word {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-7);
   font-size: var(--pa-size-md);
   color: var(--pa-label);
 }
@@ -711,10 +699,10 @@ html:has(main.pa-frame) {
 /* A role: a flat, square tag with no border; never looks pressable. */
 .pa-tag {
   display: inline-block;
-  padding: 5px 8px;
+  padding: var(--space-5) var(--space-8);
   border-radius: var(--radius-4);
-  background: #1d2530;
-  color: #c1c8d2;
+  background: var(--c-slate-14d);
+  color: var(--c-slate-80);
   font-family: var(--pa-display);
   font-weight: 600;
   font-size: var(--pa-size-xs);
@@ -723,7 +711,7 @@ html:has(main.pa-frame) {
   text-transform: uppercase;
 }
 .pa-tag-gold {
-  background: rgb(224 164 74 / 14%);
+  background: rgb(var(--c-gold-71-rgb) / 14%);
   color: var(--pa-brass-hi);
 }
 
@@ -735,7 +723,7 @@ html:has(main.pa-frame) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 56px 16px 32px;
+  padding: var(--space-56) var(--space-16) var(--space-32);
   background: var(--pa-bg);
   color: var(--pa-ink);
   font-family: var(--pa-text);
@@ -745,10 +733,10 @@ html:has(main.pa-frame) {
   max-width: 420px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-14);
 }
 .pa-signin-logo {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-12);
 }
 .pa-signin-logo img {
   display: block;
@@ -758,16 +746,16 @@ html:has(main.pa-frame) {
 .pa-signin-form {
   display: block;
   box-sizing: border-box;
-  padding: 24px 22px;
+  padding: var(--space-24) var(--space-22);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-8);
   background: var(--pa-panel);
 }
 .pa-signin-form .pa-input {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-18);
 }
 .pa-signin-form .pa-input:last-of-type {
-  margin-bottom: 22px;
+  margin-bottom: var(--space-22);
 }
 /* Spec 0132 (review #18) -- Sign in: the title in the card-title face, the
    notice in a slot that keeps its space, so a wrong password moves nothing;
@@ -775,24 +763,24 @@ html:has(main.pa-frame) {
    short wait) cannot move the form either. */
 .pa-signin-steady {
   align-items: flex-start;
-  padding-top: max(56px, calc(50vh - 330px));
+  padding-top: max(var(--space-56), calc(50vh - var(--space-330)));
 }
 .pa-signin-title {
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-20);
   text-align: center;
 }
 .pa-signin-steady .pa-signin-form .pa-input:last-of-type {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-12);
 }
 .pa-signin-slot {
   min-height: 48px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-10);
 }
 .pa-signin-slot .pa-notice {
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
 }
 .pa-signin-forgot {
-  margin: 14px 0 0;
+  margin: var(--space-14) 0 0;
   text-align: center;
   font-size: var(--pa-size-sm);
   line-height: 1.5;
@@ -804,7 +792,7 @@ html:has(main.pa-frame) {
    and the page that says something went wrong. The line under the title sits
    close to it, centred; the buttons stand one above the other. */
 .pa-signin-under {
-  margin: -12px 0 18px;
+  margin: var(--space-n12) 0 var(--space-18);
   text-align: center;
 }
 .pa-join-sub {
@@ -812,25 +800,25 @@ html:has(main.pa-frame) {
   color: var(--pa-sub);
 }
 .pa-join-sub:not(.pa-signin-under) {
-  margin: 0 0 18px;
+  margin: 0 0 var(--space-18);
 }
 .pa-signin-form .pa-notice {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-18);
 }
 .pa-signin-slot .pa-notice {
   margin-bottom: 0;
 }
 .pa-signin-buttons {
   display: grid;
-  gap: 10px;
+  gap: var(--space-10);
 }
 /* Under its own box: the box's 18px below gives way to the hint. */
 .pa-signin-checked .pa-input {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-6);
 }
 .pa-join-hint {
   display: block;
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-16);
   min-height: 1.2em;
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
@@ -849,13 +837,13 @@ html:has(main.pa-frame) {
   width: 100%;
 }
 .pa-check-field .pa-input {
-  margin-bottom: 6px;
-  padding-right: 46px;
+  margin-bottom: var(--space-6);
+  padding-right: var(--space-46);
 }
 /* The browser's own show-password eye sits at the right edge of a
    password box: the check goes just inside it. */
 .pa-check-field .pa-input[type="password"] {
-  padding-right: 80px;
+  padding-right: var(--space-80);
 }
 .pa-check-mark {
   position: absolute;
@@ -865,7 +853,7 @@ html:has(main.pa-frame) {
   height: 22px;
   border-radius: var(--radius-round);
   background: var(--pa-ok-strong);
-  color: #fff;
+  color: var(--c-white);
   display: grid;
   place-items: center;
   font-size: var(--pa-size-sm);
@@ -891,8 +879,8 @@ html:has(main.pa-frame) {
 .pa-check-rule {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  margin: 0 0 16px;
+  gap: var(--space-7);
+  margin: 0 0 var(--space-16);
   font-size: var(--pa-size-md);
   line-height: 1.4;
   color: var(--pa-muted);
@@ -905,7 +893,7 @@ html:has(main.pa-frame) {
   flex: none;
   width: 16px;
   height: 16px;
-  margin-top: 2px;
+  margin-top: var(--space-2);
   box-sizing: border-box;
   border: 2px solid var(--pa-line-strong);
   border-radius: var(--radius-round);
@@ -921,14 +909,14 @@ html:has(main.pa-frame) {
 .pa-check-rule-ok .pa-check-dot {
   border-color: var(--pa-ok-strong);
   background: var(--pa-ok-strong);
-  color: #fff;
+  color: var(--c-white);
 }
 .pa-check-rule-wrong {
   color: var(--pa-bad);
 }
 .pa-still-missing {
-  margin-top: 10px;
-  padding: 9px 12px;
+  margin-top: var(--space-10);
+  padding: var(--space-9) var(--space-12);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-4);
   background: var(--pa-panel);
@@ -936,8 +924,8 @@ html:has(main.pa-frame) {
   color: var(--pa-sub);
 }
 .pa-still-missing ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-18);
 }
 @media (prefers-reduced-motion: reduce) {
   .pa-check-mark {

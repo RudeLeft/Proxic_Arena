@@ -138,7 +138,7 @@ export function pillFrames(down: boolean): Keyframe[] {
 export function CountPicture({ kind, className }: { kind: string; className?: string }) {
   const look = COUNT_LOOK[kind] ?? COUNT_LOOK["other"]!;
   return (
-    <svg viewBox="-12 -12 24 24" className={className} aria-hidden="true">
+    <svg viewBox="-12 -12 24 24" className={className}>
       <g fill={look.col}>{look.pic}</g>
     </svg>
   );
@@ -346,7 +346,7 @@ export function DungeonMap({
   const at = here >= 0 ? plan.rooms[here] : undefined;
   const map = (
     <span ref={ref} className="gs-map" data-room={at?.name}>
-      <svg viewBox={`0 0 ${MAP_W} ${CARD_H}`} aria-hidden="true">
+      <svg viewBox={`0 0 ${MAP_W} ${CARD_H}`}>
         <path d="M9 1.5H57L64.5 9V29L57 36.5H9L1.5 29V9Z" className="gs-map-frame" />
         <g transform={`translate(0 ${CARD_TOP})`}>
           <MapDrawing plan={plan} />
@@ -374,7 +374,7 @@ export function DungeonMap({
 /** Spec 0086 (8) -- a completed dungeon's picture in the report window: a map, every room lit. */
 export function DungeonPicture() {
   return (
-    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" className="gs-map-picture">
+    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="gs-map-picture">
       <rect x="0.5" y="0.5" width={MAP_W - 1} height={MAP_H - 1} rx="3" className="gs-map-card" />
       <MapDrawing plan={FINISHED} />
     </svg>
@@ -384,7 +384,7 @@ export function DungeonPicture() {
 // --- the crown and the initiative -------------------------------------------
 
 export const CROWN = (
-  <svg viewBox="0 0 28 22" aria-hidden="true">
+  <svg viewBox="0 0 28 22">
     <path
       d="M2 18 L3.5 6 L9 11 L14 3 L19 11 L24.5 6 L26 18 Z"
       fill={COLOUR.gold83}
@@ -410,7 +410,7 @@ export const CROWN = (
 );
 
 export const INITIATIVE = (
-  <svg viewBox="0 0 24 28" aria-hidden="true">
+  <svg viewBox="0 0 24 28">
     <path
       d="M12 1 L23 5 V14 C23 21 18 25 12 27 C6 25 1 21 1 14 V5 Z"
       fill={COLOUR.mauve16}

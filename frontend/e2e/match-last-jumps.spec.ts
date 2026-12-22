@@ -117,9 +117,10 @@ async function recorder(page: Page) {
         ? { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }
         : { x: NaN, y: NaN, w: 0 };
     };
-    /** The stack id of the newest stack card whose name starts so. */
+    /** The stack id of the newest stack card whose name (on its bar) starts so. */
     const stackId = (name: string) =>
-      [...document.querySelectorAll(`[data-zone="stack"][aria-label^="${name}"]`)]
+      [...document.querySelectorAll('[data-zone="stack"]')]
+        .filter((b) => (b.querySelector(".bf-name")?.textContent ?? "").startsWith(name))
         .at(-1)
         ?.getAttribute("data-object-id") ?? null;
     const tick = () => {
@@ -131,7 +132,8 @@ async function recorder(page: Page) {
           .querySelector('[data-zone-tile="viewer:library"]')
           ?.getBoundingClientRect();
         w.__casts.push({
-          label: cast.getAttribute("aria-label") ?? "",
+          // The card's name where it is written (a card drawn without its picture).
+          label: cast.querySelector(".gs-cast-words b")?.textContent ?? "",
           x: r.x + r.width / 2,
           y: r.y + r.height / 2,
           lib: lib
@@ -524,13 +526,13 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         if ((await cast.count()) > 0) {
           // Never wait for it: it can go between the count and the read.
-          const label = await cast.evaluateAll((els) => els[0]?.getAttribute("aria-label") ?? "");
           const choosable = page.locator(
             '.bf-cards button[data-choosable="true"]:not([data-zone="viewer:hand"])',
           );
-          // Q2 -- Village Rites' cost: a real click on the Agent.
+          // Q2 -- Village Rites' cost: a real click on the Agent (the only
+          // spell here whose cast offers a creature on the table).
           const agent = choosable.filter({ hasText: /^Agent of Kotis/ });
-          if (!isHost && /Village Rites/.test(label) && !agentId && (await agent.count()) > 0) {
+          if (!isHost && !agentId && (await agent.count()) > 0) {
             agentId = await agent.evaluateAll(
               (els) => els[0]?.getAttribute("data-object-id") ?? null,
             );
@@ -636,7 +638,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
     expect(q3, "Think Twice's flashback resolved and its card flew on both pages").toBe(true);
 
     // F-0099-A -- on the caster's page, the Wurm set off from the Library tile.
-    const wurm = (await castsOf(host)).find((c) => c.label === `Being cast: ${WURM}`);
+    const wurm = (await castsOf(host)).find((c) => c.label === WURM);
     expect(wurm, "the host's page drew the Wurm being cast").toBeTruthy();
     const fromTile = Math.hypot(wurm!.x - wurm!.lib.x, wurm!.y - wurm!.lib.y);
     const fromMiddle = Math.hypot(wurm!.x - viewport.width / 2, wurm!.y - viewport.height / 2);

@@ -387,7 +387,7 @@ describe("Glorious Anthem (F-0078-D)", () => {
 });
 
 describe("A 4/4 left with 3 damage (F-0078-E)", () => {
-  it("reads 4/1, the 1 in red, until the turn's end; pointing and the label say 3 damage", () => {
+  it("reads 4/1, the 1 in red, until the turn's end; pointing says 3 damage", () => {
     const baloth = permanent({
       name: "Rumbling Baloth",
       power: 4,
@@ -413,7 +413,6 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     // Spec 0182: the toughness damage took down, orange (.dmg).
     expect(ptOf(c, baloth.id).querySelector(".dmg")!.textContent).toBe("1");
     expect(ptOf(c, baloth.id).dataset["hoverNoteLine"]).toBe("4/4 with 3 damage");
-    expect(cardOf(c, baloth.id).getAttribute("aria-label")).toContain("4/4, 3 damage");
     // The turn ends: the damage goes, grey, with a grey "+3" rising (Amendment 1).
     calls.length = 0;
     const el2 = draw([baloth], [], then([hurt], [baloth], { wornOff: true }));

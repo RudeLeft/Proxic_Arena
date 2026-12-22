@@ -41,7 +41,7 @@ export function pictureFailed(sha: string): void {
   for (const listener of [...listeners]) listener();
 }
 
-/** The pictures that would not load, this page's life. */
+/** TEST ONLY -- the pictures that would not load, this page's life. */
 export function failedPictures(): ReadonlySet<string> {
   return failed;
 }

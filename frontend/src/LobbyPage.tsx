@@ -83,7 +83,7 @@ import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
-import { capital, capitalNumber, numberWord, timesWord } from "./words";
+import { capital, timesWord } from "./words";
 import { LoadFailed } from "./LoadState";
 import { usePageWindow } from "./pageWindow";
 import { useMinute } from "./useMinute";
@@ -130,7 +130,6 @@ export default function LobbyPage() {
   // throws a friend out of the room.
   const [removing, setRemoving] = useState<string | null>(null);
   const [roomName, setRoomName] = useState("");
-  const nameId = useId();
 
   // §5.119 — a refresh lands you back in the room, and §6.114 back in
   // the match. Asked over HTTP as well as awaited on the socket,
@@ -316,11 +315,7 @@ export default function LobbyPage() {
   // hidden while you are in a room, as before.
   const openRoomForm = room ? null : (
     <form className="pa-panel-actions pa-open-room" onSubmit={openRoom}>
-      <label className="pa-visually-hidden" htmlFor={nameId}>
-        Room name (optional)
-      </label>
       <input
-        id={nameId}
         className="pa-input"
         value={roomName}
         // Spec 0259 item 7: what fits one line in the Players box (RoomNames.MAX_LENGTH).
@@ -345,8 +340,7 @@ export default function LobbyPage() {
   return (
     <main className="pa-main pa-frame pa-lobby">
       {/* Behind a game the lobby is out of reach -- of the mouse already, and
-          now of the keyboard and screen readers too (2026-10-24 review). The
-          game has its own chat. */}
+          now of the keyboard too (2026-10-24 review). The game has its own chat. */}
       <div className="pa-lobby-page" hidden={!!lobby.match}>
         {/* Spec 0133 (1) -- one title row. Spec 0140 (1): the title
             stands alone -- no count line under it. Spec 0159: Open a room
@@ -531,7 +525,7 @@ function PlayersPanel({
   };
 
   return (
-    <section className="pa-panel pa-lobby-players" aria-labelledby="players-heading">
+    <section className="pa-panel pa-lobby-players">
       <div className="pa-panel-head">
         <h2 id="players-heading" className="pa-panel-title">
           Players
@@ -539,10 +533,10 @@ function PlayersPanel({
       </div>
       {/* Spec 0133 (2) -- two titled groups, always open: nothing to fold. */}
       <div className="pa-player-groups">
-        <h3 className="pa-group" id="players-online">
+        <h3 className="pa-group">
           Online <span className="pa-group-n">{online.length}</span>
         </h3>
-        <ul className="pa-player-list" aria-labelledby="players-online">
+        <ul className="pa-player-list">
           {/* Not before the first list has come: "nobody" was a lie for the
               moment a refresh takes (owner 2026-10-24). */}
           {loaded && rows.length === 0 && (
@@ -555,12 +549,10 @@ function PlayersPanel({
         </ul>
         {offline.length > 0 && (
           <>
-            <h3 className="pa-group pa-group-later" id="players-offline">
+            <h3 className="pa-group pa-group-later">
               Offline <span className="pa-group-n">{offline.length}</span>
             </h3>
-            <ul className="pa-player-list pa-player-list-offline" aria-labelledby="players-offline">
-              {offline.map(line)}
-            </ul>
+            <ul className="pa-player-list pa-player-list-offline">{offline.map(line)}</ul>
           </>
         )}
       </div>
@@ -579,7 +571,6 @@ function InviteButton({
   onInvite: () => void;
   onWithdraw: () => void;
 }) {
-  const name = row.user.displayName;
   switch (row.control.kind) {
     case "none":
       return null;
@@ -588,7 +579,6 @@ function InviteButton({
         <button
           type="button"
           className="pa-btn pa-btn-sm pa-btn-second pa-invite"
-          aria-label={`Invite ${name}`}
           onClick={onInvite}
         >
           Invite
@@ -601,7 +591,6 @@ function InviteButton({
         <button
           type="button"
           className={`pa-btn pa-btn-sm pa-btn-second pa-invite pa-invite-out${settled ? " pa-invite-withdraw" : ""}`}
-          aria-label={settled ? `Withdraw the invitation to ${name}` : `${name} has been invited`}
           onClick={() => {
             if (settled) onWithdraw();
           }}
@@ -699,7 +688,7 @@ function RoomsColumn({
   return (
     <div className="pa-lobby-main">
       {remind && defendBy && (
-        <p className="pa-belt-remind" role="status" data-testid="belt-remind">
+        <p className="pa-belt-remind" data-testid="belt-remind">
           <BeltMark />
           Defend your belt by {shortDate(defendBy)}: finish a game, or it passes on.
         </p>
@@ -727,11 +716,9 @@ function RoomsColumn({
         />
       )}
 
-      <section className="pa-panel pa-other-rooms" aria-labelledby="rooms-heading">
+      <section className="pa-panel pa-other-rooms">
         <div className="pa-panel-head">
-          <h2 id="rooms-heading" className="pa-panel-title">
-            Open Rooms
-          </h2>
+          <h2 className="pa-panel-title">Open Rooms</h2>
           {openRoomForm}
         </div>
         {open.length === 0 && !unlisted ? (
@@ -770,11 +757,9 @@ function RoomsColumn({
         )}
       </section>
 
-      <section className="pa-panel pa-games" aria-labelledby="games-heading">
+      <section className="pa-panel pa-games">
         <div className="pa-panel-head">
-          <h2 id="games-heading" className="pa-panel-title">
-            Games Being Played
-          </h2>
+          <h2 className="pa-panel-title">Games Being Played</h2>
         </div>
         {games.length === 0 ? (
           lobby.players.length > 0 && <p className="pa-group-empty">Nobody is playing right now.</p>
@@ -865,7 +850,7 @@ function InvitationCard({
 }) {
   const headingId = useId();
   return (
-    <article className="pa-room pa-room-card pa-room-invited" aria-labelledby={headingId}>
+    <article className="pa-room pa-room-card pa-room-invited">
       <InvitationTop
         headingId={headingId}
         roomId={roomId}
@@ -923,7 +908,6 @@ export function RoomCard({
   return (
     <article
       className={`pa-room pa-room-card${action.kind === "invited" ? " pa-room-invited" : ""}`}
-      aria-labelledby={headingId}
     >
       {action.kind === "invited" ? (
         <InvitationTop
@@ -942,7 +926,7 @@ export function RoomCard({
             </h3>
             <span className="pa-room-sub">
               <span className={`pa-room-line pa-room-line-${line.tone}`}>
-                <span aria-hidden="true" className="pa-room-line-dot" />
+                <span className="pa-room-line-dot" />
                 {line.text}
               </span>
               {closes && <span className="pa-room-closes">{closes}</span>}
@@ -950,10 +934,7 @@ export function RoomCard({
           </div>
           <span className="pa-room-action">
             {/* Spec 0155 -- the table's own Discord voice channel. */}
-            <JoinVoice
-              url={tableVoiceUrl(lobby, room.roomId)}
-              label={`Join Room Voice Chat for ${room.name}`}
-            />
+            <JoinVoice url={tableVoiceUrl(lobby, room.roomId)} />
             {action.kind === "asked" && (
               <>
                 <span className="pa-room-note">Asked to join</span>
@@ -1009,9 +990,7 @@ export function RoomCard({
             </span>
           ) : (
             <span key={`open-${index}`} className="pa-room-seat pa-room-seat-open">
-              <span aria-hidden="true" className="pa-room-seat-empty">
-                +
-              </span>
+              <span className="pa-room-seat-empty">+</span>
               <span className="pa-room-seat-name">Open seat</span>
             </span>
           ),
@@ -1039,7 +1018,7 @@ export function GameRow({
   const players = room.seats.map((seat) => seat.displayName);
   const mine = room.seats.some((seat) => seat.userId === me);
   return (
-    <article className="pa-game-row" aria-labelledby={headingId}>
+    <article className="pa-game-row">
       <span className="pa-game-faces">
         {room.seats.map((seat) => (
           <Avatar
@@ -1065,23 +1044,15 @@ export function GameRow({
         </span>
       </span>
       {/* Spec 0155 -- the table's own Discord voice channel. */}
-      <JoinVoice
-        url={tableVoiceUrl(lobby, room.roomId)}
-        className="pa-game-voice"
-        label={`Join Room Voice Chat for ${room.name}`}
-      />
+      <JoinVoice url={tableVoiceUrl(lobby, room.roomId)} className="pa-game-voice" />
       {!mine &&
         (room.spectatable ? (
           <>
             <span className="pa-live">
-              <i aria-hidden="true" />
+              <i />
               Live
             </span>
-            <Link
-              className="pa-btn pa-btn-sm pa-room-watch"
-              to={`/watch/${room.roomId}`}
-              aria-label={`Spectate ${room.name}, live`}
-            >
+            <Link className="pa-btn pa-btn-sm pa-room-watch" to={`/watch/${room.roomId}`}>
               Spectate
             </Link>
           </>
@@ -1116,11 +1087,9 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
   const defendBy = standings?.beltDefendBy ?? null;
   const results = standings?.results ?? [];
   return (
-    <section className="pa-panel pa-around" aria-labelledby="around-heading">
+    <section className="pa-panel pa-around">
       <div className="pa-panel-head">
-        <h2 id="around-heading" className="pa-panel-title">
-          Around the Arena
-        </h2>
+        <h2 className="pa-panel-title">Around the Arena</h2>
         {/* Spec 0140 (3) -- a link styled as a second button, no arrow;
             spec 0157 -- named as the top menu names the Hall, on one line. */}
         <span className="pa-panel-actions">
@@ -1170,10 +1139,7 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
                     key={`${result.winner}-${result.loser}-${index}`}
                     className="pa-around-result"
                   >
-                    <span
-                      className={`pa-around-mark${result.draw ? " pa-around-mark-draw" : ""}`}
-                      aria-hidden="true"
-                    >
+                    <span className={`pa-around-mark${result.draw ? " pa-around-mark-draw" : ""}`}>
                       {result.draw ? "D" : "W"}
                     </span>
                     <span>
@@ -1291,7 +1257,7 @@ function YourRoom({
   const closes = updateFirst || checking ? null : closesSoon(listed.clearsAt, now);
 
   return (
-    <article className="pa-panel pa-room pa-room-mine" aria-labelledby={headingId}>
+    <article className="pa-panel pa-room pa-room-mine">
       {/* Spec 0133 (6) -- the gold hero panel at the top of the middle column;
           how it works is unchanged. */}
       <div className="pa-panel-head pa-room-top">
@@ -1306,26 +1272,12 @@ function YourRoom({
         </span>
         {closes && <span className="pa-room-closes">{closes}</span>}
         {/* Spec 0155 -- your table's own Discord voice channel; spec 0156 -- moved in on the click. */}
-        <OwnRoomVoice
-          voice={voice}
-          className="pa-room-voice"
-          label={`${voice.inVoice ? "In voice" : "Join Room Voice Chat"} for ${room.name}`}
-        />
-        {/* The seat count, for screen readers and the tests: the seats say it to the eye. */}
-        <span
-          className="pa-room-taken pa-visually-hidden"
-          data-taken={`${room.members.length}/${room.desiredPlayerCount}`}
-        >
-          {capitalNumber(room.members.length)} of {numberWord(room.desiredPlayerCount)} seats taken
-        </span>
+        <OwnRoomVoice voice={voice} className="pa-room-voice" />
       </div>
       {/* Spec 0156 -- where you are in voice, to you alone, once your Discord is linked. */}
       {(voice.line || voice.failed) && (
-        <p
-          className={`pa-room-voice-line${voice.inVoice ? " pa-room-voice-line-in" : ""}`}
-          role="status"
-        >
-          <span aria-hidden="true">🔊</span>{" "}
+        <p className={`pa-room-voice-line${voice.inVoice ? " pa-room-voice-line-in" : ""}`}>
+          <span>🔊</span>{" "}
           {voice.failed
             ? "Couldn't move you into voice. Click Join Room Voice Chat again to open Discord."
             : voice.line}
@@ -1334,7 +1286,7 @@ function YourRoom({
       {warning !== null && !updateFirst && (
         // Spec 0054 — 5 minutes before an idle room closes, everybody in
         // it is told, and one click starts its clock again.
-        <div className="pa-room-warning" role="alert">
+        <div className="pa-room-warning">
           <span>This room closes {warning} because nothing has happened.</span>
           <button type="button" className="pa-btn pa-btn-main" disabled={busy} onClick={onKeepOpen}>
             Keep it open
@@ -1345,7 +1297,7 @@ function YourRoom({
       {updating && (
         // Spec 0056 — rooms stay open and chat works; a new game waits.
         // Spec 0146 — and a room with no game closes 10 minutes into the hold.
-        <div className="pa-room-warning" role="status">
+        <div className="pa-room-warning">
           <span>{updating}</span>
           {updateCloses && <span> {updateCloses}</span>}
         </div>
@@ -1438,15 +1390,12 @@ function YourRoom({
         </p>
       ) : (
         <>
-          <ol className="pa-steps" aria-label="Getting the game going">
+          <ol className="pa-steps">
             <li className={`pa-step${deckDone ? " pa-step-done" : ""}`}>
               <span className="pa-step-key">1 · Your deck{deckDone ? " ✓" : ""}</span>
               <span className={`pa-select-wrap pa-deck-select${chosen ? " pa-deck-pick" : ""}`}>
                 {/* Spec 0012 — the chosen deck's icon, inside the dropdown, shown only to you. */}
                 {chosen && <DeckIcon name={iconOf(chosen)} size={ICON} />}
-                <label className="pa-visually-hidden" htmlFor={deckId}>
-                  Your deck for this game
-                </label>
                 <select
                   id={deckId}
                   className="pa-select"
@@ -1472,7 +1421,7 @@ function YourRoom({
                     </option>
                   ))}
                 </select>
-                <svg aria-hidden="true" width="11" height="7" viewBox="0 0 11 7">
+                <svg width="11" height="7" viewBox="0 0 11 7">
                   <path d="M1 1 L5.5 5.5 L10 1" />
                 </svg>
               </span>
@@ -1492,7 +1441,6 @@ function YourRoom({
                 <button
                   type="button"
                   className={`pa-btn pa-ready${myMember.ready ? " pa-ready-on" : ""}`}
-                  aria-pressed={myMember.ready}
                   disabled={
                     busy || preparing || starting || (!myMember.ready && !myMember.selectedDeckId)
                   }
@@ -1507,8 +1455,8 @@ function YourRoom({
               {checking ? (
                 // Spec 0016 (5) — both players see the game is on its way.
                 <span className="pa-start-row">
-                  <span className="pa-start-box pa-start-loading" role="status">
-                    <span aria-hidden="true" className="pa-start-spin" />
+                  <span className="pa-start-box pa-start-loading">
+                    <span className="pa-start-spin" />
                     Checking both decks…
                   </span>
                   {iHost && preparing && !starting && (
@@ -1525,7 +1473,7 @@ function YourRoom({
                 // Spec 0013 — shaped like a button, plainly not one: dashed,
                 // dimmed, an hourglass, no pointer. Spec 0016 (4): it says
                 // what it is waiting for. Spec 0157: hourglass B, "glass only".
-                <span className="pa-start-box pa-start-wait" role="status">
+                <span className="pa-start-box pa-start-wait">
                   <Hourglass size={17} />
                   {iHost && room.everyoneReady && !updating ? "Start game" : waitingFor}
                 </span>
@@ -1613,35 +1561,24 @@ function Dialog({
   /** Something is lost by "yes". */
   risky?: boolean;
 }) {
-  const titleId = useId();
   const firstRef = useRef<HTMLButtonElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const escape = onDismiss ?? onSecondary;
   usePageWindow(box, escape, firstRef);
   return (
     <div className="pa-dialog-backdrop" onClick={escape}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="pa-dialog"
-        ref={box}
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="pa-dialog" ref={box} onClick={(event) => event.stopPropagation()}>
         {onDismiss && (
           <button
             type="button"
             className="pa-btn pa-btn-sm pa-btn-quiet pa-dialog-close"
-            aria-label="Close"
             onClick={onDismiss}
           >
             ×
           </button>
         )}
         <div className="pa-dialog-label">{label}</div>
-        <h2 id={titleId} className="pa-dialog-title">
-          {title}
-        </h2>
+        <h2 className="pa-dialog-title">{title}</h2>
         {sub && <p className="pa-dialog-sub">{sub}</p>}
         <div className="pa-dialog-buttons">
           {/* Spec 0244: "no" first; a risky "yes" is red, and the keyboard starts on "no". */}

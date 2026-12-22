@@ -12,8 +12,9 @@ import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   boardCards,
+  cardNameOf,
   clearEverything,
-  matchPanel,
+  gameRunning,
   orLookAgain,
   sharedDeck,
   SOON,
@@ -48,12 +49,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
       let mulliganed = false;
       const end = Date.now() + 120_000;
       while (Date.now() < end) {
-        if (
-          (await matchPanel(host)
-            .getByText(/The game is running/)
-            .count()) > 0
-        )
-          break;
+        if ((await gameRunning(host).count()) > 0) break;
         let acted = false;
         // Bounded (P11 test sweep, habit 4, as afde9d61): the window can close
         // or move to its next question between its count and these reads and
@@ -100,7 +96,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
               !ticked
             ) {
               const card = page.locator(".gs-opening-card:not(:disabled)").first();
-              const name = ((await card.getAttribute("aria-label", SOON)) ?? "").split(",")[0]!;
+              const name = await cardNameOf(card);
               await card.click(SOON);
               await expect(buttons.first()).toHaveText(/Begin with one on the battlefield/);
               ticked = { page, name };

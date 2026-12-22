@@ -238,7 +238,6 @@ describe("F-0090-B · the glow is a soft layer whose opacity alone animates", ()
     const c = view.container;
     expect(cardOf(c, "card:1").classList.contains("bf-breathes")).toBe(true);
     expect(breathOf(c, "card:1")).not.toBeNull();
-    expect(breathOf(c, "card:1")!.getAttribute("aria-hidden")).toBe("true");
     for (const id of ["card:2", "card:3"]) {
       expect(breathOf(c, id)).toBeNull();
       expect(cardOf(c, id).classList.contains("bf-breathes")).toBe(false);

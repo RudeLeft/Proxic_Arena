@@ -339,7 +339,8 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     expect(w.textContent).toContain("While you were away");
     expect(w.textContent).toContain("You missed 21 moves. The battlefield is up to date.");
     // The play log is the open tab; the line before the stall stays above the mark.
-    expect(w.closest("[role='log']")).not.toBeNull();
+    expect(w.closest(".gs-log-lines")).not.toBeNull();
+    expect(w.closest<HTMLElement>(".gs-cw-body")!.hidden).toBe(false);
     expect(c.textContent).toContain("Bob said hello.");
     const rows = missedRows(c);
     expect(rows).toHaveLength(21);

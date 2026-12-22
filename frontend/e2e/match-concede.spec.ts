@@ -10,10 +10,12 @@ import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
-  openChatOn,
   chatButton,
   clearEverything,
+  gameChat,
+  gameResult,
   matchPanel,
+  openChatOn,
   sharedDeck,
   startAMatch,
   whoseTurn,
@@ -78,48 +80,40 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await expect(chatButton(host)).toHaveText("Chat & Log");
     const guestChat = await openChatOn(guest, /^Chat/);
     // Spec 0013 — the game's own chat, not the lobby's.
-    await guestChat.getByLabel("Message the game").fill("good game");
+    await guestChat.getByPlaceholder("Type a message…").fill("good game");
     await guestChat.getByRole("button", { name: "Send" }).click();
     await expect(chatButton(host)).toHaveText("Chat & Log1", { timeout: 15_000 });
     await host.screenshot({ path: "test-results/seen/chat-flashing.png", fullPage: true });
     await chatButton(host).click();
-    const chat = host.getByRole("complementary", { name: "Game chat" });
+    const chat = gameChat(host);
     await expect(chat).toContainText("good game");
     const box = await chat.boundingBox();
     expect(box?.x ?? 99, "the chat should open on the left").toBeLessThan(10);
-    await chat.getByRole("button", { name: "Close the game chat" }).click();
+    await chat.locator('[data-hover-note="Close the chat"]').click();
     await expect(chatButton(host)).toBeVisible();
     await expect(chatButton(host)).toHaveText("Chat & Log");
 
     // The gear holds Bigger text, Concede and Abandon game (spec 0035 took Stops out).
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();
     // It asks first, and keeping playing changes nothing.
     // Spec 0242: in the shared game window, naming who wins; the gold button,
     // Escape and Enter each keep playing.
-    const ask = menu.getByRole("dialog", { name: "Concede this game?" });
+    const ask = menu.locator(".gs-end-ask").filter({ hasText: "Concede this game?" });
     for (const keep of ["button", "Escape", "Enter"]) {
       await expect(ask).toContainText(`${secondUser} wins, and it can't be undone.`);
       if (keep === "button") await ask.getByRole("button", { name: "Keep playing" }).click();
       else await host.keyboard.press(keep);
       await expect(ask).toHaveCount(0);
-      await menu.getByRole("button", { name: "Game menu" }).click();
+      await menu.locator('[data-hover-note="Game menu"]').click();
       await menu.locator(".gs-dock-menu").getByRole("button", { name: "Concede" }).click();
     }
     await ask.getByRole("button", { name: "Concede", exact: true }).click();
 
-    // FORGE's result, worded as a concession, for each of them.
-    await expect(
-      matchPanel(host).getByText(/^You conceded on turn [0-9]+\. Your opponent won\.$/),
-    ).toBeVisible({
-      timeout: 60_000,
-    });
-    await expect(
-      matchPanel(guest).getByText(/^Your opponent conceded on turn [0-9]+\. You won\.$/),
-    ).toBeVisible({
-      timeout: 60_000,
-    });
+    // FORGE's result, for each of them (worded as a concession below).
+    await expect(gameResult(host)).toHaveText(`${secondUser} won`, { timeout: 60_000 });
+    await expect(gameResult(guest)).toHaveText("You won", { timeout: 60_000 });
     await host.screenshot({ path: "test-results/seen/conceded-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/conceded-guest.png", fullPage: true });
 
@@ -151,12 +145,12 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     expect(after.hall.records, "a concession sets no record").toEqual(before.hall.records);
     expect(after.hall.latest[0]?.kind).toBe("win");
     await guest
-      .getByRole("navigation", { name: "Pages" })
+      .locator("nav.pa-nav")
       .getByRole("link", { name: "Hall of Champions", exact: true })
       .click();
-    await guest.getByRole("tab", { name: "Latest" }).click();
+    await guest.getByRole("button", { name: "Latest", exact: true }).click();
     // Spec 0141: each result is a card -- W, the winner's face, the line, then turn and when.
-    const latest = guest.getByRole("tabpanel", { name: "Latest" }).locator("li").first();
+    const latest = guest.locator(".pa-hp-tab-body li").first();
     await expect(latest.locator(".pa-hp-lt-mark")).toHaveText("W");
     await expect(latest.locator("b")).toHaveText(`${secondUser} beat ${testUser}`);
     await expect(latest.locator("small")).toContainText(/^turn /);
@@ -175,9 +169,9 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
     await whoseTurn(host, guest);
 
     const menu = matchPanel(guest);
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     await menu.getByRole("button", { name: "Abandon game" }).click();
-    const ask = menu.getByRole("dialog", { name: "End this game for both players?" });
+    const ask = menu.locator(".gs-end-ask").filter({ hasText: "End this game for both players?" });
     await expect(ask).toContainText("Nobody wins, and it can't be resumed.");
     await ask.getByRole("button", { name: "End the game" }).click();
 

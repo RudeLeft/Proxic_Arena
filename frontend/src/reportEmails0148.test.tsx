@@ -22,7 +22,7 @@ function draw(shown: ReportsList | null, refresh = vi.fn(() => Promise.resolve()
   render(
     <ReportsPanel list={shown} failed={false} open={null} onOpen={() => {}} refresh={refresh} />,
   );
-  return screen.getByRole("switch", { name: "Email new reports" });
+  return screen.getByRole("checkbox", { name: "Email new reports" });
 }
 
 describe("Email new reports (spec 0148)", () => {
@@ -44,12 +44,13 @@ describe("Email new reports (spec 0148)", () => {
         refresh={() => Promise.resolve()}
       />,
     );
-    expect(screen.queryByRole("switch", { name: "Email new reports" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Email new reports" })).toBeNull();
   });
 
   it("says what it does", () => {
     const toggle = draw(list(true));
-    expect(toggle.getAttribute("aria-description")).toMatch(
+    // Its hover tip.
+    expect(toggle.closest("label")!.getAttribute("title")).toMatch(
       /emailed in full to every administrator/,
     );
   });
@@ -78,7 +79,7 @@ describe("Email new reports (spec 0148)", () => {
     expect(init?.method).toBe("PUT");
     expect(init?.body).toBe(JSON.stringify({ on: false }));
     expect(refresh).toHaveBeenCalled();
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.querySelector(".pa-notice-bad")).toBeNull();
   });
 
   it("a refused switch goes back and says so", async () => {
@@ -92,6 +93,6 @@ describe("Email new reports (spec 0148)", () => {
       await Promise.resolve();
     });
     expect(toggle.checked).toBe(true);
-    expect(screen.getByRole("alert").textContent).toContain("could not be saved");
+    expect(document.querySelector(".pa-notice-bad")!.textContent).toContain("could not be saved");
   });
 });

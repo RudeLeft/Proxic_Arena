@@ -14,7 +14,6 @@
 import { gameTime } from "./dates";
 import {
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -71,7 +70,6 @@ export function ChatPanel({
   onDelete,
   lines = lobby.chat,
   title = "Chat",
-  inputLabel = "Message the lobby",
   onClose,
   className = "",
   look = "page",
@@ -87,14 +85,12 @@ export function ChatPanel({
   /** Spec 0013 — whose lines: the lobby's (the default) or the game's. */
   lines?: ChatLine[];
   title?: string;
-  inputLabel?: string;
   /** Spec 0013 — with this, a Close beside Send. */
   onClose?: () => void;
   className?: string;
   /** Spec 0132 -- the page's button family; the game's chat keeps the game screen's buttons. */
   look?: "page" | "game";
 }) {
-  const headingId = useId();
   // Spec 0131 -- "away N minutes" on each face moves with the clock.
   const now = useMinute();
   const [draft, setDraft] = useState("");
@@ -107,7 +103,6 @@ export function ChatPanel({
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   /** Spec 0158 -- the line whose "Delete this message?" is up. */
   const [confirmFor, setConfirmFor] = useState<string | null>(null);
-  const inputId = useId();
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pickerRef = useRef<HTMLDivElement | null>(null);
@@ -206,15 +201,15 @@ export function ChatPanel({
     "Somebody";
 
   return (
-    <section className={`pa-panel pa-chat ${className}`} aria-labelledby={headingId}>
+    <section className={`pa-panel pa-chat ${className}`}>
       <div className="pa-panel-head">
         {/* Spec 0133 (7) -- on a page, the panel title in the card-title face;
             the game's chat keeps its own look. */}
-        <h2 id={headingId} className={look === "page" ? "pa-panel-title pa-chat-title" : undefined}>
+        <h2 className={look === "page" ? "pa-panel-title pa-chat-title" : undefined}>
           {/* Spec 0157 -- on a page, the gold chat bubble in a round badge, the
               Voice Chat headset's size; the game's chat is unchanged. */}
           {look === "page" && (
-            <span className="pa-title-badge pa-title-badge-chat" aria-hidden="true">
+            <span className="pa-title-badge pa-title-badge-chat">
               <ChatBubbleIcon />
             </span>
           )}
@@ -226,14 +221,14 @@ export function ChatPanel({
           <span className="pa-panel-note pa-chat-unread">{capitalNumber(unread)} new</span>
         )}
       </div>
-      <div className="pa-chat-log" role="log" ref={logRef} onScroll={scrolled}>
+      <div className="pa-chat-log" ref={logRef} onScroll={scrolled}>
         {items.length === 0 && look === "page" && (
           <p className="pa-chat-empty">No messages posted.</p>
         )}
         {items.map((item) => {
           if (item.kind === "new") {
             return (
-              <div key={item.id} className="pa-chat-new" role="separator" aria-label="New messages">
+              <div key={item.id} className="pa-chat-new">
                 <span>New</span>
               </div>
             );
@@ -311,8 +306,7 @@ export function ChatPanel({
       {pickerOpen && (
         <div
           className="pa-emoji-panel"
-          role="dialog"
-          aria-label="Emoji"
+          data-window=""
           ref={pickerRef}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
@@ -322,13 +316,7 @@ export function ChatPanel({
           }}
         >
           {PICKER.map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              className="pa-emoji"
-              aria-label={emoji}
-              onClick={() => insert(emoji)}
-            >
+            <button key={emoji} type="button" className="pa-emoji" onClick={() => insert(emoji)}>
               {emoji}
             </button>
           ))}
@@ -343,11 +331,7 @@ export function ChatPanel({
           if (event.key === "Escape" && pickerOpen) setPickerOpen(false);
         }}
       >
-        <label className="pa-visually-hidden" htmlFor={inputId}>
-          {inputLabel}
-        </label>
         <input
-          id={inputId}
           ref={inputRef}
           className="pa-input"
           value={draft}
@@ -359,11 +343,10 @@ export function ChatPanel({
         <button
           type="button"
           className={`${look === "game" ? "gs-win-btn" : "pa-btn"} pa-emoji-toggle${pickerOpen ? " pa-emoji-toggle-on" : ""}`}
-          aria-label="Emoji"
-          aria-expanded={pickerOpen}
           onClick={() => setPickerOpen((open) => !open)}
+          {...hint(look, "Emoji", "Emoji", "Add an emoji to your message.")}
         >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+          <svg width="20" height="20" viewBox="0 0 20 20">
             <circle cx="10" cy="10" r="7.5" />
             <path d="M6.8 11.6c.8 1.3 1.9 2 3.2 2s2.4-.7 3.2-2" />
             <circle cx="7.4" cy="8" r="0.7" className="pa-emoji-eye" />
@@ -493,7 +476,7 @@ function ChatMessage({
         onTools(!toolsOpen);
       }}
     >
-      {face ?? <span className="pa-chat-face" aria-hidden="true" />}
+      {face ?? <span className="pa-chat-face" />}
       <div className="pa-chat-body">
         {meta}
         {line.deleted ? (
@@ -502,7 +485,6 @@ function ChatMessage({
           <>
             <input
               className="pa-input pa-chat-edit"
-              aria-label="Edit your message"
               value={editing}
               maxLength={MAX_CHAT_LENGTH}
               autoComplete="off"
@@ -546,7 +528,7 @@ function ChatMessage({
           </span>
         )}
         {confirming && !line.deleted && (
-          <div className="pa-chat-confirm" role="group" aria-label="Delete this message?">
+          <div className="pa-chat-confirm">
             <span>Delete this message?</span>
             {/* Spec 0244: "no" first, as every question. */}
             <button
@@ -581,8 +563,6 @@ function ChatMessage({
                     andList(who.map(nameOf)),
                     `${emoji} from ${andList(who.map(nameOf))}`,
                   )}
-                  aria-label={`${emoji} from ${andList(who.map(nameOf))}`}
-                  aria-pressed={mineOn(emoji)}
                   onClick={() => onReact(emoji, !mineOn(emoji))}
                 >
                   {emoji} <span className="pa-reaction-count">{who.length}</span>
@@ -593,50 +573,44 @@ function ChatMessage({
         )}
       </div>
       {tools && (
-        <div className="pa-chat-tools" role="group">
+        <div className="pa-chat-tools">
           <button
             type="button"
-            className="pa-chat-tool"
-            aria-label="React to this line"
-            aria-expanded={rowOpen}
+            className={`pa-chat-tool${rowOpen ? " pa-chat-tool-on" : ""}`}
             {...hint(look, "React", "React", "Answer this line with an emoji.")}
             onClick={() => onRow(!rowOpen)}
           >
-            <span aria-hidden="true">😊</span>
+            <span>😊</span>
           </button>
           {canEdit && (
             <button
               type="button"
               className="pa-chat-tool"
-              aria-label="Edit your message"
               {...hint(look, "Edit", "Edit", "Change your message.")}
               onClick={() => onEditing(line.text)}
             >
-              <span aria-hidden="true">✎</span>
+              <span>✎</span>
             </button>
           )}
           {canDelete && (
             <button
               type="button"
               className="pa-chat-tool pa-chat-tool-delete"
-              aria-label="Delete this message"
               {...hint(look, "Delete", "Delete", "Remove this message for everyone.")}
               onClick={() => onConfirming(true)}
             >
-              <span aria-hidden="true">🗑</span>
+              <span>🗑</span>
             </button>
           )}
         </div>
       )}
       {rowOpen && tools && (
-        <div className={`pa-react-row${below ? " pa-react-row-below" : ""}`} role="group">
+        <div className={`pa-react-row${below ? " pa-react-row-below" : ""}`}>
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}
               type="button"
               className={`pa-react-pick${mineOn(emoji) ? " pa-react-pick-on" : ""}`}
-              aria-label={`React with ${emoji}`}
-              aria-pressed={mineOn(emoji)}
               onClick={() => onReact(emoji, !mineOn(emoji))}
             >
               {emoji}

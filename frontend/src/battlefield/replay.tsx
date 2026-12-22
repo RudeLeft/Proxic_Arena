@@ -179,7 +179,6 @@ export function ReplayLayer({
     <div
       ref={ref}
       className="gs-replay"
-      aria-hidden="true"
       data-replay={pair.key}
       data-replay-stage={stage}
       // The plates' column stays the live one: the layer covers the table only.

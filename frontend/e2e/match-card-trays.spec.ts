@@ -46,11 +46,11 @@ const SPELLS =
 const TRAY = ".gs-win.gs-tray";
 const click = clickNow;
 
-/** The name of the spell or ability on top of the stack, as the page labels it. */
+/** The name of the spell or ability on top of the stack, as its bar says it ("" when only its picture shows). */
 async function stackTop(page: Page): Promise<string> {
   return page
     .locator('[data-zone="stack"]')
-    .evaluateAll((els) => (els[0]?.getAttribute("aria-label") ?? "").split(",")[0]!.trim());
+    .evaluateAll((els) => els[0]?.querySelector(".bf-name")?.textContent?.trim() ?? "");
 }
 
 test("the card trays: order, rows, a hidden zone, the split and the piles, answered by clicking", async ({
@@ -136,13 +136,15 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             continue;
           }
           if (title === "Split these into 2 piles") {
-            const one = tray.locator('.gs-win-pile[aria-label="Pile 1"] button.gs-win-tile');
+            const pile = (n: number) =>
+              tray
+                .locator(".gs-win-pile")
+                .filter({ has: page.locator(".gs-win-row-name", { hasText: `Pile ${n}:` }) })
+                .locator("button.gs-win-tile");
+            const one = pile(1);
             const n = await one.count();
             await click(one.first());
-            await expect(
-              tray.locator('.gs-win-pile[aria-label="Pile 2"] button.gs-win-tile'),
-              "the card moved to pile 2",
-            ).toHaveCount(1);
+            await expect(pile(2), "the card moved to pile 2").toHaveCount(1);
             await expect(one).toHaveCount(n - 1);
             seen.add("split");
             await shot(page, "split");
@@ -190,9 +192,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             continue;
           }
           // A hidden zone: named without the game's numbers, the card asking named.
-          const labels = await tiles.evaluateAll((els) =>
-            els.map((e) => e.getAttribute("aria-label") ?? ""),
-          );
+          const labels = await tiles.allTextContents();
           expect(
             labels.filter((l) => /\(\d+\)/.test(l)),
             "no internal numbers",

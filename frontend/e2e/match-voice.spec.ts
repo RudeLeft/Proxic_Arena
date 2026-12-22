@@ -126,7 +126,9 @@ async function linkDiscord(page: Page, standIn: DiscordStandIn, who: { id: strin
   );
   standIn.authorizing = who;
   await page.goto("/account");
-  const panel = page.getByRole("region", { name: "Discord" });
+  const panel = page
+    .locator("section.pa-panel")
+    .filter({ has: page.locator("h2", { hasText: /^Discord$/ }) });
   await expect(panel.getByTestId("discord-link-state")).toHaveText("Not linked", {
     timeout: 60_000,
   });
@@ -140,8 +142,8 @@ async function linkDiscord(page: Page, standIn: DiscordStandIn, who: { id: strin
 /** Spec 0156 -- the Client Secret saved in Admin's Discord box (the stand-in's test value). */
 async function saveClientSecret(admin: Page, standIn: DiscordStandIn) {
   await admin.goto("/admin");
-  await admin.getByRole("tab", { name: /^Server and Checks/ }).click();
-  const box = admin.getByRole("region", { name: "Discord" });
+  await admin.locator("button.pa-admin-tab", { hasText: /^Server and Checks/ }).click();
+  const box = admin.locator("section.pa-admin-discord");
   await expect(box.getByTestId("discord-state")).toHaveText("Connected", { timeout: 120_000 });
   await expect(box.getByTestId("discord-redirect")).toContainText("/api/voice/link/back");
   await box.getByLabel("Client Secret").fill(standIn.clientSecret);
@@ -192,7 +194,9 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
 
     // The Account page: Not linked, then Link Discord (identify only), then Linked.
     await host.goto("/account");
-    const panel = host.getByRole("region", { name: "Discord" });
+    const panel = host
+      .locator("section.pa-panel")
+      .filter({ has: host.locator("h2", { hasText: /^Discord$/ }) });
     await expect(panel.getByTestId("discord-link-state")).toHaveText("Not linked", {
       timeout: 60_000,
     });
@@ -282,7 +286,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // seconds while Discord is unreachable), makes Proxic Tables and Lobby,
     // and every lobby page gets the box.
     await host.goto("/play");
-    const box = host.getByRole("region", { name: "Voice Chat" });
+    const box = host.locator("section.pa-voice");
     await expect(box).toBeVisible({ timeout: 120_000 });
     await expect(box.getByText("No players connected.")).toBeVisible({
       timeout: 90_000,
@@ -294,7 +298,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await shot(host, "lobby-voice-empty", box);
 
     // The box sits above Chat, and Chat still has the rest of the column.
-    const chat = host.getByRole("region", { name: "Chat", exact: true });
+    const chat = host.locator("section.pa-chat");
     const [boxAt, chatAt] = [await box.boundingBox(), await chat.boundingBox()];
     expect(boxAt!.y + boxAt!.height).toBeLessThanOrEqual(chatAt!.y);
     expect(chatAt!.height).toBeGreaterThan(240);
@@ -306,7 +310,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await expect(lobbyJoin.locator(".pa-voice-join-sub")).toHaveText("Opens in Discord");
     await expectOneLine(lobbyJoin.locator(".pa-voice-join-title"));
     await expect(
-      host.getByRole("region", { name: "Chat", exact: true }).locator("h2 > .pa-title-badge-chat"),
+      host.locator("section.pa-chat").locator("h2 > .pa-title-badge-chat"),
     ).toBeVisible();
 
     // The big button opens the Lobby channel in Discord.
@@ -372,7 +376,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // The game menu's Join voice opens it.
     const menu = matchPanel(host);
-    await menu.getByRole("button", { name: "Game menu" }).click();
+    await menu.locator('[data-hover-note="Game menu"]').click();
     const join = menu.getByRole("link", { name: /Join voice/ });
     await expect(join).toBeVisible({ timeout: 15_000 });
     await shot(host, "game-menu-join-voice");
@@ -382,20 +386,20 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // moves them into the table's channel, with no Discord window.
     standIn.join(guestMe.id, guestMe.name, lobby.id);
     const guestMenu = matchPanel(guest);
-    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await guestMenu.locator('[data-hover-note="Game menu"]').click();
     const guestJoin = guestMenu.getByRole("link", { name: /Join voice/ });
     await expect(guestJoin).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
     let guestTabs = 0;
     guest.context().on("page", () => (guestTabs += 1));
     await guestJoin.click();
     await expect.poll(() => standIn.voice.get(guestMe.id)).toBe(table.id);
-    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await guestMenu.locator('[data-hover-note="Game menu"]').click();
     await expect(guestMenu.getByRole("link", { name: /In voice/ })).toBeVisible({
       timeout: 15_000,
     });
     await expect(guestMenu.getByText("You're in the voice chat for your table.")).toBeVisible();
     await shot(guest, "game-menu-in-voice");
-    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await guestMenu.locator('[data-hover-note="Game menu"]').click();
     expect(guestTabs).toBe(0);
 
     // Spec 0157 -- the game in Games Being Played, its JOIN ROOM VOICE CHAT on one line.
@@ -417,7 +421,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await lobbyTab.context().close();
 
     // The game ends; the room stays open, and so does its channel.
-    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await guestMenu.locator('[data-hover-note="Game menu"]').click();
     await guestMenu.getByRole("button", { name: "Abandon game" }).click();
     await guestMenu.getByRole("button", { name: "End the game" }).click();
     await host.goto("/play");

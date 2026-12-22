@@ -14,5 +14,5 @@ export function Breath({
   className?: string;
   style?: CSSProperties | undefined;
 }) {
-  return <span className={`bf-breath${className}`} style={style} aria-hidden="true" />;
+  return <span className={`bf-breath${className}`} style={style} />;
 }

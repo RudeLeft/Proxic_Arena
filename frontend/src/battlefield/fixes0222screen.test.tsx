@@ -4,7 +4,7 @@
 // retired, on the real game screen (its socket replaced, handed the questions
 // the worker sends; harness as bid0201screen's). The three questions it still
 // drew get the standard windows; your move with nothing to list and nothing
-// to say has no window, and a screen reader is still told whose move it is.
+// to say has no window.
 //
 // F-0222-D  naming a card with no name layout, cards you are looking at with
 //           no tray, your move with a refusal: each in a game window; no bar.
@@ -189,7 +189,9 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     const win = c.querySelector<HTMLElement>('.gs-win[data-kind="chooseCardName"]')!;
     expect(win).toBeTruthy();
     expect(win.querySelector(".gs-win-title")!.textContent).toBe("Name a card");
-    expect(win.querySelector('input[role="searchbox"]')).toBeTruthy();
+    expect(win.querySelector<HTMLInputElement>("input.gs-name-search")!.placeholder).toBe(
+      "Type any card's name",
+    );
   });
 
   it("cards you are looking at with no tray: the standard tray, the cards as cards", () => {
@@ -208,10 +210,11 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     expect(win).toBeTruthy();
     expect(win.querySelector(".gs-win-from")!.textContent).toBe("Lead the Stampede");
     const tiles = [...win.querySelectorAll<HTMLButtonElement>(".gs-win-tile")];
-    expect(tiles.map((t) => t.getAttribute("aria-label"))).toEqual([
-      "Hill Giant, can be chosen",
-      "Grizzly Bears, chosen",
+    expect(tiles.map((t) => t.querySelector("b")!.textContent)).toEqual([
+      "Hill Giant",
+      "Grizzly Bears",
     ]);
+    expect(tiles[0]!.dataset.choosable).toBe("true");
     // While another is still being chosen, a card no answer is about is
     // already chosen: its gem, and no answer (as the bar had it).
     expect(tiles[1]!.disabled).toBe(true);
@@ -232,7 +235,7 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     });
     const win = c.querySelector<HTMLElement>(".gs-win.gs-tray")!;
     const tile = win.querySelector<HTMLButtonElement>(".gs-win-tile")!;
-    expect(tile.getAttribute("aria-label")).toBe("Hill Giant");
+    expect(tile.querySelector("b")!.textContent).toBe("Hill Giant");
     expect(tile.disabled).toBe(true);
     expect(tile.classList.contains("gs-win-tile-shown")).toBe(true);
     // The question's other choices are buttons in the same window.
@@ -263,18 +266,13 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     expect(socket.answers).toEqual([null]);
   });
 
-  it("your move with a refusal: a window says it; with nothing to say, no window and the words for a screen reader", () => {
+  it("your move with a refusal: a window says it; with nothing to say, no window", () => {
     const c = open();
     send(state({ hand: [] }));
     ask({ kind: "chooseSpellAbilityToPlay", mandatory: false, options: [] });
     noBar(c);
     // Nothing to list, nothing to say: no window over the table.
     expect(c.querySelector(".gs-win")).toBeNull();
-    const said = c.querySelector<HTMLElement>(
-      '.gs-your-move[data-kind="chooseSpellAbilityToPlay"]',
-    )!;
-    expect(said).toBeTruthy();
-    expect(said.querySelector("h2")!.classList.contains("pa-visually-hidden")).toBe(true);
     // The game refuses an answer: the standard window says why.
     act(() =>
       socket.onState!((previous) =>
@@ -284,7 +282,6 @@ describe("F-0222-D · the old question bar's questions in the standard windows",
     noBar(c);
     const win = c.querySelector<HTMLElement>('.gs-win[data-kind="chooseSpellAbilityToPlay"]')!;
     expect(win).toBeTruthy();
-    expect(win.querySelector('[role="alert"]')!.textContent).toBe("That was already answered.");
-    expect(c.querySelector(".gs-your-move")).toBeNull();
+    expect(win.querySelector(".gs-win-notice")!.textContent).toBe("That was already answered.");
   });
 });

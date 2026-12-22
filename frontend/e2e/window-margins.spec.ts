@@ -24,7 +24,7 @@ test("every window: the same space left and right", async ({ page }) => {
     const m = await win.evaluate(marginsOf);
     const name = await win.evaluate(
       (el) =>
-        `${el.closest("[data-entry]")!.getAttribute("data-entry")}: ${el.getAttribute("aria-label")}`,
+        `${el.closest("[data-entry]")!.getAttribute("data-entry")}: ${el.querySelector(".gs-win-head, .gs-ztray-head")?.textContent ?? ""}`,
     );
     rows += m.rows.length;
     for (const [left, right] of [...m.rows, ...(m.foot ? [m.foot] : [])])

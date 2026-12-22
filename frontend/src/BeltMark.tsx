@@ -11,7 +11,7 @@ export function BeltMark() {
     <img
       className="pa-belt-mark"
       src={belt}
-      alt="Champion's Belt holder"
+      alt=""
       title="Champion's Belt holder"
       width={40}
       height={13}

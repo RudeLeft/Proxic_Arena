@@ -58,11 +58,11 @@
   color: var(--c-window-ink);
   cursor: pointer;
 }
-.ct-switch button[aria-pressed="true"] {
+.ct-switch button.ct-on {
   border-color: var(--c-gold);
   color: var(--c-gold);
 }
-.ct-switch button.ct-theirs[aria-pressed="true"] {
+.ct-switch button.ct-theirs.ct-on {
   border-color: var(--c-theirs);
   color: var(--c-theirs-text);
 }

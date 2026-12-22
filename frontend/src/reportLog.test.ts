@@ -40,10 +40,10 @@ describe("the page's log", () => {
     expect(recentLog()).toBe("");
   });
 
-  it("names what was clicked by its card, its label or its text", () => {
+  it("names what was clicked by its card, its hover note or its text", () => {
     const card = document.createElement("div");
     card.setAttribute("data-object-id", "card-12");
-    card.setAttribute("aria-label", "Llanowar Elves");
+    card.setAttribute("data-hover-note", "Llanowar Elves");
     const art = document.createElement("img");
     card.appendChild(art);
     expect(describeTarget(art)).toBe("card-12 Llanowar Elves");

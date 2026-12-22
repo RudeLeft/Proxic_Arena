@@ -50,7 +50,7 @@ export function stickerLabel(st: WindowSticker, free: boolean): string {
 function Tickets({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="gs-sticker-tickets" aria-hidden="true">
+    <span className="gs-sticker-tickets">
       {Array.from({ length: n }, (_, i) => (
         <CountPicture key={i} kind="ticket" className="gs-sticker-ticket" />
       ))}
@@ -128,7 +128,6 @@ export function StickerSheets({
                       className={className}
                       data-sticker={offered ? "offered" : st.used ? "used" : "dimmed"}
                       disabled={pick.busy || !offered}
-                      aria-label={stickerLabel(st, pick.free)}
                       {...(st.why
                         ? noteAttrs(st.used ? "Used" : "Not now", st.why)
                         : st.used
@@ -164,7 +163,6 @@ export function StickerWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={source?.name ?? on}
       title={title}
       titleClass="gs-question-title"
@@ -191,7 +189,7 @@ export function StickerWindow(props: Common) {
         sheets={facts.sheets}
         pick={{ busy, free: facts.free, onSay: setSaid, onAnswer }}
       />
-      <p className="gs-sticker-why" data-sticker-why="" aria-live="polite">
+      <p className="gs-sticker-why" data-sticker-why="">
         {said ?? " "}
       </p>
     </Bubble>
@@ -210,7 +208,6 @@ export function StickerNameWindow(props: Common) {
     <Bubble
       anchor={props.anchor}
       geometry={props.geometry}
-      label={title}
       from={source?.name ?? card?.name ?? "A name sticker"}
       title={title}
       titleClass="gs-question-title"

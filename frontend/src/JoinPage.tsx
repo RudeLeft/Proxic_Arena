@@ -122,12 +122,12 @@ export function JoinPage() {
     <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
-          <img src={logo} alt="Proxic Arena" width={420} height={140} />
+          <img src={logo} alt="" width={420} height={140} />
         </h1>
 
         {state.status === "authenticated" ? (
-          <div role="status" className="pa-notice">
-            <span aria-hidden="true" className="pa-notice-mark" />
+          <div className="pa-notice">
+            <span className="pa-notice-mark" />
             <span className="pa-notice-text">
               You are signed in as {state.user.displayName}. To use this invitation, open it in a
               private window or sign out first.
@@ -145,10 +145,8 @@ export function JoinPage() {
             }}
           />
         ) : stage.kind === "dead" ? (
-          <section className="pa-signin-form" aria-labelledby="join-dead">
-            <h2 id="join-dead" className="pa-page-title pa-signin-title">
-              This invitation is no longer valid
-            </h2>
+          <section className="pa-signin-form">
+            <h2 className="pa-page-title pa-signin-title">This invitation is no longer valid</h2>
             <p className="pa-join-sub">
               It may have been used already or canceled, or it may have expired. Ask whoever invited
               you for a new one.
@@ -160,16 +158,13 @@ export function JoinPage() {
         ) : (
           <form
             className="pa-signin-form pa-signin-checked"
-            aria-labelledby="join-title"
             onSubmit={(event) => void submit(event)}
           >
-            <h2 id="join-title" className="pa-page-title pa-signin-title">
-              Create Your Account
-            </h2>
+            <h2 className="pa-page-title pa-signin-title">Create Your Account</h2>
             <p className="pa-join-sub pa-signin-under">Invited by {stage.peek.invitedBy}</p>
             {problem && (
-              <div role="alert" className="pa-notice pa-notice-bad">
-                <span aria-hidden="true" className="pa-notice-mark" />
+              <div className="pa-notice pa-notice-bad">
+                <span className="pa-notice-mark" />
                 <span className="pa-notice-text">{problem}</span>
               </div>
             )}
@@ -198,14 +193,9 @@ export function JoinPage() {
               maxLength={MAX_DISPLAY_NAME}
               placeholder="What other players see"
               onChange={(event) => setDisplayName(event.target.value)}
-              aria-describedby="join-name-hint"
               required
             />
-            <CheckRule
-              id="join-name-hint"
-              ok={displayNameOk(displayName) && !nameTaken}
-              wrong={nameTaken}
-            >
+            <CheckRule ok={displayNameOk(displayName) && !nameTaken} wrong={nameTaken}>
               {nameTaken
                 ? "Someone already uses that name. Try another."
                 : `What other players see, up to ${MAX_DISPLAY_NAME} characters. You can change it later.`}
@@ -221,12 +211,9 @@ export function JoinPage() {
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              aria-describedby="join-password-check"
               required
             />
-            <CheckRule id="join-password-check" ok={passwordOk(password)}>
-              {passwordRule(password)}
-            </CheckRule>
+            <CheckRule ok={passwordOk(password)}>{passwordRule(password)}</CheckRule>
 
             <label className="pa-label" htmlFor="join-again">
               Confirm password
@@ -238,10 +225,9 @@ export function JoinPage() {
               autoComplete="new-password"
               value={again}
               onChange={(event) => setAgain(event.target.value)}
-              aria-describedby="join-again-check"
               required
             />
-            <CheckRule id="join-again-check" ok={againOk(password, again)} wrong={again.length > 0}>
+            <CheckRule ok={againOk(password, again)} wrong={again.length > 0}>
               {again.length === 0
                 ? "The same password again"
                 : againOk(password, again)

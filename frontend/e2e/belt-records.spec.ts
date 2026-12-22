@@ -45,7 +45,7 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   });
 
   await page.goto("/hall");
-  const belt = page.getByLabel("The Champion's Belt");
+  const belt = page.locator(".pa-hp-belt");
   await expect(page.getByTestId("belt-defend")).toHaveText(
     /^Defend by \w{3}, \w{3} \d{1,2} · 2 days left$/,
   );
@@ -142,10 +142,9 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   });
 
   await page.goto("/admin?tab=records");
-  const panel = page.getByRole("tabpanel");
-  await expect(page.getByRole("tab", { name: "Belt and Records" })).toHaveAttribute(
-    "aria-selected",
-    "true",
+  const panel = page.locator(".pa-admin-content");
+  await expect(page.locator(".pa-admin-tab").filter({ hasText: "Belt and Records" })).toHaveClass(
+    /pa-admin-tab-on/,
   );
 
   // The Belt, and Reset only once RESET is typed.
@@ -177,7 +176,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   await page.screenshot({ path: "test-results/seen/admin-belt-and-records.png" });
   await remove.click();
   await expect(
-    panel.getByRole("status").filter({ hasText: "Done. Deleted 37 games" }),
+    panel.locator(".pa-notice-ok").filter({ hasText: "Done. Deleted 37 games" }),
   ).toBeVisible();
   expect(sent[1]).toEqual({
     path: "purge",
@@ -186,7 +185,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
   await expect(panel.getByLabel("Type PURGE to delete")).toHaveValue("");
 
   // Games before a date.
-  await panel.getByRole("radio", { name: "Games before a date" }).click();
+  await panel.locator(".pa-choice", { hasText: "Games before a date" }).click();
   await panel.getByLabel("Games that ended before").fill("2026-11-01");
   await expect(preview).toHaveText(
     "Delete 112 games that ended before Nov 1 and their recordings.",
@@ -194,7 +193,7 @@ test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset 
 
   // A fresh start: the server's real counts (nothing is deleted here).
   const fresh = page.waitForResponse((r) => r.url().endsWith("/api/admin/purge/preview"));
-  await panel.getByRole("radio", { name: "Fresh start" }).click();
+  await panel.locator(".pa-choice", { hasText: "Fresh start" }).click();
   const real = (await (await fresh).json()) as { games?: number; accountsKept?: number };
   // Its own numbers, never the date choice's left over (they once flashed up together).
   await expect(preview).toContainText(`Delete ${(real.games ?? 0).toLocaleString("en")} game`);

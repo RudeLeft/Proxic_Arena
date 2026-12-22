@@ -75,7 +75,7 @@ async function payable(page: Page) {
       const uy = (top + bottom) / 2;
       return {
         id: b.getAttribute("data-object-id"),
-        name: (b.getAttribute("aria-label") ?? "").split(",")[0],
+        name: b.querySelector(".bf-name")?.textContent?.trim() ?? "",
         x,
         y,
         hit: at(x, y),

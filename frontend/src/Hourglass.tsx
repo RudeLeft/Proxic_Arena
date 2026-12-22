@@ -20,14 +20,7 @@ export function Hourglass({ size }: { size?: number }) {
   const sand = `${id}sand`;
   const glass = `${id}glass`;
   return (
-    <svg
-      className="pa-hourglass"
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg className="pa-hourglass" viewBox="0 0 24 24" width={size} height={size} focusable="false">
       <defs>
         <linearGradient id={gold} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={COLOUR.gold94} />

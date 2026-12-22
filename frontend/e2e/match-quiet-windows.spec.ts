@@ -88,7 +88,7 @@ async function watchWindows(page: Page) {
     let last = "";
     const tick = () => {
       const tray = document.querySelector<HTMLElement>(".gs-reveal");
-      const said = tray ? (tray.getAttribute("aria-label") ?? tray.textContent ?? "") : "";
+      const said = tray?.textContent ?? "";
       if (said && said !== last)
         w.__reports.push({ at: performance.now(), said: said.slice(0, 160) });
       last = said;
@@ -145,7 +145,7 @@ const emptyTable = (page: Page) =>
           hit &&
           board.contains(hit) &&
           !hit.closest(
-            "button, [data-object-id], [data-zone-tile], .gs-reveal, .gs-win, [role='dialog'], .gs-cast",
+            "button, [data-object-id], [data-zone-tile], .gs-reveal, .gs-win, [data-window], .gs-cast",
           )
         )
           return { x, y };
@@ -490,8 +490,8 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     const logOf = async (page: Page) => {
       const chat = await openChatOn(page, /^Play log/);
       // The chat slides open: click the tab until it is the one shown.
-      const tab = chat.getByRole("tab", { name: /^Play log/ });
-      const log = chat.getByRole("log", { name: "Play log" });
+      const tab = chat.locator(".gs-cw-tabs button", { hasText: /^Play log/ });
+      const log = chat.locator(".gs-log-lines");
       await expect(tab).toBeVisible({ timeout: 10_000 });
       for (let i = 0; i < 10 && (await log.locator(".gs-log-ent").count()) === 0; i++) {
         await realClick(page, tab);

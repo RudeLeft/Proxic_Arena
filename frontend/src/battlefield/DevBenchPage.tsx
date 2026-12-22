@@ -248,7 +248,7 @@ function SceneBench({ name, reportCards }: { name: string; reportCards: number }
           }
         />
       )}
-      <div className="bf-dev-note" role="note">
+      <div className="bf-dev-note">
         <span>
           Benchmark scene: {scene.label}. Not a game.{" "}
           {results.scene &&
@@ -441,7 +441,7 @@ function RowBench({ params }: { params: URLSearchParams }) {
           artUrl={asIs}
         />
       )}
-      <div className="bf-dev-note" role="note">
+      <div className="bf-dev-note">
         <span>
           Benchmark: permanents {permanents}, faces {results.faces || faces}, pictures {res}. Not a
           game.{" "}

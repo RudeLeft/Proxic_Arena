@@ -7,7 +7,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
-import { headingFor } from "../matchText";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
 import { PeekHint, WindowFactLines, WindowShell } from "./GameWindow";
 import {
@@ -275,18 +274,11 @@ export function OpeningHand({
       frame="opening"
       className={closing ? "gs-opening-closing" : undefined}
       data={{ "data-kind": kind, "data-waiting": waiting ? "true" : undefined }}
-      modal={false}
-      labelledBy="gs-opening-title"
       style={{ left: area.x, width: area.w, height: area.h }}
       rootRef={winRef}
     >
       <div className="gs-opening-head">
-        {/* The game's own name for the question, for a screen reader (and
-            the tests that read it); the words over the hand are the page's. */}
-        <h2 className="pa-visually-hidden gs-question-title">{headingFor(kind)}</h2>
-        <p id="gs-opening-title" className="gs-opening-title">
-          {title}
-        </p>
+        <p className="gs-opening-title">{title}</p>
         <p className="gs-opening-line">{line}</p>
         <WindowFactLines />
       </div>
@@ -303,8 +295,6 @@ export function OpeningHand({
                   data-object-id={card.id}
                   data-zone="opening"
                   disabled={!can || busy || waiting || closing}
-                  aria-pressed={can ? on : undefined}
-                  aria-label={`${card.name}${on ? `, ${pickWord}` : ""}`}
                   onClick={() => toggle(card.id, most)}
                 >
                   {card.art ? (
@@ -639,14 +629,18 @@ function OpeningGhost({ ghost, artUrl }: { ghost: Leaving; artUrl: (art: string)
       easing: "linear",
       fill: "both",
     });
-    back.current?.animate(ghost.back0, {
+    const b = back.current?.animate(ghost.back0, {
       duration: ghost.duration,
       delay: ghost.delay,
       easing: "linear",
       fill: "both",
     });
     a.onfinish = () => setDone(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      a.cancel();
+      b?.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once: a ghost's frames are fixed when it is made
   }, []);
   if (done) return null;
   const card = ghost.card;
@@ -656,7 +650,6 @@ function OpeningGhost({ ghost, artUrl }: { ghost: Leaving; artUrl: (art: string)
       className={`gs-opening-card gs-opening-leaving${ghost.dropped ? " gs-opening-dropped" : ""}`}
       data-ghost-of={card.id}
       style={{ left: ghost.left, top: ghost.top, width: ghost.w, height: ghost.h }}
-      aria-hidden="true"
     >
       {card.art ? (
         <img src={artUrl(card.art)} alt="" draggable={false} />

@@ -121,9 +121,9 @@ describe("F-0131-H · the chat's 'away for N minutes' moves with the clock", () 
         lines={[line]}
       />,
     );
-    expect(screen.getByRole("img", { name: "Pat, away for 3 minutes" })).toBeTruthy();
+    expect(screen.getByTitle("Pat, away for 3 minutes")).toBeTruthy();
     minutes(2);
-    expect(screen.getByRole("img", { name: "Pat, away for 5 minutes" })).toBeTruthy();
+    expect(screen.getByTitle("Pat, away for 5 minutes")).toBeTruthy();
   });
 });
 
@@ -187,8 +187,9 @@ function recorder(look: () => unknown) {
 
 describe("F-0131-J · following a link closes the phone menu before the new page is drawn", () => {
   it("menu open on the lobby; Deck Depot: never drawn open on the Deck Depot", () => {
-    const toggle = () => screen.getByRole("button", { name: "Menu" });
-    const rec = recorder(() => toggle().getAttribute("aria-expanded"));
+    const toggle = () => document.querySelector<HTMLElement>(".pa-menu-toggle")!;
+    const open = () => document.querySelector(".pa-header")!.classList.contains("pa-header-open");
+    const rec = recorder(open);
     render(
       <MemoryRouter initialEntries={["/play"]}>
         <Profiler id="shell" onRender={rec.onRender}>
@@ -203,13 +204,13 @@ describe("F-0131-J · following a link closes the phone menu before the new page
       </MemoryRouter>,
     );
     fireEvent.click(toggle());
-    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+    expect(open()).toBe(true);
     rec.take();
     fireEvent.click(screen.getByRole("link", { name: /Deck Depot/ }));
     expect(screen.getByText("Decks")).toBeTruthy();
     const seen = rec.take();
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen).toEqual(seen.map(() => "false"));
+    expect(seen).toEqual(seen.map(() => false));
   });
 });
 

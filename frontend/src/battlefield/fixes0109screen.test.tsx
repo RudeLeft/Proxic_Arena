@@ -378,7 +378,7 @@ describe("F-0109-F · the report window dims the table only on a click", () => {
     fireEvent.click(pic(c, CAPTAIN));
     expect(dimmed(c)).toBe(true);
     expect(litNow(c)).toEqual(["card:101"]);
-    expect(pic(c, CAPTAIN).getAttribute("aria-pressed")).toBe("true");
+    expect(pic(c, CAPTAIN).dataset.lit).toBe("true");
     fireEvent.click(pic(c, CAPTAIN));
     expect(dimmed(c)).toBe(false);
     expect(litNow(c)).toEqual([]);

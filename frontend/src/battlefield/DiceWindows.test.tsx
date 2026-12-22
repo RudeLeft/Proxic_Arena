@@ -22,7 +22,6 @@ import {
   SprocketWindow,
   binaryTitle,
   diceWords,
-  isCoinCall,
   rollWords,
 } from "./DiceWindows";
 import type { Geometry } from "./layout";
@@ -112,8 +111,6 @@ describe("2-way choices (W-17)", () => {
     expect(binaryTitle(binary("OddsOrEvens"))).toBe("Odd or even?");
     expect(binaryTitle(binary("PlayOrDraw"))).toBe("Play first or draw first?");
     expect(binaryTitle(binary(null))).toBeNull();
-    expect(isCoinCall(binary("IncreaseOrDecrease"))).toBe(false);
-    expect(isCoinCall(binary("HeadsOrTails"))).toBe(true);
   });
 });
 
@@ -186,9 +183,7 @@ describe("the roll windows (W-17)", () => {
       arrange: { dice: dice({ sides: 20, rolls: [17] }) },
     });
     const c = render(<DiceWindow {...common(d, board())} />).container;
-    expect(c.querySelector(".gs-die-poly")!.getAttribute("aria-label")).toBe(
-      "a 20-sided die showing 17",
-    );
+    expect(c.querySelector(".gs-die-poly")!.textContent).toBe("17");
   });
 });
 
@@ -343,7 +338,7 @@ describe("a roll on the stack (W-17)", () => {
     expect([...on.querySelectorAll("[data-roll]")].map((x) => x.getAttribute("data-roll"))).toEqual(
       ["3"],
     );
-    expect(on.textContent).toContain("Ebony Fly rolled 4");
+    expect(on.querySelector("[data-roll] .gs-die")!.getAttribute("data-value")).toBe("4");
     expect(on.querySelector(".gs-roll-fading")).toBeNull();
     // Resolved: a moment more, fading, then gone.
     expect(draw(1500, false).querySelector(".gs-roll-fading")).not.toBeNull();
@@ -597,13 +592,13 @@ describe("every window shows a refusal and who it answers for (Phase 9 Amendment
         <DiceWindow {...common(ignore, board())} />
       </WindowFacts.Provider>,
     ).container;
-    expect(c.querySelector('[role="alert"]')!.textContent).toContain("The game moved on");
+    expect(c.querySelector(".gs-win-notice")!.textContent).toContain("The game moved on");
     expect(c.querySelector(".gs-win-acting")!.textContent).toBe("Playing for seat 2 (Bob)");
   });
 
   it("nothing when there is nothing to say", () => {
     const c = render(<DiceWindow {...common(ignore, board())} />).container;
-    expect(c.querySelector('[role="alert"]')).toBeNull();
+    expect(c.querySelector(".gs-win-notice")).toBeNull();
     expect(c.querySelector(".gs-win-acting")).toBeNull();
   });
 });

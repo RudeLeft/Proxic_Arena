@@ -160,11 +160,11 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
     const { row } = panel();
     const theirs = within(row("words 1"));
     const mine = within(row("words 2"));
-    expect(theirs.getByRole("button", { name: "React to this line" })).toBeTruthy();
-    expect(theirs.queryByRole("button", { name: "Edit your message" })).toBeNull();
-    expect(theirs.queryByRole("button", { name: "Delete this message" })).toBeNull();
-    expect(mine.getByRole("button", { name: "Edit your message" })).toBeTruthy();
-    expect(mine.getByRole("button", { name: "Delete this message" })).toBeTruthy();
+    expect(theirs.getByTitle("React")).toBeTruthy();
+    expect(theirs.queryByTitle("Edit")).toBeNull();
+    expect(theirs.queryByTitle("Delete")).toBeNull();
+    expect(mine.getByTitle("Edit")).toBeTruthy();
+    expect(mine.getByTitle("Delete")).toBeTruthy();
     // Look A: your own run is marked (the gold edge), theirs is not.
     expect(row("words 2").closest(".pa-chat-line")!.classList.contains("pa-chat-mine")).toBe(true);
     expect(row("words 1").closest(".pa-chat-line")!.classList.contains("pa-chat-mine")).toBe(false);
@@ -173,23 +173,23 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
   it("an administrator may delete anybody's line, and edit nobody's", () => {
     const { row } = panel({ chatModerator: true });
     const theirs = within(row("words 1"));
-    expect(theirs.getByRole("button", { name: "Delete this message" })).toBeTruthy();
-    expect(theirs.queryByRole("button", { name: "Edit your message" })).toBeNull();
+    expect(theirs.getByTitle("Delete")).toBeTruthy();
+    expect(theirs.queryByTitle("Edit")).toBeNull();
   });
 
   it("edits in place: Enter saves the new words, Esc cancels", () => {
     const { calls, row } = panel();
-    fireEvent.click(within(row("words 2")).getByRole("button", { name: "Edit your message" }));
-    const box = screen.getByRole("textbox", { name: "Edit your message" });
+    fireEvent.click(within(row("words 2")).getByTitle("Edit"));
+    const box = screen.getByDisplayValue("words 2");
     expect((box as HTMLInputElement).value).toBe("words 2");
     expect(screen.getByText("to save", { exact: false }).textContent).toContain("Enter");
     fireEvent.change(box, { target: { value: "  better words  " } });
     fireEvent.keyDown(box, { key: "Enter" });
     expect(calls.edit).toHaveBeenCalledWith("2", "better words");
-    expect(screen.queryByRole("textbox", { name: "Edit your message" })).toBeNull();
+    expect(document.querySelector(".pa-chat-edit")).toBeNull();
 
-    fireEvent.click(within(row("words 2")).getByRole("button", { name: "Edit your message" }));
-    const again = screen.getByRole("textbox", { name: "Edit your message" });
+    fireEvent.click(within(row("words 2")).getByTitle("Edit"));
+    const again = screen.getByDisplayValue("words 2");
     fireEvent.change(again, { target: { value: "never mind" } });
     fireEvent.keyDown(again, { key: "Escape" });
     expect(calls.edit).toHaveBeenCalledTimes(1);
@@ -198,14 +198,14 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
 
   it("delete asks once, in place; Keep it keeps it, Delete sends it", () => {
     const { calls, row } = panel();
-    fireEvent.click(within(row("words 2")).getByRole("button", { name: "Delete this message" }));
-    const ask = screen.getByRole("group", { name: "Delete this message?" });
+    fireEvent.click(within(row("words 2")).getByTitle("Delete"));
+    const ask = screen.getByText("Delete this message?").parentElement!;
     fireEvent.click(within(ask).getByRole("button", { name: "Keep it" }));
-    expect(screen.queryByRole("group", { name: "Delete this message?" })).toBeNull();
+    expect(screen.queryByText("Delete this message?")).toBeNull();
     expect(calls.del).not.toHaveBeenCalled();
-    fireEvent.click(within(row("words 2")).getByRole("button", { name: "Delete this message" }));
+    fireEvent.click(within(row("words 2")).getByTitle("Delete"));
     fireEvent.click(
-      within(screen.getByRole("group", { name: "Delete this message?" })).getByRole("button", {
+      within(screen.getByText("Delete this message?").parentElement!).getByRole("button", {
         name: "Delete",
       }),
     );
@@ -243,7 +243,7 @@ describe("F-0158-C: the toolbar, editing and deleting", () => {
     };
     view.rerender(<ChatPanel {...props} lines={[old("1"), old("2"), old("3")]} />);
     expect(screen.queryByText(/ new$/)).toBeNull();
-    expect(screen.queryByRole("separator", { name: "New messages" })).toBeNull();
+    expect(document.querySelector(".pa-chat-new")).toBeNull();
     // ...and a live line after it still is.
     view.rerender(<ChatPanel {...props} lines={[old("1"), old("2"), old("3"), line("4", pat)]} />);
     expect(screen.getByText("One new")).toBeTruthy();

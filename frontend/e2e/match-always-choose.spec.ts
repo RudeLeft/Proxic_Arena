@@ -44,6 +44,7 @@ import {
   sharedDeck,
   startAMatch,
   TARGETING,
+  wordsOf,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { lit as inHand } from "./game-kit";
@@ -268,11 +269,11 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
               .toBeVisible({ timeout: 5_000 })
               .catch(() => undefined);
             half = {
-              options: (await listed.allTextContents()).map((s) => s.replace(/\s+/g, " ").trim()),
+              options: await wordsOf(listed),
               text: ((await panel.textContent()) ?? "").replace(/\s+/g, " ").slice(0, 400),
             };
-            const creature = listed.filter({ hasText: /Giant Killer/ });
-            if ((await creature.count()) > 0) await realClick(page, creature.first());
+            const creature = half.options.findIndex((s) => /Giant Killer/.test(s));
+            if (creature >= 0) await realClick(page, listed.nth(creature));
             continue;
           }
           const offer = panel.locator(".gs-win").filter({ hasText: /Giant Killer/ });

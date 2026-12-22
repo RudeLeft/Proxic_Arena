@@ -440,9 +440,10 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       const closeUp = page.locator(".gs-inspect");
       await card(page, NEEDLE).click({ button: "right" });
       await expect(closeUp).toBeVisible(QUICK);
-      const line = closeUp.locator(
-        '.gs-cu-section[aria-label="Sigils on this card"] [data-sigil-key="state:chosen"]',
-      );
+      const line = closeUp
+        .locator(".gs-cu-section")
+        .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on this card$/ }) })
+        .locator('[data-sigil-key="state:chosen"]');
       await expect(line).toContainText("Chosen: Grim Lavamancer", QUICK);
       await expect(line.locator('[data-sigil="chosen"]')).toHaveAttribute("data-rim", "bone");
       await still(page);
@@ -494,9 +495,10 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       for (const [id, sigil, words] of said) {
         await card(page, id).click({ button: "right" });
         await expect(closeUp).toBeVisible(QUICK);
-        const line = closeUp.locator(
-          `.gs-cu-section[aria-label="Sigils on this card"] [data-sigil-key="state:${sigil}"]`,
-        );
+        const line = closeUp
+          .locator(".gs-cu-section")
+          .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on this card$/ }) })
+          .locator(`[data-sigil-key="state:${sigil}"]`);
         for (const w of words) await expect(line).toContainText(w, QUICK);
         await still(page);
         await page.screenshot({ path: join(SHOTS_0197, `2-${who}-${sigil}-closeup.png`) });

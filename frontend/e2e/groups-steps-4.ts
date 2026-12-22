@@ -6,7 +6,16 @@
 
 import type { Page } from "@playwright/test";
 import { shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
-import { PAYING, answer, choices, matchPanel, realClick } from "./match-helpers";
+import {
+  PAYING,
+  answer,
+  askedKinds,
+  choices,
+  matchPanel,
+  passes,
+  realClick,
+  wordsOf,
+} from "./match-helpers";
 
 type Batch4Step = Step & {
   name?: string;
@@ -16,20 +25,13 @@ type Batch4Step = Step & {
   path?: string;
 };
 
-const QUESTION =
-  ".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind], .gs-combat[data-kind]";
-
 async function askedKind(page: Page): Promise<string> {
-  const kinds = await page
-    .locator(QUESTION)
-    .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
-  return kinds[0] ?? "";
+  return (await askedKinds(page))[0] ?? "";
 }
 
 /** The labels "List choices" offers this page now (the list opened, as a player opens it). */
 async function listed(page: Page): Promise<string[]> {
-  const options = await choices(page);
-  return (await options.allTextContents()).map((l) => l.trim());
+  return wordsOf(await choices(page));
 }
 
 /** Wait up to [ms] for [ok], without acting: the step's moment is not passed by the routine. */
@@ -95,7 +97,7 @@ const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step & { settle?: boolean };
   const page = ctx.pages[s.seat ?? 1];
   const options = await choices(page);
-  const labels = (await options.allTextContents()).map((l) => l.trim());
+  const labels = await wordsOf(options);
   const i = labels.findIndex((l) => l.startsWith(s.name!) && l.includes(s.contains!));
   if (i < 0) return false;
   if (s.settle) {
@@ -207,9 +209,9 @@ const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[s.seat ?? 1];
   if ((await page.locator(".gs-whose-mine").count()) > 0) return false;
-  if ((await matchPanel(page).getByRole("button", { name: "Pass" }).count()) === 0) {
+  if ((await passes(page).count()) === 0) {
     const listed = await choices(page);
-    const labels = (await listed.allTextContents()).map((l) => l.trim());
+    const labels = await wordsOf(listed);
     const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/.test(l));
     return i >= 0 && answer(listed.nth(i));
   }

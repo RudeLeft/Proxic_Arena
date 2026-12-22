@@ -6,7 +6,7 @@
 // nothing while its browser tab is hidden, and after an admin action reads
 // the open list again before saying how it went (and forgets the others).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
@@ -167,12 +167,12 @@ describe("the Admin page opens at once (P11-E7)", () => {
     expect(new Set(lists())).toEqual(
       new Set(["/api/admin/accounts", "/api/admin/overview", "/api/admin/invites"]),
     );
-    // Busy until the open tab's list is in; nothing else is asked meanwhile.
-    expect(screen.getByRole("tabpanel").getAttribute("aria-busy")).toBe("true");
+    // Loading until the open tab's list is in; nothing else is asked meanwhile.
+    expect(screen.getByText("Loading accounts…")).toBeTruthy();
     hold = null;
     for (const go of heldBack) go();
     await settle();
-    expect(screen.getByRole("tabpanel").getAttribute("aria-busy")).toBe("false");
+    expect(screen.queryByText("Loading accounts…")).toBeNull();
     expect(screen.getByText("Pat")).toBeTruthy();
     expect(new Set(lists().slice(3))).toEqual(
       new Set([
@@ -190,10 +190,10 @@ describe("the Admin page opens at once (P11-E7)", () => {
     await settle();
     hold = () => true;
     asked = [];
-    fireEvent.click(screen.getByRole("tab", { name: /^Rooms/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Rooms/ }));
     // Drawn from what was kept, before the new read has answered.
     expect(screen.getByText("Pat's table")).toBeTruthy();
-    expect(screen.getByRole("tabpanel").getAttribute("aria-busy")).toBe("false");
+    expect(screen.queryByText("Loading the rooms…")).toBeNull();
     expect(lists()).toContain("/api/admin/rooms");
   });
 
@@ -206,7 +206,7 @@ describe("the Admin page opens at once (P11-E7)", () => {
     draw();
     expect(screen.getByText("Pat")).toBeTruthy();
     expect(screen.getAllByText("2").length).toBeGreaterThan(0);
-    expect(screen.getByRole("tabpanel").getAttribute("aria-busy")).toBe("false");
+    expect(screen.queryByText("Loading accounts…")).toBeNull();
     await settle();
     expect(new Set(lists())).toEqual(
       new Set(["/api/admin/accounts", "/api/admin/overview", "/api/admin/invites"]),
@@ -237,9 +237,10 @@ describe("the Admin page opens at once (P11-E7)", () => {
     draw();
     await settle();
     expect(keptFor("u-me", "admin/rooms")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "Manage Pat" }));
+    const patLine = screen.getByText("Pat").closest(".pa-admin-account-line") as HTMLElement;
+    fireEvent.click(within(patLine).getByRole("button", { name: "Manage ▾" }));
     hold = (url) => url === "/api/admin/accounts";
-    fireEvent.click(screen.getByRole("menuitem", { name: "Disable Pat" }));
+    fireEvent.click(screen.getByRole("button", { name: "Disable account" }));
     // Spec 0244: it asks first.
     await settle();
     expect(document.querySelector(".pa-ask")!.textContent).toContain("Disable Pat's account?");

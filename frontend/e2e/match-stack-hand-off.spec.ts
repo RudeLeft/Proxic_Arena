@@ -426,7 +426,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     countered: false,
     abradeClicked: false,
     modeSeen: null as null | {
-      label: string;
+      faceUp: boolean;
       handAbrade: number;
       reading: number;
       over: number;
@@ -505,7 +505,8 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
               .poll(
                 () =>
                   host
-                    .locator('.gs-cast:not(.gs-cast-leaving)[aria-label="Being cast: Abrade"]')
+                    // The host's own cast, face up (the guest's Counterspell is its back).
+                    .locator(".gs-cast:not(.gs-cast-leaving):not(:has(.gs-cast-back))")
                     .count(),
                 { timeout: 10_000 },
               )
@@ -523,7 +524,8 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
                   ).length,
               );
             st.modeSeen = {
-              label: (await cast.count()) ? ((await cast.getAttribute("aria-label")) ?? "") : "",
+              faceUp:
+                (await cast.count()) > 0 && (await cast.locator(".gs-cast-back").count()) === 0,
               handAbrade,
               // The pointer is still where the hand's Abrade was clicked.
               reading: await host.locator(".bf-read").count(),
@@ -904,7 +906,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     expect(new Set(st.hover!.z).size, "the stack's order unchanged while pointed at").toBe(1);
     // 3. Abrade's mode question: the big casting card, the hand not drawing it twice.
     expect(st.modeSeen, "Abrade asked for its mode").not.toBeNull();
-    expect(st.modeSeen!.label).toBe("Being cast: Abrade");
+    expect(st.modeSeen!.faceUp, "the host's own cast card, face up").toBe(true);
     expect(st.modeSeen!.handAbrade, "the hand's Abrade is not drawn as well").toBe(0);
     expect(st.modeSeen!.reading, "no reading card of it over the hand either").toBe(0);
     expect(st.modeSeen!.over, "no other card turning over at its place").toBe(0);

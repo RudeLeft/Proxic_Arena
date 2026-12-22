@@ -189,7 +189,6 @@ describe("F-0087-A · the tiles glow while they hold a card someone may play fro
     const exile = c.querySelector<HTMLElement>('[data-zone-tile="viewer:exile"]')!;
     const grave = c.querySelector<HTMLElement>('[data-zone-tile="viewer:graveyard"]')!;
     expect(exile.classList.contains("gs-zone-playable")).toBe(true);
-    expect(exile.getAttribute("aria-label")).toContain("may be played from it");
     expect(grave.classList.contains("gs-zone-playable")).toBe(false);
     // The fan stands on the table with it.
     expect(c.querySelector('[data-fan-card="card:54"]')).toBeTruthy();
@@ -314,9 +313,7 @@ describe("F-0087-D · at zero the suspended card is cast for free from the fan",
     );
     expect(c.querySelector('[data-fan-card="card:44"]')).toBeNull();
     // Face up the whole way (it was face up in the fan), not a back turning over.
-    expect(c.querySelector(".gs-cast")!.getAttribute("aria-label")).toBe(
-      "Being cast: Ancestral Vision",
-    );
+    expect(c.querySelector(".gs-cast .gs-cast-words b")!.textContent).toBe("Ancestral Vision");
     const at = startOf(c)!;
     expect(at).toBeTruthy();
     expect(at.x).toBeLessThan(RAIL_X);
@@ -366,11 +363,8 @@ describe("Amendment 3 · your move opens no window for a fan card; the click cas
     objectId: "card:55",
   };
   const land = { actionId: "card:60/play", label: "Play Forest", objectId: "card:60" };
-  // The window's heading; the bar's own (words for a screen reader only) is not a window.
-  const asked = () =>
-    screen
-      .queryAllByRole("heading", { name: /Your move/ })
-      .filter((h) => !h.classList.contains("pa-visually-hidden"))[0] ?? null;
+  // The window's heading.
+  const asked = () => screen.queryAllByRole("heading", { name: /Your move/ })[0] ?? null;
 
   it("no window; the fan card breathes; a real click on it sends its flashback", () => {
     const c = open();

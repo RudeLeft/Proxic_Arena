@@ -35,7 +35,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--space-16);
   background: rgb(var(--c-black-rgb) / 72%);
 }
 .pa-report {
@@ -60,25 +60,25 @@
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 20px;
+  gap: var(--space-6);
+  padding: var(--space-10) var(--space-20);
   border-bottom: 1px solid var(--c-slate-18);
 }
 .pa-report-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px 22px;
+  gap: var(--space-16);
+  padding: var(--space-18) var(--space-22);
   overflow-y: auto;
 }
 .pa-report-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-6);
   font-size: var(--pa-size-xs);
 }
 .pa-report-facts span {
-  padding: 4px 10px;
+  padding: var(--space-4) var(--space-10);
   border: 1px solid var(--c-slate-23);
   border-radius: var(--radius-12);
   background: var(--c-slate-12);
@@ -86,12 +86,12 @@
 .pa-report-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
+  gap: var(--space-14);
 }
 .pa-report-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-6);
   font-size: var(--pa-size-sm);
   color: var(--c-slate-81);
 }
@@ -114,17 +114,17 @@
 .pa-report-field select,
 .pa-report-field input {
   height: 38px;
-  padding: 0 10px;
+  padding: 0 var(--space-10);
 }
 .pa-report-field textarea {
-  padding: 8px 10px;
+  padding: var(--space-8) var(--space-10);
   resize: vertical;
 }
 /* Spec 0244 (Canvas 45 section 6): the pages' one little arrow instead of the
    browser's, and the one white keyboard ring. */
 .pa-report-field select {
   appearance: none;
-  padding-right: 32px;
+  padding-right: var(--space-32);
   background: var(--c-slate-4)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' fill='none' stroke='%23c9b27c' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1 L5.5 5.5 L10 1'/%3E%3C/svg%3E")
     no-repeat right 12px center;
@@ -151,10 +151,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-6);
   min-height: 38px;
   box-sizing: border-box;
-  padding: 5px 8px;
+  padding: var(--space-5) var(--space-8);
   border: 1px solid var(--c-slate-35);
   border-radius: var(--radius-8);
   background: var(--c-slate-4);
@@ -163,12 +163,12 @@
   flex: 1;
   min-width: 140px;
   height: 26px;
-  padding: 0 4px;
+  padding: 0 var(--space-4);
   border: 0;
 }
 .pa-report-card {
   margin: 0;
-  padding: 3px 9px;
+  padding: var(--space-3) var(--space-9);
   border: 1px solid var(--c-gold-69b);
   border-radius: var(--radius-12);
   background: var(--c-sand-13);
@@ -183,30 +183,30 @@
   border: 0;
 }
 .pa-report-choice legend {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-6);
   font-size: var(--pa-size-sm);
   color: var(--c-slate-81);
 }
 .pa-report-choice div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-6);
 }
 .pa-report-picture {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-12);
   font-size: var(--pa-size-md);
 }
 .pa-report-picture label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .pa-report-drop {
-  padding: 6px 12px;
+  padding: var(--space-6) var(--space-12);
   border: 1px dashed var(--c-slate-35);
   border-radius: var(--radius-8);
   color: var(--c-slate-66);
@@ -222,8 +222,8 @@
 .pa-report-sentwith {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-14);
   border: 1px solid var(--c-slate-18);
   border-radius: var(--radius-8);
   background: var(--c-slate-4);
@@ -235,7 +235,7 @@
 }
 .pa-report-sentwith label {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .pa-report-failure {
   margin: 0;
@@ -256,17 +256,17 @@
   display: flex;
   flex: none;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 14px 22px;
+  gap: var(--space-10);
+  padding: var(--space-14) var(--space-22);
   border-top: 1px solid var(--c-slate-18);
 }
 .pa-report-sent {
   width: min(520px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-12);
   box-sizing: border-box;
-  padding: 22px 24px 0;
+  padding: var(--space-22) var(--space-24) 0;
   border: 1px solid var(--c-slate-42);
   border-radius: var(--radius-12);
   background: var(--c-slate-7);
@@ -275,7 +275,7 @@
   line-height: 1.5;
 }
 .pa-report-sent .pa-report-actions {
-  margin: 0 -24px;
+  margin: 0 var(--space-n24);
 }
 .pa-report-sent-title {
   font-family: var(--pa-card);
@@ -286,8 +286,8 @@
 
 /* Admin › Reports (spec 0039). */
 .pa-admin-tab-new {
-  margin-left: 6px;
-  padding: 1px 7px;
+  margin-left: var(--space-6);
+  padding: var(--space-1) var(--space-7);
   border-radius: var(--radius-999);
   /* White on a darker red (spec 0244): 6.3 to 1. */
   background: var(--c-red-43);
@@ -301,8 +301,8 @@
 .pa-reports-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 18px;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-18);
   border-bottom: 1px solid var(--c-slate-12);
 }
 .pa-reports {
@@ -318,11 +318,11 @@
 .pa-reports-row {
   display: grid;
   grid-template-columns: 52px 80px 90px minmax(0, 1fr) 110px 170px 110px 120px;
-  gap: 12px;
+  gap: var(--space-12);
   align-items: center;
   width: 100%;
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--space-12) var(--space-14);
   border: 0;
   background: none;
   color: var(--c-slate-92);
@@ -350,7 +350,7 @@
 }
 .pa-reports-kind {
   justify-self: start;
-  padding: 2px 8px;
+  padding: var(--space-2) var(--space-8);
   border-radius: var(--radius-12);
   font-size: var(--pa-size-xs);
   font-weight: 700;
@@ -365,7 +365,7 @@
 }
 .pa-reports-status {
   justify-self: start;
-  padding: 2px 8px;
+  padding: var(--space-2) var(--space-8);
   border: 1px solid var(--c-slate-35);
   border-radius: var(--radius-12);
   font-size: var(--pa-size-xs);
@@ -391,8 +391,8 @@
 .pa-report-view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px 18px 18px;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-18) var(--space-18);
 }
 .pa-report-view > .pa-report-link {
   align-self: flex-start;
@@ -401,13 +401,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px;
+  gap: var(--space-14);
 }
 .pa-report-view-title {
   flex: 1 1 360px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-6);
   min-width: 0;
 }
 .pa-report-view-title h2 {
@@ -425,14 +425,14 @@
 .pa-report-view-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
+  gap: var(--space-20);
   align-items: start;
 }
 .pa-report-answers {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
   margin: 0;
-  padding: 16px 18px;
+  padding: var(--space-16) var(--space-18);
   border: 1px solid var(--c-slate-18);
   border-radius: var(--radius-12);
   background: var(--c-slate-7);
@@ -441,7 +441,7 @@
 .pa-report-answers div {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-14);
 }
 .pa-report-answers dt {
   color: var(--c-grey-59);
@@ -450,12 +450,12 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-6);
   white-space: pre-wrap;
 }
 .pa-report-answers textarea {
   box-sizing: border-box;
-  padding: 6px 8px;
+  padding: var(--space-6) var(--space-8);
   border: 1px solid var(--c-slate-35);
   border-radius: var(--radius-8);
   background: var(--c-slate-4);
@@ -483,19 +483,19 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px;
+  gap: var(--space-6);
+  padding: var(--space-8);
   border-bottom: 1px solid var(--c-slate-18);
   background: var(--c-slate-7);
 }
 .pa-report-logtabs .pa-report-note {
   margin-left: auto;
-  padding-right: 8px;
+  padding-right: var(--space-8);
 }
 .pa-report-log {
   max-height: 480px;
   margin: 0;
-  padding: 10px 14px;
+  padding: var(--space-10) var(--space-14);
   overflow: auto;
   background: var(--c-slate-4);
   color: var(--c-slate-81);

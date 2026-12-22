@@ -100,7 +100,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
     // Spec 0009 — away, and where: "Away for seven minutes · in the lobby".
     // Owner 2026-11-21 (spec 0114 W2-023, option C): a row with an Invite
     // button has room for one line only, so it keeps the short form, "Away 7
-    // min · in the lobby"; the screen reader, the seat and the chat keep the words.
+    // min · in the lobby"; the seat and the chat keep the words.
     if (status.kind === "away") {
       const away = control.kind !== "none" && status.short ? status.short : status.label;
       where = `${away} · ${where.charAt(0).toLowerCase()}${where.slice(1)}`;
@@ -319,7 +319,7 @@ export function resultWords(
   };
 }
 
-/** The badge an avatar wears, and its words for a screen reader: "Dana, away for seven minutes". */
+/** The badge an avatar wears, and its words for its hover title: "Dana, away for seven minutes". */
 export function presenceOf(
   lobby: LobbyState,
   userId: string,

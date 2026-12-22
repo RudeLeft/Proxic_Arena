@@ -23,6 +23,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import {
   importPackage,
+  noticeCard,
   secondPassword,
   secondUser,
   shareOpenDeckWith,
@@ -117,10 +118,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     expect(library.mine).toHaveLength(1);
     const deckName = library.mine[0]!.displayName;
 
-    await host
-      .getByRole("button", { name: /^Open / })
-      .first()
-      .click();
+    await host.locator("button.pa-deck-row").first().click();
     await expect(host.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
     await shareOpenDeckWith(host, secondUser);
     // Specific, because `/Shared with/` also matches the
@@ -186,7 +184,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     // learns over the socket, without touching anything.
     // Spec 0016 (5) — both players' Start says the decks are being checked.
     await expect(
-      guest.getByRole("status").filter({ hasText: "Checking both decks…" }),
+      guest.locator(".pa-start-box").filter({ hasText: "Checking both decks…" }),
     ).toBeVisible();
 
     // §5.116 — ordinary configuration is blocked while prepared.
@@ -220,7 +218,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await host.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(host.getByRole("button", { name: "I'm ready" })).toBeEnabled();
     await expect(seatOf(host, secondUser)).toContainText(/not ready/i);
-    await expect(host.getByLabel("Your deck for this game")).not.toHaveValue("");
+    await expect(host.locator(".pa-deck-select select")).not.toHaveValue("");
   } finally {
     await clearEverything(host);
     await clearEverything(guest);
@@ -285,7 +283,7 @@ test("the host is told which seat needs attention, and only that player is told 
 
     // And each player is told about their OWN deck, on their own
     // socket, without reloading.
-    const told = guest.getByRole("alert").filter({ hasText: "Your deck needs attention" });
+    const told = noticeCard(guest, "Your deck needs attention");
     await expect(told).toBeVisible();
     await expect(told).toContainText(/Choose a deck/i);
   } finally {

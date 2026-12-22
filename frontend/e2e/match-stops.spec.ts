@@ -122,10 +122,15 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
         // Read without waiting: the button can go between two calls, and
         // getAttribute would then wait for it for the rest of the test.
         const label =
-          (await act.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label"))))[0] ?? "";
+          (
+            await act.evaluateAll((els) =>
+              els.map((el) => el.querySelector(".gs-act-word")?.textContent),
+            )
+          )[0] ?? "";
         if (!label) continue;
         const step = await stepOf(page);
-        if (!label.startsWith("Pass: Resolve")) askedAt.push(step);
+        // Not your own spell's countdown ("Resolves in 3").
+        if (!label.startsWith("Resolves in")) askedAt.push(step);
         skipSeen += await matchPanel(page).getByText("Skip to end of turn").count();
         // Your own land drop, by clicking it (AMENDMENT 12).
         const land = page
@@ -158,8 +163,8 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
     // F-0035-J: the game menu offers Concede and Abandon, no stop options
     // (spec 0103 added the Bigger text switch above them).
     const menu = matchPanel(host);
-    await menu.getByRole("button", { name: "Game menu" }).click();
-    const items = menu.getByRole("group", { name: "Game menu" }).locator(".gs-dock-item-name");
+    await menu.locator('[data-hover-note="Game menu"]').click();
+    const items = menu.locator(".gs-dock-menu .gs-dock-item-name");
     await expect(items).toHaveText(["Bigger text", "Concede", "Abandon game"]);
     await host.screenshot({ path: "test-results/seen/stops-menu.png", fullPage: true });
   } finally {

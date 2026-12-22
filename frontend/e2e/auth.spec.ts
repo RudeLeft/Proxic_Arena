@@ -10,6 +10,7 @@
 import { test, expect } from "@playwright/test";
 import {
   emailOf,
+  section,
   secondPassword,
   secondUser,
   signIn,
@@ -35,7 +36,7 @@ test("the address everyone types leads in, and every page says who you are", asy
   await signIn(page);
   await page.goto("/");
   await expect(page).toHaveURL(/\/play$/);
-  const pages = page.getByRole("navigation", { name: "Pages" });
+  const pages = page.locator(".pa-nav");
   await expect(pages.getByRole("link", { name: "Deck Depot" })).toBeVisible();
   await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
   await pages.getByRole("link", { name: "Account" }).click();
@@ -79,8 +80,8 @@ test("a wrong password says so without revealing whether the user exists", async
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  // The notice above the form (PHASE_07 §7.63), an alert.
-  const error = page.getByRole("alert");
+  // The red notice above the button (PHASE_07 §7.63).
+  const error = page.locator(".pa-signin-slot .pa-notice-bad");
   await expect(error).toBeVisible();
   // §3.44 — the message must not distinguish an unknown user from
   // a wrong password, and the page must not invent wording the
@@ -100,15 +101,16 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   await page.getByLabel("Password", { exact: true }).fill("whatever");
   await page.getByRole("button", { name: "Sign in" }).click();
   // Its words waited for, not only the alert (P11 test sweep, habit 3).
-  await expect(page.getByRole("alert")).not.toBeEmpty();
-  const unknown = await page.getByRole("alert").textContent();
+  const problem = page.locator(".pa-signin-slot .pa-notice-bad");
+  await expect(problem).not.toBeEmpty();
+  const unknown = await problem.textContent();
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).not.toBeEmpty();
-  const wrong = await page.getByRole("alert").textContent();
+  await expect(problem).not.toBeEmpty();
+  const wrong = await problem.textContent();
 
   expect(unknown).toBe(wrong);
 });
@@ -254,24 +256,21 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/account");
   // Spec 0138: the avatar is in the Profile panel, opened by "Change avatar".
-  const section = page.getByRole("region", { name: "Profile" });
-  const choices = section.getByRole("group", { name: "Choose your avatar" });
+  const profile = section(page, "Profile", true);
+  const choices = profile.locator(".pa-avatar-grid");
   await expect(choices).toBeHidden();
   // Spec 0114 (W2-016): the button no longer shows the count; the 132 are counted below.
-  const open = section.getByRole("button", { name: "Change avatar", exact: true });
-  await expect(open).toHaveAttribute("aria-expanded", "false");
+  const open = profile.getByRole("button", { name: /^Change avatar/ });
   await open.click();
   await expect(choices).toBeVisible();
-  await expect(choices.getByRole("button")).toHaveCount(132);
-  await choices.getByRole("button", { name: "Avatar 132", exact: true }).click();
-  await expect(section.getByRole("status")).toContainText("Avatar saved.");
+  const avatars = choices.locator(".pa-avatar-choice");
+  await expect(avatars).toHaveCount(132);
+  await avatars.nth(131).click();
+  await expect(profile.locator(".pa-notice-ok")).toContainText("Avatar saved.");
   await expect(choices).toBeHidden();
   await page.reload();
-  await section.getByRole("button", { name: /Change avatar/ }).click();
-  await expect(choices.getByRole("button", { name: "Avatar 132", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await profile.getByRole("button", { name: /Change avatar/ }).click();
+  await expect(avatars.nth(131)).toHaveClass(/pa-avatar-chosen/);
 });
 
 // --- P11-E5: the start-up chain, started together ----------------------------
@@ -409,7 +408,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/play$/);
-  await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
+  await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
   await expect(page.locator(".pa-header")).toHaveCSS("display", "flex");
   await expect(page.locator("#players-heading")).toBeVisible();
 });
@@ -434,14 +433,14 @@ test("P11-E5: the page waits for who am I before drawing, while its code, data a
     // Who am I is still out: nothing of any page is drawn, signed in or not.
     await expect(page.locator(".pa-header")).toHaveCount(0);
     await expect(page.getByLabel("Email")).toHaveCount(0);
-    expect(await page.locator("#root").innerText()).toBe("Checking your session…");
+    expect(await page.locator("#root").innerText()).toBe("");
     // ...but the page's data and the lobby connection are already asked for.
     expect(seen.sockets, path).toEqual(["/ws/user"]);
     const api = seen.requests.map((r) => r.url).filter((u) => u.startsWith("/api/"));
     expect(api, path).toContain(path === "/play" ? "/api/rooms/current" : "/api/hall");
     release();
     await expect(page.locator(check).first()).toBeVisible();
-    await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
+    await expect(page.locator(".pa-connection").filter({ hasText: "Connected" })).toBeVisible();
     // One lobby connection: the early one, taken by the shell.
     expect(seen.sockets, path).toEqual(["/ws/user"]);
     await page.unroute("**/api/auth/me");

@@ -18,7 +18,7 @@ export type Half = "top" | "bottom";
 
 /** The keyhole, the canvas's (gold on the square's dark face). */
 export const KEYHOLE = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <circle cx="10" cy="8" r="3.3" fill={COLOUR.gold83} />
     <path d="M8.4 9.5 L7.4 16 H12.6 L11.6 9.5 Z" fill={COLOUR.gold83} />
   </svg>
@@ -53,7 +53,7 @@ function RoomHalf({
       <span className="bf-bar bf-room-bar">
         <span className="bf-name">{name}</span>
       </span>
-      <span className="bf-room-art" aria-hidden="true">
+      <span className="bf-room-art">
         {art || crop ? (
           <img
             src={(art ?? crop)!}
@@ -66,17 +66,16 @@ function RoomHalf({
       </span>
       {state !== "open" && (
         <>
-          <span className="bf-room-light" aria-hidden="true" />
+          <span className="bf-room-light" />
           <span
             className="bf-room-door"
-            aria-hidden="true"
             // The jump check follows an opening door (its card does not move).
             data-door-open={state === "opening" ? id : undefined}
             onAnimationEnd={(event) => {
               if (event.animationName === "bf-room-swing") onOpened();
             }}
           />
-          <span className="bf-mark bf-room-key" data-locked-mark="true" aria-hidden="true">
+          <span className="bf-mark bf-room-key" data-locked-mark="true">
             {KEYHOLE}
           </span>
         </>
@@ -144,7 +143,7 @@ export function RoomFace({
           onOpened={() => opened(h)}
         />
       ))}
-      {opening.length > 0 && <span className="bf-room-glow" aria-hidden="true" />}
+      {opening.length > 0 && <span className="bf-room-glow" />}
     </>
   );
 }

@@ -20,7 +20,7 @@
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded } from "./LoadState";
 import { gameDate } from "./dates";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HALL_KEY, useKept } from "./kept";
 import trophyBronze from "./assets/trophies/trophy-bronze.webp";
@@ -48,12 +48,10 @@ import {
   BELT_DAYS,
   defendShare,
   defendText,
-  formWords,
   heldFor,
   lastGameText,
   latestCard,
   everyDays,
-  moveWords,
   ratingText,
   recordDetail,
   recordValue,
@@ -62,7 +60,6 @@ import {
   standingText,
   timeLeft,
   winPercent,
-  winsTo,
   type Hall,
   type HallPlace,
   type HallQualifying,
@@ -190,12 +187,12 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
   // "Defend by Sat, Nov 8 · four days left": the date in gold.
   const parts = defend ? splitDefend(defend) : null;
   return (
-    <section className="pa-panel pa-hp-belt" aria-label="The Champion's Belt">
+    <section className="pa-panel pa-hp-belt">
       <img
         className="pa-hp-belt-art"
         fetchPriority="low"
         src={belt}
-        alt="The Champion's Belt"
+        alt=""
         width={270}
         height={108}
       />
@@ -228,7 +225,7 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
                   <b>{parts?.date}</b>
                   {parts?.tail}
                 </div>
-                <span className="pa-hp-defend-bar" aria-hidden="true">
+                <span className="pa-hp-defend-bar">
                   <i
                     style={{
                       width: `${defendShare(hall.belt.defendBy, now, days) * 100}%`,
@@ -262,11 +259,10 @@ function splitDefend(text: string): { head: string; date: string; tail: string }
 
 /** Spec 0134 pin 3 — the season's podium: First in the middle and tallest, Last at the end. */
 function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: number }) {
-  const headingId = useId();
   return (
-    <section className="pa-panel pa-hp-podium-panel" aria-labelledby={headingId}>
+    <section className="pa-panel pa-hp-podium-panel">
       <div className="pa-panel-head">
-        <h2 id={headingId} className="pa-panel-title">
+        <h2 className="pa-panel-title">
           {/* Spec 0149 (6) -- the season by its number (spec 0142's numbering, the server's). */}
           Season {hall.season.number} Standings
         </h2>
@@ -301,10 +297,7 @@ function PodiumPlace({
   lobby: LobbyState;
 }) {
   return (
-    <li
-      className={`pa-hp-place pa-hp-p${slot.place}${holder ? "" : " pa-hp-place-empty"}`}
-      aria-label={slot.label}
-    >
+    <li className={`pa-hp-place pa-hp-p${slot.place}${holder ? "" : " pa-hp-place-empty"}`}>
       <img
         className="pa-hp-cup"
         src={slot.trophy}
@@ -370,7 +363,6 @@ function RatingHelp() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
   const open = hover || pinned;
-  const tipId = useId();
   useLayoutEffect(() => {
     if (!open) {
       setPlace(null);
@@ -405,22 +397,16 @@ function RatingHelp() {
         ref={buttonRef}
         type="button"
         className="pa-btn pa-btn-sm pa-btn-quiet pa-hp-help-button"
-        aria-expanded={open}
-        aria-describedby={open ? tipId : undefined}
         onClick={() => setPinned((now) => !now)}
         onBlur={() => setPinned(false)}
       >
-        <span className="pa-hp-help-i" aria-hidden="true">
-          i
-        </span>
+        <span className="pa-hp-help-i">i</span>
         How rating works
       </button>
       {open &&
         createPortal(
           <span
             ref={tipRef}
-            id={tipId}
-            role="tooltip"
             className="pa-hp-help-tip"
             style={
               place
@@ -440,7 +426,7 @@ function RatingHelp() {
 
 function Form({ form }: { form: string }) {
   return (
-    <span className="pa-hp-form" aria-label={`Last 5: ${formWords(form)}`}>
+    <span className="pa-hp-form">
       {form.split("").map((mark, index) => (
         <span key={index} className={`pa-hp-form-${mark}`}>
           {mark}
@@ -467,29 +453,24 @@ function Board({
   me: string | null;
   now: number;
 }) {
-  const headingId = useId();
   const wrap = useRef<HTMLDivElement>(null);
   useFiveRows(wrap, rows.length + qualifying.length);
   return (
-    <section className="pa-panel pa-hp-board" aria-labelledby={headingId}>
+    <section className="pa-panel pa-hp-board">
       <div className="pa-panel-head">
-        <h2 id={headingId} className="pa-panel-title">
-          Leaderboard
-        </h2>
+        <h2 className="pa-panel-title">Leaderboard</h2>
         <span className="pa-panel-actions">
-          <span className="pa-hp-seg" role="group">
+          <span className="pa-hp-seg">
             <button
               type="button"
-              className="pa-choice"
-              aria-pressed={scope === "season"}
+              className={`pa-choice${scope === "season" ? " pa-choice-on" : ""}`}
               onClick={() => onScope("season")}
             >
               This season
             </button>
             <button
               type="button"
-              className="pa-choice"
-              aria-pressed={scope === "all"}
+              className={`pa-choice${scope === "all" ? " pa-choice-on" : ""}`}
               onClick={() => onScope("all")}
             >
               All time
@@ -508,9 +489,7 @@ function Board({
           <table className="pa-hp-table">
             <thead>
               <tr>
-                <th scope="col" aria-label="Rank">
-                  #
-                </th>
+                <th scope="col">#</th>
                 <th scope="col">Player</th>
                 <th scope="col">Rating</th>
                 <th scope="col" className="pa-hp-th-rec">
@@ -609,10 +588,7 @@ function RankedRow({ row, lobby, me }: { row: HallRow; lobby: LobbyState; me: st
       <td className="pa-hp-rank">
         {row.rank}
         {row.move !== null && row.move !== 0 && (
-          <span
-            className={row.move > 0 ? "pa-hp-up" : "pa-hp-down"}
-            aria-label={moveWords(row.move)}
-          >
+          <span className={row.move > 0 ? "pa-hp-up" : "pa-hp-down"}>
             {row.move > 0 ? `▲${row.move}` : `▼${-row.move}`}
           </span>
         )}
@@ -673,7 +649,7 @@ function QualifyingRow({
       {/* As canvas 2 draws it: the progress across Rating and the record's
           column, the record under Win %. */}
       <td colSpan={2} className="pa-hp-progress">
-        <span className="pa-hp-bar" aria-hidden="true">
+        <span className="pa-hp-bar">
           <i style={{ width: `${Math.min(1, q.games / 5) * 100}%` }} />
         </span>
         {q.games} of 5
@@ -772,7 +748,7 @@ function RivalryCard({
         <span className="pa-name">{name(rivalry.a)}</span>
       </span>
       <span className="pa-hp-rv-mid">
-        <span className="pa-hp-rv-score" aria-label={winsTo(rivalry.aWins, rivalry.bWins)}>
+        <span className="pa-hp-rv-score">
           {rivalry.aWins}
           <span className="pa-hp-rv-dash"> to </span>
           {rivalry.bWins}
@@ -846,11 +822,7 @@ function PastCard({
       ) : (
         <span className="pa-hp-ps-places">
           {podium.map((p) => (
-            <span
-              key={p.place}
-              className="pa-hp-ps-place"
-              aria-label={`${PLACES[p.place - 1]!.label}: ${name(p.userId)}`}
-            >
+            <span key={p.place} className="pa-hp-ps-place">
               <img
                 className="pa-hp-ps-cup"
                 src={PLACES[p.place - 1]!.trophy}
@@ -888,21 +860,19 @@ function Side({
   const name = (userId: string | null | undefined) => nameIn(lobby, userId);
   return (
     <section className="pa-panel pa-hp-side">
-      <div className="pa-hp-tabs" role="tablist" onKeyDown={arrowKeys("across")}>
+      <div className="pa-hp-tabs" onKeyDown={arrowKeys("across")}>
         {TABS.map((t) => (
           <button
             key={t}
             type="button"
-            role="tab"
-            aria-selected={tab === t}
-            className="pa-choice"
+            className={`pa-choice${tab === t ? " pa-choice-on" : ""}`}
             onClick={() => onTab(t)}
           >
             {t}
           </button>
         ))}
       </div>
-      <div className="pa-hp-tab-body" role="tabpanel" aria-label={tab} data-testid="hall-tab-body">
+      <div className="pa-hp-tab-body" data-testid="hall-tab-body">
         {tab === "Records" && <Records records={hall.records} lobby={lobby} />}
         {tab === "Rivalries" &&
           (hall.rivalries.length === 0 ? (
@@ -987,25 +957,21 @@ const FILTERS: { value: WallFilter; label: string }[] = [
  * face: never a picture the page would not otherwise fetch.
  */
 function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: string | null }) {
-  const headingId = useId();
   const [filter, setFilter] = useState<WallFilter>("everyone");
   const sections = wallSections(wallEntries(hall, me), filter);
   // Spec 0142 -- the day after the season's last month (a two-month season's second).
   const [year, month] = (hall.season.lastMonth ?? hall.season.month).split("-").map(Number);
   const seasonEnds = gameDate(Date.UTC(year!, month, 1), { utc: true });
   return (
-    <section className="pa-panel pa-hp-wall" aria-labelledby={headingId}>
+    <section className="pa-panel pa-hp-wall">
       <div className="pa-panel-head">
-        <h2 id={headingId} className="pa-panel-title">
-          Badges
-        </h2>
-        <span className="pa-panel-actions pa-hp-seg" role="group">
+        <h2 className="pa-panel-title">Badges</h2>
+        <span className="pa-panel-actions pa-hp-seg">
           {FILTERS.map((f) => (
             <button
               key={f.value}
               type="button"
-              className="pa-choice"
-              aria-pressed={filter === f.value}
+              className={`pa-choice${filter === f.value ? " pa-choice-on" : ""}`}
               onClick={() => setFilter(f.value)}
             >
               {f.label}
@@ -1025,14 +991,11 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
             <section
               key={section.tier}
               className={`pa-hp-tier-sec pa-tier-${section.tier}`}
-              aria-labelledby={`${headingId}-${section.tier}`}
               data-tier={section.tier}
             >
               <div className="pa-hp-tier-head">
-                <span className="pa-hp-tier-dot" aria-hidden="true" />
-                <h3 id={`${headingId}-${section.tier}`} className="pa-hp-tier-name">
-                  {TIER_WORDS[section.tier]}
-                </h3>
+                <span className="pa-hp-tier-dot" />
+                <h3 className="pa-hp-tier-name">{TIER_WORDS[section.tier]}</h3>
                 <span className="pa-hp-tier-count">{countWords(section.count, "badge")}</span>
               </div>
               <ul className="pa-hp-wall-grid">
@@ -1090,18 +1053,16 @@ function WallBadge({
           // Only a player the Hall names has their own picture here.
           const avatar = holder.userId in known ? avatarOf(lobby, holder.userId) : null;
           return (
-            <span key={holder.userId} className="pa-hp-face" tabIndex={0} aria-label={words}>
+            <span key={holder.userId} className="pa-hp-face" tabIndex={0}>
               <Avatar avatar={avatar} size={ICON} />
-              <span className="pa-hp-face-tip" role="tooltip">
-                {words}
-              </span>
+              <span className="pa-hp-face-tip">{words}</span>
             </span>
           );
         })}
       </span>
       {progress && progress.need > 0 && progress.have > 0 && (
         <span className="pa-hp-medal-prog">
-          <span className="pa-hp-bar" aria-hidden="true">
+          <span className="pa-hp-bar">
             <i style={{ width: `${Math.min(1, progress.have / progress.need) * 100}%` }} />
           </span>
           {progressText(progress)}

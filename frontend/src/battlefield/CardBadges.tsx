@@ -131,7 +131,7 @@ function Glyph({ name }: { name: string }) {
   // only", with gradients of its own (on a 24x24 box).
   if (kind?.glyph === "time") return <Hourglass />;
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
+    <svg viewBox="0 0 20 20">
       {kind ? (
         GLYPH[kind.glyph]
       ) : (
@@ -157,7 +157,7 @@ function Glyph({ name }: { name: string }) {
  * is something the card is.
  */
 export const TWIN = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <rect
       x="2.5"
       y="5"
@@ -187,7 +187,7 @@ export const TWIN = (
  * stopwatch) and can't be countered (a seal with a tick). The canvas's.
  */
 export const STOPWATCH = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <circle cx="10" cy="11" r="6.5" fill="none" stroke={COLOUR.gold83} strokeWidth="1.8" />
     <path
       d="M10 11 V7.5 M8 2.5 H12 M10 2.5 V4.5"
@@ -198,7 +198,7 @@ export const STOPWATCH = (
   </svg>
 );
 export const SEAL = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
+  <svg viewBox="0 0 20 20">
     <path
       d="M10 2 L12 4.2 L15 3.8 L15.4 6.8 L18 8.4 L16.6 11 L17.6 13.8 L14.8 14.8 L13.6 17.6 L10.8 16.6 L10 16.8 L7.2 17.6 L6 14.8 L3.2 13.8 L4.2 11 L2.8 8.4 L5.4 6.8 L5.8 3.8 L8.8 4.2 Z"
       fill="none"
@@ -225,7 +225,7 @@ export const SEAL = (
  * rest).
  */
 export const PHASED = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
+  <svg viewBox="0 0 24 24">
     <rect
       x="3"
       y="6"
@@ -250,7 +250,7 @@ export const PHASED = (
   </svg>
 );
 export const REGEN_SHIELD = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
+  <svg viewBox="0 0 24 24">
     <path
       d="M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5 Z"
       fill={COLOUR.green36}

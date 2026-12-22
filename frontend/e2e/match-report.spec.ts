@@ -65,13 +65,15 @@ test("a report from a real game reaches the administrator, with everything in it
     const stamp = `e2e ${Date.now()}`;
     // The board's own button, beside the gear (the title bar's sits under the board).
     await guest.locator("button.pa-report-coin").click();
-    const form = guest.getByRole("dialog", { name: "Report a problem or an idea" });
+    const form = guest.locator(".pa-report[data-window]");
     await expect(form.getByText(/^Turn \d+, /)).toBeVisible();
     await expect(form.getByLabel("Add a picture of my screen as it is now")).toBeChecked();
     await form.getByLabel(/What happened\?/).fill(`The ${stamp} did nothing`);
     await form.getByRole("button", { name: "Small thing", exact: true }).click();
     await form.getByRole("button", { name: "Send report" }).click();
-    const sent = guest.getByRole("status").filter({ hasText: "Thanks. Your report was sent." });
+    const sent = guest
+      .locator(".pa-report-sent")
+      .filter({ hasText: "Thanks. Your report was sent." });
     await expect(sent).toContainText("this game's record");
     const number = Number((await sent.locator("b").innerText()).replace("#", ""));
     await sent.getByRole("button", { name: "Back to the game" }).click();
@@ -84,12 +86,15 @@ test("a report from a real game reaches the administrator, with everything in it
     await clearEverything(host);
     await host.goto("/decks");
     await host.getByRole("button", { name: "Report a problem or an idea" }).click();
-    const ideaForm = host.getByRole("dialog", { name: "Report a problem or an idea" });
-    await ideaForm.getByRole("tab", { name: "Suggest an idea" }).click();
+    const ideaForm = host.locator(".pa-report[data-window]");
+    await ideaForm
+      .locator(".pa-report-tabs")
+      .getByRole("button", { name: "Suggest an idea" })
+      .click();
     await ideaForm.getByLabel(/Your idea in a few words/).fill(`Idea ${stamp}`);
     await ideaForm.getByRole("button", { name: "Send idea" }).click();
     await expect(
-      host.getByRole("status").filter({ hasText: "Thanks. Your report was sent." }),
+      host.locator(".pa-report-sent").filter({ hasText: "Thanks. Your report was sent." }),
     ).toBeVisible();
     await host.getByRole("button", { name: "Close" }).click();
     // F-0039-C (owner 2026-11-04): an idea keeps its words, picture, page
@@ -109,12 +114,14 @@ test("a report from a real game reaches the administrator, with everything in it
     // The administrator's Reports tab: counted, listed, opened.
     await host.goto("/admin?tab=reports");
     await expect(
-      host.getByRole("tab", { name: /Reports/ }).locator(".pa-admin-tab-new"),
+      host.locator("button.pa-admin-tab", { hasText: /Reports/ }).locator(".pa-admin-tab-new"),
     ).toHaveText(/\d+ new/);
     await host.getByRole("button", { name: new RegExp(`#${number} `) }).click();
     await expect(host.getByRole("heading", { name: `The ${stamp} did nothing` })).toBeVisible();
-    await expect(host.getByRole("img", { name: /Their screen/ })).toBeVisible();
-    await expect(host.getByRole("tab", { name: "The game record" })).toBeVisible();
+    await expect(host.locator("img.pa-report-shot")).toBeVisible();
+    await expect(
+      host.locator(".pa-report-logtabs").getByRole("button", { name: "The game record" }),
+    ).toBeVisible();
     await expect(host.locator(".pa-report-log")).toContainText("DECISION");
     // Opening it marked it Seen.
     await expect(host.getByLabel("Status")).toHaveValue("SEEN");
@@ -154,7 +161,7 @@ test("a report from a real game reaches the administrator, with everything in it
 
     // Delete, after asking, leaves it gone.
     await host.getByRole("button", { name: "Delete", exact: true }).click();
-    await host.getByRole("alert").getByRole("button", { name: "Delete report" }).click();
+    await host.getByRole("button", { name: "Delete report" }).click();
     await expect(host.getByRole("heading", { name: "Reports" })).toBeVisible();
     expect((await host.request.get(`/api/admin/reports/${number}`)).status()).toBe(404);
 

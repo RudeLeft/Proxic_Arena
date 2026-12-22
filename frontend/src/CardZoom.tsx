@@ -6,7 +6,7 @@
 // or a click outside closes it. A card that turns over has Turn over,
 // which shows the face Forge names as its back.
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePictureFailed } from "./battlefield/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
@@ -26,7 +26,6 @@ export function CardZoom({
 }) {
   const card = cards[index]!;
   const [turned, setTurned] = useState(false);
-  const titleId = useId();
   const dialog = useRef<HTMLDivElement | null>(null);
 
   const step = (by: number) => {
@@ -70,9 +69,6 @@ export function CardZoom({
     >
       <div
         className="pa-zoom"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
         tabIndex={-1}
         ref={dialog}
         onKeyDown={(event) => {
@@ -98,19 +94,14 @@ export function CardZoom({
           }
         }}
       >
-        <button type="button" className="pa-zoom-close" aria-label="Close" onClick={onClose}>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+        <button type="button" className="pa-zoom-close" onClick={onClose}>
+          <svg width="18" height="18" viewBox="0 0 18 18">
             <path d="M4 4l10 10M14 4 4 14" />
           </svg>
         </button>
         <div className="pa-zoom-stage">
-          <button
-            type="button"
-            className="pa-zoom-step"
-            aria-label="Previous card"
-            onClick={() => step(-1)}
-          >
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
+          <button type="button" className="pa-zoom-step" onClick={() => step(-1)}>
+            <svg width="22" height="22" viewBox="0 0 22 22">
               <path d="M14 4 7 11l7 7" />
             </svg>
           </button>
@@ -128,27 +119,20 @@ export function CardZoom({
               // The grid's copy shows at once (it is cached); the close-up
               // takes its place once it is whole (spec 0015).
               <span className="pa-zoom-art">
-                <SharpCard low={art} high={closeUpOf(art)} alt={name} />
+                <SharpCard low={art} high={closeUpOf(art)} />
               </span>
             ) : (
               <span className="pa-zoom-art pa-zoom-noart">{name}</span>
             )}
           </div>
-          <button
-            type="button"
-            className="pa-zoom-step"
-            aria-label="Next card"
-            onClick={() => step(1)}
-          >
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
+          <button type="button" className="pa-zoom-step" onClick={() => step(1)}>
+            <svg width="22" height="22" viewBox="0 0 22 22">
               <path d="m8 4 7 7-7 7" />
             </svg>
           </button>
         </div>
         <div className="pa-zoom-caption">
-          <span id={titleId} className="pa-zoom-name">
-            {name}
-          </span>
+          <span className="pa-zoom-name">{name}</span>
           {isRebalanced(card.cardName) && (
             <span className="pa-zoom-rebalanced">{REBALANCED_LINE}</span>
           )}
@@ -159,8 +143,7 @@ export function CardZoom({
           {card.backArtUrl && (
             <button
               type="button"
-              className="pa-btn pa-btn-second pa-zoom-turn"
-              aria-pressed={turned}
+              className={`pa-btn pa-btn-second pa-zoom-turn${turned ? " pa-zoom-turn-on" : ""}`}
               onClick={() => setTurned(!turned)}
             >
               Turn over

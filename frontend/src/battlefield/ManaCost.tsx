@@ -10,8 +10,8 @@
 
 import { sameProps } from "./sameProps";
 import { memo } from "react";
-import type { CSSProperties, ReactNode } from "react";
-import { manaTextParts, manaWords } from "../words";
+import type { CSSProperties } from "react";
+import { manaTextParts } from "../words";
 import { symbolUrl } from "./manaPictures";
 
 export { symbolUrl };
@@ -54,21 +54,16 @@ function ManaCostView({
   style,
 }: {
   cost: string;
-  /** Lower or higher than printed, right now: said in words; a higher cost carries a red edge (spec 0058). */
+  /** Lower or higher than printed, right now: a higher cost carries a red edge (spec 0058). */
   change?: "down" | "up" | null;
   style?: CSSProperties;
 }) {
   const symbols = manaSymbols(cost);
   if (symbols.length === 0) return null;
-  const words =
-    change === "down" ? `, less than printed` : change === "up" ? `, more than printed` : "";
   return (
     <span
-      // Spec 0058, item 2: no ring for a lower cost (still said in words);
-      // a higher one (Thalia's tax) keeps its red edge.
+      // Spec 0058, item 2: no ring for a lower cost; a higher one (Thalia's tax) keeps its red edge.
       className={`bf-cost${change === "up" ? " bf-cost-up" : ""}`}
-      role="img"
-      aria-label={`Costs ${manaWords(cost) || cost}${words}`}
       style={style}
     >
       {symbols.map((symbol, i) => {
@@ -88,33 +83,18 @@ function ManaCostView({
 
 export const ManaCost = memo(ManaCostView, sameProps);
 
-/** Card text with every cost in it ("Spectacle {R}") drawn as symbols. */
-export function withSymbols(text: string): ReactNode[] {
-  return text
-    .split(/((?:\{[^}]+\})+)/)
-    .map((part, i) => (part.startsWith("{") ? <ManaCost key={i} cost={part} /> : part));
-}
-
 /**
  * Game words with every mana symbol in them ("{T}: Add {R}.", "still
  * owing {1}") drawn as its picture (owner 2026-10-30: icons wherever mana
- * is named). Spec 0113 (W1-271): each run of symbols is an image named in
- * words for reading aloud ("Tap", "one red mana"), never the braces; the
- * letters stay in the text, out of sight and out of the reading, for
- * copying (and for the scripted games, which read a label's text).
+ * is named).
  */
 export function ManaText({ text }: { text: string }) {
   return (
     <>
       {manaTextParts(text).map((part, i) =>
         part.mana ? (
-          <span key={i} className="bf-mana-inline" role="img" aria-label={part.said}>
-            <span aria-hidden="true">
-              <ManaCost cost={part.shown} />
-            </span>
-            <span className="pa-visually-hidden" aria-hidden="true">
-              {part.shown}
-            </span>
+          <span key={i} className="bf-mana-inline">
+            <ManaCost cost={part.shown} />
           </span>
         ) : (
           part.shown

@@ -374,7 +374,6 @@ describe("F-0097-D · a refused attack or name is said where you acted", () => {
     });
     const refused = c.querySelector<HTMLElement>(".gs-name-refused");
     expect(refused?.textContent).toBe("Forest can't be named here. Try another card.");
-    expect(refused?.getAttribute("role")).toBe("alert");
     expect(notes(c)).toEqual([]);
   });
 });

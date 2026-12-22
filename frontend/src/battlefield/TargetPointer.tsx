@@ -137,7 +137,6 @@ export function TargetPointer({
   return (
     <span
       className={`bf-tpointer${inside ? " bf-tpointer-inside" : ""}${theirs ? " bf-tpointer-theirs" : ""}`}
-      aria-hidden="true"
       data-pointer={theirs ? "theirs" : "mine"}
       data-pointer-at={inside ? "inside" : "above"}
       style={Object.keys(style).length > 0 ? style : undefined}

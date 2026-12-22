@@ -11,7 +11,7 @@
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
 import { Ask } from "./Ask";
@@ -161,7 +161,7 @@ function ProfilePanel() {
   };
 
   return (
-    <section className="pa-panel pa-account-hero" aria-labelledby="profile-head">
+    <section className="pa-panel pa-account-hero">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title" id="profile-head">
           Profile
@@ -171,7 +171,7 @@ function ProfilePanel() {
         <div className="pa-account-me">
           <span className="pa-account-face">
             {/* The one avatar fetched on arrival, as before (P11-E2); asked for at once. */}
-            <Avatar avatar={current} size={PICTURE_XL} label="Your avatar" eager first />
+            <Avatar avatar={current} size={PICTURE_XL} eager first />
           </span>
           <div className="pa-account-me-text">
             <div className="pa-name pa-account-name">{user.displayName}</div>
@@ -190,35 +190,23 @@ function ProfilePanel() {
             <button
               type="button"
               className="pa-btn pa-btn-second pa-avatar-toggle"
-              aria-expanded={open}
-              aria-controls="avatar-choices"
               onClick={() => {
                 setOpened(true);
                 setOpen((was) => !was);
               }}
             >
               {open ? "Close" : "Change avatar"}
-              <span aria-hidden="true" className="pa-avatar-toggle-mark">
-                {open ? "▴" : "▾"}
-              </span>
+              <span className="pa-avatar-toggle-mark">{open ? "▴" : "▾"}</span>
             </button>
           </div>
         </div>
-        <div
-          id="avatar-choices"
-          className="pa-avatar-grid"
-          role="group"
-          aria-label="Choose your avatar"
-          hidden={!open}
-        >
+        <div id="avatar-choices" className="pa-avatar-grid" hidden={!open}>
           {opened &&
-            AVATARS.map((avatar, index) => (
+            AVATARS.map((avatar) => (
               <button
                 key={avatar}
                 type="button"
                 className={`pa-avatar-choice${avatar === current ? " pa-avatar-chosen" : ""}`}
-                aria-pressed={avatar === current}
-                aria-label={`Avatar ${index + 1}`}
                 onClick={() => void choose(avatar)}
               >
                 <Avatar avatar={avatar} size={PICTURE_L} />
@@ -235,7 +223,6 @@ function ProfilePanel() {
             <CheckedInput
               ok={displayNameOk(displayName)}
               id="display-name"
-              aria-describedby="display-rule"
               value={displayName}
               maxLength={MAX_DISPLAY_NAME}
               required
@@ -246,9 +233,7 @@ function ProfilePanel() {
             </button>
           </div>
           {/* Spec 0041: required, at most 12, so every place shows it whole. */}
-          <p className="pa-account-hint" id="display-rule">
-            {DISPLAY_NAME_HINT}
-          </p>
+          <p className="pa-account-hint">{DISPLAY_NAME_HINT}</p>
           {nameMessage && <Message {...nameMessage} />}
         </form>
       </div>
@@ -275,7 +260,7 @@ function SeasonPanel() {
   } = useKept(me, HALL_KEY, fetchHall, { onlyIfMissing: true });
   const facts = hall ? seasonFacts(hall, me) : null;
   return (
-    <section className="pa-panel" aria-labelledby="season-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title" id="season-head">
           Your Season
@@ -288,10 +273,7 @@ function SeasonPanel() {
           </Link>
         </div>
       </div>
-      <div
-        className="pa-account-body pa-season-tiles pa-season-tiles-ranked"
-        aria-busy={!facts && !failed}
-      >
+      <div className="pa-account-body pa-season-tiles pa-season-tiles-ranked">
         <SeasonStanding facts={facts} loading={!facts && !failed} />
       </div>
       {/* Spec 0140 (1): the panel note is gone; a failed read still says so,
@@ -319,7 +301,7 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
   return (
     <>
       <div className="pa-season-tile pa-season-place">
-        <div className={`pa-season-ring pa-season-ring-${ring}`} aria-hidden="true">
+        <div className={`pa-season-ring pa-season-ring-${ring}`}>
           {ranked && <span className="pa-number">{ordinalNumber(ranked.place)}</span>}
           {qualifying && <span className="pa-number">{qualifying.games}/5</span>}
         </div>
@@ -378,11 +360,9 @@ function SeasonStanding({ facts, loading }: { facts: SeasonFacts | null; loading
 function SoundsSection() {
   const [on, setOn] = useState(soundsOn);
   return (
-    <section className="pa-panel" aria-labelledby="sounds-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="sounds-head">
-          Sounds
-        </h2>
+        <h2 className="pa-panel-title">Sounds</h2>
       </div>
       {/* The switch on the title's line, the words under both at the panel's
           whole width: beside the switch they took two lines with CI's Linux
@@ -392,7 +372,6 @@ function SoundsSection() {
         <label className="pa-sound-switch">
           <input
             type="checkbox"
-            role="switch"
             checked={on}
             onChange={(event) => {
               setOn(event.target.checked);
@@ -410,8 +389,21 @@ function SoundsSection() {
   );
 }
 
-function PasswordPanel() {
+/** How long a "Signing you out" message shows before the sign-out. */
+const SIGN_OUT_AFTER_MS = 1200;
+
+/** Sign out once the message has shown; not once the page is left (spec 0260, D6). */
+function useSignOutSoon(): () => void {
   const { signOut } = useAuth();
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return () => {
+    timer.current = window.setTimeout(() => void signOut(), SIGN_OUT_AFTER_MS);
+  };
+}
+
+function PasswordPanel() {
+  const signOutSoon = useSignOutSoon();
   const [passwordMessage, setPasswordMessage] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -435,7 +427,7 @@ function PasswordPanel() {
       // one. Being signed out here is the rule working, and saying
       // so is better than letting the next click look broken.
       setPasswordMessage({ ok: true, text: "Password changed. Signing you out of every device…" });
-      window.setTimeout(() => void signOut(), 1200);
+      signOutSoon();
     } else {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null;
       setPasswordMessage({
@@ -446,11 +438,9 @@ function PasswordPanel() {
   };
 
   return (
-    <section className="pa-panel" aria-labelledby="password-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="password-head">
-          Password
-        </h2>
+        <h2 className="pa-panel-title">Password</h2>
       </div>
       <form className="pa-account-body" onSubmit={(event) => void changePassword(event)}>
         <label className="pa-label" htmlFor="current">
@@ -478,12 +468,9 @@ function PasswordPanel() {
               autoComplete="new-password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
-              aria-describedby="new-check"
               required
             />
-            <CheckRule id="new-check" ok={passwordOk(newPassword)}>
-              {passwordRule(newPassword)}
-            </CheckRule>
+            <CheckRule ok={passwordOk(newPassword)}>{passwordRule(newPassword)}</CheckRule>
           </div>
           {/* Spec 0041: typed twice, so a slip can't lock you out. */}
           <div>
@@ -497,14 +484,9 @@ function PasswordPanel() {
               autoComplete="new-password"
               value={newAgain}
               onChange={(event) => setNewAgain(event.target.value)}
-              aria-describedby="new-again-check"
               required
             />
-            <CheckRule
-              id="new-again-check"
-              ok={againOk(newPassword, newAgain)}
-              wrong={newAgain.length > 0}
-            >
+            <CheckRule ok={againOk(newPassword, newAgain)} wrong={newAgain.length > 0}>
               {newAgain.length === 0
                 ? "The same password again"
                 : againOk(newPassword, newAgain)
@@ -515,7 +497,7 @@ function PasswordPanel() {
         </div>
         {/* The consequence stated before the button, not after it. */}
         <div className="pa-notice pa-notice-warn pa-account-warning">
-          <span aria-hidden="true" className="pa-notice-mark" />
+          <span className="pa-notice-mark" />
           <span className="pa-notice-text">
             Changing your password signs you out everywhere, this computer included, and unlinks
             your Deck Builder computers.
@@ -548,7 +530,8 @@ function PasswordPanel() {
 
 /** §3.34 — signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
 function SignOutEverywhere() {
-  const { signOut, signOutEverywhere } = useAuth();
+  const { signOutEverywhere } = useAuth();
+  const signOutSoon = useSignOutSoon();
   const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [asking, setAsking] = useState(false);
   const button = useRef<HTMLButtonElement | null>(null);
@@ -566,15 +549,13 @@ function SignOutEverywhere() {
       ok: true,
       text: `Signed out of ${countWords(revoked, "session")}. You'll be taken to sign in.`,
     });
-    window.setTimeout(() => void signOut(), 1200);
+    signOutSoon();
   };
 
   return (
-    <section className="pa-panel" aria-labelledby="sessions-head">
+    <section className="pa-panel">
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title" id="sessions-head">
-          Sign Out Everywhere
-        </h2>
+        <h2 className="pa-panel-title">Sign Out Everywhere</h2>
       </div>
       <div className="pa-account-body">
         <div className="pa-account-line">
@@ -615,11 +596,8 @@ function SignOutEverywhere() {
 
 function Message({ ok, text }: { ok: boolean; text: string }) {
   return (
-    <div
-      role={ok ? "status" : "alert"}
-      className={`pa-notice ${ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
-    >
-      <span aria-hidden="true" className="pa-notice-mark" />
+    <div className={`pa-notice ${ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}>
+      <span className="pa-notice-mark" />
       <span className="pa-notice-text">{text}</span>
     </div>
   );

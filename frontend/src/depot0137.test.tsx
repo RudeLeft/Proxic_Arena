@@ -14,10 +14,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import DecksPage, { FIND_FROM, colorWords, shownBands } from "./DecksPage";
+import DecksPage, { FIND_FROM, shownBands } from "./DecksPage";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept } from "./kept";
+import { symbolUrl } from "./battlefield/manaPictures";
 
 vi.mock("./shell/LobbyConnection", () => ({ useLobbyConnection: () => ({ lobby: EMPTY_LOBBY }) }));
 vi.mock("./AuthContext", () => ({
@@ -101,6 +102,16 @@ const page = () =>
     </MemoryRouter>,
   );
 
+/** A library row, found by the deck's name on it. */
+const deckRow = async (name: string) =>
+  (await screen.findByText(name, { selector: ".pa-deck-name" })).closest("button")!;
+/** A panel, found by its title. */
+const panel = (title: string | RegExp) =>
+  screen.getByRole("heading", { name: title }).closest("section") as HTMLElement;
+/** The mana symbols a row or header draws. */
+const pips = (where: Element) =>
+  [...where.querySelectorAll(".pa-pips img")].map((i) => i.getAttribute("src"));
+
 const library = {
   mine: [
     summary("green", "green-deck", { colors: "G", shareCount: 1, wins: 7, losses: 2 }),
@@ -123,11 +134,11 @@ describe("spec 0137: arriving", () => {
   it("F-0137-A opens no deck by itself: one read of the list, no deck, no card picture", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
-    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
+    expect(await deckRow("green-deck")).toBeTruthy();
     await settle();
     expect(asked).toEqual(["GET /api/decks"]);
     expect(screen.getByText("Choose a deck from your library")).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "Cards" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Cards" })).toBeNull();
     // No card picture is in the page: only deck icons and mana symbols.
     const pictures = [...document.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
     expect(pictures.filter((src) => src.includes("/api/"))).toEqual([]);
@@ -136,24 +147,22 @@ describe("spec 0137: arriving", () => {
   it("titles the page, and groups the library (spec 0140: no counts beside the titles)", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
-    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
+    expect(await deckRow("green-deck")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Deck Depot", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.queryByText("2 decks of yours · one shared with you")).toBeNull();
-    expect(screen.queryByLabelText("3 decks")).toBeNull();
-    const mine = screen.getByRole("region", { name: "My Decks" });
+    const mine = panel(/^My Decks/);
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
     // Spec 0145 (4, 5): the count only on yours (the deck is shared, but the row
     // no longer says so); the count first, then whose, on one shared with you.
     expect(within(mine).getAllByText("60 cards")).toHaveLength(2);
     expect(within(mine).queryByText(/shared with/)).toBeNull();
-    const shared = screen.getByRole("region", { name: "Shared with Me" });
+    const shared = panel(/^Shared with Me/);
     expect(within(shared).getByText("60 cards · shared by Ash")).toBeTruthy();
     expect(within(shared).queryByText(/^from /)).toBeNull();
-    // The colors as the board's symbols, said in words.
-    expect(within(mine).getByRole("img", { name: "Mono-green" })).toBeTruthy();
-    expect(within(shared).getByRole("img", { name: "White and red" })).toBeTruthy();
+    // The colors as the board's symbols.
+    expect(pips(await deckRow("green-deck"))).toEqual([symbolUrl("G")]);
+    expect(pips(await deckRow("Boros Rush"))).toEqual([symbolUrl("W"), symbolUrl("R")]);
     // No View or Delete in the list.
     expect(screen.queryByRole("button", { name: /^View/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
@@ -163,7 +172,7 @@ describe("spec 0137: arriving", () => {
       screen.getByText("New decks come from the Proxic Deck Builder on a linked computer."),
     ).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Link a computer" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "How to upload decks" }));
+    fireEvent.click(screen.getByRole("button", { name: /^How to upload decks/ }));
     expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
       "/account",
     );
@@ -174,8 +183,8 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
   it("F-0140-D: the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
-    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
-    const pick = screen.getByRole("region", { name: "Choose a deck from your library" });
+    expect(await deckRow("green-deck")).toBeTruthy();
+    const pick = panel("Choose a deck from your library");
     const picture = within(pick).getByTestId("deck-default-picture");
     expect(picture.getAttribute("src")).toMatch(/deck-default\.webp$/);
     expect(picture.getAttribute("width")).toBe("160");
@@ -195,22 +204,22 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
       "/api/decks/green": () => Promise.resolve(new Response(null, { status: 500 })),
     });
     page();
-    fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
+    fireEvent.click(await deckRow("green-deck"));
     expect(await screen.findByText("That deck could not be opened")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("It may have been deleted");
+    expect(screen.getByText(/It may have been deleted/)).toBeTruthy();
     expect(screen.queryByTestId("deck-default-picture")).toBeNull();
   });
 
   it("F-0140-E: the Deck Builder box is first in the library, with the download link and How to upload decks", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
-    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
-    const libraryPanel = screen.getByRole("region", { name: "Library" });
+    expect(await deckRow("green-deck")).toBeTruthy();
+    const libraryPanel = panel("Library");
     const box = within(libraryPanel).getByTestId("deck-builder-box");
     // Right under the title row, before the groups.
     expect(box.previousElementSibling!.classList.contains("pa-panel-head")).toBe(true);
     expect(box.nextElementSibling!.classList.contains("pa-library-groups")).toBe(true);
-    const get = within(box).getByRole("link", { name: "Get the newest Deck Builder" });
+    const get = within(box).getByRole("link", { name: /^Get the newest Deck Builder/ });
     expect(get.getAttribute("href")).toBe(
       "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
     );
@@ -223,13 +232,11 @@ describe("spec 0140: the Choose a deck view and the Deck Builder box", () => {
     const steps = [...box.querySelectorAll(".pa-depot-add-step")];
     expect(steps.map((s) => s.querySelector(".pa-depot-step-n")!.textContent)).toEqual(["1", "2"]);
     expect(steps[0]!.contains(get)).toBe(true);
-    const how = within(box).getByRole("button", { name: "How to upload decks" });
+    const how = within(box).getByRole("button", { name: /^How to upload decks/ });
     expect(steps[1]!.contains(how)).toBe(true);
     expect(within(box).queryByRole("button", { name: "How" })).toBeNull();
-    expect(how.getAttribute("aria-expanded")).toBe("false");
     expect(how.textContent).toBe("How to upload decks▾");
     fireEvent.click(how);
-    expect(how.getAttribute("aria-expanded")).toBe("true");
     expect(how.textContent).toBe("How to upload decks▴");
     // Opened: three numbered steps, then Link a computer.
     const opened = [...box.querySelectorAll(".pa-depot-steps > li")].map((li) => li.textContent);
@@ -253,14 +260,13 @@ describe("spec 0137: opening a deck", () => {
       "/api/decks/green/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
     });
     page();
-    const row = await screen.findByRole("button", { name: "Open green-deck" });
+    const row = await deckRow("green-deck");
     // A real button: the keyboard reaches it and Enter or Space presses it.
     expect(row.tagName).toBe("BUTTON");
     expect(row.getAttribute("type")).toBe("button");
     // A click on the row's name (not a button inside it) opens it too.
     fireEvent.click(within(row).getByText("green-deck"));
     expect(await screen.findByRole("heading", { name: "green-deck", level: 2 })).toBeTruthy();
-    expect(row.getAttribute("aria-pressed")).toBe("true");
     expect(row.className).toContain("pa-deck-row-open");
     expect(asked).toContain("GET /api/decks/green");
   });
@@ -272,30 +278,35 @@ describe("spec 0137: opening a deck", () => {
       "/api/decks/green/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
     });
     page();
-    fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
-    const hero = await screen.findByRole("region", { name: "green-deck" });
-    // Spec 0145 (3): the mana symbols only, said in words to a screen reader.
+    fireEvent.click(await deckRow("green-deck"));
+    await screen.findByRole("heading", { name: "green-deck", level: 2 });
+    const hero = panel("green-deck");
+    // Spec 0145 (3): the mana symbols only.
     expect(within(hero).queryByText(/Open Format/)).toBeNull();
     expect(within(hero).queryByText("Mono-green")).toBeNull();
-    expect(within(hero).getByRole("img", { name: "Mono-green" })).toBeTruthy();
+    expect(pips(hero.querySelector(".pa-deck-head-colors")!)).toEqual([symbolUrl("G")]);
     // Spec 0140 (1): "Your deck" is gone; the date stays.
     expect(within(hero).getByText("Sent Nov 28")).toBeTruthy();
     expect(within(hero).queryByText(/Your deck/)).toBeNull();
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
     // F-0137-C, the page's half: the record the list brought.
-    expect(within(hero).getByLabelText("7 wins, 2 losses").textContent).toBe("72");
+    expect(hero.querySelector(".pa-deck-record")!.textContent).toBe("72");
     // Sharing on one line, under the header.
     expect(await within(hero).findByRole("heading", { name: "Shared with" })).toBeTruthy();
     // Sections: creatures first (canvas 3), each with its count and the coin.
-    const cards = screen.getByRole("region", { name: "Cards" });
-    const groups = within(cards).getAllByRole("group", { name: / cards$/ });
-    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual([
-      "Creatures, 24 cards",
-      "Spells, 12 cards",
-      "Lands, 24 cards",
+    const cards = panel("Cards");
+    const heads = [...cards.querySelectorAll(".pa-band-head")].map((h) => [
+      h.querySelector(".pa-band-title")!.textContent,
+      h.querySelector(".pa-band-count")!.textContent,
     ]);
-    expect(within(cards).getAllByLabelText("24 copies")).toHaveLength(2);
+    expect(heads).toEqual([
+      ["Creatures", "24"],
+      ["Spells", "12"],
+      ["Lands", "24"],
+    ]);
+    const coins = [...cards.querySelectorAll(".pa-card-qty")].map((c) => c.textContent);
+    expect(coins.filter((n) => n === "24")).toHaveLength(2);
   });
 
   it("a deck never played shows 0 and 0", async () => {
@@ -305,8 +316,9 @@ describe("spec 0137: opening a deck", () => {
       "/api/decks/ape/shares": () => json({ shares: [], shareCount: 0, candidates: [] }),
     });
     page();
-    fireEvent.click(await screen.findByRole("button", { name: "Open Ape Pictures" }));
-    expect(await screen.findByLabelText("No wins, no losses")).toBeTruthy();
+    fireEvent.click(await deckRow("Ape Pictures"));
+    await screen.findByRole("heading", { name: "Ape Pictures", level: 2 });
+    expect(document.querySelector(".pa-deck-record")!.textContent).toBe("00");
   });
 });
 
@@ -319,12 +331,12 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
       "DELETE /api/decks/green": () => Promise.resolve(new Response(null, { status: 204 })),
     });
     page();
-    fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
+    fireEvent.click(await deckRow("green-deck"));
     await screen.findByRole("heading", { name: "green-deck", level: 2 });
     const remove = screen.getByRole("button", { name: "Delete deck" });
     // Not in the library.
     expect(
-      within(screen.getByRole("region", { name: "My Decks" })).queryByRole("button", {
+      within(panel(/^My Decks/)).queryByRole("button", {
         name: /Delete/,
       }),
     ).toBeNull();
@@ -336,7 +348,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     expect(remove.className).toContain("pa-deck-delete");
 
     fireEvent.click(remove);
-    const ask = screen.getByRole("alert");
+    const ask = document.querySelector<HTMLElement>(".pa-ask")!;
     expect(ask.textContent).toContain("Delete green-deck?");
     expect(ask.textContent).toContain("can't be undone");
     fireEvent.click(within(ask).getByRole("button", { name: "Keep deck" }));
@@ -347,7 +359,8 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
       "/api/decks": () => json({ ...library, mine: library.mine.slice(1) }),
       "DELETE /api/decks/green": () => Promise.resolve(new Response(null, { status: 204 })),
     });
-    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Delete deck" }));
+    const askAgain = document.querySelector<HTMLElement>(".pa-ask")!;
+    fireEvent.click(within(askAgain).getByRole("button", { name: "Delete deck" }));
     expect(await screen.findByText("Choose a deck from your library")).toBeTruthy();
     expect(asked).toContain("DELETE /api/decks/green");
   });
@@ -365,7 +378,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
         }),
     });
     page();
-    fireEvent.click(await screen.findByRole("button", { name: "Open Boros Rush" }));
+    fireEvent.click(await deckRow("Boros Rush"));
     await screen.findByRole("heading", { name: "Boros Rush", level: 2 });
     // Spec 0140 (1): no "From Ash" beside the title (the row still says it).
     expect(screen.getByText("Sent Nov 28")).toBeTruthy();
@@ -391,14 +404,14 @@ describe("spec 0137: an empty library, and many decks", () => {
     );
     // Spec 0140 (1, 6): no count line; the download link as well.
     expect(screen.queryByText("No decks yet")).toBeNull();
-    const get = screen.getByRole("link", { name: "Get the newest Deck Builder" });
+    const get = screen.getByRole("link", { name: /^Get the newest Deck Builder/ });
     expect(get.getAttribute("href")).toBe(
       "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
     );
     expect(get.getAttribute("target")).toBe("_blank");
     expect(get.getAttribute("rel")).toBe("noopener noreferrer");
     // Not the one-line form as well.
-    expect(screen.queryByRole("button", { name: "How to upload decks" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^How to upload decks/ })).toBeNull();
     expect(screen.getByText("Nobody has shared a deck with you.")).toBeTruthy();
   });
 
@@ -406,8 +419,8 @@ describe("spec 0137: an empty library, and many decks", () => {
     const eight = Array.from({ length: FIND_FROM }, (_, i) => summary(`d${i}`, `Deck ${i}`));
     serve({ "/api/decks": () => json({ mine: eight, sharedWithMe: [] }) });
     const first = page();
-    await screen.findByRole("button", { name: "Open Deck 0" });
-    expect(screen.queryByLabelText("Find a deck")).toBeNull();
+    await deckRow("Deck 0");
+    expect(screen.queryByPlaceholderText("Find a deck…")).toBeNull();
     first.unmount();
     forgetKept();
 
@@ -419,9 +432,9 @@ describe("spec 0137: an empty library, and many decks", () => {
         }),
     });
     page();
-    const find = await screen.findByLabelText("Find a deck");
+    const find = await screen.findByPlaceholderText("Find a deck…");
     fireEvent.change(find, { target: { value: "mill" } });
-    expect(screen.getAllByRole("button", { name: /^Open / }).map((b) => b.textContent)).toEqual([
+    expect([...document.querySelectorAll(".pa-deck-row")].map((b) => b.textContent)).toEqual([
       expect.stringContaining("Mill Town"),
     ]);
     expect(screen.getByText("None shared with you by that name.")).toBeTruthy();
@@ -429,15 +442,6 @@ describe("spec 0137: an empty library, and many decks", () => {
 });
 
 describe("spec 0137: words", () => {
-  it("names a deck's colors", () => {
-    expect(colorWords("G")).toBe("Mono-green");
-    expect(colorWords("WU")).toBe("White and blue");
-    expect(colorWords("BRG")).toBe("3 colors");
-    expect(colorWords("WUBRG")).toBe("5 colors");
-    expect(colorWords("")).toBe("Colorless");
-    expect(colorWords(null)).toBeNull();
-  });
-
   it("orders the sections creatures, spells, lands, then anything not sorted", () => {
     const mystery: DeckEntryView = { ...entry(2, "Mystery", 1, "LAND") };
     delete mystery.category;

@@ -18,18 +18,20 @@ import {
   clearEverything,
   clickNow,
   clickUnlessCombat,
-  passCombat,
-  matchPanel,
-  sharedDeck,
-  startAMatch,
   discardIfAsked,
   lifeSettled,
+  matchPanel,
+  orderTray,
+  passCombat,
+  sharedDeck,
+  startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
 /** The windows the loop reads first, by name; its catch-all never answers one. */
 const READ_ABOVE = [
-  '[role="dialog"][aria-label="Choose the order your triggers resolve in"]',
+  // The trigger-order tray, "Which resolves first?" (the one tray with no kind).
+  ".gs-win.gs-tray:not([data-kind])",
   '.gs-win[data-kind="chooseTargetsFor"]:has(button.gs-copies-each)',
   '.gs-win[data-kind="chooseTargetsFor"]:has(button.gs-win-decline)',
   ".gs-bubble:has(button.gs-win-btn-main)",
@@ -256,8 +258,8 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     // and 87103a2 did for the other game specs).
     const ended = async () =>
       [
-        ...(await host.locator("#gs-over-text").allTextContents()),
-        ...(await guest.locator("#gs-over-text").allTextContents()),
+        ...(await host.locator(".gs-over-title, .gs-over-why").allTextContents()),
+        ...(await guest.locator(".gs-over-title, .gs-over-why").allTextContents()),
       ].join(" ");
     const watch = driveGame([host, guest], { budgetMs: 780_000, stepMs: 210_000 });
     while (watch.running() && !(await settled())) {
@@ -274,17 +276,13 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         if (await discardIfAsked(page)) continue;
 
         // W-05: the order tray -- click its cards in order, then Done.
-        const tray = page.getByRole("dialog", {
-          name: "Choose the order your triggers resolve in",
-        });
+        const tray = orderTray(page);
         if ((await tray.count()) > 0) {
           const tiles = tray.locator("button.gs-win-tile");
           const n = await tiles.count();
           await page.screenshot({ path: `${SEEN}/order-tray.png` });
           // Copies of Boggart Shenanigans are one card, "×N".
-          const names = await tiles.evaluateAll((els) =>
-            els.map((el) => el.getAttribute("aria-label")),
-          );
+          const names = await tiles.locator(".gs-win-tile-name").allTextContents();
           expect(
             names.filter((name) => name?.startsWith("Boggart Shenanigans")).length,
           ).toBeLessThanOrEqual(1);
@@ -301,8 +299,8 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         );
         if ((await target.count()) > 0) {
           // Another card's target (a Goblin Arsonist's): the opponent, unrecorded.
-          const name = (await target.first().getAttribute("aria-label")) ?? "";
-          if (!name.startsWith(`${BOGGART}:`)) {
+          const name = (await target.first().locator(".gs-win-from").textContent()) ?? "";
+          if (!name.startsWith(BOGGART)) {
             await clickNow(
               target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/ }),
             );

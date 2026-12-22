@@ -138,9 +138,9 @@ describe("spec 0149 · the order: leaderboard, Records box, Badges", () => {
   it("the leaderboard closes the first screen; the Records box follows it, then the wall", async () => {
     await open(hall({ board: [row(1)] }));
     const screenEl = document.querySelector(".pa-hp-screen")!;
-    const board = screen.getByRole("region", { name: "Leaderboard" });
+    const board = screen.getByRole("heading", { name: "Leaderboard" }).closest("section");
     const side = document.querySelector(".pa-hp-side")!;
-    const wall = screen.getByRole("region", { name: "Badges" });
+    const wall = screen.getByRole("heading", { name: "Badges" }).closest("section");
     expect(screenEl.lastElementChild).toBe(board);
     expect(screenEl.nextElementSibling).toBe(side);
     expect(side.nextElementSibling).toBe(wall);

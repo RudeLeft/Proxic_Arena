@@ -5,7 +5,8 @@
 // `rgb(var(--c-gold-82-rgb) / 40%)`), written by `colourStyleText()` into
 // one <style> block at start-up; the code reads `COLOUR` and `tint()`. A
 // colour written any other way under frontend/src/battlefield, in the report
-// dialog or the hourglass fails the build (ci/check-colours.mjs, AGENTS UI-010).
+// dialog, the hourglass or the page sheets fails the build (ci/check-colours.mjs,
+// AGENTS UI-010).
 //
 // Two kinds of name, one list:
 //   - MEANINGS (first): one colour, one meaning (Decision 26). Gold: you can
@@ -121,7 +122,7 @@ export const COLOUR = Object.freeze({
   payHand: "#4fc9c0",
 
   // ---- THE PALETTE: every other colour, by family and lightness.
-  black: "#000000", // also #05070a #040608 #030508 #050505
+  black: "#000000", // also #040608 #030508 #050505
   navy2: "#03061a",
   mauve3: "#0d0a16",
   moss3: "#0a0e0c", // also #0b0f0d #050807 #0b100e #0d1311 #111111
@@ -159,7 +160,7 @@ export const COLOUR = Object.freeze({
   blue94: "#dff0ff",
   blue95: "#eef0ff", // also #eef2ff
   blue96: "#eaf4ff", // also #e4f5ff #e6f2ff #e6f3ff #e6f4ff #e8f4ff
-  gold6: "#1a1206", // also #1a1408 #16110a #1d1408 #1b1710 #1c160a #1b1408 #1b1610 #1f140c
+  gold6: "#1a1206", // also #16110a #1d1408 #1b1710 #1c160a #1b1610 #1f140c
   gold19: "#3a2c12", // also #3a2a10
   gold25: "#4a3a1e",
   gold28: "#5a3c0c", // also #5a3a08
@@ -178,7 +179,7 @@ export const COLOUR = Object.freeze({
   gold64: "#c8922c",
   gold65: "#d8901a",
   gold66: "#c9973f",
-  gold66b: "#c79a4c", // also #c89a4c
+  gold66b: "#c79a4c",
   gold66c: "#c99a3a",
   gold68: "#d99a35",
   gold69: "#c9a35a",
@@ -193,7 +194,7 @@ export const COLOUR = Object.freeze({
   gold79: "#e6bd6c", // also #e7bf6d #e8c172
   gold79b: "#ffb547",
   gold80: "#e0c47a",
-  gold80b: "#e9c27a", // also #e6c27a
+  gold80b: "#e9c27a",
   gold80c: "#e8c547",
   gold81: "#e9c46a",
   gold81b: "#f4c25e", // also #f0be5a
@@ -272,7 +273,7 @@ export const COLOUR = Object.freeze({
   grey29: "#444444",
   grey37: "#4a5a52", // also #4f5a55
   grey43: "#5d6863", // also #5a6560
-  grey48: "#6b7480", // also #6d7682 #6c7686 #6f7782 #6f7884
+  grey48: "#6b7480", // also #6c7686 #6f7782 #6f7884
   grey50: "#6b7a72", // also #6d7a72
   grey50b: "#6d7a82",
   grey54: "#7a828d", // also #7b8792
@@ -399,15 +400,15 @@ export const COLOUR = Object.freeze({
   sand81: "#cfc9be",
   sand85: "#d8d3c8",
   sand88: "#e2dccd",
-  sand91: "#e9e4da", // also #f0e9dc #e8e2d4
-  sand94: "#f1efe6", // also #f6f1e6
-  slate4: "#0b0f14", // also #0d1117 #0a0d11 #0c1015 #0e1218 #070a0e #0a0d12 #0a0e12 #0b0912 #0d1014
-  slate7: "#11161d", // also #141a22 #10161b #0d1620 #0f151b #10151b #121a22 #151b22 #161b22
+  sand91: "#e9e4da", // also #e8e2d4
+  sand94: "#f1efe6",
+  slate4: "#0b0f14", // also #0c1015 #0e1218 #070a0e #0a0d12 #0a0e12 #0b0912
+  slate7: "#11161d", // also #141a22 #10161b #0d1620 #0f151b #10151b #121a22 #151b22
   slate7b: "#0e1622", // also #0f1a26 #101a26 #121822
-  slate12: "#1b2129", // also #161c25 #161d26 #1b222c #1c232c #171d26 #1a2029 #1d232b
+  slate12: "#1b2129", // also #161d26 #1c232c #171d26 #1a2029 #1d232b
   slate15: "#1d2633", // also #1f2a36
-  slate18: "#262d36", // also #2a323d #222a35 #2a323c #1f2a33 #20282f #232b35 #232b36 #2a2f36
-  slate23: "#2f3742", // also #2a333c #2a3340 #2b343c
+  slate18: "#262d36", // also #2a323d #2a323c #1f2a33 #20282f #232b35 #232b36 #2a2f36
+  slate23: "#2f3742", // also #2a333c #2b343c
   artifactFrame: "#2f4157",
   slate28: "#39424f", // also #34414c #3a4350 #3a4452
   slate31: "#3e4a55", // also #3c4856
@@ -416,15 +417,15 @@ export const COLOUR = Object.freeze({
   slate42: "#5c6472", // also #5a6672 #5f6670
   slate57: "#7d8aa0",
   slate63: "#8b9aab",
-  slate66: "#9aa2ad", // also #98a1ad #9aa7b2 #9aa3ad #9da3ab
+  slate66: "#9aa2ad", // also #9aa7b2 #9aa3ad #9da3ab
   slate67: "#96a5b4",
-  slate72: "#a9b0ba", // also #aab1bb #aeb6c1
+  slate72: "#a9b0ba", // also #aab1bb
   slate74: "#aab9c8",
   slate76: "#b7bdc6",
   slate78: "#b4c2d2",
-  slate81: "#c2c9d2", // also #c3ccd4 #c9d0d8 #c9d0da
+  slate81: "#c2c9d2", // also #c3ccd4 #c9d0da
   slate84: "#c9d2d8",
-  slate86: "#ccd8e4", // also #cfd5dd
+  slate86: "#ccd8e4",
   slate88: "#d6dde3", // also #d8dde4 #d9e0e6 #d6dbe2 #d9dee4
   slate92: "#e6e9ee", // also #dfe4ea #e8ecef #dfe8f0 #e4ebf3 #e6edf0
   slate96: "#f1f4f8", // also #eef1f5 #eef2f7 #f2f4f6 #f4f7fb #f4f8fc
@@ -449,6 +450,196 @@ export const COLOUR = Object.freeze({
   manaLightG: "#5ad26e",
   manaLightFlash: "#fff8e6",
   mutateLight: "#6edc96",
+  // The pages' own colours (spec 0260): every colour the page sheets drew, at its exact value, so
+  // nothing a player sees changed when they were named. A near twin of a game colour above keeps
+  // its own name here: merging the two would change a look, and that is the owner's call.
+  blue20b: "#253040",
+  blue25: "#2b3c4c",
+  blue27: "#344055",
+  blue32: "#4b3aa0",
+  blue35: "#3a43b8",
+  blue40: "#4752c4",
+  blue45b: "#4f5ae6",
+  blue49: "#5a64ea",
+  blue49b: "#5865f2",
+  blue52: "#6d74c9",
+  blue54: "#6873f5",
+  blue58b: "#7680f7",
+  blue59b: "#8a7ef0",
+  blue59c: "#7983f5",
+  blue61: "#7f88ff",
+  blue66: "#8f98ff",
+  blue69c: "#a89cff",
+  blue74b: "#aab1ff",
+  blue83: "#c9ccff",
+  blue92: "#e4e6ff",
+  gold6b: "#1a1208",
+  gold7: "#1a1408",
+  gold7b: "#1b1408",
+  gold8: "#1d170e",
+  gold26: "#4a3a22",
+  gold33: "#5c4a2a",
+  gold37: "#6b5328",
+  gold37b: "#6b5427",
+  gold41: "#7a5a2a",
+  gold42: "#8a5a1c",
+  gold48: "#8a6d3b",
+  gold53b: "#a8741c",
+  gold65b: "#b49a6e",
+  gold66d: "#c89a4c",
+  gold69c: "#c9a24a",
+  gold70b: "#d2a557",
+  gold71: "#e0a44a",
+  gold73: "#c9b27c",
+  gold77c: "#f0b44f",
+  gold77d: "#e8b83c",
+  gold79c: "#cfc3a8",
+  gold80d: "#e6c27a",
+  gold81c: "#f0c27a",
+  gold81d: "#f0c44c",
+  gold81e: "#f0c477",
+  gold82: "#f1c47c",
+  gold84c: "#efcd8a",
+  gold84d: "#e0d2a8",
+  gold90c: "#eee2c4",
+  gold91f: "#ffe2a3",
+  gold91g: "#f3e4c8",
+  gold95b: "#fff1b8",
+  gold95c: "#f6f1e6",
+  green34: "#2f5a3b",
+  green35b: "#2f5a44",
+  green46b: "#2f7a4a",
+  green47: "#3d7a5c",
+  green49: "#6b7a52",
+  green53b: "#2f8f5f",
+  green62: "#8c9a70",
+  green67: "#4fb67f",
+  green71b: "#56c271",
+  green74: "#62c98f",
+  green76c: "#5fd08e",
+  green77: "#5fd38a",
+  green78: "#b9c7a0",
+  green80c: "#8fd6b0",
+  green83e: "#8fe0a8",
+  green87: "#bfe3bd",
+  green90b: "#cfe8da",
+  grey2: "#05070a",
+  grey7: "#1a1416",
+  grey10: "#1c1c1c",
+  grey48b: "#6b727d",
+  grey49: "#6d7682",
+  grey49b: "#6f767f",
+  grey56: "#7d8794",
+  grey62c: "#8f96a0",
+  grey62d: "#8f98a4",
+  mauve9: "#22171a",
+  mauve12: "#1a1d33",
+  moss5: "#06140c",
+  moss9: "#121b16",
+  moss9b: "#0f1d15",
+  moss11: "#152019",
+  moss16b: "#1f2a22",
+  moss19: "#173322",
+  moss28: "#3b4530",
+  orange14b: "#2a2215",
+  orange14c: "#2a2318",
+  orange21: "#3a3226",
+  orange34b: "#6b4a2e",
+  orange35: "#7a4520",
+  orange37: "#6b5330",
+  orange50: "#a06a3c",
+  orange53: "#a8742e",
+  orange63b: "#c58b57",
+  orange63c: "#d08850",
+  orange64: "#d08b54",
+  orange87: "#ffd2a8",
+  red26: "#6b2a24",
+  red30: "#6b3a33",
+  red48b: "#b4574b",
+  red56b: "#e5594e",
+  red60: "#e0705c",
+  red63: "#f07065",
+  red67: "#ff7b6b",
+  red72: "#f19a8b",
+  red74: "#f0a3a3",
+  red84b: "#f0c9c9",
+  rose7b: "#1f1213",
+  rose9: "#2a1210",
+  sand5b: "#17110a",
+  sand8: "#1a1812",
+  sand10b: "#1d1b16",
+  sand15b: "#2b2518",
+  sand21b: "#3a3020",
+  sand39b: "#6b5a3e",
+  sand42: "#6b6450",
+  sand46b: "#7a6a50",
+  sand59b: "#a88a52",
+  sand76: "#e0b48a",
+  sand93: "#f0e9dc",
+  slate4b: "#0a0d11",
+  slate4c: "#0b0e12",
+  slate5: "#0d1014",
+  slate5b: "#0c1016",
+  slate5c: "#0d1117",
+  slate5d: "#0d1118",
+  slate5e: "#0e1216",
+  slate6: "#0f141a",
+  slate6b: "#0f141b",
+  slate7c: "#11151c",
+  slate7d: "#121620",
+  slate8: "#121820",
+  slate8b: "#121821",
+  slate9: "#131922",
+  slate10: "#161b22",
+  slate10b: "#151b24",
+  slate10c: "#151c22",
+  slate10d: "#161c25",
+  slate10e: "#161c26",
+  slate12b: "#17202b",
+  slate12c: "#1a212a",
+  slate12d: "#1a212b",
+  slate13: "#1b222c",
+  slate13b: "#1b2230",
+  slate14: "#1b2330",
+  slate14b: "#1b2430",
+  slate14c: "#1c2430",
+  slate14d: "#1d2530",
+  slate17: "#222a35",
+  slate17b: "#222b36",
+  slate19: "#22303d",
+  slate21: "#2a3240",
+  slate21b: "#2a3340",
+  slate21c: "#2b333f",
+  slate21d: "#2b3442",
+  slate23b: "#2c3746",
+  slate23c: "#33383f",
+  slate24: "#2f3946",
+  slate24b: "#2e3a44",
+  slate25: "#333b45",
+  slate29: "#3a4656",
+  slate34: "#4a5058",
+  slate36: "#4c5563",
+  slate41: "#59616c",
+  slate41b: "#5c626a",
+  slate42b: "#5d6470",
+  slate66b: "#98a1ad",
+  slate66c: "#9aa1ab",
+  slate66d: "#9aa1ac",
+  slate68: "#9aa7b6",
+  slate71: "#a7aeb8",
+  slate72b: "#a9b3bd",
+  slate74b: "#aeb6c1",
+  slate76b: "#b4bbc4",
+  slate78b: "#b8c1cc",
+  slate80: "#c1c8d2",
+  slate81b: "#c3cad3",
+  slate83: "#c9cfd6",
+  slate83b: "#c9d0d8",
+  slate84b: "#c9d1db",
+  slate85: "#cfd5dd",
+  slate92b: "#e2e8ef",
+  slate94: "#e8eef5",
+  violet83: "#cfc8ff",
 });
 
 export type ColourName = keyof typeof COLOUR;

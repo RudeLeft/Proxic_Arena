@@ -107,9 +107,7 @@ function firstBoard() {
 }
 
 const logos = (root: ParentNode) =>
-  [...root.querySelectorAll("img")].filter(
-    (img) => /logo/i.test(img.getAttribute("src") ?? "") || /Proxic/i.test(img.alt),
-  );
+  [...root.querySelectorAll("img")].filter((img) => /logo/i.test(img.getAttribute("src") ?? ""));
 
 describe("no logo on the table or the loading screen (F-0065-A)", () => {
   it("the loading screen: the five mana symbols and the words, no logo", () => {
@@ -125,10 +123,10 @@ describe("no logo on the table or the loading screen (F-0065-A)", () => {
       "R",
       "G",
     ]);
-    expect(c.querySelector('[role="status"]')!.textContent).toBe("Setting up the table…");
+    expect(c.querySelector(".gs-ring-words")!.textContent).toBe("Setting up the table…");
   });
 
-  it("the battlefield's top left: no logo, the screen reader's line still there", () => {
+  it("the battlefield's top left: no logo", () => {
     vi.useFakeTimers();
     const c = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />).container;
     act(() => void vi.advanceTimersByTime(500));
@@ -139,7 +137,6 @@ describe("no logo on the table or the loading screen (F-0065-A)", () => {
     expect(c.querySelector(".gs-loading")).toBeNull();
     const corner = c.querySelector(".gs-corner")!;
     expect(corner.querySelector("img")).toBeNull();
-    expect(corner.querySelector(".gs-status")!.textContent).toBe("The game is running.");
     expect(logos(c)).toHaveLength(0);
   });
 });
@@ -163,7 +160,6 @@ describe("the vortex loops, then bursts over the table (F-0065-B)", () => {
     expect(burst).toBe(ring); // the same swirl, carried on into its ending
     expect(burst.getAttribute("data-vortex")).toBe("burst");
     expect(burst.classList.contains("gs-loading-ready")).toBe(true);
-    expect(c.querySelector(".gs-corner .gs-status")!.textContent).toBe("The game is running.");
     act(() => void vi.advanceTimersByTime(BURST_MS - 1));
     expect(c.querySelector(".gs-loading")).not.toBeNull();
     act(() => void vi.advanceTimersByTime(1));

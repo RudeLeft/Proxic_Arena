@@ -6,9 +6,12 @@
 // import pipeline is still the real one, then check the page. Everything
 // here runs against the actual running stack.
 
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import {
+  deckCard,
+  deckRow,
   importPackage,
+  section,
   secondPassword,
   secondUser,
   signIn,
@@ -21,6 +24,18 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+/** One band of the open deck's cards (or its tokens), by the title it shows. */
+const band = (cards: Locator, title: string) =>
+  cards
+    .locator("div:has(> .pa-band-head)")
+    .filter({ has: cards.page().locator(".pa-band-title", { hasText: new RegExp(`^${title}$`) }) });
+
+/** The deck's card bands, the tokens left out. */
+const cardBands = (cards: Locator) =>
+  cards
+    .locator("div:has(> .pa-band-head)")
+    .filter({ hasNot: cards.page().locator(".pa-band-title", { hasText: /^Tokens$/ }) });
 
 const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
 
@@ -86,7 +101,7 @@ test("decks come from the Deck Builder, and the Depot sends you to link a comput
   await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
   await page.getByRole("link", { name: "Link a computer" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("region", { name: "Deck Builder" })).toBeVisible();
+  await expect(section(page, "Deck Builder Computers", true)).toBeVisible();
 });
 
 test("a real package imports and its artwork renders", async ({ page }) => {
@@ -109,23 +124,18 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   // §2.87 — the images actually render. Checking naturalWidth, not
   // merely that the element exists: a broken image is still an
   // <img>, and the point of this test is the pipeline.
-  await page.getByRole("button", { name: /^Open / }).click();
-  const cards = page.getByRole("region", { name: "Cards" }).getByRole("img");
+  await page.locator(".pa-deck-row").click();
+  const panel = section(page, "Cards", true);
+  const cards = panel.locator(".pa-card-art img");
   await expect(cards).toHaveCount(11);
   // Amendment 10 — banded the way Forge sorted them; the bands add
-  // up to the deck.
-  const bands = page.getByRole("region", { name: "Cards" }).getByRole("group", { name: / cards$/ });
-  // Spec 0114 (W2-047): one to ten in words, bigger counts in digits.
-  // Spec 0137 (canvas 3): creatures first, lands last.
-  await expect(bands.first()).toHaveAccessibleName(/^Creatures, [a-z0-9]+ cards?$/);
-  await expect(bands.last()).toHaveAccessibleName(/^Lands, [a-z0-9]+ cards?$/);
-  const counts = await bands.evaluateAll((groups) =>
-    groups.map((group) =>
-      Number(/, (\d+) cards$/.exec(group.getAttribute("aria-label") ?? "")?.[1]),
-    ),
-  );
-  expect(counts.reduce((sum, n) => sum + n, 0)).toBe(65);
-  await expect(page.getByRole("region", { name: "Cards" })).not.toContainText("Not sorted yet");
+  // up to the deck. Spec 0137 (canvas 3): creatures first, lands last.
+  const bands = cardBands(panel);
+  await expect(bands.first().locator(".pa-band-title")).toHaveText("Creatures");
+  await expect(bands.last().locator(".pa-band-title")).toHaveText("Lands");
+  const counts = await bands.locator(".pa-band-count").allTextContents();
+  expect(counts.reduce((sum, n) => sum + Number(n), 0)).toBe(65);
+  await expect(panel).not.toContainText("Not sorted yet");
 
   // Wait for the browser to finish DECODING them, not merely for
   // the elements to exist. `toHaveCount` is satisfied the moment
@@ -250,52 +260,43 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");
   await importPackage(page, pkg);
-  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
+  await deckRow(page, "Delver Zoom").click();
 
   // Spec 0137: creatures first, then lands: Delver is 1 of 2, Island 2 of 2.
-  const delver = page.getByRole("button", { name: "Zoom Delver of Secrets" });
+  const delver = deckCard(page, "Delver of Secrets");
   await delver.click();
-  const zoom = page.getByRole("dialog", { name: "Delver of Secrets" });
-  await expect(zoom).toBeVisible();
+  const zoom = page.locator(".pa-zoom");
+  const zoomName = zoom.locator(".pa-zoom-name");
+  const art = zoom.locator(".pa-zoom-art img");
+  await expect(zoomName).toHaveText("Delver of Secrets");
   await expect(zoom).toContainText("4 copies · 1 of 2");
-  await expect(zoom.getByRole("img", { name: "Delver of Secrets" })).toHaveAttribute(
-    "src",
-    /\?size=full$/,
-  );
+  await expect(art).toHaveAttribute("src", /\?size=full$/);
   await expect
-    .poll(() =>
-      zoom
-        .getByRole("img", { name: "Delver of Secrets" })
-        .evaluate((i) => (i as HTMLImageElement).naturalWidth),
-    )
+    .poll(() => art.evaluate((i) => (i as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("dialog", { name: "Island" })).toContainText("56 copies · 2 of 2");
+  await expect(zoomName).toHaveText("Island");
+  await expect(zoom).toContainText("56 copies · 2 of 2");
   await expect(page.getByRole("button", { name: "Turn over" })).toHaveCount(0);
   await page.keyboard.press("ArrowLeft");
 
   await page.getByRole("button", { name: "Turn over" }).click();
-  const back = page.getByRole("dialog", { name: "Insectile Aberration" });
-  await expect(back).toBeVisible();
+  await expect(zoomName).toHaveText("Insectile Aberration");
   await expect
-    .poll(() =>
-      back
-        .getByRole("img", { name: "Insectile Aberration" })
-        .evaluate((i) => (i as HTMLImageElement).naturalWidth),
-    )
+    .poll(() => art.evaluate((i) => (i as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(zoom).toHaveCount(0);
   await expect(delver).toBeFocused();
 
   // S1 -- Large by default (spec 0145 (2)); a pick survives a reload.
-  await expect(page.getByRole("button", { name: "Large" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Large" })).toHaveClass(/pa-choice-on/);
   await page.getByRole("button", { name: "Small" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
-  await expect(page.getByRole("button", { name: "Small" })).toHaveAttribute("aria-pressed", "true");
+  await deckRow(page, "Delver Zoom").click();
+  await expect(page.getByRole("button", { name: "Small" })).toHaveClass(/pa-choice-on/);
 });
 
 test("a failed delete says so, and the deck stays", async ({ page }) => {
@@ -311,9 +312,9 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
     route.request().method() === "DELETE" ? route.fulfill({ status: 500 }) : route.fallback(),
   );
   // Spec 0137: Delete is in the open deck's header, and asks first.
-  await page.getByRole("button", { name: "Open Phone Deck" }).click();
+  await deckRow(page, "Phone Deck").click();
   await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.getByRole("alert").getByRole("button", { name: "Delete deck" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByText("That deck could not be deleted. Try again.")).toBeVisible();
   await page.unroute("**/api/decks/*");
 });
@@ -337,7 +338,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
   const first = mountainPackage(directory, "clash-a", "Clash Deck", 60);
   const second = mountainPackage(directory, "clash-b", "Clash Deck", 61);
-  const mine = page.getByRole("region", { name: "My Decks" });
+  const mine = section(page, "My Decks");
 
   await page.goto("/decks");
   await importPackage(page, first);
@@ -354,31 +355,31 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   await expect(mine.getByRole("listitem")).toHaveCount(2);
 
   // Rename, refused into a name you use, then accepted.
-  await page.getByRole("button", { name: "Open Clash Deck II" }).click();
+  await deckRow(page, "Clash Deck II").click();
   await expect(page.getByRole("heading", { name: "Clash Deck II" })).toBeVisible();
   await page.getByRole("button", { name: "Rename" }).click();
-  const name = page.getByLabel("Deck name");
+  const name = page.locator(".pa-rename-input");
   await name.fill("clash deck");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("alert")).toContainText("already have a deck called");
+  await expect(page.locator(".pa-field-problem")).toContainText("already have a deck called");
   await name.fill("Sixty-one Mountains");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("heading", { name: "Sixty-one Mountains" })).toBeVisible();
   await expect(mine.getByText("Sixty-one Mountains")).toBeVisible();
   // Banded by Forge: all lands.
-  await expect(
-    page.getByRole("region", { name: "Cards" }).getByRole("group", { name: "Lands, 61 cards" }),
-  ).toBeVisible();
+  await expect(band(section(page, "Cards", true), "Lands").locator(".pa-band-count")).toHaveText(
+    "61",
+  );
 
   // Delete asks first; Keep keeps it. Spec 0137 (F-0137-B): it is in the open
   // deck's header, never in the list.
   await expect(mine.getByRole("button", { name: /Delete/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Delete deck" }).click();
-  await expect(page.getByRole("alert")).toContainText("Delete Sixty-one Mountains?");
+  await expect(page.locator(".pa-ask")).toContainText("Delete Sixty-one Mountains?");
   await page.getByRole("button", { name: "Keep deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(2);
   await page.getByRole("button", { name: "Delete deck" }).click();
-  await page.getByRole("alert").getByRole("button", { name: "Delete deck" }).click();
+  await page.locator(".pa-ask").getByRole("button", { name: "Delete deck" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(1);
   // It was open; it is not any more.
   await expect(page.getByText("Choose a deck from your library")).toBeVisible();
@@ -419,22 +420,22 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
     // RudeLeft renames it in the Deck Depot, through real clicks.
     const renamed = `Renamed Room ${stamp}`;
     await host.goto("/decks");
-    await host.getByRole("button", { name: `Open ${deck}` }).click();
+    await deckRow(host, deck).click();
     // exact: the deck's own name has "Rename" in it.
     await host.getByRole("button", { name: "Rename", exact: true }).click();
-    await host.getByLabel("Deck name").fill(renamed);
+    await host.locator(".pa-rename-input").fill(renamed);
     await host.getByRole("button", { name: "Save", exact: true }).click();
     await expect(host.getByRole("heading", { name: renamed })).toBeVisible();
 
     // Pat, still in the room, sees the new name on the deck chosen there.
-    const patsChoice = guest.getByLabel("Your deck for this game");
+    const patsChoice = guest.locator(".pa-deck-select select");
     // Spec 0019: "Name (60 cards) · shared by …".
     await expect(patsChoice.locator("option:checked")).toHaveText(new RegExp(`^${renamed} \\(`), {
       timeout: 15_000,
     });
     // And the room still holds the deck: nobody had to choose again.
     await host.goto("/play");
-    await expect(host.getByLabel("Your deck for this game").locator("option:checked")).toHaveText(
+    await expect(host.locator(".pa-deck-select select option:checked")).toHaveText(
       new RegExp(`^${renamed} \\(`),
     );
 
@@ -460,17 +461,16 @@ test("an imported deck shows the icon its colours suggest, keeps the one chosen,
 
   const row = page.locator(".pa-deck-row", { hasText: "Delver Zoom" });
   await expect(row.locator("img.pa-deck-icon")).toHaveAttribute("data-icon", "water");
-  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
+  await deckRow(page, "Delver Zoom").click();
 
   // Changed: the Goblin, from Families, kept across a reload.
   await page.getByRole("button", { name: "Change icon" }).click();
-  const change = page.getByRole("group", { name: "Change icon" });
-  await expect(change.getByRole("button", { name: "Water (suggested)" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await change.getByRole("tab", { name: "Families", exact: true }).click();
-  await change.getByRole("button", { name: "Goblin" }).click();
+  const change = page.locator(".pa-icon-picker");
+  const water = change.getByTitle("Water", { exact: true });
+  await expect(water).toHaveClass(/pa-icon-choice-on/);
+  await expect(water).toContainText("Suggested");
+  await change.getByRole("button", { name: "Families", exact: true }).click();
+  await change.getByTitle("Goblin", { exact: true }).click();
   await change.getByRole("button", { name: "Use this icon" }).click();
   await expect(change).toHaveCount(0);
   await expect(row.locator("img.pa-deck-icon")).toHaveAttribute("data-icon", "goblin");
@@ -506,13 +506,15 @@ test("a deck's token pictures show in their own band, outside the card count", a
   const pkg = apePackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");
   await importPackage(page, pkg);
-  await page.getByRole("button", { name: "Open Ape Pictures" }).click();
+  await deckRow(page, "Ape Pictures").click();
 
-  const cards = page.getByRole("region", { name: "Cards" });
-  await expect(cards.getByRole("group", { name: "Lands, 60 cards" })).toBeVisible();
-  const tokens = cards.getByRole("group", { name: "Tokens, one picture" });
+  const cards = section(page, "Cards", true);
+  await expect(band(cards, "Lands").locator(".pa-band-count")).toHaveText("60");
+  const tokens = band(cards, "Tokens");
+  await expect(tokens.locator(".pa-band-count")).toHaveText("1");
   await expect(tokens).toContainText("not part of the deck");
-  const ape = tokens.getByRole("img", { name: "Ape token" });
+  await expect(tokens.locator("figcaption")).toHaveText("Ape");
+  const ape = tokens.locator("img");
   await expect
     .poll(() => ape.evaluate((i) => (i as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);

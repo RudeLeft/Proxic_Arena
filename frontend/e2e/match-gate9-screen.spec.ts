@@ -259,7 +259,8 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
             .locator('.bf-cards button[data-controller="viewer"][data-choosable="true"]')
             .filter({ hasText: BEARS });
           if (isHost && !seen["G3"] && (await siege.count()) > 0 && (await bears.count()) > 0) {
-            const defense = () => siege.first().getAttribute("aria-label");
+            // What the card shows: its defense counters among its words.
+            const defense = () => siege.first().textContent();
             const before = await defense();
             await realClick(host, bears.first());
             await expect(siege.first(), "your own Siege can be attacked: it glows").toHaveAttribute(
@@ -287,7 +288,7 @@ test("gate 9: a lost answer is asked again, known cards are whole, your own Sieg
           continue;
         }
         if (seen["attacking"] && !seen["G3"]) {
-          const now = await onBoard(host, "viewer", SIEGE).first().getAttribute("aria-label");
+          const now = await onBoard(host, "viewer", SIEGE).first().textContent();
           if (now !== seen["attacking"]) {
             await cardsAtRest(host);
             await shot("g3-hit");

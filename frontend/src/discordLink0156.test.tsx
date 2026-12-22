@@ -87,7 +87,7 @@ function Room({ lobby }: { lobby: LobbyState }) {
   const voice = useOwnVoice(lobby, ROOM, "Table 3");
   return (
     <div>
-      <OwnRoomVoice voice={voice} label="Join voice for Table 3" />
+      <OwnRoomVoice voice={voice} />
       {voice.line && <p>{voice.line}</p>}
       {voice.failed && <p>failed</p>}
     </div>
@@ -136,7 +136,7 @@ describe("what your own room's Join voice does", () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(<Room lobby={lobbyWith(linked("LOBBY"))} />);
     expect(screen.getByText("You're still in Lobby voice.")).toBeTruthy();
-    const link = screen.getByRole("link", { name: "Join voice for Table 3" });
+    const link = screen.getByRole("link", { name: "Join Room Voice Chat" });
     expect(link.getAttribute("data-voice")).toBe("move");
     expect(link.getAttribute("href")).toBe(URL);
     // The link's own way (a new tab with the channel) is stopped: false means preventDefault ran.
@@ -224,7 +224,7 @@ describe("the Account page's Discord panel", () => {
   it("is not there until Discord is set up with its Client Secret", async () => {
     account({ available: false, linked: false });
     await settle();
-    expect(screen.queryByRole("region", { name: "Discord" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Discord" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Link Discord" })).toBeNull();
   });
 
@@ -263,7 +263,9 @@ describe("the Account page's Discord panel", () => {
   it("Discord's return is said in words", async () => {
     account({ available: true, linked: false }, "/account?discord=taken");
     await settle();
-    expect(screen.getByRole("alert").textContent).toContain("already linked to another player");
+    expect(document.querySelector(".pa-notice-bad")!.textContent).toContain(
+      "already linked to another player",
+    );
   });
 });
 

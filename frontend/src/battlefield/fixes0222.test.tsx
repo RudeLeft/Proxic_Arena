@@ -9,7 +9,6 @@
 // F-0222-C  a mark that plays once goes in its time, whether or not its animation ran.
 // F-0222-E  the tray's floating mana opens the status list, as every other tray item does.
 // F-0222-F  the window helpers are written once.
-// F-0222-G  the developer board loads the game's hiding rule.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
@@ -73,7 +72,7 @@ function Scene({ modal = false, withWindow = true }: { modal?: boolean; withWind
         Grizzly Bears
       </button>
       <div className="gs-chat">
-        <input aria-label="Message the game" />
+        <input placeholder="Message the game" />
         <button type="button">Send</button>
       </div>
       {withWindow && <TestWindow modal={modal} name="Window" />}
@@ -87,7 +86,7 @@ function TestWindow({ modal, name }: { modal: boolean; name: string }) {
   const self = useRef<HTMLDivElement | null>(null);
   useHoldsFocus(self, modal);
   return (
-    <div ref={self} role="dialog" aria-label={name}>
+    <div ref={self}>
       <button type="button">{`${name} one`}</button>
       <button type="button" disabled>
         {`${name} off`}
@@ -378,16 +377,5 @@ describe("F-0222-F · one shared piece for the window helpers (F-WIN-23)", () =>
     ).container;
     expect(back.querySelector(".gs-win-bigcard-back")).toBeTruthy();
     expect(back.textContent).toBe("");
-  });
-});
-
-// --- F-0222-G · the developer board loads the game's hiding rule ----------------------------
-
-describe("F-0222-G · the dev board hides what a game hides (F-SCR-03)", () => {
-  it("DevBoardPage loads app.css, where pa-visually-hidden is defined", () => {
-    const page = readFileSync(join(__dirname, "DevBoardPage.tsx"), "utf-8");
-    expect(page).toMatch(/^import "\.\.\/shell\/app\.css";$/m);
-    const css = readFileSync(join(__dirname, "..", "shell", "app.css"), "utf-8");
-    expect(css).toMatch(/\.pa-visually-hidden \{[^}]*clip-path: inset\(50%\);/);
   });
 });

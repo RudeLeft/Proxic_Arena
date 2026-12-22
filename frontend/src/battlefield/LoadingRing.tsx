@@ -14,12 +14,11 @@ import { symbolUrl } from "./ManaCost";
 import { COLOUR, tint } from "./colours";
 import { T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
+import { WUBRG, type ColourLetter } from "../words";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */
-const PIE = ["W", "U", "B", "R", "G"] as const;
-type Pip = (typeof PIE)[number];
 /** Each symbol's light (the canvas's colours). */
-const LIGHT: Record<Pip, string> = {
+const LIGHT: Record<ColourLetter, string> = {
   W: COLOUR.gold96b,
   U: COLOUR.manaLightU,
   B: COLOUR.manaLightB,
@@ -106,13 +105,12 @@ export function LoadingRing({
   return (
     <div
       className={`gs-loading${ready ? " gs-loading-ready" : ""}${still ? " gs-loading-still" : ""}`}
-      role="status"
       data-vortex={ready ? "burst" : "wait"}
     >
       {still ? null : <Vortex ready={ready} />}
-      <div className="gs-vortex" aria-hidden="true">
+      <div className="gs-vortex">
         {still
-          ? PIE.map((symbol, i) => (
+          ? WUBRG.map((symbol, i) => (
               <span
                 key={symbol}
                 className="gs-vortex-pip"
@@ -138,7 +136,7 @@ function Vortex({ ready }: { ready: boolean }) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return undefined;
-    const pictures = PIE.map((symbol) => {
+    const pictures = WUBRG.map((symbol) => {
       const picture = new Image();
       picture.src = symbolUrl(symbol) ?? "";
       return picture;
@@ -234,7 +232,7 @@ function Vortex({ ready }: { ready: boolean }) {
         ctx.arc(CX, CY, 150, 0, Math.PI * 2);
         ctx.fill();
 
-        PIE.forEach((symbol, i) => {
+        WUBRG.forEach((symbol, i) => {
           const a = swirl.angle + (i * 2 * Math.PI) / 5;
           // Its trail: a fading arc behind it.
           ctx.save();
@@ -291,7 +289,7 @@ function Vortex({ ready }: { ready: boolean }) {
             vx: -Math.cos(a) * 60 - Math.sin(a) * 50,
             vy: -Math.sin(a) * 60 + Math.cos(a) * 50,
             r: 1.2,
-            c: LIGHT[PIE[(n * 2) % 5]!],
+            c: LIGHT[WUBRG[(n * 2) % 5]!],
             life: 2.5,
             max: 2.5,
             alpha: 0.6,
@@ -312,7 +310,7 @@ function Vortex({ ready }: { ready: boolean }) {
             vx: Math.cos(a) * v,
             vy: Math.sin(a) * v,
             r: rnd(1.5, 3.5),
-            c: LIGHT[PIE[n % 5]!],
+            c: LIGHT[WUBRG[n % 5]!],
             life,
             max: 0.85,
             drag: 0.96,
@@ -378,5 +376,5 @@ function Vortex({ ready }: { ready: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  return <canvas ref={canvasRef} className="gs-vortex-canvas" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="gs-vortex-canvas" />;
 }

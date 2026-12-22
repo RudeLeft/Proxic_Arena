@@ -16,7 +16,7 @@ import {
   lifeStillPlaying,
   shownLife,
   startLifeSteps,
-  useShownLife,
+  useShownPlate,
 } from "./lifeTicks";
 import { lifeIsLong, turnedRound } from "./GameScreen";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
@@ -130,7 +130,7 @@ describe("life steps down per hit (F-0067-A)", () => {
     const steps = lifeSteps(threeAttackers());
     let t = 0;
     function Plate() {
-      const shown = useShownLife(2, 11);
+      const shown = useShownPlate(2, 11);
       return <span data-testid="life">{shown.life}</span>;
     }
     render(<Plate />);

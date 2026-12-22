@@ -31,7 +31,7 @@ import { Tray, WindowButton } from "./GameWindow";
 import { capital, countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
-import { payMarks, payWords } from "./payPicks";
+import { payMarks } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
 import { PickGem } from "./PickGem";
 import { askedTitle } from "../matchText";
@@ -74,7 +74,6 @@ function Tile({
   disabled,
   pressed,
   lit,
-  label,
   onClick,
 }: {
   card: SnapshotCard;
@@ -87,16 +86,13 @@ function Tile({
   pressed?: boolean;
   /** Spec 0104 -- an offered card among dimmed ones: it breathes gold, the choosable look. */
   lit?: boolean;
-  label?: string;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`gs-win-tile${small ? " gs-win-tile-small" : ""}${lit ? " gs-win-tile-lit" : ""}`}
+      className={`gs-win-tile${small ? " gs-win-tile-small" : ""}${lit ? " gs-win-tile-lit" : ""}${pressed ? " gs-win-tile-pressed" : ""}`}
       disabled={disabled}
-      aria-pressed={pressed}
-      aria-label={label ?? card.name}
       data-object-id={card.id}
       onClick={onClick}
     >
@@ -202,7 +198,6 @@ export function OrderCardsTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label={title}
       from={name ? `${name}: only you can see these` : "Only you can see these"}
       title={title}
       kind={decision.kind}
@@ -266,7 +261,6 @@ export function OrderCardsTray(props: TrayProps) {
               caption={at >= 0 ? placeWords(at, to, first) : null}
               pressed={at >= 0}
               disabled={busy}
-              label={`${card.name}${at >= 0 ? `, number ${at + 1}` : ""}`}
               onClick={() => click(card.id)}
             />
           );
@@ -329,7 +323,6 @@ export function RowsTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label={title}
       from={name ? `${name}: ${seen}` : capital(seen)}
       title={title}
       kind={decision.kind}
@@ -345,7 +338,7 @@ export function RowsTray(props: TrayProps) {
       }
     >
       <div className="gs-win-rows">
-        <div className="gs-win-row" aria-label="Top of library">
+        <div className="gs-win-row">
           <span className="gs-win-row-name">
             Top of library{top.length > 1 ? ", in draw order" : ""}
           </span>
@@ -358,7 +351,6 @@ export function RowsTray(props: TrayProps) {
                   small
                   num={top.length > 1 ? i + 1 : null}
                   disabled={busy}
-                  label={`${byId(id).name}, on top${top.length > 1 ? `, number ${i + 1}` : ""}`}
                   onClick={() => move(id)}
                 />
                 {top.length > 1 && i > 0 && (
@@ -385,7 +377,6 @@ export function RowsTray(props: TrayProps) {
                 artUrl={artUrl}
                 small
                 disabled={busy || gone.includes(id)}
-                label={`${byId(id).name}, ${surveil ? "to the graveyard" : "to the bottom"}`}
                 onClick={() => move(id)}
               />
             ))}
@@ -518,7 +509,6 @@ export function HiddenZoneTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label={title}
       from={
         companion
           ? "Before the opening hands"
@@ -576,8 +566,7 @@ export function HiddenZoneTray(props: TrayProps) {
             <button
               key={f}
               type="button"
-              className="gs-win-chip-btn"
-              aria-pressed={filter === f}
+              className={`gs-win-chip-btn${filter === f ? " gs-win-chip-on" : ""}`}
               onClick={() => {
                 const now = list.current;
                 setHeld((was) => was ?? { width: now?.offsetWidth, minHeight: now?.offsetHeight });
@@ -603,9 +592,7 @@ export function HiddenZoneTray(props: TrayProps) {
                 key={mark.actionId}
                 card={g.card}
                 answer={mark.actionId}
-                says={payWords(mark)}
                 tone={mark.tone}
-                label={g.card.name}
                 artUrl={artUrl}
                 small={!few || groups.length > 4}
                 named
@@ -626,7 +613,6 @@ export function HiddenZoneTray(props: TrayProps) {
               caption={g.why}
               disabled={busy || !option}
               lit={zone === "hand" && !!option && !busy}
-              label={tileLabel(g.card.name, g.ids.length, g.why)}
               onClick={() => option && props.onAnswer(option.actionId)}
             />
           );
@@ -648,7 +634,7 @@ export function SplitTray(props: TrayProps) {
   const name = askingName(board, decision) ?? "The spell";
   const caster = board.players.find((p) => p.seat === board.stack[0]?.controller)?.name;
   const pile = (label: string, ids: string[]) => (
-    <div className="gs-win-pile" aria-label={label}>
+    <div className="gs-win-pile">
       <span className="gs-win-row-name">
         {label}: {countWords(ids.length, "card")}
       </span>
@@ -661,7 +647,6 @@ export function SplitTray(props: TrayProps) {
             artUrl={artUrl}
             small
             disabled={busy || locked.includes(id)}
-            label={`${byId(id).name}, in ${label.toLowerCase()}`}
             onClick={() =>
               setTwo((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
             }
@@ -673,7 +658,6 @@ export function SplitTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label="Split these into 2 piles"
       from={
         caster
           ? `${name}, ${caster}'s ${board.stack[0]?.kind === "spell" ? "spell" : "ability"}`
@@ -718,7 +702,6 @@ export function PilesTray(props: TrayProps) {
   return (
     <Tray
       geometry={props.geometry}
-      label="Choose a pile"
       from={name}
       title="Choose a pile"
       kind={decision.kind}
@@ -731,7 +714,7 @@ export function PilesTray(props: TrayProps) {
           const label = `Pile ${i + 1}`;
           const hidden = pile.count - pile.cards.length;
           return (
-            <div key={label} className="gs-win-pile" aria-label={label}>
+            <div key={label} className="gs-win-pile">
               <span className="gs-win-row-name">
                 {/* Spec 0113 (W1-069, W1-361): "Pile 1: three cards, one face down". */}
                 {label}: {countWords(pile.count, "card")}

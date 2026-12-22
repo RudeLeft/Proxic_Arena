@@ -2,7 +2,7 @@
 // PHASE 7 AMENDMENTS 4 and 7.
 //
 // Pure geometry, like layout() and motion.ts: where each relationship line
-// starts and ends, and its curve. The shapes are the PixiJS mock's
+// starts and ends, and its curve. The shapes are the design spike's
 // (`proxic-arena-spike-10`: attack-, block-, target- and
 // attach-presentation.mjs), ported to plain points for SVG. (AMENDMENT 7's
 // swoop is gone: Phase 10 A-13 plays combat one fight at a time, in

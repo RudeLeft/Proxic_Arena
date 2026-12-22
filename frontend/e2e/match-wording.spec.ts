@@ -73,16 +73,14 @@ type Seen = {
     word: string;
     sub: string;
     note: string;
-    aria: string;
     creatures: number;
   };
   dig: null | {
     said: string;
-    aria: string;
     by: string;
     cards: { name: string; to: string }[];
   };
-  cost: null | { title: string; aria: string; from: string; act: string };
+  cost: null | { title: string; from: string; act: string };
   log: null | { kind: string; text: string; cards: string[] }[];
 };
 
@@ -97,14 +95,11 @@ function checkWords(seen: Seen) {
   if (LOG_ONLY) return;
   expect(seen.act!.sub, "the act button in Main 1 with nothing to attack").toBe(WORDS.act);
   expect(seen.act!.note, "its hover note").toBe(WORDS.actNote);
-  expect(seen.act!.aria).toBe(`Pass: Next. ${WORDS.actNote}`);
   // Spec 0172 (Decision 30): the WHO line names the player, so the sentence does not.
   expect(seen.dig!.said, "the guest's report window for Nagging Thoughts").toBe(
     WORDS.dig.replace(`${testUser} looked`, "Looked"),
   );
-  expect(seen.dig!.aria).toBe(WORDS.dig);
   expect(seen.cost!.title, "the host's cost window for Fabricate 2").toBe(WORDS.cost);
-  expect(seen.cost!.aria).toBe(WORDS.cost);
   // The Island's line (today: "Island went to RudeLeft's graveyard from their
   // library"); the article may open the sentence.
   const island = seen.log!.filter(
@@ -117,14 +112,15 @@ function checkWords(seen: Seen) {
   ).toBe(true);
 }
 
-// By the card's name at the start of its screen-reader name ("Swamp, in your
-// hand"): a card drawn without a picture carries no name text to filter on.
+// By the name on the card's bar.
+const named = (page: Page, name: string) =>
+  page.locator(".bf-name", { hasText: new RegExp(`^${name}`) });
 const litInHand = (page: Page, name: string) =>
-  page.locator(
-    `[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])[aria-label^="${name}"]`,
-  );
+  page
+    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
+    .filter({ has: named(page, name) });
 const onBoard = (page: Page, side: "viewer" | "opponent", name: string) =>
-  boardCards(page, side).and(page.locator(`[aria-label^="${name}"]`));
+  boardCards(page, side).filter({ has: named(page, name) });
 /** "No" on your move: never the act button's Cancel, never a discard or combat. */
 const pass = (page: Page) =>
   matchPanel(page).locator(
@@ -150,7 +146,7 @@ async function still(target: Locator, file: string) {
     .catch(() => undefined);
 }
 
-/** Step 1 -- the act button, its words and its screen-reader name, with the step, in one look. */
+/** Step 1 -- the act button, its words and its hover note, with the step, in one look. */
 const actOn = (page: Page) =>
   page.evaluate(() => {
     const btn = document.querySelector<HTMLElement>(
@@ -162,13 +158,14 @@ const actOn = (page: Page) =>
       word: btn.querySelector(".gs-act-word")?.textContent?.trim() ?? "",
       sub: btn.querySelector(".gs-act-sub")?.textContent?.trim() ?? "",
       note: btn.dataset["hoverNoteLine"] ?? "",
-      aria: btn.getAttribute("aria-label") ?? "",
       // The deal's only creature is Weaponcraft Enthusiast.
       creatures: [
         ...document.querySelectorAll(
-          '.bf-cards button[data-controller="viewer"][aria-label]:not([data-zone="viewer:hand"])',
+          '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
         ),
-      ].filter((b) => b.getAttribute("aria-label")!.startsWith("Weaponcraft Enthusiast")).length,
+      ].filter((b) =>
+        (b.querySelector(".bf-name")?.textContent ?? "").startsWith("Weaponcraft Enthusiast"),
+      ).length,
     };
   });
 
@@ -185,7 +182,6 @@ const digReport = (page: Page) =>
       if (!cards.some((c) => c.name === "Island" && /grave/i.test(c.to))) continue;
       return {
         said: full.querySelector(".gs-reveal-said")?.textContent?.trim() ?? "",
-        aria: full.closest(".gs-reveal")?.getAttribute("aria-label") ?? "",
         by: full.querySelector(".gs-reveal-by")?.textContent?.trim() ?? "",
         cards,
       };
@@ -202,7 +198,6 @@ const costOn = (page: Page) =>
     if (!win) return null;
     return {
       title: win.querySelector(".gs-win-title")?.textContent?.trim() ?? "",
-      aria: win.getAttribute("aria-label") ?? "",
       from: win.querySelector(".gs-win-from")?.textContent?.trim() ?? "",
       act: win.querySelector("button.gs-cost-act")?.textContent?.trim() ?? "",
     };
@@ -211,7 +206,7 @@ const costOn = (page: Page) =>
 /** Step 4 -- open the play log (as match-play-log does) and read every line. */
 async function readPlayLog(page: Page) {
   const chat = await openChatOn(page, /^Play log/);
-  const log = chat.getByRole("log", { name: "Play log" });
+  const log = chat.locator(".gs-log-lines");
   await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
   const lines = await log.locator(".gs-log-ent").evaluateAll((rows) =>
     rows.map((row) => ({
@@ -380,7 +375,7 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
               .evaluateAll((els) =>
                 els.map((el) => ({
                   name: el.querySelector(".gs-win-tile-name")?.textContent?.trim() ?? "",
-                  pressed: el.getAttribute("aria-pressed") === "true",
+                  pressed: el.classList.contains("gs-win-tile-pressed"),
                 })),
               );
             console.log(

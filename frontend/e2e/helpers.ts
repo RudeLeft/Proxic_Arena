@@ -80,7 +80,7 @@ export const extraPlayers: { name: string; email: string; password: string }[] =
  * the list shows display names only (unique since then) and sends an id.
  */
 export async function shareOpenDeckWith(page: Page, name: string): Promise<void> {
-  const select = page.getByLabel("Share this deck with a player");
+  const select = page.locator(".pa-share-form select");
   const option = select.locator("option", { hasText: new RegExp(`^${name}$`, "i") });
   await expect(option).toHaveCount(1);
   await select.selectOption((await option.getAttribute("value")) ?? "");
@@ -120,8 +120,35 @@ export async function importPackage(page: Page, file: string, name?: string): Pr
  * game), found by its words.
  */
 export function noticeCard(page: Page, text: string | RegExp): Locator {
+  return page.locator(".pa-notes [data-notice]").filter({ hasText: text });
+}
+
+/** [text] and nothing else, as a pattern. */
+function exactly(text: string): RegExp {
+  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+}
+
+/** A deck's row in the Deck Depot's library, by the deck name it shows. */
+export function deckRow(page: Page, name: string): Locator {
+  return page.locator(".pa-deck-row").filter({ has: page.getByText(name, { exact: true }) });
+}
+
+/** A card's picture (the button that opens its close-up) in the open deck, by its caption. */
+export function deckCard(page: Page, name: string): Locator {
   return page
-    .getByRole("region", { name: "Notices" })
-    .locator("[data-notice]")
-    .filter({ hasText: text });
+    .locator("figure.pa-card")
+    .filter({ has: page.locator("figcaption", { hasText: exactly(name) }) })
+    .locator(".pa-card-art");
+}
+
+/**
+ * A page section found by the heading a player reads on it: the innermost
+ * `<section>` holding that heading.
+ */
+export function section(scope: Page | Locator, heading: string | RegExp, exact = false): Locator {
+  const page = "page" in scope ? scope.page() : scope;
+  return scope
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: heading, exact }) })
+    .last();
 }

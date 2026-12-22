@@ -100,7 +100,7 @@ describe("the panel on the page (spec 0146)", () => {
     await act(async () => {
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
-    return screen.getByRole("region", { name: "Before an Update" });
+    return screen.getByRole("heading", { name: "Before an Update" }).closest("section")!;
   };
 
   it("lists the games and the rooms the update waits for", async () => {
@@ -112,19 +112,13 @@ describe("the panel on the page (spec 0146)", () => {
       safe: false,
       releaseCheck: true,
     });
-    expect(within(panel).getByRole("switch", { name: "Hold new games" })).toHaveProperty(
-      "checked",
-      true,
-    );
+    expect(within(panel).getByRole("checkbox")).toHaveProperty("checked", true);
     expect(panel.textContent).toContain(
       "Update 1.83.0 is ready — waiting for one game and one room",
     );
-    expect(within(panel).getByRole("list", { name: "Games still running" }).textContent).toBe(
-      "RudeLeft vs Pat · turn 9",
-    );
-    expect(within(panel).getByRole("list", { name: "Rooms still open" }).textContent).toContain(
-      "Sam's room · Sam",
-    );
+    const [games, rooms] = panel.querySelectorAll(".pa-admin-games-running");
+    expect(games!.textContent).toBe("RudeLeft vs Pat · turn 9");
+    expect(rooms!.textContent).toContain("Sam's room · Sam");
     expect(panel.textContent).toContain("Switching it off cancels the hold for this release.");
     expect(panel.textContent).not.toContain("doesn't check for new releases");
   });
@@ -138,7 +132,7 @@ describe("the panel on the page (spec 0146)", () => {
       safe: true,
       releaseCheck: true,
     });
-    expect(within(panel).getByRole("status").textContent).toBe(
+    expect(panel.querySelector(".pa-admin-update-state")!.textContent).toBe(
       "Update 1.83.0 is ready — safe to update now: no games, no rooms",
     );
   });

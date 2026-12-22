@@ -2,8 +2,8 @@
 
 // Spec 0114 (F-0114-D) -- the player pages' words as a player reads them
 // on the page (docs/features/wording/0114-wording-table.md): each page
-// is rendered from what its server answers, and the words -- visible,
-// aria-label and the screen reader's hidden text -- are read off it.
+// is rendered from what its server answers, and the words -- visible, or
+// in a hover note -- are read off it.
 // The words built in plain functions are in wording0114.test.ts.
 
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -118,7 +118,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     // Spec 0138 (review #10): the hint replaced "Needed, up to 12 characters".
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     expect(screen.queryByText("Needed, up to 12 characters")).toBeNull();
-    expect(screen.getByRole("button", { name: "Change avatar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Change avatar/ })).toBeTruthy();
     expect(screen.queryByText(/Change avatar \(/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out all" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
@@ -199,8 +199,8 @@ describe("the account pages (W2-008..W2-017)", () => {
       target: { value: "pw" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    const alert = await screen.findByRole("alert");
-    expect(slot!.contains(alert)).toBe(true);
+    const notice = await screen.findByText("The email or password you entered is incorrect.");
+    expect(slot!.contains(notice)).toBe(true);
   });
 
   it("W2-017: signing in too often", async () => {
@@ -217,7 +217,7 @@ describe("the account pages (W2-008..W2-017)", () => {
       target: { value: "pw" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    const alert = await screen.findByRole("alert");
+    const alert = (await screen.findByText(/This is only a short wait/)).closest(".pa-notice")!;
     expect(alert.textContent).toContain(
       "This is only a short wait, not a lock. Nothing has been switched off, and no one can lock you out by guessing.",
     );
@@ -281,15 +281,11 @@ describe("the lobby (W2-033..W2-040)", () => {
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
     await settle();
-    const alert = screen.getByRole("alert");
-    expect(alert.textContent).toContain(
+    expect(document.querySelector(".pa-room-warning")!.textContent).toContain(
       "This room closes in 5 minutes because nothing has happened.",
     );
     expect(screen.getByText("Invited, waiting for an answer")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Go to the Deck Depot to add a deck" })).toBeTruthy();
-    const taken = document.querySelector(".pa-room-taken")!;
-    expect(taken.textContent).toBe("One of 2 seats taken");
-    expect(taken.getAttribute("data-taken")).toBe("1/2");
     // Spec 0133 (2): titled groups, always open, nothing to fold.
     // Spec 0140 (1): no "Three in this Arena" beside the title; the groups count.
     expect(screen.queryByText("3 in this Arena")).toBeNull();
@@ -331,7 +327,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByRole("option", { name: "Burn (60 cards)" })).toBeTruthy();
   });
 
-  it("W2-040: a dialog's close button is 'Close'", async () => {
+  it("W2-040: a dialog's close button is the cross, never 'Put this aside for now'", async () => {
     const guest = {
       ...pat,
       seatNumber: 2,
@@ -350,8 +346,8 @@ describe("the lobby (W2-033..W2-040)", () => {
     page(<LobbyPage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("button", { name: "Close" })).toBeTruthy();
+    const dialog = (await screen.findByText("Remove a player")).closest<HTMLElement>(".pa-dialog")!;
+    expect(within(dialog).getByRole("button", { name: "×" })).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: "Put this aside for now" })).toBeNull();
   });
 });
@@ -385,9 +381,9 @@ describe("the chat (W2-041..W2-043, W2-157)", () => {
       />,
     );
     expect(screen.getByText("3 new")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "👍 from Pat and Sam" })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "React to this line" })[0]!);
-    expect(screen.getAllByRole("button", { name: /^React with / }).length).toBeGreaterThan(0);
+    expect(screen.getByTitle("Pat and Sam").textContent).toBe("👍 2");
+    fireEvent.click(screen.getAllByTitle("React")[0]!);
+    expect(document.querySelectorAll(".pa-react-pick").length).toBeGreaterThan(0);
     expect(screen.getByPlaceholderText("Type a message…")).toBeTruthy();
     Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
   });
@@ -448,21 +444,26 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     // Spec 0145 (4): the row says the count only; who it is shared with is on the deck's page.
     expect(await screen.findAllByText("60 cards")).toHaveLength(2);
     expect(screen.queryByText(/shared with (one|two) player/)).toBeNull();
-    // Spec 0140 (1): no count beside the Library title; the groups keep theirs.
-    expect(screen.queryByLabelText("2 decks")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Open Burn" }));
-    expect(await screen.findByRole("group", { name: "Creatures, one card" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Lands, 24 cards" })).toBeTruthy();
-    expect(screen.getByLabelText("4 copies")).toBeTruthy();
-    expect(screen.getByLabelText("One copy")).toBeTruthy();
-    expect(screen.getByLabelText("Tokens, 3 pictures")).toBeTruthy();
+    fireEvent.click(screen.getByText("Burn", { selector: ".pa-deck-name" }));
+    await screen.findByText("Goblin Guide", { selector: "figcaption" });
+    const heads = [...document.querySelectorAll(".pa-band-head")].map((h) => [
+      h.querySelector(".pa-band-title")!.textContent,
+      h.querySelector(".pa-band-count")!.textContent,
+    ]);
+    expect(heads).toEqual([
+      ["Creatures", "1"],
+      ["Spells", "4"],
+      ["Lands", "24"],
+      ["Tokens", "3"],
+    ]);
+    const coins = [...document.querySelectorAll(".pa-card-qty")].map((c) => c.textContent);
+    expect(coins).toEqual(["1", "4", "24"]);
     // Spec 0137 (canvas 3, approved): the stats bar's label is "Different".
     expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
 
-    const stop = await screen.findByRole("button", { name: "Stop sharing with Pat" });
-    expect(stop.textContent).toBe("Stop sharing");
+    const stop = await screen.findByRole("button", { name: "Stop sharing" });
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.reject(new Error("down"))),
@@ -526,41 +527,40 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat, sam] };
     serve({ "/api/hall": () => json(hall()) });
     page(<HallPage />);
-    // Spec 0134: the podium says "First", "Second"... and each place is named whole.
-    await screen.findAllByLabelText("First place");
-    const place = (label: string) => document.querySelector(`li[aria-label="${label}"]`)!;
+    // Spec 0134: the podium says "First", "Second"...
+    await screen.findByRole("heading", { name: /Standings$/ });
     // In the podium's order: Second, First (centred), Third, Last.
-    expect(
-      [...document.querySelectorAll(".pa-hp-places > li")].map((li) =>
-        li.getAttribute("aria-label"),
-      ),
-    ).toEqual(["Second place", "First place", "Third place", "Last place"]);
-    expect(place("Second place").textContent).toContain("Second");
-    expect(place("Last place").textContent).toContain("Nobody yet");
+    const places = [...document.querySelectorAll(".pa-hp-places > li")];
+    expect(places.map((li) => li.textContent)).toEqual([
+      expect.stringMatching(/^Second/),
+      expect.stringMatching(/^First/),
+      expect.stringMatching(/^Third/),
+      expect.stringMatching(/^Last/),
+    ]);
+    expect(places[3]!.textContent).toContain("Nobody yet");
     expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended 3 times$/);
     expect(
       screen.getByText(
         "Beat the holder to take the Belt. Finish a game every 3 days, or the Belt passes to the top-rated active player.",
       ),
     ).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Rank" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Badges" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Won · Lost · Drawn" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Favorite deck" })).toBeTruthy();
-    expect(screen.getByLabelText("Up 2 places")).toBeTruthy();
-    expect(screen.getByLabelText("Down one place")).toBeTruthy();
-    expect(screen.getAllByLabelText("Last 5: won, lost, drawn, won, won").length).toBe(2);
+    expect(screen.getByText("▲2")).toBeTruthy();
+    expect(screen.getByText("▼1")).toBeTruthy();
+    const forms = [...document.querySelectorAll(".pa-hp-form")].map((f) => f.textContent);
+    expect(forms.filter((f) => f === "WLDWW")).toHaveLength(2);
     expect(
       screen.getByRole("heading", { name: "Playing Their Way In 5 games to be ranked" }),
     ).toBeTruthy();
     expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/2 of 5$/);
-    fireEvent.click(screen.getByRole("tab", { name: "Rivalries" }));
-    const score = screen.getByLabelText("3 wins to one");
-    expect(score.textContent).toBe("3 to 1");
+    fireEvent.click(screen.getByRole("button", { name: "Rivalries" }));
+    expect(document.querySelector(".pa-hp-rv-score")!.textContent).toBe("3 to 1");
     expect(document.body.textContent).not.toMatch(/–|1st|2nd|3rd|Favourite/);
 
     fireEvent.click(screen.getByRole("button", { name: /How ratings work|rating/i }));
-    expect(screen.getByRole("tooltip").textContent).toContain(
+    expect(document.querySelector(".pa-hp-help-tip")!.textContent).toContain(
       "You need 5 games in a season to be ranked.",
     );
   });
@@ -572,7 +572,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
       "/api/hall": () => json(hall({ belt: { ...base.belt, defences: 1 }, board: [] })),
     });
     page(<HallPage />);
-    await screen.findAllByLabelText("First place");
+    await screen.findByRole("heading", { name: /Standings$/ });
     expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended once$/);
     // Spec 0134: the qualifying player still has a full row under the line.
     expect(
@@ -581,9 +581,9 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     expect(document.querySelectorAll(".pa-hp-q").length).toBe(1);
   });
 
-  it("W2-056: a place's ring is read aloud in words", () => {
-    render(<Avatar avatar={null} size={40} rank={3} />);
-    expect(screen.getByRole("img", { name: "Third place" })).toBeTruthy();
+  it("W2-056: a place's ring says its words in its hover note", () => {
+    render(<Avatar avatar={null} size={40} rank={3} noted />);
+    expect(document.querySelector('[data-hover-note="Third place"]')).toBeTruthy();
   });
 });
 
@@ -646,7 +646,7 @@ describe("the report dialog (W2-077..W2-080)", () => {
       target: { value: "The lobby froze." },
     });
     fireEvent.click(screen.getByRole("button", { name: /^Send/ }));
-    const sent = await screen.findByRole("status");
+    const sent = (await screen.findByText("Thanks. Your report was sent.")).parentElement!;
     expect(sent.textContent).toMatch(
       /It went to the admins with your page's log\. It is report #42, if you want to mention it\./,
     );

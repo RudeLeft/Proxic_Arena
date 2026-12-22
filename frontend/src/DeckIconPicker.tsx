@@ -4,7 +4,7 @@
 // suggestion from the deck's colours) starts selected. Inline in the
 // deck view, not a pop-up: it opens under the deck's name.
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { arrowKeys } from "./arrowKeys";
 import { DeckIcon, ICON_SHEETS, iconWords } from "./deckIcons";
 import { PICTURE_L } from "./pictureSizes";
@@ -30,7 +30,6 @@ export function DeckIconPicker({
   onCancel: () => void;
   cancelLabel: string;
 }) {
-  const headingId = useId();
   const [picked, setPicked] = useState(current);
   const [sheet, setSheet] = useState(() =>
     Math.max(
@@ -40,33 +39,29 @@ export function DeckIconPicker({
   );
 
   return (
-    <div className="pa-icon-picker" role="group" aria-labelledby={headingId}>
+    <div className="pa-icon-picker">
       <div className="pa-icon-picker-head">
-        <h4 id={headingId}>{title}</h4>
+        <h4>{title}</h4>
         <span className="pa-icon-picker-chosen">{iconWords(picked)}</span>
       </div>
-      <div className="pa-icon-sheets" role="tablist" onKeyDown={arrowKeys("across")}>
+      <div className="pa-icon-sheets" onKeyDown={arrowKeys("across")}>
         {ICON_SHEETS.map((s, index) => (
           <button
             key={s.name}
             type="button"
-            role="tab"
-            aria-selected={index === sheet}
-            className="pa-choice"
+            className={`pa-choice${index === sheet ? " pa-choice-on" : ""}`}
             onClick={() => setSheet(index)}
           >
             {s.name}
           </button>
         ))}
       </div>
-      <div className="pa-icon-grid" role="tabpanel">
+      <div className="pa-icon-grid">
         {ICON_SHEETS[sheet]?.icons.map((name) => (
           <button
             key={name}
             type="button"
-            className="pa-icon-choice"
-            aria-pressed={name === picked}
-            aria-label={name === suggested ? `${iconWords(name)} (suggested)` : iconWords(name)}
+            className={`pa-icon-choice${name === picked ? " pa-icon-choice-on" : ""}`}
             title={iconWords(name)}
             onClick={() => setPicked(name)}
           >
@@ -75,11 +70,7 @@ export function DeckIconPicker({
           </button>
         ))}
       </div>
-      {problem && (
-        <p className="pa-field-problem" role="alert">
-          {problem}
-        </p>
-      )}
+      {problem && <p className="pa-field-problem">{problem}</p>}
       <div className="pa-btn-row">
         <button
           type="button"

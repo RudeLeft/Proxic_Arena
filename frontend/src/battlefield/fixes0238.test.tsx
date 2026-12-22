@@ -6,9 +6,7 @@
 //           the other player's is face up for as long as it is held; motion on, unchanged.
 // F-0238-C  an opening window takes the keyboard and a closing one gives it back; typing is
 //           never interrupted; a window the pointer closed leaves the keyboard on nothing.
-// F-0238-D  the pause says itself once: its clock is out of the live text.
 // F-0238-E  the waiting words while the other player answers "play first or draw first?".
-// F-0238-F  "an 8-sided die": one article helper.
 // (The sheets and every other movement: ci/check-motion.mjs and e2e/reduced-motion.spec.ts.)
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -17,11 +15,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SnapshotCard } from "../match";
 import { CastingCard, HOLD_MS } from "./CastingCard";
 import { snapshot } from "./catalog/madeUp";
-import { Die3D } from "./Die3D";
 import { holdingWindow, useHoldsFocus } from "./focusHold";
 import { geometry } from "./layout";
 import { anchors, boxAt } from "./motion";
-import { PauseAct, type PauseLook } from "./pause";
 import { waitingLine } from "./stops";
 
 let reduce = false;
@@ -128,7 +124,7 @@ function Win({ name, modal = false }: { name: string; modal?: boolean }) {
   const self = useRef<HTMLDivElement | null>(null);
   useHoldsFocus(self, modal);
   return (
-    <div ref={self} role="dialog" aria-label={name}>
+    <div ref={self} id={name}>
       <button type="button">{name} button</button>
     </div>
   );
@@ -149,7 +145,7 @@ const Scene = ({ open = [] }: { open?: readonly { name: string; modal?: boolean 
     ))}
   </>
 );
-const at = () => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.id;
+const at = () => document.activeElement?.id;
 const put = (id: string) => act(() => document.getElementById(id)!.focus());
 
 describe("F-0238-C · a window takes the keyboard and gives it back", () => {
@@ -206,26 +202,7 @@ describe("F-0238-C · a window takes the keyboard and gives it back", () => {
   });
 });
 
-// --- F-0238-D, E, F -------------------------------------------------------------------------
-
-describe("F-0238-D · the pause is said once", () => {
-  it("the clock is out of the live text", () => {
-    const look = {
-      dropped: { seat: 2, name: "Bob", at: { key: 1, since: 0, back: false } },
-      shown: true,
-      goesOn: null,
-      now: 4000,
-      poke: () => {},
-      poked: 0,
-      endLook: () => {},
-    } as unknown as PauseLook;
-    const c = render(<PauseAct look={look} />).container;
-    const live = c.querySelector<HTMLElement>('[role="status"]')!;
-    expect(live.textContent).toBe("Game pausedBob dropped · 0:04");
-    for (const el of live.querySelectorAll('[aria-hidden="true"]')) el.remove();
-    expect(live.textContent).toBe("Game pausedBob dropped");
-  });
-});
+// --- F-0238-E -------------------------------------------------------------------------------
 
 describe("F-0238-E · the other player chooses to play or draw first", () => {
   const line = (doing: string | null) => {
@@ -238,16 +215,5 @@ describe("F-0238-E · the other player chooses to play or draw first", () => {
     expect(line("Making a choice")).toBe("Making a choice");
     expect(line("Choosing")).toBe("Choosing their opening hand");
     expect(line(null)).toBe("Choosing their opening hand");
-  });
-});
-
-describe("F-0238-F · a die's name", () => {
-  it.each([
-    [6, "a 6-sided die showing 3"],
-    [8, "an 8-sided die showing 3"],
-    [20, "a 20-sided die showing 3"],
-  ])("%i sides", (sides, words) => {
-    const c = render(<Die3D sides={sides} value={3} />).container;
-    expect(c.querySelector("[aria-label]")!.getAttribute("aria-label")).toBe(words);
   });
 });

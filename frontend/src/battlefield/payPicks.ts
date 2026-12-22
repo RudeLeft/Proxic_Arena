@@ -1,8 +1,7 @@
 // Spec 0070 (owner 2026-11-09) -- click-to-pay Ribbons. A cost paid by
 // picking cards one at a time (tap five Elves, sacrifice two Mountains,
 // return an Island...) marks each card the moment it is picked: a Ribbon in
-// the cost's colour (since Amendment 1 a corner sign, PaySign.tsx; its word
-// not drawn, kept for a screen reader), and a card picked to tap leans 5 degrees
+// the cost's colour (since Amendment 1 a corner sign, PaySign.tsx), and a card picked to tap leans 5 degrees
 // (TAPPED_TILT) -- never sideways before the cost is paid. Clicking a picked
 // card again takes it back.
 //
@@ -81,11 +80,6 @@ export function paysMana(decision: Decision | null | undefined): boolean {
   return (
     decision?.kind === "applyManaToCost" || decision?.kind === "chooseCardsForConvokeOrImprovise"
   );
-}
-
-/** What a screen reader hears on a picked card. */
-export function payWords(mark: PayMark): string {
-  return `chosen to ${mark.word.toLowerCase()}. Click again to take it back.`;
 }
 
 /**

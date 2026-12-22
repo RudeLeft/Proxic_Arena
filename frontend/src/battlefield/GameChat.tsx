@@ -401,7 +401,6 @@ export function GameChat({
             me={me}
             lines={lobby.gameChat}
             title="Game chat"
-            inputLabel="Message the game"
             className="gs-chat-panel"
             look="game"
             onSay={(text) => send({ type: "CHAT", text, scope: "game" })}
@@ -429,7 +428,6 @@ export function GameChat({
   return (
     <aside
       className={`gs-chat gs-chat-${mode}${open ? " gs-chat-open" : ""}${logOnly ? " gs-chat-log-only" : ""}`}
-      aria-label={logOnly ? "Play log" : "Game chat"}
     >
       {slot &&
         createPortal(
@@ -455,7 +453,6 @@ export function GameChat({
             <div
               key={i}
               className="gs-cw-zone"
-              aria-hidden="true"
               style={{ left: z.x, top: z.y, width: z.w, height: z.h }}
             />
           ))}
@@ -574,7 +571,6 @@ function ChatWindow({
               "Float the chat",
               "Move it over the battlefield, where you can drag it and size it.",
             )}
-            aria-label="Float the chat over the battlefield"
             onClick={onUndock}
           >
             ⇱
@@ -585,7 +581,6 @@ function ChatWindow({
             type="button"
             className="gs-cw-ib"
             {...noteAttrs("Dock the chat", "Put it back on the edge of the battlefield.")}
-            aria-label="Dock the chat on the edge"
             onClick={onDock}
           >
             ⇲
@@ -596,7 +591,6 @@ function ChatWindow({
             type="button"
             className="gs-cw-ib"
             {...noteAttrs("Open the chat in its own window", "It stays in step with the game.")}
-            aria-label="Open the chat in its own window"
             onClick={onPopOut}
           >
             ⧉
@@ -607,7 +601,6 @@ function ChatWindow({
             type="button"
             className="gs-cw-ib"
             {...noteAttrs("Put the chat back in the game", "Its own window closes.")}
-            aria-label="Put the chat back in the game"
             onClick={onComeBack}
           >
             ⇲
@@ -621,61 +614,43 @@ function ChatWindow({
               logOnly ? "Close the play log" : "Close the chat",
               `Open it again with ${logOnly ? "Play Log" : "Chat & Log"}.`,
             )}
-            aria-label={logOnly ? "Close the play log" : "Close the game chat"}
             onClick={onClose}
           >
             <CloseMark />
           </button>
         )}
       </div>
-      {blocked && (
-        <p className="gs-cw-blocked" role="alert">
-          {POPUP_BLOCKED}
-        </p>
-      )}
-      <div className="gs-cw-tabs" role="tablist" hidden={logOnly} onKeyDown={arrowKeys("across")}>
+      {blocked && <p className="gs-cw-blocked">{POPUP_BLOCKED}</p>}
+      <div className="gs-cw-tabs" hidden={logOnly} onKeyDown={arrowKeys("across")}>
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === "chat"}
-          aria-label={chatUnread > 0 ? `Chat, ${chatUnread} new` : "Chat"}
+          className={tab === "chat" ? "gs-cw-tab-on" : undefined}
           onClick={() => onTab("chat")}
         >
           Chat
-          {chatUnread > 0 && (
-            <span className="gs-cw-cnt" aria-hidden="true">
-              {chatUnread}
-            </span>
-          )}
+          {chatUnread > 0 && <span className="gs-cw-cnt">{chatUnread}</span>}
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === "log"}
-          aria-label={logUnread > 0 ? `Play log, ${logUnread} new` : "Play log"}
+          className={tab === "log" ? "gs-cw-tab-on" : undefined}
           onClick={() => onTab("log")}
         >
           Play log
-          {logUnread > 0 && (
-            <span className="gs-cw-cnt gs-cw-cnt-grey" aria-hidden="true">
-              {logUnread}
-            </span>
-          )}
+          {logUnread > 0 && <span className="gs-cw-cnt gs-cw-cnt-grey">{logUnread}</span>}
         </button>
       </div>
       {/* Both stay mounted: a half-typed message survives a look at the log. */}
       {!logOnly && (
-        <div className="gs-cw-body" role="tabpanel" aria-label="Chat" hidden={tab !== "chat"}>
+        <div className="gs-cw-body" hidden={tab !== "chat"}>
           {chat}
         </div>
       )}
-      <div className="gs-cw-body" role="tabpanel" aria-label="Play log" hidden={tab !== "log"}>
+      <div className="gs-cw-body" hidden={tab !== "log"}>
         {log}
       </div>
       {mode === "floating" && (
         <div
           className="gs-cw-resize"
-          aria-hidden="true"
           onPointerDown={onSizeDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -858,7 +833,6 @@ export function PlayLogView({
         key={i}
         type="button"
         className="gs-log-cn"
-        aria-label={`${words}: show the card`}
         onPointerEnter={(event) => show(p, event.currentTarget)}
         onPointerLeave={() => setPeek(null)}
         onFocus={(event) => show(p, event.currentTarget)}
@@ -875,18 +849,24 @@ export function PlayLogView({
   let stepShown: string | null = null;
   return (
     <div className="gs-log">
-      <div className="gs-log-filters" role="group">
-        <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+      <div className="gs-log-filters">
+        <button
+          type="button"
+          className={filter === "all" ? "gs-log-filter-on" : undefined}
+          onClick={() => setFilter("all")}
+        >
           Everything
         </button>
-        <button type="button" aria-pressed={filter === "plays"} onClick={() => setFilter("plays")}>
+        <button
+          type="button"
+          className={filter === "plays" ? "gs-log-filter-on" : undefined}
+          onClick={() => setFilter("plays")}
+        >
           Spells and combat
         </button>
       </div>
       <div
         className="gs-log-lines"
-        role="log"
-        aria-label="Play log"
         ref={logRef}
         onScroll={scrolled}
         // Spec 0221 -- your own scrolling lets go of the away mark.
@@ -933,7 +913,7 @@ export function PlayLogView({
                       }`}
                       data-kind={l.kind}
                     >
-                      <span className="gs-log-ic" aria-hidden="true" />
+                      <span className="gs-log-ic" />
                       <span className="gs-log-text">
                         {gluePunctuation(l.parts, part)}
                         {l.life?.map((t) => (
@@ -941,9 +921,6 @@ export function PlayLogView({
                             {nameOf(t.seat)} {t.total}
                           </span>
                         ))}
-                        {l.private && (
-                          <span className="pa-visually-hidden"> (only you were told)</span>
-                        )}
                       </span>
                     </div>
                   </Fragment>
@@ -959,12 +936,11 @@ export function PlayLogView({
         </button>
       )}
       {peek && (
-        <div className="gs-log-peek" aria-hidden="true" style={{ left: peek.left, top: peek.top }}>
+        <div className="gs-log-peek" style={{ left: peek.left, top: peek.top }}>
           {peek.card.art ? (
             <SharpCard
               low={pictureUrl(peek.card.art)}
               high={closeUpOf(pictureUrl(peek.card.art))}
-              alt=""
             />
           ) : (
             <span className="gs-log-peek-name">{peek.card.label ?? peek.card.name}</span>

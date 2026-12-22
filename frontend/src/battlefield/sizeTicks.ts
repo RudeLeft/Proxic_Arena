@@ -306,7 +306,7 @@ export function sizesStillPlaying(clock: string): SizeStep[] {
   return run.steps.filter((s) => s.at > t).map((s) => ({ ...s, at: s.at - t }));
 }
 
-/** Every number reads its clock again now (each one does, each frame, while it counts). */
+/** TEST ONLY -- every number reads its clock again now (each one does, each frame, while it counts). */
 export function redrawSizes(): void {
   notify();
 }

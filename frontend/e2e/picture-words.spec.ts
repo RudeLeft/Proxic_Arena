@@ -12,7 +12,7 @@
 // Giant has rules text, Fire // Ice two halves of it, Hill Giant none.
 
 import { test, expect, type Page } from "@playwright/test";
-import { importPackage, signIn } from "./helpers";
+import { deckCard, deckRow, importPackage, signIn } from "./helpers";
 import { deckZip } from "./game-kit";
 import { chooseDeck, clearEverything, openRoom } from "./match-helpers";
 import { existsSync } from "node:fs";
@@ -38,11 +38,9 @@ async function clearDecks(page: Page) {
 
 async function openDeck(page: Page) {
   await page.goto("/decks");
-  await page.getByRole("button", { name: `Open ${NAME}` }).click();
-  await expect(page.getByRole("button", { name: "Zoom Bonecrusher Giant" })).toBeVisible();
+  await deckRow(page, NAME).click();
+  await expect(deckCard(page, "Bonecrusher Giant")).toBeVisible();
 }
-
-const card = (page: Page, name: string) => page.getByRole("button", { name: `Zoom ${name}` });
 
 test.beforeEach(async ({ page }) => {
   test.skip(!existsSync(DECK), "the halves deck is built by ci/decks.json");
@@ -74,7 +72,7 @@ test("F-0233-E words when the Deck Depot's pictures fail, none while they load, 
     await route.abort().catch(() => {});
   });
   await openDeck(page);
-  await expect(card(page, "Bonecrusher Giant").locator("img")).toHaveCount(1);
+  await expect(deckCard(page, "Bonecrusher Giant").locator("img")).toHaveCount(1);
   await page.waitForTimeout(1500);
   await expect(page.locator("[data-card-words]")).toHaveCount(0);
   release();
@@ -83,22 +81,22 @@ test("F-0233-E words when the Deck Depot's pictures fail, none while they load, 
   // Blocked: the words.
   await page.route(PICTURES, (route) => route.abort());
   await openDeck(page);
-  const giant = card(page, "Bonecrusher Giant").locator("[data-card-words]");
+  const giant = deckCard(page, "Bonecrusher Giant").locator("[data-card-words]");
   await expect(giant).toBeVisible();
   await expect(giant.locator(".pa-card-words-name")).toHaveText("Bonecrusher Giant");
   await expect(giant.locator(".pa-card-words-type")).toHaveText("Creature - Giant");
   await expect(giant.locator("[data-rules-text]")).toContainText("Whenever Bonecrusher Giant");
-  await expect(card(page, "Bonecrusher Giant").locator("img")).toHaveCount(0);
-  const split = card(page, "Fire // Ice").locator("[data-card-words]");
+  await expect(deckCard(page, "Bonecrusher Giant").locator("img")).toHaveCount(0);
+  const split = deckCard(page, "Fire // Ice").locator("[data-card-words]");
   await expect(split).toContainText("Fire deals 2 damage");
   await expect(split.locator(".pa-card-words-type")).toContainText("Instant");
   // A vanilla creature: its name and type line, no rules text.
-  const hill = card(page, "Hill Giant").locator("[data-card-words]");
+  const hill = deckCard(page, "Hill Giant").locator("[data-card-words]");
   await expect(hill.locator(".pa-card-words-type")).toHaveText("Creature - Giant");
   await expect(hill.locator("[data-rules-text]")).toHaveCount(0);
   // The close-up: every word.
-  await card(page, "Bonecrusher Giant").click();
-  const zoom = page.getByRole("dialog");
+  await deckCard(page, "Bonecrusher Giant").click();
+  const zoom = page.locator(".pa-zoom");
   await expect(zoom.locator("[data-card-words] [data-rules-text]")).toContainText(
     "Stomp deals 2 damage to any target.",
   );
@@ -128,7 +126,7 @@ test("F-0233-E words when the Deck Depot's pictures fail, none while they load, 
   await page.unroute(PICTURES);
   await page.reload();
   await openDeck(page);
-  const img = card(page, "Bonecrusher Giant").locator("img");
+  const img = deckCard(page, "Bonecrusher Giant").locator("img");
   await expect(img).toHaveCount(1);
   await expect
     .poll(() => img.evaluate((i) => (i as HTMLImageElement).naturalWidth))

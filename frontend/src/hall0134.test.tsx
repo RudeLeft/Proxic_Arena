@@ -163,7 +163,6 @@ describe("spec 0134 · the title row", () => {
     const fetched = await open(hall(), pat);
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
     // Spec 0140 (1): the title stands alone; the countdown moved under the podium.
-    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,0763 badges");
     // F-0134-D (unit): one read of the Hall.
     expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
@@ -186,7 +185,7 @@ describe("spec 0134 · the title row", () => {
 describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
   it("the Belt: the holder in the card-title face, days and defences, the date in gold, the rule", async () => {
     await open(hall());
-    const belt = screen.getByRole("region", { name: "The Champion's Belt" });
+    const belt = document.querySelector<HTMLElement>(".pa-hp-belt")!;
     expect(belt.querySelector(".pa-hp-holder-name")!.textContent).toBe("Pat");
     expect(belt.querySelector(".pa-hp-held")!.textContent).toBe(
       "Held for 9 days · defended 4 times",
@@ -234,7 +233,7 @@ describe("spec 0134 · the leaderboard", () => {
   it("has a badge column (spec 0141: every badge as a mini medallion, by tier, no +N)", async () => {
     await open(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
-    // The tooltip (hover or focus) says it all; the name (a screen reader's) is the badge and its tier.
+    // The tooltip (hover or focus) says it all.
     const chips = [...first.querySelectorAll(".pa-hp-chip")].map(
       (b) => b.querySelector(".pa-hp-chip-tip")!.textContent,
     );
@@ -244,9 +243,6 @@ describe("spec 0134 · the leaderboard", () => {
       "Giant Slayer, Epic: Beat the player leading the season, this season.",
       "On Fire, Rare: 3 wins in a row (a loss or a draw ends the run).",
     ]);
-    expect(first.querySelector(".pa-hp-chip")!.getAttribute("aria-label")).toBe(
-      "Belt Holder, Legendary",
-    );
     expect(first.querySelector(".pa-hp-badge-more")).toBeNull();
   });
 
@@ -266,7 +262,6 @@ describe("spec 0134 · the leaderboard", () => {
       "Last: beat Cole on turn 9 · yesterday",
     ]);
     expect(q.querySelector<HTMLElement>(".pa-hp-bar i")!.style.width).toBe("60%");
-    expect(q.querySelector('[aria-label="Last 5: won, drawn, won"]')).toBeTruthy();
   });
 
   it("the last line says a loss, a draw and a player who has gone", () => {
@@ -282,28 +277,24 @@ describe("spec 0134 · the leaderboard", () => {
 
   it("'How rating works' is a quiet button opening today's words", async () => {
     await open(hall());
-    const button = screen.getByRole("button", { name: "How rating works" });
+    const button = screen.getByRole("button", { name: /How rating works/ });
     expect(button.className).toMatch(/\bpa-btn-quiet\b/);
     fireEvent.click(button);
-    expect(screen.getByRole("tooltip").textContent).toContain(
+    expect(document.querySelector<HTMLElement>(".pa-hp-help-tip")!.textContent).toContain(
       "You need 5 games in a season to be ranked.",
     );
     // This season / All time: the one look for a chosen thing (spec 0244).
-    for (const [name, chosen] of [
-      ["This season", "true"],
-      ["All time", "false"],
-    ] as const) {
-      const choice = screen.getByRole("button", { name });
-      expect(choice.className).toBe("pa-choice");
-      expect(choice.getAttribute("aria-pressed")).toBe(chosen);
-    }
+    expect(screen.getByRole("button", { name: "This season" }).className).toBe(
+      "pa-choice pa-choice-on",
+    );
+    expect(screen.getByRole("button", { name: "All time" }).className).toBe("pa-choice");
   });
 
   // Owner 2026-12-07: the words were cut off by the Leaderboard's box when it was short.
   it("'How rating works' is drawn on top of the page, outside every box that could cut it off", async () => {
     await open(hall());
-    fireEvent.click(screen.getByRole("button", { name: "How rating works" }));
-    const tip = screen.getByRole("tooltip");
+    fireEvent.click(screen.getByRole("button", { name: /How rating works/ }));
+    const tip = document.querySelector<HTMLElement>(".pa-hp-help-tip")!;
     expect(tip.parentElement).toBe(document.body);
     expect(tip.closest(".pa-panel")).toBeNull();
   });
@@ -389,7 +380,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
     expect(screen.getByTestId("hall-countdown").textContent).toBe(
       "Trophies are handed out in 47 days, then everyone starts again at 1,000.",
     );
-    const belt = screen.getByRole("region", { name: "The Champion's Belt" });
+    const belt = document.querySelector<HTMLElement>(".pa-hp-belt")!;
     expect(belt.textContent).toContain(
       "Finish a game every 3 days, or the Belt passes to the top-rated active player.",
     );
@@ -397,8 +388,10 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
     expect(screen.getByTestId("belt-defend").textContent).toMatch(/· 2 days left$/);
     // A season badge not yet earned: the day after the season's second month.
     expect(screen.getAllByText("This season ends Feb 1, 2027").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "How rating works" }));
-    expect(screen.getByRole("tooltip").textContent).toContain("A season is 2 months");
+    fireEvent.click(screen.getByRole("button", { name: /How rating works/ }));
+    expect(document.querySelector<HTMLElement>(".pa-hp-help-tip")!.textContent).toContain(
+      "A season is 2 months",
+    );
   });
 
   it("Past Seasons: a one-month season keeps its month, a 2-month one shows both", async () => {
@@ -415,7 +408,7 @@ describe("spec 0142 · the Belt's 3 days and 2-month seasons (F-0142-B, F-0142-E
       },
     ];
     await open(served);
-    fireEvent.click(screen.getByRole("tab", { name: "Past Seasons" }));
+    fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
     const months = [...document.querySelectorAll(".pa-hp-ps-month")].map((m) => m.textContent);
     expect(months).toEqual(["December and January", "November"]);
   });

@@ -6,7 +6,6 @@
 // `roll` number tumbles it again; reduced motion turns the tumble off.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { withArticle } from "../words";
 
 /** Where each face's pips sit, in percent of the face. */
 const PIPS: Record<number, [number, number][]> = {
@@ -100,18 +99,14 @@ export function Die3D({
     return undefined;
   }, [value, roll]);
 
-  // Spec 0113 (W1-306), 0232: "a 6-sided die showing 4"; spec 0238: "an 8-sided die".
-  const label = `${withArticle(`${sides}-sided`)} die showing ${value}`;
   if (sides !== 6) {
     return (
       <span
         className={`gs-die gs-die-poly${spin ? " gs-die-spinning" : ""} ${className}`.trim()}
         style={{ "--die": `${size}px` } as CSSProperties}
-        role="img"
-        aria-label={label}
         data-value={value}
       >
-        <svg viewBox="0 0 100 100" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
           <polygon className="gs-die-poly-out" points="50,3 93,27 93,73 50,97 7,73 7,27" />
           <polygon className="gs-die-poly-in" points="50,22 78,68 22,68" />
           <text x="50" y="59" textAnchor="middle" fontSize="22">
@@ -125,8 +120,6 @@ export function Die3D({
     <span
       className={`gs-die gs-die-cube-wrap ${className}`.trim()}
       style={{ "--die": `${size}px` } as CSSProperties}
-      role="img"
-      aria-label={label}
       data-value={value}
     >
       <span

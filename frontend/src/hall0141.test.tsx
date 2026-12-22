@@ -306,13 +306,11 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
     // Spec 0259 item 1: one Tab stop on the row, the first; the arrows reach the rest.
     expect(chips.map((c) => c.tabIndex)).toEqual(chips.map((_, i) => (i === 0 ? 0 : -1)));
     const fire = chips.find((c) => c.dataset["badge"] === "on-fire")!;
-    expect(fire.getAttribute("aria-label")).toBe("On Fire, Rare");
     expect(fire.querySelector(".pa-hp-chip-tip")!.textContent).toBe(
       "On Fire, Rare: 4 wins in a row (a loss or a draw ends the run).",
     );
-    expect(chips.find((c) => c.dataset["badge"] === "games")!.getAttribute("aria-label")).toBe(
-      "Regular, Common",
-    );
+    const games = chips.find((c) => c.dataset["badge"] === "games")!;
+    expect(games.querySelector(".pa-hp-chip-tip")!.textContent).toMatch(/^Regular, Common: /);
   });
 
   it("a badge with many holders shows every face, told how many so they overlap to fit", async () => {
@@ -410,7 +408,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
 
   it("Rivalries: both faces and names, the score, the games, and the last result", async () => {
     await open(served());
-    fireEvent.click(screen.getByRole("tab", { name: "Rivalries" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rivalries" }));
     const cards = [...document.querySelectorAll<HTMLElement>(".pa-hp-rv")];
     expect(cards).toHaveLength(2);
     expect(cards[0]!.querySelectorAll("img.pa-avatar")).toHaveLength(2);
@@ -426,7 +424,7 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
 
   it("Latest: W or D, the winner's face, the line, turn, when, the Belt, the rating change", async () => {
     await open(served());
-    fireEvent.click(screen.getByRole("tab", { name: "Latest" }));
+    fireEvent.click(screen.getByRole("button", { name: "Latest" }));
     const cards = [...document.querySelectorAll<HTMLElement>(".pa-hp-lt")];
     expect(cards.map((c) => c.querySelector(".pa-hp-lt-mark")!.textContent)).toEqual(["W", "D"]);
     expect(cards[0]!.querySelector("b")!.textContent).toBe("Pat beat Ash");
@@ -441,16 +439,12 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
 
   it("Past Seasons: the month, its games, and the 3 trophy holders with their trophies", async () => {
     await open(served());
-    fireEvent.click(screen.getByRole("tab", { name: "Past Seasons" }));
+    fireEvent.click(screen.getByRole("button", { name: "Past Seasons" }));
     const card = document.querySelector<HTMLElement>(".pa-hp-ps")!;
     expect(card.querySelector(".pa-hp-ps-month")!.textContent).toBe("November");
     expect(card.querySelector(".pa-hp-ps-games")!.textContent).toBe("42 games");
     const places = [...card.querySelectorAll(".pa-hp-ps-place")];
-    expect(places.map((p) => p.getAttribute("aria-label"))).toEqual([
-      "First place: Pat",
-      "Second place: Ash",
-      "Third place: Cole",
-    ]);
+    expect(places.map((p) => p.textContent)).toEqual(["Pat", "Ash", "Cole"]);
     for (const p of places) {
       expect(p.querySelector("img.pa-hp-ps-cup")).toBeTruthy();
       expect(p.querySelector("img.pa-avatar")).toBeTruthy();
