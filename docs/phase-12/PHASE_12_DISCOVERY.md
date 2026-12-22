@@ -154,3 +154,8 @@ zones and piles in depth (hand, graveyard fans, library tiles); the play log's o
 family; Firefox and WebKit differences; the Phase 11 baseline numbers for this build; Unfinity
 stickers in detail; the Mechanics Lab tied to behaviour groups; the ~26 cards Forge has no script
 for (not visible from Forge's files).
+
+*(2026-12-22, a documentation check: three of these have since been looked at: the Phase 11 baseline
+for this build was taken 2026-12-09 (`PHASE_12_CONTEXT.md`); Unfinity's stickers were designed and built
+(Decision 92, spec 0218); and each behaviour group's Lab / e2e evidence is in `inventory/group-verification.md`
+(Gate 9).)*

@@ -16,8 +16,8 @@ Last updated: 2026-12-22 (Decisions 126-128, Canvases 58-60; 1.118.0 = specs 025
 | `PHASE_12_PLAN.md` | The plan and Gate 1 package (the "first response", master prompt section 13). |
 | `PHASE_12_GATE_2.md` | The Gate 2 package: what the inventory found, the register, protections, on-screen results, the first bug batch, priorities. |
 | `PHASE_12_DISCOVERY.md` | Findings so far, numbered, with evidence. Discovery never closes. |
-| `inventory/` | Gate 2 inventories: windows and messages, layers and input, card and player state, card coverage, on-screen check. Each has a `.md` (plain English) and a `.json` (machine). |
-| `PHASE_12_APPROVED_STANDARDS.md` | Only approved standards, each with its decisions: Standards 1-6 (layers and input, look, words, clicks, casting and the stack, card information), brought up to date with Decisions 56-95 (2026-12-17, spec 0224), and how they are checked. |
+| `inventory/` | Gate 2 inventories: windows and messages, layers and input, card and player state, card coverage, on-screen check, each a `.md` (plain English), most with a `.json` (machine; card coverage's data is in `register/`); `compliance-matrix.md` and `group-verification.md` are made from `register/*.json` by `scripts/phase12/matrix.py` and `evidence.py`. |
+| `PHASE_12_APPROVED_STANDARDS.md` | Only approved standards, each with its decisions: Standards 1-6 (layers and input, look, words, clicks, casting and the stack, card information), brought up to date through Decision 127 (the file's header says which decisions, when), and how they are checked. |
 | `standards/` | Standard proposals per gate (`GATE_4_LAYERS_PROPOSAL.md` first). |
 | `CANVAS_INDEX.md` | Every canvas: number, version, file, what it asks, decision. |
 | `local/notes/phase-12/canvases/` | The canvases (HTML and pictures). On the owner's PC, not on GitHub (Decision 14). |
@@ -71,10 +71,10 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 - **Next numbers:** spec 0263; Canvas 61; Decision 129 (2026-12-22: Canvas 60, deep dive 6, answered, Decision 128, spec 0262). *(2026-12-21: Canvas 57 (deep dive 5) answered, Decision 125;
   specs 0258 (game screen), 0259 (pages and Lobby) and 0260 (tests, code, server). 2026-12-22: Canvas 58, Decision 126,
   spec 0261 (the stack card's line of words goes); Canvas 59, Decision 127 (a picture-only card names itself in a hover
-  note, built in spec 0260 part 2c). All four built and on main, not yet released.)*
+  note, built in spec 0260 part 2c). All four built and on main, not yet released.)* *(2026-12-22: all four released in 1.118.0.)*
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
-    token files. Register in `register/population.jsonl`, summary beside it.
+    token files. The register (`population.jsonl`) is rebuilt into `local/notes/phase-12/register/`; its summary is `register/population-summary.json`.
   - Official rules downloaded (effective 2026-11-06) and its keyword list compared with Forge's.
   - Forge baseline: pinned commit 583714b8 (forge-2.0.16); `local/forge-2.0.16-src` is at that
     commit with a clean tree; approved patches in `forge_patches/`: 0001 (Leyline) and 0003 (combat

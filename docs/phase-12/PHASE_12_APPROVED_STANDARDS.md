@@ -91,9 +91,9 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
 
    | Colour | Means | On |
    |---|---|---|
-   | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your TARGET tag, "Your turn" and the step now |
-   | Orange | Attack and damage | The attack sword, attacker glow, the ATTACKING tag (was gold), the attacked life circle, damage numbers; the act button while choosing attackers (Decision 91 Q3 A: "the attack button is attack orange"; was red) and any side button with a sword (Decision 119) |
-   | Blue | Block | The block tether (Decision 56) and a block line where a blocker is not in line, the BLOCKING tag, the blocker's glow (paying from the hand stops borrowing it); the act button while choosing blockers (Decision 91 Q3 A: "the choose-blockers button block blue"; was red) and any side button with a shield (Decision 119) |
+   | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your TARGET gem (the gold gem with a tick; was the TARGET tag), "Your turn" and the step now |
+   | Orange | Attack and damage | The attack sword, attacker glow, the attacking sigil (an orange sword; was the ATTACKING tag, gold before that), the attacked life circle, damage numbers; the act button while choosing attackers (Decision 91 Q3 A: "the attack button is attack orange"; was red) and any side button with a sword (Decision 119) |
+   | Blue | Block | The block tether (Decision 56) and a block line where a blocker is not in line, the blocking sigil (a blue shield; was the BLOCKING tag), the blocker's glow (paying from the hand stops borrowing it); the act button while choosing blockers (Decision 91 Q3 A: "the choose-blockers button block blue"; was red) and any side button with a shield (Decision 119) |
    | Dark red (Decision 25; dark red since Decision 64, was magenta) | The other player's | Their aim, the target pointer on what their stack item aims at (Decision 62; was the TARGET mark and their stack beams), their stack card's edge, the ring while they choose (Decision 57), their source lit on the table (Decision 61) (was periwinkle, then magenta); their words in a lighter red that reads on a dark window |
    | Dark violet (Decision 64, was crimson) | Something you lose | Picked to discard or sacrifice, the Discard act button, an empty library, the can't / must sigil rims (never like attack or theirs); a nearly empty library (3 or fewer) in a light violet edge and number, then the full violet when empty (Decision 91 Q2 A; "no gold", which was its warning before) |
    | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
@@ -114,7 +114,8 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
    the type-size check extended to `battlefield.css` and `font:` shorthands.
 7. **Kept:** the medallion faces, PEEK and "or hold Space", the bubble pointer, the act pill and
    its coin, the picture sizes (UI-008), the card-type frame colours, counters' colour plus
-   symbol, the word tags, match speed and reduced motion.
+   symbol, match speed and reduced motion. (The word tags were kept here; no word is written across a
+   card since D8a, Standard 6 item 8.)
 8. **Not in this standard:** the icon family and ability icons (Gate 7, card information); where
    windows point (Gate 6).
 9. **The game screen grows as one (Decision 86 F-D, Canvas 35 A, spec 0212):** "windows, plaques,
@@ -177,8 +178,9 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
 15. **Faint small words (Decision 105 S4 A, Canvas 44, spec 0242):** "the smallest lift that passes
     4.5 to 1": the colour `quiet` in `colours.ts`, for passed and skipped steps, zero counts, the
     waiting button's second line and the chat's step lines (`look.test.ts`).
-16. **Coolness (Decision 105 S6 A, Canvas 44, spec 0242):** Rainbow Dash's coolness shows "as '60%
-    cool' in the player's status row, for both players"; a click says what it means. It is the
+16. **Coolness (Decision 105 S6 A, Canvas 44, spec 0242; Decision 115, spec 0250):** Rainbow Dash's coolness
+    is a Coolness row on the plate, its number "60%", for both players (Decision 115; was "as '60% cool' in the
+    player's status row", Decision 105 S6 A); its note says what it means. It is the
     player's, so it stays when she leaves.
 17. **The pages (Decision 107 S1 to S7, Canvas 45, spec 0244):**
     - **Asking first (S1 A):** Sign out everywhere, Remove a computer, Make admin, Disable account,
