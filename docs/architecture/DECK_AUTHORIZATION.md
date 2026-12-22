@@ -101,7 +101,7 @@ PHASE 4 AMENDMENT 2. Two conditions, both required:
    or an art crop (deck_crop_art, spec 0051; added 2026-11-04)
 ```
 
-The second is what the URL shape `/api/decks/{deckId}/assets/{sha}`
+The second is what the URL shape `/api/decks/{deckId}/assets/{assetId}`
 only pretended to do. Measured before the amendment: a valid asset id
 requested under a deck id that **did not exist** returned `200` and
 the whole image.
@@ -141,7 +141,7 @@ to "may you see this image" is how the two drift apart.
 *As of 2026-11-18 (a documentation check): Phase 6 built match-scoped
 asset access as a separate rule on purpose, not an extension of this
 one: a match serves only the pictures its snapshots showed that viewer
-(`MatchArt.mayFetch`, `GET /api/matches/{matchId}/assets/{sha}`), and
+(`MatchArt.mayFetch`, `GET /api/matches/{matchId}/assets/{assetId}`), and
 seeing an opponent's card grants nothing here. See
 `MATCH_ASSET_AUTHORIZATION.md`.*
 

@@ -414,7 +414,11 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **HID-003 — MUST:** Assert hidden-information tests from **both** seats.
   A guard that blanks the card for everyone passes a leak-only check and
   is also wrong: a player may look at their own face-down permanents
-  (CR 708.5). Both halves of the asymmetry are requirements. _AUTO._
+  (CR 708.5). Both halves of the asymmetry are requirements. Gates:
+  `scripts/check-face-down.py` in CI's Mechanics Lab (a face-down
+  creature: its controller is shown the card, the other player
+  nothing that names it) and `scripts/check-hidden-information.py`
+  over every Lab game, each seat's board and the public one. _AUTO._
 - **HID-004 — MUST NOT:** Call a hidden-information guard verified by a
   run in which it never fired. A filter that blanks nothing and a filter
   never reached look identical from outside. _REVIEW._
@@ -428,19 +432,29 @@ Release-blocking. Treat every rule here as security, not presentation.
 
 - **PROTO-001 — MUST:** Give a decision candidate the same id the
   snapshot uses for the same object. The client must never match by name.
-  _AUTO._
+  Gate: `scripts/check-snapshot-first.py` over every Mechanics Lab game
+  in CI: each card a question's options name is in that seat's board
+  under the same id. _AUTO._
 - **PROTO-002 — MUST:** Send sufficient viewer state **before** an
-  interaction that references a newly relevant object. _AUTO._
+  interaction that references a newly relevant object. Gate:
+  `scripts/check-snapshot-first.py` over every Mechanics Lab game in CI
+  (and over the boards as the page rebuilds them). _AUTO._
 - **PROTO-003 — MUST:** Keep `objectId` and `actionId` distinct. One
   object may expose several actions; keying options by object id silently
   dropped a card's second ability for months, then became the normal case
-  the moment alternative costs landed. _AUTO._
+  the moment alternative costs landed. Gate:
+  `frontend/src/battlefield/interaction.test.ts` (Vitest, CI's "Static
+  analysis and unit tests"): one card's two actions are both offered.
+  _AUTO._
 - **PROTO-004 — MUST:** Carry "the player being acted for" separately
   from "the player authorized to answer". Forge's
   `Player.getController()` already routes a controlled player's decisions
   to someone else's controller. _REVIEW._
 - **PROTO-005 — MUST:** Reject wrong-player, duplicate and stale
-  responses before they reach a synchronous Forge decision. _AUTO._
+  responses before they reach a synchronous Forge decision. Gate:
+  the worker's `DecisionGateTest` (wrong seat, duplicate, closed
+  decision, stale state), run by the image build's `mvn package` (CI
+  "Build the candidate image"). _AUTO._
 - **PROTO-006 — MUST NOT:** Make client behaviour depend on parsing
   English prompt text. Prompts are for humans. _REVIEW._
 - **PROTO-007 — MUST:** Treat events as presentation hints. The snapshot
@@ -975,7 +989,9 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **TEST-008 — MUST:** Test across card **counts**, not just viewports —
   0, 1, 8, 9, 23, 60 permanents in a zone. The old battlefield fixture
   filled every zone to exactly its capacity and broke on the ninth land.
-  _AUTO._
+  Gate: `frontend/src/battlefield/layout.test.ts` (Vitest, in CI) lays
+  out 0, 1, 8, 9, 23, 31 and 60 per kind at each of its viewports,
+  from both seats. _AUTO._
 - **TEST-009 — MUST NOT:** Assert that a snapshot arrived when the claim
   is that the game continued. The relay replays the last snapshot on
   resume whether or not the match is alive. _REVIEW._
@@ -1115,7 +1131,9 @@ Release-blocking. Treat every rule here as security, not presentation.
 
 - **ENV-001 — MUST:** Set toolchain environment variables explicitly in
   the same shell invocation that uses them. A fresh tool call does not
-  inherit a variable set earlier in the session. _AUTO._
+  inherit a variable set earlier in the session. Gate: `ci/preflight.mjs`
+  stops (exit 2) when `JAVA_HOME_25_X64` or `GRADLE_OPTS` is not set in
+  its own shell. _AUTO._
 - **ENV-002 — MUST NOT:** Hardcode one machine's absolute paths, or
   assume Windows path separators, in anything that ships. _REVIEW._
 - **ENV-003 — MUST:** Pin dependency versions. No floating `latest` in
@@ -1152,7 +1170,8 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **GIT-001 — MUST NOT:** Commit card artwork. The Mechanics Lab corpus is
   defined by its TXT and CSV, which are versioned; the 275 images
   (about 303 MB, 289 MiB) are Wizards artwork delivered at runtime and git keeps every
-  byte forever. _AUTO._
+  byte forever. Gate: `.gitignore` ignores every `real_cards/` folder at
+  any depth, and `*.zip`. _AUTO._
 - **GIT-002 — MUST:** Commit or push only when the owner asks. _USER._
 - **GIT-003 — MUST:** Write commit messages that explain *why*, including
   what was tried and rejected. The old project's history is usable as a

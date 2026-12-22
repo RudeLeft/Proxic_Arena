@@ -29,7 +29,7 @@ POST /api/matches                  {setupId}        host launches (MATCH_RUNTIME
 GET  /api/matches/current          the caller's LAUNCHING/RUNNING match, or null
 GET  /api/matches/{id}             one match, participants only
 POST /api/matches/{id}/abandon     any participant; TERMINATED, no winner
-GET  /api/matches/{id}/assets/{sha256}   card artwork (MATCH_ASSET_AUTHORIZATION.md)
+GET  /api/matches/{id}/assets/{assetId}  card artwork, by its sha256 (MATCH_ASSET_AUTHORIZATION.md)
 GET  /api/matches/watch/{roomId}   spec 0047: the game a room is playing, to watch;
                                    404 (sent as NOT_WATCHABLE, rewritten to
                                    NOT_FOUND like every 404) while there is
@@ -45,7 +45,7 @@ GET  /api/matches/watch/{roomId}   spec 0047: the game a room is playing, to wat
 ```
 
 Since 1.30.0 (spec 0052) the game page loads every picture from
-`GET /api/pictures/{sha256}` (`?size=full` for the close-up), one address
+`GET /api/pictures/{sha}` (`?size=full` for the close-up), one address
 per picture for any signed-in player, so the browser keeps it between
 games. The per-match route still answers, for older pages.
 

@@ -68,7 +68,7 @@ references its own snapshots carried (`MatchArt.shown[seat]`).
 ### Viewer authorization and retrieval
 
 ```text
-GET /api/matches/{matchId}/assets/{sha256}
+GET /api/matches/{matchId}/assets/{assetId}    (assetId: the sha256)
 ```
 
 Served only if **all** hold:

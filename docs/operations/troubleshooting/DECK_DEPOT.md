@@ -157,7 +157,7 @@ Two different things, and only one is a fault:
 
 ## Artwork is missing, or answers 404
 
-Under the per-deck address (`/api/decks/{deckId}/assets/{sha}`),
+Under the per-deck address (`/api/decks/{deckId}/assets/{assetId}`),
 since PHASE 4 AMENDMENT 2, artwork needs **both** deck access and the
 asset actually belonging to that deck. A 404 means one of:
 

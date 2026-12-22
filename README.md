@@ -435,7 +435,7 @@ docker compose down -v
 cd frontend && npm test                      # unit tests (Vitest)
 cd frontend && npm run e2e                   # browser tests (Playwright)
 ./gradlew :server:ktlintCheck :server:detekt # Kotlin analysis
-cd frontend && npm run lint                  # ESLint (types: npx tsc --noEmit)
+cd frontend && npm run lint                  # ESLint (types: npx tsc --noEmit, then npx tsc -p tsconfig.e2e.json --noEmit for the browser tests, as CI does)
 python -I scripts/check-blocks.py <worker.jar> <forge res>  # Mechanics Lab games (menace, reasons)
 python -I scripts/check-software-index.py    # every version in the code is in docs/operations/SOFTWARE_INDEX.md
 ```

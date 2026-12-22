@@ -208,6 +208,11 @@ action differs for each:
 | `incompatible` | Answered with the wrong commit or protocol | You are running a jar built against a different Forge. Rebuild. |
 | `resources-missing` | Runs, but Forge's data files are not usable | Set `PROXIC_FORGE_RES`. Run the worker by hand (below) to see which directory. |
 
+A ready worker is `ok`. A sixth word, `unprobed` (a jar is there but no
+handshake was made), comes only from health checks built without a
+worker, as some server tests build them: the running server always
+probes once at start-up (`ForgeWorker.probe`, `HealthChecks`).
+
 Readiness, Server and Checks and the log carry only the state's word, never a
 detail. Run the worker directly — it is a normal program and will tell you
 what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode
