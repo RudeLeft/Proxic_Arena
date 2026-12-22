@@ -268,7 +268,7 @@ that fails stops nothing else.
 
 | What | Where | When |
 |---|---|---|
-| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS`, which no compose file passes yet, so a line in `.env` changes nothing: see `.env.example`). Never a game being played; a log goes only once its record has |
+| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS` in `.env`; Admin's Server and Checks shows the days in use). Never a game being played; a log goes only once its record has |
 | Password reset links, email changes, invitations and computer codes that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite`, `device_code` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
 | What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
