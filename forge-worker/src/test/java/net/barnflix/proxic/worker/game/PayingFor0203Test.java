@@ -124,8 +124,11 @@ class PayingFor0203Test {
     private Asked waitForQuestion(AtomicReference<JsonObject> subject) throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             DecisionGate.Pending p = host.gate().pending();
-            if (p != null) {
-                return new Asked(p, subject.get());
+            // The question and what it is about arrive from Forge's thread one
+            // after the other: wait for both, or a slow machine reads a null subject.
+            JsonObject about = subject.get();
+            if (p != null && about != null) {
+                return new Asked(p, about);
             }
             Thread.sleep(10);
         }
