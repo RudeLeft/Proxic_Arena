@@ -515,3 +515,33 @@ describe("F-0258-F · item 20: casting face down is said as a choice", () => {
     expect(wordsOf(c.querySelector(".gs-popup"))).not.toContain("You may cast this card face down");
   });
 });
+
+describe("F-0258-G · item 21: trigger tiles are named", () => {
+  it("Soul Warden and Nadaar: each tile shows its card's name under it", () => {
+    const c = open();
+    const warden = card("card:40", 1, "Soul Warden", { power: 1, toughness: 1 });
+    const nadaar = card("card:41", 1, "Nadaar, Selfless Paladin", { power: 3, toughness: 3 });
+    send({ battlefield: [warden, nadaar] });
+    ask({
+      kind: "orderSimultaneousAbilities",
+      mandatory: true,
+      options: [
+        {
+          actionId: "order:0",
+          objectId: "card:40",
+          label: "Soul Warden · Whenever another creature enters, you gain 1 life.",
+        },
+        {
+          actionId: "order:1",
+          objectId: "card:41",
+          label:
+            "Nadaar, Selfless Paladin · Whenever Nadaar enters or attacks, venture into the dungeon.",
+        },
+      ],
+    });
+    const captions = [...c.querySelectorAll(".gs-win-tile")].map((t) =>
+      wordsOf(t.querySelector(".gs-win-tile-says")),
+    );
+    expect(captions.sort()).toEqual(["Nadaar, Selfless Paladin", "Soul Warden"]);
+  });
+});
