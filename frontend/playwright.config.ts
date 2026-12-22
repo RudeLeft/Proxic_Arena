@@ -90,10 +90,12 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  // Playwright's bundled Chromium will not start on this machine:
-  // it needs the Microsoft Visual C++ runtime, which is absent, and
-  // the failure is a bare "spawn UNKNOWN" that says nothing. Edge
-  // ships with Windows, is the same engine, and launches.
+  // On the owner's PC the Claude app is a packaged Windows app, so Windows
+  // moves Playwright's default browser folder into the app's own storage,
+  // where Firefox cannot find its parts ("spawn UNKNOWN"). The browsers live
+  // in C:\ms-playwright instead (the user setting PLAYWRIGHT_BROWSERS_PATH,
+  // 2026-12-21), where Firefox, WebKit and the bundled Chromium all start.
+  // Edge ships with Windows, is the same engine as Chromium, and launches too.
   //
   // `channel` is the documented way to use an installed browser. On
   // a Linux CI runner the bundled Chromium works, so PROXIC_E2E_
