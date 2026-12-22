@@ -42,6 +42,9 @@ Every new gate checks what a player sees or what a player is sent; tight code, n
    hover note. Kept only where game code itself reads the attribute to work (say which, in the As-built note).
    Nothing on the screen changes. *Gate:* `ci/check-spoken.mjs`'s limit lowered to the new count; the whole vitest and
    browser suites pass (nothing still needed was taken).
+   *Follow-up (Decision 127, Canvas 59, owner 2026-12-22, A):* a card drawn only as a picture (choice list, a whole
+   stack card, the casting card, opening-hand cards, the pile viewer) carries the standard hover note with its name;
+   tests find it by that note, never by card numbers.
 5. **Real hidden-card tests** (12.23). *Today:* the game was broken on purpose (the other player's hand sent to every
    viewer, `ViewerSnapshot.java`; opponents' draws named in the log, `PlayLog.cardFor`; a seat's board, hand included, sent
    to watchers, `MatchHub.deliver`) and every test passed (C-01, C-02, C-03; also C-04 and C-19). *After:* a test for each

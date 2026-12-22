@@ -1638,3 +1638,16 @@ canvas: **"A: Arrows only"**.
 - **S2 (A):** two targets with the same name stay "2 Grizzly Bears" in the Next label (no change).
 
 All questions on Canvas 58 were answered on 2026-12-22. Spec 0261.
+
+## Decision 127 — a picture-only card names itself in a hover note (Canvas 59)
+
+**Owner, 2026-12-22, by prompt, Canvas 59 shown in the browser pane: "A: Name in a hover note".** With the
+screen-reader words gone (Decision 125, S12 item 20), some cards drawn only as a picture had no name left on the page: a
+card in a choice list, a whole card on the stack, the card being cast, opening-hand cards and the pile viewer's cards.
+A player reads the name printed on the picture; a test can't.
+
+- **S1 (A):** each card drawn only as a picture carries the standard hover note (UI-017) with the card's name, shown
+  while it is pointed at and never otherwise. Tests find such a card by that note, as a player would; never by the
+  game's card numbers. Nothing else on screen changes.
+
+All questions on Canvas 59 were answered on 2026-12-22. Built in spec 0260 (part 2, item 4 follow-up).
