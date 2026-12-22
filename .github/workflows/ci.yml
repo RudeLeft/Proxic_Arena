@@ -1122,12 +1122,21 @@ jobs:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
           PROXIC_E2E_JSON: playwright-report/whole-game.json
         run: npx playwright test --project=${{ matrix.engine }} match-game-numbers.spec.ts
+      # Spec 0259: Tab skips the header in a game, the header's focus ring, and
+      # the room-name limit, in this engine too (Decision 113: Firefox is a main browser).
+      - name: Header and room names in ${{ matrix.engine }}
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PROXIC_E2E_ENGINES: ${{ matrix.engine }}
+          PROXIC_E2E_JSON: playwright-report/pages-0259.json
+        run: npx playwright test --project=${{ matrix.engine }} pages-0259-browsers.spec.ts
       # As in the browser tests: a test that passed only on its retry is listed.
       - name: Tests that passed only on their retry
         if: ${{ !cancelled() }}
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.engine }}
-        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json
+        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json frontend/playwright-report/whole-game.json frontend/playwright-report/pages-0259.json
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
