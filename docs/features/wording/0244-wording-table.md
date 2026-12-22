@@ -30,3 +30,6 @@ password, where match means "the same". Code names, addresses and stored values 
 | Linking was cancelled. | Linking was canceled. |
 | Up to 12 letters. | Up to 12 characters. |
 | Admin → Reports, Admin → Accounts | the Reports page in Admin, the Accounts page in Admin |
+
+*(2026-12-22, a documentation check: "Your deck for this game" was words only a screen reader read and is no longer on
+the page since spec 0260 item 4 (Decision 125). The rows are not edited.)*

@@ -1,7 +1,7 @@
 # Player words
 
 The rules every word a player reads in a game follows: the windows, the
-play log, the act button, the close-ups and the status tray. Owner decisions 2026-11-19b (item 3) and 2026-11-20
+play log, the act button, the close-ups and the player plate. Owner decisions 2026-11-19b (item 3) and 2026-11-20
 ("Keep as printed"); built by spec 0113 (the game screen) and spec 0114
 (the player pages, the server's sentences a player reads, and the emails).
 Spec 0115 applies them to the admin pages, the Admin API's sentences and
