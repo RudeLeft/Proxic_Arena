@@ -474,7 +474,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   screen grows as one** (owner 2026-12-15, Phase 12 Decision 86 F-D, spec
   0212): it is laid out for a screen 1080 tall and drawn at screen height /
   1080 (`frontend/src/battlefield/uiScale.ts`, `zoom` on `.gs-screen`), so
-  windows, plaques, words and the corner buttons grow with the board and
+  windows, labels, words and the corner buttons grow with the board and
   the rail; 3840×2160 at 100% is 1920×1080 exactly twice as big. Below 1080
   tall the scale is 1 (today's sizes; the board alone keeps shrinking with
   the window, as it always has). Code that mixes window pixels
@@ -629,8 +629,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   by ONE journey (owner 2026-12-11, Phase 12 Standard 5, Decisions 45-48,
   amended by Decisions 58, 61, 62, 64 and 70; specs 0174, 0179, 0181,
   0181b, 0184, 0189, 0190, 0192, 0202; this rule owner 2026-12-15,
-  Decision 80, spec 0209; the plaque's place and the target pointer on a
-  table card, Decision 86, spec 0212; the six fades gone, Decision 91, spec
+  Decision 80, spec 0209; the target pointer on a table card, Decision 86,
+  spec 0212 (its plaque removed for the Next label, Decision 123, spec 0256); the six fades gone, Decision 91, spec
   0216; one card on a cast and a cancel too, the box about the card once it
   is at its place, Decision 114, spec 0249; paying for an ability on its own
   card, Decision 120, spec 0254). **One card**: the big casting card the mana
@@ -646,14 +646,14 @@ Release-blocking. Treat every rule here as security, not presentation.
   flying it in slides in solid, and one under its own flying copy
   switches at once. The countdown and its ring start when the card
   lands. **Answering** floats the big card beside the stack, never over
-  it or its plaque; pointing over the stack fades nothing and brings
+  it; pointing over the stack fades nothing and brings
   nothing forward; the stack keeps one size for both players. **The other
   player's cast**: their back rises beside the stack, turns over in place
   once cast, and that card settles in; the face is not on the page while
   it is a back (HID-005). **A readable pile**: each item's strip says what
   it aims at ("yours → Raging Goblin"), no whose-only line; their items
-  wear the `theirs` edge; too many fold into name bars with "+N", none
-  hidden. **Targets** wear the target pointer in the item owner's colour
+  wear the `theirs` edge; a long stack rolls, its arrow marks saying how many
+  are out of sight (Decision 107 S8, spec 0245), none hidden. **Targets** wear the target pointer in the item owner's colour
   -- inside a table card, just under its name and clear of its marks;
   above a stack card -- never a beam and never a source thread; never
   before their targets are sent or while their cast is hidden. **The Next
