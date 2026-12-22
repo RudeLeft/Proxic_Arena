@@ -1151,7 +1151,7 @@ export interface SnapshotReveal {
   /**
    * Spec 0258 item 23 (Decision 125) -- the open reports older than the ones
    * sent, oldest first, each named by its card: the column's footer "Earlier:
-   * Ponder and Opt — in the play log". The page adds the ones it does not
+   * Ponder and Opt, in the play log". The page adds the ones it does not
    * show itself. Was spec 0172's count, "N earlier".
    */
   earlierCards?: string[];

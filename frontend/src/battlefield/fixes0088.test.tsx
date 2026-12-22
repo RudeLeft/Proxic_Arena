@@ -604,7 +604,7 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(c.querySelectorAll(".gs-report-row")).toHaveLength(ROWS);
     expect(c.querySelector('[data-report="action:1"]')).toBeNull();
     expect(c.querySelector(".gs-report-earlier")!.textContent).toBe(
-      "Earlier: Ponder, Opt, Polluted Delta and Flooded Strand — in the play log",
+      "Earlier: Ponder, Opt, Polluted Delta and Flooded Strand, in the play log",
     );
   });
 

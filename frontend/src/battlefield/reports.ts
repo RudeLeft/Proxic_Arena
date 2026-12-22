@@ -20,7 +20,7 @@ import { T } from "./lookValues";
  * 0191: CLOSE is the only close, no report closes alone): the newest, carrying the
  * older open ones as `gathered`, oldest first, and the older ones still open
  * beyond those named as `earlierCards` (spec 0258 item 23: the footer
- * "Earlier: Ponder and Opt — in the play log"); null when none is open.
+ * "Earlier: Ponder and Opt, in the play log"); null when none is open.
  */
 export function openReports(
   action: SnapshotReveal | null,

@@ -93,7 +93,7 @@ describe("F-0172-A · the report column", () => {
     expect(c.querySelectorAll(".gs-report-full")).toHaveLength(1);
     expect(c.querySelectorAll(".gs-report-row")).toHaveLength(9);
     const link = c.querySelector<HTMLButtonElement>(".gs-report-earlier")!;
-    expect(link.textContent).toBe("Earlier: Ponder and Opt — in the play log");
+    expect(link.textContent).toBe("Earlier: Ponder and Opt, in the play log");
     fireEvent.click(link);
     expect(asked).toBe(1);
   });

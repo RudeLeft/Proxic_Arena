@@ -6553,7 +6553,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
    report column: docked at the top left of the battlefield
    (RevealTray sets its place and width), the newest open at the
    top, at most nine older folded under it (spec 0258: the last 10);
-   "Earlier: Ponder and Opt — in the play log" under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
+   "Earlier: Ponder and Opt, in the play log" under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
    B): 440 wide at 1080, the sentences in the 16 px reading text, the cards
    centred, no × (CLOSE closes the column). The chat opens over it
    (--layer-chat is above --layer-reports). */

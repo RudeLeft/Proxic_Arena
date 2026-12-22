@@ -453,7 +453,7 @@ export function RevealTray({
           onClick={() => onEarlier?.()}
           disabled={!onEarlier}
         >
-          Earlier: {andList(earlier)} — in the play log
+          Earlier: {andList(earlier)}, in the play log
         </button>
       )}
       {/* Spec 0057, item 2 -- Peek on the left, Close (all) on the right. */}

@@ -171,7 +171,7 @@ export function GameChat({
   logOnly?: boolean;
   /**
    * Spec 0172 (Decision 30) -- grows each time the report column's footer
-   * link ("Earlier: Ponder and Opt — in the play log") is clicked: the play log tab opens.
+   * link ("Earlier: Ponder and Opt, in the play log") is clicked: the play log tab opens.
    */
   logAsk?: number;
   /** Spec 0221 -- the moves missed while away: the play log opens at them. */
