@@ -368,7 +368,7 @@ starting.
 | No mark for "sacrifice it at end of turn" set up by another card (Sneak Attack, Kiki-Jiki's copy) | spec 0186 |
 | The catching-up sign still says "Tap to skip"; this is a mouse game | Gate 5 |
 | Forage (exile three cards, or sacrifice a Food) doesn't ask with two plain buttons | spec 0172 |
-| A creature picked to attack while the day/night wash crosses the table: over it or under it is undecided | spec 0170 |
+| A creature picked to attack while the day/night wash crosses the table: over it or under it is undecided. *(2026-12-22, a documentation check: decided since, over it, Phase 12 Decision 125 S7; built in spec 0258 item 5, released in 1.118.0.)* | spec 0170 |
 | Contrast has never been measured across the whole game screen | Gate 6 |
 | The order of the layers was never checked on a touch screen, in Firefox or in Safari's engine | spec 0170 |
 | 19 scripted cards have no printing | Gate 6 |

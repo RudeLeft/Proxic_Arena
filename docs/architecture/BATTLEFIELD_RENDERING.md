@@ -306,7 +306,7 @@ rather than teleports.
    over the table: the cards that meet show who fights.
 
 6. **State-driven appearance stays on the card.** Tapped (tilt, dim, and
-   since spec 0178 the grey tap mark, never a word), attacking (a red glow; since Phase 10 A-11 its side's front
+   since spec 0178 the grey tap mark, never a word), attacking (an orange glow; since Phase 10 A-11 its side's front
    line), blocking (a blue glow), selected, legal target,
    summoning sick — all per §7.40, never hue alone — are CSS states on
    the card element, not overlay drawings.
