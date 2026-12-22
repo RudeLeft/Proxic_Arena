@@ -459,7 +459,7 @@ export function fitColumn(
   room: BadgeRoom,
   moreH: number,
   extra = 0,
-): { keep: boolean[]; placed: { column: number; y: number }[]; folded: number } {
+): { keep: boolean[]; placed: { column: number; y: number }[]; folded: number; lone?: boolean } {
   const keep = items.map(() => true);
   const order = items
     .map((_, i) => i)
@@ -472,13 +472,16 @@ export function fitColumn(
       room,
       shown.map((s) => s.group === 1),
     );
-    if (placed) return { keep, placed, folded };
-    if (next >= order.length)
-      return {
-        keep,
-        placed: placeBadges([moreH], room) ?? [{ column: 0, y: BADGE_FLOOR }],
-        folded,
-      };
+    if (placed && shown.length > 0) return { keep, placed, folded };
+    if (next >= order.length) {
+      // Spec 0258 item 22 (Decision 125) -- room for one mark (or less): the
+      // first one (the last to fold) where the "…" would stand, never a lone
+      // "…"; its note names the rest.
+      const first = order[order.length - 1]!;
+      const at = placeBadges([items[first]!.h], room, [items[first]!.group === 1]) ??
+        placeBadges([moreH], room) ?? [{ column: 0, y: BADGE_FLOOR }];
+      return { keep: items.map((_, i) => i === first), placed: at, folded: folded - 1, lone: true };
+    }
     keep[order[next]!] = false;
   }
 }
@@ -634,9 +637,15 @@ function CardBadgesView({
   const extraKinds = kinds.slice(SHOWN_KINDS);
   const all: ColumnItem[] = [...shownKinds.map(counterItem), ...sigils.map(sigilItem)];
   const fit = fitColumn(all, place, h, extraKinds.length);
-  const items = all.filter((_, i) => fit.keep[i]);
   const foldedItems = [...all.filter((_, i) => !fit.keep[i]), ...extraKinds.map(counterItem)];
-  if (fit.folded > 0)
+  const items = all
+    .filter((_, i) => fit.keep[i])
+    .map((item) =>
+      fit.lone
+        ? { ...item, note: { ...item.note, also: foldedItems.map((i) => i.note.title) } }
+        : item,
+    );
+  if (fit.folded > 0 && !fit.lone)
     items.push({
       key: "more",
       h,

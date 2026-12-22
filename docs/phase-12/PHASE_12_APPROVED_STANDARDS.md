@@ -495,7 +495,7 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 3. **The sigils** (Decision 50 D2; the look since Decision 65): rims by group (ice protection
    and survival, orange combat and evasion, violet can't / must (crimson until Decision 64), bone the rest), never gold; they grow
    with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
-   "…" mark you can point at, its note "Also on this card" naming each (Decision 124, spec 0257; was "+N"). Each evasion kind has its own picture, never a letter as the meaning.
+   "…" mark you can point at, its note "Also on this card" naming each (Decision 124, spec 0257; was "+N"); with room for one mark the first mark shows, never a lone "…", its note also naming the rest (Decision 125, spec 0258 item 22). Each evasion kind has its own picture, never a letter as the meaning.
    **The tile (Decision 65, Canvas 20 v2 "Pair 1", spec 0193; was "one original outline picture
    family"):** every card sigil is a cut-corner tile with a silver metal frame whose rim light is its
    group's colour (the blocking sigil blue, tapped grey; never gold, never theirs), and a raised ivory

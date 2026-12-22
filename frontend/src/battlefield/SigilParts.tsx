@@ -39,6 +39,7 @@ import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { andList } from "../words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
 export const SIGIL_H = 0.17;
@@ -201,6 +202,11 @@ export interface NoteText {
   mark?: CardMark | undefined;
   /** "+N": what folded, one per line. */
   list?: readonly string[] | undefined;
+  /**
+   * Spec 0258 item 22 (Decision 125) -- the one mark a card has room for: the
+   * marks that did not fit, named ("Also on this card: Lifelink and Ward").
+   */
+  also?: readonly string[] | undefined;
 }
 
 /**
@@ -374,6 +380,7 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
         {note.list?.map((l) => (
           <span key={l}>{l}</span>
         ))}
+        {note.also && note.also.length > 0 && <span>Also on this card: {andList(note.also)}</span>}
       </span>
     </div>,
     holder,
