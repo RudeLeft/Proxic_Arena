@@ -81,9 +81,10 @@ test("under Mindslaver the controller answers for the other player and sees thei
       },
     });
 
-    const controlling = matchPanel(host).getByRole("heading", {
-      name: new RegExp(`Playing for ${secondUser}`),
-    });
+    // "Playing for Pat": a window's title, or its line saying who it answers for.
+    const controlling = matchPanel(host)
+      .getByText(new RegExp(`^Playing for ${secondUser}$`))
+      .first();
     // Spec 0031: the opponent's hand is fanned along the top of the board;
     // a card shown to you is face up, and clicking it opens the hand.
     const theirHand = matchPanel(host)

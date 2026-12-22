@@ -83,30 +83,31 @@ test("attachments are drawn with what they modify, on either side of the table",
     });
 
     // PHASE_07: the board draws an Aura or Equipment as a name tag on its
-    // host, in the host's slot (AMENDMENT 4); a tag's label says whose it is.
+    // host, in the host's slot (AMENDMENT 4); a tag wears its controller's
+    // side, as a card does.
     type Side = "viewer" | "opponent";
     const cardsOf = (page: Page, who: Side) =>
       page.locator(`.bf-cards button.bf-card[data-controller="${who}"]:not([data-zone$=":hand"])`);
     const card = (page: Page, who: Side, name: string) =>
       cardsOf(page, who).filter({ hasText: name });
+    /** An attachment's name tag, [owner]'s: its name written on it ([within]: where to look). */
+    const tagOf = (page: Page, name: string, owner?: Side, within = ".bf-cards ") =>
+      page.locator(`${within}button.bf-tag${owner ? `[data-controller="${owner}"]` : ""}`, {
+        has: page.locator(".bf-tag-name", { hasText: name }),
+      });
     // A creature carrying an attachment: its slot holds both. (A `has`
     // locator is searched INSIDE the slot, so it starts at the button.)
-    const carrying = (page: Page, who: Side, creature: string, tag: RegExp) =>
+    const carrying = (page: Page, who: Side, creature: string, tag: string, owner: Side = who) =>
       page
         .locator(".bf-cards .bf-slot")
         .filter({
           has: page.locator(`button.bf-card[data-controller="${who}"]`, { hasText: creature }),
         })
-        .filter({ has: page.getByRole("button", { name: tag }) });
+        .filter({ has: tagOf(page, tag, owner, "") });
     const everything = async () =>
-      (await carrying(host, "viewer", "Raging Goblin", /^Bonesplitter, attached/).count()) > 0 &&
-      (await carrying(host, "viewer", "Raging Goblin", /^Rabbit Battery, attached/).count()) > 0 &&
-      (await carrying(
-        host,
-        "opponent",
-        "Grizzly Bears",
-        /^Pacifism, attached to .*, yours/,
-      ).count()) > 0;
+      (await carrying(host, "viewer", "Raging Goblin", "Bonesplitter").count()) > 0 &&
+      (await carrying(host, "viewer", "Raging Goblin", "Rabbit Battery").count()) > 0 &&
+      (await carrying(host, "opponent", "Grizzly Bears", "Pacifism", "viewer").count()) > 0;
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let intent: "pacifism" | "goblin" | null = null;
@@ -162,17 +163,13 @@ test("attachments are drawn with what they modify, on either side of the table",
         // In play, on its own or as a tag on a creature -- not in hand.
         const has = async (name: string) =>
           (await card(host, "viewer", name).count()) > 0 ||
-          (await host
-            .getByRole("button", { name: new RegExp(`^${name}, attached .*, yours`) })
-            .count()) > 0;
+          (await tagOf(host, name, "viewer").count()) > 0;
         const equipped =
-          (await carrying(host, "viewer", "Raging Goblin", /^Bonesplitter, attached/).count()) > 0;
+          (await carrying(host, "viewer", "Raging Goblin", "Bonesplitter").count()) > 0;
         const reconfigured =
-          (await carrying(host, "viewer", "Raging Goblin", /^Rabbit Battery, attached/).count()) >
-          0;
+          (await carrying(host, "viewer", "Raging Goblin", "Rabbit Battery").count()) > 0;
         const bears = (await card(host, "opponent", "Grizzly Bears").count()) > 0;
-        const pacified =
-          (await host.getByRole("button", { name: /^Pacifism, attached/ }).count()) > 0;
+        const pacified = (await tagOf(host, "Pacifism").count()) > 0;
         const allMountains = await cardCount(mine.filter({ hasText: "Mountain" }));
         const allPlains = await cardCount(mine.filter({ hasText: "Plains" }));
 
@@ -231,24 +228,17 @@ test("attachments are drawn with what they modify, on either side of the table",
     // As the host sees it: its equipment and its reconfigured Rabbit
     // Battery on its Goblin, its Pacifism on the guest's Bears.
     await expect(
-      carrying(host, "viewer", "Raging Goblin", /^Bonesplitter, attached/).first(),
+      carrying(host, "viewer", "Raging Goblin", "Bonesplitter").first(),
       `after ${answered} decisions`,
     ).toBeVisible();
+    await expect(carrying(host, "viewer", "Raging Goblin", "Rabbit Battery").first()).toBeVisible();
     await expect(
-      carrying(host, "viewer", "Raging Goblin", /^Rabbit Battery, attached/).first(),
-    ).toBeVisible();
-    await expect(
-      carrying(host, "opponent", "Grizzly Bears", /^Pacifism, attached to .*, yours/).first(),
+      carrying(host, "opponent", "Grizzly Bears", "Pacifism", "viewer").first(),
     ).toBeVisible();
     // As the guest sees it: the same Pacifism, on its own creature,
     // named as the host's.
     await expect(
-      carrying(
-        guest,
-        "viewer",
-        "Grizzly Bears",
-        /^Pacifism, attached to .*, your opponent's/,
-      ).first(),
+      carrying(guest, "viewer", "Grizzly Bears", "Pacifism", "opponent").first(),
     ).toBeVisible({ timeout: 30_000 });
     // And a reconfigured Rabbit Battery is not a creature any more:
     // nowhere drawn as a card of its own -- only as a tag.

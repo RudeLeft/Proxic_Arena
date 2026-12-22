@@ -35,6 +35,7 @@ import {
   passCombat,
   sharedDeck,
   SOON,
+  stackCard,
   startAMatch,
   wordsOf,
 } from "./match-helpers";
@@ -94,7 +95,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       .locator('.bf-fan-card[data-fan-side="viewer"] button[data-zone="viewer:graveyard"]')
       .filter({ hasText: "Think Twice" });
     const castable = fan.and(panel.locator('[data-choosable="true"]:not([data-unpayable="true"])'));
-    const onStack = panel.locator('[data-zone="stack"]').filter({ hasText: "Think Twice" });
+    const onStack = stackCard(host, "Think Twice", '.gs-screen [data-zone="stack"]');
     const exiled = panel.locator('[data-zone-tile="viewer:exile"] .gs-zone-n:not(.gs-zone-was)');
     const asking = async (page: Page) =>
       (await isAsked(page)) || (await passButton(page).count()) > 0;

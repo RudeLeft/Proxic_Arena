@@ -215,7 +215,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await host.goto("/play");
     await openRoom(host, "Rude's Table");
     const room = yourRoom(host);
-    const join = room.getByRole("link", { name: /(Voice Chat|voice) for Rude's Table/ });
+    const join = room.getByRole("link", { name: /^(Join Room Voice Chat|Joining…|In voice)$/ });
     await expect(join).toBeVisible({ timeout: 60_000 });
     await expect(join).toHaveAttribute("data-voice", "open");
     await expect(join).toHaveText("Join Room Voice Chat");
@@ -242,7 +242,7 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     host.context().on("page", () => (tabs += 1));
     await join.click();
     await expect.poll(() => standIn.voice.get(me.id)).toBe(table.id);
-    await expect(room.getByRole("link", { name: /In voice for Rude's Table/ })).toBeVisible();
+    await expect(room.getByRole("link", { name: "In voice", exact: true })).toBeVisible();
     await expect(room.getByText("You're in the voice chat for Rude's Table.")).toBeVisible();
     await host.waitForTimeout(2_500);
     expect(tabs).toBe(0);
@@ -411,9 +411,9 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     if (new URL(lobbyTab.url()).pathname !== "/play") await lobbyTab.goto("/play");
     const gameRow = lobbyTab
       .locator(".pa-game-row")
-      .filter({ has: lobbyTab.getByRole("link", { name: /^Join Room Voice Chat for / }) });
+      .filter({ has: lobbyTab.getByRole("link", { name: "Join Room Voice Chat", exact: true }) });
     await expect(gameRow).toHaveCount(1, { timeout: 60_000 });
-    const gameJoin = gameRow.getByRole("link", { name: /^Join Room Voice Chat for / });
+    const gameJoin = gameRow.getByRole("link", { name: "Join Room Voice Chat", exact: true });
     await expect(gameJoin).toHaveText("Join Room Voice Chat");
     expect(await opens(lobbyTab, gameJoin)).toBe(tableUrl);
     await expectOneLine(gameJoin);
@@ -426,7 +426,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await guestMenu.getByRole("button", { name: "End the game" }).click();
     await host.goto("/play");
     const mine = host.locator(".pa-room-mine");
-    const roomJoin = mine.getByRole("link", { name: /^Join Room Voice Chat for / });
+    const roomJoin = mine.getByRole("link", { name: "Join Room Voice Chat", exact: true });
     await expect(roomJoin).toBeVisible({ timeout: 60_000 });
     expect(await roomJoin.getAttribute("href")).toBe(tableUrl);
     // Spec 0157 -- on one line, beside the room's name and status, not wrapped below them.
@@ -447,9 +447,9 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     standIn.join(guestMe.id, guestMe.name, null);
     const card = guest
       .locator(".pa-room-card")
-      .filter({ has: guest.getByRole("link", { name: /^Join Room Voice Chat for / }) });
+      .filter({ has: guest.getByRole("link", { name: "Join Room Voice Chat", exact: true }) });
     await expect(card).toHaveCount(1, { timeout: 30_000 });
-    const cardJoin = card.getByRole("link", { name: /^Join Room Voice Chat for / });
+    const cardJoin = card.getByRole("link", { name: "Join Room Voice Chat", exact: true });
     expect(await opens(guest, cardJoin)).toBe(tableUrl);
     await expectOneLine(cardJoin);
     expect([...standIn.channels.values()].filter((c) => c.parent_id === tables.id)).toHaveLength(1);

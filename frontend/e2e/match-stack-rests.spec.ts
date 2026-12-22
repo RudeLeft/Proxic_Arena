@@ -46,9 +46,10 @@ import {
   PAYING,
   realClick,
   sharedDeck,
+  SOON,
+  stackCard,
   startAMatch,
   TARGETING,
-  SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { lit as inHand } from "./game-kit";
@@ -247,7 +248,7 @@ test("a creature nobody can answer rests on the stack with its ring on both page
         }
         const onStack = page.locator('button[data-zone="stack"]');
         // Step 2 -- the host asked with the guest's Shock on the stack: no ring anywhere.
-        if (isHost && shockCast && (await onStack.filter({ hasText: /Shock/ }).count()) > 0) {
+        if (isHost && shockCast && (await stackCard(page, "Shock").count()) > 0) {
           if (!asked) {
             asked = { rings: await ring(host).count(), guestRings: await ring(guest).count() };
             hostLifeBefore = await lifeOf(host, "viewer");

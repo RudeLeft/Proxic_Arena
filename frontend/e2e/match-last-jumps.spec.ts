@@ -72,6 +72,7 @@ async function recorder(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as {
       __casts: Cast[];
+      __casting: string;
       __samples: Sample[];
       __agent: string | null;
       __since: number;
@@ -93,6 +94,7 @@ async function recorder(page: Page) {
       at: { exile: Point[]; grave: Point[] };
     };
     w.__casts = [];
+    w.__casting = "";
     w.__samples = [];
     w.__agent = null;
     w.__rites = null;
@@ -117,10 +119,16 @@ async function recorder(page: Page) {
         ? { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }
         : { x: NaN, y: NaN, w: 0 };
     };
-    /** The stack id of the newest stack card whose name (on its bar) starts so. */
+    /** The stack id of the newest stack card whose name (on its bar, or its hover note: a whole card, Decision 127) starts so. */
     const stackId = (name: string) =>
       [...document.querySelectorAll('[data-zone="stack"]')]
-        .filter((b) => (b.querySelector(".bf-name")?.textContent ?? "").startsWith(name))
+        .filter((b) =>
+          (
+            b.querySelector(".bf-name")?.textContent ??
+            b.getAttribute("data-hover-note") ??
+            ""
+          ).startsWith(name),
+        )
         .at(-1)
         ?.getAttribute("data-object-id") ?? null;
     const tick = () => {
@@ -132,8 +140,9 @@ async function recorder(page: Page) {
           .querySelector('[data-zone-tile="viewer:library"]')
           ?.getBoundingClientRect();
         w.__casts.push({
-          // The card's name where it is written (a card drawn without its picture).
-          label: cast.querySelector(".gs-cast-words b")?.textContent ?? "",
+          // The card's name where it is written (a card drawn without its picture); drawn as its
+          // picture, the card this page's player chose to cast (castingNow).
+          label: cast.querySelector(".gs-cast-words b")?.textContent || w.__casting,
           x: r.x + r.width / 2,
           y: r.y + r.height / 2,
           lib: lib
@@ -181,6 +190,11 @@ async function recorder(page: Page) {
     requestAnimationFrame(tick);
   });
 }
+/** What this page's player just chose to cast: the next casting card drawn is it. */
+const castingNow = (page: Page, name: string) =>
+  page.evaluate((card) => {
+    (window as unknown as { __casting: string }).__casting = card;
+  }, name);
 const castsOf = (page: Page) =>
   page.evaluate(() => (window as unknown as { __casts: Cast[] }).__casts);
 const samplesOf = (page: Page) =>
@@ -513,6 +527,7 @@ test("a card cast out of your library rises from your Library tile; a sacrificed
           .filter({ hasText: WURM })
           .getByRole("button", { name: /^Yes/ });
         if (isHost && !wurmCast && (await offer.count()) > 0) {
+          await castingNow(page, WURM);
           await realClick(page, offer);
           wurmCast = true;
           continue;

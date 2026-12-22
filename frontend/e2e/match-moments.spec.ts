@@ -44,8 +44,9 @@ import {
   realClickIf,
   settle,
   sharedDeck,
-  startAMatch,
   SOON,
+  stackCard,
+  startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 import { choosableOn, lit, onBoard, priorityHere, stackCount, stepOf } from "./game-kit";
@@ -63,8 +64,7 @@ const fanLit = (page: Page, pile: "graveyard" | "exile", name: RegExp) =>
       `.bf-fan-card[data-fan-side="viewer"] button[data-zone="viewer:${pile}"][data-choosable="true"]:not([data-unpayable="true"])`,
     )
     .filter({ hasText: name });
-const onStack = (page: Page, name: RegExp) =>
-  page.locator('button[data-zone="stack"]').filter({ hasText: name });
+const onStack = (page: Page, name: string) => stackCard(page, name);
 const paying = (page: Page) => matchPanel(page).locator('[data-kind="applyManaToCost"]');
 /** The number on a pile's tile (the live one, not one counting away). */
 const pileCount = async (page: Page, side: "viewer" | "opponent", pile: string) =>
@@ -282,11 +282,11 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
           [host, "host"],
           [guest, "guest"],
         ] as const)
-          if ((await onStack(page, /Ranger Class/).count()) > 0) seenOnStack.add(`level-${who}`);
+          if ((await onStack(page, "Ranger Class").count()) > 0) seenOnStack.add(`level-${who}`);
         st.levelOnStack = seenOnStack.has("level-host") && seenOnStack.has("level-guest");
       }
       if (st.levelOnStack && !st.levelResolved && st.treasureGone) {
-        if ((await onStack(host, /Ranger Class/).count()) === 0 && (await stackCount(host)) === 0) {
+        if ((await onStack(host, "Ranger Class").count()) === 0 && (await stackCount(host)) === 0) {
           st.levelResolved = true;
           await once("2-class-level-2");
         }
@@ -304,7 +304,7 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
           [host, "host"],
           [guest, "guest"],
         ] as const)
-          if ((await onStack(page, /Lingering Souls/).count()) > 0) seenOnStack.add(`souls-${who}`);
+          if ((await onStack(page, "Lingering Souls").count()) > 0) seenOnStack.add(`souls-${who}`);
         st.flashbackOnStack = seenOnStack.has("souls-host") && seenOnStack.has("souls-guest");
       }
       if (st.flashbackOnStack && !st.flashbackDone) {

@@ -52,6 +52,7 @@ import {
   realClickIf,
   settle,
   sharedDeck,
+  stackCard,
   startAMatch,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
@@ -129,8 +130,7 @@ const text = (frame: Frame | undefined, key: string) => {
   return typeof v === "string" ? v : "";
 };
 
-const onStack = (page: Page, name: RegExp) =>
-  page.locator('button[data-zone="stack"]').filter({ hasText: name });
+const onStack = (page: Page, name: string) => stackCard(page, name);
 const paying = (page: Page) => matchPanel(page).locator('[data-kind="applyManaToCost"]');
 const listed = (page: Page, name: RegExp): Locator =>
   matchPanel(page)
@@ -259,7 +259,7 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
         for (const [page, r, who] of seats) {
           if (seen[who] || now.includes(who)) continue;
           const entry = named(r, "stack", name);
-          const card = onStack(page, new RegExp(name));
+          const card = onStack(page, name);
           if (!entry || (await card.count()) === 0) continue;
           if (!MEASURE) {
             const drawn = (await picturesIn(card)).some((src) => src.includes(art));

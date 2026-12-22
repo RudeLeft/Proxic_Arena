@@ -15,7 +15,8 @@
 // With all four landed, on both pages:
 // - every item is drawn, numbered 1-4, the other player's with the red
 //   edge and yours with the gold one (Decision 46's side answer);
-// - each strip says whose it is and what it aims at (E3 A);
+// - no stack card has a line of words saying what it aims at (spec 0261,
+//   Decision 126; was E3 A's strip): the pointer and the Next label say it;
 // - no item draws an arrow or a stud (spec 0190, Decision 62; was E3 A's
 //   arrows): the front item's target -- the other Counterspell -- wears the
 //   pointer above it, gold on the page of the one whose Counterspell it is,
@@ -71,7 +72,8 @@ type Pile = {
     mine: boolean;
     theirs: boolean;
     outline: string;
-    aim: string;
+    /** Every word its spot shows. */
+    words: string;
     w: number;
   }[];
   studs: number;
@@ -96,7 +98,7 @@ const pileOf = (page: Page): Promise<Pile> =>
           mine: b.classList.contains("bf-stack-mine"),
           theirs: b.classList.contains("bf-stack-theirs"),
           outline: getComputedStyle(b).outlineColor,
-          aim: slot.querySelector(`[data-stack-aim="${id}"]`)?.textContent ?? "",
+          words: slot.innerText,
           w: b.getBoundingClientRect().width,
         };
       },
@@ -157,7 +159,7 @@ const pileOf = (page: Page): Promise<Pile> =>
     };
   });
 
-test("four spells from both players: every strip readable, every arrow drawn, theirs red, the Next label says what is next", async ({
+test("four spells from both players: every number readable, no line of words, theirs red, the pointer and the Next label say what is next", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no stack hand-off deck package (CI builds it)");
@@ -387,25 +389,9 @@ test("four spells from both players: every strip readable, every arrow drawn, th
           if (item.theirs)
             expect(item.outline, `${at}: item ${i + 1}'s red edge`).toBe("rgb(168, 28, 28)");
         });
-        // Each strip's words: whose, and at what.
-        expect(
-          p.items.map((i) => i.aim),
-          `${at}: the strips' words`,
-        ).toEqual(
-          seat === "host"
-            ? [
-                `${them}'s → your Counterspell`,
-                `yours → ${them}'s Shock`,
-                `${them}'s → you`,
-                `yours → ${them}`,
-              ]
-            : [
-                `yours → ${them}'s Counterspell`,
-                `${them}'s → your Shock`,
-                `yours → ${them}`,
-                `${them}'s → you`,
-              ],
-        );
+        // Spec 0261 (Decision 126): no line of words on a stack card.
+        for (const item of p.items)
+          expect(item.words, `${at}: item ${item.order} says what it aims at`).not.toContain("→");
         // Spec 0190 (F-0190-G): no arrow and no stud; the front's target (item
         // 2, the other Counterspell) wears the pointer above it -- gold on the
         // page whose Counterspell is in front (the guest's), red on the other.

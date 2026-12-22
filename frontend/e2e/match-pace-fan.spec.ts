@@ -42,6 +42,7 @@ import {
   realClick,
   sharedDeck,
   SOON,
+  stackCard,
   startAMatch,
   TARGETING,
 } from "./match-helpers";
@@ -153,7 +154,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
       }
       // Step 3 -- the cast card on the stack.
       if (castName && !onStack) {
-        const there = host.locator('button[data-zone="stack"]').filter({ hasText: castName });
+        const there = stackCard(host, castName);
         if ((await there.count()) > 0) {
           onStack = true;
           await host.screenshot({ path: join(SHOTS, "pace-fan-host-cast.png") });

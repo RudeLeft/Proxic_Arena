@@ -232,7 +232,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await expect(log.locator(".gs-cw-title")).toHaveText("Play log (read only)");
     await expect(log.locator(".gs-log-lines")).toContainText(/drew/, { timeout: 30_000 });
     await expect(log.getByRole("textbox")).toHaveCount(0);
-    await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toHaveCount(0);
+    await expect(log.locator(".gs-cw-tabs button", { hasText: /^Chat/ })).toBeHidden();
     await viewer.waitForTimeout(600); // the drawer slides in
     await viewer.screenshot({ path: shot("05-spectator-play-log.png") });
     await log.locator('[data-hover-note="Close the play log"]').click();

@@ -308,10 +308,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
     await expect(theirs).toHaveCount(0);
 
     // The graveyard viewer fades too.
-    await panel
-      .getByRole("button", { name: /'s graveyard, (\w+ cards?|empty)$/ })
-      .first()
-      .click();
+    await panel.locator('button[data-hover-note="Your graveyard"]').click();
     const viewer = panel.locator(".gs-backdrop").filter({ has: guest.locator(".gs-viewer") });
     await expect(viewer).toBeVisible();
     await peeks(guest, viewer);

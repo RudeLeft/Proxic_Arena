@@ -52,6 +52,7 @@ import {
   PAYING,
   realClick,
   sharedDeck,
+  stackCard,
   startAMatch,
   TARGETING,
 } from "./match-helpers";
@@ -117,8 +118,8 @@ const saidOf = (page: Page) =>
 // hitPoint and realClick: match-helpers.ts (spec 0104 moved them there).
 
 /** The stack card whose words start so, on this page. */
-const stackCard = (page: Page, name: string) =>
-  page.locator('button[data-zone="stack"][data-object-id^="stack:"]').filter({ hasText: name });
+const onStack = (page: Page, name: string) =>
+  stackCard(page, name, 'button[data-zone="stack"][data-object-id^="stack:"]');
 const idOf = (l: Locator) =>
   l.first().evaluate((el) => el.getAttribute("data-object-id") ?? "", null, { timeout: 2_000 });
 
@@ -174,6 +175,9 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
 
     // What each moment found.
     let arcCast = false;
+    // What each page last set going: the card it clicked to cast (or Spellskite, whose ability it
+    // used). The card being cast is only its picture, so its name is what its player chose.
+    const castBy = new Map<Page, string>();
     let arc: Record<string, unknown> | null = null;
     let boltCast = false;
     let skiteClicked = false;
@@ -260,7 +264,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         }
 
         // Step 1 -- the host points at the guest's Arc Lightning on the stack.
-        const arcOnStack = stackCard(page, "Arc Lightning");
+        const arcOnStack = onStack(page, "Arc Lightning");
         if (isHost && arcCast && !arc && (await arcOnStack.count()) > 0) {
           // Once its card has landed on the stack (the flight there has gone).
           await expect
@@ -321,7 +325,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         }
 
         // Step 3 -- the host sees Reanimate aiming at its Ogre in its graveyard.
-        const reOnStack = stackCard(page, "Reanimate");
+        const reOnStack = onStack(page, "Reanimate");
         if (isHost && reanimateCast && !reanimate && (await reOnStack.count()) > 0) {
           await page.waitForTimeout(900);
           const id = await idOf(reOnStack);
@@ -414,7 +418,12 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
 
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         const targeting = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-        const label = (await cast.count()) > 0 ? await cardNameOf(cast) : "";
+        const label =
+          (await cast.count()) > 0
+            ? (await cardNameOf(cast)) || (castBy.get(page) ?? "")
+            : (await targeting.count()) > 0
+              ? (castBy.get(page) ?? "")
+              : "";
         // Choosing targets: Arc Lightning at the host's Ogre, then the host;
         // the Bolt at the guest's Ogre; Spellskite's ability at the Bolt.
         if ((await targeting.count()) > 0 || (await cast.count()) > 0) {
@@ -535,12 +544,13 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
         }
 
         // Step 2 -- the guest takes the Bolt with Spellskite: a real click on it.
-        const boltUp = (await stackCard(page, "Lightning Bolt").count()) > 0;
+        const boltUp = (await onStack(page, "Lightning Bolt").count()) > 0;
         const skite = page
           .locator('.bf-cards button[data-choosable="true"][data-controller="viewer"]')
           .filter({ hasText: /^Spellskite/ });
         if (!isHost && boltCast && !skiteClicked && boltUp && (await skite.count()) > 0) {
           skiteClicked = await realClick(page, skite);
+          if (skiteClicked) castBy.set(page, "Spellskite");
           continue;
         }
         const stackEmpty = (await page.locator('button[data-zone="stack"]').count()) === 0;
@@ -596,8 +606,16 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             }
           }
         }
-        if (pick && (await pick.count()) > 0) await realClick(page, pick);
-        else await clickNow(passButton(page));
+        if (pick && (await pick.count()) > 0) {
+          // Its name, as written on it in the hand.
+          const name = await pick
+            .first()
+            .evaluate((card) => card.querySelector(".bf-name")?.textContent?.trim() ?? "", null, {
+              timeout: 2_000,
+            })
+            .catch(() => "");
+          if (await realClick(page, pick)) castBy.set(page, name);
+        } else await clickNow(passButton(page));
       }
     }
 

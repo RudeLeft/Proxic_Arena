@@ -254,7 +254,7 @@ test("session: half an hour in the lobby, then three games, heap and timers", as
       for (const page of [host, guest]) {
         const banner = page.locator(".gs-over");
         await expect(banner).toBeVisible({ timeout: 60_000 });
-        await banner.getByRole("button", { name: "Look at the board" }).click();
+        await banner.getByRole("button", { name: "Look at the battlefield" }).click();
         await page.getByRole("button", { name: /^Back to the room/ }).click();
         await expect(page).toHaveURL(/\/play$/);
       }

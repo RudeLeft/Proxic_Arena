@@ -38,12 +38,13 @@ import {
   isAsked,
   matchPanel,
   orderTray,
-  PAYING,
   passButton,
   passCombat,
   passes,
+  PAYING,
   realClick,
   type SeatDeal,
+  stackCard,
   wordsOf,
 } from "./match-helpers";
 
@@ -1073,9 +1074,9 @@ export async function playReplay(
     if (where === "battlefield")
       await expect(tableCard(pages[1], name)).toBeVisible({ timeout: 10_000 });
     else if (where === "stack")
-      await expect(
-        pages[1].locator('[data-zone="stack"]').filter({ hasText: name }).first(),
-      ).toBeVisible({ timeout: 10_000 });
+      await expect(stackCard(pages[1], name, '[data-zone="stack"]').first()).toBeVisible({
+        timeout: 10_000,
+      });
     else await pages[1].waitForTimeout(1_500);
     const seats: (1 | 2)[] = recipe.witness.hidden ? [1, 2] : [1];
     for (const seat of seats)

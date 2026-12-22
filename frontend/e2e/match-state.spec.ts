@@ -126,17 +126,29 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
       const monarch = shown.monarch;
 
       let pick = -1;
-      const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
-      if (/Choose blockers/.test(prompt)) {
+      // Combat is the act button (owner 2026-10-22): its list picks, the button declares.
+      const combat = panel.locator("button.gs-act-combat");
+      if (/Declare blockers/.test(heading)) {
         // Never block: every infect attacker connects, so the game poisons
         // somebody. Taking Forge's first answer here blocked every infect
         // creature, and poison came only when a blocker happened to be
         // missing (CI and locally, 2026-10-29: three runs in six).
-        pick = -1;
-      } else if (/Choose attackers/.test(prompt)) {
-        // Infect attacks until someone has been poisoned once.
+        await answer(combat);
+        await live.waitForTimeout(40);
+        continue;
+      } else if (/Declare attackers/.test(heading)) {
+        // Infect attacks until someone has been poisoned once: picked, then declared.
         if (!poisoned)
-          pick = labels.findIndex((label) => INFECT.some((name) => label.startsWith(name)));
+          pick = labels.findIndex(
+            (label) =>
+              INFECT.some((name) => label.startsWith(`${name} · `)) &&
+              !/Stop attacking/.test(label),
+          );
+        if (pick < 0) {
+          await answer(combat);
+          await live.waitForTimeout(40);
+          continue;
+        }
       } else if (/Your move/.test(heading)) {
         const lands = panel
           .locator(

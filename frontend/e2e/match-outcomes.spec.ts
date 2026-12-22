@@ -41,6 +41,7 @@ import {
   PAYING,
   realClick,
   sharedDeck,
+  stackCard,
   startAMatch,
   TARGETING,
 } from "./match-helpers";
@@ -165,6 +166,17 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
     let pinged = false;
     let knightId = "";
     let stifled = false;
+    // What each page last set going, by the card it clicked: the card being cast is only its
+    // picture, so its name is what its player chose.
+    const castBy = new Map<Page, string>();
+    /** Its name, as written on it in the hand or on the table. */
+    const nameOn = (card: Locator) =>
+      card
+        .first()
+        .evaluate((el) => el.querySelector(".bf-name")?.textContent?.trim() ?? "", null, {
+          timeout: 2_000,
+        })
+        .catch(() => "");
     let stifleTold: { host: Seen; guest: Seen } | null = null;
     let murdered = false;
     let shielded: { host: Seen; guest: Seen; agent: number } | null = null;
@@ -323,7 +335,10 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 
         const cast = page.locator(".gs-cast:not(.gs-cast-leaving)");
         const targeting = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-        const label = (await cast.count()) > 0 ? await cardNameOf(cast) : "";
+        const label =
+          (await cast.count()) > 0 || (await targeting.count()) > 0
+            ? (await cardNameOf(cast)) || (castBy.get(page) ?? "")
+            : "";
         if ((await targeting.count()) > 0 || (await cast.count()) > 0) {
           const aiming = (await targeting.count()) > 0;
           // Murder on its way, however it was started: aimed at the Agent.
@@ -409,11 +424,11 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
           !isHost &&
           pinged &&
           !stifled &&
-          (await stack.filter({ hasText: /Prodigal/ }).count()) > 0 &&
+          (await stackCard(page, "Prodigal").count()) > 0 &&
           (await stack.count()) === 1
         ) {
           if ((await inHand(/^Stifle/).count()) > 0) {
-            await realClick(page, inHand(/^Stifle/));
+            if (await realClick(page, inHand(/^Stifle/))) castBy.set(page, "Stifle");
             stifled = true;
             continue;
           }
@@ -476,8 +491,10 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
             }
           }
         }
-        if (pick && (await pick.count()) > 0) await realClick(page, pick);
-        else await clickNow(passButton(page));
+        if (pick && (await pick.count()) > 0) {
+          const name = await nameOn(pick);
+          if (await realClick(page, pick)) castBy.set(page, name);
+        } else await clickNow(passButton(page));
       }
     }
 
@@ -1012,7 +1029,8 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
         const stackN = await stack.count();
         if (!isHost && stackN === 1 && salves < 2) {
           // The guest answers the host's burn with a Salve on herself.
-          const burn = (await stack.filter({ hasText: /Lightning Bolt|Lava Axe/ }).count()) > 0;
+          const burn =
+            (await stackCard(page, "Lightning Bolt").or(stackCard(page, "Lava Axe")).count()) > 0;
           const want = salves === 0 ? bolted : axed;
           if (burn && want && (await inHand(/^Healing Salve/).count()) > 0) {
             pick = inHand(/^Healing Salve/);

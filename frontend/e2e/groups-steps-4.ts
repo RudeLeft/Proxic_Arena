@@ -7,13 +7,14 @@
 import type { Page } from "@playwright/test";
 import { shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
 import {
-  PAYING,
   answer,
   askedKinds,
   choices,
   matchPanel,
   passes,
+  PAYING,
   realClick,
+  stackCard,
   wordsOf,
 } from "./match-helpers";
 
@@ -54,8 +55,7 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
   const page = ctx.pages[1];
   if (s.zone === "stack" && s.on)
     return waitFor(
-      async () =>
-        (await page.locator('[data-zone="stack"]').filter({ hasText: s.on! }).count()) > 0,
+      async () => (await stackCard(page, s.on!, '[data-zone="stack"]').count()) > 0,
       8_000,
       page,
     );

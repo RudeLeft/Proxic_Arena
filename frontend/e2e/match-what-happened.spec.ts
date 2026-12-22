@@ -30,6 +30,7 @@ import {
   PAYING,
   sharedDeck,
   SOON,
+  stackCard,
   startAMatch,
   watchGame,
 } from "./match-helpers";
@@ -93,9 +94,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         // F-0045-D: Pridemate's trigger, held while the other player may
         // respond, close up -- on the side of whoever it belongs to.
         // The trigger, not the creature spell (its card reads "Trigger").
-        const trigger = page
-          .locator('[data-zone="stack"]', { hasText: "Ajani's Pridemate" })
-          .filter({ hasText: "Trigger" });
+        const trigger = stackCard(page, "Ajani's Pridemate", '[data-zone="stack"]').filter({
+          hasText: "Trigger",
+        });
         if ((await trigger.count()) === 0) tries = 0;
         // Phase 9 W-20: on a readable stack (nothing to choose on the table),
         // the trigger shows its own words on its card. Read before the

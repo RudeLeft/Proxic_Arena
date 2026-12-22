@@ -22,6 +22,8 @@ import {
   type Page,
 } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { geometry } from "../src/battlefield/layout";
@@ -619,44 +621,85 @@ export async function choices(page: Page): Promise<Locator> {
 /**
  * What each of [elements] says, as the scripted games read a choice or a
  * title: its words, each mana picture as its symbol ("{T}: Add {G}." -- the
- * picture files are named by symbol, sym_G.png); a choice in the list, after
+ * picture drawn, matched by its bytes to the symbol pictures it is built from,
+ * src/assets/mana/sym_G.png: a built file is named by its hash only); a choice in the list, after
  * the card it is for, pictured beside it -- "Llanowar Elves · {T}: Add {G}."
  * That card is the one its hover note names, or the name on a card drawn
- * without a picture. A picture-only button (a colour): its hover note.
+ * without a picture. A card that is itself the button (an opening-hand card,
+ * a tile): its picture's name first, the same way -- "Leyline of Sanctity ·
+ * Start on the battlefield?" (Decision 127). A picture-only button (a
+ * colour): its hover note.
  */
 export async function wordsOf(elements: Locator): Promise<string[]> {
-  return elements.evaluateAll((buttons) => {
+  const said = await elements.evaluateAll((buttons) => {
     const words = (node: Node): string => {
       if (node instanceof HTMLImageElement && node.classList.contains("bf-pip")) {
-        const symbol = /sym_([^-./?]+)/.exec(node.getAttribute("src") ?? "")?.[1];
-        return symbol ? `{${symbol}}` : "";
+        return `⟦${node.src}⟧`;
       }
       if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
       return [...node.childNodes].map(words).join("");
     };
     return buttons.map((button) => {
       const said = words(button).replace(/\s+/g, " ").trim();
-      const card = button.closest(".gs-win-group")?.querySelector(".gs-win-group-card");
+      const group = button.closest(".gs-win-group")?.querySelector(".gs-win-group-card");
+      const card = group ?? (button.matches("[data-object-id]") ? button : null);
       const name =
         card?.getAttribute("data-hover-note") ??
-        card?.querySelector("[data-hover-note]")?.getAttribute("data-hover-note") ??
-        card?.querySelector(".gs-win-bigcard-words b")?.textContent ??
+        card?.querySelector("img[data-hover-note]")?.getAttribute("data-hover-note") ??
+        (group ?? card)?.querySelector(".gs-win-bigcard-words b, .gs-opening-plain b")
+          ?.textContent ??
         "";
       if (name) return `${name} · ${said}`;
       return said || (button.getAttribute("data-hover-note") ?? "");
     });
   });
+  const pictures = new Set(said.flatMap((s) => [...s.matchAll(/⟦([^⟧]*)⟧/g)].map((m) => m[1]!)));
+  for (const src of pictures) await symbolOf(elements.page(), src);
+  return said.map((s) =>
+    s.replace(/⟦([^⟧]*)⟧/g, (_m, src: string) => {
+      const symbol = SYMBOL_AT.get(src);
+      return symbol ? `{${symbol}}` : "";
+    }),
+  );
+}
+
+/** Each mana symbol picture (src/assets/mana/sym_G.png), by a digest of its bytes. */
+let symbolByBytes: Map<string, string> | null = null;
+/** The symbol a picture address drew, once looked up. */
+const SYMBOL_AT = new Map<string, string>();
+const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+
+/** The mana symbol the picture at [src] is: the symbol picture with the same bytes. */
+async function symbolOf(page: Page, src: string): Promise<void> {
+  if (SYMBOL_AT.has(src)) return;
+  if (!symbolByBytes) {
+    const folder = join(process.cwd(), "src", "assets", "mana");
+    symbolByBytes = new Map(
+      readdirSync(folder)
+        .filter((file) => /^sym_.+\.png$/.test(file))
+        .map((file) => [digest(readFileSync(join(folder, file))), file.slice(4, -4)]),
+    );
+  }
+  const bytes = src.startsWith("data:")
+    ? Buffer.from(src.slice(src.indexOf(",") + 1), "base64")
+    : await page.request
+        .get(src)
+        .then((response) => response.body())
+        .catch(() => null);
+  const symbol = bytes ? symbolByBytes.get(digest(bytes)) : undefined;
+  if (symbol) SYMBOL_AT.set(src, symbol);
 }
 
 /**
- * The name a card shows (the first of [card], "" when none): its hover note,
- * else the name written on it -- its bar, or the words of a card drawn
- * without its picture.
+ * The name a card shows (the first of [card], "" when none): its hover note
+ * (or its picture's, Decision 127), else the name written on it -- its bar,
+ * or the words of a card drawn without its picture.
  */
 export const cardNameOf = (card: Locator): Promise<string> =>
   card.evaluateAll(
     (els) =>
       els[0]?.getAttribute("data-hover-note") ??
+      els[0]?.querySelector("img[data-hover-note]")?.getAttribute("data-hover-note") ??
       els[0]?.querySelector(".bf-name, b")?.textContent?.trim() ??
       "",
   );
@@ -1044,6 +1087,17 @@ export async function seenText(page: Page, skip = ""): Promise<string> {
     return out.join(" ");
   }, skip);
 }
+
+/**
+ * The stack cards that show [name]: on their name bar, or -- a whole card
+ * drawn as its picture -- in their hover note (Decision 127), as a player
+ * reads it by pointing. [stack]: the stack cards to look among.
+ */
+export const stackCard = (page: Page, name: string, stack = 'button[data-zone="stack"]') =>
+  page
+    .locator(stack)
+    .filter({ hasText: name })
+    .or(page.locator(`${stack}[data-hover-note*=${JSON.stringify(name)}]`));
 
 /** The viewer's hand. */
 export const handCards = (page: Page) => page.locator('.bf-cards [data-zone="viewer:hand"]');

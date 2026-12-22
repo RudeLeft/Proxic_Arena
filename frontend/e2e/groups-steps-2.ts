@@ -39,14 +39,15 @@
 //       not done while a heading shows (the recipe stalls and fails). The next step answers it.
 
 import {
-  PAYING,
   answer,
   askedKinds,
   choices,
   isAsked,
   matchPanel,
   passes,
+  PAYING,
   realClick,
+  stackCard,
   wordsOf,
 } from "./match-helpers";
 import type { Page } from "@playwright/test";
@@ -58,8 +59,7 @@ async function onStack(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const name = step.name ?? ctx.recipe.card;
   // Not the spell that aims at the card: an entry that is no spell (data-rise-from marks a
   // spell) and shows the card's name.
-  const sel = (page: Page) =>
-    page.locator('[data-zone="stack"]:not([data-rise-from])').filter({ hasText: name });
+  const sel = (page: Page) => stackCard(page, name, '[data-zone="stack"]:not([data-rise-from])');
   // Looked for a while before the routine goes on: a trigger lands with the priority that
   // the routine would pass at once, before the shot (no step can hold the routine back).
   const until = Date.now() + 4_000;
@@ -87,7 +87,7 @@ async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   // Paid: the caster holds priority now, and nothing may pass it before the shot -- so the
   // step ends here (the routine would pass next), once the spell shows on the stack.
   const entry = page.locator('[data-zone="stack"]');
-  const spell = step.name === undefined ? entry : entry.filter({ hasText: step.name });
+  const spell = step.name === undefined ? entry : stackCard(page, step.name, '[data-zone="stack"]');
   await spell
     .first()
     .waitFor({ timeout: 5_000 })

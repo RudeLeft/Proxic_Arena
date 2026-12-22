@@ -30,10 +30,11 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answerCardTray,
   realClick,
+  type SeatDeal,
   seenText,
   sharedDeck,
+  stackCard,
   startAMatch,
-  type SeatDeal,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -283,9 +284,7 @@ test("S8: a stack longer than fits is rolled, and the one at the bottom is count
       // Decision 110: the card being cast stands clear of the mark.
       const cast = (await guest.locator(".gs-cast").first().boundingBox())!;
       expect(cast.x + cast.width).toBeLessThan((await mark(guest, "below").boundingBox())!.x);
-      const bottom = guest
-        .locator('button[data-zone="stack"]')
-        .filter({ hasText: "Teferi's Protection" });
+      const bottom = stackCard(guest, "Teferi's Protection");
       await expect(bottom).toHaveAttribute("data-choosable", "true");
       const back = await frames(host, async () => {
         // On its name strip: the rest of the card is behind the ones in front.

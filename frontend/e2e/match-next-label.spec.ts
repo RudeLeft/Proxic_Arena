@@ -244,8 +244,10 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
       expect.soft(gap, "under the act button").toBeLessThan(20);
     }
     expect.soft(several.host.act, "the act button never moves").toEqual(before.act);
-    const aims = await host.locator("[data-stack-aim]").allTextContents();
-    expect.soft(aims, "the stack card counts its targets").toEqual(["yours → 3 targets"]);
+    // Spec 0261 (Decision 126): the stack card says nothing of its targets; they wear the pointer.
+    const stackWords = await host.locator(".bf-stack-slot").allInnerTexts();
+    expect.soft(stackWords.join(" "), "no line of words on the stack card").not.toContain("→");
+    await expect.soft(host.locator(".bf-slot:not(.bf-stack-slot) [data-pointer]")).toHaveCount(3);
 
     // --- 2: one target.
     await playOn([host, guest], async () => (await stackCount(host)) === 0);

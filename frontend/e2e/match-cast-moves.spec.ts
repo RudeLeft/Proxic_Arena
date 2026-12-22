@@ -71,7 +71,12 @@ const watch = (page: Page, name: string) =>
           `.gs-cast, .bf-cards [data-object-id="${id}"], [data-ghost-of="${id}"] > .bf-card`,
         ),
         ...[...document.querySelectorAll('button[data-zone="stack"]')].filter((b) =>
-          (b.querySelector(".bf-name")?.textContent ?? "").includes(name),
+          // Its name on its bar, or its hover note (a whole card, Decision 127).
+          (
+            b.querySelector(".bf-name")?.textContent ??
+            b.getAttribute("data-hover-note") ??
+            ""
+          ).includes(name),
         ),
       ];
       const orbs = [...document.querySelectorAll(".gs-ball")].filter(

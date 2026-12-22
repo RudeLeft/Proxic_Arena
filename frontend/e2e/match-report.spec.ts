@@ -85,7 +85,7 @@ test("a report from a real game reaches the administrator, with everything in it
     // The host sends an idea from the title bar of another page.
     await clearEverything(host);
     await host.goto("/decks");
-    await host.getByRole("button", { name: "Report a problem or an idea" }).click();
+    await host.getByRole("button", { name: "Report", exact: true }).click();
     const ideaForm = host.locator(".pa-report[data-window]");
     await ideaForm
       .locator(".pa-report-tabs")
