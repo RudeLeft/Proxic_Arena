@@ -35,7 +35,7 @@ import {
 } from "./sizeTicks";
 import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
-import { capital, capitalNumber } from "../words";
+import { capital } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR, tint } from "./colours";
 import { SHADOW, T } from "./lookValues";
@@ -641,13 +641,18 @@ function CardBadgesView({
       key: "more",
       h,
       group: 6,
+      // Spec 0257 (Decision 124) -- a "…" mark, no count; its note names each.
       note: {
-        title: `${capitalNumber(fit.folded)} more`,
+        title: "Also on this card",
         list: foldedItems.map((i) => i.note.title),
       },
       node: (
         <span className="bf-badge bf-badge-more" data-counter="more">
-          <span className="bf-badge-n">+{fit.folded}</span>
+          <svg className="bf-badge-dots" viewBox="0 0 24 24">
+            <circle cx="5" cy="12" r="2.6" />
+            <circle cx="12" cy="12" r="2.6" />
+            <circle cx="19" cy="12" r="2.6" />
+          </svg>
         </span>
       ),
     });

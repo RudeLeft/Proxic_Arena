@@ -501,7 +501,8 @@ const SAMPLE: Partial<Record<SigilId, Partial<CardMark>>> = {
   sector: { letter: "A" },
   sprocket: { n: 2 },
   classlevel: { n: 2 },
-  more: { n: 3 },
+  // Spec 0257 (Decision 124): its note as a card shows it, "Other abilities" and the list.
+  more: { n: 3, words: "Other abilities", meaning: "Prowess, Exalted, Bushido 2" },
   used: { n: 2 },
 };
 
@@ -664,7 +665,7 @@ const SIGILS_FAMILY: EntryDef[] = [
   {
     id: "sigil-column",
     name: "The sigil column on a card",
-    what: "A card's sigils up its left column, by group, folding into \"+N\" when they don't fit.",
+    what: 'A card\'s sigils up its left column, by group, folding into a "…" mark when they don\'t fit; pointing at it says "Also on this card" and names each (spec 0257).',
     file: "battlefield/Board.tsx, battlefield/marks.tsx",
     component: "<Board> (columnSigils)",
     example: "a creature with flying, first strike, trample, hexproof, vigilance and lifelink",
@@ -1021,6 +1022,13 @@ const MARKS: EntryDef[] = [
     component: "<FanCardView> (Board fans)",
     example: "Think Twice (flashback), a foretold, a plotted, an unearth and a suspended card",
     draw: (ctx) => <FanTable seat={ctx.viewer} />,
+    states: [
+      {
+        // Spec 0257 (Decision 124): past the fan's places, an "Open pile" card; pointing names the rest.
+        label: "more than fit: Open pile",
+        draw: (ctx) => <FanTable seat={ctx.viewer} crowded />,
+      },
+    ],
   },
 ];
 
@@ -1055,7 +1063,7 @@ function fanCard(
 }
 
 /** Spec 0087 -- the viewer's fan: every kind of card it stands, each with its marks. */
-function FanTable({ seat }: { seat: number }) {
+function FanTable({ seat, crowded = false }: { seat: number; crowded?: boolean }) {
   // The seat switch: the same fan as the other player's, beside their plate.
   const side = seat === 1 ? 1 : 2;
   const fans: FanCard[] = [
@@ -1070,10 +1078,23 @@ function FanTable({ seat }: { seat: number }) {
       time: 3,
       at: 5,
     }),
+    ...(crowded
+      ? [
+          fanCard("card:306", "Deep Analysis", side, { zone: "graveyard", at: 6 }),
+          fanCard("card:307", "Lingering Souls", side, { zone: "graveyard", at: 7 }),
+          fanCard("card:308", "Faithless Looting", side, { zone: "graveyard", at: 8 }),
+          fanCard("card:309", "Unearth", side, { zone: "graveyard", how: "ability", at: 9 }),
+        ]
+      : []),
   ];
   return (
     <NoLobby>
-      <BoardStage focus=".bf-fan-card" height={360} battlefield={lands()} fans={fans} />
+      <BoardStage
+        focus={crowded ? "[data-fan-more]" : ".bf-fan-card"}
+        height={360}
+        battlefield={lands()}
+        fans={fans}
+      />
     </NoLobby>
   );
 }

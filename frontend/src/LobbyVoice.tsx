@@ -30,7 +30,7 @@ import {
   ownVoiceLine,
   SHOWN,
   STRIP_FACES,
-  moreWords,
+  seeAllWords,
   voiceCount,
   voiceFold,
   voiceOn,
@@ -89,8 +89,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
                 <Avatar key={person.id} avatar={null} src={person.face} size={ICON} />
               ))}
             </span>
-            <span className="pa-voice-more">{moreWords(folded.length)}</span>
-            <span className="pa-voice-show">Show ▾</span>
+            <span className="pa-voice-more">{seeAllWords(people)}</span>
           </button>
         )}
         {opened && (

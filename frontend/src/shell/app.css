@@ -4621,14 +4621,16 @@ main.pa-main.pa-account {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+/* Spec 0257 (Decision 124) -- the waiting notices named on one small line, wrapping. */
 .pa-notes-more {
-  align-self: flex-end;
-  padding: 4px 10px;
-  border: 1px solid #2e3a44;
-  border-radius: 999px;
+  padding: var(--space-6) var(--space-12);
+  border: var(--border-1) solid #2e3a44;
+  border-radius: var(--radius-8);
   background: #151c22;
   font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-25);
   color: var(--pa-label);
+  overflow-wrap: anywhere;
   pointer-events: auto;
 }
 @keyframes pa-note-in {
@@ -6148,10 +6150,6 @@ main.pa-main.pa-account {
 .pa-voice-more {
   font-size: var(--pa-size-md);
   font-weight: 600;
-}
-.pa-voice-show {
-  margin-left: auto;
-  font-size: var(--pa-size-md);
 }
 .pa-voice-fewer {
   appearance: none;

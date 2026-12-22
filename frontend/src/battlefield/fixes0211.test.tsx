@@ -372,7 +372,7 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
         top = top + below + sigil;
         return top;
       });
-      const more = view.container.querySelector(".bf-badge-more .bf-badge-n")?.textContent ?? null;
+      const more = view.container.querySelector(".bf-badges")!.getAttribute("data-folded");
       view.unmount();
       return { top: Math.max(...tops), more };
     };
@@ -380,7 +380,7 @@ describe("F-0211-B · the tap mark never covers another mark", () => {
     const tapped = column(true);
     expect(upright.more).toBeNull();
     expect(upright.top).toBeLessThanOrEqual(badgeRoof(H) + 1e-6);
-    expect(tapped.more).toBe("+2");
+    expect(tapped.more).toBe("2");
     expect(tapped.top).toBeLessThanOrEqual(tapRoof(H) + 1e-6);
   });
 

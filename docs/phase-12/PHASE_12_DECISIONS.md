@@ -1508,3 +1508,16 @@ more square others are rounded we need to get some standards in place here". Spe
   enters attacking isn't asked about when only one defender is possible (an exception to spec 0104, for this question only);
   tapping one creature of a pile leaves the rest in place.
 - **The plain faults: "Fix them all"** (S5).
+
+## Decision 124 — no "+N more" (Canvas 56)
+
+**Owner, by prompt, 2026-12-21,** after Decision 123's "Whenever we can avoid it we need to stay away from N+ wording/options".
+Spec 0257. Every pick was the recommended A:
+- **Plate marks:** the "See all" button names the marks behind it ("Ticket, Blessing, Speed"), no count.
+- **A card's folded marks:** a "…" mark in the same place; its note, "Also on this card", names each.
+- **The other-abilities mark:** its note is titled "Other abilities", no count.
+- **The pile fan's last place:** an "Open pile" card; its note, "Also playable", names each card behind it.
+- **Notices:** past the three shown, one small line names the waiting ones ("Waiting: Update coming · ...").
+- **The lobby's Voice Chat box:** the faces strip ends "See all 11" (everyone, not "more").
+- **The long stack's arrow marks keep "8 more"** (spec 0245's pick): naming the spells would cover the board.
+Left as they are: instructions ("Choose 2 more") and the administrators' report email.

@@ -452,14 +452,14 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeNull();
     expect(c.querySelector('[data-counter="P1P1"]')).toBeTruthy();
     const more = c.querySelector<HTMLElement>('[data-counter="more"]')!;
-    expect(more.querySelector(".bf-badge-n")?.textContent).toBe("+3");
+    expect(c.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("3");
     // The "+N" is the column's top piece.
     const pieces = [...c.querySelectorAll<HTMLElement>(".bf-badge-at")];
     expect(pieces[pieces.length - 1]!.contains(more)).toBe(true);
     // Pointing at it lists what folded.
     fireEvent.pointerEnter(more.closest(".bf-badge-at")!);
     const note = holder.querySelector(".bf-sigil-note")!;
-    expect(note.textContent).toContain("3 more");
+    expect(note.textContent).toContain("Also on this card");
     expect(note.textContent).toContain("Trample");
     expect(note.textContent).not.toContain("+1/+1 counters");
     view.unmount();
@@ -507,7 +507,7 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeNull();
     expect(c.querySelector('[data-mark="kw:menace"]')).toBeNull();
     expect(c.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
-    expect(c.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe("+2");
+    expect(c.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("2");
   });
 
   it("many combat abilities and every protection: never a protection sigil folded before them", () => {
@@ -525,7 +525,7 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
     for (const key of ["kw:hexproof", "kw:protection from black"])
       expect(c.querySelector(`[data-mark="${key}"]`), key).toBeTruthy();
     // Five combat sigils (haste is not one in the column): all in the "+5".
-    expect(c.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe("+5");
+    expect(c.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("5");
   });
 
   it("with room for all, nothing folds", () => {

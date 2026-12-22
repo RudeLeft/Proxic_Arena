@@ -4,8 +4,8 @@
 //  - every combat ability, printed or given, as a sigil in the left column in
 //    the fixed order, rims by group, 23 px on a Normal card;
 //  - a crowded side goes Compact and its sigils stay at least 20 px;
-//  - too many fold into a "+N" at the column's top, and pointing at it (a
-//    real mouse move) lists what folded; pointing at a sigil shows its note;
+//  - too many fold into a "…" mark at the column's top (spec 0257), and
+//    pointing at it (a real mouse move) names what folded; pointing at a sigil shows its note;
 //  - attacking and blocking as state sigils in the middle strip, tapped as
 //    one top-left mark (spec 0211),
 //    side by side, and no word tag left on any card;
@@ -250,11 +250,12 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     await expect(card(guest, HASTY).locator(".bf-haste [data-sigil='haste']")).toHaveCount(1);
     await expect(card(guest, HASTY).locator(".bf-zz")).toHaveCount(0);
 
-    // "+N" on the crowded card, at the column's top; the protections kept.
+    // The "…" mark on the crowded card, at the column's top (spec 0257: no
+    // count; pointing names what folded); the protections kept.
     const crowded = card(guest, CROWDED);
     const more = crowded.locator(".bf-badge-more");
     await expect(more).toHaveCount(1);
-    await expect(more.locator(".bf-badge-n")).toHaveText(/^\+\d+$/);
+    await expect(more).toHaveText("");
     await expect(crowded.locator(".bf-badge-col")).toHaveCount(1);
     expect(
       await crowded
@@ -304,12 +305,12 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       ).toEqual([]);
     await shot(guest, "1-guest-normal-sigils-strip-haste.png");
 
-    // Pointing at the "+N" (a real mouse move): the note lists what folded.
+    // Pointing at the "…" mark (a real mouse move): the note names what folded.
     const moreBox = (await more.boundingBox())!;
     await guest.mouse.move(moreBox.x + moreBox.width / 2, moreBox.y + moreBox.height / 2);
     const note = guest.locator(".bf-sigil-note");
     await expect(note).toBeVisible(QUICK);
-    await expect(note).toContainText("more");
+    await expect(note.locator("b")).toHaveText("Also on this card");
     await shot(guest, "2-guest-plus-n-note.png");
 
     // Pointing at the attacker's deathtouch: its own note.

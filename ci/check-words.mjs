@@ -204,6 +204,12 @@ export const ALLOW = [
         'Decision 30\'s link, "N earlier · in the play log", as canvas 9 v3 draws it',
     ],
     [
+        "frontend/src/NoticeStack.tsx",
+        "middle dot",
+        /^·$/,
+        'Decision 124\'s waiting line, "Waiting: Update coming · Pat has the slow connection", as Canvas 56 section 5 has it (owner-approved, spec 0257)',
+    ],
+    [
         "frontend/src/battlefield/abilities.ts",
         "middle dot",
         /^·$/,

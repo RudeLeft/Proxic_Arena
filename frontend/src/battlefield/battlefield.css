@@ -2281,7 +2281,7 @@ img.bf-makes-pip {
   color: var(--c-white);
   white-space: nowrap;
 }
-/* "+N": a dark round with a light edge, the count of what folded. */
+/* What folded: a dark round with a light edge and a "…" (spec 0257, Decision 124: no count). */
 .bf-badge.bf-badge-more {
   justify-content: center;
   width: calc(var(--card-h) * var(--sigil-h, 0.17));
@@ -2290,10 +2290,10 @@ img.bf-makes-pip {
   border: var(--border-1-5) solid var(--c-sigil-more-edge);
   background: var(--c-sigil-more);
 }
-.bf-badge-more .bf-badge-n {
-  margin-left: 0;
-  font-size: calc(var(--card-h) * 0.08);
-  color: var(--c-sigil-more-edge);
+.bf-badge-dots {
+  width: 78%;
+  height: 78%;
+  fill: var(--c-sigil-more-edge);
 }
 /* Pointing at a sigil (spec 0178): its own note, in the window family,
    beside it, over the cards (the pop-out layer); never takes the pointer.
@@ -3597,19 +3597,19 @@ img.bf-makes-pip {
   box-sizing: border-box;
   background: var(--c-orange-14);
 }
+/* Spec 0257 (Decision 124) -- "Open pile" across the card back, no count. */
 .bf-fan-more-n {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 12%;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 8%;
   text-align: center;
-  font: var(--weight-700) calc(var(--card-h) * 0.26) / var(--lh-1) var(--pa-card);
+  text-transform: uppercase;
+  letter-spacing: var(--pa-track-button);
+  font: var(--weight-700) calc(var(--card-h) * 0.17) / var(--lh-1-1) var(--pa-display);
   color: var(--c-gold-96b);
   text-shadow: var(--text-shadow-size-float);
-}
-.bf-fan-opponent .bf-fan-more-n {
-  top: auto;
-  bottom: 12%;
 }
 .bf-fan-sign svg {
   width: 65%;

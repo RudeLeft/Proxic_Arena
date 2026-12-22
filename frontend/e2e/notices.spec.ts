@@ -2,7 +2,8 @@
 //
 // Invitations, requests and their endings through two real players are in
 // lobby.spec. These prove the stack itself: news fades after 8 s and waits
-// while it is pointed at; more than three wait as "+N more"; and in a game
+// while it is pointed at; past three, the waiting ones are named on one line
+// ("Waiting: ...", spec 0257); and in a game
 // the game's own grey messages are gone (spec 0124), and a dropped
 // connection is the blue card. The news here
 // is the server's own message, said again by the test (routeWebSocket),
@@ -35,7 +36,7 @@ function declined(name: string): string {
   });
 }
 
-test("news fades after 8 s, waits while pointed at, and more than three wait as +N more", async ({
+test("news fades after 8 s, waits while pointed at, and past three the waiting ones are named", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -47,13 +48,13 @@ test("news fades after 8 s, waits while pointed at, and more than three wait as 
   await expect.poll(() => socket() !== null).toBe(true);
   const stack = page.getByRole("region", { name: "Notices" });
 
-  // Four at once: the newest three, then "+1 more".
+  // Four at once: the newest three, then the waiting one named.
   for (const name of ["Ash", "Bea", "Cal", "Dee"]) socket()!.send(declined(name));
   await expect(stack.locator("[data-notice]")).toHaveCount(3);
   await expect(stack.locator("[data-notice]").first()).toContainText(
     "Dee declined your invitation",
   );
-  await expect(stack.getByText("+1 more")).toBeVisible();
+  await expect(stack.locator(".pa-notes-more")).toHaveText("Waiting: Ash declined your invitation");
   // Pointed at from here (P11 test sweep, habit 1): the cards fade 8 s after
   // they came, and the picture and the close below took part of those 8 s
   // before the pointer arrived on a slow runner. The pointer stays on the
@@ -67,7 +68,7 @@ test("news fades after 8 s, waits while pointed at, and more than three wait as 
     .getByRole("button", { name: /^Close:/ })
     .click();
   await expect(noticeCard(page, "Ash declined")).toBeVisible();
-  await expect(stack.getByText(/more$/)).toHaveCount(0);
+  await expect(stack.getByText(/^Waiting:/)).toHaveCount(0);
 
   // Pointed at, nothing fades.
   await stack.hover();

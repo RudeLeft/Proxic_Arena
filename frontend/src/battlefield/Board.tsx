@@ -10594,7 +10594,6 @@ export function Board({
           <FanMoreView
             key={`fan-more:${more.side}`}
             more={more}
-            who={more.side === "viewer" ? (viewerName ?? "you") : opponentName}
             onOpen={onFanMore ? (m) => onFanMore(m.side, m.zone) : undefined}
           />
         ))}

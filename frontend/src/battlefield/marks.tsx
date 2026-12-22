@@ -30,7 +30,7 @@ import {
   type Holds,
   type SigilId,
 } from "./sigils";
-import { andList, capital, capitalNumber, orList, someWords, withArticle } from "../words";
+import { andList, capital, orList, someWords, withArticle } from "../words";
 import type { GivenBy } from "../match";
 import { stateMarks, type CardStates, type StatePeople } from "./states";
 
@@ -410,10 +410,8 @@ export function cardMarks(card: Marked): CardMark[] {
     add({
       key: "more",
       sigil: "more",
-      words:
-        summary.length === 1
-          ? "One more ability"
-          : `${capitalNumber(summary.length)} more abilities`,
+      // Spec 0257 (Decision 124) -- no count in the title; the list names each.
+      words: summary.length === 1 ? "Other ability" : "Other abilities",
       meaning: summary.join(", "),
       n: summary.length,
     });

@@ -373,8 +373,15 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(more).toBeTruthy();
     expect(more.dataset["fanCount"]).toBe("3");
     const button = more.querySelector<HTMLButtonElement>("button")!;
-    expect(button.getAttribute("aria-label")).toBe("3 more cards you may play: open the pile");
-    expect(button.textContent).toBe("+3");
+    // Spec 0257 (F-0257-D): "Open pile", no count; pointing names each card behind it.
+    expect(button.textContent).toBe("Open pile");
+    fireEvent.pointerOver(button, { pointerType: "mouse" });
+    const note = c.querySelector<HTMLElement>(".gs-control-note")!;
+    expect(note.querySelector("b")!.textContent).toBe("Also playable");
+    expect(note.querySelector("b + span")!.textContent).toBe(
+      "Think Twice 1, Think Twice 2, Think Twice 3",
+    );
+    fireEvent.pointerOut(button, { pointerType: "mouse" });
     expect(c.querySelector(".gs-viewer")).toBeNull();
     act(() => button.click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
@@ -580,7 +587,14 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     expect(more.dataset["fanCount"]).toBe("3");
     expect(more.dataset["fanZone"]).toBe("exile");
     const button = more.querySelector<HTMLButtonElement>("button")!;
-    expect(button.getAttribute("aria-label")).toBe("3 more cards Alice may play: open the pile");
+    // Spec 0257 (F-0257-D): her face-down cards are named as Bob may know them, never by name.
+    fireEvent.pointerOver(button, { pointerType: "mouse" });
+    const note = c.querySelector<HTMLElement>(".gs-control-note")!;
+    expect(note.querySelector("b")!.textContent).toBe("Also playable");
+    expect(note.querySelector("b + span")!.textContent).toBe(
+      "A face-down card, A face-down card, A face-down card",
+    );
+    fireEvent.pointerOut(button, { pointerType: "mouse" });
     act(() => button.click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;
     expect(viewer.getAttribute("aria-label")).toBe("Alice's exile");

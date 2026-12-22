@@ -197,7 +197,7 @@ describe("F-0178-B · which sigils, from what the game sent", () => {
     expect(marks.map((m) => m.sigil)).toEqual(["flying", "more"]);
     const more = marks[1]!;
     expect(more.n).toBe(2);
-    expect(more.words).toBe("2 more abilities");
+    expect(more.words).toBe("Other abilities");
     expect(more.meaning).toBe("Prowess, Exalted");
   });
 
@@ -300,7 +300,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     }
   });
 
-  it("the '+N' is a dark round with the count, the column's top piece", () => {
+  it('the folded mark (spec 0257: a "…", no count) is the column\'s top piece', () => {
     const view = render(
       <CardBadges
         card={{
@@ -312,7 +312,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     );
     const pieces = [...view.container.querySelectorAll<HTMLElement>(".bf-badge-at")];
     const top = pieces[pieces.length - 1]!;
-    expect(top.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toMatch(/^\+\d$/);
+    expect(top.querySelector(".bf-badge-more")!.textContent).toBe("");
     expect(view.container.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
   });
 
@@ -401,9 +401,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
         drawnH={90}
       />,
     );
-    expect(view.container.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe(
-      "+3",
-    );
+    expect(view.container.querySelector(".bf-badges")!.getAttribute("data-folded")).toBe("3");
     view.unmount();
   });
 

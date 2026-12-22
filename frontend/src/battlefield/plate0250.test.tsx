@@ -379,7 +379,7 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
   const all = plateMarks(facts({ player: EVERYTHING, poison: 4, prevent: 3, curses: [CURSE] }));
 
   it("more than fit: the ones that matter most, still in the one order, and the rest behind See all", () => {
-    expect(rowsOf(all.slice(0, 6), 6)).toEqual({ rows: all.slice(0, 6), more: 0 });
+    expect(rowsOf(all.slice(0, 6), 6)).toEqual({ rows: all.slice(0, 6), folded: [] });
     const six = rowsOf(all, 6);
     expect(six.rows.map((m) => m.kind)).toEqual([
       "poison",
@@ -388,7 +388,7 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
       "target",
       "cantLose",
     ]);
-    expect(six.more).toBe(all.length - 5);
+    expect(six.folded).toEqual(all.filter((m) => !six.rows.includes(m)));
     expect(rowsOf(all, 5).rows.map((m) => m.kind)).toEqual([
       "poison",
       "monarch",
@@ -397,12 +397,16 @@ describe("F-0250-B · at most six rows, five while mana floats", () => {
     ]);
   });
 
-  it("the plate: five rows and +N more, one fewer with mana; See all opens everything", () => {
+  it("the plate: five rows and See all naming the rest (F-0257-A), one fewer with mana; See all opens everything", () => {
     const view = render(<TestPlate player={EVERYTHING} />);
     const c = view.container;
     expect(rows(c, 1)).toHaveLength(5);
     const more = c.querySelector<HTMLElement>(".gs-mark-more")!;
-    expect(more.textContent).toBe("+15 more See all");
+    // Spec 0257 (Decision 124): the button names every mark behind it, no count.
+    expect(more.querySelector("b")!.textContent).toBe("See all");
+    expect(more.querySelector("span")!.textContent).toBe(
+      "Rad, Energy, Experience, Tickets, Oil counters, The Ring, Speed, Coolness, City's blessing, Dungeon, Liliana emblem, Stickers, Life can't change, More lands, No hand limit",
+    );
     view.rerender(<TestPlate player={{ ...EVERYTHING, manaPool: { R: 2 } }} />);
     expect(rows(c, 1)).toHaveLength(4);
     fireEvent.click(more);
