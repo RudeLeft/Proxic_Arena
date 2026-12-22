@@ -41,8 +41,8 @@ Creature click = Attack
 ```
 
 Attacking is a **combat-context** decision Forge asks for in the declare
-attackers step ("Choose a creature to attack with, or pass to stop
-attacking"), offering exactly the creatures that may attack, one at a
+attackers step ("Choose attackers, then what they attack.", spec
+0172), offering exactly the creatures that may attack, one at a
 time (*as of 2026-11-28, a documentation check:* plus "All attack" when
 two or more can, Phase 7 Amendment 13, and a take-back for each one
 already declared; `CombatChoices.java`); blocking is the same (P6-V). A creature on the battlefield outside

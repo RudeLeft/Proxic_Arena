@@ -495,8 +495,8 @@ action (HAND_EXILE)       spec 0104: a card taken out of a player's hand by
 action (TRAMPLE_KEPT)     spec 0107 (owner Q5c A): a blocked attacker with
                           trample could trample over and its player kept the
                           extra on the blockers (a changed split): "Bob put
-                          all five on your Grizzly Bears; none trampled
-                          over." / "Bob put four on your Grizzly Bears; one
+                          all 5 on your Grizzly Bears; none trampled
+                          over." / "Bob put 4 on your Grizzly Bears; one
                           trampled over.", told once that damage step is
                           over to the defending player only, never to the
                           one who chose; its cards: the attacker, then each
@@ -679,8 +679,8 @@ MATCH_ASKING.doing        Phase 9 Amendment 21: a fixed word for what the
                           Spec 0112: "Choosing what to sacrifice" on
                           choosePermanentsToSacrifice; for a reader whose
                           seat is in the question's `nextSeats`, "Choosing
-                          what to sacrifice · you choose next" (a no-break
-                          space before the dot, so a wrap falls after it; the same
+                          what to sacrifice. You choose next." (two
+                          sentences since spec 0172; the same
                           words however many creatures that reader has).
                           Spectators and the reconnect path (askingFor, no
                           reader) get the plain words
@@ -801,8 +801,8 @@ decision.owing            on a payment question (applyManaToCost): the mana
 decision.refused          spec 0097, items 5-6: why the game refused the
                           answer just given, on the question asked again,
                           to that seat only: an attack or a block a rule
-                          forbids ("That attack breaks a rule: ...", "Not
-                          allowed: ..."; the combat button's note), a name
+                          forbids ("That attack breaks a rule: ...", "That
+                          block isn't allowed: ..."; the combat button's note), a name
                           the card won't take ("Forest can't be named
                           here. Try another card."; red in the naming
                           window); spec 0206: a spell or ability the game
@@ -864,7 +864,7 @@ snapshot.action           who did what to a library or hand, in this
                           out of a graveyard or exile ("Bob returned
                           Grizzly Bears to their hand.", "You exiled ...
                           from Bob's graveyard."); a mill says "Bob milled
-                          ten cards." (11 and up in figures); these three go to every seat but the
+                          10 cards." (counts in figures since spec 0232; one card is "a card"); these three go to every seat but the
                           one who did it (spec 0097, item 7; they went to
                           both when the subject was the other player). A card
                           out of a graveyard or face-up exile is shown as

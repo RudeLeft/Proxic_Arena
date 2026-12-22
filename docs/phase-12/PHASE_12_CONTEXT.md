@@ -24,7 +24,7 @@ Last updated: 2026-12-22 (Decisions 126-128, Canvases 58-60; 1.118.0 = specs 025
 | `register/` | The register's summary counts and the rules-vs-Forge keyword comparison. The full card file (`population.jsonl`, about 9.5 MB) is rebuilt by the script into `local/notes/phase-12/register/`. |
 | `scripts/phase12/` | The read-only scripts that make the register: `population.py` (reads the card files), `groups.py` (behaviour groups), `backlog.py` (status counts). Run order and arguments are in `inventory/card-coverage.md`. |
 | `local/notes/phase-12/rules/` | Official Comprehensive Rules, effective 2026-11-06 (Decision 11). On the owner's PC. |
-| `visuals/` | The master prompt's figures. Illustrative only, not designs. The interactive guide (`PHASE_12_VISUAL_GUIDE.html`) is in `local/notes/phase-12/`. |
+| `visuals/` | The master prompt's figures. Illustrative only, not designs. The interactive guide (`PHASE_12_VISUAL_GUIDE.html`) is beside the master prompt in `docs/phase-12/`. |
 
 These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). The top-level
 `PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md` says the phase is active and points here.

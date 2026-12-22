@@ -73,7 +73,7 @@ The archive has no `.txt` at its root.
 Likely an archive made by hand, or one where the decklist was put in
 a folder. The decklist must be at the top level.
 
-## `MULTIPLE_DECK_LISTS` — "This deck file has two deck lists in it. It should have one."
+## `MULTIPLE_DECK_LISTS` — "This deck file has 2 deck lists in it. It should have one."
 
 Two or more `.txt` files at the root. Arena will not guess which one
 is the deck — importing the wrong one silently would hand you a deck
@@ -102,7 +102,7 @@ Every problem is listed at once (`OpenFormat.kt` `validate`):
 
 ```text
 Open Format requires at least 60 cards. This deck has 54.
-Open Format allows at most four copies of "Fiery Temper". This deck has five.
+Open Format allows at most 4 copies of "Fiery Temper". This deck has 5.
 ```
 
 Open Format is 60–100 cards, at most 4 of any card, basic lands

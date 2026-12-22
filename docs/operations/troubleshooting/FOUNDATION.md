@@ -213,8 +213,11 @@ handshake was made), comes only from health checks built without a
 worker, as some server tests build them: the running server always
 probes once at start-up (`ForgeWorker.probe`, `HealthChecks`).
 
-Readiness, Server and Checks and the log carry only the state's word, never a
-detail. Run the worker directly — it is a normal program and will tell you
+Readiness and Server and Checks carry only the state's word, never a
+detail; the server log adds the reason on its `WORKER_PROBE_FAILED`
+warning (for `incompatible` the two commits, for `resources-missing`
+what is missing), with the last of the worker's stderr (spec 0241).
+Or run the worker directly — it is a normal program and will tell you
 what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode
 since spec 0130 step 3b, and an older Java stops it at once with
 `UnsupportedClassVersionError`):

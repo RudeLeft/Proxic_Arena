@@ -75,6 +75,12 @@ forge-2.0.16 and is not carried; its record stays in that README.
 (`forge_patches/README.md`); the patch file was removed 2026-11-29 and
 is in git history.
 
+*Added 2026-12-22 (documentation pass 43):* a third patch,
+`forge_patches/0003-combat-tax-refund.patch` (spec 0217, Phase 12
+Decision 82), gives back an attack or block tax when the declaration is
+abandoned; 0001 and 0003 are the patches applied today
+(`forge_patches/README.md`).
+
 *As of 2026-11-18 (a documentation check):* "no reflection" held for
 Phase 0A only. The worker now makes two reflective reads of Forge
 internals, each owner-approved in its spec and each failing soft (the

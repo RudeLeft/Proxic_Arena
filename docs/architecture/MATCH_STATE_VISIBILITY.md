@@ -202,7 +202,7 @@ scries, surveils, puts cards from a hand on top, looks at a hand, makes
 a player discard or mills, the snapshot of every seat but the one that
 made the choices (below) carries an `action`: `by` (the seat that acted),
 `source` (the card), `said` (the whole action in THAT reader's words:
-"Pat searched their library and put a card into their hand."; for Mind
+"Pat searched their library, putting a card into their hand."; for Mind
 Rot, the caster reads "Pat discarded Savannah Lions and Shock.") and
 `cards`. A card is described face up only when the reader may
 know it -- their own card, a card now in a public zone, or one Forge

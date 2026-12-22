@@ -2,8 +2,8 @@
 
 A legal 60-card Open Format deck for the two spec 0221 changes a player sees most: the attack
 refusal that names the card and the rule (Mogg Flunkies attacking alone), and a yes-or-no in our
-sentence for its kind (Consecrated Sphinx's "you may draw two cards": "Draw two cards?", with
-"Draw two cards" / "Don't draw").
+sentence for its kind (Consecrated Sphinx's "you may draw two cards": "Draw 2 cards?", with
+"Draw 2 cards" / "Don't draw"; digits since spec 0232).
 
 ```text
 Words 0221 Test Deck.txt   20 Mountain, 20 Island
