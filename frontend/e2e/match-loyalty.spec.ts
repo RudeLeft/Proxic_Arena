@@ -463,7 +463,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
 
       // --- the pregame: keep the dealt hand, never put her back --
       const heading = await askedWords(live);
-      for (const title of await matchPanel(live).getByRole("heading").allTextContents()) {
+      // As a player reads them: a mana picture as its symbol ("Pay {1} for ..."), not nothing.
+      for (const title of await wordsOf(matchPanel(live).getByRole("heading"))) {
         if (title.trim()) titles.add(title.trim());
       }
       if (digAt !== null && !seen.has("the library dig") && Date.now() - digAt > 90_000) {
@@ -548,8 +549,16 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       } else {
         const pass = passes(live);
         if ((await pass.count()) === 0) {
-          // Mandatory, and nothing above wanted any of it: Forge's first.
-          if (labels.length === 0) break;
+          // Mandatory, and nothing above wanted any of it: Forge's first. Nothing
+          // to click and no Pass is no question yet: between two (the act button
+          // held or gone a moment, a report window still up), so look again. CI
+          // 51157187797 ended the game here, 30 decisions in, while the host's own
+          // Sensei's Divining Top abilities were about to resolve. driveGame's step
+          // bound still fails a game that stops asking.
+          if (labels.length === 0) {
+            await live.waitForTimeout(100);
+            continue;
+          }
           if (await answer(options.first())) answered += 1;
         } else if (await answer(pass)) answered += 1;
       }

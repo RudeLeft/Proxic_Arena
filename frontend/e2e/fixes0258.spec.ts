@@ -89,7 +89,11 @@ async function game(browser: Browser, size: { width: number; height: number }, s
     Object.assign(snap.state, over);
     g.send(snap);
   };
+  // The game ended, as every game spec's does: this spec plays in "other", and a game left
+  // running drops the next spec's sign-in straight into it.
   const close = async () => {
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await hostContext.close();
     await guestContext.close();
   };
