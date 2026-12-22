@@ -8,7 +8,9 @@ board.
 
   escalate   Collective Brutality: two modes, so a discard as escalate's
              extra cost; the creature dies and 2 life is drained
-  cryptic    Cryptic Command: choose two -- bounce and draw
+  cryptic    Cryptic Command: choose two -- bounce and draw; with nothing on
+             the stack its counter mode is sent left out, first, with "No
+             spell to counter" (spec 0258 item 2)
   entwine    Tooth and Nail: entwine paid, both halves happen
   spree      Three Steps Ahead: two modes, each with its own extra cost
   pawprint   Season of Weaving: modes within a five-pawprint budget
@@ -267,6 +269,10 @@ def cryptic():
         problems.append(f"two modes should have been chosen: {st['modes']}")
     problems += counted(st, 2, 2, "Return target permanent")
     problems += choices(st, 4, ["Return target permanent", "Draw a card"], [])
+    # Spec 0258 item 2: nothing on the stack, so the counter mode stands first, left out, with why.
+    first = (st.get("arr") or [None])[0] or {}
+    if first.get("cant") != [{"at": 0, "text": "Counter target spell.", "why": "No spell to counter"}]:
+        problems.append(f"the counter mode is left out in its place with why: {first.get('cant')}")
     if a["bears"] != b["bears"] - 1 or a["their_hand"] != b["their_hand"] + 1:
         problems.append(f"the creature was not returned to its owner's hand: {b} -> {a}")
     if a["hand"] != b["hand"]:  # -1 the spell, +1 drawn

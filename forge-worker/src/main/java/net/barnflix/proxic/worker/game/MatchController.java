@@ -2477,6 +2477,14 @@ public final class MatchController extends GeneratedControllerBase {
             sameNotAsked(possible);
             return first;
         }
+        // Spec 0258 item 16 (Decision 125, RULES_COVERAGE "answered without
+        // asking") -- a battle entering: its protector and its defense
+        // counters both happen whichever goes first, so the order is not
+        // asked. Only this pair; any other "which first" still asks.
+        forge.game.replacement.ReplacementEffect protector = battleProtectorOfPair(possible);
+        if (protector != null) {
+            return protector;
+        }
 
         java.util.LinkedHashMap<String, forge.game.replacement.ReplacementEffect> byId =
                 new java.util.LinkedHashMap<>();
@@ -2508,6 +2516,34 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return first;
         }
+    }
+
+    /**
+     * Spec 0258 item 16 -- the protector of a battle entering (Invasion of
+     * Zendikar), when the only two effects are that battle's own: choosing
+     * its protector and entering with its defense counters; else null.
+     */
+    static forge.game.replacement.ReplacementEffect battleProtectorOfPair(
+            List<forge.game.replacement.ReplacementEffect> possible) {
+        if (possible.size() != 2) {
+            return null;
+        }
+        forge.game.card.Card battle = possible.get(0).getHostCard();
+        if (battle == null || !battle.isBattle() || possible.get(1).getHostCard() != battle) {
+            return null;
+        }
+        forge.game.replacement.ReplacementEffect protector = null;
+        boolean counters = false;
+        for (forge.game.replacement.ReplacementEffect effect : possible) {
+            SpellAbility does = effect.getOverridingAbility();
+            if (effect.hasParam("BattleProtector")) {
+                protector = effect;
+            } else if (does != null && does.getApi() == forge.game.ability.ApiType.PutCounter
+                    && "DEFENSE".equals(does.getParam("CounterType"))) {
+                counters = true;
+            }
+        }
+        return counters ? protector : null;
     }
 
     /** "Leyline of the Void (37) - If a card..." -> "Leyline of the Void - If a card...". */

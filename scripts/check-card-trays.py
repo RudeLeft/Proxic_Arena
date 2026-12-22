@@ -26,7 +26,8 @@ Each scenario is a small game that reaches the question and checks it:
   scry        Preordain's scry 2: the cards, the other row "to" the bottom
   opt         Opt's scry 1: the card, the other row "to" the bottom
   surveil     Consider's surveil 1: the other row "to" the graveyard
-  piles       Fact or Fiction: the opponent's split shows the five cards
+  piles       Fact or Fiction: the caster is not asked who splits (spec
+              0258 item 18); the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
 
 A scenario whose game never reached its question is played once
@@ -304,7 +305,7 @@ def piles():
         return f["options"][0]["actionId"] if len(f["options"]) == 5 else None
 
     asked, g = play("piles", [("Island", 30), ("Fact or Fiction", 30)], "Fact or Fiction",
-                    {"chooseEntitiesForEffect", "chooseCardsPile"}, opponent=split,
+                    {"chooseEntitiesForEffect", "chooseCardsPile", "chooseSingleEntityForEffect"}, opponent=split,
                     enough=lambda a: any(f["kind"] == "chooseCardsPile" for f in a), max_turn=16)
     found = {"asked": [(f["authorisedSeat"], f["kind"], f.get("arrange"), shown(f)[0], Game.labels(f))
                        for f in asked], "stopped": g.stopped_badly()}
@@ -323,7 +324,12 @@ def piles():
     elif sorted(p[0]["cards"] + p[1]["cards"]) != sorted(shown(c)[0]) \
             or sorted(shown(c)[0]) != sorted(shown(s)[0]):
         problems.append(f"the piles' cards are the five that were split: {p} / {shown(s)[0]}")
-    return outcome(problems, "Fact or Fiction: the split shows the five; the choice carries both piles", found)
+    # Spec 0258 item 18: with one opponent, Forge's "Chooser:" (who splits) is not asked.
+    chooser = [f.get("prompt") for f in seen(asked, "chooseSingleEntityForEffect", seat=1)]
+    if chooser:
+        problems.append(f"the caster was asked who splits: {chooser}")
+    return outcome(problems, "Fact or Fiction: nobody asked who splits; the split shows the five; "
+                   "the choice carries both piles", found)
 
 
 SCENARIOS = {
