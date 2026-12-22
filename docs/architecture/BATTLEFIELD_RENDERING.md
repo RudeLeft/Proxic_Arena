@@ -197,6 +197,10 @@ rather than teleports.
    `data-face` is `up` or `down`.
    Ids are the Phase 6 typed ids (`card:51`, `stack:3`), never bare
    integers. This is what makes §7.42 and §7.45 assertions one-liners.
+   *Since Decision 127 (2026-12-22):* a test finds a card by what a player
+   sees -- its name bar, its picture, or its hover note -- never by these
+   ids; an id only follows a card already found (where it went, whether it
+   tapped) or counts cards.
 
 3. **Each card is a real `<button>`** (§7.20). Inspect, selection and the
    contextual action surface (§7.28) hang off real elements with real
@@ -269,7 +273,11 @@ rather than teleports.
    (2026-11-09) changed the looks, not the layer:* an attack is a molten
    blade (`Arrows.tsx` `AttackBlade`, `effects.ts` `bladePath`), at a
    player only while pointed at, at a planeswalker or battle always and
-   never across its card; a spell or ability's pointer is a gold beam that
+   never across its card (*2026-12-22, a documentation check: since spec
+   0254 the blade is a fire arrow, `Arrows.tsx` `FireArrow` and
+   `fireArrow.ts`, one joined arrow per place attacked; at a player it
+   shows about a second after the attack, then fades, and again while an
+   attacker is pointed at*); a spell or ability's pointer is a gold beam that
    stops at its target card's top edge, with a ripple and sparks on the
    target (a card's picture, a player's life shield -- `beamToBanner`, one
    arc from the stack card's top edge or bottom corner -- or a card on the

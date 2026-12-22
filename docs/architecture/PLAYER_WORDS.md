@@ -94,9 +94,10 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   `PlainWords.some`, `PlainWords.withArticle`, `PlainWords.and`
   (`forge-worker/.../game/PlainWords.java`, on Forge's
   `forge.util.Lang`). Page: `numberWord`, `countWords`, `someWords`,
-  `ordinalWord`, `timesWord`, `andList`, `manaWords`, `symbolWords`,
-  `manaTextWords` in `frontend/src/words.ts`. Every sentence builder uses
-  them; none keeps its own number table.
+  `ordinalWord`, `timesWord`, `andList`, `symbolWords` in
+  `frontend/src/words.ts` (`manaWords` and `manaTextWords`, which only
+  made screen-reader words, went with spec 0260 item 4). Every sentence
+  builder uses them; none keeps its own number table.
 - **Safety net 2, the worker cleanup.** `PlainWords.tidy` runs on every
   player-visible string the worker sends that holds Forge's pass-through
   words, after our own rewrites: `WorkerMain` (a question's prompt,

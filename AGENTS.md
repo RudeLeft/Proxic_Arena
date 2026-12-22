@@ -553,7 +553,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   that is chosen, kept in a constant, set by `setProperty` or written on the
   next line, and the page sheets' rules for the game's pieces (the chat, the
   Belt mark: `ci/game-scope.mjs`), whose older layer numbers are counted in `ci/page-looks.json` and only
-  shrink (since spec 0260, Decision 125 item 3, their colours and spacing are
+  shrink (since spec 0260 part 2 finished spec 0259 item 2, their colours and spacing are
   gated: UI-010, UI-015). An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
   someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). **Since
@@ -584,7 +584,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   corner list; `typeScale.test.ts` reads `battlefield.css` and every
   `font:` shorthand. Since spec 0238 the gate also reads every shared piece the game draws
   and `oklch()`, `hwb()`, `lab()`, `lch()` and `color()`. Since spec 0260
-  (Decision 125, item 3) every colour in the page sheets (`shell/*.css`,
+  part 2 (spec 0259 item 2's leftover, Decision 125) every colour in the page sheets (`shell/*.css`,
   `report.css`, `styles.css`) is gated, not counted: every rule names a
   colour from the list, a page's own `--pa-*` name holds a `var(--c-…)`, and
   the pages' own colours are named in the palette at their exact values;
@@ -839,7 +839,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   Since spec 0259 (Decision 125, item 2) every corner radius in the page
   sheets (`shell/*.css`, `report.css`, `styles.css`) is gated, not counted:
   named `var(--radius-…)` from the list (`pageCornerFaults`). Since spec 0260
-  (Decision 125, item 3) every spacing in the page sheets is gated the same
+  part 2 (spec 0259 item 2's leftover, Decision 125) every spacing in the page sheets is gated the same
   way: named `var(--space-…)` from the list (`pageSpacingFaults`), and a list
   name only a page sheet uses counts as used. _AUTO._
 - **UI-016 — MUST:** Draw every game window with ONE shell (owner
