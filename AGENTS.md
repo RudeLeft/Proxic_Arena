@@ -591,7 +591,12 @@ Release-blocking. Treat every rule here as security, not presentation.
   `ci/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
   custom properties are a sheet, `colours.css`, written from colours.ts by
   `node ci/check-colours.mjs --write-css` and read by `styles.css` (no script
-  writes them, so the first paint has them); the gate fails a stale one. _AUTO._
+  writes them, so the first paint has them); the gate fails a stale one.
+  **Since spec 0262 (Decision 128):** the gate also reads every page component
+  (each `.tsx` under `frontend/src`) and fails a name in the list that no code
+  or sheet draws; palette colours a player cannot tell apart (a CIE76
+  difference under 3) share one name, held by `look.test.ts`; the pages' main
+  button is the game's (`mainTop`, `mainBottom`, `mainEdge`). _AUTO._
 - **UI-011 — MUST:** Write the battlefield's words from ONE word list
   (owner 2026-12-10, Phase 12 Standard 3, Decisions 29-34, spec 0172):
   "Choose" for every decision ("Click" only to take a pick back),
@@ -860,16 +865,17 @@ Release-blocking. Treat every rule here as security, not presentation.
   `Dev*Page`s and `catalog/` aside) outside `GameWindow.tsx`, a frame class
   or one of the shell's parts (`gs-win-btn`, `gs-win-peek`, `gs-win-head`,
   `gs-backdrop` ...) written in a string (a selector reading one passes),
-  a hand-written `role="dialog"`/`"alertdialog"` or `aria-modal`, and a call
+  and a call
   of `useHoldsFocus`, `usePeek`, `useMeasuredHeight` or `placeWindow` or a
   `<FarMarks`; and it fails the shell itself if it stops drawing `FRAMES`,
   fading, holding Tab, owning Escape or placing, if Bubble or Tray is not
   drawn by it, or if a frame is drawn by no window; `fixes0231.test.tsx`
   (F-0231-A..C), `catalogWindows.test.ts` (every `<WindowShell` window has
-  a catalog entry). Since spec 0238: a role kept in a constant or chosen, the
+  a catalog entry). Since spec 0238: the
   browser's `<dialog>`, a window built by hand under its own class, and the
   shared pieces the game draws, with an `ALLOW` list naming each and why
-  (empty since spec 0260, which took every role out). _AUTO._
+  (empty since spec 0260, which took every role out). A role or `aria-*`
+  mark is TEST-014's gate (`check-spoken.mjs`) since spec 0262. _AUTO._
 - **UI-017 — MUST:** Explain a game-screen control with the game's OWN
   note, never the browser's tooltip (owner 2026-12-17, Phase 12 Decision
   101 S2 A, spec 0234): `noteAttrs(title, line?)` in
@@ -1105,7 +1111,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   prompt: Phase 12 Decision 109, spec 0247; since 2026-12-21 none at all,
   Decision 125, spec 0260)* **Gate:** `node ci/check-spoken.mjs` in CI's
   checks job (self-tested) fails any such piece in `frontend/src` (tests
-  aside). _AUTO (no pieces); REVIEW (what a test reads)._
+  aside); since spec 0262 a role however it reaches an element (in a
+  constant, a choice, an object spread onto it, or `createElement`), and
+  `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
 
 ---
 

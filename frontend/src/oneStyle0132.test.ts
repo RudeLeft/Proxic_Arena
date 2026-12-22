@@ -173,11 +173,11 @@ describe("spec 0132: the shared pieces", () => {
     for (const piece of ["pa-page-title", "pa-panel-title"]) {
       const rule = new RegExp(`\\.${piece} \\{([^}]*)\\}`).exec(base)?.[1] ?? "";
       expect(rule, piece).toMatch(/font-family: var\(--pa-card\);/);
-      expect(rule, piece).toMatch(/line-height: var\(--pa-leading-heading\);/);
+      expect(rule, piece).toMatch(/line-height: var\(--lh-1-1\);/);
     }
     expect(base).toMatch(/\.pa-page-title \{[^}]*font-size: var\(--pa-size-title\);/);
     expect(base).toMatch(/\.pa-panel-title \{[^}]*font-size: var\(--pa-size-panel\);/);
-    expect(read("styles.css")).toMatch(/--pa-leading-heading: [0-9.]+;/);
+    expect(read("battlefield/look-tokens.css")).toMatch(/--lh-1-1: 1\.1;/);
   });
 
   it("the card-title font is swapped in, never preloaded (P11-E14)", () => {

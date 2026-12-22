@@ -22,6 +22,7 @@
 import { useState } from "react";
 import type { LobbyState, VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
+import { COLOUR } from "./battlefield/colours";
 import { discordClick } from "./discordApp";
 import { ICON } from "./lobbyView";
 import { useVoiceClick } from "./voiceClick";
@@ -172,7 +173,7 @@ function HeadsetIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
       <path
-        fill="#fff"
+        fill={COLOUR.white}
         d="M12 3a8 8 0 0 0-8 8v5.5A2.5 2.5 0 0 0 6.5 19H8v-6.5H5.6V11a6.4 6.4 0 0 1 12.8 0v1.5H16V19h1.5a2.5 2.5 0 0 0 2.5-2.5V11a8 8 0 0 0-8-8Z"
       />
     </svg>
@@ -184,13 +185,13 @@ export function ChatBubbleIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
       <path
-        fill="#f0c27a"
+        fill={COLOUR.gold81e}
         d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z"
       />
       <path
         d="M6.5 8.6h11M6.5 12h7.5"
         fill="none"
-        stroke="#2b3442"
+        stroke={COLOUR.blue20b}
         strokeWidth="1.6"
         strokeLinecap="round"
       />

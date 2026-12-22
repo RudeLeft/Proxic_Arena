@@ -80,7 +80,7 @@
   display: block;
   flex: none;
   border-radius: var(--radius-round);
-  background: var(--c-slate-14b);
+  background: var(--c-slate-15);
   box-shadow: 0 0 0 1px rgb(var(--c-black-rgb) / 50%);
 }
 .pa-icon-picker {
@@ -153,7 +153,7 @@
   transform: translateX(-50%);
   padding: var(--space-1) var(--space-6);
   background: var(--pa-brass);
-  color: var(--c-gold-7b);
+  color: var(--c-gold-6);
   font-size: var(--pa-size-xs);
   font-weight: 700;
   letter-spacing: var(--pa-track-button);
@@ -200,7 +200,7 @@
   align-items: center;
   gap: var(--space-9);
   padding: var(--space-5) var(--space-7) var(--space-5) var(--space-6);
-  border: 1px solid var(--c-slate-36);
+  border: 1px solid var(--c-slate-35);
   border-radius: var(--radius-999);
   font-size: var(--pa-size-base);
 }
@@ -284,7 +284,7 @@
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-lg);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   color: var(--pa-ink-hi);
 }
 .pa-band-count {
@@ -315,7 +315,7 @@
   padding: 0;
   aspect-ratio: 5 / 7;
   overflow: hidden;
-  border: 1px solid var(--c-slate-21c);
+  border: 1px solid var(--c-slate-23);
   border-radius: var(--radius-4);
   background: var(--pa-field);
   font: inherit;
@@ -333,7 +333,7 @@
 .pa-token-art,
 .pa-token-art:hover {
   cursor: default;
-  border-color: var(--c-slate-21c);
+  border-color: var(--c-slate-23);
 }
 .pa-band-note {
   margin: 0;
@@ -357,7 +357,7 @@
   font-size: var(--pa-size-xs);
   letter-spacing: var(--pa-track-caps);
   text-transform: uppercase;
-  color: var(--c-slate-42b);
+  color: var(--c-slate-42);
   background-image: repeating-linear-gradient(
     45deg,
     rgb(var(--c-white-rgb) / 3.5%) 0 1px,
@@ -383,13 +383,13 @@
   overflow: hidden;
   text-align: left;
   color: var(--pa-ink);
-  background: linear-gradient(180deg, var(--c-slate-13) 0%, var(--c-slate-8) 100%);
+  background: linear-gradient(180deg, var(--c-slate-12) 0%, var(--c-slate-7) 100%);
 }
 .pa-card-words-name {
   flex: none;
   /* Clear of the copy count's coin over the card's top right corner. */
   padding: 0 var(--space-22) var(--space-3) 0;
-  border-bottom: 1px solid var(--c-slate-24);
+  border-bottom: 1px solid var(--c-slate-23);
   font-family: var(--pa-card);
   font-size: calc(var(--card-h) * 0.072);
   font-weight: 600;
@@ -411,7 +411,7 @@
 .pa-card-words-type {
   flex: none;
   padding-top: var(--space-3);
-  border-top: 1px solid var(--c-slate-24);
+  border-top: 1px solid var(--c-slate-23);
   font-size: calc(var(--card-h) * 0.052);
   line-height: 1.2;
   color: var(--c-slate-72);
@@ -436,7 +436,7 @@
   display: grid;
   place-items: center;
   background: var(--c-gold-79c);
-  color: var(--c-grey-10);
+  color: var(--c-grey-11);
   font-size: 0.6em;
   font-weight: 700;
 }
@@ -476,7 +476,7 @@
   place-items: center;
   border: 2px solid var(--pa-brass);
   border-radius: var(--radius-999);
-  background: var(--c-slate-5b);
+  background: var(--c-slate-4);
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-md);
@@ -624,7 +624,7 @@
 .pa-depot .pa-panel {
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-slate-9), var(--pa-panel) 120px);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
 }
 .pa-depot .pa-library-fold {
   margin-left: auto;
@@ -686,8 +686,8 @@
 /* The deck that is open: the gold edge. */
 .pa-deck-row-open,
 .pa-deck-row-open:hover {
-  border-color: var(--c-gold-26);
-  background: var(--c-slate-14c);
+  border-color: var(--c-gold-25);
+  background: var(--c-slate-15);
   box-shadow: inset 3px 0 0 var(--pa-brass);
 }
 .pa-deck-row .pa-deck-icon {
@@ -725,7 +725,7 @@
    sentence on its own line and its two buttons under it. */
 .pa-depot-add {
   margin: var(--space-14) var(--space-16) 0;
-  border: 1px solid var(--c-gold-26);
+  border: 1px solid var(--c-gold-25);
   border-radius: var(--radius-8);
   background: rgb(var(--c-gold-81e-rgb) / 4%);
 }
@@ -766,7 +766,7 @@
   height: 22px;
   border-radius: var(--radius-round);
   background: var(--pa-brass);
-  color: var(--c-sand-5b);
+  color: var(--c-sand-5);
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-sm);
@@ -784,7 +784,7 @@
   margin-top: var(--space-1);
   border-radius: var(--radius-round);
   background: var(--pa-brass);
-  color: var(--c-sand-5b);
+  color: var(--c-sand-5);
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-xs);
@@ -807,7 +807,7 @@
   padding: 0 0 0 var(--space-18);
   font-size: var(--pa-size-md);
   line-height: 1.5;
-  color: var(--c-slate-76b);
+  color: var(--c-slate-76);
 }
 .pa-depot-steps li + li {
   margin-top: var(--space-8);
@@ -823,7 +823,7 @@
   margin: 0;
   font-size: var(--pa-size-md);
   line-height: 1.5;
-  color: var(--c-slate-76b);
+  color: var(--c-slate-76);
 }
 .pa-depot .pa-depot-how .pa-btn,
 .pa-depot .pa-depot-empty .pa-btn {
@@ -869,8 +869,8 @@
 
 /* The open deck: the gold header. */
 .pa-depot .pa-deck-hero {
-  border-color: var(--c-gold-26);
-  background: linear-gradient(180deg, var(--c-sand-8), var(--c-slate-7d) 160px);
+  border-color: var(--c-gold-25);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
   box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
 }
 .pa-deck-head {
@@ -902,7 +902,7 @@
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-2xl);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   color: var(--pa-ink-hi);
 }
 .pa-deck-head-colors {
@@ -990,7 +990,7 @@
   height: 100%;
 }
 .pa-mix-land {
-  background: var(--c-sand-46b);
+  background: var(--c-sand-46);
 }
 .pa-mix-creature {
   background: var(--pa-ok-dot);
@@ -1026,7 +1026,7 @@
   padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   border-color: var(--pa-line);
   border-radius: var(--radius-999);
-  background: var(--c-slate-12d);
+  background: var(--c-slate-12);
   font-weight: 600;
 }
 .pa-deck-share .pa-share-form {
@@ -1045,7 +1045,7 @@
 .pa-deck-share .pa-select {
   min-height: 40px;
   border-radius: var(--radius-8);
-  background: var(--c-slate-5b);
+  background: var(--c-slate-4);
 }
 .pa-deck-share .pa-share-message {
   flex-basis: 100%;
@@ -1079,7 +1079,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-20);
-  background: rgb(var(--c-grey-2-rgb) / 86%);
+  background: rgb(var(--c-moss-3-rgb) / 86%);
   cursor: zoom-out;
 }
 .pa-zoom {
@@ -1133,7 +1133,7 @@
   place-items: center;
   padding: 0;
   border: 1px solid var(--pa-line-strong);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   color: var(--pa-ink);
   cursor: pointer;
 }
@@ -1152,7 +1152,7 @@
 .pa-zoom-step:hover,
 .pa-zoom-close:hover {
   border-color: var(--pa-button-line);
-  background: var(--c-slate-17b);
+  background: var(--c-slate-18);
 }
 .pa-zoom svg {
   fill: none;
@@ -1186,7 +1186,7 @@
   flex: none;
 }
 .pa-zoom-turn.pa-zoom-turn-on {
-  background: var(--c-orange-14c);
+  background: var(--c-sand-15b);
 }
 
 /* Wrapped under each other, the library takes the whole width. */
@@ -1277,7 +1277,7 @@
 }
 /* Bright enough to read at a glance (spec 0244): 6.7 to 1 and 6.0 to 1. */
 .pa-player-offline {
-  color: var(--c-slate-66b);
+  color: var(--c-slate-66);
 }
 .pa-player-where {
   display: flex;
@@ -1290,7 +1290,7 @@
   color: var(--c-slate-72);
 }
 .pa-where-offline {
-  color: var(--c-grey-62d);
+  color: var(--c-grey-62b);
 }
 .pa-where-invited {
   color: var(--c-gold-88e);
@@ -1353,15 +1353,15 @@
 }
 .pa-room {
   border: 1px solid var(--pa-line);
-  border-left: 3px solid var(--c-slate-36);
+  border-left: 3px solid var(--c-slate-35);
   border-radius: var(--radius-4);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   overflow: hidden;
 }
 .pa-room-mine {
   border-color: var(--c-gold-33);
   border-left-color: var(--pa-brass);
-  background: var(--c-slate-13b);
+  background: var(--c-blue-12);
 }
 .pa-room-invited {
   border-left-color: var(--c-sand-39);
@@ -1402,16 +1402,8 @@
   color: var(--c-gold-88e);
 }
 .pa-seat-open {
-  border: 1px dashed var(--c-slate-36);
+  border: 1px dashed var(--c-slate-35);
   color: var(--pa-faint);
-}
-.pa-room-taken {
-  flex: none;
-  width: 24px;
-  text-align: right;
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-  font-variant-numeric: tabular-nums;
 }
 .pa-room-action {
   flex: none;
@@ -1421,7 +1413,7 @@
 }
 .pa-room-note {
   font-size: var(--pa-size-sm);
-  color: var(--c-slate-42b);
+  color: var(--c-slate-42);
 }
 .pa-deck-select {
   flex: 1 1 220px;
@@ -1432,7 +1424,7 @@
 }
 .pa-ready-on {
   border-color: var(--pa-ok);
-  background: var(--c-moss-11);
+  background: var(--c-moss-12);
   color: var(--c-green-90b);
 }
 .pa-start {
@@ -1454,7 +1446,7 @@
   justify-content: center;
   padding: var(--space-24);
   box-sizing: border-box;
-  background: rgb(var(--c-grey-2-rgb) / 76%);
+  background: rgb(var(--c-moss-3-rgb) / 76%);
 }
 .pa-dialog {
   position: relative;
@@ -1464,7 +1456,7 @@
   padding: var(--space-22) var(--space-24) var(--space-24);
   border: 1px solid var(--pa-button-line);
   border-radius: var(--radius-8);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   box-shadow: 0 26px 64px rgb(var(--c-black-rgb) / 72%);
 }
 /* A small quiet button of the page family (.pa-btn, spec 0132). */
@@ -1491,7 +1483,7 @@
   margin: var(--space-9) 0 0;
   font-size: var(--pa-size-base);
   line-height: 1.5;
-  color: var(--c-slate-66d);
+  color: var(--c-slate-66);
 }
 .pa-dialog-buttons {
   display: flex;
@@ -1577,7 +1569,7 @@
   border-radius: var(--radius-8);
 }
 .pa-lobby .pa-player-row:hover {
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
 }
 .pa-lobby .pa-player-text {
   flex: 1 1 auto;
@@ -1597,7 +1589,7 @@
   display: block;
   flex: none;
   border-radius: var(--radius-round);
-  background: var(--c-slate-14b);
+  background: var(--c-slate-15);
 }
 /* Spec 0009 — online, away, offline: a badge on the avatar's corner. The
    shape changes with the colour (dot, clock, cross). */
@@ -1624,19 +1616,19 @@
   border-color: var(--pa-field);
 }
 .pa-presence-online {
-  background: var(--c-green-76c);
+  background: var(--c-green-75b);
 }
 .pa-presence-away {
   background: var(--c-gold-77d);
 }
 .pa-presence-offline {
-  background: var(--c-grey-48b);
+  background: var(--c-grey-48);
 }
 .pa-presence svg {
   width: 75%;
   height: 75%;
   fill: none;
-  stroke: var(--c-slate-6b);
+  stroke: var(--c-slate-7);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -1650,7 +1642,7 @@
   box-sizing: border-box;
   border-radius: var(--radius-round);
   isolation: isolate;
-  --pa-ring-1: var(--c-gold-95b);
+  --pa-ring-1: var(--c-gold-94);
   --pa-ring-2: var(--c-gold-81d);
   --pa-ring-3: var(--c-gold-53b);
   --pa-ring-glow: rgb(var(--c-gold-81d-rgb) / 40%);
@@ -1677,9 +1669,9 @@
 }
 .pa-rank-2 {
   --pa-ring-1: var(--c-white);
-  --pa-ring-2: var(--c-slate-83b);
-  --pa-ring-3: var(--c-grey-49);
-  --pa-ring-glow: rgb(var(--c-slate-83b-rgb) / 28%);
+  --pa-ring-2: var(--c-slate-84);
+  --pa-ring-3: var(--c-grey-48);
+  --pa-ring-glow: rgb(var(--c-slate-84-rgb) / 28%);
 }
 .pa-rank-3 {
   --pa-ring-1: var(--c-orange-87);
@@ -1709,7 +1701,7 @@
   font-family: var(--pa-display);
   font-weight: 700;
   line-height: 1;
-  color: var(--c-gold-7b);
+  color: var(--c-gold-6);
   background: linear-gradient(160deg, var(--pa-ring-1), var(--pa-ring-2) 55%, var(--pa-ring-3));
 }
 .pa-rank-last .pa-medal {
@@ -1782,7 +1774,7 @@
   border: 1px solid var(--c-orange-74);
   border-radius: var(--radius-8);
   background: rgb(var(--c-orange-74-rgb) / 12%);
-  color: var(--pa-text, var(--c-sand-93));
+  color: var(--pa-text, var(--c-sand-91));
   font-weight: 600;
 }
 .pa-room-closes {
@@ -1848,7 +1840,7 @@
 }
 .pa-seat-ready-on {
   border-color: transparent;
-  background: var(--c-moss-16b);
+  background: var(--c-moss-16);
   color: var(--pa-ok);
   font-weight: 700;
 }
@@ -1874,7 +1866,7 @@
 .pa-step-done {
   border-style: solid;
   border-color: var(--c-green-35b);
-  background: var(--c-moss-9);
+  background: var(--c-moss-8b);
 }
 .pa-step-key {
   font-size: var(--pa-size-sm);
@@ -1905,7 +1897,7 @@
   color: var(--pa-brass);
 }
 .pa-lobby .pa-step-note a:hover {
-  color: var(--c-gold-82);
+  color: var(--c-gold-81e);
 }
 /* Wraps: the third step is ~140 px wide at 1280, too narrow for Start and
    Cancel side by side -- Cancel ran out under the chat column (CI). */
@@ -2069,7 +2061,7 @@
   width: var(--pa-picture-s);
   height: var(--pa-picture-s);
   box-sizing: border-box;
-  border: 1px dashed var(--c-slate-36);
+  border: 1px dashed var(--c-slate-35);
   border-radius: var(--radius-round);
 }
 .pa-room-line {
@@ -2197,7 +2189,7 @@
 }
 .pa-lobby .pa-panel {
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-slate-9), var(--pa-panel) 120px);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
 }
 .pa-lobby .pa-lobby-players {
   max-height: calc(100vh - 236px);
@@ -2237,7 +2229,7 @@
   color: var(--pa-muted);
 }
 .pa-player-row-off .pa-player-name {
-  color: var(--c-slate-71);
+  color: var(--c-slate-72);
 }
 .pa-player-face-off {
   opacity: 1;
@@ -2261,9 +2253,9 @@
 
 /* Your room: the gold hero. */
 .pa-lobby .pa-room-mine {
-  border: 1px solid var(--c-gold-26);
+  border: 1px solid var(--c-gold-25);
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-sand-8), var(--c-slate-7d) 160px);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
   box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
 }
 .pa-lobby .pa-room-top {
@@ -2363,7 +2355,7 @@
   place-items: center;
   border-style: solid;
   border-color: transparent;
-  background: var(--c-slate-17);
+  background: var(--c-slate-18);
   color: var(--pa-muted);
   font-size: var(--pa-size-lg);
 }
@@ -2506,8 +2498,8 @@
   line-height: 1;
 }
 .pa-around-mark-draw {
-  background: var(--c-slate-14d);
-  color: var(--c-slate-80);
+  background: var(--c-slate-15);
+  color: var(--c-slate-81);
 }
 
 .pa-lobby .pa-chat-log {
@@ -2562,7 +2554,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--c-gold-37b);
+  background: var(--c-gold-37);
 }
 /* Spec 0158 (owner 2026-12-06), look A: compact rows. No bubbles; 28 px
    pictures; the name, belt and time on one line with the words right under;
@@ -2583,7 +2575,7 @@
 .pa-chat-msg:hover,
 .pa-chat-msg:focus-within,
 .pa-chat-msg-open {
-  background: var(--c-slate-12b);
+  background: var(--c-slate-12);
 }
 .pa-chat-mine .pa-chat-msg {
   box-shadow: inset 3px 0 0 var(--c-gold-69c);
@@ -2592,7 +2584,7 @@
 .pa-chat-mine .pa-chat-msg:hover,
 .pa-chat-mine .pa-chat-msg:focus-within,
 .pa-chat-mine .pa-chat-msg-open {
-  background: var(--c-sand-10b);
+  background: var(--c-sand-9);
 }
 .pa-chat-face {
   flex: none;
@@ -2624,7 +2616,7 @@
 .pa-chat-at {
   flex: none;
   font-size: var(--pa-size-xs);
-  color: var(--c-grey-56);
+  color: var(--c-grey-54);
   font-variant-numeric: tabular-nums;
 }
 .pa-chat-text {
@@ -2637,13 +2629,13 @@
 .pa-chat-edited {
   font-size: var(--pa-size-xs);
   font-style: italic;
-  color: var(--c-grey-56);
+  color: var(--c-grey-54);
 }
 .pa-chat-gone {
   font-size: var(--pa-size-sm);
   font-style: italic;
   line-height: 1.4;
-  color: var(--c-grey-56);
+  color: var(--c-grey-54);
 }
 /* The toolbar: up while the line is pointed at, tapped, or has the keyboard. */
 .pa-chat-tools {
@@ -2656,7 +2648,7 @@
   padding: var(--space-2);
   border: 1px solid var(--c-blue-27);
   border-radius: var(--radius-8);
-  background: var(--c-slate-14);
+  background: var(--c-slate-15);
   box-shadow: 0 4px 10px rgb(var(--c-black-rgb) / 40%);
 }
 .pa-chat-msg:hover .pa-chat-tools,
@@ -2674,7 +2666,7 @@
   border: 0;
   border-radius: var(--radius-4);
   background: none;
-  color: var(--c-slate-83);
+  color: var(--c-slate-84);
   font-size: var(--pa-size-sm);
   line-height: 1;
   cursor: pointer;
@@ -2682,7 +2674,7 @@
 .pa-chat-tool:hover,
 .pa-chat-tool:focus-visible,
 .pa-chat-tool.pa-chat-tool-on {
-  background: var(--c-slate-21d);
+  background: var(--c-blue-20b);
 }
 .pa-chat-tool-delete {
   color: var(--c-red-74);
@@ -2699,11 +2691,11 @@
 .pa-chat-edit-help {
   margin-top: var(--space-3);
   font-size: var(--pa-size-xs);
-  color: var(--c-grey-62c);
+  color: var(--c-grey-62b);
 }
 .pa-chat-edit-help b {
   font-weight: 600;
-  color: var(--c-gold-81c);
+  color: var(--c-gold-81e);
 }
 /* "Delete this message?", asked once, in place. */
 .pa-chat-confirm {
@@ -2729,7 +2721,7 @@
   padding: var(--space-4);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-999);
-  background: var(--c-slate-13);
+  background: var(--c-slate-12);
   box-shadow: 0 6px 18px rgb(var(--c-black-rgb) / 45%);
 }
 .pa-react-row-below {
@@ -2747,7 +2739,7 @@
   line-height: 1;
 }
 .pa-react-pick:hover {
-  background: var(--c-slate-21b);
+  background: var(--c-slate-23);
 }
 .pa-react-pick-on {
   background: var(--c-sand-21b);
@@ -2771,8 +2763,8 @@
   font-size: var(--pa-size-md);
 }
 .pa-reaction-mine {
-  border-color: var(--c-sand-59b);
-  background: var(--c-orange-14c);
+  border-color: var(--c-sand-59);
+  background: var(--c-sand-15b);
 }
 .pa-reaction-count {
   font-size: var(--pa-size-md);
@@ -2786,7 +2778,7 @@
   gap: var(--space-2);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-12);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   box-shadow: 0 -6px 18px rgb(var(--c-black-rgb) / 40%);
 }
 .pa-emoji {
@@ -2800,7 +2792,7 @@
 }
 .pa-emoji:hover,
 .pa-emoji:focus-visible {
-  background: var(--c-slate-17b);
+  background: var(--c-slate-18);
 }
 .pa-chat-form {
   display: flex;
@@ -2835,8 +2827,8 @@
   stroke: none;
 }
 .pa-emoji-toggle-on {
-  border-color: var(--c-sand-59b);
-  background: var(--c-orange-14c);
+  border-color: var(--c-sand-59);
+  background: var(--c-sand-15b);
   color: var(--pa-brass);
 }
 
@@ -2931,9 +2923,9 @@
   gap: var(--space-8);
   height: 30px;
   padding: 0 var(--space-12);
-  border: 1px solid var(--c-slate-23b);
+  border: 1px solid var(--c-slate-23);
   border-radius: var(--radius-999);
-  background: var(--c-slate-8);
+  background: var(--c-slate-7);
   white-space: nowrap;
 }
 .pa-admin-chip-label {
@@ -2962,25 +2954,25 @@
 }
 .pa-admin-chip-ok {
   border-color: var(--c-green-34);
-  background: var(--c-moss-9b);
+  background: var(--c-moss-8);
 }
 .pa-admin-chip-ok .pa-admin-chip-dot {
   background: var(--pa-ok-dot);
-  box-shadow: 0 0 8px rgb(var(--c-green-71b-rgb) / 60%);
+  box-shadow: 0 0 8px rgb(var(--c-green-69-rgb) / 60%);
 }
 .pa-admin-chip-ok .pa-admin-chip-value {
   text-transform: uppercase;
 }
 .pa-admin-chip-warn {
-  border-color: var(--c-orange-37);
-  background: var(--c-gold-8);
+  border-color: var(--c-orange-36);
+  background: var(--c-gold-6);
 }
 .pa-admin-chip-warn .pa-admin-chip-dot {
   background: var(--pa-brass);
 }
 .pa-admin-chip-bad {
   border-color: var(--c-red-30);
-  background: var(--c-rose-7b);
+  background: var(--c-mauve-9);
 }
 .pa-admin-chip-bad .pa-admin-chip-dot {
   background: var(--pa-bad-dot);
@@ -3064,11 +3056,11 @@
   border: 0;
   border-radius: var(--radius-8);
   background: none;
-  color: var(--c-slate-81b);
+  color: var(--c-slate-81);
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-lg);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   text-align: left;
   cursor: pointer;
 }
@@ -3077,7 +3069,7 @@
   color: var(--pa-ink-hi);
 }
 .pa-admin-tab.pa-admin-tab-on {
-  background: var(--c-slate-14c);
+  background: var(--c-slate-15);
   color: var(--pa-ink-hi);
   box-shadow: inset 3px 0 0 var(--pa-brass);
 }
@@ -3131,7 +3123,7 @@
   min-width: 0;
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-slate-9), var(--pa-panel) 120px);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
 }
 .pa-admin-panel .pa-group-empty {
   margin: 0;
@@ -3333,7 +3325,7 @@
   padding: var(--space-6);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-12);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   box-shadow: 0 12px 30px rgb(var(--c-black-rgb) / 50%);
 }
 .pa-admin-menu-set {
@@ -3399,10 +3391,10 @@
 }
 .pa-admin-menu .pa-admin-menu-item:hover:not(:disabled),
 .pa-admin-menu .pa-admin-menu-item:focus-visible {
-  background: var(--c-slate-17b);
+  background: var(--c-slate-18);
 }
 .pa-admin-menu .pa-admin-menu-item:disabled {
-  color: var(--c-slate-42b);
+  color: var(--c-slate-42);
   cursor: not-allowed;
 }
 .pa-admin-menu .pa-admin-menu-warn {
@@ -3543,7 +3535,7 @@
 }
 /* Spec 0145 (9) -- no computer linked: a grey 0. */
 .pa-admin-account-meta .pa-admin-zero {
-  color: var(--c-slate-42b);
+  color: var(--c-slate-42);
 }
 .pa-admin-signin-trouble {
   background: var(--c-grey-7);
@@ -3566,7 +3558,7 @@
   cursor: pointer;
 }
 .pa-admin-signin-line:hover {
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
 }
 .pa-admin-signin-who {
   min-width: 0;
@@ -3742,11 +3734,11 @@ main.pa-main.pa-account {
   min-width: 0;
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-slate-9), var(--pa-panel) 120px);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
 }
 .pa-account .pa-account-hero {
-  border-color: var(--c-gold-26);
-  background: linear-gradient(180deg, var(--c-sand-8), var(--c-slate-7d) 160px);
+  border-color: var(--c-gold-25);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
   box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
 }
 .pa-account .pa-panel-head {
@@ -3875,7 +3867,7 @@ main.pa-main.pa-account {
 }
 .pa-account-name {
   font-size: var(--pa-size-2xl);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   color: var(--pa-ink-hi);
   overflow-wrap: anywhere;
 }
@@ -3962,13 +3954,13 @@ main.pa-main.pa-account {
   height: 84px;
   border: 3px solid var(--pa-season-ring);
   border-radius: var(--radius-round);
-  background: radial-gradient(circle at 50% 35%, var(--c-orange-14b), var(--c-slate-7c));
+  background: radial-gradient(circle at 50% 35%, var(--c-sand-15b), var(--c-slate-7));
   font-size: var(--pa-size-title);
   line-height: 1;
   color: var(--pa-season-ring);
 }
 .pa-season-ring-n {
-  --pa-season-ring: var(--c-slate-29);
+  --pa-season-ring: var(--c-slate-28);
   color: var(--pa-label);
 }
 .pa-season-ring-1 {
@@ -3976,12 +3968,12 @@ main.pa-main.pa-account {
   box-shadow: 0 0 18px rgb(var(--c-gold-81e-rgb) / 33%);
 }
 .pa-season-ring-2 {
-  --pa-season-ring: var(--c-slate-84b);
-  box-shadow: 0 0 18px rgb(var(--c-slate-84b-rgb) / 33%);
+  --pa-season-ring: var(--c-slate-84);
+  box-shadow: 0 0 18px rgb(var(--c-slate-84-rgb) / 33%);
 }
 .pa-season-ring-3 {
-  --pa-season-ring: var(--c-orange-64);
-  box-shadow: 0 0 18px rgb(var(--c-orange-64-rgb) / 33%);
+  --pa-season-ring: var(--c-orange-63c);
+  box-shadow: 0 0 18px rgb(var(--c-orange-63c-rgb) / 33%);
 }
 .pa-season-of {
   font-size: var(--pa-size-xl);
@@ -4110,7 +4102,7 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-xl);
   font-weight: 600;
   letter-spacing: var(--pa-track-caps);
-  color: var(--c-gold-91g);
+  color: var(--c-gold-90);
 }
 .pa-device-list {
   margin: var(--space-12) 0 0;
@@ -4484,7 +4476,7 @@ main.pa-main.pa-account {
   gap: var(--space-4);
   padding: var(--space-11) var(--space-40) var(--space-12) var(--space-14);
   overflow: hidden;
-  border: 1px solid var(--c-slate-24b);
+  border: 1px solid var(--c-slate-23);
   border-left: 4px solid var(--pa-note-edge);
   border-radius: var(--radius-8);
   background: var(--c-slate-10c);
@@ -4521,7 +4513,7 @@ main.pa-main.pa-account {
 .pa-note-line {
   font-size: var(--pa-size-md);
   line-height: 1.4;
-  color: var(--c-slate-72b);
+  color: var(--c-slate-72);
 }
 .pa-note-actions {
   display: flex;
@@ -4532,7 +4524,7 @@ main.pa-main.pa-account {
 .pa-note-button {
   min-height: 32px;
   padding: 0 var(--space-14);
-  border: 1px solid var(--c-gold-48);
+  border: 1px solid var(--c-gold-47b);
   border-radius: var(--radius-8);
   background: transparent;
   color: var(--c-gold-88e);
@@ -4545,12 +4537,12 @@ main.pa-main.pa-account {
   background: var(--c-sand-15b);
 }
 .pa-note-button-main {
-  border-color: var(--c-gold-86b);
-  background: linear-gradient(180deg, var(--c-gold-80d), var(--c-gold-66d));
-  color: var(--c-gold-7);
+  border-color: var(--c-main-edge);
+  background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
+  color: var(--c-main-ink);
 }
 .pa-note-button-main:hover {
-  background: linear-gradient(180deg, var(--c-gold-84c), var(--c-gold-70b));
+  background: linear-gradient(180deg, var(--c-gold-84c), var(--c-gold-72));
 }
 /* Spec 0132 -- on a page, a notice's buttons are the page family's small
    "second" and "main" (base.css .pa-btn); on the table they stay as they are.
@@ -4590,7 +4582,7 @@ main.pa-main.pa-account {
   border: 0;
   border-radius: var(--radius-8);
   background: none;
-  color: var(--c-slate-72b);
+  color: var(--c-slate-72);
   font-size: var(--pa-size-lg);
   line-height: 1;
   cursor: pointer;
@@ -4621,7 +4613,7 @@ main.pa-main.pa-account {
 /* Spec 0257 (Decision 124) -- the waiting notices named on one small line, wrapping. */
 .pa-notes-more {
   padding: var(--space-6) var(--space-12);
-  border: var(--border-1) solid var(--c-slate-24b);
+  border: var(--border-1) solid var(--c-slate-23);
   border-radius: var(--radius-8);
   background: var(--c-slate-10c);
   font-size: var(--pa-size-sm);
@@ -4734,13 +4726,13 @@ main.pa-main.pa-account {
 .pa-hall-page {
   --pa-hp-win: var(--c-green-67);
   --pa-hp-win-ink: var(--c-green-74);
-  --pa-hp-loss: var(--c-red-56b);
+  --pa-hp-loss: var(--c-red-56);
   --pa-hp-loss-ink: var(--c-red-63);
 }
 .pa-hall-page .pa-panel {
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-12);
-  background: linear-gradient(180deg, var(--c-slate-9), var(--pa-panel) 120px);
+  background: linear-gradient(180deg, var(--c-slate-7), var(--pa-panel) 120px);
   min-width: 0;
   min-height: 0;
 }
@@ -4801,8 +4793,8 @@ main.pa-main.pa-account {
   align-items: center;
   gap: var(--space-20);
   padding: var(--space-20) var(--space-24);
-  border-color: var(--c-gold-26);
-  background: linear-gradient(180deg, var(--c-sand-8), var(--c-slate-7d) 160px);
+  border-color: var(--c-gold-25);
+  background: linear-gradient(180deg, var(--c-sand-9), var(--c-slate-7b) 160px);
   box-shadow: inset 0 1px 0 rgb(var(--c-gold-81e-rgb) / 25%);
 }
 .pa-hp-belt-art {
@@ -4837,7 +4829,7 @@ main.pa-main.pa-account {
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-2xl);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   color: var(--pa-ink-hi);
 }
 .pa-hp-holder-none {
@@ -5105,11 +5097,11 @@ main.pa-main.pa-account {
 .pa-tier-common {
   --pa-ring: conic-gradient(
     from 200deg,
-    var(--c-orange-34b),
+    var(--c-orange-34),
     var(--c-orange-63b),
-    var(--c-orange-34b),
+    var(--c-orange-34),
     var(--c-orange-50),
-    var(--c-orange-34b)
+    var(--c-orange-34)
   );
   --pa-ring-ink: var(--c-sand-76);
   --pa-tier-word: var(--c-orange-63b);
@@ -5117,26 +5109,26 @@ main.pa-main.pa-account {
 .pa-tier-rare {
   --pa-ring: conic-gradient(
     from 200deg,
-    var(--c-grey-49),
-    var(--c-slate-92b),
-    var(--c-grey-49),
-    var(--c-slate-78b),
-    var(--c-grey-49)
+    var(--c-grey-48),
+    var(--c-slate-92),
+    var(--c-grey-48),
+    var(--c-slate-76),
+    var(--c-grey-48)
   );
-  --pa-ring-ink: var(--c-slate-94);
-  --pa-tier-word: var(--c-slate-84b);
+  --pa-ring-ink: var(--c-slate-92);
+  --pa-tier-word: var(--c-slate-84);
 }
 .pa-tier-epic {
   --pa-ring: conic-gradient(
     from 200deg,
     var(--c-blue-32),
-    var(--c-blue-69c),
+    var(--c-blue-69),
     var(--c-blue-32),
     var(--c-blue-59b),
     var(--c-blue-32)
   );
   --pa-ring-ink: var(--c-violet-83);
-  --pa-tier-word: var(--c-blue-69c);
+  --pa-tier-word: var(--c-blue-69);
 }
 .pa-tier-legendary {
   --pa-ring: conic-gradient(
@@ -5147,7 +5139,7 @@ main.pa-main.pa-account {
     var(--c-gold-77c),
     var(--c-gold-42)
   );
-  --pa-ring-ink: var(--c-gold-91f);
+  --pa-ring-ink: var(--c-gold-91);
   --pa-tier-word: var(--c-gold-81e);
   --pa-ring-glow: 0 0 22px rgb(var(--c-gold-77c-rgb) / 35%);
 }
@@ -5168,7 +5160,7 @@ main.pa-main.pa-account {
   position: absolute;
   inset: 3px;
   border-radius: var(--radius-round);
-  background: radial-gradient(circle at 35% 30%, var(--c-slate-21), var(--c-slate-8b));
+  background: radial-gradient(circle at 35% 30%, var(--c-blue-20b), var(--c-slate-7));
 }
 .pa-hp-chip svg,
 .pa-hp-medal svg {
@@ -5179,7 +5171,7 @@ main.pa-main.pa-account {
   width: 22px;
   height: 22px;
   margin-left: var(--space-n5);
-  border: 2px solid var(--c-slate-8b);
+  border: 2px solid var(--c-slate-7);
   cursor: help;
   outline: none;
 }
@@ -5210,7 +5202,7 @@ main.pa-main.pa-account {
   padding: var(--space-6) var(--space-10);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-8);
-  background: var(--c-slate-5d);
+  background: var(--c-slate-4);
   font-size: var(--pa-size-sm);
   line-height: 1.35;
   white-space: normal;
@@ -5272,7 +5264,7 @@ main.pa-main.pa-account {
   font-family: var(--pa-display);
   font-size: var(--pa-size-xs);
   font-weight: 700;
-  color: var(--c-slate-4b);
+  color: var(--c-slate-4);
 }
 .pa-hp-form-W {
   background: var(--pa-hp-win);
@@ -5281,7 +5273,7 @@ main.pa-main.pa-account {
   background: var(--pa-hp-loss);
 }
 .pa-hp-form-D {
-  background: var(--c-slate-68);
+  background: var(--c-slate-67);
 }
 .pa-hp-deck {
   min-width: 0;
@@ -5317,7 +5309,7 @@ main.pa-main.pa-account {
   height: 6px;
   margin-right: var(--space-8);
   border-radius: var(--radius-4);
-  background: var(--c-slate-17);
+  background: var(--c-slate-18);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -5362,10 +5354,10 @@ main.pa-main.pa-account {
   padding: var(--space-10) var(--space-12);
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-8);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
   box-shadow: 0 10px 28px rgb(var(--c-black-rgb) / 55%);
   font-size: var(--pa-size-md);
-  line-height: var(--pa-leading);
+  line-height: var(--lh-1-45);
   color: var(--pa-sub);
 }
 
@@ -5395,7 +5387,7 @@ main.pa-main.pa-account {
   padding: var(--space-14) var(--space-14) var(--space-12);
   border: 1px solid var(--pa-line-soft);
   border-radius: var(--radius-12);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
 }
 .pa-hp-rec-mark {
   position: absolute;
@@ -5454,7 +5446,7 @@ main.pa-main.pa-account {
   padding: var(--space-12) var(--space-14);
   border: 1px solid var(--pa-line-soft);
   border-radius: var(--radius-12);
-  background: var(--c-slate-10d);
+  background: var(--c-slate-10c);
 }
 .pa-hp-rv {
   display: grid;
@@ -5526,8 +5518,8 @@ main.pa-main.pa-account {
   color: var(--pa-hp-win-ink);
 }
 .pa-hp-lt-draw .pa-hp-lt-mark {
-  background: var(--c-slate-14d);
-  color: var(--c-slate-80);
+  background: var(--c-slate-15);
+  color: var(--c-slate-81);
 }
 .pa-hp-lt-belt .pa-hp-lt-mark {
   background: rgb(var(--c-gold-71-rgb) / 16%);
@@ -5675,7 +5667,7 @@ main.pa-main.pa-account {
   padding: var(--space-8) var(--space-22);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-999);
-  background: var(--c-slate-10b);
+  background: var(--c-slate-10c);
   font-size: var(--pa-size-md);
 }
 .pa-hp-rival .pa-hp-h2h-side {
@@ -5795,7 +5787,7 @@ main.pa-main.pa-account {
   padding: var(--space-16) var(--space-10) var(--space-14);
   border: 1px solid var(--pa-line-soft);
   border-radius: var(--radius-12);
-  background: var(--c-slate-10e);
+  background: var(--c-slate-12);
   text-align: center;
 }
 .pa-hp-medal {
@@ -5851,7 +5843,7 @@ main.pa-main.pa-account {
     var(--space-n8),
     (100cqw - var(--n, 1) * var(--space-44)) / max(var(--n, 1) - 1, 1)
   );
-  border: 2px solid var(--c-slate-10e);
+  border: 2px solid var(--c-slate-12);
   border-radius: var(--radius-round);
   outline: none;
 }
@@ -5874,7 +5866,7 @@ main.pa-main.pa-account {
   padding: var(--space-6) var(--space-10);
   border: 1px solid var(--pa-line);
   border-radius: var(--radius-8);
-  background: var(--c-slate-5d);
+  background: var(--c-slate-4);
   font-size: var(--pa-size-sm);
   white-space: nowrap;
   color: var(--pa-ink);
@@ -5907,17 +5899,17 @@ main.pa-main.pa-account {
 .pa-hp-locked .pa-hp-medal {
   --pa-ring: conic-gradient(
     from 200deg,
-    var(--c-slate-23c),
-    var(--c-slate-41b),
-    var(--c-slate-23c),
+    var(--c-slate-23),
+    var(--c-slate-40),
+    var(--c-slate-23),
     var(--c-slate-34),
-    var(--c-slate-23c)
+    var(--c-slate-23)
   );
-  --pa-ring-ink: var(--c-grey-49b);
+  --pa-ring-ink: var(--c-grey-48);
   box-shadow: none;
 }
 .pa-hp-locked .pa-hp-medal-name {
-  color: var(--c-slate-66c);
+  color: var(--c-slate-66);
 }
 
 /* A phone or a narrow window: stack, and let the page scroll (owner H6). */
@@ -6081,8 +6073,8 @@ main.pa-main.pa-account {
   box-shadow: 0 0 0 2px rgb(var(--c-blue-49b-rgb) / 25%);
 }
 .pa-title-badge-chat {
-  background: var(--c-slate-21d);
-  box-shadow: 0 0 0 2px rgb(var(--c-gold-81c-rgb) / 18%);
+  background: var(--c-blue-20b);
+  box-shadow: 0 0 0 2px rgb(var(--c-gold-81e-rgb) / 18%);
 }
 .pa-voice-count {
   margin-left: auto;
@@ -6253,7 +6245,7 @@ main.pa-main.pa-account {
 .pa-voice-btn {
   border-color: var(--c-blue-52);
   background: var(--c-mauve-12);
-  color: var(--c-blue-83);
+  color: var(--c-blue-84);
   white-space: nowrap;
 }
 .pa-voice-btn:hover,
@@ -6288,9 +6280,9 @@ main.pa-main.pa-account {
   min-width: 0;
   overflow-wrap: anywhere;
   padding: var(--space-7) var(--space-10);
-  border: 1px solid var(--pa-line, var(--c-slate-25));
+  border: 1px solid var(--pa-line, var(--c-slate-23));
   border-radius: var(--radius-4);
-  background: var(--c-slate-5e);
+  background: var(--c-slate-4);
   font-size: var(--pa-size-sm);
 }
 /* Spec 0156 -- the Account page's Discord panel: Discord's own blue button. */
@@ -6302,7 +6294,7 @@ main.pa-main.pa-account {
 .pa-btn.pa-btn-discord:hover,
 .pa-btn.pa-btn-discord:focus-visible {
   border-color: var(--c-blue-59c);
-  background: var(--c-blue-40);
+  background: var(--c-blue-41);
   color: var(--c-white);
 }
 .pa-account-discord-who {
@@ -6318,7 +6310,7 @@ main.pa-main.pa-account {
   color: var(--c-green-83e);
 }
 .pa-voice-btn.pa-voice-btn-in .pa-voice-dot {
-  background: var(--c-green-77);
+  background: var(--c-green-75b);
 }
 /* Spec 0240: in line with the room's title and seats (their 24px, 14px when narrow). */
 .pa-room-voice-line {

@@ -11,8 +11,10 @@
 //   - ratchet: those rules are the lobby chat's look too, written before the
 //     lists (specs 0007, 0019, 0158). page-looks.json counts each value they
 //     write now; one more, or a new one, fails, and one fewer says so too, so
-//     the counts only shrink. Naming them from the lists is the owner's call:
-//     the game's colour list merges near twins, so some would change.
+//     the counts only shrink (looks and layers; colours are named whole since
+//     spec 0260 part 2);
+//   - pageSheets, colourEntries, cssName (spec 0262): the page sheets, the
+//     colour list's entries and its CSS name rule, read once for every check.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -58,19 +60,43 @@ export function gamePart(text) {
     return out + blank(t.slice(last));
 }
 
-/** The page sheets' game parts: [{ file, text }]. */
-export function gameSheets(root) {
-    const dir = join(root, "frontend", "src", "shell");
-    return readdirSync(dir)
+/** Spec 0262 (C-14): the page sheets, whole -- shell/*.css, report.css, styles.css: [{ file, text }]. */
+export function pageSheets(root) {
+    const shell = readdirSync(join(root, "frontend", "src", "shell"))
         .filter((n) => n.endsWith(".css"))
         .sort()
-        .map((n) => ({
-            file: `frontend/src/shell/${n}`,
-            text: gamePart(readFileSync(join(dir, n), "utf8")),
-        }));
+        .map((n) => `frontend/src/shell/${n}`);
+    return [...shell, "frontend/src/report.css", "frontend/src/styles.css"].map((file) => ({
+        file,
+        text: readFileSync(join(root, file), "utf8"),
+    }));
 }
 
-/** The counted values of one check (`colours`, `looks`, `layers`). */
+/** The page sheets' game parts (shell/*.css only): [{ file, text }]. */
+export function gameSheets(root) {
+    return pageSheets(root)
+        .filter((s) => s.file.startsWith("frontend/src/shell/"))
+        .map((s) => ({ file: s.file, text: gamePart(s.text) }));
+}
+
+/**
+ * Spec 0262 (C-04): colours.ts's COLOUR entries, [[key, "#rrggbb"]] in its order -- the one
+ * reader of the list (check-colours, check-look-tokens, check-sigils). An entry that is not six
+ * lowercase hex digits throws, so no check reads past it.
+ */
+export function colourEntries(source) {
+    const m = /export const COLOUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(source);
+    if (!m) throw new Error("colours.ts: no COLOUR block");
+    return [...m[1].matchAll(/^\s*(\w+):\s*"([^"]*)"/gm)].map(([, key, value]) => {
+        if (!/^#[0-9a-f]{6}$/.test(value)) throw new Error(`colours.ts: ${key} is "${value}", not six lowercase hex digits`);
+        return [key, value];
+    });
+}
+
+/** A list key's CSS name (`goldLine` -> `gold-line`, `slate7b` -> `slate-7b`): `--c-<it>`, `--ease-<it>` ... */
+export const cssName = (key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1");
+
+/** The counted values of one check (`looks`, `layers`). */
 export function pageLooks(check) {
     return JSON.parse(readFileSync(join(here, "ci", "page-looks.json"), "utf8"))[check];
 }
@@ -115,8 +141,25 @@ export function scopeSelfTest() {
     if (left(of("a", "a", "b")) !== 1) bad("a new value passes the counts");
     if (left(of("a", "a", "a")) !== 1) bad("one more of a value passes the counts");
     if (left(of("a")) !== 1) bad("a count too high is not said");
+    if (cssName("goldLine") !== "gold-line" || cssName("slate7b") !== "slate-7b" || cssName("manaLightU") !== "mana-light-u")
+        bad("cssName writes the wrong name");
+    const list = 'export const COLOUR = Object.freeze({\n  gold: "#f2c46a", // a note\n  /** x */\n  slate7b: "#11161d",\n});';
+    if (JSON.stringify(colourEntries(list)) !== '[["gold","#f2c46a"],["slate7b","#11161d"]]') bad("colourEntries misreads the list");
+    for (const v of ["#ABCDEF", "#abc", "red"]) {
+        let threw = false;
+        try {
+            colourEntries(list.replace("#11161d", v));
+        } catch {
+            threw = true;
+        }
+        if (!threw) bad(`colourEntries reads past "${v}"`);
+    }
+    const sheets = pageSheets(here).map((s) => s.file);
+    for (const need of ["frontend/src/shell/app.css", "frontend/src/shell/base.css", "frontend/src/report.css", "frontend/src/styles.css"])
+        if (!sheets.includes(need)) bad(`the page sheet ${need} is not read`);
+    if (gameSheets(here).some((s) => !s.file.startsWith("frontend/src/shell/"))) bad("gameSheets reads past shell/");
     const shared = sharedPieces(join(here, "frontend", "src"));
     for (const need of ["LobbyChat.tsx", "BeltMark.tsx", "matchText.tsx", "FitName.tsx"])
         if (!shared.includes(need)) bad(`${need} is drawn by the game but not read`);
-    return 6;
+    return 13;
 }

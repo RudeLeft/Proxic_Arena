@@ -11,21 +11,20 @@
 @import "../battlefield/look-tokens.css";
 
 :root {
-  --pa-bg: var(--c-slate-4b);
-  --pa-header: var(--c-slate-5c);
+  --pa-bg: var(--c-slate-4);
+  --pa-header: var(--c-slate-4);
   --pa-panel: var(--c-slate-7);
-  --pa-field: var(--c-slate-6b);
+  --pa-field: var(--c-slate-7);
   --pa-line: var(--c-slate-18);
-  --pa-line-soft: var(--c-slate-12c);
+  --pa-line-soft: var(--c-slate-12);
   --pa-line-strong: var(--c-slate-28);
   --pa-ink: var(--c-slate-92);
   --pa-ink-bright: var(--c-slate-96);
-  --pa-label: var(--c-slate-85);
+  --pa-label: var(--c-slate-84);
   --pa-sub: var(--c-slate-81);
   --pa-muted: var(--c-grey-59);
   --pa-faint: var(--c-grey-54);
   --pa-brass: var(--c-gold-71);
-  --pa-button: var(--c-slate-17b);
   --pa-button-line: var(--c-slate-42);
   --pa-ok: var(--c-green-80c);
   --pa-ok-strong: var(--c-green-53b);
@@ -36,11 +35,11 @@
   --pa-ink-hi: var(--c-gold-95c);
   --pa-brass-hi: var(--c-gold-81e);
   --pa-brass-soft: var(--c-gold-65b);
-  --pa-raised: var(--c-slate-10d);
+  --pa-raised: var(--c-slate-10c);
   --pa-ok-dot: var(--c-green-67);
-  --pa-bad-dot: var(--c-red-56b);
+  --pa-bad-dot: var(--c-red-56);
   --pa-bad-line: var(--c-red-48b);
-  --pa-off-dot: var(--c-slate-41);
+  --pa-off-dot: var(--c-slate-40);
 }
 
 body {
@@ -97,7 +96,7 @@ body {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--c-slate-74b);
+  color: var(--c-slate-72);
 }
 .pa-tab:hover {
   color: var(--pa-ink-bright);
@@ -344,7 +343,7 @@ html:has(main.pa-frame) {
   cursor: pointer;
 }
 .pa-btn:hover:not(:disabled) {
-  background: var(--c-slate-12c);
+  background: var(--c-slate-12);
   color: var(--pa-ink-bright);
 }
 .pa-btn:focus-visible {
@@ -377,7 +376,7 @@ html:has(main.pa-frame) {
 }
 .pa-btn-quiet {
   border-color: transparent;
-  color: var(--c-slate-74b);
+  color: var(--c-slate-72);
   padding: 0 var(--space-10);
 }
 .pa-btn-danger {
@@ -420,7 +419,7 @@ html:has(main.pa-frame) {
   cursor: pointer;
 }
 .pa-choice:hover {
-  background: var(--c-slate-12c);
+  background: var(--c-slate-12);
   color: var(--pa-ink-bright);
 }
 .pa-choice.pa-choice-on {
@@ -450,7 +449,7 @@ html:has(main.pa-frame) {
   padding: var(--space-12) var(--space-14);
   border: 1px solid var(--c-red-30);
   border-radius: var(--radius-8);
-  background: rgb(var(--c-red-56b-rgb) / 8%);
+  background: rgb(var(--c-red-56-rgb) / 8%);
   font-size: var(--pa-size-base);
   color: var(--pa-ink);
 }
@@ -515,7 +514,7 @@ html:has(main.pa-frame) {
   display: block;
   margin-top: var(--space-4);
   font-size: var(--pa-size-sm);
-  color: var(--c-slate-66d);
+  color: var(--c-slate-66);
 }
 .pa-notice-bad {
   border-left-color: var(--pa-bad-dot);
@@ -538,10 +537,10 @@ html:has(main.pa-frame) {
 }
 .pa-notice-warn .pa-notice-mark {
   background: var(--pa-brass);
-  color: var(--c-gold-6b);
+  color: var(--c-gold-6);
 }
 .pa-notice-warn .pa-notice-text {
-  color: var(--c-gold-90c);
+  color: var(--c-gold-90);
 }
 .pa-notice-ok {
   border-left-color: var(--pa-ok-dot);
@@ -586,7 +585,7 @@ html:has(main.pa-frame) {
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-title);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   letter-spacing: 0.005em;
   color: var(--pa-ink-hi);
 }
@@ -615,7 +614,7 @@ html:has(main.pa-frame) {
   font-family: var(--pa-card);
   font-weight: 700;
   font-size: var(--pa-size-panel);
-  line-height: var(--pa-leading-heading);
+  line-height: var(--lh-1-1);
   letter-spacing: normal;
   text-transform: none;
   color: var(--pa-ink-hi);
@@ -701,8 +700,8 @@ html:has(main.pa-frame) {
   display: inline-block;
   padding: var(--space-5) var(--space-8);
   border-radius: var(--radius-4);
-  background: var(--c-slate-14d);
-  color: var(--c-slate-80);
+  background: var(--c-slate-15);
+  color: var(--c-slate-81);
   font-family: var(--pa-display);
   font-weight: 600;
   font-size: var(--pa-size-xs);

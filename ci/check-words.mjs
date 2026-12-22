@@ -36,7 +36,7 @@
 //     are never read). A JSX attribute that no player reads (className,
 //     data-*, href, key ...), an import, a type, a compared or indexed
 //     string, a case label, a console call or an Error are not player text.
-//     A label set by hand (`setAttribute("aria-label", ...)`), a sentence put
+//     A label set by hand (`setAttribute("title", ...)`), a sentence put
 //     into state (`useState("Pick a card")`) and one lowercase word shown as
 //     an element's own text (`{open ? "picked" : "chosen"}`) are (spec 0238);
 //   - worker sentence templates: the string literals in every worker file
@@ -280,7 +280,7 @@ function walk(dir, out = []) {
 /** Not player text: where a string sits that no player reads. */
 export function silent(where, text = "") {
     // Spec 0238 -- words all the same: a label set by hand, an element's own text, a sentence kept in state.
-    if (/^(?:attr-set:(?:aria-label|title)|shown)$/.test(where))
+    if (/^(?:attr-set:title|shown)$/.test(where))
         return /^\s*(?:bf|gs|pa)-/.test(text);
     if (/useState$/.test(where)) return !/[A-Za-z]\S* \S/.test(text);
     // A class name or one lowercase word (a state's or a kind's name) is code, not words.
@@ -299,7 +299,7 @@ export function silent(where, text = "") {
     )
         return true;
     if (where === "compare") return true;
-    if (/^attr:(?!(?:aria-label|title|alt|placeholder|label)$)/.test(where))
+    if (/^attr:(?!(?:title|placeholder|label)$)/.test(where))
         return true;
     return /^(?:console\.\w+|new (?:Error|TypeError|RangeError)|\S*(?:querySelector(?:All)?|closest|matches|getAttribute|setAttribute|hasAttribute|getItem|setItem|removeItem|startsWith|endsWith|includes|test|exec|match|replace|split|indexOf|addEventListener|removeEventListener|dispatchEvent|getPropertyValue|setProperty|animate|classList\.\w+|postMessage|createElement|send|answer|setTab|setMode|useState|useRef|has|get|set|delete))$/.test(
         where,
@@ -536,7 +536,8 @@ function selfTest() {
     expect("stack pile", "It goes on top of the stack pile", 1);
     expect("clean play", "Play a land", 0);
     for (const [where, text, skip] of [
-        ["attr-set:aria-label", "Pick a card", false],
+        ["attr-set:title", "Pick a card", false],
+        ["attr:alt", "Pick a card", true],
         ["useState", "Pick a card", false],
         ["useState", "idle", true],
         ["shown", "picked", false],

@@ -131,8 +131,8 @@
 
 :root {
   color-scheme: dark;
-  --bg: var(--c-slate-5);
-  --panel: var(--c-slate-10);
+  --bg: var(--c-slate-4);
+  --panel: var(--c-slate-10c);
   --line: var(--c-slate-18);
   --text: var(--c-slate-92);
   --muted: var(--c-grey-59);
@@ -158,11 +158,6 @@
   --pa-size-result: 5rem; /* 80px: the game's result banner only (Phase 9 W-24) */
   --pa-track-caps: 0.12em; /* spaced capitals */
   --pa-track-button: 0.08em; /* buttons */
-  --pa-leading: 1.45; /* reading text */
-  --pa-leading-tight: 1.15; /* headings */
-  /* Spec 0132: a heading in the card-title face keeps this line height
-     whichever face draws it, so the swap from the fallback moves nothing. */
-  --pa-leading-heading: 1.1;
   /* Spec 0168 (AGENTS UI-008) -- the five sizes of every player picture and
      deck icon, the picture itself (rings and borders outside it). The same
      numbers as pictureSizes.ts; avatarSizes.test.ts fails on any other. */
@@ -183,7 +178,7 @@ body {
   color: var(--text);
   font-family: var(--pa-text);
   font-size: var(--pa-size-base);
-  line-height: var(--pa-leading);
+  line-height: var(--lh-1-45);
 }
 
 main {
@@ -206,7 +201,7 @@ h2 {
 }
 
 button {
-  background: var(--c-slate-19);
+  background: var(--c-blue-20b);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: var(--radius-8);
@@ -229,7 +224,7 @@ input[type="file"] {
   width: 100%;
   border-radius: var(--radius-8);
   display: block;
-  background: var(--c-slate-4c);
+  background: var(--c-slate-4);
 }
 
 .card figcaption {
@@ -258,7 +253,7 @@ form label {
 }
 
 form input {
-  background: var(--c-slate-6);
+  background: var(--c-slate-7);
   border: 1px solid var(--line);
   border-radius: var(--radius-8);
   color: var(--text);

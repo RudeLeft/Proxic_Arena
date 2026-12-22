@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { cssName } from "../../../ci/game-scope.mjs";
 import { COLOUR, tint } from "./colours";
 import { lookTokens } from "./lookTokens";
 import { DROP, EASE, O, SHADOW, SPACE, T, TEXT_SHADOW } from "./lookValues";
@@ -53,7 +54,7 @@ describe("F-0235-A · the mirror is the list (spec 0235)", () => {
       const entries = Object.entries(object) as [string, string | number][];
       const keys = new Set(entries.map(([k]) => k));
       for (const [key, value] of entries) {
-        const name = `--${prefix}-${prefix === "t" || prefix === "o" || prefix === "space" ? key : key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1")}`;
+        const name = `--${prefix}-${prefix === "t" || prefix === "o" || prefix === "space" ? key : cssName(key)}`;
         const css = tokens.get(name);
         if (css === undefined) {
           wrong.push(`${name} (from the mirror) is not in the list`);

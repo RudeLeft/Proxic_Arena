@@ -58,6 +58,35 @@ describe("F-0171-A the colour list", () => {
     expect(rgbOf("110 220 150")).toEqual([110, 220, 150]);
   });
 
+  // Spec 0262 (Decision 128, C-02): colours.ts's header rule -- palette colours a player cannot tell
+  // apart (CIE76 under 3) share one name. The family-and-lightness names (`slate7`, `gold82b`); a name
+  // for a job (`artifactFrame`, `manaLightU`) and the meanings stand on their own.
+  it("no two palette names are within a CIE76 difference of 3", () => {
+    const lab = (hex: string): number[] => {
+      const [r, g, b] = rgbOf(hex).map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      }) as [number, number, number];
+      const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+      const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047);
+      const y = f(r * 0.2126 + g * 0.7152 + b * 0.0722);
+      const z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+      return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+    };
+    const names = Object.keys(COLOUR) as (keyof typeof COLOUR)[];
+    const palette = names.slice(names.indexOf("black")).filter((n) => /^[a-z]+\d+[a-z]?$/.test(n));
+    const twins: string[] = [];
+    palette.forEach((a, i) => {
+      for (const b of palette.slice(i + 1)) {
+        const [p, q] = [lab(COLOUR[a]), lab(COLOUR[b])];
+        const d = Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!, p[2]! - q[2]!);
+        if (d < 3) twins.push(`${a} ${COLOUR[a]} ~ ${b} ${COLOUR[b]} (${d.toFixed(2)})`);
+      }
+    });
+    expect(palette.length).toBeGreaterThan(300);
+    expect(twins).toEqual([]);
+  });
+
   it("every --c- name the sheets use is in the list (the CI check holds loose colours)", () => {
     const known = LIST_NAMES;
     for (const [sheet, css] of Object.entries({ ...SHEETS, "report.css": REPORT })) {

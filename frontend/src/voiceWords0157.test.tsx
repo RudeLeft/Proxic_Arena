@@ -35,7 +35,7 @@ describe("spec 0157 -- the Voice Chat box", () => {
     const title = box.querySelector("h2")!;
     const badge = title.firstElementChild!;
     expect(badge.className).toBe("pa-title-badge pa-title-badge-voice");
-    expect(badge.querySelector("svg path")!.getAttribute("fill")).toBe("#fff");
+    expect(badge.querySelector("svg path")!.getAttribute("fill")).toBe("#ffffff");
     expect(title.textContent).toBe("Voice Chat");
     expect(box.querySelector(".pa-voice-speaker")).toBeNull();
     const join = within(box).getByRole("link", { name: /Join Lobby Voice Chat/ });
@@ -70,7 +70,7 @@ describe("spec 0157 -- the lobby Chat", () => {
     const chat = screen.getByRole("heading", { name: "Chat" }).closest("section")!;
     const badge = chat.querySelector("h2")!.firstElementChild!;
     expect(badge.className).toBe("pa-title-badge pa-title-badge-chat");
-    expect(badge.querySelector("svg path")!.getAttribute("fill")).toBe("#f0c27a");
+    expect(badge.querySelector("svg path")!.getAttribute("fill")).toBe("#f0c477");
     expect(within(chat).getByText("No messages posted.")).toBeTruthy();
   });
 
