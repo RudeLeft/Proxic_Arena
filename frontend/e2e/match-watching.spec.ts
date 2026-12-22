@@ -194,6 +194,23 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
       await playOn(host, guest, 3_000);
       asked += await viewer.locator(".gs-win, .gs-question, button.gs-act").count();
       expect(await viewer.locator('[data-zone="viewer:hand"]').count()).toBe(0);
+      // Spec 0260 item 5 (C-19): either seat's hand is backs only -- the card
+      // back's picture, no card's face, no name, no words on any of its cards.
+      const hands = viewer.locator('.bf-cards [data-zone$=":hand"]');
+      const pictures = await hands
+        .locator("img")
+        .evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).currentSrc));
+      // The back, as a player sees the other player's hand.
+      const back = await host
+        .locator('.bf-cards [data-zone="opponent:hand"] img')
+        .first()
+        .evaluate((img) => (img as HTMLImageElement).currentSrc);
+      expect(pictures.length, "the hands are drawn, as backs").toBeGreaterThan(0);
+      expect(
+        pictures.filter((src) => src !== back),
+        "a hand card's face",
+      ).toEqual([]);
+      expect((await hands.allInnerTexts()).join("").trim(), "a hand card's words").toBe("");
     }
     expect(await turnOf(viewer), "the spectator's table followed the game").toBeGreaterThanOrEqual(
       before + 2,

@@ -139,6 +139,9 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
             .filter({ hasText: ELVES });
           if (isHost && !proven && (await elf.count()) > 0) {
             const id = (await elf.first().getAttribute("data-object-id")) ?? "";
+            const theirs = guest.locator(`.bf-cards button[data-object-id="${id}"]`);
+            // Spec 0260 item 5 (C-19): where the guest sees it standing before the host chooses.
+            const resting = await theirs.boundingBox();
             // REAL clicks: the Elves, then the guest's life -- the attack is sent to the game.
             await realClick(page, elf.first());
             const life = page.locator('.gs-seat-opponent .gs-life[data-choosable="true"]');
@@ -173,8 +176,14 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
               shownWhileChoosing: since.filter((b) => attacking(b, id)).length,
               hostSees: true,
             };
-            const theirs = guest.locator(`.bf-cards button[data-object-id="${id}"]`);
             await expect(theirs).toHaveCount(1);
+            // What the guest sees: the Elves has not stepped forward.
+            const now = await theirs.boundingBox();
+            expect(resting, "the guest's page draws the Elves").not.toBeNull();
+            expect(
+              Math.abs(now!.y - resting!.y),
+              "the Elves stepped forward on the guest's page",
+            ).toBeLessThan(2);
             await expect(theirs).not.toHaveAttribute("data-attacking", "true");
             await expect(theirs).not.toHaveClass(/bf-marked|bf-gem-chosen/);
             await expect(guest.locator(".bf-gem")).toHaveCount(0);
@@ -184,6 +193,12 @@ test("0177: the attacker chosen and not yet sent is not on the other player's bo
             // Sent: Attack.
             await realClick(page, panel.locator("button.gs-act-combat:not([disabled])"));
             await expect(theirs).toHaveAttribute("data-attacking", "true", { timeout: 20_000 });
+            await expect
+              .poll(async () => Math.abs((await theirs.boundingBox())!.y - resting!.y), {
+                timeout: 10_000,
+                message: "once sent, the Elves steps forward on the guest's page",
+              })
+              .toBeGreaterThan(4);
             await guest.waitForTimeout(400);
             await guest.screenshot({ path: join(SHOTS, "6c-guest-after-attack-sent.png") });
             proven.seenAfter = true;

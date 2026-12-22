@@ -483,6 +483,33 @@ class BoardDeltaTest {
             }
         }
 
+    /**
+     * Spec 0260 item 5 (C-03) -- a seat's board, hand and all, reaches that
+     * seat and no spectator: a spectator already watching is sent nothing
+     * by a seat's snapshot or delivery, only the public board.
+     */
+    @Test
+    fun `a seat's board with its hand is never sent to a spectator`() =
+        runBlocking {
+            val hub = MatchHub(DeltaSettings(spectators = true))
+            val matchId = UUID.randomUUID()
+            val alice = UUID.randomUUID()
+            val toAlice = Channel<Frame>(Channel.UNLIMITED)
+            val watcher = Channel<Frame>(Channel.UNLIMITED)
+            hub.watchers.open(matchId, alice, "a", toAlice, deltas = true)
+            hub.spectators.open(matchId, UUID.randomUUID(), "w", watcher, deltas = hub.deltas.spectators)
+            val hand = JsonArray(listOf(card("card:901"), card("card:902")))
+            val seatBoard = board(1, extra = mapOf("hand" to hand))
+            hub.snapshot(matchId, alice, seatBoard)
+            hub.deliver(matchId, alice, snapshotMessage(board(2, extra = mapOf("hand" to hand))))
+            assertEquals(seatBoard, read(toAlice).getValue("state").jsonObject, "Alice is sent her own board")
+            assertNull(watcher.tryReceive().getOrNull(), "a seat's board reached the spectator")
+            hub.spectate(matchId, snapshotMessage(board(3)))
+            val public = read(watcher)
+            assertEquals(board(3), public.getValue("state").jsonObject)
+            assertTrue(ids(public).none { it == "card:901" || it == "card:902" }, "nothing of Alice's hand")
+        }
+
     /** One spectator's connection and page; what it was sent, and every board its page showed. */
     private inner class Watching(
         hub: MatchHub,

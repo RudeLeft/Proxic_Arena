@@ -32,6 +32,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
+  boardCards,
   choices,
   clearEverything,
   clickNow,
@@ -117,10 +118,20 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
         fullPage: true,
       });
 
+      // Spec 0260 item 8: the board's cards are the battlefield's. The other
+      // player holds cards, and none of them is among theirs.
+      await expect(page.locator('.bf-cards [data-zone="opponent:hand"]')).not.toHaveCount(0);
+      expect(
+        await boardCards(page, "opponent").evaluateAll(
+          (cards) => cards.filter((card) => card.closest('[data-zone$=":hand"]')).length,
+        ),
+        "a hand card counted as on the board",
+      ).toBe(0);
       // The cards on the table it may name glow; a Mountain for the Needle,
-      // not for the Revoker -- and a click on one there says why.
-      const mountain = page
-        .locator(".bf-cards button[data-object-id]")
+      // not for the Revoker -- and a click on one there says why. On the
+      // battlefield: a Mountain in hand is drawn first since spec 0256 (C-16).
+      const mountain = boardCards(page, "viewer")
+        .or(boardCards(page, "opponent"))
         .filter({ hasText: /^Mountain/ })
         .first();
       if (nonland) {

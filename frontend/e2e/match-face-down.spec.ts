@@ -21,6 +21,7 @@ import {
   clearEverything,
   isAsked,
   matchPanel,
+  seenText,
   sharedDeck,
   startAMatch,
 } from "./match-helpers";
@@ -117,14 +118,15 @@ test("a face-down creature is named for its controller and hidden from the oppon
     await expect(hidden.first()).toContainText("2/2");
     await expect(hidden.first()).toHaveAttribute("data-zone", /creature/i);
     await expect(hidden.first()).toHaveAttribute("aria-label", /^Face-down card/);
-    // Not in the text, and not in any label a screen reader would read.
-    const opponentWords = await matchPanel(guest)
-      .locator('.bf-cards [data-controller="opponent"]')
-      .evaluateAll((els) =>
-        els.map((el) => `${el.textContent} ${el.getAttribute("aria-label")}`).join(" "),
-      );
+    // Spec 0260 item 5 (C-19): nowhere on the opponent's page -- board,
+    // stack, log, notes -- leaving out only the opponent's own cards (the
+    // deck is shared, so their own hand may hold the same morphs).
+    const opponentWords = await seenText(
+      guest,
+      '[data-controller="viewer"], [data-zone="viewer:hand"]',
+    );
     for (const morph of MORPHS) {
-      expect(opponentWords, `the opponent's board names ${morph}`).not.toContain(morph);
+      expect(opponentWords, `the opponent's page names ${morph}`).not.toContain(morph);
     }
     await host.screenshot({ path: "test-results/seen/face-down-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/face-down-guest.png", fullPage: true });
