@@ -90,6 +90,12 @@ test("under Mindslaver the controller answers for the other player and sees thei
     const theirHand = matchPanel(host)
       .locator('[data-zone="opponent:hand"][data-face="up"]')
       .first();
+    const handWithoutChain = () =>
+      host.evaluate(
+        () =>
+          document.querySelector('[data-zone="opponent:hand"][data-face="up"]') !== null &&
+          document.querySelector(".gs-seat-opponent .gs-control") === null,
+      );
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
     let sawHandBefore = false;
@@ -105,7 +111,10 @@ test("under Mindslaver the controller answers for the other player and sees thei
       await watch.check();
       // Spec 0260 item 6 (C-14): sampled until "Playing for", not only until
       // the activation -- a hand shown from the resolution on is "before" too.
-      if ((await theirHand.count()) > 0) sawHandBefore = true;
+      // "Before" is the guest's hand face up while their plate wears no gold
+      // chain (spec 0102: the chain is how the screen says the host is playing
+      // for them), read in one look so the two can't be caught half-drawn.
+      if (await handWithoutChain()) sawHandBefore = true;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {
