@@ -91,6 +91,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
    | Ice | Protection | Shield, ward, prevented damage, phased out |
    | White ring + dark halo | Keyboard focus only | Whatever the Tab key reaches: cards, the act button, window buttons, options, menu rows, chat. Replaces seven looks; never colour alone |
 
+   **The Tab order (Decision 125, spec 0258 item 1, as built):** Tab and Shift+Tab move through the table's cards in
+   the order they stand on screen, row by row from the top, left to right in a row (`tabOrder.ts`), then on to what
+   follows the table; never in the order the cards came into play.
+
    Hover, count bubbles and other non-meanings move off gold; count bubbles become one light
    bubble with dark figures. No red on the combat act buttons (Decision 91 Q3 A: "dark red is 'the
    other player's'", Decision 64).
@@ -184,6 +188,12 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     ("8 more") roll too; the mark is gold while one out of sight there can be chosen; it rolls back
     by itself when the stack changes, never under a pressed pointer; strips glide. The card being cast stands
     left of the marks, clear of them (Decision 110).
+    - **Graveyard targets with the spell (Decision 125, Canvas 57 S13 C, spec 0258 item 6, as built):** while the front
+      spell or ability aims at cards in a graveyard, it steps down to its 1.5 size at the top of the space its big card
+      takes, and those cards stand beside it at table-card size, each saying whose graveyard ("Your graveyard", "Bob's
+      graveyard") on the line above it: two under it, the third left of it; four or more overlap down its left, each name
+      bar showing (`effects.ts` `withSpellBoxes`). Nothing new is covered and no row moves. While a card under the column
+      may be chosen, they stand in the strip by the plate as before (spec 0256), and so do exile targets.
 20. **Even windows (Decision 116, Canvas 48, spec 0251):** every game window has the same space on its
     left and its right. Its cards, piles, dice, colors and short answers stand in the middle, each
     wrapped row too; words start at the left and wrap, and never widen the window, which is as wide

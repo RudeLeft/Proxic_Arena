@@ -199,6 +199,7 @@ import {
   stackMarkAt,
   stackPlaces,
   stackSpotBoxes,
+  withSpellBoxes,
   stripStep,
   STUD_AT,
   studY,
@@ -1059,6 +1060,8 @@ export interface PiledCard {
   crop?: string | null;
   faceDown: boolean;
   look: string;
+  /** Spec 0258 item 6 -- whose pile, in words: "Your graveyard", "Bob's graveyard". */
+  pile?: string;
 }
 
 /** Spec 0028 — the stack object whose line shows: the pointed one, else the front. */
@@ -2294,6 +2297,7 @@ function PeekCard({
   theirs,
   artUrl,
   z,
+  label,
 }: {
   card: PiledCard;
   box: Box;
@@ -2301,6 +2305,8 @@ function PeekCard({
   theirs: boolean;
   artUrl: (art: string) => string;
   z: number;
+  /** Spec 0258 item 6 -- beside the spell: whose graveyard over it (null: the card before says it); absent in the strip. */
+  label?: string | null | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -2339,7 +2345,11 @@ function PeekCard({
       }}
       aria-hidden="true"
     >
-      <TargetPointer theirs={theirs} drawnH={box.h} />
+      {label === undefined ? (
+        <TargetPointer theirs={theirs} drawnH={box.h} />
+      ) : (
+        label && <span className="bf-peek-whose">{label}</span>
+      )}
       <div className="bf-peek-card">
         <CardFace
           name={card.name}
@@ -4286,7 +4296,21 @@ export function Board({
   // the stack: the ability's card pays at ABILITY_PAY_SCALE and lands on the
   // readable stack with only a slight grow (lands to tap under the column
   // still step it back, spec 0179's chooseUnder).
-  const stackScale = stackScaleSeen(choosableUnderStack, false);
+  // Spec 0258 item 6 (Decision 125, Canvas 57 S13 C) -- the front spell's
+  // targets in a graveyard stand beside it at table size while it waits: it
+  // steps down to its 1.5 size at the top of its big space. Not while a card
+  // under the column may be chosen: they go back to the strip then.
+  const withSpell = useMemo(() => {
+    const front = stack?.[0];
+    if (!front || choosableUnderStack) return [] as string[];
+    const fanned = new Set(fans.map((f) => f.id));
+    return front.targets.flatMap((t) => {
+      const card = "object" in t && !fanned.has(t.object) ? piled?.get(t.object) : undefined;
+      return card && !card.faceDown && card.zone === "graveyard" ? [card.id] : [];
+    });
+  }, [stack, choosableUnderStack, fans, piled]);
+  const stackScale = stackScaleSeen(choosableUnderStack || withSpell.length > 0, false);
+  const stackHigh = withSpell.length > 0;
   // Spec 0245 (Decision 107 S8) -- a stack longer than fits rolls behind its front card.
   const stackIds = useMemo(
     () => (stack ?? []).map((s) => (s.count ? `${s.id}x${s.count}` : s.id)),
@@ -5499,7 +5523,9 @@ export function Board({
     const before = previous.current;
     const then = copyCards.current;
     const g = result?.geometry;
-    const spotsNow = g ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll).boxes : [];
+    const spotsNow = g
+      ? stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh).boxes
+      : [];
     const waitAt = waitingBoxes(copying, stack ?? [], spotsNow);
     // What each card of copies is drawn as now, for the next update.
     const remember = () => {
@@ -9868,7 +9894,7 @@ export function Board({
       };
     }
     leftFrom.current.clear();
-    const spots = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll).boxes;
+    const spots = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh).boxes;
     playedMerges.current = merges;
     playedTiles.current = tileMoves;
     if (survive) playedFlickers.current = survive.key;
@@ -9921,6 +9947,7 @@ export function Board({
     castingId,
     handLeft,
     stackScale,
+    stackHigh,
     rolled.roll,
     pointed,
     battlefield,
@@ -10013,7 +10040,13 @@ export function Board({
   // only the board's own marks or ghosts did.
   const overlayAt = useMemo(() => {
     if (!result) return (): Box | null => null;
-    const spots = stackPlaces(result.geometry, (stack ?? []).length, stackScale, rolled.roll).boxes;
+    const spots = stackPlaces(
+      result.geometry,
+      (stack ?? []).length,
+      stackScale,
+      rolled.roll,
+      stackHigh,
+    ).boxes;
     const spotAt = new Map((stack ?? []).map((s, i) => [s.id, spots[i]!]));
     const waitingAt = waitingBoxes(copying, stack ?? [], spots);
     const waitAt = new Map<string, Box>();
@@ -10033,7 +10066,7 @@ export function Board({
       fanWas.current.boxes.get(id) ??
       fanWas.current.gone.get(id)?.box ??
       null;
-  }, [result, stack, copying, stackScale, rolled.roll, reading, positions, fanBoxesNow]);
+  }, [result, stack, copying, stackScale, stackHigh, rolled.roll, reading, positions, fanBoxesNow]);
 
   if (!result) return <div ref={ref} className="bf-board" data-testid="battlefield" />;
   const g = result.geometry;
@@ -10093,7 +10126,7 @@ export function Board({
     return boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
   };
   // Spec 0245 -- every entry has its box; past what fits the strips roll.
-  const places = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll);
+  const places = stackPlaces(g, (stack ?? []).length, stackScale, rolled.roll, stackHigh);
   const spot = places.boxes;
   // Spec 0082 -- the copies on their way, each card beside the entry it
   // copies; every copy on it (and the card) answers to "where is it".
@@ -10373,17 +10406,31 @@ export function Board({
         return [{ card, side, theirs: s.seat !== undefined && s.seat !== viewerSeat }];
       }),
     );
-  // Side by side, past that side's fan (spec 0256).
-  const peeks = peeking.map((p, i) => ({
-    ...p,
-    tile: where[`${p.side}:${p.card.zone}`],
-    box: peekBox(
-      p.side,
-      peeking.slice(0, i).filter((q) => q.side === p.side).length,
-      fans.filter((c) => c.side === p.side).length,
-      g,
-    ),
-  }));
+  // Side by side, past that side's fan (spec 0256); the front spell's
+  // graveyard targets beside it instead (spec 0258 item 6).
+  const beside = withSpellBoxes(g, (stack ?? []).length, withSpell.length);
+  const inStrip = peeking.filter((p) => !withSpell.includes(p.card.id));
+  // (They stand by the front spell while another item is pointed at too.)
+  const front = stack?.[0];
+  const byFront = withSpell.flatMap((id) => {
+    const card = piled?.get(id);
+    if (!card || !front || peeking.some((p) => p.card.id === id)) return [];
+    const side: Side = card.seat === viewerSeat ? "viewer" : "opponent";
+    return [{ card, side, theirs: front.seat !== undefined && front.seat !== viewerSeat }];
+  });
+  const peeks = [...peeking, ...byFront].map((p) => {
+    const k = withSpell.indexOf(p.card.id);
+    const tile = where[`${p.side}:${p.card.zone}`];
+    if (k >= 0 && beside[k]) {
+      const before = k > 0 ? piled?.get(withSpell[k - 1]!) : undefined;
+      const labelled = beside[k].labelled || before?.pile !== p.card.pile;
+      return { ...p, tile, box: beside[k].box, label: labelled ? (p.card.pile ?? null) : null };
+    }
+    const i = inStrip.indexOf(p);
+    const taken = inStrip.slice(0, i).filter((q) => q.side === p.side).length;
+    const box = peekBox(p.side, taken, fans.filter((c) => c.side === p.side).length, g);
+    return { ...p, tile, box, label: undefined };
+  });
   // Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- no beam from a stack
   // card to what it targets (spec 0069's look, every item's since spec
   // 0181): its targets wear the pointer instead (TargetPointer, `targeted`),
@@ -10642,7 +10689,7 @@ export function Board({
                   stackCount,
                   Math.max(0, ...(stack ?? []).map((s) => (s.count ? String(s.count).length : 0))),
                 )
-              : stackSpotBoxes(g, 1, stackScale)[0]!;
+              : stackSpotBoxes(g, 1, stackScale, stackHigh)[0]!;
             if (paying) payRise.current = { source: paying.id, box, at: performance.now() };
             const source = paying ? byId.get(paying.id) : undefined;
             return (
@@ -11006,7 +11053,8 @@ export function Board({
             tile={p.tile}
             theirs={p.theirs}
             artUrl={artUrl}
-            z={LEVEL.peek}
+            z={LEVEL.peek + p.box.z}
+            label={p.label}
           />
         ))}
         <svg

@@ -9,7 +9,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard, type PiledCard, type StackView } from "./Board";
-import { BAND_EDGE, geometry } from "./layout";
+import { withSpellBoxes } from "./effects";
+import { geometry } from "./layout";
 import { HURRY_MS, MOVE_MS, hurry } from "./motion";
 import type { FanCard } from "./pileFan";
 
@@ -370,7 +371,7 @@ describe("F-0256-16 · two targets in one graveyard", () => {
     at: 1,
   };
 
-  it("show as two cards, side by side, clear of the lands, the fan and each other", () => {
+  it("show as two cards, side by side, clear of the fan and each other -- beside the spell (spec 0258 item 6)", () => {
     const spell: StackView = {
       id: "stack:1",
       card: "card:50",
@@ -407,13 +408,18 @@ describe("F-0256-16 · two targets in one graveyard", () => {
         .querySelector<HTMLElement>('[data-fan-card="card:9"], [data-object-id="card:9"]')!
         .closest<HTMLElement>("[style*='translate']")!.style.transform,
     );
-    expect(second.right).toBeLessThanOrEqual(first.left);
-    expect(first.right).toBeLessThanOrEqual(fan.x + 1);
+    // Spec 0258 item 6: beside the spell at table size, inside its big space --
+    // side by side, clear of each other and of the fan.
     const g = geometry(size);
-    for (const b of [first, second]) {
-      expect(b.top).toBeGreaterThanOrEqual((1 - BAND_EDGE) * g.height);
-      expect(b.bottom).toBeLessThanOrEqual(g.height);
+    const beside = withSpellBoxes(g, 1, 2).map((b) => b.box);
+    for (const [n, b] of [first, second].entries()) {
+      expect(b.left).toBeCloseTo(beside[n]!.x, 0);
+      expect(b.top).toBeCloseTo(beside[n]!.y, 0);
+      expect(b.right - b.left).toBeCloseTo(g.cardW, 0);
     }
+    expect(second.right).toBeLessThanOrEqual(first.left);
+    for (const b of [first, second])
+      expect(b.bottom <= fan.y || b.top >= fan.y + g.cardH || b.right <= fan.x).toBe(true);
   });
 });
 

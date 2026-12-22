@@ -947,8 +947,19 @@ export const STACK_PEEK_MIN = 0.12;
  * middle line when there is room. The boxes come top-of-stack first, as the
  * stack does.
  */
-export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE): Box[] {
+export function stackSpotBoxes(
+  g: Geometry,
+  count: number,
+  scale = STACK_SCALE,
+  /** Spec 0258 item 6 -- the front card's top where the readable stack's front card's top is. */
+  high = false,
+): Box[] {
   if (count <= 0) return [];
+  if (high) {
+    const spots = stackSpotBoxes(g, count, scale);
+    const dy = stackSpotBoxes(g, count, STACK_READ_SCALE)[0]!.y - spots[0]!.y;
+    return spots.map((b) => ({ ...b, y: b.y + dy }));
+  }
   const w = g.cardW * scale;
   const h = g.cardH * scale;
   const right = g.play.x + g.play.w - g.inset * 2;
@@ -974,6 +985,56 @@ export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE):
     scale,
     rotation: 0,
     z: 0,
+  }));
+}
+
+/** Spec 0258 item 6 -- the line naming whose graveyard, over a target beside the spell: of a table card's height. */
+export const WITH_SPELL_LABEL = 0.16;
+
+/**
+ * Spec 0258 item 6 (Decision 125, Canvas 57 S13 C) -- where the front spell's
+ * [n] graveyard targets stand beside it at table-card size, inside the space
+ * its readable card takes: two under the spell (stepped down to 1.5, at that
+ * space's top), the third left of it; four or more overlap down the left of
+ * it, each one's name bar showing. Each is labelled (`labelled`) unless the
+ * card before it in the same place covers its label.
+ */
+export function withSpellBoxes(
+  g: Geometry,
+  count: number,
+  n: number,
+): { box: Box; labelled: boolean }[] {
+  const region = stackSpotBoxes(g, count, STACK_READ_SCALE)[0];
+  const spell = stackSpotBoxes(g, count, STACK_SCALE, true)[0];
+  if (!region || !spell || n <= 0) return [];
+  const { cardW: w, cardH: h } = g;
+  const gap = g.inset * 2;
+  const label = h * WITH_SPELL_LABEL;
+  const right = region.x + region.w;
+  const card = (x: number, y: number, i: number): Box => ({
+    x,
+    y,
+    w,
+    h,
+    scale: 1,
+    rotation: 0,
+    z: i,
+  });
+  const left = spell.x - gap - w;
+  if (n <= 3) {
+    const under = spell.y + spell.h + gap + label;
+    const places = [
+      card(right - w, under, 0),
+      card(right - 2 * w - gap, under, 1),
+      card(left, region.y + label, 2),
+    ];
+    return places.slice(0, n).map((box) => ({ box, labelled: true }));
+  }
+  const top = region.y + label;
+  const step = Math.min(h + gap + label, (region.y + region.h - top - h) / (n - 1));
+  return Array.from({ length: n }, (_, i) => ({
+    box: card(left, top + i * step, i),
+    labelled: i === 0 || step >= h + label,
   }));
 }
 
@@ -1005,8 +1066,9 @@ export function stackPlaces(
   count: number,
   scale = STACK_SCALE,
   roll = 0,
+  high = false,
 ): StackPlaces {
-  const spots = stackSpotBoxes(g, count, scale);
+  const spots = stackSpotBoxes(g, count, scale, high);
   const last = spots.length - 1;
   const at = Array.from({ length: count }, (_, i) => (i === 0 ? 0 : i - roll));
   const place = at.map((p) => Math.max(0, Math.min(last, p)));

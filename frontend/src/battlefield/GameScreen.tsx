@@ -838,6 +838,12 @@ export function GameScreen({
           crop: card.crop ?? null,
           faceDown: card.faceDown && !card.known,
           look: card.kind,
+          // Spec 0258 item 6 -- "Your graveyard" / "Bob's graveyard" (as the tiles' notes).
+          pile: `${
+            card.seat === board.seat && !board.spectator
+              ? "Your"
+              : `${board.players.find((p) => p.seat === card.seat)?.name ?? "Their"}'s`
+          } ${zone}`,
         });
     }
     return out;

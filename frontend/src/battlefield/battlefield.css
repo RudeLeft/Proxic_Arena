@@ -3908,6 +3908,19 @@ img.bf-makes-pip {
   top: 0;
   pointer-events: none;
 }
+/* Spec 0258 item 6 -- beside the spell: whose graveyard, on the line over the card (WITH_SPELL_LABEL). */
+.bf-peek-whose {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--card-h) * 0.11);
+  line-height: calc(var(--card-h) * 0.16);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-gold);
+}
 .bf-peek-card {
   position: absolute;
   inset: 0;
