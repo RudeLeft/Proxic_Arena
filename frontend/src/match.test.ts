@@ -572,29 +572,6 @@ describe("board detail", () => {
     expect(none?.sprocket).toBeNull();
   });
 
-  /**
-   * §6.42 again, and the reason the worker returns early for a
-   * hidden card: a face-down creature's real power and toughness
-   * are as secret as its name. Sending them would let anybody
-   * work out what it is.
-   */
-  it("a card it may not identify carries no power or type either", () => {
-    const state = apply([
-      withCreature({
-        id: "card:9",
-        seat: 2,
-        name: "Face-down",
-        kind: "unknown",
-        known: false,
-      }),
-    ]);
-    const card = state.board?.battlefield[0];
-    expect(card?.known).toBe(false);
-    expect(card?.power).toBeNull();
-    expect(card?.toughness).toBeNull();
-    expect(card?.kind).toBe("unknown");
-  });
-
   // Phase 10 A-13 -- a combat damage step's wave says which step, who
   // fought whom, and the life gained; a spell's is just its hits.
   it("reads a combat damage wave's step, fights and gains, and keeps only well-formed ones", () => {

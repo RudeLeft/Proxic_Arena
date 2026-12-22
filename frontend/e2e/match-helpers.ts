@@ -898,11 +898,35 @@ export async function discardIfAsked(page: Page): Promise<boolean> {
   return true;
 }
 
-/** Cards on the battlefield, by side, as the board draws them (piles are one button). */
+/**
+ * Cards on the battlefield, by side, as the board draws them (piles are one button).
+ * Spec 0260 item 8: either hand is left out (the other player's backs too), as
+ * groups-driver's `tableCards` does.
+ */
 export const boardCards = (page: Page, side: "viewer" | "opponent") =>
   page.locator(
-    `.bf-cards button[data-object-id][data-controller="${side}"]:not([data-zone="viewer:hand"])`,
+    `.bf-cards button[data-object-id][data-controller="${side}"]:not([data-zone$=":hand"])`,
   );
+
+/**
+ * Spec 0260 item 5 (C-19) -- every word a player can see on [page], wherever
+ * it is (board, log, stack, windows, notes), leaving out what is inside [skip]
+ * (a CSS selector, e.g. the player's own cards). For "nothing on the page
+ * names it" checks.
+ */
+export async function seenText(page: Page, skip = ""): Promise<string> {
+  return page.evaluate((skip) => {
+    const out: string[] = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      const el = node.parentElement;
+      if (!el || (skip && el.closest(skip))) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      out.push(node.textContent ?? "");
+    }
+    return out.join(" ");
+  }, skip);
+}
 
 /** The viewer's hand. */
 export const handCards = (page: Page) => page.locator('.bf-cards [data-zone="viewer:hand"]');

@@ -108,8 +108,8 @@ describe("F-0215-S · the snapshot's sideboard and companions", () => {
       type: "MATCH_SNAPSHOT",
       state: { stateRevision: 1, seat: 1, players: [], battlefield: [], hand: [] },
     });
-    expect(state.board?.sideboard ?? []).toEqual([]);
-    expect(state.board?.companions ?? []).toEqual([]);
+    expect(state.board?.sideboard).toEqual([]);
+    expect(state.board?.companions).toEqual([]);
   });
 });
 
@@ -133,7 +133,7 @@ describe("F-0215-T · the wish's window (S1 A) and the companion's (S2)", () => 
       const d = asking({ zone: "other" }, cards);
       const c = render(<HiddenZoneTray {...tray(d)} onAnswer={onAnswer} />).container;
       expect(text(c, ".gs-win-title")).not.toMatch(/library/i);
-      expect(c.textContent).not.toContain("only you can see");
+      expect(c.textContent).not.toMatch(/only you can see/i);
       expect(c.querySelectorAll("[data-object-id]").length).toBe(cards.length);
       c.querySelector<HTMLElement>('[data-object-id="card:2"]')!.click();
       expect(onAnswer).toHaveBeenLastCalledWith("pick:card:2");

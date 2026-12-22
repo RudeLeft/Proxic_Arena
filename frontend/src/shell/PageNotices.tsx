@@ -42,6 +42,7 @@ import {
 import { playChime, soundsOn } from "../sounds";
 import { setTitleCount } from "../tabTitle";
 import { everyWhileShown } from "../shownTimer";
+import { onServerNewer } from "../updateReload";
 
 /** How often an open page asks whether the server has been updated. */
 const VERSION_CHECK_MS = 60_000;
@@ -131,6 +132,10 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const stale = useNewVersion();
+  // Spec 0260 item 9: a live connection heard a newer protocol, so even a game
+  // cannot go on in this page: the notice shows at once, a game included.
+  const [newer, setNewer] = useState(false);
+  useEffect(() => onServerNewer(() => setNewer(true)), []);
   const [versionClosed, setVersionClosed] = useState(false);
   // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
   const reconnecting = useSettled(lobby.connection === "reconnecting", 1500);
@@ -319,7 +324,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     const update = updateNoticeFor(lobby.updateWaiting);
     if (update) list.push(update);
     // A new version during a game waits until the game is over.
-    if (stale && !versionClosed && !inGame) {
+    if (((stale && !inGame) || newer) && !versionClosed) {
       list.push({
         key: "version",
         tone: "blue",
@@ -344,6 +349,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     asideAsk,
     news,
     stale,
+    newer,
     versionClosed,
     inGame,
     pathname,

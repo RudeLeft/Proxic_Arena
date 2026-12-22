@@ -37,6 +37,29 @@ export function reloadForUpdate(now = Date.now()): boolean {
   return true;
 }
 
+let newer = false;
+const told = new Set<() => void>();
+
+/**
+ * Spec 0260 item 9: a live connection was sent a frame of another protocol
+ * version, so the server was updated under this page. The page's update
+ * notice asks for a reload (shell/PageNotices.tsx).
+ */
+export function serverIsNewer(): void {
+  if (newer) return;
+  newer = true;
+  for (const tell of told) tell();
+}
+
+/** [tell] once the server is found newer (at once if it already was). Returns the stop. */
+export function onServerNewer(tell: () => void): () => void {
+  if (newer) tell();
+  told.add(tell);
+  return () => {
+    told.delete(tell);
+  };
+}
+
 /** Vite's own signal that a part of the page could not be loaded. */
 export function installUpdateReload() {
   window.addEventListener("vite:preloadError", (event) => {

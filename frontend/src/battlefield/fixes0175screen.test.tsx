@@ -205,7 +205,6 @@ describe('F-0175-A/B/C · targets: the gold gem, "2 of 2", and Done at the count
     expect(c.querySelectorAll(".bf-gem[data-gem]").length).toBe(2);
     expect(lifeGem(c, 2)).toBe("2");
     // The gem stands for the pick: no TARGET word tag on the card or the life.
-    expect(c.querySelector(".bf-state-target")).toBeNull();
     expect(c.querySelector(".gs-life-target")).toBeNull();
     expect(cardOf(c, "card:60").className).toContain("bf-gem-chosen");
     // "2 of 2" in the window; Done is not listed as a choice.
@@ -345,10 +344,21 @@ describe('F-0175-D · one "no", and Cancel only where the rules allow it', () =>
 });
 
 describe("F-0175-E · the waiting player: no unfinished picks (Decision 39)", () => {
-  it("with no question on this screen, nothing wears a gem", () => {
+  it("the question taken away before Done: its gems go with it", () => {
     const c = open();
     send(board());
-    expect(c.querySelector(".bf-gem")).toBeNull();
-    expect(c.querySelector("[data-gem]")).toBeNull();
+    ask({
+      prompt: "Electrolyze deals 2 damage divided as you choose among one or two targets.",
+      about: { name: "Electrolyze", kind: "spell", from: "hand" },
+      arrange: { targets: { chosen: ["card:60"], enough: true, more: 1, cancel: "target:cancel" } },
+      options: [
+        { actionId: "target:player:2", label: "Pat", objectId: "player:2" },
+        { actionId: "picks:done", label: "Done", objectId: null },
+        { actionId: "target:cancel", label: "Cancel", objectId: null },
+      ],
+    });
+    expect(gemOn(c, "card:60")).toBe("1");
+    act(() => socket.onState!((previous) => reduceMatch(previous, { type: "DECISION_CLEARED" })));
+    expect(c.querySelectorAll(".bf-gem")).toHaveLength(0);
   });
 });

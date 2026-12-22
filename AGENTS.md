@@ -111,7 +111,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/LOBBY_PROTOCOL.md` | The lobby wire: routes, socket events, snapshots and refusals. |
 | `docs/architecture/MATCH_SETUP_CONTRACT.md` | The handoff from a room to a running match: the frozen match setup. |
 | `docs/architecture/BATTLEFIELD_LAYOUT_CONTRACT.md` | Normative battlefield geometry. |
-| `docs/architecture/BATTLEFIELD_RENDERING.md` | **How the board is rendered: React DOM + SVG overlays, one renderer.** PixiJS is a measured contingency, not the plan. Supersedes Phase 7 §7.15 (owner decision 2026-10-19, Phase 1 Amendment 3). Read before touching the battlefield. |
+| `docs/architecture/BATTLEFIELD_RENDERING.md` | **How the board is rendered: React DOM + SVG overlays, one renderer.** PixiJS is a written contingency, not installed (spec 0260). Supersedes Phase 7 §7.15 (owner decision 2026-10-19, Phase 1 Amendment 3). Read before touching the battlefield. |
 | `docs/architecture/AUTHENTICATION.md` | How identity works: hashing, sessions, cookies, CSRF, the admin tool. Read before touching anything in `auth/`. |
 | `docs/architecture/AUTHORIZATION.md` | What an identity may do at the HTTP level. |
 | `docs/architecture/DECK_DEPOT.md` | Deck ownership, private libraries and sharing. |

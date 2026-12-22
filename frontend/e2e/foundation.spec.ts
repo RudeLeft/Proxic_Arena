@@ -58,8 +58,8 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
   await expect(indicator(page, "Server")).toContainText("Ready");
   await expect(indicator(page, "Database")).toContainText("Ready");
   await expect(indicator(page, "Live connection")).toContainText("Ready");
-  await page.getByRole("button", { name: "Run check" }).click();
-  await expect(indicator(page, "Board drawing")).toContainText("Ready", { timeout: 30_000 });
+  // Spec 0260 item 1: the board-drawing check went with the unused drawing engine.
+  await expect(indicator(page, "Board drawing")).toHaveCount(0);
 
   // §1.78 says the rules engine status (its row was "Forge Runtime"
   // until spec 0114) must reflect the ACTUAL
@@ -135,50 +135,6 @@ test("the running server says which build it is", async ({ page }) => {
   expect(version.buildId).not.toBe("");
   expect(version.proxicVersion).toBeTruthy();
   expect(version.forgeRelease).toBeTruthy();
-});
-
-test("P1-L: the board can be drawn, and checking again after leaving leaves no canvas behind", async ({
-  page,
-}) => {
-  const assertClean = watchConsole(page);
-  await signIn(page);
-  await page.goto(CHECKS);
-  // Every canvas put into the page is noted with its size: one that exists but
-  // was never sized is not an initialised renderer.
-  await page.evaluate(() => {
-    const seen: { width: number; height: number }[] = [];
-    (window as unknown as { __canvases: typeof seen }).__canvases = seen;
-    new MutationObserver((changes) => {
-      for (const node of changes.flatMap((c) => [...c.addedNodes]))
-        if (node instanceof HTMLCanvasElement)
-          seen.push({ width: node.width, height: node.height });
-    }).observe(document.querySelector("#root")!, { childList: true, subtree: true });
-  });
-  const canvases = page.locator(".pa-admin-board-host canvas");
-  const check = async () => {
-    await page.getByRole("button", { name: "Run check" }).click();
-    await expect(indicator(page, "Board drawing")).toContainText("Ready", { timeout: 30_000 });
-    // Drawn once and taken down again: nothing keeps running while Admin is open.
-    await expect(canvases).toHaveCount(0);
-  };
-  await check();
-
-  // Away and back. The leak §1.18 guards against survives exactly
-  // this and is invisible in a screenshot.
-  await page.getByRole("link", { name: "Lobby", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Lobby", level: 1 })).toBeVisible(); // drawn: Admin was left
-  await page.goBack();
-  await check();
-  const drawn = await page.evaluate(
-    () => (window as unknown as { __canvases: { width: number; height: number }[] }).__canvases,
-  );
-  expect(drawn, "one canvas a check, in the same page").toHaveLength(2);
-  for (const canvas of drawn) {
-    expect(canvas.width).toBeGreaterThan(0);
-    expect(canvas.height).toBeGreaterThan(0);
-  }
-
-  assertClean();
 });
 
 test("P1-E: a client-side route serves the app, and /api stays API", async ({ page }) => {

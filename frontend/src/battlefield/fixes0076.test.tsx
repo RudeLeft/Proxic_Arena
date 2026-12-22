@@ -107,7 +107,6 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badges[1]!.style.getPropertyValue("--k")).toBe(COUNTER_KIND.STUN!.colour);
     expect(badges[1]!.querySelector("svg path")!.getAttribute("d")).toMatch(/^M10 1\.5 L11\.9/);
     // No word pill, no counter word anywhere on the card's face.
-    expect(card.querySelector(".bf-counters")).toBeNull();
     expect(card.textContent).not.toMatch(/\+1\/\+1|Stun/);
     // The card's name for a screen reader still says them.
     expect(card.getAttribute("aria-label")).toContain("2 +1/+1 counters");
@@ -171,7 +170,6 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(ring.querySelectorAll(".bf-emblem > circle")).toHaveLength(2);
     expect(ring.getAttribute("data-rim")).toBe("bone");
     expect(ring.textContent).toBe("");
-    expect(card.querySelector(".bf-ring")).toBeNull();
     expect(card.textContent).not.toContain("Ring-bearer");
     expect(notes(card)).toEqual(["Ring-bearer"]);
     expect(card.getAttribute("aria-label")).toContain("Ring-bearer");

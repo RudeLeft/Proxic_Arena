@@ -6,8 +6,6 @@
 // plain functions are tested beside it.
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
@@ -363,7 +361,7 @@ describe("spec 0139: the page", () => {
     expect(signIns.textContent).not.toContain("typed “pat”");
   });
 
-  it("server and checks: Status's rows, read once, and Run check waits for a press", async () => {
+  it("server and checks: Status's rows, read once, and no Board drawing row", async () => {
     page("/admin?tab=server");
     await settle();
     const server = screen.getByRole("region", { name: "Server and Checks" });
@@ -377,7 +375,8 @@ describe("spec 0139: the page", () => {
     expect(server.textContent).not.toContain("WebP");
     expect(asked.filter((a) => a === "/api/version")).toHaveLength(1);
     expect(asked.filter((a) => a === "/api/system/status")).toHaveLength(1);
-    expect(within(server).getByRole("button", { name: "Run check" })).toBeTruthy();
+    expect(server.textContent).not.toContain("Board drawing");
+    expect(within(server).queryByRole("button", { name: "Run check" })).toBeNull();
     const hold = screen.getByRole("region", { name: "Before an Update" });
     expect(within(hold).getByRole("switch", { name: "Hold new games" })).toBeTruthy();
     expect(hold.textContent).toContain(SAFE_TO_UPDATE);
@@ -387,16 +386,6 @@ describe("spec 0139: the page", () => {
   it("the section's early reads follow the open section only (P11-E7)", () => {
     expect(adminOpening("?tab=server")).toContain("/api/version");
     expect(adminOpening("")).not.toContain("/api/version");
-  });
-
-  it("Admin's own code never imports PixiJS or the board check up front (P11-E7)", () => {
-    const source = readFileSync(join(__dirname, "AdminPage.tsx"), "utf8");
-    expect(source).not.toMatch(/from\s+["']pixi/);
-    // A type-only import is erased from the build.
-    expect(source).not.toMatch(
-      /^import\s+(?!type\s)[^;]*from\s+["']\.\/(boardCheck|renderer)["']/m,
-    );
-    expect(source).toMatch(/await import\("\.\/boardCheck"\)/);
   });
 });
 

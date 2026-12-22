@@ -346,8 +346,9 @@ describe("F-0119-D · catch-up after a stall, on the game screen", () => {
     expect(rows[0]).toBe("Bob played Forest 1.");
     expect(rows[20]).toBe("Bob played Forest 21.");
     expect(socket.caughtUp).toBe(1);
-    // No window to close: nothing in the report window's place.
-    expect(c.querySelector(".gs-reveal.gs-missed")).toBeNull();
+    // No window to close: no report window on the screen, and no Close button.
+    expect(c.querySelectorAll(".gs-reveal")).toHaveLength(0);
+    expect([...c.querySelectorAll("button")].map((b) => b.textContent)).not.toContain("Close");
   });
 
   it("a few missed moves: the count in words (spec 0221, F-WIN-20)", () => {

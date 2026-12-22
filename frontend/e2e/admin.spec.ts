@@ -327,20 +327,13 @@ test("the server's health is on the title row, seen from every section", async (
 });
 
 /**
- * Spec 0139 (F-0139-C, F-0139-D): the board-drawing check's code -- PixiJS --
- * is fetched only on "Run check". Every script fetched on opening Admin and
- * visiting each section is recorded; Run check then fetches scripts none of
- * those were, and reports Ready. Status's rows are in the section.
+ * Spec 0139: Status's rows are in Server and Checks. Spec 0260 item 1: the
+ * board-drawing check went with the unused drawing engine, so no Board drawing
+ * row and no Run check.
  */
-test("Server and Checks: Status's rows, and Run check loads the board check only when pressed", async ({
-  browser,
-}) => {
+test("Server and Checks: Status's rows, and no Board drawing row", async ({ browser }) => {
   const context = await browser.newContext();
   const admin = await context.newPage();
-  const scripts: string[] = [];
-  admin.on("request", (request) => {
-    if (request.resourceType() === "script") scripts.push(request.url());
-  });
   try {
     await signIn(admin);
     await admin.goto("/admin");
@@ -366,13 +359,8 @@ test("Server and Checks: Status's rows, and Run check loads the board check only
     await expect(
       server.locator(".pa-admin-check").filter({ hasText: "Live connection" }),
     ).toContainText("Ready");
-    const before = new Set(scripts);
-    await server.getByRole("button", { name: "Run check" }).click();
-    await expect(
-      server.locator(".pa-admin-check").filter({ hasText: "Board drawing" }),
-    ).toContainText("Ready", { timeout: 30_000 });
-    const fetchedByTheCheck = scripts.filter((url) => !before.has(url));
-    expect(fetchedByTheCheck.length, "Run check fetched its own code").toBeGreaterThan(0);
+    await expect(server).not.toContainText("Board drawing");
+    await expect(server.getByRole("button", { name: "Run check" })).toHaveCount(0);
     // Hold new games, worded as review #13 asks.
     const hold = admin.getByRole("region", { name: "Before an Update" });
     await expect(hold.getByRole("switch", { name: "Hold new games" })).toBeVisible();

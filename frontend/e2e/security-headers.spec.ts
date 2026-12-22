@@ -28,18 +28,15 @@ test("the headers reach the browser on the page itself", async ({ page }) => {
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
-  // §3.103 — the relaxation Pixi tried to force. If this ever
+  // §3.103 — the relaxation a renderer once tried to force. If this ever
   // appears, the policy stopped being worth sending.
   expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
 });
 
 test("nothing the app needs is blocked by the policy", async ({ page }) => {
-  // The failure this exists for, found by driving the real stack:
-  // PixiJS builds its shader sync functions with new Function(), so
-  // under this policy the renderer reported Unavailable while every
-  // server-side test passed. The fix was the pixi.js/unsafe-eval
-  // polyfill, NOT a weaker policy — and this is what notices if the
-  // polyfill is ever dropped.
+  // The failure this exists for, found by driving the real stack: a
+  // renderer (removed in spec 0260) refused under this policy
+  // while every server-side test passed.
   const assertClean = watchViolations(page);
   await signIn(page);
   // Admin's own checks (the Server check page went, spec 0244).
@@ -47,8 +44,6 @@ test("nothing the app needs is blocked by the policy", async ({ page }) => {
   const check = (name: string) =>
     page.locator(".pa-admin-check").filter({ has: page.locator("dt", { hasText: name }) });
 
-  await page.getByRole("button", { name: "Run check" }).click();
-  await expect(check("Board drawing")).toContainText("Ready", { timeout: 30_000 });
   // The WebSocket is connect-src's real test.
   await expect(check("Live connection")).toContainText("Ready");
   assertClean();

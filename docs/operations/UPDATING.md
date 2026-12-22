@@ -119,7 +119,8 @@ push to main
 **How the run is laid out** (owner's "Faster CI Plan", 2026-11-05;
 nothing tests less): the server tests' three parts on two machines, the
 Lab's two timing benchmarks after part 1 on its machine (spec 0152
-Amendment 2), the Mechanics Lab on four (three until 2026-12-13, when Phase
+Amendment 2), parts 2 and 3 after the browser machine "other 2/2" has run
+its specs (spec 0260 item 2), the Mechanics Lab on four (three until 2026-12-13, when Phase
 12 Gate 9 added the groups scenarios; dealt by measured time since
 spec 0152 Amendment 1: `ci/lab-shard.py`, times in
 `ci/lab-durations.json`), and the browser tests on thirteen: everything that is
@@ -128,10 +129,11 @@ not a game spec on two, the game specs (`match*.spec.ts`) over eleven
 eight until spec 0152, twelve for one run, eleven since its Amendment 1,
 2026-12-05), each dealt by measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). GitHub runs at most 20 jobs of a free
-account at once and this wave was exactly 20: add no machine without
-taking another away, or a job waits. *(2026-12-21, a documentation check:
-the Lab's fourth machine made the wave 21 (server 2, Lab 4, engines 2,
-browser 13), so one job waits for a free place every run.)* A green run takes about 18-20 minutes
+account at once and this wave is exactly 20 (server 1, Lab 4, engines 2,
+browser 13; `node ci/preflight.mjs --self-test` counts it): add no machine
+without taking another away, or a job waits. *(The Lab's fourth machine
+made it 21 on 2026-12-13; spec 0260 put the two shortest jobs, browser
+"other 2/2" and server tests 2/2, on one machine.)* A green run takes about 18-20 minutes
 (the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
 browser test gets one retry, and a test that passed only on it is listed
 as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).

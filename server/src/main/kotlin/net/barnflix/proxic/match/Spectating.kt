@@ -45,9 +45,16 @@ fun mayWatch(
  * opening hands, its worker alive (what [mayWatch] asks of the match). The
  * lobby's room card says "Starting..." until then.
  */
-fun MatchRuntime.spectatableRoom(roomId: UUID): Boolean {
+fun MatchRuntime.spectatableRoom(roomId: UUID): Boolean = spectatable(games, roomId) { it.worker.isAlive() }
+
+/** [roomId]'s game among [games] is past its opening hands and [alive] (spectatableRoom; spec 0260 tests it). */
+internal fun spectatable(
+    games: List<LiveMatch>,
+    roomId: UUID,
+    alive: (LiveMatch) -> Boolean,
+): Boolean {
     val game = games.firstOrNull { it.match.roomId == roomId } ?: return false
-    return game.running && game.worker.isAlive()
+    return game.running && alive(game)
 }
 
 /**

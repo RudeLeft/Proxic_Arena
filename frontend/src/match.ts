@@ -21,6 +21,8 @@
 
 import { logLine, summarise } from "./reportLog";
 import { onPageBack, pageIsLeaving } from "./pageLife";
+import { otherProtocol } from "./protocol";
+import { serverIsNewer } from "./updateReload";
 import { asOutcome, type MatchOutcome } from "./lobby";
 import { countWords } from "./words";
 import { withHistory, type HeldHistory } from "./history";
@@ -4148,6 +4150,8 @@ export function connectMatch(
       }
       const parsed = parse(event.data);
       if (!parsed) return;
+      // Spec 0260 item 9: a newer server's frame is not acted on; the page asks for a reload.
+      if (otherProtocol(parsed)) return serverIsNewer();
       const type = parsed["type"];
       if (type === "MATCH_BEAT") beating = true;
       // P11-D6 (spec 0119) -- late, missed, or the whole board after a resume.

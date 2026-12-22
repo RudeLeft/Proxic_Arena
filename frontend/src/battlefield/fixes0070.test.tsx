@@ -461,7 +461,6 @@ describe("no words on a picked card: a corner sign (F-0070-F)", () => {
     askPick("CostSacrifice", ["card:31"], ["card:30"], "SACRIFICE", "sacrifice", false);
     expect(ribbonOf(c, "card:30")?.textContent).toBe("SACRIFICE");
     expect(placeOf(c, "card:30").textContent).not.toMatch(/SACRIFICE/);
-    expect(c.querySelector(".bf-pay-ribbon")).toBeNull();
   });
 });
 

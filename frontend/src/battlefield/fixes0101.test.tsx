@@ -541,7 +541,8 @@ describe("F-0101-E · printed combat abilities, all the time (spec 0178)", () =>
     const dt2 = dtOf()!;
     expect(calls.some((c) => c.element === dt2)).toBe(true);
     view.rerender(draw([hawk, kn]));
-    expect(dtOf()?.dataset["leaving"]).toBeUndefined();
-    expect(cardMarks(hawk).map((x) => x.key)).toEqual(["kw:deathtouch"]);
+    const after = dtOf();
+    expect(after).not.toBeNull();
+    expect(after!.dataset["leaving"]).toBeUndefined();
   });
 });

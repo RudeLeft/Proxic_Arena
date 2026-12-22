@@ -198,7 +198,7 @@ const STEPS: Record<string, StepHandler> = {
     return true;
   },
 
-  async ringKept({ pages }) {
+  async ringKept({ pages, mark }) {
     for (const page of [pages[1], pages[2]]) {
       const before = await ringLeft(page);
       if (!before || before.left < 0.2) continue;
@@ -207,18 +207,23 @@ const STEPS: Record<string, StepHandler> = {
       await page.waitForTimeout(200);
       const after = await ringLeft(page);
       const share = (Date.now() - pressed) / before.whole;
-      // (A hurried one is empty a tenth of a second later.)
-      expect(after?.left ?? 0, "the ring lost only the time that went by").toBeGreaterThan(
+      // Spec 0260 item 7 (C-17 c): a hurried ring is over a tenth of a second later,
+      // so a ring gone after the click is a failure, never a 0 that may pass.
+      if (!after) return "the countdown ring was gone after a click on the bare table";
+      expect(after.left, "the ring lost only the time that went by").toBeGreaterThan(
         before.left - share - 0.1,
       );
       return true;
     }
-    // Missed: the ability resolved before its ring was caught. Say so, never wait on.
-    expect(
-      await pages[1].locator('[data-zone="stack"]').count(),
-      "the ring was gone before it was checked",
-    ).toBeGreaterThan(0);
-    return false;
+    // C-17 d, e: the ability not on the stack yet is "not yet"; on it with no ring for
+    // 5 s, or gone before a ring was caught, ends the game at once with the reason.
+    if ((await pages[1].locator('[data-zone="stack"]').count()) > 0) {
+      mark["ringWait"] ??= Date.now();
+      return Date.now() - (mark["ringWait"] as number) > 5_000
+        ? "the ability waited on the stack with no countdown ring"
+        : false;
+    }
+    return mark["ringWait"] ? "the ability resolved before its countdown ring was caught" : false;
   },
 
   async pileKept({ pages }) {
@@ -319,6 +324,12 @@ const STEPS: Record<string, StepHandler> = {
     const page = pages[1];
     const giant = tableCard(page, "Craw Giant");
     if ((await giant.getAttribute("data-attacking")) !== "true") return false;
+    // C-17 b: the Goblin wears a ring at all, or two "none"s would compare equal.
+    await expect
+      .poll(() => shadow(tableCard(page, "Raging Goblin")), {
+        message: "the attacking Goblin wears the attack ring",
+      })
+      .not.toBe("none");
     // At rest: rings compared as they stay.
     await expect
       .poll(() => shadow(giant), { message: "the equipped Giant wears the attack ring" })
@@ -348,21 +359,21 @@ const STEPS: Record<string, StepHandler> = {
       await cardsAtRest(each);
       await record(each);
     }
+    // C-17 a: Change split is drawn for the doubly blocked Giant, or this step fails.
     const split = page.locator(".bf-split");
-    if ((await split.count()) > 0) {
-      await page.waitForTimeout(900);
-      const over = await split.evaluate((button) => {
-        const b = button.getBoundingClientRect();
-        return [...document.querySelectorAll(".bf-cards :is(.bf-name, .bf-tag-name)")]
-          .filter((name) => {
-            const n = name.getBoundingClientRect();
-            return n.left < b.right && n.right > b.left && n.top < b.bottom && n.bottom > b.top;
-          })
-          .map((name) => name.textContent);
-      });
-      await shot(page, "17-change-split");
-      expect(over, "Change split covers no card's name").toEqual([]);
-    }
+    await expect(split, "Change split is drawn").toHaveCount(1, { timeout: 10_000 });
+    await page.waitForTimeout(900);
+    const over = await split.evaluate((button) => {
+      const b = button.getBoundingClientRect();
+      return [...document.querySelectorAll(".bf-cards :is(.bf-name, .bf-tag-name)")]
+        .filter((name) => {
+          const n = name.getBoundingClientRect();
+          return n.left < b.right && n.right > b.left && n.top < b.bottom && n.bottom > b.top;
+        })
+        .map((name) => name.textContent);
+    });
+    await shot(page, "17-change-split");
+    expect(over, "Change split covers no card's name").toEqual([]);
     return true;
   },
 

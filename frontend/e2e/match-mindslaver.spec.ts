@@ -101,7 +101,9 @@ test("under Mindslaver the controller answers for the other player and sees thei
     while (watch.running()) {
       if ((await controlling.count()) > 0) break;
       await watch.check();
-      if (!used && (await theirHand.count()) > 0) sawHandBefore = true;
+      // Spec 0260 item 6 (C-14): sampled until "Playing for", not only until
+      // the activation -- a hand shown from the resolution on is "before" too.
+      if ((await theirHand.count()) > 0) sawHandBefore = true;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {

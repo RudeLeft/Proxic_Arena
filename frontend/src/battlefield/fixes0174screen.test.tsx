@@ -13,14 +13,12 @@
 // F-0174-D (0.4): a modal spell is the big casting card from its mode question
 //   on; the hand card is not drawn twice; the window points at the big card;
 //   the same element carries on once the game casts it.
-// F-0174-E (0.5): only a stack card the question lets you choose fades the big
-//   card (the rest of the check is F-0110-C).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { EMPTY_MATCH, reduceMatch, type MatchState } from "../match";
-import { CHOOSABLE, FLIGHT_END_OPACITY } from "./CastingCard";
+import { FLIGHT_END_OPACITY } from "./CastingCard";
 import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
 import { expectNearPx } from "../test-css";
 import { geometry as layoutGeometry } from "./layout";
@@ -482,14 +480,5 @@ describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mo
     // A card not in this hand, or no card named: never matched by name.
     expect(announcedFromHand(b, d({ about: { ...modes.about, card: "card:99" } }))).toBeNull();
     expect(announcedFromHand(b, d({ about: { ...modes.about, card: null } }))).toBeNull();
-  });
-});
-
-// --- F-0174-E -----------------------------------------------------------------------------------
-
-describe("F-0174-E (E0 0.5) · only a stack card you can choose fades the big card", () => {
-  it("the see-through test reads data-choosable alone, never every stack card", () => {
-    expect(CHOOSABLE).toBe('[data-choosable="true"]');
-    expect(CHOOSABLE).not.toContain('data-zone="stack"');
   });
 });

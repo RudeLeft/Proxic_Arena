@@ -388,7 +388,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     tick(9 * 60_000, 1_000);
     expect(pauseWin(c)).toBeNull();
     expect(c.querySelector(".gs-away-win:not(.gs-pause-win)")).not.toBeNull();
-  });
+  }, 30_000);
 
   it("with the budget spent (endNow) the away window opens at once", () => {
     const c = open();

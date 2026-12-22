@@ -27,7 +27,14 @@ import {
   type Step,
 } from "./groups-driver";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { answerCardTray, realClick, sharedDeck, startAMatch, type SeatDeal } from "./match-helpers";
+import {
+  answerCardTray,
+  realClick,
+  seenText,
+  sharedDeck,
+  startAMatch,
+  type SeatDeal,
+} from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
 
@@ -347,6 +354,12 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await still(host);
       // Every card of the hand is a back again, and nothing on the page says which one left.
       await expect(theirs.filter({ hasText: /Willbender|Craghorn|Opt|Fog/ })).toHaveCount(0);
+      // Spec 0260 item 5 (C-19): nor anywhere else the host can read, but the
+      // host's own cards (the deck is shared).
+      const own = '[data-controller="viewer"], [data-zone="viewer:hand"]';
+      expect(await seenText(host, own)).not.toMatch(
+        /Willbender|Battering Craghorn|\bOpt\b|\bFog\b/,
+      );
       await shot(host, "s9-3-backs");
       await realClick(host, theirs.first());
       const list = host.locator(".gs-ztray");

@@ -11,7 +11,7 @@ import io.ktor.server.response.header
 // HSTS; nothing here touches that.
 //
 // §3.100 requires a CSP that works with React, Vite's production
-// output, PixiJS, same-origin APIs and WebSockets, and the card
+// output, same-origin APIs and WebSockets, and the card
 // images Arena serves — and forbids disabling CSP globally because
 // one dependency is awkward.
 
@@ -37,14 +37,12 @@ private val CONTENT_SECURITY_POLICY =
         // the UI settles, not worth a broken page now.
         "style-src 'self' 'unsafe-inline'",
         // Card art is same-origin. `data:` covers small generated
-        // images; `blob:` covers canvas work PixiJS may do.
+        // images; `blob:` the board bench's generated pictures
+        // (/dev/bench, DevBenchPage `URL.createObjectURL`).
         "img-src 'self' data: blob:",
         // Same-origin API and WebSocket. A same-origin ws:// is covered
         // by 'self' in current browsers.
         "connect-src 'self'",
-        // PixiJS 8 loads textures through a worker, and a bundled
-        // worker is instantiated from a blob URL.
-        "worker-src 'self' blob:",
         "font-src 'self' data:",
         // No plugins, and no <base> rewriting where links point.
         "object-src 'none'",

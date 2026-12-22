@@ -97,13 +97,14 @@ describe("Board", () => {
     // Spec 0211 (Decision 85): tapped is the tap mark on the top-left corner, not the strip.
     expect(tapped.querySelector(".bf-strip")).toBeNull();
     expect(tapped.parentElement!.querySelector(".bf-tap [data-sigil='tapped']")).toBeTruthy();
-    expect(container.querySelector(".bf-state")).toBeNull();
   });
 
-  it("an opponent's face-down card shows no name", () => {
-    const hidden = syntheticBoard(90, 30, 3);
+  it("an opponent's face-down card shows no name, even one sent with its name", () => {
+    const hidden = syntheticBoard(90, 30, 3).battlefield.map((card) =>
+      card.faceDown && !card.known ? { ...card, name: "Willbender" } : card,
+    );
     const container = render(
-      <Board battlefield={hidden.battlefield} hand={[]} viewerSeat={1} artUrl={(art) => art} />,
+      <Board battlefield={hidden} hand={[]} viewerSeat={1} artUrl={(art) => art} />,
     ).container;
     const down = [...container.querySelectorAll('[data-face="down"][data-controller="opponent"]')];
     expect(down.length).toBeGreaterThan(0);
@@ -1360,7 +1361,6 @@ describe("Board lines and effects", () => {
     const view = render(scene(8));
     const c = view.container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
-    expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
     // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
     // cards, and over every card on the table and in a hand
     // (until 0170 the stack was over the lines; its routing round the stack stays).
@@ -1373,7 +1373,6 @@ describe("Board lines and effects", () => {
     // Pointing at the second card: its target wears the pointer instead.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:1"]')!);
     expect(pointedAt(c)).toEqual(["card:215"]);
-    expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
   });
 
   it("draws every stack object, numbered in the order they resolve (F-0028-A)", () => {
@@ -1391,7 +1390,6 @@ describe("Board lines and effects", () => {
     expect(lines(view.container, "attach")).toEqual([]);
     view.rerender(scene(13));
     expect(lines(view.container, "attach")).toEqual([]);
-    expect(view.container.querySelectorAll(".bf-line-attach")).toHaveLength(0);
     expect(
       view.container.querySelector('[data-object-id="card:216"]')!.getAttribute("data-attached-to"),
     ).toBe("card:214");

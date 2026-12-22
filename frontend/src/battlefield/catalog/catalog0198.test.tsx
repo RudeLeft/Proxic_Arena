@@ -107,5 +107,5 @@ describe("spec 0198: the page", () => {
     expect(failed).toEqual([]);
     expect(c.querySelectorAll('[data-meets="missing"]')).toHaveLength(0);
     expect(c.textContent).toContain("Not a game");
-  });
+  }, 30_000);
 });

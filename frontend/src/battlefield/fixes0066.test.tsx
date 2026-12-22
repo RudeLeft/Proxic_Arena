@@ -107,7 +107,6 @@ describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
     view.rerender(board([shock, bolt], { hiddenStack: shock.id, quietStack: new Set([shock.id]) }));
     expect(lines(view.container, "target")).toEqual([]);
     expect(pointed(view.container)).toEqual([]);
-    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(0);
     view.rerender(board([shock, bolt], { hiddenStack: null, quietStack: new Set([shock.id]) }));
     act(() => {
       vi.advanceTimersByTime(LANDED_FADE_MS + 4);

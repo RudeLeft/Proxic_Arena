@@ -86,11 +86,6 @@ describe("marks-seen-sign: the eye on the mark tile (spec 0216, Decision 91 Q4 A
     // The reveal cost's own eye (a window's pay sign) keeps its white.
     expect(SIGN_COLOUR.reveal).toBe(COLOUR.white);
   });
-
-  it("top left in your hand, bottom left in theirs (each card hides the right of the one before)", () => {
-    expect(rule(BOARD, ".bf-seen.bf-seen-bottom-left")).toContain("top: auto;");
-    expect(read("../Board.tsx")).toContain('r.side === "viewer" ? "top-left" : "bottom-left"');
-  });
 });
 
 describe("win-table-question: a short window that sends you to the table", () => {

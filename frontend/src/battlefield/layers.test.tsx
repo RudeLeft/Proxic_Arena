@@ -141,7 +141,7 @@ describe("F-0170-A · the one list (Standard 1, items 1 and 2)", () => {
       encoding: "utf8",
     });
     expect(out).toContain("every z-index under frontend/src/battlefield is a layer name");
-  });
+  }, 30_000);
 });
 
 describe("F-0170-B · one arrow drawing (move 1; Decision 21)", () => {

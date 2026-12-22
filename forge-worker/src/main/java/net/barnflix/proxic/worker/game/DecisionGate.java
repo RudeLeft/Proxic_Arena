@@ -57,6 +57,17 @@ import java.util.function.Consumer;
  */
 public final class DecisionGate {
 
+    /** What waitOut reads the time from: the machine's, or a test's own (spec 0260 item 7). */
+    private final java.util.function.LongSupplier nanoTime;
+
+    public DecisionGate() {
+        this(System::nanoTime);
+    }
+
+    DecisionGate(java.util.function.LongSupplier nanoTime) {
+        this.nanoTime = nanoTime;
+    }
+
     /** Why an answer was refused. §6.101's list, as outcomes. */
     public enum Reject {
         NOT_PENDING,
@@ -429,17 +440,17 @@ public final class DecisionGate {
         // A deadline, not a count of what is left: a piece that wakes a
         // fraction of a millisecond early must never leave the wait short of
         // its end forever (whole-millisecond sums of pieces can stop moving).
-        long end = System.nanoTime() + ms * 1_000_000L;
+        long end = nanoTime.getAsLong() + ms * 1_000_000L;
         while (true) {
             if (over.getAsBoolean()) {
                 return;
             }
             if (held()) {
                 waitWhileHeld(over);
-                end = System.nanoTime() + again * 1_000_000L;
+                end = nanoTime.getAsLong() + again * 1_000_000L;
                 continue;
             }
-            long leftNanos = end - System.nanoTime();
+            long leftNanos = end - nanoTime.getAsLong();
             if (leftNanos <= 0) {
                 return;
             }

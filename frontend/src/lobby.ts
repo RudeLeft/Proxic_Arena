@@ -16,6 +16,8 @@ import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
+import { otherProtocol } from "./protocol";
+import { serverIsNewer } from "./updateReload";
 import { minutesLeft } from "./dates";
 import { countWords } from "./words";
 
@@ -1416,7 +1418,8 @@ export function connectLobby(
     };
     // Lost: by the browser's "close", or by silence.
     const lost = (code: number) => {
-      if (dropped || closedByUs) return;
+      // Spec 0260 item 10: nor a connection another has already taken over from.
+      if (dropped || closedByUs || socket !== ws) return;
       dropped = true;
       if (beat !== null) clearInterval(beat);
       if (ended || code === POLICY_CLOSE) {
@@ -1474,6 +1477,8 @@ export function connectLobby(
     });
 
     socket.addEventListener("message", (event: MessageEvent) => {
+      // Spec 0260 item 10: an older connection's late messages are not this page's.
+      if (socket !== ws) return;
       heard = Date.now();
       asked = null;
       let parsed: unknown;
@@ -1485,6 +1490,8 @@ export function connectLobby(
       }
       if (typeof parsed !== "object" || parsed === null) return;
       const message = parsed as Record<string, unknown>;
+      // Spec 0260 item 9: a newer server's frame is not acted on; the page asks for a reload.
+      if (otherProtocol(message)) return serverIsNewer();
       if (message["type"] === "SESSION_ENDED") ended = true;
       onState((previous) => reduceLobby(previous, message));
     });
@@ -1506,7 +1513,11 @@ export function connectLobby(
   open();
   // Back from the browser's back/forward cache with the connection gone.
   const stopBack = onPageBack(() => {
-    if (!closedByUs && !ended && (ws === null || ws.readyState >= 2)) open();
+    if (closedByUs || ended || (ws !== null && ws.readyState < 2)) return;
+    // Spec 0260 item 10 (as connectMatch): the retry that was waiting is this one.
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    open();
   });
 
   return {

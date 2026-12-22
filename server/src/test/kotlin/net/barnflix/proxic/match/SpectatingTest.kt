@@ -145,18 +145,32 @@ class SpectatingTest {
         assertFalse(mayWatch(match, live), "over")
     }
 
+    /**
+     * Spec 0260 item 5 (C-04) -- the rule the lobby's Spectate reads
+     * (spectatableRoom): a game still choosing opening hands, or with no live
+     * worker, cannot be watched; a running one can; another room's game says
+     * nothing about this room.
+     */
     @Test
-    fun `a room's entry is not spectatable until the lobby says its game is running`() {
-        val room =
-            net.barnflix.proxic.room.Room(
-                roomId = match.roomId,
-                hostUserId = alice,
-                presetId = "OPEN_FORMAT_1V1",
-                desiredPlayerCount = 2,
-                status = net.barnflix.proxic.room.RoomStatus.IN_MATCH,
-                revision = 1,
-                members = emptyList(),
+    fun `a room can be watched only once its game runs past the opening hands with its worker alive`() {
+        val worker =
+            MatchWorker(
+                net.barnflix.proxic.ServerConfig(
+                    host = "0.0.0.0",
+                    port = 0,
+                    databaseUrl = null,
+                    forgeWorkerJar = null,
+                    dataRoot = "build/test-spectating",
+                ),
+                match.matchId,
             )
-        assertFalse(room.directoryEntry().spectatable)
+        val game = LiveMatch(match.copy(status = MatchStatus.RUNNING), worker) { _, _, _, _ -> true }
+        val alive: (LiveMatch) -> Boolean = { true }
+        assertFalse(spectatable(listOf(game), match.roomId, alive), "still choosing opening hands")
+        game.running = true
+        assertTrue(spectatable(listOf(game), match.roomId, alive))
+        assertFalse(spectatable(listOf(game), match.roomId) { false }, "no live worker")
+        assertFalse(spectatable(listOf(game), UUID.randomUUID(), alive), "another room's game")
+        assertFalse(spectatable(emptyList(), match.roomId, alive), "no game")
     }
 }

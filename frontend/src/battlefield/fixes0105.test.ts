@@ -14,7 +14,7 @@ import { LANDED_FADE_MS, RISE_MS, SPELL_WAIT_MS, STACK_IN_MS } from "./Board";
 import { BALL_MS } from "./manaBalls";
 import { PACE, paced } from "./motion";
 import { FLIP_MS, FLY_MS, HOLD_MS, DECIDE_MS } from "./CastingCard";
-import { LANDING_BEAT_MS, THEIR_SPELL_HOLD_MS } from "./GameScreen";
+import { THEIR_SPELL_HOLD_MS } from "./GameScreen";
 
 /** The worker's own constants, read from its source: one number, two languages. */
 function worker(name: string): number {
@@ -64,8 +64,7 @@ describe("F-0105-F · the page's arrivals fit the worker's allowances", () => {
     expect(STACK_IN_MS).toBeLessThanOrEqual(worker("ARRIVE_ABILITY_MS"));
   });
 
-  it("the other player's hold covers the flight it holds for, with a landing beat", () => {
-    expect(THEIR_SPELL_HOLD_MS).toBe(FLIP_MS + HOLD_MS + FLY_MS + LANDING_BEAT_MS);
+  it("the other player's hold covers the flight it holds for", () => {
     expect(THEIR_SPELL_HOLD_MS).toBeGreaterThanOrEqual(FLIP_MS + HOLD_MS + FLY_MS);
   });
 

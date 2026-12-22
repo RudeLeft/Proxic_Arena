@@ -18,6 +18,7 @@ import { HiddenZoneTray } from "./CardTrays";
 import { FanCardView } from "./FanCards";
 import type { Box, Geometry } from "./layout";
 import type { FanCard } from "./pileFan";
+import { CardFace } from "./Board";
 import { CUT_MARK, RulesWords, cutLines } from "./RulesWords";
 import { SeenMark, sigilH } from "./SigilParts";
 import { SIGILS } from "./sigils";
@@ -78,7 +79,6 @@ describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)"
       expect(tile.className).toContain("bf-rim-bone");
       // The real tile (SigilTile), not a hand-drawn square.
       expect(tile.querySelector("svg")).toBeTruthy();
-      expect(c.querySelector(".bf-fan-square")).toBeNull();
     }
   });
 
@@ -97,9 +97,8 @@ describe("F-0227-A · the pile fan's marks are the mark tile, never gold (S4 A)"
       expect(SIGILS[id].rim).toBe("bone");
       expect(SIGILS[id].group).toBeNull();
     }
-    expect(readFileSync(here("FanCards.tsx"), "utf8")).not.toMatch(/COLOUR\.gold|bf-fan-square/);
+    expect(readFileSync(here("FanCards.tsx"), "utf8")).not.toMatch(/COLOUR\.gold/);
     const css = readFileSync(here("battlefield.css"), "utf8");
-    expect(css).not.toMatch(/\.bf-fan-square/);
     const rule = /\.bf-fan-mark \{[^}]*\}/.exec(css)![0];
     expect(rule).not.toMatch(/gold|border/);
   });
@@ -175,10 +174,22 @@ describe("F-0227-B · a picture-less card's words end in … when cut (S5 A)", (
     expect(c.textContent).toContain("Crew 3");
   });
 
-  it("the table card's words are the fitted ones (Board)", () => {
-    expect(readFileSync(here("Board.tsx"), "utf8")).toMatch(
-      /<RulesWords text=\{text\} className="bf-window-words" fit \/>/,
-    );
+  it("a table card with no picture shows the fitted words, cut with …", () => {
+    tall(10);
+    const c = render(
+      <span className="bf-card">
+        <CardFace
+          name="Mountain Mover"
+          look="creature"
+          type="Creature"
+          pt="3/3"
+          art={null}
+          text={MOVER}
+          faceDown={false}
+        />
+      </span>,
+    ).container;
+    expect(said(c.querySelector<HTMLElement>(".bf-window-words")!).endsWith("…")).toBe(true);
   });
 });
 

@@ -617,7 +617,11 @@ describe("F-0088-C · reports gather in one window", () => {
         onClose={() => closed.push("all")}
       />,
     ).container;
-    expect(c.querySelector(".gs-report-x")).toBeNull();
+    // One close on the column, none on a report.
+    const closes = [...c.querySelectorAll("button")].filter((b) =>
+      /^(×|close)$/i.test(b.textContent.trim()),
+    );
+    expect(closes).toEqual([c.querySelector(".gs-reveal-close")]);
     fireEvent.click(c.querySelector('[data-report="action:1"] .gs-report-row-open')!);
     expect(closed).toEqual([]);
     fireEvent.click(c.querySelector(".gs-reveal-close")!);

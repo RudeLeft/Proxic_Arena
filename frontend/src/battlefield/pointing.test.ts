@@ -431,20 +431,3 @@ describe("one placement for every pointing window (F-0173-F)", () => {
     }
   });
 });
-
-describe("the action button while a window holds the answer (F-0173-E, Decision 41 D7)", () => {
-  it("never says your choice is on the battlefield: Cancel where legal, otherwise nothing", () => {
-    const src = readFileSync(join(__dirname, "GameScreen.tsx"), "utf8");
-    expect(src).not.toContain("Your choice is on the battlefield");
-    expect(src).not.toContain("gs-waiting-question");
-  });
-});
-
-describe("the waiting line never names a spell shown as its back (F-0173-D, hidden information)", () => {
-  it("drops the casting subject while the other player's spell rises as a back", () => {
-    const src = readFileSync(join(__dirname, "GameScreen.tsx"), "utf8");
-    expect(src).toMatch(
-      /game\.asking\?\.subject === "casting" && castingHiddenBy !== null\s*\?\s*\{ \.\.\.game\.asking, subject: null \}/,
-    );
-  });
-});

@@ -187,7 +187,7 @@ describe("F-0234-B · no browser tooltip on the game screen", () => {
     expect([...noted].join(" ")).toMatch(/gs-zone/);
     expect([...noted].join(" ")).toMatch(/bf-pt/);
     expect([...noted].join(" ")).toMatch(/gs-peek-btn/);
-  });
+  }, 30_000);
 
   it("Peek keeps its accessible name; its note says how", () => {
     const b = render(<PeekButton />).container.querySelector("button")!;

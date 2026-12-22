@@ -5,14 +5,11 @@
 // stud, an overloaded fan or an evoked grey beam); F-0190-B the pointer on
 // the front item's targets in its owner's colour, and on a stack card;
 // F-0190-C a lower item's targets while it is pointed at; F-0190-D the
-// targets you choose wear it gold, a share beside it; F-0190-E its look:
-// above the card, only transform moves, no bob with reduced motion; F-0190-G
+// targets you choose wear it gold, a share beside it; F-0190-G
 // never ahead of the table (HID-005, Decision 39). The player's life shield is
 // in fixes0100screen.test.tsx (item 9 / F-0190-F); F-0190-G's game-screen half
 // in fixes0179screen.test.tsx.
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type StackView } from "./Board";
@@ -119,7 +116,6 @@ describe("F-0190-A · no beam from a stack card", () => {
   it("no target line, no stud, for any stack item", () => {
     const c = render(board(pile)).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
-    expect(c.querySelectorAll("[data-stud], .bf-stack-stud")).toHaveLength(0);
     // The corners and the ripple are gone too.
     expect(c.querySelectorAll("[data-sight], .bf-ripple")).toHaveLength(0);
   });
@@ -283,38 +279,5 @@ describe("F-0190-G · never ahead of the table (HID-005, Decision 39)", () => {
     // Sent onto the stack with that target: now it does.
     const sent = render(board([{ ...aiming, waiting: false, aiming: false }])).container;
     expect(pointers(sent)).toEqual(["card:214 theirs"]);
-  });
-});
-
-describe("F-0190-E · its look (Canvas 18 D)", () => {
-  const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
-  const rule = (sel: string) => {
-    const at = css.indexOf(`${sel} {`);
-    expect(at, sel).toBeGreaterThanOrEqual(0);
-    return css.slice(at, css.indexOf("}", at));
-  };
-
-  it("the arrow stands above the card; the outline is round it; gold and red from spec 0181's edges", () => {
-    expect(rule(".bf-tpointer-arrow")).toMatch(/bottom: calc\(100% \+ var\(--tp-h\) \* 0\.0781\);/);
-    // Its scale: the card's height, never larger than a table card's and a little.
-    expect(rule(".bf-tpointer")).toMatch(
-      /--tp-h: calc\(min\(var\(--card-h\), 160px\) \/ var\(--tp-scale, 1\)\);/,
-    );
-    expect(rule(".bf-tpointer-outline")).toMatch(
-      /box-shadow: 0 0 0 calc\(2px \/ var\(--tp-scale, 1\)\) var\(--pointer\);/,
-    );
-    expect(rule(".bf-tpointer")).toMatch(/--pointer: var\(--c-gold-edge\);/);
-    expect(rule(".bf-tpointer-theirs")).toMatch(/--pointer: var\(--c-theirs\);/);
-  });
-
-  it("it bobs by transform only, its glow a still shadow; with reduced motion it does not bob", () => {
-    expect(rule(".bf-tpointer-arrow")).toMatch(/animation: bf-tpointer-bob /);
-    const frames = /@keyframes bf-tpointer-bob \{([\s\S]*?)\n\}/.exec(css)![1]!;
-    const props = [...frames.matchAll(/([a-z-]+):/g)].map((m) => m[1]);
-    expect(new Set(props)).toEqual(new Set(["transform"]));
-    const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
-      .map((m) => m[1]!)
-      .join("\n");
-    expect(reduced).toMatch(/\.bf-tpointer-arrow \{\s*animation: none;/);
   });
 });

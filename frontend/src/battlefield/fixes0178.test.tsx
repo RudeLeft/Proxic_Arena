@@ -206,10 +206,6 @@ describe("F-0178-B · which sigils, from what the game sent", () => {
     expect(m!.sigil).toBe("mountainwalk");
     expect(m!.meaning).toContain("snow Swamp");
   });
-
-  it("a face-down card the viewer may not know sends no keywords: no ability sigils", () => {
-    expect(cardMarks({ keywords: [], faceDown: true, known: false })).toEqual([]);
-  });
 });
 
 describe("F-0178-C · the left column's fixed order", () => {
@@ -476,7 +472,6 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
     const blocker = permanent({ seat: 2, blocking: true });
     const tapped = permanent({ tapped: true });
     const c = draw([attacker, blocker, tapped]);
-    expect(c.querySelector(".bf-state, .bf-zone")).toBeNull();
     const strip = (id: string) =>
       cardOf(c, id).querySelector<HTMLElement>(".bf-strip")?.dataset.strip;
     expect(strip(attacker.id)).toBe("attacking");

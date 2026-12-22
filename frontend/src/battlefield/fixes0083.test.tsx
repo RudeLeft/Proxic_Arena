@@ -189,7 +189,6 @@ describe("F-0083-A · Lightning Bolt: a crack, never the old starburst; combat s
       }),
     );
     const c = view.container;
-    expect(c.querySelector(".bf-burst")).toBeNull();
     const crack = marks(c, "crack").find((m) => m.dataset["of"] === "card:30")!;
     expect(crack).toBeTruthy();
     expect(crack.dataset["impact"]).toBe("card:30");

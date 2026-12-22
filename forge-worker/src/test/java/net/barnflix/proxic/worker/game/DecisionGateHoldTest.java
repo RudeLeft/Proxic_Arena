@@ -25,148 +25,148 @@ class DecisionGateHoldTest {
 
     private static final java.util.function.BooleanSupplier NEVER = () -> false;
 
-    private static DecisionGate.Sleeper sleeps() {
-        return ms -> {
-            try {
-                Thread.sleep(ms);
+    /**
+     * Spec 0260 item 7 (C-32) -- a clock of the test's own: a piece of a wait
+     * moves it on by exactly its length, so no result depends on how busy the
+     * machine is. `at` runs once, when the clock first reaches its time.
+     */
+    private static final class Clock {
+        long nanos;
+        final List<Long> pieces = new java.util.ArrayList<>();
+        private long atMs = -1;
+        private Runnable at;
+
+        long ms() {
+            return nanos / 1_000_000L;
+        }
+
+        void at(long ms, Runnable task) {
+            atMs = ms;
+            at = task;
+        }
+
+        DecisionGate.Sleeper sleeper() {
+            return ms -> {
+                pieces.add(ms);
+                nanos += ms * 1_000_000L;
+                if (at != null && ms() >= atMs) {
+                    Runnable task = at;
+                    at = null;
+                    task.run();
+                }
                 return true;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        };
-    }
-
-    /** Runs `body` on another thread; returns when it ended (ms from start), or -1 if not within `limitMs`. */
-    private static long timed(Runnable body, long limitMs) throws InterruptedException {
-        AtomicLong took = new AtomicLong(-1);
-        CountDownLatch done = new CountDownLatch(1);
-        long start = System.nanoTime();
-        Thread t = new Thread(() -> {
-            body.run();
-            took.set((System.nanoTime() - start) / 1_000_000L);
-            done.countDown();
-        });
-        t.setDaemon(true);
-        t.start();
-        done.await(limitMs, TimeUnit.MILLISECONDS);
-        return took.get();
+            };
+        }
     }
 
     @Test
-    void anUnheldWaitTakesItsLength() throws InterruptedException {
-        DecisionGate gate = new DecisionGate();
-        long took = timed(() -> gate.waitOut(400, 400, NEVER, sleeps()), 5_000);
-        assertTrue(took >= 400 && took < 700, "took " + took);
+    void anUnheldWaitTakesItsLength() {
+        Clock clock = new Clock();
+        new DecisionGate(() -> clock.nanos).waitOut(400, 400, NEVER, clock.sleeper());
+        assertEquals(400, clock.ms());
+        assertTrue(clock.pieces.stream().allMatch(ms -> ms <= DecisionGate.HOLD_LOOK_MS), "pieces " + clock.pieces);
     }
 
     @Test
-    void aWaitWhosePiecesWakeAFractionEarlyStillEnds() throws InterruptedException {
+    void aWaitWhosePiecesWakeAFractionEarlyStillEnds() {
         // Found by ci-speed (match-numbers, a rest that never ended): pieces
         // that each wake 0.6 ms early, summed as whole milliseconds, once left
         // the wait at 1 ms for ever. The wait is a deadline now.
-        DecisionGate gate = new DecisionGate();
-        long took = timed(() -> gate.waitOut(50, 50, NEVER, ms -> {
-            // Each piece ends 0.6 ms short of its length (spun, so exactly).
-            long until = System.nanoTime() + ms * 1_000_000L - 600_000L;
-            while (System.nanoTime() < until) {
-                Thread.onSpinWait();
-            }
+        Clock clock = new Clock();
+        new DecisionGate(() -> clock.nanos).waitOut(50, 50, NEVER, ms -> {
+            clock.pieces.add(ms);
+            clock.nanos += ms * 1_000_000L - 600_000L;
+            assertTrue(clock.pieces.size() < 100, "the wait never ends: " + clock.pieces);
             return true;
-        }), 3_000);
-        assertTrue(took >= 0 && took < 1_000, "the wait ended: " + took);
+        });
+        assertTrue(clock.nanos >= 50_000_000L, "it waited its length: " + clock.nanos);
     }
 
     @Test
     void theStackRestPiecesEndOnTheirDeadline() throws InterruptedException {
+        // StackRests keeps the machine's clock: a whole rest, and it ends.
         StackRests rests = new StackRests(() -> true);
         DecisionGate gate = new DecisionGate();
         rests.unwake();
-        long took = timed(() -> gate.waitOut(2_500, 2_500, NEVER,
-                piece -> rests.piece(piece, () -> { }, NEVER)), 5_000);
-        assertTrue(took >= 2_490 && took < 2_800, "a whole rest, and it ended: " + took);
+        CountDownLatch done = new CountDownLatch(1);
+        long start = System.nanoTime();
+        Thread t = new Thread(() -> {
+            gate.waitOut(2_500, 2_500, NEVER, piece -> rests.piece(piece, () -> { }, NEVER));
+            done.countDown();
+        });
+        t.setDaemon(true);
+        t.start();
+        assertTrue(done.await(30, TimeUnit.SECONDS), "the rest never ended");
+        long took = (System.nanoTime() - start) / 1_000_000L;
+        assertTrue(took >= 2_490, "a whole rest: " + took);
     }
 
     @Test
-    void aStepPauseHeldMidwayStopsAndRunsAgainInFull() throws Exception {
-        DecisionGate gate = new DecisionGate();
-        AtomicLong ended = new AtomicLong();
-        Thread t = new Thread(() -> {
-            gate.waitOut(400, 400, NEVER, sleeps());
-            ended.set(System.nanoTime());
+    void aStepPauseHeldMidwayStopsAndRunsAgainInFull() {
+        Clock clock = new Clock();
+        DecisionGate gate = new DecisionGate(() -> clock.nanos);
+        AtomicLong goAt = new AtomicLong(-1);
+        int[] piecesHeld = new int[1];
+        clock.at(200, () -> {
+            gate.hold();
+            // Runs on the waiting thread while it is held: the count has stopped.
+            gate.interject(() -> {
+                piecesHeld[0] = clock.pieces.size();
+                goAt.set(clock.ms());
+                gate.go();
+            });
         });
-        t.start();
-        Thread.sleep(200);
-        gate.hold();
-        Thread.sleep(1_000);
-        assertEquals(0, ended.get(), "held: the step's pause does not end");
-        long go = System.nanoTime();
-        gate.go();
-        t.join(3_000);
-        long after = (ended.get() - go) / 1_000_000L;
+        gate.waitOut(400, 400, NEVER, clock.sleeper());
+        assertEquals(200, goAt.get(), "held at 200 ms, nothing counted while held");
+        assertEquals(piecesHeld[0] + 20, clock.pieces.size(), "after GO, 400 ms of 20 ms pieces");
         // The whole 400 again (not the 200 that was left).
-        assertTrue(after >= 390 && after < 700, "ran " + after + " ms after GO");
+        assertEquals(600, clock.ms());
     }
 
     @Test
-    void theStackRestRunsAgainForAWholeRestAfterGo() throws Exception {
-        DecisionGate gate = new DecisionGate();
-        StackRests rests = new StackRests(() -> true);
+    void theStackRestRunsAgainForAWholeRestAfterGo() {
+        Clock clock = new Clock();
+        DecisionGate gate = new DecisionGate(() -> clock.nanos);
         long ms = StackRests.ARRIVE_SPELL_MS + StackRests.REST_MS;
-        AtomicLong ended = new AtomicLong();
-        Thread t = new Thread(() -> {
-            rests.unwake();
-            gate.waitOut(ms, StackRests.again(ms), NEVER, piece -> rests.piece(piece, gate::interjectionsNow, NEVER));
-            ended.set(System.nanoTime());
+        clock.at(300, () -> {
+            gate.hold();
+            gate.interject(gate::go);
         });
-        t.start();
-        Thread.sleep(300);
-        gate.hold();
-        Thread.sleep(800);
-        long go = System.nanoTime();
-        gate.go();
-        t.join(10_000);
-        long after = (ended.get() - go) / 1_000_000L;
+        gate.waitOut(ms, StackRests.again(ms), NEVER, clock.sleeper());
         assertEquals(2_500, StackRests.again(ms));
-        assertTrue(after >= 2_480 && after < 2_900, "the rest ran " + after + " ms after GO (a whole 2.5 s)");
+        assertEquals(300 + 2_500, clock.ms(), "the rest ran a whole 2.5 s after GO");
         assertEquals(StackRests.REST_NEXT_MS, StackRests.again(StackRests.REST_NEXT_MS), "a run's rest: its own length");
     }
 
     @Test
-    void theNotAskedPassWaitsForGo() throws Exception {
+    void theNotAskedPassWaitsForGo() {
         DecisionGate gate = new DecisionGate();
         gate.hold();
-        AtomicBoolean passed = new AtomicBoolean();
-        Thread t = new Thread(() -> {
-            assertTrue(gate.waitWhileHeld(NEVER));
-            passed.set(true);
-        });
-        t.start();
-        Thread.sleep(500);
-        assertFalse(passed.get(), "held: no pass");
-        gate.go();
-        t.join(1_000);
-        assertTrue(passed.get());
+        // Asked on the waiting thread each time it looks: GO comes at its second look.
+        int[] looks = new int[1];
+        assertTrue(gate.waitWhileHeld(() -> {
+            if (++looks[0] == 2) {
+                gate.go();
+            }
+            return false;
+        }), "it waited for GO");
+        assertEquals(2, looks[0], "held: no pass until GO");
         assertFalse(gate.waitWhileHeld(NEVER), "not held: no wait at all");
     }
 
     @Test
-    void aConcessionWhileHeldRunsAndEndsTheHold() throws Exception {
-        DecisionGate gate = new DecisionGate();
+    void aConcessionWhileHeldRunsAndEndsTheHold() {
+        Clock clock = new Clock();
+        DecisionGate gate = new DecisionGate(() -> clock.nanos);
         gate.hold();
         AtomicBoolean conceded = new AtomicBoolean();
-        Thread t = new Thread(() -> gate.waitOut(400, 400, gate::closed, sleeps()));
-        t.start();
-        Thread.sleep(200);
-        long at = System.nanoTime();
         gate.interject(() -> {
             conceded.set(true);
             gate.close();
         });
-        t.join(1_000);
-        assertFalse(t.isAlive(), "the held wait ended with the game");
+        gate.waitOut(400, 400, gate::closed, clock.sleeper());
         assertTrue(conceded.get());
-        assertTrue((System.nanoTime() - at) / 1_000_000L < 200);
+        assertEquals(0, clock.ms(), "the held wait ended with the game, not after its 400 ms");
     }
 
     @Test
@@ -195,34 +195,24 @@ class DecisionGateHoldTest {
     }
 
     @Test
-    void theHoldTakesEffectWithinMilliseconds() throws Exception {
+    void theHoldTakesEffectBeforeTheNextPiece() {
         // F-0120-D's measure: from HOLD to the wait stopping. A wait looks
         // between pieces of at most HOLD_LOOK_MS (20 ms), so a hold bites
         // when the piece under way ends.
-        DecisionGate gate = new DecisionGate();
-        java.util.List<Long> ends = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-        Thread t = new Thread(() -> gate.waitOut(5_000, 5_000, gate::closed, ms -> {
-            try {
-                Thread.sleep(ms);
-                ends.add(System.nanoTime());
-                return true;
-            } catch (InterruptedException e) {
-                return false;
-            }
-        }));
-        t.start();
-        Thread.sleep(300);
-        long held = System.nanoTime();
-        gate.hold();
-        Thread.sleep(300);
-        long stopped = ends.stream().filter(e -> e >= held).findFirst().orElse(held);
-        long piecesAfter = ends.stream().filter(e -> e >= held).count();
-        long bite = (stopped - held) / 1_000_000L;
-        System.out.println("[0120] HOLD took effect " + bite + " ms after it came");
-        assertTrue(piecesAfter <= 1, "no new piece began once held: " + piecesAfter);
-        assertTrue(bite < 40, "the hold bit " + bite + " ms after HOLD");
-        gate.close();
-        gate.go();
-        t.join(1_000);
+        Clock clock = new Clock();
+        DecisionGate gate = new DecisionGate(() -> clock.nanos);
+        int[] piecesAtHold = new int[1];
+        int[] piecesHeld = new int[1];
+        clock.at(300, () -> {
+            piecesAtHold[0] = clock.pieces.size();
+            gate.hold();
+            gate.interject(() -> {
+                piecesHeld[0] = clock.pieces.size();
+                gate.close();
+            });
+        });
+        gate.waitOut(5_000, 5_000, gate::closed, clock.sleeper());
+        assertEquals(piecesAtHold[0], piecesHeld[0], "no new piece began once held");
+        assertEquals(300, clock.ms());
     }
 }
