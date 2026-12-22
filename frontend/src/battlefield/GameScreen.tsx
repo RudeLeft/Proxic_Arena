@@ -3173,6 +3173,11 @@ export function GameScreen({
                   at,
                   casting: castingAt(geometry),
                   extra: theirHand(),
+                  // Spec 0258 item 12: clear of every card of the fight.
+                  clear: [
+                    ...dealing.targets.map((t) => t.id),
+                    ...board.battlefield.filter((c) => c.attacking || c.blocking).map((c) => c.id),
+                  ],
                 })
               : anchor
           }

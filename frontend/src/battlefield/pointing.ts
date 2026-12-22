@@ -455,6 +455,7 @@ export function windowAsk({
   casting,
   extra = [],
   choosable = true,
+  clear = [],
 }: {
   subject: Subject | null;
   question: Question | null;
@@ -467,6 +468,8 @@ export function windowAsk({
   extra?: readonly Box[];
   /** Whether the question's clickable objects are kept clear (not for the action pop-up, which holds the choice). */
   choosable?: boolean;
+  /** Spec 0258 item 12 -- more cards kept clear by id: the damage window's whole fight. */
+  clear?: readonly string[];
 }): PointAsk {
   const where = (id: string): Rect | null => {
     const b = at?.(id) ?? null;
@@ -480,6 +483,10 @@ export function windowAsk({
       const b = where(id);
       if (b) keep.push(b);
     }
+  }
+  for (const id of clear) {
+    const b = id === not ? null : where(id);
+    if (b) keep.push(b);
   }
   const spots = board.stack.map((s) => at?.(s.id) ?? null).filter((b): b is Box => b !== null);
   keep.push(...stackKeep(spots, geometry));

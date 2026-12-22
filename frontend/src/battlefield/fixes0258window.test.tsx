@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
 
-// Spec 0258 item 11 (Phase 12 Decision 125) -- the name window keeps its place
-// while you type: its top-left corner does not move as its results come and
-// its height grows. (jsdom lays nothing out: each window's height is given.)
+// Spec 0258 (Phase 12 Decision 125) -- where game windows stand.
+// F-0258-N  item 11: the name window keeps its place while you type: its
+//           top-left corner does not move as its results come and its height
+//           grows. (jsdom lays nothing out: each window's height is given.)
+// F-0258-R  item 12: the damage window stands clear of the fight.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Decision, Snapshot } from "../match";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
+import { geometry as tableGeometryOf } from "./layout";
+import { placeWindow, tableFor, windowAsk } from "./pointing";
 import { NameWindow } from "./QuestionWindows";
+
+const tableGeometry = (width: number, height: number) => tableGeometryOf({ width, height });
 
 const geometry = {
   play: { x: 0, y: 0, w: 1600, h: 1000 },
@@ -109,5 +115,44 @@ describe("F-0258-N · item 11: the name window stays put while you type", () => 
     );
     expect(view.container.querySelectorAll(".gs-name-result")).toHaveLength(8);
     expect(corner()).toEqual(before);
+  });
+});
+
+// Spec 0258 item 12 -- the damage window stands clear of every card of the
+// fight: at 1536x864 at 125% (1229x691) it covered the attacking Serra Angel
+// beside Yargle. The boxes are the live game's, scaled to 691 high.
+describe("F-0258-R · item 12: the damage window clear of the fight", () => {
+  it("Yargle blocked by Craw Wurm and Grizzly Bears, Serra Angel attacking beside it: none under the window", () => {
+    const g = tableGeometry(1229, 691);
+    const card = (x: number, y: number) => ({ x, y, w: 62, h: 87, scale: 1, rotation: 0, z: 1 });
+    const boxes: Record<string, ReturnType<typeof card>> = {
+      "card:yargle": card(530, 355),
+      "card:wurm": card(495, 250),
+      "card:bears": card(560, 250),
+      "card:angel": card(462, 355),
+      "card:hill": card(600, 455),
+    };
+    const fight = ["card:yargle", "card:wurm", "card:bears", "card:angel"];
+    const ask = windowAsk({
+      subject: { id: "card:yargle", box: boxes["card:yargle"]!, inHand: false },
+      question: { onBoard: new Map() } as unknown as Question,
+      board: {
+        seat: 1,
+        battlefield: Object.keys(boxes).map((id) => ({ id, seat: 1, kind: "creature" })),
+        hand: [],
+        stack: [],
+      } as never,
+      geometry: g,
+      at: (id) => boxes[id] ?? null,
+      casting: null,
+      clear: ["card:wurm", "card:bears", "card:angel"],
+    });
+    const placed = placeWindow(ask, { w: 380, h: 170 }, tableFor(g));
+    const meets = (b: { x: number; y: number; w: number; h: number }) =>
+      placed.x < b.x + b.w &&
+      b.x < placed.x + placed.w &&
+      placed.y < b.y + b.h &&
+      b.y < placed.y + placed.h;
+    expect(fight.filter((id) => meets(boxes[id]!))).toEqual([]);
   });
 });
