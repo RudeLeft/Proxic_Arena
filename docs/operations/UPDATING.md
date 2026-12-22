@@ -68,6 +68,9 @@ confirm it worked, and what to do when it does not.
 > [`POSTGRES_18_UPGRADE.md`](POSTGRES_18_UPGRADE.md). Do not `git pull`
 > the compose files for that release without it: the database refuses
 > to start (and loses nothing) until the runbook's steps are done.
+> *(2026-12-21, a documentation check: the live server made this move on
+> 2026-12-02 (`POSTGRES_18_UPGRADE.md`); the warning now matters only for a
+> server or local stack still on PostgreSQL 16.)*
 
 ---
 
@@ -116,7 +119,8 @@ push to main
 **How the run is laid out** (owner's "Faster CI Plan", 2026-11-05;
 nothing tests less): the server tests' three parts on two machines, the
 Lab's two timing benchmarks after part 1 on its machine (spec 0152
-Amendment 2), the Mechanics Lab on three (dealt by measured time since
+Amendment 2), the Mechanics Lab on four (three until 2026-12-13, when Phase
+12 Gate 9 added the groups scenarios; dealt by measured time since
 spec 0152 Amendment 1: `ci/lab-shard.py`, times in
 `ci/lab-durations.json`), and the browser tests on thirteen: everything that is
 not a game spec on two, the game specs (`match*.spec.ts`) over eleven
@@ -124,8 +128,10 @@ not a game spec on two, the game specs (`match*.spec.ts`) over eleven
 eight until spec 0152, twelve for one run, eleven since its Amendment 1,
 2026-12-05), each dealt by measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). GitHub runs at most 20 jobs of a free
-account at once and this wave is exactly 20: add no machine without
-taking another away, or a job waits. A green run takes about 18-20 minutes
+account at once and this wave was exactly 20: add no machine without
+taking another away, or a job waits. *(2026-12-21, a documentation check:
+the Lab's fourth machine made the wave 21 (server 2, Lab 4, engines 2,
+browser 13), so one job waits for a free place every run.)* A green run takes about 18-20 minutes
 (the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
 browser test gets one retry, and a test that passed only on it is listed
 as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).
@@ -140,8 +146,9 @@ folder; P11-B7). It slows every page's CPU 4x and runs each spec after
 the one that runs before it on its CI machine, the way CI does; `--whole`
 runs that machine's whole list, `--dry` prints the plan. A runner is
 several times slower than this machine, and the CI-only failures of
-2026-11-15..20 were all timing. One run at a time: it uses the shared
-test accounts.
+2026-11-15..20 were all timing. One run at a time on a stack: it uses
+that stack's shared test accounts (`PROXIC_E2E_URL` points it at
+another stack, below).
 
 **Before every push, the preflight** (spec 0152): `node ci/preflight.mjs`
 builds the image once, starts four test stacks (b-e) from it, builds

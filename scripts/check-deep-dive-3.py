@@ -4,8 +4,9 @@
 
 Every scenario states the CORRECT behaviour (card text, CR, HID-001); each one the spec
 calls confirmed failed on the worker before it. Judged by lab.play_scenarios (exit
-0 OK, 1 wrong, 2 the moment was never reached, after one more game). One trace per game, beside
-the one named (CI's Lab list: deep-dive-3). Those in NOT_PLAYED run only when named.
+0 OK, 1 wrong or the moment still never reached after one more game). One trace per game, beside
+the one named (CI's Lab list: deep-dive-3), and d26's board in d26.json there. Those in NOT_PLAYED
+run only when named.
 """
 import json
 import os

@@ -24,10 +24,11 @@
 #
 # The long tiers run on several machines at once (owner, 2026-10-21:
 # "the checks take longer and longer"): server tests in three parts on
-# two machines, the Mechanics Lab on three, the browser suite on thirteen.
+# two machines, the Mechanics Lab on four, the browser suite on thirteen.
 # The repository is public, so the machines cost nothing -- but GitHub runs
-# at most 20 jobs at once, and the wave after the build is exactly 20 (spec
-# 0152 Amendment 2), so a machine added makes a job wait. Every part is
+# at most 20 jobs at once, and the wave after the build was exactly 20 (spec
+# 0152 Amendment 2), so a machine added makes a job wait; it has been 21
+# since the Lab's fourth machine (2026-12-13, Gate 9 Batch 0). Every part is
 # defined as "the rest" or dealt from the folder itself -- a new test
 # can never fall between them.
 #
@@ -35,7 +36,8 @@
 # specs are dealt over six machines by measured time (eight since
 # 2026-11-29, eleven since spec 0152 Amendment 1, 2026-12-05), the rest
 # on two;
-# the Lab starts its longest scenarios first, over three machines, with
+# the Lab starts its longest scenarios first, over three machines (four
+# since 2026-12-13), with
 # its two timing benchmarks on their own (after server tests part 1 on its
 # machine, since spec 0152 Amendment 2); a push to main no longer
 # cancels the run in progress; and a push that changes only
@@ -779,8 +781,9 @@ jobs:
     # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
     # machine, the slowest job once the Lab was dealt by time) on two.
     # Thirteen because GitHub runs at most 20 jobs of a free account at once,
-    # and this wave is exactly 20 (server 2, Lab 3, engines 2, browser 13;
-    # spec 0152 Amendment 2): a machine added anywhere makes a job wait. Playwright's
+    # and this wave was exactly 20 (server 2, Lab 3, engines 2, browser 13;
+    # spec 0152 Amendment 2): a machine added anywhere makes a job wait. (21
+    # since the Lab's fourth machine, 2026-12-13.) Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:

@@ -177,6 +177,7 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 ## 6. CI (GitHub Actions)
 
 Workflows: `.github/workflows/ci.yml` (every push),
+`.github/workflows/release.yml` (a published release: moves `latest`, spec 0146),
 `.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?) and
 `.github/workflows/version-watch.yml` (Mondays: has a pinned image been
 rebuilt or got a newer tag, or is there a newer Playwright? See "How to
@@ -212,7 +213,7 @@ Actions are pinned by exact tag, not by commit.
 | Cloudflare tunnel (optional, profile `edge`, not used live) | `2026.11.2` @ `55c7e3e8d89d` | `docker-compose.yml` `cloudflare/cloudflared` image | No | Current. The live tunnel runs outside this stack, on the host. |
 | Local stacks (ports 8080 and 8081) | built from the tree | `docker-compose.local.yml` | PC | Built locally (`proxic-arena-local`). |
 | Unraid and its Docker Compose Manager plugin | the host's | not in the repository | Yes (the host) | Not checkable from here; `UNRAID_INSTALL.md` was verified on Unraid 6.12/7.x. |
-| Email (SMTP) and Cloudflare (DNS, tunnel) | services, not software we version | `.env` (`PROXIC_SMTP_*`) | Yes | Outside services. |
+| Email (SMTP), Discord and Cloudflare (DNS, tunnel) | services, not software we version | Admin's Email Account tab and Discord box (or `.env`, `PROXIC_SMTP_*`, `PROXIC_DISCORD_*`) | Yes | Outside services. |
 
 ## 8. Scripts and tools in the repository
 

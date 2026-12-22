@@ -2,6 +2,7 @@
 
     python -I scripts/check-stickers.py <worker.jar> <res> [trace.jsonl]
     python -I scripts/check-stickers.py --self-test
+    STICKERS_ONLY=<game,game> plays only those.
 
 Plays, against the real worker, each a game of its own (its trace beside the one named:
 stickers.jsonl -> stickers-goblin.jsonl ...). Seat 1's deck holds a card that uses stickers,

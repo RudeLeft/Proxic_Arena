@@ -1,4 +1,4 @@
-"""Phase 12 Gate 9 -- the Lab half of a group recipe (GROUP_VERIFICATION_PLAN.md, "The recipe drivers").
+"""Phase 12 Gate 9 -- the Lab half of a group recipe (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, "The recipe drivers"; the owner's git-ignored notes).
 
 A recipe (scripts/phase12/recipes/recipe.schema.json) names a behaviour group, its
 representative card, each seat's deal (hand, top and -- spec 0195 -- battlefield), the

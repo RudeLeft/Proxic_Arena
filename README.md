@@ -160,7 +160,9 @@ the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
 2026-11-29, and the feature specs since then shipped in 1.78.0-1.116.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
-2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`).
+2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`). Phase 12 is
+still active: Gates 1-9 are done and Gate 10, the owner's play-through, is
+left (`docs/phase-12/PHASE_12_CONTEXT.md`).
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
@@ -593,29 +595,31 @@ ROADMAP.md                 what is built, what is next, how work happens
 CHANGELOG.md               plain-English notes per release
 VERSION                    the release number; the server build reads it (spec 0152)
 forge-pin.properties       the pinned Forge commit (no app version: a release leaves it alone)
+PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md   the active phase's locked paper
 
 server/                    Kotlin/Ktor — HTTP, WS, sessions
 forge-worker/              Java/Maven — Forge, one JVM per match
 frontend/                  React + Vite — board is DOM + SVG; PixiJS a contingency
   e2e/                     Playwright, against a running stack
-protocol/                  shared fixtures (four messages, test decks, delta boards)
+protocol/                  shared fixtures (four messages, test decks, delta boards, recorded Lab games)
 database/                  see its README — migrations are NOT here
 config/                    detekt configuration
 docs/
   architecture/            how the game works today (kept current)
   features/                one spec per feature; template in README.md
-  operations/              Unraid install, updating, rollback, software index
+  operations/              Unraid install, updating, rollback, Discord setup, the PostgreSQL 18 move, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION,
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
   decisions/               ADRs
-  testing/                 Mechanics Lab ledger and evidence
+  testing/                 Mechanics Lab ledger and evidence, the preflight (PREFLIGHT.md)
   assets/                  logo, icon, brand images
+  phase-12/                Phase 12's working papers: context, decisions, standards, register
   history/phases/          the main build's phase documents, frozen
 forge_patches/             owner-approved Forge fixes; see its README
 scripts/                   Mechanics Lab scenarios (check-*.py), tools
 Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Phase 0A measurement harnesses
-ci/                        CI helpers: the local preflight (PREFLIGHT.md), touch map, browser and Lab sharding by measured time, CI decks, skip lists, docs-only check, flake report, CI-speed runs, measuring kit, local stacks, retries and the ghcr sign-in, OS-fix check, release promotion
+ci/                        CI helpers: the local preflight (docs/testing/PREFLIGHT.md), touch map, browser and Lab sharding by measured time, CI decks, skip lists, docs-only check, flake report, CI-speed runs, measuring kit, local stacks, retries and the ghcr sign-in, OS-fix check, release promotion
 ```
 
 ## Where to start reading

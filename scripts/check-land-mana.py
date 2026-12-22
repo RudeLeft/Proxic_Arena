@@ -1,6 +1,6 @@
 """What each land makes, as its pill shows it. Spec 0046.
 
-    python -I scripts/check-land-mana.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-land-mana.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
   lands       seat 1 plays a Plains, a Hallowed Fountain, a Wastes and an
               Evolving Wilds: the board says {W}, {W}{U}, {C} and nothing
@@ -10,9 +10,10 @@
               Wastes are unchanged -- read from the abilities the lands have
               now, not from their names
 
-Each scenario that never reaches its moment is played again, up to three
-games in all. Exit 0 when every scenario held, 1 when one did not, 2 when
-one never reached its moment.
+Each scenario that never reaches its moment is played once more, on a
+fresh shuffle (two games in all since spec 0248); a wrong answer is final.
+Exit 0 when every scenario held, 1 when one did not or never reached its
+moment.
 """
 import os
 import sys

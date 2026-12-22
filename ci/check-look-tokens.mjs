@@ -60,6 +60,10 @@
 // (catalog/) is not the game screen.
 //
 //   node ci/check-look-tokens.mjs              over the repository
+//   node ci/check-look-tokens.mjs --root <dir> over another checkout
+//   node ci/check-look-tokens.mjs --dir <battlefield folder>  over another tree (the bite check;
+//                                              the page sheets are not read)
+//   node ci/check-look-tokens.mjs --write-mirror  write lookValues.ts again from look-tokens.css
 //   node ci/check-look-tokens.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

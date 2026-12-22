@@ -35,6 +35,13 @@ Phase 4 added two refusals to the Phase 2 list:
 Everything else — `NOT_A_ZIP`, `NO_DECK_LIST`, `CARDS_NOT_RESOLVED`
 and the rest — is documented in `DECK_IMPORT.md`.
 
+*(2026-12-21, a documentation check: since spec 0022 decks are sent by the
+Deck Builder to `POST /api/deck-builder/decks` with its device token, and
+these refusals show there, not on the Decks page. That route reads no
+cookie, so it has no CSRF check: the `403` above belongs to the browser's
+`POST /api/decks/import`, which no page uses any more
+(`DeckBuilderRoutes.kt`, `DeckRoutes.kt`).)*
+
 ### "You already have this deck" — but you have never seen it
 
 Since **PHASE 4 AMENDMENT 4** this cannot happen for someone else's
@@ -60,8 +67,8 @@ In order of likelihood:
    appears in **Shared with Me**, never in **My Decks** (§4.60; title
    case since spec 0151).
 3. **The import did not finish.** A failed import leaves nothing at
-   all (§2.18, §4.75) — there is no half-imported deck. The page
-   would have shown the refusal.
+   all (§2.18, §4.75) — there is no half-imported deck. The Deck
+   Builder would have shown the refusal (spec 0022).
 4. **The share was revoked.** Then it is gone from your library,
    which is the feature working.
 

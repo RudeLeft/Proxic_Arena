@@ -16,6 +16,8 @@ Generated from them (never edit by hand):
     python -I -X utf8 scripts/phase12/evidence.py --check --shots   also each shot file and its sha256 (local only:
                                                               shots stay on the owner's PC, Decision 14)
     python -I -X utf8 scripts/phase12/evidence.py --self-test planted faults, each must be caught
+    python -I -X utf8 scripts/phase12/evidence.py --init      write the five batch files, every group
+                                                              NOT_RUN (refuses one that exists)
 
 --check fails on: a group missing, listed twice or unknown, or in the wrong batch; a bad
 status or kind; a machine PASS without a Lab scenario in ci.yml's Lab list or an existing

@@ -21,8 +21,8 @@
 // itself is the list. Test files, the dev-only pages (DevBoardPage,
 // DevBenchPage) and their made-up cards (fixture.ts) are not the game screen.
 //
-// Scope: frontend/src/battlefield (its code and both sheets), the report
-// dialog (ReportDialog.tsx, report.css), every shared piece the game draws
+// Scope: frontend/src/battlefield (its code and its sheets), the report
+// dialog (ReportDialog.tsx, report.css), the Hourglass, every shared piece the game draws
 // from outside the folder, and the page sheets' rules for the game's chat and
 // the Belt mark (spec 0238, game-scope.mjs: what those write today is counted
 // in page-looks.json; a new one fails).

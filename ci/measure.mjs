@@ -6,14 +6,16 @@
 // page's load times, 256 bytes), which
 // is what "steady to ±10% over 3 runs" means here.
 //
-// Against the local stack on :8080, one run at a time, with nothing else
-// using the shared test accounts (the measures play real games with them):
+// Against the local stack on :8080 (or the one PROXIC_E2E_URL names), one run
+// at a time, with nothing else using that stack's shared test accounts (the
+// measures play real games with them):
 //
 //   node ci/measure.mjs redraw  [--runs 3] [--out DIR] [--cpu 1,4] [--grep RE]
 //   node ci/measure.mjs repaint [--runs 3] [--out DIR] [--cpu 1,4] [--grep RE]
 //   node ci/measure.mjs loading [--runs 3] [--out DIR] [--engines chromium,webkit]
 //                               [--links local,slow4g,live,poor] [--grep RE]
-//   (any of them) --pw-output DIR   Playwright's own results under DIR, not frontend/test-results
+//   (any of them) --pw-output DIR   Playwright's own files (traces, attachments) under DIR,
+//                                   not beside the run's numbers (--out's playwright-<k>-<project>)
 //   node ci/measure.mjs timeline [--runs 3] [--out DIR] [--cpu 1,4]
 //   node ci/measure.mjs session [--runs 1] [--out DIR]   (P11-E15: half an hour, then three games)
 //   node ci/measure.mjs timeline-chart DIR

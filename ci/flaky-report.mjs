@@ -8,7 +8,8 @@
 //   - a `::warning` annotation at its failing line, with the first attempt's error;
 //   - a table in the job summary ($GITHUB_STEP_SUMMARY): the test, the failing
 //     line, the error, and where the first attempt's trace and screenshot are in
-//     the uploaded report (frontend/test-results/);
+//     the uploaded report (frontend/test-results/), headed with the machine's
+//     PROXIC_REPORT_LABEL when the step sets one;
 //   - `count=N` to $GITHUB_OUTPUT, so the report is uploaded when N > 0.
 // Tests that failed both attempts are listed too (they fail the job anyway).
 // It never changes the job's result, except that a missing or unreadable report

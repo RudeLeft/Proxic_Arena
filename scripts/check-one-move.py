@@ -17,6 +17,13 @@ the payment must change exactly what the mix says ("pays"), once.
 The costs paid while something resolves ("unless you pay ...", ward, a
 trigger's own cost) have no way back to the same moment, so they take one game
 for each question backed out of: scenarios in EFFECTS.
+
+With ONE_MOVE_PART=k/n and no scenario named, only every n-th scenario from
+the k-th is played (check-one-move-1.py to -4.py, CI's four Lab entries).
+LAB_EVIDENCE=1 prints what each OK scenario saw.
+
+Exit 0 when every scenario held, 1 when one did not, 2 when one never
+reached its moment.
 """
 import json
 import os

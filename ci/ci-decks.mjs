@@ -2,7 +2,7 @@
 //
 // The list is ci/decks.json (spec 0228): CI's browser machines build every
 // deck in it with this script (one ci.yml step, where there were 56), its
-// engines job two of them with --only, and the preflight all of them, so
+// engines job three of them with --only, and the preflight all of them, so
 // there is one list of decks and a deck CI gains is built here at once. (In
 // 0150, four battlefield game specs skipped silently because their decks had
 // never been built on the PC that ran them.)
@@ -11,6 +11,7 @@
 //   node ci/ci-decks.mjs --list          print the decks and their commands
 //   node ci/ci-decks.mjs --only a.zip,b.zip
 //   node ci/ci-decks.mjs --check         fail if any is missing (builds none)
+//   node ci/ci-decks.mjs --self-test     the list reads whole, and ci.yml's --only names are in it
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";

@@ -12,7 +12,10 @@ players alike; a creature it does not cover, or an even one, with nothing. The g
 that damage, or one less.
 
 A game is its steps in order, as in check-worked-cards.py, whose player this borrows: who is
-asked, what, and with which options, and a question no step names is wrong.
+asked, what, and with which options, and a question no step names is wrong. The games are
+played three at a time (LAB_JOBS sets how many).
+
+Exit 0 when every game held, 1 when one did not.
 """
 import importlib.util
 import os

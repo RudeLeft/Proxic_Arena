@@ -17,6 +17,10 @@ push to main moves only :main and :<sha>, never :latest. The job was named "Prom
 Ten of twenty releases before this were published before CI had run, and
 1.29.0 never had a green run; one release sat green for nine hours waiting
 for a quiet main. Neither can happen this way.
+
+Exit 0 when released (or the dry run found nothing to refuse), 1 when it
+refuses (the tag exists, no such commit, no green full run, no CHANGELOG
+section), 2 when the version is missing or not N.N.N.
 """
 
 import json

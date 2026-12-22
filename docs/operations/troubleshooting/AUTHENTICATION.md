@@ -111,7 +111,7 @@ Work through it in this order:
 3. Reset the password (below) and try the new one immediately.
 4. Only then look at the server log. A failed sign-in logs the
    email tried, hidden (`LOGIN_FAILURE ... account=p***@example.com`),
-   not why it failed; the password is never logged. Admin's Sign-ins page
+   not why it failed; the password is never logged. Admin's Sign-Ins tab
    shows the whole email.
 
 ---

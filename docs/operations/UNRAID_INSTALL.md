@@ -205,8 +205,8 @@ If an indicator is not Ready:
 | --- | --- |
 | Database | `docker compose logs postgres`; check `POSTGRES_PASSWORD` |
 | Rules engine | the five-state table in `FOUNDATION.md` |
-| WebSocket | the tunnel must pass `Upgrade` (Step 9, item 3) |
-| Pixi Renderer | the browser console |
+| Live connection | the tunnel must pass `Upgrade` (Step 9, item 3) |
+| Board drawing | the browser console |
 
 ## Step 7 — Confirm the database is not exposed
 
@@ -269,7 +269,7 @@ that fails stops nothing else.
 
 | What | Where | When |
 |---|---|---|
-| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS`). Never a game being played; a log goes only once its record has |
+| A game's record and its engine log (spec 0246) | `data/match-records/`, `data/match-logs/` | Checked every hour; gone 30 days after the game was last written to (`PROXIC_MATCH_RECORD_DAYS`, which no compose file passes yet, so a line in `.env` changes nothing: see `.env.example`). Never a game being played; a log goes only once its record has |
 | Password reset links, email changes, invitations and computer codes that are used, cancelled or expired (spec 0246) | database: `password_reset`, `email_change`, `account_invite`, `device_code` | 5 minutes after a start, then every 6 hours; gone 30 days after they ended |
 | Sessions and Admin's sign-in rows | database | With the links above; see `docs/architecture/AUTHENTICATION.md` |
 | What a killed server left of a deck being sent (spec 0246) | `data/temp/uploads/`, `data/temp/deck-imports/`, and `.part` files under `data/art/original`, `display` and `zoom` | 7 minutes after a start, then daily; only what nothing has written to for 24 hours |
@@ -399,13 +399,16 @@ PROXIC_ROOM_WARNING_MINUTES=5     how long before closing the room says so
 Leave them out to keep the defaults.
 
 
-## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4)
+## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4), PROXIC_TEST_MAIL_DIR (spec 0154), PROXIC_TEST_DISCORD_URL (spec 0155)
 
 `PROXIC_TEST_DEALS` is a switch for automated tests only: it lets a test
 choose the cards a game deals. `PROXIC_TEST_TIMING` is another: it writes a
 timing line to the logs for every board and message (Phase 11's
 measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every
-update so a test can compare the two (P11-D4). None of them must **ever**
+update so a test can compare the two (P11-D4). `PROXIC_TEST_MAIL_DIR`
+writes every email to a folder instead of sending it, and
+`PROXIC_TEST_DISCORD_URL` points the Discord bot at a stand-in Discord.
+None of them must **ever**
 be set on this server -- not in the settings file, not in a compose file. The production compose files do not
 pass them to the container, and the project's checks fail if they ever do
 (`scripts/check-test-switch.py`).

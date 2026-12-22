@@ -25,8 +25,9 @@ signed in.
 - **The other player is being asked something.** Only the player Forge
   is waiting on sees a question. Check the other screen.
 - **A player's connection dropped** (spec 0120). The act button says
-  "Connection dropped" with a clock counting up, that player's picture is
-  greyed with "Dropped" (then "Away · N min"), and the game is paused --
+  "Game paused" with "<name> dropped" and a clock counting up, that
+  player's picture is greyed with "Dropped" (then "Away N min", spec
+  0242; `pause.tsx`), and the game is paused --
   the server takes no answer from either seat -- until they are back. After
   10 minutes away the one still there may end the game (spec 0054). How it
   works: `docs/features/0120-p11-hard-pause.md`.
@@ -39,7 +40,12 @@ signed in.
 - **Truly stuck.** Either player can press **Abandon game**: no winner
   is recorded and the room comes back. Then look at that match's log.
 
-## "The game stopped before it finished. Nobody won it."
+## "Something went wrong, so this game has no winner."
+
+*(2026-12-21, a documentation check: the words since spec 0172, Decision
+33, "Something went wrong, so this game has no winner. The admins have
+the details." (`matchText.tsx`, `FAILED_WORDS`); before, "The game
+stopped before it finished. Nobody won it.")*
 
 The worker process ended under the match (`FAILED_RUNTIME`). Look at the
 match log. The most common cause is a Forge question Proxic does not

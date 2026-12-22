@@ -1,6 +1,6 @@
 """Spec 0062 -- a spark of mana for every payment: what each mana paid.
 
-    python -I scripts/check-mana-balls.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-mana-balls.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 The page flies a ball from whatever paid to the symbol of the cost it paid,
 in the mana's colour. It can only do that if the game says, as each step is

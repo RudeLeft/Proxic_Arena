@@ -1,6 +1,6 @@
 """Mana that makes more than one, and mana left floating. 2026-10-22.
 
-    python -I scripts/check-mana-pool.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-mana-pool.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 The owner's question: "Sol Ring gives you 2 mana when tapped but I suspect
 it's not working." Each scenario is its own small game (Mechanics Lab,

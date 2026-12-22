@@ -314,7 +314,7 @@ Causes, most likely first:
    that is not configured is not a failure for readiness: it answers
    `200` with `"forgeWorker":"unconfigured"`. `missing` or `unreachable`
    give the `503`, and Server and Checks in Admin then names
-   the state. If its Rules engine says "Not configured", "Not found" or
+   the state. If its Rules engine says "Not configured", "Missing" or
    "Unreachable", the preflight
    deliberately **fails closed**: a server that cannot check decks
    must not launch matches with unchecked ones.

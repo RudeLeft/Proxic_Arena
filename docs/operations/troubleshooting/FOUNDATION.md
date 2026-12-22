@@ -19,10 +19,11 @@ not the body. Sign in as an administrator and open **Server and Checks**
 in Admin (`/admin?tab=server`; the old Status page went with spec 0244): it
 reads `/api/system/status`, which answers 200 even when a check fails,
 and shows the database and the Forge worker in its own words --
-"Ready", "Not configured", "Not found", "Unreachable", "Version
-mismatch", "Data files missing" (the readiness words `ok`,
+the Rules engine row "Ready", "Not configured", "Missing", "Unreachable",
+"Version mismatch", "Data files missing" (the readiness words `ok`,
 `unconfigured`, `missing`, `unreachable`, `incompatible`,
-`resources-missing`). It has **no data-folder indicator**: readiness
+`resources-missing`; `admin.ts`, `workerText`), the Database row
+"Ready", "Not configured" or "Unavailable". It has **no data-folder indicator**: readiness
 also checks `dataRoot`, so a 503 while it shows Database
 and Rules engine "Ready" means `/data` is not writable (see
 `DECK_IMPORT.md`, "`dataRoot` is not `ok`"). The Forge worker's state
@@ -169,9 +170,12 @@ fallback serves `index.html` for them. If one 404s:
 
 ## The WebSocket will not connect
 
-- The page's indicator ends on `Disconnected` either way: a socket that
-  never connected fires an error (`Unavailable`) and then a close
-  (`Disconnected`). The browser's network panel tells the two apart.
+- Admin's **Live connection** row (Server and Checks) reads
+  `Reconnecting…` while the page retries a dropped socket by itself, and
+  `Disconnected` only when the session is over and no retry can help
+  (`lobby.ts`, `ConnectionState`; *2026-12-21, a documentation check:* the
+  old indicator's `Unavailable` is gone). The browser's network panel
+  shows what the upgrade answered.
 - A proxy in front must forward the `Upgrade` and `Connection`
   headers. A proxy that handles plain HTTP perfectly and silently
   drops WebSockets is common; the API working is not evidence that

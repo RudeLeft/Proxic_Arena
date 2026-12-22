@@ -2,7 +2,7 @@
 // number on the game screen is a name from frontend/src/battlefield/layers.ts.
 //
 // Fails the build when, under frontend/src/battlefield (the game screen's
-// code and its two style sheets), a `z-index` or `zIndex` is a bare number,
+// code and its style sheets, catalog/ included), a `z-index` or `zIndex` is a bare number,
 // or names a layer that layers.ts does not have:
 //
 //   - a style rule's z-index must be `var(--layer-<name>)`, with

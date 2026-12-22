@@ -6,8 +6,8 @@
     python -I -X utf8 scripts/check-group-witness.py --self-test
 
 A group's machine PASS needs a WITNESS in a Lab game's trace: the group's screen piece, as
-the worker sent it (GROUP_VERIFICATION_PLAN.md, "Machine PASS"). The trace is read into
-FACTS, one line each, `scenario <TAB> type <TAB> key <TAB> card <TAB> seats`:
+the worker sent it (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md, "Machine PASS").
+The trace is read into FACTS, one line each, `scenario <TAB> type <TAB> key <TAB> card <TAB> seats`:
 
     Q  a DECISION_REQUEST of kind `key` about `card` (its `about`, a card on the asking seat's stack,
        or a card it offers), to `seats`

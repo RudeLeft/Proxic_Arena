@@ -86,6 +86,7 @@
 // the standard before anything draws it.
 //
 //   node ci/check-sigils.mjs              over the repository
+//   node ci/check-sigils.mjs --root <dir> over another checkout
 //   node ci/check-sigils.mjs --self-test  planted faults are caught, the clean text passes
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

@@ -22,6 +22,7 @@ What is read from the code (each value with the name of its setting):
                                 the Dockerfile's pinned `apk add` packages
   forge-worker/pom.xml          every literal <version>, maven.compiler.release
   forge-pin.properties          forge.release, forge.commit, forge.maven.version
+  forge_patches/                how many *.patch files there are, when any
   .github/workflows/*.yml       every `uses:`, runs-on, java-version,
                                 node-version
 
