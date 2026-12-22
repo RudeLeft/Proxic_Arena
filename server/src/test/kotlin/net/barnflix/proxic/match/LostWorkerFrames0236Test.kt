@@ -56,23 +56,33 @@ class LostWorkerFrames0236Test {
         assertFailed()
     }
 
-    /** Nothing waits on these: the game goes on. */
+    /**
+     * Nothing waits on these: the game goes on. Spec 0260 item 7 (C-31): a
+     * readable frame comes last, and frames are read in order, so once its
+     * event is here the three before it were read: no sleep decides it.
+     */
     @Test
     fun `a lost board or search does not end the game`() {
         play(
             "{\"protocolVersion\":$v,\"type\":\"MATCH_SNAPSHOT\",\"seat\":1}",
             "{\"protocolVersion\":$v,\"type\":\"DECISION_OPTIONS\",\"decisionId\":7}",
             "{\"protocolVersion\":$v,\"type\":\"DECISION_ACCEPTED\"}",
+            "{\"protocolVersion\":$v,\"type\":\"DECISION_ACCEPTED\",\"decisionId\":8}",
         )
-        Thread.sleep(SETTLE)
-        assertEquals(emptyList(), events.toList())
+        awaitAnEvent()
+        assertEquals(listOf<WorkerEvent>(WorkerEvent.Answered(8)), events.toList())
     }
 
     private fun assertFailed() {
+        awaitAnEvent()
+        assertEquals(GameOutcome.FAILED, assertIs<WorkerEvent.Ended>(events.single()).outcome.kind)
+    }
+
+    /** The first event; [WAIT] only bounds a test that would otherwise hang. */
+    private fun awaitAnEvent() {
         val until = System.currentTimeMillis() + WAIT
         while (events.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(20)
         assertTrue(events.isNotEmpty(), "the message was lost: nobody was told, and the game waits for ever")
-        assertEquals(GameOutcome.FAILED, assertIs<WorkerEvent.Ended>(events.single()).outcome.kind)
     }
 
     private fun play(vararg frames: String) {
@@ -96,7 +106,6 @@ class LostWorkerFrames0236Test {
     }
 
     private companion object {
-        const val WAIT = 3_000L
-        const val SETTLE = 1_000L
+        const val WAIT = 30_000L
     }
 }

@@ -49,12 +49,15 @@ export const untapped = (page: Page, side: "viewer" | "opponent", name: RegExp) 
 /** How many cards are on the stack. */
 export const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
 
-/** The step the turn bar shows ("" when there is none, or more than one bar). */
+/**
+ * The step the turn bar shows ("" when there is none, or more than one bar). Spec 0260
+ * item 7: a bar not there is "" in a second, not after the whole action timeout.
+ */
 export const stepOf = async (page: Page) =>
   (
     (await page
       .locator(".gs-steps")
-      .getAttribute("data-step")
+      .getAttribute("data-step", { timeout: 1_000 })
       .catch(() => "")) ?? ""
   ).trim();
 

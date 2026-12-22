@@ -121,7 +121,11 @@ export type Ctx = {
   shots: Shot[];
   mark: Record<string, unknown>;
 };
-export type StepHandler = (ctx: Ctx, step: Step) => Promise<boolean>;
+/**
+ * A custom step: true when done, false when its moment has not come yet (the game goes
+ * on), or the reason it failed (spec 0260 item 7: the game ends at once, with it).
+ */
+export type StepHandler = (ctx: Ctx, step: Step) => Promise<boolean | string>;
 
 /** Where the shots go: PROXIC_GROUP_SHOTS (the owner's local/notes/phase-12/shots/gate-9-groups/), else test-results. */
 export const SHOTS =
@@ -795,7 +799,10 @@ export async function playLive(
     if (step.custom) {
       const handler = custom[step.custom];
       expect(handler, `custom step ${step.custom} is in no groups-steps-${batch}.ts`).toBeTruthy();
-      if (await handler!(ctx, step)) {
+      const done = await handler!(ctx, step);
+      if (typeof done === "string")
+        throw new Error(`${recipe.group}: step ${i + 1} (${step.custom}) failed: ${done}`);
+      if (done) {
         // The numbers the batch's step does not read (Batch 3: hand count, life, power).
         // (Not on Step: a batch's own step types its "check" its own way, Batch 3's Check.)
         const checks = (step as { check?: LiveCheck[] }).check;

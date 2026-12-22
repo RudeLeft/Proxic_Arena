@@ -150,55 +150,64 @@ async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   return (await page.getByRole("button", { name: new RegExp(`^${step.label}$`, "i") }).count()) > 0;
 }
 
-async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean> {
+// Spec 0260 item 7: once its window is up, a check that fails says why (the game ends at
+// once); false only while the window has not come.
+async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];
   const win = page.locator(".gs-win").filter({ has: page.locator(".gs-dial") });
   if ((await win.count()) === 0) return false;
   const n = step.n ?? 0;
   const go = win.locator(".gs-dial-go");
-  if (!(await win.textContent())?.includes("Your starting bid")) return false;
-  if ((await win.locator(".gs-dial-n").textContent())?.trim() !== "0") return false;
-  if ((await go.textContent())?.trim() !== "Bid 0 life") return false;
+  if (!(await win.textContent())?.includes("Your starting bid")) return 'no "Your starting bid"';
+  const shown = (await win.locator(".gs-dial-n").textContent())?.trim();
+  if (shown !== "0") return `the dial starts at ${shown}, not 0`;
+  const first = (await go.textContent())?.trim();
+  if (first !== "Bid 0 life") return `the button says "${first}", not "Bid 0 life"`;
   // No pass on the bid: no Pass or Cancel, in the window or on the act button.
   const pass = matchPanel(page).getByRole("button", { name: /^(Pass|Cancel)\b/ });
-  if ((await pass.count()) > 0) return false;
+  if ((await pass.count()) > 0) return "a Pass or Cancel is offered on the bid";
   const more = win.getByRole("button", { name: "One more" });
   for (let i = 0; i < n; i++) await realClick(page, more);
-  if ((await go.textContent())?.trim() !== `Bid ${n} life`) return false;
+  const said = (await go.textContent())?.trim();
+  if (said !== `Bid ${n} life`) return `the button says "${said}", not "Bid ${n} life"`;
   return answer(go);
 }
 
 const EXTRA_WORDS: Record<number, string> = { 1: "Pay it once", 2: "Pay it twice" };
 
-async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean> {
+async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];
   const win = page.locator(".gs-win").filter({ has: page.locator(".gs-dial") });
   if ((await win.count()) === 0) return false;
   const n = step.n ?? 0;
   const go = win.locator(".gs-dial-go");
   const title = (await win.locator(".gs-win-title").textContent())?.trim();
-  if (title !== "Pay the extra cost how many times?") return false;
-  if ((await win.locator(".gs-dial-n").textContent())?.trim() !== "0") return false;
-  if ((await go.textContent())?.trim() !== `Cast ${ctx.recipe.card}`) return false;
+  if (title !== "Pay the extra cost how many times?") return `the window is "${title}"`;
+  const shown = (await win.locator(".gs-dial-n").textContent())?.trim();
+  if (shown !== "0") return `the dial starts at ${shown}, not 0`;
+  const first = (await go.textContent())?.trim();
+  if (first !== `Cast ${ctx.recipe.card}`)
+    return `the button says "${first}", not "Cast ${ctx.recipe.card}"`;
   // The Pass is kept: the spell is still being cast.
-  if ((await win.getByRole("button", { name: /^Pass$/ }).count()) === 0) return false;
+  if ((await win.getByRole("button", { name: /^Pass$/ }).count()) === 0)
+    return "no Pass in the window";
   const more = win.getByRole("button", { name: "One more" });
   for (let i = 0; i < n; i++) await realClick(page, more);
   const want = EXTRA_WORDS[n];
-  if (want && (await go.textContent())?.trim() !== want) return false;
+  const said = (await go.textContent())?.trim();
+  if (want && said !== want) return `the button says "${said}", not "${want}"`;
   return answer(go);
 }
 
-async function clash(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+async function clash(ctx: Ctx, step: Batch2Step): Promise<boolean | string> {
   const page = ctx.pages[step.seat ?? 1];
   const tray = page.locator('.gs-tray[data-kind="willPutCardOnTop"]');
   if ((await tray.count()) === 0) return false;
-  if ((await tray.locator(".gs-win-title").textContent())?.trim() !== "Clash: top or bottom?") {
-    return false;
-  }
+  const title = (await tray.locator(".gs-win-title").textContent())?.trim();
+  if (title !== "Clash: top or bottom?") return `the tray is "${title}"`;
   const words = (await tray.textContent()) ?? "";
-  if (!words.includes("both players saw these cards")) return false;
-  if (/scry|only you can see/i.test(words)) return false;
+  if (!words.includes("both players saw these cards")) return 'no "both players saw these cards"';
+  if (/scry|only you can see/i.test(words)) return `the tray says scry or private: ${words}`;
   return answer(tray.getByRole("button", { name: "Done" }));
 }
 
