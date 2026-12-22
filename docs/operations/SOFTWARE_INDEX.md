@@ -82,7 +82,7 @@ Direct versions are in `gradle.properties`; the whole graph is locked in
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Ktor (web server: pages, API, game sockets; 24 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2 (spec 0130 step 4). 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
+| Ktor (web server: pages, API, game sockets; 22 jars) | `3.2.4` | `gradle.properties` `ktorVersion` | Yes | **Held**: Ktor 3.3+ needs Kotlin 2.2 (spec 0130 step 4). 3.6.2 is newest. 3.2.4 is JetBrains' security back-port of the 3.2 line. Ktor lists its security fixes in its own tracker (YouTrack), not as GitHub advisories. Lifts with Kotlin. |
 | Netty (network engine under Ktor; 14 jars) | `4.2.21.Final` | `gradle.properties` `nettyVersion` | Yes | Current. The two macOS-only `kqueue` jars ride along unused. |
 | Kotlin standard library and reflection (at run time) | 2.1.21 | `server/gradle.lockfile`, through Ktor | Yes | Held, follows Ktor. |
 | kotlinx-coroutines | 1.10.2 | `server/gradle.lockfile`, through Ktor | Yes | Held: 1.11 needs Kotlin 2.2. |
