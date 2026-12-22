@@ -133,8 +133,9 @@ account at once and this wave is exactly 20 (server 1, Lab 4, engines 2,
 browser 13; `node ci/preflight.mjs --self-test` counts it): add no machine
 without taking another away, or a job waits. *(The Lab's fourth machine
 made it 21 on 2026-12-13; spec 0260 put the two shortest jobs, browser
-"other 2/2" and server tests 2/2, on one machine.)* A green run takes about 18-20 minutes
-(the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
+"other 2/2" and server tests 2/2, on one machine.)* A green run takes about half an hour
+(27-43 minutes, the runs on main of 2026-12-21 and 2026-12-22; 18-20 in
+mid-November). Since 2026-11-28 a
 browser test gets one retry, and a test that passed only on it is listed
 as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).
 Two more machines ("Other engines", Phase 11 P11-F1) load every page,
@@ -221,7 +222,7 @@ needs a session), or read the **Version** row on the Admin page's
 short build id.
 
 ```json
-{"proxicVersion":"1.41.0", ..., "buildId":"6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a"}
+{"proxicVersion":"1.118.0", ..., "buildId":"6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a"}
 ```
 
 `proxicVersion` is the release that is running and `buildId` its commit.
@@ -243,7 +244,7 @@ secret), which prints its reasons and exits with code 78 before this
 line, and Ktor's own startup lines.
 
 ```text
-Proxic Arena 1.41.0 · protocol 1 · forge-2.0.15 · build 6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a
+Proxic Arena 1.118.0 · protocol 1 · forge-2.0.16 · build 6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a
 ```
 
 A **local** build reports `dev` unless the shell told it otherwise —
@@ -311,7 +312,7 @@ the database needs a word first.
 Rare, and each has a plain cause.
 
 **"Check for Updates" says nothing changed.** Either the run is still
-going — the full gate takes about twenty minutes — or it failed and
+going — the full gate takes about half an hour — or it failed and
 nothing was published, or the push changed only documentation (the
 run says "Documentation only" and publishes nothing; the image is the
 same). The Actions tab on GitHub says which, and a

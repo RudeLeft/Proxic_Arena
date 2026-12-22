@@ -312,5 +312,5 @@ may see" rather than "is this asset yours" — the question of whose
 an image is has no meaning in a content-addressed store.
 
 Roughly 1.1 MB per distinct printing as a PNG (measured over the 275-card corpus), a fraction of that as
-the JPEG the Deck Builder sends since spec 0051, counted once no matter
+the WebP the Deck Builder sends (a JPEG from spec 0051, only WebP since spec 0165), counted once no matter
 how many decks or owners reference it.

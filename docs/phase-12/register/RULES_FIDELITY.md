@@ -159,6 +159,6 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
   creature at a time, without a refund when it has to start again) and RD-002 (Forge asks a spell's
   modes before moving it to the stack).
 
-*(2026-12-21, a documentation check: this summary was written for specs 0169-0206. Since then four more rows moved
-behaviour toward the rules (0208, 0217, 0239, 0245); RD-001 was fixed by Forge patch 0003 (spec 0217, Decision 82), and
+*(2026-12-21, a documentation check: this summary was written for specs 0169-0206. Since then six more rows moved
+behaviour toward the rules (0208, 0217, 0236, 0239, 0243, 0245); RD-001 was fixed by Forge patch 0003 (spec 0217, Decision 82), and
 RD-002 and RD-003 were accepted by name (Decisions 83 and 78): see `RULES_DISCREPANCIES.md`.)*

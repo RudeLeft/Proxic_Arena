@@ -540,14 +540,14 @@ repository.
 Every base image is pinned by **digest**, not only by tag, in
 `Dockerfile`, `docker-compose.yml`, `docker-compose.unraid.yml` and
 `docker-compose.dev.yml` (the app's own image is `:latest`, above). A tag is a moving
-pointer — `postgres:16.4-alpine` can be republished — so a tag-only
+pointer — `postgres:18.7-alpine` can be republished — so a tag-only
 pin means the build that worked yesterday is not necessarily the one
 that runs today.
 
 To move to a new image, change the tag and refresh its digest:
 
 ```bash
-docker buildx imagetools inspect postgres:16.5-alpine | head -2
+docker buildx imagetools inspect postgres:18.7-alpine | head -2
 ```
 
 Take the `Digest:` line and write `tag@sha256:...`. Keep the tag

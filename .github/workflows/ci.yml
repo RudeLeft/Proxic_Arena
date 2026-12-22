@@ -319,8 +319,8 @@ jobs:
       # Spec 0239 (Phase 12 Decision 103, AGENTS UI-019): a style name means one thing; two
       # pieces of the game screen sharing one get each other's look.
       - run: node ci/check-style-names.mjs --self-test && node ci/check-style-names.mjs
-      # Spec 0247 (Phase 12 Decision 109, AGENTS TEST-014): no new screen reader pieces; the
-      # limit only goes down.
+      # Spec 0247 (Phase 12 Decision 109, AGENTS TEST-014), 0260 (Decision 125): no screen
+      # reader pieces at all.
       - run: node ci/check-spoken.mjs --self-test && node ci/check-spoken.mjs
       - run: npx tsc --noEmit
         working-directory: frontend
