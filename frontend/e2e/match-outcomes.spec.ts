@@ -734,6 +734,8 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
     let blocked = false;
     let refused: { host: SeenA6; guest: SeenA6; bearsFront: boolean } | null = null;
     let tookBack = false;
+    /** Where the guest sees her Bears before it blocks (spec 0260 item 6, C-13). */
+    let bearsResting: { y: number } | null = null;
     let afterCombat = false;
     let bolted = false;
     let salves = 0;
@@ -888,6 +890,7 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
           if (!isHost && attacked && !blocked) {
             // A real click on the Bears, then on the Brute: a lone block.
             if ((await mineBears.count()) > 0 && (await brute.count()) > 0) {
+              bearsResting = await mineBears.first().boundingBox();
               await realClick(page, mineBears.and(page.locator('[data-choosable="true"]')));
               await page.waitForTimeout(200);
               await realClick(page, brute);
@@ -918,9 +921,13 @@ test("menace pops at a refused lone block on both pages; a player's Prevent dama
           if (!isHost && refused && !tookBack) {
             // She takes the Bears back (a real click on them), then is done.
             await realClick(page, mineBears.first());
-            await expect(mineBears.first())
-              .not.toHaveAttribute("data-blocking", "true", { timeout: 5_000 })
-              .catch(() => undefined);
+            // What she sees: the Bears is back in its own place.
+            await expect
+              .poll(
+                async () => Math.abs((await mineBears.first().boundingBox())!.y - bearsResting!.y),
+                { timeout: 5_000, message: "the Bears went back to its place" },
+              )
+              .toBeLessThan(2);
             tookBack = true;
           }
           await clickNow(panel.locator("button.gs-act-combat:not([disabled])"));

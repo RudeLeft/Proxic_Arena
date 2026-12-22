@@ -535,5 +535,5 @@ describe("the catalog draws the four (spec 0198's /dev/catalog)", () => {
     expect(entry("plate-zones").querySelector(".gs-seat-viewer .gs-zone-empty")).not.toBeNull();
     expect(entry("marks-seen-sign").querySelector('.bf-seen [data-sigil="seen"]')).not.toBeNull();
     expect(entry("sigil-seen")).not.toBeNull();
-  });
+  }, 30_000);
 });

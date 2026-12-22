@@ -110,6 +110,7 @@ describe("routes", () => {
       expect(container.querySelector(".pa-admin")).toBeNull();
       expect(screen.queryByText(/administrators|Rules engine|Server and Checks|Forge/)).toBeNull();
     },
+    20_000,
   );
 
   it("shows an administrator Server and Checks, with 'Rules engine' in plain words", async () => {

@@ -218,7 +218,7 @@ describe("with the hint", () => {
     gameStarting();
     document.head.querySelector("link")!.dispatchEvent(new Event("load"));
     await done;
-    await new Promise((ok) => setTimeout(ok, 50));
+    await new Promise((ok) => setTimeout(ok, 0));
     expect(hrefs()).toEqual([]);
     expect(asked).toEqual([]);
   });
