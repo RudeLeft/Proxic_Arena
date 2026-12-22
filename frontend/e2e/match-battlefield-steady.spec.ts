@@ -29,7 +29,7 @@ import {
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { cardsAtRest, clearEverything, sharedDeck, startAMatch } from "./match-helpers";
 
-test.describe.configure({ timeout: 900_000 });
+test.describe.configure({ timeout: 420_000 });
 
 const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0256");
 const FULL = { width: 1920, height: 1080 };
@@ -201,7 +201,7 @@ const STEPS: Record<string, StepHandler> = {
   async ringKept({ pages }) {
     for (const page of [pages[1], pages[2]]) {
       const before = await ringLeft(page);
-      if (!before || before.left < 0.4) continue;
+      if (!before || before.left < 0.2) continue;
       const pressed = Date.now();
       await page.mouse.click(700, 780); // bare table
       await page.waitForTimeout(200);
@@ -213,6 +213,11 @@ const STEPS: Record<string, StepHandler> = {
       );
       return true;
     }
+    // Missed: the ability resolved before its ring was caught. Say so, never wait on.
+    expect(
+      await pages[1].locator('[data-zone="stack"]').count(),
+      "the ring was gone before it was checked",
+    ).toBeGreaterThan(0);
     return false;
   },
 
@@ -268,7 +273,13 @@ const STEPS: Record<string, StepHandler> = {
   async resized({ pages }) {
     const [page] = [pages[1]];
     const id = await page.evaluate(() => document.body.dataset["stepping"] ?? null);
-    if (!id) return false;
+    if (!id) {
+      // Missed: an attacker stands at its place before one was caught moving.
+      const attacking = await page.locator('.bf-card[data-attacking="true"]').count();
+      const moving = await page.locator(".bf-cards .bf-slot.bf-moving").count();
+      expect(attacking === 0 || moving > 0, "no attacker was caught stepping forward").toBe(true);
+      return false;
+    }
     await page.waitForTimeout(400);
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.waitForTimeout(500);
@@ -396,7 +407,7 @@ test("the battlefield holds still while lands tap, piles split, flyers die and c
       settle: false,
     });
     await groupPregame(host, guest, 1);
-    await playLive({ 1: host, 2: guest }, recipe, "0256", STEPS, 600_000);
+    await playLive({ 1: host, 2: guest }, recipe, "0256", STEPS, 300_000);
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

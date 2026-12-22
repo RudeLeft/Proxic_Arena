@@ -107,7 +107,7 @@ test("a face-down creature is named for its controller and hidden from the oppon
     // The opponent: a Face-down creature, nothing that names it, no
     // picture, and not the controller's word for it either.
     const hidden = matchPanel(guest).locator(
-      '.bf-cards button.bf-card[data-controller="opponent"][data-face="down"]',
+      '.bf-cards button.bf-card[data-controller="opponent"][data-face="down"]:not([data-zone$=":hand"])',
     );
     await expect(hidden.first()).toBeVisible({ timeout: 30_000 });
     await expect(hidden.first().locator("img")).toHaveCount(0);
