@@ -281,7 +281,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   evidence. Old results set the expectation; current Forge sets the
   answer. Say plainly which results were re-confirmed, which changed, and
   which were accepted without re-running. _REVIEW._
-- **EVID-005 — MUST NOT:** Estimate a benchmark. Measure it. _AUTO._
+- **EVID-005 — MUST NOT:** Estimate a benchmark. Measure it. _REVIEW._
 - **EVID-006 — MUST:** Live docs name code by file and symbol (function,
   class, selector, constant, test), never by line number; a line number
   appears only inside dated or commit-pinned evidence. *(Owner decision
@@ -315,7 +315,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
 
 - **ARCH-001 — MUST NOT:** Call, import or run Forge code from the
   frontend or the Arena Server. Forge lives behind the worker boundary.
-  _AUTO._
+  _REVIEW._
 - **ARCH-002 — MUST NOT:** Implement Magic rules anywhere except Forge.
   No legality, cost, timing, targeting or combat logic in TypeScript,
   Kotlin or Python — including to make a test pass, and including to work
@@ -473,7 +473,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   silently pick one and hide the rest behind a default. _REVIEW._
 - **UI-003 — MUST NOT:** Store generated layout coordinates as a source
   artifact. Layout is a pure function of state and viewport; the owner's
-  design intent lives in the constants in the layout contract. _AUTO._
+  design intent lives in the constants in the layout contract. _REVIEW._
 - **UI-004 — MUST:** Render a usable generic fallback for any decision or
   action kind without bespoke UI. Never a dead end. _REVIEW._
 - **UI-005 — MUST:** Derive card characteristics from the Forge-supplied
@@ -987,7 +987,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `act`) as props; it renders the real game screen from a real board, or
   it is not evidence for the click. *(amended 2026-11-15, owner: spec
   0087's fan click was dead on main while its test passed `choosable`
-  by hand.)* _AUTO._
+  by hand.)* _REVIEW._
 - **TEST-004 — MUST:** Prove a regression test fails against the
   un-fixed code before trusting it. Scope *(amended 2026-11-15, owner)*:
   one bite test per acceptance test or new rule — not one per line —
@@ -999,7 +999,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   because nothing here could drive a native Tk window. A browser can be
   driven and screenshotted, and Playwright is in the stack. Layout
   properties, interaction, and hidden-information asymmetry are all
-  machine-checkable. _AUTO._
+  machine-checkable. _REVIEW._
 - **TEST-006 — MUST:** Still get the owner's eyes on anything that changes
   what the board looks like. Automation covers correctness, not whether it
   looks right. This comes AFTER TEST-011, never instead of it: the owner
@@ -1008,7 +1008,7 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **TEST-007 — MUST:** Prove a viewport test actually changed the
   geometry. A layout test once looped over three window sizes while
   silently rendering the same one; it passed, and a human screenshot
-  caught it. _AUTO._
+  caught it. _REVIEW._
 - **TEST-008 — MUST:** Test across card **counts**, not just viewports —
   0, 1, 8, 9, 23, 60 permanents in a zone. The old battlefield fixture
   filled every zone to exactly its capacity and broke on the ninth land.
@@ -1083,7 +1083,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   thing, sees the effect. Lab replays and clips prove the look, not the
   interaction. *(added 2026-11-15, owner: the expensive per-spec checks
   caught almost none of the owner-found faults; real clicks in real
-  games would have.)* _AUTO._
+  games would have.)* _REVIEW._
 - **TEST-013 — MUST:** Run checks in proportion, and treat a random
   failure as a defect. *(added 2026-11-15, owner.)*
   1. **Per spec, locally:** the new Lab script three times, the hidden
