@@ -7,7 +7,7 @@
 // F-0201-C  the bid window: "Your starting bid", the card's own line, the
 //           dial at 0, "Bid N life", and no Pass, no Cancel and no Esc answer.
 // F-0201-D  a real X (Fireball, while being cast) keeps "Choose X", its
-//           "Cast ... with X = n" and its Pass.
+//           "Cast ... with X = n" and its way back, "Back to your hand" (spec 0258 item 10).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
