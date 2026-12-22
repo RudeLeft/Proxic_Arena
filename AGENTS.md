@@ -645,7 +645,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   spec 0212 (its plaque removed for the Next label, Decision 123, spec 0256); the six fades gone, Decision 91, spec
   0216; one card on a cast and a cancel too, the box about the card once it
   is at its place, Decision 114, spec 0249; paying for an ability on its own
-  card, Decision 120, spec 0254). **One card**: the big casting card the mana
+  card, Decision 120, spec 0254; no line of words on a stack card,
+  Decision 126, spec 0261). **One card**: the big casting card the mana
   pops into is the card that glides, at full strength, onto its exact
   stack spot and later leaves to where it goes (graveyard, battlefield
   with its face, grey ash when countered); no swap, dim, swell, vanish or
@@ -662,8 +663,9 @@ Release-blocking. Treat every rule here as security, not presentation.
   nothing forward; the stack keeps one size for both players. **The other
   player's cast**: their back rises beside the stack, turns over in place
   once cast, and that card settles in; the face is not on the page while
-  it is a back (HID-005). **A readable pile**: each item's strip says what
-  it aims at ("yours → Raging Goblin"), no whose-only line; their items
+  it is a back (HID-005). **A readable pile**: no line of words on a stack
+  card (Decision 126; was a strip, "yours → Raging Goblin"): what an item
+  aims at is shown by the target pointer and named by the Next label; their items
   wear the `theirs` edge; a long stack rolls, its arrow marks saying how many
   are out of sight (Decision 107 S8, spec 0245), none hidden. **Targets** wear the target pointer in the item owner's colour
   -- inside a table card, just under its name and clear of its marks;
@@ -688,6 +690,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   `fixes0189screen.test.tsx`, `fixes0190.test.tsx`,
   `fixes0202screen.test.tsx` (F-0202, "is choosing"),
   `fixes0212.test.tsx` (F-0212-B the pointer), `nextLabel.test.tsx`,
+  `fixes0261.test.tsx` (F-0261-A, no words on a stack card),
   `fixes0216.test.tsx` (F-0216-A the six, solid) and
   `fixes0254pay.test.tsx` (F-0254-F..I, paying on its own card); browser specs
   `match-stack-hand-off`, `match-stack-leave`, `match-stack-read`, `match-next-label`,
@@ -874,7 +877,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   `data-hover-note-line`) on the control, and the screen's one
   `ControlNotes` draws the sigils' note window beside it on pointing and on
   the Tab key's focus (not a click's, not a touch). A control that is only
-  a picture is named by its note (spec 0260: no `aria-label`). A piece shared with the pages (`FitName`, `BeltMark`,
+  a picture is named by its note (spec 0260: no `aria-label`), and so is a
+  card drawn only as its picture: a choice list's card, a whole stack card,
+  an opening-hand card, the pile viewer's cards (Decision 127, spec 0260
+  part 2c; `fixes0260notes.test.tsx`, F-0260-N; not the card being cast,
+  which the pointer passes through, spec 0068). A piece shared with the pages (`FitName`, `BeltMark`,
   `Avatar`, `LobbyChat`) takes the note when the game draws it and keeps
   its `title` on the pages. **Gate:** `node ci/check-notes.mjs` in CI's
   checks job (self-tested) fails a `title=` on an element (or on

@@ -1,6 +1,6 @@
 # 0258 — Canvas 57, the game screen: Tab order, windows that say what they ask, graveyard targets with the spell, and the faults found live
 
-**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Building.
+**Status:** **Approved by the owner 2026-12-21 (Decision 125, by prompt on Canvas 57).** Built (branch p0258), on main, not released.
 
 The drawings are the target: `local/notes/phase-12/canvases/canvas-57-deep-dive-5/` (`index.html`, `section-*.png`, `shots/`;
 the owner's answers in `ANSWERS.md`, which win wherever they differ from the drawing). The evidence for each item is in

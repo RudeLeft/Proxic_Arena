@@ -129,7 +129,10 @@ visible (P6-BA, P6-AP).
 sentences are what a screen reader hears; the banner itself shows "You
 won" or "Pat won" (the winner's name), why, and "Turn 9" (code:
 frontend/src/battlefield/stops.ts `gameOverWords`,
-frontend/src/battlefield/GameScreen.tsx `ResultBanner`).
+frontend/src/battlefield/GameScreen.tsx `ResultBanner`). *(2026-12-22, a
+documentation check: since spec 0260 (Decision 125) there are no
+screen-reader words; the sentence shows only under "Game over" when the
+page has no board to read the result from (`endingWords`).)*
 
 ## Runtime failure
 
