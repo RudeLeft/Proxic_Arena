@@ -13,4 +13,9 @@ Green Test Deck.txt   24 Forest
                       4 Giant Growth, 4 Titanic Growth, 4 Rabid Bite
 ```
 
-Used by `frontend/e2e/match-speed.spec.ts`.
+Used by `frontend/e2e/match-speed.spec.ts`, and by `frozen-tab.spec.ts`,
+`match-catchup.spec.ts`, `match-deltas.spec.ts`,
+`match-early-connection.spec.ts`, `match-history.spec.ts`,
+`match-idle.spec.ts`, `match-pause.spec.ts`,
+`match-quiet-redraws-0225.spec.ts`, `match-slow-link.spec.ts` and
+`probe-frozen.spec.ts`.

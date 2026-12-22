@@ -14,7 +14,8 @@ package is built (`scripts/make-ci-deck.mjs --crops`).
 
 A Mountain on the battlefield shows the checkered crop in its art window
 instead of the zoomed solid picture; its close-up still shows the whole
-picture. Decks without crops (every other fixture) keep the zoom.
+picture. Decks without crops (every other fixture but `webp-deck`, also built
+with `--crops`) keep the zoom.
 
 Used by `frontend/e2e/match-art-crop.spec.ts` and
 `match-picture-reuse.spec.ts`. CI builds it; locally:

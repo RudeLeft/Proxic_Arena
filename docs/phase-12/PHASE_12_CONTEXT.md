@@ -92,8 +92,10 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
   Brave, Opera and Vivaldi on 1.107.0 and reported them good ("The browser check appears to be
   good"). The jump-check hand check moves to the owner's later phase, beside the play-through
   (Decision 97).
-- **What remains of Phase 12:** Gate 10 (the owner's play-through and acceptance) and the hand jump check, both in the
-  owner's later phase (Decisions 96 and 97); Phase 12 stays open until then. The third deep dive's remainder is paused
+- **What remains of Phase 12:** releasing 1.119.0 (spec 0262 and the documentation passes since 1.118.0,
+  Decision 129 Q2); Phase 12 is accepted and closes once 1.119.0 is released (Decision 129 Q1, replacing Decision 97's
+  "stays open"). Gate 10 (the owner's play-through) and the hand jump check are the first items of the owner's later
+  phase (Decisions 96 and 129). The third deep dive's remainder is paused
   (Decision 104). The small faults left over, none holding a gate, are
   fixed in spec 0248 (1.111.1).
 - **Side gate 7a (Decisions 45-47): casting and the stack.** Answered on Canvas 11 and 11 v2; Gate 7a approved (Decision 48); Standard 5 built in specs 0174, 0179, 0181, 0181b, 0184. Gate 7 (card information): APPROVED 2026-12-11 (Standard 6, Decisions 49-52), built in specs 0178, 0182, 0185-0187. Later changes (Decisions 56-95) are written into `PHASE_12_APPROVED_STANDARDS.md`.
@@ -101,8 +103,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`. The last closure comparison is 1.102.0 against 1.92.0 (`local/notes/phase-12/gate-9/speed/closure/`); nothing measured since (second analysis, finding 1). *(2026-12-22, a documentation check: since measured: main
   (b8f99375) against 1.92.0 on 2026-12-17, `SPEED_main_vs_1.92.0.md` in the same folder (no budget fails; renders per board
   update +36..44%), and spec 0225's four fixes before and after, `SPEED_0225.md` (Decision 98 S1 A).)*
-- **Next authorized action (2026-12-22):** documentation passes until one finds nothing (owner, 2026-12-22) and deep
-  dive 6; Gate 10 when the owner wants it. Release only with the owner's OK.
+- **Next authorized action (2026-12-22):** build specs 0262 (deep dive 6, Decision 128) and 0263 (Decision 129), and
+  documentation passes until one finds nothing (Decision 129 Q9); release 1.119.0 when CI is green (Decision 129 Q2).
+  Gate 10 is in the owner's later phase.
 
 ## Coverage counts (refresh when the register is rebuilt)
 

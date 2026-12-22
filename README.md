@@ -163,8 +163,9 @@ Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
 2026-11-29, and the feature specs since then shipped in 1.78.0-1.118.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
 2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`). Phase 12 is
-still active: Gates 1-9 are done and Gate 10, the owner's play-through, is
-left (`docs/phase-12/PHASE_12_CONTEXT.md`).
+still active: Gates 1-9 are done, and it closes once 1.119.0 is released
+(Decision 129); Gate 10, the owner's play-through, is the first item of the
+owner's later phase (`docs/phase-12/PHASE_12_CONTEXT.md`).
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side

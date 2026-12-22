@@ -11,9 +11,9 @@ Groups 1 Deck.txt   99 cards: every card batch 1's recipes deal, as many as one 
                     3 Swamp)
 ```
 
-BASE-ATTRACTION, BASE-CONTRAPTION and KW-ONE-OFF are shot with `../groups-1-second/` instead
-(an Attraction or Contraption deck too small to be legal; Panglacial Wurm asking at every
-library search).
+BASE-ATTRACTION, BASE-CONTRAPTION, KW-ONE-OFF and FACE-SPECIALIZE are shot with
+`../groups-1-second/` instead (an Attraction or Contraption deck too small to be legal; Panglacial
+Wurm asking at every library search; Skanos, Dragon Vassal, which this deck does not hold).
 
 It fits under 100 because the recipes' land deals were mixed (a Room paid with five Plains and three Forests, its two doors needing three white,
 ten permanents of four basics for Ascend) so the whole batch fits one deck. A recipe that

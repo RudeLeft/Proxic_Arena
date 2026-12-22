@@ -13,7 +13,7 @@ Trample Test Deck.txt   24 Forest
 Both seats bring it; spec 0098's test deal gives the host a Garruk's
 Companion and Forests, and the guest Forests with a Llanowar Elves and an
 Elvish Mystic, whoever goes first. Used by
-`frontend/e2e/match-trample.spec.ts`. CI builds the package with
+`frontend/e2e/match-trample.spec.ts` and `match-private-attack.spec.ts`. CI builds the package with
 `scripts/make-ci-deck.mjs`:
 
     node scripts/make-ci-deck.mjs "Test Deck/trample-deck.zip" protocol/fixtures/trample-deck

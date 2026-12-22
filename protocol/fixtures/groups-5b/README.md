@@ -1,8 +1,8 @@
 # The Gate 9 batch 5 second deck
 
 The deck both seats bring to `frontend/e2e/match-groups.spec.ts` for the batch 5 recipes
-(`scripts/phase12/recipes/groups-5.json`) marked `"fixture": "groups-5b"`: every ZMALL group and
-the command-zone moves (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
+(`scripts/phase12/recipes/groups-5.json`) marked `"fixture": "groups-5b"`: every ZMALL group but
+ZMALL:Several>Battlefield and ZMALL:Several>Hand (which bring `groups-5e`), and the command-zone moves (Phase 12 Gate 9, `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`).
 Batch 5's cards do not fit one Open Format deck; the rest are in `protocol/fixtures/groups-5`.
 
 ```text

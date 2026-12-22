@@ -16,7 +16,8 @@ Menace Prevention Test Deck.txt   16 Mountain, 12 Forest, 12 Plains
 ```
 
 Both seats bring it; spec 0098's test deal gives each the cards for its
-half. Used by `frontend/e2e/match-outcomes.spec.ts` (its second game). CI
+half. Used by `frontend/e2e/match-outcomes.spec.ts` (its second game),
+`match-game-numbers.spec.ts` and `pages-0259.spec.ts`. CI
 builds the package; locally:
 
 ```text
