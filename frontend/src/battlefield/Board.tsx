@@ -4921,13 +4921,16 @@ export function Board({
     if (opponentHand.some((card) => card.id === pointed && card.shown)) return;
     setPointed(null);
   }, [pointed, hand, opponentHand]);
-  // A card selected to attack or block draws over its neighbours (LEVEL.marked);
-  // so does one wearing the target pointer (spec 0190): its arrow stands above
-  // it, over the row above, never under that row's cards.
+  // A card selected to attack or block draws over its neighbours, the steal
+  // tether and the wash (LEVEL.picked, spec 0258 item 5); one wearing the
+  // target pointer (spec 0190) over its neighbours too (LEVEL.marked): its
+  // arrow stands above it, over the row above, never under that row's cards.
   const zOf = (item: Item) =>
-    item.ids.some((one) => marked?.includes(one) || targeted.has(one) || chosenTargets?.has(one))
-      ? LEVEL.marked
-      : item.box.z;
+    item.ids.some((one) => marked?.includes(one))
+      ? LEVEL.picked
+      : item.ids.some((one) => targeted.has(one) || chosenTargets?.has(one))
+        ? LEVEL.marked
+        : item.box.z;
 
   /** Where every object is drawn now: piles' members and hosts' tags
    * share their card's box. */

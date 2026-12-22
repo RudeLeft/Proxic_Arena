@@ -555,7 +555,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   Belt mark: `ci/game-scope.mjs`), whose older values are counted in
   `ci/page-looks.json` and only shrink. An opening window takes the keyboard
   and a closing one gives it back to what had it (`focusHold.ts`; never from
-  someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). _AUTO._
+  someone typing, nor from the chat): `fixes0238.test.tsx` (F-0238-C). **Since
+  spec 0258 (Decision 125):** a card picked to attack or block stands one step
+  above the raised cards (`LEVEL.picked`, `LAYER.raised + 1`), over the steal
+  tether and the wash; `fixes0258board.test.tsx` (F-0258-L) holds it there. _AUTO._
 - **UI-010 — MUST:** Give every colour on the game screen a name from
   ONE list (owner 2026-12-10, Phase 12 Standard 2, Decisions 24-27,
   spec 0171): `frontend/src/battlefield/colours.ts` (`COLOUR`: the
