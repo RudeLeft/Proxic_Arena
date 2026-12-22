@@ -27,6 +27,7 @@
 // burst and the amount. All of it is drawn from data Forge supplies (§7.61
 // B2-B4, B13, and the damage wave's fights); none of it is inferred here.
 
+import { useScreenTabOrder } from "./tabOrder";
 import { useStackRoll } from "./stackRoll";
 import { sameContent, sameProps } from "./sameProps";
 import { reducedMotion } from "./reducedMotion";
@@ -3857,6 +3858,8 @@ export function Board({
   landingOnStack = null,
 }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // Spec 0258 item 1 -- Tab among the cards in screen order.
+  useScreenTabOrder(ref);
   const cardsRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<Viewport | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
