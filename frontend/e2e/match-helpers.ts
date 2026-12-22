@@ -718,7 +718,13 @@ export async function noteOf(
   for (let tries = 0; tries < 2; tries += 1) {
     // Again from off it: after a press on a control its note waits for the pointer to leave.
     if (tries > 0) await page.mouse.move(1, 1);
-    if (!(await pointAt(page, target))) return null;
+    // A window or panel still sliding away (the chat closing) may cover it for a moment.
+    let at: Point | null = null;
+    for (const end = Date.now() + 3_000; !at && Date.now() < end;) {
+      at = await pointAt(page, target);
+      if (!at) await page.waitForTimeout(100);
+    }
+    if (!at) return null;
     // Two frames (at most 100 ms: a page in the background draws none): the screen has
     // drawn the note of the control now under the pointer.
     await page.evaluate(
