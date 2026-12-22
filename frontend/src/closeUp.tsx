@@ -77,12 +77,15 @@ export function SharpCard({
   high,
   className,
   data,
+  onFailed,
 }: {
   low: string;
   high: string;
   className?: string;
   /** A picture-only card's hover note (Decision 127, `noteAttrs`). */
   data?: NoteAttrs | undefined;
+  /** The picture would not load (spec 0262: the game's close-up writes the card instead). */
+  onFailed?: () => void;
 }) {
   const [arrived, setArrived] = useState<string | null>(null);
 
@@ -102,5 +105,5 @@ export function SharpCard({
   }, [high]);
 
   const sharp = arrived === high || ready.has(high);
-  return <img className={className} src={sharp ? high : low} alt="" {...data} />;
+  return <img className={className} src={sharp ? high : low} alt="" onError={onFailed} {...data} />;
 }

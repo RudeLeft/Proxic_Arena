@@ -5233,6 +5233,7 @@ function SeatBlockView({
               counts={player.thisTurn}
               name={player.name}
               side={mine ? "viewer" : "opponent"}
+              waiting={facts.turn.turn === 0}
             />
           )}
         </span>
@@ -6809,6 +6810,8 @@ export function Inspect({
   // deck brought that face's picture (`backArt`).
   const [turned, setTurned] = useState(false);
   const shownArt = card && turned && card.backArt ? card.backArt : card?.art;
+  // Spec 0262 (Decision 128 S3 A) -- a picture that would not load: the card's name and type on the block.
+  const [failedArt, setFailedArt] = useState<string | null>(null);
   // Turned over, the title is the other face's name (the sections still
   // describe the face that is up: the game sends no other).
   const shownName =
@@ -6825,7 +6828,7 @@ export function Inspect({
       escape={{ rank: ESCAPE_ORDER.closeUp, on: onClose }}
       backdrop={onClose}
     >
-      {shownArt && !hidden ? (
+      {shownArt && !hidden && failedArt !== shownArt ? (
         // The close-up copy (AMENDMENT 8): the table's copy is 384 px
         // wide, and this is drawn at up to 300 px times the screen's
         // scaling. The table's copy shows until it is whole (spec 0015).
@@ -6835,6 +6838,7 @@ export function Inspect({
           className={`gs-inspect-art${card?.flipped && !(turned && card.backArt) ? " bf-scan-flipped" : ""}`}
           low={artUrl(shownArt)}
           high={closeUpOf(artUrl(shownArt))}
+          onFailed={() => setFailedArt(shownArt)}
         />
       ) : (
         <div
@@ -6844,6 +6848,11 @@ export function Inspect({
             "Face down"
           ) : !card ? (
             "No picture"
+          ) : shownArt ? (
+            <>
+              <b className="gs-inspect-words-name">{shownName}</b>
+              <i className="gs-inspect-words-type">{card.types}</i>
+            </>
           ) : (
             // Spec 0220 (Decision 95 S4 A) -- no picture: the card's name,
             // type and rules text, with mana symbols, in the picture's place.

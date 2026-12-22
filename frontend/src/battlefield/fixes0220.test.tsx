@@ -15,7 +15,7 @@
 //           game screen), in the close-up and in a report's big card; a card
 //           with a picture is unchanged.
 
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
@@ -329,6 +329,35 @@ describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)
     expect(art.querySelector(".gs-inspect-words-type")?.textContent).toBe("Token Artifact — Food");
     expect(art.querySelector(".bf-rules")?.textContent).toContain("You gain 3 life.");
     expect(art.querySelectorAll(".bf-mana-inline").length).toBe(2);
+  });
+
+  it("spec 0262 (Decision 128 S3 A): a picture that will not load -- the name and type on the block", () => {
+    const bears = asCard({
+      name: "Grizzly Bears",
+      types: "Creature — Bear",
+      art: "bears.jpg",
+      rulesText: undefined,
+    });
+    const { container } = render(
+      <Inspect
+        card={bears}
+        name={bears.name}
+        costNow={null}
+        artUrl={(a) => `/p/${a}`}
+        board={snap}
+        mySeat={1}
+        onClose={vi.fn()}
+      />,
+    );
+    const picture = container.querySelector<HTMLImageElement>("img.gs-inspect-art")!;
+    expect(picture.getAttribute("src")).toBe("/p/bears.jpg");
+    fireEvent.error(picture);
+    const block = container.querySelector<HTMLElement>(".gs-inspect-art")!;
+    expect(block.querySelector("img")).toBeNull();
+    expect([...block.children].map((part) => part.textContent)).toEqual([
+      "Grizzly Bears",
+      "Creature — Bear",
+    ]);
   });
 
   it("a face-down card's close-up stays its back", () => {
