@@ -36,7 +36,7 @@ export function screenOrder(boxes: readonly Placed[]): number[] {
 
 const CARD = "button.bf-card:not([tabindex='-1']):not([disabled])";
 const TABBABLE =
-  "button:not([disabled]):not([tabindex='-1']), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  "button:not([disabled]):not([tabindex='-1']), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 const shown = (el: Element) => el.getClientRects().length > 0;
 

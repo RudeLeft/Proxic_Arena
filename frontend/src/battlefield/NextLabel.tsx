@@ -55,7 +55,6 @@ export function NextLabel({ name, targets }: NextSaid) {
     <div
       ref={self}
       className={`gs-next gs-next-${fit.look}`}
-      aria-hidden="true"
       {...(cut ? noteAttrs("Next", `${name.text} → ${andList(targets)}`) : {})}
     >
       <span className="gs-next-cap">Next</span>
