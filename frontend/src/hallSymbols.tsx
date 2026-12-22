@@ -102,7 +102,7 @@ export const symbolId = (name: string) => `pa-sym-${name}`;
 /** Every symbol, once, for the page to <use>. */
 export function HallSymbols() {
   return (
-    <svg className="pa-hp-symbols" width="0" height="0" focusable="false">
+    <svg className="pa-hp-symbols" width="0" height="0">
       <defs>
         {Object.entries(SYMBOLS).map(([name, d]) => (
           <symbol key={name} id={symbolId(name)} viewBox="0 0 24 24">
@@ -117,7 +117,7 @@ export function HallSymbols() {
 /** One symbol, drawn from the page's set. */
 export function Glyph({ name, className }: { name: string; className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" focusable="false">
+    <svg className={className} viewBox="0 0 24 24">
       <use href={`#${symbolId(name)}`} />
     </svg>
   );

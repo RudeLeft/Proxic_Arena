@@ -1128,7 +1128,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   checks job (self-tested) fails any such piece in `frontend/src` (tests
   aside); since spec 0262 a role however it reaches an element (in a
   constant, a choice, an object spread onto it, or `createElement`), and
-  `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
+  an SVG's `focusable`; `alt={""}` passes as `alt=""` does. _AUTO (no pieces); REVIEW (what a test reads)._
 
 ---
 

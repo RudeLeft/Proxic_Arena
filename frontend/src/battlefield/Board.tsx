@@ -183,7 +183,7 @@ import {
   pointOn,
   routeAt,
   shownShare,
-  STACK_READ_SCALE,
+  drawnWhole,
   stackScaleSeen,
   stackMarkAt,
   stackPlaces,
@@ -4663,7 +4663,6 @@ export function Board({
     });
     return out;
   }, [
-    turnSeat,
     result,
     byId,
     onPick,
@@ -4672,8 +4671,6 @@ export function Board({
     inspectNow,
     hand,
     opponentHand,
-    opponentName,
-    viewerName,
     onOpponentHand,
     viewerSeat,
     artUrl,
@@ -5448,7 +5445,7 @@ export function Board({
         const from = had === 0 && moved ? moved[1].box : original;
         if (!from) continue;
         const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-        const whole = to.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+        const whole = drawnWhole(s, to.scale);
         const fresh = had === 0;
         if (fresh && typeof el0.animate === "function") {
           arriving.current.set(s.id, Infinity);
@@ -5515,8 +5512,8 @@ export function Board({
             zIndex: LEVEL.stackPeel,
             stack: whole
               ? {
-                  low: artUrl(s.art!),
-                  high: closeUpOf(artUrl(s.art!)),
+                  low: artUrl(s.art),
+                  high: closeUpOf(artUrl(s.art)),
                   kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                   does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -5702,7 +5699,7 @@ export function Board({
         const to = spots[i]!;
         const fresh = had === 0;
         const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-        const whole = to.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+        const whole = drawnWhole(s, to.scale);
         if (fresh && typeof el0.animate === "function") {
           arriving.current.set(s.id, Infinity);
           const run = el0.animate(peelInFrames(from, to, g.cardW, g.cardH), {
@@ -5756,8 +5753,8 @@ export function Board({
             zIndex: LEVEL.stackWaiting,
             stack: whole
               ? {
-                  low: artUrl(s.art!),
-                  high: closeUpOf(artUrl(s.art!)),
+                  low: artUrl(s.art),
+                  high: closeUpOf(artUrl(s.art)),
                   kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                   does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -7767,7 +7764,7 @@ export function Board({
           const original = of ? (before.at.get(of) ?? now.get(of)) : undefined;
           const flipAt = delay + (original ? COPY_FLIP_AT : MOVE_MS);
           const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-          const whole = cast.box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+          const whole = drawnWhole(s, cast.box.scale);
           const run = holdThenFlip(
             glideFrames(cast.box, item.box, g.cardW, g.cardH, { x: 0, y: 0 }, item.origin),
             flipAt - delay,
@@ -7800,8 +7797,8 @@ export function Board({
             },
             stack: whole
               ? {
-                  low: artUrl(s.art!),
-                  high: closeUpOf(artUrl(s.art!)),
+                  low: artUrl(s.art),
+                  high: closeUpOf(artUrl(s.art)),
                   kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                   does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -8189,8 +8186,7 @@ export function Board({
               // A mutating spell, from its place on the stack, as it looked there.
               const s = onStack.s;
               const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
-              const whole =
-                onStack.box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+              const whole = drawnWhole(s, onStack.box.scale);
               flips.push({
                 name: s.name,
                 look: "artifact",
@@ -8212,8 +8208,8 @@ export function Board({
                 delay: 0,
                 stack: whole
                   ? {
-                      low: artUrl(s.art!),
-                      high: closeUpOf(artUrl(s.art!)),
+                      low: artUrl(s.art),
+                      high: closeUpOf(artUrl(s.art)),
                       kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                       does: s.does ?? null,
                       whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -9038,7 +9034,7 @@ export function Board({
             });
           }
           const at = { box, origin: { x: 0, y: 0 } };
-          const whole = box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+          const whole = drawnWhole(s, box.scale);
           gone.push(
             ghostAt(
               {
@@ -9073,8 +9069,8 @@ export function Board({
                 zIndex: LEVEL.leaveCountered - Math.max(0, to),
                 stack: whole
                   ? {
-                      low: artUrl(s.art!),
-                      high: closeUpOf(artUrl(s.art!)),
+                      low: artUrl(s.art),
+                      high: closeUpOf(artUrl(s.art)),
                       kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                       does: s.does ?? null,
                       whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -9088,7 +9084,7 @@ export function Board({
           continue;
         }
         const stackLook = (): Ghost["stack"] =>
-          box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down"
+          drawnWhole(s, box.scale)
             ? {
                 low: artUrl(s.art),
                 high: closeUpOf(artUrl(s.art)),
@@ -9301,7 +9297,7 @@ export function Board({
           }
         }
         const into = s.source ? now.get(s.source) : undefined;
-        const whole = box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+        const whole = drawnWhole(s, box.scale);
         gone.push({
           name: s.name,
           look: "artifact",
@@ -9337,8 +9333,8 @@ export function Board({
             : {}),
           stack: whole
             ? {
-                low: artUrl(s.art!),
-                high: closeUpOf(artUrl(s.art!)),
+                low: artUrl(s.art),
+                high: closeUpOf(artUrl(s.art)),
                 kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
                 does: s.does ?? null,
                 whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
@@ -10610,7 +10606,7 @@ export function Board({
           // the others: nothing dims; its source and targets lift instead.
           // W-20: the whole card, readable, when it has a picture this
           // viewer may see; a trigger or ability with its own words on it.
-          const whole = box.scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+          const whole = drawnWhole(s, box.scale);
           const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
           // Spec 0105 -- resting, nobody able to answer: how long its ring runs here.
           const ringMs = restRing(s, i);
@@ -10711,8 +10707,8 @@ export function Board({
                 {whole ? (
                   <>
                     <SharpCard
-                      low={artUrl(s.art!)}
-                      high={closeUpOf(artUrl(s.art!))}
+                      low={artUrl(s.art)}
+                      high={closeUpOf(artUrl(s.art))}
                       className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
                     />
                     {kind !== "Spell" && s.does && (

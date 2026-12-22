@@ -387,11 +387,6 @@ export function RowsTray(props: TrayProps) {
   );
 }
 
-/** Spec 0113 (W1-302) -- a tile's spoken name: "Island, three copies, can't be chosen". */
-export function tileLabel(name: string, copies: number, why?: string | null): string {
-  return `${name}${copies > 1 ? `, ${numberWord(copies)} copies` : ""}${why ? `, ${why}` : ""}`;
-}
-
 /** W-09 -- choosing from a hidden zone: one picture per card, with a count. */
 export function HiddenZoneTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;

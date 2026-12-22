@@ -107,7 +107,7 @@ function wordsOf(text: string): string[] {
  * repeats what its control already says ("Next / To attacks" on the button
  * "Next / To attacks"): such a note is not drawn.
  */
-export function onlyRepeats(el: HTMLElement, text: ControlNoteText): boolean {
+function onlyRepeats(el: HTMLElement, text: ControlNoteText): boolean {
   const shown = new Set(wordsOf(textOf(el)));
   const said = wordsOf(`${text.title} ${text.line ?? ""}`);
   return shown.size > 0 && said.every((w) => shown.has(w));

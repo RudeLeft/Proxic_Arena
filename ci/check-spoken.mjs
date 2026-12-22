@@ -8,7 +8,8 @@
 // something) or visually hidden text. Since spec 0262 (C-07, C-08) a role
 // counts however it reaches an element: written on it, in an object spread
 // onto it (kept in a constant, or on one side of a choice), or handed to
-// createElement; check-windows.mjs no longer hunts dialog roles itself.
+// createElement; check-windows.mjs no longer hunts dialog roles itself; and
+// an SVG's `focusable` (an old browser's keyboard hint, C-16) is one too.
 //
 //   node ci/check-spoken.mjs              over the repository
 //   node ci/check-spoken.mjs --root <dir> over another checkout
@@ -55,6 +56,7 @@ export function piecesOf(text) {
             if (
                 MARK.test(name) ||
                 (name === "role" && /^[a-z]/.test(tag)) ||
+                name === "focusable" ||
                 (name === "alt" && !/^(?:""|\{(?:""|'')\})$/.test(value)) ||
                 (name === "className" && HIDDEN.test(value))
             )
@@ -119,6 +121,7 @@ function selfTest() {
         ['<button aria-label="Close">×</button>', 1, "a picture-only button"],
         ['<WindowButton aria-label="Close" aria-expanded={on}><X /></WindowButton>', 2, "every mark"],
         ['<p className="sr-only">Your turn.</p>', 1, "hidden text by another name"],
+        ['<svg viewBox="0 0 24 24" focusable="false" />', 1, "an SVG kept from the keyboard (spec 0262, C-16)"],
         ['<img src={x} alt="" />', 0, "a picture that says nothing"],
         ['img.alt = "";', 0, "a picture that says nothing, set by hand"],
         ["img.alt = card.name;", 1, "a described picture, set by hand"],

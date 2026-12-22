@@ -7553,7 +7553,7 @@ function GameMenu({
 
 function GearIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+    <svg viewBox="0 0 24 24" width="20" height="20">
       <path
         fill="currentColor"
         fillRule="evenodd"

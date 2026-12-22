@@ -920,6 +920,18 @@ export const STACK_SCALE = 1.5;
 export const STACK_READ_SCALE = 3;
 
 /**
+ * A stack card drawn whole -- its own picture at the readable size, a known
+ * card -- as the stack, its flights and its hover note (Decision 127) all
+ * ask it (spec 0262, deep dive 6 C-12: one answer, not eight).
+ */
+export function drawnWhole<T extends { art?: string | null | undefined; name: string }>(
+  s: T,
+  scale: number,
+): s is T & { art: string } {
+  return scale >= STACK_READ_SCALE && !!s.art && s.name !== "Face-down";
+}
+
+/**
  * Phase 9 W-20, spec 0066 item 5 -- the size the stack is drawn at for this
  * viewer: STACK_SCALE while "Still to pay" shows ([paying]) or, spec 0179
  * (Decision 46 E2 B: one size), only while a card the question lets you

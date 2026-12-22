@@ -20,7 +20,7 @@ export function CloseMark() {
       stroke="currentColor"
       strokeWidth={2.4}
       strokeLinecap="round"
-      focusable="false"
+
       style={{ verticalAlign: "-0.125em" }}
     >
       <path d={CLOSE_PATH} />

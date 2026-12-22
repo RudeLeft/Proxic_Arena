@@ -236,7 +236,7 @@ function whose(board: Snapshot, card: SnapshotCard): string {
  * Spec 0258 item 3 (Decision 125) -- who is in a sector, repeats grouped:
  * "your Grizzly Bears, their 6 Warrior Tokens", never one name six times.
  */
-export function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
+function sectorWords(board: Snapshot, cards: readonly SnapshotCard[]): string {
   const groups = new Map<string, { card: SnapshotCard; n: number }>();
   for (const c of cards) {
     const key = whose(board, c);

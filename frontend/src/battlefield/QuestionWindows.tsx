@@ -1359,8 +1359,8 @@ export function NameWindow(
       )}
       {results && results.total > results.options.length && (
         <p className="gs-win-prompt">
-          Showing {results.options.length} of {results.total.toLocaleString()}. Type more to narrow
-          it down.
+          Showing {results.options.length} of {results.total.toLocaleString("en")}. Type more to
+          narrow it down.
         </p>
       )}
     </Bubble>

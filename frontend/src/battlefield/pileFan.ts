@@ -211,7 +211,7 @@ export function fanSplit(
 }
 
 /** A fan card's name as this viewer may know it: a card hidden from them is "A face-down card". */
-export function fanName(card: FanCard): string {
+function fanName(card: FanCard): string {
   return card.known ? card.name : "A face-down card";
 }
 

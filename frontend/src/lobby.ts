@@ -12,7 +12,7 @@
 // ROOM message that comes back. Optimistic local updates are how a
 // lobby ends up showing two different truths to two players.
 
-import { apiFetch } from "./auth";
+import { NETWORK_FAILURE, apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
@@ -1641,7 +1641,7 @@ async function roomCall(
   } catch {
     return {
       ok: false,
-      failure: { errorCode: "NETWORK", detail: "The server could not be reached." },
+      failure: NETWORK_FAILURE,
     };
   }
 
@@ -1822,7 +1822,7 @@ export async function prepareMatch(
   } catch {
     return {
       ok: false,
-      failure: { errorCode: "NETWORK", detail: "The server could not be reached." },
+      failure: NETWORK_FAILURE,
     };
   }
 
@@ -1901,7 +1901,7 @@ export async function launchMatch(
   } catch {
     return {
       ok: false,
-      failure: { errorCode: "NETWORK", detail: "The server could not be reached." },
+      failure: NETWORK_FAILURE,
     };
   }
 
@@ -1942,7 +1942,7 @@ export async function abandonMatch(
   } catch {
     return {
       ok: false,
-      failure: { errorCode: "NETWORK", detail: "The server could not be reached." },
+      failure: NETWORK_FAILURE,
     };
   }
 

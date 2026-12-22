@@ -33,6 +33,12 @@ export interface LoginFailure {
   retryAfterSeconds?: number;
 }
 
+/** A request that never reached the server, as every page says it (spec 0262, deep dive 6 C-13). */
+export const NETWORK_FAILURE: LoginFailure = {
+  errorCode: "NETWORK",
+  detail: "The server could not be reached.",
+};
+
 /** The CSRF token, from the cookie the server left readable (§3.51). */
 export function csrfToken(): string | null {
   if (typeof document === "undefined") return null;
@@ -121,7 +127,7 @@ export async function login(
   } catch {
     return {
       ok: false,
-      failure: { errorCode: "NETWORK", detail: "The server could not be reached." },
+      failure: NETWORK_FAILURE,
     };
   }
 
