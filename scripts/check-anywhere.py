@@ -30,8 +30,9 @@ report (`action`, its `gathered` rows), and a library's top card
             two searches gathered under it, oldest first, each with its own
             key, words and cards; a card hidden from her carries no name and
             every card id is the report's own ("action:N:I"), never a card's.
-            Amendment 1: two more Considers -- never more than three older
-            reports, and the first search has dropped off
+            Two more Considers: spec 0258 item 23 (the last 10) -- never
+            more than nine older reports, and with five none has dropped
+            off nor is named as earlier
   courser   F-0088-D: Courser of Kruphix: both seats are sent Alice's top
             card, the same card, `public`; a land on top is usable by Alice
             (`uses`) in both views; she plays it from there (library ->
@@ -549,19 +550,24 @@ def fetch():
     if any("searched" in (r.get("said") or "") or "surveil" in (r.get("said") or "")
            for b in w.boards(2) for r in all_reports(b)):
         problems.append("Bob was sent a report of his own search or surveil")
-    # Amendment 1 (owner, "keep only 3 rows"): never more than three older
-    # reports; with five, the first search has dropped off.
+    # Spec 0258 item 23 (owner's version, Canvas 57 12.14; ReportBook ROWS = 9):
+    # the window keeps the last 10 -- never more than nine older reports, the
+    # ones past that named in `earlierCards`. Five reports all fit: nothing
+    # drops off and nothing is named as earlier.
     most = max(len((action_of(b) or {}).get("gathered") or []) for b in w.boards(1))
     found["most rows sent"] = most
-    if most > 3:
-        problems.append(f"a window was sent {most} older reports (at most 3)")
+    if most > 9:
+        problems.append(f"a window was sent {most} older reports (at most 9)")
     final = action_of(w.boards(1)[-1]) or {}
     frows = final.get("gathered") or []
     found["final window"] = [r.get("source") for r in frows] + [final.get("source")]
-    if [r.get("source") for r in frows] != ["Flooded Strand", "Consider", "Consider"] or final.get("source") != "Consider":
-        problems.append(f"five reports: the first search should have dropped off, three rows left: {found['final window']}")
+    if [r.get("source") for r in frows] != ["Polluted Delta", "Flooded Strand", "Consider", "Consider"] \
+            or final.get("source") != "Consider":
+        problems.append(f"five reports: all five should be in the window, oldest first: {found['final window']}")
+    if final.get("earlierCards"):
+        problems.append(f"five reports: none is older than the last 10, but some were named: {final.get('earlierCards')}")
     return result(problems, "one window: Consider's surveil in full over the two searches; with five reports, "
-                            "three rows (the first search dropped off)", found)
+                            "all five kept (the last 10), none named as earlier", found)
 
 
 # --- F-0088-D: the top of the library ---------------------------------------------------------------

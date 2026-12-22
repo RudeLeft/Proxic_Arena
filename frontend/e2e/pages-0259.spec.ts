@@ -15,6 +15,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import {
+  deckRow,
+  importPackage,
   noticeCard,
   section,
   secondPassword,
@@ -151,8 +153,15 @@ test("item 5: signed out while Deck Depot is open, a click on a deck says so, an
 }) => {
   test.skip(!container, "PROXIC_E2E_CONTAINER not set: the session is ended in the database");
   await signInAs(page, secondUser, secondPassword);
+  // A deck of Pat's own to click: on CI's shards no earlier test may have left one.
+  const name = `Item 5 deck ${Date.now()}`;
+  await importPackage(
+    page,
+    join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip"),
+    name,
+  );
   await page.goto("/decks");
-  const deck = section(page, "My Decks").locator(".pa-deck-row");
+  const deck = deckRow(page, name);
   await expect(deck.first()).toBeVisible();
   // Ended elsewhere: every session of this account goes.
   sql(

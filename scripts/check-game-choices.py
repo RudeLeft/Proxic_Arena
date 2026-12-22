@@ -54,17 +54,19 @@ def tops(want):
 
 
 ISLANDS, FOREST = dict(battlefield=lands(6, "Island"), fill="Island"), dict(battlefield=["Forest"], fill="Forest")
+# Spec 0258 item 18 (Decision 125): with one player who can split or choose, the card has said who, so
+# Forge's "Chooser:" is not asked; the splitter is asked straight away ("Divide cards into two piles").
 HIS = "Alice puts one pile into their hand and the other into their graveyard."
 THAT = "Alice puts that pile into their hand and the other into their graveyard."
 game("fact-or-fiction", {**ISLANDS, "hand": ["Fact or Fiction"]}, FOREST,
-     [("do", 1, "Fact or Fiction"), STACKED, ("ask", 1, ONE, "Bob"), ("ask", 2, MANY, None, says(HIS)), ("ask", 1, PILE, 0, own), DONE, turn(2)])
+     [("do", 1, "Fact or Fiction"), STACKED, ("ask", 2, MANY, None, says(HIS)), ("ask", 1, PILE, 0, own), DONE, turn(2)])
 game("unesh", {**ISLANDS, "hand": ["Unesh, Criosphinx Sovereign"]}, FOREST,
-     [("do", 1, "Unesh, Criosphinx Sovereign"), STACKED, ("ask", 1, ONE, "Bob"), ("ask", 2, MANY, None, says(HIS)), ("ask", 1, PILE, 0), DONE, turn(2)])
+     [("do", 1, "Unesh, Criosphinx Sovereign"), STACKED, ("ask", 2, MANY, None, says(HIS)), ("ask", 1, PILE, 0), DONE, turn(2)])
 game("steam-augury", dict(hand=["Steam Augury"], battlefield=lands(3, "Island", "Mountain"), fill="Island"), FOREST,
-     [("do", 1, "Steam Augury"), STACKED, ("ask", 1, ONE, "Bob"), ("ask", 1, MANY, None, own), ("ask", 2, PILE, 0, says(THAT)), DONE, turn(2)])
+     [("do", 1, "Steam Augury"), STACKED, ("ask", 1, MANY, None, own), ("ask", 2, PILE, 0, says(THAT)), DONE, turn(2)])
 game("do-or-die", dict(hand=["Do or Die"], battlefield=lands(2, "Swamp"), fill="Swamp"),
      dict(battlefield=["Grizzly Bears", "Runeclaw Bear"], fill="Forest"),
-     [("do", 1, "Do or Die"), ("ask", 1, AIM, "Bob"), STACKED, ("ask", 1, ONE, "Alice"), ("ask", 1, MANY, None),
+     [("do", 1, "Do or Die"), ("ask", 1, AIM, "Bob"), STACKED, ("ask", 1, MANY, None),
       ("ask", 2, PILE, 0, says("All creatures in the pile you choose are destroyed. They can't be regenerated.")), DONE, turn(2)])
 
 AGENT = dict(battlefield=["Opposition Agent", "Swamp", "Swamp"], fill="Swamp")
