@@ -481,7 +481,7 @@ describe("spec 0145: Admin's accounts and health", () => {
       const hints = [...menu.querySelectorAll(".pa-admin-menu-hint")].map((h) => h.textContent);
       expect(hints).toEqual(["Email", "3"]);
       // Disable account in red; the same action as before (its name unchanged).
-      expect(menuItem("Disable account").className).toBe("pa-admin-menu-warn");
+      expect(menuItem("Disable account").className).toBe("pa-admin-menu-item pa-admin-menu-warn");
     } finally {
       restore();
     }
@@ -492,7 +492,7 @@ describe("spec 0145: Admin's accounts and health", () => {
     await settle();
     fireEvent.click(manage("Old Test"));
     const enable = menuItem("Enable");
-    expect(enable.className).toBe("");
+    expect(enable.className).toBe("pa-admin-menu-item");
   });
 
   it("(11) not healthy: the same words, amber while the rules engine is not checked, else red", async () => {

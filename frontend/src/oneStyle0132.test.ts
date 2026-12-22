@@ -53,7 +53,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-reports-row": "a whole row that opens a report",
   "pa-deck-row": "a whole row that opens a deck (spec 0137)",
   "pa-admin-signin-line": "a whole row that opens a sign-in",
-  "pa-admin-menu-warn": "a menu item",
+  "pa-admin-menu-item": "an item of the Admin Manage menu",
   "pa-admin-tab": "a section down the Admin page's side",
   "pa-zoom-step": "the card close-up's arrows",
   "pa-zoom-close": "the card close-up's close",
@@ -98,9 +98,6 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
     it(`${file}: every button is the family's, or a named control`, () => {
       const off = buttonTags(read(file)).filter((tag) => {
         if (/\bpa-btn\b/.test(tag)) return false;
-        // No class of its own: styled by its group (the Admin Manage menu's
-        // items, `.pa-admin-menu button`).
-        if (!/className=/.test(tag)) return false;
         return !Object.keys(NOT_A_BUTTON_KIND).some((name) =>
           new RegExp(`\\b${name}\\b`).test(tag),
         );

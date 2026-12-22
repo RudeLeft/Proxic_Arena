@@ -14,8 +14,7 @@
 //     line, the emblem 70% of the face, raised by the canvas's emboss filter.
 //
 // The gradients, the hatch, the face's clip and the two filters are written
-// once per document (`ensureSigilDefs`), as the colour list is
-// (colours.ts `ensureColourStyles`); a tile drawn before them falls back to
+// once per document (`ensureSigilDefs`); a tile drawn before them falls back to
 // flat list colours (battlefield.css `.bf-tile`).
 
 import { memo, type ReactNode } from "react";

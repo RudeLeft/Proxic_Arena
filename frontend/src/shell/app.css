@@ -3356,7 +3356,7 @@
   margin: var(--space-6) var(--space-4);
   background: var(--c-blue-20b);
 }
-.pa-admin-menu button {
+.pa-admin-menu .pa-admin-menu-item {
   margin: 0;
   display: flex;
   align-items: center;
@@ -3397,11 +3397,11 @@
   text-transform: uppercase;
   color: var(--pa-muted);
 }
-.pa-admin-menu button:hover:not(:disabled),
-.pa-admin-menu button:focus-visible {
+.pa-admin-menu .pa-admin-menu-item:hover:not(:disabled),
+.pa-admin-menu .pa-admin-menu-item:focus-visible {
   background: var(--c-slate-17b);
 }
-.pa-admin-menu button:disabled {
+.pa-admin-menu .pa-admin-menu-item:disabled {
   color: var(--c-slate-42b);
   cursor: not-allowed;
 }

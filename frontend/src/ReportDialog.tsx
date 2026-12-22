@@ -14,11 +14,8 @@ import { apiFetch } from "./auth";
 import { usePageWindow } from "./pageWindow";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
-import { COLOUR, ensureColourStyles } from "./battlefield/colours";
+import { COLOUR } from "./battlefield/colours";
 import { CloseMark } from "./battlefield/CloseMark";
-
-// Spec 0171 -- report.css reads the game screen's colour list; the dialog opens on every page.
-ensureColourStyles();
 
 /** What a game screen knows about the moment a report is about. */
 export interface ReportGame {

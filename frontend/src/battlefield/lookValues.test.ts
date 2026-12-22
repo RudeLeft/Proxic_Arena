@@ -3,8 +3,9 @@
 // hands the browser exactly what it handed it before the names.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COLOUR, colourCssName, tint } from "./colours";
+import { COLOUR, tint } from "./colours";
 import { lookTokens } from "./lookTokens";
 import { DROP, EASE, O, SHADOW, SPACE, T, TEXT_SHADOW } from "./lookValues";
 import { MOVE_EASING, SETTLE_EASING, cubicBezier, curveOf } from "./motion";
@@ -20,11 +21,18 @@ const FAMILIES = [
 ] as const;
 
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
-const colourByCss = new Map(Object.keys(COLOUR).map((k) => [colourCssName(k), k]));
+/** colours.css's colours by name, as the browser gets them. */
+const colourByCss = new Map(
+  [
+    ...readFileSync(fileURLToPath(new URL("./colours.css", import.meta.url)), "utf8").matchAll(
+      /--c-([a-z0-9-]+): (#[0-9a-f]{6});/g,
+    ),
+  ].map((m) => [m[1]!, m[2]!]),
+);
 const colour = (css: string): string => {
-  const key = colourByCss.get(css);
-  if (key === undefined) throw new Error(`--c-${css} is not a COLOUR`);
-  return COLOUR[key as keyof typeof COLOUR];
+  const value = colourByCss.get(css);
+  if (value === undefined) throw new Error(`--c-${css} is not a COLOUR`);
+  return value;
 };
 /** A list value as the browser gets it from the code: colours resolved as the code writes them. */
 function resolved(value: string): string {

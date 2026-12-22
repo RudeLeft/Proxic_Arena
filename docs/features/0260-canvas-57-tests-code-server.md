@@ -163,3 +163,30 @@ those are part 2, after 0258 and 0259 merge.
     colour table in `words.ts`, D6 timers stopped on unmount (OpeningGhost, breathMotion `stopBobTimers`, Account's
     sign-out), D15 dead features deleted (`usualSplit`, `usualDivide`, `useShownLife`, `isCoinCall`, `withSymbols`,
     `printedPt`).
+
+## As-built note (part 2c, branch p0260c)
+
+4. **Follow-up, Decision 127: a picture-only card names itself in a hover note.** The standard note (`noteAttrs`, UI-017)
+   with the card's name, shown only while pointed at, on: a choice list's card (`BigCard` in the window family, so also
+   a target's tile, a "looking at" tile and the crank tile), a whole card on the stack, an opening-hand card drawn as its
+   picture, the pile viewer's cards (not a face-down one you may not see), and a stack card while you pay for its ability.
+   No note where the name is already written beside the picture (`BigCard named`: the card trays, the pile tiles, the
+   earlier-row and picked tiles, the reveal and trigger windows), nor where the card already has its own note.
+   **Not done: the card being cast.** It is see-through to the pointer by design (spec 0068: what is under it can be
+   clicked), so a note there could never show; that is the owner's question. Tests that need its name use what the
+   player chose to cast. *Proof:* `fixes0260notes.test.tsx` (F-0260-N), on the real game screen: pointing at each of
+   those cards shows its name, and a trigger tile with its name written beside it gets no note; 4 of its 5 cases fail
+   with the change taken out.
+   The game tests read these notes as a player reads the picture: `wordsOf` puts a card's note name before a choice's
+   words, `cardNameOf` reads it, and `stackCard` finds a stack card by its name bar or its note. Built pictures are named
+   by their hash only, so `wordsOf` now tells a mana symbol by its picture's bytes against `src/assets/mana`.
+   The Admin Manage menu's buttons wear their own class (`pa-admin-menu-item`), so `oneStyle0132.test.ts` no longer
+   excuses a button without one.
+3. **(page colours, follow-up) The colour list is a style sheet.** Measured on the built page (stack B, Chrome 1920x1080):
+   with the page's script held back, the first paint was the browser's dark grey (`--pa-bg` and every `--c-*` empty,
+   body background transparent), because the colours were written by script at start-up. Now `colours.css` holds every
+   `--c-*` and `--c-*-rgb`, written from colours.ts by `node ci/check-colours.mjs --write-css` and read by `styles.css`
+   (`ensureColourStyles` and the script-written block are gone). Measured again: with the script held back the body is
+   `rgb(13, 16, 20)` and `--pa-bg` is `#0a0d11` before any script runs, the same as after. *Gate:* check-colours fails a
+   stale or missing `colours.css` (self-tested).
+

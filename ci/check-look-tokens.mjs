@@ -376,7 +376,7 @@ const MIRROR_FAMILIES = [
     ["space", "SPACE", "number"],
 ];
 const camel = (s) => s.replace(/-([a-z0-9])/g, (_m, c) => c.toUpperCase());
-/** colours.ts's CSS name for a COLOUR key (its `colourCssName`). */
+/** colours.ts's CSS name for a COLOUR key, as colours.css writes it (check-colours.mjs). */
 const colourCssName = (name) =>
     name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1");
 

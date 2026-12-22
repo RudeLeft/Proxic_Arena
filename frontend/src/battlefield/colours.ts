@@ -2,8 +2,9 @@
 // Decisions 24-27, owner 2026-12-10). Every colour on the game screen is a
 // name from here: the style sheets read them as CSS custom properties
 // (`--c-<name>`, and `--c-<name>-rgb` for a see-through use:
-// `rgb(var(--c-gold-82-rgb) / 40%)`), written by `colourStyleText()` into
-// one <style> block at start-up; the code reads `COLOUR` and `tint()`. A
+// `rgb(var(--c-gold-82-rgb) / 40%)`) from colours.css, which
+// `node ci/check-colours.mjs --write-css` writes from this list (styles.css
+// reads it, so it is there at the first paint); the code reads `COLOUR` and `tint()`. A
 // colour written any other way under frontend/src/battlefield, in the report
 // dialog, the hourglass or the page sheets fails the build (ci/check-colours.mjs,
 // AGENTS UI-010).
@@ -644,10 +645,6 @@ export const COLOUR = Object.freeze({
 
 export type ColourName = keyof typeof COLOUR;
 
-/** The list's CSS name: `gold82b` -> `gold-82b`, `windowEdge` -> `window-edge`. */
-export const colourCssName = (name: string): string =>
-  name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/(\d+)/g, "-$1");
-
 /** A colour's red, green and blue (0-255), from a list colour or its "r g b" channels. */
 export function rgbOf(colour: string): [number, number, number] {
   if (!colour.startsWith("#")) {
@@ -662,27 +659,4 @@ export function rgbOf(colour: string): [number, number, number] {
 export function tint(colour: string, alpha: number): string {
   const [r, g, b] = rgbOf(colour);
   return `rgba(${r}, ${g}, ${b}, ${+alpha.toFixed(3)})`;
-}
-
-/** The style block that writes the list as CSS custom properties. */
-export function colourStyleText(): string {
-  const lines = Object.entries(COLOUR).flatMap(([name, value]) => [
-    `  --c-${colourCssName(name)}: ${value};`,
-    `  --c-${colourCssName(name)}-rgb: ${rgbOf(value).join(" ")};`,
-  ]);
-  // On :root: the report dialog and the dev board use the sheets outside a game screen.
-  return `:root {\n${lines.join("\n")}\n}\n`;
-}
-
-export const COLOUR_STYLE_ID = "proxic-colours";
-
-/** Writes the block once per document. Called when the board's and the report dialog's modules load. */
-export function ensureColourStyles(
-  doc: Document | null = typeof document === "undefined" ? null : document,
-): void {
-  if (!doc || doc.getElementById(COLOUR_STYLE_ID)) return;
-  const style = doc.createElement("style");
-  style.id = COLOUR_STYLE_ID;
-  style.textContent = colourStyleText();
-  doc.head.append(style);
 }

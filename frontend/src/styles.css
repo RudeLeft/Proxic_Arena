@@ -1,5 +1,10 @@
 /* Foundation UI styling — PHASE_01 1.68. Diagnostic, not the game. */
 
+/* Spec 0234 (Decision 102 S2 A) -- the one colour list on every page, so the page
+   buttons wear the game's gold by the game's own names; since spec 0260 part 2c a
+   sheet written from colours.ts, so the first paint has it before any script runs. */
+@import "./battlefield/colours.css";
+
 /* Spec 0032 — the card-title face: the battlefield's card names and types,
    the numbers, names and big words of the game screen; and, since spec 0132,
    the headings and the names of things on every page. One bold face, so

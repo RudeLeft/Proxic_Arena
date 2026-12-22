@@ -55,7 +55,7 @@ const namedRow = (page: Page, name: string) =>
 
 /** An item of the open Manage menu, by its words. */
 const menuItem = (row: ReturnType<typeof accountRow>, words: string | RegExp) =>
-  row.locator(".pa-admin-menu button").filter({ hasText: words });
+  row.locator(".pa-admin-menu-item").filter({ hasText: words });
 
 /** The page's own message under the title: green when done, red when refused. */
 const done = (page: Page) => page.locator(".pa-admin-message.pa-notice-ok");

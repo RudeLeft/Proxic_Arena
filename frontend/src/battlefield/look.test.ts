@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COLOUR, colourCssName, colourStyleText, ensureColourStyles, rgbOf, tint } from "./colours";
+import { COLOUR, rgbOf, tint } from "./colours";
 import { THEIRS_BEAM } from "./Arrows";
 import { SIGN_COLOUR } from "./PaySign";
 import { SIZE_COLOUR } from "./sizeTicks";
@@ -21,6 +21,9 @@ const GAME = withLookTokens(read("./game.css"));
 const BOARD = withLookTokens(read("./battlefield.css"));
 const TOKENS = read("./look-tokens.css");
 const REPORT = read("../report.css");
+const LIST_CSS = read("./colours.css");
+/** The names colours.css writes (`--c-<name>`, without `-rgb`). */
+const LIST_NAMES = new Set([...LIST_CSS.matchAll(/--c-([a-z0-9-]+): #/g)].map((m) => m[1]!));
 const SHEETS = { "game.css": GAME, "battlefield.css": BOARD };
 const noComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n/g, "\n");
 
@@ -40,25 +43,23 @@ describe("F-0171-A the colour list", () => {
     for (const [name, value] of Object.entries(COLOUR)) {
       expect(value, name).toMatch(/^#[0-9a-f]{6}$/);
     }
-    const block = colourStyleText();
-    expect(block.startsWith(":root {")).toBe(true);
-    expect(block).toContain("--c-gold-line: #d9b26a;");
-    expect(block).toContain("--c-gold-line-rgb: 217 178 106;");
-    expect(block).toContain("--c-slate-7: #11161d;");
-    expect(colourCssName("gold82b")).toBe("gold-82b");
-    expect(colourCssName("windowEdge")).toBe("window-edge");
+    // colours.css, written from the list (ci/check-colours.mjs --write-css; the check fails a stale one).
+    expect(LIST_CSS).toContain(":root {");
+    expect(LIST_CSS).toContain("--c-gold-line: #d9b26a;");
+    expect(LIST_CSS).toContain("--c-gold-line-rgb: 217 178 106;");
+    expect(LIST_CSS).toContain("--c-slate-7: #11161d;");
+    expect(LIST_CSS).toContain("--c-gold-82b: #");
+    expect(LIST_CSS).toContain("--c-window-edge: #");
+    expect(LIST_NAMES.size).toBe(names.length);
   });
 
-  it("writes the block once per document, and tint() gives a see-through colour", () => {
-    ensureColourStyles();
-    ensureColourStyles();
-    expect(document.querySelectorAll("#proxic-colours")).toHaveLength(1);
+  it("tint() gives a see-through colour", () => {
     expect(tint(COLOUR.gold, 0.4)).toBe("rgba(242, 196, 106, 0.4)");
     expect(rgbOf("110 220 150")).toEqual([110, 220, 150]);
   });
 
   it("every --c- name the sheets use is in the list (the CI check holds loose colours)", () => {
-    const known = new Set(Object.keys(COLOUR).map(colourCssName));
+    const known = LIST_NAMES;
     for (const [sheet, css] of Object.entries({ ...SHEETS, "report.css": REPORT })) {
       for (const m of css.matchAll(/var\(--c-([a-z0-9-]+?)(-rgb)?\)/g)) {
         expect(known.has(m[1]!), `${sheet}: --c-${m[1]}`).toBe(true);

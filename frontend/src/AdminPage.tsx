@@ -820,6 +820,7 @@ function AccountRow({
                     the email they sign in with is the next item. */}
                 <button
                   type="button"
+                  className="pa-admin-menu-item"
                   onClick={() => {
                     setMenuOpen(false);
                     setEditingEmail(false);
@@ -831,6 +832,7 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
+                  className="pa-admin-menu-item"
                   onClick={() => {
                     setMenuOpen(false);
                     setRenaming(false);
@@ -850,6 +852,7 @@ function AccountRow({
                     why when it can't send (no address, no email account). */}
                 <button
                   type="button"
+                  className="pa-admin-menu-item"
                   onClick={() =>
                     act(
                       () => sendPasswordReset(account.userId),
@@ -864,6 +867,7 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
+                  className="pa-admin-menu-item"
                   onClick={() => {
                     setMenuOpen(false);
                     setParams({ tab: "computers", player: account.userId }, { replace: true });
@@ -875,6 +879,7 @@ function AccountRow({
                 </button>
                 <button
                   type="button"
+                  className="pa-admin-menu-item"
                   disabled={account.sessions === 0}
                   onClick={() => askFirst("out")}
                 >
@@ -889,7 +894,7 @@ function AccountRow({
                     is not offered Make player or Disable; the server refuses
                     either way. */}
                 {admin && account.lastAdmin ? (
-                  <button type="button" disabled>
+                  <button type="button" className="pa-admin-menu-item" disabled>
                     <MenuIcon name="stop" />
                     <span className="pa-admin-menu-text">
                       The last administrator can't be made a player or switched off
@@ -899,6 +904,7 @@ function AccountRow({
                   <>
                     <button
                       type="button"
+                      className="pa-admin-menu-item"
                       onClick={() =>
                         admin
                           ? act(
@@ -915,7 +921,7 @@ function AccountRow({
                     </button>
                     <button
                       type="button"
-                      className={on ? "pa-admin-menu-warn" : undefined}
+                      className={`pa-admin-menu-item${on ? " pa-admin-menu-warn" : ""}`}
                       onClick={() =>
                         on
                           ? askFirst("off")

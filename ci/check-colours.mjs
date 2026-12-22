@@ -31,10 +31,17 @@
 // Not seen: a listed name used for another meaning (block's blue on an
 // attacker); look.test.ts and the catalog hold the meanings.
 //
+// The list as CSS (spec 0260 part 2c): frontend/src/battlefield/colours.css, the
+// `--c-<name>` and `--c-<name>-rgb` names on :root, is WRITTEN from colours.ts by
+// `--write-css` and read by styles.css, so the very first paint has the colours
+// before any script runs. It is never edited by hand; the check fails when it
+// differs from what colours.ts makes.
+//
 //   node ci/check-colours.mjs --root <dir> over another checkout (the bite check)
 //   node ci/check-colours.mjs              over the repository
+//   node ci/check-colours.mjs --write-css  write colours.css from colours.ts
 //   node ci/check-colours.mjs --self-test  planted faults are caught, the clean text passes
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rootOf, scopeSelfTest, sharedPieces } from "./game-scope.mjs";
@@ -43,6 +50,7 @@ const root = rootOf();
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const LIST = join(BATTLEFIELD, "colours.ts");
+const LIST_CSS = join(BATTLEFIELD, "colours.css");
 const EXTRA = [
     ...new Set(["ReportDialog.tsx", "report.css", "Hourglass.tsx", ...sharedPieces(SRC)]),
 ].map((f) => join(SRC, f));
@@ -55,7 +63,7 @@ const PAGES = [
     join(SRC, "styles.css"),
 ];
 const SKIP =
-    /(?:\.test\.tsx?|[\\/]colours\.ts|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
+    /(?:\.test\.tsx?|[\\/]colours\.(?:ts|css)|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
 
 /** CSS colour keywords (CSS Color 4), without transparent / currentcolor. */
 const KEYWORDS = new Set(
@@ -236,8 +244,8 @@ export function codeLiterals(text) {
     return found.sort((a, b) => a.start - b.start);
 }
 
-/** The CSS names the list writes (`--c-<name>` and `--c-<name>-rgb`). */
-export function namesOf(listSource) {
+/** colours.ts's entries: [[css name, "#rrggbb"]], in its order. */
+function entriesOf(listSource) {
     const m = /export const COLOUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(
         listSource,
     );
@@ -246,11 +254,43 @@ export function namesOf(listSource) {
         s
             .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
             .replace(/(\d+)/g, "-$1");
-    return new Set(
-        [...m[1].matchAll(/^\s*([a-zA-Z][a-zA-Z0-9]*):/gm)].map((k) =>
-            dash(k[1]),
-        ),
+    return [...m[1].matchAll(/^\s*([a-zA-Z][a-zA-Z0-9]*):\s*"(#[0-9a-f]{6})"/gm)].map((k) => [
+        dash(k[1]),
+        k[2],
+    ]);
+}
+
+/** The CSS names the list writes (`--c-<name>` and `--c-<name>-rgb`). */
+export function namesOf(listSource) {
+    return new Set(entriesOf(listSource).map(([name]) => name));
+}
+
+/** colours.css as colours.ts makes it: each colour and its "r g b" channels on :root. */
+export function cssOf(listSource) {
+    const lines = entriesOf(listSource).flatMap(([name, hex]) => {
+        const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+        return [`  --c-${name}: ${hex};`, `  --c-${name}-rgb: ${rgb};`];
+    });
+    return (
+        "/* WRITTEN by `node ci/check-colours.mjs --write-css` from colours.ts, the one colour\n" +
+        "   list: never edit it by hand (AGENTS UI-010). styles.css reads it, so the first paint\n" +
+        "   has every colour before any script runs. */\n" +
+        `:root {\n${lines.join("\n")}\n}\n`
     );
+}
+
+/** A fault when colours.css is not what colours.ts makes. */
+export function staleCss(listSource, cssText) {
+    return cssText === cssOf(listSource)
+        ? []
+        : [
+              {
+                  file: "frontend/src/battlefield/colours.css",
+                  line: 1,
+                  text: "",
+                  why: "not what colours.ts makes: run node ci/check-colours.mjs --write-css",
+              },
+          ];
 }
 
 const lineOf = (text, at) => text.slice(0, at).split("\n").length;
@@ -301,8 +341,9 @@ export function scopeFiles() {
 }
 
 export function checkRepo() {
-    const names = namesOf(readFileSync(LIST, "utf8"));
-    const faults = [];
+    const list = readFileSync(LIST, "utf8");
+    const names = namesOf(list);
+    const faults = [...staleCss(list, readFileSync(LIST_CSS, "utf8"))];
     for (const file of scopeFiles()) {
         faults.push(
             ...checkText(
@@ -441,6 +482,24 @@ function selfTest() {
         0,
         "a page name holding a colour name, and names",
     );
+    // The list as CSS: what colours.ts makes passes; a changed value or a missing name fails.
+    const list = readFileSync(LIST, "utf8");
+    const made = cssOf(list);
+    for (const [text, n, what] of [
+        [made, 0, "colours.css as colours.ts makes it"],
+        [made.replace(/#[0-9a-f]{6}/, "#000000"), 1, "a colour changed in colours.css"],
+        [made.replace(/\n {2}--c-[^\n]*/, ""), 1, "a name missing from colours.css"],
+    ]) {
+        cases += 1;
+        if (staleCss(list, text).length !== n) {
+            console.error(`self-test: ${what}: expected ${n} fault(s)`);
+            process.exit(1);
+        }
+    }
+    if (!made.includes("--c-gold-line: #d9b26a;\n  --c-gold-line-rgb: 217 178 106;")) {
+        console.error("self-test: colours.css does not write a colour and its channels");
+        process.exit(1);
+    }
     cases += scopeSelfTest();
     const live = checkRepo();
     if (live.length > 0) {
@@ -457,7 +516,10 @@ function selfTest() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (process.argv.includes("--self-test")) selfTest();
-    else {
+    else if (process.argv.includes("--write-css")) {
+        writeFileSync(LIST_CSS, cssOf(readFileSync(LIST, "utf8")));
+        console.log(`check-colours: wrote ${relative(root, LIST_CSS)}`);
+    } else {
         const faults = checkRepo();
         if (faults.length > 0) {
             for (const f of faults)

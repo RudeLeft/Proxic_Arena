@@ -588,7 +588,10 @@ Release-blocking. Treat every rule here as security, not presentation.
   `report.css`, `styles.css`) is gated, not counted: every rule names a
   colour from the list, a page's own `--pa-*` name holds a `var(--c-…)`, and
   the pages' own colours are named in the palette at their exact values;
-  `ci/page-looks.json` no longer counts colours. _AUTO._
+  `ci/page-looks.json` no longer counts colours. Since spec 0260 part 2c the
+  custom properties are a sheet, `colours.css`, written from colours.ts by
+  `node ci/check-colours.mjs --write-css` and read by `styles.css` (no script
+  writes them, so the first paint has them); the gate fails a stale one. _AUTO._
 - **UI-011 — MUST:** Write the battlefield's words from ONE word list
   (owner 2026-12-10, Phase 12 Standard 3, Decisions 29-34, spec 0172):
   "Choose" for every decision ("Click" only to take a pick back),
