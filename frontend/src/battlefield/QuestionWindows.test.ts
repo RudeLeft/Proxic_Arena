@@ -136,7 +136,9 @@ describe("the dial's words", () => {
       null,
     );
     expect(words.title).toBe("Choose X");
-    expect(words.says).toBe("Fireball deals X damage. You can make 5 mana.");
+    // Spec 0258 item 10: the card's words alone; the mana under the dial.
+    expect(words.says).toBe("Fireball deals X damage.");
+    expect(words.have).toBe("You have 5 mana");
     expect(words.button(3)).toBe("Cast Fireball with X = 3");
   });
 

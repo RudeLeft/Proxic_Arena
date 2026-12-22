@@ -217,7 +217,7 @@ describe("F-0204-E · the extra-cost dial (Decision 73, Canvas 28 A)", () => {
 });
 
 describe("F-0204-F · a real X keeps its words", () => {
-  it("Fireball being cast: Choose X, Cast Fireball with X = n, Pass", () => {
+  it("Fireball being cast: Choose X, Cast Fireball with X = n, Back to your hand (spec 0258 item 10)", () => {
     const c = open();
     send(state());
     ask({
@@ -235,7 +235,7 @@ describe("F-0204-F · a real X keeps its words", () => {
     const win = dial(c);
     expect(win.textContent).toContain("Choose X");
     expect(go(c).textContent).toBe("Cast Fireball with X = 3");
-    expect(buttons(win)).toContain("Pass");
+    expect(buttons(win)).toContain("Back to your hand");
   });
 });
 
