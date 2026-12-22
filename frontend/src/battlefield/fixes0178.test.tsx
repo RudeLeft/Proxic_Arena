@@ -11,7 +11,7 @@
 // F-0178-C  the left column's fixed order, bottom up: counters, can't be
 //           harmed, can't / must, combat (evasion first), what it is, more.
 // F-0178-D  size: 0.17 of the card (23 px on Normal), never under 20 px.
-// F-0178-E  too many fold into one "+N" at the top: more abilities first,
+// F-0178-E  too many fold into one "…" mark at the top: more abilities first,
 //           then what it is, combat, counters, can't / must; protection last.
 // F-0178-F  the middle strip: attacking or blocking as sigils (tapped is the
 //           corner's tap mark since spec 0211, Decision 85); no word across
@@ -271,7 +271,7 @@ describe("F-0178-D · 0.17 of the card, never under 20 px", () => {
   });
 });
 
-describe("F-0178-E · too many fold into one '+N' at the top", () => {
+describe("F-0178-E · too many fold into one '…' mark at the top", () => {
   it("the fold order: more abilities, what it is, combat, can't / must; protection last; counters never", () => {
     const order = Object.entries(FOLD_RANK)
       .sort((a, b) => a[1] - b[1])

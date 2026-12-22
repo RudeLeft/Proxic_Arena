@@ -722,8 +722,8 @@ Release-blocking. Treat every rule here as security, not presentation.
   protection, orange combat, the `lose` violet for can't / must, bone the
   rest and the seen eye; blocking blue, tapped grey), never gold (`COLOUR.gold` means "you
   can choose") and never `theirs`; they grow with the card, never under
-  20 px; one left column in the fixed group order with a "+N" fold
-  (counters never fold). **Given abilities** wear a plain "+" and name
+  20 px; one left column in the fixed group order with a "…" fold whose
+  note names each (Decision 124, spec 0257; counters never fold). **Given abilities** wear a plain "+" and name
   their source only when the game names one ("Given by an effect"
   otherwise); **the size** is the current size only, damage taking the
   toughness down in orange ("7/5"); the breakdown and the mark key live
@@ -739,7 +739,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   -C the order, -D never under 20 px, -E the fold, -F no words across a
   card, -G haste), `fixes0193.test.tsx` (F-0193-B nothing gold or
   theirs), `fixes0182.test.tsx` (sources never guessed),
-  `fixes0185.test.tsx`, `fixes0186.test.tsx`, `fixes0187.test.tsx`,
+  `fixes0186.test.tsx`, `fixes0187.test.tsx`,
   `fixes0196.test.tsx`, `fixes0197.test.tsx`, `fixes0211.test.tsx`
   (F-0211-B the tap mark's box against every other mark at every card
   size, tilted), `fixes0216.test.tsx` (F-0216-D the seen eye's box against
