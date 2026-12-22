@@ -347,10 +347,11 @@ docker compose -p proxic_arena down
 **After this, force-recreate the server if its port looks
 unpublished** (`docker ps` shows `8080/tcp` rather than
 `127.0.0.1:8080->8080/tcp`): a container created during a failed
-bind keeps the unpublished mapping.
+bind keeps the unpublished mapping. The port comes from the local
+override, so name both files:
 
 ```bash
-docker compose up -d --force-recreate arena-server
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --force-recreate arena-server
 ```
 
 ## Nothing is listening on 8080

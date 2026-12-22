@@ -14,6 +14,13 @@ Each later item is the decision's own words, shortened only; the decision in
 missing and are added below, each marked with its decision.)*
 *(2026-12-22, a documentation check: specs 0258 and 0261 wrote in Decisions 125 and 126; Decision 127 (a picture-only card's
 name note) and the end of the controls' `aria-label` (Decision 125) are added to Standard 2 item 12.)*
+*(2026-12-22, a later documentation check: game-screen parts of Decisions 122, 124 and 125 that were still missing are
+added, each marked with its decision: the hover notes' 12 px corners and the act button's kept lines and held buttons
+(Standard 2 items 12 and 22), the other-abilities note (Standard 6 item 2), the pile fan's "Open pile" card (Standard 6 item 8), the notices' "Waiting"
+line (Standard 3 item 9), a choice that can't be picked (Standard 4 item 9), and paid circles for spells (Standard 5
+item 9). Decision 125's page items (spec 0259: the badge wall, the pages' corners, the deck check)
+and spec 0260's tests and code, and Decision 124's Lobby Voice Chat strip, are not battlefield standards and stay in
+`PHASE_12_DECISIONS.md` only.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -149,7 +156,8 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     whole card on the stack, an opening-hand card and the pile viewer's cards carry this note with the
     card's name, shown while pointed at; none where the name is written beside the picture. As built,
     the card being cast has none: the pointer passes through it (spec 0068), so a note could never
-    show.
+    show. **Every hover note has the windows' 12 px corners** (Decision 122, spec 0255), so they stay
+    one.
 13. **One button set (Decision 102 S2 A, Canvas 42 section 1 A, Canvas 43 section 2, spec 0234):**
     "the game's button look (its gold, 8 px corners, the white focus ring with its dark halo, the
     outlined second button, its letter spacing) on every page and in the game chat, whose five old
@@ -219,7 +227,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     card names, no sentences: the details are in its hover note. While a window holds the choice it reads "Your move" with what
     the window asks under it (replacing Decision 41 D7's "or nothing"). Its coin is dark, its ring in the button's own colour
     (gold; attack orange, block blue, discard violet, cancel and waiting grey), holding the owner's pictures, each inside its
-    circle.
+    circle. **Kept (Decision 122):** "Attack with everything" and "Let it all resolve" above the button, never moving it.
+    With List choices open, the combat and Cancel buttons are held (greyed); Next and Pass stay live. **No note that only
+    repeats the button** (Decision 125 S14 A, spec 0258): "To attacks", "Your turn next" and the like have none; notes that
+    say more stay.
 
 ## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
 
@@ -305,6 +316,8 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    **Whose vote (Decision 106 S7 A, Canvas 44 v2, spec 0243):** "a vote's window says whose it is:
    'Your vote', or 'Pat's vote' with 'You choose how Pat votes.' One extra vote is a yes or no ('Vote
    one more time?'); two or more show the counter."
+   **Notices past three (Decision 124, spec 0257):** one small line names the waiting ones
+   ("Waiting: Update coming · ..."), no count.
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
 
@@ -362,6 +375,9 @@ question, window and choice, now and in future.
    number on, Start over, Done when all are numbered.
 9. **Rules safety:** the game alone decides legality, counts and refunds; nothing is skipped, chosen
    for the player, hidden or re-timed; hidden cards stay hidden; Standards 1-3 apply.
+   - **A choice that can't be picked (Decision 125 S3 A, spec 0258):** it shows greyed in its place,
+     with why (Cryptic Command with nothing on the stack: "Counter target spell", "No spell to
+     counter"); the same for any card's choice that can't be picked right now.
    - **The take-backs stay (Decision 78):** "Cancel during a cast (including at 'Choose one', spec
      0180) and taking back a land just tapped for mana (spec 0183) are kept. They go beyond CR 734.1
      ... both end exactly as a legal take-back would." Recorded as RD-003 and listed in
@@ -476,7 +492,8 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    turns over in place, and that same card settles in. Hidden cards stay hidden (spec 0044 kept).
 9. **Abilities and triggers** (E7 b): a small card paid like a spell at about 1.5× today's size, one
    face throughout, then the same glide. **Paid under its own card (Decision 120, Canvas 51 A, spec 0254 item 6):** also when
-   the stack is not empty; no "Still to pay" words; each mana symbol lands in its circle.
+   the stack is not empty; no "Still to pay" words; each mana symbol lands in its circle. **Spells too (Decision 125 S16 A,
+   spec 0258):** paying for a spell, each paid circle shows the symbol of the land that paid it.
 10. **Plain bugs fixed regardless** (Canvas 11 E0): blank frames, the late countdown, their back over
     your spell, Abrade's missing big card while choosing a mode, fades over cards you can't choose.
 11. **Safety:** timings never delay priority or the countdown wrongly (the worker's stack-rest
@@ -498,7 +515,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
 2. **At a glance** (Decision 49 D1): every combat ability and every can't / must state shows all the
    time, printed or given (the 31 glance kinds and the card states). Haste shows only on the turn it
    matters, where the zZz would be. Abilities that matter at one moment share one "more abilities"
-   sigil with a number.
+   sigil with a number; its note is titled "Other abilities", no count, and names each (Decision 124,
+   spec 0257).
    - **Five more statuses (Decision 69, Canvas 23, spec 0197):** "Case solved (a case-file folder
      with a tick), Exhaust used and Power-up used (one shared empty-battery sigil, one per card; the
      close-up and note name which ability), and Harnessed (an infinity sign with an over-under
@@ -576,7 +594,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    card mark, no ring (Decision 65)." **The pile fan's marks (Decision 98 S4 A, Canvas 41, spec
    0227; were spec 0087's gold-rimmed squares):** "the foretold, plotted and usable-from-there marks
    in the pile fan move ... to the sigil tile every other card mark uses": the bone rim, the seen
-   eye's size; the suspend teal count stays.
+   eye's size; the suspend teal count stays. **Its last place (Decision 124, spec 0257):** an "Open
+   pile" card, no count; its note, "Also playable", names each card behind it.
 9. **Blocks** (D8b): blockers line up with their attacker. **The blue tether (Decision 56, Canvas 14
    A, spec 0188; was "a blue clasp ties each pair, forked for two blockers"):** a short blue line from
    the foot of each blocker curving to its attacker, the lines of one fight meeting at one small blue

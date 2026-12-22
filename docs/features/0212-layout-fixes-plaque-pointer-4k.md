@@ -6,6 +6,8 @@ F-D, F-C kept as it is; Phase 12 Decision 86).** **Built (on main), not released
 what comes next is the "Next" label under the act button (`NextLabel.tsx`), and `stackPlaqueBox`,
 `PLAQUE_H` and `PLAQUE_GAP` were removed with it. The pointer (F-B) and the scale (F-D) stand as
 built; the left column's "+N" fold is a "…" mark since spec 0257.)*
+*(2026-12-22, a documentation check: `PlayerSigils.tsx`, named in the As built list, was removed by
+spec 0250 (the player plate, 1.112.0).)*
 **Follows:** the Gate 9 closure layout findings F-A..F-D, researched in
 `local/notes/phase-12/gate-9/layout-findings-research.md` and drawn on Canvas 35
 (`local/notes/phase-12/canvases/canvas-35-layout/`); spec 0181b (the plaque's fixed height,

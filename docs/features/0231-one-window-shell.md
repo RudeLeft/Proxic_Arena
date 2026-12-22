@@ -10,6 +10,9 @@ hand).
 **Comes before:** Decision 101 (the game's hover note on its 28 controls) and Decision 102 (one
 button look on every page and in the game chat). Neither is built here; the shell's button,
 `WindowButton`, is where both attach.
+*(2026-12-22, a documentation check: the status list (`StatusTray.tsx`, `StatusList`, and its
+Close) was removed by spec 0250 (the player plate, 1.112.0); the frame name `status` is still in
+`GameWindow.tsx`'s `FRAMES`.)*
 
 ## Why
 
