@@ -1000,7 +1000,8 @@ export function ListTray(props: Common & { onClose: () => void }) {
       {!decision.prompt && decision.kind === "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">Dimmed ones can't be paid for right now.</p>
       )}
-      {decision.kind !== "chooseSpellAbilityToPlay" && (
+      {/* Spec 0258 item 8 -- a hint that is the game's question is not said twice. */}
+      {decision.kind !== "chooseSpellAbilityToPlay" && costHint(decision) !== promptOf(decision) && (
         <p className="gs-win-prompt">
           <ManaText text={costHint(decision)} />
         </p>

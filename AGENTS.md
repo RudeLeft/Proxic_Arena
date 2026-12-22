@@ -870,7 +870,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   (F-0234-A..C: the note's behaviour, no `title` in any catalog drawing,
   one button look on the pages). Since spec 0238: `createElement` with a
   title, a props object kept in a name, sub-folders, every shared piece the
-  game draws, and a button that says nothing at all. _AUTO._
+  game draws, and a button that says nothing at all. **Since spec 0258
+  (Decision 125):** a note that only repeats the control's own words is not
+  drawn ("Next / To attacks" on the button "Next / To attacks");
+  `fixes0258screen.test.tsx` (F-0258-A) points at the act button in those
+  moments and at one whose note adds something. _AUTO._
 - **UI-018 — MUST:** Every movement on the game screen obeys the player's
   reduced-motion setting (owner 2026-12-18, Phase 12 Decision 103, spec
   0238): with it on, what would glide, turn, grow, shake or loop is at its
