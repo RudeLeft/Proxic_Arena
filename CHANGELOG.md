@@ -197,7 +197,7 @@ Sideboards and companions, a fairer attack tax, and four small looks.
 - **Combat buttons.** The attack button is orange and the block button blue.
 - **The "seen" eye.** A hand card the other player has seen wears its eye on the same small tile as every other card mark.
 
-## 1.105.0 — 2026-12-17
+## 1.105.0 — 2026-12-16
 
 Six more things the table now shows, and wishes that say when they find nothing.
 
