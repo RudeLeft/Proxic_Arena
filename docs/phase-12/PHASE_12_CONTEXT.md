@@ -11,6 +11,7 @@ Last updated: 2026-12-22 (Decisions 126 and 127, Canvases 58 and 59; 1.118.0 = s
 | File | What it is |
 |---|---|
 | `PHASE_12_MASTER_PROMPT.md` | The owner's master prompt, revision 4. **Controlling document** (Decision 9). Never edited. |
+| `PHASE_12_VISUAL_GUIDE.html` | The owner's visual guide from the same package (revision 4), which the master prompt links to; added beside it 2026-12-22 (owner, by prompt) so that link opens. Never edited. |
 | `PHASE_12_DECISIONS.md` | Every owner decision, numbered, with the owner's words. Added to, never rewritten. |
 | `PHASE_12_PLAN.md` | The plan and Gate 1 package (the "first response", master prompt section 13). |
 | `PHASE_12_GATE_2.md` | The Gate 2 package: what the inventory found, the register, protections, on-screen results, the first bug batch, priorities. |
