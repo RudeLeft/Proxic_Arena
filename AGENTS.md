@@ -350,8 +350,8 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   that changes a choice, a timing, a cost, a target, a zone, a reversal
   or what a player may see names the CR rules it touches, read from the
   dated copy on disk (never recalled), or says "presentation only", and
-  adds its row to `docs/register/RULES_FIDELITY.md` (after Phase
-  12: the spec's own "Rules" line). A reversal is one Forge's own client
+  adds its row to `docs/register/RULES_FIDELITY.md`, also after Phase
+  12 (owner 2026-12-22, Decision 130). A reversal is one Forge's own client
   offers and stays inside CR 734.1's limits, or it needs the owner's
   decision naming it a rules deviation. Any difference found -- by a
   spec, a test or a game -- is recorded in
