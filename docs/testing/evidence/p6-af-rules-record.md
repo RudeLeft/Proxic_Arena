@@ -15,6 +15,8 @@ owner, 2026-10-20.
 | Commit | `4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676` (`forge-pin.properties`) |
 | Modules | `forge-core`, `forge-game` (Strategy A) |
 
+*(2026-12-22, a documentation check: the table is this record's pin of 2026-10-20. Since spec 0129 (2026-11-29, 1.78.0) the pin is `forge-2.0.16`, commit `583714b8bfbd9cb04f8bc39ad95861190caf7691`; patch 0001 still applies there and the Leyline check passed with it (F-0129-G).)*
+
 ## The scenario
 
 Leyline of the Void: "If Leyline of the Void is in your opening hand,

@@ -222,7 +222,7 @@ needs a session), or read the **Version** row on the Admin page's
 short build id.
 
 ```json
-{"proxicVersion":"1.118.0", ..., "buildId":"6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a"}
+{"proxicVersion":"1.118.0", ..., "buildId":"20ff103895e348ed58f6c7f5ae0730a8c5bf40b2"}
 ```
 
 `proxicVersion` is the release that is running and `buildId` its commit.
@@ -244,7 +244,7 @@ secret), which prints its reasons and exits with code 78 before this
 line, and Ktor's own startup lines.
 
 ```text
-Proxic Arena 1.118.0 · protocol 1 · forge-2.0.16 · build 6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a
+Proxic Arena 1.118.0 · protocol 1 · forge-2.0.16 · build 20ff103895e348ed58f6c7f5ae0730a8c5bf40b2
 ```
 
 A **local** build reports `dev` unless the shell told it otherwise —
