@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-23 (Decision 138 Q1, Q3, Q4, Q6, Q7 and Q8, by prompt on Canvas 68; items
 18 to 20 added by Decision 139, Canvas 69 Q1 to Q3).**
-Built on branch `p0267`; see the As-built note at the end.
+Built and released in 1.122.0; see the As-built note at the end.
 
 The drawing is the target: `local/notes/canvases/canvas-68-deep-dive-8/index.html` (real screenshots in `shots/`). The
 findings, with steps, evidence and the smallest fix: `local/notes/deep-dive-8/A-live.md` (A-01 to A-12, the live
