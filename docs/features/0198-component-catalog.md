@@ -1,9 +1,9 @@
 # 0198 — The component catalog, /dev/catalog
 
 **Status:** **Approved with Phase 12 Decisions 66 and 68** (owner, by prompt), design Canvas 22
-(`local/notes/phase-12/canvases/canvas-22-catalog.html`, link in `docs/phase-12/CANVAS_INDEX.md`).
+(`local/notes/phase-12/canvases/canvas-22-catalog.html`, link in `docs/decisions/CANVAS_INDEX.md`).
 **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.101.0.)*
-**Follows:** every Phase 12 standard (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`); the page draws
+**Follows:** every Phase 12 standard (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`); the page draws
 what specs 0170-0197 built.
 
 ## What it is (plain English)
@@ -27,10 +27,10 @@ nowhere, and says "Not a game" at the top.
 
 ## The compliance matrix
 
-`docs/phase-12/register/compliance-matrix.json` is the source: one row per family and per entry,
+`docs/register/compliance-matrix.json` is the source: one row per family and per entry,
 "yes" or "not yet", the date checked, the tests that prove it, the standard, Decisions and spec. "Yes"
 only where a named test proves the piece meets its standard; "not yet" with why where nothing does.
-`scripts/phase12/matrix.py` writes `docs/phase-12/inventory/compliance-matrix.md` and the page's copy
+`scripts/phase12/matrix.py` writes `docs/register/compliance-matrix.md` and the page's copy
 (`frontend/src/battlefield/catalog/compliance-matrix.gen.json`; the image builds from `frontend/`
 alone). `--check` (CI's checks job) fails when an entry on the page has no row, a row names a piece
 the page does not draw, a row names a test file that does not exist, a "yes" names no test, a family

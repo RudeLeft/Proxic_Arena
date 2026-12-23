@@ -176,7 +176,7 @@ Commander and other formats.
   lines inside its block) on both pages at the three sizes, with the host's corner held (a long
   land row, Crusade, Bad Moon and Darksteel Relic, from the deck: mana value 2 or less, as Lurrus asks).
 - Gate 9: BG-343, BG-355, BG-356 and BG-357 re-verified with the real move (Decision 90 in
-  `docs/phase-12/register/group-evidence/batch-5.json`; live shots from both seats in
+  `docs/register/group-evidence/batch-5.json`; live shots from both seats in
   `local/notes/phase-12/shots/gate-9-groups/0215/`). The engine reveals a card it brings in from
   outside the game, so the other player sees Research's and Mountain Mover's card named in a
   "Revealed by" window, as for Burning Wish and Wizened Arbiter.

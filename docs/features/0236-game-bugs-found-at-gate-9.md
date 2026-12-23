@@ -119,4 +119,4 @@ again once a card leaves it in a way the viewer can't be sure of). BG-398 was ve
 ## Rules
 
 CR 104.3a, 109.5, 116.2d, 118.12, 400.11a, 404.3, 508.1d, 509.1c, 601.2h, 602.2, 605.3a, 608.2b,
-701.23, 702.122a, 708.5, 724.2, 724.4 (`docs/phase-12/register/RULES_FIDELITY.md`).
+701.23, 702.122a, 708.5, 724.2, 724.4 (`docs/register/RULES_FIDELITY.md`).

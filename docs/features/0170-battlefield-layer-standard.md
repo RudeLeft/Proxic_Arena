@@ -2,16 +2,16 @@
 
 **Status:** **Approved by the owner 2026-12-09 (by prompt)**, Phase 12 Gate 4, Canvas 4 v1
 (`local/notes/phase-12/canvases/canvas-4-layers.html`), Decisions 18-22
-(`docs/phase-12/PHASE_12_DECISIONS.md`): direction A "one list, same tree"; place 2 "over every
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`): direction A "one list, same tree"; place 2 "over every
 card"; a window wins over an arrow; the chat stays on top; the Escape and Space order. The
-approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 1; the proposal it
-came from is `docs/phase-12/standards/GATE_4_LAYERS_PROPOSAL.md` (direction A only). Part of
+approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 1; the proposal it
+came from is `docs/history/phases/phase-12/standards/GATE_4_LAYERS_PROPOSAL.md` (direction A only). Part of
 Phase 12 (Battlefield Standardization; Decision 13: standard by standard).
 **Built:** 2026-12-09, on branch `p12-layers` (from main fbf13069, after spec 0169); not pushed,
 not released. *(2026-12-17, a documentation check: released in 1.93.0.)*
-**Follows:** the Gate 2 inventory `docs/phase-12/inventory/layers-and-input.md` (findings
+**Follows:** the Gate 2 inventory `docs/history/phases/phase-12/inventory/layers-and-input.md` (findings
 F-LAY-01 to F-LAY-15, arrow cases AC-01 to AC-08), the real-screen check
-`docs/phase-12/inventory/on-screen.md` (F-SCR-01, F-SCR-02), `docs/architecture/BATTLEFIELD_RENDERING.md`
+`docs/history/phases/phase-12/inventory/on-screen.md` (F-SCR-01, F-SCR-02), `docs/architecture/BATTLEFIELD_RENDERING.md`
 §5.5, specs 0066 (arrows round the stack), 0069 and 0070 (the arrows' looks), 0063 (arrows from
 state), 0086 (the rail lift), 0128 (the away window's layer), 0110 (the casting card's place),
 0169 B4 (the result above reports), Phase 9 W-00 rule 5 (the gear), Phase 10 Amendment 12 (act

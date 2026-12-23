@@ -1,11 +1,11 @@
 # 0187 — Phase 12 Standard 6, step (c): the close-up, reworked
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7, Decisions 49-52
-(`docs/phase-12/PHASE_12_DECISIONS.md`: "Approve Gate 7", build Standards 4-6 and ship them in one
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`: "Approve Gate 7", build Standards 4-6 and ship them in one
 release), Decision 50 D5 (the close-up, one item per line) and Decision 49 D7 (the mark key in the
 close-up) and D8 (the owner and Turn over in the close-up). The approved standard is
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 6 (item 6, item 10's close-up fixes and
-item 11's safety rules); the research is `docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 6 (item 6, item 10's close-up fixes and
+item 11's safety rules); the research is `docs/history/phases/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`
 (D3, D5, E1-E3, P-04, P-05, P-07). Where a Decision differs from the proposal, the Decision wins.
 This is step (c) of the split in spec 0178.
 **Built:** on branch `p12-closeup` (from main c5bff19e); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*

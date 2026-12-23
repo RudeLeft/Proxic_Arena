@@ -1,10 +1,10 @@
 # 0197 — Five more card statuses: Case solved, exhaust and power-up used, harnessed, a battle's protector
 
 **Status:** **Approved by the owner 2026-12-13 (by prompt)**, Phase 12 Decision 69, Canvas 23
-(`local/notes/phase-12/canvases/canvas-23-five-statuses.html`, link in `docs/phase-12/CANVAS_INDEX.md`):
+(`local/notes/phase-12/canvases/canvas-23-five-statuses.html`, link in `docs/decisions/CANVAS_INDEX.md`):
 "All four as sigils" and, for a battle's protector, "A: a helm sigil". Binding with Phase 12 Standard 6
-(`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`, items 3, 6, 8 and 11); the research is
-`docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (B5, G7-10). Decision 69 resolves the Gate 7 /
+(`docs/standards/PHASE_12_APPROVED_STANDARDS.md`, items 3, 6, 8 and 11); the research is
+`docs/history/phases/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (B5, G7-10). Decision 69 resolves the Gate 7 /
 Standard 6 item 8 disagreement for these five, found by spec 0196 and the Gate 9 audit (Decision 66).
 **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.100.0.)*
 **Follows:** spec 0186 (card states from the game), 0187 (the close-up), 0193 (the sigil tiles),

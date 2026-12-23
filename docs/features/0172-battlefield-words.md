@@ -2,9 +2,9 @@
 
 **Status:** **Approved by the owner 2026-12-10 (by prompt)**, Phase 12 Gate 5, Canvas 9 v1, v2 and
 v3 (`local/notes/phase-12/canvases/canvas-9-words.html`, `canvas-9-v2-words.html`,
-`canvas-9-v3-words.html`), Decisions 23 and 29-34 (`docs/phase-12/PHASE_12_DECISIONS.md`). The
-approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 3; the research it
-came from is `docs/phase-12/standards/GATE_5_WORDS_PROPOSAL.md` (sections 2, 3a-3d and 5; where a
+`canvas-9-v3-words.html`), Decisions 23 and 29-34 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`). The
+approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 3; the research it
+came from is `docs/history/phases/phase-12/standards/GATE_5_WORDS_PROPOSAL.md` (sections 2, 3a-3d and 5; where a
 Decision differs from the proposal the Decision wins: the proposal's report direction B was not
 chosen, every report keeps its window, Decision 30). Part of Phase 12 (Battlefield
 Standardization; Decision 13: standard by standard).

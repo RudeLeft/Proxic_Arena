@@ -150,7 +150,7 @@ def main(argv):
     local = evidence.local_root(ROOT) / "notes" / "phase-12" / "register"
     members = candidates(local / "coverage-register.jsonl", local / "population.jsonl")
     corpus = corpus_names(evidence.local_root(ROOT).parent) or corpus_names(ROOT)
-    paths = sorted((ROOT / "docs" / "phase-12" / "register" / "group-evidence").glob("batch-*.json"))
+    paths = sorted((ROOT / "docs" / "register" / "group-evidence").glob("batch-*.json"))
     picked = 0
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))

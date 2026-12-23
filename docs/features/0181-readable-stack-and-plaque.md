@@ -2,13 +2,13 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7a, Canvas 11 and
 Canvas 11 v2 (`local/notes/phase-12/canvases/canvas-11-v2-casting-stack.html`, section E4 a is the
-target look), Decisions 45-48 (`docs/phase-12/PHASE_12_DECISIONS.md`):
+target look), Decisions 45-48 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`):
 - Decision 46 (E3 A, "a readable cascade"; its side question, "magenta" for the other player's items);
 - Decision 47 (E4 a, "a framed plaque");
 - Decision 48 (Standard 5 approved, built in steps: "... then the readable stack and plaque ...").
 
-The approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5, items 5 and 6.
-The research is `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` sections B1, B2, E3, E4
+The approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 5, items 5 and 6.
+The research is `docs/history/phases/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` sections B1, B2, E3, E4
 and G1 row 3.
 **Built:** on branch `p12-stackread` (from main at 2fc13a06); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 *(2026-12-21, a documentation check: much of this look was changed later. The other player's colour is dark red, not magenta (spec 0192, Decision 64). No arrow leaves a stack card any more; a pointer stands above the target (spec 0190, Decision 62), so the faint arrows and one stud per item are gone. "+N" is gone: arrow marks say "8 more" and roll the pile (spec 0245). The plaque was reworked by specs 0181b and 0202 and removed by spec 0256 (the Next label under the act button; `moveSaid` and Board's `stackMove` are gone), and a second target now reads "2 targets" (spec 0256).)*

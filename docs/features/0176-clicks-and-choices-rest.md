@@ -2,9 +2,9 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 6, Canvas 10 v1-v4
 (`local/notes/phase-12/canvases/canvas-10-clicks.html` and its v2-v4), Decisions 36, 37, 38, 40,
-41, 44 and 53 (`docs/phase-12/PHASE_12_DECISIONS.md`), built in steps by Decision 44. The approved
-standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 4; the research is
-`docs/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`. Where a Decision differs from the proposal,
+41, 44 and 53 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`), built in steps by Decision 44. The approved
+standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 4; the research is
+`docs/history/phases/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`. Where a Decision differs from the proposal,
 the Decision wins.
 **Built:** on branch `p12-clicks2` (from main 43fd425b); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0175 (step 2: the gem, "1 of 2", Done at the count, one "no"), whose "Later

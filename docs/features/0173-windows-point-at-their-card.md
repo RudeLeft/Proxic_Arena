@@ -3,9 +3,9 @@
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 6, Canvas 10 v1-v4
 (`local/notes/phase-12/canvases/canvas-10-clicks.html`, `canvas-10-v2-clicks.html`,
 `canvas-10-v3-clicks.html`, `canvas-10-v4-clicks.html`), Decisions 35, 39, 41 and 43
-(`docs/phase-12/PHASE_12_DECISIONS.md`), approved with Decision 44 ("Built in steps, windows
-pointing at their card first"). The approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`
-Standard 4 (items 1, 5 and 7, in part); the research is `docs/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`), approved with Decision 44 ("Built in steps, windows
+pointing at their card first"). The approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md`
+Standard 4 (items 1, 5 and 7, in part); the research is `docs/history/phases/phase-12/standards/GATE_6_CLICKS_PROPOSAL.md`
 (sections B, B3, C and F rows G6-1 and G6-2). Where a Decision differs from the proposal, the
 Decision wins: the proposal's "short gold tether" for a crowded table became the notch on any edge
 with one fixed gap (Decision 35, Canvas 10 v3 "a"), and the dashed line is only for the far spot.

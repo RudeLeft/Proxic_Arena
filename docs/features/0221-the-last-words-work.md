@@ -7,8 +7,8 @@ digits: "Draw 2 cards?" with "Draw 2 cards" / "Don't draw" (`YesNoWords`), and "
 (`GameChat.tsx`). "Counts in words" below is the rule as it stood then.)*
 **Follows:** Canvas 40 sections 5-7 (`local/notes/phase-12/canvases/canvas-40-findings/`), the
 findings re-check `local/notes/phase-12/gate-9/findings-round-research.md`, Standard 3 (words,
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`), spec 0172's "Decided here" list (the "later words
-spec" it named), and the Gate 5 words proposal (`docs/phase-12/standards/GATE_5_WORDS_PROPOSAL.md`:
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md`), spec 0172's "Decided here" list (the "later words
+spec" it named), and the Gate 5 words proposal (`docs/history/phases/phase-12/standards/GATE_5_WORDS_PROPOSAL.md`:
 3a, 3c rows 14, 18 and 21, 3d rules 1-5, W2).
 
 ## Why

@@ -5,9 +5,9 @@
 B7, all chosen." Part of Phase 12 (Battlefield Standardization; Decision 13: bugs first). The scope
 is exactly these seven, as drawn on the canvas; nothing else changes.
 **Built:** 2026-12-09, on branch `p12-bugs` (from main 1db9d90c, 1.91.1); not pushed, not released. *(2026-12-17, a documentation check: released in 1.92.0.)*
-**Follows:** Phase 12 Gate 2 (`docs/phase-12/PHASE_12_GATE_2.md` section 6, the findings F-SCR-02,
-F-SCR-04, F-SCR-05, F-SCR-06 in `docs/phase-12/inventory/on-screen.md`, Finding 3 in
-`docs/phase-12/PHASE_12_DISCOVERY.md`); specs 0030 and 0034 (the turn head's words), 0113 (W1-351,
+**Follows:** Phase 12 Gate 2 (`docs/history/phases/phase-12/PHASE_12_GATE_2.md` section 6, the findings F-SCR-02,
+F-SCR-04, F-SCR-05, F-SCR-06 in `docs/history/phases/phase-12/inventory/on-screen.md`, Finding 3 in
+`docs/history/phases/phase-12/PHASE_12_DISCOVERY.md`); specs 0030 and 0034 (the turn head's words), 0113 (W1-351,
 W1-014), 0057 (`alternativeCostLine`), 0088 (reports that stay), 0104 (Q1 A: a required choice with
 one candidate is still asked), 0129 (the countered-line note).
 
@@ -59,7 +59,7 @@ In: `frontend/src/battlefield/GameScreen.tsx` (`StepLadderView`'s `whose`, the `
 `forge-worker/.../game/PlayLog.java` (`countered`), `MatchController.java` (`costOf`, `faceManaCost`,
 `chooseOne`, `answeredByTheTargetClick`); `scripts/check-integrity.py` and its baseline;
 `frontend/e2e/match-attachments.spec.ts` (the B5 assertion). Out: every other window, word and layer
-(Gates 3 to 7); `docs/phase-12/` (kept by the coordinator); Forge (read-only).
+(Gates 3 to 7); `docs/history/phases/phase-12/` (kept by the coordinator); Forge (read-only).
 
 ## Rules and boundaries
 

@@ -2,10 +2,10 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7, Canvas 12, 12 v2 and
 12 v3 and the sigil sheet (`local/notes/phase-12/canvases/sigil-catalog.html`, style a), Decisions
-49, 50, 51 and 52 (`docs/phase-12/PHASE_12_DECISIONS.md`: "Approve Gate 7", build Standards 4-6 and
-ship them in one release). The approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`
+49, 50, 51 and 52 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`: "Approve Gate 7", build Standards 4-6 and
+ship them in one release). The approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md`
 Standard 6 (items 1, 2, 3 and 8, and item 11's safety rules); the research is
-`docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`. Where a Decision differs from the
+`docs/history/phases/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`. Where a Decision differs from the
 proposal, the Decision wins.
 **Built:** on branch `p12-sigils` (from main 43fd425b); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0076 (counters as pictures), 0080 (phased, shields, indestructible), 0082

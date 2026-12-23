@@ -1,5 +1,5 @@
 {
-  "_about": "Spec 0198 (Phase 12 Decisions 66 and 68): the battlefield's compliance matrix, one row per family and per entry of /dev/catalog. Hand-maintained; scripts/phase12/matrix.py writes docs/phase-12/inventory/compliance-matrix.md and the page's copy from it, and --check fails on a missing row, a missing test file or a stale copy. 'yes' only where a named test proves the piece meets its standard; otherwise 'not yet'.",
+  "_about": "Spec 0198 (Phase 12 Decisions 66 and 68): the battlefield's compliance matrix, one row per family and per entry of /dev/catalog. Hand-maintained; scripts/phase12/matrix.py writes docs/register/compliance-matrix.md and the page's copy from it, and --check fails on a missing row, a missing test file or a stale copy. 'yes' only where a named test proves the piece meets its standard; otherwise 'not yet'.",
   "families": [
     {
       "id": "colours",

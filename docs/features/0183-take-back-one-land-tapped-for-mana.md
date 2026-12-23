@@ -1,7 +1,7 @@
 # 0183 — Take back one land tapped for mana, and two small fixes
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Decision 54 (the owner's
-"Both", `docs/phase-12/PHASE_12_DECISIONS.md`). It finishes the part of spec 0176 that 0176 could
+"Both", `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`). It finishes the part of spec 0176 that 0176 could
 not build ("Not built", item 2). Two small fixes the owner found in 0180's pictures come with it.
 **Built:** on branch `p12-untap` (from main c4bb1767); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 *(2026-12-21, a documentation check: two looks here were changed later. The gold TAP sign is gone: a land in the payment wears a gold edge and the one grey tap mark on its top-left corner, and a click on the land or that mark still takes it back (spec 0211, Decision 85). Fix b is gone: no act button grows any more, and Cancel reads "Cancel" over its short result, the rest in its hover note (spec 0255, Decision 122).)*

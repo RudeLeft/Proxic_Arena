@@ -5,7 +5,7 @@ visible", then a second analysis to make sure nothing was missed). This spec doe
 items that need no owner choice; the ones that do are listed under "Not done". **Built (on main),
 not released.** *(2026-12-18, a documentation check: released in 1.108.0.)*
 **Follows:** the second analysis, `local/notes/phase-12/second-analysis/REPORT.md` (on the owner's
-PC, git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` (Decisions 66-95); AGENTS UI-011 (the word
+PC, git-ignored); `docs/history/phases/phase-12/PHASE_12_DECISIONS.md` (Decisions 66-95); AGENTS UI-011 (the word
 list), EVID-006, PHASE-002.
 
 ## Why
@@ -29,18 +29,18 @@ Nothing else a player sees changes.
 
 ## What changed behind the scenes
 
-1. **Approved standards** (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`): every decision after 65
+1. **Approved standards** (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`): every decision after 65
    that changes a standard is written into its standard, in the decision's own words and naming it
    (Decisions 66, 69-74, 76-78, 81-88, 90-93, 95 S1-S9); Standard 4 item 2 now says a card tapped
    to pay mana (and a creature or artifact tapped for Convoke, Improvise or Waterbend) shows the
    tap sign and no numbered gem (Decision 84); the colour table gains the orange attack button,
    the blue block button and the light-violet nearly-empty library (Decision 91); a closing section
    lists how the standards are checked (Decisions 66-68, 80, 93).
-2. **Context** (`docs/phase-12/PHASE_12_CONTEXT.md`): Gate 9 at 374 verified and 15 owner-decided
+2. **Context** (`docs/history/phases/phase-12/PHASE_12_CONTEXT.md`): Gate 9 at 374 verified and 15 owner-decided
    of 389, 0 open; the real Gate 9 counts in the coverage table; the two 1.99.0 waits marked
    settled (Decisions 66 and 86); next numbers spec 0225, Canvas 41, Decision 96; what remains is
    Gate 9's close and Gate 10.
-3. **Findings closure** (`docs/phase-12/register/FINDINGS_CLOSURE.md`): F-SCR-11 fixed by spec 0183
+3. **Findings closure** (`docs/history/phases/phase-12/register/FINDINGS_CLOSURE.md`): F-SCR-11 fixed by spec 0183
    fix b (the `game.css` rule `.gs-act-cancel .gs-act-sub`, five lines, test F-0183-E) and F-SCR-09
    clean, both as Decision 95 records; counts now Fixed 81, Partly fixed 1, Kept 10, Deferred 0,
    Open 0, Clean 2 (94). L-15 stays Partly fixed: its paddings are the owner's question.

@@ -1,8 +1,8 @@
 # 0184 — The same card leaves the stack, and abilities paid like spells
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7a, Standard 5 step 4
-(`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5 items 7 and 9; Decisions 46 E5 A and
-47 E7 b in `docs/phase-12/PHASE_12_DECISIONS.md`; Canvas 11 v2's E5 and E7 drawings).
+(`docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 5 items 7 and 9; Decisions 46 E5 A and
+47 E7 b in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`; Canvas 11 v2's E5 and E7 drawings).
 **Built:** on branch `p12-leave` (from main 7ea8af93); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 *(2026-12-21, a documentation check: spec 0254 item 6 (Decision 120, 1.114.0) finished "Later" below: an ability is paid on its own card at the stack's next spot also when the stack is not empty, "Still to pay" is gone, and a trigger's cost is paid the same way under its own card, so the pill this spec kept for triggers and answers is gone too (`.bf-stack-owe` with it). Spec 0256 removed the plaque this spec kept clear of.)*
 **Follows:** spec 0174 (the casting card and the stack's five plain bugs), spec 0179 (one card, one

@@ -9,7 +9,7 @@ the owner's answers in `ANSWERS.md`, which win wherever they differ from the dra
 Built beside specs 0259 (pages and Lobby) and 0260 (tests, code, server). **This spec owns** `frontend/src/battlefield/**`
 (GameScreen, Board, CardBadges, NextLabel, the window files, `layers.ts`, `game.css`, `battlefield.css`), the worker's
 question and word code for items 4, 12.7, 12.9-12.11, `docs/architecture/RULES_COVERAGE.md` and
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`. It does not edit `frontend/e2e/match-helpers.ts`, `groups-driver.ts`, or
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md`. It does not edit `frontend/e2e/match-helpers.ts`, `groups-driver.ts`, or
 existing tests spec 0260 rewrites (new tests go in new files); spec 0260's screen-reader sweep and tidy-up in these files
 come after this spec is merged.
 

@@ -2,12 +2,12 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7a, Canvas 11 and
 Canvas 11 v2 section E0 (`local/notes/phase-12/canvases/`), Decisions 45-48
-(`docs/phase-12/PHASE_12_DECISIONS.md`): Decision 45 opened the side gate ("the stack focuses then
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`): Decision 45 opened the side gate ("the stack focuses then
 defocuses the card with a weird fade", "awkwardly snaps into the stack"), Decision 46 (E2 B, no
 fades) and 47 (E1 A+, "the countdown starts when it lands") answered the canvas, and Decision 48
 approved Standard 5 "built in steps (the plain bugs first, ...)". The approved standard is
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5, item 10 ("Plain bugs fixed regardless");
-the research is `docs/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` section E0 (with A2, A3
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 5, item 10 ("Plain bugs fixed regardless");
+the research is `docs/history/phases/phase-12/standards/GATE_7A_CASTING_STACK_PROPOSAL.md` section E0 (with A2, A3
 and C 7). Each bug has one fix (the proposal's Decision 4).
 **Built:** on branch `p12-stack-bugs` (from main at 1.96.0); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** specs 0068 (the big card by the stack; its see-through, narrowed here), 0091 and 0105

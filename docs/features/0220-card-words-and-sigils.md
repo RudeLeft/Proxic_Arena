@@ -10,7 +10,7 @@ rule that drops `rulesText` from a pictured card (`MatchArt.wearing`) was replac
 that fails to load shows them.)*
 **Follows:** spec 0193 (protection from a colour holds its mana symbol, Decision 65); specs 0178 /
 0187 (the regeneration shield sigil and its note); spec 0185 (the plate's player sigils); the
-findings-closure re-check (`docs/phase-12/register/FINDINGS_CLOSURE.md`: F-CARD-13, -15, -16, -23,
+findings-closure re-check (`docs/history/phases/phase-12/register/FINDINGS_CLOSURE.md`: F-CARD-13, -15, -16, -23,
 -24). Decision 95's S5-S9 are other specs (0221, 0222 and later).
 
 ## Why

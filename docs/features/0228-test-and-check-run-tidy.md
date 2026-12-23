@@ -4,7 +4,7 @@
 (Recommended)", the second deep dive's findings 13-15). **Built (on main), released in 1.109.0.** Nothing a
 player sees changes: test plumbing, CI and its timing files only.
 **Follows:** `local/notes/phase-12/deep-dive-2/REPORT.md` findings 13-15 (on the owner's PC,
-git-ignored); `docs/phase-12/PHASE_12_DECISIONS.md` Decision 99; AGENTS TEST-004, TEST-013;
+git-ignored); `docs/history/phases/phase-12/PHASE_12_DECISIONS.md` Decision 99; AGENTS TEST-004, TEST-013;
 spec 0152 (the preflight, `ci/ci-decks.mjs`, the shard deals).
 
 ## Why

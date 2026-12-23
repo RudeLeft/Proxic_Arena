@@ -175,7 +175,7 @@ Changes that let a player do something the Magic Comprehensive Rules
 themselves don't allow. They change no game result and use Forge's own
 undo, so nothing here touches the engine. Each one was accepted by the
 owner by name as a deliberate exception (Phase 12 Decision 78,
-2026-12-15; `docs/phase-12/register/RULES_DISCREPANCIES.md` RD-003).
+2026-12-15; `docs/register/RULES_DISCREPANCIES.md` RD-003).
 
 | Exception | What the player can do | Rule it goes beyond | Spec | Check |
 |---|---|---|---|---|
