@@ -122,3 +122,5 @@ Decision 131 Q7 chose to fix now.
 - **Q11 (yes):** a window's 8 px gap is measured from a leaning card's tilted outline.
 - **Q12 (A):** small pictures in windows show the whole name on two lines; the foot shows only power/toughness.
 - **Q13 (A):** dungeon rooms' words in full; the window grows.
+
+*(2026-12-22, recording note: Q7's delay is spec 0086's Amendment 3, not a Phase 10 amendment; spec 0266 item 7 names it.)*
