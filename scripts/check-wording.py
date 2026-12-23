@@ -338,7 +338,7 @@ def self_test():
                 ("plain words pass", ask("Put two charge counters on Pentad Prism?", ["Yes", "No"]), []),
         ("Forge's search prefix", ask("Evolving Wilds: Search your library. Evolving Wilds: Looking at cards in "
                                       "Island and 40 more."), ["raw"]),
-        ("our own search words", ask("Evolving Wilds: Search your library. You are looking at Island and 40 more."),
+        ("our own search words", ask("Evolving Wilds: Search your library. You are looking at Island and Forest."),
          []),
         ("GAME_LOG is not read", {"type": "GAME_LOG", "entries": ["Forge - colour (s) CARDNAME fromBoot"]}, []),
         # Spec 0205: placeholders and a glued "from", in any field, printed text and names too.

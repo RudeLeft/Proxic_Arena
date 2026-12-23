@@ -523,6 +523,12 @@ export interface TargetsLayout {
   least?: number;
   most?: number;
   /**
+   * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+   * adds to the cost, as a mana cost ("{1}", "{W}{U}"), when the spell's own
+   * card raises its cost per extra target (Fireball, strive). From the game.
+   */
+  perTarget?: string;
+  /**
    * Spec 0109, item 5 -- the target is for one mode of a modal spell (a
    * charm, escalate): the short window beside the big card keeps that
    * mode's line. From the game, never from the words.
@@ -3467,6 +3473,7 @@ function asTargets(value: unknown): TargetsLayout | null {
     cancel: asString(v["cancel"]),
     ...(asNumber(v["least"]) !== null ? { least: asNumber(v["least"])! } : {}),
     ...(asNumber(v["most"]) !== null ? { most: asNumber(v["most"])! } : {}),
+    ...(asString(v["perTarget"]) ? { perTarget: asString(v["perTarget"])! } : {}),
     ...(v["mode"] === true ? { mode: true } : {}),
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
     ...(v["other"] === true ? { other: true } : {}),

@@ -324,9 +324,10 @@ class Words0113Test {
     @Test
     void w1_189_253_310_lookingAt() {
         assertEquals("You are looking at Island, Island, Impulse and Impulse.",
-                MatchController.revealedWords(null, List.of("Island", "Island", "Impulse", "Impulse"), 0));
-        assertEquals("You are looking at Island and 44 more.",
-                MatchController.revealedWords("You are looking at:", List.of("Island"), 44));
+                MatchController.revealedWords(null, List.of("Island", "Island", "Impulse", "Impulse")));
+        // Spec 0267 (B-03): a list past what is shown is not said at all, so never "and 44 more".
+        assertEquals("You are looking at Island.",
+                MatchController.revealedWords("You are looking at:", List.of("Island")));
         assertEquals("Choose a card to put into your hand. You are looking at Island, Island, Impulse and Impulse.",
                 PlainWords.forgeWords("Choose card(s) to put into hand You are looking at Island, Island, Impulse "
                         + "and Impulse."));

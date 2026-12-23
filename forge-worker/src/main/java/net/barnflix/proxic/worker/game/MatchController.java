@@ -2056,6 +2056,12 @@ public final class MatchController extends GeneratedControllerBase {
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
         targets.addProperty("least", min);
         targets.addProperty("most", most);
+        // Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the
+        // first adds to the cost, when the spell's own card says so.
+        String perTarget = perTargetCost(ability);
+        if (perTarget != null) {
+            targets.addProperty("perTarget", perTarget);
+        }
         // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").
         if (cancellable) {
@@ -3087,6 +3093,39 @@ public final class MatchController extends GeneratedControllerBase {
         return NumberCosts.plus(String.join("", parts), null, 0);
     }
 
+    /**
+     * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+     * adds to [ability]'s cost, as a mana cost ("{1}", "{W}{U}"), or null: a
+     * spell whose own card raises its cost per target beyond the first --
+     * Forge's RaiseCost rule on the card itself whose amount is strive's or
+     * counts the spell's targets less one (Fireball, Officious Interrogation),
+     * its Cost$ ({1} when it names none). A fact from the card's rules (as
+     * raiseFor reads them), never its words; no card is named here.
+     */
+    static String perTargetCost(SpellAbility ability) {
+        SpellAbility root = ability == null ? null : ability.getRootAbility();
+        if (root == null || !root.isSpell() || root.getHostCard() == null) {
+            return null;
+        }
+        for (forge.game.staticability.StaticAbility st : root.getHostCard().getStaticAbilities()) {
+            if (!st.checkMode(forge.game.staticability.StaticAbilityMode.RaiseCost)
+                    || !"Card.Self".equals(st.getParam("ValidCard"))) {
+                continue;
+            }
+            String amount = st.getParamOrDefault("Amount", "");
+            String counted = st.hasSVar(amount) ? st.getSVar(amount)
+                    : root.getHostCard().hasSVar(amount) ? root.getHostCard().getSVar(amount) : "";
+            if ("Strive".equals(amount) || counted.startsWith("TargetedObjects$Amount/Minus.1")) {
+                StringBuilder cost = new StringBuilder();
+                for (String shard : st.getParamOrDefault("Cost", "1").trim().split("\\s+")) {
+                    cost.append('{').append(shard).append('}');
+                }
+                return cost.toString();
+            }
+        }
+        return null;
+    }
+
     /** Spec 0204 -- the host card's RaiseCost ability counted by [announce] (its Amount$), or null. */
     private static forge.game.staticability.StaticAbility raiseFor(SpellAbility ability, String announce) {
         if (ability == null || ability.getHostCard() == null) {
@@ -3299,7 +3338,7 @@ public final class MatchController extends GeneratedControllerBase {
         return name == null || name.isEmpty() ? "Face-down card" : name;
     }
 
-    private static String revealed(forge.game.player.DelayedReveal reveal) {
+    static String revealed(forge.game.player.DelayedReveal reveal) {
         if (reveal == null || reveal.getCards() == null || reveal.getCards().isEmpty()) {
             return "";
         }
@@ -3309,32 +3348,29 @@ public final class MatchController extends GeneratedControllerBase {
         // empty); a face-down card is named only as this player may know it.
         reveal.getCards().forEach(card -> names.add(revealName(card)));
 
-        // CAPPED, and says when it is capping.
-        //
         // This is built for "look at the top seven", where naming
         // them all is the point. A library search hands over the
         // whole library -- fifty-six names measured, which buries
         // the question underneath its own context and repeats most
-        // of the options. Nothing is hidden silently: the count of
-        // what is not listed is part of the sentence, and the
-        // cards a player may actually TAKE are the options, which
-        // are never capped.
-        int shown = Math.min(names.size(), REVEAL_LIMIT);
-        return revealedWords(null, names.subList(0, shown), names.size() - shown);
+        // of the options. Spec 0267 (Decision 138 Q3 A, B-03): past
+        // REVEAL_LIMIT nothing is said at all (it ended "... and 44
+        // more", and the search tray threw it away); the cards a
+        // player may actually TAKE are the options, never capped, and
+        // the tray shows every card.
+        if (names.size() > REVEAL_LIMIT) {
+            return "";
+        }
+        return revealedWords(null, names);
     }
 
     /**
      * Spec 0113 (W1-189, W1-253, W1-310) -- "You are looking at Island,
-     * Impulse and Forest.", "..., Forest and 44 more." ([prefix] Forge's own,
-     * its colon dropped; blank: ours).
+     * Impulse and Forest." ([prefix] Forge's own, its colon dropped; blank:
+     * ours). Every card is named (spec 0267: no "and 44 more").
      */
-    static String revealedWords(String prefix, java.util.List<String> names, int more) {
+    static String revealedWords(String prefix, java.util.List<String> names) {
         String p = prefix == null || prefix.isBlank() ? "You are looking at" : prefix.trim().replaceAll(":$", "");
-        java.util.List<String> all = new java.util.ArrayList<>(names);
-        if (more > 0) {
-            all.add(PlainWords.number(more) + " more");
-        }
-        return p + " " + PlainWords.and(all) + ".";
+        return p + " " + PlainWords.and(names) + ".";
     }
 
     /**

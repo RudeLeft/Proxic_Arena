@@ -42,8 +42,9 @@ import { payMarks, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { noteAttrs } from "./ControlNote";
-import { BigCard, Picture, cardNote, cardOf, targetName } from "./windowParts";
+import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
+import { targetSaid, targetText, type Named, type Speaker } from "./stackRead";
 import {
   countLine,
   declineOf,
@@ -343,13 +344,50 @@ export function targetsTitle(decision: Decision, heading: string): string {
 }
 
 /**
- * Amendment 17 -- what is chosen so far, or nothing. Spec 0113 (W1-024, and
- * the 0109 note's "One chosen: ..."): "Chosen so far: RudeLeft and Hill Giant".
+ * Amendment 17 -- what is chosen so far, or nothing. Spec 0267 item 5
+ * (Decision 138 Q4 B): each target as the Next label names it, with whose it
+ * is ("RudeLeft's Grizzly Bears", "your Benalish Hero", "you"), one per line
+ * under "Chosen so far:" (the owner: "a clear list and easier to read").
  */
-export function chosenWords(decision: Decision, board: Snapshot): string | null {
+export function chosenTargets(decision: Decision, board: Snapshot): string[] {
   const chosen = decision.arrange?.targets?.chosen ?? [];
-  if (decision.kind !== "chooseTargetsFor" || chosen.length === 0) return null;
-  return `Chosen so far: ${andList(chosen.map((id) => targetName(board, id)))}`;
+  if (decision.kind !== "chooseTargetsFor") return [];
+  const speaker: Speaker = {
+    viewerSeat: board.seat,
+    viewerName: null,
+    nameOf: (seat) => board.players.find((p) => p.seat === seat)?.name ?? null,
+  };
+  const find = (id: string): Named | null => {
+    const entry = board.stack.find((s) => s.id === id);
+    if (entry) return { name: entry.name, seat: entry.controller ?? undefined };
+    const card = cardOf(board, id);
+    if (!card) return null;
+    return { name: card.faceDown && !card.known ? "a face-down card" : card.name, seat: card.seat };
+  };
+  return chosen.map((id) =>
+    targetText(
+      targetSaid(
+        id.startsWith("player:") ? { player: Number(id.slice(7)) } : { object: id },
+        find,
+        speaker,
+      ),
+    ),
+  );
+}
+
+/**
+ * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+ * costs, from the game: "Each target after the first costs 1 more mana."
+ * (Fireball), "… costs {W}{U} more." (Officious Interrogation); null for a
+ * spell whose targets cost nothing more.
+ */
+export function perTargetLine(decision: Decision): string | null {
+  const cost = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets?.perTarget : null;
+  if (!cost) return null;
+  const plain = /^\{(\d+)\}$/.exec(cost);
+  return plain
+    ? `Each target after the first costs ${plain[1]} more mana.`
+    : `Each target after the first costs ${cost} more.`;
 }
 
 /**
@@ -400,9 +438,9 @@ function ChosenLine({
   board: Snapshot;
   named?: boolean;
 }) {
-  const words = named ? chosenWords(decision, board) : null;
+  const chosen = named ? chosenTargets(decision, board) : [];
   const count = pickCount(decision);
-  if (!words && !count) return null;
+  if (chosen.length === 0 && !count) return null;
   return (
     <>
       {count && (
@@ -410,7 +448,16 @@ function ChosenLine({
           {countLine(count)}
         </p>
       )}
-      {words && <p className="gs-win-prompt gs-targets-chosen">{words}</p>}
+      {chosen.length > 0 && (
+        <p className="gs-win-prompt gs-targets-chosen">
+          Chosen so far:
+          {chosen.map((t, i) => (
+            <span key={i} className="gs-targets-chosen-one">
+              {t}
+            </span>
+          ))}
+        </p>
+      )}
     </>
   );
 }
@@ -571,11 +618,22 @@ function costHint(decision: Decision): string {
 /** Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own line. */
 function CostLine({ decision }: { decision: Decision }) {
   const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
-  return line ? (
-    <p className="gs-win-prompt gs-cost-next">
-      <ManaText text={line} />
-    </p>
-  ) : null;
+  // Spec 0267 item 5 -- and what each target after the first costs.
+  const each = perTargetLine(decision);
+  return (
+    <>
+      {line && (
+        <p className="gs-win-prompt gs-cost-next">
+          <ManaText text={line} />
+        </p>
+      )}
+      {each && (
+        <p className="gs-win-prompt gs-cost-each">
+          <ManaText text={each} />
+        </p>
+      )}
+    </>
+  );
 }
 
 /**

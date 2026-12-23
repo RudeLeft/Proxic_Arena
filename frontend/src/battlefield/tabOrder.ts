@@ -34,6 +34,25 @@ export function screenOrder(boxes: readonly Placed[]): number[] {
   return out;
 }
 
+/**
+ * Spec 0267 (A-02, A-04, A-05) -- the share of [card] that shows: a stack
+ * strip from its top to the card in front of it (its slot's `--stack-band`),
+ * 1 for any other card.
+ */
+export function bandOf(card: Element): number {
+  const slot = card.closest<HTMLElement>(".bf-stack-slot");
+  const band = Number(slot?.style.getPropertyValue("--stack-band") || 1);
+  return band > 0 ? Math.min(1, band) : 1;
+}
+
+/** Spec 0267 -- the part of [card] that shows, as a box on the screen. */
+function shownBox(card: Element): Placed {
+  const r = card.getBoundingClientRect();
+  return { left: r.left, top: r.top, bottom: r.top + r.height * bandOf(card) };
+}
+
+const STRIP = ".bf-stack-card";
+
 const CARD = "button.bf-card:not([tabindex='-1']):not([disabled])";
 const TABBABLE =
   "button:not([disabled]):not([tabindex='-1']), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
@@ -64,7 +83,18 @@ function stopsOf(board: HTMLElement): HTMLElement[] {
     } else if (named) own.get(named)!.push(el);
     else if (host) waiting.push(el);
   }
-  const order = screenOrder(cards.map((c) => c.getBoundingClientRect()));
+  // Spec 0267 (A-05) -- the stack's strips are one run, top to bottom, read
+  // where its top strip stands; each card by the part of it that shows.
+  const boxes = cards.map(shownBox);
+  const strips = cards
+    .map((_, i) => i)
+    .filter((i) => cards[i]!.matches(STRIP))
+    .sort((a, b) => boxes[a]!.top - boxes[b]!.top);
+  const rest = cards.map((_, i) => i).filter((i) => !strips.includes(i));
+  const read = strips.length > 0 ? [...rest, strips[0]!] : rest;
+  const order = screenOrder(read.map((i) => boxes[i]!)).flatMap((at) =>
+    read[at] === strips[0] ? strips : [read[at]!],
+  );
   return order.flatMap((i) => [cards[i]!, ...own.get(cards[i]!)!]);
 }
 

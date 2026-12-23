@@ -34,6 +34,7 @@ import { createPortal } from "react-dom";
 import { ManaText } from "./ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "./pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
+import { bandOf } from "./tabOrder";
 import { screenZoom, unzoomRect } from "./uiScale";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
@@ -421,13 +422,26 @@ export function CardNote({
     const scope = holder.parentElement ?? holder;
     const avoid = [...scope.querySelectorAll(".bf-rail, .gs-next")].map(local);
     const plate = anchor.closest(".gs-seat");
-    const card = local(anchor);
+    // Spec 0267 (A-02) -- a stack strip: level with the part of it that shows,
+    // standing off its badges (its number and caster's picture), never over them.
+    const whole = local(anchor);
+    const card = { ...whole, h: whole.h * bandOf(anchor) };
+    const tag = anchor.closest(".bf-stack-slot")?.querySelector(".bf-stack-tag");
+    const badges = tag ? local(tag) : null;
     const next = cardNotePlace(
       card,
       { x: 0, y: 0, w: layer.width, h: layer.height },
       self.current?.offsetHeight ?? 0,
       avoid,
-      plate ? { ...local(plate), y: card.y, h: card.h } : card,
+      plate
+        ? { ...local(plate), y: card.y, h: card.h }
+        : badges
+          ? {
+              ...card,
+              x: Math.min(badges.x, card.x),
+              w: card.x + card.w - Math.min(badges.x, card.x),
+            }
+          : card,
     );
     setPlace((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, text, place]);

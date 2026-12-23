@@ -1062,6 +1062,12 @@ export interface StackPlaces {
   below: number;
   /** How many places there are. */
   slots: number;
+  /**
+   * Spec 0267 (A-02, A-04, A-05) -- the share of each entry's card that shows:
+   * a strip from its top to the top of the card in front of it, 1 for the front
+   * card. Its note, its keyboard ring and its Tab place go by this band.
+   */
+  band: number[];
 }
 
 /**
@@ -1091,6 +1097,9 @@ export function stackPlaces(
     above: at.filter((p, i) => i > 0 && p > last).length,
     below: at.filter((p, i) => i > 0 && p < 1).length,
     slots: spots.length,
+    band: place.map((p) =>
+      p === 0 ? 1 : Math.min(1, (spots[p - 1]!.y - spots[p]!.y) / spots[p]!.h),
+    ),
   };
 }
 

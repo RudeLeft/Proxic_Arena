@@ -10657,6 +10657,9 @@ export function Board({
                 // Spec 0082: copies on their way are in front of it all.
                 zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
                 ["--stack-scale" as string]: String(box.scale),
+                // Spec 0267 (A-02, A-04, A-05) -- the share of it that shows: its note,
+                // keyboard ring and Tab place go by it.
+                ...(waiting ? {} : { ["--stack-band" as string]: places.band[i]!.toFixed(4) }),
                 ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
                 // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
                 // it takes no clicks until it lands (F-LAY-11).

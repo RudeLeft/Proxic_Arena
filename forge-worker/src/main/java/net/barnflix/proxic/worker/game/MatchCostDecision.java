@@ -957,9 +957,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         while (true) {
             Pick next;
             if (shown.size() < needed) {
-                // Spec 0113 (W1-231) -- "Reveal two cards that share a color (1 of 2)."
-                next = pick(left, shown, CostPicks.REVEAL, "CostReveal", said
-                        + " (" + (shown.size() + 1) + " of " + needed + ").", false, needed);
+                // Spec 0113 (W1-231) -- "Reveal 2 cards that share a color." Spec 0267 (A-06):
+                // the window shows its own count ("0 of 2"), so no "(1 of 2)" here.
+                next = pick(left, shown, CostPicks.REVEAL, "CostReveal", said + ".", false, needed);
             } else if (CostPicks.waitsForDone(needed, shown.size(), true)) {
                 // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
                 next = pick(new forge.game.card.CardCollection(), shown, CostPicks.REVEAL, "CostReveal",
@@ -1551,8 +1551,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     why.put("card:" + card.getId(), no);
                 }
             }
-            String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
-            Pick next = pick(open, chosen, pay, kind, prompt + remaining, false, needed, why);
+            // Spec 0267 (A-06) -- the window shows its own count: no "(1 of 2)" here.
+            Pick next = pick(open, chosen, pay, kind, prompt, false, needed, why);
             if (next.back() != null) {
                 chosen.remove(next.back());
                 continue;
@@ -2061,9 +2061,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         while (true) {
             Pick next;
             if (tapped.size() < count) {
-                // Spec 0113 (W1-241) -- "Tap two creatures that share a creature type (1 of 2)."
-                next = pick(left, tapped, CostPicks.TAP, "CostTapType", said
-                        + " (" + (tapped.size() + 1) + " of " + count + ").", false, count);
+                // Spec 0113 (W1-241) -- "Tap 2 creatures that share a creature type." Spec 0267
+                // (A-06): the window shows its own count, so no "(1 of 2)" here.
+                next = pick(left, tapped, CostPicks.TAP, "CostTapType", said + ".", false, count);
             } else if (CostPicks.waitsForDone(count, tapped.size(), true)) {
                 // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
                 next = pick(new forge.game.card.CardCollection(), tapped, CostPicks.TAP, "CostTapType",
@@ -2273,10 +2273,11 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         java.util.List<Card> chosen = new java.util.ArrayList<>();
         while (true) {
             while (chosen.size() < needed) {
-                String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
                 // Spec 0070 -- what is left is the list less what is picked: a
-                // card taken back is offered again.
-                Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt + remaining, false, needed);
+                // card taken back is offered again. Spec 0267 (Decision 138, A-06):
+                // the window shows its own count ("0 of 2"), so the line says no
+                // "(1 of 2)" of its own.
+                Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt, false, needed);
                 if (next.back() != null) {
                     chosen.remove(next.back());
                     continue;

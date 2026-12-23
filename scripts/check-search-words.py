@@ -17,8 +17,9 @@ Alice searches four ways: Evolving Wilds and Polluted Delta (lands that
 search), Rampant Growth (a spell onto the battlefield) and Demonic Tutor
 (any card to the hand). For every search question:
 
-  words   no "Looking at cards in"; the list of cards is said as spec
-          0113 says it, "You are looking at Island, Forest and 40 more."
+  words   no "Looking at cards in"; and, spec 0267 (Decision 138 Q3 A,
+          B-03), no list of the library at all: it ended "... and 40
+          more." and the tray threw it away (the tray shows every card)
   tray    the tray's line -- the prompt as cardPlans.ts plainPrompt cuts
           it, mirrored below -- ends as a sentence, never on a card's
           name and a colon
@@ -109,8 +110,8 @@ for who, seen in found.items():
     prompt, tray = seen["prompt"], seen["tray"]
     if "Looking at cards in" in prompt:
         problems.append(f"{who}: Forge's words in the question: {prompt!r}")
-    if not re.search(r"You are looking at [^.]+\.$", prompt):
-        problems.append(f"{who}: the cards are not said as 'You are looking at ...': {prompt!r}")
+    if "You are looking at" in prompt or re.search(r"\bmore\.?$", prompt):
+        problems.append(f"{who}: the library's cards are said in the question (spec 0267: never): {prompt!r}")
     if not tray or re.search(r":\.?$", tray) or any(tray.rstrip(".").endswith(n) for n in SEARCHERS):
         problems.append(f"{who}: the tray's line ends on a name or a colon: {tray!r}")
 verdict(found, problems, "every search is asked in plain words, and the tray's line is a whole sentence",

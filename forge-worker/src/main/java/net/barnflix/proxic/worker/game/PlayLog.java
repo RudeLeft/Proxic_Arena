@@ -46,8 +46,11 @@ import java.util.Set;
  */
 final class PlayLog {
 
-    /** At most this many lines in one round; the rest is one "And two more things happened" line (flush). */
+    /** At most this many lines in one round; the rest is one OVERFLOW line (flush). */
     static final int ROUND_LIMIT = 300;
+
+    /** Spec 0267 (Decision 138 Q3 A) -- the line in place of what is past ROUND_LIMIT in one round. */
+    static final String OVERFLOW = "Lots more happened this round, too much to list here.";
 
     /** What one seat reads for one fact; null when the fact says nothing to that seat. */
     interface Phrase {
@@ -499,13 +502,12 @@ final class PlayLog {
         Map<Integer, JsonArray> out = new LinkedHashMap<>();
         List<Player> all = players();
         if (dropped > 0) {
-            int more = dropped;
             Fact rest = fact("other");
             rest.phrase = (seat, items) -> {
                 JsonArray words = new JsonArray();
-                // Spec 0113 (W1-166) -- "And two more things happened" (12 stays digits).
-                words.add(more == 1 ? "And one more thing happened"
-                        : "And " + PlainWords.number(more) + " more things happened");
+                // Spec 0267 (Decision 138 Q3 A, B-04) -- no count: "And 12 more
+                // things happened" went (the owner's rule: no "N more" wording).
+                words.add(OVERFLOW);
                 return words;
             };
             pending.add(rest);

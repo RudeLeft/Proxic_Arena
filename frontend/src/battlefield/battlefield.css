@@ -1498,6 +1498,23 @@
 .bf-said-theirs {
   color: var(--c-theirs-text);
 }
+/* Spec 0267 (A-04) -- the keyboard ring on a stack card goes round the part of
+   it that shows (its band: from its top to the card in front of it), inside
+   it, so it reaches over no other strip; nothing moves. The one white ring
+   (game.css), at its 2 px on the screen however big the stack card is drawn. */
+.bf-stack-slot:has(> .bf-stack-card:focus-visible)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% * var(--stack-band, 1));
+  z-index: var(--inside-high);
+  border-radius: calc(var(--card-h) * 0.045);
+  outline: calc(var(--border-2) / var(--stack-scale, 1)) solid var(--c-focus);
+  outline-offset: calc(var(--border-2) / var(--stack-scale, 1) * -1);
+  pointer-events: none;
+}
 /* Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits rolls
    behind its front card: the ones out of sight stand right behind the card
    that covers them, and are drawn until they have glided there (their
