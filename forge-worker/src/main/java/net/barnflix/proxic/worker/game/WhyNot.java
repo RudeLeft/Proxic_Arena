@@ -174,7 +174,7 @@ final class WhyNot {
      * Coming was offered with nothing on the stack and its casting rolled
      * back without a word. For those steps Forge's own count is asked
      * ({@link TargetRestrictions#getNumCandidates}), the one CharmEffect uses
-     * to leave out Cryptic Command's "Counter target spell" (CR 603.3c).
+     * to leave out Cryptic Command's "Counter target spell" (CR 700.2a).
      */
     static SpellAbility targetless(SpellAbility sa) {
         if (sa == null || sa.getApi() == ApiType.Charm) {
