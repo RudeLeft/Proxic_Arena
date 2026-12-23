@@ -23,6 +23,8 @@ and spec 0260's tests and code, and Decision 124's Lobby Voice Chat strip, are n
 `PHASE_12_DECISIONS.md` only.)*
 *(2026-12-22, spec 0262: Decision 128 (Canvas 60, deep dive 6) written into Standard 2 items 12, 13 and 23, Standard 5
 item 5 and Standard 6 items 6 and 7.)*
+*(2026-12-22, spec 0263: Decision 129 Q4 A gives the pages their own short section, Standard 7, which lists the page
+decisions already made; the page items the note above left in `PHASE_12_DECISIONS.md` are now there too.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -325,6 +327,8 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    turn, step and stack, and the Admin page shows it.
 8. **Kept (Decision 33):** "Resolves in 5"; "Passing. Nothing to play"; no explaining window for
    the one who did it (with its exceptions); word tags until Gate 7.
+   *(2026-12-22, spec 0263: on screen the act place says "Passing" with "Nothing to play" under it, and its note
+   "Nothing to play:" with the reason, `GameScreen.tsx`.)*
    **Mulligans (Decision 95 S3):** "mulligans stay shown before turn one only (A)."
 9. **Safe fallbacks** (proposal 3d rules 2, 4, 5 now): yes and no told by the worker as roles,
    every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
@@ -426,6 +430,8 @@ question, window and choice, now and in future.
     window (the library-search window), showing only the sideboard cards it can take." "S2 B: ... At
     game start: 'Lurrus can be your companion' (Use Lurrus / Not this game); the other player gets a
     report." The sideboard is hidden from the other player (R4).
+    *(2026-12-22, spec 0263: since spec 0227 (Decision 98 S6 A, Standard 3 item 6) the window asks "Use Lurrus of the
+    Dream-Den as your companion?"; the buttons are still Use Lurrus / Not this game, `CardTrays.tsx`.)*
 12. **Stickers (Decision 92, Canvas 39):** "Q1 A: the sticker window shows your three sheets as on
     paper; usable stickers glow, used ones say 'used', too dear or the wrong kind are dimmed with the
     reason when pointed at; 'Don't put a sticker' only when the card says 'may'." "Q2 A: where a name
@@ -470,7 +476,7 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
 5. **A readable pile** (E3 A): **no line of words on a stack card (Decision 126, Canvas 58 A, spec 0261; was
    "a strip says what the item aims at", "yours → Raging Goblin"):** what an item aims at is shown by the target
    pointer and outline below and named by the Next label (item 6); no line from an item to its targets, no numbered
-   pointers. No item is hidden: a long stack rolls (Decision 107 S8, Standard 2 item 19; was "many items fold into name bars with '+N'"), and its arrow mark keeps "8 more" (Canvas 56, kept by Decision 128). The other player's items have a **dark red**
+   pointers. No item is hidden: on a long stack the name strips behind the front card roll, the front card staying (Decision 107 S8, spec 0245, `stackRoll.ts`; Standard 2 item 19; was "many items fold into name bars with '+N'"), and its arrow mark keeps "8 more" (Canvas 56, kept by Decision 128). The other player's items have a **dark red**
    edge (magenta until Decision 64).
    - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
      no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is (the plaque is gone
@@ -639,6 +645,31 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
     new per-snapshot data only on change and measured (Phase 11); nothing jumps (Phase 10); Standards
     1-5 apply.
 
+## Standard 7 — Pages (Decision 129 Q4 A, 2026-12-22, spec 0263)
+
+The pages around the game: the Lobby, Deck Depot, Account, the Hall, sign-in, watching and the rest. Only page decisions
+the owner had already made, each with its decision and spec; nothing new is decided here. Each is checked by its own
+spec's gates; the records under "How the standards are checked" cover Standards 1-6.
+
+1. **The game's button look (Decision 102 S2 A, Canvas 42 S1 A, spec 0234):** the game's button look (its gold, 8 px
+   corners, the white focus ring with its dark halo, the outlined second button, its letter spacing) on every page and
+   in the game chat. The pages keep their own two button sizes (40 px and 32 px).
+2. **The pages' corners and colours (Decision 125 S9 A, spec 0259 item 2):** the pages take the game's look rules
+   (corners of 2, 4, 8 or 12; the game's colour names) and the same checks; only corners changed, a point or two
+   rounder.
+3. **The keyboard on the pages (Decision 125 S2 A and S12 items 15-16, spec 0259 items 1, 3 and 4):** one Tab stop for
+   the whole badge wall; the arrow keys move inside it, each badge showing its note. The header tabs get the white focus
+   ring; the Proxic logo is never a Tab stop (still clickable to the Lobby), the owner's change. During a game, Tab skips
+   the hidden page header.
+4. **The "Not playable yet" mark (Decision 125 S12 item 22 and S17 A, A, the owner's own design; spec 0259 item 9):**
+   the Lobby's red "Your deck needs attention" card says "Some cards in this deck can't be played yet. They're marked in
+   Deck Depot." with an OPEN DECK DEPOT button, and names no cards. Deck Depot marks each such card with a red "NOT
+   PLAYABLE YET" tag and a red line under the deck's name naming every one: "Can't be played yet: Oracle of the Alpha
+   and Faceless Agent".
+5. **Lists name everything (Decision 124, spec 0257):** the owner: "Whenever we can avoid it we need to stay away from
+   N+ wording/options". The Lobby's Voice Chat faces strip ends "See all 11" (everyone, not "more"); Deck Depot's
+   "Can't be played yet" line names every card, never "and N more" (item 4).
+
 ## How the standards are checked (Gate 9; Decisions 66-68, 80, 93)
 
 Not a look: the records that prove the six standards hold.
@@ -658,6 +689,7 @@ Not a look: the records that prove the six standards hold.
 2. **The component catalog (Decisions 66 and 68, Canvas 22, spec 0198):** `/dev/catalog` draws every
    on-screen piece with the game's own components, each with its "meets its standard" box read from
    the compliance matrix (`register/compliance-matrix.json`), never typed into the page. Since spec
-   0224, a test fails a game window with no catalog entry (`catalog/catalogWindows.test.ts`).
+   0224, a test fails a game window with no catalog entry (`catalog/catalogWindows.test.ts`); since spec
+   0263 (Decision 129 Q6 A) with no exception, the Deal, Sector, Sprocket and Dungeon windows having joined.
 3. **AGENTS rules (Decision 80, "Add all three", spec 0209):** Standard 5 is AGENTS UI-013, Standard 6
    UI-014, and Magic rules fidelity ARCH-007, each with its gate.

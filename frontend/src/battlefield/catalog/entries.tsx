@@ -47,7 +47,15 @@ import {
   PassButton,
   TableQuestionWindow,
 } from "../QuestionWindows";
-import { CrankWindow, DiceWindow, ModesWindow } from "../DiceWindows";
+import {
+  CrankWindow,
+  DiceWindow,
+  DungeonWindow,
+  ModesWindow,
+  SectorWindow,
+  SprocketWindow,
+} from "../DiceWindows";
+import { DealWindow } from "../DealWindow";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "../CardTrays";
 import type { FanCard } from "../pileFan";
 import { StickerNameWindow, StickerWindow } from "../StickerWindows";
@@ -1442,6 +1450,72 @@ const graveyardWindow = (n: number) => (
   </ScreenStage>
 );
 
+/** Two of the game's dungeons, room by room (the dungeon window's example). */
+const DUNGEONS = [
+  {
+    name: "Lost Mine of Phandelver",
+    rooms: [
+      { name: "Cave Entrance", says: "Scry 1.", next: ["Goblin Lair", "Mine Tunnels"] },
+      {
+        name: "Goblin Lair",
+        says: "Create a 1/1 red Goblin creature token.",
+        next: ["Storeroom", "Dark Pool"],
+      },
+      {
+        name: "Mine Tunnels",
+        says: "Create a Treasure token.",
+        next: ["Dark Pool", "Fungi Cavern"],
+      },
+      {
+        name: "Storeroom",
+        says: "Put a +1/+1 counter on target creature.",
+        next: ["Temple of Dumathoin"],
+      },
+      {
+        name: "Dark Pool",
+        says: "Each opponent loses 1 life and you gain 1 life.",
+        next: ["Temple of Dumathoin"],
+      },
+      {
+        name: "Fungi Cavern",
+        says: "Target creature gets -4/-0 until your next turn.",
+        next: ["Temple of Dumathoin"],
+      },
+      { name: "Temple of Dumathoin", says: "Draw a card.", next: [] },
+    ],
+  },
+  {
+    name: "Tomb of Annihilation",
+    rooms: [
+      {
+        name: "Trapped Entry",
+        says: "Each player loses 1 life.",
+        next: ["Veils of Fear", "Oubliette"],
+      },
+      {
+        name: "Veils of Fear",
+        says: "Each player loses 2 life unless they discard a card.",
+        next: ["Sandfall Cell"],
+      },
+      {
+        name: "Sandfall Cell",
+        says: "Each player loses 2 life unless they sacrifice an artifact, a creature, or a land.",
+        next: ["Cradle of the Death God"],
+      },
+      {
+        name: "Oubliette",
+        says: "Discard a card and sacrifice an artifact, a creature, and a land.",
+        next: ["Cradle of the Death God"],
+      },
+      {
+        name: "Cradle of the Death God",
+        says: "Create The Atropal, a legendary 4/4 black God Horror creature token with deathtouch.",
+        next: [],
+      },
+    ],
+  },
+];
+
 const WINDOWS: EntryDef[] = [
   {
     id: "win-library",
@@ -1856,6 +1930,167 @@ const WINDOWS: EntryDef[] = [
               ctx.g,
               a,
               "Choose a roll to ignore",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  // Spec 0263 (Decision 129 Q6 A) -- the four windows the second analysis left out.
+  {
+    id: "win-deal",
+    name: "Deal damage by clicking",
+    what: 'Damage dealt by clicking: "Divide 3 damage" and what is left; the points are the orange gems on the table. Start over, and Done once all are given.',
+    file: "battlefield/DealWindow.tsx",
+    component: "<DealWindow>",
+    example: "Arc Lightning: 1 on the Hill Giant, 2 left",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <DealWindow
+            dealing={{
+              kind: "divide",
+              decisionKind: "divideAsYouChoose",
+              total: 3,
+              what: "damage",
+              attacker: null,
+              targets: [
+                { id: "card:201", needs: 3 },
+                { id: "player:2", needs: null },
+              ],
+              player: null,
+              trample: false,
+              divides: true,
+            }}
+            clicks={["card:201"]}
+            from="Arc Lightning"
+            anchor={a}
+            geometry={ctx.g}
+            busy={false}
+            onStartOver={() => {}}
+            onDone={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-sector",
+    name: "Choose a sector",
+    what: "Space Beleren's sectors: each says who is in it, repeats grouped; pointing at one lights its cards.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<SectorWindow>",
+    example: "Space Beleren: Alpha, Beta, Gamma",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <SectorWindow
+            {...common(
+              decision({
+                kind: "chooseSector",
+                mandatory: true,
+                prompt: "Choose a sector.",
+                about: { name: "Space Beleren", card: "card:300" },
+                options: ["Alpha", "Beta", "Gamma"].map((label, i) =>
+                  option(`chooseSector:${i}`, { label }),
+                ),
+              }),
+              snapshot({
+                battlefield: [
+                  snapCard("card:300", "Space Beleren", {
+                    kind: "planeswalker",
+                    types: "Legendary Planeswalker — Beleren",
+                  }),
+                  snapCard("card:101", "Grizzly Bears", { sector: "Alpha" }),
+                  snapCard("card:201", "Hill Giant", { seat: 2, sector: "Gamma" }),
+                  snapCard("card:202", "Warrior Token", { seat: 2, sector: "Gamma" }),
+                  snapCard("card:203", "Warrior Token", { seat: 2, sector: "Gamma" }),
+                ],
+              }),
+              ctx.g,
+              a,
+              "Choose a sector",
+            )}
+            onLight={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-sprocket",
+    name: "Put a Contraption on a sprocket",
+    what: "Assembling a Contraption: each sprocket says when it cranks and what is on it.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<SprocketWindow>",
+    example: "Goblin Slingshot, Boomflinger on sprocket 3",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <SprocketWindow
+            {...common(
+              decision({
+                kind: "chooseSprocket",
+                mandatory: true,
+                prompt: "Assemble Goblin Slingshot onto a sprocket.",
+                options: ["Sprocket 1", "Sprocket 2", "Sprocket 3"].map((label, i) =>
+                  option(`chooseSprocket:${i}`, { label }),
+                ),
+                arrange: { crankNext: 1 },
+              }),
+              snapshot({
+                battlefield: [
+                  snapCard("card:68", "Boomflinger", {
+                    kind: "artifact",
+                    types: "Artifact — Contraption",
+                    sprocket: 3,
+                  }),
+                ],
+              }),
+              ctx.g,
+              a,
+              "Put Goblin Slingshot on a sprocket",
+            )}
+            onLight={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-dungeon",
+    name: "Venture into which dungeon?",
+    what: "Venturing: each dungeon in a few words, its rooms, how deep, the first and last room.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<DungeonWindow>",
+    example: "Nadaar, Selfless Paladin: two dungeons",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <DungeonWindow
+            {...common(
+              decision({
+                kind: "chooseSingleCardFace",
+                mandatory: true,
+                prompt: "Which dungeon do you want to venture into?",
+                about: { name: "Nadaar, Selfless Paladin", kind: "ability" },
+                options: ["Lost Mine of Phandelver", "Tomb of Annihilation"].map((label, i) =>
+                  option(`chooseSingleCardFace:${i}`, { label }),
+                ),
+                arrange: { dungeons: DUNGEONS },
+              }),
+              snapshot(),
+              ctx.g,
+              a,
+              "Venture into which dungeon?",
             )}
           />
         )}
