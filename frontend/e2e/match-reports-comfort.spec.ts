@@ -44,7 +44,7 @@ import {
   passCombat,
   pointAt,
   realClick,
-  realClickUnless,
+  realClickIf,
   sharedDeck,
   startAMatch,
   gameMenu,
@@ -56,6 +56,8 @@ test.describe.configure({ timeout: 1_200_000 });
 
 /** Brainstorm's put back (cards from the hand to the top) and its order: the host's steps. */
 const BRAINSTORM = '[data-kind="chooseEntitiesForEffect"], [data-kind="orderMoveToZoneList"]';
+/** Brainstorm's put-back window (spec 0264 item 3). */
+const PUT_BACK = '.gs-win[data-kind="chooseEntitiesForEffect"]';
 const pkg = join(process.cwd(), "..", "Test Deck", "reports-comfort-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
@@ -554,47 +556,55 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             continue;
           }
         }
-        const handPick = page.locator('[data-zone="viewer:hand"][data-choosable="true"]');
+        // Spec 0264 item 3 -- both picks held: the window's "Done with 2 cards" ends the put-back.
+        const putWin = panel.locator(PUT_BACK);
+        if (isHost && brainstormCast && putBack.length === 2 && !ordered) {
+          const done = putWin
+            .locator("button.gs-targets-done:not(:disabled)")
+            .filter({ hasText: /^Done with 2 cards$/ });
+          if ((await done.count()) > 0) {
+            await clickNow(done);
+            moment(`host put back Consider and Swamp (Brainstorm)`);
+            continue;
+          }
+        }
         if (isHost && brainstormCast && putBack.length < 2 && !ordered) {
           const want = putBack.includes("Consider") ? /^Swamp/ : /^Consider/;
-          const tile = win.locator("button.gs-win-tile:not(:disabled)").filter({ hasText: want });
-          const listed = panel.locator(".gs-win li button, .gs-question li button").filter({
-            hasText: want,
-          });
-          // A hand card only while the game asks for the put back: on the
-          // host's own move (Brainstorm still on the stack, the host holding
-          // priority) a choosable Consider is a CAST (CI 12872d7: Consider was
-          // cast, its draw took the top, the known top read "Swamp, Island").
-          const onMyMove =
-            (await page.locator('[data-kind="chooseSpellAbilityToPlay"]').count()) > 0;
-          const inHand = handPick.filter({ hasText: want });
-          const target = onMyMove
-            ? null
-            : (await tile.count()) > 0
-              ? tile
-              : (await listed.count()) > 0
-                ? listed
-                : (await inHand.count()) > 0
-                  ? inHand
-                  : null;
-          // ...and that check is made again, in the page, when the real click
-          // arrives: priority can come back in the ~150 ms the mouse takes.
-          if (
-            target &&
-            (await realClickUnless(page, target, '[data-kind="chooseSpellAbilityToPlay"]'))
-          ) {
+          // Spec 0264 item 3 -- a hand card only while the put-back window asks: on the host's
+          // own move (Brainstorm still on the stack) a choosable Consider is a CAST (CI 12872d7,
+          // and CI be1837d6: Consider cast, then Swamp the only pick, "1 of 2" for good). Read
+          // with allTextContents, which does not wait while no window is open.
+          const asking = (await putWin.locator(".gs-win-title").allTextContents()).some((t) =>
+            t.startsWith("Put 2 cards from your hand on top of your library"),
+          );
+          const inHand = page
+            .locator('[data-zone="viewer:hand"][data-choosable="true"]')
+            .filter({ hasText: want });
+          // ...and looked at again, in the page, when the real click arrives: priority can come
+          // back in the ~150 ms the mouse takes.
+          if (asking && (await inHand.count()) > 0 && (await realClickIf(page, inHand, PUT_BACK))) {
+            // Counted only once the window shows it ("1 of 2", "2 of 2").
+            const held = await expect
+              .poll(
+                async () =>
+                  Number(
+                    ((await putWin.locator(".gs-pick-count").allTextContents())[0] ?? "").split(
+                      " ",
+                    )[0] ?? "0",
+                  ),
+                { timeout: 3_000 },
+              )
+              .toBeGreaterThan(putBack.length)
+              .then(
+                () => true,
+                () => false,
+              );
+            if (!held) continue;
             putBack.push(putBack.includes("Consider") ? "Swamp" : "Consider");
             moment(`host clicked ${putBack.at(-1)} to put back`);
             await page.screenshot({
               path: join(SHOTS, `reports-comfort-putback-${putBack.length}.png`),
             });
-            await page.waitForTimeout(300);
-            const confirm = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-            if (putBack.length === 2) {
-              // Spec 0264 item 3 -- Done ends the put-back; the order window comes next.
-              if ((await confirm.count()) > 0) await clickNow(confirm);
-              moment(`host put back Consider and Swamp (Brainstorm)`);
-            }
             continue;
           }
         }
