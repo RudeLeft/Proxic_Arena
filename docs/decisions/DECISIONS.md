@@ -356,3 +356,19 @@ free on the Unraid share).
 - The deck rebuild's panel (waiting, dry run ready with its report and Go, running, done) sits in the same section and
   gets its own look check when that step is built.
 
+## Decision 145 — step 1's card list: retries, check time, and no "don't talk to Scryfall" rules
+
+**Owner, 2026-12-23, by prompt, after step 1 (spec 0268) was built.**
+
+- **Q1 a broken download:** no same-day retry. Scryfall's full card file is downloaded at most once a day; Check now
+  retries at once only when the failure came before a download (Scryfall not answering, an error, "slow down"), and the
+  line says when it can try again.
+- **Q2 the check time:** 4 AM in the owner's time (Mountain Time, America/Denver), not the container's UTC clock.
+- **Q3 the weekly check for new Scryfall words:** owner: "any rules that says arena cannot talk to scryfall or use deck
+  builder files gets removed so that you can build what is needed". Every rule that forbids Arena (its server, its
+  GitHub checks or its local test servers) from talking to Scryfall, or from using the Windows Deck Builder's files, is
+  removed. Scryfall's own published rules (identifying headers, request spacing, the bulk file at most daily, waiting
+  after "slow down") still apply. Unit tests keep a fixed card file so they give the same answer every run. The weekly
+  check runs as the plan first said: a weekly GitHub job that reads Scryfall's lists and opens an issue for new words
+  (Decision 140).
+
