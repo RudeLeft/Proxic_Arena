@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 134; Canvas 65 (`docs/decisions/CANVAS_INDEX.md`); spec 0266 (`ROADMAP.md`).
+**Next free numbers:** Decision 135; Canvas 66 (`docs/decisions/CANVAS_INDEX.md`); spec 0266 (`ROADMAP.md`).
 
 ---
 
@@ -93,3 +93,32 @@ point at the card".
   notes that are not about a card keep their look. Amends Standard 2 item 12.
 - **Tucked triggers (C):** nothing marks a trigger tucked behind its own spell (storm, cascade, "when you cast"); the
   popup and the Next label tell them apart.
+
+## Decision 134 — the 13 taste notes (Canvas 65)
+
+**Owner, 2026-12-22, by prompt, Canvas 65 (v2 for Q9, v3 for Q10) shown in the browser pane.** The taste notes
+Decision 131 Q7 chose to fix now.
+
+- **Q1 (A):** a permanent spell's row in List choices says the card's own words ("Cast Bonesplitter. Equipped creature
+  gets +2/+0."); the last row starts at the left.
+- **Q2 (A):** "Choose X" opens at 0.
+- **Q3 (yes):** target windows name what and how many ("Choose up to 8 targets", "Choose a creature card"); the count
+  reads "None chosen yet" / "2 chosen"; a line is said once; "Cast with no target" is a plain button until a pick.
+- **Q4 (yes):** every target window of a modal spell uses that mode's words as its heading; "a instant" reads
+  "an instant".
+- **Q5 (yes):** the X coin stays on the stack card's corner, 8 px clear of the side column.
+- **Q6 (A):** the other player's arriving spell wears their red stack edge from the start.
+- **Q7 (yes):** the Resolve button and the Next label appear together; Resolve waits if needed (amends Phase 10
+  Amendment 3's delay).
+- **Q8 (no question):** tapped lands at the left end in every game, as Decision 125 already says; game 1 broke it.
+- **Q9:** a table card with no picture shows its name on its colour and its keyword abilities as the usual marks, and
+  no small printed words (replaces Decision 95 S4 A for table faces). Owner: "We dont need a popup we have the enlarge
+  window" — no popup on it; clicking opens the close-up with its words. On the stack it keeps its words (Decision 100).
+- **Q10 (A, then "What your spell does to it"):** the Next label says what the spell does, from the card's own words:
+  "Pat's Counterspell / counters a copy of your Grapeshot", "Your Lightning Bolt / deals 3 damage to Pat's Serra
+  Angel"; a copy is named "a copy of …"; targets coloured by owner (gold yours, red theirs); a card with no simple verb
+  keeps the arrow; a modal spell keeps its modes line (Decision 132 Q1). How many cards get a clean verb is measured
+  before building.
+- **Q11 (yes):** a window's 8 px gap is measured from a leaning card's tilted outline.
+- **Q12 (A):** small pictures in windows show the whole name on two lines; the foot shows only power/toughness.
+- **Q13 (A):** dungeon rooms' words in full; the window grows.
