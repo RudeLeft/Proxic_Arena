@@ -31,7 +31,7 @@ research pack (`local/notes/deck-builder-in-arena/`); each spec measures its own
 | Gate A | **The owner's core play-through** | — | P13-00 to P13-09 released | — |
 | P13-10 | **Comparison** (2-7 printings side by side) | M | Gate A | **Yes** |
 | P13-11 | **Deck tabs** (several decks open at once) | M | Gate A | **Yes** |
-| P13-12 | **Results Gallery** (the picture grid over the whole result list, size slider) | S-M | Gate A | **Yes** |
+| P13-12 | **Card-size slider** on the Pictures view (replaces the Results Gallery, Decision 142; smooth, no clipping) | S | Gate A | **Yes** |
 | P13-13 | **List columns** (choose, order, size, sort and filter by heading) | M | Gate A | **Yes** |
 | P13-14 | **Last: the reworked format and Game Changer filters, the other-format checks, .json export**; FMT-001 note | M-L | P13-10 to P13-13 | **Yes, first a canvas on the rework itself** (the owner: "we will need to rework the format and game changer filters") |
 | P13-15 | **The "nothing missing" check**: the checklist against the Windows app, the fixed searches and decks compared | M | P13-14 | No canvas; the owner signs the checklist |
@@ -98,7 +98,7 @@ The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-
 | Before the real rebuild (P13-02a) | The owner reads the dry-run report and says go |
 | Before P13-05 to P13-09 | Each one's canvas |
 | At Gate A | The core play-through; then the button opens to every player |
-| Before each extra | Its canvas (order settled: comparison, deck tabs, Results Gallery, list columns) |
+| Before each extra | Its canvas (order settled: comparison, deck tabs, the card-size slider, list columns) |
 | Before P13-14 | The rework canvas |
 | At P13-15 | The checklist sign-off (no trial period) |
 | Before P13-16 | The owner's word that the Windows app is retired (one release then removes it all) |

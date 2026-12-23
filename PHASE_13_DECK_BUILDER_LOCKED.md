@@ -111,7 +111,7 @@ Decision 140 (Canvas 70, 2026-12-23), the paper's open questions:
 | Q15 A printing with no picture | *Replaced by Decision 141 (below).* Was: name on colour and a plain printed card; the plain printed card goes away |
 | Q16 The weekly new-values check | A: Arena checks weekly and opens one GitHub issue (email), moving from the Windows app |
 | Q17 A trial before retiring | B: none; retire once the "nothing missing" checklist is signed |
-| Q18 The extras' order | A: comparison, deck tabs, Results Gallery, list columns |
+| Q18 The extras' order | A: comparison, deck tabs, Results Gallery, list columns (the Gallery became a card-size slider on the Pictures view, Decision 142) |
 | Q19 Retirement | A: one release removes it all; decks already sent keep working |
 
 Decision 141 (Canvas 71, 2026-12-23), printings with no picture (replaces Decision 140 Q15). Owner: "if
@@ -183,7 +183,8 @@ checklist), its search tests (as expected answers) and its print-sheet rules —
   (main deck, sideboard, both faces, plus the tokens and Role sheets the deck makes), by the Windows
   app's print rules.
 - **Then, one spec each**: comparison (2-7 printings side by side), several decks open as tabs, the
-  Results Gallery, choosing the list's columns.
+  a card-size slider on the Pictures view (in place of the Results Gallery; Decision 142), choosing the
+  list's columns.
 - **Last, reworked**: the format filter, the Commander Game Changer filter, the other-format checks,
   the .json export.
 - **A one-time rebuild** of every Deck Depot deck from the mirror once it is filled (Decision 141).
@@ -689,10 +690,13 @@ Each with its own canvas, in the owner's order (Decision 140 Q18):
 
 - **P13-10 Comparison**: 2 to 7 printings side by side at full size, add one straight to a board (its
   CMP-001 to CMP-016).
-- **P13-11 Deck tabs**: several working decks open at once as tabs, each saved automatically (its WSP rules,
-  less what only a Windows program needs).
-- **P13-12 Results Gallery**: a grid of card pictures over the whole result list with a card-size
-  slider, smooth scrolling, click to enlarge, rotate and flip (its SRCH-046).
+- **P13-11 Deck tabs**: several working decks open at once as tabs inside the page, each saved
+  automatically, with the + menu, a tab's menu, Close and Close Others, and a mark on a tab with changes
+  not yet in Deck Depot (its WSP rules, less what only a Windows program needs; Decision 142 Q1).
+- **P13-12 Card-size slider** (replaces the Results Gallery; Decision 142 Q2): a slider on the Pictures
+  view sizes the result pictures, the deck and filters staying in view. Owner: "Make sure its smooth at
+  sizing the images no clipping or glitching." Check: dragging the slider end to end keeps every card
+  whole (none clipped), with no jump or flicker, measured frame by frame in the jump-check style.
 - **P13-13 List columns**: choose, order and size the list's columns; sort and filter by each heading
   (its TBL rules), remembered per player.
 
