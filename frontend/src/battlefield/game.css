@@ -3832,12 +3832,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   contain: inline-size;
 }
 /* Spec 0251 -- what is chosen (cards, piles, dice, colors, short answers) stands
-   in the middle, each wrapped row too. */
+   in the middle, each wrapped row too. Spec 0266 item 1: not List choices' groups,
+   whose last row starts at the left in the columns above it. */
 :is(
   .gs-win-tiles,
   .gs-win-rows,
   .gs-win-piles,
-  .gs-win-groups,
   .gs-win-grid,
   .gs-win-chips,
   .gs-win-colours,
@@ -3862,6 +3862,21 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   width: 62px;
   height: 87px;
+}
+/* Spec 0266 item 12 (Decision 134 Q12 A) -- a small picture in a window shows
+   its whole name: a name too long for the bar wraps to a second line at the
+   usual size, the bar growing down over the picture. */
+.gs-win-face > .bf-bar-top {
+  z-index: var(--inside-low);
+  height: auto;
+  min-height: calc(var(--card-h) * 0.132);
+  padding-block: calc(var(--card-h) * 0.025);
+  white-space: normal;
+}
+.gs-win-face > .bf-bar-top > .bf-name {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .gs-win-words {
   display: flex;
@@ -4796,6 +4811,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     transform: translateY(-6px) rotate(1.6deg);
   }
 }
+/* Spec 0266 item 6 (Decision 134 Q6 A) -- the edge it keeps on the stack, from
+   its first frame: yours gold (.bf-stack-mine), theirs red (.bf-stack-theirs),
+   their glow red too: never gold on theirs. */
+.gs-cast-mine {
+  --gs-cast-edge: var(--c-gold-edge);
+  --gs-cast-glow: var(--gs-cast-colour);
+}
+.gs-cast-theirs {
+  --gs-cast-edge: var(--c-theirs);
+  --gs-cast-glow: var(--c-theirs);
+}
 .gs-cast-picture,
 .gs-cast-plain {
   display: block;
@@ -4803,8 +4829,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: 100%;
   border-radius: 4.5% / 3.2%;
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--gs-cast-colour) 70%, var(--c-white)),
-    0 0 22px 4px color-mix(in srgb, var(--gs-cast-colour) 55%, transparent),
+    0 0 0 1.5px var(--gs-cast-edge),
+    0 0 22px 4px color-mix(in srgb, var(--gs-cast-glow) 55%, transparent),
     0 14px 28px rgb(var(--c-black-rgb) / 60%);
 }
 .gs-cast-words {
@@ -4941,8 +4967,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 4.5% / 3.2%;
   background: url("../assets/card-back.webp") center / 100% 100% no-repeat;
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--gs-cast-colour) 70%, var(--c-white)),
-    0 0 22px 4px color-mix(in srgb, var(--gs-cast-colour) 55%, transparent),
+    0 0 0 1.5px var(--gs-cast-edge),
+    0 0 22px 4px color-mix(in srgb, var(--gs-cast-glow) 55%, transparent),
     0 14px 28px rgb(var(--c-black-rgb) / 60%);
 }
 .gs-cast-turn {

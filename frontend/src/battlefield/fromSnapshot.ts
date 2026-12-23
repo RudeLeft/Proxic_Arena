@@ -684,8 +684,10 @@ function toBoardCard(
       : {}),
     art: card.art,
     crop: card.crop ?? null,
-    // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
+    // Spec 0220 (Decision 95 S4 A) -- its words, for the close-up (and a picture that fails to load).
     ...(card.rulesText ? { rulesText: card.rulesText } : {}),
+    // Spec 0266 item 9 -- its printed cost: the colour of its face when it has no picture.
+    ...(card.manaCost ? { manaCost: card.manaCost } : {}),
     // Spec 0230 (Decision 100) -- a flipped card wears its picture upside down.
     ...(card.flipped ? { flipped: true } : {}),
   };

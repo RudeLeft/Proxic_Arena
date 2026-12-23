@@ -209,10 +209,10 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(c.querySelector(".gs-cast")).toBeTruthy();
-    expect(title(c)).toBe("Choose a target");
-    expect(lines(c)).toEqual([
-      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
-    ]);
+    // Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen; the hint
+    // saying the same is not said again under it.
+    expect(title(c)).toBe("Choose a creature that isn't a Vampire, Werewolf or Zombie");
+    expect(lines(c)).toEqual([]);
     expect(c.querySelector(".gs-bubble .decision-prompt")).toBeNull();
     // "Up to" with one chosen: the title says how many more (targetsTitle, unchanged
     // by this spec; its digits are spec 0113's wording), the chosen line stays.
@@ -241,10 +241,8 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange(),
       options: targets,
     });
-    expect(lines(c)).toEqual([
-      "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
-      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
-    ]);
+    // Spec 0266 item 3: the hint is the heading's words, said once (in the heading).
+    expect(lines(c)).toEqual(["Destroy target non-Vampire, non-Werewolf, non-Zombie creature."]);
   });
 
   it("your spell's question with no casting entry on the board (or the other seat's) keeps the sentence", () => {
@@ -263,10 +261,8 @@ describe("F-0109-A · the short window only while your own spell's big card show
     act(() => {
       vi.advanceTimersByTime(1_800);
     });
-    expect(lines(c)).toEqual([
-      "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
-      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
-    ]);
+    // Spec 0266 item 3: the hint is the heading's words, said once (in the heading).
+    expect(lines(c)).toEqual(["Destroy target non-Vampire, non-Werewolf, non-Zombie creature."]);
     // None at all.
     send(state({ battlefield: [vanguard, geist] }));
     ask({

@@ -243,20 +243,19 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             await expect(bubble.locator(".gs-targets-chosen")).toHaveText(
               /^Chosen so far: .+ and .+$/,
             );
-            // "2 of 3": the title says how many more may be. "2 of 2" (Rolling
-            // Thunder with X = 2: two damage, two targets at most) is Done at
-            // the count (spec 0175): none more, so no "up to" (CI run
-            // 48809169164 expected one there).
+            // Below the most, the title says how many more may be. At the most
+            // (Rolling Thunder with X = 2: two damage, two targets at most) it
+            // says it is ready (specs 0175, 0177; CI run 48809169164).
+            // Spec 0266 item 3 (Decision 134 Q3): a divided spell's targets are
+            // "up to" (any number from one), so the count reads "2 chosen".
             const count = bubble.locator(".gs-pick-count");
-            await expect(count).toHaveText(/^2 of [2-9]$/);
-            const atCount = ((await count.textContent()) ?? "").trim() === "2 of 2";
+            await expect(count).toHaveText("2 chosen");
+            const title = bubble.locator(".gs-win-title");
+            await expect(title).toHaveText(/^(2 targets chosen|Choose up to \w+ more targets?)$/);
+            const atCount = ((await title.textContent()) ?? "").trim() === "2 targets chosen";
             console.log(
               `numbers: ${spellName}, two targets chosen, ${atCount ? "at" : "below"} the count`,
             );
-            const title = bubble.locator(".gs-win-title");
-            // Spec 0177: at the count the title says it is ready.
-            if (atCount) await expect(title).toHaveText("2 targets chosen");
-            else await expect(title).toHaveText(/^Choose up to \w+ more targets?$/);
             const tags = page.locator('[data-chosen-target="true"]');
             await expect(tags, "a TARGET tag on each chosen target").toHaveCount(2);
             const done = bubble.locator("button.gs-targets-done");

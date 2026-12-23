@@ -1,7 +1,8 @@
 # 0266 — The 13 taste notes: list rows, Choose X, target windows, the X coin, arriving edges, the Next label's verb, and seven more
 
 **Status:** **Approved by the owner 2026-12-22 (Decision 134, by prompt on Canvas 65; v2 for Q9, v3 for Q10).**
-Approved, not built.
+Built, not released (2026-12-23). Item 8 and item 10's verb line were settled by Decision 135 (Canvas 66): nothing more
+is built for either (see As built).
 
 The drawing is the target: `local/notes/canvases/canvas-65-taste-notes/index.html` (v3; v1 and v2 kept beside it, real
 screenshots in `shots/`). The notes were found in deep dive 7: `local/notes/deep-dive-7/A-live.md` ("Taste / low notes",
@@ -311,6 +312,54 @@ stack).
 room words whole (none cut), and the window lies on the screen; also at 2560 x 1440.
 
 **Narrowest test:** the catalog check; one screenshot, looked at.
+
+
+## As built (2026-12-23)
+
+Built on branch `p0266` from 1.120.0. Each item's test failed first on 1.120.0 (TEST-004); the tests are
+`frontend/src/battlefield/fixes0266screen.test.tsx`, `fixes0266board.test.tsx`, `fixes0266pointing.test.ts`,
+`fixes0266windows.test.tsx` and the worker's `Taste0266Test` and `PlainWordsTest`; the game page is read by
+`frontend/e2e/match-taste-0266.spec.ts` (boards and questions in the worker's shape, said again to the guest's page).
+Earlier e2e read to the new looks: `match-quiet-windows` (Victim of Night's heading), `match-next-label` (whose
+each target is), `match-numbers` ("2 chosen" on a divided spell), `match-card-words` and `match-halves` (the name on a
+picture-less or failed face).
+
+- **Item 1:** the worker's offer line for a permanent spell is "Cast <name>." and the card's own words, reminder text
+  left out (`MatchController.castLine`): "Cast Bonesplitter. Equipped creature gets +2/+0. Equip {1}", "Cast Grizzly
+  Bears.". The groups' centring rule no longer applies to List choices (`game.css` `.gs-win-groups`).
+- **Item 2:** as written; the existing Choose X tests now open at 0 and use "Most you can pay".
+- **Item 3:** the worker sends each target window's least and most (`arrange.targets.least`, `.most`; protocol
+  README); an Aura spell's target window says "<name>: Enchant <what>" from its Enchant keyword
+  (`MatchController.enchantWords`). The heading falls back to "Choose a <noun>" only when the window has no action
+  title of its own. Reanimate's line under the heading is the card's own sentence (not the canvas's paraphrase "From
+  any graveyard. It comes back under your control."): the build never writes words the card doesn't say.
+- **Item 4:** a mode's heading is its whole sentence (the cut drain mode was a title over 40 letters, so the window fell
+  back to "Choose a target"). The minus in "-2/-2" is the game's hyphen, as the card's words send it.
+- **Item 5:** the coin's right edge is placed from the side column (`SpellMarks.xmedRight`).
+- **Item 6:** the cast card's edge and glow take their colour from whose it is (`gs-cast-mine`, `gs-cast-theirs`).
+- **Item 7:** as written.
+- **Item 8: nothing built; Decision 135 Q1 (B) keeps today's behaviour** (no untapped land moves; on a full row the
+  tapped group goes to the right end). Before the owner chose: The reproduction is game 1's row (22 lands in five piles, Cryptic
+  Command paid with three Islands and a Swamp): with the left stretch full, Amendment 1's spill to the right of the spot
+  takes the places at the end of the row, and the tapped group is always at the end. Keeping the tapped group at the far
+  left without moving an untapped land needs room kept free at the row's left before anything is tapped; that moves one
+  untapped pile right of the spot on every full row and breaks four layout gates (spec 0150's measured rows, two combat
+  "no land moves" checks, a crowded front line). The reproduction and the tried change are kept in
+  `local/notes/p0266-item8-repro.test.ts` and `p0266-item8-reservation-attempt.diff`.
+- **Item 9:** a table face with no picture, or whose picture fails, draws its name on its colour; the colour is read
+  from its printed cost (one colour: its face; several or none: the look's face). Spec 0220's and 0230's table tests now
+  read the name.
+- **Item 10, naming targets:** built. Two of one name read "2 of Pat's Grizzly Bears" (the same name once, whose
+  kept). **The verb line is not built:** the measure (`scripts/measure-next-verbs.py`, self-test on ten cards) found
+  1,502 of 6,269 targeted spells clean (24.0%; 30.0% leaving Auras out), and 2 of 50 random clean lines wrong (Consign
+  to Dream, Summary Judgment: a later "instead" sentence changes the effect). Both fail the threshold
+  (`local/notes/p0266-item10-measure.md`); Decision 135 Q2 (B) keeps the arrow for every spell, with the naming above.
+- **Item 11:** the notch's tip is placed 8 px from the turned outline (`pointing.ts` `leanRoom`); the window beside a
+  leaning card was 2.8 px from its corner before.
+- **Item 12:** the name bar of a window's small picture wraps and grows over the picture; its foot shows only power and
+  toughness.
+- **Item 13:** a room's words are whole (no 70-letter cut, no first-sentence cut).
+- **"a instant":** mended in the worker's words cleaner (`PlainWords`), no Forge patch (open question 2's default).
 
 ## Rules (ARCH-007)
 

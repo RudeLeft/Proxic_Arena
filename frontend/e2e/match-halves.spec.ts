@@ -560,15 +560,17 @@ test("0230: a card half wears its whole card's picture, a flipped card is upside
     await guest.route(`**/api/pictures/${akkiArt}*`, (route) => route.abort());
     await guest.reload();
     await expect(tokOn(guest)).toBeVisible({ timeout: 60_000 });
-    const words = tokOn(guest).locator(".bf-window .bf-window-words");
-    await expect(words, "Tok-Tok's words where its picture failed").toBeVisible({
+    // Spec 0266 item 9 (Decision 134 Q9): on the table its name where its picture failed, no words.
+    const tokName = tokOn(guest).locator(".bf-window .bf-window-name");
+    await expect(tokName, "Tok-Tok's name where its picture failed").toBeVisible({
       timeout: 20_000,
     });
-    await expect(words).toContainText("Protection from red");
+    await expect(tokName).toContainText("Tok-Tok");
+    await expect(tokOn(guest).locator(".bf-window-words")).toHaveCount(0);
     // The other cards keep their pictures (the Hill Giant on the guest's side).
     const hill = onBoard(guest, "viewer", /^Hill Giant/).first();
     await expect(hill.locator(".bf-art, .bf-crop")).toHaveCount(1);
-    await shoot("5-picture-failed-words", [guest]);
+    await shoot("5-picture-failed-name", [guest]);
   } finally {
     await host.screenshot({ path: join(SHOTS, "last-host.png") }).catch(() => undefined);
     await guest.screenshot({ path: join(SHOTS, "last-guest.png") }).catch(() => undefined);

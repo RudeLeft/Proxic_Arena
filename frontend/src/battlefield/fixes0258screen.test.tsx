@@ -558,8 +558,14 @@ describe("F-0258-I · item 10: Choose X", () => {
     expect(wordsOf(win.querySelector(".gs-question-prompt"))).toBe(SAYS);
     expect(wordsOf(win)).not.toContain("You can make");
     expect(wordsOf(win)).toContain("You have 7 mana");
-    // It opens at the most that can be paid: 6.
-    expect(wordsOf(win.querySelector(".gs-dial-n"))).toBe("6");
+    // Spec 0266 item 2: it opens at 0; "Most you can pay" is one click away: 6.
+    expect(wordsOf(win.querySelector(".gs-dial-n"))).toBe("0");
+    expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {W}");
+    fireEvent.click(
+      [...win.querySelectorAll<HTMLButtonElement>(".gs-win-chip-btn")].find((b) =>
+        wordsOf(b).startsWith("Most you can pay"),
+      )!,
+    );
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {6}{W}");
     fireEvent.click(win.querySelectorAll<HTMLButtonElement>(".gs-dial-step")[0]!);
     expect(wordsOf(win.querySelector(".gs-dial-cost"))).toBe("Cost: {5}{W}");

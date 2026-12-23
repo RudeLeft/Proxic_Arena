@@ -424,6 +424,9 @@ function Back() {
   return <span className="gs-cast-back" />;
 }
 
+/** Spec 0266 item 6 -- a cast card's edge: the viewer's own gold, the other player's red. */
+export type Edge = "mine" | "theirs";
+
 export function CastingCard({
   card,
   geometry,
@@ -441,7 +444,13 @@ export function CastingCard({
   onAsideDone,
   going = false,
   leave = null,
+  edge = "mine",
 }: {
+  /**
+   * Spec 0266 item 6 (Decision 134 Q6 A) -- whose stack edge it wears from its
+   * first frame: yours gold, theirs red, the edge it keeps on the stack.
+   */
+  edge?: Edge;
   /**
    * Spec 0179 -- cast or cancelled, its journey not begun yet (the frame
    * before it is told where to go): drawn exactly as it last was.
@@ -787,7 +796,7 @@ export function CastingCard({
   return (
     <div
       ref={ref}
-      className={`gs-cast${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
+      className={`gs-cast gs-cast-${edge}${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
       data-from={theirs ? "theirs" : undefined}
       data-see-through={see ? "true" : undefined}
       data-object-id={card.id}
@@ -929,7 +938,10 @@ export function CastingFlight({
   fromOffset = null,
   x,
   gone = null,
+  edge = "mine",
 }: {
+  /** Spec 0266 item 6 -- whose stack edge it wears (CastingCard's `edge`). */
+  edge?: Edge;
   /**
    * Spec 0216 (Decision 91 Q1 F6) -- where its card went when its spell left
    * before this screen saw it on the stack: its owner's graveyard or exile
@@ -1123,7 +1135,7 @@ export function CastingFlight({
   return (
     <div
       ref={ref}
-      className="gs-cast gs-cast-leaving"
+      className={`gs-cast gs-cast-${edge} gs-cast-leaving`}
       data-card={card.id}
       data-landing={landing ? "true" : undefined}
       data-going={back ? "back" : undefined}

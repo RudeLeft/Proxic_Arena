@@ -259,7 +259,14 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     await host.waitForTimeout(500);
     await shoot(host, "one-2560");
     await host.setViewportSize(SMALL);
-    expect.soft(one.lines).toEqual(["Next", "Your Early Frost", "→ Shinka, the Bloodsoaked Keep"]);
+    // Spec 0266 item 10 (Decision 134 Q10): the guest's land, named with whose it is.
+    expect
+      .soft(one.lines)
+      .toEqual([
+        "Next",
+        "Your Early Frost",
+        expect.stringMatching(/^→ \S.*'s Shinka, the Bloodsoaked Keep$/),
+      ]);
     expect.soft(one.over).toEqual([]);
 
     // --- 3: Faerie Macabre's cast can't be paid for: words you can read, not the ready gold.
@@ -325,7 +332,7 @@ test("the Next label under the act button; Chat & Log; an option you can't pay f
     const ability = await lookAt(host);
     expect
       .soft(ability.lines)
-      .toEqual(["Next", "Your Faerie Macabre's ability", "→ 2 Early Frost"]);
+      .toEqual(["Next", "Your Faerie Macabre's ability", "→ 2 of your Early Frost"]);
     // A plate grown by rows of marks, up to the act button. Spec 0258 item 4
     // (Decision 125): the label never gives way and never counts: it shrinks
     // to its smallest words, still naming the first target, and lies clear of

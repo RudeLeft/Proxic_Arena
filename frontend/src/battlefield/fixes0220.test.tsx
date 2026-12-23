@@ -265,16 +265,14 @@ const FOOD = {
 };
 
 describe("F-0220-D · no picture: the card's words in the picture's place (S4 A)", () => {
-  it("on the table: the rules text, mana as symbols, in the art window", () => {
+  // Spec 0266 item 9 (Decision 134 Q9) replaced S4 A on the table: its name on its face, no
+  // small words (the close-up and the stack keep them).
+  it("on the table: its name in the art window, not its words", () => {
     const c = open(1).container;
     send(state(1, { battlefield: [FOOD] }));
     const card = c.querySelector<HTMLElement>('[data-object-id="card:5"]')!;
-    const words = card.querySelector<HTMLElement>(".bf-window .bf-window-words")!;
-    expect(words).not.toBeNull();
-    expect(words.textContent).toContain("Sacrifice this token: You gain 3 life.");
-    // {2} and {T} drawn as mana symbols (spoken as words, never braces).
-    expect(words.querySelectorAll(".bf-mana-inline").length).toBe(2);
-    expect(card.querySelector(".bf-glyph")).toBeNull();
+    expect(card.querySelector(".bf-window")!.textContent).toBe("Food Token");
+    expect(card.querySelector(".bf-window-words, .bf-glyph")).toBeNull();
   });
 
   it("a card with a picture is unchanged: its picture, no words", () => {

@@ -317,6 +317,13 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    the title; the sentence stays for triggers and abilities of battlefield cards. A "may", "up
    to", "target", each target's own amount and "Next, you'll pay its cost" always stay visible;
    "any target" includes battles; the small picture opens the close-up.
+   **What and how many (2026-12-23, Decision 134 Q3-Q4, spec 0266 items 3-4):** the heading names what is chosen
+   and how many, from the game's counts and the card's words: "Choose up to 8 targets", "Choose 2 targets", "Choose a
+   creature card", "Choose a creature to enchant"; never a plain "Choose a target" when the words give the noun. A
+   line is said once (the hint under the heading only says what the heading doesn't). An "up to" window counts "None
+   chosen yet", "2 chosen"; a window needing an exact number keeps "1 of 2" (item 6). "Cast with no target" is the
+   second (outlined) button while nothing is picked, where the game allows no target; the gold button comes with the
+   first pick. A modal spell's every target window is headed by its mode's words, whole.
 5. **Buttons, never tick boxes (Decision 32)** in windows for playing cards on the battlefield.
    Copies of one trigger: one window, clicking aims all, "Choose each one", "Don't ..." declines
    all; yes/no copies: "Yes to both", "Choose each one", "No to both".
@@ -367,6 +374,8 @@ question, window and choice, now and in future.
    spot above the action button. Never covers its card, choosable cards, the stack and its caption.
    The notch sits on the edge facing the card with **one fixed notch-to-card gap on every side**; a
    dashed gold line only at the fixed spot. The action pop-up follows the same rule (Decision 43).
+   **A leaning card (2026-12-23, Decision 134 Q11, spec 0266 item 11):** the gap is measured from the card's outline as
+   drawn, turned by its lean (an attacking card), not its upright box.
 2. **One choosing look** (Decision 36): soft gold glow = choosable; gold edge + a **gold gem** number =
    chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click takes back,
    targets and undoable mana included. **Except a card tapped to pay mana (Decision 84, Canvas 33 B,
@@ -391,6 +400,8 @@ question, window and choice, now and in future.
    **A starting bid (Decision 71, Canvas 26 A):** "the caster must open (0 is allowed); only topping
    the bid is optional. The starting-bid question has no Pass while the spell resolves, reads 'Your
    starting bid', opens at 0 and confirms 'Bid N life'."
+   **Choose X opens at 0 (2026-12-23, Decision 134 Q2 A, spec 0266 item 2):** like the starting bid; "Most you can pay"
+   sets the most. Nothing is sent until the button is pressed.
 4. **Table or window** (Decision 38): cards on the table are chosen on the table (targets, costs,
    attackers, blockers, damage); hidden cards, ordering, modes, numbers, names, dice, piles, scry and
    yes/no stay windows. Damage and divided damage: click a card to add 1, shown as an **orange damage
@@ -494,6 +505,8 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    pointer and outline below and named by the Next label (item 6); no line from an item to its targets, no numbered
    pointers. No item is hidden: on a long stack the name strips behind the front card roll, the front card staying (Decision 107 S8, spec 0245, `stackRoll.ts`; Standard 2 item 19; was "many items fold into name bars with '+N'"), and its arrow mark keeps "8 more" (Canvas 56, kept by Decision 128). The other player's items have a **dark red**
    edge (magenta until Decision 64).
+   - **The X coin (2026-12-23, Decision 134 Q5, spec 0266 item 5):** over the stack card's top-right corner, its
+     size unchanged, its outer edge 8 px (1080 units) short of the side column; nothing hangs over the column.
    - **No words over a stack card's picture (Decision 132 Q1 B, Decision 133, spec 0265):** a trigger or ability is
      its card's whole picture, on the stack and as it leaves it (the orange TRIGGER / ABILITY panel is gone; Decision
      132 Q2 B's strip was never built); a modal spell is its picture alone (spec 0100 item 2's mode lines are gone).
@@ -533,10 +546,18 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    count, then is not drawn"). **A modal spell's chosen modes (Decision 132 Q1 B, spec 0265):** under its name, each
    after the mode gem in the card's words ("◆ Counter target spell."), then the targets; a mode longer than two lines
    ends in "…" and pointing at the label shows it whole.
+   **Whose each target is (2026-12-23, Decision 134 Q10, spec 0266 item 10):** every target is named with whose it is
+   and drawn in its owner's colour ("your Grizzly Bears" gold, "Pat's Serra Angel" red, "you" / "Pat"); a copy on the
+   stack is "a copy of your Grapeshot", never the card itself. No verb line ("deals 3 damage to …"): the arrow
+   stays for every spell (Decision 135 Q2, 2026-12-23; the measure found 1 targeted spell in 4 clean). **Resolve with the label
+   (Decision 134 Q7):** while the front item is still arriving the act button offers no Resolve for it; both appear on
+   the same board (spec 0086 Amendment 3 kept: the label names only a card that has landed).
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),
    turns over in place, and that same card settles in. Hidden cards stay hidden (spec 0044 kept).
+   **Their red from the first frame (2026-12-23, Decision 134 Q6 A, spec 0266 item 6):** the rising, turning and
+   settling card wears their dark red edge (and glow) throughout, the edge it keeps on the stack; gold only for yours.
 9. **Abilities and triggers** (E7 b): a small card paid like a spell at about 1.5× today's size, one
    face throughout, then the same glide. **Paid under its own card (Decision 120, Canvas 51 A, spec 0254 item 6):** also when
    the stack is not empty; no "Still to pay" words; each mana symbol lands in its circle. **Spells too (Decision 125 S16 A,
@@ -667,6 +688,11 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
     picture's place; cards with pictures do not change." **Cut words (Decision 98 S5 A, spec 0227):**
     "rules text on a card with no picture keeps its table size and ends in an ellipsis when cut; the
     close-up shows it all."
+    **On the table, its name (2026-12-23, Decision 134 Q9, spec 0266 item 9; replaces Decision 95 S4 A and Decision
+    98 S5 A for table faces):** a table card with no picture (or whose picture fails) shows its name across the picture's
+    place in the card-title letters, on a face of its colour (several colours or none: the look's own face), and wears
+    its keyword marks as any table card; no printed words and no popup. The close-up keeps its name, type and words; the
+    stack, the hand and a window's small picture keep their words.
 11. **Safety:** the game alone decides what a card has; no source is inferred; nothing stale after an
     effect ends; hidden cards stay hidden (a face-down card shows only what the rules make public);
     new per-snapshot data only on change and measured (Phase 11); nothing jumps (Phase 10); Standards

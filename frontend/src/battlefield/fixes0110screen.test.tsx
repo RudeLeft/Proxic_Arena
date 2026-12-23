@@ -384,7 +384,7 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
 });
 
 describe("F-0110-D · spec 0109's short target window, beside the card at its new place", () => {
-  it("Victim of Night at Gryff Vanguard (F-0109-A's case): one short line, the window not over the card", () => {
+  it("Victim of Night at Gryff Vanguard (F-0109-A's case): the heading alone, the window not over the card", () => {
     const c = open();
     const a80 = A[80]!["state"] as Rec;
     const victim = {
@@ -409,7 +409,11 @@ describe("F-0110-D · spec 0109's short target window, beside the card at its ne
     const lines = [...c.querySelectorAll<HTMLElement>(".gs-bubble .gs-win-prompt")].map(
       (p) => p.textContent,
     );
-    expect(lines).toEqual(["Choose a target creature that isn't a Vampire, Werewolf or Zombie."]);
+    // Spec 0266 item 3: the heading names it; the same words are not said again under it.
+    expect(lines).toEqual([]);
+    expect(c.querySelector(".gs-bubble .gs-question-title")!.textContent).toBe(
+      "Choose a creature that isn't a Vampire, Werewolf or Zombie",
+    );
     const bubble = c.querySelector<HTMLElement>(".gs-bubble")!;
     const b = styleBox(bubble);
     const card = styleBox(castCard(c)!);

@@ -7,8 +7,9 @@
 //    everything), Llanowar Elves (no picture in the deck) and Drudge
 //    Skeletons on the host's battlefield (protocol/fixtures/card-words-deck).
 //    On both pages: hexproof holds the black mana symbol, the three shields a
-//    claw, a gear and a star (S1 A); the Elves show "{T}: Add {G}." with the
-//    symbols in their picture's place, the pictured cards no words (S4 A); the
+//    claw, a gear and a star (S1 A); the Elves show their name on their face in
+//    their picture's place, no words (spec 0266 item 9, Decision 134 Q9, which
+//    replaced S4 A on the table), the pictured cards no words; the
 //    boards as the server sent them carry `rulesText` on every card, pictured
 //    or not (spec 0230, Decision 100: words for a picture that fails). A real right-click opens each close-up: the Elves' words where
 //    the picture would be, the Knight's hexproof drawn large holding black.
@@ -19,10 +20,10 @@
 //    a Swamp and two activations, and three ventures, for these; the Lab's
 //    check-player-sigils and check-states hold the worker's fields.
 //
-// 3. Spec 0227 (Phase 12 Decision 98 S5 A, Canvas 41): Mountain Mover, dealt
-//    with no picture, shows its long words at the table's size, cut after its
-//    last whole line with "…" (no line cut part way down); Llanowar Elves'
-//    short words have no "…"; the close-up shows Mountain Mover's words whole.
+// 3. Spec 0266 item 9 (Decision 134 Q9, replacing Decision 98 S5 A on the
+//    table): Mountain Mover and Llanowar Elves, dealt with no picture, show
+//    their names on their faces and no words; the close-up shows Mountain
+//    Mover's words whole.
 // 4. Spec 0227 (S4 A): on the host's turn the host foretells Doomskar by real
 //    clicks (the hand card, Foretell, the two Plains that pay). It stands in
 //    the host's fan face up and in the guest's as a back, each wearing the eye
@@ -181,11 +182,10 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
           '[data-sigil="protection"] .bf-emblem [data-holds="everything"]',
         ),
       ).not.toHaveCount(0);
-      // S4 A: the Elves' words in the picture's place, the symbols drawn.
-      const words = card(page, id["Llanowar Elves"]!).locator(".bf-window .bf-window-words");
-      await expect(words).toHaveCount(1);
-      await expect(words).toContainText("Add");
-      await expect(words.locator(".bf-mana-inline img.bf-pip")).not.toHaveCount(0);
+      // Spec 0266 item 9: the Elves' name in the picture's place, no words.
+      const elvesWindow = card(page, id["Llanowar Elves"]!).locator(".bf-window");
+      await expect(elvesWindow).toHaveText("Llanowar Elves");
+      await expect(elvesWindow.locator(".bf-window-words")).toHaveCount(0);
       // A card with a picture is unchanged.
       await expect(knight.locator(".bf-window-words")).toHaveCount(0);
       await expect(knight.locator(".bf-art, .bf-crop")).toHaveCount(1);
@@ -247,45 +247,21 @@ test("0220: sigils hold what they name, a shield count, dungeons on the plate, w
     await shoot(host, "4-note-chaplain-host");
     await host.mouse.move(960, 540);
 
-    // --- 3. Spec 0227 (S5 A): long words cut with "…", short ones whole -------
+    // --- 3. Spec 0266 item 9: their names on their faces, no words ------------
     for (const page of [host, guest]) {
-      const mover = card(page, id["Mountain Mover"]!).locator(".bf-window .bf-window-words");
-      await expect(mover).toHaveAttribute("data-cut", "true", QUICK);
-      const cut = await mover.evaluate((el) => {
-        const lines = [...el.querySelectorAll<HTMLElement>(".bf-rules-line")];
-        const box = el.getBoundingClientRect();
-        const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
-        return {
-          last: lines.at(-1)?.textContent ?? "",
-          // Every line whole: its foot inside the words' box (padding aside).
-          whole: lines.every((l) => l.getBoundingClientRect().bottom <= box.bottom - pad + 0.5),
-          fits: el.scrollHeight <= el.clientHeight + 0.5,
-          text: lines.map((l) => l.textContent).join(" | "),
-        };
-      });
-      expect(cut.last.endsWith("…"), cut.text).toBe(true);
-      expect(cut.whole, cut.text).toBe(true);
-      expect(cut.fits, cut.text).toBe(true);
-      // The card's own words, in order, fewer than it has: a cut, never a change.
-      const full = String(
-        tableOf(page === host ? h : g).find((c) => c["name"] === "Mountain Mover")!["rulesText"],
-      );
-      const words = (s: string) => s.split(/\s+/).filter((w) => w && w !== "…" && w !== "|");
-      const shownWords = words(cut.text);
-      const fullWords = words(full);
-      expect(shownWords.length, cut.text).toBeLessThan(fullWords.length);
-      expect(shownWords, cut.text).toEqual(fullWords.slice(0, shownWords.length));
-      const elves = card(page, id["Llanowar Elves"]!).locator(".bf-window .bf-window-words");
-      await expect(elves).not.toContainText("…");
-      await expect(elves).not.toHaveAttribute("data-cut", "true");
+      for (const name of ["Mountain Mover", "Llanowar Elves"]) {
+        const window = card(page, id[name]!).locator(".bf-window");
+        await expect(window).toHaveText(name, QUICK);
+        await expect(window.locator(".bf-window-words, .bf-glyph")).toHaveCount(0);
+      }
     }
     for (const [page, who] of [
       [host, "host"],
       [guest, "guest"],
     ] as const) {
       for (const [name, file] of [
-        ["Mountain Mover", "8-words-mover"],
-        ["Llanowar Elves", "8-words-elves"],
+        ["Mountain Mover", "8-name-mover"],
+        ["Llanowar Elves", "8-name-elves"],
       ] as const) {
         await still(page);
         const box = (await card(page, id[name]!).boundingBox())!;

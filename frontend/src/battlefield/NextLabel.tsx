@@ -7,12 +7,39 @@
 // one line; pointing at it then names every target. Never a count, never gone
 // (game.css `.gs-next`). Spec 0265 item 1 (Decision 132 Q1 B): a modal spell's
 // chosen modes, in the card's words, under its name; a long one ends after two
-// lines with "…", and pointing at the label then shows it whole.
+// lines with "…", and pointing at the label then shows it whole. Spec 0266
+// item 10 (Decision 134 Q10): each target with whose it is, in its owner's
+// colour (yours gold, theirs red); a copy "a copy of your Grapeshot".
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { andList } from "../words";
 import { noteAttrs } from "./ControlNote";
-import type { NextSaid } from "./stackRead";
+import { targetText, type NextSaid, type TargetSaid } from "./stackRead";
+
+/** One target: its lead plain, its name in its owner's colour. */
+function Target({ t }: { t: TargetSaid }) {
+  return (
+    <>
+      {t.lead}
+      <span className={t.tone ? `bf-said-${t.tone}` : undefined}>{t.text}</span>
+    </>
+  );
+}
+
+/** "A, B and C", each in its colour; [cut]: "A, B, …". */
+function Targets({ list, cut }: { list: readonly TargetSaid[]; cut: boolean }) {
+  return (
+    <>
+      {list.map((t, i) => (
+        <Fragment key={i}>
+          {i > 0 && (cut || i < list.length - 1 ? ", " : " and ")}
+          <Target t={t} />
+        </Fragment>
+      ))}
+      {cut && ", …"}
+    </>
+  );
+}
 
 /** Kept clear above your plate, where the pointer at your life stands while you are a target. */
 const CLEAR = 16;
@@ -31,7 +58,8 @@ export function NextLabel({ name, modes, targets }: NextSaid) {
   const [modeCut, setModeCut] = useState(false);
   // The room down to your plate, and the first fit that stands in it.
   const [room, setRoom] = useState(Infinity);
-  const asked = `${room}|${name.text}|${modes.join("|")}|${targets.join("|")}`;
+  const words = targets.map(targetText);
+  const asked = `${room}|${name.text}|${modes.join("|")}|${words.join("|")}`;
   const [tried, setTried] = useState({ asked, fit: 0 });
   const n = tried.asked === asked ? tried.fit : 0;
   const fit = fitOf(n, targets.length);
@@ -62,7 +90,7 @@ export function NextLabel({ name, modes, targets }: NextSaid) {
   const whole = [
     name.text,
     ...modes.map((m) => `◆ ${m}`),
-    ...(targets.length > 0 ? [`→ ${andList(targets)}`] : []),
+    ...(targets.length > 0 ? [`→ ${andList(words)}`] : []),
   ].join(modes.length > 0 ? "\n" : " ");
   return (
     <div
@@ -80,8 +108,7 @@ export function NextLabel({ name, modes, targets }: NextSaid) {
       ))}
       {targets.length > 0 && (
         <span className="gs-next-at">
-          <span className="gs-next-arrow">→</span>{" "}
-          {cut ? `${shown.join(", ")}, …` : andList(targets)}
+          <span className="gs-next-arrow">→</span> <Targets list={shown} cut={cut} />
         </span>
       )}
     </div>

@@ -25,7 +25,15 @@ import type {
 import { entryCard } from "./theirCast";
 import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
-import { andList, capital, colourLetter, countWords, numberWord, timesWord } from "../words";
+import {
+  andList,
+  article,
+  capital,
+  colourLetter,
+  countWords,
+  numberWord,
+  timesWord,
+} from "../words";
 import { Bubble, Tray, WindowButton, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
 import type { Geometry } from "./layout";
@@ -41,6 +49,7 @@ import {
   declineOf,
   doneOf,
   doneWords,
+  noTargetCast,
   mustChoose,
   pickCount,
   pickGems,
@@ -362,16 +371,18 @@ function DoneButton({
 }) {
   const done = doneOf(decision);
   if (!done) return null;
+  // Spec 0266 item 3 -- nothing picked yet: "Cast with no target", plain.
+  const none = noTargetCast(done, decision);
   return (
     <WindowButton
-      look="main"
+      look={none ? "plain" : "main"}
       className="gs-targets-done"
       data-done={done.actionId ?? "pass"}
       disabled={busy}
       onClick={() => onAnswer(done.actionId)}
     >
       {/* Spec 0113 (W1-025): "Done with two targets", no " · ". */}
-      {doneWords(done)}
+      {none ? "Cast with no target" : doneWords(done)}
     </WindowButton>
   );
 }
@@ -541,6 +552,15 @@ function wordsOf(decision: Decision, name: string | null) {
     : null;
 }
 
+/**
+ * Spec 0266 item 3 (Decision 134 Q3) -- a line is said once: the heading
+ * already names what to choose ("Choose a creature card"), so "Choose a target
+ * creature card." is not said again under it.
+ */
+function headingSays(words: { noun: string | null } | null, heading: string): boolean {
+  return !!words?.noun && heading === `Choose ${article(words.noun)} ${words.noun}`;
+}
+
 /** The kind's hint; none under a cost named whole, whose own line says what to do (spec 0243). */
 function costHint(decision: Decision): string {
   return decision.about?.title
@@ -638,11 +658,12 @@ export function TableQuestionWindow(props: Common) {
       )}
       <ChosenLine decision={decision} board={board} />
       {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
-      {((short ? words.choose : words?.hint) ?? costHint(decision)) && (
-        <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
-          <ManaText text={(short ? words.choose : words?.hint) ?? costHint(decision)} />
-        </p>
-      )}
+      {!headingSays(words, title) &&
+        ((short ? words.choose : words?.hint) ?? costHint(decision)) && (
+          <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
+            <ManaText text={(short ? words.choose : words?.hint) ?? costHint(decision)} />
+          </p>
+        )}
       {question.listed.length > 0 && (
         <ul className="gs-win-list">
           {question.listed.map((o) => (
@@ -759,8 +780,10 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   const short = words !== null && shortTargetWindow(decision, board);
   // The game's hint ("not cast, nothing paid"), and the table as the
   // other way to answer when it can.
-  const hint = [
-    words?.hint,
+  // Spec 0266 item 3 -- said once: not again under a heading that says it,
+  // nor under the short window's own "Choose ..." line.
+  const told = headingSays(words, title);
+  const rest = [
     // W-17: the coin words belong to a coin call alone.
     decision.kind === "chooseBinary" &&
     decision.arrange?.binary &&
@@ -773,6 +796,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   ]
     .filter(Boolean)
     .join(" ");
+  const hint = [told ? null : words?.hint, rest].filter(Boolean).join(" ");
+  // The tray's prompt already says the short window's "Choose ...".
+  const trayHint = short ? rest : hint;
   const pass = (
     <>
       <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
@@ -908,7 +934,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       titleClass="gs-question-title"
       kind={decision.kind}
       // Spec 0172 (Decision 31) -- beside your own spell's big card, only what to choose.
-      prompt={short ? words.choose : promptOf(decision)}
+      prompt={short ? (told ? null : words.choose) : promptOf(decision)}
       actions={pass}
     >
       {!cards && choices.length > SEARCH_FROM && (
@@ -991,9 +1017,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       )}
       {/* Spec 0256 item 20 -- the cards wear their gems: naming them again added a line and moved them. */}
       <ChosenLine decision={decision} board={board} named={!tray} />
-      {hint && (
+      {trayHint && (
         <p className="gs-win-prompt">
-          <ManaText text={hint} />
+          <ManaText text={trayHint} />
         </p>
       )}
     </Tray>
@@ -1207,10 +1233,14 @@ export function NumberWindow(props: Common) {
   });
   // Starts at the most that can be paid (a kicker: none; a bid, spec 0201:
   // 0, as a bid has no "most you can pay"; an extra cost, spec 0204: none,
-  // what can always be afforded); when nothing can be paid, at the least.
+  // what can always be afforded; spec 0266 item 2, Decision 134 Q2: X, at its
+  // least); when nothing can be paid, at the least.
   const bid = layout.counts === "bid";
   const fromNone =
-    decision.kind === "chooseNumberForKeywordCost" || bid || layout.counts === "extra";
+    decision.kind === "chooseNumberForKeywordCost" ||
+    decision.kind === "announceRequirements" ||
+    bid ||
+    layout.counts === "extra";
   const [at, setAt] = useState(() => (fromNone ? 0 : Math.max(0, most)));
   const option = decision.options[at];
   const n = values[at] ?? 0;

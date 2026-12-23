@@ -688,6 +688,8 @@ export interface TargetWords {
    */
   choose: string;
   decline: string | null;
+  /** Spec 0266 item 3 -- what one target is ("creature card"), when the words say; else null. */
+  noun: string | null;
 }
 
 const TITLE_MOST = 40;
@@ -773,6 +775,7 @@ export function targetWords(
 
   // What to choose: the words after the first "target" (or "any target").
   let hint: string;
+  let one: string | null = null;
   if (part?.other && /\bany (?:other )?target\b/i.test(sentence)) {
     hint = "Choose any other target.";
   } else if (/\bany target\b/i.test(sentence)) {
@@ -784,6 +787,7 @@ export function targetWords(
     const other = /\banother target\b/i.test(sentence);
     const noun = readNoun(after, !count || /^(up to )?one$/i.test(count));
     const lead = count ? `${countWord(count)} target` : other ? "another target" : "a target";
+    if (!count && !other && noun) one = noun;
     hint =
       noun === null
         ? "Choose a highlighted card."
@@ -830,6 +834,7 @@ export function targetWords(
     // Decision 31 (canvas option c): "Don't deal damage" -- the decline names the act, not its amount.
     decline:
       optional && title ? `Don't ${lowerFirst(title.replace(/\b\d+ (?=damage\b)/, ""))}` : null,
+    noun: one,
   };
 }
 
@@ -844,15 +849,35 @@ export function targetTitle(decision: {
   kind: string;
   prompt: string | null;
   about?: { name: string; keyword?: string | null } | null;
-  arrange?: { targets?: { damage?: number; other?: boolean } | null } | null;
+  arrange?: {
+    targets?: {
+      damage?: number;
+      other?: boolean;
+      least?: number;
+      most?: number;
+      mode?: boolean;
+    } | null;
+  } | null;
 }): string | null {
   if (decision.kind !== "chooseTargetsFor") return null;
   const about = decision.about ?? null;
   if (about?.keyword) return `${about.keyword} ${about.name}`;
-  return (
-    targetWords(decision.prompt, about?.name ?? null, decision.arrange?.targets ?? null)?.title ??
-    null
-  );
+  const t = decision.arrange?.targets ?? null;
+  const words = targetWords(decision.prompt, about?.name ?? null, t);
+  // Spec 0266 item 4 (Decision 134 Q4) -- a modal spell's every target window
+  // is headed by its mode's words, whole (a long one wraps).
+  if (t?.mode && words) return words.said.replace(/\.$/, "");
+  if (words?.title) return words.title;
+  // Spec 0266 item 3 (Decision 134 Q3) -- else what is chosen and how many,
+  // from the game's counts and the card's words; never a plain "Choose a target".
+  if (t?.most !== undefined && t.most > 1)
+    return (t.least ?? t.most) < t.most
+      ? `Choose up to ${t.most} targets`
+      : `Choose ${t.most} targets`;
+  if (words?.noun) return `Choose ${article(words.noun)} ${words.noun}`;
+  // An Aura being cast: its "Enchant creature" (the worker's words for it).
+  const aura = /(?:^|: )Enchant (.+?)\.?$/.exec(decision.prompt ?? "");
+  return aura ? `Choose ${article(aura[1]!)} ${aura[1]!} to enchant` : null;
 }
 
 /**

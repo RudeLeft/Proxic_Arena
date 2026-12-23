@@ -159,4 +159,15 @@ class PlainWordsTest {
         assertEquals("Unclosed (Targeting: [[Pat]", PlainWords.stackText("Unclosed (Targeting: [[Pat]"));
         assertEquals(null, PlainWords.stackText(null));
     }
+
+    /** Spec 0266 item 4 -- the ten scripts' "a instant" reads "an instant"; nothing else changes. */
+    @Test
+    void aInstantReadsAnInstant() {
+        assertEquals("You choose an instant or sorcery card from it.",
+                PlainWords.humanise("You choose a instant or sorcery card from it."));
+        assertEquals("Whenever you cast an instant or sorcery spell",
+                PlainWords.humanise("Whenever you cast a instant or sorcery spell"));
+        assertEquals("Exile a ingenious thing and a island.", PlainWords.humanise("Exile a ingenious thing and a island."));
+        assertEquals("a instants", PlainWords.humanise("a instants"));
+    }
 }

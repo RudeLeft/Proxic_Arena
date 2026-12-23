@@ -543,12 +543,11 @@ export function dungeonDepth(dungeon: Dungeon): number {
   return dungeon.rooms[0] ? deep(dungeon.rooms[0].name, new Set()) : 0;
 }
 
-/** "Scry 1." -> "scry 1"; a long effect cut at its first sentence. */
-const effectWords = (says: string) => {
-  const first = says.split(/(?<=\.)\s/)[0] ?? says;
-  const short = first.length > 70 ? `${first.slice(0, 67).trimEnd()}…` : first;
-  return short.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
-};
+/**
+ * "Scry 1." -> "scry 1". Spec 0266 item 13 (Decision 134 Q13 A): the room's
+ * words whole, never cut; the line wraps and the window grows.
+ */
+const effectWords = (says: string) => says.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
 
 /**
  * Amendment 20 -- a dungeon in a few words: its rooms, how deep, first and

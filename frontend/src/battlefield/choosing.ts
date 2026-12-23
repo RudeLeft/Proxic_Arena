@@ -67,6 +67,13 @@ export function gemNumbers(ids: readonly string[]): ReadonlyMap<string, number> 
 export interface PickCount {
   n: number;
   of: number;
+  /** Spec 0266 item 3 -- a target window that allows fewer than the most ("up to 8"). */
+  upTo?: true;
+}
+
+/** Spec 0266 item 3 -- the game allows fewer targets than the most (its least below its most). */
+function allowsFewer(t: { least?: number; most?: number }): boolean {
+  return t.least !== undefined && t.most !== undefined && t.least < t.most;
 }
 
 export function pickCount(decision: Decision | null | undefined): PickCount | null {
@@ -74,7 +81,8 @@ export function pickCount(decision: Decision | null | undefined): PickCount | nu
   const t = decision.arrange?.targets;
   if (decision.kind === "chooseTargetsFor" && t) {
     const of = t.chosen.length + Math.max(0, t.more);
-    return of > 1 ? { n: t.chosen.length, of } : null;
+    if (of <= 1) return null;
+    return allowsFewer(t) ? { n: t.chosen.length, of, upTo: true } : { n: t.chosen.length, of };
   }
   const picking = decision.picking;
   if (picking?.most !== undefined && picking.most > 1) {
@@ -83,8 +91,12 @@ export function pickCount(decision: Decision | null | undefined): PickCount | nu
   return null;
 }
 
-/** Decision 33: digits for progress -- "1 of 2". */
+/**
+ * Decision 33: digits for progress -- "1 of 2". Spec 0266 item 3 (Decision
+ * 134 Q3): an "up to" target window says "None chosen yet", then "2 chosen".
+ */
 export function countLine(count: PickCount): string {
+  if (count.upTo) return count.n === 0 ? "None chosen yet" : `${count.n} chosen`;
   return `${count.n} of ${count.of}`;
 }
 
@@ -144,6 +156,14 @@ export function doneOf(decision: Decision | null | undefined): Done | null {
     return { actionId: null, n, noun: "card" };
   }
   return null;
+}
+
+/**
+ * Spec 0266 item 3 (Decision 134 Q3) -- a spell cast with no target, where the
+ * game allows none: "Cast with no target", a plain button until a pick.
+ */
+export function noTargetCast(done: Done, decision: Decision): boolean {
+  return done.n === 0 && done.noun === "target" && decision.about?.kind === "spell";
 }
 
 /** "Done with two targets", "Done with one card", "Done with no target". */

@@ -90,9 +90,10 @@ they are in `local/notes/canvases/`.
 | Canvas 63 result | v1 | `canvas-63-result/index.html` (`preview.png`) | What Canvas 63's choices will look like, drawn into real screenshots (no question) | shown; led to Canvas 64 |
 | Canvas 64 | v1 | `canvas-64-trigger-popup/index.html` (`analysis.md`, `preview.png`) | Triggers and abilities: every place words cover a card to explain one, the popup that replaces them, the tucked trigger | picked (Decision 133) |
 | Canvas 65 | v3 | `canvas-65-taste-notes/index.html` (v1, v2 kept as `index-v1.html`, `index-v2.html`; `preview.png`) | Deep dive 7's 13 taste notes, each drawn: list rows, Choose X, target windows, modal targets, the X coin, Pat's arriving edge, the Next label's timing, tapped lands, picture-less cards, the Next label's verb, the lean gap, small names, dungeon words | picked (Decision 134) |
+| Canvas 66 | v1 | `canvas-66-tapped-lands-and-verbs/index.html` (`preview.png`) | Spec 0266's two open items: tapped lands on a full row (A always left, B untapped never move, C room kept at the left), and the Next label's verb (A verb where clean, B arrow everywhere) | picked (Decision 135) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 66. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 67. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
