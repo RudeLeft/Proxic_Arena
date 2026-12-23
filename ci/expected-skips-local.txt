@@ -4,11 +4,18 @@
 #
 # They need libwebp's real `cwebp` and `dwebp`, which CI's server-tests job
 # installs (Ubuntu's `webp`) and the image carries (Alpine's
-# libwebp-tools). A developer's PC usually has neither, and the project
-# installs nothing system-wide; the rest of each class runs with the
-# stand-in encoder. On a PC that has them, they run.
+# libwebp-tools); the rest of each class runs with the stand-in encoder.
+# On a PC that has both, they run.
+#
+# `dwebp` is needed on the PC all the same: since spec 0161 every card
+# picture is a WebP, and without it the deck tests fail, not skip. Google's
+# Windows build of libwebp works for `dwebp`, but its `cwebp` reads only
+# what Windows' own picture reader (WIC) knows, not the PPM the server
+# hands it, so leave its `cwebp` off the PATH (2026-12-22).
 #
 # One class per line. Anything else is a comment.
 
+net.barnflix.proxic.deck.DeckBuilderApiTest
 net.barnflix.proxic.deck.WebpFromDeckBuilderTest
+net.barnflix.proxic.deck.WebpOnlyTest
 net.barnflix.proxic.deck.WebpPicturesTest
