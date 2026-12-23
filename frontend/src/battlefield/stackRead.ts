@@ -32,7 +32,7 @@ export interface Speaker {
 }
 
 /** An entry as these words need it. */
-export interface StackSaid {
+interface StackSaid {
   name: string;
   kind?: string | undefined;
   by?: string | null | undefined;
@@ -146,6 +146,3 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
 
 /** A target's words, whole: "a copy of your Grapeshot". */
 export const targetText = (t: TargetSaid): string => t.lead + t.text;
-
-/** Plain text of some said parts. */
-export const plain = (parts: readonly Said[]): string => parts.map((p) => p.text).join("");

@@ -184,7 +184,7 @@ export default function HallPage() {
 function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: number }) {
   const days = beltDays(hall);
   const defend = hall.belt.defendBy ? defendText(hall.belt.defendBy, now) : null;
-  // "Defend by Sat, Nov 8 · four days left": the date in gold.
+  // "Defend by Sat, Nov 8 · 4 days left": the date in gold.
   const parts = defend ? splitDefend(defend) : null;
   return (
     <section className="pa-panel pa-hp-belt">
@@ -249,7 +249,7 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
   );
 }
 
-/** "Defend by Sat, Nov 8 · four days left" -> "Defend by ", "Sat, Nov 8", " · four days left". */
+/** "Defend by Sat, Nov 8 · 4 days left" -> "Defend by ", "Sat, Nov 8", " · 4 days left". */
 function splitDefend(text: string): { head: string; date: string; tail: string } {
   const head = "Defend by ";
   const dot = text.indexOf(" · ");
@@ -827,8 +827,8 @@ function PastCard({
                 className="pa-hp-ps-cup"
                 src={PLACES[p.place - 1]!.trophy}
                 alt=""
-                width={30}
-                height={30}
+                width={28}
+                height={28}
                 loading="lazy"
                 fetchPriority="low"
               />

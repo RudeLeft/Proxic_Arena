@@ -18,10 +18,10 @@ import {
 } from "./marks";
 import { HASTE_MARK } from "./SigilParts";
 import { stateCards } from "./stateCards";
-import { andList, capital, colourLetter, someWords, withArticle } from "../words";
+import { andList, capital, colourLetter, signed, someWords, withArticle } from "../words";
 
 /** One line of the "Power and toughness" table. */
-export interface PtRow {
+interface PtRow {
   label: string;
   value: string;
   /** The total, the damage (orange) and what is left after it are drawn apart. */
@@ -29,9 +29,8 @@ export interface PtRow {
 }
 
 /** "+2/+0", "−1/−1": a change, signed, with a true minus. */
-export function signed(p: number, t: number): string {
-  const one = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
-  return `${one(p)}/${one(t)}`;
+function signedSize(p: number, t: number): string {
+  return `${signed(p)}/${signed(t)}`;
 }
 
 /** A card as this viewer may know it: a face-down one is "a face-down card". */
@@ -70,7 +69,7 @@ export function ptRows(card: SnapshotCard, board: Pick<Snapshot, "battlefield">)
   }
   const add = (label: string, p: number, t: number) => {
     if (p === 0 && t === 0) return;
-    rows.push({ label, value: signed(p, t) });
+    rows.push({ label, value: signedSize(p, t) });
     sumP += p;
     sumT += t;
   };
@@ -129,7 +128,7 @@ export function printedAbilities(card: Pick<SnapshotCard, "keywords" | "gained">
 }
 
 /** A given ability and where it came from: "Trample", "from Rancor, while attached". */
-export interface GivenLine {
+interface GivenLine {
   words: string;
   from: string;
 }
@@ -234,7 +233,7 @@ export interface LinkLine {
 function givesWords(g: GivenBy | undefined): string {
   if (!g) return "";
   const parts: string[] = [];
-  if (g.power || g.toughness) parts.push(signed(g.power ?? 0, g.toughness ?? 0));
+  if (g.power || g.toughness) parts.push(signedSize(g.power ?? 0, g.toughness ?? 0));
   for (const k of g.keywords ?? []) parts.push(abilityWords(k).toLowerCase());
   return andList(parts);
 }

@@ -19,7 +19,7 @@ import { T } from "./lookValues";
 export const FLY_SYNC_AT = 12;
 
 /** The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`) and its shadow's. */
-export const FLY_ANIMATIONS: ReadonlySet<string> = new Set(["bf-fly", "bf-fly-shadow"]);
+const FLY_ANIMATIONS: ReadonlySet<string> = new Set(["bf-fly", "bf-fly-shadow"]);
 /** One bob (battlefield.css `bf-fly`). */
 const FLY_LOOP_MS = T[5000]; // not paced: a loop (spec 0106)
 
@@ -27,7 +27,7 @@ const FLY_LOOP_MS = T[5000]; // not paced: a loop (spec 0106)
 export const ZZ_SYNC_AT = 12;
 
 /** Spec 0092 -- a summoning-sick creature's drifting z's. */
-export const ZZ_ANIMATIONS: ReadonlySet<string> = new Set(["bf-zz"]);
+const ZZ_ANIMATIONS: ReadonlySet<string> = new Set(["bf-zz"]);
 
 /** Spec 0092 -- one loop of the z's (battlefield.css `bf-zz`), and a third of it. */
 export const ZZ_LOOP_MS = T[2800]; // not paced: a loop (spec 0106)
@@ -144,7 +144,7 @@ export function followStarted(root: ParentNode | null) {
 }
 
 /** Every hovering flyer's CSS animation under the board (or those named). */
-export function flyAnimations(
+function flyAnimations(
   root: Element | null,
   names: ReadonlySet<string> = FLY_ANIMATIONS,
 ): Animation[] {

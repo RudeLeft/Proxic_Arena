@@ -16,66 +16,24 @@
 // started, the guest's questions said as the worker says them, the answers
 // caught on the socket.
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, realClick, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import {
+  clearEverything,
+  matchPanel,
+  realClick,
+  sharedDeck,
+  startAMatch,
+  relay,
+} from "./match-helpers";
+import { shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0176");
 const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still: cards landed, the gem's pop and burst done. */
-async function shot(page: Page, name: string) {
-  await page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 4_000 },
-    )
-    .catch(() => undefined);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its questions caught while [catching]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastAsk: "",
-    lastSnap: "",
-    seat: 0,
-    catching: false,
-    answers: [] as Frame[],
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (m.includes('"DECISION_REQUEST"')) r.lastAsk = m;
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.catching) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.catching && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => {
-        if (r.catching && typeof m === "string" && m.includes('"DECISION_RESPONSE"')) {
-          r.answers.push(JSON.parse(m) as Frame);
-          return;
-        }
-        server.send(m);
-      });
-    })
-    .then(() => r);
-}
 
 test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, Done at the count, combat and tray gems", async ({
   browser,
@@ -185,7 +143,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     const hexproof = "Hexproof: your spells and abilities can't target it.";
     twoTargets([ids[0]!], [], { unavailable: { [ids[1]!]: hexproof, [ids[2]!]: hexproof } });
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
-    await shot(guest, "1a-guest-before-wrong-click.png");
+    await shot(guest, join(SHOTS, "1a-guest-before-wrong-click.png"));
     // The one the window does not cover (it sits beside the card it points at).
     let wrong = ids[1]!;
     if (!(await realClick(guest, card(guest, wrong)))) {
@@ -212,13 +170,13 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await answered(1, `unpick:${ids[0]}`);
     twoTargets([], [target(0), target(1), target(2)]);
     await expect(guest.locator(".bf-gem")).toHaveCount(0, QUICK);
-    await shot(guest, "2-guest-target-taken-back.png");
+    await shot(guest, join(SHOTS, "2-guest-target-taken-back.png"));
 
     // 3. Enter and Esc (Decision 41): no number key; Enter presses the gold Done.
     const them = `player:${h.seat}`;
     twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
     await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 2 targets", QUICK);
-    await shot(guest, "3a-guest-done-for-enter.png");
+    await shot(guest, join(SHOTS, "3a-guest-done-for-enter.png"));
     await guest.keyboard.press("1");
     await guest.keyboard.press("Enter");
     await answered(2, "picks:done");
@@ -238,7 +196,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       "data-hover-note-line",
       /What you tapped untaps; Treasure's mana stays in your pool\. It goes back to your hand\./,
     );
-    await shot(guest, "3b-guest-cancel-says-what-comes-back.png");
+    await shot(guest, join(SHOTS, "3b-guest-cancel-says-what-comes-back.png"));
     await guest.keyboard.press("Escape");
     await answered(3, "target:cancel");
 
@@ -256,7 +214,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await expect(gPanel.locator(".gs-bubble")).toBeVisible(QUICK);
     await expect(guest.locator(".gs-win-decline")).toHaveCount(0);
     await expect(actCancel).toHaveCount(0);
-    await shot(guest, "4a-guest-may-target-no-no.png");
+    await shot(guest, join(SHOTS, "4a-guest-may-target-no-no.png"));
     ask({
       kind: "confirmTrigger",
       prompt: "Use Boggart Shenanigans's triggered ability?",
@@ -274,7 +232,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       QUICK,
     );
     await expect(guest.getByRole("button", { name: "Don't deal 1 damage" })).toBeVisible();
-    await shot(guest, "4b-guest-may-asked-once.png");
+    await shot(guest, join(SHOTS, "4b-guest-may-asked-once.png"));
     await guest.keyboard.press("Escape");
     await answered(4, "confirm:no");
 
@@ -295,7 +253,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
     const enlistDone = guest.locator(".gs-targets-done");
     await expect(enlistDone).toBeVisible(QUICK);
-    await shot(guest, "5-guest-enlist-done-at-count.png");
+    await shot(guest, join(SHOTS, "5-guest-enlist-done-at-count.png"));
     expect(await realClick(guest, enlistDone)).toBe(true);
     await answered(5, "cost:done");
 
@@ -320,8 +278,8 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     await expect(card(guest, ids[1]!)).toHaveAttribute("data-gem", "1", QUICK);
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "2");
     await expect(card(guest, ids[0]!)).toHaveClass(/bf-marked/);
-    await shot(guest, "6-guest-attackers-gems.png");
-    await shot(host, "6-host-no-gems.png");
+    await shot(guest, join(SHOTS, "6-guest-attackers-gems.png"));
+    await shot(host, join(SHOTS, "6-host-no-gems.png"));
     await expect(host.locator("[data-gem]")).toHaveCount(0);
 
     // 7. A library search's tray (item 10): the pick wears its gem, gold Done.
@@ -342,7 +300,7 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
     });
     await expect(guest.locator(".gs-win-tile-picked .bf-gem").first()).toBeVisible(QUICK);
     await expect(guest.locator(".gs-targets-done")).toHaveText("Done with one card");
-    await shot(guest, "7-guest-search-tray-gem-done.png");
+    await shot(guest, join(SHOTS, "7-guest-search-tray-gem-done.png"));
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

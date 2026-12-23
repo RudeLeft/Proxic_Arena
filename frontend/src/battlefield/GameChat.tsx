@@ -432,7 +432,7 @@ export function GameChat({
       {slot &&
         createPortal(
           <WindowButton
-            look="quiet"
+            look="second"
             className={`gs-btn-corner gs-chat-button${unread > 0 ? " gs-chat-button-unread" : ""}`}
             // Under the window it opens, which has its own Close.
             style={open && mode !== "popped" ? { visibility: "hidden" } : undefined}
@@ -680,7 +680,7 @@ interface TurnGroup {
 }
 
 /** The lines under their turns: a turn's header line opens it; the rest join the turn they say. */
-export function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
+function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
   const out: TurnGroup[] = [];
   for (const line of lines) {
     const last = out[out.length - 1];

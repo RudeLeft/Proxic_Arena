@@ -15,7 +15,7 @@ import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import "./report.css";
 
-export interface ReportListItem {
+interface ReportListItem {
   number: number;
   kind: "PROBLEM" | "IDEA";
   status: string;
@@ -36,7 +36,7 @@ export interface ReportsList {
 }
 
 /** Spec 0148 — switch "Email new reports"; the server's answer, or null when it failed. */
-export async function setReportEmails(on: boolean): Promise<boolean | null> {
+async function setReportEmails(on: boolean): Promise<boolean | null> {
   try {
     const response = await apiFetch("/api/admin/report-emails", {
       method: "PUT",
@@ -65,7 +65,7 @@ interface ReportDetail {
   files: { name: string; bytes: number }[];
 }
 
-export const STATUS_WORDS: Record<string, string> = {
+const STATUS_WORDS: Record<string, string> = {
   NEW: "New",
   SEEN: "Seen",
   FIXED: "Fixed",
@@ -107,11 +107,6 @@ const FILTERS = [
   { id: "NEW", label: "New" },
   { id: "open", label: "Not fixed yet" },
 ] as const;
-
-/** Spec 0232 -- "Dec 6, 2:31 AM", the game's one style. */
-function when(at: string): string {
-  return gameDateTime(at);
-}
 
 /** Spec 0148 — what "Email new reports" does. */
 const EMAIL_HELP =
@@ -231,7 +226,7 @@ export function ReportsPanel({
               <span className="pa-reports-summary">{r.summary}</span>
               <span className="pa-reports-meta">{r.displayName}</span>
               <span className="pa-reports-meta">{r.where}</span>
-              <span className="pa-reports-meta">{when(r.createdAt)}</span>
+              <span className="pa-reports-meta">{gameDateTime(r.createdAt)}</span>
               <span className="pa-reports-meta">
                 {r.attached.length
                   ? r.attached
@@ -417,7 +412,7 @@ function ReportView({
           <h2>{report.summary}</h2>
           <span className="pa-report-note">
             From <b>{report.displayName}</b>
-            {report.email ? ` (${report.email})` : ""} · {when(report.createdAt)}
+            {report.email ? ` (${report.email})` : ""} · {gameDateTime(report.createdAt)}
             {report.context["version"] ? ` · Proxic Arena ${report.context["version"]}` : ""}
             {report.context["browser"] ? ` · ${report.context["browser"]}` : ""}
             {report.context["screen"] ? ` · ${report.context["screen"]}` : ""}

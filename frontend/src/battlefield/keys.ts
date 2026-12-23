@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 
 /** The keys with one owner each (spec 0170; Enter since spec 0176). */
-export type OwnedKey = "Escape" | "Space" | "Enter";
+type OwnedKey = "Escape" | "Space" | "Enter";
 
 type Owner = {
   rank: number;

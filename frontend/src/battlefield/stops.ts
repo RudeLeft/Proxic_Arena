@@ -21,7 +21,7 @@ const hasKeyword = (card: BoardCard, word: string) =>
  * board shows: untapped, not summoning sick (or hasty), not a defender.
  * Only words hang on it; the game asks for attackers exactly as before.
  */
-export function couldAttack(board: Snapshot, mySeat: number): boolean {
+function couldAttack(board: Snapshot, mySeat: number): boolean {
   return board.battlefield.some(
     (c) =>
       c.seat === mySeat &&
@@ -111,7 +111,7 @@ export interface ActWords {
 }
 
 /** "Your spell", "Their ability": whose the top of the stack is, and what (spec 0255). */
-export function stackWhose(board: Snapshot, mySeat: number): string {
+function stackWhose(board: Snapshot, mySeat: number): string {
   const top = board.stack[0];
   if (!top) return "";
   const what = top.kind === "spell" ? "spell" : "ability";
@@ -362,7 +362,7 @@ function doingLine(
  * Spec 0173 (Decision 39) -- the subject's name and whose it is, from this
  * reader's board; null when the reader can't see or can't name it.
  */
-export function subjectNamed(
+function subjectNamed(
   board: Snapshot,
   subject: string | null,
 ): { id: string; name: string; seat: number | null } | null {

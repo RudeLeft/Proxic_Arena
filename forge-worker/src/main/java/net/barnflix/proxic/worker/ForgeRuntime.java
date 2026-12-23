@@ -113,11 +113,6 @@ public final class ForgeRuntime {
         }
     }
 
-    public int cardCount() {
-        ensureLoaded();
-        return StaticData.instance().getCommonCards().getAllCards().size();
-    }
-
     /**
      * Does a requested set code name the edition Forge returned?
      *

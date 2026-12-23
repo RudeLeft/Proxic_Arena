@@ -754,6 +754,10 @@ export function tsFaults(text) {
     }
     for (const m of code.matchAll(new RegExp(String.raw`\bcubicBezier\(\s*-?${TS_NUM}`, "g")))
         add(m.index, `cubicBezier(<numbers>) -- read the curve: curveOf(EASE....) ${FROM}`);
+    // Spec 0267 item 11 (B-05) -- a speed curve written by hand ("const easeIO = (p) => ...",
+    // "function ease(t) {...}"): read it from the list, curveOf(EASE....).
+    for (const m of code.matchAll(/\b(?:function\s+(ease\w*)\s*\(|(?:const|let)\s+(ease\w*)\s*(?::[^=;]+)?=(?!\s*curveOf\())/g))
+        add(m.index, `${m[1] ?? m[2]} -- a curve written by hand: read it, curveOf(EASE....) ${FROM}`);
     // Opacity.
     for (const m of code.matchAll(new RegExp(String.raw`\bopacity\s*:\s*["']?(${TS_NUM})["']?(?=\s*[,}\n;)])`, "g")))
         if (tsNum(m[1]) !== 0 && tsNum(m[1]) !== 1)
@@ -1018,6 +1022,7 @@ function selfTest() {
         "const MORE_MOVE_MS = 60; // not paced: an estimate (spec 0119)",
         "export const COUNTER_GO_MS = paced(T[380] + T[40]) + ASH_MS;",
         "const glide = curveOf(EASE.glide);",
+        "const easeOut = curveOf(EASE.cubicOut);",
         "const out = curveOf(\"ease-out\");",
         "el.animate(",
         "  [",
@@ -1054,6 +1059,8 @@ function selfTest() {
         ['el.animate(f, { duration: T[300], easing: "cubic-bezier(.45,0,.25,1)" });', "a curve in options"],
         ['const f = [{ offset: 0, transform: rest, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }];', "a curve in a keyframe"],
         ['export const MOVE_EASING = "steps(1, end)";', "a steps() curve"],
+        ["const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);", "a curve function by hand"],
+        ["function ease(t: number): number {\n  return 1 - (1 - t) ** 3;\n}", "a curve function declared by hand"],
         ["const ease = cubicBezier(0.4, 0, 0.2, 1);", "a curve sampled from numbers"],
         ["const f = [{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0 }];", "an opacity in keyframes"],
         ['el.style.opacity = "0.4";', "an opacity set on a style"],

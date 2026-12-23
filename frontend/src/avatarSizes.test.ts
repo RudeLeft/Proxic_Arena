@@ -388,7 +388,8 @@ describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
   const ICON_SIZES = [16, 20, 24, 28, 40];
   const SMALL = 40;
   const ICON =
-    /(?:^|[\s>+~])(?:svg|img)$|\.[\w-]+-(?:mark|eye|icon|sign|tick|medal|pic|pause|badge|tile)$/;
+    // Spec 0267 item 12 (B-06): a picture's own class -ticket and -cup too.
+    /(?:^|[\s>+~])(?:svg|img)$|\.[\w-]+-(?:mark|eye|icon|sign|tick|medal|pic|pause|badge|tile|ticket|cup)$/;
   const MANA = /^\.(?:gs-mana-n|gs-win-colour) img$/;
   // The act coin's picture is its ring's inside less its clearance (46 - 2 x 3 - 2 x 3,
   // Decision 122: "each inside its circle"), not an icon size.
@@ -427,6 +428,12 @@ describe("F-0262-I · small icons on one scale (Decision 128 S2 A)", () => {
       }
       for (const m of file.text.matchAll(/<(\w*Icon|Hourglass)\b[^>]*\ssize=\{(\d+)\}/g)) {
         if (off(Number(m[2]))) found.push(`${file.name}: <${m[1]} size={${m[2]}}>`);
+      }
+      // Spec 0267 item 12 (B-06) -- an <img> sized in code (the Hall's trophy cups).
+      for (const tag of tags(file.text, "img")) {
+        const w = /\swidth=\{(\d+)\}/.exec(tag)?.[1];
+        const h = /\sheight=\{(\d+)\}/.exec(tag)?.[1];
+        if (w && w === h && off(Number(w))) found.push(`${file.name}: ${tag.replace(/\s+/g, " ")}`);
       }
     }
     expect(found).toEqual([]);

@@ -81,7 +81,7 @@ function canon(value: Json): string {
 }
 
 /** "id" or "seat" when both lists are keyed by it (every entry an object, each key unique), else null. */
-export function keyedBy(old: readonly Json[], now: readonly Json[]): "id" | "seat" | null {
+function keyedBy(old: readonly Json[], now: readonly Json[]): "id" | "seat" | null {
   const items = [...old, ...now];
   if (!items.every(isObject)) return null;
   const objects = items;

@@ -13,7 +13,7 @@ import type { Decision, Snapshot } from "../match";
 import { DAMAGE_TO_PLAYER, damageSteps, divideSteps, type PlanStep } from "./cardPlans";
 
 /** One thing that can take a point: a blocker, a target, or the player. */
-export interface DealTarget {
+interface DealTarget {
   /** The board's id: "card:N", or "player:N" (a life total). */
   id: string;
   /** Points it needs to be destroyed (combat: lethal; divide: null for a player). */

@@ -136,7 +136,7 @@ function QuietButton({
   children: string;
 }) {
   return (
-    <WindowButton look="quiet" disabled={busy} onClick={onClick}>
+    <WindowButton look="second" disabled={busy} onClick={onClick}>
       {children}
     </WindowButton>
   );
@@ -153,7 +153,7 @@ function StartOver({
   onClick: () => void;
 }) {
   return (
-    <WindowButton look="quiet" data-key="esc" disabled={busy || disabled} onClick={onClick}>
+    <WindowButton look="second" data-key="esc" disabled={busy || disabled} onClick={onClick}>
       Start over
     </WindowButton>
   );
@@ -529,7 +529,7 @@ export function HiddenZoneTray(props: TrayProps) {
         loneOption && lone ? (
           <>
             {!decision.mandatory && (
-              <WindowButton look="quiet" disabled={busy} onClick={() => props.onAnswer(null)}>
+              <WindowButton look="second" disabled={busy} onClick={() => props.onAnswer(null)}>
                 {passWord}
               </WindowButton>
             )}
@@ -555,7 +555,7 @@ export function HiddenZoneTray(props: TrayProps) {
             {doneWords(done)}
           </WindowButton>
         ) : !decision.mandatory ? (
-          <WindowButton look="quiet" disabled={busy} onClick={() => props.onAnswer(null)}>
+          <WindowButton look="second" disabled={busy} onClick={() => props.onAnswer(null)}>
             {passWord}
           </WindowButton>
         ) : null
@@ -566,7 +566,7 @@ export function HiddenZoneTray(props: TrayProps) {
           {(["all", "spells", "lands"] as const).map((f) => (
             <WindowButton
               key={f}
-              look="quiet"
+              look="second"
               className={`gs-btn-small${filter === f ? " gs-btn-on" : ""}`}
               onClick={() => {
                 const now = list.current;
@@ -717,7 +717,7 @@ export function PilesTray(props: TrayProps) {
           return (
             <div key={label} className="gs-win-pile">
               <span className="gs-win-row-name">
-                {/* Spec 0113 (W1-069, W1-361): "Pile 1: three cards, one face down". */}
+                {/* Spec 0113 (W1-069, W1-361): "Pile 1: 3 cards, one face down". */}
                 {label}: {countWords(pile.count, "card")}
                 {hidden > 0 ? `, ${numberWord(hidden)} face down` : ""}
               </span>

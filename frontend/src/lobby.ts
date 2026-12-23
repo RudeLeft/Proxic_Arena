@@ -22,7 +22,7 @@ import { minutesLeft } from "./dates";
 import { countWords } from "./words";
 
 /** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
-export const MAX_CHAT_LINES = 200;
+const MAX_CHAT_LINES = 200;
 /** Spec 0158 — the lobby keeps its last 100 messages: the server, and the page alike. */
 export const LOBBY_CHAT_LINES = 100;
 export const MAX_CHAT_LENGTH = 500;
@@ -61,7 +61,7 @@ export interface ChatLine {
   old?: boolean;
 }
 
-export interface RoomMemberView {
+interface RoomMemberView {
   userId: string;
   displayName: string;
   seatNumber: number;
@@ -142,7 +142,7 @@ export interface DirectoryRoom {
 }
 
 /** Spec 0016 R2 — an open seat held for somebody: invited, or asking to join. */
-export interface RoomHold {
+interface RoomHold {
   userId: string;
   displayName: string;
   /** They asked to join (the host answers); false when the host invited them. */
@@ -150,20 +150,20 @@ export interface RoomHold {
 }
 
 /** Spec 0016 R3 — your request to join somebody's room, waiting on the host. */
-export interface JoinAsk {
+interface JoinAsk {
   roomId: string;
   roomName: string;
   host: { userId: string; displayName: string };
 }
 
 /** Spec 0016 R3 — somebody asks to join your room; you answer. */
-export interface JoinAsked {
+interface JoinAsked {
   roomId: string;
   from: { userId: string; displayName: string };
 }
 
 /** The invitation this host has out — PHASE_07 Amendment 11. */
-export interface OutgoingInvitation {
+interface OutgoingInvitation {
   roomId: string;
   to: PresenceUser;
 }
@@ -174,13 +174,13 @@ export interface OutgoingInvitation {
  * accepted a moment too late. Your own accept or decline needs no
  * telling and does not set this.
  */
-export interface InvitationGone {
+interface InvitationGone {
   fromDisplayName: string | null;
   reason: string;
 }
 
 /** §5.100 — about YOUR deck. Never about anybody else's. */
-export interface SetupProblem {
+interface SetupProblem {
   roomId: string;
   errorCode: string;
   detail: string;
@@ -208,7 +208,7 @@ export interface Notice {
  * a refresh to find out the game had started, which is the exact
  * class of bug this sweep is clearing.
  */
-export interface MatchSeatView {
+interface MatchSeatView {
   userId: string;
   seatNumber: number;
   /** §5.47 again: your own deck by name, nobody else's. */
@@ -254,7 +254,7 @@ export interface MatchView {
 export type ConnectionState = "connecting" | "open" | "reconnecting" | "ended";
 
 /** A room this page has left, and how it stood then (late news about it is ignored). */
-export interface LeftRoom {
+interface LeftRoom {
   roomId: string;
   revision: number;
 }
@@ -483,7 +483,7 @@ function terminatedWords(
 }
 
 /** Spec 0156 — a VOICE_YOU message's body; anything unknown reads as "not in voice". */
-export function asVoiceYou(raw: unknown): VoiceYou | null {
+function asVoiceYou(raw: unknown): VoiceYou | null {
   if (!raw || typeof raw !== "object") return null;
   const body = raw as Record<string, unknown>;
   const where = body["where"];
@@ -1314,7 +1314,7 @@ export interface LobbySocket {
 }
 
 /** Waits before each try to reconnect, in milliseconds; the last one repeats. */
-export const RECONNECT_DELAYS: readonly number[] = [500, 1000, 2000, 4000, 8000, 15000];
+const RECONNECT_DELAYS: readonly number[] = [500, 1000, 2000, 4000, 8000, 15000];
 
 /**
  * How often an open connection says PING, and how long it may hear
@@ -1347,10 +1347,10 @@ export const QUIET_MS = 45_000;
  * - That check fires late too in a frozen tab; one more than [ASLEEP_MS]
  *   after its PING judges nothing (the next beat, late, asks again).
  */
-export const REPLY_MS = QUIET_MS - PING_MS;
-export const LATE_BEAT_MS = 30_000;
+const REPLY_MS = QUIET_MS - PING_MS;
+const LATE_BEAT_MS = 30_000;
 export const WAKE_REPLY_MS = 5_000;
-export const ASLEEP_MS = 90_000;
+const ASLEEP_MS = 90_000;
 
 /** The server's close for "not signed in" (§3.80): reconnecting cannot fix it. */
 const POLICY_CLOSE = 1008;
@@ -1737,10 +1737,10 @@ export function keepRoomOpen(roomId: string, fetchFn: typeof fetch = fetch): Pro
   return roomCall(`/api/rooms/${roomId}/keep-open`, { method: "POST" }, fetchFn);
 }
 
-/** Spec 0054 — "30 minutes", "two hours", "90 minutes". */
+/** Spec 0054 — "30 minutes", "2 hours", "90 minutes". */
 export function idleWords(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes <= 0) return "a while";
-  // Spec 0114 W2-031: one to ten as words ("two hours", "30 minutes").
+  // Spec 0114 W2-031: counted as the word list says ("2 hours", "30 minutes").
   if (minutes % 60 === 0) return countWords(minutes / 60, "hour");
   return countWords(minutes, "minute");
 }
@@ -1874,7 +1874,7 @@ export async function fetchMatchSetupId(
   }
 }
 
-export type MatchResult = { ok: true; match: MatchView } | { ok: false; failure: RoomFailure };
+type MatchResult = { ok: true; match: MatchView } | { ok: false; failure: RoomFailure };
 
 /**
  * §6.10, §6.17 — start it. The answer is LAUNCHING, not RUNNING.

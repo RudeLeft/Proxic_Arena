@@ -42,9 +42,12 @@ import { payMarks, type PayTone } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
 import { noteAttrs } from "./ControlNote";
-import { BigCard, Picture, cardNote, cardOf, targetName } from "./windowParts";
+import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
+import { targetSaid, targetText, type Named, type Speaker } from "./stackRead";
+import { withoutReminder } from "./abilities";
 import {
+  allPicked,
   countLine,
   declineOf,
   doneOf,
@@ -76,7 +79,8 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
 export function optionWords(option: DecisionOption, name: string | null, kind = "option"): string {
-  return withoutName(labelOf(option, kind), name);
+  // Spec 0267 item 18 -- a row leaves out a bracketed reminder.
+  return withoutReminder(withoutName(labelOf(option, kind), name));
 }
 
 /** A choice's words without its card's name before them (spec 0264: a greyed row's too). */
@@ -343,13 +347,50 @@ export function targetsTitle(decision: Decision, heading: string): string {
 }
 
 /**
- * Amendment 17 -- what is chosen so far, or nothing. Spec 0113 (W1-024, and
- * the 0109 note's "One chosen: ..."): "Chosen so far: RudeLeft and Hill Giant".
+ * Amendment 17 -- what is chosen so far, or nothing. Spec 0267 item 5
+ * (Decision 138 Q4 B): each target as the Next label names it, with whose it
+ * is ("RudeLeft's Grizzly Bears", "your Benalish Hero", "you"), one per line
+ * under "Chosen so far:" (the owner: "a clear list and easier to read").
  */
-export function chosenWords(decision: Decision, board: Snapshot): string | null {
+export function chosenTargets(decision: Decision, board: Snapshot): string[] {
   const chosen = decision.arrange?.targets?.chosen ?? [];
-  if (decision.kind !== "chooseTargetsFor" || chosen.length === 0) return null;
-  return `Chosen so far: ${andList(chosen.map((id) => targetName(board, id)))}`;
+  if (decision.kind !== "chooseTargetsFor") return [];
+  const speaker: Speaker = {
+    viewerSeat: board.seat,
+    viewerName: null,
+    nameOf: (seat) => board.players.find((p) => p.seat === seat)?.name ?? null,
+  };
+  const find = (id: string): Named | null => {
+    const entry = board.stack.find((s) => s.id === id);
+    if (entry) return { name: entry.name, seat: entry.controller ?? undefined };
+    const card = cardOf(board, id);
+    if (!card) return null;
+    return { name: card.faceDown && !card.known ? "a face-down card" : card.name, seat: card.seat };
+  };
+  return chosen.map((id) =>
+    targetText(
+      targetSaid(
+        id.startsWith("player:") ? { player: Number(id.slice(7)) } : { object: id },
+        find,
+        speaker,
+      ),
+    ),
+  );
+}
+
+/**
+ * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+ * costs, from the game: "Each target after the first costs 1 more mana."
+ * (Fireball), "… costs {W}{U} more." (Officious Interrogation); null for a
+ * spell whose targets cost nothing more.
+ */
+export function perTargetLine(decision: Decision): string | null {
+  const cost = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets?.perTarget : null;
+  if (!cost) return null;
+  const plain = /^\{(\d+)\}$/.exec(cost);
+  return plain
+    ? `Each target after the first costs ${plain[1]} more mana.`
+    : `Each target after the first costs ${cost} more.`;
 }
 
 /**
@@ -357,7 +398,7 @@ export function chosenWords(decision: Decision, board: Snapshot): string | null 
  * chosen: go on with them. A pass, which with enough chosen the game
  * reads as "no more"; backing out is the act button and Esc.
  * Spec 0175 (Decision 37) -- every question needing several picks: the gold
- * Done with the count ("Done with two targets", "Done with two cards"),
+ * Done with the count ("Done with 2 targets", "Done with 2 cards"),
  * sending the game's own Done when it waits for one at the count.
  */
 function DoneButton({
@@ -375,13 +416,13 @@ function DoneButton({
   const none = noTargetCast(done, decision);
   return (
     <WindowButton
-      look={none ? "plain" : "main"}
+      look={none ? "second" : "main"}
       className="gs-targets-done"
       data-done={done.actionId ?? "pass"}
       disabled={busy}
       onClick={() => onAnswer(done.actionId)}
     >
-      {/* Spec 0113 (W1-025): "Done with two targets", no " · ". */}
+      {/* Spec 0113 (W1-025): "Done with 2 targets", no " · ". */}
       {none ? "Cast with no target" : doneWords(done)}
     </WindowButton>
   );
@@ -400,9 +441,9 @@ function ChosenLine({
   board: Snapshot;
   named?: boolean;
 }) {
-  const words = named ? chosenWords(decision, board) : null;
+  const chosen = named ? chosenTargets(decision, board) : [];
   const count = pickCount(decision);
-  if (!words && !count) return null;
+  if (chosen.length === 0 && !count) return null;
   return (
     <>
       {count && (
@@ -410,14 +451,27 @@ function ChosenLine({
           {countLine(count)}
         </p>
       )}
-      {words && <p className="gs-win-prompt gs-targets-chosen">{words}</p>}
+      {chosen.length > 0 && (
+        <p className="gs-win-prompt gs-targets-chosen">
+          Chosen so far:
+          {chosen.map((t, i) => (
+            <span key={i} className="gs-targets-chosen-one">
+              {t}
+            </span>
+          ))}
+        </p>
+      )}
     </>
   );
 }
 
-/** Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way to go on. */
+/**
+ * Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way
+ * to go on. Spec 0267 item 19 (Decision 139 Q2 B): so does the Done of picks
+ * all made (a pass there sends the same).
+ */
 function passUnlessDone(decision: Decision, word: string | null): string | null {
-  return doneOf(decision)?.actionId === null ? null : word;
+  return doneOf(decision)?.actionId === null || allPicked(decision) ? null : word;
 }
 
 /** "Pass", or what backing out undoes ("Cancel Lightning Bolt"). */
@@ -435,7 +489,7 @@ export function PassButton({
 }) {
   if (!word) return null;
   return (
-    <WindowButton look="quiet" className={className} disabled={busy} onClick={onPass}>
+    <WindowButton look="second" className={className} disabled={busy} onClick={onPass}>
       {word}
     </WindowButton>
   );
@@ -467,7 +521,7 @@ export interface Common {
  * "RUDELEFT · BARTER IN BLOOD" line (spec 0172, Decision 30: WHO · CARD
  * once, the sentence without them).
  */
-export function earlierWords(row: DecisionEarlier): string {
+function earlierWords(row: DecisionEarlier): string {
   return `Sacrificed ${andList(row.cards.map((c) => c.name))}.`;
 }
 
@@ -478,7 +532,7 @@ export function earlierWords(row: DecisionEarlier): string {
  * pictures), then your own question. The cards are in a graveyard now
  * (public); their pictures are the board's own (by id), else their names.
  */
-export function EarlierLines({
+function EarlierLines({
   decision,
   board,
   source,
@@ -537,7 +591,7 @@ export function EarlierLines({
  * title "Equip Bonesplitter" says it all). A trigger or another ability of
  * a battlefield card keeps its sentence: it has no big card.
  */
-export function shortTargetWindow(decision: Decision, board: Snapshot): boolean {
+function shortTargetWindow(decision: Decision, board: Snapshot): boolean {
   if (decision.kind !== "chooseTargetsFor" || decision.actedForSeat !== board.seat) return false;
   if (decision.about?.keyword) return true;
   if (decision.about?.kind !== "spell") return false;
@@ -561,9 +615,13 @@ function headingSays(words: { noun: string | null } | null, heading: string): bo
   return !!words?.noun && heading === `Choose ${article(words.noun)} ${words.noun}`;
 }
 
-/** The kind's hint; none under a cost named whole, whose own line says what to do (spec 0243). */
+/**
+ * The kind's hint; none under a cost named whole, whose own line says what to
+ * do (spec 0243), nor once every pick is made (spec 0267 item 19: "Choose them
+ * one at a time." was for a step already done).
+ */
 function costHint(decision: Decision): string {
-  return decision.about?.title
+  return decision.about?.title || allPicked(decision)
     ? ""
     : plainHint(decision.kind, decision.options.length, mustChoose(decision));
 }
@@ -571,11 +629,22 @@ function costHint(decision: Decision): string {
 /** Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own line. */
 function CostLine({ decision }: { decision: Decision }) {
   const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
-  return line ? (
-    <p className="gs-win-prompt gs-cost-next">
-      <ManaText text={line} />
-    </p>
-  ) : null;
+  // Spec 0267 item 5 -- and what each target after the first costs.
+  const each = perTargetLine(decision);
+  return (
+    <>
+      {line && (
+        <p className="gs-win-prompt gs-cost-next">
+          <ManaText text={line} />
+        </p>
+      )}
+      {each && (
+        <p className="gs-win-prompt gs-cost-each">
+          <ManaText text={each} />
+        </p>
+      )}
+    </>
+  );
 }
 
 /**
@@ -629,7 +698,7 @@ export function TableQuestionWindow(props: Common) {
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
           {decline && (
             <WindowButton
-              look="decline"
+              decline
               data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(decline.id)}
@@ -731,7 +800,7 @@ export function PickedTile({
  * first option that comes after it on the board (so a pick stays where it
  * was, and one taken back is offered there again).
  */
-export function withPicked<T>(
+function withPicked<T>(
   options: readonly T[],
   idOf: (option: T) => string | null,
   picked: readonly string[],
@@ -1098,7 +1167,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
               {notNow.map((row) => (
                 <li key={`${row.label}|${row.why}`}>
                   <div className="gs-option gs-win-option gs-win-option-no">
-                    <ManaText text={withoutName(row.label, card?.name ?? null)} />
+                    <ManaText text={withoutReminder(withoutName(row.label, card?.name ?? null))} />
                     <span className="gs-option-note"> ({row.why})</span>
                   </div>
                 </li>
@@ -1265,7 +1334,7 @@ export function NumberWindow(props: Common) {
           </WindowButton>
           {words.back && props.question.canPass ? (
             <WindowButton
-              look="quiet"
+              look="second"
               data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(null)}

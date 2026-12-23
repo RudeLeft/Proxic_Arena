@@ -24,7 +24,7 @@ import { PassButton, Picture, beingCast, sourceOf, type Common } from "./Questio
 const PAPER = ["name", "art", "ability", "pt"] as const;
 
 /** One sticker's face: its word, its size, its ability, or "art". */
-export function stickerFace(st: WindowSticker): string {
+function stickerFace(st: WindowSticker): string {
   switch (st.kind) {
     case "name":
       return st.word ?? "";
@@ -35,15 +35,6 @@ export function stickerFace(st: WindowSticker): string {
     case "art":
       return "art";
   }
-}
-
-/** The words a button is read by: "Minotaur, name sticker", "5/4, size sticker, 3 tickets". */
-export function stickerLabel(st: WindowSticker, free: boolean): string {
-  const kind = st.kind === "pt" ? "size" : st.kind;
-  const cost =
-    !free && st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
-  const state = st.option ? "" : st.used ? ", used" : st.why ? `, ${st.why}` : "";
-  return `${stickerFace(st)}, ${kind} sticker${cost}${state}`;
 }
 
 /** The ticket cost under a sticker, as the paper shows it: one ticket picture each. */
@@ -70,7 +61,7 @@ function TicketCount({ n }: { n: number }) {
 }
 
 /** The sticker window's width: 800 at 1920x1080, never more than half the table. */
-export function stickerWindowWidth(geometry: Common["geometry"]): number {
+function stickerWindowWidth(geometry: Common["geometry"]): number {
   return Math.min(800, geometry.play.w * 0.5);
 }
 

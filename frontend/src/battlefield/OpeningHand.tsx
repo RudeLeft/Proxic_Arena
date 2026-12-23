@@ -56,13 +56,13 @@ export function toGo(decision: Decision): number {
   return match ? Number(match[1]) : 1;
 }
 
-/** "once", "twice", "three times" (spec 0113, W1-086: `timesWord`). */
+/** "once", "twice", "3 times" (spec 0113, W1-086: `timesWord`). */
 export function times(n: number): string {
   return timesWord(n);
 }
 
 /** Spec 0089 (Q2 A) -- what the viewer's own hand did this update, before the first turn. */
-export function ownOpening(board: Snapshot): {
+function ownOpening(board: Snapshot): {
   out: number;
   where: string | null;
   dealt: string[];
@@ -187,7 +187,7 @@ export function OpeningHand({
     }));
   } else if (kind === "mulliganKeepHand") {
     title = "Keep this hand?";
-    // Spec 0113 (W1-087): "Seven cards, three lands", then the other player's line.
+    // Spec 0113 (W1-087): "7 cards, 3 lands", then the other player's line.
     line = [
       capital(
         [
@@ -343,7 +343,7 @@ export function OpeningHand({
         {buttons.map((b) => (
           <WindowButton
             key={b.key}
-            look={b.quiet ? "plain" : "main"}
+            look={b.quiet ? "second" : "main"}
             className="gs-opening-button"
             disabled={busy}
             onClick={b.act}

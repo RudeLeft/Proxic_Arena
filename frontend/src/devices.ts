@@ -5,7 +5,6 @@
 // deck rules and nothing else. This page only ever sees the code and the
 // list: the token goes straight to the Deck Builder and never here.
 
-import { gameDate, gameTime } from "./dates";
 import { apiFetch } from "./auth";
 
 export interface DeviceCode {
@@ -57,14 +56,4 @@ export async function removeDevice(
   return (
     (await ask(`/api/auth/devices/${encodeURIComponent(deviceId)}`, "DELETE", fetchFn)) !== null
   );
-}
-
-/** "Oct 27" this year, "Oct 27, 2025" otherwise. */
-export function shortDate(iso: string, now: Date = new Date()): string {
-  return gameDate(iso, { now });
-}
-
-/** The time a code stops working, as a clock reads it ("7:42 PM"). */
-export function clockTime(iso: string): string {
-  return gameTime(iso);
 }

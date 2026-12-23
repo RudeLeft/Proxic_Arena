@@ -5,7 +5,6 @@ import {
   defendShare,
   defendText,
   heldFor,
-  latestText,
   monthName,
   remindHolder,
   seasonName,
@@ -13,9 +12,6 @@ import {
   timeLeft,
   winPercent,
 } from "./hall";
-
-const names: Record<string, string> = { p: "Pat", a: "Ash" };
-const name = (id: string) => names[id] ?? "A player";
 
 describe("the Hall's words", () => {
   it("names the month, and how long the season has left", () => {
@@ -38,22 +34,6 @@ describe("the Hall's words", () => {
   it("counts draws as games in the win share", () => {
     expect(winPercent({ wins: 3, losses: 1, draws: 1 })).toBe(60);
     expect(winPercent({ wins: 0, losses: 0, draws: 0 })).toBe(0);
-  });
-
-  it("says each kind of latest result", () => {
-    const base = { at: "", turn: 9, change: 16, beltTaken: false };
-    expect(latestText({ ...base, kind: "win", players: ["p", "a"] }, name)).toBe(
-      "Pat beat Ash on turn 9 (+16)",
-    );
-    expect(latestText({ ...base, kind: "win", players: ["a", "p"], beltTaken: true }, name)).toBe(
-      "Ash beat Pat on turn 9 and took the Belt (+16)",
-    );
-    expect(latestText({ ...base, kind: "draw", players: ["p", "a"], change: null }, name)).toBe(
-      "Pat and Ash drew on turn 9",
-    );
-    expect(latestText({ ...base, kind: "belt", players: ["a", "p"], turn: null }, name)).toBe(
-      "Ash took over the Belt: Pat hadn't played for 3 days",
-    );
   });
 
   it("says when the holder must defend the Belt, and reminds them one day before (specs 0048, 0142)", () => {

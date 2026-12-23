@@ -490,7 +490,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             // pay the loyalty?" after they pressed +1 is a question
             // with one answer.
             if (isEffect() && ability.hasParam("UnlessCost")
-                    // Spec 0113 (W1-223) -- "Put two charge counters on Pentad Prism?"
+                    // Spec 0113 (W1-223) -- "Put 2 charge counters on Pentad Prism?"
                     && !confirm("Put " + PlainWords.counters(amount, cost.getCounter().getName())
                             + " on " + ability.getHostCard().getDisplayName() + "?")) {
                 return null;
@@ -558,7 +558,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 if (available < toRemove) {
                     return null;
                 }
-                // Spec 0113 (W1-226) -- "Remove two charge counters from Pentad Prism?"
+                // Spec 0113 (W1-226) -- "Remove 2 charge counters from Pentad Prism?"
                 if (!confirm("Remove " + PlainWords.counters(toRemove, anyKind ? null : counter.getName())
                         + " from " + source.getName() + "?")) {
                     return null;
@@ -691,7 +691,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                         cost.zoneRestriction != 1 ? game.getCardsIn(cost.from) : player.getCardsIn(cost.from));
 
         if ("All".equals(type)) {
-            // Spec 0113 (W1-228) -- "Exile all five cards from your graveyard?"
+            // Spec 0113 (W1-228) -- "Exile all 5 cards from your graveyard?"
             if (confirm("Exile all " + PlainWords.count(list.size(), "card") + " from "
                     + PlainWords.yourZone(ActionReports.zoneWords(cost.from.get(0))) + "?")) {
                 return PaymentDecision.card(list);
@@ -724,7 +724,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             forge.game.zone.ZoneType zone = cost.from.get(0);
             if (zone == forge.game.zone.ZoneType.Battlefield || zone == forge.game.zone.ZoneType.Hand) {
                 java.util.List<Card> chosen =
-                        // Spec 0113 (W1-229) -- "Exile two cards from your hand.", "Exile two permanents you control."
+                        // Spec 0113 (W1-229) -- "Exile 2 cards from your hand.", "Exile 2 permanents you control."
                         pickCards(CostPicks.EXILE, list, needed, "CostExile", zone == forge.game.zone.ZoneType.Hand
                                 ? "Exile " + PlainWords.counted(needed, "card") + " from your hand."
                                 : "Exile " + controlled(needed, cost.getDescriptiveType()) + ".");
@@ -761,7 +761,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
             String zoneWords = ActionReports.zoneWords(cost.from.get(0));
             String kindWord = cost.getDescriptiveType();
-            // In a graveyard they are cards: "two creature cards".
+            // In a graveyard they are cards: "2 creature cards".
             if (!kindWord.toLowerCase(java.util.Locale.ROOT).contains("card")) {
                 kindWord = kindWord + " card";
             }
@@ -866,7 +866,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         java.util.List<Card> chosen =
                 pickCards(CostPicks.SACRIFICE, list, needed, "CostSacrifice",
-                        // Spec 0113 (W1-230) -- "Sacrifice two creatures."
+                        // Spec 0113 (W1-230) -- "Sacrifice 2 creatures."
                         "Sacrifice " + PlainWords.counted(needed, cost.getDescriptiveType()) + ".");
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
@@ -957,9 +957,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         while (true) {
             Pick next;
             if (shown.size() < needed) {
-                // Spec 0113 (W1-231) -- "Reveal two cards that share a color (1 of 2)."
-                next = pick(left, shown, CostPicks.REVEAL, "CostReveal", said
-                        + " (" + (shown.size() + 1) + " of " + needed + ").", false, needed);
+                // Spec 0113 (W1-231) -- "Reveal 2 cards that share a color." Spec 0267 (A-06):
+                // the window shows its own count ("0 of 2"), so no "(1 of 2)" here.
+                next = pick(left, shown, CostPicks.REVEAL, "CostReveal", said + ".", false, needed);
             } else if (CostPicks.waitsForDone(needed, shown.size(), true)) {
                 // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
                 next = pick(new forge.game.card.CardCollection(), shown, CostPicks.REVEAL, "CostReveal",
@@ -1551,8 +1551,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     why.put("card:" + card.getId(), no);
                 }
             }
-            String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
-            Pick next = pick(open, chosen, pay, kind, prompt + remaining, false, needed, why);
+            // Spec 0267 (A-06) -- the window shows its own count: no "(1 of 2)" here.
+            Pick next = pick(open, chosen, pay, kind, prompt, false, needed, why);
             if (next.back() != null) {
                 chosen.remove(next.back());
                 continue;
@@ -1874,7 +1874,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     @Override
     public PaymentDecision visit(forge.game.cost.CostRollDice cost) {
         int amount = cost.getAbilityAmount(ability);
-        // Spec 0113 (W1-238) -- "Roll a six-sided die for Clay Golem?", "Roll two six-sided dice ..."
+        // Spec 0113 (W1-238) -- "Roll a six-sided die for Clay Golem?", "Roll 2 six-sided dice ..."
         return confirm("Roll " + diceWords(amount, cost.getType()) + " for "
                 + source.getName() + "?") ? PaymentDecision.number(amount) : null;
     }
@@ -2034,7 +2034,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return null;
         }
         java.util.List<Card> chosen = pickCards(CostPicks.TAP, list, needed, "CostTapType",
-                "Tap " + PlainWords.counted(needed, what) + "."); // spec 0113: "tap two creatures"
+                "Tap " + PlainWords.counted(needed, what) + "."); // spec 0113: "tap 2 creatures"
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
 
@@ -2061,9 +2061,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         while (true) {
             Pick next;
             if (tapped.size() < count) {
-                // Spec 0113 (W1-241) -- "Tap two creatures that share a creature type (1 of 2)."
-                next = pick(left, tapped, CostPicks.TAP, "CostTapType", said
-                        + " (" + (tapped.size() + 1) + " of " + count + ").", false, count);
+                // Spec 0113 (W1-241) -- "Tap 2 creatures that share a creature type." Spec 0267
+                // (A-06): the window shows its own count, so no "(1 of 2)" here.
+                next = pick(left, tapped, CostPicks.TAP, "CostTapType", said + ".", false, count);
             } else if (CostPicks.waitsForDone(count, tapped.size(), true)) {
                 // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
                 next = pick(new forge.game.card.CardCollection(), tapped, CostPicks.TAP, "CostTapType",
@@ -2273,10 +2273,11 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         java.util.List<Card> chosen = new java.util.ArrayList<>();
         while (true) {
             while (chosen.size() < needed) {
-                String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
                 // Spec 0070 -- what is left is the list less what is picked: a
-                // card taken back is offered again.
-                Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt + remaining, false, needed);
+                // card taken back is offered again. Spec 0267 (Decision 138, A-06):
+                // the window shows its own count ("0 of 2"), so the line says no
+                // "(1 of 2)" of its own.
+                Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt, false, needed);
                 if (next.back() != null) {
                     chosen.remove(next.back());
                     continue;
@@ -2457,7 +2458,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return null;
         }
         java.util.List<Card> picked = pickCards(CostPicks.DISCARD, valid, count, "CostDiscard",
-                // Spec 0113 (W1-242, W1-243) -- "Goblin Lore: discard two cards to pay its cost." (pickCards adds the rest)
+                // Spec 0113 (W1-242, W1-243) -- "Goblin Lore: discard 2 cards to pay its cost." (pickCards adds the rest)
                 "Discard " + PlainWords.counted(count, cost.getDescriptiveType()) + ".");
         return picked == null ? null : PaymentDecision.card(picked);
     }

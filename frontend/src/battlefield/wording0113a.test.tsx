@@ -34,7 +34,7 @@ import {
   ListTray,
   NameWindow,
   NumberWindow,
-  chosenWords,
+  chosenTargets,
   dialWords,
   optionWords,
   targetsTitle,
@@ -400,10 +400,12 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     );
   });
   it("W1-024, W1-026: chosen so far; never 'Seat 3'", () => {
-    expect(chosenWords(asked(["player:2", "card:7"], 1), table)).toBe(
-      "Chosen so far: Bob and Hill Giant",
-    );
-    expect(chosenWords(asked(["player:3"], 1), table)).toBe("Chosen so far: the other player");
+    // Spec 0267 item 5: one per line, with whose each card is (the Next label's words).
+    expect(chosenTargets(asked(["player:2", "card:7"], 1), table)).toEqual([
+      "Bob",
+      "your Hill Giant",
+    ]);
+    expect(chosenTargets(asked(["player:3"], 1), table)).toEqual(["a player"]);
   });
   it("W1-025: Done with 2 targets", () => {
     const d = asked(["player:2", "card:7"], 1);

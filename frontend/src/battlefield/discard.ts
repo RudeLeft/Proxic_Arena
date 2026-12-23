@@ -36,7 +36,7 @@ export function togglePick(picked: readonly string[], id: string, count: number)
 
 /**
  * What the act button says: idle until the picks are made, then what it
- * discards. Spec 0113 (W1-049..W1-051): counts as words ("Discard two cards").
+ * discards. Spec 0113 (W1-049..W1-051): counts in the game's number style ("Discard 2 cards").
  * Spec 0255 (Decision 122): one line each, the card named where it fits; the
  * note says it whole.
  */

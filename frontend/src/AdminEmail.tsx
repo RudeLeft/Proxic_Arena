@@ -108,9 +108,7 @@ export function EmailPanel() {
   return (
     <section className="pa-admin-panel pa-admin-email">
       <div className="pa-panel-head">
-        <h2 id={`${id}-heading`} className="pa-panel-title">
-          Email Account
-        </h2>
+        <h2 className="pa-panel-title">Email Account</h2>
       </div>
 
       <div className="pa-admin-email-body">
@@ -177,9 +175,7 @@ export function EmailPanel() {
                   />
                 </div>
                 <div className="pa-admin-email-row">
-                  <span className="pa-label" id={`${id}-security`}>
-                    Security
-                  </span>
+                  <span className="pa-label">Security</span>
                   <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
                     {(
                       [

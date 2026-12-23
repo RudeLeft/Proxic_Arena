@@ -12,7 +12,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { symbolUrl } from "./ManaCost";
 import { COLOUR, tint } from "./colours";
-import { T } from "./lookValues";
+import { EASE, T } from "./lookValues";
+import { curveOf } from "./motion";
 import { reducedMotion } from "./reducedMotion";
 import { WUBRG, type ColourLetter } from "../words";
 
@@ -38,7 +39,9 @@ const ORBIT = 112;
 const PIP = 50;
 
 const rgba = (c: string, a: number) => tint(c, a);
-const easeIn = (t: number) => Math.max(0, Math.min(1, t)) ** 3;
+// Spec 0267 item 11 (B-05) -- the shared curve, read from the list; t clamped to 0..1.
+const cubicIn = curveOf(EASE.cubicIn);
+const riseIn = (t: number) => cubicIn(Math.max(0, Math.min(1, t)));
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 interface Spark {
@@ -200,7 +203,7 @@ function Vortex({ ready }: { ready: boolean }) {
         speed = 0.6 + Math.min(1.4, t * 0.12);
         R = ORBIT + Math.sin(t * 1.3) * 6;
       } else {
-        const k = easeIn(t / inS);
+        const k = riseIn(t / inS);
         speed = 2 + k * 26;
         R = ORBIT * (1 - k);
         size = PIP * (1 - 0.6 * k);
@@ -225,7 +228,7 @@ function Vortex({ ready }: { ready: boolean }) {
       // The swirl's glow at the centre.
       if (!ending || t < inS) {
         const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 150);
-        core.addColorStop(0, tint(COLOUR.gold92b, ending ? 0.35 + easeIn(t / inS) * 0.65 : 0.12));
+        core.addColorStop(0, tint(COLOUR.gold92b, ending ? 0.35 + riseIn(t / inS) * 0.65 : 0.12));
         core.addColorStop(1, tint(COLOUR.gold92b, 0));
         ctx.fillStyle = core;
         ctx.beginPath();

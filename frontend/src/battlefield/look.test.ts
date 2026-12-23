@@ -216,7 +216,7 @@ describe("F-0171-D one button set", () => {
     const off = rule(GAME, ".gs-win-btn:disabled");
     expect(off).toContain("color: var(--c-off-ink);");
     expect(off).not.toContain("opacity");
-    expect(GAME).not.toMatch(/\n\.gs-win-btn-quiet \{/);
+    expect(GAME).not.toMatch(/\n\.gs-win-btn-second \{/);
     const dir = dirname(fileURLToPath(import.meta.url));
     for (const f of readdirSync(dir).filter((n) => /\.tsx$/.test(n) && !/test|Dev/.test(n))) {
       expect(read(`./${f}`), f).not.toMatch(/className="pa-button/);
@@ -229,7 +229,11 @@ describe("F-0171-D one button set", () => {
 
 describe("F-0171-E one keyboard focus look", () => {
   it("a white ring with a dark halo on :focus-visible, and no other focus look", () => {
-    const ring = rule(GAME, ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls]))");
+    // Spec 0267 item 1: a stack strip draws the same ring round the part of it that shows.
+    const ring = rule(
+      GAME,
+      ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls], .bf-stack-card))",
+    );
     expect(ring).toContain("outline: 2px solid var(--c-focus);");
     expect(ring).toContain("box-shadow: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);");
     for (const [sheet, css] of Object.entries(SHEETS)) {
@@ -243,6 +247,14 @@ describe("F-0171-E one keyboard focus look", () => {
         if (/^\.gs-screen :|^html\[data-focus-by/.test(sel)) continue;
         expect(m[2], `${sheet}: ${sel}`).not.toContain("outline: none");
         if (!/:focus/.test(sel)) continue;
+        // Spec 0267 item 1 (A-04): a stack strip's ring is the same white ring, drawn round the
+        // part of the strip that shows (its band), so it cuts no other strip.
+        if (sel === ".bf-stack-slot:has(> .bf-stack-card:focus-visible)::after") {
+          expect(m[2], sel).toMatch(
+            /outline: calc\(2px \/ var\(--stack-scale, 1\)\) solid var\(--c-focus\);/,
+          );
+          continue;
+        }
         // What a focused thing does besides its look (lift, order, show a sign) may stay.
         expect(m[2], sel).not.toMatch(/outline|box-shadow|border-color|background/);
       }

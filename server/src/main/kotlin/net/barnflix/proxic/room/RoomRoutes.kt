@@ -219,7 +219,8 @@ private fun Route.lifecycleRoutes(
     // value today is 2 and this endpoint cannot change anything. It
     // exists because §5.35's rule — never shrink below the seats
     // already taken — is far easier to write now than to remember
-    // when a preset with a range arrives.
+    // when a preset with a range arrives. For a later format; no page
+    // reads it yet (spec 0267, Decision 138 Q8).
     put("/{$ROOM_ID}/player-count") {
         val roomId = roomIdOrNull() ?: return@put respondBadRoomId()
         val body =

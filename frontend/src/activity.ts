@@ -12,7 +12,7 @@ export const IDLE_MS = 5 * 60_000;
 /** How often the watcher looks at the clock. A minute late is fine for "away". */
 const CHECK_MS = 15_000;
 
-export interface Activity {
+interface Activity {
   /** When the last move was, by the page's clock. */
   lastMove: number;
   /** True while the game is waiting on this player. */

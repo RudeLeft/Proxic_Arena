@@ -1637,7 +1637,7 @@ final class ActionReports {
      * whole turn, [turns] of them).
      */
     static String skipWords(String actor, String card, String player, String step, int turns) {
-        // Spec 0113 (W1-156) -- the card by its name (Fatespinner is no spell), "next two turns".
+        // Spec 0113 (W1-156) -- the card by its name (Fatespinner is no spell), "next 2 turns".
         String what = step != null ? "next " + step
                 : turns > 1 ? "next " + PlainWords.count(turns, "turn") : "next turn";
         String whose = card == null || card.isBlank() || card.startsWith("a face-down")
@@ -3041,7 +3041,7 @@ final class ActionReports {
         return reader != who || "coin".equals(mark);
     }
 
-    /** Spec 0074, Amendment 1 -- "Bob returned Grizzly Bears to their hand", "You exiled ten cards from Bob's graveyard". */
+    /** Spec 0074, Amendment 1 -- "Bob returned Grizzly Bears to their hand", "You exiled 10 cards from Bob's graveyard". */
     private static String returned(Report r, Words w, java.util.Set<Integer> visible) {
         String who = w.who(r.actor);
         boolean allExiled = r.moves.stream().allMatch(m -> "exile".equals(r.where.get(m.cardId())));
@@ -3081,7 +3081,7 @@ final class ActionReports {
         return returnedWords(who, went);
     }
 
-    /** Spec 0113 (W1-150) -- "You exiled ten cards from Bob's graveyard." ([from] null: out of exile). */
+    /** Spec 0113 (W1-150) -- "You exiled 10 cards from Bob's graveyard." ([from] null: out of exile). */
     static String exiledWords(String who, String cards, String from) {
         return who + " exiled " + cards + (from == null ? "" : " from " + from) + ".";
     }
@@ -3173,7 +3173,7 @@ final class ActionReports {
     /**
      * Spec 0113 (W1-152) -- the bounce sentence from its parts, each {verb,
      * whose, place, names joined by NUL, hidden count}: "Bob returned your
-     * Grizzly Bears to your hand.", "Bob put two cards on top of your library."
+     * Grizzly Bears to your hand.", "Bob put 2 cards on top of your library."
      */
     static String bouncedWords(String who, List<String[]> parts) {
         List<String> said = new ArrayList<>();
@@ -3262,7 +3262,7 @@ final class ActionReports {
                 + (putting == null || putting.isEmpty() ? "" : ", " + putting) + ".";
     }
 
-    /** "the top card", "the top two cards". */
+    /** "the top card", "the top 2 cards". */
     static String topCards(int count) {
         return count == 1 ? "the top card" : "the top " + PlainWords.count(count, "card");
     }
@@ -3285,7 +3285,7 @@ final class ActionReports {
 
     /**
      * Spec 0113 (W1-144, W1-145) -- "Bob scried 2 and kept both on top.",
-     * "Bob scried 3, keeping one on top and putting two on the bottom."
+     * "Bob scried 3, keeping one on top and putting 2 on the bottom."
      * ("Scry 2" keeps its digit: a printed game term.)
      */
     static String scryWords(String who, int count, int top, int bottom) {
@@ -3375,7 +3375,7 @@ final class ActionReports {
 
     /**
      * Spec 0113 (W1-157) -- "Goblin Matron", "an Island", "three Goblin
-     * Pikers", "two copies of Light Up the Stage", in the order first met
+     * Pikers", "2 copies of Light Up the Stage", in the order first met
      * (never the times sign inside a sentence).
      */
     static List<String> grouped(List<String> names) {
@@ -3426,8 +3426,8 @@ final class ActionReports {
 
     /**
      * Spec 0113 (W1-141, W1-157, W1-164) -- cards the reader may not see: "a
-     * card", "two cards"; beside named ones ([other]) "the other card", "the
-     * other two cards" ([the]), else "another card", "two other cards".
+     * card", "2 cards"; beside named ones ([other]) "the other card", "the
+     * other 2 cards" ([the]), else "another card", "2 other cards".
      */
     static String hiddenWords(int hidden, boolean other, boolean the) {
         if (!other) {
@@ -3439,7 +3439,7 @@ final class ActionReports {
         return hidden == 1 ? "another card" : PlainWords.number(hidden) + " other cards";
     }
 
-    /** "an Island, Goblin Matron and two other cards", "a card", "nothing": a blank name is a hidden card. */
+    /** "an Island, Goblin Matron and 2 other cards", "a card", "nothing": a blank name is a hidden card. */
     static String cardWords(List<String> named, int hidden) {
         List<String> names = new ArrayList<>();
         for (String name : named) {

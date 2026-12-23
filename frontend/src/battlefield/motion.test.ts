@@ -683,7 +683,6 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     MERGE_FADE_AT: "move",
     TETHER_MS: "move",
     PULL_MS: "move",
-    PULSE_MS: "move",
     SHAKE_MS: "move",
     CRACK_MS: "move",
     BANISH_MS: "move",

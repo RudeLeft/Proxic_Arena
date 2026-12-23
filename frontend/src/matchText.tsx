@@ -5,7 +5,7 @@
 
 import type { Decision, DecisionAbout } from "./match";
 import type { MatchView } from "./lobby";
-import { article, capital, numberWord, orList } from "./words";
+import { article, capital, lowerFirst, numberWord, orList } from "./words";
 import { fitted } from "./battlefield/actFit";
 
 /**
@@ -677,7 +677,7 @@ function andWords(names: readonly string[]): string {
  * damage"). Null without words to go on (the window keeps "Choose a
  * target").
  */
-export interface TargetWords {
+interface TargetWords {
   title: string | null;
   said: string;
   hint: string;
@@ -838,8 +838,6 @@ export function targetWords(
   };
 }
 
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-
 /**
  * Spec 0172 (Decision 31) -- a target question's title: an equip by its
  * keyword and card ("Equip Bonesplitter", never the sentence twice), else
@@ -892,9 +890,9 @@ export function costLine(prompt: string | null): string | null {
 /**
  * Spec 0169 Amendment 1 (Decision 23) -- a modal card's header, as the card
  * prints it, from how many modes the game asks for ([min]..[num] of the
- * [offered] modes): "Choose one", "Choose two", "Choose one or both",
- * "Choose up to two", "Choose one or more", "Choose any number", and
- * "Choose two to four" for the rest. Never the word "mode".
+ * [offered] modes): "Choose one", "Choose 2", "Choose one or both",
+ * "Choose up to 2", "Choose one or more", "Choose any number", and
+ * "Choose 2 to 4" for the rest. Never the word "mode".
  */
 export function modesHeading(min: number, num: number, offered = Infinity): string {
   if (num <= 1) return "Choose one";
@@ -928,7 +926,7 @@ export function headingOf(decision: {
  * the question itself is the game's own sentence for this card, sent as the
  * prompt ("Choose a creature to sacrifice", "Draw two cards?").
  */
-export const ASKED_KINDS = new Set([
+const ASKED_KINDS = new Set([
   "chooseSingleEntityForEffect",
   "chooseEntitiesForEffect",
   "confirmTrigger",

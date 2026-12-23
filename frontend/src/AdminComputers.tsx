@@ -10,7 +10,7 @@ import { Ask } from "./Ask";
 import { lastUsedText, removeComputer, type AdminComputer, type AdminOutcome } from "./admin";
 import { NotLoaded } from "./LoadState";
 import { Avatar } from "./avatars";
-import { shortDate } from "./devices";
+import { gameDate } from "./dates";
 import { ICON, avatarOf, presenceOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 
@@ -79,7 +79,7 @@ export function ComputersPanel({
             <span>Actions</span>
           </li>
           {shown.map((computer) => {
-            const used = lastUsedText(computer.lastUsedAt, now, (iso) => shortDate(iso));
+            const used = lastUsedText(computer.lastUsedAt, now, (iso) => gameDate(iso));
             const avatar = avatarOf(lobby, computer.userId);
             const asking = confirming === computer.deviceId;
             return (
@@ -96,7 +96,7 @@ export function ComputersPanel({
                   <span className="pa-admin-computer-name">{computer.name}</span>
                   <span className="pa-admin-account-meta pa-admin-computer-linked">
                     <span className="pa-admin-computer-label">Linked: </span>
-                    {shortDate(computer.linkedAt)}
+                    {gameDate(computer.linkedAt)}
                   </span>
                   <span
                     className={`pa-admin-account-meta pa-admin-computer-used${used.stale ? " pa-admin-computer-stale" : ""}`}

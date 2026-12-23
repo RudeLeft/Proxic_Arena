@@ -10,7 +10,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 /** The smallest a name shrinks to, as a share of its normal size. */
-export const MIN = 0.6;
+const MIN = 0.6;
 const STEP = 0.05;
 
 /** The scale at which `fits(scale)` first holds, stepping down from 1 to MIN. */

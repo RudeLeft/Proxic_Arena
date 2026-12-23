@@ -24,7 +24,7 @@ import { PAGE_RECONNECTED } from "../avatars";
 import { learnAvatars } from "../knownAvatars";
 import { lobbyUrl, takeEarlySocket } from "../early";
 
-export interface LobbyConnectionValue {
+interface LobbyConnectionValue {
   lobby: LobbyState;
   setLobby: (next: (previous: LobbyState) => LobbyState) => void;
   send: (message: Record<string, unknown>) => void;

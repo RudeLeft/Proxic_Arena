@@ -84,8 +84,7 @@ export function ownVoiceLine(
 }
 
 /** What the bot answered a Join voice click. */
-export type MoveAnswer =
-  "MOVED" | "ALREADY" | "NOT_IN_VOICE" | "ELSEWHERE" | "NO_CHANNEL" | "FAILED";
+type MoveAnswer = "MOVED" | "ALREADY" | "NOT_IN_VOICE" | "ELSEWHERE" | "NO_CHANNEL" | "FAILED";
 
 /** Spec 0156 — asks the bot to move you into your own room's channel (POST /api/voice/move). */
 export async function moveIntoTable(fetchFn: typeof fetch = fetch): Promise<MoveAnswer> {

@@ -26,6 +26,20 @@ export function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** First letter down, to go on inside a sentence: "draw 2 cards". */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/**
+ * Spec 0267 item 6 (Decision 138 Q6, B-09) -- a change, signed, with the true
+ * minus: "+3", "−4", "+0". The one copy (states, the close-up and the size floats
+ * read it); a card's own words keep the game's hyphen.
+ */
+export function signed(n: number): string {
+  return n < 0 ? `−${-n}` : `+${n}`;
+}
+
 /** {@link numberWord} at a sentence's start: "One", "7". */
 export function capitalNumber(n: number): string {
   return capital(numberWord(n));
@@ -198,11 +212,6 @@ export function symbolWords(symbol: string): string {
     return `${symbolWords(parts[0]!)} or ${symbolWords(parts[1]!)} Phyrexian`;
   }
   return s;
-}
-
-/** The symbols of a mana cost, in order: "{1}{R}{R}" ["1", "R", "R"]. */
-export function manaSymbols(cost: string): string[] {
-  return [...cost.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]!);
 }
 
 /** Spec 0113 (page2) -- card text in pieces: plain words, and runs of mana symbols to draw. */

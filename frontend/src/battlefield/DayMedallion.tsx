@@ -29,7 +29,7 @@ export const MEDALLION_MS = paced(T[900]);
 const TURN_MS = paced(T[500]);
 
 /** The medallion's turning: edge-on at the middle of the turn, a swell and a gold glow round it. */
-export function medallionFrames(): Keyframe[] {
+function medallionFrames(): Keyframe[] {
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 18; i++) {
     const t = (i / 18) * MEDALLION_MS;

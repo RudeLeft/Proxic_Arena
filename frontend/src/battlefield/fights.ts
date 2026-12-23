@@ -24,7 +24,7 @@ import { paced } from "./motion";
 import { EASE, T } from "./lookValues";
 
 /** What a hit or a fight points at: a permanent, or a player. */
-export type FightRef = { object: string } | { player: number };
+type FightRef = { object: string } | { player: number };
 
 /** A combat damage step's wave, as the game sends it (protocol/README.md, B13 + Phase 10 A-13). */
 export interface CombatWave {
@@ -90,10 +90,10 @@ export const FIGHTS_FASTEST = 0.3;
 
 // --- distances (of the card's height) and looks --------------------------------
 
-export const FIGHT_REAR = 0.19;
-export const FIGHT_KNOCK = 0.18;
+const FIGHT_REAR = 0.19;
+const FIGHT_KNOCK = 0.18;
 /** How bright a fighter is while another fight plays (the table is dimmed as much). */
-export const FIGHT_DIMMED = 0.4;
+const FIGHT_DIMMED = 0.4;
 /** The dimming over the rest of the table (black, at this opacity). */
 export const FIGHT_DIM = 0.6;
 const RED = { bright: 1.8, sepia: 1, hue: -50, saturate: 4 };
@@ -133,7 +133,7 @@ export interface Strike {
   at: number;
 }
 
-export interface PlannedFight {
+interface PlannedFight {
   /** The attacker's drawn card: the fight's key. */
   attacker: string;
   blockers: string[];

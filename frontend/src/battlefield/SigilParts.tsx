@@ -38,7 +38,7 @@ import { sameProps } from "./sameProps";
 import { SIGILS } from "./sigils";
 import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
-import { screenZoom, unzoomRect } from "./uiScale";
+import { screenZoom, uiScaleFor, unzoomRect } from "./uiScale";
 import { andList } from "../words";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
@@ -246,7 +246,7 @@ export function noteOf(mark: CardMark): NoteText {
  * an Equipment), else the card itself on the battlefield. Only ids the game
  * named; nothing is lit for "given by an effect".
  */
-export function lightSources(doc: Document, ids: readonly string[], on: boolean): void {
+function lightSources(doc: Document, ids: readonly string[], on: boolean): void {
   for (const id of ids) {
     const sel = `[data-object-id="${CSS.escape(id)}"]`;
     const tabs = doc.querySelectorAll<HTMLElement>(`.bf-tag${sel}`);
@@ -326,7 +326,7 @@ export const NOTE_GAP = 8;
  * past 1080 (as the plates do), never shrinks under it.
  */
 export function notePlace(anchor: DOMRect, layer: DOMRect): CSSProperties {
-  const scale = Math.max(1, layer.height / 1080);
+  const scale = uiScaleFor(layer.height);
   const middle = anchor.top + anchor.height / 2 - layer.top;
   const onLeft = anchor.left + anchor.width / 2 - layer.left > layer.width * 0.62;
   const transform = `translateY(-50%) scale(${scale.toFixed(4)})`;
@@ -437,7 +437,7 @@ export function StateStrip({
 }
 
 /** Spec 0211 -- the tapped sigil, as the tap mark wears it. */
-export const TAPPED_MARK: CardMark = {
+const TAPPED_MARK: CardMark = {
   key: "tapped",
   sigil: "tapped",
   words: SIGILS.tapped.name,
@@ -445,7 +445,7 @@ export const TAPPED_MARK: CardMark = {
 };
 
 /** Spec 0225 -- what the tap mark's clicks are made of: the card's (actHandlers). */
-export interface TapPick {
+interface TapPick {
   id: string;
   ids: readonly string[];
   onPick: OnPick | undefined;
@@ -487,7 +487,7 @@ function TapMarkView({ h, pick }: { h: number; pick?: TapPick | undefined }) {
 export const TapMark = memo(TapMarkView, sameProps);
 
 /** Spec 0216 -- the "seen" sigil, as the seen mark wears it. */
-export const SEEN_MARK: CardMark = {
+const SEEN_MARK: CardMark = {
   key: "seen",
   sigil: "seen",
   words: SIGILS.seen.name,
@@ -539,7 +539,7 @@ export function SeenMark({ h, corner }: { h: number; corner: "top-left" | "botto
 }
 
 /** Spec 0227 -- the pile fan's three marks, as the fan card wears them. */
-export const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
+const FAN_MARKS: Record<"foretold" | "plotted" | "ability", CardMark> = {
   foretold: {
     key: "foretold",
     sigil: "foretold",

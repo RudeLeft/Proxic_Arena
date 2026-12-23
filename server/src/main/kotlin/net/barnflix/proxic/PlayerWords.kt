@@ -34,9 +34,6 @@ object PlayerWords {
         many: String = noun + "s",
     ): String = "${number(n)} ${if (n == 1) noun else many}"
 
-    /** First letter up, to begin a sentence: "Cards". */
-    fun capital(text: String): String = text.replaceFirstChar { it.titlecase(Locale.ROOT) }
-
     /**
      * How long a wait is, for "Try again in ...": "a few seconds", "a
      * minute", "about 15 minutes", "about an hour". Never "900 seconds"

@@ -97,6 +97,7 @@
   --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-cast: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-cast-back: cubic-bezier(0.5, 0, 0.2, 1);
+  --ease-cubic-in: cubic-bezier(0.32, 0, 0.67, 0);
   --ease-cubic-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-cubic-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
@@ -108,13 +109,13 @@
   --ease-merge-ring: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-merge-spark: cubic-bezier(0.1, 0.7, 0.3, 1);
   --ease-pull: cubic-bezier(0.6, 0, 0.9, 0.5);
+  --ease-quad-in-out: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-quint-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-rise: cubic-bezier(0.3, 0.7, 0.3, 1);
   --ease-roll-toss: cubic-bezier(0.25, 0.7, 0.35, 1);
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spark: cubic-bezier(0.45, 0, 0.25, 1);
   --ease-spell-mark: cubic-bezier(0.34, 1.9, 0.5, 1);
-  --ease-step-aside: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-steps-1-end: steps(1, end);
   --ease-thisturn-list: cubic-bezier(0.3, 0.7, 0.2, 1);
 

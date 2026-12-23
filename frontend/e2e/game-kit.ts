@@ -100,3 +100,9 @@ export async function still(page: Page, timeout = 8_000, rest = 400) {
     .catch(() => undefined);
   if (rest > 0) await page.waitForTimeout(rest);
 }
+
+/** Spec 0267 (B-18) -- a picture of the page once it is [still], saved as [path]. */
+export async function shot(page: Page, path: string) {
+  await still(page);
+  await page.screenshot({ path });
+}

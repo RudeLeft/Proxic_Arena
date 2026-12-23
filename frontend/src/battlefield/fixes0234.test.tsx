@@ -250,7 +250,7 @@ describe("F-0234-C · one button look on the pages and in the game chat", () => 
     const page = rule(base, ".pa-btn:focus-visible");
     const screenRing = rule(
       game,
-      ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls]))",
+      ".gs-screen :focus-visible:not(:where([data-window], [data-scrolls], .bf-stack-card))",
     );
     for (const decl of [
       "outline: var(--border-2) solid var(--c-focus);",

@@ -52,7 +52,7 @@ function droppedLine(name: string): string {
 }
 
 /** "0:04", "1:30", "12:05": the act button's clock. */
-export function pauseClock(ms: number): string {
+function pauseClock(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }

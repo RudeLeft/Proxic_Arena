@@ -12,14 +12,15 @@
 //   and the card rises out of it (0074's Rise and show) FREED_WAIT_MS after
 //   the holder set off; a card that stays in exile (an imprint, a Hideaway
 //   card) is sunk into the pile with its tab and never rises.
-import { paced } from "./motion";
+import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { SHADOW, T } from "./lookValues";
+import { EASE, SHADOW, T } from "./lookValues";
 
 /** Several cards gaining at once (Heroic Intervention) start this far apart (the canvas's 0.1 s). */
 export const MARK_BEAT_MS = paced(T[100]);
 
-const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeIO = curveOf(EASE.cubicInOut);
 
 /**
  * Spec 0085 -- the canvas's "the red mark pulses: that is why": a protection

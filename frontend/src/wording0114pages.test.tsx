@@ -327,7 +327,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByRole("option", { name: "Burn (60 cards)" })).toBeTruthy();
   });
 
-  it("W2-040: a dialog's close button is the cross, never 'Put this aside for now'", async () => {
+  it("W2-040, spec 0267 item 7: Remove a player is asked in place, Keep them first; no floating box", async () => {
     const guest = {
       ...pat,
       seatNumber: 2,
@@ -346,9 +346,16 @@ describe("the lobby (W2-033..W2-040)", () => {
     page(<LobbyPage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat" }));
-    const dialog = (await screen.findByText("Remove a player")).closest<HTMLElement>(".pa-dialog")!;
-    expect(within(dialog).getByRole("button", { name: "×" })).toBeTruthy();
-    expect(within(dialog).queryByRole("button", { name: "Put this aside for now" })).toBeNull();
+    const ask = (await screen.findByText("Remove Pat from the room?")).closest<HTMLElement>(
+      ".pa-ask",
+    )!;
+    expect(
+      within(ask)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Keep them", "Remove"]);
+    expect(document.querySelector(".pa-dialog-backdrop")).toBeNull();
+    expect(within(ask).queryByRole("button", { name: "Put this aside for now" })).toBeNull();
   });
 });
 

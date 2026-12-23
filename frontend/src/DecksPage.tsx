@@ -15,6 +15,7 @@
 // refusal is the protection (§4.71, §4.80).
 
 import { LoadFailed } from "./LoadState";
+import { DropArrow } from "./DropArrow";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
@@ -173,8 +174,7 @@ function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
 }
 
 /** Spec 0140 (6) — the Deck Builder's own releases page: always its newest version. */
-export const DECK_BUILDER_RELEASES =
-  "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
+const DECK_BUILDER_RELEASES = "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
 
 /** Spec 0140 (6) — "Get the newest Deck Builder", in a new tab; the page stays (UI-004). */
 function GetDeckBuilder() {
@@ -692,9 +692,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
               </option>
             ))}
           </select>
-          <svg width="11" height="7" viewBox="0 0 11 7">
-            <path d="M1 1 L5.5 5.5 L10 1" />
-          </svg>
+          <DropArrow />
         </span>
         <button type="submit" className="pa-btn pa-btn-second" disabled={busy || !chosen}>
           {busy ? "Sharing…" : "Share"}

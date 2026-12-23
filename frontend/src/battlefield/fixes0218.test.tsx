@@ -28,7 +28,7 @@ import { CloseUpSections } from "./CloseUpSections";
 import { EMBLEMS } from "./sigilEmblems";
 import { SIGILS } from "./sigils";
 import { stateMarks, stickerList } from "./states";
-import { StickerNameWindow, StickerWindow, stickerLabel } from "./StickerWindows";
+import { StickerNameWindow, StickerWindow } from "./StickerWindows";
 import type { Geometry } from "./layout";
 import type { Question } from "./interaction";
 
@@ -244,9 +244,6 @@ describe("F-0218-Q the sticker window (Q1 A)", () => {
   });
 
   it("a card that needs no tickets shows no ticket costs", () => {
-    const st = window.sheets[0]!.stickers[3]!;
-    expect(stickerLabel(st, false)).toBe("Flying, ability sticker, 3 tickets");
-    expect(stickerLabel(st, true)).toBe("Flying, ability sticker");
     const c = render(
       <StickerWindow
         {...common(decision({ arrange: { stickers: { ...window, free: true } } }), board())}

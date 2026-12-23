@@ -100,7 +100,7 @@ export const SHARD_CLIPS = [
   "polygon(52% 0, 100% 0, 100% 50%, 47% 44%)",
   "polygon(0 58%, 47% 44%, 100% 50%, 100% 100%, 0 100%)",
 ] as const;
-export const SHARD_GO: readonly (readonly [number, number, number])[] = [
+const SHARD_GO: readonly (readonly [number, number, number])[] = [
   [-7, -5, -10],
   [7, -4, 9],
   [1, 8, 4],

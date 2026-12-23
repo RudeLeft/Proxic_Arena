@@ -9,7 +9,7 @@ import {
   optionWords,
   plainHint,
   sourceOf,
-  chosenWords,
+  chosenTargets,
   targetsTitle,
 } from "./QuestionWindows";
 
@@ -241,9 +241,11 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
   });
 
   it("names what is chosen, players and cards, in the order chosen", () => {
-    expect(chosenWords(asked(["player:2", "card:7"], 1), table)).toBe(
-      "Chosen so far: RudeLeft and Hill Giant",
-    );
-    expect(chosenWords(asked([], 3, false), table)).toBeNull();
+    // Spec 0267 item 5: one per line, each with whose it is when the board says.
+    expect(chosenTargets(asked(["player:2", "card:7"], 1), table)).toEqual([
+      "RudeLeft",
+      "Hill Giant",
+    ]);
+    expect(chosenTargets(asked([], 3, false), table)).toEqual([]);
   });
 });

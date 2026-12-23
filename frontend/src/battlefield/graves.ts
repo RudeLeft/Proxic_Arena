@@ -26,6 +26,7 @@
 // is 112 high), scaled to the real board by `k` (board height / 720) and to
 // the real card by its height.
 
+import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Box } from "./layout";
 import { paced, curveOf, MOVE_MS, placement, type Point } from "./motion";
 import { COLOUR, tint } from "./colours";
@@ -70,7 +71,7 @@ export function poseOf(box: Box, origin: { x: number; y: number }): Pose {
  * The transform that draws a cardW x cardH element, turning about `origin`
  * (fractions of the card), with its centre at the pose's (x, y).
  */
-export function poseTransform(
+function poseTransform(
   p: Pose,
   cardW: number,
   cardH: number,
@@ -120,7 +121,7 @@ export function track(
 }
 
 /** The two halves of a card turning over: the side seen before the turn, and after. */
-export type Side2 = "before" | "after";
+type Side2 = "before" | "after";
 /** How far either side of edge-on both sides of a turning card are seen. */
 const EDGE_OVERLAP = 0.06;
 /** Turning over, `q` of the way (0..1 of the turn): squeezed edge-on, one side at a time. */
@@ -159,7 +160,7 @@ const DISCARD_TURN = [0.1, 0.4] as const;
  * back ("before", narrowing away) or the face ("after", widening in) --
  * omitted, the card is face up all the way.
  */
-export function discardPose(
+function discardPose(
   ms: number,
   from: Pose,
   to: Pose,
@@ -267,7 +268,7 @@ export function millOut(i: number, railX: number, height: number, top: boolean):
  * face. Spec 0081: null, a card exiled face down -- one back the whole way,
  * never turned.
  */
-export function millPose(
+function millPose(
   ms: number,
   library: Pose,
   out: Pose,
@@ -373,7 +374,7 @@ export function strikeFlare(ms: number): number {
  * run (spec 0106). They were the canvas's own numbers until 2026-12-07, so
  * the last 230 ms -- the flare's end and the fade -- were one straight line.
  */
-export const STRIKE_BEAM_SAMPLES: readonly number[] = [
+const STRIKE_BEAM_SAMPLES: readonly number[] = [
   ...new Set(
     [
       ...[0, T[40], T[100], T[160], T[210], T[260], T[320], T[380], T[470]].map(paced),
@@ -479,7 +480,7 @@ export function showAt(railX: number, height: number, top: boolean): Point {
  * plates, so it never stands on the stack card between them.
  */
 export function besideTile(railX: number, height: number, tileY: number): Point {
-  const k = height / 1080;
+  const k = height / UI_BASE_HEIGHT;
   return { x: railX - 82 * k, y: Math.min(height - 104 * k, Math.max(104 * k, tileY - 30 * k)) };
 }
 
@@ -507,7 +508,7 @@ const coldGlow = (b: number, g: number) =>
  * back drawn over it into a library). Into a library or exile it sinks into
  * the tile at the end.
  */
-export function showPose(
+function showPose(
   ms: number,
   from: Pose,
   show: Point,
@@ -590,7 +591,7 @@ export function showFrames(
 export const SWEPT_LIFT_MS = paced(T[520]);
 export const SWEPT_HOLD_MS = T[250]; // not paced: a wait (spec 0106)
 export const SWEPT_MS = SWEPT_LIFT_MS + SWEPT_HOLD_MS + MOVE_MS;
-export const SWEPT_SCALE = 0.66;
+const SWEPT_SCALE = 0.66;
 
 /** Where the i-th of n swept cards is held: the canvas's (1035, 245), fanned 9 apart. */
 export function sweptAt(i: number, n: number, railX: number, height: number, top: boolean): Pose {
@@ -605,7 +606,7 @@ export function sweptAt(i: number, n: number, railX: number, height: number, top
   };
 }
 
-export function sweptPose(ms: number, from: Pose, held: Pose, to: Pose, cardH: number): Pose {
+function sweptPose(ms: number, from: Pose, held: Pose, to: Pose, cardH: number): Pose {
   if (ms < SWEPT_LIFT_MS) {
     const p = ms / SWEPT_LIFT_MS;
     const g = glideAt(from, held, p, cardH);
@@ -640,7 +641,7 @@ export function sweptFrames(
 // --- The tiles' numbers ---------------------------------------------------------
 
 /** The canvas's pop as a tile's number changes: 0.35 over 220 ms. */
-export const TILE_POP = 0.35;
+const TILE_POP = 0.35;
 export const TILE_POP_MS = paced(T[220]);
 
 /** One change to a tile's number: at `at` ms, by `by`. */

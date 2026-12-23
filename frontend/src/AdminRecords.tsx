@@ -7,6 +7,7 @@
 // the admin has typed the word (RESET for the Belt, PURGE for a purge).
 
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { DropArrow } from "./DropArrow";
 import { arrowKeys } from "./arrowKeys";
 import { LoadFailed, NotLoaded, useRead } from "./LoadState";
 import {
@@ -59,13 +60,10 @@ export function BeltRecordsPanel({
   /** After a reset or purge: the page's other lists are out of date. */
   onChanged: () => void;
 }) {
-  const id = useId();
   return (
     <section className="pa-admin-panel pa-admin-records">
       <div className="pa-panel-head">
-        <h2 id={`${id}-heading`} className="pa-panel-title">
-          Belt and Records
-        </h2>
+        <h2 className="pa-panel-title">Belt and Records</h2>
       </div>
       <div className="pa-admin-records-body">
         <BeltBox onChanged={onChanged} />
@@ -102,7 +100,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
 
   return (
     <div className="pa-admin-records-box">
-      <h3 id={`${id}-belt`}>The Champion&apos;s Belt</h3>
+      <h3>The Champion&apos;s Belt</h3>
       {!belt ? (
         <NotLoaded
           loading="Loading the Belt…"
@@ -239,7 +237,7 @@ function PurgeBox({
 
   return (
     <div className="pa-admin-records-box">
-      <h3 id={`${id}-purge`}>Delete Records</h3>
+      <h3>Delete Records</h3>
       <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
         {KINDS.map((k) => (
           <button
@@ -276,9 +274,7 @@ function PurgeBox({
                 </option>
               ))}
             </select>
-            <svg width="11" height="7" viewBox="0 0 11 7">
-              <path d="M1 1 L5.5 5.5 L10 1" />
-            </svg>
+            <DropArrow />
           </span>
         </div>
       )}

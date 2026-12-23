@@ -16,7 +16,7 @@ import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } fr
 import { capital, countWords, shortTime } from "./words";
 
 /** What the Invite control on one player's row is. */
-export type InviteControl =
+type InviteControl =
   /** No button: offline, or already sitting at your table. */
   | { kind: "none" }
   /** Live: sends an invitation, or offers to open a room first. */
@@ -97,7 +97,7 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
       control = { kind: "blocked", why: "You can send one invitation at a time" };
     else control = { kind: "invite", needsRoom: false };
 
-    // Spec 0009 — away, and where: "Away for seven minutes · in the lobby".
+    // Spec 0009 — away, and where: "Away for 7 minutes · in the lobby".
     // Owner 2026-11-21 (spec 0114 W2-023, option C): a row with an Invite
     // button has room for one line only, so it keeps the short form, "Away 7
     // min · in the lobby"; the seat and the chat keep the words.
@@ -153,7 +153,7 @@ export function goneTitle(reason: string, from: string | null): string {
 // --- the room list (spec 0016, owner R1-R4) -------------------------------------
 
 /** How a room's status line reads: its words and its colour. */
-export interface RoomLine {
+interface RoomLine {
   text: string;
   tone: "open" | "held" | "busy" | "playing";
 }
@@ -181,7 +181,7 @@ export function roomLine(room: DirectoryRoom): RoomLine {
 }
 
 /** What the viewer can do about somebody else's room. */
-export type RoomAction =
+type RoomAction =
   /** You are invited: Accept or Decline. */
   | { kind: "invited" }
   /** You asked to join: Cancel. */
@@ -220,12 +220,12 @@ export function sortRooms(rooms: DirectoryRoom[], lobby: LobbyState): DirectoryR
 const CLOSES_SOON_MS = 3 * 3_600_000;
 
 /** Spec 0114: "one minute", "45 minutes". */
-export function minutesWords(minutes: number): string {
+function minutesWords(minutes: number): string {
   return countWords(minutes, "minute");
 }
 
-/** Spec 0114: "an hour", "two hours". */
-export function hoursWords(hours: number): string {
+/** Spec 0114: "an hour", "2 hours". */
+function hoursWords(hours: number): string {
   return hours === 1 ? "an hour" : countWords(hours, "hour");
 }
 
@@ -237,7 +237,7 @@ export function updateClosesFirst(
   return !room.clearsAt || Date.parse(room.updateClosesAt) <= Date.parse(room.clearsAt);
 }
 
-/** "Closes in two hours", "Closes in 45 minutes", "Closes now" — or null while it is not soon (D3). */
+/** "Closes in 2 hours", "Closes in 45 minutes", "Closes now" — or null while it is not soon (D3). */
 export function closesSoon(clearsAt: string | null, now: number): string | null {
   if (!clearsAt) return null;
   const ms = Date.parse(clearsAt) - now;
@@ -264,8 +264,8 @@ export function agoText(at: string, now: number): string {
 }
 
 /**
- * Online, away or offline, and how to say it: "Away for seven minutes",
- * "Last seen two hours ago" (spec 0144: one wording on every page), or just
+ * Online, away or offline, and how to say it: "Away for 7 minutes",
+ * "Last seen 2 hours ago" (spec 0144: one wording on every page), or just
  * "Offline" when nothing says when.
  */
 export function statusOf(
@@ -319,7 +319,7 @@ export function resultWords(
   };
 }
 
-/** The badge an avatar wears, and its words for its hover title: "Dana, away for seven minutes". */
+/** The badge an avatar wears, and its words for its hover title: "Dana, away for 7 minutes". */
 export function presenceOf(
   lobby: LobbyState,
   userId: string,
@@ -394,7 +394,7 @@ export function avatarOf(lobby: LobbyState, userId: string): string | null {
 // --- chat (spec 0007) ---------------------------------------------------------
 
 /** One thing in the chat log: the "New" divider, or a run of lines. */
-export type ChatItem =
+type ChatItem =
   | { kind: "new"; id: string }
   | {
       kind: "run";

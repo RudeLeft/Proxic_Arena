@@ -41,7 +41,7 @@ export const TOP_LEAVE_MS = paced(T[250]);
  * count on the left, and standing above the tile so "Library" is read below
  * it. Smaller where your Sideboard makes the row four tiles.
  */
-export const TOP_CARD = {
+const TOP_CARD = {
   row3: { w: 28, h: 39, right: 3, top: -12 },
   row4: { w: 20, h: 28, right: 1, top: -8 },
 } as const;

@@ -20,7 +20,7 @@ import playPic from "../assets/act/play.webp";
 import checkPic from "../assets/act/check.webp";
 import fastforwardPic from "../assets/act/fastforward.webp";
 
-export const ACT_PICTURE = {
+const ACT_PICTURE = {
   next: nextPic,
   end: endPic,
   resolve: resolvePic,

@@ -461,7 +461,7 @@ interface EarlyGame {
 let earlyGame: EarlyGame | null = null;
 
 /** The address an early game connection uses, for [path] (`/ws/matches/...`). */
-export function earlyGameUrl(path: string): string {
+function earlyGameUrl(path: string): string {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
   return `${scheme}://${location.host}${path}`;
 }
@@ -521,7 +521,7 @@ export function arrivedAt(event: Event): number | undefined {
 }
 
 /** Spec 0122 -- the close of an early address with no game behind it (server `NO_GAME_CODE`). */
-export const NO_GAME_CODE = 4003;
+const NO_GAME_CODE = 4003;
 
 /** The performance mark a page makes when its game came by the early connection (HID-004: a run can show it). */
 export const EARLY_GAME_MARK = "pa-game-early";

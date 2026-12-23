@@ -33,7 +33,7 @@ export function useHurry(ref: { current: Element | null }, active: boolean) {
 // --- the counts -------------------------------------------------------------------------
 
 /** One count's look: its picture (on a 24 x 24 box, centred), and its +N pill's colours. */
-export interface CountLook {
+interface CountLook {
   col: string;
   face: string;
   pic: ReactNode;
@@ -149,11 +149,11 @@ export function CountPicture({ kind, className }: { kind: string; className?: st
 type Room = NonNullable<CommandWords["rooms"]>[number];
 
 /** The map's box, its rooms as dots by level and the paths between them, in a cut-corner card. */
-export const MAP_W = 66;
-export const MAP_H = 30;
+const MAP_W = 66;
+const MAP_H = 30;
 const CARD_H = 38;
 const CARD_TOP = (CARD_H - MAP_H) / 2;
-export interface MapLayout {
+interface MapLayout {
   rooms: { name: string; x: number; y: number; here: boolean }[];
   paths: [number, number][];
 }
@@ -209,11 +209,11 @@ export const MAP_LIFT_MS = paced(T[1600]);
 export const MAP_STEP_AT = paced(T[400]);
 export const MAP_STEP_MS = paced(T[450]);
 /** How far it lifts, in the rail's units, and how big it grows (the canvas's 150 left, 1 + 1.6). */
-export const MAP_LIFT_X = -150;
-export const MAP_LIFT_Y = 50;
-export const MAP_LIFT_SCALE = 2.6;
+const MAP_LIFT_X = -150;
+const MAP_LIFT_Y = 50;
+const MAP_LIFT_SCALE = 2.6;
 
-export function mapLiftFrames(down: boolean): Keyframe[] {
+function mapLiftFrames(down: boolean): Keyframe[] {
   const up = `translate(${MAP_LIFT_X}px, ${down ? MAP_LIFT_Y : -MAP_LIFT_Y}px) scale(${MAP_LIFT_SCALE})`;
   return [
     { offset: 0, transform: "none" },

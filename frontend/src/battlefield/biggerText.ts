@@ -8,7 +8,7 @@ import { useCallback, useState } from "react";
 
 export const BIGGER_TEXT_KEY = "proxic.biggerText";
 
-export function biggerTextOn(): boolean {
+function biggerTextOn(): boolean {
   try {
     return window.localStorage.getItem(BIGGER_TEXT_KEY) === "on";
   } catch {
@@ -16,7 +16,7 @@ export function biggerTextOn(): boolean {
   }
 }
 
-export function setBiggerTextOn(on: boolean): void {
+function setBiggerTextOn(on: boolean): void {
   try {
     window.localStorage.setItem(BIGGER_TEXT_KEY, on ? "on" : "off");
   } catch {

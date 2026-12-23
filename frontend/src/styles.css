@@ -211,7 +211,9 @@ button {
   font-size: var(--pa-size-base);
 }
 
-button:hover {
+/* Spec 0267 (Decision 138, A-03) -- not the game's window buttons and tiles:
+   their own hover keeps the gold (and the second button see-through). */
+button:hover:not(.gs-win-btn, .gs-win-tile) {
   background: var(--c-blue-25);
 }
 

@@ -42,12 +42,15 @@ import java.util.Set;
  * The worker keeps nothing once a round is sent; the server keeps each
  * seat's lines for the match (LiveMatch) and sends them again on
  * reconnect. A round is bounded (ROUND_LIMIT), and runs of the same thing
- * are one line ("Alice created 12 Goblin tokens", "Bob drew seven cards").
+ * are one line ("Alice created 12 Goblin tokens", "Bob drew 7 cards").
  */
 final class PlayLog {
 
-    /** At most this many lines in one round; the rest is one "And two more things happened" line (flush). */
+    /** At most this many lines in one round; the rest is one OVERFLOW line (flush). */
     static final int ROUND_LIMIT = 300;
+
+    /** Spec 0267 (Decision 138 Q3 A) -- the line in place of what is past ROUND_LIMIT in one round. */
+    static final String OVERFLOW = "Lots more happened this round, too much to list here.";
 
     /** What one seat reads for one fact; null when the fact says nothing to that seat. */
     interface Phrase {
@@ -319,7 +322,7 @@ final class PlayLog {
         }
     }
 
-    /** "A", "A and B", "A, B and C"; hidden ones counted at the end ("and two other cards": hiddenWords). */
+    /** "A", "A and B", "A, B and C"; hidden ones counted at the end ("and 2 other cards": hiddenWords). */
     static void list(JsonArray out, List<JsonElement> items, String one, String many) {
         List<JsonElement> named = new ArrayList<>();
         int hidden = 0;
@@ -363,8 +366,8 @@ final class PlayLog {
     }
 
     /**
-     * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "seven cards";
-     * beside named ones "another card", "two other cards" (as the report
+     * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "7 cards";
+     * beside named ones "another card", "2 other cards" (as the report
      * windows' ActionReports#cardWords say it).
      */
     static String hiddenWords(int hidden, boolean other, String one, String many) {
@@ -499,13 +502,12 @@ final class PlayLog {
         Map<Integer, JsonArray> out = new LinkedHashMap<>();
         List<Player> all = players();
         if (dropped > 0) {
-            int more = dropped;
             Fact rest = fact("other");
             rest.phrase = (seat, items) -> {
                 JsonArray words = new JsonArray();
-                // Spec 0113 (W1-166) -- "And two more things happened" (12 stays digits).
-                words.add(more == 1 ? "And one more thing happened"
-                        : "And " + PlainWords.number(more) + " more things happened");
+                // Spec 0267 (Decision 138 Q3 A, B-04) -- no count: "And 12 more
+                // things happened" went (the owner's rule: no "N more" wording).
+                words.add(OVERFLOW);
                 return words;
             };
             pending.add(rest);
