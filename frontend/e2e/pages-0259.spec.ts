@@ -37,6 +37,7 @@ import {
 } from "./match-helpers";
 
 const container = process.env.PROXIC_E2E_CONTAINER;
+const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 
 /** psql in the stack's database container. */
 function sql(statement: string): string {
@@ -252,7 +253,12 @@ test("item 9: the deck check's red card and button, and the marks in Deck Depot"
     ).toBeVisible();
     const tagged = host.locator(".pa-card", { has: host.getByText("Not playable yet") });
     await expect(tagged).toHaveCount(2);
-    await expect(tagged.locator("figcaption")).toHaveText(["Mistyped Ogre", "Mistyped Giant"]);
+    // Spec 0265: the words end each card's name line, under its picture.
+    await expect(tagged.locator("figcaption")).toHaveText([
+      /^Mistyped Ogre\s*Not playable yet$/,
+      /^Mistyped Giant\s*Not playable yet$/,
+    ]);
+    await host.screenshot({ path: join(SHOTS, "0265-deck-depot-not-playable.png") });
     for (const size of ["Small", "Medium", "Large"]) {
       await host.getByRole("button", { name: size, exact: true }).click();
       await expect(host.getByText("Not playable yet").first()).toBeVisible();

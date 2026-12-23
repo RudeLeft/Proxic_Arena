@@ -27,6 +27,7 @@ import { besideTile, SHOW_SCALE } from "./graves";
 import { COLOUR, tint } from "./colours";
 import { O, T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
+import { cardNoteAttrs } from "./ControlNote";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */
 export const TOP_RISE_MS = paced(T[300]);
@@ -161,6 +162,7 @@ function LibraryTopView({
   busy,
   quiet,
   four = false,
+  whose,
   onPick,
 }: {
   /** Null when there is none to show now (the one shown before fades where it stood). */
@@ -170,6 +172,8 @@ function LibraryTopView({
   quiet: boolean;
   /** Four tiles in the row (your Sideboard is one). */
   four?: boolean;
+  /** Whose library, for its note: "your", "Pat's". */
+  whose: string;
   onPick: (id: string) => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -236,12 +240,15 @@ function LibraryTopView({
           data-choosable={choosable ? "true" : undefined}
           disabled={busy && choosable}
           onClick={() => onPick(card.id)}
+          // Spec 0265 item 5a (Decision 132 Q3 A) -- its picture is clean; pointing names it.
+          {...cardNoteAttrs({ name: card.name, seat: card.seat, line: `Top of ${whose} library` })}
         >
           <span
             className="gs-libtop-art"
             style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}
           />
-          <span className="gs-libtop-name">{card.name}</span>
+          {/* No picture: its name is its face (Decision 132 Q5 A). */}
+          {!pic && <span className="gs-libtop-name">{card.name}</span>}
           <span ref={backRef} className="gs-libtop-back" />
         </button>
       )}
@@ -288,7 +295,7 @@ function TopLeaving({
         className="gs-libtop-art"
         style={pic ? { backgroundImage: `url(${pictureUrl(pic)})` } : undefined}
       />
-      <span className="gs-libtop-name">{card.name}</span>
+      {!pic && <span className="gs-libtop-name">{card.name}</span>}
     </span>
   );
 }

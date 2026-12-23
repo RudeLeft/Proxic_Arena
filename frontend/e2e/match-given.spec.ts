@@ -265,8 +265,11 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     const orange = await pt.locator(".dmg").evaluate((e) => getComputedStyle(e).color);
     expect(orange).toBe("rgb(255, 106, 42)");
     await expect(pt).toHaveAttribute("data-hover-note-line", "7/7 with 2 damage");
-    // A rare kind's word; the battle's defense in its bar; the flying counter once.
-    await expect(card(guest, QUESTER).locator(".bf-badge-word")).toHaveText("quest");
+    // A rare kind: its number and a plain counter picture (spec 0265); the
+    // battle's defense in its bar; the flying counter once.
+    const quest = card(guest, QUESTER).locator("[data-counter='QUEST']");
+    await expect(quest).toHaveText("4");
+    await expect(quest.locator("svg circle")).toHaveCount(2);
     await expect(card(guest, BATTLE).locator(".bf-pt")).toHaveText("5");
     await expect(card(guest, BATTLE).locator("[data-counter='DEFENSE']")).toHaveCount(0);
     await expect(card(guest, FLYER).locator("[data-counter='Flying']")).toHaveCount(0);

@@ -8,8 +8,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../assets/card-back.webp";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "../words";
-import { noteAttrs } from "./ControlNote";
+import { cardNoteAttrs } from "./ControlNote";
 import { PeekHint, WindowButton, WindowFactLines, WindowShell } from "./GameWindow";
+import { PickGem } from "./PickGem";
 import {
   DEAL_FROM,
   DEAL_MS,
@@ -168,7 +169,6 @@ export function OpeningHand({
   }[];
   let pickable: (card: SnapshotCard) => boolean = () => false;
   let most = 0;
-  let pickWord = "";
 
   if (kind === "chooseStartingPlayer") {
     // Spec 0221 (Decision 95 S6) -- the question as the title; the line says why you choose.
@@ -235,7 +235,6 @@ export function OpeningHand({
         ? `Choose the cards that go to the bottom of your library. ${capitalNumber(left)} more to go.`
         : `${most === 1 ? "This one goes" : "These go"} to the bottom of your library.`;
     pickable = (card) => !!optionFor(decision, card);
-    pickWord = "Goes back";
     buttons =
       left > 0
         ? []
@@ -251,10 +250,9 @@ export function OpeningHand({
     // Leyline of the Void and the like: begin the game with it in play.
     most = hand.length;
     title = "Your opening hand";
-    line =
-      "Choose the cards to begin the game with on the battlefield. They aren't cast, and nothing is paid.";
+    // Spec 0265 (Decision 132 Q3 A) -- the question in the window's line, not on the cards.
+    line = "Which cards start on the battlefield? They aren't cast, and nothing is paid.";
     pickable = (card) => !!optionFor(decision, card);
-    pickWord = "✓ Starts on the battlefield";
     buttons = [
       {
         key: "begin",
@@ -296,8 +294,9 @@ export function OpeningHand({
                   data-object-id={card.id}
                   data-zone="opening"
                   disabled={!can || busy || waiting || closing}
-                  // Decision 127 -- a card drawn only as its picture: its name is its hover note.
-                  {...(card.art ? noteAttrs(card.name) : {})}
+                  // Decision 127 -- a card drawn only as its picture: its name is its hover note,
+                  // in the card note's look (spec 0265, Decision 133).
+                  {...(card.art ? cardNoteAttrs({ name: card.name, seat: card.seat }) : {})}
                   onClick={() => toggle(card.id, most)}
                 >
                   {card.art ? (
@@ -308,15 +307,26 @@ export function OpeningHand({
                       <span>{card.types}</span>
                     </span>
                   )}
-                  {on && <span className="gs-opening-tag">{pickWord}</span>}
-                  {!on && can && kind === "chooseSaToActivateFromOpeningHand" && (
-                    <span className="gs-opening-tag gs-opening-tag-quiet">
-                      Start on the battlefield?
-                    </span>
-                  )}
+                  {/* Spec 0265 (Decision 132 Q3 A) -- picked to start on the battlefield: the gold tick gem. */}
+                  {on && kind === "chooseSaToActivateFromOpeningHand" && <PickGem corner="top" />}
                   {/* Spec 0089 (Q2 A) -- its back, laid over it while it is face down on its way. */}
                   <img className="gs-opening-cardback" src={cardBack} alt="" draggable={false} />
                 </button>
+                {/* Spec 0265 -- going to the bottom: the "to the bottom" mark, clear of the darkened card. */}
+                {on && kind === "tuckCardsViaMulligan" && (
+                  <span className="gs-opening-bottom">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M12 4v12m-5-5 5 5 5-5M5 20h14"
+                        fill="none"
+                        stroke={COLOUR.grey94}
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
               </li>
             );
           })}

@@ -210,7 +210,8 @@ describe("F-0260-N · Decision 127: a picture-only card names itself in its hove
     const entry = c.querySelector('button[data-zone="stack"]')!;
     expect(entry.querySelector(".bf-stack-whole")).not.toBeNull();
     expect(wordsOf(entry)).toBe("");
-    namesItself(c, entry.querySelector(".bf-stack-whole")!, "Lightning Bolt");
+    // Spec 0265 (Decision 133): named in the Next label's words, whose it is.
+    namesItself(c, entry.querySelector(".bf-stack-whole")!, "Bob's Lightning Bolt");
   });
 
   it("an opening hand", () => {

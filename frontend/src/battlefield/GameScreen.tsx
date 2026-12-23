@@ -47,7 +47,7 @@ import { ownVoice, type OwnVoiceMode } from "../voice";
 import { FitName, useFit } from "../FitName";
 import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
-import { ControlNotes, MessageNote, countNote, noteAttrs } from "./ControlNote";
+import { ControlNotes, MessageNote, cardNoteAttrs, countNote, noteAttrs } from "./ControlNote";
 import { andList, capital, capitalNumber, countWords, numberWord, ordinalWord } from "../words";
 import {
   EMPTY_MATCH,
@@ -4044,7 +4044,7 @@ export function GameScreen({
           {/* Spec 0170 (Standard 1, move 2) -- where the plate pop-outs draw (PopOut.tsx). */}
           <div className="gs-popouts" />
           {/* Spec 0234 (Decision 101 S2 A) -- the one hover note (ControlNote.tsx). */}
-          <ControlNotes />
+          <ControlNotes viewerSeat={board?.seat} />
           <div className="gs-corner">
             {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
           to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
@@ -5328,6 +5328,7 @@ function SeatBlockView({
           busy={busy}
           quiet={firstBoard.current}
           four={sideboardPile}
+          whose={mine && !spectator ? "your" : `${player.name}'s`}
           onPick={onPick}
         />
         <button
@@ -7274,8 +7275,11 @@ export function ZoneViewer({
                 data-aimed={aimed?.ids.has(card.id) ? "true" : undefined}
                 data-object-id={card.id}
                 data-choosable={casts ? "true" : undefined}
-                // Decision 127 -- a card drawn only as its picture: its name is its hover note.
-                {...(picture ? noteAttrs(card.name) : {})}
+                // Decision 127 -- a card drawn only as its picture: its name is its hover note,
+                // in the card note's look (spec 0265, Decision 133).
+                {...(picture
+                  ? cardNoteAttrs({ name: card.name, seat: card.owner ?? card.seat })
+                  : {})}
                 onClick={() =>
                   naming && onName
                     ? onName(card.id)

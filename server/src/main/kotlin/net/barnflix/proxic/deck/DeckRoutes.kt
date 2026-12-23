@@ -183,7 +183,7 @@ data class DeckEntryView(
     /**
      * Spec 0259 item 9 -- the rules engine could not build this card at the
      * Lobby's last deck check (room/MatchPreflight.kt): Deck Depot marks it
-     * "NOT PLAYABLE YET" and names it under the deck's name.
+     * "Not playable yet" in its name line and names it under the deck's name.
      */
     val notPlayable: Boolean = false,
 )

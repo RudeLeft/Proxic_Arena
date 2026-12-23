@@ -1280,39 +1280,6 @@
   border-radius: inherit;
   pointer-events: none;
 }
-.bf-stack-words {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 9%;
-  min-height: 30%;
-  box-sizing: border-box;
-  /* Amendment 13 (item 12) -- a block, not a column: a column put every
-     mana symbol and the text after it (a final full stop) on its own line. */
-  display: block;
-  padding: 4% 5%;
-  border-radius: var(--radius-4);
-  background: rgb(var(--c-orange-96-rgb) / 97%);
-  box-shadow: var(--shadow-stack-words);
-  color: var(--c-sand-9);
-  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
-  font-size: calc(var(--card-h) * 0.046);
-  line-height: var(--lh-1-25);
-  text-align: left;
-}
-.bf-stack-said {
-  display: block;
-  text-wrap: pretty;
-}
-.bf-stack-words b {
-  display: block;
-  margin-bottom: 2%;
-  font-family: var(--pa-display, "Barlow Condensed", sans-serif);
-  font-size: calc(var(--card-h) * 0.04);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-orange-33);
-}
 /* Amendment 13 (item 8) -- the mana still due for the trigger or ability
    being paid for. Spec 0254 (Decision 120, Canvas 51 section 4 A) -- small
    circles under its own card, a casting spell's cost row (`.gs-cast-cost`,
@@ -2246,19 +2213,6 @@ img.bf-makes-pip {
   outline-offset: 1px;
   border-radius: var(--radius-2);
 }
-/* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two
-   letters, on a pill as wide as the word. */
-.bf-badge-g.bf-badge-g-word {
-  width: auto;
-  border-radius: var(--radius-999);
-}
-/* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two letters. */
-.bf-badge-word {
-  padding: 0 0.35em;
-  font: var(--weight-700) calc(var(--card-h) * 0.075) / var(--lh-1) var(--pa-display);
-  color: var(--c-white);
-  white-space: nowrap;
-}
 /* What folded: a dark round with a light edge and a "…" (spec 0257, Decision 124: no count). */
 .bf-badge.bf-badge-more {
   justify-content: center;
@@ -2304,6 +2258,10 @@ img.bf-makes-pip {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+/* Spec 0265 -- a note's line keeps its own line breaks (the Next label's modes, one a line). */
+.bf-sigil-note-words > span {
+  white-space: pre-line;
 }
 .bf-sigil-note-words b {
   font-family: var(--pa-card);
@@ -2642,6 +2600,22 @@ img.bf-makes-pip {
   bottom: calc(var(--card-h) * 0.15);
   z-index: var(--inside-mid);
   pointer-events: none;
+  /* Spec 0265 item 6 (Decision 131 Q6, Canvas 63 result) -- its gold-rimmed
+     square: the picture of two cards was drawn bare (a black block). */
+  border: var(--border-2) solid var(--c-gold-line);
+  border-radius: 14%;
+  background: var(--c-sigil);
+  box-shadow: var(--shadow-act);
+}
+.bf-copy-on-stack > svg {
+  width: 72%;
+  height: 72%;
+}
+/* On a whole card: up on the picture, clear of the printed words. */
+.bf-copy-on-picture {
+  top: calc(var(--card-h) * 0.13);
+  left: calc(var(--card-h) * 0.05);
+  bottom: auto;
 }
 /* An "xN" number held while it ticks (a storm's copies landing, resolving). */
 .bf-stack-many-was {
@@ -3811,65 +3785,6 @@ img.bf-makes-pip {
     scale: 0;
   }
 }
-/* Item 2 (round 2 Q2 B) -- a modal spell's body: every mode as printed,
-   the chosen lit gold, the others grey and struck through. In place of the
-   art band; long modes shortened to two lines (the close-up has them all). */
-.bf-modes {
-  position: absolute;
-  z-index: var(--inside-low);
-  left: 5%;
-  right: 5%;
-  top: 17%;
-  bottom: 15%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3.5%;
-  padding: 3% 4%;
-  box-sizing: border-box;
-  /* One line each, from the left (the canvas's), never the card face's centring. */
-  text-align: left;
-  border-radius: calc(var(--card-h) * 0.03);
-  background: rgb(var(--c-slate-7b-rgb) / 92%);
-  pointer-events: none;
-  animation: bf-modes-in calc(var(--t-300) * var(--pa-pace, 1)) ease-out both;
-}
-@keyframes bf-modes-in {
-  from {
-    opacity: 0;
-  }
-}
-.bf-mode {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--card-h) * 0.022);
-  font: var(--weight-700) calc(var(--card-h) * 0.052) / var(--lh-1-1) var(--pa-card);
-  color: var(--c-slate-96);
-  text-shadow: var(--text-shadow-mode);
-}
-.bf-mode-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.bf-mode-gem {
-  flex: none;
-  margin-top: calc(var(--card-h) * 0.012);
-  width: calc(var(--card-h) * 0.03);
-  height: calc(var(--card-h) * 0.03);
-  rotate: 45deg;
-  background: var(--c-gold);
-  box-shadow: 0 0 calc(var(--card-h) * 0.015) var(--c-gold);
-}
-.bf-mode-off {
-  color: var(--c-grey-48);
-  text-decoration: line-through;
-}
-.bf-mode-off .bf-mode-gem {
-  background: var(--c-slate-35);
-  box-shadow: none;
-}
 /* Item 5 (missed Q2 A) -- the card a spell aims at in a pile, peeking out
    of its tile, face up, with the still corners; it rises out of the tile. */
 .bf-peek {
@@ -3905,7 +3820,6 @@ img.bf-makes-pip {
     display: none;
   }
   .bf-card.bf-lifted,
-  .bf-modes,
   .gs-cast-xmed {
     transition: none;
     animation: none;

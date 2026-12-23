@@ -10,9 +10,9 @@
 //
 //   watchPips  before the click: a frame watcher on the payer's page records, every frame,
 //              where each cost pip is drawn -- the paying card's, the landed stack card's
-//              and a casting card's -- against its card and the card's words plate, and
+//              and a casting card's -- against its card (spec 0265: no words plate on it), and
 //              shoots the first moment the landed card's pips (or a spell's) are drawn
-//   pipsSeen   the record read: never a column, never over the words or inside the card
+//   pipsSeen   the record read: never a column, never inside the card
 //
 // A spell cast with a cost (Serra Angel, {3}{W}{W}) is the comparison: its row is unchanged.
 //
@@ -52,7 +52,6 @@ type Seen = {
   kind: "paying" | "landed" | "casting";
   pips: number;
   rows: number;
-  overWords: boolean;
   insideCard: boolean;
   wider: boolean;
 };
@@ -63,20 +62,9 @@ function watch() {
   w.__pipsSeen = [];
   if (w.__pipsWatch) return;
   w.__pipsWatch = true;
-  type R = DOMRect;
-  const hit = (a: R, b: R) =>
-    a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
-  const measure = (
-    kind: Seen["kind"],
-    pill: Element,
-    pipSel: string,
-    cardOf: Element | null,
-    wordsOf: Element | null,
-  ) => {
+  const measure = (kind: Seen["kind"], pill: Element, pipSel: string, cardOf: Element | null) => {
     const els = [...pill.querySelectorAll<HTMLElement>(pipSel)];
     if (els.length === 0 || !(cardOf instanceof HTMLElement)) return;
-    const pips = els.map((p) => p.getBoundingClientRect());
-    const words = wordsOf?.getBoundingClientRect() ?? null;
     // Rows and places from the layout (offsets), not the drawn boxes: a casting card and a
     // paying card sway, and a turned row's boxes stand at different heights.
     const tops: number[] = [];
@@ -87,7 +75,6 @@ function watch() {
       kind,
       pips: els.length,
       rows: tops.length,
-      overWords: !!words && words.width > 0 && pips.some((p) => hit(p, words)),
       insideCard: !below,
       // Spec 0254 -- as drawn: the row is scaled back inside a scaled card.
       wider: pill.getBoundingClientRect().width > cardOf.getBoundingClientRect().width + 1,
@@ -99,15 +86,15 @@ function watch() {
     )) {
       const slot = pill.parentElement;
       const card = slot?.querySelector(":scope > .bf-stack-card") ?? null;
-      measure("landed", pill, ".bf-owe-pip", card, card?.querySelector(".bf-stack-words") ?? null);
+      measure("landed", pill, ".bf-owe-pip", card);
     }
     for (const pill of document.querySelectorAll(".bf-pay-ability > .bf-owe-pips")) {
       const card = pill.parentElement?.querySelector(".bf-stack-card") ?? null;
-      measure("paying", pill, ".bf-owe-pip", card, card?.querySelector(".bf-stack-words") ?? null);
+      measure("paying", pill, ".bf-owe-pip", card);
     }
     for (const pill of document.querySelectorAll(".gs-cast-cost")) {
       const card = pill.parentElement;
-      measure("casting", pill, ".gs-cast-pip", card, null);
+      measure("casting", pill, ".gs-cast-pip", card);
     }
     requestAnimationFrame(tick);
   };
@@ -163,7 +150,6 @@ const pipsSeen: StepHandler = async (ctx) => {
     // Never a column: side by side, wrapping only past the card's own width.
     if (s.pips > 1) expect(s.rows, `${what}: not a column`).toBeLessThan(s.pips);
     if (s.kind === "casting") continue;
-    expect(s.overWords, `${what}: never over the ability's words`).toBe(false);
     expect(s.insideCard, `${what}: under the card, not inside it`).toBe(false);
     expect(s.wider, `${what}: never wider than its card`).toBe(false);
   }

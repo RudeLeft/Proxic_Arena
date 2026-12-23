@@ -29,6 +29,8 @@ decisions already made; the page items the note above left in `PHASE_12_DECISION
 live; AGENTS cites its standards. The bare names in it -- `PHASE_12_DECISIONS.md`, `standards/` (the proposals) and
 `inventory/` -- are in `docs/history/phases/phase-12/`; `register/` is `docs/register/`. A decision after 129 that
 changes a standard is in `docs/decisions/DECISIONS.md`, and the item names it.)*
+*(2026-12-22, spec 0265: Decisions 132 and 133 (Canvases 63 and 64; no words over card pictures, the trigger popup)
+written into Standard 2 item 12, Standard 5 items 5, 6 and 9, Standard 6 item 5 and Standard 7 item 4.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
@@ -170,7 +172,12 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     the Tab key's focus shows it too; the ability being paid for has none (the pointer passes through
     it, as the card being cast); the four × buttons say "Close", and the game's report coin uses the
     note, not the browser's box; a choice drawn only in mana symbols needs no note, the symbols are its
-    words (Decision 128 S5 A).
+    words (Decision 128 S5 A). **A note about the card it points at (Decision 133, Canvas 64, spec 0265):** a
+    note about the card it points at (choice lists, the opening hand, the pile viewer, the library top, the stack) is
+    drawn in the trigger popup's look, the side column's box with a heading, the name in its owner's colour and a
+    pointer 8 px clear of the card; other notes keep the sigils' note. Built in the one drawer (`ControlNotes`,
+    `cardNoteAttrs`, `CardNote`, `cardNotePlace`): beside the card toward the table, drawn at the side column's
+    scale, never over the card, the side column or the Next label. AGENTS UI-017 is unchanged.
 13. **One button set (Decision 102 S2 A, Canvas 42 section 1 A, Canvas 43 section 2, spec 0234):**
     "the game's button look (its gold, 8 px corners, the white focus ring with its dark halo, the
     outlined second button, its letter spacing) on every page and in the game chat, whose five old
@@ -487,6 +494,12 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    pointer and outline below and named by the Next label (item 6); no line from an item to its targets, no numbered
    pointers. No item is hidden: on a long stack the name strips behind the front card roll, the front card staying (Decision 107 S8, spec 0245, `stackRoll.ts`; Standard 2 item 19; was "many items fold into name bars with '+N'"), and its arrow mark keeps "8 more" (Canvas 56, kept by Decision 128). The other player's items have a **dark red**
    edge (magenta until Decision 64).
+   - **No words over a stack card's picture (Decision 132 Q1 B, Decision 133, spec 0265):** a trigger or ability is
+     its card's whole picture, on the stack and as it leaves it (the orange TRIGGER / ABILITY panel is gone; Decision
+     132 Q2 B's strip was never built); a modal spell is its picture alone (spec 0100 item 2's mode lines are gone).
+     Pointing at any stack card, or Tab, opens its popup (Standard 2 item 12): TRIGGER, ABILITY or the keyword, the
+     Next label's name in its owner's colour, the game's words (a spell: no heading, its chosen modes). A card with no
+     picture keeps its plain face. Nothing marks a trigger tucked behind its own spell (Decision 133 C).
    - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
      no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is (the plaque is gone
      since Decision 123; see item 6). Since Decision 126 no item has a strip at all.
@@ -517,7 +530,9 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    **Since Decision 125 (spec 0258 item 4, as built):** a label short of room takes smaller words and wraps, then shows
    its targets' first names, as many as fit ("→ Grizzly Bears, Hill Giant, …", down to the first one); pointing at it
    then shows every target in a note. Never a count, never gone (`NextLabel.tsx`, `fitOf`; was "says its targets as a
-   count, then is not drawn").
+   count, then is not drawn"). **A modal spell's chosen modes (Decision 132 Q1 B, spec 0265):** under its name, each
+   after the mode gem in the card's words ("◆ Counter target spell."), then the targets; a mode longer than two lines
+   ends in "…" and pointing at the label shows it whole.
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
    battlefield with its face, ash when countered), then the rest moves down.
 8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),
@@ -525,7 +540,9 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
 9. **Abilities and triggers** (E7 b): a small card paid like a spell at about 1.5× today's size, one
    face throughout, then the same glide. **Paid under its own card (Decision 120, Canvas 51 A, spec 0254 item 6):** also when
    the stack is not empty; no "Still to pay" words; each mana symbol lands in its circle. **Spells too (Decision 125 S16 A,
-   spec 0258):** paying for a spell, each paid circle shows the symbol of the land that paid it.
+   spec 0258):** paying for a spell, each paid circle shows the symbol of the land that paid it. **No words on the
+   card being paid for (Decision 133, spec 0265):** the pay window explains it; the card has no popup (the pointer
+   passes through it), and the other player sees the clean card until it is on the stack.
 10. **Plain bugs fixed regardless** (Canvas 11 E0): blank frames, the late countdown, their back over
     your spell, Abrade's missing big card while choosing a mode, fades over cards you can't choose.
 11. **Safety:** timings never delay priority or the countdown wrongly (the worker's stack-rest
@@ -589,7 +606,8 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193), and 69, 77, 85, 87,
    tab lights everything it gives. A source is never guessed.
 5. **Power and toughness** (D4, the owner's rule): the card shows only its current size; damage shows
    the toughness taken down, in orange ("7/5"); cleanup resets it. Printed numbers and the breakdown
-   live in the close-up only. Counters as pictures (rare kinds as a word); a battle's defense in its
+   live in the close-up only. Counters as pictures (rare kinds as a plain counter picture, named on pointing;
+   Decision 132 Q3 A, spec 0265; was "as a word"); a battle's defense in its
    bottom bar.
 6. **The close-up** (D5): one page with fixed sections: "Power and toughness" (one line per source,
    a total, damage on its own orange line), printed abilities, given abilities (source and how long),
@@ -672,9 +690,10 @@ spec's gates; the records under "How the standards are checked" cover Standards 
    the hidden page header.
 4. **The "Not playable yet" mark (Decision 125 S12 item 22 and S17 A, A, the owner's own design; spec 0259 item 9):**
    the Lobby's red "Your deck needs attention" card says "Some cards in this deck can't be played yet. They're marked in
-   Deck Depot." with an OPEN DECK DEPOT button, and names no cards. Deck Depot marks each such card with a red "NOT
-   PLAYABLE YET" tag and a red line under the deck's name naming every one: "Can't be played yet: Oracle of the Alpha
-   and Faceless Agent".
+   Deck Depot." with an OPEN DECK DEPOT button, and names no cards. Deck Depot marks each such card under its greyed
+   picture, in the card's name line, in red: "Not playable yet" (Decision 132 Q3 A, spec 0265; was a red "NOT
+   PLAYABLE YET" tag on the picture), and a red line under the deck's name names every one: "Can't be played yet:
+   Oracle of the Alpha and Faceless Agent".
 5. **Lists name everything (Decision 124, spec 0257):** the owner: "Whenever we can avoid it we need to stay away from
    N+ wording/options". The Lobby's Voice Chat faces strip ends "See all 11" (everyone, not "more"); Deck Depot's
    "Can't be played yet" line names every card, never "and N more" (item 4).

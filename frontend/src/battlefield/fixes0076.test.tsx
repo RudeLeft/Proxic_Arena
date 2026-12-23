@@ -110,13 +110,13 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(card.textContent).not.toMatch(/\+1\/\+1|Stun/);
   });
 
-  // Spec 0182 (Decision 50 D4): a rare kind says its word, not two letters.
-  it("F-0076-A: a kind not drawn yet is grey with its word", () => {
+  // Spec 0265 (Decision 132 Q3 A): a rare kind is a plain counter picture, no word.
+  it("F-0076-A: a kind not drawn yet is grey with a plain counter picture", () => {
     const lions = permanent({ counters: [{ name: "QUEST", count: 1 }] });
     const badge = cardOf(draw([lions]), lions.id).querySelector<HTMLElement>(".bf-badge")!;
     expect(badge.style.getPropertyValue("--k")).toBe(OTHER_COLOUR);
-    expect(badge.querySelector(".bf-badge-word")!.textContent).toBe("quest");
-    expect(badge.querySelector(".bf-badge-n")!.textContent).toBe("1");
+    expect(badge.querySelectorAll("svg circle")).toHaveLength(2);
+    expect(badge.textContent).toBe("1");
   });
 
   // Spec 0178: the fold is "+N" (a dark round with the count), and pointing

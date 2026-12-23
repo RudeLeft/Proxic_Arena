@@ -5,7 +5,9 @@
 // Spec 0258 item 4 (Decision 125, S5 B): with little room its words get
 // smaller and wrap, then it shows the targets' first names, as many as fit on
 // one line; pointing at it then names every target. Never a count, never gone
-// (game.css `.gs-next`).
+// (game.css `.gs-next`). Spec 0265 item 1 (Decision 132 Q1 B): a modal spell's
+// chosen modes, in the card's words, under its name; a long one ends after two
+// lines with "…", and pointing at the label then shows it whole.
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { andList } from "../words";
@@ -23,11 +25,13 @@ function fitOf(n: number, targets: number): { look: "full" | "small"; names: num
   return { look: n === 0 ? "full" : "small", names: Math.max(1, targets - Math.max(0, n - 1)) };
 }
 
-export function NextLabel({ name, targets }: NextSaid) {
+export function NextLabel({ name, modes, targets }: NextSaid) {
   const self = useRef<HTMLDivElement | null>(null);
+  // Spec 0265 -- a mode cut after two lines (its words run past its box).
+  const [modeCut, setModeCut] = useState(false);
   // The room down to your plate, and the first fit that stands in it.
   const [room, setRoom] = useState(Infinity);
-  const asked = `${room}|${name.text}|${targets.join("|")}`;
+  const asked = `${room}|${name.text}|${modes.join("|")}|${targets.join("|")}`;
   const [tried, setTried] = useState({ asked, fit: 0 });
   const n = tried.asked === asked ? tried.fit : 0;
   const fit = fitOf(n, targets.length);
@@ -51,14 +55,29 @@ export function NextLabel({ name, targets }: NextSaid) {
       setTried({ asked, fit: n + 1 });
     }
   }, [asked, fit.look, fit.names, n, room]);
+  useLayoutEffect(() => {
+    const lines = self.current!.querySelectorAll<HTMLElement>(".gs-next-mode-text");
+    setModeCut([...lines].some((el) => el.scrollHeight > el.clientHeight + 1));
+  }, [asked, fit.look]);
+  const whole = [
+    name.text,
+    ...modes.map((m) => `◆ ${m}`),
+    ...(targets.length > 0 ? [`→ ${andList(targets)}`] : []),
+  ].join(modes.length > 0 ? "\n" : " ");
   return (
     <div
       ref={self}
       className={`gs-next gs-next-${fit.look}`}
-      {...(cut ? noteAttrs("Next", `${name.text} → ${andList(targets)}`) : {})}
+      {...(cut || modeCut ? noteAttrs("Next", whole) : {})}
     >
       <span className="gs-next-cap">Next</span>
       <span className={`gs-next-name${name.tone ? ` bf-said-${name.tone}` : ""}`}>{name.text}</span>
+      {modes.map((mode, i) => (
+        <span key={i} className="gs-next-mode">
+          <span className="gs-next-gem">◆</span>
+          <span className="gs-next-mode-text">{mode}</span>
+        </span>
+      ))}
       {targets.length > 0 && (
         <span className="gs-next-at">
           <span className="gs-next-arrow">→</span>{" "}

@@ -283,18 +283,23 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
           continue;
         }
 
-        // Step 3 -- Slayer's trigger on the stack: both pages' plates.
-        // The plate's words show on a card with a picture; the CI deck has none,
-        // so each page REALLY clicks the trigger's stack card and reads its
-        // close-up's "Does" row (the same words, GameScreen's stack inspect),
-        // and the plate's own words where there are any.
+        // Step 3 -- Slayer's trigger on the stack: both pages' words for it.
+        // Spec 0265 (Decision 133): resting the mouse on the trigger opens its
+        // popup with the game's words; then each page REALLY clicks the
+        // trigger's stack card and reads its close-up's "Does" row (the same
+        // words, GameScreen's stack inspect).
         if (st.slayerCast && !st.plates && (await slayerTrigger(host).count()) > 0) {
           const read = async (p: Page, who: string) => {
             const card = slayerTrigger(p);
             if ((await card.count()) === 0) return null;
-            const plate = (await p.locator(".bf-stack-said").allTextContents()).map((s) =>
-              s.trim(),
-            );
+            await card
+              .first()
+              .hover({ timeout: 3_000 })
+              .catch(() => undefined);
+            const plate = (
+              await p.locator(".gs-card-note .gs-card-note-said").allTextContents()
+            ).map((s) => s.trim());
+            await p.mouse.move(0, 0);
             if (!(await realClick(p, card.first()))) return null;
             const does = p.locator(".gs-inspect .gs-inspect-facts dd").first();
             if (!(await does.isVisible({ timeout: 5_000 }).catch(() => false))) {

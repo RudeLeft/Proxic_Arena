@@ -5,8 +5,8 @@
 // sparks, its cost pips sit under it and light as each mana ball lands (spec
 // 0062's pips and balls; spec 0254: a casting spell's small cost circles, the
 // paying mana's symbol landing in each), and it has one face
-// throughout: the face its stack card will have (the source's picture with
-// the words plate). Once paid, the stack card rises from here (Board's
+// throughout: the face its stack card will have (the source's whole picture;
+// spec 0265, Decision 133: no words over it -- the pay window explains it). Once paid, the stack card rises from here (Board's
 // `payRise`): a glide with only a slight grow, never a new card popping in.
 // Spec 0254: also over a stack that is not empty, beside it where a spell
 // being cast waits (stepAside `abilityPayBox`), never on another stack card.
@@ -15,7 +15,6 @@
 import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { Embers, emberColour } from "./CastingCard";
-import { ManaText } from "./ManaCost";
 
 /** The ability being paid for: its card (the source) and what it does, as the payer is told. */
 export interface PayingAbility {
@@ -26,8 +25,6 @@ export interface PayingAbility {
   art: string | null;
   /** The source's mana cost, for the sparks' colour. */
   manaCost: string | null;
-  /** What the ability does ("Attach to target creature you control."), when told. */
-  does: string | null;
   /** Spec 0258 item 19 -- what it is called when not "Ability" ("Foretell"). */
   keyword?: string | undefined;
 }
@@ -58,20 +55,11 @@ export function AbilityPaying({
           // as through the card being cast (Decision 127).
         >
           {ability.art ? (
-            <>
-              <SharpCard
-                low={artUrl(ability.art)}
-                high={closeUpOf(artUrl(ability.art))}
-                className="bf-stack-whole"
-              />
-              <span className="bf-stack-words">
-                <b>{ability.keyword ?? "Ability"}</b>
-                <span className="bf-stack-said">
-                  {/* What it does when told; else whose ability it is. */}
-                  <ManaText text={ability.does ?? ability.name} />
-                </span>
-              </span>
-            </>
+            <SharpCard
+              low={artUrl(ability.art)}
+              high={closeUpOf(artUrl(ability.art))}
+              className="bf-stack-whole"
+            />
           ) : (
             face
           )}

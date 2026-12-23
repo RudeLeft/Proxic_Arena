@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type LobbyState, type RoomView } from "./lobby";
 import { forgetKept } from "./kept";
+import { wordsOf } from "./test-renders";
 
 // The shell's lobby connection, as a little store a test changes.
 const store = vi.hoisted(() => {
@@ -219,7 +220,8 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     );
   }
 
-  it("opened from the button, the deck's line names every card and each wears the tag", async () => {
+  // Spec 0265 (Decision 132 Q3 A): the words end each card's name line, not on its picture.
+  it("opened from the button, the deck's line names every card and each name line says so", async () => {
     depotAt("/decks?deck=d-oracle");
     await settle();
     expect(screen.getByRole("heading", { name: "interaction-deck" })).toBeTruthy();
@@ -228,8 +230,11 @@ describe("item 9: the deck check, marked in Deck Depot", () => {
     ).toBeTruthy();
     const tagged = screen
       .getAllByText("Not playable yet")
-      .map((tag) => tag.closest("figure")?.querySelector("figcaption")?.textContent);
-    expect(tagged).toEqual(["Oracle of the Alpha", "Faceless Agent"]);
+      .map((tag) => wordsOf(tag.closest("figcaption")));
+    expect(tagged).toEqual([
+      "Oracle of the Alpha Not playable yet",
+      "Faceless Agent Not playable yet",
+    ]);
   });
 
   it("a playable deck has neither", async () => {

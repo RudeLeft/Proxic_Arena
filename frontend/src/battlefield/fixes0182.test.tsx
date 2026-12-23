@@ -16,7 +16,7 @@
 // F-0182-E  the size: only the size it has now, uncoloured; damage shows as
 //           the toughness taken down, in orange ("7/5" on a 7/7 with 2
 //           damage), gone when the damage is.
-// F-0182-F  a rare counter kind says its word; the drawn kinds keep pictures.
+// F-0182-F  a rare counter kind: a plain counter picture (spec 0265, once its word).
 // F-0182-G  a keyword counter shows once: on its keyword's sigil, not as a
 //           badge too.
 // F-0182-H  a battle's defense is its bottom bar's number, not a badge.
@@ -25,10 +25,11 @@
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard } from "./Board";
-import { CardBadges, counterWord } from "./CardBadges";
+import { CardBadges } from "./CardBadges";
 import { cardMarks, givenLine, keywordCounter } from "./marks";
 import { asGivenBy } from "../match";
 import { sizeOf } from "./sizeTicks";
+import { wordsOf } from "../test-renders";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -261,11 +262,9 @@ describe("F-0182-E · the size it has now; damage takes the toughness down, oran
   });
 });
 
-describe("F-0182-F · a rare counter kind says its word", () => {
-  it("quest, experience, +2/+2; the drawn kinds keep their pictures", () => {
-    expect(counterWord("QUEST")).toBe("quest");
-    expect(counterWord("EXPERIENCE")).toBe("experience");
-    expect(counterWord("P2P2")).toBe("+2/+2");
+// Spec 0265 (Decision 132 Q3 A): no word on the badge -- a plain counter picture.
+describe("F-0182-F · a rare counter kind: a plain counter picture, no word", () => {
+  it("quest: its number and the plain counter; the drawn kinds keep their pictures", () => {
     const view = render(
       <CardBadges
         card={{
@@ -279,11 +278,14 @@ describe("F-0182-F · a rare counter kind says its word", () => {
       />,
     );
     const quest = view.container.querySelector<HTMLElement>("[data-counter='QUEST']")!;
-    expect(quest.querySelector(".bf-badge-word")!.textContent).toBe("quest");
-    expect(quest.querySelector("svg")).toBeNull();
+    expect(wordsOf(quest)).toBe("3");
+    expect([...quest.querySelectorAll("svg circle")].map((c) => c.getAttribute("r"))).toEqual([
+      "6.5",
+      "2.4",
+    ]);
     const plus = view.container.querySelector<HTMLElement>("[data-counter='P1P1']")!;
+    expect(wordsOf(plus)).toBe("2");
     expect(plus.querySelector("svg path")).toBeTruthy();
-    expect(plus.querySelector(".bf-badge-word")).toBeNull();
   });
 });
 

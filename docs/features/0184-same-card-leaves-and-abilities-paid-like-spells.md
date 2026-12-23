@@ -9,6 +9,9 @@
 journey; no fades), spec 0181 (the readable stack and its plaque), spec 0074 (a countered spell's
 beam and ash), spec 0062 (each mana ball flies to the symbol it paid).
 
+**Since spec 0265 (Decision 133):** the "Ability" / "Trigger" words plate on the stack card, its leaving drawing and
+the card being paid for is gone; the cards are clean and pointing at a stack card opens its popup.
+
 ## What the player sees (plain English)
 
 - **A spell that resolves leaves as itself.** You cast Shock at Pat's Raging Goblin and it

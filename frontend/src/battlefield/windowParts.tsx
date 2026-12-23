@@ -9,7 +9,7 @@ import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
-import { noteAttrs, type NoteAttrs } from "./ControlNote";
+import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "./ControlNote";
 
 /**
  * Spec 0113 (W1-298) -- an option with no words of its own: "This choice",
@@ -134,7 +134,8 @@ export function cardNote(
   name?: string,
 ): NoteAttrs | Record<string, never> {
   if (!card?.art || (card.faceDown && !card.known)) return {};
-  return noteAttrs(name ?? card.name);
+  // Spec 0265 (Decision 133) -- the card note's look, its pointer at the card.
+  return cardNoteAttrs({ name: name ?? card.name, seat: card.seat });
 }
 
 /**
@@ -174,7 +175,7 @@ export function BigCard({
         className={`${cls}${card.flipped ? " bf-scan-flipped" : ""}`}
         low={artUrl(card.art)}
         high={closeUpOf(artUrl(card.art))}
-        data={named ? undefined : noteAttrs(name ?? card.name)}
+        data={named ? undefined : cardNoteAttrs({ name: name ?? card.name, seat: card.seat })}
       />
     );
   }

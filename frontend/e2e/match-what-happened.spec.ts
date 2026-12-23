@@ -98,8 +98,8 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           hasText: "Trigger",
         });
         if ((await trigger.count()) === 0) tries = 0;
-        // Phase 9 W-20: on a readable stack (nothing to choose on the table),
-        // the trigger shows its own words on its card. Read before the
+        // Spec 0265 (Decision 133): resting the mouse on the trigger opens its
+        // popup with its own words (no words on its card). Read before the
         // close-up (spec 0066): a right-click waits for the card to finish
         // rising onto the stack, and a trigger nobody answers may resolve
         // in that time.
@@ -108,13 +108,19 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           (await trigger.count()) > 0 &&
           (await page.locator(".bf-asking").count()) === 0
         ) {
-          const said = await trigger
+          await trigger
             .first()
-            .locator(".bf-stack-words")
+            .hover({ timeout: 3_000 })
+            .catch(() => undefined);
+          const said = await page
+            .locator(".gs-card-note")
             .allTextContents()
             .catch(() => [] as string[]);
+          await page.mouse.move(0, 0);
           if (said.length > 0) {
-            expect(said[0]).toMatch(/^Trigger\s*Whenever you gain life/);
+            expect(said[0]).toMatch(
+              /^Trigger\s*(?:Your|.+'s) Ajani's Pridemate's trigger\s*Whenever you gain life/,
+            );
             await page.screenshot({ path: "test-results/seen/w20-trigger-words.png" });
             sawWords = true;
           }
@@ -326,7 +332,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
     expect(counter, "Pridemate got its counter with Soul Warden out").toBe(true);
     expect(revealed, "Goblin Ringleader revealed").toBe(true);
     expect(closeUp, "Pridemate's trigger was looked at close up on the stack").toBe(true);
-    expect(sawWords, "Pridemate's trigger showed its own words on the stack").toBe(true);
+    expect(sawWords, "Pridemate's trigger showed its own words in its popup").toBe(true);
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

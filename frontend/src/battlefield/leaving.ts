@@ -60,16 +60,15 @@ export function payingAbility(
         kind: string;
         name: string;
         card?: string | null;
-        effect?: string | null;
         keyword?: string | null;
       }
     | null
     | undefined,
-): { id: string; name: string; does: string | null; keyword?: string } | null {
+): { id: string; name: string; keyword?: string } | null {
   if (!asked || !about || about.kind !== "ability" || !about.card) return null;
   // Spec 0258 item 19 -- a foretell is named on its card ("Foretell", not "Ability").
   const keyword = about.keyword === "Foretell" ? { keyword: about.keyword } : {};
-  return { id: about.card, name: about.name, does: about.effect ?? null, ...keyword };
+  return { id: about.card, name: about.name, ...keyword };
 }
 
 /**
@@ -82,8 +81,8 @@ export function payingAbility(
 export function watchedAbility(
   board: { seat: number; battlefield: readonly { id: string; name: string }[] } | null,
   payment: { for: string | null; seat: number },
-): { id: string; name: string; does: null; theirs: true } | null {
+): { id: string; name: string; theirs: true } | null {
   if (!board || payment.seat === board.seat || !payment.for) return null;
   const card = board.battlefield.find((c) => c.id === payment.for);
-  return card ? { id: card.id, name: card.name, does: null, theirs: true } : null;
+  return card ? { id: card.id, name: card.name, theirs: true } : null;
 }

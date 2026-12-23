@@ -5,6 +5,7 @@
  */
 import type { TargetRef } from "./effects";
 import { capital } from "../words";
+import { chosenModes } from "./SpellMarks";
 
 /** Whose a part of the words is: it takes its owner's colour (yours gold, theirs red). */
 export type Tone = "mine" | "theirs" | null;
@@ -37,6 +38,8 @@ export interface StackSaid {
   by?: string | null | undefined;
   seat?: number | undefined;
   targets: readonly TargetRef[];
+  /** A modal spell's modes, the chosen ones marked (spec 0100). */
+  modes?: readonly { text: string; chosen: boolean }[] | undefined;
 }
 
 const toneOf = (seat: number | undefined, sp: Speaker): Tone =>
@@ -94,6 +97,8 @@ const targetsOf = (e: StackSaid): TargetRef[] => [
 export interface NextSaid {
   /** What resolves next, in its owner's colour: "Your Hero of Bladehold's trigger". */
   name: Said;
+  /** Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the card's words. */
+  modes: string[];
   /** Every target by name, the same name said once: "2 Grizzly Bears". */
   targets: string[];
 }
@@ -105,6 +110,7 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
       text: capital(ownedBy(whose(e.seat, e.by, sp), what(e))),
       tone: toneOf(e.seat, sp),
     },
+    modes: chosenModes(e.modes),
     targets: [...new Set(names)].map((text) => {
       const n = names.filter((other) => other === text).length;
       return n === 1 ? text : text.startsWith("a ") ? `${n} ${text.slice(2)}s` : `${n} ${text}`;
