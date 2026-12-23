@@ -26,8 +26,18 @@ test("spec 0267 item 2: pointing at a window's buttons keeps their look", async 
     ["a card tile", ".gs-win-tile:not(:disabled)"],
   ];
   for (const [what, selector] of kinds) {
-    const el = page.locator(selector).filter({ visible: true }).first();
-    await el.scrollIntoViewIfNeeded();
+    // The first one the pointer reaches: catalog entries overlap one another.
+    const at = await page.locator(selector).evaluateAll((all) => {
+      for (const [i, e] of all.entries()) {
+        e.scrollIntoView({ block: "center" });
+        const r = e.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (r.width > 0 && top && e.contains(top)) return i;
+      }
+      return -1;
+    });
+    expect(at, what).toBeGreaterThanOrEqual(0);
+    const el = page.locator(selector).nth(at);
     await page.mouse.move(1, 1);
     const resting = await fill(el);
     if (what === "the gold main button") expect(resting.picture).toContain("gradient");

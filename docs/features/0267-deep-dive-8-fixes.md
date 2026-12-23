@@ -268,3 +268,36 @@ marked Decision 138 and this spec):
 AGENTS UI-016 names the button looks: it is amended with item 15.
 
 ## As built
+
+Built on branch `p0267`, 2026-12-23. Every item above is built as written, with these notes:
+
+- **Item 1:** a strip rolled out of sight under the "▲ 2 more" mark (hidden) is no Tab stop. In the real browser Tab
+  had stuck on the top strip, because the rolled strips, drawn hidden behind it, still counted as stops.
+- **Item 7:** Admin's "Invite someone" box scrolls into sight when opened, because the Accounts title it opens from can
+  leave it below the fold. Newer Chrome returns a promise from `scrollIntoView`; the effect takes no cleanup from
+  it (the first build's did, and "Make the link" broke the page; admin.spec caught it). The jsdom stub returns a
+  promise too.
+- **Item 16:** B-12's names that only tests reach are all hooks a test measures or resets with; all stay.
+  `match-halves` keeps its own socket counter. The generator keeps the file's hand-kept top, so dropping
+  `printReachedStubs` needed no generator change. `isManaPicture` stays exported (vite.config reads it).
+- **Item 17 / Q8:** bringing the main `Proxic_Arena` checkout up to date is housekeeping for whoever merges, not part of
+  this branch.
+
+**Tests (each failed on the old code first):** `frontend/src/battlefield/fixes0267.test.tsx` F-0267-A to E (items 1,
+5, 3/8/14 words, 18 to 20, and the rolled strip); `frontend/src/pages0267.test.ts` F-0267-F (no page draws its own close
+mark or arrow); `wording0114pages` W2-040 and `pages0240` rewritten for the in-place questions (pages0240's invite test
+also fails on the promise cleanup); `dates.test.ts` (no page wraps a date call in its own one-line function); the
+worker's `DeepDive0267Test` (no "(1 of 2)", the per-target cost, no revealed list over the limit); new browser specs
+`e2e/button-hover.spec.ts` (item 2) and `e2e/match-deep-dive-8.spec.ts` (one real-click game: Fireball with two
+targets, items 1 to 4 and 18 to 20 on a relayed board).
+
+**Checks run:** tsc (both configs), lint, prettier on the changed files, full vitest (290 files); the server's ktlint,
+detekt and tests; the worker's full test suite (576); every python and node check in `ci.yml` that runs without CI
+artifacts, `check-doc-refs.py`, `ci/preflight.mjs --self-test`. On stack E: the browser specs that read the changed
+words and looks (button-hover, lobby, admin, match-numbers, match-card-trays, match-deep-dive-7, match-clicks,
+match-many-triggers, match-sigils, match-choosing, fixes0258, match-given, match-deep-dive-8).
+
+**Screenshots** (1920 x 1080, looked at): `local/notes/p0267-shots/`: `0267-1-strip-note`, `0267-1-strip-ring`,
+`0267-2-gold-hover`, `0267-3-discard-count`, `0267-4-whole-name`, `0267-5-fireball-targets`, `0267-7-remove-in-place`,
+`0267-7-admin-invite-in-place`, `0267-7-card-zoom-close`, `0267-18-list-choices`, `0267-18-popup-row`,
+`0267-19-brainstorm-done`, `0267-20-popup-rows`.
