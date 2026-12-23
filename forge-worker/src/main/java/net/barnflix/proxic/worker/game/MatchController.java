@@ -1246,6 +1246,12 @@ public final class MatchController extends GeneratedControllerBase {
             return null;
         }
         String description = ability.getDescription() == null ? "" : ability.getDescription().trim();
+        // Spec 0266 item 3 (Decision 134 Q3) -- an Aura's spell has no words of
+        // its own: what it enchants, as the card says it ("Enchant creature").
+        String enchant = enchantWords(ability);
+        if (enchant != null) {
+            return ability.getHostCard().getName() + ": " + enchant;
+        }
         // Spec 0172 (Decision 31) -- a spell's later part has no words of its
         // own (Arc Trail's "1 damage to any other target"): the spell's own
         // sentence, so its window says what it is for (the part's amount and
@@ -1294,6 +1300,20 @@ public final class MatchController extends GeneratedControllerBase {
             prompt += " Next, you'll pay its cost: " + PlainWords.costInSentence(cost) + ".";
         }
         return prompt;
+    }
+
+    /** Spec 0266 item 3 -- an Aura spell's "Enchant creature", from its Enchant keyword; null for anything else. */
+    static String enchantWords(SpellAbility ability) {
+        forge.game.card.Card host = ability.getHostCard();
+        if (!ability.isSpell() || !host.isAura()) {
+            return null;
+        }
+        for (forge.game.keyword.KeywordInterface k : host.getKeywords(forge.game.keyword.Keyword.ENCHANT)) {
+            if (k instanceof forge.game.keyword.KeywordWithType typed && typed.getTypeDescription() != null) {
+                return "Enchant " + typed.getTypeDescription();
+            }
+        }
+        return null;
     }
 
     /**
@@ -1552,7 +1572,7 @@ public final class MatchController extends GeneratedControllerBase {
                     // the count by themselves: Done goes on, Cancel (where legal)
                     // backs out. Spec 0176 (Decision 36) -- and a chosen target
                     // clicked again is taken back: the loop goes round again.
-                    String done = askTargetsDone(ability, most, cancellable, prompt);
+                    String done = askTargetsDone(ability, min, most, cancellable, prompt);
                     if (TAKEN_BACK.equals(done)) {
                         full = false;
                         continue;
@@ -1663,7 +1683,7 @@ public final class MatchController extends GeneratedControllerBase {
                 labels.put(CANCEL_TARGETS, "Cancel");
             }
             com.google.gson.JsonObject how = new com.google.gson.JsonObject();
-            how.add("targets", targetsSoFar(ability, enough, most, cancellable));
+            how.add("targets", targetsSoFar(ability, enough, min, most, cancellable));
 
             host.offerSubject(ability);
             subjectStops();
@@ -1754,14 +1774,14 @@ public final class MatchController extends GeneratedControllerBase {
      * Cancel or an unanswerable question null. Spec 0176 (Decision 36): a
      * click on a chosen target takes it back and returns TAKEN_BACK.
      */
-    private String askTargetsDone(SpellAbility ability, int most, boolean cancellable, String prompt) {
+    private String askTargetsDone(SpellAbility ability, int min, int most, boolean cancellable, String prompt) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         labels.put(CostPicks.DONE, "Done");
         if (cancellable) {
             labels.put(CANCEL_TARGETS, "Cancel");
         }
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
-        how.add("targets", targetsSoFar(ability, true, most, cancellable));
+        how.add("targets", targetsSoFar(ability, true, min, most, cancellable));
         host.offerSubject(ability);
         subjectStops();
         if (copiesTotal > 1 && ability.isTrigger()) {
@@ -2001,9 +2021,11 @@ public final class MatchController extends GeneratedControllerBase {
      * chosen (the snapshot's ids, in the order chosen), enough (stopping
      * now goes on with them), more (how many more may be chosen) and
      * cancel (the answer that backs out). The page shows Done only when
-     * enough is true, and never works this out from the prompt.
+     * enough is true, and never works this out from the prompt. Spec 0266
+     * item 3 (Decision 134 Q3): least and most, the game's own counts, so
+     * the window says "Choose up to 8 targets" and "2 chosen".
      */
-    private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int most,
+    private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int min, int most,
                                                     boolean cancellable) {
         com.google.gson.JsonArray chosen = new com.google.gson.JsonArray();
         for (forge.game.GameObject target : ability.getTargets()) {
@@ -2032,6 +2054,8 @@ public final class MatchController extends GeneratedControllerBase {
         targets.add("back", back);
         targets.addProperty("enough", enough);
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
+        targets.addProperty("least", min);
+        targets.addProperty("most", most);
         // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").
         if (cancellable) {
@@ -7384,7 +7408,8 @@ public final class MatchController extends GeneratedControllerBase {
         String zone = host == null || host.getZone() == null ? null : ActionReports.zoneWords(host.getZone().getZoneType());
         String other = host != null && host.isAdventureCard()
                 ? host.getState(forge.card.CardStateName.Secondary).getName() : null;
-        what = actionWords(what, zone, other);
+        String cast = castLine(sa, what);
+        what = cast != null ? cast : actionWords(what, zone, other);
         // Spec 0197 -- Forge writes the power-up keyword "Power-Up" before its
         // dash; the card prints "Power-up" (as exhaust's "Exhaust" is printed),
         // so the label says it the card's way and its dash is the card's own.
@@ -7398,6 +7423,35 @@ public final class MatchController extends GeneratedControllerBase {
             label.append(" · ").append(what);
         }
         return label.toString();
+    }
+
+    /**
+     * Spec 0266 item 1 (Decision 134 Q1 A) -- a permanent spell's plain cast
+     * says what the card does: "Cast Bonesplitter. Equipped creature gets
+     * +2/+0. Equip {1}", the card's own words as the game holds them (the
+     * close-up's), reminder text left out; a card with none, "Cast Grizzly
+     * Bears." Forge's own line ([what], the name taken off) is only the
+     * card's type ("Creature 2 / 2", or nothing), which said nothing. Null for
+     * anything else: an instant or sorcery, another way to cast, a face-down card.
+     */
+    static String castLine(SpellAbility sa, String what) {
+        forge.game.card.Card host = sa == null ? null : sa.getHostCard();
+        if (host == null || !sa.isSpell() || host.isFaceDown() || host.isInstant() || host.isSorcery()
+                || !(what.isEmpty() || POWER_TOUGHNESS.matcher(what).matches())) {
+            return null;
+        }
+        String name = host.getName();
+        String rules = ViewerSnapshot.rulesText(host.getView(), host.getView().getCurrentState(), name);
+        StringBuilder line = new StringBuilder("Cast ").append(name).append('.');
+        for (String part : rules == null ? new String[0] : rules.split("\n")) {
+            String said = part.replaceAll("\\s*\\([^()]*\\)", "").trim();
+            if (said.isEmpty()) {
+                continue;
+            }
+            char last = line.charAt(line.length() - 1);
+            line.append(last == '.' || last == '!' || last == ')' ? " " : ". ").append(said);
+        }
+        return line.toString();
     }
 
     /**

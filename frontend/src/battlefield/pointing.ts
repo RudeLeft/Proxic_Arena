@@ -22,7 +22,7 @@ import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { cornerButtons } from "./cornerButtons";
 import { stackBadgeRects } from "./effects";
 import type { Question } from "./interaction";
-import type { Box, Geometry, Rect } from "./layout";
+import { TAPPED_ORIGIN, type Box, type Geometry, type Rect } from "./layout";
 
 /** How far the notch's tip stands out of the window's edge: a 16 px square turned 45 degrees, centred on the edge. */
 export const NOTCH_DEPTH = 8 * Math.SQRT2;
@@ -47,6 +47,77 @@ export const ACT_TOP_OF_900 = 484;
 /** The middle spot's centre, of the table's height. */
 const MIDDLE_Y = 0.5;
 
+/**
+ * A card a window points at: its upright box, and (spec 0266 item 11) the
+ * lean of a leaning table card, degrees about TAPPED_ORIGIN, as drawn.
+ */
+export interface Card extends Rect {
+  turn?: number;
+}
+
+/** Spec 0266 item 11 -- a card's outline as drawn: its corners, turned by its lean. */
+export function outlineOf(card: Card): Point[] {
+  const corners = [
+    { x: card.x, y: card.y },
+    { x: card.x + card.w, y: card.y },
+    { x: card.x + card.w, y: card.y + card.h },
+    { x: card.x, y: card.y + card.h },
+  ];
+  if (!card.turn) return corners;
+  const t = (card.turn * Math.PI) / 180;
+  const ox = card.x + TAPPED_ORIGIN.x * card.w;
+  const oy = card.y + TAPPED_ORIGIN.y * card.h;
+  return corners.map(({ x, y }) => ({
+    x: ox + (x - ox) * Math.cos(t) - (y - oy) * Math.sin(t),
+    y: oy + (x - ox) * Math.sin(t) + (y - oy) * Math.cos(t),
+  }));
+}
+
+/** The shortest distance from a point to an outline's edges. */
+export function distanceTo(p: Point, outline: readonly Point[]): number {
+  let best = Infinity;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(p.x - a.x - u * dx, p.y - a.y - u * dy));
+  });
+  return best;
+}
+
+/**
+ * Spec 0266 item 11 -- how far past the card's upright edge a notch's tip
+ * stands, at `along` on `side`, for NOTCH_GAP to the card's outline as drawn
+ * (0 for an upright card: the edge is the outline).
+ */
+function leanRoom(card: Card, side: WindowSide, along: number): number {
+  if (!card.turn) return 0;
+  const outline = outlineOf(card);
+  const across = side === "left" || side === "right";
+  const sign = side === "right" || side === "below" ? 1 : -1;
+  const edge =
+    side === "left"
+      ? card.x
+      : side === "right"
+        ? card.x + card.w
+        : side === "above"
+          ? card.y
+          : card.y + card.h;
+  const tip = (out: number): Point =>
+    across ? { x: edge + sign * out, y: along } : { x: along, y: edge + sign * out };
+  // Out from the card the distance only grows: halve [no room, the outline's reach + the gap].
+  const reach = Math.max(...outline.map((q) => sign * ((across ? q.x : q.y) - edge)));
+  let lo = Math.min(0, reach);
+  let hi = Math.max(0, reach) + NOTCH_GAP;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (distanceTo(tip(mid), outline) < NOTCH_GAP) lo = mid;
+    else hi = mid;
+  }
+  return Math.max(0, hi - NOTCH_GAP);
+}
+
 /** Where a window sits, relative to its card. "far": step 4; "middle": no card. */
 export type WindowSide = "left" | "right" | "above" | "below";
 export type PlacedSide = WindowSide | "far" | "middle";
@@ -54,7 +125,7 @@ export type PlacedSide = WindowSide | "far" | "middle";
 /** What a window is about, and what it must leave clear. */
 export interface PointAsk {
   /** The card as drawn now; null: no card (the middle spot). */
-  card: Rect | null;
+  card: Card | null;
   /** A card in the hand (lifted): above it first. */
   inHand?: boolean;
   /** Never covered (the card itself is added): choosable cards, the stack, choosable life totals. */
@@ -190,7 +261,7 @@ export function tipGap(tip: Point, side: WindowSide, card: Rect): number {
  * notch stays clear of the window's corners and faces the card.
  */
 function spots(
-  card: Rect,
+  card: Card,
   side: WindowSide,
   size: { w: number; h: number },
   table: Table,
@@ -228,9 +299,12 @@ function spots(
       const aim = Math.min(Math.max(centre, lo), hi);
       const notch = Math.min(Math.max(aim - at, NOTCH_END), len - NOTCH_END);
       if (at + notch < lo - 0.5 || at + notch > hi + 0.5) continue;
+      // Spec 0266 item 11 -- a leaning card: out by as much as its outline reaches past the edge here.
+      const lean = leanRoom(card, side, at + notch);
+      const away = side === "right" || side === "below" ? fixed + lean : fixed - lean;
       const box = across
-        ? { x: fixed, y: at, w: size.w, h: size.h }
-        : { x: at, y: fixed, w: size.w, h: size.h };
+        ? { x: away, y: at, w: size.w, h: size.h }
+        : { x: at, y: away, w: size.w, h: size.h };
       if (!inside(box, table)) continue;
       out.push({ box, notch });
     }
@@ -509,7 +583,16 @@ export function windowAsk({
   rest.push(...extra);
   return {
     card: subject
-      ? { x: subject.box.x, y: subject.box.y, w: subject.box.w, h: subject.box.h }
+      ? {
+          x: subject.box.x,
+          y: subject.box.y,
+          w: subject.box.w,
+          h: subject.box.h,
+          // Spec 0266 item 11 -- a leaning table card: its outline as drawn.
+          ...(subject.box.rotation && !subject.inHand && subject.id !== "casting"
+            ? { turn: subject.box.rotation }
+            : {}),
+        }
       : null,
     inHand: subject?.inHand ?? false,
     keep,

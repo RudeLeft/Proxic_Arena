@@ -2645,7 +2645,8 @@ export function GameScreen({
   useKeyOwner(
     "Space",
     SPACE_ORDER.resolveNow,
-    windowOpen,
+    // Spec 0266 item 7 -- nor by Space while the card is on its way.
+    windowOpen && hiddenStack === null && !frontArriving,
     () => answer(null),
     (event) => {
       // A focused button is its own click -- except the act button itself,
@@ -3572,6 +3573,7 @@ export function GameScreen({
                     held={listOpen}
                     onAnswer={answer}
                     countdown={countdown}
+                    landing={hiddenStack !== null || frontArriving}
                     windowPaused={windowPaused}
                     onPauseWindow={pauseWindow}
                     onResolveAll={() => {
@@ -3691,6 +3693,7 @@ export function GameScreen({
                             <CastingCard
                               key={card.id}
                               card={card}
+                              edge={card.seat === board?.seat ? "mine" : "theirs"}
                               geometry={geometry}
                               box={castBox(geometry, card)}
                               from={null}
@@ -3729,6 +3732,7 @@ export function GameScreen({
                         <CastingCard
                           key={casting.id}
                           card={casting}
+                          edge={casting.seat === board?.seat ? "mine" : "theirs"}
                           geometry={geometry}
                           box={castBox(geometry, casting)}
                           from={
@@ -3766,6 +3770,7 @@ export function GameScreen({
                           <CastingFlight
                             key={`back:${going.key}`}
                             card={going.card}
+                            edge={going.card.seat === board?.seat ? "mine" : "theirs"}
                             geometry={geometry}
                             box={castBox(geometry, going.card)}
                             to={null}
@@ -3793,6 +3798,7 @@ export function GameScreen({
                       <CastingFlight
                         key={flight.key}
                         card={flight.card}
+                        edge={flight.card.seat === board?.seat ? "mine" : "theirs"}
                         geometry={geometry}
                         box={castBox(geometry, flight.card)}
                         to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
@@ -5800,7 +5806,13 @@ export function Rail({
   resting = false,
   ask = null,
   held = false,
+  landing = false,
 }: {
+  /**
+   * Spec 0266 item 7 (Decision 134 Q7) -- the stack's front card is still on
+   * its way here: Resolve waits for it, so it comes with the Next label.
+   */
+  landing?: boolean;
   /** Spec 0255 (Decision 122) -- a window holds your choice: "Your move", what it asks, and its note. */
   ask?: { sub: string; note: string } | null;
   /**
@@ -5894,7 +5906,10 @@ export function Rail({
   const top = board.stack[0];
   const resolving = useResolving(asking);
   const lastAsked = useLastAsked(asking);
-  const myPriority = question?.context === "priority";
+  // Spec 0266 item 7 -- never Resolve for a card not landed yet: the line
+  // waits, as it does for any other player, until the label can say it.
+  const toLand = landing && board.stack.length > 0 && question?.context === "priority";
+  const myPriority = question?.context === "priority" && !toLand;
   const words = passWords(board, mySeat);
   // Spec 0097, item 2 (owner: A) -- your own turn passing for you, nothing
   // you can play: the act button says why, during that turn only (a step
@@ -5908,7 +5923,7 @@ export function Rail({
       : null;
   // W-25 — whose move it is, when nothing is asked of you; their corner glows.
   const waiting =
-    !over && !combat && !cancel && !myPriority && !question && !passing
+    !over && !combat && !cancel && !myPriority && (!question || toLand) && !passing
       ? waitingLine(board, board.spectator ? -1 : mySeat, asking, lastAsked, resolving, resting)
       : null;
   // Spec 0255 -- the words of the combat button waiting to be pointed, and of the countdown.

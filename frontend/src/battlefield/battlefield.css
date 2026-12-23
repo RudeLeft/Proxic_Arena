@@ -699,6 +699,40 @@
   stroke-linecap: round;
   opacity: var(--o-55);
 }
+/* Spec 0266 item 9 (Decision 134 Q9, Canvas 65) -- a table card with no
+   picture: its name across the window in the card-title letters, on a face
+   of its colour; several colours or none keep the look's own face. */
+.bf-window-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding: calc(var(--card-h) * 0.1) calc(var(--card-h) * 0.05) 0;
+  font: var(--weight-400) calc(var(--card-h) * 0.126) / var(--lh-1-15) var(--pa-card);
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--bar-text);
+}
+.bf-hue-white {
+  background: var(--c-sand-88);
+  color: var(--c-sand-5);
+}
+.bf-hue-blue {
+  background: var(--c-blue-20);
+  color: var(--c-blue-94);
+}
+.bf-hue-black {
+  background: var(--c-grey-11);
+  color: var(--c-grey-82);
+}
+.bf-hue-red {
+  background: var(--c-red-29);
+  color: var(--c-red-90);
+}
+.bf-hue-green {
+  background: var(--c-green-36);
+  color: var(--c-green-94);
+}
 /* Spec 0220 (Decision 95 S4 A, Canvas 40) -- a card with no picture: its
    rules text in the picture's window, mana as symbols, from the top, cut at
    the window's foot. The sigil column stands over its left edge as over a
@@ -3747,7 +3781,7 @@ img.bf-makes-pip {
   position: absolute;
   z-index: var(--inside-high);
   top: calc(var(--card-h) * -0.04);
-  right: calc(var(--card-h) * -0.06);
+  /* right: SpellMarks xmedRight, 0.06 of the card past its edge, 8 px short of the side column (spec 0266). */
   width: calc(var(--card-h) * 0.164);
   height: calc(var(--card-h) * 0.164);
   box-sizing: border-box;

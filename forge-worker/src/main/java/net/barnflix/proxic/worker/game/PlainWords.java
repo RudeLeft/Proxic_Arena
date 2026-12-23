@@ -58,8 +58,21 @@ public final class PlainWords {
 
     private static final Pattern COMPARE = Pattern.compile("^(cmc|power|toughness)(LE|LT|GE|GT|EQ)(\\d+)$");
 
-    /** Spec 0057, item 1 -- Forge's type shorthand said in words; anything else unchanged. */
+    /**
+     * Spec 0266 item 4 (Decision 134 Q4) -- "a instant": ten of Forge's card
+     * scripts write it (Collective Brutality, Kiln Fiend, ...), the printed
+     * card says "an instant". Only that article; no other word is touched.
+     */
+    private static final Pattern A_INSTANT = Pattern.compile("\\b([Aa]) (?=instant\\b)");
+
+    /**
+     * Spec 0057, item 1 -- Forge's type shorthand said in words; anything else
+     * unchanged, but for Forge's "a instant" (spec 0266 item 4).
+     */
     public static String humanise(String text) {
+        if (text != null && text.contains(" instant")) {
+            text = A_INSTANT.matcher(text).replaceAll("$1n ");
+        }
         if (text == null || text.indexOf('.') < 0) {
             return text;
         }

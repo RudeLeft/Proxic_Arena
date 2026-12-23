@@ -6,7 +6,7 @@
 
 import type { Snapshot, SnapshotCard, TargetRef } from "../match";
 import { SharpCard, closeUpOf } from "../closeUp";
-import { CardFace, figure, lookOf, shortType } from "./Board";
+import { CardFace, figure, lookOf } from "./Board";
 import { ManaText } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "./ControlNote";
@@ -94,11 +94,13 @@ export function Picture({
   const look = lookOf(card?.kind ?? "other", card?.types ?? "");
   const shown = art !== undefined ? art : (card?.art ?? null);
   const face = (
-    <div className={`bf-card bf-look-${look}`}>
+    // Spec 0266 item 12 (Decision 134 Q12 A) -- its whole name (wrapping to a
+    // second line), its foot only power and toughness (gs-win-face).
+    <div className={`bf-card bf-look-${look} gs-win-face`}>
       <CardFace
         name={card?.name ?? name ?? ""}
         look={look}
-        type={card ? shortType(card.types) : ""}
+        type=""
         pt={card ? figure(card) : ""}
         art={shown ? artUrl(shown) : null}
         faceDown={card?.faceDown ?? false}

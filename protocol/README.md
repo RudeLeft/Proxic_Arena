@@ -865,6 +865,10 @@ arrange.targets           on every target question (chooseTargetsFor):
                           page keeps that mode's line beside the big card
                           (its short window otherwise drops the card's
                           sentence)
+                          Spec 0266 item 3: least and most, the game's own
+                          counts of targets (Forge's min and max, the max
+                          held to what can be divided), so the window says
+                          "Choose up to 8 targets" and "2 chosen"
 snapshot.action           who did what to a library or hand, in this
                           reader's words, with only the cards it may know;
                           never to the seat that chose (Amendment 12, 13).

@@ -82,7 +82,7 @@ import {
 } from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { NextLabel } from "./NextLabel";
-import { ManaCost, costChange, symbolUrl } from "./ManaCost";
+import { ManaCost, costChange, manaSymbols, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
 import { orList, pictureSymbol, someWords, symbolWords } from "../words";
@@ -372,7 +372,7 @@ import {
   pauseFlyers,
 } from "./breathMotion";
 import { TargetPointer } from "./TargetPointer";
-import { XMedallion, modeLines } from "./SpellMarks";
+import { XMedallion, modeLines, xmedRight } from "./SpellMarks";
 import { useGoneAfter } from "./goneAfter";
 import {
   ALIVE_BACK_MS,
@@ -444,6 +444,8 @@ export interface BoardCard extends LayoutCard {
   crop?: string | null;
   /** Spec 0220 / 0230 -- its rules text: drawn in the picture's place when it has none or it fails to load. */
   rulesText?: string | undefined;
+  /** Spec 0266 item 9 -- its printed mana cost: the colour of its face when it has no picture. */
+  manaCost?: string | null;
   /** Spec 0230 (Decision 100) -- a flipped Kamigawa card: its picture upside down (CR 710.2). */
   flipped?: boolean;
   /** The Ring-bearer (public): marked on the card, in words too. */
@@ -1025,6 +1027,18 @@ export interface BoardProps {
 /** The canvas's palette, by what a card is (§7.40: the type also shows
  * as a glyph and words, never colour alone). */
 export type Look = "land" | "creature" | "artifact" | "walker";
+/** Spec 0266 item 9 -- the face colour of a table card with no picture. */
+export type Hue = "white" | "blue" | "black" | "red" | "green" | "none";
+const HUES: Record<string, Hue> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
+/** Its one colour by its printed cost; "none" for several or none. */
+export function hueOf(manaCost: string | null | undefined): Hue {
+  const found = new Set(
+    manaSymbols(manaCost ?? null)
+      .flatMap((s) => s.split(""))
+      .filter((c) => c in HUES),
+  );
+  return found.size === 1 ? HUES[[...found][0]!]! : "none";
+}
 export function lookOf(kind: string, types: string): Look {
   if (kind === "creature") return "creature";
   if (kind === "land") return "land";
@@ -1119,9 +1133,17 @@ function CardFaceView({
   fit = false,
   nameStickers,
   text,
+  hue,
   flipped = false,
 }: {
   name: string;
+  /**
+   * Spec 0266 item 9 (Decision 134 Q9) -- a table card with no picture: its
+   * name across the window in the card-title letters, on a face of its
+   * colour ("none": several colours or none, the look's own face). Set, it
+   * replaces `text` and the look's mark.
+   */
+  hue?: Hue | undefined;
   /**
    * Spec 0230 (Phase 12 Decision 100) -- a flipped Kamigawa card: the
    * picture's window turned upside down, as the printed card is (CR 710.2).
@@ -1197,6 +1219,8 @@ function CardFaceView({
           // The scan's art box, cropped (owner decision 2026-10-20): the
           // whole card is for inspect, not for the table.
           <img className="bf-art" src={art} alt="" decoding="async" draggable={false} />
+        ) : hue ? (
+          <span className={`bf-window-name bf-hue-${hue}`}>{name}</span>
         ) : text ? (
           // Spec 0220 (Decision 95 S4 A) -- no picture: its words in its place.
           <RulesWords text={text} className="bf-window-words" fit />
@@ -1465,6 +1489,8 @@ interface Drawn {
   fit?: boolean;
   /** Spec 0220 -- its rules text, for a card with no picture (CardFace's `text`). */
   text?: string | null | undefined;
+  /** Spec 0266 item 9 -- a table card with no picture: its name on its colour (CardFace's `hue`). */
+  hue?: Hue | undefined;
   /** Spec 0230 -- a flipped card: its picture upside down (CardFace's `flipped`). */
   flipped?: boolean | undefined;
   side: "viewer" | "opponent";
@@ -2637,7 +2663,9 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
     pt,
     art: lead.art ? k.artUrl(lead.art) : null,
     crop: lead.crop ? k.artUrl(lead.crop) : null,
-    ...(lead.rulesText && !lead.art ? { text: lead.rulesText } : {}),
+    // Spec 0266 item 9 (Decision 134 Q9, replacing Decision 95 S4 A on the table) --
+    // no picture: its name on its colour, never its small words (the close-up has them).
+    ...(!lead.art && !lead.crop ? { hue: hueOf(lead.manaCost) } : {}),
     ...(lead.flipped ? { flipped: true } : {}),
     faceDown: lead.faceDown,
     known: lead.known,
@@ -10188,7 +10216,7 @@ export function Board({
     const card = byId.get(id);
     if (card) return { name: card.name, seat: card.seat };
     const entry = (stack ?? []).find((e) => e.id === id);
-    if (entry) return { name: entry.name, seat: entry.seat, onStack: true };
+    if (entry) return { name: entry.name, seat: entry.seat, copy: entry.copy };
     const pile = piled?.get(id);
     return pile ? { name: pile.faceDown ? "a face-down card" : pile.name, seat: pile.seat } : null;
   };
@@ -10735,7 +10763,7 @@ export function Board({
               {a.breathing && !a.pay && !a.still && <Breath />}
               {/* Spec 0100, item 1 (round 2 Q1 B) -- the X its caster paid, a gold
                   medallion on the card's top-right corner while it is on the stack. */}
-              {s.x !== undefined && <XMedallion x={s.x} />}
+              {s.x !== undefined && <XMedallion x={s.x} right={xmedRight(g, box)} />}
               {/* Spec 0083 (18 B) -- split second: a gold ring closes round
                   the card while it is on the stack (nobody may answer). */}
               {s.splitSecond && !waiting && (

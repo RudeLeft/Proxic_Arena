@@ -63,8 +63,9 @@ const pkg = join(process.cwd(), "..", "Test Deck", "quiet-windows-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
-// Spec 0172 (Decision 31): the instruction keeps "target".
-const SHORT = "Choose a target creature that isn't a Vampire, Werewolf or Zombie.";
+// Spec 0266 item 3 (Decision 134 Q3): the heading names what is chosen, and its
+// line is said once (was spec 0172's "Choose a target" over the instruction).
+const HEADING = "Choose a creature that isn't a Vampire, Werewolf or Zombie";
 
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
@@ -519,8 +520,8 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     // 1.
     expect(st.victim, "the host's Victim of Night asked for its target").not.toBeNull();
     expect(st.victim!.cast, "beside its big card").toBe(true);
-    expect(st.victim!.title).toBe("Choose a target");
-    expect(st.victim!.lines, "one short line").toEqual([SHORT]);
+    expect(st.victim!.title).toBe(HEADING);
+    expect(st.victim!.lines, "said once, in the heading").toEqual([]);
     expect(st.victim!.sentence, "no card sentence").toBe(0);
     expect(st.bearsDead, "the Bears were destroyed").toBe(true);
     // 2.

@@ -273,7 +273,9 @@ describe("F-0230-B · a flipped card is its own card upside down", () => {
 });
 
 describe("F-0230-C · words when a picture fails", () => {
-  it("no words while the picture loads; its words once it fails, on every card wearing it", () => {
+  // Spec 0266 item 9 (Decision 134 Q9): on the table a failed picture leaves the card's name on
+  // its face, never its small words (the stack keeps its words, below).
+  it("no name while the picture loads; its name once it fails, on every card wearing it", () => {
     const c = open(2).container;
     // Another card wearing the same picture (never piled with the Elves: another name).
     const twin = { ...ELVES, id: "card:10", name: "Elvish Mystic", enteredAt: 4 };
@@ -281,18 +283,21 @@ describe("F-0230-C · words when a picture fails", () => {
     const elves = () => tableCard(c, "card:8");
     // Loading (no load or error yet): the picture, never the words.
     expect(elves().querySelector(".bf-art, .bf-crop")).not.toBeNull();
-    expect(elves().querySelector(".bf-window-words")).toBeNull();
+    expect(elves().querySelector(".bf-window-name")).toBeNull();
     fail(elves().querySelector(".bf-art, .bf-crop")!);
-    for (const id of ["card:8", "card:10"]) {
-      const words = tableCard(c, id).querySelector<HTMLElement>(".bf-window .bf-window-words");
-      expect(words, id).not.toBeNull();
-      expect(words!.textContent).toContain("Add");
-      expect(tableCard(c, id).querySelector(".bf-art, .bf-crop")).toBeNull();
+    for (const [id, name] of [
+      ["card:8", "Llanowar Elves"],
+      ["card:10", "Elvish Mystic"],
+    ]) {
+      const window = tableCard(c, id!).querySelector<HTMLElement>(".bf-window")!;
+      expect(window.textContent, id).toBe(name);
+      expect(window.querySelector(".bf-window-words")).toBeNull();
+      expect(tableCard(c, id!).querySelector(".bf-art, .bf-crop")).toBeNull();
     }
-    // Another card's picture is untouched, and a later board keeps the words.
+    // Another card's picture is untouched, and a later board keeps the name.
     expect(tableCard(c, "card:7").querySelector(".bf-art, .bf-crop")).not.toBeNull();
     send(state(2, { battlefield: [{ ...ELVES, tapped: true }, twin, TOKTOK] }));
-    expect(elves().querySelector(".bf-window-words")).not.toBeNull();
+    expect(elves().querySelector(".bf-window-name")?.textContent).toBe("Llanowar Elves");
   });
 
   it("on the stack: a spell whose picture fails shows its words", () => {

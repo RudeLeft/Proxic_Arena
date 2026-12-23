@@ -233,6 +233,11 @@ describe("F-0201-D · a real X keeps its words and its way back", () => {
     });
     const win = dial(c);
     expect(win.textContent).toContain("Choose X");
+    // Spec 0266 item 2 (Decision 134 Q2 A): it opens at 0; "Most you can pay" sets the most.
+    expect(go(c).textContent).toBe("Cast Fireball with X = 0");
+    fireEvent.click(
+      [...win.querySelectorAll("button")].find((b) => /Most you can pay/.test(b.textContent))!,
+    );
     expect(go(c).textContent).toBe("Cast Fireball with X = 3");
     expect(buttons(win)).toContain("Back to your hand");
   });

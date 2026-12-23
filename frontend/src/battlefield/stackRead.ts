@@ -19,8 +19,8 @@ export interface Said {
 export interface Named {
   name: string;
   seat?: number | undefined;
-  /** It is on the stack: said with whose it is ("your Shock"). */
-  onStack?: boolean;
+  /** Spec 0266 item 10 -- a copy on the stack (storm's, Fork's): "a copy of your Grapeshot". */
+  copy?: boolean | undefined;
 }
 
 export interface Speaker {
@@ -70,22 +70,39 @@ function what(e: StackSaid): string {
     : nameOf(e.name);
 }
 
-/** One target, in words: "you", "Pat", "Hill Giant", "your Shock". */
-export function targetSaid(ref: TargetRef, find: (id: string) => Named | null, sp: Speaker): Said {
+/** One target, in words, in its owner's colour; [lead] goes before it uncoloured ("a copy of "). */
+export interface TargetSaid extends Said {
+  lead: string;
+}
+
+/**
+ * One target, in words: "you", "Pat", "your Grizzly Bears", "Pat's Serra
+ * Angel", "your Shock", "a copy of your Grapeshot". Spec 0266 item 10
+ * (Decision 134 Q10): a card is named with whose it is, on the table too,
+ * and a copy as a copy (CR 707.10: a separate object, not the card).
+ */
+export function targetSaid(
+  ref: TargetRef,
+  find: (id: string) => Named | null,
+  sp: Speaker,
+): TargetSaid {
   if ("player" in ref) {
     return {
+      lead: "",
       text: isYou(ref.player, sp) ? "you" : (sp.nameOf(ref.player) ?? "a player"),
       tone: toneOf(ref.player, sp),
     };
   }
   const named = find(ref.object);
-  if (!named) return { text: "a card", tone: null };
-  const text = named.onStack
-    ? ownedBy(whose(named.seat, null, sp), nameOf(named.name))
-    : named.name === UNKNOWN
-      ? "a face-down card"
-      : named.name;
-  return { text, tone: toneOf(named.seat, sp) };
+  if (!named) return { lead: "", text: "a card", tone: null };
+  const tone = toneOf(named.seat, sp);
+  if (named.name === UNKNOWN || named.name === "a face-down card")
+    return { lead: "", text: "a face-down card", tone };
+  return {
+    lead: named.copy ? "a copy of " : "",
+    text: ownedBy(whose(named.seat, null, sp), named.name),
+    tone,
+  };
 }
 
 /** Each thing it aims at, once, however many of its parts aim there. */
@@ -99,24 +116,36 @@ export interface NextSaid {
   name: Said;
   /** Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the card's words. */
   modes: string[];
-  /** Every target by name, the same name said once: "2 Grizzly Bears". */
-  targets: string[];
+  /**
+   * Every target by name with whose it is, in its owner's colour, the same
+   * one said once with its count: "2 of your Grizzly Bears".
+   */
+  targets: TargetSaid[];
 }
 
 export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speaker): NextSaid {
-  const names = targetsOf(e).map((ref) => targetSaid(ref, find, sp).text);
+  const said = targetsOf(e).map((ref) => targetSaid(ref, find, sp));
+  const key = (t: TargetSaid) => t.lead + t.text;
+  const once = [...new Map(said.map((t) => [key(t), t])).values()];
   return {
     name: {
       text: capital(ownedBy(whose(e.seat, e.by, sp), what(e))),
       tone: toneOf(e.seat, sp),
     },
     modes: chosenModes(e.modes),
-    targets: [...new Set(names)].map((text) => {
-      const n = names.filter((other) => other === text).length;
-      return n === 1 ? text : text.startsWith("a ") ? `${n} ${text.slice(2)}s` : `${n} ${text}`;
+    targets: once.map((t) => {
+      const n = said.filter((other) => key(other) === key(t)).length;
+      if (n === 1) return t;
+      if (t.lead) return { ...t, lead: `${n} copies of ` };
+      return t.text.startsWith("a ")
+        ? { ...t, text: `${n} ${t.text.slice(2)}s` }
+        : { ...t, lead: `${n} of ` };
     }),
   };
 }
+
+/** A target's words, whole: "a copy of your Grapeshot". */
+export const targetText = (t: TargetSaid): string => t.lead + t.text;
 
 /** Plain text of some said parts. */
 export const plain = (parts: readonly Said[]): string => parts.map((p) => p.text).join("");

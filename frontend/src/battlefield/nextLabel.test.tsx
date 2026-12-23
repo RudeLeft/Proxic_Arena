@@ -110,12 +110,12 @@ describe("spec 0256 item 1 · the Next label's words", () => {
     expect(theirs!.querySelector(".gs-next-name")!.className).toContain("bf-said-theirs");
   });
 
-  it("names every target, the same name once, a stack target with whose it is", () => {
+  it("names every target with whose it is (spec 0266 item 10), the same name once", () => {
     const l = label([
       item({ targets: [...at("card:1", "card:3", "card:2", "stack:2"), { player: 2 }] }),
       item({ id: "stack:2", name: "Shock", seat: 1, by: "Ash" }),
     ]);
-    expect(said(l)[2]).toBe("→ 2 Grizzly Bears, Hill Giant, your Shock and Pat");
+    expect(said(l)[2]).toBe("→ 2 of Pat's Grizzly Bears, your Hill Giant, your Shock and Pat");
   });
 
   it("says a card you may not know as a face-down card", () => {
@@ -138,9 +138,9 @@ describe("spec 0256 item 1, spec 0258 item 4 · the Next label keeps off your pl
   ];
   it.each([
     // [your plate's top, the look, the targets' line]
-    [1000, "full", "→ Grizzly Bears, Hill Giant and your Shock"],
-    [750, "small", "→ Grizzly Bears, Hill Giant and your Shock"],
-    [740, "small", "→ Grizzly Bears, Hill Giant, …"],
+    [1000, "full", "→ Pat's Grizzly Bears, your Hill Giant and your Shock"],
+    [750, "small", "→ Pat's Grizzly Bears, your Hill Giant and your Shock"],
+    [740, "small", "→ Pat's Grizzly Bears, your Hill Giant, …"],
   ])("a plate at %i: %s", (top, look, targets) => {
     plateTop = top;
     const l = label(bolt);
@@ -152,9 +152,11 @@ describe("spec 0256 item 1, spec 0258 item 4 · the Next label keeps off your pl
     plateTop = 500;
     const l = label(bolt)!;
     expect(getComputedStyle(l).visibility).not.toBe("hidden");
-    expect(said(l)[2]).toBe("→ Grizzly Bears, …");
+    expect(said(l)[2]).toBe("→ Pat's Grizzly Bears, …");
     expect(l.textContent).not.toMatch(/\d/);
     expect(l.dataset["hoverNote"]).toBe("Next");
-    expect(l.dataset["hoverNoteLine"]).toBe("Pat's Hex → Grizzly Bears, Hill Giant and your Shock");
+    expect(l.dataset["hoverNoteLine"]).toBe(
+      "Pat's Hex → Pat's Grizzly Bears, your Hill Giant and your Shock",
+    );
   });
 });

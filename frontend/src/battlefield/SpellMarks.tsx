@@ -11,12 +11,28 @@
 import { timesWord } from "../words";
 
 /** Round 2 Q1 B -- the X medallion on the stack card (0.8 the size it had on the casting card). */
-export function XMedallion({ x }: { x: number }) {
+export function XMedallion({ x, right }: { x: number; right: number }) {
   return (
-    <span className="bf-xmed" data-x={x}>
+    <span className="bf-xmed" data-x={x} style={{ right }}>
       X={x}
     </span>
   );
+}
+
+/** How far the medallion reaches past the card's right edge, in card heights (battlefield.css `.bf-xmed`). */
+const XMED_OVER = 0.06;
+
+/**
+ * Spec 0266 item 5 (Decision 134 Q5) -- the medallion's `right` on a stack
+ * card (in the card's own pixels): over its top-right corner, but its edge
+ * 8 px (at 1080 high) short of the side column; nothing hangs over it.
+ */
+export function xmedRight(
+  g: { cardW: number; cardH: number; height: number; rail: { x: number } },
+  box: { x: number; scale: number },
+): number {
+  const clear = g.rail.x - (8 * g.height) / 1080;
+  return g.cardW - Math.min(g.cardW + XMED_OVER * g.cardH, (clear - box.x) / box.scale);
 }
 
 /** A spell's chosen modes, in the card's own words. */

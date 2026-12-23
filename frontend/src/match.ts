@@ -519,6 +519,9 @@ export interface TargetsLayout {
   enough: boolean;
   more: number;
   cancel: string | null;
+  /** Spec 0266 item 3 -- the game's least and most targets (Forge's min and max). */
+  least?: number;
+  most?: number;
   /**
    * Spec 0109, item 5 -- the target is for one mode of a modal spell (a
    * charm, escalate): the short window beside the big card keeps that
@@ -3462,6 +3465,8 @@ function asTargets(value: unknown): TargetsLayout | null {
     enough: v["enough"] === true,
     more: asNumber(v["more"]) ?? 0,
     cancel: asString(v["cancel"]),
+    ...(asNumber(v["least"]) !== null ? { least: asNumber(v["least"])! } : {}),
+    ...(asNumber(v["most"]) !== null ? { most: asNumber(v["most"])! } : {}),
     ...(v["mode"] === true ? { mode: true } : {}),
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
     ...(v["other"] === true ? { other: true } : {}),
