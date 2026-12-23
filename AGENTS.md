@@ -71,7 +71,7 @@ catch-up after a stall and a hard pause while a player is away) was
 accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0261 since (and spec 0184's fix d), in
+released 2026-11-29, and specs 0129-0263 since (and spec 0184's fix d), in
 1.78.0-1.119.0 (the latest, 2026-12-22). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is LOCKED and ACTIVE** since

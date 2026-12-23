@@ -311,6 +311,9 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    all; yes/no copies: "Yes to both", "Choose each one", "No to both".
 6. **Numbers (Decision 33).** Words for counts, digits for game values and progress ("1 of 2"),
    "both" for two.
+   *(2026-12-22, a documentation check: since Decision 102 S1 A (spec 0232) every number in our own words is a digit
+   ("Draw 2 cards?"); a card's printed text stays as printed, and "a"/"an", "once"/"twice", "first" to "tenth" and
+   "no cards" stay words; `ci/check-words.mjs` catches slips.)*
    - **Titles (Decision 95 S6 A, Canvas 40, spec 0221):** "label titles become a question or a
      command ('Heads or tails?', 'Keep this hand?')."
    - **Long questions (Decision 98 S7 B, Canvas 41, spec 0227):** "a card's question too long for a
@@ -432,6 +435,8 @@ question, window and choice, now and in future.
     report." The sideboard is hidden from the other player (R4).
     *(2026-12-22, spec 0263: since spec 0227 (Decision 98 S6 A, Standard 3 item 6) the window asks "Use Lurrus of the
     Dream-Den as your companion?"; the buttons are still Use Lurrus / Not this game, `CardTrays.tsx`.)*
+    *(2026-12-22, a documentation check: the button carries the card's full name, "Use Lurrus of the Dream-Den",
+    `CardTrays.tsx`, `sideboard0215.test.tsx`.)*
 12. **Stickers (Decision 92, Canvas 39):** "Q1 A: the sticker window shows your three sheets as on
     paper; usable stickers glow, used ones say 'used', too dear or the wrong kind are dimmed with the
     reason when pointed at; 'Don't put a sticker' only when the card says 'may'." "Q2 A: where a name
