@@ -1,7 +1,7 @@
 # 0264 — Deep dive 7 fixes: foretold counters, the search window, Brainstorm, mana on the act button, eight smaller fixes
 
 **Status:** **Approved by the owner 2026-12-22 (Decision 131 Q1, Q3, Q4, Q5 and Q6, by prompt on Canvas 62).** Built,
-not released (branch `p0264`); see the As-built note at the end.
+released in 1.120.0 (2026-12-23); see the As-built note at the end.
 
 The drawing is the target: `local/notes/canvases/canvas-62-deep-dive-7/` (index.html, `shots/`). The findings, with
 steps, screenshots and the smallest fix: `local/notes/deep-dive-7/A-live.md` (A-01 to A-12) and `B-sizes.md`

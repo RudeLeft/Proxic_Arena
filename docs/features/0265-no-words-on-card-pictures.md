@@ -1,7 +1,7 @@
 # 0265 — No words over card pictures, and the trigger popup
 
 **Status:** **Approved by the owner 2026-12-22 (Decisions 132 and 133, by prompt on Canvases 63 and 64; the copy mark
-from Decision 131 Q6).** Built on branch `p0265` (2026-12-22), not released. See the As-built note at the end.
+from Decision 131 Q6).** Built 2026-12-22, released in 1.120.0 (2026-12-23). See the As-built note at the end.
 
 The drawings are the target: `local/notes/canvases/canvas-63-no-words-on-cards/` (index.html, v2; Q1 and Q3-Q5),
 `local/notes/canvases/canvas-63-result/` (the choices drawn into real screenshots) and

@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.120.0 — 2026-12-23
+
+Fixes from the latest live check, and no more words drawn over card pictures.
+
+- **A foretold Saw It Coming is offered when it can counter a spell,** in answer to the other player's spell too, and shows greyed with "No spell to counter" when there is nothing to counter.
+- **No words over card pictures.** A trigger or ability on the stack shows its card clean; point at it (or reach it with Tab) and a popup beside it, pointing at the card, says what it is ("Your Grapeshot's trigger") and what it does. The same popup look is used for every note about a card.
+- **A modal spell's chosen modes are named in the Next label** ("Counter target spell.", "Draw a card.") instead of being written over its picture.
+- **Smaller marks lose their words too:** the library's top card, a rare counter (now a picture), the opening hand's marks, and "Not playable yet" in Deck Depot (now under a greyed picture). The copy mark is a proper gold-rimmed mark.
+- **Brainstorm's put-back** says where the cards go, lets you pick and take back with gems, then Done, then choose their order.
+- **The search window** (Demonic Tutor) no longer covers the spell it came from.
+- **Mana symbols** show on the act button's line instead of codes like {1}.
+- **Smaller fixes:** Esc closes List choices; the act button says what to do ("Put 2 cards back", "Choose one to discard"); Tab reaches opening-hand cards; List choices names each card; a clearer pointer to a buried stack card; the card being cast no longer covers the stack's player pictures.
+
 ## 1.119.0 — 2026-12-22
 
 The last tidy-up of Phase 12: one look for every button, one size scale for small icons, and a few things that showed too early.
