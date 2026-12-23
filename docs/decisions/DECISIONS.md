@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 132; Canvas 63 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
+**Next free numbers:** Decision 133; Canvas 64 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
 
 ---
 
@@ -46,3 +46,26 @@ needs an approved spec (AGENTS "Current work").
   test's fixed 90-pixel limit measured in the game's own units.
 - **Q7 (B, "Fix now"):** all 13 taste notes are fixed now, none named left out; each gets a drawn look on a canvas
   before it is built (Canvas 62's option text), those touching words on cards with Canvas 63.
+
+## Decision 132 — no words over card pictures (Canvas 63)
+
+**Owner, 2026-12-22, by prompt, Canvas 63 (v2 for Q2) shown in the browser pane.** Asked from Canvas 62 Q2: "can we
+deep dive a solution to remove the text overlay on all cards. Im not a big fan of it." On Q2: "do we even need the
+popups or boxes below cards? … you can disagree with me if you think they need to stay" (answered: the boxes go; the
+mouse-rest note and the close-up stay, since a picture can't say which ability, which modes, what X or that it is a
+copy); then "what if we kept the TRIGGER and ABILITY title like in option B but we make it fit the standard of the other
+windows".
+
+- **Q1 (B):** a modal spell on the stack shows only its picture; the Next label names the chosen modes in the card's
+  words, then the targets; a long mode ends after two lines and pointing at the label shows it whole; a lower stack
+  item names its modes when pointed at. Replaces spec 0100 item 2's mode lines on the card.
+- **Q2 (B):** a trigger or ability on the stack: no words over its picture; a thin "TRIGGER" / "ABILITY" strip inside
+  the card's bottom edge in the standard window look, beside the "Resolves in" coin; no extra height, nothing moved;
+  the ability's words on mouse-rest and in the close-up. Replaces the orange panel.
+- **Q3 (A):** all four smaller marks go: the library top card's name band (name on mouse-rest); a rare counter's word
+  (a counter picture, its kind on mouse-rest); the opening-hand tags (a "to the bottom" mark and the gold tick gem,
+  the question in the window's line); "Not playable yet" moves under the greyed picture in Deck Depot (amends
+  Standard 7).
+- **Q4 (A):** the name bar and foot bar on table cards stay (the card's frame, not its picture).
+- **Q5 (A):** numbers and picture marks stay, and so do the words a card shows when its picture is missing or fails.
+- The copy mark (Decision 131 Q6) is drawn as a picture mark, not over the card's words.
