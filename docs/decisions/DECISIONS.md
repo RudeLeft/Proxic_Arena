@@ -336,3 +336,23 @@ free on the Unraid share).
   CARD-002 and the ARCH-006 note with P13-01; Deck Depot's wording with P13-03; CARD-004 with P13-09; the FMT-001 note
   with P13-14. Until then each stands as written.
 - Next: spec P13-01 (card data on the server), written and approved before it is built.
+
+## Decision 144 — the Admin page's card list and picture copy (Canvas 73)
+
+**Owner, 2026-12-23, by prompt, one question at a time.**
+
+- **Q1 where it lives:** A, its own section "Cards and Pictures" in the Admin page's Server group (between Server and
+  Checks and Email Account), the fill percent beside its name and a red dot when something needs the admin; it holds
+  the card list, the picture copy, the one-time deck rebuild and the weekly new-values check.
+- **Q2 the card list part:** C, one line ("Scryfall's list of 23 Dec 2026 · 118,467 printings · checked today 04:00 ·
+  next check tomorrow 04:00") with a Check now button; a failed check says so and keeps the last good list; "failed 3
+  days running" when it happens.
+- **Q3 the picture copy part:** A, a progress bar and the numbers with Stop / Resume; plain notices when it stops on the
+  50 GB floor and when it is done ("All 118,305 printings · last top-up 21 Dec (412 new)"). Owner: "lets make sure the
+  lines dont awkwardly cut to a second line. the halfway example puts left on the second line" — each status line fits
+  on one line at 1920 x 1080 (no word wrapping to a second line), checked by measuring.
+- **Q4 notices outside Admin:** B, a small red dot on the Admin menu word, seen only by admins; pointing at it says why;
+  it clears itself once fixed; never in games.
+- The deck rebuild's panel (waiting, dry run ready with its report and Go, running, done) sits in the same section and
+  gets its own look check when that step is built.
+
