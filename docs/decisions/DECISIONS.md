@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 137; Canvas 67 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
+**Next free numbers:** Decision 139; Canvas 69 (`docs/decisions/CANVAS_INDEX.md`); spec 0268 (`ROADMAP.md`).
 
 ---
 
