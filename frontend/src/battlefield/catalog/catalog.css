@@ -388,9 +388,11 @@
   height: auto;
 }
 /* The act button stands at its place on the rail (game.css: 554 px down the
-   900-high rail); lifted so that place is in the stage. */
+   900-high rail); lifted so that place is in the stage. Spec 0264 item 5g: at
+   the rail's scale, as in the game. */
 .ct-rail-act {
-  top: -540px;
+  top: calc(-540px * var(--rail-scale, 1));
+  transform: scale(var(--rail-scale, 1));
 }
 .ct-coins,
 .ct-buttons {

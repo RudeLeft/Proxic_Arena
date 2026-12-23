@@ -3529,6 +3529,25 @@ const PLATE: EntryDef[] = [
 
 // ------------------------------------------------------- 9. buttons and act bar
 
+/**
+ * Spec 0264 item 5g (B-03) -- the Discard act on the rail at the rail's scale,
+ * as the game draws it (and the other act entries, on their table): 259 x 70 at 1920.
+ */
+function DiscardStage({ children }: { children: ReactNode }) {
+  const ctx = useCtx();
+  const rail = ctx.g.height / 900;
+  return (
+    <ScreenStage height={Math.ceil(92 * rail)}>
+      <div
+        className="gs-rail ct-rail ct-rail-act"
+        style={{ ["--rail-scale" as string]: String(rail) }}
+      >
+        {children}
+      </div>
+    </ScreenStage>
+  );
+}
+
 function ActTable(props: Omit<Parameters<typeof RailOf>[0], "board"> & { stack?: number }) {
   const ctx = useCtx();
   const { stack = 0, ...rest } = props;
@@ -3661,38 +3680,34 @@ const BUTTONS: EntryDef[] = [
     example: "discard two",
     same: true,
     draw: () => (
-      <ScreenStage height={110}>
-        <div className="gs-rail ct-rail ct-rail-act">
-          <DiscardAct
-            discard={{
-              word: "Discard 2 cards",
-              sub: "Or choose another",
-              note: "Discard 2 cards, or choose another card.",
-              ready: true,
-            }}
-            busy={false}
-            onDiscard={() => {}}
-          />
-        </div>
-      </ScreenStage>
+      <DiscardStage>
+        <DiscardAct
+          discard={{
+            word: "Discard 2 cards",
+            sub: "Or choose another",
+            note: "Discard 2 cards, or choose another card.",
+            ready: true,
+          }}
+          busy={false}
+          onDiscard={() => {}}
+        />
+      </DiscardStage>
     ),
     states: [
       {
         label: "not ready",
         draw: () => (
-          <ScreenStage height={110}>
-            <div className="gs-rail ct-rail ct-rail-act">
-              <DiscardAct
-                discard={{
-                  word: "Discard 2",
-                  sub: "Choose 2 cards",
-                  note: "Choose 2 cards in your hand.",
-                  ready: false,
-                }}
-                busy={false}
-              />
-            </div>
-          </ScreenStage>
+          <DiscardStage>
+            <DiscardAct
+              discard={{
+                word: "Discard 2",
+                sub: "Choose 2 cards",
+                note: "Choose 2 cards in your hand.",
+                ready: false,
+              }}
+              busy={false}
+            />
+          </DiscardStage>
         ),
       },
     ],

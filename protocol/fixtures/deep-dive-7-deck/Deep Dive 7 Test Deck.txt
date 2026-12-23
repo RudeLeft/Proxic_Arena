@@ -1,0 +1,9 @@
+16 Island
+10 Swamp
+10 Mountain
+4 Saw It Coming
+4 Lightning Bolt
+4 Brainstorm
+4 Demonic Tutor
+4 Thoughtseize
+4 Opt

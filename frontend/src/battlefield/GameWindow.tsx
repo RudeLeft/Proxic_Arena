@@ -35,7 +35,15 @@ import {
   type RefObject,
 } from "react";
 import type { Box, Geometry, Rect } from "./layout";
-import { placeWindow, tableFor, windowWidth, type Placed, type PointAsk } from "./pointing";
+import {
+  NOTCH_END,
+  WINDOW_GAP,
+  placeWindow,
+  tableFor,
+  windowWidth,
+  type Placed,
+  type PointAsk,
+} from "./pointing";
 import { useKeyOwner } from "./keys";
 import { useHoldsFocus } from "./focusHold";
 import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
@@ -634,6 +642,37 @@ export function Bubble({
 /** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
 export const TRAY_EDGE = 12;
 
+/** Spec 0264 item 2 -- the stack card a tray is about, and the stack's left edge with its badges. */
+export interface TrayBeside {
+  card: Rect;
+  left: number;
+}
+
+/**
+ * Spec 0264 item 2 (Decision 131 Q3 A; Standard 4 item 1) -- a tray about a
+ * stack card (Demonic Tutor's search) never covers it, nor the stack with
+ * its badges: its right edge stands the windows' gap (the notch and its 8
+ * px) left of them, and it is never wider than the table left of there.
+ */
+export function trayBeside(
+  beside: TrayBeside,
+  geometry: Geometry,
+): { right: number; maxWidth: number } {
+  const right = Math.min(beside.card.x, beside.left) - WINDOW_GAP;
+  return { right, maxWidth: right - (geometry.play.x + TRAY_EDGE) };
+}
+
+/**
+ * Spec 0264 item 2 -- the notch on that tray's right edge, from its top: at
+ * the card's middle, kept NOTCH_END from the corners; null when the tray
+ * (top [top], [height] tall) doesn't reach beside the card.
+ */
+export function trayNotch(card: Rect, top: number, height: number): number | null {
+  if (card.y + card.h <= top || card.y >= top + height) return null;
+  const middle = card.y + card.h / 2 - top;
+  return Math.round(Math.max(NOTCH_END, Math.min(height - NOTCH_END, middle)));
+}
+
 /**
  * Amendment 22's lift: how far above the table's bottom a tray must sit to
  * clear the corner buttons (`dock`), or null when it doesn't reach under
@@ -668,6 +707,8 @@ export function Tray({
   children,
   actions,
   wide,
+  beside,
+  asked,
   onClose,
 }: {
   geometry: Geometry;
@@ -684,14 +725,28 @@ export function Tray({
    * stack on the right.
    */
   wide?: boolean;
+  /**
+   * Spec 0264 item 2 -- the resolving stack card the tray is about (Demonic
+   * Tutor's search), and the stack's left edge with its badges: the tray
+   * stands left of them, its notch at the card (trayBeside).
+   */
+  beside?: TrayBeside | null;
+  /**
+   * Spec 0264 item 5b -- what the act button's line is made from, when not the
+   * title: another player's hand shown for a discard says the game's question
+   * ("Discard a card from Pat's hand."), not "Look at Pat's hand".
+   */
+  asked?: string | null;
   /** A cross in its corner, and a click outside it, close it (spec 0253). */
   onClose?: () => void;
 }) {
-  useAskedTitle(title);
+  useAskedTitle(asked ?? title);
   // As wide as its cards need (owner 2026-10-30: no dead space), centred
   // on the table, never wider than the room left of the stack.
   const centre = geometry.play.x + geometry.play.w * 0.45;
   const maxWidth = geometry.play.w * (wide ? 0.88 : 0.82);
+  const by = beside ? trayBeside(beside, geometry) : null;
+  const [notch, setNotch] = useState<number | null>(null);
   // Amendment 22: a wide tray reached under the corner buttons (gear,
   // Report, List choices), which stay on top (rule 5): it then rises
   // just above them instead.
@@ -708,11 +763,17 @@ export function Tray({
     if (!tray || !frame || !dock || dock.width === 0) return;
     // Spec 0212 -- in the screen's own units (its zoom undone).
     const z = screenZoom(self.current);
-    const to = trayLift(unzoomRect(tray, z), unzoomRect(frame, z), unzoomRect(dock, z));
+    const box = unzoomRect(tray, z);
+    const parent = unzoomRect(frame, z);
+    const to = trayLift(box, parent, unzoomRect(dock, z));
     setLift((now) => (now === to ? now : to));
+    if (beside) {
+      const at = trayNotch(beside.card, box.top - parent.top, box.height);
+      setNotch((now) => (now === at ? now : at));
+    }
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.
-  }, [geometry, children, lift]);
+  }, [geometry, children, lift, beside]);
   // The click outside only closes it: it never also plays the card under it.
   useEffect(() => {
     if (!onClose) return undefined;
@@ -730,7 +791,17 @@ export function Tray({
       frame="tray"
       data={{ "data-kind": kind }}
       rootRef={self}
-      style={{ left: centre, maxWidth, ...liftedStyle(lift) }}
+      className={by ? "gs-tray-beside" : undefined}
+      pointer={by && notch !== null ? "" : undefined}
+      // Spec 0264 item 5a (A-06) -- a tray that closes (List choices) closes on
+      // Escape too, as the pile viewer does; at the action pop-up's place.
+      escape={onClose ? { rank: ESCAPE_ORDER.actionPopup, on: onClose } : undefined}
+      style={{
+        left: by ? by.right : centre,
+        maxWidth: by ? by.maxWidth : maxWidth,
+        ...liftedStyle(lift),
+        ...(by && notch !== null ? { ["--gs-notch" as string]: `${notch}px` } : {}),
+      }}
     >
       <div ref={body} className={`gs-win-words gs-tray-body${scrolls ? " gs-even-scroll" : ""}`}>
         <WindowKicker from={from} title={<ManaText text={title} />} titleClass={titleClass} />

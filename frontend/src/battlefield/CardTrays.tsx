@@ -27,14 +27,14 @@
 
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
-import { Tray, WindowButton } from "./GameWindow";
+import { Tray, WindowButton, type TrayBeside } from "./GameWindow";
 import { capital, countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
 import { PickGem } from "./PickGem";
-import { askedTitle } from "../matchText";
+import { askedTitle, shortAsk } from "../matchText";
 import {
   askingName,
   cardGroups,
@@ -56,6 +56,8 @@ interface TrayProps {
   onAnswer: (actionId: string | null) => void;
   /** Answers for this question and the ones that follow from it. */
   onPlan: (steps: PlanStep[]) => void;
+  /** Spec 0264 item 2 -- the resolving stack card the question is about, when it is one. */
+  beside?: TrayBeside | null;
 }
 
 /** The cards a question shows, in its order, and which of them are still open. */
@@ -518,6 +520,10 @@ export function HiddenZoneTray(props: TrayProps) {
       kind={decision.kind}
       prompt={companionWords ?? (asked ? asked.rest : said)}
       wide={zone === "hand"}
+      // Spec 0264 item 2 -- a library search stands left of its stack card (Demonic Tutor).
+      beside={zone === "library" ? (props.beside ?? null) : null}
+      // Spec 0264 item 5b -- another player's hand: the act button says the game's question.
+      asked={zone === "hand" && said && shortAsk(said) ? said : null}
       actions={
         // Spec 0215 (S2) -- one companion: "Not this game" and "Use Lurrus".
         loneOption && lone ? (

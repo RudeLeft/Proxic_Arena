@@ -527,6 +527,26 @@ public final class MatchController extends GeneratedControllerBase {
         return false;
     }
 
+    /**
+     * The two checks Forge makes the moment an action is chosen
+     * (PlaySpellAbility.playAbility): "can't be cast / activated" effects and
+     * casting timing, asked of the card as it will be cast.
+     *
+     * Spec 0264 item 1 -- asked of the face-down card in exile, a foretold Saw
+     * It Coming was no instant (a face-down card has no types), so it was
+     * kept to sorcery timing: offered with an empty stack in your main phase,
+     * never in answer to a spell. Forge casts it face up (playAbility moves it
+     * to the stack first), and its own Spell#canPlay asks of the card as cast
+     * ({@link SpellAbility#getAlternateHost}); so does this. The same host
+     * covers an adventure's or a back face's spell.
+     */
+    static boolean allowedNow(SpellAbility sa, Player player) {
+        forge.game.card.Card host = sa.getHostCard();
+        forge.game.card.Card asCast = host == null ? null : sa.getAlternateHost(host);
+        forge.game.card.Card card = asCast != null ? asCast : host;
+        return sa.checkRestrictions(card, player) && sa.canCastTiming(card, player);
+    }
+
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         // THE RUNNING MILESTONE. Reaching this means the game is
@@ -645,7 +665,7 @@ public final class MatchController extends GeneratedControllerBase {
                 // neither, so a Needled ability was offered, clicked,
                 // and rolled back. Still Forge's answer, asked earlier.
                 // COST is deliberately not screened (see describe()).
-                if (!sa.checkRestrictions(player) || !sa.canCastTiming(player)) {
+                if (!allowedNow(sa, player)) {
                     continue;
                 }
                 // Spec 0108, item 11 -- nor what has nothing it could target:
@@ -793,6 +813,21 @@ public final class MatchController extends GeneratedControllerBase {
                 notNow.computeIfAbsent("card:" + card.getId(), k -> new java.util.ArrayList<>())
                         .add(new String[] {label, reason});
             }
+        }
+        // Spec 0264 item 1 -- a spell left out for want of a target (Saw It
+        // Coming with nothing on the stack, in hand or foretold in exile) keeps
+        // its place, greyed, with why in the card's own words ("No spell to
+        // counter"), as Cryptic Command's mode does. A hand card with nothing
+        // offered says why on its own (`why` above).
+        for (SpellAbility sa : noTarget.values()) {
+            forge.game.card.Card card = sa.getHostCard();
+            if (card == null || card.getOwner() != player || !sa.isSpell()
+                    || !card.isInZone(forge.game.zone.ZoneType.Exile) && !offeredCards.contains(card.getId())) {
+                continue;
+            }
+            SpellAbility step = WhyNot.targetless(sa);
+            notNow.computeIfAbsent("card:" + card.getId(), k -> new java.util.ArrayList<>())
+                    .add(new String[] {describe(sa), cantChooseWhy(step.getDescription(), true)});
         }
         // Spec 0061, item 1 -- a card in hand whose ONLY options throw it away
         // (Forgotten Cave after the land drop: cycling alone): its play, greyed,
@@ -3366,7 +3401,9 @@ public final class MatchController extends GeneratedControllerBase {
                 Math.min(max, list.size()), cardsAmong(list).size() == list.size(),
                 split ? "split" : to != null ? "to" : null, to) ? pay : null;
         if (how == null) {
-            return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context, "or pass", signed);
+            // Spec 0264 item 3 -- Brainstorm's put-back says its count itself ("Put 2 cards ...").
+            return pickSeveral("chooseEntitiesForEffect", optionList, min, max, title, context,
+                    "top".equals(to) ? null : "or pass", signed);
         }
         return shownNow(cardsAmong(list), how,
                 () -> pickSeveral("chooseEntitiesForEffect", list, min, max, title, context, "or pass", signed));
@@ -3427,8 +3464,9 @@ public final class MatchController extends GeneratedControllerBase {
                 }
 
                 boolean mandatory = chosen.size() < min;
-                // A lone required pick needs no count: the title says it.
-                String prompt = min == 1 && max == 1
+                // A lone required pick needs no count: the title says it; nor a
+                // question that says its own (stop null, spec 0264 item 3).
+                String prompt = min == 1 && max == 1 || stop == null
                         ? title
                         : title + (mandatory
                             ? " (" + PlainWords.number(min - chosen.size()) + " more needed)"
@@ -5601,18 +5639,31 @@ public final class MatchController extends GeneratedControllerBase {
             Player decider) {
         // Spec 0214 -- Research: up to four from outside the game, and there is no sideboard.
         foundNothingOutside(sa, origin, fetchList);
-        // Phase 9 W-07 -- Brainstorm's two from the hand go on top: the
-        // page numbers them as they are clicked, in the order they will
-        // be drawn, and answers the order question that follows from it.
+        // Phase 9 W-07 -- Brainstorm's two from the hand go on top. Spec 0264
+        // item 3 (Decision 131 Q4 A): said as it is ("Put 2 cards from your
+        // hand on top of your library", never Forge's "up to" with "2 more
+        // needed"), picked with gems and Done, and then the order question
+        // (orderMoveToZoneList) asked of the player (CR 401.4).
         if (destination == forge.game.zone.ZoneType.Library && origin != null
                 && origin.contains(forge.game.zone.ZoneType.Hand)
                 && orderedMoveToTopOfLibrary(destination, sa)) {
             return arranged(layout("to", "top"), () -> chooseEntitiesForEffect(
-                    fetchList, min, max, delayedReveal, sa, selectPrompt, decider, null));
+                    fetchList, min, max, delayedReveal, sa, putBackWords(max), decider, null));
         }
         // Spec 0071 -- each pick signed with where it goes (Escape: exile).
         return chooseEntities(fetchList, min, max, delayedReveal, sa, selectPrompt,
                 CostPicks.toZone(destination == null ? null : destination.name()));
+    }
+
+    /**
+     * Spec 0264 item 3 -- Brainstorm's put-back question: "Put 2 cards from
+     * your hand on top of your library. Choose 2 cards in your hand. You
+     * choose their order next." (the window's title is the first sentence).
+     */
+    static String putBackWords(int n) {
+        String cards = PlainWords.some(n, "card");
+        return "Put " + cards + " from your hand on top of your library. Choose " + cards + " in your hand."
+                + (n > 1 ? " You choose their order next." : "");
     }
 
     /**

@@ -197,8 +197,11 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       ),
     );
     const card = (await stackCard.boundingBox())!;
+    // Spec 0264 item 5h (B-04) -- in the game's 1080-tall units: the screen
+    // is drawn at height / 1080 on a bigger screen (uiScale.ts).
+    const zoom = await guest.evaluate(() => Math.max(1, window.innerHeight / 1080));
     expect(
-      Math.abs(dieBox.x + dieBox.width / 2 - card.x),
+      Math.abs(dieBox.x + dieBox.width / 2 - card.x) / zoom,
       "beside the card on the stack",
       // Measured mid-tumble: 80.7 twice on CI's runner (a die's width away
       // from elsewhere is still well over 100).

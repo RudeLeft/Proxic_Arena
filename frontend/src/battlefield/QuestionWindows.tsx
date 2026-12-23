@@ -17,6 +17,7 @@ import type {
   Decision,
   DecisionEarlier,
   DecisionOption,
+  NotNowRow,
   Snapshot,
   SnapshotCard,
   StackEntry,
@@ -66,7 +67,11 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
 export function optionWords(option: DecisionOption, name: string | null, kind = "option"): string {
-  const label = labelOf(option, kind);
+  return withoutName(labelOf(option, kind), name);
+}
+
+/** A choice's words without its card's name before them (spec 0264: a greyed row's too). */
+function withoutName(label: string, name: string | null): string {
   if (!name) return label;
   // The worker joins a name and its words with " · " (Amendment 13); an
   // older one with " — ".
@@ -157,30 +162,50 @@ function gridWidth(count: number): number {
   return Math.min(3, Math.ceil(count / 6)) * 266 - 6;
 }
 
+interface ListGroup {
+  card: SnapshotCard | null;
+  count: number;
+  options: DecisionOption[];
+  /** Spec 0264 item 1 -- what the card can't do now, greyed with why, in its place. */
+  notNow: NotNowRow[];
+}
+
 /**
  * "List choices" by card. Copies of one card offering the same choices
  * (five untapped Mountains) are one picture, "x5", answered with the first.
+ * Spec 0264 item 1: a card's greyed choices (the game's `notNow`) stand under
+ * its offered ones, and a card with only greyed ones (a foretold Saw It Coming
+ * with nothing to counter) still has its group.
  */
 export function listGroups(
   options: readonly DecisionOption[],
   board: Snapshot,
-): { card: SnapshotCard | null; count: number; options: DecisionOption[] }[] {
-  const byCard = new Map<string, { card: SnapshotCard | null; options: DecisionOption[] }>();
+  notNow: Readonly<Record<string, NotNowRow[]>> = {},
+): ListGroup[] {
+  const byCard = new Map<string, Omit<ListGroup, "count">>();
   for (const o of options) {
     const card = cardOf(board, o.objectId);
     const key = card ? card.id : "other";
-    const group = byCard.get(key) ?? { card, options: [] };
+    const group = byCard.get(key) ?? { card, options: [], notNow: [] };
     group.options.push(o);
     byCard.set(key, group);
   }
-  const merged = new Map<
-    string,
-    { card: SnapshotCard | null; count: number; options: DecisionOption[] }
-  >();
+  for (const [objectId, rows] of Object.entries(notNow)) {
+    const card = cardOf(board, objectId);
+    if (!card || rows.length === 0) continue;
+    const group = byCard.get(card.id) ?? { card, options: [], notNow: [] };
+    group.notNow.push(...rows);
+    byCard.set(card.id, group);
+  }
+  const merged = new Map<string, ListGroup>();
   for (const [id, group] of byCard) {
     const card = group.card;
     const key = card
-      ? JSON.stringify([card.name, ...group.options.map((o) => optionWords(o, card.name))])
+      ? JSON.stringify([
+          card.name,
+          ...group.options.map((o) => optionWords(o, card.name)),
+          ...group.notNow.map((row) => `${row.label}|${row.why}`),
+        ])
       : id;
     const same = merged.get(key);
     if (same) same.count += 1;
@@ -238,11 +263,14 @@ export function withCantModes<T>(
 function OptionButton({
   option,
   name,
+  card = null,
   busy,
   onAnswer,
 }: {
   option: DecisionOption;
   name: string | null;
+  /** Spec 0264 item 5d -- the card it belongs to: its name note is on the choice (Tab shows it), beside the row. */
+  card?: SnapshotCard | null;
   busy: boolean;
   onAnswer: (actionId: string) => void;
 }) {
@@ -252,6 +280,7 @@ function OptionButton({
         type="button"
         className={`gs-option gs-win-option${option.payable ? "" : " gs-option-unpayable"}`}
         disabled={busy}
+        {...cardNote(card)}
         onClick={() => onAnswer(option.actionId)}
       >
         <ManaText text={optionWords(option, name)} />
@@ -983,7 +1012,10 @@ export function ListTray(props: Common & { onClose: () => void }) {
     () => decision.options.filter((o) => o.actionId !== props.question.cancel),
     [decision, props.question.cancel],
   );
-  const groups = useMemo(() => listGroups(options, board), [options, board]);
+  const groups = useMemo(
+    () => listGroups(options, board, decision.notNow),
+    [options, board, decision.notNow],
+  );
   const title =
     decision.kind === "chooseSpellAbilityToPlay" ? "Everything you can do" : props.heading;
   return (
@@ -1018,7 +1050,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
           </p>
         )}
       <div className="gs-win-groups">
-        {groups.map(({ card, count, options }) => (
+        {groups.map(({ card, count, options, notNow }) => (
           <div className="gs-win-group" key={card?.id ?? "other"}>
             {card && (
               <span className="gs-win-group-card">
@@ -1032,9 +1064,18 @@ export function ListTray(props: Common & { onClose: () => void }) {
                   key={o.actionId}
                   option={o}
                   name={card?.name ?? null}
+                  card={card}
                   busy={busy}
                   onAnswer={onAnswer}
                 />
+              ))}
+              {notNow.map((row) => (
+                <li key={`${row.label}|${row.why}`}>
+                  <div className="gs-option gs-win-option gs-win-option-no">
+                    <ManaText text={withoutName(row.label, card?.name ?? null)} />
+                    <span className="gs-option-note"> ({row.why})</span>
+                  </div>
+                </li>
               ))}
             </ul>
           </div>

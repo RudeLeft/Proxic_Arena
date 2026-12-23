@@ -123,15 +123,22 @@ export function TargetPointer({
   scale = 1,
   inside = true,
   drawnH,
+  shown,
 }: {
   theirs?: boolean;
   share?: number | undefined;
   scale?: number;
   inside?: boolean;
   drawnH?: number | undefined;
+  /**
+   * Spec 0264 item 5e (A-11) -- a stack card under another shows only its top
+   * strip: the part of its height in sight, and the outline goes round that.
+   */
+  shown?: number | undefined;
 } = {}) {
   const style: Record<string, string | number> = {};
   if (scale !== 1 && scale > 0) style["--tp-scale"] = scale;
+  if (shown !== undefined && shown > 0 && shown < 1) style["--tp-shown"] = shown.toFixed(4);
   if (inside && drawnH !== undefined && drawnH > 0)
     style["--tp-top"] = pointerTop(drawnH).toFixed(4);
   return (

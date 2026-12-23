@@ -33,6 +33,7 @@ import {
 import { createPortal } from "react-dom";
 import { NOTE_GAP, notePlace } from "./SigilParts";
 import { screenZoom, unzoomRect } from "./uiScale";
+import { ManaText } from "./ManaCost";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
 export function focusByKey(el: HTMLElement): boolean {
@@ -235,7 +236,9 @@ export function ControlNote({
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const self = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
-    const plate = anchor.closest(".gs-seat");
+    // Spec 0264 item 5d (A-09) -- a List choices row's piece too: beside the
+    // whole row, never over its choices' words.
+    const plate = anchor.closest(".gs-seat, .gs-win-group");
     // Spec 0212 -- in the screen's own units (its zoom undone).
     const z = screenZoom(holder);
     const next = plateNotePlace(
@@ -260,10 +263,17 @@ export function ControlNote({
 }
 
 function NoteWords({ title, line }: ControlNoteText) {
+  // Spec 0264 item 4 -- a mana code in a note ("Reroll the 4 for {1}?") is its symbol.
   return (
     <span className="bf-sigil-note-words">
-      <b>{title}</b>
-      {line && <span>{line}</span>}
+      <b>
+        <ManaText text={title} />
+      </b>
+      {line && (
+        <span>
+          <ManaText text={line} />
+        </span>
+      )}
     </span>
   );
 }

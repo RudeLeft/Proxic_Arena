@@ -3712,6 +3712,16 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   max-height: calc(100% - 24px);
   transform: translateX(-50%);
 }
+/* Spec 0264 item 2 -- a tray about a stack card stands left of it (GameWindow
+   trayBeside: its right edge at `left`), its notch on the right edge at the card. */
+.gs-tray-beside {
+  transform: translateX(-100%);
+}
+.gs-tray-beside > .gs-bubble-pointer {
+  top: calc(var(--gs-notch) - 9px);
+  right: -9px;
+  transform: rotate(45deg);
+}
 /* Spec 0253 -- the choices list closes by its corner's cross (or a click outside). */
 .gs-tray > .gs-ztray-close {
   position: absolute;
@@ -4340,19 +4350,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-tile:disabled .gs-win-tile-caption {
   color: var(--c-orange-78);
 }
-/* Brainstorm (W-07): the hand cards clicked, numbered in the order they go on top. */
-.gs-hand-num {
-  position: absolute;
-  z-index: calc(var(--layer-casting) + 100);
-  width: 30px;
-  height: 30px;
-  transform: translate(-50%, -60%);
-  font-size: var(--pa-size-md);
-  font-weight: var(--weight-700);
-  line-height: var(--lh-30px);
-  text-align: center;
-  pointer-events: none;
-}
 /* Scry and surveil (W-08): the top row and the other. */
 .gs-win-rows,
 .gs-win-piles {
@@ -4602,6 +4599,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-option .gs-option-note {
   color: var(--c-grey-70);
   font-size: var(--pa-size-sm);
+}
+/* Spec 0264 item 1 -- a choice the game leaves out now, in its card's group: greyed, and why. */
+.gs-win-option-no {
+  border-style: dashed;
+  color: var(--c-grey-59);
+  cursor: default;
 }
 /* Colours as the mana symbols. */
 .gs-win-colours {
@@ -5115,16 +5118,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     transform calc(var(--t-180) * var(--pa-pace, 1)) ease,
     filter calc(var(--t-180) * var(--pa-pace, 1)) ease;
 }
-.gs-opening-card:disabled {
-  /* Only to read (keeping, or a card not to put back): not greyed. */
+.gs-opening-still {
+  /* Only to read (keeping, or a card not to put back): not greyed; Tab still
+     reaches it for its name note (spec 0264 item 5c). */
   opacity: 1;
   filter: none;
   cursor: default;
 }
-.gs-opening-card:not(:disabled) {
+.gs-opening-card:not(.gs-opening-still) {
   cursor: pointer;
 }
-.gs-opening-card:not(:disabled):hover {
+.gs-opening-card:not(.gs-opening-still):hover {
   transform: translateY(-8px);
 }
 .gs-opening-card img {

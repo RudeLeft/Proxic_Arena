@@ -6,8 +6,8 @@
 //           clicked in the order they go (a gold number each), Done.
 //           Ponder's "Shuffle instead" and Done answer its shuffle
 //           question too; Impulse's rest has "Any order". Brainstorm's
-//           two are numbered in the hand as they are clicked, and their
-//           order is never asked again.
+//           two are picked in the hand (gems, Done), then its order
+//           window asks (spec 0264 item 3).
 //   rows    Preordain, Opt: two rows (match-surveil.spec.ts tests them
 //           fully); here only that they are the tray.
 //   hidden  Demonic Tutor, Impulse, Evolving Wilds, Thoughtseize: one
@@ -110,10 +110,6 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
         if ((await page.locator(".gs-over").count()) > 0) break;
         // The old scry box is gone for good.
         await expect(panel.locator(".gs-question-looking")).toHaveCount(0);
-        if ((await page.locator(".gs-hand-num").count()) > 0) {
-          seen.add("brainstorm");
-          await shot(page, "brainstorm-hand");
-        }
 
         const tray = panel.locator(TRAY).first();
         if ((await tray.count()) > 0) {
@@ -155,16 +151,15 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
             const shuffle = tray.getByRole("button", { name: "Shuffle instead" });
             const anyOrder = tray.getByRole("button", { name: "Any order" });
             // Brainstorm's is the order with neither (Ponder has Shuffle
-            // instead, Impulse's rest Any order): its cards were numbered
-            // in the hand, so it is never asked. A Ponder cast before it
-            // resolves after it, with lastCast still Brainstorm.
+            // instead, Impulse's rest Any order): spec 0264 item 3, asked
+            // here after its put-back, ordered as any other.
             if (
               lastCast.get(page) === "Brainstorm" &&
-              seen.has("brainstorm") &&
               (await shuffle.count()) === 0 &&
               (await anyOrder.count()) === 0
             ) {
-              askedAgain.push("Brainstorm's order, after its cards were numbered in the hand");
+              seen.add("brainstorm");
+              await shot(page, "brainstorm-order");
             }
             if ((await shuffle.count()) > 0 && seen.has("order") && !seen.has("shuffle")) {
               seen.add("shuffle");
@@ -206,8 +201,16 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
           seen.add("hidden");
           seen.add(`hidden-${kind}`);
           await shot(page, `hidden-${asking.replace(/[^a-z]+/gi, "_") || kind}`);
-          const pick = tray.locator("button.gs-win-tile:not(:disabled)");
+          // A pick can be taken back (spec 0264 item 3), so only a card without its gem is
+          // picked: in the window, else in the hand (Brainstorm's put-back); then Done.
+          const pick = tray.locator("button.gs-win-tile:not(:disabled):not(:has(.bf-gem))");
+          const inHand = page.locator(
+            '[data-zone="viewer:hand"][data-choosable="true"]:not([data-gem])',
+          );
+          const done = tray.locator("button.gs-win-btn-main:not(:disabled)");
           if ((await pick.count()) > 0) await click(pick.first());
+          else if ((await done.count()) > 0) await click(done.first());
+          else if ((await inHand.count()) > 0) await click(inHand.first());
           else await click(tray.locator("button.gs-win-btn-quiet"));
           continue;
         }

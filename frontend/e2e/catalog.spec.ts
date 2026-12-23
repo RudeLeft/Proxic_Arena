@@ -103,4 +103,29 @@ test.describe("spec 0198: the component catalog", () => {
       await keep(info, `sigils-${size}.png`, await page.screenshot());
     }
   });
+
+  test("spec 0264 item 5g: windows at the game's own scale, the Discard act the size of the others", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await signIn(page);
+    /** The box of the first [selector] drawn inside entry [id] at [size]. */
+    const boxIn = async (size: string, id: string, selector: string) => {
+      await openCatalog(page, `?size=${size}#${id}`);
+      const piece = page.locator(`#${id} .ct-entry-live ${selector}`).first();
+      await expect(piece).toBeVisible({ timeout: 15_000 });
+      return (await piece.boundingBox())!;
+    };
+    // The Deal window: 380 wide at 1920, twice that at 3840, as in the game (zoom 2).
+    const deal1920 = await boxIn("1920", "win-deal", ".gs-win");
+    const deal3840 = await boxIn("3840", "win-deal", ".gs-win");
+    expect(deal3840.width / deal1920.width).toBeCloseTo(2, 1);
+    // The Discard act button is drawn at the size every other act button is.
+    for (const size of ["1920", "3840"]) {
+      const pass = await boxIn(size, "act-pass", ".gs-act, .gs-waiting");
+      const discard = await boxIn(size, "act-discard", ".gs-act");
+      expect(Math.abs(discard.width - pass.width), `${size}: width`).toBeLessThan(1);
+      expect(Math.abs(discard.height - pass.height), `${size}: height`).toBeLessThan(1);
+    }
+  });
 });
