@@ -2234,11 +2234,12 @@
    "checked": "2026-12-13",
    "tests": [
     "frontend/src/battlefield/fixes0076.test.tsx",
-    "frontend/src/battlefield/fixes0182.test.tsx"
+    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/src/battlefield/fixes0265marks.test.tsx"
    ],
-   "standard": "Standard 6 item 4",
-   "decisions": "Decisions 36, 38, 50",
-   "spec": "spec 0182"
+   "standard": "Standard 6 item 5",
+   "decisions": "Decisions 36, 38, 50, 132",
+   "spec": "spec 0265"
   },
   {
    "id": "marks-damage",
