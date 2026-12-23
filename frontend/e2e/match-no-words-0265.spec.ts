@@ -145,10 +145,15 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       await expect(p.name).toHaveText("Your Grapeshot's trigger");
       await expect(p.name).toHaveClass(/bf-said-mine/);
       expect(p.words).toBe(STORM);
-      // Its pointer's tip 8 px (1080 units) from the card: the box stands the gap plus
-      // the notch (8 root 2, drawn at the side column's scale) off the card's edge.
+      // Its pointer's tip 8 px (1080 units) from the strip's badges, its number and
+      // caster's picture left of the card (spec 0267 item 1: never over them): the box
+      // stands the gap plus the notch (8 root 2, at the side column's scale) off them.
       const scale = height / 900;
-      const gap = p.card.x - (p.box.x + p.box.width) - 8 * Math.SQRT2 * scale;
+      const badges = (await trigger
+        .locator("xpath=..")
+        .locator(":scope > .bf-stack-tag")
+        .boundingBox())!;
+      const gap = badges.x - (p.box.x + p.box.width) - 8 * Math.SQRT2 * scale;
       expect(Math.abs(gap / k - 8), `tip gap ${gap / k}`).toBeLessThan(1.5);
       const rail = (await guest.locator(".bf-rail").boundingBox())!;
       const next = (await guest.locator(".gs-next").boundingBox())!;

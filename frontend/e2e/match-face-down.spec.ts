@@ -20,6 +20,7 @@ import {
   cardCount,
   choices,
   clearEverything,
+  doing,
   isAsked,
   matchPanel,
   passes,
@@ -81,7 +82,10 @@ test("a face-down creature is named for its controller and hidden from the oppon
               .filter({ hasText: "Island" })
               .filter({ hasNotText: "tapped" }),
           );
-          if (islands >= 3) pick = find(/cast this card face down/);
+          // The morph row, its {3} first and "Morph" with its turn-up cost (spec 0267
+          // item 18: the bracketed "cast this card face down" reminder is left to the
+          // close-up); a cast row's card text, which names Morph too, is not read.
+          if (islands >= 3) pick = labels.findIndex((label) => /\bMorph\b/.test(doing(label)));
         }
       } else if ((/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0) {
         pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
