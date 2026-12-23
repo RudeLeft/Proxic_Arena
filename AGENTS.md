@@ -79,7 +79,9 @@ owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 (`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
 its live files went). **No phase is active**; work is one approved spec at
 a time. **Phase 13 is next: the Deck Builder in Arena** (Decision 136; not
-locked yet), then Phase 14 (sound effects) and Phase 15 (the full audit,
+locked yet: its paper, `PHASE_13_DECK_BUILDER_LOCKED.md` with `docs/phase-13/`, is
+drafted and waiting for the owner to lock it; until then nothing in it is
+authorized, and ISO-002 and the rules it proposes to change stand as written), then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
