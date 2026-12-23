@@ -13,15 +13,17 @@
        images. the zip comes from Proxic Deck Builder"
 ```
 
-Card art is **player-supplied, via the deck package**. Proxic Arena
-never fetches images from Scryfall or anywhere else at runtime.
+Card art is **player-supplied, via the deck package**. (Amended by
+Decision 145: Arena may fetch pictures and card data from Scryfall, within
+Scryfall's published rules, AGENTS CARD-002; Phase 13's Deck Builder page
+does.)
 
 ---
 
 ## 2. The package contract, read from the exporter
 
 Not inferred — read from `Proxic_Deck_Builder/mtgdb/arena/export.py`
-(read-only sibling, AGENTS ISO-002).
+(a sibling Arena reads but never writes, AGENTS ISO-002).
 
 ```text
 <DeckName>.txt

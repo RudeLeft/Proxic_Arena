@@ -115,15 +115,12 @@ internal fun completeTypeLine(
     }
 }
 
-private val ART_LAYOUTS = setOf("art_series", "front_card")
-
-/** Scryfall's layout as the list's kind: card, token, emblem or art (unknown layouts stay cards). */
+/**
+ * Scryfall's layout as the list's kind: card, token, emblem or art, as
+ * cards/scryfall-known.json sorts them (unknown layouts stay cards until the
+ * weekly check reports them and they are added there).
+ */
 internal fun contentKind(layout: String?): String =
-    when (caseFold(layout.orEmpty()).trim()) {
-        in ART_LAYOUTS -> "art"
-        "emblem" -> "emblem"
-        "token", "double_faced_token" -> "token"
-        else -> "card"
-    }
+    ScryfallKnown.layoutKinds[caseFold(layout.orEmpty()).trim()] ?: "card"
 
 private const val ASCII_END = 128

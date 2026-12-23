@@ -15,8 +15,9 @@ intends. The original shape was observed from a real export
 exercised by a test that imports it; each later addition (specs 0022,
 0051, 0053, 0147) is exercised by import tests of its own.
 
-The two projects are permanently separate (AGENTS ISO-002). Neither
-may change to suit the other without this document changing first.
+The two projects are separate (AGENTS ISO-002: Arena may read and use the
+Deck Builder's files, never write into its folder). Neither may change
+this package format to suit the other without this document changing first.
 
 ---
 

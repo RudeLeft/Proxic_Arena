@@ -22,11 +22,11 @@ import java.util.zip.GZIPInputStream
 
 // Spec 0268 (P13-01) -- the daily card update.
 //
-// Every day at 04:00, server time (PROXIC_CARD_LIST_HOURS, 24, counted from
-// 04:00; 0 = never, and never in tests or on a test stack unless a stand-in
-// is named), a minute after the server starts, and when an administrator
-// presses Check now, the server asks Scryfall for the date of its
-// `default_cards` file. The same date as the live list's:
+// Every day at 04:00 in PROXIC_CARD_LIST_ZONE, America/Denver (Decision 145;
+// PROXIC_CARD_LIST_HOURS, 24, counted from 04:00; 0 = never, the default for
+// the Kotlin tests and the test stacks), a minute after the server starts,
+// and when an administrator presses Check now, the server asks Scryfall for
+// the date of its `default_cards` file. The same date as the live list's:
 // nothing is downloaded. A new date: the file is downloaded to
 // <data>/temp/card-list/ (never /tmp, which is memory in the container), at
 // most once a day; read a card at a time, never whole; loaded into the spare
@@ -84,7 +84,7 @@ class CardListUpdate(
 
     /** The first check a minute from now, then at 04:00 every day (every [everyHours] from 04:00). */
     fun start(everyHours: Long) {
-        log.info("card list: checking Scryfall at 04:00 server time, every {} hour(s)", everyHours)
+        log.info("card list: checking Scryfall at 04:00 {}, every {} hour(s)", zone, everyHours)
         executor.schedule(::checkQuietly, FIRST_CHECK_SECONDS, TimeUnit.SECONDS)
 
         fun planNext() {

@@ -148,6 +148,9 @@ services:
       # Spec 0268 — how often, in hours, the server asks Scryfall whether its
       # card file is new (0: never). A new one is downloaded at most once a day.
       PROXIC_CARD_LIST_HOURS: ${PROXIC_CARD_LIST_HOURS:-24}
+      # Decision 145 — the daily check is at 04:00 in this zone (the owner's
+      # Mountain Time), whatever the container's own clock says.
+      PROXIC_CARD_LIST_ZONE: ${PROXIC_CARD_LIST_ZONE:-America/Denver}
       # Spec 0246 — somebody watching a game is sent only what changed;
       # "false" sends the whole table after every change, as before.
       PROXIC_SPECTATOR_DELTAS: ${PROXIC_SPECTATOR_DELTAS:-true}

@@ -246,12 +246,13 @@ you were asked to do, stop and say so.
   _REVIEW._
 - **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED
   (owner, Decisions 136 and 137, Phase 13 locked 2026-12-23; Decisions 140
-  and 143).** Its features are being rebuilt as Arena's own Deck Builder
-  page (Phase 13); no code is merged and nothing in Arena runs or imports
-  it. It is still a separate project, handled in its own session, until
-  the owner retires it after Phase 13's "nothing missing" check. Read and
-  copy freely (ISO-003 still applies to what is copied: a copied rule or
-  test is re-checked against Arena, not trusted because it worked there).
+  and 143; Decision 145).** Its features are being rebuilt as Arena's own
+  Deck Builder page (Phase 13). It is still a separate project, handled in
+  its own session, until the owner retires it after Phase 13's "nothing
+  missing" check. Arena may read and use its files (its code, data and
+  checks) as needed; the only limit is never writing into its folder
+  (ISO-003 still applies to what is copied: a copied rule or test is
+  re-checked against Arena, not trusted because it worked there).
   _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
@@ -421,14 +422,18 @@ CARD-003 comes with P13-02, CARD-004 with P13-09.)*
   only when Scryfall's date for it has changed; at most 2 search-type
   requests a second and 10 others; a `429` answer stops every request for
   at least 30 seconds; a failed check of Scryfall is "could not check",
-  never "nothing new". No test, CI run or preflight talks to Scryfall:
-  tests use a fixed card file and a stand-in Scryfall. **Gate:**
-  `cards/ScryfallTest` (the headers, the 100 ms spacing, the 30 seconds
-  after a 429), `cards/CardListUpdateTest` (once a day, "could not
-  check"), and `scripts/check-test-switch.py` in CI (the CI and local
-  stacks keep the check off, `ServerConfig.cardListHours` defaults to 0,
-  and the stand-in's switch `PROXIC_TEST_SCRYFALL_URL` is never set for
-  production). _AUTO._
+  never "nothing new". These are the only limits: the server, the GitHub
+  checks (the weekly check for new Scryfall words,
+  `.github/workflows/scryfall-weekly.yml`) and the local stacks may all
+  talk to Scryfall (owner, Decision 145). The unit tests use a fixed card
+  file and a stand-in Scryfall so they give the same answer every run (a
+  test-design choice, not a ban). **Gate:** `cards/ScryfallTest` (the
+  headers, the 100 ms spacing, the 30 seconds after a 429),
+  `cards/CardListUpdateTest` (once a day, "could not check", 04:00 in
+  `PROXIC_CARD_LIST_ZONE`), `scripts/scryfall-weekly.py --self-test` in CI
+  (the weekly check's spacing, headers and new-word report), and
+  `scripts/check-test-switch.py` (the stand-in's switch
+  `PROXIC_TEST_SCRYFALL_URL` is never set for production). _AUTO._
 
 ---
 

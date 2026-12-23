@@ -399,4 +399,39 @@ class CardListUpdateTest {
         assertEquals("2026-03-07T10:00:00Z", next("2026-03-07T03:00:00Z", zone = chicago))
         assertEquals("2026-03-08T09:00:00Z", next("2026-03-07T10:00:00Z", zone = chicago))
     }
+
+    @Test
+    fun `the daily check runs at 4 AM Denver time by default, across the clock changes`() {
+        val zone =
+            checkZone(
+                net.barnflix.proxic.ServerConfig
+                    .fromEnvironment { null },
+            )
+
+        fun next(after: String) = CardListUpdate.nextCheckAt(Instant.parse(after), zone, 24).toString()
+        // Winter (MST, UTC-7): 04:00 is 11:00 UTC.
+        assertEquals("2026-12-24T11:00:00Z", next("2026-12-23T22:00:00Z"))
+        // The clocks go forward on 14 March 2027: 04:00 MDT is 10:00 UTC from that morning.
+        assertEquals("2027-03-13T11:00:00Z", next("2027-03-12T12:00:00Z"))
+        assertEquals("2027-03-14T10:00:00Z", next("2027-03-13T11:00:00Z"))
+        // And back on 7 November 2027.
+        assertEquals("2027-11-07T11:00:00Z", next("2027-11-06T10:00:00Z"))
+        // Another zone can be named.
+        val utc =
+            checkZone(
+                net.barnflix.proxic.ServerConfig.fromEnvironment {
+                    if (it ==
+                        "PROXIC_CARD_LIST_ZONE"
+                    ) {
+                        "UTC"
+                    } else {
+                        null
+                    }
+                },
+            )
+        assertEquals(
+            "2026-12-24T04:00:00Z",
+            CardListUpdate.nextCheckAt(Instant.parse("2026-12-23T22:00:00Z"), utc, 24).toString(),
+        )
+    }
 }

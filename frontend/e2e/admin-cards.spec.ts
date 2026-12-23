@@ -4,8 +4,8 @@
 //
 // The owner: "make sure the lines dont awkwardly cut to a second line". Each
 // line is measured in the browser: drawn on one line, and all of it inside
-// its panel. The states come from the card list's answer, given here (the
-// stack's own check never talks to Scryfall); the words and the layout are
+// its panel. The states come from the card list's answer, given here (so
+// every state can be drawn on demand); the words and the layout are
 // the page's own. PROXIC_E2E_SHOTS names a folder for a picture of each.
 
 import { test, expect, type Page } from "@playwright/test";

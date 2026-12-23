@@ -1,0 +1,33 @@
+# Spec 0268, Decision 145 -- the weekly check for new Scryfall words: a card
+# type, keyword, card shape, legality word, format, rarity, set type or mana
+# symbol Arena doesn't know yet. It reads Scryfall's catalogs and its
+# default_cards file (Scryfall's own rules, AGENTS CARD-002) and keeps one
+# issue: opened when something is new, updated while it stays new, closed
+# once the words are added to server/src/main/resources/cards/scryfall-known.json.
+name: Scryfall Weekly Check
+
+on:
+  schedule:
+    # Mondays, 14:30 UTC (the morning in Denver), after the Forge watch.
+    - cron: "30 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    # Named, not ubuntu-latest: the runner moves when we say.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Compare Scryfall's words with Arena's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 -I scripts/scryfall-weekly.py --report "$RUNNER_TEMP/report.md" --issue
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"

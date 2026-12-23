@@ -30,7 +30,8 @@ services:
       # waits for games (a browser test restarts the server mid-game).
       PROXIC_RELEASE_CHECK_MINUTES: "0"
       PROXIC_STOP_WAIT_MINUTES: "0"
-      # Spec 0268 (AGENTS CARD-002) — no CI run talks to Scryfall.
+      # Spec 0268 — the card list's own daily check is off in CI: the browser
+      # tests don't need it (a choice, not a rule; Decision 145).
       PROXIC_CARD_LIST_HOURS: "0"
       # TEST ONLY -- spec 0098. Browser tests may deal set cards: the
       # server starts the worker with --lab-deal and mounts

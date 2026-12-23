@@ -25,26 +25,14 @@ import java.time.Instant
 // again, up to [TRIES] times. Any other failure is a failure: the caller
 // records "could not check", never "nothing new".
 //
-// No test, CI run or preflight talks to Scryfall: tests give [api] a
-// stand-in's address (PROXIC_TEST_SCRYFALL_URL on a local stack).
+// The unit tests give [api] a stand-in's address so they answer the same every
+// run (a test-design choice, Decision 145); a local stack may name one too
+// (PROXIC_TEST_SCRYFALL_URL) or talk to Scryfall itself.
 
 const val SCRYFALL_API = "https://api.scryfall.com"
 
-/** Scryfall's catalogs the list keeps (its card types, subtype lists and ability words). */
-val SCRYFALL_CATALOGS =
-    listOf(
-        "card-types",
-        "artifact-types",
-        "battle-types",
-        "creature-types",
-        "enchantment-types",
-        "land-types",
-        "planeswalker-types",
-        "spell-types",
-        "keyword-abilities",
-        "keyword-actions",
-        "ability-words",
-    )
+/** Scryfall's catalogs the list keeps (card types, subtype lists, ability words): cards/scryfall-known.json's. */
+val SCRYFALL_CATALOGS: List<String> get() = ScryfallKnown.catalogs
 
 /**
  * A request to Scryfall (or the Comprehensive Rules) that did not give what

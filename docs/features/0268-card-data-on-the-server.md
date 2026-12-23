@@ -5,12 +5,15 @@ Decision 143). This spec is the paper's Step 1 (`PHASE_13_DECK_BUILDER_LOCKED.md
 and its update") made concrete. **The Admin look** (item 10) was approved on Canvas 73 (owner, 2026-12-23, Decision
 144: q1 A, its own "Cards and Pictures" section; q2 C, one line plus Check now; q4 B, a red dot on the Admin menu word;
 "make sure the lines dont awkwardly cut to a second line"); this spec builds its card list part, the picture copy part
-comes with P13-02. Built on branch `p0268`; not released. One part of Step 1 is held, with its reason and trigger:
-**the weekly check of new Scryfall values** waits for the owner's word on a conflict in the paper.
+comes with P13-02. Built on branch `p0268`; not released. **Decision 145** (owner, 2026-12-23, after the first build):
+no same-day retry after a broken download; the daily check at 4 AM Mountain Time (America/Denver); every rule that
+forbade Arena talking to Scryfall or using the Windows Deck Builder's files removed; the weekly check for new Scryfall
+words built now, as a weekly GitHub job (item 11).
 
 The research is `local/notes/deck-builder-in-arena/card-data.md` and `online-checks.md` (Scryfall's rules, read
 2026-12-23). The Windows Deck Builder's card-data code (`Proxic_Deck_Builder/mtgdb/database/`: `bulk_import.py`,
-`semantics.py`, `sync.py`, `schema.py`) was read and its rules carried over as knowledge, not code (ISO-002).
+`semantics.py`, `sync.py`, `schema.py`) and its weekly check (`tests/taxonomy_audit.py`,
+`.github/workflows/taxonomy-audit.yml`) were read and their rules carried over (ISO-002: read and used, never written).
 
 ## What the owner sees
 
@@ -47,8 +50,8 @@ running meanwhile never reads the list: whether a card is playable is still the 
 
 In:
 
-1. **The daily check** (`cards/CardListUpdate.kt`). At 04:00 server time every day (every `PROXIC_CARD_LIST_HOURS`
-   counted from 04:00: 24 in production, 0 never), a minute after the server starts, and on Check now: ask Scryfall for `default_cards`' date (`/bulk-data/default_cards`). The same date
+1. **The daily check** (`cards/CardListUpdate.kt`). At 04:00 every day in `PROXIC_CARD_LIST_ZONE` (America/Denver
+   unless named, Decision 145; every `PROXIC_CARD_LIST_HOURS` counted from 04:00: 24 in production, 0 never), a minute after the server starts, and on Check now: ask Scryfall for `default_cards`' date (`/bulk-data/default_cards`). The same date
    as the live list's: nothing is downloaded (UNCHANGED). A new date, but a file was already downloaded under 24 hours
    ago: wait for tomorrow (NOT_YET). Otherwise download, load and switch (NEW_LIST). Any failure: FAILED, with the
    reason in plain words; the live list is untouched. The job runs on its own thread at the lowest priority.
@@ -90,25 +93,31 @@ In:
    and while a check runs its step (asking, downloading with its percent, loading) and the new file's date.
    `POST /api/admin/card-list/check` (Check now): 202 with the state, the check started on the job's own thread; 409
    "A check is already running." or "This server doesn't check Scryfall. That's switched off in its settings."
-9. **Off in every test**: `ServerConfig.cardListHours` defaults to 0; the CI override sets `PROXIC_CARD_LIST_HOURS`
-   to "0" and the local one to 0 unless the shell says otherwise; on a local stack Scryfall can only be a stand-in
-   (`PROXIC_TEST_SCRYFALL_URL`, test only, never in production). `scripts/check-test-switch.py` holds all three.
+9. **The test settings**: `ServerConfig.cardListHours` defaults to 0, so a Kotlin test starts no check of its own, and
+   the unit tests use a fixed card file and a stand-in Scryfall so they answer the same every run (a test-design
+   choice, not a ban: Decision 145). The CI override sets `PROXIC_CARD_LIST_HOURS` to "0" and the local one to 0 unless
+   the shell says otherwise; a local stack may turn it on against Scryfall itself or a stand-in
+   (`PROXIC_TEST_SCRYFALL_URL`, which `scripts/check-test-switch.py` keeps out of production).
 10. **The Admin look** (Canvas 73, Decision 144; `AdminCards.tsx`, `cardList.ts`, `AdminPage.tsx`, `shell/Shell.tsx`):
    the "Cards and Pictures" section and its Card list panel as described above. The panel reads the state every 30
    seconds, every 3 while a check runs. The header's dot reads it a few seconds after a page opens and then at most
    every five minutes while the page is seen, for administrators outside a game; the Admin page's own reads update it
    at once. Every line is `white-space: nowrap` and measured in a real browser at 1920 x 1080.
+11. **The weekly check for new Scryfall words** (Decision 140 Q16, Decision 145; `scripts/scryfall-weekly.py`,
+   `.github/workflows/scryfall-weekly.yml`, Mondays and by hand). It reads what the Windows Deck Builder's weekly check
+   reads: Scryfall's eleven catalogs, any `<type>-types` list Scryfall keeps for a card type Arena keeps none for, and
+   from the `default_cards` file the card shapes, legality words, formats, rarities, set types and the mana symbols in
+   costs. It compares them with `server/src/main/resources/cards/scryfall-known.json`, which the server reads too (the
+   catalogs it keeps, and which shapes are tokens, emblems or art cards: `cards/ScryfallKnown.kt`). New words go into
+   one GitHub issue in plain words, opened if none is open, updated if one is, closed once nothing is new; never two.
+   It follows CARD-002 (the headers, 100 ms apart, the file once, 30 s after a 429).
 
 Held (PHASE-004, each with its trigger):
 
 - **The picture copy's part of Cards and Pictures** (Canvas 73 q3 A, the fill's progress bar, Stop and Resume) and its
   "disk nearly full" red dot. *Trigger:* P13-02, which builds the picture copy.
-- **The weekly check of new Scryfall values in CI** (new layouts, legality words, subtypes, picture coverage, one
-  GitHub issue; Decision 140 Q16). The paper puts it "into Arena's CI", and in the same breath its CARD-002 says "No
-  test, CI run or preflight talks to Scryfall". A weekly CI job that downloads Scryfall's file is a CI run that talks
-  to Scryfall. The server already holds the whole list, so the server could run the check weekly against its own copy
-  instead (no extra Scryfall request) and open the issue; or CARD-002 could name the weekly job as its one exception.
-  This is the owner's choice (PHASE-003), not the builder's. *Trigger:* the owner's answer; then its own spec.
+- **Picture coverage in the weekly check** (the Windows check also counts printings without a picture and mana symbols
+  without a picture of their own). *Trigger:* P13-02 (the picture copy) and the Deck Builder page's mana symbols.
 - **The measurements on the Unraid box** (import time, disk, database size, game speed during an import; EVID-005).
   Measured on this PC's stack D instead (As built); the box's own numbers come with the first release that turns the
   check on there. *Trigger:* that release.
@@ -117,6 +126,8 @@ Out (and why):
 
 - Search, the index and the counts (P13-04); pictures (P13-02); anything a game or a deck check reads (CARD-001).
 - A history of past checks (Canvas 73 q2 B, not chosen; the server's log keeps every check).
+- New sets in the weekly check: the Windows check lists them, but a new set needs nothing from Arena and one comes most
+  weeks, so the issue would never close. Every other list it reads is read here.
 
 ## Rules and boundaries
 
@@ -127,8 +138,14 @@ The rule changes this spec makes, each in the same commit as its gate (the paper
   The three code comments that said the same (`deck/CardResolver.kt`, `deck/DeckCategoryFill.kt`,
   `Words0233Test`) now say the engine decides what is playable and the card list is for search only (CARD-001).
 - **R4**, AGENTS gains the **CARD** section with **CARD-001** (gate: `CardListUpdateTest`, `CardRowTest`) and
-  **CARD-002** (gate: `ScryfallTest`, `CardListUpdateTest`, `scripts/check-test-switch.py`). CARD-003 comes with
-  P13-02 and CARD-004 with P13-09.
+  **CARD-002** (gate: `ScryfallTest`, `CardListUpdateTest`, `scripts/scryfall-weekly.py --self-test`,
+  `scripts/check-test-switch.py`). CARD-003 comes with P13-02 and CARD-004 with P13-09.
+- **Decision 145's removals**, in the same commit as their gates: CARD-002's "No test, CI run or preflight talks to
+  Scryfall" and `check-test-switch.py`'s rule keeping the CI and local stacks' card list off (its
+  `ServerConfig.cardListHours` check went with it); `DECK_PACKAGE_AND_ART.md` §1's "never fetches images from
+  Scryfall"; ISO-002, `CLAUDE.md`, `README.md` and `DECK_PACKAGE_FORMAT.md` now say Arena may read and use the
+  Deck Builder's files, never write into its folder; the code comments and the locked paper (a dated amendment) say
+  the same.
 - **R5**, AGENTS **ARCH-006** gains the paper's note: showing and searching Scryfall's words on the Deck Builder page
   is identity, not behaviour; nothing a game or a deck check decides reads them.
 - **ARCH-001/002**: no Forge code in the server; no Magic rule here. The fields are text folding and counting symbols,
@@ -151,10 +168,11 @@ The rule changes this spec makes, each in the same commit as its gate (the paper
 | F-0268-F | While a list loads, a reader sees the old list whole; after the switch, the new one whole; the old slot is emptied | `CardListUpdateTest` |
 | F-0268-G | Every request carries the User-Agent and Accept; API requests 100 ms apart; a 429 waits 30 s and retries, also for the file hosts; three 429s fail; a bulk file not on https (or the stand-in) is refused | unit + stand-in, `ScryfallTest` |
 | F-0268-H | The supertypes are read from the rules' TXT link; two links, a foreign host, no list or an odd word fail | `ComprehensiveRulesTest` |
-| F-0268-I | `GET /api/admin/card-list` and `POST .../check`: an administrator gets the state, Check now with checks off says so; a player 403, signed out 401. Check now runs on the job's thread, says its step, and refuses a second press; the next check is 04:00 server time, across a change of the clocks | `AdminApiTest`, `CardListUpdateTest` |
+| F-0268-I | `GET /api/admin/card-list` and `POST .../check`: an administrator gets the state, Check now with checks off says so; a player 403, signed out 401. Check now runs on the job's thread, says its step, and refuses a second press; the next check is 04:00 America/Denver by default (another zone if named), across both changes of the clocks | `AdminApiTest`, `CardListUpdateTest` |
 | F-0268-L | The card list line's words in each drawn state (in use, failed, three days running, checking, off; a good check ends the run and the dot) | vitest, `cardList0268.test.ts` |
 | F-0268-M | At 1920 x 1080 every line of the Card list panel is drawn on one line and wholly inside its panel, in each drawn state (with the longest cause the server words); three failed days put a red dot on the Admin menu word whose note says why, its click opens Cards and Pictures, and a good check takes the dot away; a picture of each state | browser, `e2e/admin-cards.spec.ts` |
-| F-0268-J | No test stack talks to Scryfall: the CI and local overrides and the server's default keep the check off; the stand-in's switch is never in production | `scripts/check-test-switch.py` (CI) |
+| F-0268-J | The stand-in's switch is never in production | `scripts/check-test-switch.py` (CI) |
+| F-0268-N | The weekly check: every request carries the User-Agent and Accept, 100 ms apart, 30 s after a 429; the file read once (lines or an array, a cut-off file fails); the new words found and nothing known; the report in plain words; no open issue opens one, an open one is updated (never a second), nothing new closes it; the server reads its catalogs and card shapes from the known file | `scripts/scryfall-weekly.py --self-test` (CI), `ScryfallKnownTest` |
 | F-0268-K | On a local stack that already has data: the migration applies, the server starts, the check loads a full-size list from a stand-in (never Scryfall), the switch is atomic, the counts equal the Windows app's library, and the lobby, Deck Depot and a real-click game still work | stack D (As built) |
 
 ## As built (2026-12-23) -- what was built, not a change to the spec
@@ -179,9 +197,14 @@ library, with what the Windows importer computed for each (its README says how t
   line says so ("Downloaded once in the last day (Scryfall's limit) · the next check after tomorrow 1:59 PM tries
   again"). Check now still retries at once after any failure before the download (Scryfall not answering, an error,
   a 429). If the owner wants a broken-off download retried the same day, that is a CARD-002 change.
-- **04:00 is the server's clock.** The container has no time zone set, so on Unraid today 04:00 is 04:00 UTC (9 PM on
-  this PC's clock, which the Admin line shows in the viewer's time: "next check today 9:00 PM"). Setting `TZ` on the
-  Unraid container would move it; not done here (a server setting, not this spec's).
+- **04:00 is America/Denver** (Decision 145), a setting of its own (`PROXIC_CARD_LIST_ZONE`), not the container's `TZ`,
+  so nothing else on the server moves. The Admin line still shows every time in the viewer's own time. (Before the
+  decision it was the container's UTC: 9 PM on this PC's clock.)
+- **The known file's first values**: the catalogs as the test card file holds them and the other lists from the
+  Windows app's library (Scryfall's file of 2026-10-02, read only), so the first weekly run reports what Scryfall added
+  since October. One dry run against Scryfall's catalogs was started from this PC (11 requests, within CARD-002); its
+  result was lost to a file-path slip in the throwaway seeding script and was not repeated. No issue was created
+  from here.
 - The supertypes note (rules unreadable, last list's kept) is kept in the state's `problem` with a good check, and in
   the server's log; the Admin line shows a cause only for a failed check (the canvas drew no line for it).
 
@@ -219,3 +242,19 @@ Scryfall's shape (260 MB of JSON), the 11 catalogs and the rules page and TXT. N
 
 **Not measured:** the Unraid box's own numbers (held above), and the game's speed during an import (the 28-second
 load ran with no game on; the job's thread is the lowest priority).
+
+**Decision 145 rebuild (2026-12-23, after merging `int118`).** Changes: the 04:00 zone setting (`ServerConfig.cardListZone`,
+`cards/CardList.kt` `checkZone`, the compose files and `.env.example`); the rule wordings removed (Rules and
+boundaries); `cards/ScryfallKnown.kt` and `resources/cards/scryfall-known.json`; `scripts/scryfall-weekly.py` with its
+fixture (`scripts/fixtures/scryfall-weekly/`), the workflow, and its self-test in `ci.yml`. Fail-first: the Denver test
+("the daily check runs at 4 AM Denver time by default, across the clock changes": winter 11:00 UTC, 14 March 2027
+10:00 UTC, 7 November 2027 back to 11:00 UTC, and UTC when named) failed against the old zone, then passed. The weekly
+self-test was mutated (no Accept header, no 30 s wait, no 100 ms gap, a second issue instead of an update, art cards'
+symbols counted): each failed it.
+Server `./gradlew :server:test :server:ktlintCheck :server:detekt` after the merge: 1,286 run, 0 failed (79 skipped,
+needing a built engine worker); the Python checks in `ci.yml` and `node ci/preflight.mjs --self-test` (58 steps) pass.
+Stack D (this PC), rebuilt with the card list on and Scryfall at a dead address on the host (no request left the PC):
+the log said "card list: checking Scryfall at 04:00 America/Denver, every 24 hour(s)"; the first check failed
+("Scryfall didn't answer"); the state's next check was 2026-12-24T11:00:00Z, and the real Admin page showed it in the
+viewer's time, "Next check tomorrow 4:00 AM, or press Check now" (`local/notes/p0268-shots/real-denver-0400.png`).
+Stack D was started again with the card list off and its lock released.

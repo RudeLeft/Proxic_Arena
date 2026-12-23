@@ -152,11 +152,15 @@ data class ServerConfig(
             .DiscordConfig(null, null, null),
     /**
      * Spec 0268 -- PROXIC_CARD_LIST_HOURS: how often the server asks Scryfall
-     * whether its card file is new (cards/CardListUpdate.kt). 0 is never: the
-     * default here, so tests never ask; [fromEnvironment] makes it 24, and
-     * the CI override sets 0 (AGENTS CARD-002: no test talks to Scryfall).
+     * whether its card file is new, counted from 04:00 (cards/CardListUpdate.kt).
+     * 0 is never: the default here, so a Kotlin test starts no check of its own
+     * (a test-design choice: the unit tests use a fixed card file and a
+     * stand-in, Decision 145); [fromEnvironment] makes it 24. The CI and local
+     * stacks set 0 unless told otherwise, and may turn it on.
      */
     val cardListHours: Long = 0,
+    /** Spec 0268, Decision 145 -- PROXIC_CARD_LIST_ZONE: the zone of the daily 04:00 (America/Denver). */
+    val cardListZone: String = DEFAULT_CARD_LIST_ZONE,
     /**
      * TEST ONLY -- spec 0268 (PROXIC_TEST_SCRYFALL_URL=<a stand-in>). Scryfall,
      * and the Comprehensive Rules page (its /rules), at a stand-in. Named
@@ -214,7 +218,8 @@ data class ServerConfig(
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
             "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, discord=$discord, " +
-            "cardListHours=$cardListHours, testScryfallUrl=${testScryfallUrl ?: "<unset>"}, " +
+            "cardListHours=$cardListHours, cardListZone=$cardListZone, " +
+            "testScryfallUrl=${testScryfallUrl ?: "<unset>"}, " +
             "sessionSecret=${mask(sessionSecretValue)}, " +
             "databasePassword=${mask(databasePasswordValue)})"
 
@@ -277,12 +282,17 @@ data class ServerConfig(
                 cardListHours =
                     getenv("PROXIC_CARD_LIST_HOURS")?.toLongOrNull()?.takeIf { it >= 0 }
                         ?: net.barnflix.proxic.cards.CardListUpdate.DEFAULT_HOURS,
+                cardListZone =
+                    getenv("PROXIC_CARD_LIST_ZONE")?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_CARD_LIST_ZONE,
                 testScryfallUrl = getenv("PROXIC_TEST_SCRYFALL_URL")?.takeIf { it.isNotBlank() }?.trimEnd('/'),
             )
         }
 
         /** Spec 0146 -- the owner's "Up to 2 hours". */
         const val DEFAULT_STOP_WAIT_MINUTES = 120L
+
+        /** Decision 145: the daily card list check is at 4 AM in the owner's time. */
+        const val DEFAULT_CARD_LIST_ZONE = "America/Denver"
 
         /** Spec 0054 — each limit, in whole minutes; unset or not a number keeps the default. */
         private fun roomTimeouts(getenv: (String) -> String?): net.barnflix.proxic.room.RoomTimeouts {

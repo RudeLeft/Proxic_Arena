@@ -16,5 +16,5 @@
 - `rules-page.html`, `rules.txt` -- hand-made stand-ins for Wizards' rules
   page and the Comprehensive Rules TXT: only the lines the list reads.
 
-No test talks to Scryfall or Wizards (AGENTS CARD-002): `ScryfallStandIn`
-serves these files.
+`ScryfallStandIn` serves these files, so the tests give the same answer every
+run. That is a test-design choice, not a ban (Decision 145, AGENTS CARD-002).
