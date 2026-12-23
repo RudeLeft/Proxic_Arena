@@ -157,3 +157,31 @@ can't run in a browser); a deck made there lands straight in Deck Depot, with no
   fetches pictures from Scryfall while running"; "the server owns no card database") are amended when Phase 13's paper
   is locked, after its canvas. The research is in `local/notes/deck-builder-in-arena/`.
 
+## Decision 137 — the Deck Builder page's first questions (Canvas 67)
+
+**Owner, 2026-12-23, by prompt, one question at a time.** These shape Phase 13's paper.
+
+- **Proxy printing and every printing stay** (owner, in chat): "the reason the desktop app shows all of the prints is
+  because it is also used to print proxic decks. since this app is only used by my family i would like to keep that
+  function." This replaces the research's advice to leave proxy printing out of the website.
+- **Q1 the button:** A, its own "Deck Builder" button right of Deck Depot.
+- **Q2 the layout:** B, Arena's own style: filters left (the Windows app's filters, same order), card pictures in the
+  middle with a Pictures / List switch (List is one row per printing), the deck on the right.
+- **Q3 printings in search:** B, one result per card; a click opens every printing of it to pick the one to play or print.
+- **Q4 pictures:** B, a full copy kept on the server, for **every printing** (about 118,000; about 35 GB). Each is fetched
+  once from Scryfall's PNG at a pace inside Scryfall's limits, turned into Arena's WebP pictures (close-up, table
+  picture, art crop), and the PNG deleted. New sets are topped up as they arrive.
+  **Printing a proxy deck** fetches that deck's PNGs, makes the print sheet from them, and the daily clean-up removes them.
+- **Q5 changing a Depot deck:** C, two choices on save: "Save" changes the deck itself, "Save as a copy" keeps the
+  original. Owner: "if you edit a deck it loses it record since its not the same deck anymore. There should be a notes
+  that states this in case the player cares." So "Save" starts the record again at 0-0, and a note says so before
+  saving.
+- **Q6 unfinished decks:** A, saved as drafts in Deck Depot, marked "Draft", not pickable for a game until they pass the
+  deck check. Owner: "there should be an autosave mechanism we dont want people to lose their work".
+- **Q7 order:** B, the core first, then the extras one at a time; the Windows app retires after a "nothing missing"
+  check. **Proxy printing is in the first version.** Extras the owner uses, after the core: comparison (2-7 printings
+  side by side), several decks open as tabs, the Results Gallery, choosing the list's columns. The format filter, the
+  Commander Game Changer filter, other-format checks and .json export: owner, "I still use theses but they can wait.
+  we will need to rework the format and game changer filters. we can wait to the end to do these".
+- **Still to amend when the paper locks:** AGENTS ISO-002; "Arena never fetches pictures from Scryfall while running";
+  "the server owns no card database".
