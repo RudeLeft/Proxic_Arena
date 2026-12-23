@@ -273,3 +273,31 @@ can't run in a browser); a deck made there lands straight in Deck Depot, with no
 - **Q19 retirement:** A, one release removes computer linking, the Account panel, the Admin Computers tab, sending, and
   Deck Depot's "Get the newest Deck Builder" box; decks already sent keep working.
 
+## Decision 141 — printings with no picture, and rebuilding every Depot deck (Canvas 71)
+
+**Owner, 2026-12-23, by prompt.** Replaces Decision 140 Q15. The owner's rule: "if there is a usable print that has a
+picture we need to make the player pick from those … if someone wants to print it we need to let them know the one they
+picked doesnt have an image and to pick a print that has an image." Today the 162 picture-less printings (of 118,467)
+are all signed Art Series art cards; every playable printing, token and emblem has a picture. The rule matters for
+brand-new printings Scryfall lists before their pictures. ("missing" / "placeholder" pictures count as no picture.)
+
+- **Every card stays visible:** owner, "I still want players to see all of the cards scryfall has." A printing with no
+  picture (the Art Series cards included) shows greyed and can't be added to an Arena deck or a print sheet.
+- **Q1 the printings strip:** A, a picture-less printing is greyed, marked "No picture", and can't be picked; clicking it
+  says "No picture — pick one that has one".
+- **Q2 the default printing:** A, a card added without choosing gets the newest English paper printing that has a
+  picture.
+- **Q3 a pasted or opened decklist naming a picture-less printing:** A, swapped for a printing with a picture (the same
+  set if one there has a picture, else the newest English paper one), and a note lists every swap.
+- **Q4 a card with no picture on any printing yet:** A, allowed in working decks, shown by its name on its colour; "Put
+  in Deck Depot" and printing wait until its picture arrives, with a note saying why.
+- **Q5 decks already in Deck Depot:** owner, "Can we create a one time scripts that takes all of the decks that
+  currently exist in proxic arena and recreate them … it will also fix an issue with cards that had webp copies
+  converted from jpeg while we were developing … this will put everything in line with current standards." Confirmed:
+  once the picture copy is filled, a one-time rebuild of every Deck Depot deck keeps its cards, name, icon, record,
+  sharing and room picks, swaps any picture-less printing by the Q3 rule, and redoes every picture from the new
+  PNG-made copies. A dry-run report of every deck and swap comes to the owner first, and the old pictures are backed up.
+- **Q6 the print warning:** A, "Mogg Fanatic (PMEI 1) has no picture — pick a printing that has one", with that card's
+  printings that have pictures right there; picking one updates the deck and prints.
+- Canvas 70 Q15's plain printed card goes away: printing never goes ahead without a picture.
+
