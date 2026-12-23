@@ -185,3 +185,36 @@ can't run in a browser); a deck made there lands straight in Deck Depot, with no
   we will need to rework the format and game changer filters. we can wait to the end to do these".
 - **Still to amend when the paper locks:** AGENTS ISO-002; "Arena never fetches pictures from Scryfall while running";
   "the server owns no card database".
+
+## Decision 138 — deep dive 8's findings (Canvas 68)
+
+**Owner, 2026-12-23, by prompt, one question at a time.** Deep dive 8 (live check and code read at 1.121.0) is in
+`local/notes/deep-dive-8/` (A-live.md, B-tidy.md).
+
+- **Q1 clear fixes:** A, all eleven in one spec: the stack strip's note level with the strip pointed at (A-02); the gold
+  main button keeps its gold on hover (A-03); the Tab ring on a stack strip outlines the strip only (A-04); Tab order
+  through the stack strips in order (A-05); the discard cost's "(1 of 2)" line dropped (A-06); a picture-less card's
+  hover close-up wraps its name and type instead of cutting them (A-08); tests read what players see, not the unused
+  `stickerLabel`, `pileWords`, `latestText`/`wonText` (B-01); leftover screen-reader ids removed (B-02); speed curves
+  from the shared list (B-05); the sticker ticket and Hall trophy on the icon sizes (B-06); the catalog's tapped-card
+  line (B-08).
+- **Q2 the stack's arrow mark:** keep "▼ 2 more" as it is, with no pointing note. Owner asked what a click does: it rolls
+  the stack to show the hidden spells, so nothing stays hidden. An allowed exception to the name-every-item rule
+  (Decision 128 stands).
+- **Q3 other "more" wording:** A, both: the library search stops sending its hidden "Forest and 44 more" sentence; the
+  play log's overflow line becomes "Lots more happened this round, too much to list here."
+- **Q4 Fireball's target window:** B, "Chosen so far" names whose each card is, and a line says "Each target after the
+  first costs 1 more mana." Owner: the chosen targets are a list, one per line, not a long sentence ("Chosen so far:
+  RudeLeft's Grizzly Bears / RudeLeft's Benalish Hero").
+- **Q5 four small taste items** (reminder text in List choices, the put-back and delve trays' extra words, pop-up row
+  alignment, the X coin over the printed cost): owner, "This needs its own canvas broken down so we can make a decision
+  on them". They go to **Canvas 69**, one question each.
+- **Q6 one look:** A, all four: two button names for the two looks; the true minus sign everywhere; the game's close
+  mark on every page and one drop-down arrow; "Remove a player" and the Admin invite asked in place like every other
+  page question.
+- **Q7 code tidy-up:** A, all eight in one spec (unused pieces, repeated helpers made one, the e2e relay shared, the
+  hand-written UI scale and `/1080`s, stale number-word comments).
+- **Q8 keep or remove:** A, keep the two unused server routes (commented "for a later format; no page reads it yet") and
+  the two measuring scripts ("kept as evidence"); bring the main Proxic_Arena checkout up to date when no builder is
+  working there.
+

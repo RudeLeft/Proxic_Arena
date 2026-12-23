@@ -92,9 +92,10 @@ they are in `local/notes/canvases/`.
 | Canvas 65 | v3 | `canvas-65-taste-notes/index.html` (v1, v2 kept as `index-v1.html`, `index-v2.html`; `preview.png`) | Deep dive 7's 13 taste notes, each drawn: list rows, Choose X, target windows, modal targets, the X coin, Pat's arriving edge, the Next label's timing, tapped lands, picture-less cards, the Next label's verb, the lean gap, small names, dungeon words | picked (Decision 134) |
 | Canvas 66 | v1 | `canvas-66-tapped-lands-and-verbs/index.html` (`preview.png`) | Spec 0266's two open items: tapped lands on a full row (A always left, B untapped never move, C room kept at the left), and the Next label's verb (A verb where clean, B arrow everywhere) | picked (Decision 135) |
 | Canvas 67 | v1 | `canvas-67-deck-builder/index.html` (`preview.png`, `shots/`) | Phase 13's first questions: the button, the layout, printings in search, where pictures come from, changing a Depot deck, unfinished decks, and which features come when | picked (Decision 137) |
+| Canvas 68 | v1 | `canvas-68-deep-dive-8/index.html` (`preview.png`, `shots/`) | Deep dive 8's findings: eleven clear fixes, the stack's arrow mark, "more" wording, Fireball's target window, four taste items, one look, code tidy-up, keep or remove | picked (Decision 138; Q5 to Canvas 69) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 69 (Canvas 68, deep dive 8's findings, is waiting for its answers). Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 69. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
