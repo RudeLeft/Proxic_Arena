@@ -20,7 +20,11 @@ Each brings one Un-set card that changes rolls (Phase 8 Amendment 1, owner
   planar      Fractured Powerstone with Ichor Elixir: outside Planechase
               the die is not rolled -- choosePDRollToIgnore cannot arise
   ignore      Bamboozling Beeble on seat 1 itself: two dice, one ignored
-              (chooseRollToIgnore) -- the LAST offered; the Fly is the other
+              (chooseRollToIgnore) -- the LAST offered; the Fly is the other.
+              The Lab's deal sets the two dice to 2 then 5 (spec 0219):
+              two equal dice show nothing about which was ignored, and
+              on a fair roll that came up 1 in 6, so the check failed CI
+              about 1 run in 36 (ROADMAP's flake list)
 
 Phase 9 W-17 (Amendment 19): each roll question also carries what its
 window draws (`arrange.dice`: how, the die's sides, the rolls offered, the
@@ -51,7 +55,7 @@ LANDS_ONLY = [("Forest", 60)]
 ROLL = re.compile(r"Roll: (\d+)")
 
 
-def game(name, seat1, hand=None, top=None):
+def game(name, seat1, hand=None, top=None, dice=None):
     if not TRACES:
         trace = ""
     elif TRACES.endswith(".jsonl"):
@@ -60,9 +64,12 @@ def game(name, seat1, hand=None, top=None):
         trace = os.path.join(TRACES, f"dice-{name}.jsonl")
     # The Lab's deal (protocol/README.md): the opening hand and the draws
     # after it, so the shuffle cannot leave a scenario short of its cards.
-    # The dice themselves are still Forge's to roll.
-    return Game(seat1, LANDS_ONLY, jar=JAR, res=RES, trace=trace,
-                deal={1: {"hand": hand or [], "top": top or []}})
+    # The dice are Forge's to roll, unless `dice` names the next results
+    # ("d6:2"); the worker stops the game if a die rolls otherwise.
+    deal = {"hand": hand or [], "top": top or []}
+    if dice:
+        deal["dice"] = list(dice)
+    return Game(seat1, LANDS_ONLY, jar=JAR, res=RES, trace=trace, deal={1: deal})
 
 
 def stack_empty(g):
@@ -124,7 +131,7 @@ def rolls_in(f):
     return [int(m.group(1)) for o in f["options"] for m in [ROLL.match(o.get("label") or "")] if m]
 
 
-def fly_game(name, extra_cards, ready, answer, lands_needed=4, max_turn=24):
+def fly_game(name, extra_cards, ready, answer, lands_needed=4, max_turn=24, dice=None):
     """Seat 1 casts [extra_cards] then Ebony Fly, and once [ready](g) and
     [lands_needed] lands are untapped, rolls with the Fly. [answer](g, f, st)
     answers the dice questions (None: not one of them). Returns g, st with
@@ -133,7 +140,7 @@ def fly_game(name, extra_cards, ready, answer, lands_needed=4, max_turn=24):
     # Two of each land, the Fly and the scenario's card in hand; lands drawn
     # after, both colours, so the Fly and its {4} are paid on time.
     g = game(name, seat1, hand=["Island", "Swamp", "Island", "Swamp", "Ebony Fly", extra_cards[0][0], "Island"],
-             top=["Swamp", "Island"] * 6)
+             top=["Swamp", "Island"] * 6, dice=dice)
     st = {"rolled": False, "turn": None, "asked": [], "lands": None, "after": None, "fly": None}
     wanted = [n for n, _ in extra_cards]
 
@@ -297,6 +304,12 @@ def swap():
                    found)
 
 
+# The two dice of "ignore" (Lab deal, spec 0219): different, so which one was
+# ignored shows on the Fly.
+IGNORE_ROLLS = [2, 5]
+IGNORE_DICE = [f"d6:{r}" for r in IGNORE_ROLLS]
+
+
 def ignore():
     def answer(g, f, st):
         k = f.get("kind")
@@ -329,7 +342,7 @@ def ignore():
                     return o
         return None
 
-    g, st = fly_game("ignore", [("Bamboozling Beeble", 10)], ready, beeble_answer)
+    g, st = fly_game("ignore", [("Bamboozling Beeble", 10)], ready, beeble_answer, dice=IGNORE_DICE)
     found = {"asked": st["asked"], "after": st["after"], "stopped": g.stopped_badly()}
     if not st["asked"] or not st["after"]:
         return "inconclusive", "Ebony Fly never rolled under the Beeble's effect", found
@@ -337,6 +350,8 @@ def ignore():
     rolls = st["asked"][0][1]
     if len(rolls) != 2:
         problems.append(f"two dice instead of one, both offered: {rolls}")
+    elif rolls != IGNORE_ROLLS:
+        problems.append(f"the dice set to {IGNORE_ROLLS}, both offered in the order rolled: {rolls}")
     if st["after"]["power"] != st["kept"]:
         problems.append(f"the last roll ignored, so the Fly is {st['kept']}, got {st['after']['power']}")
     problems += dice_facts(g, st, "ignore", "chooseRollToIgnore")

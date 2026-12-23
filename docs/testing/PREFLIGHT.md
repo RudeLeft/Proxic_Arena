@@ -26,7 +26,9 @@ export PATH="<that Java 25>/bin:$PATH" GRADLE_OPTS=-Dorg.gradle.java.home=<a Jav
 
 It needs `.env` in the checkout (the stacks read it; the preflight never
 does), Docker, Maven with Forge's jars in the local repository (`mvn -o`),
-Python 3 and Node. Logs, Playwright's reports and a `summary.md` go to
+Python 3, Node, and libwebp's `dwebp` on the PATH (the server's deck tests
+read WebP pictures with it; on Windows, Google's libwebp build, its `dwebp`
+only -- see `ci/expected-skips-local.txt`). Logs, Playwright's reports and a `summary.md` go to
 `.preflight/<time>/` (ignored by git and Docker). It exits 0 only when
 everything ran and passed.
 
