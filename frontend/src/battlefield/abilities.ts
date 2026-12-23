@@ -77,14 +77,22 @@ export function abilityParts(
  * reminder: Rift Bolt's suspend row reads "Suspend 1—{R}", its 13-line
  * reminder left to the close-up. A reminder is brackets holding a sentence
  * (it ends in a full stop); a reason or a source in brackets ("(No spell to
- * counter)", "(Courser of Kruphix)") holds none and stays.
+ * counter)", "(Courser of Kruphix)") holds none and stays. Each part of the
+ * line on its own: a part that is nothing but a reminder is the row's only
+ * words and stays (Willbender's "(You may cast this card face down as a 2/2
+ * creature for {3}.)").
  */
 export function withoutReminder(text: string): string {
-  const out = text
-    .replace(/\s*\([^()]*[.!?]\)/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  return out || text;
+  return text
+    .split(" · ")
+    .map((part) => {
+      const out = part
+        .replace(/\s*\([^()]*[.!?]\)/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      return out || part;
+    })
+    .join(" · ");
 }
 
 /**

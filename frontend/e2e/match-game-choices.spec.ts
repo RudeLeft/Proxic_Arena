@@ -345,8 +345,7 @@ test("S9: a hand you have seen, then a card played face down from it", async ({ 
       await shot(host, "s9-1-after-peek");
       await play(p, [
         { pass: "turn" },
-        // Its morph row (spec 0267 item 18: "Morph {1}{R}{R}", no bracketed reminder).
-        { seat: 2, activate: "Battering Craghorn", contains: "Morph" },
+        { seat: 2, activate: "Battering Craghorn", contains: "ace down" },
       ]);
       await paid(guest, host, 1);
       await shot(host, "s9-2-face-down-on-the-stack");

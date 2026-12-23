@@ -428,6 +428,26 @@ describe("F-0267-C · item 18: a row leaves out a bracketed reminder", () => {
     expect(c.textContent).not.toContain("time counter");
   });
 
+  it("List choices: a row whose only words are brackets keeps them (Willbender cast face down)", () => {
+    const d = asked({
+      options: [
+        option("play:1", {
+          objectId: "card:5",
+          label: "Willbender · {3} · (You may cast this card face down as a 2/2 creature for {3}.)",
+        }),
+      ],
+    });
+    const c = render(
+      <ListTray
+        {...windowProps(d, plainBoard({ hand: [handCard("card:5", "Willbender")] }))}
+        onClose={vi.fn()}
+      />,
+    ).container;
+    expect(c.querySelector(".gs-win-option")?.textContent).toContain(
+      "You may cast this card face down as a 2/2 creature for",
+    );
+  });
+
   it("the card's pop-up: the same row, its cost first; a source in brackets stays", () => {
     const c = render(
       <ActionPopup
