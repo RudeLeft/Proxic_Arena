@@ -35,7 +35,6 @@ import { ManaText } from "./ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "./pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
 import { screenZoom, unzoomRect } from "./uiScale";
-import { ManaText } from "./ManaCost";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
 export function focusByKey(el: HTMLElement): boolean {
