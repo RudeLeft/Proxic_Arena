@@ -1107,7 +1107,9 @@ describe("F-0106-A · the table's pace (spec 0106, item 1)", () => {
       }
     }
     expect(wrong).toEqual([]);
-  });
+    // Every battlefield module is imported, GameScreen's whole tree with them: 1.4 s alone,
+    // over the 5 s default while both vitest halves run beside other builds (F-0106-A).
+  }, 30_000);
 
   it("the waits and limits spec 0106 names keep their numbers", async () => {
     const modules = import.meta.glob<Record<string, unknown>>("./*.{ts,tsx}");

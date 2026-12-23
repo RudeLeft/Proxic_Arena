@@ -113,10 +113,14 @@ describe("routes", () => {
     20_000,
   );
 
+  // Admin is a page loaded on demand, as the Lobby above: the same 15 s wait in a 20 s test
+  // (the 1 s default ran out with every core busy, 2026-12-23).
   it("shows an administrator Server and Checks, with 'Rules engine' in plain words", async () => {
     signedInAs("ADMIN");
     at("/admin?tab=server");
-    expect((await screen.findAllByText("Rules engine")).length).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByText("Rules engine", {}, { timeout: 15_000 })).length,
+    ).toBeGreaterThan(0);
     expect(screen.queryByText(/Forge/)).toBeNull();
-  });
+  }, 20_000);
 });
