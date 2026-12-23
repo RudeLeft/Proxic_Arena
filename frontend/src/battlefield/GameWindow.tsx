@@ -519,16 +519,15 @@ export function WindowActions({ children }: { children?: ReactNode }) {
 }
 
 /**
- * Spec 0231 -- how a window's button looks: the main answer (gold), the quiet
- * second one (outlined), a decline ("Don't ..."), or the plain window button.
+ * Spec 0231 -- how a window's button looks. Spec 0267 item 15 (Decision 138 Q6,
+ * B-07): the two looks drawn, two names -- the main answer (gold) and the second
+ * (outlined, the default).
  */
-export type ButtonLook = "main" | "quiet" | "decline" | "plain";
+export type ButtonLook = "main" | "second";
 
 const LOOKS: Record<ButtonLook, string> = {
   main: " gs-win-btn-main",
-  quiet: " gs-win-btn-quiet",
-  decline: " gs-win-decline",
-  plain: "",
+  second: " gs-win-btn-second",
 };
 
 /**
@@ -539,20 +538,23 @@ const LOOKS: Record<ButtonLook, string> = {
  * window.
  */
 export function WindowButton({
-  look = "plain",
+  look = "second",
+  decline = false,
   className,
   ref,
   children,
   ...rest
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
   look?: ButtonLook;
+  /** Spec 0267 item 15 -- the window's decline ("Don't ..."), drawn as the second button. */
+  decline?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button
       ref={ref}
       type="button"
-      className={`gs-win-btn${LOOKS[look]}${className ? ` ${className}` : ""}`}
+      className={`gs-win-btn${LOOKS[look]}${decline ? " gs-win-decline" : ""}${className ? ` ${className}` : ""}`}
       {...rest}
     >
       {children}

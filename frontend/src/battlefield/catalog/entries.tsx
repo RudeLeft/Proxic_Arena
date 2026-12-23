@@ -3750,7 +3750,7 @@ const BUTTONS: EntryDef[] = [
   {
     id: "btn-window-quiet",
     name: "A window's second button",
-    what: 'The quiet button beside the gold one ("Pass", "Don\'t …").',
+    what: 'The second (outlined) button beside the gold one ("Pass", "Don\'t …").',
     file: "battlefield/QuestionWindows.tsx",
     component: "<PassButton>",
     example: "Pass",

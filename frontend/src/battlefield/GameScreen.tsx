@@ -6679,14 +6679,14 @@ export function ActionPopup({
       )}
       <div className="gs-popup-foot">
         <WindowButton
-          look="quiet"
+          look="second"
           ref={options.length === 0 ? first : null}
           className="gs-btn-small"
           onClick={onInspect}
         >
           Look closer
         </WindowButton>
-        <WindowButton look="quiet" className="gs-btn-small" onClick={onClose}>
+        <WindowButton look="second" className="gs-btn-small" onClick={onClose}>
           Close
         </WindowButton>
       </div>
@@ -7226,7 +7226,7 @@ export function ZoneViewer({
             // Spec 0242 (Decision 105 S5 B) -- the game's button look, the open tab softly tinted.
             <WindowButton
               key={`${t.seat}:${t.zone}`}
-              look="quiet"
+              look="second"
               className={`gs-btn-small gs-ztray-tab${on ? " gs-btn-on" : ""}`}
               onClick={() => onZone(t)}
             >
@@ -7350,7 +7350,7 @@ export function EndAsk({
           : "Nobody wins, and it can't be resumed."}
       </p>
       <WindowActions>
-        <WindowButton look="quiet" disabled={busy} onClick={onEnd}>
+        <WindowButton look="second" disabled={busy} onClick={onEnd}>
           {concede ? "Concede" : "End the game"}
         </WindowButton>
         <WindowButton look="main" disabled={busy} onClick={keep}>
@@ -7529,7 +7529,7 @@ function GameMenu({
           {choices !== null && choices > 0 && (
             // §7.29 and the keyboard: every answer, as a plain list, from
             // anywhere -- the board is the quick way, never the only way.
-            <WindowButton look="quiet" className="gs-btn-corner gs-list-choices" onClick={onList}>
+            <WindowButton look="second" className="gs-btn-corner gs-list-choices" onClick={onList}>
               List choices ({choices})
             </WindowButton>
           )}
@@ -7609,7 +7609,7 @@ function SpectatingChip({ names, onStop }: { names: string[]; onStop: () => void
       <span>
         Spectating <b>{names.join(" vs ")}</b>
       </span>
-      <WindowButton look="quiet" className="gs-btn-chip" onClick={onStop}>
+      <WindowButton look="second" className="gs-btn-chip" onClick={onStop}>
         Stop
       </WindowButton>
     </span>
@@ -7629,7 +7629,7 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
           "From this side"
         )}
       </span>
-      <WindowButton look="quiet" className="gs-btn-chip" onClick={onSwitch}>
+      <WindowButton look="second" className="gs-btn-chip" onClick={onSwitch}>
         Switch sides
       </WindowButton>
     </span>

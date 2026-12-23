@@ -416,7 +416,7 @@ function DoneButton({
   const none = noTargetCast(done, decision);
   return (
     <WindowButton
-      look={none ? "plain" : "main"}
+      look={none ? "second" : "main"}
       className="gs-targets-done"
       data-done={done.actionId ?? "pass"}
       disabled={busy}
@@ -489,7 +489,7 @@ export function PassButton({
 }) {
   if (!word) return null;
   return (
-    <WindowButton look="quiet" className={className} disabled={busy} onClick={onPass}>
+    <WindowButton look="second" className={className} disabled={busy} onClick={onPass}>
       {word}
     </WindowButton>
   );
@@ -698,7 +698,7 @@ export function TableQuestionWindow(props: Common) {
           <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
           {decline && (
             <WindowButton
-              look="decline"
+              decline
               data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(decline.id)}
@@ -1334,7 +1334,7 @@ export function NumberWindow(props: Common) {
           </WindowButton>
           {words.back && props.question.canPass ? (
             <WindowButton
-              look="quiet"
+              look="second"
               data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(null)}

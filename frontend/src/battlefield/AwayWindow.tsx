@@ -53,7 +53,7 @@ export function AwayWindow({
       </p>
       {note && <p className="gs-win-prompt gs-win-notice">{note}</p>}
       <WindowActions>
-        <WindowButton look="quiet" onClick={onWait}>
+        <WindowButton look="second" onClick={onWait}>
           Keep waiting
         </WindowButton>
         <WindowButton look="main" disabled={sent} onClick={onEnd}>

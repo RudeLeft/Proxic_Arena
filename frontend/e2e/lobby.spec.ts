@@ -485,7 +485,8 @@ test("removing a player asks first; keeping them changes nothing", async ({ brow
     });
 
     await remove.click();
-    const ask = host.locator(".pa-dialog");
+    // Spec 0267 item 7: asked in place, in your room, as Close room is.
+    const ask = yourRoom(host).locator(".pa-ask");
     await expect(ask).toContainText(`Remove ${secondUser} from the room?`);
     await ask.getByRole("button", { name: "Keep them" }).click();
     await expect(ask).toHaveCount(0);

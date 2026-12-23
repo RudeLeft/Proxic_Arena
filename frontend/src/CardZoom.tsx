@@ -7,6 +7,7 @@
 // which shows the face Forge names as its back.
 
 import { useEffect, useRef, useState } from "react";
+import { CloseMark } from "./battlefield/CloseMark";
 import { usePictureFailed } from "./battlefield/artFailures";
 import { isRebalanced, REBALANCED_LINE, realName, realWords } from "./cardNames";
 import { CardWords } from "./cardPicture";
@@ -95,9 +96,8 @@ export function CardZoom({
         }}
       >
         <button type="button" className="pa-zoom-close" onClick={onClose} title="Close">
-          <svg width="20" height="20" viewBox="0 0 18 18">
-            <path d="M4 4l10 10M14 4 4 14" />
-          </svg>
+          {/* Spec 0267 item 7 (B-10): the game's close mark, as every page's. */}
+          <CloseMark />
         </button>
         <div className="pa-zoom-stage">
           <button

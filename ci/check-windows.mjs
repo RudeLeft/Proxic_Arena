@@ -61,7 +61,7 @@ export const PARTS = Object.freeze([
     "gs-far-ring",
     "gs-win-btn",
     "gs-win-btn-main",
-    "gs-win-btn-quiet",
+    "gs-win-btn-second",
     "gs-win-decline",
 ]);
 

@@ -1126,6 +1126,8 @@
   right: 14px;
   width: 44px;
   height: 44px;
+  /* Spec 0267 item 7: the close mark is 1em. */
+  font-size: 24px;
 }
 .pa-zoom-step:hover,
 .pa-zoom-close:hover {
@@ -1415,64 +1417,6 @@
   line-height: 1.55;
   color: var(--pa-faint);
 }
-.pa-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-24);
-  box-sizing: border-box;
-  background: rgb(var(--c-moss-3-rgb) / 76%);
-}
-.pa-dialog {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-  box-sizing: border-box;
-  padding: var(--space-22) var(--space-24) var(--space-24);
-  border: 1px solid var(--pa-button-line);
-  border-radius: var(--radius-8);
-  background: var(--c-slate-10c);
-  box-shadow: 0 26px 64px rgb(var(--c-black-rgb) / 72%);
-}
-/* A small quiet button of the page family (.pa-btn, spec 0132). */
-.pa-dialog-close {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
-.pa-dialog-label {
-  font-size: var(--pa-size-xs);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-sub);
-}
-.pa-dialog-title {
-  margin: var(--space-10) var(--space-40) 0 0;
-  font-family: var(--pa-card);
-  font-size: var(--pa-size-panel);
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--pa-ink-hi);
-}
-.pa-dialog-sub {
-  margin: var(--space-9) 0 0;
-  font-size: var(--pa-size-base);
-  line-height: 1.5;
-  color: var(--c-slate-66);
-}
-.pa-dialog-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-10);
-  margin-top: var(--space-20);
-}
-.pa-dialog-buttons .pa-btn {
-  flex: 1 1 124px;
-}
-
 @media (max-width: 1000px) {
   .pa-lobby-players {
     max-width: none;
@@ -3381,8 +3325,15 @@
 .pa-admin-password {
   padding: 0 var(--space-18) var(--space-14) var(--space-64);
 }
+/* Spec 0267 item 7 (B-10) -- Invite someone, asked in place under the
+   Invitations title (it was a floating box). */
 .pa-admin-new {
-  width: min(440px, calc(100vw - 32px));
+  max-width: 440px;
+  margin: 0 var(--space-18) var(--space-14);
+  padding: var(--space-14) var(--space-18);
+  border: 1px solid var(--pa-button-line);
+  border-radius: var(--radius-8);
+  background: var(--c-slate-10c);
 }
 .pa-admin-new-title {
   margin: 0 0 var(--space-14);

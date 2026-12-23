@@ -368,7 +368,9 @@ describe("the keyboard", () => {
     opener.focus();
     fireEvent.click(opener);
     await settle();
-    let dialog = document.querySelector<HTMLElement>(".pa-dialog")!;
+    // Spec 0267 item 7: asked in place under the Invitations title, no floating box.
+    let dialog = document.querySelector<HTMLElement>(".pa-admin-invites .pa-admin-new")!;
+    expect(document.querySelector(".pa-dialog-backdrop")).toBeNull();
     expect(dialog.contains(document.activeElement)).toBe(true);
     const [player, admin] = within(
       dialog.querySelector<HTMLElement>(".pa-admin-invite-role")!,
@@ -399,12 +401,12 @@ describe("the keyboard", () => {
     });
     fireEvent.submit(dialog.querySelector("form")!);
     await settle();
-    dialog = screen.getByRole("heading", { name: "Invitation link" }).closest(".pa-dialog")!;
+    dialog = screen.getByRole("heading", { name: "Invitation link" }).closest(".pa-admin-new")!;
     expect(dialog.contains(document.activeElement)).toBe(true);
     (document.activeElement as HTMLElement).blur();
     fireEvent.keyDown(document.body, { key: "Escape" });
     await settle();
-    expect(document.querySelector(".pa-dialog")).toBeNull();
+    expect(document.querySelector(".pa-admin-new")).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
 

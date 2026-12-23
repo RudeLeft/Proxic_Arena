@@ -865,7 +865,7 @@ export async function answerCardTray(
   }
   const pick = tray.locator("button.gs-win-tile:not(:disabled)");
   if ((await pick.count()) > 0) await clickNow(pick);
-  else await clickNow(tray.locator("button.gs-win-btn-quiet"));
+  else await clickNow(tray.locator("button.gs-win-btn-second:not(.gs-peek-btn)"));
   return true;
 }
 

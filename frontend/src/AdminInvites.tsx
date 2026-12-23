@@ -10,7 +10,7 @@
 
 import { gameDay, gameTime } from "./dates";
 import { shortTime } from "./words";
-import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded } from "./LoadState";
 import { usePageWindow } from "./pageWindow";
@@ -71,35 +71,38 @@ export function Invitations({
   const shown = shownInvites(list?.invites ?? []);
 
   return (
-    <>
-      {open && (
-        <InviteDialog
-          emailReady={list?.emailReady ?? null}
-          onClose={onClosed}
-          onSend={async (email, role) => answered(await sendInvite(email, role))}
-        />
-      )}
-      {sent && <SentDialog sent={sent} onClose={() => setSent(null)} />}
-      <InvitationList
-        invites={list ? shown : null}
-        failed={failed}
-        refresh={refresh}
-        now={now}
-        problem={problem}
-        onResend={async (invite) => {
-          await answered(await resendInvite(invite.inviteId));
-        }}
-        onCancel={async (invite) => {
-          const outcome = await cancelInvite(invite.inviteId);
-          setProblem(outcome.ok ? null : outcome.message);
-          await refresh();
-        }}
-      />
-    </>
+    <InvitationList
+      asking={
+        <>
+          {open && (
+            <InviteDialog
+              emailReady={list?.emailReady ?? null}
+              onClose={onClosed}
+              onSend={async (email, role) => answered(await sendInvite(email, role))}
+            />
+          )}
+          {sent && <SentDialog sent={sent} onClose={() => setSent(null)} />}
+        </>
+      }
+      invites={list ? shown : null}
+      failed={failed}
+      refresh={refresh}
+      now={now}
+      problem={problem}
+      onResend={async (invite) => {
+        await answered(await resendInvite(invite.inviteId));
+      }}
+      onCancel={async (invite) => {
+        const outcome = await cancelInvite(invite.inviteId);
+        setProblem(outcome.ok ? null : outcome.message);
+        await refresh();
+      }}
+    />
   );
 }
 
 function InvitationList({
+  asking,
   invites,
   failed,
   refresh,
@@ -108,6 +111,8 @@ function InvitationList({
   onResend,
   onCancel,
 }: {
+  /** Spec 0267 item 7 -- Invite someone and the link made, asked in place under the title. */
+  asking: ReactNode;
   /** Null until they are read. */
   invites: Invite[] | null;
   failed: boolean;
@@ -122,6 +127,7 @@ function InvitationList({
       <div className="pa-panel-head">
         <h2 className="pa-panel-title">Invitations</h2>
       </div>
+      {asking}
       {problem && <p className="pa-field-problem">{problem}</p>}
       {invites === null ? (
         <NotLoaded
@@ -193,7 +199,12 @@ function InvitationList({
   );
 }
 
-function Dialog({
+/**
+ * Spec 0267 item 7 (Decision 138 Q6, B-10) -- asked in place, under the list's
+ * title, as every page asks (no floating box): the focus goes in, Escape closes
+ * it, and the focus goes back to what opened it (spec 0240).
+ */
+function InPlace({
   label,
   onClose,
   first,
@@ -203,24 +214,15 @@ function Dialog({
   onClose: () => void;
   /** What takes the focus. */
   first: RefObject<HTMLElement | null>;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const box = useRef<HTMLElement | null>(null);
   usePageWindow(box, onClose, first);
   return (
-    <div
-      className="pa-dialog-backdrop"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section ref={box} className="pa-dialog pa-admin-new">
-        <section>
-          <h2 className="pa-admin-new-title">{label}</h2>
-          {children}
-        </section>
-      </section>
-    </div>
+    <section ref={box} className="pa-admin-new">
+      <h2 className="pa-admin-new-title">{label}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -249,7 +251,7 @@ function InviteDialog({
   };
 
   return (
-    <Dialog label="Invite someone" onClose={onClose} first={first}>
+    <InPlace label="Invite someone" onClose={onClose} first={first}>
       <form className="pa-form" onSubmit={(event) => void submit(event)}>
         <label className="pa-label" htmlFor={`${id}-email`}>
           Their email address
@@ -299,7 +301,7 @@ function InviteDialog({
           </button>
         </div>
       </form>
-    </Dialog>
+    </InPlace>
   );
 }
 
@@ -314,7 +316,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
     );
   };
   return (
-    <Dialog
+    <InPlace
       label={sent.emailed ? "Invitation sent" : "Invitation link"}
       onClose={onClose}
       first={copyButton}
@@ -345,6 +347,6 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
           Done
         </button>
       </div>
-    </Dialog>
+    </InPlace>
   );
 }

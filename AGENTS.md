@@ -895,9 +895,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   action pop-up, close-up, zone viewer, game over, spectator's game over,
   opening hand, status list, reports column), the kicker and title
   (`WindowHead`, `WindowKicker`), the footer with Peek (`WindowActions`,
-  `PeekFoot`), the window's buttons (`WindowButton`, one look per word:
-  main, quiet, decline, plain -- where the later hover note and page button
-  look attach), Tab held inside (spec 0222), Escape at its place in
+  `PeekFoot`), the window's buttons (`WindowButton`, one name per look
+  drawn: `main` (gold) and `second` (outlined, the default), a decline
+  marked by its `decline` flag and drawn as the second (spec 0267,
+  Decision 138) -- where the later hover note and page button look
+  attach), Tab held inside (spec 0222), Escape at its place in
   `ESCAPE_ORDER`, a close-up's click-away, and the placement beside its card
   (spec 0173). A new window is a `frame` in `FRAMES` and a `<WindowShell`,
   never a copy of its markup. The game menu (a menu of buttons, no title,

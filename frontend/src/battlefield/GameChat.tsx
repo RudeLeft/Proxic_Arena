@@ -432,7 +432,7 @@ export function GameChat({
       {slot &&
         createPortal(
           <WindowButton
-            look="quiet"
+            look="second"
             className={`gs-btn-corner gs-chat-button${unread > 0 ? " gs-chat-button-unread" : ""}`}
             // Under the window it opens, which has its own Close.
             style={open && mode !== "popped" ? { visibility: "hidden" } : undefined}

@@ -117,7 +117,7 @@ export function ConfirmWindow({
     : pair.no.label || "No";
   // Spec 0176 (Decision 41) -- the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
-    <WindowButton look="quiet" data-key="esc" disabled={busy} onClick={() => onAnswer(id)}>
+    <WindowButton look="second" data-key="esc" disabled={busy} onClick={() => onAnswer(id)}>
       {word}
     </WindowButton>
   );
@@ -169,7 +169,7 @@ export function ConfirmWindow({
         ) : many ? (
           <>
             <WindowButton
-              look="quiet"
+              look="second"
               data-key="esc"
               disabled={busy}
               onClick={() => onSkipAll(copies, pair.no.actionId)}
@@ -298,7 +298,7 @@ export function CopyTargetWindow({
           )}
           {words?.decline && cancel && (
             <WindowButton
-              look="decline"
+              decline
               disabled={busy}
               onClick={() => (all ? onDeclineAll(cancel) : onAnswer(cancel))}
             >
@@ -409,7 +409,7 @@ export function OrderTray({
       actions={
         <>
           <WindowButton
-            look="quiet"
+            look="second"
             data-key="esc"
             disabled={busy || (picked !== null && picked.length === 0)}
             onClick={() => setPicked([])}

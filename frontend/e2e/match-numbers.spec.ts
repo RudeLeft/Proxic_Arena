@@ -187,7 +187,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             if (kind === "chooseNumberForKeywordCost") {
               await click(dial.getByRole("button", { name: "None" }));
             } else {
-              await click(dial.locator("button.gs-win-btn-quiet"));
+              await click(dial.locator('button.gs-win-btn-second[data-key="esc"]'));
               continue;
             }
           }

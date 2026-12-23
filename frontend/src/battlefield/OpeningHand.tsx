@@ -343,7 +343,7 @@ export function OpeningHand({
         {buttons.map((b) => (
           <WindowButton
             key={b.key}
-            look={b.quiet ? "plain" : "main"}
+            look={b.quiet ? "second" : "main"}
             className="gs-opening-button"
             disabled={busy}
             onClick={b.act}

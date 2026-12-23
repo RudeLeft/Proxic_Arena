@@ -15,6 +15,7 @@
 // refusal is the protection (§4.71, §4.80).
 
 import { LoadFailed } from "./LoadState";
+import { DropArrow } from "./DropArrow";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
@@ -692,9 +693,7 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
               </option>
             ))}
           </select>
-          <svg width="11" height="7" viewBox="0 0 11 7">
-            <path d="M1 1 L5.5 5.5 L10 1" />
-          </svg>
+          <DropArrow />
         </span>
         <button type="submit" className="pa-btn pa-btn-second" disabled={busy || !chosen}>
           {busy ? "Sharing…" : "Share"}
