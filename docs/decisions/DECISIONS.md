@@ -301,3 +301,21 @@ brand-new printings Scryfall lists before their pictures. ("missing" / "placehol
   printings that have pictures right there; picking one updates the deck and prints.
 - Canvas 70 Q15's plain printed card goes away: printing never goes ahead without a picture.
 
+## Decision 142 — deck tabs, the size slider, and the search speed marks (Canvas 72)
+
+**Owner, 2026-12-23, by prompt.**
+
+- **Speed pass marks for search** (the Windows app takes 3-4 seconds for its filters): with the card file already kept
+  by the browser, the filters are ready within 1 second of opening the page, and each filter click updates every count
+  within 0.2 seconds, in Chrome, Edge and Firefox at 1920 x 1080. The first open after a card update may take longer;
+  it is measured and shown.
+- **Q1 several decks open at once:** B, the Windows app's deck tabs rebuilt inside the page (the + menu, a tab's menu,
+  Close, Close Others, a mark on tabs with changes not yet in Deck Depot), after the owner asked for the pros and cons of
+  deck tabs against browser tabs. Stays the second extra after the core (Decision 140 Q18).
+- **Q2 big pictures:** A, with a slider: a card-size slider on the Pictures view replaces the separate Results Gallery
+  (the Gallery extra is not built; the extras become comparison, deck tabs, the size slider, list columns). Owner:
+  "Make sure its smooth at sizing the images no clipping or glitching." Its check: resizing by dragging the slider
+  keeps every card whole (no clipped card, no jump, no flicker), measured frame by frame in the jump-check style.
+- Asked and left as they are (owner's picks on which changes to draw): Undo and a "changes since Deck Depot" view are
+  not added; .json export stays last (Decision 137 Q7).
+
