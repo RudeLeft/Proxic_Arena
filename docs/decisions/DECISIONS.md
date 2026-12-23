@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 131; Canvas 62 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
+**Next free numbers:** Decision 132; Canvas 63 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
 
 ---
 
@@ -24,3 +24,25 @@ needs an approved spec (AGENTS "Current work").
   and unit tests — choice lists, the stack, casting, attachments, the pile viewer and picture-only cards' names in a
   real game; window placement and the act button at sizes other than 1920 x 1080; deep dive 3's rarely seen windows
   live. Findings go on a canvas for the owner before anything is built.
+
+## Decision 131 — deep dive 7's findings (Canvas 62)
+
+**Owner, 2026-12-22, by prompt, Canvas 62 shown in the browser pane.**
+
+- **Q1 (A):** foretold Saw It Coming — not offered while a spell is on the stack, offered with nothing to counter
+  (clicking it closes the menu). Find the cause with a scripted test game first, then fix: live when there is a spell
+  to counter, greyed "No spell to counter" when not.
+- **Q2 (sent on):** the modes drawn over a stack card. Shown a solid panel (A) and a list under the card (B), the owner
+  asked: "can we deep dive a solution to remove the text overlay on all cards. Im not a big fan of it. we need a
+  canvas" — Canvas 63 decides it.
+- **Q3 (A):** the search window (Demonic Tutor) stops 8 px clear of the stack card it came from (Standard 4 item 1).
+- **Q4 (A):** Brainstorm's put-back: "Put 2 cards from your hand on top of your library", gold gems on the picked cards,
+  Done; then the order window so the player chooses which they draw first.
+- **Q5 (A):** the act button's line draws mana symbols ("Reroll the 4 for [1]?"), never a raw code like `{1}`.
+- **Q6 (A):** all nine smaller fixes: Esc closes List choices; specific act-button words instead of "Choose from these";
+  Tab reaches opening-hand cards; Tab in List choices names the card and its note clears the option's words; the copy
+  mark (follows Canvas 63); a clearer pointer to a buried stack card; the card being cast clears the stack's player
+  picture; the catalog draws windows at the real screen scale and the Discard act button at the shared size; the dice
+  test's fixed 90-pixel limit measured in the game's own units.
+- **Q7 (B, "Fix now"):** all 13 taste notes are fixed now, none named left out; each gets a drawn look on a canvas
+  before it is built (Canvas 62's option text), those touching words on cards with Canvas 63.
