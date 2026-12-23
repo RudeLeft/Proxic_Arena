@@ -2710,6 +2710,55 @@
       "spec": "spec 0172"
     },
     {
+      "id": "win-deal",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-22",
+      "tests": [
+        "frontend/src/battlefield/fixes0107screen.test.tsx",
+        "frontend/e2e/match-clicks-0177.spec.ts"
+      ],
+      "standard": "Standard 4 item 4",
+      "decisions": "Decisions 38, 129",
+      "spec": "specs 0177, 0263"
+    },
+    {
+      "id": "win-sector",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-22",
+      "tests": [
+        "frontend/src/battlefield/DiceWindows.test.tsx"
+      ],
+      "standard": "Standard 3",
+      "decisions": "Decisions 30, 35, 40, 59, 63, 129",
+      "spec": "specs 0172, 0263"
+    },
+    {
+      "id": "win-sprocket",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-22",
+      "tests": [
+        "frontend/src/battlefield/DiceWindows.test.tsx"
+      ],
+      "standard": "Standard 3",
+      "decisions": "Decisions 30, 35, 40, 59, 63, 129",
+      "spec": "specs 0172, 0263"
+    },
+    {
+      "id": "win-dungeon",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-22",
+      "tests": [
+        "frontend/src/battlefield/DiceWindows.test.tsx"
+      ],
+      "standard": "Standard 3",
+      "decisions": "Decisions 30, 35, 40, 59, 63, 129",
+      "spec": "specs 0172, 0263"
+    },
+    {
       "id": "win-sticker",
       "family": "windows",
       "meets": "yes",

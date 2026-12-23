@@ -3,10 +3,9 @@
 //
 // A window component is a top-level function in frontend/src/battlefield/*.tsx
 // whose body draws the one window family's shell (`<Tray` or `<Bubble`,
-// GameWindow.tsx). Each must be drawn by an entry in entries.tsx (`<Name`), or
-// stand in PENDING: the windows the second analysis found with no entry and
-// left for a later catalog pass. PENDING only shrinks: a new window without an
-// entry fails, and so does a PENDING name that has gained one (take it out).
+// GameWindow.tsx). Each must be drawn by an entry in entries.tsx (`<Name`).
+// Spec 0263 (Decision 129 Q6 A): no exception -- the last four (Deal, Sector,
+// Sprocket, Dungeon) have entries, and the PENDING list is gone.
 //
 // Spec 0231 (Decision 99) -- the one shell: a window drawn by `<WindowShell`
 // is a window too (the second deep dive found about twelve hand-built windows
@@ -18,15 +17,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const DIR = join(__dirname, "..");
-const ENTRIES = readFileSync(join(__dirname, "entries.tsx"), "utf8");
-
-/** Windows with no catalog entry yet (2026-12-17); never added to. */
-export const PENDING: readonly string[] = [
-  "DealWindow",
-  "SectorWindow",
-  "SprocketWindow",
-  "DungeonWindow",
-];
+// An entry's `component: "<Name>"` label is not a drawing of it (spec 0263).
+const ENTRIES = readFileSync(join(__dirname, "entries.tsx"), "utf8").replace(
+  /component: "[^"]*"/g,
+  "",
+);
 
 /** A frame other windows are drawn in: those have the entries. */
 const FRAMES: Record<string, readonly string[]> = { PlateWindow: ["PlateList", "PlateSheets"] };
@@ -78,15 +73,9 @@ describe("F-0224-C · every game window has a catalog entry", () => {
     expect(names.length).toBeGreaterThan(15);
   });
 
-  it("each window is drawn in the catalog, or still PENDING", () => {
-    const missing = allWindows().filter((w) => !catalogued(w.name) && !PENDING.includes(w.name));
+  it("each window is drawn in the catalog", () => {
+    const missing = allWindows().filter((w) => !catalogued(w.name));
     expect(missing).toEqual([]);
-  });
-
-  it("PENDING only shrinks: no name in it has an entry, and each is still a window", () => {
-    const names = new Set(allWindows().map((w) => w.name));
-    expect(PENDING.filter((name) => catalogued(name))).toEqual([]);
-    expect(PENDING.filter((name) => !names.has(name))).toEqual([]);
   });
 
   it("bites: a planted window with no entry is found", () => {

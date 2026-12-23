@@ -658,6 +658,7 @@ Not a look: the records that prove the six standards hold.
 2. **The component catalog (Decisions 66 and 68, Canvas 22, spec 0198):** `/dev/catalog` draws every
    on-screen piece with the game's own components, each with its "meets its standard" box read from
    the compliance matrix (`register/compliance-matrix.json`), never typed into the page. Since spec
-   0224, a test fails a game window with no catalog entry (`catalog/catalogWindows.test.ts`).
+   0224, a test fails a game window with no catalog entry (`catalog/catalogWindows.test.ts`); since spec
+   0263 (Decision 129 Q6 A) with no exception, the Deal, Sector, Sprocket and Dungeon windows having joined.
 3. **AGENTS rules (Decision 80, "Add all three", spec 0209):** Standard 5 is AGENTS UI-013, Standard 6
    UI-014, and Magic rules fidelity ARCH-007, each with its gate.

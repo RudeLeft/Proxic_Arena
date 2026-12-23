@@ -896,7 +896,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   fading, holding Tab, owning Escape or placing, if Bubble or Tray is not
   drawn by it, or if a frame is drawn by no window; `fixes0231.test.tsx`
   (F-0231-A..C), `catalogWindows.test.ts` (every `<WindowShell` window has
-  a catalog entry). Since spec 0238: the
+  a catalog entry, with no exception since spec 0263). Since spec 0238: the
   browser's `<dialog>`, a window built by hand under its own class, and the
   shared pieces the game draws, with an `ALLOW` list naming each and why
   (empty since spec 0260, which took every role out). A role or `aria-*`
