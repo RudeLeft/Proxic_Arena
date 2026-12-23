@@ -705,7 +705,12 @@ Release-blocking. Treat every rule here as security, not presentation.
   card (Decision 126; was a strip, "yours → Raging Goblin"): what an item
   aims at is shown by the target pointer and named by the Next label; their items
   wear the `theirs` edge; a long stack rolls, its arrow marks saying how many
-  are out of sight (Decision 107 S8, spec 0245), none hidden. **Targets** wear the target pointer in the item owner's colour
+  are out of sight (Decision 107 S8, spec 0245), none hidden. *(2026-12-22,
+  a documentation check: since spec 0265 (Decisions 132 and 133) no words
+  are drawn over a stack card's picture at all, no mode lines and no
+  TRIGGER / ABILITY panel, nor as it leaves or while an ability is paid
+  for; the Next label names a modal spell's chosen modes, and pointing at
+  a stack card opens its popup; Standard 5 items 5, 6 and 9.)* **Targets** wear the target pointer in the item owner's colour
   -- inside a table card, just under its name and clear of its marks;
   above a stack card -- never a beam and never a source thread; never
   before their targets are sent or while their cast is hidden. **The Next
@@ -916,7 +921,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/src/battlefield/ControlNote.tsx` writes `data-hover-note` (and
   `data-hover-note-line`) on the control, and the screen's one
   `ControlNotes` draws the sigils' note window beside it on pointing and on
-  the Tab key's focus (not a click's, not a touch). A control that is only
+  the Tab key's focus (not a click's, not a touch). *(2026-12-22, a
+  documentation check: since spec 0265 (Decision 133, Standard 2 item 12)
+  a note about the card it points at, written by `cardNoteAttrs` on top of
+  `noteAttrs`, is drawn by the same `ControlNotes` in the trigger popup's
+  look, its pointer aimed at the card.)* A control that is only
   a picture is named by its note (spec 0260: no `aria-label`), and so is a
   card drawn only as its picture: a choice list's card, a whole stack card,
   an opening-hand card, the pile viewer's cards (Decision 127, spec 0260

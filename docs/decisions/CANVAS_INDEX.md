@@ -6,7 +6,8 @@ Every canvas the owner has been shown: number, version, file, what it asks, deci
 from `docs/decisions/DECISIONS.md`. A Decision number up to 129 is in
 `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`.
 
-Phase 12's canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision 14).
+Phase 12's canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision 14); from Canvas 62 on
+they are in `local/notes/canvases/`.
 
 | Canvas | Version | File | Asks | Decision |
 |---|---|---|---|---|

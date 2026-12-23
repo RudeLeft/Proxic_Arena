@@ -8,7 +8,8 @@ steps, screenshots and the smallest fix: `local/notes/deep-dive-7/A-live.md` (A-
 (B-01 to B-04). Item letters below name those findings.
 
 Not in this spec: the modes on a stack card (Decision 131 Q2, now Decision 132) and the copy mark (Q6 item 5) are in
-spec 0265; the 13 taste notes (Q7) get their own spec once the owner has picked on Canvas 65.
+spec 0265; the 13 taste notes (Q7) get their own spec once the owner has picked on Canvas 65 *(since picked: Decision 134, spec
+0266)*.
 
 ## What a player sees change
 

@@ -144,4 +144,4 @@ They are recorded below.
   Forge's `TargetRestrictions.hasCandidates` answers yes for any stack target, so the worker
   offered it live with nothing to counter (Forge then rolls the cast back, 601.2e); the worker now
   counts the real candidates (`getNumCandidates`, as Forge's CharmEffect does) and shows it greyed,
-  "No spell to counter". No Forge change (`Foretold0264Test`, `WhyNotTest`).
+  "No spell to counter". No Forge change (`Foretold0264Test`).
