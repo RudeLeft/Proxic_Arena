@@ -43,7 +43,6 @@ import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
-import net.barnflix.proxic.deck.startUploadCleanup
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
@@ -704,7 +703,7 @@ private fun Route.databaseRoutes(
         startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting, matchRuntime::isLive)
         val discord = startDiscord(roomService, lobby, config, database) // spec 0155
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
-        startUploadCleanup(File(config.dataRoot)) // spec 0246
+        val cardList = startDataKeeping(config, database) // specs 0246, 0268
 
         // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The
         // lobby is the announcer: an HTTP response reaches
@@ -760,7 +759,8 @@ private fun Route.databaseRoutes(
         }
 
         // PHASE_07 §7.67 — the Admin page's API, administrators only.
-        val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates, discord)
+        val parts =
+            AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates, discord, cardList)
         adminRoutes(adminServices(config, database, health, parts))
 
         // §5.32, §5.94 — the server says which presets

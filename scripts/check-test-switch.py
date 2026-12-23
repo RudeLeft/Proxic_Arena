@@ -10,12 +10,18 @@ adds the whole board to every MATCH_DELTA for the page to compare (P11-D4's
 browser gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
 folder instead of sending it (spec 0154, the real-click run).
 PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
-Discord (spec 0155). Each belongs only in the
+Discord (spec 0155). PROXIC_TEST_SCRYFALL_URL=<a stand-in> points the card
+list's check at a stand-in Scryfall (spec 0268). Each belongs only in the
 test overrides. This fails if the production compose files or the
 Dockerfile (the image's defaults) mention any of them at all -- not just
 "=true": a line passing it through from .env would let a host's settings
 file switch it on -- and if an override stops naming its switch (the name
 changed, and the check would be guarding nothing).
+
+Spec 0268 (AGENTS CARD-002: no test, CI run or preflight talks to Scryfall):
+the test overrides also keep the card list's check off -- "0" in CI, 0 on a
+local stack unless its shell says otherwise -- and the server's own default
+(ServerConfig.cardListHours, what every Kotlin test gets) stays 0.
 
 Spec 0219 (Phase 12 Decision 93): the Lab's dice (forge-worker LabDice) ride the
 same switch -- the worker takes them only in a seat's labDeal, which it accepts only
@@ -118,7 +124,19 @@ SWITCHES = {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-\}"',
         "docker-compose.ci.yml": r'"http://host\.docker\.internal:9080"',
     },
+    # Spec 0268: the local stack only, empty unless the shell names a stand-in.
+    "PROXIC_TEST_SCRYFALL_URL": {
+        "docker-compose.local.yml": r'"\$\{PROXIC_TEST_SCRYFALL_URL:-\}"',
+    },
 }
+# Spec 0268 (CARD-002): settings a production server uses that every test stack keeps off.
+OFF_IN_TESTS = {
+    "PROXIC_CARD_LIST_HOURS": {
+        "docker-compose.local.yml": r'"\$\{PROXIC_CARD_LIST_HOURS:-0\}"',
+        "docker-compose.ci.yml": r'"0"',
+    },
+}
+SERVER_CONFIG = os.path.join("server", "src", "main", "kotlin", "net", "barnflix", "proxic", "ServerConfig.kt")
 
 problems = []
 for name in PRODUCTION:
@@ -139,6 +157,15 @@ for switch, overrides in SWITCHES.items():
         if not re.search(rf"^\s*{switch}:\s*{value}\s*$", text, re.MULTILINE):
             problems.append(f"{name}: does not set {switch} as expected (renamed? the check guards nothing)")
 
+for setting, overrides in OFF_IN_TESTS.items():
+    for name, value in overrides.items():
+        with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+            if not re.search(rf"^\s*{setting}:\s*{value}\s*$", f.read(), re.MULTILINE):
+                problems.append(f"{name}: does not keep {setting} off as expected (a test stack would talk to Scryfall)")
+with open(os.path.join(ROOT, SERVER_CONFIG), encoding="utf-8") as f:
+    if not re.search(r"^\s*val cardListHours: Long = 0,\s*$", f.read(), re.MULTILINE):
+        problems.append(f"{SERVER_CONFIG}: cardListHours must default to 0, so no Kotlin test asks Scryfall")
+
 problems += dice_problems(worker_sources(ROOT))
 
 if problems:
@@ -146,4 +173,6 @@ if problems:
     sys.exit(1)
 for switch, overrides in SWITCHES.items():
     print(f"{switch}: set only in {', '.join(overrides)}; not in {', '.join(PRODUCTION)}")
+for setting, overrides in OFF_IN_TESTS.items():
+    print(f"{setting}: kept off in {', '.join(overrides)} and by ServerConfig's default")
 print("the Lab's dice: MyRandom.setRandom only in LabDice, installed only by GameHost from a deal's dice")

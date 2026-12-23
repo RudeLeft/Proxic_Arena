@@ -63,6 +63,7 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
   email: [],
   records: ["accounts"],
   server: [],
+  cards: [],
 };
 
 /**

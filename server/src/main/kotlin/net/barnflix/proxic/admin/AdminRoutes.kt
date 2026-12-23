@@ -130,6 +130,8 @@ class AdminServices(
     val updates: UpdateDesk = UpdateDesk(UpdateWaiting()),
     /** Spec 0155 Amendment 1 — the Discord box (Server and Checks); none without a database. */
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
+    /** Spec 0268 — the card list's state; none without a database. */
+    val cardList: net.barnflix.proxic.cards.CardList? = null,
 )
 
 fun Route.adminRoutes(admin: AdminServices) {
@@ -166,6 +168,9 @@ fun Route.adminRoutes(admin: AdminServices) {
 
         // Spec 0056 — an update waits for games to finish.
         adminUpdateRoutes(admin)
+
+        // Spec 0268 — the card list's state.
+        adminCardListRoutes(admin)
 
         // P11-E7 — the tiles' and tabs' numbers in one small answer.
         adminOverviewRoute(admin)

@@ -150,6 +150,20 @@ data class ServerConfig(
     val discord: net.barnflix.proxic.discord.DiscordConfig =
         net.barnflix.proxic.discord
             .DiscordConfig(null, null, null),
+    /**
+     * Spec 0268 -- PROXIC_CARD_LIST_HOURS: how often the server asks Scryfall
+     * whether its card file is new (cards/CardListUpdate.kt). 0 is never: the
+     * default here, so tests never ask; [fromEnvironment] makes it 24, and
+     * the CI override sets 0 (AGENTS CARD-002: no test talks to Scryfall).
+     */
+    val cardListHours: Long = 0,
+    /**
+     * TEST ONLY -- spec 0268 (PROXIC_TEST_SCRYFALL_URL=<a stand-in>). Scryfall,
+     * and the Comprehensive Rules page (its /rules), at a stand-in. Named
+     * only by docker-compose.local.yml, empty unless the shell sets it; never
+     * in production (scripts/check-test-switch.py).
+     */
+    val testScryfallUrl: String? = null,
 ) {
     /** Where match game records live (§7.56). */
     fun gameRecords(): net.barnflix.proxic.match.GameRecords =
@@ -200,6 +214,7 @@ data class ServerConfig(
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
             "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, discord=$discord, " +
+            "cardListHours=$cardListHours, testScryfallUrl=${testScryfallUrl ?: "<unset>"}, " +
             "sessionSecret=${mask(sessionSecretValue)}, " +
             "databasePassword=${mask(databasePasswordValue)})"
 
@@ -258,6 +273,11 @@ data class ServerConfig(
                     getenv("PROXIC_RELEASE_CHECK_URL")?.takeIf { it.isNotBlank() }
                         ?: net.barnflix.proxic.admin.RELEASES_LATEST_URL,
                 stopWaitMinutes = minutes("PROXIC_STOP_WAIT_MINUTES", DEFAULT_STOP_WAIT_MINUTES),
+                // Spec 0268 -- the card list's daily check, and (test only) a stand-in Scryfall.
+                cardListHours =
+                    getenv("PROXIC_CARD_LIST_HOURS")?.toLongOrNull()?.takeIf { it >= 0 }
+                        ?: net.barnflix.proxic.cards.CardListUpdate.DEFAULT_HOURS,
+                testScryfallUrl = getenv("PROXIC_TEST_SCRYFALL_URL")?.takeIf { it.isNotBlank() }?.trimEnd('/'),
             )
         }
 

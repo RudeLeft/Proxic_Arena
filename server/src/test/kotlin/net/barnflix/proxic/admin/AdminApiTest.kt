@@ -537,6 +537,22 @@ class AdminApiTest {
             assertTrue(body.contains("\"gamesRunning\":0"), body)
         }
 
+    /** Spec 0268 — the card list's state, before the first list: nothing yet, no check yet; Check now. */
+    @Test
+    fun `the card list's state says there is no list yet`() =
+        testApplication {
+            application { module(config()) }
+            val got = call(session("RudeLeft"), "GET", "/api/admin/card-list")
+            assertEquals(HttpStatusCode.OK, got.status)
+            val body = got.bodyAsText()
+            assertTrue(body.contains("\"listDate\":null") && body.contains("\"lastCheck\":null"), body)
+            assertTrue(body.contains("\"updating\":false"), body)
+            // Check now, with the checks off (as in tests): it says so.
+            val check = call(session("RudeLeft"), "POST", "/api/admin/card-list/check")
+            assertEquals(HttpStatusCode.Conflict, check.status)
+            assertTrue(check.bodyAsText().contains("switched off in its settings"), check.bodyAsText())
+        }
+
     /**
      * PHASE_07 §7.56, P7-U — a game record holds both players' hidden
      * information, so only an administrator can download one (the player
@@ -757,6 +773,8 @@ private val everyRoute =
         "GET" to "/api/admin/computers",
         "POST" to "/api/admin/computers/{room}/remove",
         "GET" to "/api/admin/server",
+        "GET" to "/api/admin/card-list",
+        "POST" to "/api/admin/card-list/check",
         // P11-E7 — the tiles' and tabs' numbers.
         "GET" to "/api/admin/overview?since=2026-01-01T00:00:00Z",
         "GET" to "/api/admin/sign-ins",
