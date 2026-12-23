@@ -274,7 +274,11 @@ def cycling():
             bears = g.zone(1, "battlefield", owner=2, name="Grizzly Bears")
             if st["gem"] is None and calm(g) and bears and len(g.untapped_lands(1)) >= 2:
                 for c in g.mine(1, zone="hand", name="Gempalm Incinerator"):
-                    o = option_for(f, c["id"], contains="ycl")
+                    # The row the game marks as cycling: the cast row's card text says
+                    # "When you cycle" too, and comes first in a main phase (when Bob
+                    # went first, his Bears were out by then; CI run 51446523194).
+                    o = next((o["actionId"] for o in f.get("options", [])
+                              if o.get("objectId") == c["id"] and (o.get("use") or {}).get("kind") == "cycling"), None)
                     if o:
                         st["gem"] = c["id"]
                         return o
