@@ -232,3 +232,44 @@ can't run in a browser); a deck made there lands straight in Deck Depot, with no
   casting another Arcane spell), and Pass at the trays' last step does not cancel.
 - Built with spec 0267.
 
+## Decision 140 — the Phase 13 paper's open questions (Canvas 70)
+
+**Owner, 2026-12-23, by prompt, one question at a time.** The questions are in
+`docs/phase-13/PHASE_13_OPEN_QUESTIONS.md` (branch p13).
+
+- **Where decks live (replaces Decision 137 Q6, "drafts in Deck Depot"):** owner, "the deck builder needs to track
+  changes to decks. saves to decks are strored there. there should be a button or something that makes it obvious to
+  push changes to the deck to deck depot. Deck depot should only be used to show real playable decks in arena once
+  someone confirms in the deck builder that they want it to show in deck depot." Confirmed by prompt: the Deck Builder
+  keeps every working deck (autosaved, changes tracked, unfinished ones included); Deck Depot shows only playable decks
+  sent there with an obvious button ("Put in Deck Depot", passing the deck check); sending a changed deck either updates
+  the Depot deck (its record restarts, with a note first) or adds it as a new one (Decision 137 Q5's two choices move to
+  this button). Changes not yet sent stay in the builder; the Depot deck stays as it was (Q5: C).
+- **Q1 who sees it while built:** B, only the owner until the core play-through (Gate A). Owner: "if its easier set it as
+  an admin only feature since im the only admin. once its ready we make it accessible for all users".
+- **Q2 live counts:** A, worked out in the player's browser (the card list downloads once per card update).
+- **Q3 the first picture fill:** C, as fast as Scryfall's rules allow. Owner: "once the first pull is done it should
+  [not] slow anything down. if you see issues with this let me know". The WebP conversion runs at low priority so games
+  always get the processor first. It stops itself and says so on the Admin page below **50 GB** free.
+- **Q4 a printing not fetched yet:** A, the server fetches that one picture there and then and keeps it.
+- **Q6 sending while the deck is picked in a room:** A, the room takes the new list; a running game finishes with the
+  old one.
+- **Q7 what restarts the record:** A, any card change (main deck or sideboard); a new name or icon keeps it.
+- **Q8 a shared deck:** A, look at it, or "Edit a copy" (a working deck of one's own); the owner's deck is untouched.
+- **Q9 names and keeping:** A, no repeated names (the page suggests "Goblins 2"); working decks kept until deleted.
+- **Q10 the print sheet:** B, every main-deck copy, then the sideboard, both faces of two-faced cards, **plus the tokens
+  and Role sheets the deck makes**; paper **US Letter**.
+- **Q11 the Fan Content / Scryfall notice:** C, none (owner's call: the site is private).
+- **Q12 cards Arena can't play:** A, shown and marked "Can't be played yet", with an "Only cards Arena can play" filter
+  that starts off.
+- **Q13 several filter picks:** B, each pick a small removable tag under the picker (no "+3").
+- **Q14 deck warnings:** A, at once beside the deck, and the full check again on "Put in Deck Depot".
+- **Q15 a printing with no picture:** A, its name on its colour on the page; the print sheet prints a plain card with its
+  name, cost, type and rules text.
+- **Q16 the weekly new-values check:** A, Arena checks weekly and opens one GitHub issue (email), moving from the Windows
+  app when it retires.
+- **Q17 a trial before retiring:** B, none; retire once the "nothing missing" checklist is signed.
+- **Q18 the extras' order:** A, comparison, deck tabs, Results Gallery, list columns.
+- **Q19 retirement:** A, one release removes computer linking, the Account panel, the Admin Computers tab, sending, and
+  Deck Depot's "Get the newest Deck Builder" box; decks already sent keep working.
+
