@@ -1,14 +1,12 @@
-# Phase 13 — open questions for the owner
+# Phase 13 — open questions for the owner (ANSWERED)
 
-**Status: DRAFT** (2026-12-23), part of the Phase 13 paper (`PHASE_13_DECK_BUILDER_LOCKED.md`). Not
-asked yet. Each is asked by prompt, one at a time (AGENTS ESC-001), with a canvas example for every
-option, and recorded as a Decision. "Recommended" is the paper's suggestion, not a decision.
-`PHASE_13_PLAN.md` says when each one is needed.
-
-Already decided, and not asked again: the button and its place, the layout, one result per card, every
-printing's picture kept (about 35 GB), proxy printing in the first version, Save / Save as a copy with
-the 0-0 note, drafts with autosave, core first then extras, format filters and .json last (Decisions 136
-and 137).
+**Status: ANSWERED 2026-12-23** (owner, by prompt, Canvas 70): every answer is in **Decision 140**
+(`docs/decisions/DECISIONS.md`), which is the source; the paper (`PHASE_13_DECK_BUILDER_LOCKED.md`)
+follows it. The questions are kept below as they were asked. Two answers went beyond the options
+written here: question 5's answer (C, "Only inside the Deck Builder") replaced Decision 137 Q6, so
+working decks live in the Deck Builder and Deck Depot shows only playable decks sent there with a
+**Put in Deck Depot** button; questions 6 and 9 were asked reworded for that model. Question 11 was
+answered C (no notice), question 17 B (no trial).
 
 ---
 

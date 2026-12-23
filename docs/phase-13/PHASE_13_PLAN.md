@@ -17,16 +17,16 @@ research pack (`local/notes/deck-builder-in-arena/`); each spec measures its own
 
 | # | Spec | Size | Needs first | Canvas from the owner first? |
 |---|---|---|---|---|
-| P13-00 | **Lock the paper; amend ISO-002**, `CLAUDE.md`, `README.md`, AGENTS "Current work", `ROADMAP.md`; record the lock as a Decision | S | The owner's answers to the open questions that change the paper (1, 2, 3, 4) | No (questions by prompt, each with a canvas example) |
+| P13-00 | **Lock the paper; amend ISO-002**, `CLAUDE.md`, `README.md`, AGENTS "Current work", `ROADMAP.md`; record the lock as a Decision | S | The owner's lock (the open questions are answered: Decision 140) | No |
 | P13-01 | **Card data on the server**: daily check of Scryfall's bulk file, import into new tables, switch in one step, catalogs and supertypes, worked-out search fields, Admin status line, weekly new-values check in CI; CARD-001, CARD-002, ARCH-006 note, the "no card database" wording | L | P13-00 | A small one: the Admin status line |
 | P13-02 | **The picture mirror and its first fill**: PNG to three WebP pictures (corners filled), the fill job with its pace and resume, top-ups, on-demand fetch before the fill is done, Admin progress; CARD-003, the "never fetches pictures" wording | L | P13-01 | A small one: the Admin progress line (can share P13-01's) |
-| P13-03 | **Saving**: the page's way into Deck Depot (same checks as an import), drafts, autosave, Save / Save as a copy, the deck version and the record restart, opening any Depot deck; Deck Depot's "Draft" mark and Edit buttons | L | P13-01 (P13-02 for pictures on save; can start with the server half first) | **Yes**: the Draft mark in Deck Depot, the Edit / Edit a copy buttons, the Save note's words, the "Saved / Not saved" line |
-| P13-04 | **Search and live counts**: every filter but format and Game Changer, the index, results, the ported differential harness | XL | P13-01; open question 2 answered | No for the engine; the filter column's look is in P13-05's canvas |
-| P13-05 | **The page**: the menu button, layout, filter column, Pictures / List results, the printings strip, the close-up | L | P13-02, P13-04 | **Yes**: the full page at 1920 x 1080 (filters, grid sizes, list columns, printings strip, close-up place, Advanced filters' opening), plus open question 13's picker summaries |
+| P13-03 | **Working decks and Put in Deck Depot** (Decision 140): every working deck kept in the builder with autosave and tracked changes; the Put in Deck Depot button (same checks as an import) with Update (record restarts, note first) or Add as a new deck; the deck version and the record restart; unique names; Edit on a Depot deck, Edit a copy on a shared one | L | P13-01 (P13-02 for pictures on sending; can start with the server half first) | **Yes**: the working-deck list in the builder, the Put in Deck Depot button and its two choices, the update note's words, the "changes since it was put in Deck Depot" line, the "Saved / Not saved" line, the Edit / Edit a copy buttons on Deck Depot |
+| P13-04 | **Search and live counts**: every filter but format and Game Changer, the index, results, the ported differential harness | XL | P13-01 (counts in the browser, Decision 140 Q2) | No for the engine; the filter column's look is in P13-05's canvas |
+| P13-05 | **The page**: the menu button, layout, filter column, Pictures / List results, the printings strip, the close-up | L | P13-02, P13-04 | **Yes**: the full page at 1920 x 1080 (filters, grid sizes, list columns, printings strip, close-up place, Advanced filters' opening), the removable filter tags, the "Can't be played yet" mark and filter, the admin-only button (Decision 140 Q1, Q12, Q13) |
 | P13-06 | **Building the deck**: the deck column, quantities, move, swap printing, checks as you build, tokens / Specialize / meld / Roles brought and listed | L | P13-03, P13-05 | **Yes**: the deck column and its warnings, the tokens list |
 | P13-07 | **Deck stats**: types, symbols against sources, curve, odds, sample hand | M | P13-06 | **Yes**: where the stats sit under the deck and how each chart looks |
 | P13-08 | **Decklists in and out**: paste, upload, download, every accepted style, unread lines listed back | M | P13-06 | **Yes** (small): the paste / upload window and the "lines not found" list |
-| P13-09 | **Proxy printing**: the PNG fetch, the PDF by the print rules, progress and Cancel, daily clean-up; CARD-004; the PDF library's software-index row | M | P13-03 (works on saved decks and drafts) | **Yes** (small): the Print proxies button and its progress window; open question 10 answered |
+| P13-09 | **Proxy printing**: the PNG fetch, the PDF by the print rules, progress and Cancel, daily clean-up; CARD-004; the PDF library's software-index row | M | P13-03 (works on working decks and Depot decks) | **Yes** (small): the Print proxies button and its progress window (sheet contents and US Letter settled, Decision 140 Q10) |
 | Gate A | **The owner's core play-through** | — | P13-00 to P13-09 released | — |
 | P13-10 | **Comparison** (2-7 printings side by side) | M | Gate A | **Yes** |
 | P13-11 | **Deck tabs** (several decks open at once) | M | Gate A | **Yes** |
@@ -48,7 +48,7 @@ P13-00
   │
 P13-01 ──────────────┬───────────────┐
   │                  │               │
-P13-02 (mirror)    P13-04 (search)  P13-03 server half (saving, drafts)
+P13-02 (mirror)    P13-04 (search)  P13-03 server half (working decks, sending)
   │   (the first fill runs for days in the background from here on)
   └────────┬─────────┘               │
         P13-05 (page) ───────────────┤
@@ -85,16 +85,16 @@ P13-07   P13-08    P13-09
 
 ## 3. What needs the owner, and when
 
+The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-23). What is left:
+
 | When | What |
 |---|---|
-| Before P13-00 | Open questions 1-4 (who can use it while it is built, where counts are worked out, when the fill runs and the disk floor, a picture not yet in the mirror); then the lock |
-| Before P13-03 | Questions 5-9 (where an edit in progress is kept, Save while picked in a room, what restarts the record, shared decks, drafts' names and lifetime); the Deck Depot canvas |
-| Before P13-05 | The page canvas; questions 12-15 (cards Arena can't play, picker summaries, warnings while building, a card Scryfall has no picture for) |
-| Before P13-09 | Question 10 (what goes on the sheet, paper size); question 11 (the Fan Content notice) |
-| At Gate A | The core play-through |
-| Before each extra | Its canvas; question 18 (the order) |
+| Before P13-00 | The lock itself |
+| Before P13-02 | Confirm the fill's top speed (the paper proposes at most 10 pictures a second, since Scryfall publishes no limit for its picture host) |
+| Before P13-03 | The working decks / Put in Deck Depot canvas |
+| Before P13-05 to P13-09 | Each one's canvas |
+| At Gate A | The core play-through; then the button opens to every player |
+| Before each extra | Its canvas (order settled: comparison, deck tabs, Results Gallery, list columns) |
 | Before P13-14 | The rework canvas |
-| At P13-15 | Questions 16-17 (the taxonomy check, the trial period) and the checklist sign-off |
-| Before P13-16 | Question 19 (what retirement removes, and when) |
-
-The questions themselves are in `PHASE_13_OPEN_QUESTIONS.md`.
+| At P13-15 | The checklist sign-off (no trial period) |
+| Before P13-16 | The owner's word that the Windows app is retired (one release then removes it all) |

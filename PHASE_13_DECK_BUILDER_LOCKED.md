@@ -10,15 +10,15 @@ This page is the top-level paper an active phase has (AGENTS "Current work"). It
 
 - `docs/phase-13/PHASE_13_PLAN.md` — the specs in order, their rough sizes, what can run side by side,
   and which ones need a canvas from the owner first.
-- `docs/phase-13/PHASE_13_OPEN_QUESTIONS.md` — the questions still open for the owner, each in plain
-  English with a game example. They are asked one at a time, by prompt (ESC-001), each with a canvas
-  example.
+- `docs/phase-13/PHASE_13_OPEN_QUESTIONS.md` — the paper's 19 questions for the owner, each in plain
+  English with a game example. All answered by prompt on Canvas 70 (Decision 140, 2026-12-23); this
+  paper follows the answers.
 
 When the phase closes, this page and that folder move to `docs/history/phases/phase-13/`.
 
 The research behind this paper is the owner's git-ignored pack `local/notes/deck-builder-in-arena/`
-(features, card data, pictures, search, Arena today, risks, online checks) and Canvas 67
-(`local/notes/canvases/canvas-67-deck-builder/`). Evidence marks follow EVID-001: SOURCE (read in code or
+(features, card data, pictures, search, Arena today, risks, online checks), Canvas 67
+(`local/notes/canvases/canvas-67-deck-builder/`) and Canvas 70 (`canvas-70-phase-13-questions/`). Evidence marks follow EVID-001: SOURCE (read in code or
 docs), RUN (measured), THINK (an estimate that must be measured before a spec relies on it), USER (the
 owner's words).
 
@@ -36,8 +36,10 @@ To do that, Arena's server keeps three things it has never kept before:
 1. **Its own copy of Scryfall's card list** (every printing, about 118,000), refreshed when Scryfall
    publishes a new one. This is what search reads.
 2. **A picture of every printing** (about 35 GB), each fetched once from Scryfall and turned into
-   Arena's own WebP pictures. Searching, the close-up and saved decks all use these.
-3. **Unfinished decks** (drafts), saved automatically as the player works, so nothing is lost.
+   Arena's own WebP pictures. Searching, the close-up and the decks in Deck Depot all use these.
+3. **Every working deck in the Deck Builder**, finished or not, saved automatically as the player works
+   and with its changes tracked, so nothing is lost. Deck Depot shows only playable decks the player
+   has sent there with the **Put in Deck Depot** button.
 
 It also prints proxy decks, as the Windows app does, from the first version.
 
@@ -47,8 +49,8 @@ a check against the Windows app finds nothing missing, the Windows app is retire
 
 **A game example.** Pat clicks **Deck Builder**, types "goblin" and ticks Red. The Creature box says
 "201" before Pat clicks it. Pat clicks Goblin Chieftain, sees its 9 printings, picks the one with the
-art Pat likes, and adds four. Pat stops for dinner with 41 cards: the deck is already in Deck Depot,
-marked **Draft**. After dinner Pat finishes it, presses **Save**, and picks it in a room against
+art Pat likes, and adds four. Pat stops for dinner with 41 cards: the deck is already saved in the Deck
+Builder. After dinner Pat finishes it, presses **Put in Deck Depot**, and picks it in a room against
 RudeLeft. The night before the game Pat presses **Print proxies** and gets a PDF of 3 x 3 card sheets.
 
 ---
@@ -75,9 +77,42 @@ Decision 137 (Canvas 67, 2026-12-23):
 | Q2 The layout | B: Arena's own style. Filters on the left (the Windows app's filters, same order), card pictures in the middle with a Pictures / List switch (List is one row per printing), the deck on the right |
 | Q3 Printings in search | B: one result per card; a click opens every printing of it to pick the one to play or print |
 | Q4 Pictures | B: a full copy on the server for **every printing** (about 118,000; about 35 GB), each fetched once from Scryfall's PNG at a pace inside Scryfall's limits, turned into Arena's WebP pictures (close-up, table picture, art crop), the PNG deleted; new sets topped up as they arrive. **Printing a proxy deck** fetches that deck's PNGs, makes the print sheet, and the daily clean-up removes them |
-| Q5 Changing a Depot deck | C: "Save" changes the deck itself, "Save as a copy" keeps the original. Owner: "if you edit a deck it loses it record since its not the same deck anymore. There should be a notes that states this in case the player cares." |
-| Q6 Unfinished decks | A: drafts in Deck Depot, marked "Draft", not pickable for a game until they pass the deck check. Owner: "there should be an autosave mechanism we dont want people to lose their work" |
+| Q5 Changing a Depot deck | C: two choices, now on the **Put in Deck Depot** button (Decision 140): update the Depot deck itself, or add it as a new one. Owner: "if you edit a deck it loses it record since its not the same deck anymore. There should be a notes that states this in case the player cares." |
+| Q6 Unfinished decks | *Replaced by Decision 140 (below).* Was: A, drafts in Deck Depot. Still stands: owner, "there should be an autosave mechanism we dont want people to lose their work" |
 | Q7 Order | B: the core first, then the extras one at a time; **proxy printing in the first version**. Extras the owner uses: comparison, deck tabs, the Results Gallery, list columns. Format filter, Game Changer filter, other-format checks, .json export: owner, "I still use theses but they can wait. we will need to rework the format and game changer filters. we can wait to the end to do these" |
+
+Decision 140 (Canvas 70, 2026-12-23), the paper's open questions:
+
+- **Where decks live (replaces Decision 137 Q6).** Owner: "the deck builder needs to track changes to
+  decks. saves to decks are strored there. there should be a button or something that makes it obvious
+  to push changes to the deck to deck depot. Deck depot should only be used to show real playable decks
+  in arena once someone confirms in the deck builder that they want it to show in deck depot." So the
+  **Deck Builder keeps every working deck** (autosaved, changes tracked, unfinished ones included);
+  **Deck Depot shows only playable decks** sent there with an obvious **Put in Deck Depot** button
+  (passing the deck check); sending a changed deck either **updates** the Depot deck (its record
+  restarts, with a note first) or **adds it as a new one**. Changes not yet sent stay in the builder;
+  the Depot deck stays as it was.
+
+| Question | Owner's answer |
+|---|---|
+| Q1 Who sees it while built | B: only the owner until Gate A. Owner: "if its easier set it as an admin only feature since im the only admin. once its ready we make it accessible for all users" |
+| Q2 Live counts | A: worked out in the player's browser (the card list downloads once per card update) |
+| Q3 The first picture fill | C: as fast as Scryfall's rules allow. Owner: "once the first pull is done it should [not] slow anything down. if you see issues with this let me know". The WebP conversion runs at low priority so games always get the processor first; the fill stops itself below **50 GB** free and says so on the Admin page |
+| Q4 A printing not fetched yet | A: fetched there and then, and kept |
+| Q6 Sending while picked in a room | A: the room takes the new list; a running game finishes with the old one |
+| Q7 What restarts the record | A: any card change (main deck or sideboard); a new name or icon keeps it |
+| Q8 A shared deck | A: look at it, or "Edit a copy" (a working deck of one's own) |
+| Q9 Names and keeping | A: no repeated names (the page suggests "Goblins 2"); working decks kept until deleted |
+| Q10 The print sheet | B: every main-deck copy, then the sideboard, both faces of two-faced cards, **plus the tokens and Role sheets the deck makes**; **US Letter** |
+| Q11 A Fan Content / Scryfall notice | C: none (the site is private) |
+| Q12 Cards Arena can't play | A: shown and marked "Can't be played yet"; an "Only cards Arena can play" filter, off at first |
+| Q13 Several filter picks | B: each pick a small removable tag under the picker |
+| Q14 Deck warnings | A: at once beside the deck, and the full check again on Put in Deck Depot |
+| Q15 A printing with no picture | A: its name on its colour; the print sheet prints a plain card with its name, cost, type and rules text |
+| Q16 The weekly new-values check | A: Arena checks weekly and opens one GitHub issue (email), moving from the Windows app |
+| Q17 A trial before retiring | B: none; retire once the "nothing missing" checklist is signed |
+| Q18 The extras' order | A: comparison, deck tabs, Results Gallery, list columns |
+| Q19 Retirement | A: one release removes it all; decks already sent keep working |
 
 ---
 
@@ -86,7 +121,7 @@ Decision 137 (Canvas 67, 2026-12-23):
 ### In
 
 - A **Deck Builder** menu button right of Deck Depot, and its own page (its own lazy download, so no
-  other page gets heavier).
+  other page gets heavier). Admin only until Gate A, then every player (Decision 140 Q1).
 - **Card data on the server**: Scryfall's `default_cards` bulk file (every printing), its catalogs
   (card types, subtypes, keywords) and the Comprehensive Rules supertypes; refreshed when Scryfall
   publishes a new file; status on the Admin page.
@@ -95,17 +130,22 @@ Decision 137 (Canvas 67, 2026-12-23):
   update; also the back faces, tokens, Specialize faces, meld results and Role sheets.
 - **Search**: every filter of the Windows app, in its order (standard and Advanced), with the live
   counts beside every choice; results as Pictures (one per card) or List (one row per printing); every
-  printing of a card on a click; the close-up with flip and rotate; name suggestions as you type.
+  printing of a card on a click; the close-up with flip and rotate; name suggestions as you type; each
+  filter pick a removable tag; cards Arena can't play marked "Can't be played yet", with an "Only cards
+  Arena can play" filter, off at first.
 - **The deck**: main deck and sideboard, quantities, move, remove, change printing; deck name; the deck
-  checks as you build (from Arena's own deck rules), with the final word at save (the server's checks,
-  as today); tokens, Specialize faces, meld results and Role sheets brought automatically; deck stats
+  checks at once as you build (from Arena's own deck rules), with the final word on Put in Deck Depot
+  (the server's checks, as today); tokens, Specialize faces, meld results and Role sheets brought automatically; deck stats
   (types, symbols against sources, curve, opening-hand and draw odds, sample hand).
-- **Saving**: drafts in Deck Depot marked "Draft", saved automatically; "Save" and "Save as a copy" for
-  a deck already in Deck Depot, with the note that "Save" starts its record again at 0-0; opening any
-  Depot deck (including every deck sent from the Windows app) in the page.
+- **Saving**: every working deck kept in the Deck Builder, saved automatically with its changes
+  tracked, unfinished ones included; **Put in Deck Depot** sends a playable deck to Deck Depot, either
+  updating the Depot deck it came from (its record starts again at 0-0, with a note first) or adding it
+  as a new one; opening any Depot deck (including every deck sent from the Windows app) in the builder,
+  and "Edit a copy" of a deck shared with you.
 - **Decklists**: paste a list, upload a `.txt`, download a `.txt`, in every style the Windows app reads
   (including `4 Lightning Bolt (M11) 146`).
-- **Proxy printing** in the first version: a PDF print sheet made from the deck's PNGs, by the Windows
+- **Proxy printing** in the first version: a PDF print sheet on US Letter made from the deck's PNGs
+  (main deck, sideboard, both faces, plus the tokens and Role sheets the deck makes), by the Windows
   app's print rules.
 - **Then, one spec each**: comparison (2-7 printings side by side), several decks open as tabs, the
   Results Gallery, choosing the list's columns.
@@ -120,7 +160,7 @@ Decision 137 (Canvas 67, 2026-12-23):
 - Any play mode other than Open Format (FMT-001). A "legal in Commander" filter or a Commander deck
   check is a search aid for decks played elsewhere, never a game Arena offers.
 - Magic rules outside the engine (ARCH-002). The page's quick checks read the engine's own deck rules
-  document; the server's save check stays the authority.
+  document; the server's check on Put in Deck Depot stays the authority.
 - Anything a game reads from Scryfall data (ARCH-006). A game still gets every card's words and
   behaviour from the engine.
 - Phones and tablets (UI-006): 1920 x 1080 and up, Chrome, Edge and Firefox (Decision 113).
@@ -147,7 +187,7 @@ Today:
 Proposed (at lock, spec P13-00):
 
 > **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED (owner, Decisions 136 and 137,
-> Phase 13 locked <date>).** Its features are being rebuilt as Arena's own Deck Builder page (Phase 13);
+> Phase 13 locked <date>; Decision 140).** Its features are being rebuilt as Arena's own Deck Builder page (Phase 13);
 > no code is merged and nothing in Arena runs or imports it. It is still a separate project, handled in
 > its own session, until the owner retires it after Phase 13's "nothing missing" check. Read and copy
 > freely (ISO-003 still applies to what is copied: a copied rule or test is re-checked against Arena, not
@@ -224,9 +264,9 @@ Proposed (spec P13-01 adds CARD-001 and CARD-002; P13-02 adds CARD-003; P13-09 a
 >   into Arena's three WebP pictures, and deleted; nothing in the mirror is committed to git (GIT-001).
 >   _REVIEW._ / _AUTO._ (the size and corner checks in P13-02.)
 > - **CARD-004 — MUST:** Make proxy print sheets only for a signed-in player, from that player's own
->   deck or a deck shared with them, and delete the fetched PNGs and the finished PDF in the daily
->   clean-up. The site stays a private, invitation-only family site; Wizards' Fan Content Policy does not
->   cover proxies (owner's choice, Decision 137). _REVIEW._
+>   working deck or Depot deck, or a deck shared with them, and delete the fetched PNGs and the finished
+>   PDF in the daily clean-up. Proxy printing exists because the site is a private, invitation-only family
+>   site (owner, Decisions 137 and 140). _REVIEW._
 
 ### R5. AGENTS ARCH-006 (Scryfall text is never game behaviour)
 
@@ -241,25 +281,29 @@ ARCH-006 stands as written. Proposed addition (spec P13-01), to close a gap the 
 "Changing the Scryfall / Forge responsibility boundary" and "adding a second source of game legality"
 are on the escalation list. This paper is that escalation. The boundary after Phase 13: **Scryfall
 supplies names, printings, words to search and pictures; the engine supplies rules and decides what
-is playable; the server's save check is the only deck authority.** The page's warnings while building
+is playable; the server's check on Put in Deck Depot (and on an import) is the only deck authority.** The page's warnings while building
 read the engine's own deck rules document (`/api/deck-rules`), so they are a preview of the one source,
 not a second one. No wording change to the list itself.
 
-### R7. Deck Depot: decks that change, and drafts
+### R7. Deck Depot: decks that change; working decks live in the Deck Builder
 
 Today (`docs/architecture/DECK_DEPOT.md`, `DECK_IMPORT_PIPELINE.md`; SOURCE): a deck is an imported
 package whose cards never change; every deck in Deck Depot has passed the deck check; decks come from
-the Windows app.
+the Windows app. The first and third stay true in spirit; only the second sentence's "never change"
+changes.
 
 Proposed (spec P13-03), in `DECK_DEPOT.md`:
 
-> **Since Phase 13** a deck is made or changed on the Deck Builder page as well as sent from the Windows
-> Deck Builder (until it is retired). A deck that has not passed the deck check is a **draft**: it is kept
-> in Deck Depot marked "Draft", saved automatically as its owner works, and is never offered for a game,
-> shared, or counted in the Hall. Pressing **Save** on a Depot deck changes the deck itself: it keeps its
-> name, icon, shares and id, and its record starts again at 0-0 (owner, Decision 137 Q5: "it's not the
-> same deck anymore"), after a note that says so. **Save as a copy** makes a new deck and leaves the
-> original as it was. A game already running keeps the list it started with (the frozen match setup).
+> **Since Phase 13** (owner, Decisions 137 and 140) decks reach Deck Depot from the Deck Builder page's
+> **Put in Deck Depot** button, as well as from the Windows Deck Builder until it is retired. **Deck
+> Depot holds only playable decks**: a deck gets there only by passing the deck check, as an import
+> does. Working decks, finished or not, live in the Deck Builder (saved automatically, changes tracked)
+> and are never offered for a game, shared, or counted in the Hall. Sending a changed deck either
+> **updates** the Depot deck it came from (it keeps its name, icon, shares and id; its record starts
+> again at 0-0 after any card change, with a note first: owner, "it's not the same deck anymore") or
+> **adds it as a new deck**. Until it is sent, the Depot deck stays exactly as it was. A room that has the
+> deck picked takes the new list; a game already running keeps the list it started with (the frozen
+> match setup).
 
 ### R8. AGENTS FMT-001 (one play mode) — at the last step only
 
@@ -272,7 +316,7 @@ Proposed note (spec P13-14, the reworked format filters):
 ### R9. Wording rules the page meets as written (no change)
 
 - **No "N more"** (owner, 2026-12-21). The Windows app's picker summaries ("Goblin, Elf +3", its
-  SRCH-023) do not come across; the page names every picked item. Open question 13 asks how.
+  SRCH-023) do not come across; each pick is a small removable tag under the picker (Decision 140 Q13).
 - **Hover notes, not tooltips** (Phase 12 Standard 7): the Windows app's help text on every filter (its
   SRCH-035) becomes the page's hover notes.
 - **No "Forge" in player text** (`PLAYER_WORDS.md`, `scripts/check-wording.py`), no screen-reader code,
@@ -321,7 +365,7 @@ quoted.
 - The Admin page shows the card list's date, the last check, and any failure, in plain words.
 - The weekly check of new Scryfall values (new layouts, legality words, subtypes, picture coverage)
   moves into Arena's CI as the Windows app has it (its VER-009, VER-015), telling the owner by one
-  GitHub issue.
+  GitHub issue, which emails him (Decision 140 Q16).
 - Rules: CARD-001, CARD-002, R3, R5.
 
 **Check.**
@@ -344,16 +388,21 @@ quoted.
   with its see-through corners filled in the border colour, as the Windows app does today; the 384 px
   table picture at WebP 80; the art crop at WebP 80), store them in Arena's picture store, and delete the
   PNG. About 300 KB per printing (RUN-based, spec 0121's sizes), so about 35 GB in all.
-- **The first fill**: one background job, one picture at a time, at a pace inside Scryfall's rules
-  (the picture host has no published limit; the job still keeps a steady, modest pace and stops on any
-  `429` or error burst), at lower priority than games and deck checks. It can be stopped and resumes
-  where it left off. The Admin page shows how far it has got ("61,204 of 118,305 printings") and the
-  disk it uses. Open question 3 asks when it may run.
+- **The first fill** (Decision 140 Q3): one background job, **as fast as Scryfall's rules allow**, all
+  day. Scryfall publishes no limit for its picture host, so "as fast as allowed" is set as at most 10
+  pictures a second (its limit for ordinary requests; THINK, to be confirmed with the owner when the
+  spec is written), stopping at once on any `429` or burst of errors. The downloads keep going while the
+  **WebP conversion runs at low priority**, so a game always gets the processor first; conversion, not
+  download, is expected to set the real length (measured first). It can be stopped and resumes where it
+  left off. The Admin page shows how far it has got ("61,204 of 118,305 printings") and the disk it
+  uses. It **stops itself below 50 GB free** on the share and says so on the Admin page.
 - **Topping up**: after each card update, only the new printings are fetched, and a printing whose
   picture Scryfall has changed (its picture date) is fetched again.
-- **Before the fill is done**: a printing not yet in the mirror is fetched the first time someone looks
-  at it (open question 4), or shows its name on its colour, as a picture-less card does in a game today.
-- Saved decks take their pictures from the mirror. A deck sent from the Windows app still brings its
+- **Before the fill is done, or the day a new set arrives**: a printing not yet in the mirror is fetched
+  there and then the first time someone looks at it, and kept (Decision 140 Q4).
+- **A printing Scryfall has no picture for** (about 160): shown by its name on its colour, as a
+  picture-less card already is in a game (Decision 140 Q15).
+- Decks put in Deck Depot take their pictures from the mirror. A deck sent from the Windows app still brings its
   own, until retirement.
 - The weekly picture clean-up never deletes a mirror picture (they are kept on purpose); it keeps
   deleting unused pictures that only a deck brought.
@@ -363,49 +412,71 @@ quoted.
 
 - Against the stand-in picture server: a printing is fetched once, never twice; the PNG is gone after;
   a `429` pauses the job; a stopped job resumes at the next printing; a changed picture date fetches
-  again.
+  again; a printing looked at before the fill reaches it is fetched at once and not again; free space
+  under the floor stops the job and shows the Admin notice.
 - The pictures match what players see today: a test compares the server's close-up and crop for a fixed
   set of cards (a two-faced card, a split card, a borderless card, a token, an old white-bordered card)
   with what the Windows app makes from the same PNG, by size and by pixels, corners included.
 - Measured on the Unraid box: time per printing (download plus three conversions), so the first fill's
-  real length is known before it starts; disk used after 1,000 printings; game speed during the fill.
+  real length is known before it starts; disk used after 1,000 printings; game speed during the fill
+  (the match-speed numbers with and without the fill running: the owner's "if you see issues with this
+  let me know").
 - By eye: the close-up shows the artist and copyright line, uncut, on a dozen printings of different
   frames.
 
-### Step 3 — Saving decks: drafts, autosave, Save and Save as a copy (P13-03)
+### Step 3 — Working decks, autosave, and Put in Deck Depot (P13-03)
 
-**What.**
+**What** (Decision 140, which replaces Decision 137 Q6).
 
-- A new way into Deck Depot: the page sends the deck's list (printings by Scryfall id, quantities,
-  sideboard); the server builds the deck from the mirror's pictures and runs **the same checks as an
-  import** (Open Format's size and copies, the sideboard rule, the engine's resolve, unique name). A deck
-  that passes is a normal Depot deck. One that does not is kept as a **draft**.
-- **Autosave**: every change on the page is saved to the server a moment after the player stops (THINK:
-  about 2 seconds), and on leaving the page. A small line on the page says "Saved" or "Saving..." or
-  "Not saved: no connection, trying again". A draft never needs the engine; only "Save" runs the full
-  check (the engine check costs about 3 s and 611 MB, SOURCE).
-- **Drafts in Deck Depot**: marked "Draft", with the reason it can't be played yet ("41 cards: a deck
-  needs at least 60"). Not offered in a room, not shareable, not in the Hall.
-- **Save / Save as a copy** on a deck already in Deck Depot: "Save" keeps the deck's id, name, icon and
-  shares, replaces its cards, and starts its record again at 0-0. Before it saves, a note says so: "Saving
-  changes Red Burn itself. Its record (12-4) starts again at 0-0, because it is not the same deck any
-  more. To keep the record, choose Save as a copy." "Save as a copy" makes a new deck beside it.
-- The record restart: each deck gets a version number; the Hall keeps its games as they are, and the
-  deck's record counts only games played with its current version (the Hall's history is not edited).
-- Opening a Depot deck in the page: every deck's lines already carry the Scryfall set and number
-  (SOURCE), so any deck, including every deck sent from the Windows app, opens with its printings.
+- **Working decks live in the Deck Builder.** Every deck a player is building, finished or not, is kept
+  on the server as a working deck of the Deck Builder, with its changes tracked. Working decks are never
+  in Deck Depot, never offered for a game, shared, or counted in the Hall. They are kept until the player
+  deletes them. No two of a player's decks (working or in Deck Depot) share a name; the page suggests
+  "Goblins 2".
+- **Autosave**: every change is saved to the server a moment after the player stops (THINK: about 2
+  seconds), and on leaving the page. A small line on the page says "Saved" or "Saving..." or "Not saved:
+  no connection, trying again". Autosave never needs the engine.
+- **Changes tracked**: a working deck opened from Deck Depot knows which Depot deck it came from and shows
+  what differs from it ("2 cards changed since it was put in Deck Depot"). The Depot deck stays exactly as
+  it was until the player sends the changes.
+- **Put in Deck Depot**: an obvious button on the page. The server builds the deck from the mirror's
+  pictures and runs **the same checks as an import** (Open Format's size and copies, the sideboard rule,
+  the engine's resolve, unique name; the engine check costs about 3 s and 611 MB, SOURCE). A deck that
+  fails stays in the builder, with the reasons in player words ("41 cards: a deck needs at least 60").
+  For a working deck that came from a Depot deck, the button offers two choices (Decision 137 Q5, moved
+  here):
+  - **Update "Red Burn"**: keeps the deck's id, name, icon and shares and replaces its cards. Any card
+    change (main deck or sideboard) starts its record again at 0-0; a new name or icon does not (Decision
+    140 Q7). Before it sends, a note says so: "Updating Red Burn changes the deck itself. Its record
+    (12-4) starts again at 0-0, because it is not the same deck any more. To keep the record, add it as a
+    new deck."
+  - **Add as a new deck**: a new Depot deck beside the original, which keeps its record.
+- **A room or a game**: a room that has the deck picked takes the new list; a game already running
+  finishes with the old one (Decision 140 Q6; the frozen match setup).
+- **The record restart**: each Depot deck gets a version number; the Hall keeps its games as they are,
+  and the deck's record counts only games played with its current version (the Hall's history is not
+  edited).
+- **Opening decks in the builder**: "Edit" on one's own Depot deck makes (or reopens) its working deck;
+  every deck's lines already carry the Scryfall set and number (SOURCE), so any deck, including every
+  deck sent from the Windows app, opens with its printings. On a deck shared with you: look at it, or
+  **Edit a copy**, a working deck of your own; the owner's deck is untouched (Decision 140 Q8).
 - Rules: R7. RULES_FIDELITY row: CR 100.2a, 100.4a, Open Format unchanged.
 
 **Check.**
 
 - Server tests for each refusal, in the player words the import uses today.
-- A browser test, real clicks: build 41 cards, close the tab, open the page again: all 41 are there and
-  Deck Depot shows the draft marked "Draft", not offered in a room. Pull the network mid-change: the page
-  says it is not saved, then saves when the network returns.
-- Save on a deck with a record: the note appears with the record in it; after saving, Deck Depot shows
-  0-0 and the same name, icon and shares; a shared friend sees the new list. Save as a copy: two decks,
-  the original's record unchanged.
-- A game started before the Save keeps the old list to its end.
+- A browser test, real clicks: build 41 cards, close the tab, open the page again: all 41 are there; Deck
+  Depot does not show the deck, and no room offers it. Pull the network mid-change: the page says it is
+  not saved, then saves when the network returns.
+- Open "Red Burn" (12-4) from Deck Depot, swap two cards, close the tab: Deck Depot still shows the old
+  list and 12-4; the builder shows the two changes.
+- Put in Deck Depot, Update: the note appears with the record in it; after sending, Deck Depot shows 0-0
+  and the same name, icon and shares; a shared friend sees the new list; a room that had it picked shows
+  the new list. Rename only: the record stays. Add as a new deck: two decks, the original's record
+  unchanged.
+- A game started before the update keeps the old list to its end.
+- RudeLeft's Edit a copy of Pat's shared deck: a working deck of his; Pat's deck unchanged.
+- A new working deck named like an existing deck: the page offers "Goblins 2".
 
 ### Step 4 — Search and the live counts (P13-04)
 
@@ -422,9 +493,15 @@ quoted.
   possible. The count always equals what picking it returns (its SRCH-050).
 - **Results** on Search (not live): one result per card in Pictures, one row per printing in List, no
   cap and no paging the player sees (a long list draws only what is on screen).
-- Where the counts are worked out (in the player's browser, or on the server) is open question 2.
-  Either way the in-memory index the Windows app proved (a bitset per filter value, about 1 ms a pick,
-  RUN) is the method, and its traps are carried over exactly (`search.md`).
+- **The counts are worked out in the player's browser** (Decision 140 Q2): the page downloads a compact
+  card file made from the server's card list once per card update (kept by the browser until the next
+  one) and builds the in-memory index the Windows app proved (a bitset per filter value, about 1 ms a
+  pick, RUN) in a background worker; its traps are carried over exactly (`search.md`). The server serves
+  the file, the pictures and the exact look-ups (a pasted list, a deck opened, every printing of a
+  card), all from the same card list.
+- Each filter pick shows as a small removable tag under its picker (Decision 140 Q13).
+- Cards Arena can't play are shown, marked "Can't be played yet", with an "Only cards Arena can play"
+  filter that starts off (Decision 140 Q12); the playable list comes from the engine's deck rules.
 - The word lists in the pickers come from Scryfall's catalogs and the Comprehensive Rules, never a
   hand-kept list.
 
@@ -438,12 +515,13 @@ quoted.
 - The same fixed set of searches run in the Windows app and in Arena over the same Scryfall file give
   the same results (the list of printings, in order).
 - Measured, not estimated: the time from a click to the counts on the page at 1920 x 1080 in Chrome,
-  Edge and Firefox, from outside the home network; the server's memory with the index loaded (open
-  question 2).
+  Edge and Firefox; the card file's size and its first download time on Phase 11's "slow 4G" link; the
+  tab's memory with the index built; that only the Deck Builder page downloads it.
 
 ### Step 5 — The page: layout, results, printings, close-up (P13-05)
 
-**What.** The **Deck Builder** button right of Deck Depot. The page in Arena's style (Decision 137 Q2):
+**What.** The **Deck Builder** button right of Deck Depot, shown only to admins (the owner is the
+only admin) until Gate A, then to every player (Decision 140 Q1). The page in Arena's style (Decision 137 Q2):
 filters on the left, results in the middle with the Pictures / List switch, the deck on the right. A
 card's printings open on a click (one strip of every printing, with set, year and artist) to pick one
 to add or to swap in the deck. The close-up as in Deck Depot and games: flip, rotate (split and battle
@@ -459,14 +537,15 @@ loading targets; the other pages' loading numbers unchanged.
 ### Step 6 — Building the deck: the deck column, checks, tokens (P13-06)
 
 **What.** Main deck and sideboard lists with `+` / `–`, Remove, Move to sideboard / main deck, change
-printing, the deck's name. Checks as you build, read from Arena's own deck rules (`/api/deck-rules`):
+printing, the deck's name. Checks shown at once beside the deck as you build, and the full check again
+on Put in Deck Depot (Decision 140 Q14), read from Arena's own deck rules (`/api/deck-rules`):
 size, copies (basic lands unlimited), sideboard 15 and kept only when used, side decks for Contraptions
 and Attractions, cards Arena can't play yet, printings that matter, more than one copy of a legendary
 permanent (its ARN-009, a warning). Tokens, Specialize faces, meld results and Role sheets the deck needs
 are worked out and brought automatically, and listed, as the Windows app's Tokens list does.
 
-**Check.** Browser tests, real clicks: a 101-card deck shows the size warning and Save explains why it
-is a draft; five Lightning Bolts warns; a Brisela piece brings Brisela; a Role maker brings its Role
+**Check.** Browser tests, real clicks: a 101-card deck shows the size warning at once, and Put in Deck
+Depot refuses it with the same reason, leaving it in the builder; five Lightning Bolts warns; a Brisela piece brings Brisela; a Role maker brings its Role
 sheet; a Specialize card brings its five faces. The page's warning and the server's refusal agree on a
 fixed set of decks (one source: the engine's deck rules).
 
@@ -494,31 +573,36 @@ downloaded list pasted back gives the same deck.
 
 ### Step 9 — Proxy printing (P13-09)
 
-**What.** A **Print proxies** button on the page and on the deck's Deck Depot page. The server fetches
-the deck's PNGs from Scryfall (each face of a two-faced card printed as its own proxy; each copy
-repeated; main deck then sideboard), makes the PDF by the Windows app's print rules (its PRN-001 to
+**What.** A **Print proxies** button on the page (for any working deck, finished or not) and on the
+deck's Deck Depot page. The server fetches the deck's PNGs from Scryfall: every main-deck copy, then
+the sideboard, each face of a two-faced card printed as its own proxy, **plus the tokens and Role sheets
+the deck makes** (Decision 140 Q10). A printing Scryfall has no picture for prints as a plain card with
+its name, cost, type and rules text (Q15). It makes the PDF by the Windows app's print rules (its PRN-001 to
 PRN-008: US Letter, 2.5 x 3.5 in cards, a 3 x 3 grid of nine per page, a 0.04 in cutting gap, rounded
 hairline borders, pictures never stretched), and offers it to download. A progress line while it works;
 Cancel. The fetched PNGs and the finished PDF go in the daily clean-up. Rules: CARD-004.
 
 **Check.** The PDF for a fixed deck has the right number of pages and card places, at the right sizes in
-points, both faces of a two-faced card, measured from the file (as the Windows app's renderer tests do);
+points, both faces of a two-faced card, its tokens and Role sheet, a plain card for a picture-less
+printing, measured from the file (as the Windows app's renderer tests do);
 printed once by the owner on paper and cut, to check the size against a real card. The clean-up removes
 the files the next day. The PDF maker has its row in the software list.
 
 ### Gate A — the core play-through
 
-Before any extra starts: the owner builds a deck from nothing on the page, stops halfway (the draft is
-there), finishes it, saves it, plays a game with it, changes it with "Save" (the note, 0-0) and "Save
-as a copy", prints its proxies, and says the core works. Owner's words recorded as a Decision.
+Before any extra starts: the owner builds a deck from nothing on the page, stops halfway (the working
+deck is there when he comes back, and not in Deck Depot), finishes it, puts it in Deck Depot, plays a
+game with it, changes it and sends the change both ways (Update, with the note and 0-0; Add as a new
+deck), prints its proxies, and says the core works. Owner's words recorded as a Decision. Then the
+Deck Builder button is opened to every player (Decision 140 Q1).
 
 ### Steps 10-13 — The extras, one spec each (P13-10 to P13-13)
 
-Each with its own canvas, in the owner's order (open question 18 confirms it):
+Each with its own canvas, in the owner's order (Decision 140 Q18):
 
 - **P13-10 Comparison**: 2 to 7 printings side by side at full size, add one straight to a board (its
   CMP-001 to CMP-016).
-- **P13-11 Deck tabs**: several decks open at once as tabs, each saved automatically (its WSP rules,
+- **P13-11 Deck tabs**: several working decks open at once as tabs, each saved automatically (its WSP rules,
   less what only a Windows program needs).
 - **P13-12 Results Gallery**: a grid of card pictures over the whole result list with a card-size
   slider, smooth scrolling, click to enlarge, rotate and flip (its SRCH-046).
@@ -546,22 +630,23 @@ needed in a browser (with why: a Windows window, the updater, device linking), o
 (with the Decision). A fixed set of searches and decks run in both apps over the same Scryfall file gives
 the same answers.
 
-**Check.** The owner reads the checklist, uses the page in place of the Windows app for a while (open
-question 17), and signs it off item by item.
+**Check.** The owner reads the checklist and signs it off item by item. There is no trial period: the
+Windows app retires once it is signed (Decision 140 Q17).
 
 ### Step 16 — Retiring the Windows app (P13-16)
 
-**What.** Only after the owner says the Windows app is retired: remove device linking
+**What.** Only after the owner says the Windows app is retired, **one release** removes it all
+(Decision 140 Q19): device linking
 (`/api/auth/device-link`, the device tokens), the Account page's "Deck Builder computers" panel, the
 Admin **Computers** tab, the `/api/deck-builder/*` routes, the device-token path of `/api/deck-rules`, and
 Deck Depot's "Get the newest Deck Builder" box and install steps (replaced by a button to the page). The
-deck-package import stays for Arena's own tests, or the tests move to the page's save path. Docs
+deck-package import stays for Arena's own tests, or the tests move to the page's Put in Deck Depot path. Docs
 amended (`DECK_PACKAGE_AND_ART.md`, `DECK_PACKAGE_FORMAT.md`, `DECK_DEPOT.md`, `README.md`). ISO-002
 retired (R1). The owner archives the Windows app's own repository himself.
 
 **Check.** Every removed route answers "not found"; the Account and Admin pages and Deck Depot load with
 nothing missing but the removed parts (screenshots); every deck sent from the Windows app still opens,
-plays and edits.
+plays, and opens in the Deck Builder.
 
 ---
 
@@ -569,18 +654,18 @@ plays and edits.
 
 | Risk | What could happen | How it is kept small |
 |---|---|---|
-| **Disk** | About 35 GB for the mirror (THINK, from RUN sizes), plus the card list (THINK: 300-500 MB in the database), plus a 500 MB download while importing, plus print PNGs (about 1.2 MB each, a 100-card deck about 120 MB until the clean-up). Back faces add more. Unraid's free space is not known to us | The owner's 35 GB decision; the Admin page shows the mirror's size and the share's free space; the fill stops by itself, and says so, if free space drops under a floor (open question 3); measured after the first 1,000 printings |
-| **Load on Scryfall** | The first fill downloads about 118,000 PNGs (about 145 GB in all, THINK). Too fast could get Arena's address banned, which would stop every top-up | CARD-002: one job, one picture at a time, a modest steady pace, a hard stop on `429`, resumable, the headers on every request; card data from the bulk file only; never a test against Scryfall |
-| **Fill length and CPU** | Three WebP conversions per printing on the Unraid box: a slow box could take days, and could slow games | Measure the time per printing first (Step 2); run below games' priority; one at a time; game speed measured during the fill; the owner chooses when it runs (open question 3) |
-| **Memory of search** over about 118,000 printings | An index on the server sits beside games (each game worker is about 611 MB, SOURCE); no memory limits are set in the compose files | Measured before choosing (open question 2): the Windows app's index was about 60 MB plus 50-60 MB of rows (RUN, Python); the browser option puts it in the player's tab instead |
+| **Disk** | About 35 GB for the mirror (THINK, from RUN sizes), plus the card list (THINK: 300-500 MB in the database), plus a 500 MB download while importing, plus print PNGs (about 1.2 MB each, a 100-card deck about 120 MB until the clean-up). Back faces add more. Unraid's free space is not known to us | The owner's 35 GB decision; the Admin page shows the mirror's size and the share's free space; the fill stops by itself below 50 GB free and says so on the Admin page (Decision 140 Q3); measured after the first 1,000 printings |
+| **Load on Scryfall** | The first fill downloads about 118,000 PNGs (about 145 GB in all, THINK). Too fast could get Arena's address banned, which would stop every top-up | CARD-002: one job, as fast as Scryfall's rules allow (at most 10 a second, to be confirmed), a hard stop on `429`, resumable, the headers on every request; card data from the bulk file only; never a test against Scryfall |
+| **Fill length and CPU** | Three WebP conversions per printing on the Unraid box: a slow box could take days, and could slow games while the fill runs all day (Decision 140 Q3) | Measure the time per printing first (Step 2); conversion at low priority so games get the processor first; game speed measured with and without the fill; any slowdown reported to the owner (his "if you see issues with this let me know") |
+| **Memory and download of search** over about 118,000 printings | The counts run in the player's browser (Decision 140 Q2): a card file of several MB (THINK) to download once per card update, and an index in the tab (THINK: 100-200 MB; the Windows app's was about 60 MB plus 50-60 MB of rows, RUN, Python) | Only the Deck Builder page downloads it; kept by the browser until the next update; size, first download on "slow 4G" and tab memory measured (Step 4); desktop browsers only (UI-006) |
 | **Search counts drift** from results | The bug class that took weeks in the Windows app | The ported differential harness, with the page's real defaults, in CI |
 | **The import disturbs games** | A 500 MB file read and written while a game runs | Read a piece at a time into new tables; switch in one step; measure game speed during it |
-| **Losing work** | A draft lost to a closed tab or a dropped connection | Autosave a moment after each change and on leaving; the page says when it is not saved; a test pulls the network mid-change |
-| **A changed deck in a room** | "Save" while the deck is picked in a room or in a game | The id stays, so the room keeps it; a running game keeps its frozen list; open question 6 |
+| **Losing work** | A working deck lost to a closed tab or a dropped connection | Autosave a moment after each change and on leaving; the page says when it is not saved; a test pulls the network mid-change |
+| **A changed deck in a room** | Put in Deck Depot (Update) while the deck is picked in a room or in a game | The id stays, so the room takes the new list; a running game keeps its frozen list (Decision 140 Q6) |
 | **Two answers to "is this legal"** | The page's warning and the server's refusal disagree | Both read the engine's deck rules; the server stays the authority; a fixed set of decks compared in CI |
-| **Proxies and the Fan Content Policy** | Wizards' policy, as read online 2026-12-23, does not cover making proxies; the site is reachable from the internet | Owner's choice for a family-only site (Decision 137); proxies only for signed-in players on their own or shared decks (CARD-004); the site stays invitation-only; the Fan Content notice shown (open question 11). Not legal advice |
+| **Proxies on a website** | Wizards' Fan Content Policy, as read online 2026-12-23, does not cover making proxies; the site is reachable from the internet | Owner's choice for a family-only site (Decisions 137 and 140; no notice is shown, Q11); proxies only for signed-in players on their own or shared decks (CARD-004); the site stays invitation-only. Not legal advice |
 | **Scryfall's image rules** | An art crop or a cut picture without the artist line | CARD-003; the art crop always beside the whole card; checked by eye |
-| **Retiring too early** | The owner loses a feature he relies on | The checklist signed item by item; the owner uses the page in place of the Windows app first |
+| **Retiring too early** | The owner loses a feature he relies on | The checklist signed item by item, every Windows feature on it (no trial period, Decision 140 Q17) |
 | **Size of the work** | The Windows app is about 35,000 lines and 280 rules; search alone about 9,000 lines | A phase with Gate A; one spec at a time; the lean build brief |
 | **Test time** | More browser tests and CI time | The lean build brief: targeted checks per spec, the full suite on CI and once per release |
 
@@ -617,12 +702,14 @@ Phase 13 passes when all of these hold:
    equals the card list's count), measured disk recorded; a new set's printings arrived by themselves
    after a card update.
 4. **Search**: the differential harness passes in CI for every filter; the fixed search set gives the
-   Windows app's answers; click-to-counts time measured in Chrome, Edge and Firefox, from outside the
-   home network.
-5. **Saving**: drafts, autosave, Save (with the note and the 0-0 restart) and Save as a copy proven by
-   browser tests with real clicks; no work lost when the tab closes or the network drops.
+   Windows app's answers; click-to-counts time, the card file's size and the tab's memory measured in
+   Chrome, Edge and Firefox.
+5. **Saving**: working decks kept in the builder with autosave and tracked changes; Put in Deck Depot
+   (Update, with the note and the 0-0 restart, and Add as a new deck) proven by browser tests with real
+   clicks; Deck Depot shows only playable decks; no work lost when the tab closes or the network drops.
 6. **Proxies**: a printed sheet measured against a real card by the owner.
-7. **Gate A passed** (the owner's core play-through) and **each extra** seen by the owner.
+7. **Gate A passed** (the owner's core play-through), the page opened to every player, and **each
+   extra** seen by the owner.
 8. **Loading**: the Deck Builder page measured against Phase 11's loading targets; no other page slower
    than before Phase 13.
 9. **Nothing missing**: the checklist signed by the owner, item by item.
