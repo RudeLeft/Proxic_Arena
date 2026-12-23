@@ -626,7 +626,7 @@ export async function choices(page: Page): Promise<Locator> {
  * the card it is for, pictured beside it -- "Llanowar Elves · {T}: Add {G}."
  * That card's name is read as [cardNameOf] reads it. A card that is itself
  * the button (an opening-hand card, a tile): its name first, the same way --
- * "Leyline of Sanctity · Start on the battlefield?" (Decision 127). A
+ * "Leyline of Sanctity · " and any words it shows (Decision 127). A
  * picture-only button (a colour): its hover note.
  */
 export async function wordsOf(elements: Locator): Promise<string[]> {
@@ -739,9 +739,12 @@ export async function noteOf(
       () => false,
     );
     if (!shown) continue;
+    // Spec 0265 -- a note about a card: its name line and its words (one line per mode).
     return note.evaluate((el) => ({
-      title: el.querySelector("b")?.textContent ?? "",
-      line: el.querySelector(".bf-sigil-note-words > span")?.textContent ?? "",
+      title: el.querySelector("b, .gs-card-note-name")?.textContent ?? "",
+      line:
+        el.querySelector(".bf-sigil-note-words > span")?.textContent ??
+        [...el.querySelectorAll(".gs-card-note-said")].map((w) => w.textContent).join("\n"),
     }));
   }
   return null;

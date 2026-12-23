@@ -31,6 +31,8 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
+import { ManaText } from "./ManaCost";
+import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "./pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
 import { screenZoom, unzoomRect } from "./uiScale";
 
@@ -73,6 +75,10 @@ export interface ControlNoteText {
 export interface NoteAttrs {
   "data-hover-note": string;
   "data-hover-note-line"?: string;
+  /** Spec 0265 -- a note about the card it points at: whose card it is (a seat, or "" unknown). */
+  "data-hover-note-card"?: string;
+  /** Spec 0265 -- a card note's small capital heading ("Trigger", "Ability"). */
+  "data-hover-note-kicker"?: string;
 }
 
 /** The note's attributes: spread them on the control (`<button {...noteAttrs("Graveyard", "3 cards")}>`). */
@@ -80,6 +86,30 @@ export function noteAttrs(title: string, line?: string | null): NoteAttrs {
   return line
     ? { "data-hover-note": title, "data-hover-note-line": line }
     : { "data-hover-note": title };
+}
+
+/** Spec 0265 -- what a note about a card says: its heading, its name, whose card it is, its words. */
+export interface CardNoteText {
+  /** The small grey capital heading ("Trigger", "Ability", a keyword); none for a card or a spell. */
+  kicker?: string | null | undefined;
+  /** Its name, in the Next label's words for a stack item ("Your Grapeshot's trigger"). */
+  name: string;
+  /** Whose it is: the name takes its owner's colour (yours gold, theirs red). */
+  seat?: number | null | undefined;
+  /** The game's words for it, mana as symbols; a new line per mode. */
+  line?: string | null | undefined;
+}
+
+/**
+ * Spec 0265 (Decision 133, Standard 2 item 12) -- the note of a card drawn as
+ * its picture: the trigger popup's look, its pointer aimed at the card.
+ */
+export function cardNoteAttrs({ kicker, name, seat, line }: CardNoteText): NoteAttrs {
+  return {
+    ...noteAttrs(name, line),
+    "data-hover-note-card": seat === null || seat === undefined ? "" : String(seat),
+    ...(kicker ? { "data-hover-note-kicker": kicker } : {}),
+  };
 }
 
 /**
@@ -113,23 +143,36 @@ function onlyRepeats(el: HTMLElement, text: ControlNoteText): boolean {
   return shown.size > 0 && said.every((w) => shown.has(w));
 }
 
-/** The words a control shows, each piece of text apart (the act button's two lines are two spans). */
+/**
+ * The words a control shows, each piece of text apart (the act button's two lines are two spans).
+ * Words cut off (a mode ended with "…" after two lines, spec 0265) are not shown.
+ */
 function textOf(node: Node): string {
   if (node.nodeType === 3) return node.textContent ?? "";
+  const el = node as HTMLElement;
+  if (el.scrollHeight > el.clientHeight + 1) return "";
   return Array.from(node.childNodes, textOf).join(" ");
 }
 
-/** The note an element carries now. */
-export function noteTextOf(el: HTMLElement): ControlNoteText {
+/** The note an element carries now (a card note's heading and owner too). */
+export function noteTextOf(el: HTMLElement): ControlNoteText & {
+  kicker?: string | null;
+  card?: string | null;
+} {
   return {
     title: el.getAttribute("data-hover-note") ?? "",
     line: el.getAttribute("data-hover-note-line"),
+    kicker: el.getAttribute("data-hover-note-kicker"),
+    card: el.getAttribute("data-hover-note-card"),
   };
 }
 
+const sameNote = (a: ReturnType<typeof noteTextOf>, b: ReturnType<typeof noteTextOf>) =>
+  a.title === b.title && a.line === b.line && a.kicker === b.kicker && a.card === b.card;
+
 interface Shown {
   el: HTMLElement;
-  text: ControlNoteText;
+  text: ReturnType<typeof noteTextOf>;
   by: "pointer" | "focus";
 }
 
@@ -139,7 +182,7 @@ interface Shown {
  * for every noted control inside the holder's parent (the game screen, the
  * chat's own window, a catalog stage).
  */
-export function ControlNotes() {
+export function ControlNotes({ viewerSeat }: { viewerSeat?: number | undefined } = {}) {
   const holderRef = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   useEffect(() => {
@@ -202,22 +245,41 @@ export function ControlNotes() {
         if (!was || was.el !== el) return was;
         if (!el.hasAttribute("data-hover-note")) return null;
         const text = noteTextOf(el);
-        return text.title === was.text.title && text.line === was.text.line
-          ? was
-          : { ...was, text };
+        return sameNote(text, was.text) ? was : { ...was, text };
       }),
     );
     watch.observe(el, {
       attributes: true,
-      attributeFilter: ["data-hover-note", "data-hover-note-line"],
+      attributeFilter: [
+        "data-hover-note",
+        "data-hover-note-line",
+        "data-hover-note-kicker",
+        "data-hover-note-card",
+      ],
     });
     return () => watch.disconnect();
   }, [shown?.el]);
   return (
     <div ref={holderRef} className="gs-notes">
-      {shown && shown.el.isConnected && holderRef.current && !onlyRepeats(shown.el, shown.text) && (
-        <ControlNote anchor={shown.el} text={shown.text} holder={holderRef.current} />
-      )}
+      {shown &&
+        shown.el.isConnected &&
+        holderRef.current &&
+        !onlyRepeats(shown.el, shown.text) &&
+        (shown.text.card === null || shown.text.card === undefined ? (
+          <ControlNote anchor={shown.el} text={shown.text} holder={holderRef.current} />
+        ) : (
+          <CardNote
+            anchor={shown.el}
+            text={{
+              kicker: shown.text.kicker,
+              name: shown.text.title,
+              line: shown.text.line,
+              seat: shown.text.card === "" ? null : Number(shown.text.card),
+            }}
+            viewerSeat={viewerSeat}
+            holder={holderRef.current}
+          />
+        ))}
     </div>
   );
 }
@@ -254,6 +316,149 @@ export function ControlNote({
       style={style ?? { visibility: "hidden" }}
     >
       <NoteWords {...text} />
+    </div>,
+    holder,
+  );
+}
+
+/** A box on the screen, in the screen's own units. */
+export interface NoteRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Spec 0265 -- a card note's width before scaling: the Next box's look, a little wider for the words. */
+export const CARD_NOTE_W = 250;
+
+/** Where a card note stands, and where its pointer is along its edge. */
+export interface CardNotePlace {
+  /** Its box on the screen (scaled). */
+  box: NoteRect;
+  /** The side of the card it stands on. */
+  side: "left" | "right";
+  /** Its scale: the side column's (the Next box is drawn at the screen's height over 900). */
+  scale: number;
+  /** The pointer's middle, down the box's edge, before scaling. */
+  notch: number;
+}
+
+const overlaps = (a: NoteRect, b: NoteRect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * Spec 0265 (Decision 133) -- a card note beside its card, toward the table:
+ * on the card's left when the card is in the right part of the screen (the
+ * stack), else on its right; its middle level with the card's middle, slid up
+ * or down to stay on the screen; its pointer's tip NOTCH_GAP (in 1080 units)
+ * from the card. Never over the card or [avoid] (the side column, the Next
+ * label): when its side has no room it takes the other side. [beside] is the
+ * edge it stands off (the whole plate for a card on a plate), [card] what it
+ * aims at. [h] is its height before scaling.
+ */
+export function cardNotePlace(
+  card: NoteRect,
+  layer: NoteRect,
+  h: number,
+  avoid: readonly NoteRect[] = [],
+  beside: NoteRect = card,
+): CardNotePlace {
+  const scale = layer.h / 900;
+  const w = CARD_NOTE_W * scale;
+  const tall = h * scale;
+  const gap = NOTCH_GAP * (layer.h / 1080) + NOTCH_DEPTH * scale;
+  const edge = NOTE_GAP * scale;
+  const aim = card.y + card.h / 2;
+  const y = Math.min(Math.max(aim - tall / 2, layer.y + edge), layer.y + layer.h - edge - tall);
+  const at = (side: "left" | "right"): NoteRect => ({
+    x: side === "left" ? beside.x - gap - w : beside.x + beside.w + gap,
+    y,
+    w,
+    h: tall,
+  });
+  const fits = (box: NoteRect) =>
+    box.x >= layer.x && box.x + box.w <= layer.x + layer.w && !avoid.some((a) => overlaps(box, a));
+  const first = card.x + card.w / 2 - layer.x > layer.w * 0.62 ? "left" : "right";
+  const other = first === "left" ? "right" : "left";
+  const side = fits(at(first)) || !fits(at(other)) ? first : other;
+  const notch = Math.min(
+    Math.max((aim - y) / scale, NOTCH_END),
+    Math.max(NOTCH_END, h - NOTCH_END),
+  );
+  return { box: at(side), side, scale, notch };
+}
+
+const rectOf = (r: DOMRect): NoteRect => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+
+/**
+ * Spec 0265 (Decision 133) -- the note about a card: the side column's box (a
+ * small grey capital heading, the name in its owner's colour, the game's words
+ * with mana as symbols), its pointer on the edge facing the card.
+ */
+export function CardNote({
+  anchor,
+  text,
+  viewerSeat,
+  holder,
+}: {
+  anchor: HTMLElement;
+  text: CardNoteText;
+  viewerSeat: number | undefined;
+  holder: HTMLElement;
+}) {
+  const [place, setPlace] = useState<CardNotePlace | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const z = screenZoom(holder);
+    const layer = unzoomRect(holder.getBoundingClientRect(), z);
+    const local = (el: Element): NoteRect => {
+      const r = rectOf(unzoomRect(el.getBoundingClientRect(), z));
+      return { ...r, x: r.x - layer.left, y: r.y - layer.top };
+    };
+    const scope = holder.parentElement ?? holder;
+    const avoid = [...scope.querySelectorAll(".bf-rail, .gs-next")].map(local);
+    const plate = anchor.closest(".gs-seat");
+    const card = local(anchor);
+    const next = cardNotePlace(
+      card,
+      { x: 0, y: 0, w: layer.width, h: layer.height },
+      self.current?.offsetHeight ?? 0,
+      avoid,
+      plate ? { ...local(plate), y: card.y, h: card.h } : card,
+    );
+    setPlace((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  }, [anchor, holder, text, place]);
+  const tone =
+    text.seat === null || text.seat === undefined || viewerSeat === undefined
+      ? null
+      : text.seat === viewerSeat
+        ? "mine"
+        : "theirs";
+  const style: CSSProperties = place
+    ? {
+        left: place.box.x,
+        top: place.box.y,
+        transform: `scale(${place.scale.toFixed(4)})`,
+        ["--gs-card-note-notch" as string]: `${place.notch}px`,
+      }
+    : { visibility: "hidden" };
+  return createPortal(
+    <div
+      ref={self}
+      className="gs-control-note gs-card-note"
+      data-control-note={text.name}
+      data-side={place?.side}
+      style={style}
+    >
+      {text.kicker && <span className="gs-card-note-kicker">{text.kicker}</span>}
+      <span className={`gs-card-note-name${tone ? ` bf-said-${tone}` : ""}`}>{text.name}</span>
+      {text.line?.split("\n").map((said, i) => (
+        <span key={i} className="gs-card-note-said">
+          <ManaText text={said} />
+        </span>
+      ))}
+      <i className="gs-card-note-notch" />
     </div>,
     holder,
   );

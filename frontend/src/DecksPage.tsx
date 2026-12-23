@@ -811,7 +811,7 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                 <figure key={entry.lineNumber} className="pa-card">
                   <button
                     type="button"
-                    className="pa-card-art"
+                    className={`pa-card-art${entry.notPlayable ? " pa-card-art-not-playable" : ""}`}
                     data-zoom-index={index}
                     onClick={() => setZoomed(index)}
                   >
@@ -828,13 +828,16 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
                       <span className="pa-card-noart">No art</span>
                     )}
                   </button>
-                  {entry.notPlayable && (
-                    <span className="pa-card-not-playable">Not playable yet</span>
-                  )}
                   {/* The copy count on a gold-ringed coin over the corner
                       (spec 0137); outside the picture's clipped box. */}
                   <span className="pa-card-qty">{entry.quantity}</span>
-                  <figcaption>{realName(entry.cardName)}</figcaption>
+                  {/* Spec 0265 (Decision 132 Q3 A) -- not on the picture: the name line's end, in red. */}
+                  <figcaption>
+                    {realName(entry.cardName)}
+                    {entry.notPlayable && (
+                      <span className="pa-card-not-playable">Not playable yet</span>
+                    )}
+                  </figcaption>
                 </figure>
               );
             })}

@@ -813,10 +813,10 @@ const MARKS: EntryDef[] = [
   },
   {
     id: "marks-counter-word",
-    name: "A rare counter as a word",
-    what: "A counter kind with no picture: its name in a badge.",
+    name: "A rare counter as a plain counter",
+    what: "A counter kind with no picture of its own: a plain counter and its number; pointing names the kind.",
     file: "battlefield/CardBadges.tsx",
-    component: "<CardBadges> (counterWord)",
+    component: "<CardBadges>",
     example: "two velocity counters",
     draw: () => oneCard({ counters: [{ name: "VELOCITY", count: 2 }] }),
   },
@@ -3038,7 +3038,6 @@ const STACK: EntryDef[] = [
               name: "Bonesplitter",
               art: snapCard("card:216", "Bonesplitter").art,
               manaCost: "{1}",
-              does: "Attach to target creature you control.",
             }}
             artUrl={asIs}
             face={null}

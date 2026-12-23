@@ -1,7 +1,7 @@
 # 0265 — No words over card pictures, and the trigger popup
 
 **Status:** **Approved by the owner 2026-12-22 (Decisions 132 and 133, by prompt on Canvases 63 and 64; the copy mark
-from Decision 131 Q6).** Approved, not built.
+from Decision 131 Q6).** Built on branch `p0265` (2026-12-22), not released. See the As-built note at the end.
 
 The drawings are the target: `local/notes/canvases/canvas-63-no-words-on-cards/` (index.html, v2; Q1 and Q3-Q5),
 `local/notes/canvases/canvas-63-result/` (the choices drawn into real screenshots) and
@@ -189,3 +189,44 @@ build, marked Decisions 132-133 and this spec.
 2. **The other player while an ability is paid.** Today they read "ABILITY / Bonesplitter" on the card; after this
    spec the card is clean and nothing names it until it rises onto the stack. The build's default: as Decision 133
    says, nothing (Canvas 64 analysis, doubt 3).
+
+## As-built note (branch p0265)
+
+Both open questions took their written defaults: a spell's popup has no heading (its name, and a modal spell's chosen
+modes); the other player sees the clean card while an ability is paid, nothing names it until it is on the stack.
+
+- **1, modes:** `ModeLines` and its looks are gone (`SpellMarks.tsx` keeps `chosenModes`/`modeLines`). `nextSaid`
+  carries the chosen modes; `NextLabel.tsx` draws each after a gold "◆" (`.gs-next-mode`), cut after two lines by the
+  browser (`line-clamp`); a cut mode makes the label's note name it whole (the note's words keep their line breaks). The
+  note's "only repeats" rule no longer counts words cut off from sight (`ControlNote.tsx` `textOf`). A lower modal
+  spell's popup lists its chosen modes. F-0265-1; `match-modes-doing.spec.ts` reads the Next label.
+- **2, the panel:** gone from the stack card, the leaving drawing (its `kind`/`does` fields dropped) and
+  `AbilityPaying.tsx` (its `does` field dropped, and `leaving.ts` no longer carries it); `.bf-stack-words` and its
+  shadow token removed. F-0265-2. The e2e that read the panel (`match-ability-pips`, `match-what-happened`,
+  `match-small-fixes`) read the popup now, or no longer measure against it.
+- **3 and 4, the popup and one note look:** `cardNoteAttrs` (a heading, the name, whose card, the words) marks a note
+  as about a card; the one `ControlNotes` (given the viewer's seat) draws it as `CardNote`: the Next box's look at the
+  side column's scale (250 px wide before scaling, 300 at 1080), the windows' notch on the edge facing the card, placed
+  by `cardNotePlace` (beside the card toward the table, its middle level with the card's, slid up or down to stay on
+  the screen, the other side if its own has no room; never over the card, `.bf-rail` or `.gs-next`; for a card on a
+  plate it stands off the plate, level with the card). Used by the stack (every card: the Next label's words in the
+  owner's colour), choice lists (`cardNote`, `BigCard`), the opening hand, the pile viewer and the library top.
+  F-0265-3 (both seats, Tab, the tucked trigger, no words sent, the placement at 1920 x 1080 and 2560 x 1440) and
+  F-0265-4 (each family, and the report coin keeping the plain note). `noteOf` in `match-helpers.ts` reads either look.
+- **5a:** the top card's name band is drawn only when it has no picture; its note says "Grapeshot / Top of your
+  library" ("Top of Pat's library" for theirs). F-0265-5a.
+- **5b-5d:** built as the table says (`CardBadges.tsx` plain counter picture, `OpeningHand.tsx` bottom mark and gold
+  gem with the question in the window's line, `DecksPage.tsx` red "Not playable yet" in the name line under a greyed
+  picture); `fixes0265marks.test.tsx`, `fixes0265decks.test.tsx`. **Found:** the 5b row quotes the pointing note as
+  "Quest counters / 3 on Young Wolf"; the note the game draws (the counter's own note, unchanged) says "3 quest
+  counters", as Canvas 63's result draws it.
+- **6, the copy mark:** a gold-rimmed square (`--c-gold-line` edge on `--c-sigil`), the two-card picture inside at 72%;
+  on a whole card it sits up on the picture (`.bf-copy-on-picture`, 0.13 of the card's height down), on an art-crop
+  card it stays low; the casting card's mark has the same look (`.gs-cast-copy-on-picture`). F-0265-6.
+- **The real game:** `match-no-words-0265.spec.ts` (a real game page on stack C, the guest's board said again with the
+  stack entries in the worker's shape, the real mouse): the storm trigger's and the other player's equip's popups at
+  1920 x 1080 and 2560 x 1440 (tip 8 px clear, over neither the card, the side column nor the Next label, gone on
+  leaving), Cryptic Command's modes in the Next label, the copy mark, the library top's note, the quest badge, and the
+  opening hand's bottom mark and tick gem on clean cards; `pages-0259.spec.ts` item 9 photographs Deck Depot's "Not
+  playable yet".
+  Screenshots in `local/notes/p0265-shots/` (the CI deck's pictures are plain colour cards).

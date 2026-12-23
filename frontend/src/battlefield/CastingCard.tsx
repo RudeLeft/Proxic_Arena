@@ -378,9 +378,12 @@ export function Embers({ colour }: { colour: string }) {
  * Spec 0082 -- a copy that is cast (a prepared spell) wears the gold copy
  * mark the whole way: at its place while paid, and settling into the stack.
  */
-function CastCopyMark({ card }: { card: SnapshotCard }) {
+function CastCopyMark({ card, onPicture = false }: { card: SnapshotCard; onPicture?: boolean }) {
   return card.copy ? (
-    <span className="bf-mark bf-mark-copy gs-cast-copy-mark" data-copy-mark="true">
+    <span
+      className={`bf-mark bf-mark-copy gs-cast-copy-mark${onPicture ? " gs-cast-copy-on-picture" : ""}`}
+      data-copy-mark="true"
+    >
       {TWIN}
     </span>
   ) : null;
@@ -395,7 +398,7 @@ function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: string) => s
           low={artUrl(card.art)}
           high={closeUpOf(artUrl(card.art))}
         />
-        <CastCopyMark card={card} />
+        <CastCopyMark card={card} onPicture />
       </>
     );
   }

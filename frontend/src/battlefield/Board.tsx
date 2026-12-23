@@ -48,7 +48,7 @@ import {
 import { useFit } from "../FitName";
 import "./battlefield.css";
 import { COLOUR, tint } from "./colours";
-import { noteAttrs } from "./ControlNote";
+import { cardNoteAttrs, noteAttrs } from "./ControlNote";
 import { EASE, O, SHADOW, T } from "./lookValues";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
@@ -82,7 +82,7 @@ import {
 } from "./pileFan";
 import { handKeep, withCompanions, type CompanionSides } from "./companion";
 import { NextLabel } from "./NextLabel";
-import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
+import { ManaCost, costChange, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
 import { orList, pictureSymbol, someWords, symbolWords } from "../words";
@@ -372,7 +372,7 @@ import {
   pauseFlyers,
 } from "./breathMotion";
 import { TargetPointer } from "./TargetPointer";
-import { ModeLines, XMedallion } from "./SpellMarks";
+import { XMedallion, modeLines } from "./SpellMarks";
 import { useGoneAfter } from "./goneAfter";
 import {
   ALIVE_BACK_MS,
@@ -904,7 +904,6 @@ export interface BoardProps {
   stackPayCard?: {
     id: string;
     name: string;
-    does: string | null;
     theirs?: boolean;
     /** Spec 0258 item 19 -- a special action's name on its card ("Foretell"). */
     keyword?: string;
@@ -1634,11 +1633,10 @@ interface Ghost extends Drawn {
   delay: number;
   /**
    * Amendment 13 (item 13) -- a resolved stack object leaves in the look it
-   * had on the stack (W-20's whole card, a trigger's words plate), never
+   * had on the stack (W-20's whole card; spec 0265: no words on it), never
    * swapped for a different picture; drawn above the stack still there.
    */
-  stack?:
-    { low: string; high: string; kind: string; does: string | null; whose: string } | undefined;
+  stack?: { low: string; high: string; whose: string } | undefined;
   zIndex?: number;
   /**
    * Spec 0091 Amendment 1 -- not drawn at all for this long: a stack card
@@ -5514,8 +5512,6 @@ export function Board({
               ? {
                   low: artUrl(s.art),
                   high: closeUpOf(artUrl(s.art)),
-                  kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                  does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                 }
               : undefined,
@@ -5755,8 +5751,6 @@ export function Board({
               ? {
                   low: artUrl(s.art),
                   high: closeUpOf(artUrl(s.art)),
-                  kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                  does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                 }
               : undefined,
@@ -7799,8 +7793,6 @@ export function Board({
               ? {
                   low: artUrl(s.art),
                   high: closeUpOf(artUrl(s.art)),
-                  kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                  does: s.does ?? null,
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                 }
               : undefined,
@@ -8210,8 +8202,6 @@ export function Board({
                   ? {
                       low: artUrl(s.art),
                       high: closeUpOf(artUrl(s.art)),
-                      kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                      does: s.does ?? null,
                       whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                     }
                   : undefined,
@@ -9071,8 +9061,6 @@ export function Board({
                   ? {
                       low: artUrl(s.art),
                       high: closeUpOf(artUrl(s.art)),
-                      kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                      does: s.does ?? null,
                       whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                     }
                   : undefined,
@@ -9088,8 +9076,6 @@ export function Board({
             ? {
                 low: artUrl(s.art),
                 high: closeUpOf(artUrl(s.art)),
-                kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                does: s.does ?? null,
                 whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
               }
             : undefined;
@@ -9335,8 +9321,6 @@ export function Board({
             ? {
                 low: artUrl(s.art),
                 high: closeUpOf(artUrl(s.art)),
-                kind: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-                does: s.does ?? null,
                 whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
               }
             : undefined,
@@ -10553,7 +10537,6 @@ export function Board({
                       art: source?.art ?? null,
                       // Its sparks in the colours of the cost being paid.
                       manaCost: pips.map((p) => `{${p.symbol}}`).join(""),
-                      does: paying.does,
                       keyword: paying.keyword,
                     }}
                     theirs={!!paying.theirs}
@@ -10697,8 +10680,14 @@ export function Board({
                 }
                 {...a.data}
                 {...a.handlers}
-                // Decision 127 -- a whole card is only its picture: its name is its hover note.
-                {...(whole ? noteAttrs(s.name) : {})}
+                // Spec 0265 (Decision 133) -- pointing at it (or Tab) opens its popup: what it is,
+                // whose (the Next label's words), and the game's words for it or its chosen modes.
+                {...cardNoteAttrs({
+                  kicker: kind === "Spell" ? null : kind,
+                  name: nextSaid(s, nameOfTarget, speaker).name.text,
+                  seat: s.seat,
+                  line: kind === "Spell" ? modeLines(s.modes) : (s.does ?? null),
+                })}
                 onPointerEnter={() => setPointedOnStack(s.id)}
                 onPointerLeave={() => setPointedOnStack((now) => (now === s.id ? null : now))}
                 onFocus={() => setPointedOnStack(s.id)}
@@ -10711,15 +10700,6 @@ export function Board({
                       high={closeUpOf(artUrl(s.art))}
                       className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
                     />
-                    {kind !== "Spell" && s.does && (
-                      // Amendment 13 (item 12) -- one paragraph, symbols inline.
-                      <span className="bf-stack-words">
-                        <b>{kind}</b>
-                        <span className="bf-stack-said">
-                          <ManaText text={s.does} />
-                        </span>
-                      </span>
-                    )}
                   </>
                 ) : (
                   <CardFace
@@ -10738,10 +10718,7 @@ export function Board({
                     fit
                   />
                 )}
-                {/* Spec 0100, item 2 (round 2 Q2 B) -- a modal spell's body: every
-                    mode as printed, the chosen lit gold, the rest struck through. */}
-                {s.modes && s.modes.length > 0 && <ModeLines modes={s.modes} />}
-                {s.copy && <CopyMark />}
+                {s.copy && <CopyMark onPicture={whole} />}
                 {/* Spec 0083 (18 B) -- what the spell is: split second's
                     stopwatch, can't be countered's seal. */}
                 {(s.splitSecond || s.cantBeCountered) && (
@@ -11487,15 +11464,7 @@ function GhostCard({
         <div className={`bf-card bf-stack-card bf-look-artifact${ghost.stack.whose}`}>
           <SharpCard low={ghost.stack.low} high={ghost.stack.high} className="bf-stack-whole" />
           {ghost.returning?.back && <ReturnBack />}
-          {ghost.mark && <CopyMark />}
-          {ghost.stack.kind !== "Spell" && ghost.stack.does && (
-            <span className="bf-stack-words">
-              <b>{ghost.stack.kind}</b>
-              <span className="bf-stack-said">
-                <ManaText text={ghost.stack.does} />
-              </span>
-            </span>
-          )}
+          {ghost.mark && <CopyMark onPicture />}
         </div>
       ) : (
         <div className={`bf-card bf-look-${ghost.look}`}>
@@ -11875,10 +11844,15 @@ function FateMarks({ fate }: { fate: Fate }) {
 /**
  * Spec 0079 -- the gold copy mark: 0076's "gold-rimmed square = something
  * the card is", two overlapping cards in it. On a copied spell's stack card.
+ * Spec 0265 item 6 (Decision 131 Q6, A-10): on a whole card it sits up on the
+ * picture, never over the printed words; an art-crop card keeps it low.
  */
-function CopyMark() {
+function CopyMark({ onPicture = false }: { onPicture?: boolean }) {
   return (
-    <span className="bf-mark bf-mark-copy bf-copy-on-stack" data-copy-mark="true">
+    <span
+      className={`bf-mark bf-mark-copy bf-copy-on-stack${onPicture ? " bf-copy-on-picture" : ""}`}
+      data-copy-mark="true"
+    >
       {TWIN}
     </span>
   );

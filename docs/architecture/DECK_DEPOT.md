@@ -243,8 +243,10 @@ every other card cleared (`deck_entry.not_playable`, V051). A deck never
 checked since its import shows no marks (the import refuses cards the
 engine doesn't know already). The check's red card in the Lobby names no
 card (`NOT_PLAYABLE_YET`, `LOBBY_PROTOCOL.md`) and its Open Deck Depot
-button opens `/decks?deck=<deckId>`; there each marked card's picture wears
-a red NOT PLAYABLE YET tag (Small, Medium and Large), and under the deck's
+button opens `/decks?deck=<deckId>`; there each marked card's picture is
+greyed a little and its name line ends in red "Not playable yet" (Small,
+Medium and Large; spec 0265, Decision 132 Q3 A: no words over the picture,
+was a red NOT PLAYABLE YET tag on it), and under the deck's
 name one red line names every such card ("Can't be played yet: Oracle of
 the Alpha and Faceless Agent", never "and N more"). Such a deck is still
 refused at the table (owner decision D2).

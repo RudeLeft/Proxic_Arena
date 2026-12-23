@@ -4,10 +4,9 @@
 // Round 2 Q1 B: the X paid is a gold round medallion, "X=6", on the card's
 // top-right corner -- popped on the casting card, flown with it to the stack
 // (CastingFlight), and kept on the stack card at 0.8 size until the spell
-// leaves. Round 2 Q2 B: a modal spell's body shows every mode as the card
-// prints them, one line each, the chosen ones lit gold, the rest grey and
-// struck through. Long modes are shortened on the card (two lines at most);
-// the close-up has the full words.
+// leaves. Spec 0265 item 1 (Decision 132 Q1 B) replaced round 2 Q2 B's mode
+// lines on the card: no words over its picture; the Next label and its note
+// name the chosen modes, and the close-up lists every mode.
 
 import { timesWord } from "../words";
 
@@ -20,22 +19,17 @@ export function XMedallion({ x }: { x: number }) {
   );
 }
 
-/** Round 2 Q2 B -- every mode, the chosen lit, the rest struck through. */
-export function ModeLines({ modes }: { modes: readonly { text: string; chosen: boolean }[] }) {
-  return (
-    <span className="bf-modes" data-modes={modes.length}>
-      {modes.map((mode, i) => (
-        <span
-          key={i}
-          className={`bf-mode${mode.chosen ? " bf-mode-on" : " bf-mode-off"}`}
-          data-mode={mode.chosen ? "chosen" : "not-chosen"}
-        >
-          <i className="bf-mode-gem" />
-          <span className="bf-mode-text">{mode.text}</span>
-        </span>
-      ))}
-    </span>
-  );
+/** A spell's chosen modes, in the card's own words. */
+export const chosenModes = (modes: readonly { text: string; chosen: boolean }[] | undefined) =>
+  (modes ?? []).filter((m) => m.chosen).map((m) => m.text);
+
+/**
+ * Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, one
+ * line each with the mode gem, for its note; null for a spell without modes.
+ */
+export function modeLines(modes: readonly { text: string; chosen: boolean }[] | undefined) {
+  const chosen = chosenModes(modes);
+  return chosen.length > 0 ? chosen.map((m) => `◆ ${m}`).join("\n") : null;
 }
 
 /** The close-up's words for the extra costs (spec 0100, item 3): "Kicked", "Overloaded"... */

@@ -608,6 +608,86 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-next-small > .gs-next-name {
   font-size: var(--pa-size-md);
 }
+/* Spec 0265 (Decision 133, Standard 2 item 12) -- the note about a card: the
+   Next box's look (dark face, thin edge, 12 px corners, a small grey capital
+   heading, the name in its owner's colour, the game's words), drawn at the
+   side column's scale (ControlNote.tsx `cardNotePlace`), its pointer on the
+   edge facing the card: the windows' notch, a 16 px square turned 45 degrees. */
+.gs-card-note {
+  position: absolute;
+  width: 250px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-11) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: var(--border-1) solid var(--c-window-edge);
+  border-radius: var(--radius-12);
+  background: var(--c-window);
+  box-shadow: var(--gs-window-shadow);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-3);
+  pointer-events: none;
+  transform-origin: top left;
+}
+.gs-card-note-kicker {
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-sm);
+  font-weight: var(--weight-700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-slate-72);
+}
+.gs-card-note-name {
+  font-size: var(--pa-size-base);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-25);
+}
+.gs-card-note-said {
+  text-wrap: pretty;
+}
+.gs-card-note-notch {
+  position: absolute;
+  top: calc(var(--gs-card-note-notch, 26px) - 9px);
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-top: var(--border-1) solid var(--c-window-edge);
+  border-right: var(--border-1) solid var(--c-window-edge);
+  background: var(--c-window);
+}
+/* Left of its card: on the right edge, pointing right. */
+.gs-card-note[data-side="left"] > .gs-card-note-notch {
+  right: -9px;
+  transform: rotate(45deg);
+}
+/* Right of its card: on the left edge, pointing left. */
+.gs-card-note[data-side="right"] > .gs-card-note-notch {
+  left: -9px;
+  transform: rotate(-135deg);
+}
+/* Spec 0265 item 1 (Decision 132 Q1 B) -- a modal spell's chosen modes, in the
+   card's words, each after the mode gem; a long one ends after two lines with
+   "…" (NextLabel.tsx then names it whole on pointing). */
+.gs-next-mode {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  align-items: baseline;
+}
+.gs-next-gem {
+  flex: none;
+  color: var(--c-gold);
+}
+.gs-next-mode-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
 /* Spec 0258 item 4 -- showing only the first names: pointing at it names every target. */
 .gs-next[data-hover-note] {
   pointer-events: auto;
@@ -5179,25 +5259,33 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-opening-on:not(.gs-opening-back) {
   box-shadow: var(--shadow-opening-on);
 }
-.gs-opening-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  padding: var(--space-5) var(--space-8);
-  border-radius: var(--radius-4);
-  background: var(--c-gold-edge);
-  color: var(--c-gold-6);
-  font-family: var(--pa-display);
-  font-weight: var(--weight-700);
-  font-size: var(--pa-size-sm);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
+/* Spec 0265 (Decision 132 Q3 A, Canvas 63) -- the picks wear marks, never words:
+   picked to start on the battlefield, the gold tick gem at the card's top
+   middle; going to the bottom, a small round "to the bottom" mark beside the
+   dropped card, outside its darkening. */
+.gs-opening-card > .bf-gem {
+  --card-h: 210px;
+  top: var(--space-n14);
 }
-.gs-opening-tag-quiet {
-  background: var(--c-slate-23);
-  color: var(--c-grey-92);
+.gs-opening-hand > li {
+  position: relative;
+}
+.gs-opening-bottom {
+  position: absolute;
+  right: var(--space-n6);
+  top: 50px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-15);
+  box-shadow: var(--shadow-opening-bottom);
+  pointer-events: none;
+}
+.gs-opening-bottom svg {
+  width: 20px;
+  height: 20px;
 }
 .gs-opening-buttons {
   position: relative;
@@ -5525,6 +5613,21 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-radius: 12%;
   z-index: var(--inside-mid);
   pointer-events: none;
+  /* Spec 0265 item 6 -- the copy mark's gold-rimmed square, as on the stack. */
+  box-sizing: border-box;
+  border: var(--border-2) solid var(--c-gold-line);
+  background: var(--c-sigil);
+  box-shadow: var(--shadow-act);
+}
+.gs-cast-copy-mark > svg {
+  width: 72%;
+  height: 72%;
+}
+/* On its picture: up on the picture, clear of the printed words (spec 0265 item 6). */
+.gs-cast-copy-on-picture {
+  top: 13%;
+  left: 7%;
+  bottom: auto;
 }
 
 /* Spec 0083 (14 C) -- the sun/moon medallion beside the turn's number:

@@ -139,8 +139,9 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
     await expect(panel.locator(".gs-waiting")).not.toContainText("May respond");
     await guest.screenshot({ path: "test-results/seen/a21-splitting.png" });
 
-    // Spec 0100, item 2: the other player's Cryptic Command lands on the
-    // stack with its modes -- every one as printed, two chosen.
+    // Spec 0265 item 1 (Decision 132 Q1 B): the other player's Cryptic Command
+    // lands on the stack with two modes chosen -- the card holds no mode words;
+    // the Next label names the chosen ones in the card's words.
     const snap = JSON.parse(lastSnap) as { state: Record<string, unknown> };
     snap.state["stateRevision"] = Number(snap.state["stateRevision"]) + 1;
     snap.state["stack"] = [
@@ -157,20 +158,13 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
       },
     ];
     send(snap);
-    const lines = guest.locator('.bf-stack-slot [data-object-id="stack:900"] .bf-mode');
-    await expect(lines).toHaveCount(4);
-    expect(await lines.allTextContents()).toEqual(MODES);
-    expect(await lines.evaluateAll((els) => els.map((e) => e.getAttribute("data-mode")))).toEqual([
-      "not-chosen",
-      "chosen",
-      "not-chosen",
-      "chosen",
-    ]);
-    // Struck through and grey, the ones not chosen: as the page draws them.
-    const struck = await lines.evaluateAll((els) =>
-      els.map((e) => getComputedStyle(e).textDecorationLine.includes("line-through")),
+    const card = guest.locator('.bf-stack-slot [data-object-id="stack:900"]');
+    await expect(card).toBeVisible();
+    for (const mode of MODES) await expect(card).not.toContainText(mode);
+    const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await expect(guest.locator(".gs-next")).toHaveText(
+      new RegExp(`^Next.+'s Cryptic Command◆${esc(MODES[1]!)}◆${esc(MODES[3]!)}$`),
     );
-    expect(struck).toEqual([true, false, true, false]);
     await guest.screenshot({ path: "test-results/seen/spell-choices-cryptic-modes.png" });
   } finally {
     // The game ended here, not left running for the next spec (P11 test sweep, habit 5).

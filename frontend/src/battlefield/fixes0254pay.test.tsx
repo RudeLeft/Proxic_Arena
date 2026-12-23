@@ -151,7 +151,8 @@ describe("F-0254-F · an ability paid over a stack that is not empty", () => {
     expect(paying.querySelector("[data-paying-ability]")!.getAttribute("data-paying-ability")).toBe(
       "card:9",
     );
-    expect(paying.textContent).toContain("You gain 3 life.");
+    // Spec 0265 (Decision 133): its card is clean -- the pay window explains it.
+    expect(paying.textContent).not.toContain("You gain 3 life.");
     const own = boxOf(paying);
     expect(own.s).toBeCloseTo(ABILITY_PAY_SCALE);
     // Never on another card: clear of Battlegrowth's stack card, its pips under it.
@@ -279,7 +280,6 @@ describe("F-0254-I · the other player sees the ability's own card", () => {
     expect(watchedAbility(board, { for: "card:9", seat: 1 })).toEqual({
       id: "card:9",
       name: "Food Token",
-      does: null,
       theirs: true,
     });
   });
@@ -287,7 +287,7 @@ describe("F-0254-I · the other player sees the ability's own card", () => {
     const c = render(
       draw([watchdogs, food], [battlegrowth], {
         stackPay: onePaid,
-        stackPayCard: { id: "card:9", name: "Food Token", does: null, theirs: true },
+        stackPayCard: { id: "card:9", name: "Food Token", theirs: true },
       }),
     ).container;
     const paying = c.querySelector<HTMLElement>(".bf-stack-paying")!;

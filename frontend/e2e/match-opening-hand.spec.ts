@@ -91,10 +91,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
                   .toMatch(/mulliganed once/i);
                 toldMulligan = true;
               }
-            } else if (
-              /Choose the cards to begin the game with on the battlefield/.test(line) &&
-              !ticked
-            ) {
+            } else if (/Which cards start on the battlefield\?/.test(line) && !ticked) {
               const card = page.locator(".gs-opening-card:not(:disabled)").first();
               const name = await cardNameOf(card);
               await card.click(SOON);
@@ -105,7 +102,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
               page === host &&
               /Keep this hand/.test(title) &&
               !mulliganed &&
-              !/begin the game with/.test(line)
+              !/start on the battlefield/.test(line)
             ) {
               await page.locator(".gs-opening-button", { hasText: "Mulligan" }).click(SOON);
               mulliganed = true;

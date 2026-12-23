@@ -293,7 +293,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
         {
           stackPay: pips,
           stackPayLive: true,
-          stackPayCard: { id: "card:40", name: "Bonesplitter", does: "Equip {1}" },
+          stackPayCard: { id: "card:40", name: "Bonesplitter" },
         },
       ),
     );
@@ -310,7 +310,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
         {
           stackPay: pips,
           stackPayLive: true,
-          stackPayCard: { id: "card:40", name: "Bonesplitter", does: "Equip {1}" },
+          stackPayCard: { id: "card:40", name: "Bonesplitter" },
         },
       ),
     );
@@ -320,8 +320,8 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     expect(own.dataset["payingAbility"]).toBe("card:40");
     expect(own.querySelector(".gs-cast-sway")).toBeTruthy();
     expect(own.querySelector(".gs-cast-embers")).toBeTruthy();
-    expect(own.textContent).toContain("Ability");
-    expect(own.textContent).toContain("Equip");
+    // Spec 0265 (Decision 133): no words over its picture -- the pay window explains it.
+    expect(own.textContent).toBe("");
     expect(own.querySelectorAll("[data-ball]")).toHaveLength(1);
     expect(own.querySelectorAll(".bf-owe-pip")).toHaveLength(2);
   });
@@ -330,7 +330,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
     const asked = {
       stackPay: pips,
       stackPayLive: true,
-      stackPayCard: { id: "card:40", name: "Bonesplitter", does: "Equip {1}" },
+      stackPayCard: { id: "card:40", name: "Bonesplitter" },
     };
     const view = render(draw([equipper()], { stack: [] }, asked));
     // The question is over; its last ball still lands (stackPay held).
@@ -366,7 +366,7 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
   it("no picture to show: the card's plain face", () => {
     const view = render(
       <AbilityPaying
-        ability={{ id: "card:40", name: "Bonesplitter", art: null, manaCost: "{1}", does: null }}
+        ability={{ id: "card:40", name: "Bonesplitter", art: null, manaCost: "{1}" }}
         artUrl={(a) => a}
         face={<i data-face="plain" />}
         pips={null}
@@ -383,7 +383,6 @@ describe("F-0184-D · an ability paid like a spell, at 1.5 times", () => {
           name: "Bonesplitter",
           art: "b.jpg",
           manaCost: "{1}",
-          does: "Equip {1}",
         }}
         artUrl={(a) => a}
         face={null}
@@ -400,7 +399,7 @@ describe("F-0184-E · paid: its stack card rises from the paying card, solid, a 
     const paying = {
       stackPay: pips,
       stackPayLive: true,
-      stackPayCard: { id: "card:40", name: "Bonesplitter", does: "Equip {1}" },
+      stackPayCard: { id: "card:40", name: "Bonesplitter" },
     };
     const view = render(draw([equipper()], { stack: [] }, paying));
     const was = view.container.querySelector<HTMLElement>(".bf-stack-paying")!.style.transform;
@@ -440,7 +439,7 @@ describe("F-0184-E · paid: its stack card rises from the paying card, solid, a 
         {
           stackPay: pips,
           stackPayLive: true,
-          stackPayCard: { id: "card:40", name: "Bonesplitter", does: "Equip {1}" },
+          stackPayCard: { id: "card:40", name: "Bonesplitter" },
         },
       ),
     );
@@ -475,14 +474,9 @@ describe("leaving.ts · the lift", () => {
 });
 
 describe("leaving.ts · which payment is an ability's card", () => {
-  const equip = { kind: "ability", name: "Bonesplitter", card: "card:40", effect: "Equip {1}" };
+  const equip = { kind: "ability", name: "Bonesplitter", card: "card:40" };
   it("an activated ability, while asked: its card", () => {
-    expect(payingAbility(true, equip)).toEqual({
-      id: "card:40",
-      name: "Bonesplitter",
-      does: "Equip {1}",
-    });
-    expect(payingAbility(true, { ...equip, effect: null })?.does).toBeNull();
+    expect(payingAbility(true, equip)).toEqual({ id: "card:40", name: "Bonesplitter" });
   });
   it("not asked, a trigger, a spell, or no card: none", () => {
     expect(payingAbility(false, equip)).toBeNull();
@@ -528,7 +522,7 @@ describe("0184 fix d · a landed ability's paid pips under the card, side by sid
         {
           stackPay: gemstone,
           stackPayLive: true,
-          stackPayCard: { id: "card:40", name: "Gemstone Array", does: "Put a charge counter" },
+          stackPayCard: { id: "card:40", name: "Gemstone Array" },
         },
       ),
     );

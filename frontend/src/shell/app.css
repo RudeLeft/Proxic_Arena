@@ -485,39 +485,17 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-/* Spec 0259 item 9 (Canvas 57 S17 A) -- a card the Lobby's deck check could
-   not build: a red tag on its picture's top left, at every card size, and the
-   deck's name line naming each one. */
-.pa-card-not-playable {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  z-index: 1;
-  /* Clear of the copy-count coin on the top right. */
-  max-width: calc(100% - 38px);
-  padding: var(--space-3) var(--space-7);
-  box-sizing: border-box;
-  border: 1px solid var(--c-red-47);
-  border-radius: var(--radius-4);
-  background: var(--c-red-29);
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-sm);
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--pa-ink-hi);
-  pointer-events: none;
+/* Spec 0259 item 9 (Canvas 57 S17 A), moved off the picture by spec 0265
+   (Decision 132 Q3 A, Canvas 63) -- a card the Lobby's deck check could not
+   build: its picture greyed a little, "Not playable yet" in red at the end of
+   its name line, and the deck's name line naming each one. */
+.pa-card-art-not-playable img {
+  filter: saturate(0.55) brightness(0.8);
 }
-/* Small pictures are too narrow beside the coin: the tag sits under it, one line. */
-.pa-card-grid[data-size="small"] .pa-card-not-playable {
-  top: 28px;
-  left: 4px;
-  max-width: calc(100% - 8px);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--pa-size-xs);
-  letter-spacing: 0;
-  white-space: nowrap;
+.pa-card-not-playable {
+  display: block;
+  font-weight: 600;
+  color: var(--c-red-56);
 }
 .pa-deck-not-playable {
   font-weight: 700;

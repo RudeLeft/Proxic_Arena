@@ -292,7 +292,7 @@ describe("6 · the library's top card is measured only when it changes", () => {
     // On a board, as the plate draws it (the box is the board's).
     const top = (c: SnapshotCard, quiet: boolean) => (
       <div className="bf-board">
-        <LibraryTop card={c} choosable={false} busy={false} quiet={quiet} onPick={() => {}} />
+        <LibraryTop card={c} choosable={false} busy={false} quiet={quiet} whose="your" onPick={() => {}} />
       </div>
     );
     const view = render(top(card, true));

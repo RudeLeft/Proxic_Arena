@@ -4,8 +4,8 @@
 // what they aim at. The real Board, handed the boards the page makes from the
 // worker's snapshots (match.ts's parser, then fromSnapshot):
 //
-//  F-0100-C  X medallion on the stack card; the modes as the card's text (the
-//            chosen lit, the rest struck through); divided damage's number
+//  F-0100-C  X medallion on the stack card (the modes left the card in spec
+//            0265: the Next label names them); divided damage's number
 //            beside each target's pointer. Since spec 0190 (Decision 62) no
 //            beam at all: kicked, evoked and overloaded draw none (the
 //            pointer goes on all an overload hits).
@@ -196,38 +196,8 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     expect(render(draw(bolt.data)).container.querySelector(".bf-xmed")).toBeNull();
   });
 
-  it("Cryptic Command: all four modes as printed, two lit, two struck through", () => {
-    const modes = [
-      { text: "Counter target spell.", chosen: false },
-      { text: "Return target permanent to its owner's hand.", chosen: true },
-      { text: "Tap all creatures your opponents control.", chosen: false },
-      { text: "Draw a card.", chosen: true },
-    ];
-    const { data } = boardOf({
-      stack: [spell("stack:4", "Cryptic Command", 2, { modes, targets: [{ object: ANGEL.id }] })],
-    });
-    const c = render(draw(data)).container;
-    const lines = [...c.querySelectorAll<HTMLElement>(".bf-stack-slot .bf-mode")];
-    expect(lines.map((l) => l.textContent)).toEqual(modes.map((m) => m.text));
-    expect(lines.map((l) => l.dataset.mode)).toEqual([
-      "not-chosen",
-      "chosen",
-      "not-chosen",
-      "chosen",
-    ]);
-    expect(lines.filter((l) => l.classList.contains("bf-mode-off"))).toHaveLength(2);
-  });
-
-  it("Collective Brutality escalated: all three lit", () => {
-    const modes = ["Discard", "-2/-2", "Drain"].map((text) => ({ text, chosen: true }));
-    const { data } = boardOf({
-      stack: [spell("stack:4", "Collective Brutality", 2, { modes, extra: ["escalated"] })],
-    });
-    expect(data.stack[0]!.extra).toEqual(["escalated"]);
-    const c = render(draw(data)).container;
-    expect(c.querySelectorAll(".bf-mode-on")).toHaveLength(3);
-    expect(c.querySelectorAll(".bf-mode-off")).toHaveLength(0);
-  });
+  // Spec 0265 item 1 (Decision 132 Q1 B) replaced the mode lines on the card: the Next
+  // label names the chosen modes (fixes0265.test.tsx, F-0265-1).
 
   it("Arc Lightning 2 / 1: a 2 beside the Ogre's pointer (Alice's shield's 1 is the game screen's)", () => {
     const { data } = boardOf({
@@ -522,6 +492,6 @@ describe("an older worker: no new fields, today's look", () => {
     expect(s.extra).toBeUndefined();
     expect(s.shares).toBeUndefined();
     const c = render(draw(data)).container;
-    expect(c.querySelector(".bf-xmed, .bf-modes, [data-share], [data-doubled]")).toBeNull();
+    expect(c.querySelector(".bf-xmed, [data-share], [data-doubled]")).toBeNull();
   });
 });

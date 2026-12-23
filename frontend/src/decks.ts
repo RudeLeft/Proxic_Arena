@@ -68,7 +68,7 @@ export interface DeckEntryView {
   rulesText?: string | null;
   /**
    * Spec 0259 item 9 -- the Lobby's last deck check could not build this card:
-   * marked "NOT PLAYABLE YET" and named under the deck's name.
+   * marked "Not playable yet" in its name line (spec 0265) and named under the deck's name.
    */
   notPlayable?: boolean;
 }

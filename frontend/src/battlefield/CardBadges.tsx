@@ -86,6 +86,13 @@ const GLYPH: Record<string, ReactNode> = {
       strokeWidth="1"
     />
   ),
+  // Spec 0265 (Decision 132 Q3 A) -- a rare kind: a plain counter, named on pointing.
+  plain: (
+    <>
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke={W} strokeWidth="2.6" />
+      <circle cx="10" cy="10" r="2.4" fill={W} />
+    </>
+  ),
   more: (
     <>
       <circle cx="4.5" cy="10" r="2.2" fill={W} />
@@ -107,48 +114,18 @@ export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: 
   LORE: { colour: COLOUR.gold56, glyph: "lore" },
   TIME: { colour: COLOUR.teal58, glyph: "time" },
 };
-/** Any other kind: grey, with its name as a word (spec 0182; its first letters before). */
+/** Any other kind: grey, with a plain counter picture (spec 0265; its word before, spec 0182). */
 export const OTHER_COLOUR = COLOUR.grey43;
 
-/**
- * Spec 0182 (Decision 50 D4) -- a rare kind's word on its badge: its name as
- * players say it, the first word only ("quest", "experience", "ice").
- */
-export function counterWord(name: string): string {
-  // Board's counterName, without importing the Board: "P2P2" is "+2/+2".
-  const pt = /^([PM])(\d+)([PM])(\d+)$/.exec(name);
-  if (pt) return `${pt[1] === "P" ? "+" : "-"}${pt[2]}/${pt[3] === "P" ? "+" : "-"}${pt[4]}`;
-  return name.replaceAll("_", " ").toLowerCase().trim().split(/\s+/)[0] ?? "";
-}
 /** Past this many kinds, the rest fold into "··· N" (spec 0076 item 2). */
 export const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {
   const kind = COUNTER_KIND[name];
-  // Spec 0182 -- a rare kind: its word, not two letters.
-  if (!kind) return <span className="bf-badge-word">{counterWord(name)}</span>;
   // Spec 0157 -- the time counter's hourglass is the canvas's "B: glass
   // only", with gradients of its own (on a 24x24 box).
   if (kind?.glyph === "time") return <Hourglass />;
-  return (
-    <svg viewBox="0 0 20 20">
-      {kind ? (
-        GLYPH[kind.glyph]
-      ) : (
-        <text
-          x="10"
-          y="14"
-          textAnchor="middle"
-          style={{ fontFamily: "var(--pa-display)" }}
-          fontWeight="800"
-          fontSize="9.5"
-          fill={W}
-        >
-          {name.slice(0, 2)}
-        </text>
-      )}
-    </svg>
-  );
+  return <svg viewBox="0 0 20 20">{GLYPH[kind?.glyph ?? "plain"]}</svg>;
 }
 
 /**
@@ -609,7 +586,7 @@ function CardBadgesView({
         data-leaving={leaving.some((l) => l.name === c.name) ? "true" : undefined}
         style={{ ["--k" as string]: COUNTER_KIND[c.name]?.colour ?? OTHER_COLOUR }}
       >
-        <span className={COUNTER_KIND[c.name] ? "bf-badge-g" : "bf-badge-g bf-badge-g-word"}>
+        <span className="bf-badge-g">
           <Glyph name={c.name} />
         </span>
         <span className="bf-badge-n">{shownCount(c)}</span>
