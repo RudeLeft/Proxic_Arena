@@ -276,7 +276,7 @@ export function FarMarks({
 }
 
 /** The notch's place along its edge, for the style sheet. */
-export function notchStyle(placed: Placed): Record<string, string> {
+function notchStyle(placed: Placed): Record<string, string> {
   return placed.notch === null ? {} : { ["--gs-notch" as string]: `${placed.notch}px` };
 }
 
@@ -326,7 +326,7 @@ const SIDED: Partial<Record<Frame, string>> = { bubble: "gs-bubble-" };
 export type Holds = "window" | "closeUp" | "none";
 
 /** A window placed by Decision 35's order (pointing.ts), at its measured height. */
-export interface Placement {
+interface Placement {
   anchor: Anchor;
   geometry: Geometry;
   /** The width it is placed at. */
@@ -523,7 +523,7 @@ export function WindowActions({ children }: { children?: ReactNode }) {
  * B-07): the two looks drawn, two names -- the main answer (gold) and the second
  * (outlined, the default).
  */
-export type ButtonLook = "main" | "second";
+type ButtonLook = "main" | "second";
 
 const LOOKS: Record<ButtonLook, string> = {
   main: " gs-win-btn-main",

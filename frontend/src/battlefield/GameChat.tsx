@@ -680,7 +680,7 @@ interface TurnGroup {
 }
 
 /** The lines under their turns: a turn's header line opens it; the rest join the turn they say. */
-export function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
+function turnGroups(lines: PlayLogLine[]): TurnGroup[] {
   const out: TurnGroup[] = [];
   for (const line of lines) {
     const last = out[out.length - 1];

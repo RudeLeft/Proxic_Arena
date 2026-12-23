@@ -55,7 +55,7 @@ export function pointOn(box: Box, origin: { x: number; y: number }, fx: number, 
 export const centreOf = (box: Box, origin: { x: number; y: number }) =>
   pointOn(box, origin, 0.5, 0.5);
 
-export interface Curve {
+interface Curve {
   start: Point;
   c1: Point;
   c2: Point;
@@ -102,7 +102,7 @@ export const TIP_GAP = 0.03;
  * ARC_LOW nor higher than ARC_HIGH card heights (the canvas's 20..92 px on
  * its 86-px cards).
  */
-export const ARC_RISE = 0.26;
+const ARC_RISE = 0.26;
 export const ARC_LOW = 0.23;
 export const ARC_HIGH = 1.07;
 /** Spec 0066, item 2 -- the stud a stack card's arrow leaves from: its left edge, at the picture. */
@@ -435,16 +435,6 @@ function crosses(c: Curve, poly: readonly Point[]): boolean {
   );
 }
 
-/** The four corners of a card as drawn (tilt included), in order. */
-export function cornersOf(box: Box, origin: { x: number; y: number }): Point[] {
-  return [
-    [0, 0],
-    [1, 0],
-    [1, 1],
-    [0, 1],
-  ].map(([fx, fy]) => pointOn(box, origin, fx!, fy!));
-}
-
 /**
  * Spec 0066 -- what an arrow from a stack card's stud goes round: the
  * stack's rows (`top` to `bottom`, from the stud rightward).
@@ -669,7 +659,7 @@ export function arcToRing(
   return first;
 }
 
-export const STUD_CLEAR = 0.2;
+const STUD_CLEAR = 0.2;
 
 /**
  * Owner, 2026-11-08 ("tighter path") -- a stack card's arrow to a life
@@ -1050,7 +1040,7 @@ export function withSpellBoxes(
   }));
 }
 
-export interface StackPlaces {
+interface StackPlaces {
   /** Every entry's box, top of the stack first; one out of sight lies right behind the card that covers it. */
   boxes: Box[];
   /** The place each entry is drawn at: 0 the front card, 1 the strip behind it, and so on. */
@@ -1137,7 +1127,7 @@ export function stackManyW(g: Geometry, many: number): number {
  * Spec 0174 / 0110 -- the casting card's size: 2.5 table cards, at most half
  * the screen tall (stepAside.ts castingStackBox reads it from here).
  */
-export const CAST_GROW = 2.5;
+const CAST_GROW = 2.5;
 /** The casting card's height on this table (spec 0068's casting size). */
 export function castCardH(g: Geometry): number {
   return Math.min(g.cardH * CAST_GROW, g.height * 0.5);

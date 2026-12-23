@@ -1,6 +1,7 @@
 # 0267 — Deep dive 8 fixes: the stack strip's note, ring and Tab order, the gold button on hover, Fireball's chosen targets, one look, and the code tidy-up
 
-**Status:** **Approved by the owner 2026-12-23 (Decision 138 Q1, Q3, Q4, Q6, Q7 and Q8, by prompt on Canvas 68).**
+**Status:** **Approved by the owner 2026-12-23 (Decision 138 Q1, Q3, Q4, Q6, Q7 and Q8, by prompt on Canvas 68; items
+18 to 20 added by Decision 139, Canvas 69 Q1 to Q3).**
 Built on branch `p0267`; see the As-built note at the end.
 
 The drawing is the target: `local/notes/canvases/canvas-68-deep-dive-8/index.html` (real screenshots in `shots/`). The
@@ -8,7 +9,8 @@ findings, with steps, evidence and the smallest fix: `local/notes/deep-dive-8/A-
 games) and `B-tidy.md` (B-01 to B-22, the code read). Item letters below name those findings.
 
 Not in this spec: the stack's "▼ 2 more" mark stays as it is (Decision 138 Q2, Decision 128 stands: a click rolls the
-stack, so nothing stays hidden); the four small taste items (Q5: A-09 to A-12) go to Canvas 69, one question each.
+stack, so nothing stays hidden); the four small taste items (Q5: A-09 to A-12) went to Canvas 69, one question each:
+A-09 to A-11 are items 18 to 20 below (Decision 139), and the X coin (A-12) stays on its corner.
 Q8's third part (bringing the main `Proxic_Arena` checkout up to date) is housekeeping done when no builder works
 there, not code.
 
@@ -114,12 +116,14 @@ with each target on its own line with whose it is.
 
 ### 7. The pages: the game's close mark, and two questions asked in place (Q6; B-10, B-19)
 
-**Game example:** in a room, you choose to remove Pat: "Remove Pat from the room?" opens in place under Pat's row, "Keep
-them" first and "Remove" last, as "Remove this computer?" does (today a floating box with a typed ×). Admin's invite
-question does the same. Card Zoom and every page close with the game's close mark.
+**Game example:** in a room, you choose to remove Pat: "Remove Pat from the room?" opens in place in your room, "Keep
+them" first and "Remove" last, as "Close this room?" does (today a floating box with a typed ×). Inviting a player when
+you have no room asks "You need a room before you can invite anyone." in place under that player. Admin's "Invite
+someone" and the link it makes show in place under the Invitations title. Card Zoom closes with the game's close mark.
 
-**How it is built:** the Lobby's and Admin's own `Dialog` give way to `Ask.tsx`; Card Zoom's own close drawing and the
-Lobby's typed "×" give way to `CloseMark`. One drop-down arrow component (`DropArrow`) replaces the three inline copies
+**How it is built:** the Lobby's and Admin's own floating `Dialog` (and its `.pa-dialog` styles) go: the Lobby's two
+questions use `Ask.tsx`; Admin's invite form and link sit in an in-place box (`.pa-admin-new`). Card Zoom's own close
+drawing gives way to `CloseMark`. One drop-down arrow component (`DropArrow`) replaces the three inline copies
 (Admin records, Deck Depot, Lobby); nothing on screen changes there.
 
 **Acceptance checks (fail today):** vitest on the Lobby's player row and Admin's invites: the question shows in place
@@ -146,7 +150,8 @@ The `useId()` ids only an `aria-labelledby` read (AdminDiscord, AdminEmail, Admi
 ### 11. Speed curves from the shared list (Q1; B-05)
 The hand-typed `easeIO` / `easeOut` / quadratic curves in `alive.ts`, `flights.tsx`, `markMotion.ts`, `opening.ts`,
 `umbra.ts`, `copies.ts`, `piles.ts`, `SizeFigure.tsx`, `manaBalls.tsx` and `stepAside.ts` read `curveOf(EASE.…)` from
-`lookValues.ts`, as `graves.ts` does; the quadratic gets its own name in `look-tokens.css`. Each swap is measured: the
+`lookValues.ts`, as `graves.ts` does. In `look-tokens.css` the quadratic's name says what it is (`--ease-quad-in-out`,
+which was `--ease-step-aside`: one value, one name) and the rising loading ring's curve gets `--ease-cubic-in`. Each swap is measured: the
 curve sampled before and after differs by less than a hundredth at every step (Standard 2 item 10). `check-look-tokens.mjs`
 fails a local `ease…` curve function in battlefield code from now on.
 
@@ -172,7 +177,8 @@ opening hand's second button use `second` like every other.
 - **Unused (B-11):** `PHASED` (CardBadges), `PULSE_MS` (motion.ts) and its test-table key, `plain` (stackRead),
   `cornersOf` (effects), `manaSymbols` (words.ts).
 - **Only tests reach (B-12):** each is checked; logic the game stopped calling is deleted with its test, a hook a test
-  needs to measure or reset stays.
+  needs to measure or reset stays. (As built: every one is such a hook, `arcHeight`, `tipGap` and `SigilPicture`
+  included, each measuring what the game draws; all stay.)
 - **Server and worker (B-13):** `PlayerWords.capital`, `Hall.beltHolder`, `ForgeRuntime.cardCount`; the generator stops
   writing `printReachedStubs`. `DeckList.isMultiFace` is kept (its tests prove the deck reader).
 - **Exports used only in their own file (B-14):** the `export` goes where it is clearly safe (nothing outside, test or
@@ -180,12 +186,43 @@ opening hand's second button use `second` like every other.
 - **The screen's scale (B-16):** `uiScaleFor` / `UI_BASE_HEIGHT` replace the hand-written `Math.max(1, h / 1080)` and the
   bare `/1080`s; `SpellMarks.xmedRight` uses `NOTCH_GAP` and reads the coin's overhang from one place.
 - **Helpers written twice (B-17):** `plural`, `capital`, `lowerFirst`, `overlaps`, the date pass-throughs and the two
-  `dayText`s become one each (`words.ts`, `dates.ts`, `chatPlace.ts`); the two different `shortDate`s get names that
-  say which day they write.
-- **The e2e relay (B-18):** one `relay()` (and `shot()`) in `frontend/e2e/match-helpers.ts`, with options for the
-  variants, used by the 14 files that pasted it.
+  `dayText`s become one each (`words.ts`, `dates.ts`, `chatPlace.ts`). The date pass-throughs (both `shortDate`s,
+  `clockTime`, the Hall's `dayText`, the lobby chat's `timeOf`) go: pages call `dates.ts` (`gameDate`, `gameDay`,
+  `gameTime`) by name; the admin's count-with-commas is `countText`.
+- **The e2e relay (B-18):** one `relay()` in `frontend/e2e/match-helpers.ts` (`holding`; `catching`, which also keeps
+  the page's answers; a board watcher for the replay driver), used by the 13 files that pasted it. `match-halves`
+  keeps its own: it counts bytes, it does not relay. One `shot()` in `game-kit.ts` (still, then a picture) replaces
+  the six identical copies; the other specs' `shot`s do different things and stay.
 - **Comments (B-20):** examples that show number words the code now writes as digits are corrected ("seven cards" →
   "7 cards"); quoted card text stays.
+
+### 18. A row of ways to play leaves out bracketed reminders (Decision 139, Canvas 69 Q1 B; A-09)
+
+**Game example:** on your turn 4 you open List choices: Rift Bolt's suspend row reads "Suspend 1—{R}" (today it prints
+the whole bracketed reminder, 13 lines). The card's close-up still shows its full text. A reason in brackets, like
+"(No spell to counter)", stays.
+
+**How it is built:** `abilities.ts` `withoutReminder()` drops a bracketed run that ends a sentence (". " inside), used
+by the ability rows and List choices' rows. No card is named.
+
+### 19. All picked: only Done (Decision 139, Canvas 69 Q2 B; A-10)
+
+**Game example:** after you pick both cards for Brainstorm (or all five for Treasure Cruise's delve), the tray drops
+"Choose them one at a time." and Pass, and shows only "Done with 2 cards".
+
+**How it is built:** `choosing.ts` `allPicked()` (every option left is Done); `QuestionWindows` then shows no Pass and
+no hint.
+
+### 20. Every row in a card's pop-up starts at the left (Decision 139, Canvas 69 Q3 B; A-11)
+
+**Game example:** click Force of Will in your hand: its free-cast row starts at the left, like its first row; both of
+Fire // Ice's rows do too (today each row keeps an empty space for a cost it does not have).
+
+**How it is built:** a row with no cost (`GameScreen` `ActionPopup`) gets `gs-ab-bare`, one column (`game.css`).
+
+**Acceptance checks for 18 to 20 (fail today):** vitest (`fixes0267.test.tsx`): Rift Bolt's List choices row and pop-up
+row without the reminder; Brainstorm's put-back tray with both picked shows Done only; Fire // Ice's rows with no empty
+cost column.
 
 ### 17. Kept, and said why (Q8 A; B-15, B-22)
 `GET /api/match-presets` and `PUT /api/rooms/{id}/player-count` stay, each commented "for a later format; no page

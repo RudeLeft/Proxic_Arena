@@ -34,7 +34,7 @@
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/card-words-deck.zip" protocol/fixtures/card-words-deck "--no-picture=Llanowar Elves" "--no-picture=Mountain Mover"
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
@@ -50,8 +50,8 @@ import {
   realClick,
   sharedDeck,
   startAMatch,
+  relay,
 } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
 import { still } from "./game-kit";
 
 test.describe.configure({ timeout: 900_000 });
@@ -70,34 +70,6 @@ const DEALT = [
   // Spec 0227 (S5 A) -- long words and no picture.
   "Mountain Mover",
 ];
-
-/** The boards as the server sends them (whole), and a way to say one as the worker would. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 const stateOf = (r: { lastSnap: string }) =>
   (JSON.parse(r.lastSnap) as { state: Record<string, unknown> }).state;

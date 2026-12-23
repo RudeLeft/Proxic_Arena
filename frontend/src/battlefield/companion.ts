@@ -29,7 +29,7 @@ export const COMPANION_H = COMPANION_CARD_H + 4 + 2 * COMPANION_LINE_H;
 export const COMPANION_GAP = 10;
 export const COMPANION_TOP = 8;
 
-export interface CompanionRect {
+interface CompanionRect {
   x: number;
   y: number;
   w: number;

@@ -38,6 +38,7 @@
  * middle line, sharing it with the creatures' last row with a gap. Creature
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
+import { UI_BASE_HEIGHT } from "./uiScale";
 import {
   handCornerKeep,
   handKeep,
@@ -95,7 +96,7 @@ const HAND_BASELINE = 0.9167; // of board height: the top of a resting hand card
  * and a tapped land's corner stays inside its line, so nothing of a land
  * touches the hand fan (layout.test.ts "the land line").
  */
-export const LAND_GAP = 4 / 1080;
+export const LAND_GAP = 4 / UI_BASE_HEIGHT;
 /** Where each side's band ends at the player's edge (the opponent's top). */
 export const BAND_EDGE = 1 - (HAND_BASELINE - LAND_GAP);
 // From the canvas (a 1600x900 board), as fractions of its height:
@@ -110,7 +111,7 @@ export const TAPPED_TILT = 5;
  * between a fight's blockers and its attacker across the middle opens to
  * this (28 px at 1920x1080), so the blue tether's curves and shield show.
  */
-export const FIGHT_GAP = 28 / 1080;
+export const FIGHT_GAP = 28 / UI_BASE_HEIGHT;
 /**
  * Phase 10 A-17 (owner 2026-11-06, Amendment 9): an attached card is a TAB
  * on its host's right edge, the card's full height, this wide (of the card's
@@ -299,7 +300,7 @@ export interface LayoutInput {
 }
 
 /** Spec 0256 -- one pile (or single) in a side's order: what it is, and who is in it. */
-export interface PilePlace {
+interface PilePlace {
   key: string;
   ids: readonly string[];
 }
@@ -310,7 +311,7 @@ export interface PilePlace {
  * has emptied is held until the tidy-up); `ends` the tapped group's, at the
  * row's far (left) end, in the order they joined. Each is a slot's key.
  */
-export interface LandRow {
+interface LandRow {
   turn?: number | undefined;
   places: readonly string[];
   ends: readonly string[];
@@ -522,7 +523,7 @@ export function inCombat<C extends LayoutCard>(
 }
 
 /** Spec 0036 — at most this many cards to a stack; the next starts another. */
-export const PILE_MAX = 15;
+const PILE_MAX = 15;
 
 /**
  * Spec 0036 — everything a stack compares: two cards stack only when all
@@ -654,7 +655,7 @@ function keepOrder<P extends PilePlace>(now: readonly P[], before: readonly Pile
  * edge they all move back. Null when they cannot fit side by side at all
  * (the line then squeezes them as any line, §3).
  */
-export function faceBlockers(
+function faceBlockers(
   groups: readonly { centre: number; widths: readonly number[] }[],
   step: number,
   x0: number,
@@ -926,9 +927,9 @@ function planFrontShared(
  * a fixed spot -- the left edge of a hand of this many cards at this size --
  * so it never follows the live hand: drawing or playing a card moves no land.
  */
-export const LAND_ANCHOR_HAND = 7;
+const LAND_ANCHOR_HAND = 7;
 /** Spec 0093 (C) -- the gap before the tapped group, in reference pitches (the canvas's). */
-export const END_GAP = 0.25;
+const END_GAP = 0.25;
 
 /** Spec 0256 (item 2) -- the other permanents always leave room for this many tapped piles... */
 const TAPPED_ROOM = 3;

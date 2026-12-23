@@ -20,6 +20,7 @@ import {
   type BrowserContext,
   type Locator,
   type Page,
+  type WebSocketRoute,
 } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,6 +30,7 @@ import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from 
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
 import { STACK_READ_SCALE } from "../src/battlefield/effects";
+import { WholeBoards } from "../src/delta";
 
 // --- the real mouse (P11-B7: one copy, for every spec) ---------------------
 //
@@ -1920,3 +1922,54 @@ export async function dealByClicking(page: Page, ids?: string[]): Promise<boolea
   if ((await done.count()) === 0) return false;
   return realClick(page, done.first());
 }
+
+// --- the socket, said again --------------------------------------------------
+
+/**
+ * Spec 0267 (Decision 138 Q7, B-18) -- a page's socket, said again, the one copy
+ * the specs share: its boards kept whole ([lastSnap], [seat]), the last question
+ * asked ([lastAsk]). While [holding], its own boards and questions are held back.
+ * While [catching], they are held too, and the page's answers are kept
+ * ([answers]) rather than sent. [onBoard] sees every whole board as it comes.
+ */
+export function relay(page: Page, onBoard?: (snap: string) => void) {
+  const r = {
+    client: null as WebSocketRoute | null,
+    lastSnap: "",
+    lastAsk: "",
+    seat: 0,
+    holding: false,
+    catching: false,
+    answers: [] as Record<string, unknown>[],
+    send: (frame: unknown) => r.client?.send(JSON.stringify(frame)),
+  };
+  const whole = new WholeBoards();
+  return page
+    .routeWebSocket("**/ws/matches/**", (ws) => {
+      r.client = ws;
+      const server = ws.connectToServer();
+      server.onMessage((m) => {
+        if (typeof m !== "string") return ws.send(m);
+        if (m.includes('"DECISION_REQUEST"')) r.lastAsk = m;
+        const held = r.holding || r.catching;
+        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
+          r.lastSnap = whole.take(m);
+          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
+          onBoard?.(r.lastSnap);
+          if (!held) ws.send(r.lastSnap);
+          return;
+        }
+        if (held && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
+        ws.send(m);
+      });
+      ws.onMessage((m) => {
+        if (r.catching && typeof m === "string" && m.includes('"DECISION_RESPONSE"')) {
+          r.answers.push(JSON.parse(m) as Record<string, unknown>);
+          return;
+        }
+        server.send(m);
+      });
+    })
+    .then(() => r);
+}
+export type Relay = Awaited<ReturnType<typeof relay>>;

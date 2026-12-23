@@ -51,7 +51,7 @@ export const EMBLEM = {
   full: { at: 16.8, scale: 3.6, stroke: 1.6 },
 } as const;
 
-export type TileMode = keyof typeof EMBLEM;
+type TileMode = keyof typeof EMBLEM;
 
 export const SIGIL_DEFS_ID = "bf-sigil-defs";
 
@@ -120,7 +120,7 @@ export function ensureSigilDefs(
 }
 
 /** A fixed, seeded set of faint scratches on the full tile's face (the canvas's, per sigil). */
-export function scratches(id: string): { d: string; o: number; w: number }[] {
+function scratches(id: string): { d: string; o: number; w: number }[] {
   let h = 2166136261;
   for (const ch of id) {
     h ^= ch.charCodeAt(0);

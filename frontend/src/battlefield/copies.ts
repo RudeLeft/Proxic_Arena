@@ -302,7 +302,7 @@ export function sameCopy(a: CopyEntry, b: CopyEntry): boolean {
 }
 
 /** What the stack grouping reads of an entry (a StackEntry, on the stack or on its way). */
-export interface CopyEntry {
+interface CopyEntry {
   id: string;
   kind?: string;
   source?: string | null;
@@ -369,7 +369,7 @@ export const BESIDE = { x: -0.8, y: -0.08, scale: 0.88, step: 0.46 };
  * canvas's 54 px left and 8 up of a 68 px card, drawn at 0.88 of it); a
  * second group (split targets) under the first.
  */
-export function besideBox(of: Box, nth: number): Box {
+function besideBox(of: Box, nth: number): Box {
   const w = of.w * BESIDE.scale;
   const h = of.h * BESIDE.scale;
   const cx = of.x + of.w / 2 + BESIDE.x * of.w;
@@ -380,7 +380,7 @@ export function besideBox(of: Box, nth: number): Box {
 // --- the held spot ------------------------------------------------------------------
 
 /** A permanent's place held: its card as it last stood, and the stack entries still aimed at it. */
-export interface HeldSpot {
+interface HeldSpot {
   card: BoardCard;
   by: ReadonlySet<string>;
   /** Kept after the last of them went (the fizzle playing), until this time (ms). */

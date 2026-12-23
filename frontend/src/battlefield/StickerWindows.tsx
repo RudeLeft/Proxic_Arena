@@ -24,7 +24,7 @@ import { PassButton, Picture, beingCast, sourceOf, type Common } from "./Questio
 const PAPER = ["name", "art", "ability", "pt"] as const;
 
 /** One sticker's face: its word, its size, its ability, or "art". */
-export function stickerFace(st: WindowSticker): string {
+function stickerFace(st: WindowSticker): string {
   switch (st.kind) {
     case "name":
       return st.word ?? "";
@@ -61,7 +61,7 @@ function TicketCount({ n }: { n: number }) {
 }
 
 /** The sticker window's width: 800 at 1920x1080, never more than half the table. */
-export function stickerWindowWidth(geometry: Common["geometry"]): number {
+function stickerWindowWidth(geometry: Common["geometry"]): number {
   return Math.min(800, geometry.play.w * 0.5);
 }
 

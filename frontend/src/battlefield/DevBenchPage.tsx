@@ -98,7 +98,7 @@ async function rasterScan(name: string, seed: number, scale: number): Promise<st
   return URL.createObjectURL(blob);
 }
 
-export interface BenchResults {
+interface BenchResults {
   ready: boolean;
   faces: number;
   /** "full" (scan size), "fit" (drawn size) or "served" (384 wide), and the picture scale. */

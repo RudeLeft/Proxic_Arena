@@ -27,53 +27,17 @@
 // started and the board is said to both pages as the worker says it
 // (routeWebSocket), with the guest's own cards on the table.
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
-import { still } from "./game-kit";
+import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0186");
 const SHOTS_0196 = join(process.cwd(), "test-results", "seen", "0196");
 const SHOTS_0197 = join(process.cwd(), "test-results", "seen", "0197");
 const QUICK = { timeout: 5_000 };
-
-async function shot(page: Page, name: string) {
-  await still(page);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its own boards held while [holding]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name; 0197: five statuses", async ({
   browser,
@@ -390,8 +354,8 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
           expect(h, `${who}: ${attacker}'s line drops`).toBeGreaterThanOrEqual(10);
       }
     }
-    await shot(guest, "1-guest-states-and-tethers.png");
-    await shot(host, "2-host-states-and-tethers.png");
+    await shot(guest, join(SHOTS, "1-guest-states-and-tethers.png"));
+    await shot(host, join(SHOTS, "2-host-states-and-tethers.png"));
 
     // Pointing at the attacker with two blockers: its tether brightens, the other dims.
     const a1 = (await card(guest, A1).boundingBox())!;
@@ -403,7 +367,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     await expect(guest.locator(`[data-block-tether][data-attacker="${A2}"]`)).toHaveClass(
       /bf-block-tether-dim/,
     );
-    await shot(guest, "3-guest-tether-pointed.png");
+    await shot(guest, join(SHOTS, "3-guest-tether-pointed.png"));
     await guest.mouse.move(5, 5);
 
     // Pointing at the borrowed sigil: whose it is, and for how long.
@@ -415,11 +379,11 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     await point(guest, BORROWED, "borrowed");
     await expect(note(guest)).toContainText(`Owned by ${theirName}`, QUICK);
     await expect(note(guest)).toContainText("Yours until end of turn (Act of Treason).");
-    await shot(guest, "4-guest-borrowed-note.png");
+    await shot(guest, join(SHOTS, "4-guest-borrowed-note.png"));
     await point(host, BORROWED, "borrowed");
     await expect(note(host)).toContainText("Owned by you", QUICK);
     await expect(note(host)).toContainText(`${yourName} controls it until end of turn`);
-    await shot(host, "5-host-borrowed-note.png");
+    await shot(host, join(SHOTS, "5-host-borrowed-note.png"));
     await point(host, GOADED, "goaded");
     await expect(note(host)).toContainText(`Goaded by ${yourName}`, QUICK);
     await guest.mouse.move(5, 5);

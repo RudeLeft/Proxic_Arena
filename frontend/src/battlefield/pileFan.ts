@@ -16,7 +16,7 @@ import { exilePile } from "./fromSnapshot";
 import { LAYER } from "./layers";
 
 export type FanZone = "graveyard" | "exile";
-export type FanHow = "cast" | "ability" | "suspended";
+type FanHow = "cast" | "ability" | "suspended";
 
 /** One card standing in a fan. */
 export interface FanCard {
@@ -152,7 +152,7 @@ const FAN_EDGE = 2 / CANVAS_H;
 /** A fan card's height: the strip, less its two gaps (88 px at 1080). */
 export const FAN_H = BAND_EDGE - FAN_LAND_GAP - FAN_EDGE;
 /** Between one fan card and the next (4 px at 1080): no overlap. */
-export const FAN_GAP = 4 / CANVAS_H;
+const FAN_GAP = 4 / CANVAS_H;
 /** At most this many places in a fan; past it, the last place is "+N". */
 export const FAN_PLACES = 7;
 /** The fan's right end, this far left of the column. */
@@ -165,7 +165,7 @@ const FAN_TOP: Record<Side, number> = {
 /** At most this much of the table's width. */
 const FAN_MAX_W = 0.3;
 /** The hand keeps this far from the fan. */
-export const FAN_HAND_GAP = 16 / CANVAS_H;
+const FAN_HAND_GAP = 16 / CANVAS_H;
 
 // The fan's z is LAYER.fans (layers.ts, spec 0170): above the table's cards,
 // under the hand.

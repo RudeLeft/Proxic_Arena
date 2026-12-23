@@ -1126,8 +1126,8 @@
   right: 14px;
   width: 44px;
   height: 44px;
-  /* Spec 0267 item 7: the close mark is 1em. */
-  font-size: 24px;
+  /* Spec 0267 item 7: the close mark is 1em, 24 px. */
+  font-size: var(--pa-size-xl);
 }
 .pa-zoom-step:hover,
 .pa-zoom-close:hover {

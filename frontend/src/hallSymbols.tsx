@@ -97,7 +97,7 @@ const HOLES = new Set([
 ]);
 
 /** The id a symbol is drawn by. */
-export const symbolId = (name: string) => `pa-sym-${name}`;
+const symbolId = (name: string) => `pa-sym-${name}`;
 
 /** Every symbol, once, for the page to <use>. */
 export function HallSymbols() {

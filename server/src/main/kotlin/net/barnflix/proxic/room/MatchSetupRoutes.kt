@@ -166,10 +166,9 @@ data class MatchPresetsResponse(
  * §5.31, §5.32 — the preset list the browser may offer.
  *
  * A fixed list of one, because Open Format is the only play mode
- * (FMT-001). It is an endpoint rather than a constant in the
- * frontend so that §5.94 can be honest: the server decides what is
- * supported, and a browser holding a stale list is corrected rather
- * than believed.
+ * (FMT-001). For a later format; no page reads it yet (spec 0267,
+ * Decision 138 Q8: kept so the server, not the browser, says what is
+ * supported once a second format arrives).
  */
 fun Route.matchPresetRoutes() {
     get("/match-presets") {

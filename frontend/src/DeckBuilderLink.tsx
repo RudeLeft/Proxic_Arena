@@ -9,13 +9,12 @@
 
 import { useRef, useState } from "react";
 import { Ask } from "./Ask";
+import { gameDate, gameTime } from "./dates";
 import { LoadFailed, useRead } from "./LoadState";
 import {
-  clockTime,
   listDevices,
   makeDeviceCode,
   removeDevice,
-  shortDate,
   type DeviceCode,
   type LinkedDevice,
 } from "./devices";
@@ -77,7 +76,7 @@ export function DeckBuilderLink() {
             <span className="pa-device-code-value">{code.code}</span>
             <span className="pa-help">
               Type it into the Proxic Arena Export window in the Deck Builder. It works once, until{" "}
-              {clockTime(code.expiresAt)}.
+              {gameTime(code.expiresAt)}.
             </span>
           </div>
         )}
@@ -91,9 +90,9 @@ export function DeckBuilderLink() {
                 <div className="pa-account-line-text">
                   <div className="pa-account-strong">{device.name}</div>
                   <div className="pa-account-sub">
-                    Linked {shortDate(device.createdAt)}
+                    Linked {gameDate(device.createdAt)}
                     {device.lastUsedAt
-                      ? ` · last used ${shortDate(device.lastUsedAt)}`
+                      ? ` · last used ${gameDate(device.lastUsedAt)}`
                       : " · not used yet"}
                   </div>
                 </div>

@@ -42,7 +42,7 @@ function sourceOf(
  * as its action ("Deal 1 damage?"), from what the game says it does; null
  * when its words don't say one.
  */
-export function triggerTitle(effect: string | null | undefined, name: string): string | null {
+function triggerTitle(effect: string | null | undefined, name: string): string | null {
   const title = effect ? targetWords(effect, name)?.title : null;
   return title ? `${title}?` : null;
 }

@@ -17,66 +17,24 @@
 // instead of reaching the server. The host's page is told what the server
 // tells it while the guest chooses (MATCH_ASKING with its subject).
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, realClick, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import {
+  clearEverything,
+  matchPanel,
+  realClick,
+  sharedDeck,
+  startAMatch,
+  relay,
+} from "./match-helpers";
+import { shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0175");
 const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still: cards landed, the gem's pop and burst done. */
-async function shot(page: Page, name: string) {
-  await page
-    .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
-      undefined,
-      { timeout: 4_000 },
-    )
-    .catch(() => undefined);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its questions caught while [catching]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastAsk: "",
-    lastSnap: "",
-    seat: 0,
-    catching: false,
-    answers: [] as Frame[],
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (m.includes('"DECISION_REQUEST"')) r.lastAsk = m;
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.catching) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.catching && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => {
-        if (r.catching && typeof m === "string" && m.includes('"DECISION_RESPONSE"')) {
-          r.answers.push(JSON.parse(m) as Frame);
-          return;
-        }
-        server.send(m);
-      });
-    })
-    .then(() => r);
-}
 
 test("0175: the gold gem, one click for one pick, Done for several, take-back; the other seat sees a ring", async ({
   browser,
@@ -178,7 +136,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     twoTargets([], [target(0), target(1), target(2)]);
     await expect(card(guest, ids[0]!)).toHaveClass(/bf-choosable/, QUICK);
     await expect(guest.locator(".bf-gem")).toHaveCount(0);
-    await shot(guest, "1-guest-pickable.png");
+    await shot(guest, join(SHOTS, "1-guest-pickable.png"));
 
     // A real click on the first: its answer, and nothing else.
     expect(await realClick(guest, card(guest, ids[0]!))).toBe(true);
@@ -202,8 +160,8 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     );
     await expect(host.locator(".bf-gem")).toHaveCount(0);
     await expect(host.locator("[data-gem]")).toHaveCount(0);
-    await shot(guest, "2-guest-picked-gem-1-of-2.png");
-    await shot(host, "2-host-ring-no-gem.png");
+    await shot(guest, join(SHOTS, "2-guest-picked-gem-1-of-2.png"));
+    await shot(host, join(SHOTS, "2-host-ring-no-gem.png"));
 
     // 3. Several: the second is the other player (a click on their life) -- never
     // sent by itself; gem 2 on their life total and the gold Done with the count.
@@ -216,7 +174,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     const done = gPanel.locator(".gs-targets-done");
     await expect(done).toHaveText("Done with 2 targets", QUICK);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("2 of 2");
-    await shot(guest, "3-guest-done-with-two.png");
+    await shot(guest, join(SHOTS, "3-guest-done-with-two.png"));
     expect(await realClick(guest, done)).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(3);
     expect(g.answers[2]!["actionId"]).toBe("picks:done");
@@ -242,7 +200,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       });
     sacrifice([ids[2]!], [{ actionId: `cost:${ids[0]}`, label: names[0], objectId: ids[0] }]);
     await expect(card(guest, ids[2]!)).toHaveAttribute("data-gem", "1", QUICK);
-    await shot(guest, "4a-guest-cost-picked.png");
+    await shot(guest, join(SHOTS, "4a-guest-cost-picked.png"));
     expect(await realClick(guest, card(guest, ids[2]!))).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(4);
     expect(g.answers[3]!["actionId"]).toBe(`unpick:${ids[2]}`);
@@ -251,7 +209,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       [0, 1, 2].map((i) => ({ actionId: `cost:${ids[i]}`, label: names[i], objectId: ids[i] })),
     );
     await expect(guest.locator(".bf-gem")).toHaveCount(0, QUICK);
-    await shot(guest, "4b-guest-taken-back.png");
+    await shot(guest, join(SHOTS, "4b-guest-taken-back.png"));
 
     // 5. One pick: one click is the answer -- no Done, no count.
     ask({
@@ -264,7 +222,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(card(guest, ids[2]!)).toHaveClass(/bf-choosable/, QUICK);
     await expect(gPanel.locator(".gs-targets-done")).toHaveCount(0);
     await expect(gPanel.locator(".gs-pick-count")).toHaveCount(0);
-    await shot(guest, "5-guest-one-pick.png");
+    await shot(guest, join(SHOTS, "5-guest-one-pick.png"));
     expect(await realClick(guest, card(guest, ids[2]!))).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(5);
     expect(g.answers[4]!["actionId"]).toBe(`target:${ids[2]}`);
@@ -295,7 +253,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
         .locator(`[data-object-id="${inHand}"] .bf-gem, [data-object-id="${inHand}"][data-gem="1"]`)
         .first(),
     ).toBeAttached(QUICK);
-    await shot(guest, "6-guest-hand-gem.png");
+    await shot(guest, join(SHOTS, "6-guest-hand-gem.png"));
 
     // 7. On the stack: the other player's spell chosen as a target.
     const stackSnap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
@@ -325,7 +283,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     });
     await expect(guest.locator('[data-object-id="stack:900"]').first()).toBeVisible(QUICK);
     await expect(guest.locator(".bf-stack-slot .bf-gem, .bf-gem").first()).toBeVisible(QUICK);
-    await shot(guest, "7-guest-stack-gem.png");
+    await shot(guest, join(SHOTS, "7-guest-stack-gem.png"));
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

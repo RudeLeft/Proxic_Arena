@@ -252,7 +252,7 @@ export function ChatPanel({
                 {item.displayName}
                 {holdsBelt(lobby, item.fromUserId) && <BeltMark />}
               </span>
-              <span className="pa-chat-at">{timeOf(item.sentAt)}</span>
+              <span className="pa-chat-at">{gameTime(item.sentAt)}</span>
             </div>
           );
           return (
@@ -516,9 +516,9 @@ function ChatMessage({
                 className="pa-chat-edited"
                 {...hint(
                   look,
-                  `Edited at ${timeOf(line.editedAt)}`,
+                  `Edited at ${gameTime(line.editedAt)}`,
                   "Edited",
-                  `Edited at ${timeOf(line.editedAt)}.`,
+                  `Edited at ${gameTime(line.editedAt)}.`,
                 )}
               >
                 {" "}
@@ -620,9 +620,4 @@ function ChatMessage({
       )}
     </div>
   );
-}
-
-/** Spec 0232 -- "4:07 PM", the game's one clock (lobby and game chat). */
-function timeOf(sentAt: string): string {
-  return gameTime(sentAt);
 }

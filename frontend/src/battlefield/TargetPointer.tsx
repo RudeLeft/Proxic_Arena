@@ -38,26 +38,26 @@ export const POINTER_H = 14 / 128;
 export const POINTER_W = 22 / 128;
 
 /** The arrow's size follows the card up to a 160 px card (battlefield.css `--tp-h`). */
-export const POINTER_CAP_PX = 160;
+const POINTER_CAP_PX = 160;
 /** Spec 0212 -- inside: the arrow's left edge, in card heights (right of the zZz's box, 0.295 + its border). */
-export const POINTER_LEFT = 0.31;
+const POINTER_LEFT = 0.31;
 /** The bob's reach upward, of the arrow's own scale (battlefield.css bf-tpointer-bob: 5 / 128). */
-export const POINTER_BOB = 0.039;
+const POINTER_BOB = 0.039;
 /** Spec 0212 -- between the name bar (or the tap mark's foot) and the bob's highest point. */
-export const POINTER_DROP = 0.015;
+const POINTER_DROP = 0.015;
 /** Spec 0212 -- the divided-damage share inside: its gap after the arrow, of the arrow's scale. */
 export const SHARE_GAP = 0.03;
 /** Its box, in card heights: the number bubble, 9 px text on a 90 px card ("10" fits), 1.3 lines, not its ring. */
-export const SHARE_FONT = 0.1;
+const SHARE_FONT = 0.1;
 /** The ring round the bubble, in px (--shadow-pile). */
-export const SHARE_RING = 2;
-export const SHARE_W = SHARE_FONT * 1.5;
-export const SHARE_H = SHARE_FONT * 1.3;
+const SHARE_RING = 2;
+const SHARE_W = SHARE_FONT * 1.5;
+const SHARE_H = SHARE_FONT * 1.3;
 /** The share never stands higher than this: below the attack seal's foot (game.css .bf-marked-n). */
-export const SHARE_TOP_MIN = 0.2;
+const SHARE_TOP_MIN = 0.2;
 
 /** The arrow's own scale on a card [drawnH] px tall, of that height. */
-export function pointerScale(drawnH: number): number {
+function pointerScale(drawnH: number): number {
   return drawnH > 0 ? Math.min(drawnH, POINTER_CAP_PX) / drawnH : 1;
 }
 

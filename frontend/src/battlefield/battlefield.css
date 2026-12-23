@@ -3815,7 +3815,7 @@ img.bf-makes-pip {
   position: absolute;
   z-index: var(--inside-high);
   top: calc(var(--card-h) * -0.04);
-  /* right: SpellMarks xmedRight, 0.06 of the card past its edge, 8 px short of the side column (spec 0266). */
+  /* right: SpellMarks xmedRight (its XMED_OVER past the card's edge, NOTCH_GAP short of the side column; spec 0266). */
   width: calc(var(--card-h) * 0.164);
   height: calc(var(--card-h) * 0.164);
   box-sizing: border-box;

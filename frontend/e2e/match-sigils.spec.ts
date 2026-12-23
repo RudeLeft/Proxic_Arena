@@ -16,52 +16,17 @@
 // real game is started, and the board is said to both pages as the worker
 // says it (routeWebSocket), with the guest's own cards put on the table.
 
-import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
-import { still } from "./game-kit";
+import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0178");
 const QUICK = { timeout: 5_000 };
 
 /** A picture once the page is still. */
-async function shot(page: Page, name: string) {
-  await still(page);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its own boards held while [holding]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 test("0178: sigils in the left column, the +N, the middle strip, haste; no words across cards", async ({
   browser,
@@ -303,7 +268,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
           }),
         ),
       ).toEqual([]);
-    await shot(guest, "1-guest-normal-sigils-strip-haste.png");
+    await shot(guest, join(SHOTS, "1-guest-normal-sigils-strip-haste.png"));
 
     // Pointing at the "…" mark (a real mouse move): the note names what folded.
     const moreBox = (await more.boundingBox())!;
@@ -311,14 +276,14 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     const note = guest.locator(".bf-sigil-note");
     await expect(note).toBeVisible(QUICK);
     await expect(note.locator("b")).toHaveText("Also on this card");
-    await shot(guest, "2-guest-plus-n-note.png");
+    await shot(guest, join(SHOTS, "2-guest-plus-n-note.png"));
 
     // Pointing at the attacker's deathtouch: its own note.
     const dt = (await attacker.locator('[data-sigil="deathtouch"]').boundingBox())!;
     await guest.mouse.move(dt.x + dt.width / 2, dt.y + dt.height / 2);
     await expect(note).toContainText("Deathtouch", QUICK);
     await expect(note).toContainText("destroys it");
-    await shot(guest, "3-guest-deathtouch-note.png");
+    await shot(guest, join(SHOTS, "3-guest-deathtouch-note.png"));
     await guest.mouse.move(5, 5);
     await expect(note).toHaveCount(0, QUICK);
 
@@ -354,7 +319,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     );
     expect(await cardH(guest, COMPACT_ATTACKER)).toBeLessThan(normalCard * 0.9);
     expect(held).toEqual(["flying", "deathtouch", "lifelink"]);
-    await shot(host, "4-host-compact-side.png");
+    await shot(host, join(SHOTS, "4-host-compact-side.png"));
   } finally {
     await hostContext.close();
     await guestContext.close();

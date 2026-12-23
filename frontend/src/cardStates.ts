@@ -122,7 +122,7 @@ export interface PerpetualChange {
 }
 
 /** Spec 0197 -- one exhaust or power-up ability: its words, and whether it is spent. */
-export interface OnceOnly {
+interface OnceOnly {
   kind: "exhaust" | "powerUp";
   text: string;
   used: boolean;

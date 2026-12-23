@@ -7,6 +7,7 @@
 // clip that cut a tilted card's corners: a 5-degree tilt fits its line.) The Board only applies
 // what these return; the timing is CSS's and the Web Animations API's.
 
+import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Box, Geometry, Side } from "./layout";
 import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
 import { COLOUR, rgbOf, tint } from "./colours";
@@ -43,7 +44,7 @@ export const MOVE_MS = paced(T[450]);
 /** Glide's curve: eases in and out. */
 export const MOVE_EASING = EASE.glide;
 /** How far the path bows upward, as a share of the distance travelled. */
-export const GLIDE_ARC = 0.14;
+const GLIDE_ARC = 0.14;
 /** How much bigger a card is mid-flight (a long move; less for a short one). */
 export const GLIDE_LIFT = 0.08;
 /**
@@ -69,7 +70,7 @@ export const HAND_READ = 2.6;
 /** Spec 0094 -- the pointed-at hand card itself only rises this much of its height. */
 export const HAND_RISE = 0.1;
 /** Spec 0094 -- the reading card's gap over the fan's top (10 px at 1080, scaled). */
-export const READ_GAP = 10 / 1080;
+export const READ_GAP = 10 / UI_BASE_HEIGHT;
 
 export interface Point {
   x: number;
@@ -325,7 +326,7 @@ export function glideFramesAs(
  * to their hand's new back (drawn upside down, as their fan is) close to the
  * fan, small, rather than as a double picture across the table.
  */
-export const LATE_FADE_FROM = 0.75;
+const LATE_FADE_FROM = 0.75;
 export function lateFade(frames: Keyframe[], from: number, to: number): Keyframe[] {
   return frames.map((frame) => {
     const t = Number(frame.offset ?? 0);
@@ -528,7 +529,6 @@ export const TETHER_MS = paced(T[260]);
 export const PULL_MS = paced(T[560]);
 export const PULL_ARC = 0.22;
 export const PULL_LEAN = 9;
-export const PULSE_MS = paced(T[420]);
 
 // --- Defeated and exiled (Phase 10 A-04, A-05, A-07) ---------------------------
 

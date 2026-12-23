@@ -18,51 +18,15 @@
 // shape the worker sent there. Here a real game is started, and the board is
 // said to the pages (routeWebSocket), with the guest's own cards on the table.
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
-import { still } from "./game-kit";
+import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0182");
 const QUICK = { timeout: 5_000 };
-
-async function shot(page: Page, name: string) {
-  await still(page);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its own boards held while [holding]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 /** Point at [el]'s middle with the real mouse. */
 async function point(page: Page, el: ReturnType<Page["locator"]>) {
@@ -236,25 +200,25 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     await expect(note).toContainText("From Rancor, while attached.", QUICK);
     await expect(tab(guest, RANCOR)).toHaveAttribute("data-lit", "source");
     await expect(guest.locator("[data-lit]")).toHaveCount(1);
-    await shot(guest, "1-rancor-trample-lights-its-tab.png");
+    await shot(guest, join(SHOTS, "1-rancor-trample-lights-its-tab.png"));
 
     // Pointing at Bonesplitter's tab lights what it gives: the Bears' number.
     await point(guest, tab(guest, SPLITTER));
     await expect(card(guest, BEARS).locator(".bf-pt")).toHaveAttribute("data-lit", "given");
     await expect(trample).not.toHaveAttribute("data-lit", /./);
-    await shot(guest, "2-bonesplitter-tab-lights-the-number.png");
+    await shot(guest, join(SHOTS, "2-bonesplitter-tab-lights-the-number.png"));
     // Rancor's tab: the trample and the number.
     await point(guest, tab(guest, RANCOR));
     await expect(trample).toHaveAttribute("data-lit", "given");
     await expect(card(guest, BEARS).locator(".bf-pt")).toHaveAttribute("data-lit", "given");
-    await shot(guest, "3-rancor-tab-lights-trample-and-number.png");
+    await shot(guest, join(SHOTS, "3-rancor-tab-lights-trample-and-number.png"));
 
     // Goblin King gives mountainwalk with no tab: the King itself lights.
     await point(guest, card(guest, GOBLIN).locator("[data-sigil='mountainwalk']"));
     await expect(note).toContainText("From Goblin King.", QUICK);
     await expect(card(guest, KING)).toHaveAttribute("data-lit", "source");
     await expect(guest.locator("[data-lit]")).toHaveCount(1);
-    await shot(guest, "4-goblin-king-lights-itself.png");
+    await shot(guest, join(SHOTS, "4-goblin-king-lights-itself.png"));
     await guest.mouse.move(5, 5);
     await expect(guest.locator("[data-lit]")).toHaveCount(0, QUICK);
 
@@ -277,7 +241,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
       "data-kw-counter",
       "Flying",
     );
-    await shot(guest, "5-pridemate-7-5-orange-quest-defense-flying-counter.png");
+    await shot(guest, join(SHOTS, "5-pridemate-7-5-orange-quest-defense-flying-counter.png"));
     console.log(
       `0182 Pridemate 7/5: ${await pt.textContent()} (${orange}); Pridemate card ${(await card(guest, PRIDEMATE).boundingBox())!.height.toFixed(0)} px`,
     );
@@ -289,7 +253,7 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
     await expect(pt.locator(".dmg")).toHaveCount(0);
     await expect(pt).toHaveAttribute("data-hover-note-line", "7/7");
     expect(await pt.evaluate((e) => e.querySelectorAll("span").length)).toBe(0);
-    await shot(guest, "6-pridemate-after-cleanup-7-7.png");
+    await shot(guest, join(SHOTS, "6-pridemate-after-cleanup-7-7.png"));
 
     // The host's page shows the same sources (the board is public).
     await expect(card(host, BEARS).locator("[data-sigil='trample']")).toHaveAttribute(

@@ -8,7 +8,8 @@ import { login } from "./auth";
 import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
 import { badgeName, badgeTip } from "./hallBadges";
-import { defendText, everyDays, heldFor, shortDate, timeLeft } from "./hall";
+import { gameDay } from "./dates";
+import { defendText, everyDays, heldFor, timeLeft } from "./hall";
 import {
   EMPTY_LOBBY,
   idleWords,
@@ -347,7 +348,7 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
   });
 
   it("W2-155: the American date order", () => {
-    expect(shortDate("2026-11-08T12:00:00Z")).toBe("Sun, Nov 8");
+    expect(gameDay("2026-11-08T12:00:00Z")).toBe("Sun, Nov 8");
     expect(defendText("2026-11-08T13:00:00Z", Date.parse("2026-11-04T12:00:00Z"))).toBe(
       "Defend by Sun, Nov 8 · 4 days left",
     );

@@ -23,8 +23,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
-import { WholeBoards } from "../src/delta";
+import { expect, type Locator, type Page } from "@playwright/test";
 import {
   answer,
   answerCardTray,
@@ -48,6 +47,7 @@ import {
   stackCard,
   tableCards,
   wordsOf,
+  relay as socketRelay,
 } from "./match-helpers";
 
 export type SeatRecipe = {
@@ -901,46 +901,19 @@ async function holdsAttackPriority(ctx: Ctx, i: number, seat: 1 | 2): Promise<bo
 // ------------------------------------------------------------------ replay
 
 /**
- * A page's socket, said again: its own boards held while [holding] (match-given.spec.ts).
- * Every picture the server put on a card this page was shown is kept by the card's name
+ * A page's socket, said again (match-helpers.ts relay). Every picture the server put on a card this page was shown is kept by the card's name
  * ([art]), so a replayed card wears its own picture even when the real board holds it no
  * longer (a spell resolved, a card drawn and played).
  */
-export function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    art: new Map<string, Card>(),
-    send: (frame: unknown) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  const learn = (snap: string) => {
+export async function relay(page: Page) {
+  const art = new Map<string, Card>();
+  const r = await socketRelay(page, (snap) => {
     const state = (JSON.parse(snap) as { state: Board }).state;
     for (const z of ZONES)
       for (const c of (state[z] as Card[] | undefined) ?? [])
-        if (c.name && c.art && !c["token"]) r.art.set(c.name, pictureOf(c));
-  };
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          learn(r.lastSnap);
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
+        if (c.name && c.art && !c["token"]) art.set(c.name, pictureOf(c));
+  });
+  return Object.assign(r, { art });
 }
 export type Relay = Awaited<ReturnType<typeof relay>>;
 

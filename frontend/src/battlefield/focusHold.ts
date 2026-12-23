@@ -32,7 +32,7 @@ let listening = false;
 const FREE = ".gs-chat, .gs-chat-button";
 
 /** The element Tab goes round inside, in their order on the page. */
-export function tabbables(root: HTMLElement): HTMLElement[] {
+function tabbables(root: HTMLElement): HTMLElement[] {
   // What Tab can reach inside a window.
   const found: NodeListOf<HTMLElement> = root.querySelectorAll(
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',

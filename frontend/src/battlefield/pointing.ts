@@ -18,6 +18,7 @@
 // Pure functions: no React, no DOM. The window measures itself and calls
 // placeWindow with its real size.
 
+import { UI_BASE_HEIGHT } from "./uiScale";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { cornerButtons } from "./cornerButtons";
 import { stackBadgeRects } from "./effects";
@@ -74,7 +75,7 @@ export function outlineOf(card: Card): Point[] {
 }
 
 /** The shortest distance from a point to an outline's edges. */
-export function distanceTo(p: Point, outline: readonly Point[]): number {
+function distanceTo(p: Point, outline: readonly Point[]): number {
   let best = Infinity;
   outline.forEach((a, i) => {
     const b = outline[(i + 1) % outline.length]!;
@@ -120,7 +121,7 @@ function leanRoom(card: Card, side: WindowSide, along: number): number {
 
 /** Where a window sits, relative to its card. "far": step 4; "middle": no card. */
 export type WindowSide = "left" | "right" | "above" | "below";
-export type PlacedSide = WindowSide | "far" | "middle";
+type PlacedSide = WindowSide | "far" | "middle";
 
 /** What a window is about, and what it must leave clear. */
 export interface PointAsk {
@@ -175,7 +176,7 @@ export function windowWidth(geometry: Geometry): number {
 
 /** Where windows may go on this table. */
 export function tableFor(geometry: Geometry): Table {
-  const k = geometry.height / 1080;
+  const k = geometry.height / UI_BASE_HEIGHT;
   const edge = Math.max(geometry.inset, EDGE_AT_1080 * k);
   const x = geometry.play.x + edge;
   const y = geometry.play.y + edge;
@@ -444,7 +445,7 @@ function middle(
 export type At = (objectId: string) => Box | null;
 
 /** What a window is about, as the page finds it. */
-export interface Subject {
+interface Subject {
   /** The object id ("card:N", "stack:N"), or "casting" for the casting card. */
   id: string;
   box: Box;

@@ -16,7 +16,7 @@ import { Avatar } from "./avatars";
 import { apiFetch } from "./auth";
 import { ICON } from "./lobbyView";
 
-export interface DiscordLinkView {
+interface DiscordLinkView {
   available: boolean;
   linked: boolean;
   name: string | null;
@@ -24,7 +24,7 @@ export interface DiscordLinkView {
 }
 
 /** What Discord's return says, in words (`?discord=`). */
-export const LINK_WORDS: Record<string, { ok: boolean; text: string }> = {
+const LINK_WORDS: Record<string, { ok: boolean; text: string }> = {
   linked: { ok: true, text: "Discord linked." },
   cancelled: { ok: false, text: "Linking was canceled. Nothing changed." },
   expired: {
@@ -35,7 +35,7 @@ export const LINK_WORDS: Record<string, { ok: boolean; text: string }> = {
   failed: { ok: false, text: "Discord could not be reached. Try again in a minute." },
 };
 
-export function asLinkView(raw: unknown): DiscordLinkView | null {
+function asLinkView(raw: unknown): DiscordLinkView | null {
   if (!raw || typeof raw !== "object") return null;
   const body = raw as Record<string, unknown>;
   const face = typeof body["face"] === "string" ? body["face"] : null;

@@ -2,7 +2,9 @@
 // large (a loyalty +1 or -3, or mana), then what it does. The game's own
 // words are only split, never changed; a line with no cost stays whole.
 
-export type CostKind = "up" | "down" | "loyalty" | "mana";
+import { lowerFirst } from "../words";
+
+type CostKind = "up" | "down" | "loyalty" | "mana";
 
 const LOYALTY = /^[+−-]?(\d+|X)$/;
 
@@ -11,7 +13,7 @@ function looksLikeCost(text: string): boolean {
   return LOYALTY.test(text) || /^(\{[^}]+\}\s*,?\s*)+$/.test(text);
 }
 
-export function costKind(cost: string): CostKind {
+function costKind(cost: string): CostKind {
   if (!LOYALTY.test(cost)) return "mana";
   if (cost.startsWith("+")) return "up";
   if (cost.startsWith("-") || cost.startsWith("−")) return "down";
@@ -95,10 +97,6 @@ function joined(parts: readonly string[]): string {
     .filter(Boolean)
     .map((p, i, all) => (i < all.length - 1 && !/[.!?:]$/.test(p) ? `${p}.` : p))
     .join(" ");
-}
-
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
 /** "Play land" said as the menu says it: "Play this land". */

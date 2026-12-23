@@ -55,7 +55,7 @@ export const EMBLEM_AFTER_MS = paced(T[380]);
 export const RING_FLY_MS = paced(T[650]);
 /** Energy's sparks (the canvas: 0.55 s, 70 ms apart, at most 6). */
 export const SPARK_MS = paced(T[550]);
-export const SPARKS_MAX = 6;
+const SPARKS_MAX = 6;
 /** Past this many mana from one source, one larger ball flies with "xN" (Amendment 1). */
 export const BALLS_ONE_BY_ONE = 6;
 /** Mana lost at the end of a step: its balls fade out of the chip. */
@@ -85,12 +85,12 @@ const playerOf = (board: Snapshot | null, seat: number) =>
   board?.players.find((p) => p.seat === seat);
 
 /** Who holds [name] ("monarch", "initiative") on [board], or 0. */
-export function holderOf(board: Snapshot | null, name: string): number {
+function holderOf(board: Snapshot | null, name: string): number {
   return board?.players.find((p) => p.designations.includes(name))?.seat ?? 0;
 }
 
 /** A player's counter by Forge's name ("ENERGY"). */
-export function countOf(player: SnapshotPlayer | undefined, name: string): number {
+function countOf(player: SnapshotPlayer | undefined, name: string): number {
   return player?.counters.find((c) => c.name.toUpperCase() === name)?.count ?? 0;
 }
 
@@ -140,7 +140,7 @@ export function poolOut(
 }
 
 /** The pool mana each seat paid with in [now]'s payment steps newer than [since]. */
-export function paidFromPool(now: Snapshot, since: number): Map<number, Record<string, number>> {
+function paidFromPool(now: Snapshot, since: number): Map<number, Record<string, number>> {
   const out = new Map<number, Record<string, number>>();
   for (const p of now.payments ?? []) {
     if (p.n <= since) continue;
@@ -155,7 +155,7 @@ export function paidFromPool(now: Snapshot, since: number): Map<number, Record<s
 }
 
 /** The Ring-bearer each seat controls on [board]: card id by seat. */
-export function ringBearers(board: Snapshot | null): Map<number, string> {
+function ringBearers(board: Snapshot | null): Map<number, string> {
   const out = new Map<number, string>();
   for (const c of board?.battlefield ?? []) if (c.ringBearer) out.set(c.seat, c.id);
   return out;

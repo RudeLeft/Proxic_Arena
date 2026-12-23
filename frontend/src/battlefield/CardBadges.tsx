@@ -37,7 +37,7 @@ import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { capital } from "../words";
 import { Hourglass } from "../Hourglass";
-import { COLOUR, tint } from "./colours";
+import { COLOUR } from "./colours";
 import { SHADOW, T } from "./lookValues";
 
 const W = COLOUR.white;
@@ -118,7 +118,7 @@ export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: 
 export const OTHER_COLOUR = COLOUR.grey43;
 
 /** Past this many kinds, the rest fold into "··· N" (spec 0076 item 2). */
-export const SHOWN_KINDS = 3;
+const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {
   const kind = COUNTER_KIND[name];
@@ -195,37 +195,11 @@ export const SEAL = (
 );
 
 /**
- * Spec 0080 (owner 2026-11-12, canvas survive-1112) -- three more "something
- * the card is" squares, the canvas's pictures exactly: phased out (two cards,
- * one dashed, pale blue: Q2 A), a regeneration shield (a green shield with a
- * tick: Q3 B), indestructible (a gold hexagon in a hexagon: Q4b F1's mark at
- * rest).
+ * Spec 0080 (owner 2026-11-12, canvas survive-1112) -- more "something the
+ * card is" squares, the canvas's pictures exactly: a regeneration shield (a
+ * green shield with a tick: Q3 B), indestructible (a gold hexagon in a
+ * hexagon: Q4b F1's mark at rest). Phased out is drawn in sigils.tsx.
  */
-export const PHASED = (
-  <svg viewBox="0 0 24 24">
-    <rect
-      x="3"
-      y="6"
-      width="11"
-      height="14"
-      rx="2"
-      fill="none"
-      stroke={COLOUR.blue82b}
-      strokeWidth="1.8"
-      strokeDasharray="2.6 2"
-    />
-    <rect
-      x="9"
-      y="3"
-      width="11"
-      height="14"
-      rx="2"
-      fill={tint(COLOUR.blue82b, 0.267)}
-      stroke={COLOUR.blue94}
-      strokeWidth="1.6"
-    />
-  </svg>
-);
 export const REGEN_SHIELD = (
   <svg viewBox="0 0 24 24">
     <path
@@ -241,7 +215,7 @@ export const REGEN_SHIELD = (
 type Counter = { name: string; count: number };
 
 /** The badges' order (the canvas's): +1/+1 and -1/-1 first, then the most. */
-export function badgeOrder(counters: readonly Counter[]): Counter[] {
+function badgeOrder(counters: readonly Counter[]): Counter[] {
   const pt = (c: Counter) => (COUNTER_KIND[c.name]?.pt ? 1 : 0);
   return (
     counters
@@ -313,7 +287,7 @@ export function pointerRoof(drawnH: number | undefined, share = false): number {
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
 /** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
-export function stateBand(h: number = MARK_H): readonly [number, number] {
+function stateBand(h: number = MARK_H): readonly [number, number] {
   return [0.5 - h / 2, 0.5 + h / 2];
 }
 export const STATE_BAND: readonly [number, number] = stateBand();
@@ -321,15 +295,15 @@ export const STATE_BAND: readonly [number, number] = stateBand();
  *  it 0.005 so the strip's sigils clear it); haste stands in it. */
 export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
 /** A sector or sprocket word (top 38%, 0.1 tall + borders): gone since spec 0178 (they are sigils). */
-export const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
+const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
 /**
  * Spec 0178 (Standard 6 item 3; the catalog's Akroma example) -- ONE left
  * column: what does not fit up it folds into the "+N" at its top, never a
  * second column to the right.
  */
-export const BADGE_COLUMNS = 1;
+const BADGE_COLUMNS = 1;
 
-export interface BadgeRoom {
+interface BadgeRoom {
   pile: boolean;
   mana: boolean;
   /** The middle strip is drawn (attacking, blocking, tapped). */

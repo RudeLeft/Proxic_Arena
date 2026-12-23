@@ -608,7 +608,7 @@ export function DungeonWindow(props: Common) {
 /**
  * Amendment 21 -- the title of a modes window: what to choose, and how far
  * along. Spec 0113 (W1-081..W1-083): "Choose modes: 3 of 5 paw prints used",
- * "Choose two (one chosen)", "Choose one to three (two chosen)"; nothing in
+ * "Choose 2 (one chosen)", "Choose one to 3 (2 chosen)"; nothing in
  * brackets before the first is chosen.
  */
 export function modesTitle(

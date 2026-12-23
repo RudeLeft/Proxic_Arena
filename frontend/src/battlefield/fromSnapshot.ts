@@ -100,7 +100,7 @@ export interface RestartSweep {
 }
 
 /** Spec 0102, item 1 -- the restart's sweep, from [previous] (game 1's last board) to [snapshot] (the empty table). */
-export function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep {
+function restartOf(snapshot: Snapshot, previous: Snapshot): RestartSweep {
   const viewer = snapshot.seat;
   const side = (seat: number): "viewer" | "opponent" => (seat === viewer ? "viewer" : "opponent");
   const owners = new Map<string, "viewer" | "opponent">();
@@ -175,7 +175,7 @@ export interface Opening {
   sides: Map<"viewer" | "opponent", OpeningSide>;
 }
 
-export interface OpeningSide {
+interface OpeningSide {
   out: number;
   where: "shuffled" | "bottom" | "top" | null;
   dealt: number;
@@ -257,7 +257,7 @@ export interface Survive {
 export type TileZone = "library" | "graveyard" | "exile";
 
 /** Spec 0074 -- what a card looked like where this viewer could see it. */
-export interface TileFace {
+interface TileFace {
   name: string;
   kind: string;
   types: string;
@@ -583,7 +583,7 @@ function withOutcomes(
  * "a face-down creature", never more), for the link mark's words. A partner
  * not on this board (the worker never sends one) leaves no link at all.
  */
-export function withPartners<C extends BoardCard>(cards: C[]): C[] {
+function withPartners<C extends BoardCard>(cards: C[]): C[] {
   if (!cards.some((c) => c.pairedWith)) return cards;
   const byId = new Map(cards.map((c) => [c.id, c]));
   return cards.map((c) => {
@@ -699,7 +699,7 @@ function toBoardCard(
  * not in the exile pile. While one is being cast it is no longer on its
  * creature -- it rose out of the mark.
  */
-export function preparedSpells(snapshot: Snapshot): Map<string, SnapshotCard> {
+function preparedSpells(snapshot: Snapshot): Map<string, SnapshotCard> {
   const out = new Map<string, SnapshotCard>();
   const casting = new Set(snapshot.casting.map((c) => c.id));
   for (const card of snapshot.battlefield) {

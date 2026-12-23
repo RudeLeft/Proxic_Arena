@@ -81,7 +81,7 @@ export interface NotNowRow {
 }
 
 /** Spec 0057, item 5 -- an option of a play-or-discard card. */
-export interface OptionUse {
+interface OptionUse {
   /**
    * "land" | "spell" (the play), "cycling" | "landcycling" | "channel" (discards
    * it), or "facedown" (cast face down, spec 0258 item 20).
@@ -216,7 +216,7 @@ export interface DecisionEarlier {
 }
 
 /** Spec 0070 -- the cards picked so far for a cost (see Decision.picking). */
-export interface DecisionPicking {
+interface DecisionPicking {
   /** The Ribbon's word, the game's: "TAP", "SACRIFICE", "TO HAND"... */
   word: string;
   /** Its colour, by what the cost does: tap, untap, sacrifice, exile, hand, library, reveal, discard, other. */
@@ -234,7 +234,7 @@ export interface DecisionPicking {
 }
 
 /** Item 5 -- one attacker's combat damage, to split among its blockers. */
-export interface DamageFight {
+interface DamageFight {
   damage: number;
   attacker: string | null;
   blockers: { card: string; lethal: number }[];
@@ -380,7 +380,7 @@ export interface StickerLayout {
 }
 
 /** Spec 0058, item 8 -- the card of a mutated creature a trigger came from. */
-export interface TriggerSource {
+interface TriggerSource {
   /** "card:N", one of the creature's `merged` cards. */
   card: string;
   name: string;
@@ -409,7 +409,7 @@ export interface GivenBy {
  * Growth's +3/+3, a protection), with who made it and how long it lasts only
  * when the game recorded that as it happened.
  */
-export interface PtPump {
+interface PtPump {
   power?: number | undefined;
   toughness?: number | undefined;
   keywords?: string[] | undefined;
@@ -423,7 +423,7 @@ export interface PtPump {
  * an effect set, switched, and each resolved change. Boosts other cards give
  * are in `givenBy`.
  */
-export interface PtParts {
+interface PtParts {
   counters?: [number, number] | undefined;
   own?: [number, number] | undefined;
   set?:
@@ -433,7 +433,7 @@ export interface PtParts {
   pumps?: PtPump[] | undefined;
 }
 
-export interface MergedCard {
+interface MergedCard {
   id: string;
   name: string;
   art: string | null;
@@ -467,7 +467,7 @@ export interface SnapshotRoll {
 }
 
 /** Spec 0062 -- one mana of a payment step: its colour, the cost's symbol it paid, its source. */
-export interface PaidMana {
+interface PaidMana {
   /** W U B R G, or C for colourless. */
   colour: string;
   /** The symbol paid ("1" generic, "B", "B/G"); absent where the cost is hidden from this viewer. */
@@ -514,7 +514,7 @@ export interface SnapshotPayment {
  * enough (a pass then goes on with them: Done), how many more may be
  * chosen, and the answer that backs out (the act button and Esc).
  */
-export interface TargetsLayout {
+interface TargetsLayout {
   chosen: string[];
   enough: boolean;
   more: number;
@@ -559,7 +559,7 @@ export interface TargetsLayout {
  * card"), the card's own sentence about the name, and the cards this
  * player can see whose names it may name (they glow; a click names one).
  */
-export interface NameLayout {
+interface NameLayout {
   title: string;
   says: string | null;
   objects: string[];
@@ -571,7 +571,7 @@ export interface NameLayout {
  * how much mana can be made (null when no mana is asked), the keyword
  * paid each time and what each time costs, and the card's own sentence.
  */
-export interface NumberLayout {
+interface NumberLayout {
   values: number[];
   canMake: number | null;
   keyword: string | null;
@@ -591,7 +591,7 @@ export interface NumberLayout {
  * target in the order chosen with what a creature still needs to die,
  * which target this question is about, and each option's amount.
  */
-export interface DivideLayout {
+interface DivideLayout {
   total: number;
   /** "damage", "counters" or "amount". */
   what: string;
@@ -673,19 +673,19 @@ export interface DecisionAbout {
 }
 
 /** What one search matched: the best few, and how many there were. */
-export interface SearchResults {
+interface SearchResults {
   query: string;
   options: DecisionOption[];
   total: number;
 }
 
-export interface SnapshotCounter {
+interface SnapshotCounter {
   name: string;
   count: number;
 }
 
 /** Spec 0087 -- one player's use of a pile card. */
-export interface PileUse {
+interface PileUse {
   seat: number;
   how: "cast" | "ability" | "suspended";
 }
@@ -988,7 +988,7 @@ export interface SnapshotPlayer {
 }
 
 /** Spec 0185 -- the kinds of player state the plate shows. */
-export type PlayerStateKind =
+type PlayerStateKind =
   | "hexproof"
   | "shroud"
   | "protection"
@@ -1123,7 +1123,7 @@ export interface CommandWords {
 }
 
 /** Spec 0045 -- some counters, and what put them on. */
-export interface CounterOrigin {
+interface CounterOrigin {
   counter: string;
   added: number;
   from: string;
@@ -1247,13 +1247,13 @@ export interface StackEntry {
 }
 
 /** Spec 0105 -- how long the top of the stack rests (`StackEntry.rest`). */
-export interface StackRest {
+interface StackRest {
   ms: number;
   arriveMs: number;
 }
 
 /** Spec 0105 -- a stack entry's `rest`, when it is a whole one; anything else is no rest. */
-export function asRest(value: unknown): StackRest | undefined {
+function asRest(value: unknown): StackRest | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const row = value as Record<string, unknown>;
   const ms = row["ms"];
@@ -1263,7 +1263,7 @@ export function asRest(value: unknown): StackRest | undefined {
 }
 
 /** Spec 0100, item 2 -- one mode of a modal spell. */
-export interface SpellMode {
+interface SpellMode {
   text: string;
   chosen: boolean;
 }
@@ -1274,13 +1274,13 @@ export function targetKey(t: TargetRef): string {
 }
 
 /** Combat, while there is one — §7.61 B4. Forge's record. */
-export interface CombatState {
+interface CombatState {
   attackers: { id: string; target: TargetRef }[];
   blocks: { blocker: string; attacker: string }[];
 }
 
 /** Phase 10 A-13 -- one fight of a combat damage step, as Forge's combat stood when it began. */
-export interface CombatFight {
+interface CombatFight {
   attacker: string;
   defender: TargetRef;
   /** In Forge's damage-assignment order. */
@@ -1288,7 +1288,7 @@ export interface CombatFight {
 }
 
 /** One wave of damage — §7.61 B13. A new key is a new wave. */
-export interface DamageState {
+interface DamageState {
   key: string;
   hits: {
     source: string;
@@ -1533,7 +1533,7 @@ export interface PlayLogCard {
 }
 
 /** Words, a player (by seat) or a card. */
-export type PlayLogPart = string | { player: number } | PlayLogCard;
+type PlayLogPart = string | { player: number } | PlayLogCard;
 
 /**
  * Spec 0064 -- one line of this seat's play log, as the worker wrote it for
@@ -1556,10 +1556,10 @@ export interface PlayLogLine {
 }
 
 /** Spec 0064 -- how many play log lines the page keeps (the server keeps as many). */
-export const PLAY_LOG_KEPT = 2000;
+const PLAY_LOG_KEPT = 2000;
 
 /** The lines of a snapshot's `playLog`, as far as they are well formed. */
-export function asPlayLog(value: unknown): PlayLogLine[] {
+function asPlayLog(value: unknown): PlayLogLine[] {
   if (!Array.isArray(value)) return [];
   const out: PlayLogLine[] = [];
   for (const raw of value) {
@@ -1638,7 +1638,7 @@ export function mergePlayLog(log: PlayLogLine[], incoming: PlayLogLine[]): PlayL
 }
 
 /** "reconnecting": dropped and being retried on its own; "closed": refused, reload. */
-export type MatchConnection = "connecting" | "open" | "reconnecting" | "closed";
+type MatchConnection = "connecting" | "open" | "reconnecting" | "closed";
 
 /** Fixed while building spec 0102 -- the boards kept for carry.ts (a hold is never longer). */
 const RECENT_KEPT = 50;
@@ -1807,10 +1807,10 @@ export interface CatchUp {
 }
 
 /** P11-D6 -- how long after a jump the rest of the same stall's late boards follow it. */
-export const CATCH_UP_TAIL_MS = 3_000;
+const CATCH_UP_TAIL_MS = 3_000;
 
 /** Spec 0067 -- how a game ended, told to a spectator (MATCH_ENDED). */
-export interface MatchEnding {
+interface MatchEnding {
   matchId: string | null;
   status: string;
   failureCode: string | null;
@@ -2364,7 +2364,7 @@ function refusalText(reason: string | null): string {
 }
 
 /** Spec 0213 -- a step skipped this turn: Forge's phase name ("UPKEEP"), and the card that did it when said. */
-export interface SkippedStep {
+interface SkippedStep {
   step: string;
   from?: string | undefined;
   /** Spec 0250 -- that card's id, for its picture. */
@@ -3685,7 +3685,7 @@ function asDice(value: unknown): DiceLayout | null {
  * Phase 10 A-00 -- one card's move, as the game made it. §6.49 — a
  * presentation hint, never authority: the snapshot it came with is.
  */
-export interface SnapshotMove {
+interface SnapshotMove {
   /**
    * "card:N"; absent when this viewer can't see where the card is now (the
    * other player's hand, any library): the game never sends an id for a card
@@ -3986,13 +3986,13 @@ export const SILENCE_MS = 5_000;
 /** P11-D6 -- and for this long: the page closes the connection and comes back with `resume`. */
 export const SILENCE_CLOSE_MS = 10_000;
 /** P11-D6 -- how often the silence is looked at. */
-export const SILENCE_LOOK_MS = 1_000;
+const SILENCE_LOOK_MS = 1_000;
 /**
  * P11-D6 (decision 7, P11-E13) -- a look that runs this much later than
  * asked judges nothing and starts again: a hidden tab's timers run once a
  * minute and a frozen tab's not at all, while its messages still arrive.
  */
-export const SILENCE_LATE_MS = 2_000;
+const SILENCE_LATE_MS = 2_000;
 
 /** Waits before each try to reconnect to a game, in milliseconds; the last one repeats. */
 export const MATCH_RECONNECT_DELAYS: readonly number[] = [500, 1000, 2000, 4000, 8000];

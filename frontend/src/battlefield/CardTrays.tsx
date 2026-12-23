@@ -717,7 +717,7 @@ export function PilesTray(props: TrayProps) {
           return (
             <div key={label} className="gs-win-pile">
               <span className="gs-win-row-name">
-                {/* Spec 0113 (W1-069, W1-361): "Pile 1: three cards, one face down". */}
+                {/* Spec 0113 (W1-069, W1-361): "Pile 1: 3 cards, one face down". */}
                 {label}: {countWords(pile.count, "card")}
                 {hidden > 0 ? `, ${numberWord(hidden)} face down` : ""}
               </span>

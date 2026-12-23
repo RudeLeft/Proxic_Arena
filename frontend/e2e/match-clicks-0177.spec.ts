@@ -17,12 +17,18 @@
 // Harness as match-clicks.spec.ts: a real game is started, the guest's
 // questions said as the worker says them, the answers caught on the socket.
 
-import { expect, test, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, realClick, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import {
+  clearEverything,
+  matchPanel,
+  realClick,
+  sharedDeck,
+  startAMatch,
+  relay,
+} from "./match-helpers";
 
 type Frame = Record<string, unknown>;
 const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "seen", "0177");
@@ -42,45 +48,6 @@ async function shot(page: Page, name: string) {
     )
     .catch(() => undefined);
   await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its questions caught while [catching]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastAsk: "",
-    lastSnap: "",
-    seat: 0,
-    catching: false,
-    answers: [] as Frame[],
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (m.includes('"DECISION_REQUEST"')) r.lastAsk = m;
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.catching) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.catching && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => {
-        if (r.catching && typeof m === "string" && m.includes('"DECISION_RESPONSE"')) {
-          r.answers.push(JSON.parse(m) as Frame);
-          return;
-        }
-        server.send(m);
-      });
-    })
-    .then(() => r);
 }
 
 type Rect = { x: number; y: number; width: number; height: number };

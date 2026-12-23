@@ -22,7 +22,7 @@ import { EASE, T } from "./lookValues";
 /** D · Peel off: the lift off the top of the pile (the canvas's 160 ms, eased out). */
 export const PEEL_MS = paced(T[160]);
 /** It grows this much as it lifts (the canvas's 1.04). */
-export const PEEL_GROW = 1.04;
+const PEEL_GROW = 1.04;
 
 /**
  * Where each card peeling off one pile ends its lift, in its card's width
@@ -109,12 +109,12 @@ export const TOKEN_AFTER_MS = paced(T[230]);
 export const SPARK_LEAD_MS = paced(T[60]);
 export const SPARK_MS = paced(T[400]);
 /** It starts this small (of the card) and Glides from its full size. */
-export const TOKEN_FROM = 0.3;
+const TOKEN_FROM = 0.3;
 
 // --- Spec 0089 (Q5 B) -- many at once: waves of 8 -----------------------------
 
 /** Up to this many tokens at once come one by one, as before; more come in waves of this many. */
-export const WAVE = 8;
+const WAVE = 8;
 /** One wave to the next (the canvas's 0.33 s), and one token to the next inside a wave (8 ms). */
 export const WAVE_MS = paced(T[330]);
 export const WAVE_STEP_MS = paced(T[8]);
@@ -257,7 +257,7 @@ export function turnUp(frames: Keyframe[], part: "back" | "face"): Keyframe[] {
 // --- The badge ticking ------------------------------------------------------
 
 /** The badge pops as it changes (the canvas's 0.4 over 240 ms). */
-export const BADGE_POP = 0.4;
+const BADGE_POP = 0.4;
 export const BADGE_POP_MS = paced(T[240]);
 
 /** One change to a pile's number: at `at` ms from now, by `by` (+1 joined, -1 left). */
@@ -267,7 +267,7 @@ export interface BadgeChange {
 }
 
 /** What the badge says from `from` (ms) until `until`: `n` cards. */
-export interface BadgeSpell {
+interface BadgeSpell {
   n: number;
   from: number;
   until: number;

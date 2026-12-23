@@ -284,7 +284,7 @@ export function offsetAt(run: AsideRun | null, t: number): Offset {
 }
 
 /** Whether the run still has the card away from its place (or see-through) at [t]. */
-export function asideAt(run: AsideRun | null, t: number): boolean {
+function asideAt(run: AsideRun | null, t: number): boolean {
   return !!run && !run.done && t - run.start < runMs(run);
 }
 

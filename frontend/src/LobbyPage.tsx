@@ -82,7 +82,8 @@ import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
-import { remindHolder, shortDate } from "./hall";
+import { gameDay } from "./dates";
+import { remindHolder } from "./hall";
 import { capital, timesWord } from "./words";
 import { LoadFailed } from "./LoadState";
 import { useMinute } from "./useMinute";
@@ -680,7 +681,7 @@ function RoomsColumn({
       {remind && defendBy && (
         <p className="pa-belt-remind" data-testid="belt-remind">
           <BeltMark />
-          Defend your belt by {shortDate(defendBy)}: finish a game, or it passes on.
+          Defend your belt by {gameDay(defendBy)}: finish a game, or it passes on.
         </p>
       )}
       {mine && listedMine && (
@@ -859,7 +860,7 @@ function seatLine(seat: DirectorySeat): string {
  * card with its name in the card-title face; the invitation for you on top,
  * in gold, with Accept and Decline.
  */
-export function RoomCard({
+function RoomCard({
   room,
   lobby,
   me,
@@ -1092,7 +1093,7 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
                 </div>
                 <div className="pa-around-sub">
                   {defences === 0 ? "Not defended yet" : `Defended ${timesWord(defences)}`}
-                  {defendBy ? ` · defend by ${shortDate(defendBy)}` : ""}
+                  {defendBy ? ` · defend by ${gameDay(defendBy)}` : ""}
                 </div>
               </div>
             </>

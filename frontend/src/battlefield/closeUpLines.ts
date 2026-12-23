@@ -21,7 +21,7 @@ import { stateCards } from "./stateCards";
 import { andList, capital, colourLetter, signed, someWords, withArticle } from "../words";
 
 /** One line of the "Power and toughness" table. */
-export interface PtRow {
+interface PtRow {
   label: string;
   value: string;
   /** The total, the damage (orange) and what is left after it are drawn apart. */
@@ -128,7 +128,7 @@ export function printedAbilities(card: Pick<SnapshotCard, "keywords" | "gained">
 }
 
 /** A given ability and where it came from: "Trample", "from Rancor, while attached". */
-export interface GivenLine {
+interface GivenLine {
   words: string;
   from: string;
 }

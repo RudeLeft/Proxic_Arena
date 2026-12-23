@@ -83,7 +83,7 @@ export interface CardBand {
 }
 
 /** Spec 0022 — a token card a deck brought, for its picture in play. */
-export interface DeckTokenView {
+interface DeckTokenView {
   quantity: number;
   name: string;
   setCode?: string | null;
@@ -180,7 +180,7 @@ export async function getDeck(
   }
 }
 
-export interface ShareRecipient {
+interface ShareRecipient {
   userId: string;
   displayName: string;
   sharedAt: string;
@@ -197,7 +197,7 @@ function learnRecipients(shares: ShareRecipient[]): void {
  * Somebody the owner could share with — PHASE_07 Amendment 10. Spec 0154:
  * an id and a display name (unique), never an email or a username.
  */
-export interface ShareCandidate {
+interface ShareCandidate {
   userId: string;
   displayName: string;
 }
@@ -234,7 +234,7 @@ export async function listShares(
 }
 
 /** PHASE_07 §7.65 — the outcome of a rename, in words a person can act on. */
-export type RenameOutcome = { ok: true; displayName: string } | { ok: false; message: string };
+type RenameOutcome = { ok: true; displayName: string } | { ok: false; message: string };
 
 /**
  * Rename a deck you own. The server trims, checks the name is one
@@ -294,7 +294,7 @@ export async function setDeckIcon(
 }
 
 /** §4.72 — every outcome the owner needs to be told about. */
-export type ShareOutcome =
+type ShareOutcome =
   { ok: true; created: boolean; recipient: ShareRecipient } | { ok: false; message: string };
 
 /**

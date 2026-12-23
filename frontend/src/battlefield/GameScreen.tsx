@@ -362,7 +362,7 @@ export const THEIR_SPELL_HOLD_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_B
 export const RETARGET_HOLD_MS = 1200; // not paced: a limit (spec 0106)
 
 /** Spec 0100, item 8 -- a stack entry on both boards aims at something new (as many targets, one changed). */
-export function retargeted(was: Snapshot, now: Snapshot): boolean {
+function retargeted(was: Snapshot, now: Snapshot): boolean {
   return now.stack.some((entry) => {
     const before = was.stack.find((b) => b.id === entry.id);
     if (!before || entry.targets.length === 0 || before.targets.length !== entry.targets.length)
@@ -4239,7 +4239,7 @@ interface LadderBoard {
 }
 
 /** Spec 0213 (Decision 87) -- a step skipped this turn, on the turn bar. */
-export interface SkippedRow {
+interface SkippedRow {
   label: string;
   /** The cards that did it, when the game named them, with their pictures. */
   cards: { name: string; art: string | null | undefined }[];
@@ -5700,7 +5700,7 @@ function QuietAct({
  * board: only while it is still that turn and theirs. Null otherwise (a
  * spectator never).
  */
-export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | null {
+function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | null {
   const passing = board.passing;
   if (!passing || board.spectator) return null;
   return passing.turn === board.turn && board.activeSeat === mySeat ? passing : null;
@@ -5711,7 +5711,7 @@ export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | nu
  * they are being asked something, or something is on the stack (theirs, or
  * a trigger resolving). "Passing" then gives way to the waiting line.
  */
-export function othersMove(
+function othersMove(
   board: Snapshot,
   mySeat: number,
   asking: { seat: number | null } | null,
@@ -6282,7 +6282,7 @@ function ControlChain({ control }: { control: NonNullable<PlateFacts["control"]>
  * answer for another player (Mindslaver): their name, "Playing for Alice",
  * never a seat number no player knows.
  */
-export function playingFor(
+function playingFor(
   board: { players: readonly { seat: number; name: string }[] } | null | undefined,
   seat: number,
 ): string {
@@ -6405,7 +6405,7 @@ export function ResultBanner({
 }
 
 /** W-24 — the end of the game, as the banner and the column say it. */
-export interface GameOver {
+interface GameOver {
   word: string;
   sub: string;
   turn: string;
@@ -7730,7 +7730,7 @@ function placeOf(
  * why, then the turn, as sentences ("Bob conceded. Turn 7."); no middle dot
  * (that is WHO · CARD's alone).
  */
-export function overWhy(sub: string, turn: string): string {
+function overWhy(sub: string, turn: string): string {
   const said = sub && !/[.!?]$/.test(sub) ? `${sub}.` : sub;
   return [said, turn ? `${turn}.` : ""].filter(Boolean).join(" ");
 }

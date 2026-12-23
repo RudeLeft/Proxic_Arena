@@ -51,7 +51,7 @@ export interface ServerState {
 }
 
 /** Spec 0155 — Discord's voice channels: connected, not set up, or the problem, and the last error. */
-export interface DiscordStatus {
+interface DiscordStatus {
   state: "NOT_SET_UP" | "CONNECTING" | "CONNECTED" | "PROBLEM";
   detail?: string | null;
   lastError?: string | null;
@@ -137,7 +137,7 @@ export interface SignInEvent {
 }
 
 /** Several attempts in a row, read as one line ("3 attempts"). */
-export interface SignInLine extends SignInEvent {
+interface SignInLine extends SignInEvent {
   count: number;
 }
 
@@ -253,7 +253,7 @@ export const removeComputer = (deviceId: string, fetchFn: typeof fetch = fetch) 
 const STALE_MS = 30 * 24 * 3_600_000;
 
 /**
- * "Last used three hours ago", "Last used Oct 27" (spec 0144: the Last seen
+ * "Last used 3 hours ago", "Last used Oct 27" (spec 0144: the Last seen
  * style) -- and whether it reads greyed out: never used, or not for a month.
  */
 export function lastUsedText(
@@ -301,14 +301,14 @@ async function act(
 // --- update waiting (spec 0056) ------------------------------------------------------
 
 /** Spec 0056 — a game being played now: who, and the turn once the board has said. */
-export interface RunningGame {
+interface RunningGame {
   matchId: string;
   players: string;
   turn?: number | null;
 }
 
 /** Spec 0146 — a room open with no game in it, which the hold waits for. */
-export interface WaitingRoom {
+interface WaitingRoom {
   roomId: string;
   name: string;
   /** "RudeLeft, Pat". */
@@ -367,7 +367,7 @@ export function updateHeadline(state: UpdateWaitingState): { text: string; safe:
   return { text: `Not safe yet: ${waiting || "a room is open"}`, safe: false };
 }
 
-/** Spec 0146 — "Late game · RudeLeft, Pat · closes in seven minutes", for a room the hold waits for. */
+/** Spec 0146 — "Late game · RudeLeft, Pat · closes in 7 minutes", for a room the hold waits for. */
 export function waitingRoomText(room: WaitingRoom, now: number): string {
   const who = room.players ? `${room.name} · ${room.players}` : room.name;
   if (!room.closesAt) return who;
@@ -570,7 +570,7 @@ export function upText(seconds: number): string {
 
 /**
  * Spec 0143, 0144 — the Accounts list's Last seen column: "Online", "Away for
- * seven minutes", "Last seen yesterday", "Last seen 18 days ago", or "Never
+ * 7 minutes", "Last seen yesterday", "Last seen 18 days ago", or "Never
  * signed in". Offline, it is the last time they were on the site, never
  * just their last password sign-in (that read "Signed in 450h ago").
  */
@@ -783,7 +783,7 @@ export function lastedText(match: AdminMatch): string {
 }
 
 /** One person's sign-ins in the last day, newest first. */
-export interface SignInPerson {
+interface SignInPerson {
   /** Spec 0154 — the email tried (where the username was). */
   email: string;
   /** Spec 0139 — the account's own name, when the name tried matched one. */
@@ -904,7 +904,7 @@ export interface DiscordSettingsView {
 }
 
 /** A null key keeps the saved one. */
-export interface DiscordSettingsInput {
+interface DiscordSettingsInput {
   key: string | null;
   serverId: string;
   inviteUrl: string;
@@ -912,8 +912,7 @@ export interface DiscordSettingsInput {
   clientSecret: string | null;
 }
 
-export type DiscordOutcome =
-  { ok: true; view: DiscordSettingsView } | { ok: false; message: string };
+type DiscordOutcome = { ok: true; view: DiscordSettingsView } | { ok: false; message: string };
 
 export const fetchDiscordSettings = (fetchFn: typeof fetch = fetch) =>
   read("/api/admin/discord", (b) => b as unknown as DiscordSettingsView, fetchFn);
@@ -966,7 +965,7 @@ export interface MailSettingsView {
 }
 
 /** A null password keeps the saved one; "" removes it. */
-export interface MailSettingsInput {
+interface MailSettingsInput {
   host: string;
   port: number;
   security: "starttls" | "ssl";
@@ -975,7 +974,7 @@ export interface MailSettingsInput {
   password: string | null;
 }
 
-export type MailOutcome = { ok: true; view: MailSettingsView } | { ok: false; message: string };
+type MailOutcome = { ok: true; view: MailSettingsView } | { ok: false; message: string };
 
 export const fetchMailSettings = (fetchFn: typeof fetch = fetch) =>
   read("/api/admin/email", (b) => b as unknown as MailSettingsView, fetchFn);
@@ -1066,7 +1065,7 @@ export type PurgeScope =
   | { scope: "before"; before: string }
   | { scope: "everything" };
 
-export type RecordsOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
+type RecordsOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
 
 export const fetchAdminBelt = (fetchFn: typeof fetch = fetch) =>
   read("/api/admin/belt", (b) => b as unknown as AdminBelt, fetchFn);
@@ -1126,7 +1125,8 @@ export const purge = async (scope: PurgeScope, confirm: string, fetchFn: typeof 
     await recordsCall<Partial<PurgeCounts>>("/api/admin/purge", { ...scope, confirm }, fetchFn),
   );
 
-const plural = (count: number, one: string, many = `${one}s`) =>
+/** "1,204 games", "1 deck": a count and its noun, for the admin pages. */
+export const countText = (count: number, one: string, many = `${one}s`) =>
   `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
 /** "Nov 1" from "2026-11-01" (spec 0232: the game's one date style, month first). */
@@ -1143,17 +1143,17 @@ export function purgeText(scope: PurgeScope, counts: PurgeCounts, who = "This pl
             `${games} ${i === 0 ? (games === 1 ? "was" : "were") + " " : ""}against ${name}`,
         ),
       );
-      return `Delete ${plural(counts.games, "game")} (${who} played them all${against ? `; ${against}` : ""}) and their recordings.`;
+      return `Delete ${countText(counts.games, "game")} (${who} played them all${against ? `; ${against}` : ""}) and their recordings.`;
     }
     case "before":
       return counts.games === 0
         ? `No finished games ended before ${dayText(scope.before)}.`
-        : `Delete ${plural(counts.games, "game")} that ended before ${dayText(scope.before)} and their recordings.`;
+        : `Delete ${countText(counts.games, "game")} that ended before ${dayText(scope.before)} and their recordings.`;
     default:
       return (
-        `Delete ${plural(counts.games, "game")} and their recordings, ${plural(counts.decks, "deck")} and their ` +
-        `pictures, ${plural(counts.rooms, "room")}, ${plural(counts.reports, "report")}, ` +
-        `${plural(counts.signIns, "sign-in")}, and every chat message. ${plural(counts.accountsKept, "account")} ${counts.accountsKept === 1 ? "stays" : "stay"}.`
+        `Delete ${countText(counts.games, "game")} and their recordings, ${countText(counts.decks, "deck")} and their ` +
+        `pictures, ${countText(counts.rooms, "room")}, ${countText(counts.reports, "report")}, ` +
+        `${countText(counts.signIns, "sign-in")}, and every chat message. ${countText(counts.accountsKept, "account")} ${counts.accountsKept === 1 ? "stays" : "stay"}.`
       );
   }
 }

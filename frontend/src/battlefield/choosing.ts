@@ -23,6 +23,7 @@
 // the game's (the question's `arrange.targets`, `picking`, options); the page
 // only draws them (UI-001).
 
+import { overlaps, type Rect } from "./chatPlace";
 import type { Decision, DecisionOption, Snapshot } from "../match";
 import { countWords } from "../words";
 import type { Question } from "./interaction";
@@ -64,7 +65,7 @@ export function gemNumbers(ids: readonly string[]): ReadonlyMap<string, number> 
 }
 
 /** "1 of 2": how many are chosen of how many the question needs, or null for one pick. */
-export interface PickCount {
+interface PickCount {
   n: number;
   of: number;
   /** Spec 0266 item 3 -- a target window that allows fewer than the most ("up to 8"). */
@@ -179,7 +180,7 @@ export function noTargetCast(done: Done, decision: Decision): boolean {
   return done.n === 0 && done.noun === "target" && decision.about?.kind === "spell";
 }
 
-/** "Done with two targets", "Done with one card", "Done with no target". */
+/** "Done with 2 targets", "Done with one card", "Done with no target". */
 export function doneWords(done: Done): string {
   if (done.n === 0) return `Done with no ${done.noun}`;
   return `Done with ${done.n === 1 ? `one ${done.noun}` : countWords(done.n, done.noun)}`;
@@ -343,18 +344,6 @@ export function keyButton(root: ParentNode, key: "Enter" | "Escape"): HTMLButton
       : `${own} button[data-key="esc"]:not(:disabled)`;
   const found = [...root.querySelectorAll<HTMLButtonElement>(sel)];
   return found.length === 1 ? found[0]! : null;
-}
-
-/** A rectangle, as layout.ts's Box: x, y from the top left. */
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-function overlaps(a: Rect, b: Rect): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
 /**

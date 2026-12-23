@@ -89,7 +89,7 @@ export const FLIGHT_END_OPACITY = 1;
  */
 export const CALM_MS = paced(T[200]);
 /** Spec 0179 -- the glide onto its place: Phase 10's easing (A-00), not the old flight's. */
-export const JOURNEY_EASING = MOVE_EASING;
+const JOURNEY_EASING = MOVE_EASING;
 
 /**
  * Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- the casting card's
@@ -128,14 +128,14 @@ export { castingStackBox };
  * Decision 48) -- only that: spec 0110 added every stack card, choosable or
  * not, so crossing the stack column under the card faded it for nothing.
  */
-export const CHOOSABLE = '[data-choosable="true"]';
+const CHOOSABLE = '[data-choosable="true"]';
 
 /**
  * Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing over the stack
  * fades nothing: a stack card, choosable or not, never makes the big card
  * see-through (the card waits beside the stack instead of over it).
  */
-export const NEVER_SEE_THROUGH = '[data-zone="stack"]';
+const NEVER_SEE_THROUGH = '[data-zone="stack"]';
 
 /** What, under the pointer or the focus, makes the card see-through. */
 function seeThroughOf(target: Element | null): Element | null {

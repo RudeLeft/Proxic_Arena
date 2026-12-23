@@ -98,7 +98,7 @@ export function questionOf(decision: Decision, visible: ReadonlySet<string>): Qu
 }
 
 /** What clicking one object does now. */
-export type ClickResult =
+type ClickResult =
   /** Send this answer. */
   | { kind: "answer"; actionId: string }
   /** Show these answers for the object, and let the player pick (§7.28). */

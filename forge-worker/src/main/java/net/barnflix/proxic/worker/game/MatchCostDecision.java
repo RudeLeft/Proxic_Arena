@@ -490,7 +490,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             // pay the loyalty?" after they pressed +1 is a question
             // with one answer.
             if (isEffect() && ability.hasParam("UnlessCost")
-                    // Spec 0113 (W1-223) -- "Put two charge counters on Pentad Prism?"
+                    // Spec 0113 (W1-223) -- "Put 2 charge counters on Pentad Prism?"
                     && !confirm("Put " + PlainWords.counters(amount, cost.getCounter().getName())
                             + " on " + ability.getHostCard().getDisplayName() + "?")) {
                 return null;
@@ -558,7 +558,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 if (available < toRemove) {
                     return null;
                 }
-                // Spec 0113 (W1-226) -- "Remove two charge counters from Pentad Prism?"
+                // Spec 0113 (W1-226) -- "Remove 2 charge counters from Pentad Prism?"
                 if (!confirm("Remove " + PlainWords.counters(toRemove, anyKind ? null : counter.getName())
                         + " from " + source.getName() + "?")) {
                     return null;
@@ -691,7 +691,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                         cost.zoneRestriction != 1 ? game.getCardsIn(cost.from) : player.getCardsIn(cost.from));
 
         if ("All".equals(type)) {
-            // Spec 0113 (W1-228) -- "Exile all five cards from your graveyard?"
+            // Spec 0113 (W1-228) -- "Exile all 5 cards from your graveyard?"
             if (confirm("Exile all " + PlainWords.count(list.size(), "card") + " from "
                     + PlainWords.yourZone(ActionReports.zoneWords(cost.from.get(0))) + "?")) {
                 return PaymentDecision.card(list);
@@ -724,7 +724,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             forge.game.zone.ZoneType zone = cost.from.get(0);
             if (zone == forge.game.zone.ZoneType.Battlefield || zone == forge.game.zone.ZoneType.Hand) {
                 java.util.List<Card> chosen =
-                        // Spec 0113 (W1-229) -- "Exile two cards from your hand.", "Exile two permanents you control."
+                        // Spec 0113 (W1-229) -- "Exile 2 cards from your hand.", "Exile 2 permanents you control."
                         pickCards(CostPicks.EXILE, list, needed, "CostExile", zone == forge.game.zone.ZoneType.Hand
                                 ? "Exile " + PlainWords.counted(needed, "card") + " from your hand."
                                 : "Exile " + controlled(needed, cost.getDescriptiveType()) + ".");
@@ -761,7 +761,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
             String zoneWords = ActionReports.zoneWords(cost.from.get(0));
             String kindWord = cost.getDescriptiveType();
-            // In a graveyard they are cards: "two creature cards".
+            // In a graveyard they are cards: "2 creature cards".
             if (!kindWord.toLowerCase(java.util.Locale.ROOT).contains("card")) {
                 kindWord = kindWord + " card";
             }
@@ -866,7 +866,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
         java.util.List<Card> chosen =
                 pickCards(CostPicks.SACRIFICE, list, needed, "CostSacrifice",
-                        // Spec 0113 (W1-230) -- "Sacrifice two creatures."
+                        // Spec 0113 (W1-230) -- "Sacrifice 2 creatures."
                         "Sacrifice " + PlainWords.counted(needed, cost.getDescriptiveType()) + ".");
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
@@ -1874,7 +1874,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     @Override
     public PaymentDecision visit(forge.game.cost.CostRollDice cost) {
         int amount = cost.getAbilityAmount(ability);
-        // Spec 0113 (W1-238) -- "Roll a six-sided die for Clay Golem?", "Roll two six-sided dice ..."
+        // Spec 0113 (W1-238) -- "Roll a six-sided die for Clay Golem?", "Roll 2 six-sided dice ..."
         return confirm("Roll " + diceWords(amount, cost.getType()) + " for "
                 + source.getName() + "?") ? PaymentDecision.number(amount) : null;
     }
@@ -2034,7 +2034,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return null;
         }
         java.util.List<Card> chosen = pickCards(CostPicks.TAP, list, needed, "CostTapType",
-                "Tap " + PlainWords.counted(needed, what) + "."); // spec 0113: "tap two creatures"
+                "Tap " + PlainWords.counted(needed, what) + "."); // spec 0113: "tap 2 creatures"
         return chosen == null ? null : PaymentDecision.card(chosen);
     }
 
@@ -2458,7 +2458,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return null;
         }
         java.util.List<Card> picked = pickCards(CostPicks.DISCARD, valid, count, "CostDiscard",
-                // Spec 0113 (W1-242, W1-243) -- "Goblin Lore: discard two cards to pay its cost." (pickCards adds the rest)
+                // Spec 0113 (W1-242, W1-243) -- "Goblin Lore: discard 2 cards to pay its cost." (pickCards adds the rest)
                 "Discard " + PlainWords.counted(count, cost.getDescriptiveType()) + ".");
         return picked == null ? null : PaymentDecision.card(picked);
     }

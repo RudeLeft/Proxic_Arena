@@ -88,7 +88,7 @@ const POP: Keyframe[] = [
  * (0.62) -- the canvas's -- but never over a badge: with badges on the
  * card it starts just above the highest, so it does not cover their numbers.
  */
-export function floatFrom(card: HTMLElement | null, fromBadge: boolean): number {
+function floatFrom(card: HTMLElement | null, fromBadge: boolean): number {
   let y = fromBadge ? 0.62 : 0.8;
   const box = card?.getBoundingClientRect();
   if (card && box && box.height > 0) {

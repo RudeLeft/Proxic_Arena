@@ -42,7 +42,7 @@ import java.util.Set;
  * The worker keeps nothing once a round is sent; the server keeps each
  * seat's lines for the match (LiveMatch) and sends them again on
  * reconnect. A round is bounded (ROUND_LIMIT), and runs of the same thing
- * are one line ("Alice created 12 Goblin tokens", "Bob drew seven cards").
+ * are one line ("Alice created 12 Goblin tokens", "Bob drew 7 cards").
  */
 final class PlayLog {
 
@@ -322,7 +322,7 @@ final class PlayLog {
         }
     }
 
-    /** "A", "A and B", "A, B and C"; hidden ones counted at the end ("and two other cards": hiddenWords). */
+    /** "A", "A and B", "A, B and C"; hidden ones counted at the end ("and 2 other cards": hiddenWords). */
     static void list(JsonArray out, List<JsonElement> items, String one, String many) {
         List<JsonElement> named = new ArrayList<>();
         int hidden = 0;
@@ -366,8 +366,8 @@ final class PlayLog {
     }
 
     /**
-     * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "seven cards";
-     * beside named ones "another card", "two other cards" (as the report
+     * Spec 0113 (W1-164) -- hidden cards in a list: "a card", "7 cards";
+     * beside named ones "another card", "2 other cards" (as the report
      * windows' ActionReports#cardWords say it).
      */
     static String hiddenWords(int hidden, boolean other, String one, String many) {

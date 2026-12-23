@@ -398,7 +398,7 @@ export function perTargetLine(decision: Decision): string | null {
  * chosen: go on with them. A pass, which with enough chosen the game
  * reads as "no more"; backing out is the act button and Esc.
  * Spec 0175 (Decision 37) -- every question needing several picks: the gold
- * Done with the count ("Done with two targets", "Done with two cards"),
+ * Done with the count ("Done with 2 targets", "Done with 2 cards"),
  * sending the game's own Done when it waits for one at the count.
  */
 function DoneButton({
@@ -422,7 +422,7 @@ function DoneButton({
       disabled={busy}
       onClick={() => onAnswer(done.actionId)}
     >
-      {/* Spec 0113 (W1-025): "Done with two targets", no " · ". */}
+      {/* Spec 0113 (W1-025): "Done with 2 targets", no " · ". */}
       {none ? "Cast with no target" : doneWords(done)}
     </WindowButton>
   );
@@ -521,7 +521,7 @@ export interface Common {
  * "RUDELEFT · BARTER IN BLOOD" line (spec 0172, Decision 30: WHO · CARD
  * once, the sentence without them).
  */
-export function earlierWords(row: DecisionEarlier): string {
+function earlierWords(row: DecisionEarlier): string {
   return `Sacrificed ${andList(row.cards.map((c) => c.name))}.`;
 }
 
@@ -532,7 +532,7 @@ export function earlierWords(row: DecisionEarlier): string {
  * pictures), then your own question. The cards are in a graveyard now
  * (public); their pictures are the board's own (by id), else their names.
  */
-export function EarlierLines({
+function EarlierLines({
   decision,
   board,
   source,
@@ -591,7 +591,7 @@ export function EarlierLines({
  * title "Equip Bonesplitter" says it all). A trigger or another ability of
  * a battlefield card keeps its sentence: it has no big card.
  */
-export function shortTargetWindow(decision: Decision, board: Snapshot): boolean {
+function shortTargetWindow(decision: Decision, board: Snapshot): boolean {
   if (decision.kind !== "chooseTargetsFor" || decision.actedForSeat !== board.seat) return false;
   if (decision.about?.keyword) return true;
   if (decision.about?.kind !== "spell") return false;
@@ -800,7 +800,7 @@ export function PickedTile({
  * first option that comes after it on the board (so a pick stays where it
  * was, and one taken back is offered there again).
  */
-export function withPicked<T>(
+function withPicked<T>(
   options: readonly T[],
   idOf: (option: T) => string | null,
   picked: readonly string[],

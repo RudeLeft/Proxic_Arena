@@ -26,7 +26,7 @@ import { endEarlyGame } from "./early";
  * players into their next game (a rematch), and to keep looking while the
  * first answer will not come. The end of a game is not read from this.
  */
-export const ROOM_LOOK_MS = 3_000;
+const ROOM_LOOK_MS = 3_000;
 
 export default function WatchPage() {
   const { roomId = "" } = useParams();

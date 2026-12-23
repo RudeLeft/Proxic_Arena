@@ -12,7 +12,7 @@
 import type { Snapshot, SnapshotCard, StackEntry } from "../match";
 import type { Side } from "./layout";
 
-export type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";
+type CastZone = "hand" | "graveyard" | "exile" | "library" | "prepared";
 
 export interface CastOrigin {
   zone: CastZone;

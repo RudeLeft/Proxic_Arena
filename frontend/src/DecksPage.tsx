@@ -174,8 +174,7 @@ function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
 }
 
 /** Spec 0140 (6) — the Deck Builder's own releases page: always its newest version. */
-export const DECK_BUILDER_RELEASES =
-  "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
+const DECK_BUILDER_RELEASES = "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
 
 /** Spec 0140 (6) — "Get the newest Deck Builder", in a new tab; the page stays (UI-004). */
 function GetDeckBuilder() {

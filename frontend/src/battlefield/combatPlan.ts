@@ -21,7 +21,7 @@ const FOLLOW_UP: Record<string, string> = {
 export const ALL_ATTACK = "attackers:all";
 
 /** One creature and where it goes. */
-export interface CombatStep {
+interface CombatStep {
   creature: string;
   target: string;
   /** Its "attacker:" / "blocker:" answer went; the follow-up is next. */
@@ -36,7 +36,7 @@ export interface CombatPlan {
 }
 
 /** The option that adds this card to the attack or the block. */
-export function joinOption(decision: Decision, id: string): DecisionOption | undefined {
+function joinOption(decision: Decision, id: string): DecisionOption | undefined {
   return decision.options.find(
     (o) =>
       o.objectId === id &&
@@ -114,7 +114,7 @@ export function planFor(
   return { kind: decision.kind, steps, all: everyone ? targets[0]! : null };
 }
 
-export interface PlanMove {
+interface PlanMove {
   /** What to answer now; null: nothing (the plan is over, or stopped). */
   answer: string | null;
   plan: CombatPlan | null;

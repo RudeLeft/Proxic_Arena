@@ -11,12 +11,11 @@
 //  - item 15: at 1280x720 at 150%, the first hand card clear of Chat & Log.
 // Pictures go to PROXIC_SHOTS (local/notes/phase-12/shots-0258 for the report).
 
-import { expect, test, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
 
 type Frame = Record<string, unknown>;
 type Rect = { x: number; y: number; width: number; height: number };
@@ -24,41 +23,6 @@ const SHOTS = process.env.PROXIC_SHOTS ?? join(process.cwd(), "test-results", "s
 const QUICK = { timeout: 5_000 };
 const meets = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-/** A page's socket, said again: its boards kept whole, the server's own boards held while [catching]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastAsk: "",
-    lastSnap: "",
-    seat: 0,
-    catching: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (m.includes('"DECISION_REQUEST"')) r.lastAsk = m;
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.catching) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.catching && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => {
-        if (r.catching && typeof m === "string" && m.includes('"DECISION_RESPONSE"')) return;
-        server.send(m);
-      });
-    })
-    .then(() => r);
-}
 
 /** A game between the two shared accounts, the guest's page at [size] and [scale]; its boards ours to say. */
 async function game(browser: Browser, size: { width: number; height: number }, scale = 1) {

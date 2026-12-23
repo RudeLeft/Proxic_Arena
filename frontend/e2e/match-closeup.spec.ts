@@ -18,51 +18,15 @@
 // and the server's `backArt` by MatchArtBackTest; the entries below are in the
 // shape the worker sent there.
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
-import { still } from "./game-kit";
+import { clearEverything, sharedDeck, startAMatch, relay } from "./match-helpers";
+import { still, shot } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0187");
 const QUICK = { timeout: 5_000 };
-
-async function shot(page: Page, name: string) {
-  await still(page);
-  await page.screenshot({ path: join(SHOTS, name) });
-}
-
-/** A page's socket, said again: its boards kept whole, its own boards held while [holding]. */
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 test("0187: the close-up's sections, one item per line, damage in orange, Turn over", async ({
   browser,
@@ -256,7 +220,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await expect(lines("Attached").locator("img")).toHaveCount(2);
     await expect(lines("Paired")).toHaveText(["Paired with Wolfir Silverheart +4/+4 while paired"]);
     await expect(closeUp.locator(".gs-cu-owner")).toHaveText("Yours");
-    await shot(guest, "1-bears-closeup-one-item-per-line.png");
+    await shot(guest, join(SHOTS, "1-bears-closeup-one-item-per-line.png"));
     await shut();
 
     // The Pridemate: counters, Giant Growth until end of turn, damage in orange.
@@ -275,7 +239,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await expect(lines("Counters")).toHaveText([
       "2 +1/+1 counters, the last from Ajani's Pridemate's trigger, when Alice gained 1 life (Soul Warden)",
     ]);
-    await shot(guest, "2-pridemate-closeup-damage-orange.png");
+    await shot(guest, join(SHOTS, "2-pridemate-closeup-damage-orange.png"));
     await shut();
 
     // Wolfir Silverheart: its own +4/+4; owned by the host, controlled by you.
@@ -287,7 +251,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     ]);
     await expect(closeUp.locator(".gs-cu-owner")).toHaveText(/^Owned by .+, controlled by you$/);
     await expect(lines("Paired")).toHaveText(["Paired with Grizzly Bears"]);
-    await shot(guest, "3-wolfir-closeup-owner.png");
+    await shot(guest, join(SHOTS, "3-wolfir-closeup-owner.png"));
     await shut();
 
     // Turn over: the other face's picture.
@@ -300,7 +264,7 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     await expect(closeUp.locator(".gs-inspect-name")).toContainText("Storm-Charged Slasher");
     await expect.poll(() => art.getAttribute("src")).not.toBe(before);
     expect(await art.getAttribute("src")).toContain(String(otherArt));
-    await shot(guest, "4-stormseeker-turned-over.png");
+    await shot(guest, join(SHOTS, "4-stormseeker-turned-over.png"));
     await shut();
     // A card of one face: no Turn over.
     await open(PRIDEMATE);

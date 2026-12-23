@@ -8,7 +8,7 @@ import { learnAvatars } from "./knownAvatars";
 import { primedFetch } from "./early";
 import { countWords } from "./words";
 
-export interface HallDeck {
+interface HallDeck {
   name: string;
   icon: string | null;
   colors: string | null;
@@ -98,7 +98,7 @@ export interface HallRecord {
 }
 
 /** Spec 0134 — a qualifying player's last game this season. */
-export interface HallLastGame {
+interface HallLastGame {
   result: "win" | "loss" | "draw";
   /** null: a player no longer on the boards. */
   opponent: string | null;
@@ -210,7 +210,7 @@ export function timeLeft(endsAt: string, now: number): string {
   return countWords(hours, "hour");
 }
 
-/** "Held for four days", "Held since today". */
+/** "Held for 4 days", "Held since today". */
 export function heldFor(since: string | null, now: number): string {
   if (!since) return "";
   const days = Math.floor((now - Date.parse(since)) / 86_400_000);
@@ -224,16 +224,11 @@ export const BELT_DAYS = 3;
 /** Spec 0048 — the holder is reminded in the lobby this close to the date (one day since spec 0142). */
 export const REMIND_MS = 1 * 86_400_000;
 
-/** "Sat, Nov 8" (spec 0114 W2-155: the American order the Deck Depot uses). */
-export function shortDate(at: string): string {
-  return gameDay(at);
-}
-
-/** Spec 0048 — "Defend by Sat, Nov 8 · four days left". */
+/** Spec 0048 — "Defend by Sat, Nov 8 · 4 days left". */
 export function defendText(defendBy: string, now: number): string {
   const ms = Date.parse(defendBy) - now;
   const left = ms <= 0 ? "due now" : `${timeLeft(defendBy, now)} left`;
-  return `Defend by ${shortDate(defendBy)} · ${left}`;
+  return `Defend by ${gameDay(defendBy)} · ${left}`;
 }
 
 /** Spec 0048 — how much of the holder's time is left, 0..1, for the bar. */
@@ -264,13 +259,13 @@ export function rivalryLast(rivalry: HallRivalry, name: (userId: string) => stri
   if (!rivalry.lastAt) return "";
   const turn = rivalry.lastTurn ? ` on turn ${rivalry.lastTurn}` : "";
   const what = rivalry.lastWinner ? `${name(rivalry.lastWinner)} won${turn}` : `a draw${turn}`;
-  return `Last: ${what} · ${dayText(rivalry.lastAt)}`;
+  return `Last: ${what} · ${gameDate(rivalry.lastAt)}`;
 }
 
 /**
  * Spec 0141 — a Latest card's words: the headline ("Pat beat RudeLeft",
  * "Dana and Bree drew", "Ash took over the Belt") and the line under it
- * ("turn 9", "takes the Belt", "RudeLeft hadn't played for three days"),
+ * ("turn 9", "takes the Belt", "RudeLeft hadn't played for 3 days"),
  * without the time, which the card adds.
  */
 export function latestCard(
@@ -296,7 +291,7 @@ export function latestCard(
   }
 }
 
-/** Spec 0114 W2-058: "every three days", "every day". */
+/** Spec 0114 W2-058: "every 3 days", "every day". */
 export function everyDays(days: number): string {
   return days === 1 ? "day" : countWords(days, "day");
 }
@@ -312,21 +307,16 @@ export function seasonWords(detail: string): string {
     .join(" and ");
 }
 
-/** Spec 0134 — a record card's date: "Nov 28". */
-export function dayText(at: string): string {
-  return gameDate(at);
-}
-
 /** Spec 0134 — a record card's detail line, from what the record carries. */
 export function recordDetail(record: HallRecord, name: (userId: string) => string): string {
-  const when = record.at ? dayText(record.at) : "";
+  const when = record.at ? gameDate(record.at) : "";
   switch (record.key) {
     case "fastest-win":
       return [record.detail, when].filter(Boolean).join(" · ");
     case "longest-game":
       return [`beat ${name(record.detail)}`, when].filter(Boolean).join(" · ");
     case "win-streak": {
-      const from = record.from ? dayText(record.from) : "";
+      const from = record.from ? gameDate(record.from) : "";
       if (from && when && from !== when) return `${from} to ${when}`;
       return when;
     }
@@ -343,12 +333,12 @@ export function recordDetail(record: HallRecord, name: (userId: string) => strin
     case "longest-time":
       return [`beat ${name(record.detail)}`, when].filter(Boolean).join(" · ");
     case "belt-reign": {
-      const from = record.from ? dayText(record.from) : "";
+      const from = record.from ? gameDate(record.from) : "";
       if (record.detail === "now") return from ? `since ${from}, and holding` : "and holding";
       return from && when ? `from ${from}` : when;
     }
     case "belt-defences":
-      return record.from ? `in the reign from ${dayText(record.from)}` : when;
+      return record.from ? `in the reign from ${gameDate(record.from)}` : when;
     // Spec 0136's records: against whom, or the deck (the default).
     case "damage-game":
     case "damage-turn":
@@ -395,7 +385,7 @@ export function recordValue(record: Pick<HallRecord, "key" | "value">): string {
 
 /**
  * Spec 0134 — a qualifying row's last line: "Last: beat Cole on turn 9 ·
- * yesterday", "Last: lost to Pat on turn 14 · three days ago", "Last: drew
+ * yesterday", "Last: lost to Pat on turn 14 · 3 days ago", "Last: drew
  * with Ash".
  */
 export function lastGameText(
@@ -472,7 +462,7 @@ export function seasonFacts(
   return { kind: "qualifying", games: q?.games ?? 0, badges: held.length, held };
 }
 
-/** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
+/** Spec 0134 — "#1 · 1,086 · 3 badges" on the title row, or how close you are. */
 export function standingText(
   hall: Pick<Hall, "board" | "qualifying">,
   me: string | null,

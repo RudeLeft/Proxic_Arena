@@ -35,7 +35,7 @@ export const ALIVE_FLOAT_MS = T[1100]; // not paced: a wait (spec 0106)
 export const ALIVE_POP_MS = paced(T[240]);
 
 /** A mark, as the board draws its fights' marks. */
-export interface AliveMark {
+interface AliveMark {
   key: string;
   kind: "mote" | "alivering" | "ptfloat";
   style: Record<string, string | number>;

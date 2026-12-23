@@ -93,7 +93,7 @@ export interface PaidStep {
 }
 
 /** One payment's steps so far, oldest first. */
-export interface PaymentGroup {
+interface PaymentGroup {
   payment: number;
   for: string | null;
   kind: string;

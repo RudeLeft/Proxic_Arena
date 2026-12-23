@@ -39,7 +39,7 @@ const GREY = {
 } as const;
 
 /** A beam's colours: yours, the other player's, or an evoked spell's grey. */
-export type BeamTone = "mine" | "theirs" | "grey";
+type BeamTone = "mine" | "theirs" | "grey";
 const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**

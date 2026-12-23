@@ -48,7 +48,7 @@ export function bandOf(card: Element): number {
 /** Spec 0267 -- the part of [card] that shows, as a box on the screen. */
 function shownBox(card: Element): Placed {
   const r = card.getBoundingClientRect();
-  return { left: r.left, top: r.top, bottom: r.top + r.height * bandOf(card) };
+  return { left: r.left, top: r.top, bottom: r.top + (r.bottom - r.top) * bandOf(card) };
 }
 
 const STRIP = ".bf-stack-card";
