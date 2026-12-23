@@ -426,9 +426,14 @@ quoted.
   table picture at WebP 80; the art crop at WebP 80), store them in Arena's picture store, and delete the
   PNG. About 300 KB per printing (RUN-based, spec 0121's sizes), so about 35 GB in all.
 - **The first fill** (Decision 140 Q3): one background job, **as fast as Scryfall's rules allow**, all
-  day. Scryfall publishes no limit for its picture host, so "as fast as allowed" is set as at most 10
-  pictures a second (its limit for ordinary requests; THINK, to be confirmed with the owner when the
-  spec is written), stopping at once on any `429` or burst of errors. The downloads keep going while the
+  day. Scryfall's rate-limit page says its picture and bulk-file hosts (`*.scryfall.io`) have no rate
+  limit (the 10-a-second and 2-a-second limits are for `api.scryfall.com`); owner, by prompt, 2026-12-23:
+  "Do it as fast as scryfall will let us without violating the API rules. I have a 2 GB connection with
+  unlimited data", and 250 GB free on the appdata drive. So the downloads run only as fast as the
+  conversion keeps up (a small fixed number at once, measured first), with the headers on every request,
+  stopping at once on any `429` (30 s) or burst of errors. Only a handful of PNGs are on disk at any
+  moment: each is deleted as soon as its WebP pictures are made, so the copy peaks at about 35 GB plus a
+  few hundred MB in flight. The downloads keep going while the
   **WebP conversion runs at low priority**, so a game always gets the processor first; conversion, not
   download, is expected to set the real length (measured first). It can be stopped and resumes where it
   left off. The Admin page shows how far it has got ("61,204 of 118,305 printings") and the disk it
@@ -746,7 +751,7 @@ plays, and opens in the Deck Builder.
 | Risk | What could happen | How it is kept small |
 |---|---|---|
 | **Disk** | About 35 GB for the mirror (THINK, from RUN sizes), plus the card list (THINK: 300-500 MB in the database), plus a 500 MB download while importing, plus print PNGs (about 1.2 MB each, a 100-card deck about 120 MB until the clean-up). Back faces add more. Unraid's free space is not known to us | The owner's 35 GB decision; the Admin page shows the mirror's size and the share's free space; the fill stops by itself below 50 GB free and says so on the Admin page (Decision 140 Q3); measured after the first 1,000 printings |
-| **Load on Scryfall** | The first fill downloads about 118,000 PNGs (about 145 GB in all, THINK). Too fast could get Arena's address banned, which would stop every top-up | CARD-002: one job, as fast as Scryfall's rules allow (at most 10 a second, to be confirmed), a hard stop on `429`, resumable, the headers on every request; card data from the bulk file only; never a test against Scryfall |
+| **Load on Scryfall** | The first fill downloads about 118,000 PNGs (about 145 GB in all, THINK). Too fast could get Arena's address banned, which would stop every top-up | CARD-002: one job, as fast as Scryfall's rules allow (no limit on its picture host; downloads paced by the conversion), a hard stop on `429`, resumable, the headers on every request; card data from the bulk file only; never a test against Scryfall |
 | **Fill length and CPU** | Three WebP conversions per printing on the Unraid box: a slow box could take days, and could slow games while the fill runs all day (Decision 140 Q3) | Measure the time per printing first (Step 2); conversion at low priority so games get the processor first; game speed measured with and without the fill; any slowdown reported to the owner (his "if you see issues with this let me know") |
 | **Memory and download of search** over about 118,000 printings | The counts run in the player's browser (Decision 140 Q2): a card file of several MB (THINK) to download once per card update, and an index in the tab (THINK: 100-200 MB; the Windows app's was about 60 MB plus 50-60 MB of rows, RUN, Python) | Only the Deck Builder page downloads it; kept by the browser until the next update; size, first download on "slow 4G" and tab memory measured (Step 4); desktop browsers only (UI-006) |
 | **Search counts drift** from results | The bug class that took weeks in the Windows app | The ported differential harness, with the page's real defaults, in CI |

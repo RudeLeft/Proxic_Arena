@@ -92,7 +92,6 @@ The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-
 | When | What |
 |---|---|
 | Before P13-00 | The lock itself |
-| Before P13-02 | Confirm the fill's top speed (the paper proposes at most 10 pictures a second, since Scryfall publishes no limit for its picture host) |
 | Before P13-03 | The working decks / Put in Deck Depot canvas |
 | Done | **Canvas 71** (Decision 141): printings with no picture, and the one-time rebuild of every Depot deck |
 | Before the real rebuild (P13-02a) | The owner reads the dry-run report and says go |
