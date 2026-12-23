@@ -108,11 +108,36 @@ Decision 140 (Canvas 70, 2026-12-23), the paper's open questions:
 | Q12 Cards Arena can't play | A: shown and marked "Can't be played yet"; an "Only cards Arena can play" filter, off at first |
 | Q13 Several filter picks | B: each pick a small removable tag under the picker |
 | Q14 Deck warnings | A: at once beside the deck, and the full check again on Put in Deck Depot |
-| Q15 A printing with no picture | **Reopened by the owner, Canvas 71 pending** (Decision 140's answer A is not applied). The owner's new direction, to be confirmed on Canvas 71: for an Arena deck the player must pick a printing that has a picture whenever one exists (every card has one: 162 of 118,467 printings lack a picture, and no card is without a pictured printing); its name on its colour is fine where a picture-less printing must be shown; printing a picture-less printing warns and asks for one with a picture |
+| Q15 A printing with no picture | *Replaced by Decision 141 (below).* Was: name on colour and a plain printed card; the plain printed card goes away |
 | Q16 The weekly new-values check | A: Arena checks weekly and opens one GitHub issue (email), moving from the Windows app |
 | Q17 A trial before retiring | B: none; retire once the "nothing missing" checklist is signed |
 | Q18 The extras' order | A: comparison, deck tabs, Results Gallery, list columns |
 | Q19 Retirement | A: one release removes it all; decks already sent keep working |
+
+Decision 141 (Canvas 71, 2026-12-23), printings with no picture (replaces Decision 140 Q15). Owner: "if
+there is a usable print that has a picture we need to make the player pick from those … if someone wants
+to print it we need to let them know the one they picked doesnt have an image and to pick a print that
+has an image." Today the 162 picture-less printings (of 118,467) are all signed Art Series art cards;
+every playable printing, token and emblem has a picture, so the rule matters for brand-new printings
+Scryfall lists before their pictures. Scryfall's "missing" and "placeholder" pictures count as no picture.
+
+- **Every card stays visible** (owner: "I still want players to see all of the cards scryfall has"). A
+  picture-less printing, the Art Series cards included, is greyed, marked "No picture", and can't be
+  picked for an Arena deck or a print sheet; clicking it says "No picture — pick one that has one" (Q1).
+- **The default printing** for a card added without choosing: the newest English paper printing that has
+  a picture (Q2).
+- **A pasted or opened decklist** naming a picture-less printing: swapped for one with a picture (the
+  same set if one there has one, else the newest English paper one), and a note lists every swap (Q3).
+- **A card with no picture on any printing yet**: allowed in working decks only, shown by its name on its
+  colour; Put in Deck Depot and printing wait until its picture arrives, with a note saying why (Q4).
+- **Decks already in Deck Depot**: owner, "Can we create a one time scripts that takes all of the decks
+  that currently exist in proxic arena and recreate them … it will also fix an issue with cards that had
+  webp copies converted from jpeg while we were developing … this will put everything in line with
+  current standards." Once the picture copy is filled, a one-time rebuild of every Depot deck (Step 2a),
+  with a dry run to the owner first and the old pictures backed up (Q5).
+- **The print warning**: "Mogg Fanatic (PMEI 1) has no picture — pick a printing that has one", with that
+  card's pictured printings right there; picking one updates the deck and prints (Q6). Printing never goes
+  ahead without a picture.
 
 ---
 
@@ -151,6 +176,7 @@ Decision 140 (Canvas 70, 2026-12-23), the paper's open questions:
   Results Gallery, choosing the list's columns.
 - **Last, reworked**: the format filter, the Commander Game Changer filter, the other-format checks,
   the .json export.
+- **A one-time rebuild** of every Deck Depot deck from the mirror once it is filled (Decision 141).
 - **The "nothing missing" check** against the Windows app, then **retiring** it: the device link, the
   Account panel, the Admin Computers tab, the `/api/deck-builder/*` routes and Deck Depot's install
   steps removed.
@@ -400,11 +426,11 @@ quoted.
   picture Scryfall has changed (its picture date) is fetched again.
 - **Before the fill is done, or the day a new set arrives**: a printing not yet in the mirror is fetched
   there and then the first time someone looks at it, and kept (Decision 140 Q4).
-- **A printing Scryfall has no picture for** (162 of 118,467; every card has at least one printing with
-  a picture): where one must be shown, by its name on its colour, as a picture-less card already is in a
-  game. **Q15 is reopened, Canvas 71 pending**: the owner's direction is that an Arena deck must use a
-  printing with a picture whenever one exists (so the deck column and Put in Deck Depot would ask for
-  one; P13-03 and P13-06 take the rule once Canvas 71 confirms it).
+- **A printing Scryfall has no picture for** (162 of 118,467 today, all signed Art Series cards; also
+  any printing whose Scryfall picture is marked "missing" or "placeholder"): the mirror holds nothing for
+  it and records it as "No picture", so the page can grey it (Decision 141). When its picture appears, a
+  top-up fetches it and it becomes pickable. A card none of whose printings has a picture yet shows by its
+  name on its colour, as a picture-less card already is in a game.
 - Decks put in Deck Depot take their pictures from the mirror. A deck sent from the Windows app still brings its
   own, until retirement.
 - The weekly picture clean-up never deletes a mirror picture (they are kept on purpose); it keeps
@@ -413,6 +439,8 @@ quoted.
 
 **Check.**
 
+- A "missing" or "placeholder" picture on the stand-in server is recorded as "No picture" and kept out
+  of the mirror; when a real picture replaces it, the next top-up fetches it.
 - Against the stand-in picture server: a printing is fetched once, never twice; the PNG is gone after;
   a `429` pauses the job; a stopped job resumes at the next printing; a changed picture date fetches
   again; a printing looked at before the fill reaches it is fetched at once and not again; free space
@@ -426,6 +454,39 @@ quoted.
   let me know").
 - By eye: the close-up shows the artist and copyright line, uncut, on a dozen printings of different
   frames.
+
+### Step 2a — Rebuilding every Deck Depot deck, once (P13-02a)
+
+**What** (Decision 141 Q5). A one-time job, run **after the first fill is complete** and once the
+server's way of building a deck from the mirror exists (the server half of P13-03):
+
+- For every deck in Deck Depot (every owner, every deck sent from the Windows app): keep its id, cards,
+  quantities, sideboard, name, icon, record, sharing and room picks.
+- Swap any picture-less printing by the decklist rule (the same set if a printing there has a picture,
+  else the newest English paper printing with one).
+- Redo every picture the deck uses (close-up, table picture, art crop; back faces, tokens, Specialize
+  faces, meld results, Role sheets) from the mirror's PNG-made WebP copies, replacing the old copies
+  converted from JPEG during the Deck Builder's development. Nothing about the deck a player sees changes
+  but sharper pictures and any listed swap.
+- **A dry run first**: the job writes a report of every deck, every picture it would replace and every
+  swap, and changes nothing. The owner reads it and says go.
+- **The old pictures are backed up** before anything is replaced (inside `/data`, kept until the owner
+  says to delete them), so the rebuild can be undone.
+- A deck in a running game is left until its game ends. A card the engine no longer plays is reported,
+  not changed (the existing "Not playable yet" mark already covers it).
+- One deck at a time, at low priority, like the fill; the Admin page shows progress and the result.
+
+**Check.**
+
+- On a copy of the test server's decks: the dry run changes nothing (the database and picture folder
+  compared before and after); the report lists each deck, each replaced picture and each swap.
+- The real run on that copy: every deck keeps its id, name, icon, record (the Hall's numbers before and
+  after), shares and room picks; each picture now comes from the mirror; the backup restores the old
+  pictures exactly.
+- A deck holding a picture-less printing comes out with the swapped printing, named in the report.
+- By eye: a few decks in Deck Depot and in a game, before and after.
+- Then on the live server: the dry-run report to the owner, his go, the run, and the result on the
+  Admin page.
 
 ### Step 3 — Working decks, autosave, and Put in Deck Depot (P13-03)
 
@@ -463,6 +524,9 @@ quoted.
   every deck's lines already carry the Scryfall set and number (SOURCE), so any deck, including every
   deck sent from the Windows app, opens with its printings. On a deck shared with you: look at it, or
   **Edit a copy**, a working deck of your own; the owner's deck is untouched (Decision 140 Q8).
+- **Pictures** (Decision 141): Put in Deck Depot refuses a printing with no picture, naming it; a card
+  none of whose printings has a picture yet stays in the working deck, and the button says it waits for
+  that card's picture.
 - Rules: R7. RULES_FIDELITY row: CR 100.2a, 100.4a, Open Format unchanged.
 
 **Check.**
@@ -527,7 +591,9 @@ quoted.
 only admin) until Gate A, then to every player (Decision 140 Q1). The page in Arena's style (Decision 137 Q2):
 filters on the left, results in the middle with the Pictures / List switch, the deck on the right. A
 card's printings open on a click (one strip of every printing, with set, year and artist) to pick one
-to add or to swap in the deck. The close-up as in Deck Depot and games: flip, rotate (split and battle
+to add or to swap in the deck; a printing with no picture is greyed and marked "No picture", and a click
+on it says "No picture — pick one that has one"; a card added without choosing gets its newest English
+paper printing with a picture (Decision 141 Q1, Q2). The close-up as in Deck Depot and games: flip, rotate (split and battle
 cards turn by themselves), and the full card always shown beside any art crop. Exact sizes, the
 printings strip and the close-up's place come from a canvas first.
 
@@ -567,7 +633,8 @@ on the canvas layout.
 **What.** Paste a list, upload a `.txt`, download a `.txt`, in every style the Windows app reads (its
 DECK-002, DECK-007, DUI-015, DUI-017): `4 Lightning Bolt`, `4x`, `[M11]`, `[M11:146]`, `(M11) 146` with
 `*F*` / `*E*`, the exact printing first, else one from the set, else the whole line as a name ("Hazmat
-Suit (Used)"); section headings; byte-order marks and UTF-16 files. A line that names nothing is listed
+Suit (Used)"); a picture-less printing swapped for one with a picture (the same set if one there has
+one, else the newest English paper one) and every swap listed back (Decision 141 Q3); section headings; byte-order marks and UTF-16 files. A line that names nothing is listed
 back to the player, not dropped silently.
 
 **Check.** The Windows app's reader tests ported and passing against Arena's reader over the same card
@@ -579,17 +646,19 @@ downloaded list pasted back gives the same deck.
 **What.** A **Print proxies** button on the page (for any working deck, finished or not) and on the
 deck's Deck Depot page. The server fetches the deck's PNGs from Scryfall: every main-deck copy, then
 the sideboard, each face of a two-faced card printed as its own proxy, **plus the tokens and Role sheets
-the deck makes** (Decision 140 Q10). A printing Scryfall has no picture for is not printed as it is: the
-page says the printing picked has no picture and asks the player to pick one that has (the owner's
-direction on Q15, **reopened, Canvas 71 pending**). It makes the PDF by the Windows app's print rules (its PRN-001 to
+the deck makes** (Decision 140 Q10). Printing never goes ahead without a picture (Decision 141 Q6): if a
+printing in the deck has none, the page says "Mogg Fanatic (PMEI 1) has no picture — pick a printing that
+has one", with that card's pictured printings right there; picking one updates the deck and prints. A
+card with no pictured printing yet waits, with a note saying why (Q4). It makes the PDF by the Windows app's print rules (its PRN-001 to
 PRN-008: US Letter, 2.5 x 3.5 in cards, a 3 x 3 grid of nine per page, a 0.04 in cutting gap, rounded
 hairline borders, pictures never stretched), and offers it to download. A progress line while it works;
 Cancel. The fetched PNGs and the finished PDF go in the daily clean-up. Rules: CARD-004.
 
 **Check.** The PDF for a fixed deck has the right number of pages and card places, at the right sizes in
 points, both faces of a two-faced card, its tokens and Role sheet, measured from the file (as the Windows app's renderer tests do);
-printed once by the owner on paper and cut, to check the size against a real card. A deck holding a
-picture-less printing gets the warning and the ask, as Canvas 71 settles it. The clean-up removes
+printed once by the owner on paper and cut, to check the size against a real card. A browser test: a
+deck holding a picture-less printing gets the warning with the pictured printings; picking one changes
+the deck's printing and the PDF follows. The clean-up removes
 the files the next day. The PDF maker has its row in the software list.
 
 ### Gate A — the core play-through
@@ -704,7 +773,10 @@ Phase 13 passes when all of these hold:
    and switched in by itself; the Admin page shows it; a deliberately broken file was refused in a test.
 3. **The mirror**: every printing with a picture on Scryfall has its three pictures (the Admin count
    equals the card list's count), measured disk recorded; a new set's printings arrived by themselves
-   after a card update.
+   after a card update; printings with no picture greyed and never in a deck or on a print sheet.
+3a. **The rebuild**: every Deck Depot deck rebuilt once from the mirror (Step 2a), after the owner read
+   its dry-run report; every deck's record, shares and room picks unchanged; the old pictures' backup
+   kept until the owner says to delete it.
 4. **Search**: the differential harness passes in CI for every filter; the fixed search set gives the
    Windows app's answers; click-to-counts time, the card file's size and the tab's memory measured in
    Chrome, Edge and Firefox.

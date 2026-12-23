@@ -6,9 +6,9 @@ follows it. The questions are kept below as they were asked. Two answers went be
 written here: question 5's answer (C, "Only inside the Deck Builder") replaced Decision 137 Q6, so
 working decks live in the Deck Builder and Deck Depot shows only playable decks sent there with a
 **Put in Deck Depot** button; questions 6 and 9 were asked reworded for that model. Question 11 was
-answered C (no notice), question 17 B (no trial). **Question 15 was reopened by the owner after Decision 140; Canvas
-71 is pending** (his direction: pick a printing with a picture whenever one exists, for Arena decks and for printing;
-name on colour only where a picture-less printing must be shown).
+answered C (no notice), question 17 B (no trial). **Question 15 was reopened by the owner after Decision 140 and settled
+on Canvas 71 as Decision 141** (a printing with no picture is greyed and can't be picked for an Arena deck or a print
+sheet; pasted lists swap it; no plain printed card; plus a one-time rebuild of every Depot deck).
 
 ---
 
