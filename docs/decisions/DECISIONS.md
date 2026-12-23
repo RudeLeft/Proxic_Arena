@@ -218,3 +218,17 @@ can't run in a browser); a deck made there lands straight in Deck Depot, with no
   the two measuring scripts ("kept as evidence"); bring the main Proxic_Arena checkout up to date when no builder is
   working there.
 
+## Decision 139 — deep dive 8's four taste items (Canvas 69)
+
+**Owner, 2026-12-23, by prompt, one question at a time.** Decision 138 Q5 sent these to their own canvas.
+
+- **Q1 reminder text in List choices (A-09):** B, a row leaves out reminder text in brackets (Rift Bolt reads
+  "Suspend 1—{R}"); the close-up keeps the full text; reasons in brackets such as "(No spell to counter)" stay.
+- **Q2 put-back and delve trays (A-10):** B, once every pick is made, "Choose them one at a time." and Pass go; Done is
+  the only button (Pass sent the same answer as Done there).
+- **Q3 card pop-up rows (A-11):** B, every row starts at the left (no empty cost space on rows without a cost).
+- **Q4 the X coin (A-12):** A, it stays on the card's top-right corner (specs 0100, 0266; Decision 134).
+- Canvas 69 corrected two lines of Canvas 68: Glacial Ray's splice is not a List choices row (it is offered while
+  casting another Arcane spell), and Pass at the trays' last step does not cancel.
+- Built with spec 0267.
+
