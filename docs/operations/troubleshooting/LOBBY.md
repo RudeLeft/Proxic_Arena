@@ -322,7 +322,9 @@ Causes, most likely first:
 2. **A card no longer resolves** after a Forge pin change
    (`NOT_PLAYABLE_YET`). Since spec 0259 the message names no card: the
    red card's Open Deck Depot opens the deck (`/decks?deck=<id>`), where
-   each such card wears a red NOT PLAYABLE YET tag and a red line under
+   each such card's picture is greyed and the name under it is followed by
+   a red "Not playable yet" (spec 0265; was a red tag on the picture), and
+   a red line under
    the deck's name names every one (`deck_entry.not_playable`, V051).
 3. The worker ran out of memory. One JVM per deck, ~611 MB each
    (Phase 0A).

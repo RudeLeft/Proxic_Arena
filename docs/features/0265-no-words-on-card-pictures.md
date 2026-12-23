@@ -217,9 +217,9 @@ modes); the other player sees the clean card while an ability is paid, nothing n
   library" ("Top of Pat's library" for theirs). F-0265-5a.
 - **5b-5d:** built as the table says (`CardBadges.tsx` plain counter picture, `OpeningHand.tsx` bottom mark and gold
   gem with the question in the window's line, `DecksPage.tsx` red "Not playable yet" in the name line under a greyed
-  picture); `fixes0265marks.test.tsx`, `fixes0265decks.test.tsx`. **Found:** the 5b row quotes the pointing note as
+  picture); `fixes0265marks.test.tsx`, `fixes0265decks.test.tsx`. **Found:** the 5b row quoted the pointing note as
   "Quest counters / 3 on Young Wolf"; the note the game draws (the counter's own note, unchanged) says "3 quest
-  counters", as Canvas 63's result draws it.
+  counters", as Canvas 63's result draws it (the row now says so).
 - **6, the copy mark:** a gold-rimmed square (`--c-gold-line` edge on `--c-sigil`), the two-card picture inside at 72%;
   on a whole card it sits up on the picture (`.bf-copy-on-picture`, 0.13 of the card's height down), on an art-crop
   card it stays low; the casting card's mark has the same look (`.gs-cast-copy-on-picture`). F-0265-6.

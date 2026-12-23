@@ -722,7 +722,13 @@ decision.notNow           on a priority question: each of the asked player's
                           use "land"|"spell" ({label "Play it as your
                           land", why "You've already played a land this
                           turn", use "land"}). A page never answers such a
-                          card on one click
+                          card on one click. Spec 0264, item 1: and the
+                          asked player's spell left out for want of a
+                          target, foretold in exile or in hand on a card
+                          with something else offered (a hand card with
+                          nothing offered says why on its own), why in the
+                          card's own words ({label, why "No spell to counter"},
+                          Saw It Coming with an empty stack)
 decision.picking          spec 0070, on a cost paid by picking cards one at
                           a time (CostTapType, CostUntapType, CostSacrifice,
                           CostExile, CostCollectEvidence, CostForage,
@@ -754,9 +760,12 @@ decision.picking          spec 0070, on a cost paid by picking cards one at
                           word/tone by where the cards go -- EXILE/exile,
                           TO HAND/hand, TO LIBRARY/library, TO GRAVEYARD or
                           PICK/other (a plain dot). Not on a single pick,
-                          when a player is among the options, Fact or
-                          Fiction's split, or Brainstorm's "to the top"
-                          (those windows lay picks out themselves). The
+                          when a player is among the options, or Fact or
+                          Fiction's split (that window lays picks out
+                          itself); since spec 0264 Brainstorm's "to the
+                          top" carries it too (its picks are gems on the
+                          hand's cards, then Done and the order window).
+                          Elsewhere the
                           page keeps each picked card in the window,
                           dimmed, with its sign; a click sends its
                           `actionId`
