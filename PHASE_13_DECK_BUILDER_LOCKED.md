@@ -141,6 +141,16 @@ Scryfall lists before their pictures. Scryfall's "missing" and "placeholder" pic
 
 ---
 
+## Built with
+
+Arena's own languages; none of the Windows app's Python is carried over. The page and the live counts:
+**TypeScript + React** in the browser (the counts in a background worker). The card list, the picture
+copy and its WebP conversion, working decks, "Put in Deck Depot", the one-time rebuild and the proxy
+PDF: **Kotlin** in Arena's server, with Arena's **PostgreSQL** database and the WebP tool Arena already
+runs (a PDF library gets its row in the software list). Whether a card is playable and what it does:
+Arena's **Java** game engine, unchanged. From the Windows app come its rules (the "nothing missing"
+checklist), its search tests (as expected answers) and its print-sheet rules — knowledge, not code.
+
 ## Scope
 
 ### In
@@ -581,6 +591,10 @@ server's way of building a deck from the mirror exists (the server half of P13-0
   the screen's defaults).
 - The same fixed set of searches run in the Windows app and in Arena over the same Scryfall file give
   the same results (the list of printings, in order).
+- **Speed pass marks** (owner, by prompt, 2026-12-23; the Windows app takes 3-4 seconds): with the card
+  file already kept by the browser, the filters are ready within **1 second** of opening the page, and
+  each filter click updates every count within **0.2 seconds**, at 1920 x 1080 in Chrome, Edge and
+  Firefox. The first open after a card update may take longer; it is measured and shown, not hidden.
 - Measured, not estimated: the time from a click to the counts on the page at 1920 x 1080 in Chrome,
   Edge and Firefox; the card file's size and its first download time on Phase 11's "slow 4G" link; the
   tab's memory with the index built; that only the Deck Builder page downloads it.
