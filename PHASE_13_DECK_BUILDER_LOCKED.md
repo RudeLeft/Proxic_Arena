@@ -1,9 +1,10 @@
 # Phase 13 — The Deck Builder in Arena
 
-**Status: DRAFT, waiting for the owner to lock it** (written 2026-12-23). Nothing in this paper is
-authorized until the owner locks it (AGENTS PHASE-001). Until then AGENTS ISO-002 and every rule this
-paper proposes to change stand exactly as written; the wordings below are proposals only. Once locked,
-the name keeps "LOCKED" and any change is a dated amendment (PHASE-002).
+**Status: LOCKED and ACTIVE, 2026-12-23** (owner, in chat: "lock it. and start building"; Decision 143).
+Written 2026-12-23 and settled by Decisions 136, 137 and 140-142. Step 0 (P13-00) amended ISO-002 at
+the lock; every other rule change below (R2-R8) is made by the spec this paper names for it, in the
+same commit as its gate, and until then the rule stands as written. Any change to this paper from here
+is a dated amendment (PHASE-002).
 
 This page is the top-level paper an active phase has (AGENTS "Current work"). Its companions are in
 `docs/phase-13/`:
@@ -221,10 +222,10 @@ Today:
 > **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. It is a permanently separate project handled
 > in its own session; no merge is planned or expected. Read and copy freely. _REVIEW._
 
-Proposed (at lock, spec P13-00):
+Proposed (at lock, spec P13-00; **made 2026-12-23**, Decision 143):
 
 > **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED (owner, Decisions 136 and 137,
-> Phase 13 locked <date>; Decision 140).** Its features are being rebuilt as Arena's own Deck Builder page (Phase 13);
+> Phase 13 locked 2026-12-23; Decisions 140 and 143).** Its features are being rebuilt as Arena's own Deck Builder page (Phase 13);
 > no code is merged and nothing in Arena runs or imports it. It is still a separate project, handled in
 > its own session, until the owner retires it after Phase 13's "nothing missing" check. Read and copy
 > freely (ISO-003 still applies to what is copied: a copied rule or test is re-checked against Arena, not
@@ -376,6 +377,8 @@ Every check is a real one (AGENTS TEST-011, the owner's "real tests, tight code"
 and clicks on the real page, or what the server really stored, never hidden words in the page.
 
 ### Step 0 — Lock the paper and amend the rules (P13-00)
+
+*Done 2026-12-23 (Decision 143).*
 
 **What.** The owner locks this paper. The same commit amends ISO-002 (R1), `CLAUDE.md`, `README.md`,
 AGENTS "Current work" (Phase 13 active), `ROADMAP.md`, and records the lock as a Decision. R2-R8 are

@@ -319,3 +319,20 @@ brand-new printings Scryfall lists before their pictures. ("missing" / "placehol
 - Asked and left as they are (owner's picks on which changes to draw): Undo and a "changes since Deck Depot" view are
   not added; .json export stays last (Decision 137 Q7).
 
+
+## Decision 143 — Phase 13 locked
+
+**Owner, 2026-12-23, in chat:** "lock it. and start building", after reading the paper and answering the last
+questions (the picture pull as fast as Scryfall's rules allow on his 2 GB connection with no data cap; about 250 GB
+free on the Unraid share).
+
+- `PHASE_13_DECK_BUILDER_LOCKED.md` (with `docs/phase-13/PHASE_13_PLAN.md` and `PHASE_13_OPEN_QUESTIONS.md`) is
+  **LOCKED and ACTIVE**. Any change is a dated amendment (PHASE-002).
+- **P13-00 is done in the same commit:** AGENTS ISO-002 amended as the paper's R1 proposes (the Windows Deck Builder's
+  features are rebuilt as Arena's own page; still read-only and separate until it retires), with `CLAUDE.md`,
+  `README.md`, AGENTS "Current work" and `ROADMAP.md` to match.
+- The paper's other rule changes are made as it says, each by the spec it names, in the same commit as its gate: the
+  "never fetches pictures from Scryfall" statement and CARD-003 with P13-02; the "no card database" statement, CARD-001,
+  CARD-002 and the ARCH-006 note with P13-01; Deck Depot's wording with P13-03; CARD-004 with P13-09; the FMT-001 note
+  with P13-14. Until then each stands as written.
+- Next: spec P13-01 (card data on the server), written and approved before it is built.

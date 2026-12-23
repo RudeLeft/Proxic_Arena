@@ -162,9 +162,10 @@ for the game screen's layers, look, words, clicks, casting and the stack,
 card information and the pages, and every card accounted for. Gates 1-9
 passed; the owner accepted it on 2026-12-22 (Decision 129). Gate 10, the
 owner's play-through, and the jump check by hand go in Phase 15 (Decision
-136); Phase 13, next, is the Deck Builder in Arena. Its standards stay binding
+136). Its standards stay binding
 (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`) and its registers stay
-live (`docs/register/`). No phase is active now.
+live (`docs/register/`). **Phase 13, the Deck Builder in Arena, is locked
+and active** since 2026-12-23 (`PHASE_13_DECK_BUILDER_LOCKED.md`).
 
 **Phase 11 is complete** (`docs/history/phases/phase-11/`, accepted
 2026-11-29): the screen redraws only what changed, the game sends only
@@ -307,7 +308,7 @@ green push to main moves `main` instead.
 | --- | --- |
 | **This repository** | `Proxic_Arena` — the authoritative project |
 | Previous implementation | `Proxic_Arena_OLD`, deleted by the owner 2026-12-02 (AGENTS ISO-001, retired); its lessons are in `docs/history/`. |
-| Deck Builder | `../Proxic_Deck_Builder` — a permanently separate sibling. Read and copy freely; never write. No merge is planned. |
+| Deck Builder | `../Proxic_Deck_Builder` — a separate sibling, being rebuilt as Arena's own Deck Builder page (Phase 13) and retired after it; no code is merged. Read and copy freely; never write (AGENTS ISO-002). |
 
 ---
 

@@ -1,7 +1,7 @@
 # Phase 13 — plan
 
-**Status: DRAFT** (2026-12-23), part of the Phase 13 paper (`PHASE_13_DECK_BUILDER_LOCKED.md`, at the
-top of the project), waiting for the owner to lock it. Nothing here is authorized until then.
+**Status: LOCKED** with the Phase 13 paper (`PHASE_13_DECK_BUILDER_LOCKED.md`, at the top of the
+project), 2026-12-23 (Decision 143). P13-00 is done; P13-01 is next.
 
 The specs in order, their rough sizes, what can run side by side, and which need a canvas from the
 owner before building. Spec numbers are given when each spec is written (fetch main first: the checkout
@@ -17,7 +17,7 @@ research pack (`local/notes/deck-builder-in-arena/`); each spec measures its own
 
 | # | Spec | Size | Needs first | Canvas from the owner first? |
 |---|---|---|---|---|
-| P13-00 | **Lock the paper; amend ISO-002**, `CLAUDE.md`, `README.md`, AGENTS "Current work", `ROADMAP.md`; record the lock as a Decision | S | The owner's lock (the open questions are answered: Decisions 140 and 141) | No |
+| P13-00 | **Lock the paper; amend ISO-002**, `CLAUDE.md`, `README.md`, AGENTS "Current work", `ROADMAP.md`; record the lock as a Decision | S | The owner's lock (the open questions are answered: Decisions 140 and 141) — **done 2026-12-23, Decision 143** | No |
 | P13-01 | **Card data on the server**: daily check of Scryfall's bulk file, import into new tables, switch in one step, catalogs and supertypes, worked-out search fields, Admin status line, weekly new-values check in CI; CARD-001, CARD-002, ARCH-006 note, the "no card database" wording | L | P13-00 | A small one: the Admin status line |
 | P13-02 | **The picture mirror and its first fill**: PNG to three WebP pictures (corners filled), the fill job with its pace and resume, top-ups, on-demand fetch before the fill is done, Admin progress; CARD-003, the "never fetches pictures" wording | L | P13-01 | A small one: the Admin progress line (can share P13-01's) |
 | P13-02a | **Rebuilding every Deck Depot deck, once** (Decision 141 Q5): keep cards, name, icon, record, sharing, room picks; swap picture-less printings by the paste rule; every picture redone from the mirror's PNG-made copies; a dry-run report to the owner first; old pictures backed up | M | P13-02's first fill complete, and P13-03's server half (building a deck from the mirror) | No canvas; the owner reads the dry-run report and says go |

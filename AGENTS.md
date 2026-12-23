@@ -77,11 +77,16 @@ layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is COMPLETE**: accepted by the
 owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 (`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
-its live files went). **No phase is active**; work is one approved spec at
-a time. **Phase 13 is next: the Deck Builder in Arena** (Decision 136; not
-locked yet: its paper, `PHASE_13_DECK_BUILDER_LOCKED.md` with `docs/phase-13/`, is
-drafted and waiting for the owner to lock it; until then nothing in it is
-authorized, and ISO-002 and the rules it proposes to change stand as written), then Phase 14 (sound effects) and Phase 15 (the full audit,
+its live files went). **Phase 13 (the Deck Builder in Arena) is LOCKED and
+ACTIVE** since 2026-12-23 (owner: "lock it. and start building"; Decisions
+136, 137 and 140-143): its paper is `PHASE_13_DECK_BUILDER_LOCKED.md`, with
+its plan and answered questions in `docs/phase-13/`. Its work runs one
+approved spec at a time in the paper's order (P13-00, the lock and ISO-002,
+is done; P13-01, card data on the server, is next). The rules the paper
+changes later (the "never fetches pictures" and "no card database"
+statements, the CARD rules, ARCH-006's note, Deck Depot's wording, FMT-001's
+note) are amended by the spec it names for each, with its gate; until then
+they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
@@ -238,9 +243,15 @@ you were asked to do, stop and say so.
   its Complete Build Plan is kept in the owner's git-ignored
   `local/notes/`. `scripts/check-integrity.py` no longer checks it.
   _REVIEW._
-- **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. It is a
-  permanently separate project handled in its own session; no merge is
-  planned or expected. Read and copy freely. _REVIEW._
+- **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED
+  (owner, Decisions 136 and 137, Phase 13 locked 2026-12-23; Decisions 140
+  and 143).** Its features are being rebuilt as Arena's own Deck Builder
+  page (Phase 13); no code is merged and nothing in Arena runs or imports
+  it. It is still a separate project, handled in its own session, until
+  the owner retires it after Phase 13's "nothing missing" check. Read and
+  copy freely (ISO-003 still applies to what is copied: a copied rule or
+  test is re-checked against Arena, not trusted because it worked there).
+  _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
   new architecture, carries a workaround no longer needed, or carries a

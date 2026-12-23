@@ -24,8 +24,9 @@ is COMPLETE** — accepted by the owner 2026-12-22, version 1.119.0, in
 `docs/history/phases/phase-12/` (its exit gate says where its live files
 went: the standards in `docs/standards/`, the registers in
 `docs/register/`, later decisions and the canvas index in
-`docs/decisions/`). No phase is active. See AGENTS.md
-"Current work". Who applies each Magic rule, and the proof, is
+`docs/decisions/`). **Phase 13 (the Deck Builder in Arena) is LOCKED and
+ACTIVE** since 2026-12-23 (Decision 143): `PHASE_13_DECK_BUILDER_LOCKED.md`
+and `docs/phase-13/`. See AGENTS.md "Current work". Who applies each Magic rule, and the proof, is
 `docs/architecture/RULES_COVERAGE.md`.
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any
 production code — it carries the architectural facts Phase 0A
@@ -47,7 +48,9 @@ This session is scoped to `Proxic_Arena` (this folder) only.
 - The previous implementation, `Proxic_Arena_OLD`, was deleted by the
   owner on 2026-12-02 (AGENTS.md ISO-001, retired); its lessons are in
   `docs/history/`.
-- `../Proxic_Deck_Builder` is a permanently separate sibling project
-  handled in its own session. No merge is planned or expected. Read and
-  copy freely; never write. See AGENTS.md ISO-002.
+- `../Proxic_Deck_Builder` is a separate sibling project handled in its
+  own session. Its features are being rebuilt as Arena's own Deck Builder
+  page (Phase 13); no code is merged, and it is retired after Phase 13's
+  "nothing missing" check. Read and copy freely; never write. See AGENTS.md
+  ISO-002.
 
