@@ -202,8 +202,8 @@ One row per family and per entry of the component catalog (`/dev/catalog`, spec 
 
 | Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |
 |---|---|---|---|---|---|---|---|
-| <a id="marks-counters"></a>`marks-counters` | yes | `frontend/src/battlefield/fixes0076.test.tsx`<br>`frontend/src/battlefield/fixes0178.test.tsx` | Standard 6 item 4 | Decisions 36, 38, 50 | spec 0076 | 2026-12-13 |  |
-| <a id="marks-counter-word"></a>`marks-counter-word` | yes | `frontend/src/battlefield/fixes0076.test.tsx`<br>`frontend/src/battlefield/fixes0182.test.tsx`<br>`frontend/src/battlefield/fixes0265marks.test.tsx` | Standard 6 item 5 | Decisions 36, 38, 50, 132 | spec 0265 | 2026-12-13 |  |
+| <a id="marks-counters"></a>`marks-counters` | yes | `frontend/src/battlefield/fixes0076.test.tsx`<br>`frontend/src/battlefield/fixes0178.test.tsx` | Standard 6 item 5 | Decisions 36, 38, 50 | spec 0076 | 2026-12-13 |  |
+| <a id="marks-counter-word"></a>`marks-counter-word` | yes | `frontend/src/battlefield/fixes0076.test.tsx`<br>`frontend/src/battlefield/fixes0182.test.tsx`<br>`frontend/src/battlefield/fixes0265marks.test.tsx` | Standard 6 item 5 | Decisions 36, 38, 50, 132 | spec 0265 | 2026-12-22 |  |
 | <a id="marks-damage"></a>`marks-damage` | yes | `frontend/src/battlefield/catalog/catalogGaps.test.tsx`<br>`frontend/src/battlefield/fixes0182.test.tsx` | Standard 4 items 2, 4; Standard 6 items 4-5 | Decisions 36, 38, 50 | specs 0175, 0177, 0182 | 2026-12-14 |  |
 | <a id="marks-given"></a>`marks-given` | yes | `frontend/src/battlefield/fixes0182.test.tsx`<br>`frontend/e2e/match-given.spec.ts` | Standard 6 item 4 | Decision 50 | spec 0182 | 2026-12-13 |  |
 | <a id="marks-pick-gem"></a>`marks-pick-gem` | yes | `frontend/src/battlefield/fixes0175screen.test.tsx` | Standard 4 item 2 | Decision 36 | spec 0175 | 2026-12-13 |  |
