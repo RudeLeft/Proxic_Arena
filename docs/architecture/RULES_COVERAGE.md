@@ -113,7 +113,7 @@ forget"). Counts are from the engine's card list and are approximate.
 
 Gate 9's card groups for these are "excluded-unreachable" (Decisions 88, 89,
 93, 94); everything else in the pool is checked (385 of 400 groups; the other 15
-are dispositions, `docs/phase-12/register/group-verification.json`). Covered
+are dispositions, `docs/register/group-verification.json`). Covered
 since Phase 12: sideboard cards, wishes and companions (spec 0215), Unfinity
 stickers (0218), Contraptions and Attractions (checked with spec 0219's Lab
 dice).

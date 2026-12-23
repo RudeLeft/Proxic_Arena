@@ -10,13 +10,13 @@ Curse tab went its thread and `CURSE_THREAD_MS` (a Curse's light is `PlateRows.t
 `CURSE_LIGHT_MS`, through the same `useGoneAfter`). `NameSearch` was removed by spec 0226.)*
 **Follows:** the findings-closure re-check (`local/notes/phase-12/gate-9/findings-round-research.md`)
 and Canvas 40 section 9 (`local/notes/phase-12/canvases/canvas-40-findings/`); the Gate 2
-inventory findings F-LAY-12, F-LAY-13, F-LAY-14 (`docs/phase-12/inventory/layers-and-input.json`),
+inventory findings F-LAY-12, F-LAY-13, F-LAY-14 (`docs/history/phases/phase-12/inventory/layers-and-input.json`),
 F-WIN-05, F-WIN-23 (`windows-and-messages.json`), F-SCR-03, F-SCR-07 (`on-screen.json`); spec 0170
 (Standard 1: one key, one owner), spec 0171 (one window family), spec 0172 (words).
 
 ## Why
 
-Seven small faults were still open in `docs/phase-12/register/FINDINGS_CLOSURE.md` after Gate 9.
+Seven small faults were still open in `docs/history/phases/phase-12/register/FINDINGS_CLOSURE.md` after Gate 9.
 None changes a rule or a choice; each is the screen not doing what its standard already says.
 
 1. **F-LAY-12.** With a window open, Tab walked out of it onto the cards and buttons behind.

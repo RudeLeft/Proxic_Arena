@@ -15,7 +15,7 @@ GROUPS_ONLY=<code,code> plays only those.
 Exit 0 when every recipe passes (or the batch has none yet), 1 when one is WRONG, 2 when
 one never reached its steps (INCONCLUSIVE), as every Lab check does.
 
---record writes each PASS into docs/phase-12/register/group-evidence/batch-<batch>.json:
+--record writes each PASS into docs/register/group-evidence/batch-<batch>.json:
 machine PASS, source "lab-recipe", lab "groups-<batch>", the recipe's witness -- and a
 WRONG as machine FAIL. CI's witness job then holds every credited group to its witness.
 """
@@ -30,7 +30,7 @@ import lab_groups  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 RECIPES = os.path.join(HERE, "phase12", "recipes")
-EVIDENCE = os.path.join(ROOT, "docs", "phase-12", "register", "group-evidence")
+EVIDENCE = os.path.join(ROOT, "docs", "register", "group-evidence")
 
 
 def safe(code):

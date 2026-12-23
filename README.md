@@ -150,9 +150,19 @@ play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
 block, each player seeing only what Forge lets them see — with every
 page built: sign in, Lobby, Deck Depot, Account, Admin. What each of
-the twelve phases (0A and 1-11) proved is in `docs/history/phases/`; what changed in
+the thirteen phases (0A and 1-12) proved is in `docs/history/phases/`; what changed in
 each release is `CHANGELOG.md`; what is next, and how new features are
 specified and approved, is `ROADMAP.md`.
+
+**Phase 12 is complete** (`docs/history/phases/phase-12/`, 1.119.0):
+Battlefield Standardization ran 2026-12-08 to 2026-12-22 -- one standard
+for the game screen's layers, look, words, clicks, casting and the stack,
+card information and the pages, and every card accounted for. Gates 1-9
+passed; the owner accepted it on 2026-12-22 (Decision 129). Gate 10, the
+owner's play-through, and the jump check by hand are the first items of
+the owner's next phase. Its standards stay binding
+(`docs/standards/PHASE_12_APPROVED_STANDARDS.md`) and its registers stay
+live (`docs/register/`). No phase is active now.
 
 **Phase 11 is complete** (`docs/history/phases/phase-11/`, accepted
 2026-11-29): the screen redraws only what changed, the game sends only
@@ -161,12 +171,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.119.0; no
-phase was active until Phase 12 (Battlefield Standardization) began on
-2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`). Phase 12 is
-still active: Gates 1-9 are done, and it closes once 1.119.0 is released
-(Decision 129); Gate 10, the owner's play-through, is the first item of the
-owner's later phase (`docs/phase-12/PHASE_12_CONTEXT.md`).
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.119.0.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
@@ -600,7 +605,6 @@ ROADMAP.md                 what is built, what is next, how work happens
 CHANGELOG.md               plain-English notes per release
 VERSION                    the release number; the server build reads it (spec 0152)
 forge-pin.properties       the pinned Forge commit (no app version: a release leaves it alone)
-PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md   the active phase's locked paper
 
 server/                    Kotlin/Ktor — HTTP, WS, sessions
 forge-worker/              Java/Maven — Forge, one JVM per match
@@ -615,10 +619,11 @@ docs/
   operations/              Unraid install, updating, rollback, Discord setup, the PostgreSQL 18 move, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION,
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
-  decisions/               ADRs
+  decisions/               ADRs, owner decisions from 130 (DECISIONS.md), the canvas index
+  standards/               Phase 12's approved standards (binding)
+  register/                rules fidelity and discrepancies, card register, compliance matrix
   testing/                 Mechanics Lab ledger and evidence, the preflight (PREFLIGHT.md)
   assets/                  logo, icon, brand images
-  phase-12/                Phase 12's working papers: context, decisions, standards, register
   history/phases/          the main build's phase documents, frozen
 forge_patches/             owner-approved Forge fixes; see its README
 scripts/                   Mechanics Lab scenarios (check-*.py), tools

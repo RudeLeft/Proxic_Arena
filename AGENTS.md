@@ -74,10 +74,17 @@ not met still open
 released 2026-11-29, and specs 0129-0263 since (and spec 0184's fix d), in
 1.78.0-1.119.0 (the latest, 2026-12-22). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
-the game screen, every card accounted for) is LOCKED and ACTIVE** since
-2026-12-08: `PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`; read
-`docs/phase-12/PHASE_12_CONTEXT.md` first. Gate 1 approved 2026-12-08;
-every change needs a numbered canvas and the owner's approval.
+the game screen, every card accounted for) is COMPLETE**: accepted by the
+owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
+(`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
+its live files went). **No phase is active**; work is one approved spec at
+a time. The next phase's first items, both the owner's (Decisions 96, 97
+and 129), are Gate 10, the owner's play-through, and the jump check by
+hand; the automatic jump tests keep running on every change. Phase 12's
+approved standards stay binding (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`);
+its registers are `docs/register/`; owner decisions carry on from
+Decision 130 in `docs/decisions/DECISIONS.md`, canvases from Canvas 62 in
+`docs/decisions/CANVAS_INDEX.md`.
 
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` first: it
 carries the locked architectural facts (pin, adapter, process model,
@@ -97,7 +104,9 @@ you were asked to do, stop and say so.
 | `docs/features/` | One spec per feature (`README.md` has the template). An owner-approved spec is the authority for its feature, as a locked phase was. |
 | `docs/history/phases/phase-NN/` | **Frozen.** The main build's phase documents (specifications, amendments, deliverables, audits, exit gates, research). Never edited (PHASE-002). The code cites them by section, e.g. "PHASE_06 §6.17". Phase 0's **rules** still bind (`PHASE_00_..._SUPERSEDED.md`); Phase 0B's deferred-question triggers still apply (PHASE-004). |
 | `docs/operations/` | Installing, updating and rolling back on Unraid (`UNRAID_INSTALL.md`, `UPDATING.md`), the Discord voice setup (`DISCORD_SETUP.md`, specs 0155-0156) and the one-time PostgreSQL 16 to 18 move (`POSTGRES_18_UPGRADE.md`, done 2026-12-02); `troubleshooting/` when something misbehaves. |
-| `docs/phase-12/` | Phase 12's working papers while it is active: `PHASE_12_CONTEXT.md` (read first), the Decisions, the approved standards, the canvas index and the register (`RULES_FIDELITY.md`, `RULES_DISCREPANCIES.md`). |
+| `docs/standards/PHASE_12_APPROVED_STANDARDS.md` | Phase 12's approved standards (Standards 1-7, each with its decisions): binding on the game screen and the pages. |
+| `docs/register/` | The live registers Phase 12 began: `RULES_FIDELITY.md` and `RULES_DISCREPANCIES.md` (ARCH-007), the rules index `CR_RULE_NUMBERS.txt`, the card register's behaviour groups and their evidence, and the compliance matrix, each kept up to date by the scripts and checks that read it. |
+| `docs/decisions/DECISIONS.md`, `docs/decisions/CANVAS_INDEX.md` | Owner decisions from Decision 130 (1-129 are in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`) and every canvas, Canvas 1 on. |
 | `docs/testing/PREFLIGHT.md` | The local preflight run before every push (`node ci/preflight.mjs`, TEST-013). |
 | `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
 | `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16, spec 0129). |
@@ -341,12 +350,12 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   that changes a choice, a timing, a cost, a target, a zone, a reversal
   or what a player may see names the CR rules it touches, read from the
   dated copy on disk (never recalled), or says "presentation only", and
-  adds its row to `docs/phase-12/register/RULES_FIDELITY.md` (after Phase
+  adds its row to `docs/register/RULES_FIDELITY.md` (after Phase
   12: the spec's own "Rules" line). A reversal is one Forge's own client
   offers and stays inside CR 734.1's limits, or it needs the owner's
   decision naming it a rules deviation. Any difference found -- by a
   spec, a test or a game -- is recorded in
-  `docs/phase-12/register/RULES_DISCREPANCIES.md` with the card, the
+  `docs/register/RULES_DISCREPANCIES.md` with the card, the
   rule, expected and actual behaviour, evidence (RUN / SOURCE / THINK)
   and status, and is never hidden or worked around in the page or the
   worker (ARCH-002); a fix in Forge follows VEND-002. "None found" is a
@@ -357,7 +366,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   only" (or "see the careful rows" when its careful row names one; a spec
   with no row is told the row to add); every CR number
   cited in the two registers exists in the rules index the script reads,
-  `docs/phase-12/register/CR_RULE_NUMBERS.txt` (rule numbers only,
+  `docs/register/CR_RULE_NUMBERS.txt` (rule numbers only,
   generated by its `--build-index` from the dated copy, which is not in
   git), and the registers name the index's rules version; every RD entry
   in RULES_DISCREPANCIES.md has the eight fields and a status from the

@@ -1,6 +1,6 @@
 # Gate 9: behaviour groups checked (generated)
 
-Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
+Made by `scripts/phase12/evidence.py` from `docs/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
 **400 groups:** 385 verified, 0 defects, 15 with an owner's disposition, 0 open. Machine PASS 385 (FAIL 1); seen on screen 385 (367 live, 18 replay).
 

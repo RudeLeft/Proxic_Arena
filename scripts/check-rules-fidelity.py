@@ -5,7 +5,7 @@
     python -I -X utf8 scripts/check-rules-fidelity.py --build-index <MagicCompRules-YYYYMMDD.txt>
 
 The Comprehensive Rules are the yardstick for every battlefield change (ARCH-007).
-This gate holds the two registers in docs/phase-12/register/ to their form:
+This gate holds the two registers in docs/register/ to their form:
 
   1. Every spec in docs/features/ numbered 0169 or later (0181b included) has a
      row in RULES_FIDELITY.md's "Every spec" table whose "Rules touched" cell
@@ -16,7 +16,7 @@ This gate holds the two registers in docs/phase-12/register/ to their form:
      exists in the dated Comprehensive Rules. The rules themselves are the
      owner's local copy (local/notes/phase-12/rules/, not in git, not in CI), so
      the gate reads a generated index of rule NUMBERS only, committed beside the
-     registers: docs/phase-12/register/CR_RULE_NUMBERS.txt (no rules text). A
+     registers: docs/register/CR_RULE_NUMBERS.txt (no rules text). A
      dotted citation ("601.2c", "508.1g-j", "405.1-405.2") is checked anywhere
      in the two registers; a bare section ("118") only inside a rules cell.
      Each end of a range is checked.
@@ -40,7 +40,7 @@ import os
 import re
 import sys
 
-REGISTER = os.path.join("docs", "phase-12", "register")
+REGISTER = os.path.join("docs", "register")
 FIDELITY = os.path.join(REGISTER, "RULES_FIDELITY.md")
 DISCREPANCIES = os.path.join(REGISTER, "RULES_DISCREPANCIES.md")
 INDEX = os.path.join(REGISTER, "CR_RULE_NUMBERS.txt")
@@ -514,7 +514,7 @@ def main():
             print(f)
         print(
             f"\ncheck-rules-fidelity: {len(faults)} fault(s). Every spec from 0169 names the Comprehensive Rules"
-            " it touches in docs/phase-12/register/RULES_FIDELITY.md, and every rules discrepancy is recorded"
+            " it touches in docs/register/RULES_FIDELITY.md, and every rules discrepancy is recorded"
             " in full (AGENTS ARCH-007, spec 0209)."
         )
         return 1

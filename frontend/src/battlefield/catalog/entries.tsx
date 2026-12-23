@@ -3,7 +3,7 @@
 // the game's own component (named in `file` and `component`) fed the made-up
 // cards in madeUp.ts and fixture.ts. What governs it and whether it meets its
 // standard are NOT here: they are the entry's row in the compliance matrix
-// (docs/phase-12/register/compliance-matrix.json, scripts/phase12/matrix.py).
+// (docs/register/compliance-matrix.json, scripts/phase12/matrix.py).
 //
 // Every entry's id is written out as `id: "..."` (the matrix script reads
 // them from this file); a new piece on the game screen needs an entry here

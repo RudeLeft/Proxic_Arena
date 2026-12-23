@@ -1,6 +1,12 @@
-# Phase 12 — canvas index
+# Canvas index
 
-Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision 14).
+Every canvas the owner has been shown: number, version, file, what it asks, decision. Canvases 1-61 are Phase 12's
+(2026-12-08 to 2026-12-22). This index moved here from `docs/phase-12/` when Phase 12 closed (Decision 129 Q1,
+2026-12-22), because canvas numbers carry on after it; new canvases are added at the end, with their decision
+from `docs/decisions/DECISIONS.md`. A Decision number up to 129 is in
+`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`.
+
+Phase 12's canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision 14).
 
 | Canvas | Version | File | Asks | Decision |
 |---|---|---|---|---|

@@ -2,14 +2,14 @@
 
 **Status:** **Approved** 2026-12-17 (owner, by prompt; Phase 12 Decision 100, the Arena half).
 **Built (on main), released in 1.109.0.**
-**Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decision 100; the count behind it,
+**Follows:** `docs/history/phases/phase-12/PHASE_12_DECISIONS.md` Decision 100; the count behind it,
 `local/notes/phase-12/second-analysis/no-picture-count.md` (and its real-game log
 `shots/nopic/log.json`); specs 0008 (a back face's own picture), 0053 (each printing its own
 picture), 0082 (prepare), 0187 (Turn over in the close-up), 0220 (words on a card with no
 picture), 0227 (cut words end in "…"); AGENTS HID-001..005, ARCH-007.
 **Replaces:** spec 0220's server rule that a pictured card's `rulesText` is dropped. 0220 itself is
 unchanged; its tests are updated to the new rule (F-0230-S1, S2).
-**Rules:** `docs/phase-12/register/RULES_FIDELITY.md` row 0230 (CR 709, 710, 716, 721, 723).
+**Rules:** `docs/register/RULES_FIDELITY.md` row 0230 (CR 709, 710, 716, 721, 723).
 The third part of Decision 100 (Roles as tokens) belongs to Deck Builder and is not in this spec.
 
 ## Why

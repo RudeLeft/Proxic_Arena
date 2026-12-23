@@ -2,11 +2,11 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7, Canvas 12 v2 and v3
 (the player sections, "D6 Player icons, explained") and the sigil sheet's "Player sigils"
-(`local/notes/phase-12/canvases/sigil-catalog.html`), Decision 50 D6 (`docs/phase-12/PHASE_12_DECISIONS.md`:
+(`local/notes/phase-12/canvases/sigil-catalog.html`), Decision 50 D6 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`:
 "pointing notes on every plate icon, and the tray list as the key (source and how long)"). The
-approved standard is `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 6, items 7, 10 (life
+approved standard is `docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 6, items 7, 10 (life
 can't change stays on the plate) and 11 (safety); the research is
-`docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (finding G7-09, item 10 of its summary).
+`docs/history/phases/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md` (finding G7-09, item 10 of its summary).
 Step (d) of the table in `docs/features/0178-sigils-on-cards.md`.
 **Built:** on branch `p12-players` (from main ac41e541); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 *(2026-12-21, a documentation check: the worker's `player.states` (`PlayerStates.java`) stands as built. The page's half was redrawn: the round sigils became cut-corner tiles (spec 0193, Decision 65), then spec 0250 (Decision 115, 1.112.0) made every player mark a row on the plate with its note, and a click opens the player's list in the standard window; the row across the plate's top edge, the tray key and the crown and initiative on the picture are gone, and `PlayerSigils.tsx` and `StatusTray.tsx` with them (now `PlateRows.tsx` and `plateMarks.tsx`).)*

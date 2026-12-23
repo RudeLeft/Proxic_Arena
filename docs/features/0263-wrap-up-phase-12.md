@@ -16,7 +16,7 @@ Nothing. Every item is in the catalog, the rule book or the standards.
    e2e (every family drawn, none failing) covers them.
 2. **Seven rules marked _REVIEW._** (Q3 A). EVID-005, ARCH-001, UI-003, TEST-003, TEST-005, TEST-007 and TEST-012 in
    `AGENTS.md` change from _AUTO._ to _REVIEW._; their text is otherwise unchanged.
-3. **Standard 7 — Pages** (Q4 A) in `docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`: only page decisions already made,
+3. **Standard 7 — Pages** (Q4 A) in `docs/standards/PHASE_12_APPROVED_STANDARDS.md`: only page decisions already made,
    each citing its decision or spec (badges one Tab stop; the page corners; the "Not playable yet" mark; lists that name
    everything, as the Lobby's "See all 11"). Nothing new is decided there.
 4. **The compliance list counts its own families** (owner, 2026-12-22, in chat: "yes add the count fix to 0263"). `scripts/phase12/matrix.py` works out each family's "N of N" line from its rows instead of copying a hand-typed note from `register/compliance-matrix.json`, so a family total can no longer go stale (documentation pass 50 found six that summed to 227 of 238). `matrix.py --check` and its self-test cover it, failing first on a wrong hand count.

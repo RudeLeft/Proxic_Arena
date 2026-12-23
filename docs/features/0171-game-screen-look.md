@@ -3,9 +3,9 @@
 **Status:** **Approved by the owner 2026-12-10 (by prompt)**, Phase 12 Gate 3, Canvas 6 v1 answer A
 (`local/notes/phase-12/canvases/canvas-6-look.html`) and Canvas 7 v1 "Magenta"
 (`local/notes/phase-12/canvases/canvas-7-their-aim.html`), Decisions 24-27
-(`docs/phase-12/PHASE_12_DECISIONS.md`). The approved standard is
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 2; the inventory it came from is
-`docs/phase-12/inventory/look.md`. Part of Phase 12 (Battlefield Standardization; Decision 13:
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`). The approved standard is
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 2; the inventory it came from is
+`docs/history/phases/phase-12/inventory/look.md`. Part of Phase 12 (Battlefield Standardization; Decision 13:
 standard by standard).
 **Built:** 2026-12-10, on branch `p12-look` (from main 7da2dea2, after spec 0170); not pushed, not
 released. *(2026-12-17, a documentation check: released in 1.94.0.)*

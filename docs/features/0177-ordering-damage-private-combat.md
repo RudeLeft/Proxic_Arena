@@ -2,8 +2,8 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 6, Canvas 10 v3/v4
 (`local/notes/phase-12/canvases/canvas-10-clicks.html` and its v2-v4), Decisions 38, 39 and 42
-(`docs/phase-12/PHASE_12_DECISIONS.md`), built in steps by Decision 44. The approved standard is
-`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 4. Where a Decision differs from the
+(`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`), built in steps by Decision 44. The approved standard is
+`docs/standards/PHASE_12_APPROVED_STANDARDS.md` Standard 4. Where a Decision differs from the
 proposal, the Decision wins.
 **Built:** on branch `p12-clicks3` (from main 73217206); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*
 **Follows:** spec 0176 (step 3), which left items 3, 5 and 6 of spec 0175's "Later steps" to this

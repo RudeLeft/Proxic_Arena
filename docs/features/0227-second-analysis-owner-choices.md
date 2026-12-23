@@ -2,11 +2,11 @@
 
 **Status:** **Approved** 2026-12-17 (owner, by prompt, Canvas 41: S4 A, S5 A, S6 A, S7 B; Phase 12
 Decision 98). **Built (on main), released in 1.109.0.**
-**Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decision 98; Canvas 41
+**Follows:** `docs/history/phases/phase-12/PHASE_12_DECISIONS.md` Decision 98; Canvas 41
 (`local/notes/phase-12/canvases/canvas-41-second-analysis/`, crops `c41-s4.png` to `c41-s7.png`);
 specs 0087 (the pile fan), 0215 (the companion window), 0220 (words on a card with no picture),
 0221 (the game's own question as a title); AGENTS UI-011, UI-014.
-**Rules:** presentation only (`docs/phase-12/register/RULES_FIDELITY.md` row 0227).
+**Rules:** presentation only (`docs/register/RULES_FIDELITY.md` row 0227).
 
 ## Why
 
@@ -46,7 +46,7 @@ states a fact; and a card's question of 90 characters or more fell back to "Choo
    `.bf-fan-square` rule, or a `.bf-fan-mark` rim; `.bf-fan-mark` is a sigil rule, so the sheet
    check also holds it never gold and never under 20 px; `STATE_RIMS` holds the three to bone. The
    catalog's `marks-pile-fan` now meets its standard, with `sigil-foretold`, `sigil-plotted` and
-   `sigil-usable` beside the other sigils (`docs/phase-12/register/compliance-matrix.json`).
+   `sigil-usable` beside the other sigils (`docs/register/compliance-matrix.json`).
 2. **S5.** `RulesWords.tsx` takes `fit` (the table card's window, `Board.tsx` `CardFace`): after
    layout it halves the number of words kept until the most that fit (the words' box's scroll
    height within its height) is found, all before the paint, and `cutLines` ends the last kept line

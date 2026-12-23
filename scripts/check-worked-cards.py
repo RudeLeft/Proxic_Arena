@@ -18,7 +18,7 @@ A game is its steps in order, and strict: who is asked, what, with which options
 times. A question no step names is a problem, so an invented one fails as a missing one does.
 
 A game marked `defect` says what the rules ask and fails TODAY: the card is not verified
-(docs/phase-12/register/group-evidence, disposition "defect"). CI does not play those; it names
+(docs/register/group-evidence, disposition "defect"). CI does not play those; it names
 them. --defects plays them and says which are still wrong: when one passes, take its mark off.
 
 Exit 0 all right, 1 something is wrong. (--defects: 0 when every one still fails, 1 when one passes or crashes.)

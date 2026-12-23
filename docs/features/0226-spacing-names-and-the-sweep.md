@@ -146,7 +146,7 @@ only `.d.ts` files, which are not imported). The tools are in
 - `scripts/phase12/evidence.py` (`recipe_choices`, `load_recipes`, the recipe checks, four bites);
   `scripts/phase12/recipes/groups-4.json` (CNT-KEYWORD, ST-ATTR-SADDLED, ST-ATTR-PLOTTED live,
   shot on the stack or in exile from both seats; Pat holds Shock and a Mountain so a spell waits
-  for Pat's answer); `docs/phase-12/register/group-evidence/batch-4.json` and the generated
+  for Pat's answer); `docs/register/group-evidence/batch-4.json` and the generated
   `inventory/group-verification.md` (the three live shots with their sha256, the superseded replay
   shots named in the notes). Lab: the three recipes PASS with their witness
   (`check-groups.py 4`, `GROUPS_ONLY`).

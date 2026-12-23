@@ -1,6 +1,6 @@
 """Phase 12 Gate 9 -- the behaviour-group evidence records and their gate (Decisions 8, 66, 67).
 
-Source of truth: docs/phase-12/register/group-evidence/batch-1..5.json, one entry per
+Source of truth: docs/register/group-evidence/batch-1..5.json, one entry per
 behaviour group (keyed by its code), every one of behaviour-groups.json's groups in
 exactly one batch, by family (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md):
 
@@ -8,8 +8,8 @@ exactly one batch, by family (local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLA
     4  SA RP ST CNT DUR GRANT           5  ZM ZMALL MECH
 
 Generated from them (never edit by hand):
-    docs/phase-12/register/group-verification.json   every group, the counts, the card rollup
-    docs/phase-12/inventory/group-verification.md    the same, to read
+    docs/register/group-verification.json   every group, the counts, the card rollup
+    docs/register/group-verification.md    the same, to read
 
     python -I -X utf8 scripts/phase12/evidence.py             write the generated files
     python -I -X utf8 scripts/phase12/evidence.py --check     fail on a bad record or a stale file (CI)
@@ -44,11 +44,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-REGISTER = ROOT / "docs" / "phase-12" / "register"
+REGISTER = ROOT / "docs" / "register"
 EVIDENCE = REGISTER / "group-evidence"
 GROUPS = REGISTER / "behaviour-groups.json"
 OUT_JSON = REGISTER / "group-verification.json"
-OUT_MD = ROOT / "docs" / "phase-12" / "inventory" / "group-verification.md"
+OUT_MD = ROOT / "docs" / "register" / "group-verification.md"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 RECIPES = ROOT / "scripts" / "phase12" / "recipes"
 SHOTS_DIR = "local/notes/phase-12/shots/gate-9-groups/"
@@ -352,7 +352,7 @@ def build(groups, batches, root=ROOT, committed_rollup=None):
            "cards": rollup, "groups": rows}
     text_json = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
     md = ["# Gate 9: behaviour groups checked (generated)", "",
-          "Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` "
+          "Made by `scripts/phase12/evidence.py` from `docs/register/group-evidence/batch-N.json` "
           "(Phase 12 Decisions 8, 66 and 67). Do not edit by hand.", "",
           f"**{totals['groups']} groups:** {totals['verified']} verified, {totals['defect']} defects, "
           f"{totals['dispositions']} with an owner's disposition, {totals['open']} open. "

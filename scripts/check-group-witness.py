@@ -20,7 +20,7 @@ The trace is read into FACTS, one line each, `scenario <TAB> type <TAB> key <TAB
 
 --summarise writes a Lab machine's facts (CI: each Lab part, beside questions-asked); the
 plain run reads every part's facts and fails when a group the evidence records
-(docs/phase-12/register/group-evidence/batch-N.json) credit to a Lab scenario
+(docs/register/group-evidence/batch-N.json) credit to a Lab scenario
 (machine.status PASS, machine.lab) has no fact matching its machine.witness from that
 scenario -- a scenario that stopped showing its group fails here, as questions-asked does.
 
@@ -43,8 +43,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EVIDENCE = ROOT / "docs" / "phase-12" / "register" / "group-evidence"
-GROUPS = ROOT / "docs" / "phase-12" / "register" / "behaviour-groups.json"
+EVIDENCE = ROOT / "docs" / "register" / "group-evidence"
+GROUPS = ROOT / "docs" / "register" / "behaviour-groups.json"
 
 # The report's verb -> ActionReports.Kind (forge-worker .../ActionReports.java, enum Kind).
 REPORT_VERBS = [

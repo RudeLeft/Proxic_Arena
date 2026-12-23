@@ -93,7 +93,7 @@ same two rows and Done. Pat sees the same with his own card.
 
 ## Decisions for the owner
 
-None open: Decision 73 (`docs/phase-12/PHASE_12_DECISIONS.md`).
+None open: Decision 73 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`).
 
 ## As built (2026-12-14) -- what was built, not a change to the spec
 

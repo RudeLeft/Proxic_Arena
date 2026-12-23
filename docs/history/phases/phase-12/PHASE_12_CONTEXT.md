@@ -1,5 +1,10 @@
 # Phase 12 — context (read this first)
 
+**Phase 12 is COMPLETE** (accepted by the owner 2026-12-22, Decision 129 Q1; 1.119.0). This file is
+history from here on and is not the current state: read `PHASE_12_EXIT_GATE.md` beside it, then AGENTS
+"Current work". The standards, registers and canvas index named below moved to live places (the exit
+gate's table).
+
 **Battlefield Standardization.** This is the current-state entry point. Conversation history is
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.

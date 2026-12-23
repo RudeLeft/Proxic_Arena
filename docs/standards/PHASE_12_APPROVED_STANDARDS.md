@@ -25,6 +25,10 @@ and spec 0260's tests and code, and Decision 124's Lobby Voice Chat strip, are n
 item 5 and Standard 6 items 6 and 7.)*
 *(2026-12-22, spec 0263: Decision 129 Q4 A gives the pages their own short section, Standard 7, which lists the page
 decisions already made; the page items the note above left in `PHASE_12_DECISIONS.md` are now there too.)*
+*(2026-12-22, Phase 12 closed (Decision 129 Q1): this file moved from `docs/phase-12/` to `docs/standards/` and stays
+live; AGENTS cites its standards. The bare names in it -- `PHASE_12_DECISIONS.md`, `standards/` (the proposals) and
+`inventory/` -- are in `docs/history/phases/phase-12/`; `register/` is `docs/register/`. A decision after 129 that
+changes a standard is in `docs/decisions/DECISIONS.md`, and the item names it.)*
 
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 

@@ -1,9 +1,9 @@
 # 0196 — A chosen card name stays on the card
 
-**Status:** Approved as part of Phase 12 Standard 6 (`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md`,
-items 3, 6 and 8; Decisions 49-52 and 65 in `docs/phase-12/PHASE_12_DECISIONS.md`): the approved sigil
+**Status:** Approved as part of Phase 12 Standard 6 (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`,
+items 3, 6 and 8; Decisions 49-52 and 65 in `docs/history/phases/phase-12/PHASE_12_DECISIONS.md`): the approved sigil
 sheet (`local/notes/phase-12/canvases/sigil-catalog.html`, approved with spec 0178) has one sigil,
-"Chosen colour, type or name", and the Gate 7 proposal (`docs/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`,
+"Chosen colour, type or name", and the Gate 7 proposal (`docs/history/phases/phase-12/standards/GATE_7_CARD_INFO_PROPOSAL.md`,
 B5 and D2 group 5) lists "chosen colour/type/name" together. Spec 0186 built the colour and the type;
 this spec adds the name. Found open by the Gate 9 audit (Decision 66, all behaviour groups checked).
 **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.100.0.)*

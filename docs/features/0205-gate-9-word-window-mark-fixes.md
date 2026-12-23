@@ -142,7 +142,7 @@ Six things a player sees were wrong in 1.100.0:
   check-kinds all OK. The only "fromBoot" left is the admin's GAME_LOG (the engine's own log).
 - **Real clicks, stack C (F-0205-K),** `match-groups.spec.ts`, shots in
   `local/notes/phase-12/shots/gate-9-groups/` (recorded with sha256 in
-  `docs/phase-12/register/group-evidence/batch-1,2,4,5.json`):
+  `docs/register/group-evidence/batch-1,2,4,5.json`):
   CNT-ANY (stack card "Remove a counter from Boot Nipper."); MECH:Seek, both seats (seat 2's
   report "Put a card from their hand on the bottom of their library.", a face-down card
   "-> bottom of library"); MECH:UnlockDoor, both seats ("yours -> Bottomless Poo..." and "at
@@ -160,7 +160,7 @@ Six things a player sees were wrong in 1.100.0:
   *(2026-12-21, a documentation check: BG-183 / ST-LEAVES-EOT was re-run and verified on
   2026-12-17 by Phase 12 Decision 93 (spec 0219); the other card's delayed "exile it at the next
   end step" stays unmarked as a known limit, STUB-005 (`States.leaves`), per
-  `docs/phase-12/register/group-evidence/batch-4.json`.)*
+  `docs/register/group-evidence/batch-4.json`.)*
 
 **Follow-up seen, not fixed here:** Extort's stack words show the engine's raw object text
 ("[Card: Battlegrowth, Activator: Alice, SpellAbility: ...]") in a Lab game (batch 4); the

@@ -1,7 +1,7 @@
 # 0180 — Cancel at a spell's mode step
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt, "A: no engine change")**, Phase 12
-Decisions 54 and 55 (`docs/phase-12/PHASE_12_DECISIONS.md`). The research is
+Decisions 54 and 55 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`). The research is
 `local/notes/phase-12/mode-cancel-research.md`. It finishes the part of spec 0176 that 0176 could
 not build ("Not built", item 1).
 **Built:** on branch `p12-modecancel` (from main 5faac9ca); not pushed, not released. *(2026-12-17, a documentation check: released in 1.97.0.)*

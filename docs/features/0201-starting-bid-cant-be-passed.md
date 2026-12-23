@@ -71,7 +71,7 @@ change.
 
 ## Decisions for the owner
 
-None open: Decision 71 (`docs/phase-12/PHASE_12_DECISIONS.md`).
+None open: Decision 71 (`docs/history/phases/phase-12/PHASE_12_DECISIONS.md`).
 
 ## As built (2026-12-14) -- what was built, not a change to the spec
 

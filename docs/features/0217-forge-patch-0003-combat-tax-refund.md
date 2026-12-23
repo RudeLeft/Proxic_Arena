@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-15 (by prompt, "Patch the engine"; Phase 12 Decision
 82).** **Built (on main), not released.** *(2026-12-17, a documentation check: released in 1.106.0.)*
-**Follows:** RD-001 in `docs/phase-12/register/RULES_DISCREPANCIES.md`, reproduced by spec 0208
+**Follows:** RD-001 in `docs/register/RULES_DISCREPANCIES.md`, reproduced by spec 0208
 (Lab `check-cost-forms.py rd-001`); the proposal in VEND-002's form,
 `local/notes/phase-12/gate-9/rd-001-proposal.md`; Forge patch 0001 (the only patch applied until
 now) for the mechanism.

@@ -3,7 +3,7 @@
 **Status:** **Under Phase 12 Decisions 101 and 102** (owner, by prompt, 2026-12-17: Canvas 42
 section 3, S3a, S3c and S3d; Canvas 43 section 1, S1 A). Frontend, worker and server words, and the
 word checks; no engine patch, no layout. **Built (on main), released in 1.110.0.**
-**Follows:** `docs/phase-12/PHASE_12_DECISIONS.md` Decisions 101 and 102; Canvas 42 section 3 and
+**Follows:** `docs/history/phases/phase-12/PHASE_12_DECISIONS.md` Decisions 101 and 102; Canvas 42 section 3 and
 Canvas 43 section 1 (`local/notes/phase-12/canvases/canvas-42-buttons-notes-words/`,
 `canvas-43-digits-page-buttons/`, with the survey `tools/survey.txt` and `tools/classified.json`;
 on the owner's PC); `docs/architecture/PLAYER_WORDS.md`; AGENTS UI-011.
