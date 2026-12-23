@@ -102,18 +102,17 @@ describe("F-0267-A · item 1: a stack strip goes by the part of it that shows", 
 
   /** A rect for jsdom, which lays nothing out. */
   const at = (el: Element, x: number, y: number, w: number, h: number) => {
-    el.getBoundingClientRect = () =>
-      ({
-        left: x,
-        top: y,
-        right: x + w,
-        bottom: y + h,
-        width: w,
-        height: h,
-        x,
-        y,
-        toJSON() {},
-      });
+    el.getBoundingClientRect = () => ({
+      left: x,
+      top: y,
+      right: x + w,
+      bottom: y + h,
+      width: w,
+      height: h,
+      x,
+      y,
+      toJSON() {},
+    });
     el.getClientRects = () => [el.getBoundingClientRect()] as unknown as DOMRectList;
   };
 
@@ -205,6 +204,25 @@ describe("F-0267-A · item 1: a stack strip goes by the part of it that shows", 
       "Your Mountain",
       "Your Island",
     ]);
+  });
+
+  it("a strip rolled out of sight is no stop: Tab never sticks on it (A-05)", () => {
+    const board = document.createElement("div");
+    document.body.appendChild(board);
+    const top = strip(board, "Strip 10", 105, 52 / 409);
+    const next = strip(board, "Strip 9", 157, 52 / 409);
+    // Rolled under "2 more": drawn behind the top strip, hidden (battlefield.css `[data-rolled]`).
+    for (const name of ["Strip 11", "Strip 12"]) {
+      const rolled = strip(board, name, 120, 52 / 409);
+      rolled.parentElement!.style.visibility = "hidden";
+    }
+    renderHook(() => {
+      useFocusBy();
+      useScreenTabOrder({ current: board });
+    });
+    top.focus();
+    fireEvent.keyDown(top, { key: "Tab" });
+    expect(document.activeElement).toBe(next);
   });
 });
 

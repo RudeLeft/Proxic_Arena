@@ -10,7 +10,15 @@
 
 import { gameDay, gameTime } from "./dates";
 import { shortTime } from "./words";
-import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { arrowKeys } from "./arrowKeys";
 import { NotLoaded } from "./LoadState";
 import { usePageWindow } from "./pageWindow";
@@ -218,6 +226,8 @@ function InPlace({
 }) {
   const box = useRef<HTMLElement | null>(null);
   usePageWindow(box, onClose, first);
+  // Opened from the Accounts title, it may be below the fold: brought into sight.
+  useEffect(() => box.current?.scrollIntoView({ block: "nearest" }), []);
   return (
     <section ref={box} className="pa-admin-new">
       <h2 className="pa-admin-new-title">{label}</h2>
