@@ -27,7 +27,8 @@ the page's real entries).
 --check fails when: an entry on the page has no row; a row names a piece the
 page does not draw; a family has no row; a row names a test file that does not
 exist; a "yes" names no test; a family says "yes" with an entry "not yet"; a
-value is not "yes" / "not yet"; or either output differs from what the source
+value is not "yes" / "not yet"; a family's note types its own "N of N" count
+(spec 0263: the script counts each family's rows); or either output differs from what the source
 makes. CI's checks job runs --self-test and --check.
 """
 
@@ -67,6 +68,12 @@ def page_ids(text: str) -> list[str]:
     return list(dict.fromkeys(ID.findall(text)))
 
 
+def family_note(matrix: dict, fid: str) -> str:
+    """Spec 0263 -- a family's "N of N" line, worked out from its rows (never typed by hand)."""
+    mine = [r for r in matrix["entries"] if r.get("family") == fid]
+    return f"{sum(r['meets'] == 'yes' for r in mine)} of {len(mine)} entries meet their standard."
+
+
 def cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
@@ -103,9 +110,7 @@ def build_doc(matrix: dict) -> str:
         )
     for fid, name in FAMILIES:
         out += ["", f"## {name}", "", f'<a id="{fid}"></a>', ""]
-        f = fam_rows.get(fid)
-        if f and f.get("note"):
-            out += [cell(f["note"]), ""]
+        out += [family_note(matrix, fid), ""]
         out += [
             "| Entry | Meets | Tests | Standard | Decisions | Spec | Checked | Note |",
             "|---|---|---|---|---|---|---|---|",
@@ -125,7 +130,10 @@ def build_doc(matrix: dict) -> str:
 def build_copy(matrix: dict) -> str:
     keep = ("id", "family", "meets", "checked", "tests", "standard", "decisions", "spec", "note")
     slim = {
-        "families": [{k: r[k] for k in keep if k in r} for r in matrix["families"]],
+        "families": [
+            {**{k: r[k] for k in keep if k in r}, "note": family_note(matrix, r["id"])}
+            for r in matrix["families"]
+        ],
         "entries": [{k: r[k] for k in keep if k in r} for r in matrix["entries"]],
     }
     return json.dumps(slim, indent=1, ensure_ascii=False) + "\n"
@@ -165,6 +173,9 @@ def faults(matrix: dict, ids: list[str], exists=lambda p: (ROOT / p).exists()) -
                 out.append(f"{where}: names a missing test file {t}")
         if r.get("meets") == "yes" and not r.get("tests"):
             out.append(f"{where}: says yes and names no test")
+    for f in fams:
+        if re.search(r"\d+ of \d+", f.get("note", "")):
+            out.append(f"family {f['id']}: a hand-typed count in its note (the script counts its rows)")
     for r in rows:
         if r.get("family") not in fam_ids:
             out.append(f"{r['id']}: family {r.get('family')!r} has no row")
@@ -218,6 +229,9 @@ def self_test() -> int:
         if f["id"] == fam:
             f["meets"] = "yes"
     expect("a family yes over an entry not yet", check(m, ids, build_doc(m), build_copy(m)), "says yes with an entry")
+    m = copy.deepcopy(matrix)
+    m["families"][0]["note"] = "1 of 1 entries meet their standard."
+    expect("a family's hand-typed count", check(m, ids, build_doc(m), build_copy(m)), "hand-typed count")
     expect("a stale .md", check(matrix, ids, doc + "edited\n", text), "compliance-matrix.md is stale")
     expect("a stale page copy", check(matrix, ids, doc, text.replace('"yes"', '"not yet"', 1)), "gen.json is stale")
     expect("a piece removed from the page", check(matrix, ids[1:], doc, text), "does not draw")
