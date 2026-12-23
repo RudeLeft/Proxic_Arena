@@ -90,11 +90,15 @@ const untapped = async (page: Page, name: RegExp) =>
   cardCount(onBoard(page, "viewer", name).and(page.locator('[data-tapped="false"]')));
 const tileN = async (page: Page, tile: string) =>
   Number((await page.locator(`[data-zone-tile="${tile}"] .gs-zone-n`).allTextContents())[0] ?? NaN);
-/** Slayer of the Wicked's trigger on the stack (not the spell: a spell's card rises from its cast). */
+/**
+ * Slayer of the Wicked's trigger on the stack, not the spell: spec 0265 left no
+ * words on its picture, so it is found as a player finds it, by its note
+ * ("Your Slayer of the Wicked's trigger").
+ */
 const slayerTrigger = (page: Page) =>
-  page
-    .locator('button[data-zone="stack"]:not([data-rise-from])')
-    .filter({ hasText: "Slayer of the Wicked" });
+  page.locator(
+    `button[data-zone="stack"]:not([data-rise-from])[data-hover-note$=${JSON.stringify("Slayer of the Wicked's trigger")}]`,
+  );
 const stackEmpty = async (page: Page) =>
   (await page.locator('button[data-zone="stack"]').count()) === 0;
 /** F-0108-H -- what every mark of a fight the page adds says ("" or a number: no words over the table). */
@@ -299,6 +303,7 @@ test("Rebuke is lit only with an attacker and says why; Slayer's stack plate has
             const plate = (
               await p.locator(".gs-card-note .gs-card-note-said").allTextContents()
             ).map((s) => s.trim());
+            await p.screenshot({ path: join(SHOTS, `0108-slayer-popup-${who}.png`) });
             await p.mouse.move(0, 0);
             if (!(await realClick(p, card.first()))) return null;
             const does = p.locator(".gs-inspect .gs-inspect-facts dd").first();

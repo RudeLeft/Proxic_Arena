@@ -119,16 +119,18 @@ async function recorder(page: Page) {
         ? { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }
         : { x: NaN, y: NaN, w: 0 };
     };
-    /** The stack id of the newest stack card whose name (on its bar, or its hover note: a whole card, Decision 127) starts so. */
+    /**
+     * The stack id of the newest stack card of this name: its bar starts so, or (a whole
+     * card, spec 0265) its note names the spell in the Next label's words ("Your Think Twice").
+     */
     const stackId = (name: string) =>
       [...document.querySelectorAll('[data-zone="stack"]')]
-        .filter((b) =>
-          (
-            b.querySelector(".bf-name")?.textContent ??
-            b.getAttribute("data-hover-note") ??
-            ""
-          ).startsWith(name),
-        )
+        .filter((b) => {
+          const bar = b.querySelector(".bf-name")?.textContent;
+          return bar != null
+            ? bar.startsWith(name)
+            : (b.getAttribute("data-hover-note") ?? "").endsWith(name);
+        })
         .at(-1)
         ?.getAttribute("data-object-id") ?? null;
     const tick = () => {

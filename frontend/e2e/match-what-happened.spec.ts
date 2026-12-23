@@ -30,7 +30,6 @@ import {
   PAYING,
   sharedDeck,
   SOON,
-  stackCard,
   startAMatch,
   watchGame,
 } from "./match-helpers";
@@ -93,10 +92,12 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         const other = page === host ? guest : host;
         // F-0045-D: Pridemate's trigger, held while the other player may
         // respond, close up -- on the side of whoever it belongs to.
-        // The trigger, not the creature spell (its card reads "Trigger").
-        const trigger = stackCard(page, "Ajani's Pridemate", '[data-zone="stack"]').filter({
-          hasText: "Trigger",
-        });
+        // The trigger, not the creature spell: spec 0265 left no words on its
+        // picture, so it is told apart as a player tells it, by its note
+        // ("Your Ajani's Pridemate's trigger"; the spell's says only its name).
+        const trigger = page.locator(
+          `[data-zone="stack"][data-hover-note$=${JSON.stringify("Ajani's Pridemate's trigger")}]`,
+        );
         if ((await trigger.count()) === 0) tries = 0;
         // Spec 0265 (Decision 133): resting the mouse on the trigger opens its
         // popup with its own words (no words on its card). Read before the
@@ -116,14 +117,14 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             .locator(".gs-card-note")
             .allTextContents()
             .catch(() => [] as string[]);
-          await page.mouse.move(0, 0);
           if (said.length > 0) {
+            await page.screenshot({ path: "test-results/seen/w20-trigger-words.png" });
             expect(said[0]).toMatch(
               /^Trigger\s*(?:Your|.+'s) Ajani's Pridemate's trigger\s*Whenever you gain life/,
             );
-            await page.screenshot({ path: "test-results/seen/w20-trigger-words.png" });
             sawWords = true;
           }
+          await page.mouse.move(0, 0);
         }
         if (!closeUp && (await trigger.count()) > 0 && tries < 6) {
           tries += 1;
