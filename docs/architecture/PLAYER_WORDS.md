@@ -152,7 +152,9 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   same rules, except that the word "Forge" is allowed (admin and logs are
   exempt) and the compact short forms in admin tables and chips are kept
   (owner 2026-11-20, "Keep short forms"): "3h ago", "2d 5h", "in 2 h",
-  "Pat vs Sam". No enum or exception class names, no "(s)", no server
+  "Pat vs Sam". *(2026-12-22, a documentation check: the time short forms are gone; since spec 0244
+  (1.111.0), and spec 0262 for a game's length, Admin writes the same time words as the player pages:
+  "5 minutes ago", "up 3 days", "closes in 2 hours", "1 hour 5 min". "Pat vs Sam" stays.)* No enum or exception class names, no "(s)", no server
   `detail` glued into the page's own sentence. A stored failure code is
   sent as the code and worded by the page (`admin.ts` `REASON_WORDS`,
   "Problem (CODE)" in the tooltip as the last resort); the worker's own

@@ -17,7 +17,7 @@ Last updated: 2026-12-22 (Decision 129 from Canvas 61, spec 0263; Decisions to 1
 | `PHASE_12_GATE_2.md` | The Gate 2 package: what the inventory found, the register, protections, on-screen results, the first bug batch, priorities. |
 | `PHASE_12_DISCOVERY.md` | Findings so far, numbered, with evidence. Discovery never closes. |
 | `inventory/` | Gate 2 inventories: windows and messages, layers and input, card and player state, card coverage, on-screen check, each a `.md` (plain English), most with a `.json` (machine; card coverage's data is in `register/`); `compliance-matrix.md` and `group-verification.md` are made from `register/*.json` by `scripts/phase12/matrix.py` and `evidence.py`. |
-| `PHASE_12_APPROVED_STANDARDS.md` | Only approved standards, each with its decisions: Standards 1-6 (layers and input, look, words, clicks, casting and the stack, card information), brought up to date through Decision 127 (the file's header says which decisions, when), and how they are checked. |
+| `PHASE_12_APPROVED_STANDARDS.md` | Only approved standards, each with its decisions: Standards 1-6 (layers and input, look, words, clicks, casting and the stack, card information), brought up to date through Decision 128 (the file's header says which decisions, when), and how they are checked. |
 | `standards/` | Standard proposals per gate (`GATE_4_LAYERS_PROPOSAL.md` first). |
 | `CANVAS_INDEX.md` | Every canvas: number, version, file, what it asks, decision. |
 | `local/notes/phase-12/canvases/` | The canvases (HTML and pictures). On the owner's PC, not on GitHub (Decision 14). |
@@ -103,8 +103,8 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`. The last closure comparison is 1.102.0 against 1.92.0 (`local/notes/phase-12/gate-9/speed/closure/`); nothing measured since (second analysis, finding 1). *(2026-12-22, a documentation check: since measured: main
   (b8f99375) against 1.92.0 on 2026-12-17, `SPEED_main_vs_1.92.0.md` in the same folder (no budget fails; renders per board
   update +36..44%), and spec 0225's four fixes before and after, `SPEED_0225.md` (Decision 98 S1 A).)*
-- **Next authorized action (2026-12-22):** build specs 0262 (deep dive 6, Decision 128) and 0263 (Decision 129), and
-  documentation passes until one finds nothing (Decision 129 Q9); release 1.119.0 when CI is green (Decision 129 Q2).
+- **Next authorized action (2026-12-22):** build spec 0263 (Decision 129; spec 0262, Decision 128, is built and on main, not
+  released), and documentation passes until one finds nothing (Decision 129 Q9); release 1.119.0 when CI is green (Decision 129 Q2).
   Gate 10 is in the owner's later phase.
 
 ## Coverage counts (refresh when the register is rebuilt)
