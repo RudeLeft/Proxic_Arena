@@ -286,7 +286,9 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       });
 
     // 5. The opening hand: a card put on the bottom, then a Leyline picked to start on the battlefield.
-    const opening = hand.slice(0, 3).map((c, i) => ({ ...c, id: `card:972${i}`, zone: "hand" }));
+    const opening = hand
+      .slice(0, 3)
+      .map((c, i): Frame => ({ ...c, id: `card:972${i}`, zone: "hand" }));
     let decision = 700_000;
     const ask = (kind: string, prompt: string, options: Frame[]) =>
       g.send({
