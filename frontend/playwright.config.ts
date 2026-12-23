@@ -93,8 +93,8 @@ export default defineConfig({
   // On the owner's PC the Claude app is a packaged Windows app, so Windows
   // moves Playwright's default browser folder into the app's own storage,
   // where Firefox cannot find its parts ("spawn UNKNOWN"). The browsers live
-  // in C:\ms-playwright instead (the user setting PLAYWRIGHT_BROWSERS_PATH,
-  // 2026-12-21), where Firefox, WebKit and the bundled Chromium all start.
+  // in the working folder's tools\ms-playwright instead (the user setting
+  // PLAYWRIGHT_BROWSERS_PATH; C:\ms-playwright until 2026-12-22), where Firefox, WebKit and the bundled Chromium all start.
   // Edge ships with Windows, is the same engine as Chromium, and launches too.
   //
   // `channel` is the documented way to use an installed browser. On

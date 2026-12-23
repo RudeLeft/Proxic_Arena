@@ -1068,7 +1068,7 @@ jobs:
   # measure (frontend/tools/measure/loading.spec.ts) on the local and slow-4G
   # links: its numbers are printed and kept, not enforced (P11-R6: off CI).
   # CI is Firefox's gate. It did not start on the owner's PC until 2026-12-21; it
-  # does now, with the browsers in C:\ms-playwright (PLAYWRIGHT_BROWSERS_PATH).
+  # does now, with the browsers in the working folder's tools\ms-playwright (PLAYWRIGHT_BROWSERS_PATH).
   # Firefox is a main browser (AGENTS UI-007, owner 2026-12-19): its failure
   # fails the run, and publish waits for it. WebKit (Safari) is best effort: its
   # failure shows here and stops nothing.
