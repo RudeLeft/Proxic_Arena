@@ -10,6 +10,7 @@ import {
   answer,
   askedKinds,
   choices,
+  doing,
   matchPanel,
   passes,
   PAYING,
@@ -98,7 +99,7 @@ const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
   const page = ctx.pages[s.seat ?? 1];
   const options = await choices(page);
   const labels = await wordsOf(options);
-  const i = labels.findIndex((l) => l.startsWith(s.name!) && l.includes(s.contains!));
+  const i = labels.findIndex((l) => l.startsWith(s.name!) && doing(l).includes(s.contains!));
   if (i < 0) return false;
   if (s.settle) {
     const stack = page.locator('[data-zone="stack"]');

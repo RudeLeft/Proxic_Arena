@@ -530,6 +530,10 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
+          // Spec 0266 item 7: while a spell is still arriving on the stack the act button waits
+          // to offer Resolve, and cards stay choosable because they can be played: nothing is
+          // asked, so nothing is clicked (a Bolt was cast over Spellskite there).
+          if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           // Never Spellskite (its ability costs 2 life): only when step 2 says so.

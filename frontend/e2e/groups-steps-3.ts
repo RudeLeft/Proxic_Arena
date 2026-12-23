@@ -28,6 +28,7 @@ import { type Step, type StepHandler } from "./groups-driver";
 import {
   answer,
   choices,
+  doing,
   isAsked,
   PAYING,
   realClick,
@@ -130,7 +131,11 @@ const castWith: StepHandler = async (ctx, step) => {
   const options = await choices(page);
   const labels = await wordsOf(options);
   const i = labels.findIndex(
-    (l) => l.startsWith(s.name ?? "") && l.toLowerCase().includes((s.contains ?? "").toLowerCase()),
+    (l) =>
+      l.startsWith(s.name ?? "") &&
+      doing(l)
+        .toLowerCase()
+        .includes((s.contains ?? "").toLowerCase()),
   );
   if (i < 0) return false;
   return answer(options.nth(i));

@@ -282,6 +282,11 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
           // Targets and payments: the guest aims at the host; the host's
           // counterspell at the Bolt (the only spell there).
           const them = panel.locator(".gs-seat-opponent .gs-life.gs-choosable");
+          // Spec 0266 item 7: while the other player's spell is still arriving the act button
+          // waits to offer Resolve, and the hand's cards are choosable because they can be
+          // cast: nothing is asked, so nothing is clicked (a Bolt was cast there).
+          const asked = (await panel.locator(".gs-win, .gs-question").count()) > 0;
+          if (!asked && (await them.count()) === 0) continue;
           const listed = panel.locator(
             ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
           );

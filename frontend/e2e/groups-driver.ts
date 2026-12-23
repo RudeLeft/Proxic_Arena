@@ -34,6 +34,7 @@ import {
   clickNow,
   csrfOf,
   discardIfAsked,
+  doing,
   gameRunning,
   isAsked,
   matchPanel,
@@ -483,7 +484,11 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     return false;
   if (step.cast) return pickListed(page, step.cast, (l) => !/Play land/.test(l));
   if (step.activate)
-    return pickListed(page, step.activate, (l) => !step.contains || l.includes(step.contains));
+    return pickListed(
+      page,
+      step.activate,
+      (l) => !step.contains || doing(l).includes(step.contains),
+    );
   if (step.play) return pickListed(page, step.play, (l) => /Play land/.test(l));
   if (step.target) {
     if ((await page.locator(TARGETS).count()) === 0) return false;

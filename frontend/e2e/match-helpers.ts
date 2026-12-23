@@ -598,6 +598,17 @@ export async function orLookAgain(step: () => Promise<unknown>): Promise<boolean
  * order: the game menu's "List choices" opens them all, whether or not
  * the board could have been clicked instead (§7.29).
  */
+/**
+ * What a listed choice does, for a step that picks it by its words. Spec 0266 item 1: a
+ * permanent spell's plain cast carries the card's own words after it ("Mardu Scout · {R}{R}
+ * · Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them.
+ */
+export function doing(line: string): string {
+  const cast = `Cast ${line.split(" · ")[0]}.`;
+  const i = line.indexOf(cast);
+  return i < 0 ? line : line.slice(0, i + cast.length);
+}
+
 /** "List choices" opened: the tray of every choice, with its cross. */
 export const everyChoice = (page: Page) => page.locator(".gs-win.gs-tray:has(> .gs-ztray-close)");
 

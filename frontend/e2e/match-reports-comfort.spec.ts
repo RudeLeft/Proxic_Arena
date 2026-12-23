@@ -445,6 +445,15 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
           const stackEmpty = (await page.locator('button[data-zone="stack"]').count()) === 0;
           const asked = (await panel.locator(".gs-win").count()) > 0;
           if (stackEmpty && !asked) {
+            // The host's own plate first: with nothing left to play its turn passes by itself,
+            // and Pat's turn can begin while the Library is pointed at.
+            await page.locator(".gs-seat-viewer .gs-thisturn").first().click();
+            const list = page.locator(".gs-thisturn-list");
+            await list.waitFor();
+            const plateList = (await list.textContent()) ?? "";
+            const hostPlate = await page.locator(".gs-thisturn-row").allTextContents();
+            await page.screenshot({ path: join(SHOTS, "reports-comfort-plate-counts.png") });
+            await page.keyboard.press("Escape");
             await page.waitForTimeout(800);
             moment(`host points at its Library (known top, item 4)`);
             await pointAt(page, page.locator('[data-zone-tile="viewer:library"]'), 8);
@@ -469,13 +478,6 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             const guestPointing = await knownInDom(guest);
             await guest.screenshot({ path: join(SHOTS, "reports-comfort-guest-library.png") });
             await guest.mouse.move(0, 0);
-            await page.locator(".gs-seat-viewer .gs-thisturn").first().click();
-            const list = page.locator(".gs-thisturn-list");
-            await list.waitFor();
-            const plateList = (await list.textContent()) ?? "";
-            const hostPlate = await page.locator(".gs-thisturn-row").allTextContents();
-            await page.screenshot({ path: join(SHOTS, "reports-comfort-plate-counts.png") });
-            await page.keyboard.press("Escape");
             const spellsSeen = Number(/Spells cast(\d+)/.exec(plateList)?.[1] ?? 0);
             known = {
               spellsSeen,
@@ -644,6 +646,10 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
             .count()) > 0;
         if (!priority) {
+          // Spec 0266 item 7: while a spell is still arriving on the stack the act button waits
+          // to offer Resolve, and cards stay choosable because they can be played: nothing is
+          // asked, so nothing is clicked (Pat's Opt was cast over Brainstorm there).
+          if ((await panel.locator(".gs-win, .gs-question").count()) === 0) continue;
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           const board = page.locator('.bf-cards button[data-choosable="true"]');

@@ -65,6 +65,15 @@ def card_of(action_id):
     return f"card:{m.group(1)}" if m else None
 
 
+def doing(label):
+    """What an option does, for a step that picks it by its words. Spec 0266 item 1: a
+    permanent spell's plain cast carries the card's own words after it ("Mardu Scout ·
+    {R}{R} · Cast Mardu Scout. Dash {1}{R}"), so "Dash" is looked for without them."""
+    cast = f" · Cast {label.split(' · ', 1)[0]}."
+    i = label.find(cast)
+    return label if i < 0 else label[:i + len(cast)]
+
+
 class Game:
     def __init__(self, seat1, seat2, jar=None, res=None, trace=None, jvm=(), stops=None, deal=None,
                  sideboards=None):
@@ -185,7 +194,7 @@ class Game:
         seat = frame["authorisedSeat"]
         for o in frame.get("options", []):
             label = o.get("label") or ""
-            if contains is not None and contains not in label:
+            if contains is not None and contains not in doing(label):
                 continue
             # Spec 0113 (W1-331): "Play land", or "Play this land from the top of your library (Courser of Kruphix)".
             if land is not None and ("Play land" in label or "Play this land" in label) != land:

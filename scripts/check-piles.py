@@ -48,7 +48,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, doing, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -131,7 +131,7 @@ def option_for(f, card_id, contains=None, without=None):
         label = o.get("label") or ""
         if card_of(o.get("actionId")) != card_id:
             continue
-        if contains and contains not in label:
+        if contains and contains not in doing(label):
             continue
         if without and without in label:
             continue

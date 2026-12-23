@@ -45,7 +45,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import Frames, verdict  # noqa: E402
+from lab import Frames, doing, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
@@ -168,7 +168,7 @@ for line in Frames(proc):
     acted, seat = frame.get("actedForSeat"), frame["authorisedSeat"]
     dkind = frame.get("kind")
     options = frame.get("options", [])
-    labels = [o.get("label") or "" for o in options]
+    labels = [doing(o.get("label") or "") for o in options]
     turn = state.get(1, {}).get("turn")
     pick = None
 

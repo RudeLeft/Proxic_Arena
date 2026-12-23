@@ -42,6 +42,7 @@ import {
   answer,
   askedKinds,
   choices,
+  doing,
   isAsked,
   matchPanel,
   passes,
@@ -103,7 +104,7 @@ async function castWith(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const labels = await wordsOf(options);
   const name = step.name ?? ctx.recipe.card;
   const i = labels.findIndex(
-    (l) => l.startsWith(name) && (!step.contains || l.includes(step.contains)),
+    (l) => l.startsWith(name) && (!step.contains || doing(l).includes(step.contains)),
   );
   if (i < 0) return false;
   return answer(options.nth(i));

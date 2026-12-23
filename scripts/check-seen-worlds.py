@@ -29,7 +29,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of, play_scenarios, settle  # noqa: E402
+from lab import DEFAULT, Game, card_of, doing, play_scenarios, settle  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -477,7 +477,7 @@ def plotted():
                 return None
             ids = {c["id"] for c in g.mine(2, "hand", name=cards[w])}
             return next((o["actionId"] for o in f["options"] if card_of(o["actionId"]) in ids
-                         and "plot" in (o.get("label") or "").lower()), None)
+                         and "plot" in doing(o.get("label") or "").lower()), None)
         return World(f"plotted-{w}", ALICE, bob(cards, [M] * 3), peek() + [(2, "plot", pick)],
                      lambda g: any(c.get("name") == cards[w] for c in g.zone(1, "exile", owner=2)) and empty(g))
     return worlds("plotted", one, (["1 exiled Slickshot Show-Off", "1 drawn"], ["1 exiled Highway Robbery", "1 drawn"]), same=False)

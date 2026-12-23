@@ -209,6 +209,11 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             ".gs-question li button, .gs-win li button, .gs-combat li button",
           );
           const board = panel.locator('.bf-cards button[data-choosable="true"]');
+          // Spec 0266 item 7: while the spell flies the act button waits to offer the window,
+          // and cards stay choosable because they can be played: nothing is asked, so nothing
+          // is clicked.
+          const asked = (await panel.locator(".gs-win, .gs-question, .gs-combat").count()) > 0;
+          if (!asked && (await face.count()) === 0) continue;
           if ((await face.count()) > 0) await click(face);
           else if ((await listed.count()) > 0) await clickUnless(listed, PRIORITY);
           else if ((await board.count()) > 0) await clickUnless(board, PRIORITY);
