@@ -446,6 +446,9 @@ right past the spot (just right of it, then rightwards) before it wraps.
 *Since spec 0150 (§7f):* the lands are always laid as if there were no
 other permanents (the same lines, the same places, continuing right when
 they would), and the others take only the room right of them.
+*Decision 135 Q1 (owner 2026-12-23):* on a row whose left stretch is already
+full, the tapped group goes to the row's right end instead, so no untapped
+pile moves; with room at the left it stands at the far left as above.
 
 ## 7e. Amendment — the card being cast waits at the stack's next slot (spec 0110, owner 2026-11-20)
 

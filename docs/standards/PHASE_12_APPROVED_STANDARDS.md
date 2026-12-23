@@ -548,8 +548,8 @@ Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192), and 66, 70, 86 
    ends in "…" and pointing at the label shows it whole.
    **Whose each target is (2026-12-23, Decision 134 Q10, spec 0266 item 10):** every target is named with whose it is
    and drawn in its owner's colour ("your Grizzly Bears" gold, "Pat's Serra Angel" red, "you" / "Pat"); a copy on the
-   stack is "a copy of your Grapeshot", never the card itself. The verb line ("deals 3 damage to …") waits for the
-   owner's call on the measure (spec 0266 item 10, step 1); until then the arrow stays. **Resolve with the label
+   stack is "a copy of your Grapeshot", never the card itself. No verb line ("deals 3 damage to …"): the arrow
+   stays for every spell (Decision 135 Q2, 2026-12-23; the measure found 1 targeted spell in 4 clean). **Resolve with the label
    (Decision 134 Q7):** while the front item is still arriving the act button offers no Resolve for it; both appear on
    the same board (spec 0086 Amendment 3 kept: the label names only a card that has landed).
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,

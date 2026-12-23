@@ -1,7 +1,8 @@
 # 0266 — The 13 taste notes: list rows, Choose X, target windows, the X coin, arriving edges, the Next label's verb, and seven more
 
 **Status:** **Approved by the owner 2026-12-22 (Decision 134, by prompt on Canvas 65; v2 for Q9, v3 for Q10).**
-Built, not released (2026-12-23). Item 8 and item 10's verb line wait for the owner (see As built).
+Built, not released (2026-12-23). Item 8 and item 10's verb line were settled by Decision 135 (Canvas 66): nothing more
+is built for either (see As built).
 
 The drawing is the target: `local/notes/canvases/canvas-65-taste-notes/index.html` (v3; v1 and v2 kept beside it, real
 screenshots in `shots/`). The notes were found in deep dive 7: `local/notes/deep-dive-7/A-live.md` ("Taste / low notes",
@@ -337,7 +338,8 @@ picture-less or failed face).
 - **Item 5:** the coin's right edge is placed from the side column (`SpellMarks.xmedRight`).
 - **Item 6:** the cast card's edge and glow take their colour from whose it is (`gs-cast-mine`, `gs-cast-theirs`).
 - **Item 7:** as written.
-- **Item 8: not built; it waits for the owner.** The reproduction is game 1's row (22 lands in five piles, Cryptic
+- **Item 8: nothing built; Decision 135 Q1 (B) keeps today's behaviour** (no untapped land moves; on a full row the
+  tapped group goes to the right end). Before the owner chose: The reproduction is game 1's row (22 lands in five piles, Cryptic
   Command paid with three Islands and a Swamp): with the left stretch full, Amendment 1's spill to the right of the spot
   takes the places at the end of the row, and the tapped group is always at the end. Keeping the tapped group at the far
   left without moving an untapped land needs room kept free at the row's left before anything is tapped; that moves one
@@ -350,8 +352,8 @@ picture-less or failed face).
 - **Item 10, naming targets:** built. Two of one name read "2 of Pat's Grizzly Bears" (the same name once, whose
   kept). **The verb line is not built:** the measure (`scripts/measure-next-verbs.py`, self-test on ten cards) found
   1,502 of 6,269 targeted spells clean (24.0%; 30.0% leaving Auras out), and 2 of 50 random clean lines wrong (Consign
-  to Dream, Summary Judgment: a later "instead" sentence changes the effect). Both fail the threshold; the owner chooses
-  (`local/notes/p0266-item10-measure.md`).
+  to Dream, Summary Judgment: a later "instead" sentence changes the effect). Both fail the threshold
+  (`local/notes/p0266-item10-measure.md`); Decision 135 Q2 (B) keeps the arrow for every spell, with the naming above.
 - **Item 11:** the notch's tip is placed 8 px from the turned outline (`pointing.ts` `leanRoom`); the window beside a
   leaning card was 2.8 px from its corner before.
 - **Item 12:** the name bar of a window's small picture wraps and grows over the picture; its foot shows only power and

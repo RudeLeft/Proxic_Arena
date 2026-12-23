@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 135; Canvas 66 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
+**Next free numbers:** Decision 136; Canvas 67 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
 
 ---
 
@@ -124,3 +124,18 @@ Decision 131 Q7 chose to fix now.
 - **Q13 (A):** dungeon rooms' words in full; the window grows.
 
 *(2026-12-22, recording note: Q7's delay is spec 0086's Amendment 3, not a Phase 10 amendment; spec 0266 item 7 names it.)*
+*(2026-12-23: Q8 and Q10's verb line were settled by Decision 135.)*
+
+## Decision 135 — tapped lands on a full row, and the Next label's words (Canvas 66)
+
+**Owner, 2026-12-23, by prompt, Canvas 66 shown in the browser pane.** Two things spec 0266's builder could not settle.
+
+- **Q1 (B, untapped lands never move):** on a land row whose left is already full, a land tapped (or picked to pay)
+  goes to the row's right end instead of the left; on a row with room it goes to the far left as before. Nothing the
+  player did not tap moves. This amends Decision 125's "the tapped group sits at the row's far left" (spec 0258 item 24)
+  for full rows; it is what the game already does, so spec 0266 item 8 builds nothing. Not chosen: A (tapped always at
+  the left, the untapped piles sliding right) and C (room kept free at the left).
+- **Q2 (B, the arrow everywhere):** the Next label keeps "→ <target>", now with whose it is and its owner's colour
+  ("→ Pat's Serra Angel" red, "→ a copy of your Grapeshot" gold), for every spell. The verb line is not built: the
+  measure found 1 targeted spell in 4 clean (24%; triggers 5%, activated abilities 32%) and 2 wrong lines in 50 read.
+  This narrows Decision 134 Q10 to its naming half. Not chosen: A (the verb on the clean quarter, the arrow elsewhere).
