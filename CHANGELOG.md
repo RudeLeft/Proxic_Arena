@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.119.0 — 2026-12-22
+
+The last tidy-up of Phase 12: one look for every button, one size scale for small icons, and a few things that showed too early.
+
+- **Six buttons that looked different now match the rest:** the card and dice filters, the gear, the number dial's − and +, the chat's buttons and "Jump to latest". A filter that is on gets the soft tint the pile tabs use, never solid gold.
+- **Small icons follow one size scale** (16, 20, 24, 28 and 40), so nothing is a pixel or two off its neighbour.
+- **When a card's picture won't load,** the close-up shows the card's name and type instead of a blank block.
+- **"This turn" appears when turn 1 begins,** not while opening hands are being chosen.
+- **The keyboard reaches everything:** Tab now gets to the attachment tabs and "Change split", and a card shown only as a picture shows its name when Tab reaches it, as it does on pointing. The × buttons say "Close".
+- **Admin** shows a game's length in plain words ("1 hour 5 min").
+- **Behind the scenes:** unused colours removed and near twins merged, four rarely seen windows added to the component catalog, the checks tightened, and the documentation checked line by line against the game.
+
 ## 1.118.0 — 2026-12-22
 
 A deep check of the game and the pages: steadier windows, clearer words, and the deck check marked in Deck Depot.

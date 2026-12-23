@@ -1,6 +1,6 @@
 # 0263 — Wrapping up Phase 12: four catalog windows, honest rule markings, a pages standard
 
-**Status:** **Approved by the owner 2026-12-22 (Decision 129, by prompt on Canvas 61).** Built (branch p0263), not released.
+**Status:** **Approved by the owner 2026-12-22 (Decision 129, by prompt on Canvas 61).** Built, released in 1.119.0 (2026-12-22).
 
 The drawing: `local/notes/phase-12/canvases/canvas-61-wrap-up/` (index.html, ANSWERS.md).
 

@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.118.0 (2026-12-22).** The main build was completed in 1.1.0,
+**Version 1.119.0 (2026-12-22).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -144,6 +144,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.116.0 puts the Next label under the act button naming every target, adds a Chat & Log button, keeps your other permanents still while lands tap, and fixes the faults the battlefield check found.
 1.117.0 names what is folded away instead of "+N more": the plate's marks, a card's marks, the pile fan, notices and the Voice Chat box.
 1.118.0 moves Tab across the board in screen order, drops the stack card's line of words, keeps the Next label and the name window steady, names picture-only cards on hover, marks unplayable cards in Deck Depot, and removes all screen-reader code.
+1.119.0 brings the game's six odd buttons onto the one button look, puts small icons on one size scale, names a card whose picture fails in the close-up, shows "This turn" from turn 1, and finishes Phase 12's checks.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -160,7 +161,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.118.0; no
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.119.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
 2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`). Phase 12 is
 still active: Gates 1-9 are done, and it closes once 1.119.0 is released

@@ -1,6 +1,6 @@
 # 0262 — Deep dive 6: buttons, icon sizes, the close-up, "This turn", and the tidy-up
 
-**Status:** **Approved by the owner 2026-12-22 (Decision 128, by prompt on Canvas 60).** Built (branch p0262), not released.
+**Status:** **Approved by the owner 2026-12-22 (Decision 128, by prompt on Canvas 60).** Built, released in 1.119.0 (2026-12-22).
 
 The drawing is the target: `local/notes/phase-12/canvases/canvas-60-tidy-up-6/` (index.html, ANSWERS.md). The
 findings, with file and line, proof and smallest fix: `local/notes/phase-12/deep-dive-6/` (A-keyboard-and-tests.md,
