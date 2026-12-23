@@ -108,7 +108,7 @@ Decision 140 (Canvas 70, 2026-12-23), the paper's open questions:
 | Q12 Cards Arena can't play | A: shown and marked "Can't be played yet"; an "Only cards Arena can play" filter, off at first |
 | Q13 Several filter picks | B: each pick a small removable tag under the picker |
 | Q14 Deck warnings | A: at once beside the deck, and the full check again on Put in Deck Depot |
-| Q15 A printing with no picture | A: its name on its colour; the print sheet prints a plain card with its name, cost, type and rules text |
+| Q15 A printing with no picture | **Reopened by the owner, Canvas 71 pending** (Decision 140's answer A is not applied). The owner's new direction, to be confirmed on Canvas 71: for an Arena deck the player must pick a printing that has a picture whenever one exists (every card has one: 162 of 118,467 printings lack a picture, and no card is without a pictured printing); its name on its colour is fine where a picture-less printing must be shown; printing a picture-less printing warns and asks for one with a picture |
 | Q16 The weekly new-values check | A: Arena checks weekly and opens one GitHub issue (email), moving from the Windows app |
 | Q17 A trial before retiring | B: none; retire once the "nothing missing" checklist is signed |
 | Q18 The extras' order | A: comparison, deck tabs, Results Gallery, list columns |
@@ -400,8 +400,11 @@ quoted.
   picture Scryfall has changed (its picture date) is fetched again.
 - **Before the fill is done, or the day a new set arrives**: a printing not yet in the mirror is fetched
   there and then the first time someone looks at it, and kept (Decision 140 Q4).
-- **A printing Scryfall has no picture for** (about 160): shown by its name on its colour, as a
-  picture-less card already is in a game (Decision 140 Q15).
+- **A printing Scryfall has no picture for** (162 of 118,467; every card has at least one printing with
+  a picture): where one must be shown, by its name on its colour, as a picture-less card already is in a
+  game. **Q15 is reopened, Canvas 71 pending**: the owner's direction is that an Arena deck must use a
+  printing with a picture whenever one exists (so the deck column and Put in Deck Depot would ask for
+  one; P13-03 and P13-06 take the rule once Canvas 71 confirms it).
 - Decks put in Deck Depot take their pictures from the mirror. A deck sent from the Windows app still brings its
   own, until retirement.
 - The weekly picture clean-up never deletes a mirror picture (they are kept on purpose); it keeps
@@ -576,16 +579,17 @@ downloaded list pasted back gives the same deck.
 **What.** A **Print proxies** button on the page (for any working deck, finished or not) and on the
 deck's Deck Depot page. The server fetches the deck's PNGs from Scryfall: every main-deck copy, then
 the sideboard, each face of a two-faced card printed as its own proxy, **plus the tokens and Role sheets
-the deck makes** (Decision 140 Q10). A printing Scryfall has no picture for prints as a plain card with
-its name, cost, type and rules text (Q15). It makes the PDF by the Windows app's print rules (its PRN-001 to
+the deck makes** (Decision 140 Q10). A printing Scryfall has no picture for is not printed as it is: the
+page says the printing picked has no picture and asks the player to pick one that has (the owner's
+direction on Q15, **reopened, Canvas 71 pending**). It makes the PDF by the Windows app's print rules (its PRN-001 to
 PRN-008: US Letter, 2.5 x 3.5 in cards, a 3 x 3 grid of nine per page, a 0.04 in cutting gap, rounded
 hairline borders, pictures never stretched), and offers it to download. A progress line while it works;
 Cancel. The fetched PNGs and the finished PDF go in the daily clean-up. Rules: CARD-004.
 
 **Check.** The PDF for a fixed deck has the right number of pages and card places, at the right sizes in
-points, both faces of a two-faced card, its tokens and Role sheet, a plain card for a picture-less
-printing, measured from the file (as the Windows app's renderer tests do);
-printed once by the owner on paper and cut, to check the size against a real card. The clean-up removes
+points, both faces of a two-faced card, its tokens and Role sheet, measured from the file (as the Windows app's renderer tests do);
+printed once by the owner on paper and cut, to check the size against a real card. A deck holding a
+picture-less printing gets the warning and the ask, as Canvas 71 settles it. The clean-up removes
 the files the next day. The PDF maker has its row in the software list.
 
 ### Gate A — the core play-through

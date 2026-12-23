@@ -92,6 +92,7 @@ The paper's 19 open questions were answered on Canvas 70 (Decision 140, 2026-12-
 | Before P13-00 | The lock itself |
 | Before P13-02 | Confirm the fill's top speed (the paper proposes at most 10 pictures a second, since Scryfall publishes no limit for its picture host) |
 | Before P13-03 | The working decks / Put in Deck Depot canvas |
+| Before P13-03, P13-06 and P13-09 | **Canvas 71**: Q15 reopened (a printing with no picture: pick one with a picture for Arena decks and for printing) |
 | Before P13-05 to P13-09 | Each one's canvas |
 | At Gate A | The core play-through; then the button opens to every player |
 | Before each extra | Its canvas (order settled: comparison, deck tabs, Results Gallery, list columns) |
