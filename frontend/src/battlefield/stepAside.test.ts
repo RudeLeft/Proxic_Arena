@@ -10,12 +10,20 @@
 // TEST-007: each size really changes the box. TEST-008: each count moves it.
 
 import { describe, expect, it } from "vitest";
-import { STACK_READ_SCALE, STACK_SCALE, stackMarkAt, stackSpotBoxes } from "./effects";
+import {
+  STACK_READ_SCALE,
+  STACK_SCALE,
+  stackBadgeRects,
+  stackMarkAt,
+  stackSpotBoxes,
+} from "./effects";
 import { geometry, type Box } from "./layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, paced } from "./motion";
 import {
   ASIDE_MS,
+  BESIDE_GAP,
+  STACK_MARK_W,
   actingMs,
   asideOffset,
   castCoverBox,
@@ -51,8 +59,16 @@ describe("F-0110-A · the casting card waits at the stack's next slot", () => {
         expect(box.y).toBeGreaterThanOrEqual(height * 0.1 - 0.001);
         expect(box.y + box.h + 66).toBeLessThanOrEqual(g.handTop);
         // At the stack's next slot: its right edge, and its middle when it fits.
+        // Spec 0264 item 5f (A-12): over a stack, its right edge waits left
+        // of the stack's caster pictures and order numbers, by the one gap.
         const slot = stackSpotBoxes(g, count + 1, STACK_SCALE)[0]!;
-        expect(box.x + box.w).toBeCloseTo(slot.x + slot.w, 6);
+        if (count === 0) expect(box.x + box.w).toBeCloseTo(slot.x + slot.w, 6);
+        else {
+          const spots = stackSpotBoxes(g, count, STACK_SCALE);
+          const badges = Math.min(...stackBadgeRects(spots, g.cardH).map((r) => r.x0));
+          expect(box.x + box.w).toBeLessThanOrEqual(badges - BESIDE_GAP + 1e-6);
+          expect(box.x + box.w).toBeGreaterThan(badges - BESIDE_GAP - STACK_MARK_W * g.cardH - 1);
+        }
         const fits = slot.y + slot.h / 2 - box.h / 2 >= height * 0.1;
         if (fits && box.y + box.h + 66 < g.handTop - g.inset - 0.5) {
           expect(box.y + box.h / 2).toBeCloseTo(slot.y + slot.h / 2, 6);
@@ -82,8 +98,10 @@ describe("F-0110-A · the casting card waits at the stack's next slot", () => {
       const ys = COUNTS.map((n) => castingStackBox(g, n).y);
       // A taller stack centres lower: the next slot (the lowest, front) moves down.
       for (let i = 1; i < ys.length; i++) expect(ys[i]!).toBeGreaterThan(ys[i - 1]!);
-      // The width never changes with the count: only its height on the column.
-      expect(new Set(COUNTS.map((n) => castingStackBox(g, n).x.toFixed(3))).size).toBe(1);
+      // Over a stack it stands left of the badges (spec 0264 item 5f); its
+      // place across never changes with how many are on it, only its height.
+      expect(new Set(COUNTS.slice(1).map((n) => castingStackBox(g, n).x.toFixed(3))).size).toBe(1);
+      expect(castingStackBox(g, 1).x).toBeLessThan(castingStackBox(g, 0).x);
     }
   });
 

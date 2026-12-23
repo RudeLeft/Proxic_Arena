@@ -1,6 +1,7 @@
 # 0264 — Deep dive 7 fixes: foretold counters, the search window, Brainstorm, mana on the act button, eight smaller fixes
 
-**Status:** **Approved by the owner 2026-12-22 (Decision 131 Q1, Q3, Q4, Q5 and Q6, by prompt on Canvas 62).** Approved, not built.
+**Status:** **Approved by the owner 2026-12-22 (Decision 131 Q1, Q3, Q4, Q5 and Q6, by prompt on Canvas 62).** Built,
+not released (branch `p0264`); see the As-built note at the end.
 
 The drawing is the target: `local/notes/canvases/canvas-62-deep-dive-7/` (index.html, `shots/`). The findings, with
 steps, screenshots and the smallest fix: `local/notes/deep-dive-7/A-live.md` (A-01 to A-12) and `B-sizes.md`
@@ -155,3 +156,52 @@ real-click game for items 1 and 3 (TEST-012); vitest, tsc, lint; the `ci/check-*
 or helpers this touches. Before and after screenshots at 1920 x 1080 of items 1, 2, 3 and 4, looked at before the
 owner is told it is done (TEST-011). Tests read what a player sees (TEST-014): words, greyed looks, boxes, notes; no
 screen-reader words added (Decision 125).
+
+## As-built note (branch p0264)
+
+- **Item 1, the cause (worker, not Forge).** The worker's own offer filter (`MatchController.chooseSpellAbilityToPlay`)
+  asked whether the foretold card could be cast now *of the face-down card in exile*. A face-down card has no types,
+  so Saw It Coming was not an instant to that check and fell back to sorcery timing: offered only in its owner's main
+  phase with an empty stack, never in answer to a spell. Forge itself casts it face up (`Spell.getAlternateHost`) and
+  was right. Separately, Forge's `TargetRestrictions.hasCandidates` answers yes for any stack target, so with nothing
+  to counter it was offered live (Forge then rolls the cast back). Fix: `allowedNow` asks of the card as it is cast;
+  `WhyNot.targetless` counts real stack candidates (`getNumCandidates`, as Forge's CharmEffect does); a spell in hand
+  or foretold that has nothing to target gets a greyed row with why ("No spell to counter"). No Forge patch. Tests:
+  `Foretold0264Test` (F-0264-A offered with a spell on the stack, on either player's turn; F-0264-B not offered live
+  with none), both failing on the old filter. The List choices window now draws a card's greyed rows under its live
+  ones (dashed, not a button), so every greyed row the worker sends shows there too (the battlefield's "not now" rows
+  as well), not only Saw It Coming's.
+- **Item 2.** The library search tray stands left of the stack card it is about *and* of the stack's caster pictures
+  and order numbers (Standard 4 item 1), its notch on its right edge aimed at the card's middle, the notch's tip 8 px
+  from the stack's leftmost piece. So it is narrower than the spec's "about 80 px" guess when badges stand left of the
+  card. `trayBeside` / `trayNotch` (GameWindow.tsx), F-0264-J.
+- **Item 3.** The put-back is said as it is: "Put 2 cards from your hand on top of your library. Choose 2 cards in your
+  hand. You choose their order next." (no "2 more needed"; "Choose", not "Click", per check-words). Picks are held with
+  gems, can be taken back, and end with Done (`CostPicks.takesBack` no longer leaves out "to the top"); the page no
+  longer numbers them in the hand or answers the order itself, so the order window asks. Its title stays the existing
+  "Put them back in order" (the spec said "Put cards back in order"). `Brainstorm0264Test`, `CostPicksTest`,
+  F-0264-D. `match-card-trays` and `match-reports-comfort` follow the new steps.
+- **Item 4.** The act button's line and its hover note draw `{1}`, `{U}{U}` as mana symbols (ManaText). F-0264-E.
+- **5a** Escape closes any tray that has a close (List choices), at the action pop-up's place in the Escape order.
+  F-0264-F. **5b** `shortAsk` (matchText.tsx): "Put 2 cards back"; another player's hand for a discard says "Choose
+  one to discard": the spec's "Choose a card to discard" is 157 px, wider than the act line's 149 (actFit), so the
+  short form is used. Demonic Tutor keeps "Search your library". F-0264-G. **5c** an opening-hand card that can't be
+  chosen is a focusable button that does nothing on a click (`gs-opening-still`), so Tab shows its name note.
+  F-0264-H. **5d** a List choices choice carries its card's name note (Tab shows it), and a note for a piece of a
+  List choices row stands beside the whole row, as a plate's piece does. F-0264-I. **5e** a buried stack target's
+  outline goes round its strip in sight (`--tp-shown`), and the arrow has a dark rim. F-0264-K. **5f** over a stack,
+  the card being cast waits left of the stack's caster pictures and numbers (F-0264-L; F-0110-A updated: its place
+  across no longer equals the empty stack's). **5g** every catalog stage is laid out at 1080 tall and drawn at the
+  game's zoom (`uiScaleFor`), and the Discard entry at the rail's scale; catalog.spec measures both. **5h**
+  match-dice divides the die's distance by the screen's zoom.
+- **Removed** with item 3: the hand numbers (`.gs-hand-num`, its layer `handNumbers`, the `--lh-30px` token).
+- **Fixture:** `protocol/fixtures/deep-dive-7-deck` (ci/decks.json), played by `frontend/e2e/match-deep-dive-7.spec.ts`.
+- **Real-click game** (`match-deep-dive-7`, stack B, 1920): Saw It Coming greyed with "No spell to counter" in its
+  hand pop-up and in List choices; foretold twice, then cast from exile on the guest's turn against Lightning Bolt
+  (the host's life stays 20, and the guest's page never names the face-down card before the cast); Brainstorm's
+  put-back line and act button, gems in the hand, Done, then the order window, Thoughtseize drawn first; Demonic
+  Tutor's tray clear of the stack card; Thoughtseize's act line "Choose one to discard"; Escape closes List choices.
+  `catalog`, `match-opening-hand`, `match-dice` (at 1920 and at 3840 x 2160), `match-card-trays` and
+  `match-reports-comfort` pass on stack B.
+- **Left as it was:** once both put-back picks are held, the window shows Pass beside "Done with 2 cards" (the pick
+  windows' existing footer).

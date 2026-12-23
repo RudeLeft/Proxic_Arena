@@ -136,7 +136,8 @@ class CostPicksTest {
         assertFalse(CostPicks.takesBack(3, false, null, null));
         // The windows that lay their picks out themselves.
         assertFalse(CostPicks.takesBack(5, true, "split", null));
-        assertFalse(CostPicks.takesBack(2, true, "to", "top"));
+        // Spec 0264 item 3 -- Brainstorm's put-back: gems, a take-back and Done.
+        assertTrue(CostPicks.takesBack(2, true, "to", "top"));
         assertTrue(CostPicks.takesBack(2, true, "to", "graveyard"));
     }
 

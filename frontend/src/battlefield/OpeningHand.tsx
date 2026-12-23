@@ -286,18 +286,20 @@ export function OpeningHand({
           {hand.map((card) => {
             const can = pickable(card);
             const on = picked.includes(card.id);
+            // Spec 0264 item 5c (A-08) -- a card that can't be chosen now stays
+            // reachable by Tab (its name note shows), and a click does nothing.
+            const still = !can || busy || waiting || closing;
             return (
               <li key={card.id} data-card-id={card.id}>
                 <button
                   type="button"
-                  className={`gs-opening-card${on ? " gs-opening-on" : ""}${kind === "tuckCardsViaMulligan" && on ? " gs-opening-back" : ""}`}
+                  className={`gs-opening-card${still ? " gs-opening-still" : ""}${on ? " gs-opening-on" : ""}${kind === "tuckCardsViaMulligan" && on ? " gs-opening-back" : ""}`}
                   data-object-id={card.id}
                   data-zone="opening"
-                  disabled={!can || busy || waiting || closing}
                   // Decision 127 -- a card drawn only as its picture: its name is its hover note,
                   // in the card note's look (spec 0265, Decision 133).
                   {...(card.art ? cardNoteAttrs({ name: card.name, seat: card.seat }) : {})}
-                  onClick={() => toggle(card.id, most)}
+                  onClick={still ? undefined : () => toggle(card.id, most)}
                 >
                   {card.art ? (
                     <img src={artUrl(card.art)} alt="" draggable={false} />

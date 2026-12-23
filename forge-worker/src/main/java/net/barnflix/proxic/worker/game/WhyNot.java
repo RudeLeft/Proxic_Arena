@@ -168,6 +168,13 @@ final class WhyNot {
      * target can be chosen. A charm chooses its mode first (its modes are
      * not its chain yet), and "up to" targets need none: both stay offered.
      * An Aura spell's enchant target is its own target step.
+     *
+     * Spec 0264 item 1 -- hasCandidates answers "yes" for any step that can
+     * target the stack ("Stack Zone targets are considered later"), so Saw It
+     * Coming was offered with nothing on the stack and its casting rolled
+     * back without a word. For those steps Forge's own count is asked
+     * ({@link TargetRestrictions#getNumCandidates}), the one CharmEffect uses
+     * to leave out Cryptic Command's "Counter target spell" (CR 603.3c).
      */
     static SpellAbility targetless(SpellAbility sa) {
         if (sa == null || sa.getApi() == ApiType.Charm) {
@@ -178,7 +185,9 @@ final class WhyNot {
                 continue;
             }
             TargetRestrictions restrictions = step.getTargetRestrictions();
-            if (restrictions != null && !restrictions.hasCandidates(step) && !waitsForX(step, restrictions)) {
+            if (restrictions != null && !waitsForX(step, restrictions) && (!restrictions.hasCandidates(step)
+                    || restrictions.getZone().contains(ZoneType.Stack)
+                            && restrictions.getNumCandidates(step) == 0)) {
                 return step;
             }
         }

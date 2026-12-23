@@ -48,6 +48,7 @@ import {
   sharedDeck,
   startAMatch,
   gameMenu,
+  SOON,
 } from "./match-helpers";
 import { driveGame } from "./game-driver";
 
@@ -521,11 +522,33 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
         const win = panel.locator(".gs-win").first();
         const kind = (await win.count()) > 0 ? await win.getAttribute("data-kind") : null;
         if (isHost && brainstormCast && kind === "orderMoveToZoneList") {
-          // "Which card do you want to draw first?": Consider.
-          const tile = win
-            .locator("button.gs-win-tile:not(:disabled)")
-            .filter({ hasText: /Consider/ });
-          if ((await tile.count()) > 0 && (await realClick(page, tile))) {
+          // Spec 0264 item 3 -- the order window: Consider first (1, the top
+          // card), then the other, then Done. (A numbered card clicked again
+          // is taken back, so each is clicked once.)
+          const tiles = win.locator("button.gs-win-tile:not(:disabled)");
+          const numbered = Number(
+            (
+              (await win
+                .locator(".gs-pick-count")
+                .textContent(SOON)
+                .catch(() => "")) ?? ""
+            ).split(" ")[0] ?? "0",
+          );
+          const next =
+            numbered === 0
+              ? tiles.filter({ hasText: /Consider/ })
+              : numbered === 1
+                ? tiles.filter({ hasNotText: /Consider/ })
+                : null;
+          if (next && (await next.count()) > 0 && (await realClick(page, next))) {
+            moment(
+              `host numbered ${numbered === 0 ? "Consider" : "the other"} (Brainstorm's order)`,
+            );
+            continue;
+          }
+          const done = win.getByRole("button", { name: "Done" });
+          if (numbered === 2 && (await done.isEnabled().catch(() => false))) {
+            await clickNow(done);
             ordered = true;
             moment(`host chose Consider to draw first (Brainstorm)`);
             continue;
@@ -568,12 +591,9 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await page.waitForTimeout(300);
             const confirm = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
             if (putBack.length === 2) {
-              // W-07: the order is the order the hand cards were clicked in
-              // (the page answers the game's "which do you draw first?" from
-              // it): Consider first, so Consider on top.
+              // Spec 0264 item 3 -- Done ends the put-back; the order window comes next.
               if ((await confirm.count()) > 0) await clickNow(confirm);
-              ordered = true;
-              moment(`host put back Consider, then Swamp (Brainstorm)`);
+              moment(`host put back Consider and Swamp (Brainstorm)`);
             }
             continue;
           }

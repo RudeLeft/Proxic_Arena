@@ -254,7 +254,7 @@ describe("F-0171-F common fixes", () => {
   it("one number bubble for every count", () => {
     const bubble = rule(
       BOARD,
-      ".bf-pile,\n.bf-tpointer-share,\n.bf-stack-many,\n.bf-marked-n b,\n.gs-ztray-many,\n.gs-cw-cnt,\n.gs-win-tile-many,\n.gs-hand-num,\n.gs-known-n,\n.gs-report-n",
+      ".bf-pile,\n.bf-tpointer-share,\n.bf-stack-many,\n.bf-marked-n b,\n.gs-ztray-many,\n.gs-cw-cnt,\n.gs-win-tile-many,\n.gs-known-n,\n.gs-report-n",
     );
     expect(bubble).toContain("background: var(--c-bubble);");
     expect(bubble).toContain("color: var(--c-bubble-ink);");

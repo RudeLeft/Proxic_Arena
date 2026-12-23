@@ -136,3 +136,12 @@ They are recorded below.
   and changes no rule; the spec records it as a known limit.
 - **Hiding unsent attackers and blockers** (spec 0177): nothing is attacking or blocking until the
   declaration is complete (508.1k, 509.1g); showing less earlier is faithful.
+- **A foretold counterspell's offer** (spec 0264 item 1): fixed, not open. The worker's own offer
+  filter asked whether the face-down foretold card in exile could be cast now; a face-down card has
+  no types, so Saw It Coming was taken for a sorcery (sorcery timing) and never offered in answer
+  to a spell, a departure from 702.143a and 117.1a. Forge itself casts it face up (its
+  `getAlternateHost`) and was right. The worker now asks of the card as it is cast. Separately,
+  Forge's `TargetRestrictions.hasCandidates` answers yes for any stack target, so the worker
+  offered it live with nothing to counter (Forge then rolls the cast back, 601.2e); the worker now
+  counts the real candidates (`getNumCandidates`, as Forge's CharmEffect does) and shows it greyed,
+  "No spell to counter". No Forge change (`Foretold0264Test`, `WhyNotTest`).

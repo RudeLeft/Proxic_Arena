@@ -1551,6 +1551,8 @@
 .bf-tpointer-outline {
   position: absolute;
   inset: 0;
+  /* Spec 0264 item 5e -- round only the strip in sight of a buried stack card. */
+  bottom: calc(100% * (1 - var(--tp-shown, 1)));
   border-radius: calc(var(--card-h) * 0.045);
   box-shadow: 0 0 0 calc(2px / var(--tp-scale, 1)) var(--pointer);
 }
@@ -1572,6 +1574,11 @@
   height: 100%;
   overflow: visible;
   fill: var(--pointer);
+  /* Spec 0264 item 5e (A-11) -- a dark rim: it shows on a red card too. */
+  stroke: var(--c-slate-4);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
   filter: drop-shadow(0 0 calc(var(--tp-h) * 0.039) var(--pointer));
 }
 @keyframes bf-tpointer-bob {
@@ -3872,7 +3879,6 @@ img.bf-makes-pip {
 .gs-ztray-many,
 .gs-cw-cnt,
 .gs-win-tile-many,
-.gs-hand-num,
 .gs-known-n,
 .gs-report-n {
   border: none;

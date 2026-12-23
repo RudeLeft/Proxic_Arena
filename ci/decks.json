@@ -196,6 +196,12 @@
       }
     },
     {
+      "why": "Spec 0264: deep dive 7's fixes in one real-click game (a foretold counterspell, the search tray beside the stack, Brainstorm's put-back and order).",
+      "decks": {
+        "deep-dive-7-deck.zip": ["protocol/fixtures/deep-dive-7-deck"]
+      }
+    },
+    {
       "why": "Spec 0239: the game screen's Gate 9 faults in one game (a lost answer asked again, known cards, your own Siege, Enter at the away window).",
       "decks": {
         "gate9-screen-deck.zip": ["protocol/fixtures/gate9-screen-deck"]

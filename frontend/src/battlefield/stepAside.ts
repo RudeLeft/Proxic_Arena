@@ -81,7 +81,19 @@ export function castingStackBox(
   }
   const slot = stackSpotBoxes(g, n + 1, STACK_SCALE)[0]!;
   const y = Math.min(Math.max(slot.y + slot.h / 2 - h / 2, top), bottom - h);
-  const x = Math.max(g.play.x + g.inset, slot.x + slot.w - w);
+  let right = slot.x + slot.w;
+  if (n > 0) {
+    // Spec 0264 item 5f (A-12) -- over a stack, it waits just left of the stack
+    // cards' caster pictures and order numbers (they stay in sight).
+    const spots = stackSpotBoxes(g, n, STACK_SCALE);
+    const badges = Math.min(
+      ...spots.map((b) => b.x),
+      ...stackBadgeRects(spots, g.cardH).map((b) => b.x0),
+    );
+    const mark = n > spots.length ? STACK_MARK_W * g.cardH + stackManyW(g, many) : 0;
+    right = Math.min(right, badges - mark - BESIDE_GAP);
+  }
+  const x = Math.max(g.play.x + g.inset, right - w);
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
 }
 
@@ -104,7 +116,7 @@ export function abilityPayBox(g: Geometry, stack: number, many: number): Box {
 }
 
 /** The room a long stack's arrow mark takes beside its badges, in card heights. */
-const STACK_MARK_W = 0.88;
+export const STACK_MARK_W = 0.88;
 
 /** Spec 0174 (E0 0.3) -- the room between the waiting card and the readable stack's badges. */
 export const BESIDE_GAP = 12;

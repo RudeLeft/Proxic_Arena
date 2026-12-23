@@ -23,6 +23,7 @@ import { sigilH } from "../SigilParts";
 import { ControlNotes } from "../ControlNote";
 import { LobbyConnectionContext } from "../../shell/LobbyConnection";
 import { EMPTY_LOBBY } from "../../lobby";
+import { uiScaleFor, uiScaleStyle } from "../uiScale";
 
 /** The three screens the top bar draws at (UI-006: 1920 x 1080 and above). */
 export const SIZES = {
@@ -45,12 +46,26 @@ export interface Ctx {
   cardH: number;
   /** The viewer's seat for a drawn table: 1, or 2 when "theirs" is on. */
   viewer: number;
+  /**
+   * Spec 0264 item 5g (B-02) -- the game screen's zoom at this size
+   * (uiScale.ts): every stage is laid out for a screen 1080 tall and drawn at
+   * this zoom, as `.gs-screen` is, so a window is 760 px wide at 3840 as in the
+   * game. `w`, `h`, `g` and `cardH` are in those 1080-tall units.
+   */
+  zoom: number;
 }
 
 export function ctxOf(size: ScreenSize, theirs: boolean, reduced: boolean): Ctx {
-  const { w, h } = SIZES[size];
+  const zoom = uiScaleFor(SIZES[size].h);
+  const w = SIZES[size].w / zoom;
+  const h = SIZES[size].h / zoom;
   const g = geometry({ width: w, height: h });
-  return { size, theirs, reduced, w, h, g, cardH: g.cardH, viewer: theirs ? 2 : 1 };
+  return { size, theirs, reduced, w, h, g, cardH: g.cardH, viewer: theirs ? 2 : 1, zoom };
+}
+
+/** A stage's own zoom and its custom properties at this size. */
+function stageVars(ctx: Ctx): CSSProperties {
+  return { ...cardVars(ctx), ...uiScaleStyle(ctx.zoom) };
 }
 
 export const CtxContext = createContext<Ctx>(ctxOf(1920, false, false));
@@ -68,7 +83,7 @@ export function cardVars(ctx: Ctx): CSSProperties {
 export function Felt({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const ctx = useCtx();
   return (
-    <div className={`ct-felt${wide ? " ct-felt-wide" : ""}`} style={cardVars(ctx)}>
+    <div className={`ct-felt${wide ? " ct-felt-wide" : ""}`} style={stageVars(ctx)}>
       {children}
     </div>
   );
@@ -88,7 +103,7 @@ export function ScreenStage({
   return (
     <div
       className="gs-screen ct-screen"
-      style={{ ...cardVars(ctx), height, ...(width ? { width } : {}) }}
+      style={{ ...stageVars(ctx), height, ...(width ? { width } : {}) }}
     >
       {children}
       <div className="gs-popouts" />
@@ -184,7 +199,11 @@ export function BoardStage({
   }, [focus, after, ctx.size]);
   return (
     <div ref={view} className="ct-viewport" style={{ height }} data-focus={focus}>
-      <div ref={table} className="ct-table" style={{ width: ctx.w, height: ctx.h }}>
+      <div
+        ref={table}
+        className="ct-table"
+        style={{ width: ctx.w, height: ctx.h, ...uiScaleStyle(ctx.zoom) }}
+      >
         <Board
           {...{
             battlefield: [],

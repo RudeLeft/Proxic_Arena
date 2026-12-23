@@ -40,7 +40,7 @@ export const LAYER = Object.freeze({
   /** Rail pop-outs through the portal (PopOut.tsx): status list, watching list, this-turn
    *  list, known cards, the dungeon map while it steps. Over every card and arrow. */
   popouts: 14500,
-  /** The casting card and its flights (`casting`), the hand numbers (`casting + 100`). */
+  /** The casting card and its flights (`casting`). */
   casting: 14800,
   /** Notices: turn flash, turn sweep, table notices, the pause dim, the "nothing to do" note. */
   notices: 15000,
@@ -128,7 +128,6 @@ export const LEVEL = Object.freeze({
   pileFlight: LAYER.effects + 190,
   returnMark: LAYER.effects + 200,
   // casting
-  handNumbers: LAYER.casting + 100,
   /** Spec 0245: a long stack's arrow marks, over the casting card beside the stack: always in reach. */
   stackMarks: LAYER.casting + 50,
   // prompts

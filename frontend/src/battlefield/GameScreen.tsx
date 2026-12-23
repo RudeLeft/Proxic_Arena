@@ -75,6 +75,7 @@ import {
   cancelLine,
   cancelWords,
   headingFor,
+  shortAsk,
   headingOf,
   matchUrl,
   optionalCostTitle,
@@ -273,10 +274,10 @@ import {
   WindowShell,
   type Anchor,
 } from "./GameWindow";
-import { handSubjectId, subjectOf, windowAsk, type PointAsk } from "./pointing";
+import { handSubjectId, stackKeep, subjectOf, windowAsk, type PointAsk } from "./pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
-import { orderSteps, stepAnswer, trayOf, type PlanStep } from "./cardPlans";
+import { stepAnswer, trayOf, type PlanStep } from "./cardPlans";
 import {
   afterAuto,
   autoAnswer,
@@ -1227,16 +1228,6 @@ export function GameScreen({
       // Amendment 13 (item 1): a pause lasts until the player passes --
       // resolving the spell, or moving on.
       if (actionId === null && decision.kind === "chooseSpellAbilityToPlay") setPaused(false);
-      // W-07 -- Brainstorm: a card from the hand to the top, numbered in
-      // the order clicked.
-      if (
-        actionId &&
-        decision.kind === "chooseEntitiesForEffect" &&
-        decision.arrange?.to === "top"
-      ) {
-        const card = decision.options.find((o) => o.actionId === actionId)?.objectId;
-        if (card) setHandOrder((list) => [...list, card]);
-      }
       // The first copy's target, however it was chosen (window or battlefield).
       if (actionId && isCopyTarget(decision) && (decision.about?.copy ?? 1) === 1) {
         const chosen = decision.options.find((o) => o.actionId === actionId);
@@ -1313,11 +1304,11 @@ export function GameScreen({
     cards: string[];
   } | null>(null);
   // PHASE_09 group 3 (W-07..W-10) -- the answers a card tray gave for the
-  // game's one-card-at-a-time questions still to come (cardPlans.ts),
-  // and Brainstorm's cards clicked in the hand, in the order they go on
-  // top. A question a step does not fit ends the plan.
+  // game's one-card-at-a-time questions still to come (cardPlans.ts).
+  // A question a step does not fit ends the plan. (Spec 0264 item 3:
+  // Brainstorm's put-back is picked with gems and Done, then the order
+  // window asks; it is no longer numbered in the hand and answered here.)
   const [plan, setPlan] = useState<PlanStep[]>([]);
-  const [handOrder, setHandOrder] = useState<string[]>([]);
   // Spec 0043 -- "Let it all resolve": the stack objects there when it was
   // pressed. The page passes while only those are left; anything new on
   // the stack, or an empty one, ends it.
@@ -2008,20 +1999,6 @@ export function GameScreen({
       }
       setPlan([]);
     }
-    // W-07 -- Brainstorm's order is the order its cards were clicked in.
-    const toTop = decision.kind === "chooseEntitiesForEffect" && decision.arrange?.to === "top";
-    if (!toTop && handOrder.length > 0) {
-      const same =
-        decision.kind === "orderMoveToZoneList" &&
-        decision.arrange?.to === "top" &&
-        decision.looking.length === handOrder.length &&
-        decision.looking.every((card) => handOrder.includes(card.id));
-      setHandOrder([]);
-      if (same) {
-        setPlan(orderSteps(decision.kind, handOrder));
-        return;
-      }
-    }
     if (openingQueue) {
       if (decision.kind !== openingQueue.kind) {
         setOpeningQueue(null);
@@ -2072,7 +2049,6 @@ export function GameScreen({
     modeQueue,
     openingQueue,
     plan,
-    handOrder,
     answer,
     gamePaused,
   ]);
@@ -2090,9 +2066,6 @@ export function GameScreen({
           : decision.options.some((o) => o.label === modeQueue[0]))) ||
       (!!openingQueue && decision.kind === openingQueue.kind) ||
       (plan.length > 0 && stepAnswer(plan[0]!, decision) !== undefined) ||
-      (handOrder.length > 0 &&
-        decision.kind === "orderMoveToZoneList" &&
-        decision.looking.every((card) => handOrder.includes(card.id))) ||
       // W-14: the game's "What does X attack?" while a plan answers it.
       (planRef.current !== null && !DECLARE_KINDS.has(decision.kind)));
   // Spec 0177 (Decision 38) -- damage dealt by clicking (dealing.ts): the
@@ -2537,7 +2510,6 @@ export function GameScreen({
     answered.current = null;
     planHandled.current = null;
     setPlan([]);
-    setHandOrder([]);
     setOrderQueue([]);
     setModeQueue(null);
     setOpeningQueue(null);
@@ -3195,6 +3167,16 @@ export function GameScreen({
         onPlan: (steps: PlanStep[]) => {
           if (!refusedWhilePaused()) setPlan(steps);
         },
+        // Spec 0264 item 2 -- the resolving stack card, and the stack's left edge with its badges.
+        beside: (() => {
+          const subject = questionSubject(geometry);
+          if (!subject?.id.startsWith("stack:")) return null;
+          const spots = board.stack
+            .map((s) => atRef.current?.(s.id) ?? null)
+            .filter((b): b is Box => b !== null);
+          const left = Math.min(subject.box.x, ...stackKeep(spots, geometry).map((r) => r.x));
+          return { card: subject.box, left };
+        })(),
       };
       if (tray === "order") return <OrderCardsTray key={decision.decisionId} {...trayProps} />;
       if (tray === "rows") return <RowsTray key={decision.decisionId} {...trayProps} />;
@@ -3940,18 +3922,6 @@ export function GameScreen({
                         />
                       ) : null;
                     })()}
-                    {handOrder.map((id, i) => {
-                      const box = at(id);
-                      return box ? (
-                        <span
-                          key={id}
-                          className="gs-hand-num"
-                          style={{ left: box.x + box.w / 2, top: box.y }}
-                        >
-                          {i + 1}
-                        </span>
-                      ) : null;
-                    })}
                     {wrong &&
                       (() => {
                         // Spec 0176 (Decision 40) -- the reason, after the shake.
@@ -5713,7 +5683,12 @@ function QuietAct({
       <Coin emblem={emblem} />
       <span className="gs-act-text">
         <span className={caps ? "gs-waiting-word" : "gs-waiting-name"}>{words.word}</span>
-        {words.sub && <span className="gs-waiting-sub">{words.sub}</span>}
+        {/* Spec 0264 item 4 -- a window's cost on this line is drawn as mana symbols. */}
+        {words.sub && (
+          <span className="gs-waiting-sub">
+            <ManaText text={words.sub} />
+          </span>
+        )}
       </span>
     </div>
   );
@@ -6469,8 +6444,9 @@ export function markedWords(marked: number, kind: string): ActWords {
  */
 export function yourMoveWords(heading: string, kind: string): { sub: string; note: string } {
   const asked = /[.!?]$/.test(heading) ? heading : `${heading}.`;
+  const short = shortAsk(heading);
   return {
-    sub: fitted("line", heading, headingFor(kind), "Make a choice"),
+    sub: fitted("line", heading, ...(short ? [short] : []), headingFor(kind), "Make a choice"),
     note: `${asked} Choose in the window.`,
   };
 }

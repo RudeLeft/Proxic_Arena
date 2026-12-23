@@ -10653,7 +10653,14 @@ export function Board({
               {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it
                   (spec 0212 left the pile's case as it was, Decision 66). */}
               {a.targeted && (
-                <TargetPointer theirs={a.theirs} share={a.share} scale={box.scale} inside={false} />
+                <TargetPointer
+                  theirs={a.theirs}
+                  share={a.share}
+                  scale={box.scale}
+                  inside={false}
+                  // Spec 0264 item 5e -- under the card in front: its strip in sight.
+                  shown={i > 0 && !covered && box.h > 0 ? strip / box.h : undefined}
+                />
               )}
               {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
               {a.gem !== undefined && <PickGem n={a.gem} />}

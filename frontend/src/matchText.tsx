@@ -1037,3 +1037,21 @@ export function promptOf(decision: {
   if (decision.about?.title) return decision.about.line ?? null;
   return decision.prompt ?? null;
 }
+
+/**
+ * Spec 0264 item 5b (Decision 131 Q6, A-07) -- the short form of a window's
+ * question too long for the act button, so its line says what the window asks
+ * instead of "Choose from these": "Put 2 cards from your hand on top of your
+ * library" is "Put 2 cards back"; "Discard one card from Pat's hand." (Thoughtseize,
+ * Collective Brutality) is "Choose one to discard". Null for any other.
+ */
+export function shortAsk(heading: string): string | null {
+  const one = (n: string) => n === "a" || n === "one";
+  const back = /^Put (a|one|\d+) cards? from your hand on top of your library/.exec(heading);
+  if (back) return one(back[1]!) ? "Put a card back" : `Put ${back[1]} cards back`;
+  const discard = /^Discard (?:up to )?(a|one|\d+) cards? from /.exec(heading);
+  // "Choose a card to discard" is wider than the button's line (157 of 149 px, actFit).
+  if (discard)
+    return one(discard[1]!) ? "Choose one to discard" : `Choose ${discard[1]} to discard`;
+  return null;
+}

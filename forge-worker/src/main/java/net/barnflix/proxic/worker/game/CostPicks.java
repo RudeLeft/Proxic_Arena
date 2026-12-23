@@ -142,12 +142,13 @@ public final class CostPicks {
      * take a pick back. Not when at most one can be picked (the one pick
      * ends the question: nothing is left on screen to take back), not when
      * anything offered is a player (nothing to sign), and not for the
-     * windows that already lay picks out themselves: Fact or Fiction's
-     * split (a pick moves a card between the piles) and Brainstorm's "to
-     * the top" (each click is numbered in the order it will be drawn).
-     * Nothing Forge acts on happens between the picks -- the list goes to
-     * Forge only when the picking is over -- so every other pick can be
-     * taken back.
+     * window that already lays picks out itself: Fact or Fiction's split (a
+     * pick moves a card between the piles). Nothing Forge acts on happens
+     * between the picks -- the list goes to Forge only when the picking is
+     * over -- so every other pick can be taken back. Spec 0264 item 3
+     * (Decision 131 Q4 A): Brainstorm's put-back too -- gems, a take-back and
+     * Done, then the order window (it was numbered in the hand and sent on
+     * the second click).
      *
      * @param layout the question's layout key while it is asked ("split" or
      *               "to"; MatchController passes no other), or null
@@ -157,10 +158,7 @@ public final class CostPicks {
         if (max <= 1 || !allCards) {
             return false;
         }
-        if ("split".equals(layout)) {
-            return false;
-        }
-        return !("to".equals(layout) && "top".equals(layoutValue));
+        return !"split".equals(layout);
     }
 
     /** "unpick:card:12" for the card picked as "card:12". */
