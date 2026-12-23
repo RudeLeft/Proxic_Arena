@@ -16,9 +16,9 @@
 
 import type { Box } from "./layout";
 import type { Point } from "./motion";
-import { paced } from "./motion";
+import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { DROP, T } from "./lookValues";
+import { DROP, EASE, T } from "./lookValues";
 
 /** The motes run for this long (the canvas's 0.5 s): each one half of it, spread over the other half. */
 export const ALIVE_MOTES_MS = paced(T[500]);
@@ -59,8 +59,9 @@ export function aliveTimes(
 }
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
-const easeOut = (p: number) => 1 - (1 - p) ** 3;
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeIO = curveOf(EASE.cubicInOut);
+const easeOut = curveOf(EASE.cubicOut);
 
 /** The gold motes from each cause to the card (the canvas's streamSet). */
 export function moteMarks(

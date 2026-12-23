@@ -8,7 +8,7 @@ import { login } from "./auth";
 import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
 import { badgeName, badgeTip } from "./hallBadges";
-import { defendText, everyDays, heldFor, latestText, shortDate, timeLeft, wonText } from "./hall";
+import { defendText, everyDays, heldFor, shortDate, timeLeft } from "./hall";
 import {
   EMPTY_LOBBY,
   idleWords,
@@ -344,25 +344,6 @@ describe("W2-058, W2-063, W2-066..W2-076, W2-155: the Hall's words", () => {
       "Played 10 or more games and never conceded one.",
     );
     expect(badgeTip({ key: "deck-master", label: "" })).toBe("Won with 5 or more different decks.");
-  });
-
-  it("W2-074: won so many", () => {
-    expect(wonText(3, 5)).toBe("won 3 of 5");
-    expect(wonText(9, 12)).toBe("won 9 of 12");
-  });
-
-  it("W2-075, W2-076: the latest results", () => {
-    const name = (id: string) => ({ a: "Pat", b: "Sam" })[id] ?? "A player";
-    const base = { at: "", turn: 7, change: 12, beltTaken: true, players: ["a", "b"] };
-    expect(latestText({ ...base, kind: "win" }, name)).toBe(
-      "Pat beat Sam on turn 7 and took the Belt (+12)",
-    );
-    expect(latestText({ ...base, kind: "win", beltTaken: false, turn: 12 }, name)).toBe(
-      "Pat beat Sam on turn 12 (+12)",
-    );
-    expect(latestText({ ...base, kind: "belt", turn: null }, name, 7)).toBe(
-      "Pat took over the Belt: Sam hadn't played for 7 days",
-    );
   });
 
   it("W2-155: the American date order", () => {

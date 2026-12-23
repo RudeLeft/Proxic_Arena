@@ -4689,11 +4689,6 @@ export function endingWords(
   );
 }
 
-/** Spec 0113 (W1-287) -- a pile's size, said: "empty", "one card", "seven cards", "40 cards". */
-export function pileWords(count: number): string {
-  return count === 0 ? "empty" : countWords(count, "card");
-}
-
 /**
  * Spec 0234 (Decision 101 S2 A) -- a graveyard or exile tile's note line: its
  * count in digits, how to look, and whether something there can be played.
@@ -6554,14 +6549,13 @@ export function ActionPopup({
 }) {
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
+  // Spec 0267 item 20 (Decision 139 Q3 B) -- a row without its own cost starts at the left (gs-ab-bare).
   const cost = (c: string | null, kind: string | null) =>
     c ? (
       <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`}>
         {kind === "mana" ? <ManaText text={c} /> : c.replace("-", "−")}
       </span>
-    ) : (
-      <span className="gs-ab-cost gs-ab-none" />
-    );
+    ) : null;
   return (
     // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
     // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the
@@ -6649,7 +6643,7 @@ export function ActionPopup({
                 <button
                   ref={i === 0 ? first : undefined}
                   type="button"
-                  className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
+                  className={`gs-option gs-ab${parts.cost ? "" : " gs-ab-bare"}${o.payable ? "" : " gs-option-unpayable"}`}
                   disabled={busy}
                   onClick={() => onChoose(o.actionId)}
                 >
@@ -6670,7 +6664,7 @@ export function ActionPopup({
             .map((row) => {
               const parts = abilityParts(row.label, name);
               return (
-                <li key={row.label} className="gs-ab gs-ab-no">
+                <li key={row.label} className={`gs-ab gs-ab-no${parts.cost ? "" : " gs-ab-bare"}`}>
                   {cost(parts.cost, parts.kind)}
                   <span className="gs-ab-words">
                     <span className="gs-ab-said">

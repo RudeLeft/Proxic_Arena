@@ -12,8 +12,8 @@
 // `by` the Aura -- Forge's own replacement record, never a card's name).
 
 import type { Box } from "./layout";
-import { paced } from "./motion";
-import { T } from "./lookValues";
+import { curveOf, paced } from "./motion";
+import { EASE, T } from "./lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface UmbraMark {
@@ -64,8 +64,9 @@ export function umbraTimes(blow: number): { start: number; blow: number } {
   return { start, blow: Math.max(blow, start + SHIELD_LEAD_MS) };
 }
 
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
-const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeOut = curveOf(EASE.cubicOut);
+const easeIO = curveOf(EASE.cubicInOut);
 
 /**
  * The tab (`tab`: its box on the creature's right edge) swinging out, the

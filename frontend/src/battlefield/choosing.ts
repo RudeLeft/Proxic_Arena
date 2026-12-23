@@ -106,6 +106,19 @@ export function doneOption(decision: Decision | null | undefined): DecisionOptio
 }
 
 /**
+ * Spec 0267 item 19 (Decision 139 Q2 B) -- several picks, all made: the game's
+ * last question (Brainstorm's two put back, Treasure Cruise's five delved)
+ * offers Done alone; a click on a picked card takes it back.
+ */
+export function allPicked(decision: Decision | null | undefined): boolean {
+  return (
+    (decision?.picking?.picked.length ?? 0) > 0 &&
+    decision!.options.length > 0 &&
+    decision!.options.every((o) => isDoneId(o.actionId))
+  );
+}
+
+/**
  * A "may" trigger's one "no" (Decision 37): its decline, while nothing is
  * chosen -- the target question's own cancel answer, which the game sends
  * only where backing out is legal. Null for anything else.

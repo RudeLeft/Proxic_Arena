@@ -26,6 +26,8 @@ import {
   type Playing,
   type Size,
 } from "./sizeTicks";
+import { curveOf } from "./motion";
+import { EASE } from "./lookValues";
 
 /** What the number is drawn from: the board's size, and what is printed. */
 export interface Figure {
@@ -44,9 +46,8 @@ export interface Figure {
 /** Each change's looks run once, whichever drawing of the card (a ghost too) shows it first. */
 const started = new Set<string>();
 
-function ease(p: number): number {
-  return 1 - Math.pow(1 - p, 3);
-}
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const ease = curveOf(EASE.cubicOut);
 
 /** The rising number: fading in, rising 0.42 of the card, fading out (the canvas's). */
 export function floatFrames(h: number): Keyframe[] {

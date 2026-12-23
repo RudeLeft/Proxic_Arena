@@ -15,9 +15,9 @@
 //   number drops, then plays its usual look (Shatter, Banished).
 
 import type { Box } from "./layout";
-import { paced, fateFrames, glideFrames, MOVE_MS, type Fate } from "./motion";
+import { curveOf, paced, fateFrames, glideFrames, MOVE_MS, type Fate } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { T } from "./lookValues";
+import { EASE, T } from "./lookValues";
 
 /** D · Peel off: the lift off the top of the pile (the canvas's 160 ms, eased out). */
 export const PEEL_MS = paced(T[160]);
@@ -36,7 +36,8 @@ export function peelOffset(i: number, n: number): { x: number; y: number } {
   return { x: 0.3 + 0.36 * k, y: -0.26 + 0.18 * k };
 }
 
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeOut = curveOf(EASE.cubicOut);
 
 /**
  * One card peeling off a pile, then its fate -- one animation, so a click

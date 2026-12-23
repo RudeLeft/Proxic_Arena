@@ -4,6 +4,10 @@
 //
 // F-0267-A  item 1: a stack strip -- the part of it that shows (its band), its note level with it and
 //           clear of its badges, Tab down the strips in one run.
+// F-0267-B  item 5: Fireball's window -- what each extra target costs, and whose each chosen one is.
+// F-0267-C  item 18 (Decision 139 Q1 B): a row leaves out a bracketed reminder (List choices, the pop-up).
+// F-0267-D  item 19 (Decision 139 Q2 B): picks all made -- Done alone, no "Choose them one at a time.".
+// F-0267-E  item 20 (Decision 139 Q3 B): a pop-up row with no cost of its own keeps no empty cost space.
 // The ring round the band (A-04) and the hovered gold (item 2) are browser checks: e2e/button-hover.spec.ts
 // and the real game (e2e/match-deep-dive-8.spec.ts).
 
@@ -16,8 +20,10 @@ import { combatScript } from "./fixture";
 import { useFocusBy } from "./keys";
 import { geometry, type Geometry } from "./layout";
 import type { Question } from "./interaction";
-import { perTargetLine, TableQuestionWindow } from "./QuestionWindows";
-import type { Decision, Snapshot, SnapshotCard } from "../match";
+import { ChoiceWindow, ListTray, perTargetLine, TableQuestionWindow } from "./QuestionWindows";
+import { ActionPopup } from "./GameScreen";
+import { NO_TRAY } from "./choosing";
+import type { Decision, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { NOTCH_DEPTH } from "./pointing";
 import { useScreenTabOrder } from "./tabOrder";
 
@@ -107,7 +113,7 @@ describe("F-0267-A · item 1: a stack strip goes by the part of it that shows", 
         x,
         y,
         toJSON() {},
-      }) as DOMRect;
+      });
     el.getClientRects = () => [el.getBoundingClientRect()] as unknown as DOMRectList;
   };
 
@@ -300,5 +306,223 @@ describe("F-0267-B · item 5: Fireball's target window", () => {
       "Each target after the first costs {W}{U} more.",
     );
     expect(draw(fireball(undefined)).querySelector(".gs-cost-each")).toBeNull();
+  });
+});
+
+const RIFT_BOLT =
+  "Rift Bolt · {R} · Suspend 1—{R} (If you could begin to cast this card by putting it onto the stack from your " +
+  "hand, you may pay {R} and exile it with a time counter on it. At the beginning of your upkeep, remove a time " +
+  "counter. When the last is removed, you may play it without paying its mana cost.)";
+const option = (actionId: string, over: Partial<DecisionOption> = {}): DecisionOption => ({
+  actionId,
+  label: null,
+  objectId: null,
+  payable: true,
+  cost: null,
+  ...over,
+});
+const plainBoard = (over: Partial<Snapshot> = {}): Snapshot =>
+  ({
+    seat: 1,
+    turn: 4,
+    phase: "MAIN1",
+    activeSeat: 1,
+    prioritySeat: 1,
+    battlefield: [],
+    hand: [],
+    graveyard: [],
+    exile: [],
+    stack: [],
+    casting: [],
+    combat: null,
+    players: [
+      { seat: 1, name: "Pat", life: 20, mulligans: 0, counters: [] },
+      { seat: 2, name: "RudeLeft", life: 20, mulligans: 0, counters: [] },
+    ],
+    ...over,
+  }) as unknown as Snapshot;
+const handCard = (id: string, name: string): SnapshotCard =>
+  ({
+    id,
+    art: null,
+    seat: 1,
+    name,
+    kind: "spell",
+    types: "Sorcery",
+    keywords: [],
+    tapped: false,
+    sick: false,
+  }) as unknown as SnapshotCard;
+const windowProps = (d: Decision, b: Snapshot) => ({
+  decision: d,
+  question: {
+    listed: d.options,
+    onBoard: new Map(),
+    cancel: null,
+    context: "choose",
+    canPass: true,
+  } as unknown as Question,
+  board: b,
+  geometry: {
+    play: { x: 0, y: 0, w: 1600, h: 1000 },
+    inset: 12,
+    height: 1080,
+  } as unknown as Geometry,
+  anchor: { x: 1200, y: 300, w: 120, h: 168, scale: 1, rotation: 0, z: 0 },
+  busy: false,
+  notice: null,
+  heading: "Choose",
+  passWord: "Pass",
+  artUrl: (a: string) => a,
+  onAnswer: vi.fn(),
+});
+const asked = (over: Record<string, unknown>): Decision =>
+  ({
+    decisionId: 7,
+    kind: "chooseSpellAbilityToPlay",
+    prompt: "",
+    mandatory: false,
+    options: [],
+    about: null,
+    arrange: null,
+    looking: [],
+    ...over,
+  }) as unknown as Decision;
+
+describe("F-0267-C · item 18: a row leaves out a bracketed reminder", () => {
+  it("List choices: Rift Bolt's suspend row is one line; its other row and a reason in brackets stay", () => {
+    const bolt = handCard("card:5", "Rift Bolt");
+    const d = asked({
+      options: [
+        option("play:1", {
+          objectId: "card:5",
+          label: "Rift Bolt · {2}{R} · Rift Bolt deals 3 damage to any target.",
+        }),
+        option("play:2", { objectId: "card:5", label: RIFT_BOLT }),
+      ],
+    });
+    const c = render(
+      <ListTray {...windowProps(d, plainBoard({ hand: [bolt] }))} onClose={vi.fn()} />,
+    ).container;
+    const rows = [...c.querySelectorAll(".gs-win-option")].map((r) => r.textContent);
+    // The costs are mana symbols (pictures): the row's words are what follows them.
+    expect(rows).toEqual([" · Rift Bolt deals 3 damage to any target.", " · Suspend 1—"]);
+    expect(c.textContent).not.toContain("time counter");
+  });
+
+  it("the card's pop-up: the same row, its cost first; a source in brackets stays", () => {
+    const c = render(
+      <ActionPopup
+        anchor={{ x: 500, y: 900, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }}
+        geometry={geometry(size)}
+        name="Rift Bolt"
+        card={null}
+        artUrl={(a) => a}
+        options={[
+          option("play:2", { objectId: "card:5", label: RIFT_BOLT }),
+          option("play:3", {
+            objectId: "card:5",
+            label: "Rift Bolt · {1}{R} · Cast it (Primal Amulet)",
+          }),
+        ]}
+        notNow={[]}
+        why={null}
+        busy={false}
+        onChoose={vi.fn()}
+        onInspect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    ).container;
+    const words = [...c.querySelectorAll(".gs-ab-said")].map((r) => r.textContent);
+    expect(words).toEqual(["Suspend 1—", "Cast it (Primal Amulet)"]);
+  });
+});
+
+describe("F-0267-D · item 19: every pick made, Done is the only button", () => {
+  const put = [
+    handCard("card:1", "Forest"),
+    handCard("card:2", "Plains"),
+    handCard("card:3", "Brainstorm"),
+  ];
+  const picking = (n: number) => ({
+    word: "LIBRARY",
+    tone: "library",
+    lean: false,
+    picked: put
+      .slice(0, n)
+      .map((c) => ({ objectId: c.id, actionId: `unpick:${c.id}`, label: c.name })),
+    least: 2,
+    most: 2,
+  });
+  const brainstorm = (n: number, options: DecisionOption[]) =>
+    asked({
+      kind: "chooseEntitiesForEffect",
+      prompt: "Put 2 cards from your hand on top of your library.",
+      about: { name: "Brainstorm", kind: "spell", from: "stack" },
+      options,
+      picking: picking(n),
+    });
+  const buttons = (c: HTMLElement) =>
+    [...c.querySelectorAll(".gs-win-actions button, .gs-tray-actions button")].map(
+      (b) => b.textContent,
+    );
+
+  it("Brainstorm with both picked: no 'Choose them one at a time.', no Pass, Done alone", () => {
+    const d = brainstorm(2, [option("picks:done", { label: "Done" })]);
+    const c = render(
+      <ChoiceWindow {...windowProps(d, plainBoard({ hand: put }))} tray={NO_TRAY} />,
+    ).container;
+    expect(c.textContent).not.toContain("Choose them one at a time.");
+    // Peek (fade the window) stays; Pass, which sent the same as Done here, goes.
+    expect(buttons(c)).toEqual(["Peek", "Done with 2 cards"]);
+  });
+
+  it("while picking, the line stays", () => {
+    const d = {
+      ...brainstorm(1, [
+        option("card:2", { objectId: "card:2", label: "Plains" }),
+        option("card:3", { objectId: "card:3", label: "Brainstorm" }),
+      ]),
+      mandatory: true,
+    };
+    const c = render(
+      <ChoiceWindow {...windowProps(d, plainBoard({ hand: put }))} tray={NO_TRAY} />,
+    ).container;
+    expect(c.textContent).toContain("Choose them one at a time.");
+  });
+});
+
+describe("F-0267-E · item 20: a pop-up row with no cost of its own starts at the left", () => {
+  it("Fire // Ice: neither half keeps an empty cost space; a row with a cost keeps it first", () => {
+    const c = render(
+      <ActionPopup
+        anchor={{ x: 500, y: 900, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }}
+        geometry={geometry(size)}
+        name="Fire // Ice"
+        card={null}
+        artUrl={(a) => a}
+        options={[
+          option("play:1", {
+            label: "Fire // Ice · Fire · {1}{R} · deals 2 damage divided as you choose.",
+          }),
+          option("play:2", {
+            label: "Fire // Ice · Ice · {1}{U} · Tap target permanent. Draw a card.",
+          }),
+          option("play:3", { label: "Fire // Ice · {3}{U}{U} · Counter target spell." }),
+        ]}
+        notNow={[]}
+        why={null}
+        busy={false}
+        onChoose={vi.fn()}
+        onInspect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    ).container;
+    const rows = [...c.querySelectorAll(".gs-popup-actions button")];
+    expect(rows.map((r) => r.firstElementChild?.className.includes("gs-ab-cost"))).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 });

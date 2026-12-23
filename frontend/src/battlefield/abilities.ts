@@ -41,7 +41,7 @@ export function abilityParts(
   }
   if (segments.length > 1 && looksLikeCost(segments[0]!.trim())) {
     const cost = segments[0]!.trim();
-    return { cost, kind: costKind(cost), text: joined(segments.slice(1)) };
+    return { cost, kind: costKind(cost), text: withoutReminder(joined(segments.slice(1))) };
   }
   // Amendment 13 (item 4) -- mana and an action ("{R}, Discard Forgotten Cave
   // — Cycling ({R}, Discard this card: Draw a card.)"): the mana is the cost;
@@ -60,14 +60,29 @@ export function abilityParts(
       const does = effect ? ` to ${lowerFirst(effect)}` : "";
       return { cost, kind: "mana", text: `${keyword[1]!.trim()}: ${lowerFirst(action)}${does}` };
     }
-    return { cost, kind: "mana", text: `${action}: ${words}` };
+    return { cost, kind: "mana", text: withoutReminder(`${action}: ${words}`) };
   }
   const colon = /^([^:]{1,40}):\s+([\s\S]+)$/.exec(rest);
   if (colon && looksLikeCost(colon[1]!.trim())) {
     const cost = colon[1]!.trim();
-    return { cost, kind: costKind(cost), text: colon[2]!.trim() };
+    return { cost, kind: costKind(cost), text: withoutReminder(colon[2]!.trim()) };
   }
-  return { cost: null, kind: null, text: plainLand(rest) };
+  return { cost: null, kind: null, text: withoutReminder(plainLand(rest)) };
+}
+
+/**
+ * Spec 0267 item 18 (Decision 139 Q1 B) -- a row's words without a bracketed
+ * reminder: Rift Bolt's suspend row reads "Suspend 1—{R}", its 13-line
+ * reminder left to the close-up. A reminder is brackets holding a sentence
+ * (it ends in a full stop); a reason or a source in brackets ("(No spell to
+ * counter)", "(Courser of Kruphix)") holds none and stays.
+ */
+export function withoutReminder(text: string): string {
+  const out = text
+    .replace(/\s*\([^()]*[.!?]\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return out || text;
 }
 
 /**

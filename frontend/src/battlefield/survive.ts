@@ -18,9 +18,9 @@
 
 import type { Box } from "./layout";
 import type { Point } from "./motion";
-import { paced } from "./motion";
+import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { O, SHADOW, T } from "./lookValues";
+import { EASE, O, SHADOW, T } from "./lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface SurviveMark {
@@ -195,7 +195,8 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
       of,
     },
   ];
-  const ease = (q: number) => 1 - (1 - q) ** 3;
+  // Spec 0267 item 11 (B-05) -- the shared curve, read from the list.
+  const ease = curveOf(EASE.cubicOut);
   for (let i = 0; i < SILVER_SHARDS; i++) {
     const a = (i / SILVER_SHARDS) * Math.PI * 2 + 0.5;
     const r = 78 * k;

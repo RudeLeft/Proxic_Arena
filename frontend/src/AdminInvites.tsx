@@ -205,7 +205,6 @@ function Dialog({
   first: RefObject<HTMLElement | null>;
   children: React.ReactNode;
 }) {
-  const id = useId();
   const box = useRef<HTMLElement | null>(null);
   usePageWindow(box, onClose, first);
   return (
@@ -217,9 +216,7 @@ function Dialog({
     >
       <section ref={box} className="pa-dialog pa-admin-new">
         <section>
-          <h2 id={id} className="pa-admin-new-title">
-            {label}
-          </h2>
+          <h2 className="pa-admin-new-title">{label}</h2>
           {children}
         </section>
       </section>
@@ -267,9 +264,7 @@ function InviteDialog({
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <span className="pa-label" id={`${id}-role`}>
-          They will be
-        </span>
+        <span className="pa-label">They will be</span>
         <div className="pa-admin-invite-role" onKeyDown={arrowKeys("both")}>
           {(["PLAYER", "ADMIN"] as const).map((choice) => (
             <button

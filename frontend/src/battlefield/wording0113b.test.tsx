@@ -45,7 +45,6 @@ const {
   Inspect,
   libraryWords,
   markedWords,
-  pileWords,
   resolveWords,
   StackInspect,
   ZoneViewer,
@@ -484,12 +483,6 @@ describe("the act button's words", () => {
     expect(libraryWords(3, null)).toBe(
       "3 cards left. Drawing from an empty library loses the game.",
     );
-  });
-
-  it("W1-287: piles", () => {
-    expect(pileWords(1)).toBe("one card");
-    expect(pileWords(0)).toBe("empty");
-    expect(pileWords(7)).toBe("7 cards");
   });
 });
 

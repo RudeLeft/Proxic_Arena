@@ -1301,6 +1301,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   gap: var(--space-10);
   text-align: left;
 }
+/* Spec 0267 item 20 (Decision 139 Q3 B) -- a row with no cost of its own
+   (Force of Will's free way, Fire // Ice's halves) starts at the left. */
+.gs-option.gs-ab.gs-ab-bare,
+.gs-ab-no.gs-ab-bare {
+  grid-template-columns: 1fr;
+}
 .gs-ab-no {
   padding: var(--space-8) var(--space-10);
   border: var(--border-1) solid var(--c-slate-18);
@@ -6915,8 +6921,9 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   gap: var(--space-1);
 }
 .gs-sticker-ticket {
-  width: 14px;
-  height: 14px;
+  /* Spec 0267 item 12 (B-06): on the icon sizes (UI-008), 14 -> 16. */
+  width: 16px;
+  height: 16px;
   vertical-align: -2px;
 }
 .gs-sticker-used {

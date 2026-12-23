@@ -28,7 +28,7 @@ import type { Box, Geometry } from "./layout";
 import { stackLane } from "./companion";
 import { ABILITY_PAY_SCALE } from "./leaving";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
-import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
+import { curveOf, paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
 import { PEEL_MS } from "./piles";
 import { EASE, O, T } from "./lookValues";
 
@@ -262,9 +262,8 @@ export function runMs(run: AsideRun): number {
   return run.holdUntil + run.backMs;
 }
 
-function ease(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-}
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const ease = curveOf(EASE.quadInOut);
 
 function mix(a: Offset, b: Offset, t: number): Offset {
   return { dx: a.dx + (b.dx - a.dx) * t, dy: a.dy + (b.dy - a.dy) * t };
@@ -346,7 +345,7 @@ export function runFrames(run: AsideRun): Keyframe[] {
     ];
   }
   const tf = (o: Offset) => `translate(${o.dx.toFixed(1)}px, ${o.dy.toFixed(1)}px)`;
-  const curve = EASE.stepAside;
+  const curve = EASE.quadInOut;
   return [
     { transform: tf(run.from), offset: 0, easing: curve },
     { transform: tf(run.to), offset: run.outMs / total },

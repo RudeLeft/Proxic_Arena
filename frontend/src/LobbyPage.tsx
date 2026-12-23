@@ -20,7 +20,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -799,14 +798,12 @@ function asListed(room: RoomView): DirectoryRoom {
 
 /** The gold top of an invitation's card, and its Accept and Decline (spec 0133, 3). */
 function InvitationTop({
-  headingId,
   roomId,
   roomName,
   line,
   onAccept,
   onDecline,
 }: {
-  headingId: string;
   roomId: string;
   roomName: string;
   line: string;
@@ -817,9 +814,7 @@ function InvitationTop({
     <>
       <div className="pa-room-head">
         <span className="pa-tag pa-tag-gold pa-room-invite-tag">Invitation for you</span>
-        <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
-          {roomName}
-        </h3>
+        <h3 className="pa-name pa-name-lg pa-room-name">{roomName}</h3>
         <span className="pa-room-sub pa-room-invite-line">{line}</span>
       </div>
       <span className="pa-room-action">
@@ -848,11 +843,9 @@ function InvitationCard({
   onAccept: (roomId: string) => void;
   onDecline: () => void;
 }) {
-  const headingId = useId();
   return (
     <article className="pa-room pa-room-card pa-room-invited">
       <InvitationTop
-        headingId={headingId}
         roomId={roomId}
         roomName={roomName}
         line={`${from} invited you · your seat is held for you`}
@@ -894,7 +887,6 @@ export function RoomCard({
   onAsk: (roomId: string) => void;
   onCancelAsk: () => void;
 }) {
-  const headingId = useId();
   // Spec 0240: the update's closing time when it comes first, and none while the game starts.
   const closes =
     room.status === "READY_FOR_MATCH"
@@ -911,7 +903,6 @@ export function RoomCard({
     >
       {action.kind === "invited" ? (
         <InvitationTop
-          headingId={headingId}
           roomId={room.roomId}
           roomName={room.name}
           line={`${host} invited you · your seat is held for you${closes ? ` · ${closes.charAt(0).toLowerCase()}${closes.slice(1)}` : ""}`}
@@ -921,9 +912,7 @@ export function RoomCard({
       ) : (
         <>
           <div className="pa-room-head">
-            <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
-              {room.name}
-            </h3>
+            <h3 className="pa-name pa-name-lg pa-room-name">{room.name}</h3>
             <span className="pa-room-sub">
               <span className={`pa-room-line pa-room-line-${line.tone}`}>
                 <span className="pa-room-line-dot" />
@@ -1014,7 +1003,6 @@ export function GameRow({
   lobby: LobbyState;
   me: string;
 }) {
-  const headingId = useId();
   const players = room.seats.map((seat) => seat.displayName);
   const mine = room.seats.some((seat) => seat.userId === me);
   return (
@@ -1030,9 +1018,7 @@ export function GameRow({
         ))}
       </span>
       <span className="pa-game-text">
-        <h3 id={headingId} className="pa-name pa-game-name">
-          {room.name}
-        </h3>
+        <h3 className="pa-name pa-game-name">{room.name}</h3>
         <span className="pa-game-who">
           {players.map((name, index) => (
             <span key={`${name}-${index}`}>
@@ -1198,8 +1184,6 @@ function YourRoom({
   /** Spec 0054 — Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
-  const headingId = useId();
-  const deckId = useId();
   // Spec 0244: Close room asks about the guest who would be sent away; the
   // guest leaving puts the question away.
   const [closing, setClosing] = useState<string | null>(null);
@@ -1262,9 +1246,7 @@ function YourRoom({
           how it works is unchanged. */}
       <div className="pa-panel-head pa-room-top">
         <span className="pa-tag pa-tag-gold pa-room-yours">Your room</span>
-        <h2 id={headingId} className="pa-panel-title pa-room-title">
-          {room.name}
-        </h2>
+        <h2 className="pa-panel-title pa-room-title">{room.name}</h2>
         <span
           className={`pa-status-word ${playing || checking ? "pa-status-word-warn" : "pa-status-word-ok"}`}
         >
@@ -1397,7 +1379,6 @@ function YourRoom({
                 {/* Spec 0012 — the chosen deck's icon, inside the dropdown, shown only to you. */}
                 {chosen && <DeckIcon name={iconOf(chosen)} size={ICON} />}
                 <select
-                  id={deckId}
                   className="pa-select"
                   value={myMember?.selectedDeckId ?? ""}
                   disabled={busy || preparing || starting}

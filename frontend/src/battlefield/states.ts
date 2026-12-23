@@ -20,7 +20,7 @@
 //     that did it): group 3, violet; perpetual (each change, and its card):
 //     group 5, bone.
 
-import { andList } from "../words";
+import { andList, signed } from "../words";
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
 import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cardStates";
@@ -97,7 +97,6 @@ export function mustBlockWords(
   return parts.join(" ");
 }
 
-const signed = (n: number) => (n >= 0 ? `+${n}` : `-${Math.abs(n)}`);
 const lowerList = (words: readonly string[]) => {
   const w = words.map((k) => k.toLowerCase());
   return andList(w);

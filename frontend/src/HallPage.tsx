@@ -827,8 +827,8 @@ function PastCard({
                 className="pa-hp-ps-cup"
                 src={PLACES[p.place - 1]!.trophy}
                 alt=""
-                width={30}
-                height={30}
+                width={28}
+                height={28}
                 loading="lazy"
                 fetchPriority="low"
               />

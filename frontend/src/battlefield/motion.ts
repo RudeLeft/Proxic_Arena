@@ -679,7 +679,8 @@ export const RIFFLE_BEAT_MS = paced(T[50]);
 export const RIFFLE_CARDS = 6;
 
 const riseEaseOut = curveOf("ease-out");
-const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+// Spec 0267 item 11 (B-05) -- the shared curve, read from the list.
+const easeInOutQuad = curveOf(EASE.quadInOut);
 const RETURN_STEPS = 16;
 const returnGlow = (ms: number) => {
   const g =

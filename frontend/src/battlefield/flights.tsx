@@ -25,7 +25,7 @@
 import { Component, useEffect, useLayoutEffect, useRef } from "react";
 import type { ManaRun, Snapshot, SnapshotPlayer } from "../match";
 import { ballBackground, ballColour, ballPath, BALL_MS, BALL_LAG_MS } from "./manaBalls";
-import { paced, hurry } from "./motion";
+import { curveOf, paced, hurry } from "./motion";
 import { symbolUrl } from "./ManaCost";
 import { pillFrames, COUNT_PILL_MS } from "./playerMarks";
 import { reducedMotion } from "./reducedMotion";
@@ -62,7 +62,8 @@ export const BALLS_ONE_BY_ONE = 6;
 export const LOST_MS = paced(T[600]);
 
 const ENERGY_BALL = { core: COLOUR.gold96c, body: COLOUR.gold80c, glow: COLOUR.gold91d };
-const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeIO = curveOf(EASE.cubicInOut);
 const bump = (t: number) => (t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t));
 
 /** A quadratic arc [a] -> [b] through control point [c], eased in and out, as [n + 1] points. */

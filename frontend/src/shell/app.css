@@ -5573,8 +5573,9 @@ main.pa-main.pa-account {
 }
 .pa-hp-ps-cup {
   flex: none;
-  width: 30px;
-  height: 30px;
+  /* Spec 0267 item 12 (B-06): on the icon sizes (UI-008), 30 -> 28. */
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
 .pa-hp-list {

@@ -1016,7 +1016,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-tapped",
     name: "A tapped card",
-    what: "Turned sideways, its tapped sigil in the strip.",
+    what: "Turned sideways, the grey tap mark on its top-left corner.",
     file: "battlefield/Board.tsx",
     component: "<Board> (tapped)",
     example: "tapped",

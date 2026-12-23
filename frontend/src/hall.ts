@@ -250,36 +250,10 @@ export function remindHolder(defendBy: string | null | undefined, now: number): 
 /** "1,184" */
 export const ratingText = (rating: number) => rating.toLocaleString("en");
 
-/** "won 9 of 12", "won 3 of 5" */
-export const wonText = (wins: number, games: number) => `won ${wins} of ${games}`;
-
 /** Win share, whole percent; draws count as games. */
 export function winPercent(row: Pick<HallRow, "wins" | "losses" | "draws">): number {
   const games = row.wins + row.losses + row.draws;
   return games === 0 ? 0 : Math.round((row.wins * 100) / games);
-}
-
-/** One Latest line in words. */
-export function latestText(
-  item: HallLatest,
-  name: (userId: string) => string,
-  idleDays: number = BELT_DAYS,
-): string {
-  const [first = "", second = ""] = item.players;
-  const turn = item.turn ? ` on turn ${item.turn}` : "";
-  switch (item.kind) {
-    case "draw":
-      return `${name(first)} and ${name(second)} drew${turn}`;
-    case "belt":
-      return `${name(first)} took over the Belt: ${name(second)} hadn't played for ${countWords(idleDays, "day")}`;
-    default:
-      // Spec 0114 W2-075: the rating change at the end, not wedged mid-sentence.
-      return (
-        `${name(first)} beat ${name(second)}${turn}` +
-        (item.beltTaken ? " and took the Belt" : "") +
-        (item.change ? ` (+${item.change})` : "")
-      );
-  }
 }
 
 /**

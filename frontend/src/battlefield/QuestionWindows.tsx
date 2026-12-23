@@ -45,7 +45,9 @@ import { noteAttrs } from "./ControlNote";
 import { BigCard, Picture, cardNote, cardOf } from "./windowParts";
 import { NO_LABEL, labelOf } from "./noLabel";
 import { targetSaid, targetText, type Named, type Speaker } from "./stackRead";
+import { withoutReminder } from "./abilities";
 import {
+  allPicked,
   countLine,
   declineOf,
   doneOf,
@@ -77,7 +79,8 @@ export function plainHint(kind: string, count: number, mandatory = false): strin
 
 /** An option's words without its card's name in front ("Faithless Looting — "). */
 export function optionWords(option: DecisionOption, name: string | null, kind = "option"): string {
-  return withoutName(labelOf(option, kind), name);
+  // Spec 0267 item 18 -- a row leaves out a bracketed reminder.
+  return withoutReminder(withoutName(labelOf(option, kind), name));
 }
 
 /** A choice's words without its card's name before them (spec 0264: a greyed row's too). */
@@ -462,9 +465,13 @@ function ChosenLine({
   );
 }
 
-/** Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way to go on. */
+/**
+ * Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way
+ * to go on. Spec 0267 item 19 (Decision 139 Q2 B): so does the Done of picks
+ * all made (a pass there sends the same).
+ */
 function passUnlessDone(decision: Decision, word: string | null): string | null {
-  return doneOf(decision)?.actionId === null ? null : word;
+  return doneOf(decision)?.actionId === null || allPicked(decision) ? null : word;
 }
 
 /** "Pass", or what backing out undoes ("Cancel Lightning Bolt"). */
@@ -608,9 +615,13 @@ function headingSays(words: { noun: string | null } | null, heading: string): bo
   return !!words?.noun && heading === `Choose ${article(words.noun)} ${words.noun}`;
 }
 
-/** The kind's hint; none under a cost named whole, whose own line says what to do (spec 0243). */
+/**
+ * The kind's hint; none under a cost named whole, whose own line says what to
+ * do (spec 0243), nor once every pick is made (spec 0267 item 19: "Choose them
+ * one at a time." was for a step already done).
+ */
 function costHint(decision: Decision): string {
-  return decision.about?.title
+  return decision.about?.title || allPicked(decision)
     ? ""
     : plainHint(decision.kind, decision.options.length, mustChoose(decision));
 }
@@ -1156,7 +1167,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
               {notNow.map((row) => (
                 <li key={`${row.label}|${row.why}`}>
                   <div className="gs-option gs-win-option gs-win-option-no">
-                    <ManaText text={withoutName(row.label, card?.name ?? null)} />
+                    <ManaText text={withoutReminder(withoutName(row.label, card?.name ?? null))} />
                     <span className="gs-option-note"> ({row.why})</span>
                   </div>
                 </li>

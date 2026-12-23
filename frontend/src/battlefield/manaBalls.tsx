@@ -17,10 +17,10 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { SnapshotPayment } from "../match";
 import type { Box, Geometry } from "./layout";
-import { paced, hurry } from "./motion";
+import { curveOf, paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
 import { COLOUR } from "./colours";
-import { O, T } from "./lookValues";
+import { EASE, O, T } from "./lookValues";
 import { reducedMotion } from "./reducedMotion";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */
@@ -221,7 +221,8 @@ interface Point {
   y: number;
 }
 
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const ease = curveOf(EASE.quadInOut);
 
 /** The arc (look C): a quadratic curve rising [bow] of the distance above the higher end. */
 export function ballPath(a: Point, b: Point, bow = BALL_BOW, n = 26): (Point & { t: number })[] {

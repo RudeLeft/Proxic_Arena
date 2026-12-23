@@ -21,6 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced } from "./motion";
 import { COLOUR } from "./colours";
 import { T } from "./lookValues";
+import { signed } from "../words";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */
 export interface Size {
@@ -101,10 +102,6 @@ export function sizeOf(card: Sized): Size {
   };
 }
 
-/** "+3", "−4" (the minus sign, as 0077's floats), "+0". */
-export function signed(n: number): string {
-  return n < 0 ? `−${-n}` : `+${n}`;
-}
 
 /**
  * Every change between two boards. [wornOff]: the turn ended in between

@@ -150,6 +150,23 @@
   top: 0;
   transform-origin: 0 0;
 }
+/* Spec 0267 item 4 (Decision 138, A-08) -- the enlarged card with no picture
+   shows its whole name and type: a bar too narrow wraps to a second line at
+   the usual size, growing over the face (as spec 0266 item 12's window
+   picture). The table's small face keeps its one line. */
+.bf-read-face > .bf-bar {
+  z-index: var(--inside-low);
+  height: auto;
+  min-height: calc(var(--card-h) * 0.132);
+  padding-block: calc(var(--card-h) * 0.025);
+  white-space: normal;
+}
+.bf-read-face > .bf-bar > .bf-name,
+.bf-read-face > .bf-bar > .bf-type {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
 /* Spec 0058 -- the cost now, over the printed cost's corner. */
 .bf-read-cost {
   position: absolute;

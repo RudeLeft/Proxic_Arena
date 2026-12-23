@@ -85,7 +85,7 @@ import { NextLabel } from "./NextLabel";
 import { ManaCost, costChange, manaSymbols, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
-import { orList, pictureSymbol, someWords, symbolWords } from "../words";
+import { orList, pictureSymbol, signed, someWords, symbolWords } from "../words";
 import {
   ASIDE_MS,
   abilityPayBox,
@@ -427,7 +427,6 @@ import {
   startSizeSteps,
   SHAKE_MS,
   SHRINK_BEAT_MS,
-  signed,
   useSizeClock,
   type PlayedSize,
   type SizeChanges,

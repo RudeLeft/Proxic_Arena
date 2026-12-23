@@ -111,9 +111,7 @@ export function DiscordPanel() {
   return (
     <section className="pa-admin-panel pa-admin-discord">
       <div className="pa-panel-head">
-        <h2 id={`${id}-heading`} className="pa-panel-title">
-          Discord
-        </h2>
+        <h2 className="pa-panel-title">Discord</h2>
         {line && (
           <span className={toneClass(line.state[1])} data-testid="discord-state">
             {line.state[0]}
@@ -233,9 +231,7 @@ export function DiscordPanel() {
 
             {view.redirectUrl && (
               <div className="pa-admin-email-row">
-                <span className="pa-label" id={`${id}-redirect`}>
-                  Redirect address
-                </span>
+                <span className="pa-label">Redirect address</span>
                 <div className="pa-admin-discord-redirect">
                   <code data-testid="discord-redirect">{view.redirectUrl}</code>
                   <button

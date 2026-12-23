@@ -37,15 +37,6 @@ export function stickerFace(st: WindowSticker): string {
   }
 }
 
-/** The words a button is read by: "Minotaur, name sticker", "5/4, size sticker, 3 tickets". */
-export function stickerLabel(st: WindowSticker, free: boolean): string {
-  const kind = st.kind === "pt" ? "size" : st.kind;
-  const cost =
-    !free && st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
-  const state = st.option ? "" : st.used ? ", used" : st.why ? `, ${st.why}` : "";
-  return `${stickerFace(st)}, ${kind} sticker${cost}${state}`;
-}
-
 /** The ticket cost under a sticker, as the paper shows it: one ticket picture each. */
 function Tickets({ n }: { n: number }) {
   if (n <= 0) return null;

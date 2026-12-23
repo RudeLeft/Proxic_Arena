@@ -27,9 +27,9 @@
 import type { BoardCard, StackView } from "./Board";
 import { glideAt, poseOf, track, type Pose } from "./graves";
 import type { Box } from "./layout";
-import { paced, FLIP_MS, MOVE_MS } from "./motion";
+import { curveOf, paced, FLIP_MS, MOVE_MS } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { O, T } from "./lookValues";
+import { EASE, O, T } from "./lookValues";
 
 // --- Q1 A · the ghost of the original -----------------------------------------------
 
@@ -53,7 +53,8 @@ export const ORIGINAL_GLOW_MS = paced(T[700]);
 
 const LIFT = 12 / 134;
 const GROW = 1.05;
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeOut = curveOf(EASE.cubicOut);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 /**
