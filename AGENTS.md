@@ -78,9 +78,11 @@ the game screen, every card accounted for) is COMPLETE**: accepted by the
 owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
 (`docs/history/phases/phase-12/PHASE_12_EXIT_GATE.md`, which says where
 its live files went). **No phase is active**; work is one approved spec at
-a time. The next phase's first items, both the owner's (Decisions 96, 97
-and 129), are Gate 10, the owner's play-through, and the jump check by
-hand; the automatic jump tests keep running on every change. Phase 12's
+a time. **Phase 13 is next: the Deck Builder in Arena** (Decision 136; not
+locked yet), then Phase 14 (sound effects) and Phase 15 (the full audit,
+refactor and security review), which also takes Gate 10, the owner's
+play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
+the automatic jump tests keep running on every change. Phase 12's
 approved standards stay binding (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`);
 its registers are `docs/register/`; owner decisions carry on from
 Decision 130 in `docs/decisions/DECISIONS.md`, canvases from Canvas 62 in

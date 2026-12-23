@@ -29,7 +29,7 @@ engine change, no migration, no new stored data.
 - **`/status`** went with its route, page, styles and the page's own connection
   (`connectSystemSocket`). `GET /api/system/status` stays: Admin's Server and Checks reads it. What
   the page's tests proved is proved on Admin (below). The server's `/ws/system` stays too: no page
-  opens it now, and ROADMAP's Phase 14 row about it is still open.
+  opens it now, and ROADMAP's Phase 14 row (Phase 15 since Decision 136) about it is still open.
 - **The waiting line:** `GET /api/auth/email` carries `waiting` (the new address and when its link
   runs out), read from the row spec 0154 already keeps (`EmailChanges.waiting`). Only the signed-in
   account's own answer has it, and it is never logged. The page drops the line when the link runs

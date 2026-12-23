@@ -77,7 +77,7 @@ Every new gate checks what a player sees or what a player is sent; tight code, n
     `tsc`, eslint and the suites pass; a grep finds each removed name nowhere.
 
 **Not in this spec** (deep dive 5, not on the canvas): D3, D5, D9-D14, D19-D21 and the C-34 attribute reads, which stay
-for Phase 14's code review.
+for Phase 14's code review (Phase 15 since Decision 136).
 
 ## AGENTS rules and documents to change, in the same change as the code
 

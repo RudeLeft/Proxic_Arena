@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 136; Canvas 67 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
+**Next free numbers:** Decision 137; Canvas 67 (`docs/decisions/CANVAS_INDEX.md`); spec 0267 (`ROADMAP.md`).
 
 ---
 
@@ -139,3 +139,21 @@ Decision 131 Q7 chose to fix now.
   ("→ Pat's Serra Angel" red, "→ a copy of your Grapeshot" gold), for every spell. The verb line is not built: the
   measure found 1 targeted spell in 4 clean (24%; triggers 5%, activated abilities 32%) and 2 wrong lines in 50 read.
   This narrows Decision 134 Q10 to its naming half. Not chosen: A (the verb on the clean quarter, the arrow elsewhere).
+
+## Decision 136 — the next phases: the Deck Builder in Arena first
+
+**Owner, 2026-12-23, by prompt and in chat.** The owner proposed bringing the Deck Builder into Arena as its own page,
+with a menu button next to Deck Depot. It is a new Arena page rebuilt from the Windows Deck Builder (a Windows program
+can't run in a browser); a deck made there lands straight in Deck Depot, with nothing to send.
+
+- **The Windows Deck Builder:** owner, "I will retire it when the one in arena works". It keeps working, and sending to
+  Arena, until then.
+- **Phase order** (owner, "make the deck build our next phase and push the others up a phase number"): **Phase 13 is
+  the Deck Builder in Arena**; the owner's sound-effects phase becomes **Phase 14**; the full audit, refactor and
+  security review becomes **Phase 15**. Every live mention of "Phase 14" for the audit now means Phase 15.
+- **Gate 10 (the owner's play-through) and the jump check by hand** (Phase 12 Decisions 96, 97 and 129) move into
+  **Phase 15** (owner, by prompt). The automatic jump tests keep running on every change.
+- **Not decided yet:** the standing rules the page contradicts (AGENTS ISO-002 "permanently separate"; "Arena never
+  fetches pictures from Scryfall while running"; "the server owns no card database") are amended when Phase 13's paper
+  is locked, after its canvas. The research is in `local/notes/deck-builder-in-arena/`.
+

@@ -160,8 +160,8 @@ Battlefield Standardization ran 2026-12-08 to 2026-12-22 -- one standard
 for the game screen's layers, look, words, clicks, casting and the stack,
 card information and the pages, and every card accounted for. Gates 1-9
 passed; the owner accepted it on 2026-12-22 (Decision 129). Gate 10, the
-owner's play-through, and the jump check by hand are the first items of
-the owner's next phase. Its standards stay binding
+owner's play-through, and the jump check by hand go in Phase 15 (Decision
+136); Phase 13, next, is the Deck Builder in Arena. Its standards stay binding
 (`docs/standards/PHASE_12_APPROVED_STANDARDS.md`) and its registers stay
 live (`docs/register/`). No phase is active now.
 

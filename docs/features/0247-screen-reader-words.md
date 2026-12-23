@@ -27,7 +27,7 @@ Nothing on the screen.
   helpers read it.
 - The name of a card lying whole on the stack: the same, browser tests find it by that.
 - A picture-only button's name: the report log writes it.
-- Everything else the count lists (Decision 109). Phase 14 takes it out.
+- Everything else the count lists (Decision 109). Phase 14 takes it out (Phase 15 since Decision 136).
 
 ## The check
 
