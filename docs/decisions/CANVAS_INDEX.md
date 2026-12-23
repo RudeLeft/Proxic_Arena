@@ -95,9 +95,10 @@ they are in `local/notes/canvases/`.
 | Canvas 68 | v1 | `canvas-68-deep-dive-8/index.html` (`preview.png`, `shots/`) | Deep dive 8's findings: eleven clear fixes, the stack's arrow mark, "more" wording, Fireball's target window, four taste items, one look, code tidy-up, keep or remove | picked (Decision 138; Q5 to Canvas 69) |
 | Canvas 69 | v1 | `canvas-69-taste-items/index.html` (`preview.png`, `shots/`) | Deep dive 8's four taste items: reminder text in List choices, the put-back and delve trays' last step, card pop-up rows, the X coin | picked (Decision 139; spec 0267) |
 | Canvas 70 | v1 | `canvas-70-phase-13-questions/index.html` (`preview.png`, `shots/`) | The Phase 13 paper's 19 open questions: who sees the page, live counts, the picture fill, unsaved changes, sending to Deck Depot, records, shared decks, names, the print sheet, the notice, unplayable cards, filter picks, warnings, missing pictures, the weekly check, the trial, the extras' order, retirement | picked (Decision 140) |
+| Canvas 71 | v1 | `canvas-71-no-picture-printings/index.html` (`preview.png`, `shots/`) | Printings with no picture in the Deck Builder: the printings strip, the default printing, pasted lists, a card with no picture yet, old Depot decks, the print warning | picked (Decision 141) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 71. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 72. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
