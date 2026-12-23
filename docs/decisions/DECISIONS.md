@@ -7,7 +7,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 133; Canvas 64 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
+**Next free numbers:** Decision 134; Canvas 65 (`docs/decisions/CANVAS_INDEX.md`); spec 0264 (`ROADMAP.md`).
 
 ---
 
@@ -69,3 +69,27 @@ windows".
 - **Q4 (A):** the name bar and foot bar on table cards stay (the card's frame, not its picture).
 - **Q5 (A):** numbers and picture marks stay, and so do the words a card shows when its picture is missing or fails.
 - The copy mark (Decision 131 Q6) is drawn as a picture mark, not over the card's words.
+
+## Decision 133 — the trigger and ability popup (Canvas 64)
+
+**Owner, 2026-12-22, by prompt, Canvas 63 result and Canvas 64 shown in the browser pane.** On the strip: "Whats the
+point of the trigger strip? if you hover over the card it tells you what triggered right?" (today it does not: the
+note on a stack card names only the card). Then: "i want a full analysis of the stack cards and anywhere a text overlay
+is put on a card to explain the trigger or ability because i want to replace it with a standard … we remove the
+trigger/ability pill from the bottom of the card … the popup should look like the one in the screen shot but it should
+point at the card".
+
+- **The standard:** a trigger or ability is never explained with words on its card. The orange "TRIGGER" / "ABILITY"
+  panel goes from all three places it is drawn: the stack card, the same card as it leaves the stack, and the ability's
+  card while it is paid for. Decision 132 Q2 B's bottom strip is dropped (never built).
+- **The popup (owner: "Yes, this popup"):** resting the mouse on the card (or Tab) opens a popup in the look of the side
+  column's boxes (the Next box): dark face, thin edge, 12 px corners; a small grey capital heading (TRIGGER, ABILITY, or
+  the keyword); the name in the Next label's words, gold for yours and red for theirs ("Your Grapeshot's trigger"); the
+  game's own words for it. Its pointer aims at the card, the tip 8 px clear; it opens toward the table, never over the
+  side column or the Next label, and closes when the mouse leaves. The close-up keeps the full words; the Next label
+  still names the top item. While its player pays, the pay window explains it (no popup on the paying card).
+- **One look (owner: "Only if it is pointing at a card it is relevant to"):** this popup look is the look of every
+  mouse-rest note that points at the card it is about (choice lists, opening hand, pile viewer, library top, stack);
+  notes that are not about a card keep their look. Amends Standard 2 item 12.
+- **Tucked triggers (C):** nothing marks a trigger tucked behind its own spell (storm, cascade, "when you cast"); the
+  popup and the Next label tell them apart.

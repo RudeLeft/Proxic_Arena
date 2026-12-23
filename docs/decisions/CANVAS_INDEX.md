@@ -86,9 +86,11 @@ Phase 12's canvas files are on the owner's PC in `local/notes/phase-12/canvases/
 | Canvas 61 | v1 | `canvas-61-wrap-up/index.html` (`av/`; answers in `ANSWERS.md`) | Wrapping up Phase 12: closing the phase, 1.119.0, seven gateless rules, a pages standard, avatar notes, four catalog windows, sticker sheets, old worktrees, the audit loop | picked (Decision 129; spec 0263) |
 | Canvas 62 | v1 | `canvas-62-deep-dive-7/index.html` (`shots/`, `art/`; in `local/notes/canvases/`) | Deep dive 7, live games and screen sizes: foretold Saw It Coming, modes on the stack, the search window, Brainstorm's put-back, mana code on the act button, nine smaller fixes, 13 taste notes | picked, Q2 sent to Canvas 63 (Decision 131) |
 | Canvas 63 | v2 | `canvas-63-no-words-on-cards/index.html` (v1 kept as `index-v1.html`; `shots/`, `art/`; in `local/notes/canvases/`) | Words drawn on cards: every place today, modal spells, triggers and abilities, four smaller marks, name and foot bars, numbers and missing-picture words | picked (Decision 132) |
+| Canvas 63 result | v1 | `canvas-63-result/index.html` (`preview.png`) | What Canvas 63's choices will look like, drawn into real screenshots (no question) | shown; led to Canvas 64 |
+| Canvas 64 | v1 | `canvas-64-trigger-popup/index.html` (`analysis.md`, `preview.png`) | Triggers and abilities: every place words cover a card to explain one, the popup that replaces them, the tucked trigger | picked (Decision 133) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 64. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 65. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
