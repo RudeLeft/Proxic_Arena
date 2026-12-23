@@ -372,3 +372,22 @@ free on the Unraid share).
   check runs as the plan first said: a weekly GitHub job that reads Scryfall's lists and opens an issue for new words
   (Decision 140).
 
+## Decision 146 — the test deep dive: sort the red runs first, then seven steps (Canvas 74)
+
+**Owner, 2026-12-23, by prompt, one question at a time.** The owner asked whether the tests need a deep dive ("I keep
+getting flaky test after flaky test").
+
+- **How big:** A, all three causes and the open flakes, in the order proposed after the owner asked what made sense:
+  sort every failed CI run first, with no code changes, and report the counts before building anything.
+- **The sort** (Canvas 74 section 5): 200 runs on main from 2026-12-11 to 2026-12-23, 60 red; 136 failures = 96 real
+  (about 50 of them checks updated only after a deliberate change was already on main), 32 flakes (14 chance in a
+  scripted game, 12 CI machines slower than this PC, 3 thread races in test code, 1 stale page marker, 1 Lab set over
+  its time limit, 1 unknown), 8 CI-service hiccups. Four unfixed flakes were not on the flake list; they were added.
+- **The order:** (1) add the missing flake rows; (2) run the Mechanics Lab before a worker or Lab change reaches main;
+  (3) no scripted game left to chance; (4) fix the unfixed flakes; (5) the CI-speed timing checks; (6) the page-marker
+  check; (7) speed: measure the Mechanics Lab, CI's slowest part, and spread it so runs finish sooner. Each is its own
+  spec, and each plan is shown before building. The owner asked whether this makes the tests faster: better, yes;
+  the time saved is red runs not chased, and step 7 is for CI's own speed.
+- **Step 2, how:** first A (the whole Lab locally when the worker or Lab scripts change); after the measurement showed
+  one Lab game needs about 1 GB and about 4 GB was free (26-53 minutes locally), the owner chose "Lab on CI, branch
+  first": spec 0269.
