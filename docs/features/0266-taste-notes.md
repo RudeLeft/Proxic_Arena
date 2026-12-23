@@ -1,7 +1,7 @@
 # 0266 — The 13 taste notes: list rows, Choose X, target windows, the X coin, arriving edges, the Next label's verb, and seven more
 
 **Status:** **Approved by the owner 2026-12-22 (Decision 134, by prompt on Canvas 65; v2 for Q9, v3 for Q10).**
-Built, not released (2026-12-23). Item 8 and item 10's verb line were settled by Decision 135 (Canvas 66): nothing more
+Built, released in 1.121.0 (2026-12-23). Item 8 and item 10's verb line were settled by Decision 135 (Canvas 66): nothing more
 is built for either (see As built).
 
 The drawing is the target: `local/notes/canvases/canvas-65-taste-notes/index.html` (v3; v1 and v2 kept beside it, real

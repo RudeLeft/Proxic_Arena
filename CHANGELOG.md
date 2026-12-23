@@ -4,6 +4,23 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.121.0 — 2026-12-23
+
+Thirteen small things from the latest live check, each the way you picked it.
+
+- **Choice windows say what and how many:** "Choose up to 8 targets", "None chosen yet" then "2 chosen", and a plain "Cast with no target" button where a spell allows none. An Aura's window says what it enchants ("Animate Dead: Enchant creature card in a graveyard").
+- **A modal spell's target window is headed by that mode's own words.** "a instant" now reads "an instant".
+- **A permanent spell in List choices says what it does** ("Cast Bonesplitter. Equipped creature gets +2/+0. Equip {1}"), and the rows start at the left.
+- **Choose X starts at 0.**
+- **The Next label names whose each target is, in their colour:** "→ Pat's Serra Angel" in red, "→ your Grizzly Bears" in gold, "→ a copy of your Grapeshot".
+- **Resolve appears together with the Next label**, never before it.
+- **The other player's spell is red from the moment it appears.**
+- **The X coin stays on the card,** clear of the side column.
+- **A card on the table with no picture** (or whose picture won't load) shows its name on its colour and its keyword marks.
+- **Windows keep their 8 px gap from a leaning card's actual edge.**
+- **Small pictures in windows show the whole name,** on two lines when needed; dungeon rooms show their words in full.
+- Tapped lands on a full row keep going to the right end, so lands you didn't tap never move (your pick on Canvas 66).
+
 ## 1.120.0 — 2026-12-23
 
 Fixes from the latest live check, and no more words drawn over card pictures.

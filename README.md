@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.120.0 (2026-12-23).** The main build was completed in 1.1.0,
+**Version 1.121.0 (2026-12-23).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -146,6 +146,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.118.0 moves Tab across the board in screen order, drops the stack card's line of words, keeps the Next label and the name window steady, names picture-only cards on hover, marks unplayable cards in Deck Depot, and removes all screen-reader code.
 1.119.0 brings the game's six odd buttons onto the one button look, puts small icons on one size scale, names a card whose picture fails in the close-up, shows "This turn" from turn 1, and finishes Phase 12's checks.
 1.120.0 offers a foretold Saw It Coming when there is a spell to counter, takes the words off card pictures (a trigger or ability is explained in a popup that points at its card, a modal spell's modes are named in the Next label), and fixes Brainstorm's put-back, the search window's place, mana symbols on the act button and eight smaller things.
+1.121.0 makes the game's choice windows say what and how many, starts Choose X at 0, names whose each target is in the Next label, shows a card with no picture by its name on its colour, keeps windows clear of leaning cards, and wraps small names whole.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -172,7 +173,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.120.0.
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.121.0.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
