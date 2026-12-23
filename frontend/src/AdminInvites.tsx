@@ -227,7 +227,10 @@ function InPlace({
   const box = useRef<HTMLElement | null>(null);
   usePageWindow(box, onClose, first);
   // Opened from the Accounts title, it may be below the fold: brought into sight.
-  useEffect(() => box.current?.scrollIntoView({ block: "nearest" }), []);
+  // A block: what scrollIntoView returns (a promise in newer browsers) is no cleanup.
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   return (
     <section ref={box} className="pa-admin-new">
       <h2 className="pa-admin-new-title">{label}</h2>

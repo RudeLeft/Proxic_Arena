@@ -29,5 +29,7 @@ if (typeof window !== "undefined" && !("AnimationEvent" in window)) {
 export {};
 
 // Spec 0267 -- jsdom lays nothing out and has no scrollIntoView: a page that
-// brings a box into sight scrolls nothing here.
-if (typeof Element !== "undefined") Object.assign(Element.prototype, { scrollIntoView: () => {} });
+// brings a box into sight scrolls nothing here. Newer Chrome returns a promise
+// from it, so the stub does too (an effect that returned it broke Admin).
+if (typeof Element !== "undefined")
+  Object.assign(Element.prototype, { scrollIntoView: () => Promise.resolve() });

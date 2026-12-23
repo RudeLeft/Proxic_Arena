@@ -30,7 +30,7 @@ import {
   matchPanel,
   passCombat,
   passOrAct,
-  clickUnlessCombat,
+  clickUnless,
   relay,
   sharedDeck,
   startAMatch,
@@ -154,7 +154,7 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
           continue;
         }
         const act = passOrAct(page).first();
-        if ((await act.count()) > 0) await clickUnlessCombat(act, '[data-kind="chooseTargetsFor"]');
+        if ((await act.count()) > 0) await clickUnless(act, '[data-kind="chooseTargetsFor"]');
       }
       await host.waitForTimeout(300);
     }
