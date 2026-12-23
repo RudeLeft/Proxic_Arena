@@ -6,7 +6,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeckBuilderLink } from "./DeckBuilderLink";
-import { removeDevice, shortDate } from "./devices";
+import { gameDate } from "./dates";
+import { removeDevice } from "./devices";
 
 type Call = { url: string; method: string; headers: Headers };
 
@@ -96,7 +97,7 @@ describe("the device helpers", () => {
 
   it("dates this year without the year, other years with it", () => {
     const now = new Date("2026-10-27T12:00:00Z");
-    expect(shortDate("2026-03-05T12:00:00Z", now)).not.toContain("2026");
-    expect(shortDate("2025-03-05T12:00:00Z", now)).toContain("2025");
+    expect(gameDate("2026-03-05T12:00:00Z", { now })).not.toContain("2026");
+    expect(gameDate("2025-03-05T12:00:00Z", { now })).toContain("2025");
   });
 });

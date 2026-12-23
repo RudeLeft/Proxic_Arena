@@ -179,12 +179,6 @@ public abstract class GeneratedControllerBase extends PlayerController {
         return hidden ? "a hidden card" : card.getName();
     }
 
-    public static void printReachedStubs() {
-        System.out.println();
-        System.out.println("=== stubs reached this run: " + REACHED_STUBS.size() + " ===");
-        REACHED_STUBS.forEach((k, v) -> System.out.println("    " + v + "x  " + k));
-    }
-
     @Override
     public forge.game.spellability.SpellAbility getAbilityToPlay(forge.game.card.Card a0, java.util.List<forge.game.spellability.SpellAbility> a1, forge.util.ITriggerEvent a2) {
         loud("getAbilityToPlay", a0, a1, a2);

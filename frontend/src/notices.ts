@@ -12,9 +12,9 @@ import type { ReactNode } from "react";
 import { goneTitle } from "./lobbyView";
 import { REQUEST_TAKEN_BACK, type LobbyState } from "./lobby";
 
-export type NoticeTone = "gold" | "red" | "blue";
+type NoticeTone = "gold" | "red" | "blue";
 
-export interface NoticeAction {
+interface NoticeAction {
   label: string;
   primary?: boolean;
   run: () => void;
@@ -37,7 +37,7 @@ export interface Notice {
 }
 
 export const NEWS_MS = 8000;
-export const MAX_SHOWN = 3;
+const MAX_SHOWN = 3;
 
 /** Newest on top, three at most; the ones waiting below, the next to come up first. */
 export function arrange<T>(

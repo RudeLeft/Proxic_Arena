@@ -47,6 +47,7 @@ import {
   setStatus,
   signInsByPerson,
   signOutEverywhere,
+  countText,
   sizeText,
   upText,
   versionParts,
@@ -144,8 +145,6 @@ const READ: Record<AdminList, () => Promise<unknown>> = {
   signIns: () => fetchSignIns(),
   computers: () => fetchComputers(),
 };
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export default function AdminPage() {
   const { state } = useAuth();
@@ -279,7 +278,7 @@ export default function AdminPage() {
     {
       key: "Rooms in use",
       value: numbers.rooms,
-      sub: numbers.playing ? `${plural(numbers.playing, "game")} running` : "no games running",
+      sub: numbers.playing ? `${countText(numbers.playing, "game")} running` : "no games running",
       ...(unread ? NONE : {}),
     },
     {
@@ -304,9 +303,9 @@ export default function AdminPage() {
   const counts: Record<TabId, { text: string; gold?: boolean }> = {
     accounts:
       invitesWaiting > 0
-        ? { text: `${plural(invitesWaiting, "invite")} waiting`, gold: true }
+        ? { text: `${countText(invitesWaiting, "invite")} waiting`, gold: true }
         : { text: counted ? String(numbers.active) : "" },
-    "sign-ins": { text: counted ? plural(counted.signInNames, "name") : "" },
+    "sign-ins": { text: counted ? countText(counted.signInNames, "name") : "" },
     computers: { text: counted ? String(counted.computers) : "" },
     rooms: { text: counted ? String(numbers.rooms) : "" },
     games: { text: counted ? String(counted.gamesStarted ?? counted.games) : "" },
@@ -1175,7 +1174,7 @@ function ServerPanel({
         {keepDays !== null && (
           <div className="pa-admin-check">
             <dt>Game records kept</dt>
-            <dd>{plural(keepDays, "day")}</dd>
+            <dd>{countText(keepDays, "day")}</dd>
             <dd className="pa-admin-check-state" />
           </div>
         )}

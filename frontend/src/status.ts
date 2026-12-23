@@ -44,7 +44,7 @@ export async function buildTagOf(buildId: string | null): Promise<string | null>
 }
 
 /** `GET /api/system/status` -- signed-in, the server's own checks. */
-export interface SystemStatus {
+interface SystemStatus {
   server: string;
   database: string;
   forgeRuntime: string;

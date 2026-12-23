@@ -54,7 +54,9 @@ beforeEach(async () => {
     </MemoryRouter>,
   ).container;
   await new Promise((r) => setTimeout(r, 0));
-});
+  // The whole catalog: about 1.5 s alone, over the 10 s hook default while both vitest
+  // halves run beside other builds (as spec 0260's C-38 found for the other catalog renders).
+}, 30_000);
 
 const entry = (id: string) => page.querySelector<HTMLElement>(`[data-entry="${id}"] .ct-near`)!;
 

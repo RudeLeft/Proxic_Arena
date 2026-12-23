@@ -109,7 +109,7 @@ public final class MatchController extends GeneratedControllerBase {
                             new java.util.ArrayList<>(labels.keySet()),
                             // Mandatory: there is no third answer.
                             true,
-                            // Spec 0113 (W1-178) -- "Keep this hand of seven cards, or mulligan?"
+                            // Spec 0113 (W1-178) -- "Keep this hand of 7 cards, or mulligan?"
                             keepWords(player.getCardsIn(forge.game.zone.ZoneType.Hand).size()),
                             pending -> host.publishDecision(pending, labels));
             return !"mulligan:again".equals(choice);
@@ -2056,6 +2056,12 @@ public final class MatchController extends GeneratedControllerBase {
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
         targets.addProperty("least", min);
         targets.addProperty("most", most);
+        // Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the
+        // first adds to the cost, when the spell's own card says so.
+        String perTarget = perTargetCost(ability);
+        if (perTarget != null) {
+            targets.addProperty("perTarget", perTarget);
+        }
         // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").
         if (cancellable) {
@@ -3024,7 +3030,7 @@ public final class MatchController extends GeneratedControllerBase {
                 || announce.startsWith("AdditionalCostPayTimes"));
     }
 
-    /** Spec 0204 -- an extra-cost option's words: "None", "Pay it once", "Pay it twice", "Pay it three times". */
+    /** Spec 0204 -- an extra-cost option's words: "None", "Pay it once", "Pay it twice", "Pay it 3 times". */
     static String extraLabel(int times) {
         return times == 0 ? "None"
                 : times == 1 ? "Pay it once"
@@ -3085,6 +3091,39 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
         return NumberCosts.plus(String.join("", parts), null, 0);
+    }
+
+    /**
+     * Spec 0267 item 5 (Decision 138 Q4 B) -- what each target after the first
+     * adds to [ability]'s cost, as a mana cost ("{1}", "{W}{U}"), or null: a
+     * spell whose own card raises its cost per target beyond the first --
+     * Forge's RaiseCost rule on the card itself whose amount is strive's or
+     * counts the spell's targets less one (Fireball, Officious Interrogation),
+     * its Cost$ ({1} when it names none). A fact from the card's rules (as
+     * raiseFor reads them), never its words; no card is named here.
+     */
+    static String perTargetCost(SpellAbility ability) {
+        SpellAbility root = ability == null ? null : ability.getRootAbility();
+        if (root == null || !root.isSpell() || root.getHostCard() == null) {
+            return null;
+        }
+        for (forge.game.staticability.StaticAbility st : root.getHostCard().getStaticAbilities()) {
+            if (!st.checkMode(forge.game.staticability.StaticAbilityMode.RaiseCost)
+                    || !"Card.Self".equals(st.getParam("ValidCard"))) {
+                continue;
+            }
+            String amount = st.getParamOrDefault("Amount", "");
+            String counted = st.hasSVar(amount) ? st.getSVar(amount)
+                    : root.getHostCard().hasSVar(amount) ? root.getHostCard().getSVar(amount) : "";
+            if ("Strive".equals(amount) || counted.startsWith("TargetedObjects$Amount/Minus.1")) {
+                StringBuilder cost = new StringBuilder();
+                for (String shard : st.getParamOrDefault("Cost", "1").trim().split("\\s+")) {
+                    cost.append('{').append(shard).append('}');
+                }
+                return cost.toString();
+            }
+        }
+        return null;
     }
 
     /** Spec 0204 -- the host card's RaiseCost ability counted by [announce] (its Amount$), or null. */
@@ -3299,7 +3338,7 @@ public final class MatchController extends GeneratedControllerBase {
         return name == null || name.isEmpty() ? "Face-down card" : name;
     }
 
-    private static String revealed(forge.game.player.DelayedReveal reveal) {
+    static String revealed(forge.game.player.DelayedReveal reveal) {
         if (reveal == null || reveal.getCards() == null || reveal.getCards().isEmpty()) {
             return "";
         }
@@ -3309,32 +3348,29 @@ public final class MatchController extends GeneratedControllerBase {
         // empty); a face-down card is named only as this player may know it.
         reveal.getCards().forEach(card -> names.add(revealName(card)));
 
-        // CAPPED, and says when it is capping.
-        //
         // This is built for "look at the top seven", where naming
         // them all is the point. A library search hands over the
         // whole library -- fifty-six names measured, which buries
         // the question underneath its own context and repeats most
-        // of the options. Nothing is hidden silently: the count of
-        // what is not listed is part of the sentence, and the
-        // cards a player may actually TAKE are the options, which
-        // are never capped.
-        int shown = Math.min(names.size(), REVEAL_LIMIT);
-        return revealedWords(null, names.subList(0, shown), names.size() - shown);
+        // of the options. Spec 0267 (Decision 138 Q3 A, B-03): past
+        // REVEAL_LIMIT nothing is said at all (it ended "... and 44
+        // more", and the search tray threw it away); the cards a
+        // player may actually TAKE are the options, never capped, and
+        // the tray shows every card.
+        if (names.size() > REVEAL_LIMIT) {
+            return "";
+        }
+        return revealedWords(null, names);
     }
 
     /**
      * Spec 0113 (W1-189, W1-253, W1-310) -- "You are looking at Island,
-     * Impulse and Forest.", "..., Forest and 44 more." ([prefix] Forge's own,
-     * its colon dropped; blank: ours).
+     * Impulse and Forest." ([prefix] Forge's own, its colon dropped; blank:
+     * ours). Every card is named (spec 0267: no "and 44 more").
      */
-    static String revealedWords(String prefix, java.util.List<String> names, int more) {
+    static String revealedWords(String prefix, java.util.List<String> names) {
         String p = prefix == null || prefix.isBlank() ? "You are looking at" : prefix.trim().replaceAll(":$", "");
-        java.util.List<String> all = new java.util.ArrayList<>(names);
-        if (more > 0) {
-            all.add(PlainWords.number(more) + " more");
-        }
-        return p + " " + PlainWords.and(all) + ".";
+        return p + " " + PlainWords.and(names) + ".";
     }
 
     /**
@@ -3816,7 +3852,7 @@ public final class MatchController extends GeneratedControllerBase {
      * "Add N mana in any combination of colours" -- Phase 8, 88 cards
      * (Manamorphose, Firebrand Archer...). Forge's human screen spreads N
      * among the colours, each at most once when they must differ; here, one
-     * mana at a time: "First of two mana: which color?". Was a loud stub.
+     * mana at a time: "First of 2 mana: which color?". Was a loud stub.
      */
     @Override
     public java.util.Map<Byte, Integer> specifyManaCombo(SpellAbility sa, forge.card.ColorSet colorSet,
@@ -3835,7 +3871,7 @@ public final class MatchController extends GeneratedControllerBase {
             if (labels.isEmpty()) {
                 break;
             }
-            // Spec 0113 (W1-193) -- "First of two mana: which color?"
+            // Spec 0113 (W1-193) -- "First of 2 mana: which color?"
             String answer = askOne("specifyManaCombo", manaComboWords(source, n, manaAmount, different), labels, true);
             String id = answer == null ? labels.keySet().iterator().next() : answer;
             result.merge(Byte.parseByte(id.substring("color:".length())), 1, Integer::sum);
@@ -4289,7 +4325,7 @@ public final class MatchController extends GeneratedControllerBase {
         return shownNow(seen, how, () -> askIndex("chooseCardsPile", texts, true, asked(card, "choose a pile."))) == 0;
     }
 
-    /** "Pile 1: Island, Lightning Bolt", or "Pile 1: two face-down cards". */
+    /** "Pile 1: Island, Lightning Bolt", or "Pile 1: 2 face-down cards". */
     private String pile(String title, forge.game.card.CardCollectionView cards, boolean shown) {
         if (cards.isEmpty()) {
             return title + ": no cards";
@@ -5398,7 +5434,7 @@ public final class MatchController extends GeneratedControllerBase {
             int max,
             forge.game.card.CardCollectionView visibleToChooser) {
         String whose = discarder == player ? "your hand" : discarder.getName() + "'s hand";
-        // Spec 0113 (W1-211) -- "Discard two cards from your hand.", "Discard up to one card from Bob's hand."
+        // Spec 0113 (W1-211) -- "Discard 2 cards from your hand.", "Discard up to one card from Bob's hand."
         String title = (min == max ? "Discard " : "Discard up to ") + PlainWords.count(max, "card") + " from " + whose
                 + ".";
         return new forge.game.card.CardCollection(
@@ -7980,12 +8016,12 @@ public final class MatchController extends GeneratedControllerBase {
                 + m.group(2).toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** W1-178 -- "Keep this hand of seven cards, or mulligan?" */
+    /** W1-178 -- "Keep this hand of 7 cards, or mulligan?" */
     static String keepWords(int cards) {
         return "Keep this hand of " + PlainWords.count(cards, "card") + ", or mulligan?";
     }
 
-    /** W1-179 -- "Choose a card to put on the bottom (two to go)." */
+    /** W1-179 -- "Choose a card to put on the bottom (2 to go)." */
     static String tuckWords(int toGo) {
         return "Choose a card to put on the bottom (" + PlainWords.number(toGo) + " to go).";
     }
@@ -8025,7 +8061,7 @@ public final class MatchController extends GeneratedControllerBase {
         return asked + " (" + PlainWords.capitalNumber(left) + " left to divide.)";
     }
 
-    /** W1-193 -- "First of two mana from Manamorphose: which color?" ([source] null: no card). */
+    /** W1-193 -- "First of 2 mana from Manamorphose: which color?" ([source] null: no card). */
     static String manaComboWords(String source, int n, int of, boolean different) {
         String from = source == null || source.isBlank() ? "" : " from " + source;
         if (of == 1) {

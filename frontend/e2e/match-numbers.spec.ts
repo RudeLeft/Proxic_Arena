@@ -187,7 +187,7 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             if (kind === "chooseNumberForKeywordCost") {
               await click(dial.getByRole("button", { name: "None" }));
             } else {
-              await click(dial.locator("button.gs-win-btn-quiet"));
+              await click(dial.locator('button.gs-win-btn-second[data-key="esc"]'));
               continue;
             }
           }
@@ -240,9 +240,9 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             // Amendment 17: what is chosen is shown, and the act button
             // really cancels -- the first time; then Done goes on.
             const bubble = panel.locator('.gs-win[data-kind="chooseTargetsFor"]');
-            await expect(bubble.locator(".gs-targets-chosen")).toHaveText(
-              /^Chosen so far: .+ and .+$/,
-            );
+            // Spec 0267 item 5: one chosen target per line under "Chosen so far:".
+            await expect(bubble.locator(".gs-targets-chosen")).toHaveText(/^Chosen so far:/);
+            await expect(bubble.locator(".gs-targets-chosen-one")).toHaveCount(chosenNow);
             // Below the most, the title says how many more may be. At the most
             // (Rolling Thunder with X = 2: two damage, two targets at most) it
             // says it is ready (specs 0175, 0177; CI run 48809169164).

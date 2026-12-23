@@ -21,6 +21,7 @@
 //
 // `ci/check-notes.mjs` (AGENTS UI-017) fails a `title` on a game-screen control.
 
+import { overlaps } from "./chatPlace";
 import { capital, countWords } from "../words";
 import {
   useEffect,
@@ -34,7 +35,8 @@ import { createPortal } from "react-dom";
 import { ManaText } from "./ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "./pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
-import { screenZoom, unzoomRect } from "./uiScale";
+import { bandOf } from "./tabOrder";
+import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "./uiScale";
 
 /** Focus by the Tab key (`:focus-visible`), as the white ring shows it. */
 export function focusByKey(el: HTMLElement): boolean {
@@ -58,7 +60,7 @@ export function plateNotePlace(
 ): CSSProperties {
   const beside = plate ? new DOMRect(plate.left, piece.top, plate.width, piece.height) : piece;
   const place = notePlace(beside, layer);
-  const scale = Math.max(1, layer.height / 1080);
+  const scale = uiScaleFor(layer.height);
   const half = (noteH * scale) / 2;
   const edge = NOTE_GAP * scale;
   const top = Math.min(Math.max(Number(place.top), half + edge), layer.height - half - edge);
@@ -66,7 +68,7 @@ export function plateNotePlace(
 }
 
 /** What a note says: a title, and where it helps one line. */
-export interface ControlNoteText {
+interface ControlNoteText {
   title: string;
   line?: string | null | undefined;
 }
@@ -89,7 +91,7 @@ export function noteAttrs(title: string, line?: string | null): NoteAttrs {
 }
 
 /** Spec 0265 -- what a note about a card says: its heading, its name, whose card it is, its words. */
-export interface CardNoteText {
+interface CardNoteText {
   /** The small grey capital heading ("Trigger", "Ability", a keyword); none for a card or a spell. */
   kicker?: string | null | undefined;
   /** Its name, in the Next label's words for a stack item ("Your Grapeshot's trigger"). */
@@ -121,7 +123,7 @@ export function countNote(n: number, one: string, many = `${one}s`): string {
 }
 
 /** The noted control [target] is in, or null. Works across the chat's own window (no `instanceof`). */
-export function notedOf(target: EventTarget | null): HTMLElement | null {
+function notedOf(target: EventTarget | null): HTMLElement | null {
   const el = target as Element | null;
   if (!el || typeof el.closest !== "function") return null;
   return el.closest<HTMLElement>("[data-hover-note]");
@@ -155,7 +157,7 @@ function textOf(node: Node): string {
 }
 
 /** The note an element carries now (a card note's heading and owner too). */
-export function noteTextOf(el: HTMLElement): ControlNoteText & {
+function noteTextOf(el: HTMLElement): ControlNoteText & {
   kicker?: string | null;
   card?: string | null;
 } {
@@ -335,7 +337,7 @@ export interface NoteRect {
 export const CARD_NOTE_W = 250;
 
 /** Where a card note stands, and where its pointer is along its edge. */
-export interface CardNotePlace {
+interface CardNotePlace {
   /** Its box on the screen (scaled). */
   box: NoteRect;
   /** The side of the card it stands on. */
@@ -345,9 +347,6 @@ export interface CardNotePlace {
   /** The pointer's middle, down the box's edge, before scaling. */
   notch: number;
 }
-
-const overlaps = (a: NoteRect, b: NoteRect) =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /**
  * Spec 0265 (Decision 133) -- a card note beside its card, toward the table:
@@ -369,7 +368,7 @@ export function cardNotePlace(
   const scale = layer.h / 900;
   const w = CARD_NOTE_W * scale;
   const tall = h * scale;
-  const gap = NOTCH_GAP * (layer.h / 1080) + NOTCH_DEPTH * scale;
+  const gap = NOTCH_GAP * (layer.h / UI_BASE_HEIGHT) + NOTCH_DEPTH * scale;
   const edge = NOTE_GAP * scale;
   const aim = card.y + card.h / 2;
   const y = Math.min(Math.max(aim - tall / 2, layer.y + edge), layer.y + layer.h - edge - tall);
@@ -421,13 +420,26 @@ export function CardNote({
     const scope = holder.parentElement ?? holder;
     const avoid = [...scope.querySelectorAll(".bf-rail, .gs-next")].map(local);
     const plate = anchor.closest(".gs-seat");
-    const card = local(anchor);
+    // Spec 0267 (A-02) -- a stack strip: level with the part of it that shows,
+    // standing off its badges (its number and caster's picture), never over them.
+    const whole = local(anchor);
+    const card = { ...whole, h: whole.h * bandOf(anchor) };
+    const tag = anchor.closest(".bf-stack-slot")?.querySelector(".bf-stack-tag");
+    const badges = tag ? local(tag) : null;
     const next = cardNotePlace(
       card,
       { x: 0, y: 0, w: layer.width, h: layer.height },
       self.current?.offsetHeight ?? 0,
       avoid,
-      plate ? { ...local(plate), y: card.y, h: card.h } : card,
+      plate
+        ? { ...local(plate), y: card.y, h: card.h }
+        : badges
+          ? {
+              ...card,
+              x: Math.min(badges.x, card.x),
+              w: card.x + card.w - Math.min(badges.x, card.x),
+            }
+          : card,
     );
     setPlace((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, text, place]);

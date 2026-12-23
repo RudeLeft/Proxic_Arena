@@ -85,7 +85,7 @@ export function firstPlace(bounds: Rect, keepClear: Rect[]): Rect {
 }
 
 /** What is remembered, per user, in this browser. */
-export interface ChatPlace {
+interface ChatPlace {
   mode: "docked" | "floating";
   rect: Rect | null;
 }

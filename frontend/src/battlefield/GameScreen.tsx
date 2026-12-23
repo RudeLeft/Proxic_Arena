@@ -362,7 +362,7 @@ export const THEIR_SPELL_HOLD_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_B
 export const RETARGET_HOLD_MS = 1200; // not paced: a limit (spec 0106)
 
 /** Spec 0100, item 8 -- a stack entry on both boards aims at something new (as many targets, one changed). */
-export function retargeted(was: Snapshot, now: Snapshot): boolean {
+function retargeted(was: Snapshot, now: Snapshot): boolean {
   return now.stack.some((entry) => {
     const before = was.stack.find((b) => b.id === entry.id);
     if (!before || entry.targets.length === 0 || before.targets.length !== entry.targets.length)
@@ -4239,7 +4239,7 @@ interface LadderBoard {
 }
 
 /** Spec 0213 (Decision 87) -- a step skipped this turn, on the turn bar. */
-export interface SkippedRow {
+interface SkippedRow {
   label: string;
   /** The cards that did it, when the game named them, with their pictures. */
   cards: { name: string; art: string | null | undefined }[];
@@ -4687,11 +4687,6 @@ export function endingWords(
     match.outcome,
     match.status === "FAILED_RUNTIME",
   );
-}
-
-/** Spec 0113 (W1-287) -- a pile's size, said: "empty", "one card", "seven cards", "40 cards". */
-export function pileWords(count: number): string {
-  return count === 0 ? "empty" : countWords(count, "card");
 }
 
 /**
@@ -5705,7 +5700,7 @@ function QuietAct({
  * board: only while it is still that turn and theirs. Null otherwise (a
  * spectator never).
  */
-export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | null {
+function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | null {
   const passing = board.passing;
   if (!passing || board.spectator) return null;
   return passing.turn === board.turn && board.activeSeat === mySeat ? passing : null;
@@ -5716,7 +5711,7 @@ export function passingOf(board: Snapshot, mySeat: number): SnapshotPassing | nu
  * they are being asked something, or something is on the stack (theirs, or
  * a trigger resolving). "Passing" then gives way to the waiting line.
  */
-export function othersMove(
+function othersMove(
   board: Snapshot,
   mySeat: number,
   asking: { seat: number | null } | null,
@@ -6287,7 +6282,7 @@ function ControlChain({ control }: { control: NonNullable<PlateFacts["control"]>
  * answer for another player (Mindslaver): their name, "Playing for Alice",
  * never a seat number no player knows.
  */
-export function playingFor(
+function playingFor(
   board: { players: readonly { seat: number; name: string }[] } | null | undefined,
   seat: number,
 ): string {
@@ -6410,7 +6405,7 @@ export function ResultBanner({
 }
 
 /** W-24 — the end of the game, as the banner and the column say it. */
-export interface GameOver {
+interface GameOver {
   word: string;
   sub: string;
   turn: string;
@@ -6554,14 +6549,13 @@ export function ActionPopup({
 }) {
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
+  // Spec 0267 item 20 (Decision 139 Q3 B) -- a row without its own cost starts at the left (gs-ab-bare).
   const cost = (c: string | null, kind: string | null) =>
     c ? (
       <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`}>
         {kind === "mana" ? <ManaText text={c} /> : c.replace("-", "−")}
       </span>
-    ) : (
-      <span className="gs-ab-cost gs-ab-none" />
-    );
+    ) : null;
   return (
     // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
     // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the
@@ -6649,7 +6643,7 @@ export function ActionPopup({
                 <button
                   ref={i === 0 ? first : undefined}
                   type="button"
-                  className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
+                  className={`gs-option gs-ab${parts.cost ? "" : " gs-ab-bare"}${o.payable ? "" : " gs-option-unpayable"}`}
                   disabled={busy}
                   onClick={() => onChoose(o.actionId)}
                 >
@@ -6670,7 +6664,7 @@ export function ActionPopup({
             .map((row) => {
               const parts = abilityParts(row.label, name);
               return (
-                <li key={row.label} className="gs-ab gs-ab-no">
+                <li key={row.label} className={`gs-ab gs-ab-no${parts.cost ? "" : " gs-ab-bare"}`}>
                   {cost(parts.cost, parts.kind)}
                   <span className="gs-ab-words">
                     <span className="gs-ab-said">
@@ -6685,14 +6679,14 @@ export function ActionPopup({
       )}
       <div className="gs-popup-foot">
         <WindowButton
-          look="quiet"
+          look="second"
           ref={options.length === 0 ? first : null}
           className="gs-btn-small"
           onClick={onInspect}
         >
           Look closer
         </WindowButton>
-        <WindowButton look="quiet" className="gs-btn-small" onClick={onClose}>
+        <WindowButton look="second" className="gs-btn-small" onClick={onClose}>
           Close
         </WindowButton>
       </div>
@@ -7232,7 +7226,7 @@ export function ZoneViewer({
             // Spec 0242 (Decision 105 S5 B) -- the game's button look, the open tab softly tinted.
             <WindowButton
               key={`${t.seat}:${t.zone}`}
-              look="quiet"
+              look="second"
               className={`gs-btn-small gs-ztray-tab${on ? " gs-btn-on" : ""}`}
               onClick={() => onZone(t)}
             >
@@ -7356,7 +7350,7 @@ export function EndAsk({
           : "Nobody wins, and it can't be resumed."}
       </p>
       <WindowActions>
-        <WindowButton look="quiet" disabled={busy} onClick={onEnd}>
+        <WindowButton look="second" disabled={busy} onClick={onEnd}>
           {concede ? "Concede" : "End the game"}
         </WindowButton>
         <WindowButton look="main" disabled={busy} onClick={keep}>
@@ -7535,7 +7529,7 @@ function GameMenu({
           {choices !== null && choices > 0 && (
             // §7.29 and the keyboard: every answer, as a plain list, from
             // anywhere -- the board is the quick way, never the only way.
-            <WindowButton look="quiet" className="gs-btn-corner gs-list-choices" onClick={onList}>
+            <WindowButton look="second" className="gs-btn-corner gs-list-choices" onClick={onList}>
               List choices ({choices})
             </WindowButton>
           )}
@@ -7615,7 +7609,7 @@ function SpectatingChip({ names, onStop }: { names: string[]; onStop: () => void
       <span>
         Spectating <b>{names.join(" vs ")}</b>
       </span>
-      <WindowButton look="quiet" className="gs-btn-chip" onClick={onStop}>
+      <WindowButton look="second" className="gs-btn-chip" onClick={onStop}>
         Stop
       </WindowButton>
     </span>
@@ -7635,7 +7629,7 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
           "From this side"
         )}
       </span>
-      <WindowButton look="quiet" className="gs-btn-chip" onClick={onSwitch}>
+      <WindowButton look="second" className="gs-btn-chip" onClick={onSwitch}>
         Switch sides
       </WindowButton>
     </span>
@@ -7736,7 +7730,7 @@ function placeOf(
  * why, then the turn, as sentences ("Bob conceded. Turn 7."); no middle dot
  * (that is WHO · CARD's alone).
  */
-export function overWhy(sub: string, turn: string): string {
+function overWhy(sub: string, turn: string): string {
   const said = sub && !/[.!?]$/.test(sub) ? `${sub}.` : sub;
   return [said, turn ? `${turn}.` : ""].filter(Boolean).join(" ");
 }

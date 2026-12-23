@@ -150,6 +150,23 @@
   top: 0;
   transform-origin: 0 0;
 }
+/* Spec 0267 item 4 (Decision 138, A-08) -- the enlarged card with no picture
+   shows its whole name and type: a bar too narrow wraps to a second line at
+   the usual size, growing over the face (as spec 0266 item 12's window
+   picture). The table's small face keeps its one line. */
+.bf-read-face > .bf-bar {
+  z-index: var(--inside-low);
+  height: auto;
+  min-height: calc(var(--card-h) * 0.132);
+  padding-block: calc(var(--card-h) * 0.025);
+  white-space: normal;
+}
+.bf-read-face > .bf-bar > .bf-name,
+.bf-read-face > .bf-bar > .bf-type {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
 /* Spec 0058 -- the cost now, over the printed cost's corner. */
 .bf-read-cost {
   position: absolute;
@@ -1497,6 +1514,23 @@
 }
 .bf-said-theirs {
   color: var(--c-theirs-text);
+}
+/* Spec 0267 (A-04) -- the keyboard ring on a stack card goes round the part of
+   it that shows (its band: from its top to the card in front of it), inside
+   it, so it reaches over no other strip; nothing moves. The one white ring
+   (game.css), at its 2 px on the screen however big the stack card is drawn. */
+.bf-stack-slot:has(> .bf-stack-card:focus-visible)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% * var(--stack-band, 1));
+  z-index: var(--inside-high);
+  border-radius: calc(var(--card-h) * 0.045);
+  outline: calc(var(--border-2) / var(--stack-scale, 1)) solid var(--c-focus);
+  outline-offset: calc(var(--border-2) / var(--stack-scale, 1) * -1);
+  pointer-events: none;
 }
 /* Spec 0245 (Phase 12 Decision 107 S8) -- a stack longer than fits rolls
    behind its front card: the ones out of sight stand right behind the card
@@ -3781,7 +3815,7 @@ img.bf-makes-pip {
   position: absolute;
   z-index: var(--inside-high);
   top: calc(var(--card-h) * -0.04);
-  /* right: SpellMarks xmedRight, 0.06 of the card past its edge, 8 px short of the side column (spec 0266). */
+  /* right: SpellMarks xmedRight (its XMED_OVER past the card's edge, NOTCH_GAP short of the side column; spec 0266). */
   width: calc(var(--card-h) * 0.164);
   height: calc(var(--card-h) * 0.164);
   box-sizing: border-box;

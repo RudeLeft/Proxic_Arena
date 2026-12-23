@@ -4,18 +4,13 @@
 // 0145): the Lobby and Admin share hall.ts's chunk, and the
 // catalogue is not theirs to download.
 
-import {
-  dayText,
-  type HallBadgeHolder,
-  type HallProgress,
-  type HallWallBadge,
-  type Tier,
-} from "./hall";
+import { gameDate } from "./dates";
+import { type HallBadgeHolder, type HallProgress, type HallWallBadge, type Tier } from "./hall";
 import { capital, numberWord } from "./words";
 
 /**
  * Spec 0114 (W2-151) -- a badge's name on its chip: "On Fire", never the run
- * the server writes after it ("On Fire: six wins in a row"), which the
+ * the server writes after it ("On Fire: 6 wins in a row"), which the
  * tooltip says ({@link badgeTip}). Keeps the chip as short as it was.
  */
 export function badgeName(badge: { key?: string; label?: string | null }): string {
@@ -56,10 +51,10 @@ export const TIER_WORDS: Record<Tier, string> = {
 const TIER_RANK: Record<Tier, number> = { common: 1, rare: 2, epic: 3, legendary: 4 };
 
 /** Spec 0141 — the wall's sections, hardest first. */
-export const TIER_ORDER: readonly Tier[] = ["legendary", "epic", "rare", "common"];
+const TIER_ORDER: readonly Tier[] = ["legendary", "epic", "rare", "common"];
 
 /** Spec 0135 — one badge: its name, how it is earned, its tier and its symbol (drawn in the page). */
-export interface BadgeInfo {
+interface BadgeInfo {
   key: string;
   name: string;
   how: string;
@@ -417,7 +412,7 @@ export const BADGES: readonly BadgeInfo[] = [
 ];
 
 /** Spec 0135 — the "games" badge's levels: games played, name and tier. */
-export const GAME_LEVELS: readonly { games: number; name: string; tier: Tier }[] = [
+const GAME_LEVELS: readonly { games: number; name: string; tier: Tier }[] = [
   { games: 10, name: "Regular", tier: "common" },
   // Spec 0141: Common at every level (the ring matches its section).
   { games: 25, name: "Veteran", tier: "common" },
@@ -487,7 +482,7 @@ export function wallEntries(
 }
 
 /** Spec 0135 — the wall's filters: Everyone's (all), Mine, Still to earn. */
-export function filterWall(entries: WallEntry[], filter: WallFilter): WallEntry[] {
+function filterWall(entries: WallEntry[], filter: WallFilter): WallEntry[] {
   if (filter === "mine") return entries.filter((e) => e.mine);
   if (filter === "todo") return entries.filter((e) => !e.mine);
   return entries;
@@ -503,8 +498,8 @@ export function progressText(progress: { have: number; need: number; next?: stri
 export function earnedText(holder: HallBadgeHolder, name: string): string {
   const level = holder.level ? GAME_LEVELS[holder.level - 1] : undefined;
   return level
-    ? `${name}: ${level.name} since ${dayText(holder.at)}`
-    : `${name} earned it on ${dayText(holder.at)}`;
+    ? `${name}: ${level.name} since ${gameDate(holder.at)}`
+    : `${name} earned it on ${gameDate(holder.at)}`;
 }
 
 /**
@@ -519,7 +514,7 @@ export function rowBadges<T extends { key: string; tier?: Tier | null | undefine
 }
 
 /** Spec 0141 — one tier's section of the wall: its badges, in the wall's order, after the filter. */
-export interface WallSection {
+interface WallSection {
   tier: Tier;
   /** How many badges the tier has in all (12). */
   count: number;

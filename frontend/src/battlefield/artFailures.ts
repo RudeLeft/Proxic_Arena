@@ -34,7 +34,7 @@ export function failedSha(src: string): string | null {
 }
 
 /** Remember [sha] as a picture that would not load; every subscriber redraws. */
-export function pictureFailed(sha: string): void {
+function pictureFailed(sha: string): void {
   if (failed.has(sha)) return;
   failed.add(sha);
   version++;

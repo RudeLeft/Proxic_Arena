@@ -14,46 +14,23 @@
 // The board is said to both pages as the worker says it (routeWebSocket),
 // with the guest's own cards put on the table (as match-sigils.spec.ts).
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, pointAt, realClick, sharedDeck, startAMatch } from "./match-helpers";
-import { WholeBoards } from "../src/delta";
+import {
+  clearEverything,
+  pointAt,
+  realClick,
+  sharedDeck,
+  startAMatch,
+  relay,
+} from "./match-helpers";
 import { still } from "./game-kit";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0193");
 const QUICK = { timeout: 5_000 };
-
-function relay(page: Page) {
-  const r = {
-    client: null as WebSocketRoute | null,
-    lastSnap: "",
-    seat: 0,
-    holding: false,
-    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
-  };
-  const whole = new WholeBoards();
-  return page
-    .routeWebSocket("**/ws/matches/**", (ws) => {
-      r.client = ws;
-      const server = ws.connectToServer();
-      server.onMessage((m) => {
-        if (typeof m !== "string") return ws.send(m);
-        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
-          r.lastSnap = whole.take(m);
-          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
-          if (!r.holding) ws.send(r.lastSnap);
-          return;
-        }
-        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
-        ws.send(m);
-      });
-      ws.onMessage((m) => server.send(m));
-    })
-    .then(() => r);
-}
 
 /**
  * The close-up's full tiles, measured on the screen: the rim light is the

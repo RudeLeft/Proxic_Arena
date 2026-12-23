@@ -226,7 +226,8 @@ describe("F-0109-A · the short window only while your own spell's big card show
     // Spec 0175 (Decision 36): "1 of 2" in the window, before the chosen line.
     expect(lines(c)).toEqual([
       "1 of 2",
-      "Chosen so far: Gryff Vanguard",
+      // Spec 0267 item 5: whose it is, on its own line under "Chosen so far:".
+      "Chosen so far:Bob's Gryff Vanguard",
       "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);
     expect(c.querySelector(".gs-bubble .gs-targets-done")).toBeTruthy();

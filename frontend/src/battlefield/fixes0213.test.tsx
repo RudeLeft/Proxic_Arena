@@ -220,7 +220,8 @@ describe("F-0213-C · perpetual", () => {
   it("each change named, its card, and that it stays with the card", () => {
     expect(
       perpetualWords([{ kind: "pt", power: -1, toughness: -2, from: "Davriel's Withering" }]),
-    ).toBe("Perpetually -1/-2. From Davriel's Withering. It stays with the card wherever it goes.");
+      // Spec 0267 item 6 (B-09): the true minus, as the close-up writes it.
+    ).toBe("Perpetually −1/−2. From Davriel's Withering. It stays with the card wherever it goes.");
     expect(
       perpetualWords([
         { kind: "keywords", add: ["Flying", "Haste"] },

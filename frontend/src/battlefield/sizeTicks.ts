@@ -21,6 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced } from "./motion";
 import { COLOUR } from "./colours";
 import { T } from "./lookValues";
+import { signed } from "../words";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */
 export interface Size {
@@ -30,7 +31,7 @@ export interface Size {
 }
 
 /** The facts a size is read from (a battlefield card, as the game sent it). */
-export interface Sized {
+interface Sized {
   id: string;
   name: string;
   faceDown: boolean;
@@ -54,10 +55,10 @@ export interface Sized {
  * - loyalUp / loyalDown: a planeswalker -- gold "+1", red "−3" with the
  *   shake (7 A)
  */
-export type SizeLook = "up" | "down" | "worn" | "hit" | "healed" | "loyalUp" | "loyalDown";
+type SizeLook = "up" | "down" | "worn" | "hit" | "healed" | "loyalUp" | "loyalDown";
 
 /** One permanent's change this round. */
-export interface SizeChange {
+interface SizeChange {
   card: string;
   from: Size;
   to: Size;
@@ -99,11 +100,6 @@ export function sizeOf(card: Sized): Size {
     toughness: card.toughness - (card.dies ? 0 : Math.max(0, card.damage ?? 0)),
     loyalty: null,
   };
-}
-
-/** "+3", "−4" (the minus sign, as 0077's floats), "+0". */
-export function signed(n: number): string {
-  return n < 0 ? `−${-n}` : `+${n}`;
 }
 
 /**
@@ -212,7 +208,7 @@ export const SIZE_COLOUR: Record<SizeLook, string> = {
 };
 
 /** How many points a change counts. */
-export function pointsOf(change: { from: Size; to: Size }): number {
+function pointsOf(change: { from: Size; to: Size }): number {
   const d = (a: number | null, b: number | null) => Math.abs((b ?? 0) - (a ?? 0));
   return Math.max(
     d(change.from.power, change.to.power),
@@ -233,7 +229,7 @@ export function countSpan(change: SizeChange): number {
 }
 
 /** One point of a change, still to come or landed: what it adds to each number. */
-export interface SizeStep {
+interface SizeStep {
   card: string;
   at: number;
   power: number;
@@ -249,7 +245,7 @@ export interface PlayedSize {
 }
 
 /** A change as one step: each number switches to the new size at once. */
-export function sizeSteps(played: readonly PlayedSize[]): SizeStep[] {
+function sizeSteps(played: readonly PlayedSize[]): SizeStep[] {
   // Amendment 1 (owner, 2026-11-12): no counting on cards -- the number
   // switches to the new size in one step, with its pop, as the float rises.
   // (The life shield, spec 0077, still counts point by point.)

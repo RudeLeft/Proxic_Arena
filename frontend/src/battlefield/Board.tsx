@@ -27,6 +27,7 @@
 // burst and the amount. All of it is drawn from data Forge supplies (§7.61
 // B2-B4, B13, and the damage wave's fights); none of it is inferred here.
 
+import { UI_BASE_HEIGHT } from "./uiScale";
 import { useScreenTabOrder } from "./tabOrder";
 import { useStackRoll } from "./stackRoll";
 import { sameContent, sameProps } from "./sameProps";
@@ -85,7 +86,7 @@ import { NextLabel } from "./NextLabel";
 import { ManaCost, costChange, manaSymbols, symbolUrl } from "./ManaCost";
 import { RulesWords } from "./RulesWords";
 import { litShadow, type PayPip } from "./manaBalls";
-import { orList, pictureSymbol, someWords, symbolWords } from "../words";
+import { orList, pictureSymbol, signed, someWords, symbolWords } from "../words";
 import {
   ASIDE_MS,
   abilityPayBox,
@@ -427,7 +428,6 @@ import {
   startSizeSteps,
   SHAKE_MS,
   SHRINK_BEAT_MS,
-  signed,
   useSizeClock,
   type PlayedSize,
   type SizeChanges,
@@ -1028,10 +1028,10 @@ export interface BoardProps {
  * as a glyph and words, never colour alone). */
 export type Look = "land" | "creature" | "artifact" | "walker";
 /** Spec 0266 item 9 -- the face colour of a table card with no picture. */
-export type Hue = "white" | "blue" | "black" | "red" | "green" | "none";
+type Hue = "white" | "blue" | "black" | "red" | "green" | "none";
 const HUES: Record<string, Hue> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
 /** Its one colour by its printed cost; "none" for several or none. */
-export function hueOf(manaCost: string | null | undefined): Hue {
+function hueOf(manaCost: string | null | undefined): Hue {
   const found = new Set(
     manaSymbols(manaCost ?? null)
       .flatMap((s) => s.split(""))
@@ -1097,7 +1097,7 @@ function Glyph({ look, className }: { look: Look; className: string }) {
 
 /** The type line's first part, as the canvas's bottom bar shows it:
  * "Creature — Angel" reads "Creature". */
-export function shortType(types: string): string {
+function shortType(types: string): string {
   const head = types.split(/\s+—\s+/)[0] ?? "";
   return head.replace(/\bBasic\s+/, "");
 }
@@ -3248,7 +3248,7 @@ function playFans({
   landed: (tile: string) => number;
 }) {
   if (!cards) return;
-  const k = g.height / 1080;
+  const k = g.height / UI_BASE_HEIGHT;
   const wasCards = new Map(was.fans.map((c) => [c.id, c]));
   const tileScale = (box: Box) => (g.cardH * AT_ZONE_SCALE) / Math.max(1, box.h);
   const settle = hold + (resolved ? RESOLVE_MS : 0);
@@ -3489,7 +3489,7 @@ export const REST_AGAIN_MS = T[2500]; // not paced: the game's own wait
 const NOT_PAUSED = { held: false, epoch: 0 };
 
 /** Spec 0105 -- one resting stack card as this page drew it (performance.now() times). */
-export interface StackRestSeen {
+interface StackRestSeen {
   id: string;
   name: string;
   /** The rest the board said. */
@@ -3507,7 +3507,7 @@ export interface StackRestSeen {
  * the window (`__proxicStackRests`), for the real-click game to read at its
  * end (F-0105-I): presentation only, the last 50.
  */
-export function stackRestRecord(): StackRestSeen[] {
+function stackRestRecord(): StackRestSeen[] {
   if (typeof window === "undefined") return [];
   const holder = window as unknown as { __proxicStackRests?: StackRestSeen[] };
   const list = (holder.__proxicStackRests ??= []);
@@ -9428,7 +9428,7 @@ export function Board({
         const numbers: FightMark[] = [];
         const say = (side: Side, n: number, at: number) => {
           const pile = where[`${side}:library`];
-          const k = g.height / 1080;
+          const k = g.height / UI_BASE_HEIGHT;
           numbers.push({
             key: `opening:${opening.key}:${side}:${n}:${at}`,
             kind: "number",
@@ -10242,7 +10242,7 @@ export function Board({
             at: stackMarkAt(
               box,
               g,
-              (40 * g.height) / 1080,
+              (40 * g.height) / UI_BASE_HEIGHT,
               stack?.[beside]?.count ? String(stack[beside].count).length : 0,
             ),
             choose: acts.some((a) => a.breathing),
@@ -10408,7 +10408,7 @@ export function Board({
           // Spec 0168 (Q5 A) -- the table's size against a 1080-high screen:
           // its faces (the stack's "cast by") are the standard size at 1080
           // and grow with it.
-          ["--bf-table-scale" as string]: String(g.height / 1080),
+          ["--bf-table-scale" as string]: String(g.height / UI_BASE_HEIGHT),
           // CSS settles only what is not a journey (a hand card rising);
           // journeys are Glide, run by glide().
           // Spec 0106 -- the canvas's time: the sheet paces it (--pa-pace), so
@@ -10657,6 +10657,9 @@ export function Board({
                 // Spec 0082: copies on their way are in front of it all.
                 zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
                 ["--stack-scale" as string]: String(box.scale),
+                // Spec 0267 (A-02, A-04, A-05) -- the share of it that shows: its note,
+                // keyboard ring and Tab place go by it.
+                ...(waiting ? {} : { ["--stack-band" as string]: places.band[i]!.toFixed(4) }),
                 ...(rolled.mine ? { ["--move-ms" as string]: "var(--t-200)" } : {}),
                 // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
                 // it takes no clicks until it lands (F-LAY-11).

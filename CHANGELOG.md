@@ -4,6 +4,22 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.122.0 — 2026-12-23
+
+Fixes from the eighth live check, each the way you picked it, and the start of the Deck Builder in Arena on paper.
+
+- **Stack strips:** pointing at a strip puts its note level with that strip, the keyboard ring goes round that strip only, and Tab goes down the strips in order.
+- **The gold button stays gold** when you point at it.
+- **A discard cost shows one count** ("0 of 2"), not two.
+- **A card with no picture shows its whole name** when enlarged ("Grizzly Bears").
+- **Fireball's target window** lists each chosen target on its own line with whose it is ("Pat's Gray Ogre") and says "Each target after the first costs 1 more mana."
+- **List choices rows leave out reminder text in brackets**, and every row in a card's pop-up starts at the left.
+- **Once every card is picked** in a put-back or delve tray, only Done shows.
+- **Pages ask in place:** removing a player from a room and the Admin invite link appear where you clicked, and Card Zoom uses the game's close mark.
+- **A busy round in the play log** ends "Lots more happened this round, too much to list here."
+- The game's own words use a true minus sign; a code tidy-up behind the scenes.
+- **Phase 13, the Deck Builder in Arena, is locked** (Decision 143): its plan is in `PHASE_13_DECK_BUILDER_LOCKED.md`. Nothing of it is built in this version yet.
+
 ## 1.121.0 — 2026-12-23
 
 Thirteen small things from the latest live check, each the way you picked it.

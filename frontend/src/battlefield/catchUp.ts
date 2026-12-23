@@ -40,7 +40,7 @@ import { T } from "./lookValues";
 /** Owner decision 5, Q1 B -- the missed moments play at three times their speed. */
 export const CATCH_UP_RATE = 3;
 /** Owner decision 5, Q2 B -- more updates than this are not replayed: straight to now. */
-export const CATCH_UP_LIMIT_BOARDS = 20;
+const CATCH_UP_LIMIT_BOARDS = 20;
 /** Owner decision 5, Q2 B -- nor a replay longer than this (estimated, or as it really runs). */
 export const CATCH_UP_LIMIT_MS = 6_000; // not paced: a limit (spec 0119)
 /** Spec 0119 -- the least a replayed board is held (at 1x; divided by the rate). */
@@ -63,7 +63,7 @@ const TURN_MS = 600; // not paced: an estimate (spec 0119)
  * MOMENT_FLOOR_MS. An estimate for the limit and the replay's pace; the
  * replay's real running time is checked against the limit too.
  */
-export function momentOf(before: Snapshot | null, board: Snapshot): number {
+function momentOf(before: Snapshot | null, board: Snapshot): number {
   let ms = MOMENT_FLOOR_MS;
   const was = new Set((before?.stack ?? []).map((e) => e.id));
   const fresh = board.stack.filter((e) => !was.has(e.id));
@@ -84,7 +84,7 @@ export function holdOf(before: Snapshot | null, board: Snapshot): number {
 }
 
 /** The whole replay's estimate, in ms, from [from] (the board on the table) through [boards]. */
-export function replayEstimate(from: Snapshot | null, boards: readonly Snapshot[]): number {
+function replayEstimate(from: Snapshot | null, boards: readonly Snapshot[]): number {
   let before = from;
   let total = 0;
   for (const board of boards) {
@@ -95,7 +95,7 @@ export function replayEstimate(from: Snapshot | null, boards: readonly Snapshot[
 }
 
 /** Past the limit (owner decision 5, Q2 B): more than 20 updates, or more than 6 s of replay. */
-export function pastLimit(catchUp: CatchUp): boolean {
+function pastLimit(catchUp: CatchUp): boolean {
   return (
     catchUp.updates + catchUp.missed > CATCH_UP_LIMIT_BOARDS ||
     replayEstimate(catchUp.from, catchUp.boards) > CATCH_UP_LIMIT_MS
@@ -107,15 +107,11 @@ export function pastLimit(catchUp: CatchUp): boolean {
  * own lines that came after the table stopped, oldest first, each one move.
  * Only lines of boards up to [upTo] (the board now on the table: HID-005).
  */
-export function awayLines(
-  log: readonly PlayLogLine[],
-  logFrom: number,
-  upTo: number,
-): PlayLogLine[] {
+function awayLines(log: readonly PlayLogLine[], logFrom: number, upTo: number): PlayLogLine[] {
   return log.filter((line) => line.n > logFrom && line.rev <= upTo);
 }
 
-export interface CatchUpView {
+interface CatchUpView {
   /** The board to draw instead of the newest one while replaying; null: draw the newest. */
   shown: Snapshot | null;
   /** Replaying: the act button's sign; the question waits. */

@@ -610,7 +610,7 @@ function PlateWindow({
           {children}
         </div>
         <PeekFoot className="gs-status-foot">
-          <WindowButton look="quiet" onClick={onClose}>
+          <WindowButton look="second" onClick={onClose}>
             Close
           </WindowButton>
         </PeekFoot>
@@ -689,7 +689,7 @@ export function PlateList({
                     </ul>
                   )}
                   {mark.kind === "stickers" && (
-                    <WindowButton look="quiet" onClick={onSheets}>
+                    <WindowButton look="second" onClick={onSheets}>
                       Look at the sheets
                     </WindowButton>
                   )}

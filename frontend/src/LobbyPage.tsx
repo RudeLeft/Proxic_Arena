@@ -20,7 +20,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -28,6 +27,7 @@ import {
   type ReactNode,
 } from "react";
 import { Ask } from "./Ask";
+import { DropArrow } from "./DropArrow";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { gameStarting } from "./early";
@@ -82,10 +82,10 @@ import { ChatPanel } from "./LobbyChat";
 import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
-import { remindHolder, shortDate } from "./hall";
+import { gameDay } from "./dates";
+import { remindHolder } from "./hall";
 import { capital, timesWord } from "./words";
 import { LoadFailed } from "./LoadState";
-import { usePageWindow } from "./pageWindow";
 import { useMinute } from "./useMinute";
 import { Hourglass } from "./Hourglass";
 
@@ -126,9 +126,6 @@ export default function LobbyPage() {
   const [busy, setBusy] = useState(false);
   const [starting, setStarting] = useState(false);
   const [needRoomFor, setNeedRoomFor] = useState<PlayerRow | null>(null);
-  // Owner 2026-10-22: removing a player asks first -- a misclick otherwise
-  // throws a friend out of the room.
-  const [removing, setRemoving] = useState<string | null>(null);
   const [roomName, setRoomName] = useState("");
 
   // §5.119 — a refresh lands you back in the room, and §6.114 back in
@@ -293,7 +290,7 @@ export default function LobbyPage() {
     [send],
   );
 
-  /** "Open a room" from the need-a-room box: open one, then send the invitation it was for. */
+  /** "Open a room" from the need-a-room question: open one, then send the invitation it was for. */
   const openRoomAndInvite = useCallback(async () => {
     const row = needRoomFor;
     setNeedRoomFor(null);
@@ -356,6 +353,9 @@ export default function LobbyPage() {
             me={me.userId}
             onInvite={invite}
             onWithdraw={() => send({ type: "INVITE_WITHDRAW" })}
+            needRoomFor={needRoomFor?.user.userId ?? null}
+            onOpenRoomAndInvite={() => void openRoomAndInvite()}
+            onNoRoom={() => setNeedRoomFor(null)}
           />
           <RoomsColumn
             lobby={lobby}
@@ -380,7 +380,9 @@ export default function LobbyPage() {
             onCancelStart={() => {
               if (room) void run(() => cancelPreparation(room.roomId));
             }}
-            onRemove={(userId) => setRemoving(userId)}
+            onRemove={(userId) => {
+              if (room) void run(() => removeMember(room.roomId, userId, room.revision));
+            }}
             onClose={() => {
               if (room) void runLeaving(() => closeRoom(room.roomId));
             }}
@@ -405,36 +407,6 @@ export default function LobbyPage() {
           </div>
         </div>
       </div>
-
-      {removing && room && (
-        <Dialog
-          label="Remove a player"
-          title={`Remove ${room.members.find((m) => m.userId === removing)?.displayName ?? "this player"} from the room?`}
-          sub="They go back to the lobby and their seat opens. You can invite them again."
-          primary="Remove"
-          onPrimary={() => {
-            const userId = removing;
-            setRemoving(null);
-            void run(() => removeMember(room.roomId, userId, room.revision));
-          }}
-          risky
-          secondary="Keep them"
-          onSecondary={() => setRemoving(null)}
-          onDismiss={() => setRemoving(null)}
-        />
-      )}
-
-      {needRoomFor && (
-        <Dialog
-          label="No room yet"
-          title="You need a room before you can invite anyone"
-          sub={`Open a room and the invitation to ${needRoomFor.user.displayName} will be for that one.`}
-          primary="Open a room"
-          onPrimary={() => void openRoomAndInvite()}
-          secondary="Cancel"
-          onSecondary={() => setNeedRoomFor(null)}
-        />
-      )}
     </main>
   );
 }
@@ -446,11 +418,18 @@ function PlayersPanel({
   me,
   onInvite,
   onWithdraw,
+  needRoomFor,
+  onOpenRoomAndInvite,
+  onNoRoom,
 }: {
   lobby: LobbyState;
   me: string;
   onInvite: (row: PlayerRow) => void;
   onWithdraw: () => void;
+  /** Spec 0267 item 7 -- the player an invitation waits for a room for: asked under their row. */
+  needRoomFor: string | null;
+  onOpenRoomAndInvite: () => void;
+  onNoRoom: () => void;
 }) {
   // Spec 0009: "Away 7 min" counts on by itself.
   const now = useMinute();
@@ -520,6 +499,18 @@ function PlayersPanel({
           onInvite={() => onInvite(row)}
           onWithdraw={onWithdraw}
         />
+        {/* Spec 0267 item 7 (Decision 138 Q6, B-10) -- asked in place, as every page asks. */}
+        {needRoomFor === row.user.userId && (
+          <Ask
+            ask="You need a room before you can invite anyone."
+            why={`Open a room and the invitation to ${row.user.displayName} will be for that one.`}
+            no="Cancel"
+            yes="Open a room"
+            risky={false}
+            onNo={onNoRoom}
+            onYes={onOpenRoomAndInvite}
+          />
+        )}
       </li>
     );
   };
@@ -690,7 +681,7 @@ function RoomsColumn({
       {remind && defendBy && (
         <p className="pa-belt-remind" data-testid="belt-remind">
           <BeltMark />
-          Defend your belt by {shortDate(defendBy)}: finish a game, or it passes on.
+          Defend your belt by {gameDay(defendBy)}: finish a game, or it passes on.
         </p>
       )}
       {mine && listedMine && (
@@ -799,14 +790,12 @@ function asListed(room: RoomView): DirectoryRoom {
 
 /** The gold top of an invitation's card, and its Accept and Decline (spec 0133, 3). */
 function InvitationTop({
-  headingId,
   roomId,
   roomName,
   line,
   onAccept,
   onDecline,
 }: {
-  headingId: string;
   roomId: string;
   roomName: string;
   line: string;
@@ -817,9 +806,7 @@ function InvitationTop({
     <>
       <div className="pa-room-head">
         <span className="pa-tag pa-tag-gold pa-room-invite-tag">Invitation for you</span>
-        <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
-          {roomName}
-        </h3>
+        <h3 className="pa-name pa-name-lg pa-room-name">{roomName}</h3>
         <span className="pa-room-sub pa-room-invite-line">{line}</span>
       </div>
       <span className="pa-room-action">
@@ -848,11 +835,9 @@ function InvitationCard({
   onAccept: (roomId: string) => void;
   onDecline: () => void;
 }) {
-  const headingId = useId();
   return (
     <article className="pa-room pa-room-card pa-room-invited">
       <InvitationTop
-        headingId={headingId}
         roomId={roomId}
         roomName={roomName}
         line={`${from} invited you · your seat is held for you`}
@@ -875,7 +860,7 @@ function seatLine(seat: DirectorySeat): string {
  * card with its name in the card-title face; the invitation for you on top,
  * in gold, with Accept and Decline.
  */
-export function RoomCard({
+function RoomCard({
   room,
   lobby,
   me,
@@ -894,7 +879,6 @@ export function RoomCard({
   onAsk: (roomId: string) => void;
   onCancelAsk: () => void;
 }) {
-  const headingId = useId();
   // Spec 0240: the update's closing time when it comes first, and none while the game starts.
   const closes =
     room.status === "READY_FOR_MATCH"
@@ -911,7 +895,6 @@ export function RoomCard({
     >
       {action.kind === "invited" ? (
         <InvitationTop
-          headingId={headingId}
           roomId={room.roomId}
           roomName={room.name}
           line={`${host} invited you · your seat is held for you${closes ? ` · ${closes.charAt(0).toLowerCase()}${closes.slice(1)}` : ""}`}
@@ -921,9 +904,7 @@ export function RoomCard({
       ) : (
         <>
           <div className="pa-room-head">
-            <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
-              {room.name}
-            </h3>
+            <h3 className="pa-name pa-name-lg pa-room-name">{room.name}</h3>
             <span className="pa-room-sub">
               <span className={`pa-room-line pa-room-line-${line.tone}`}>
                 <span className="pa-room-line-dot" />
@@ -1014,7 +995,6 @@ export function GameRow({
   lobby: LobbyState;
   me: string;
 }) {
-  const headingId = useId();
   const players = room.seats.map((seat) => seat.displayName);
   const mine = room.seats.some((seat) => seat.userId === me);
   return (
@@ -1030,9 +1010,7 @@ export function GameRow({
         ))}
       </span>
       <span className="pa-game-text">
-        <h3 id={headingId} className="pa-name pa-game-name">
-          {room.name}
-        </h3>
+        <h3 className="pa-name pa-game-name">{room.name}</h3>
         <span className="pa-game-who">
           {players.map((name, index) => (
             <span key={`${name}-${index}`}>
@@ -1115,7 +1093,7 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
                 </div>
                 <div className="pa-around-sub">
                   {defences === 0 ? "Not defended yet" : `Defended ${timesWord(defences)}`}
-                  {defendBy ? ` · defend by ${shortDate(defendBy)}` : ""}
+                  {defendBy ? ` · defend by ${gameDay(defendBy)}` : ""}
                 </div>
               </div>
             </>
@@ -1198,12 +1176,14 @@ function YourRoom({
   /** Spec 0054 — Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
-  const headingId = useId();
-  const deckId = useId();
   // Spec 0244: Close room asks about the guest who would be sent away; the
   // guest leaving puts the question away.
   const [closing, setClosing] = useState<string | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
+  // Owner 2026-10-22: removing a player asks first -- a misclick otherwise throws a
+  // friend out of the room. Spec 0267 item 7 (B-10): asked in place, as Close room is.
+  const [removing, setRemoving] = useState<string | null>(null);
+  const removeButton = useRef<HTMLButtonElement | null>(null);
   // Spec 0156 -- your own table's voice: the bot moves you in after your click, when it can.
   const voice = useOwnVoice(lobby, room.roomId, room.name);
   const myMember = room.members.find((m) => m.userId === me) ?? null;
@@ -1262,9 +1242,7 @@ function YourRoom({
           how it works is unchanged. */}
       <div className="pa-panel-head pa-room-top">
         <span className="pa-tag pa-tag-gold pa-room-yours">Your room</span>
-        <h2 id={headingId} className="pa-panel-title pa-room-title">
-          {room.name}
-        </h2>
+        <h2 className="pa-panel-title pa-room-title">{room.name}</h2>
         <span
           className={`pa-status-word ${playing || checking ? "pa-status-word-warn" : "pa-status-word-ok"}`}
         >
@@ -1397,7 +1375,6 @@ function YourRoom({
                 {/* Spec 0012 — the chosen deck's icon, inside the dropdown, shown only to you. */}
                 {chosen && <DeckIcon name={iconOf(chosen)} size={ICON} />}
                 <select
-                  id={deckId}
                   className="pa-select"
                   value={myMember?.selectedDeckId ?? ""}
                   disabled={busy || preparing || starting}
@@ -1421,9 +1398,7 @@ function YourRoom({
                     </option>
                   ))}
                 </select>
-                <svg width="11" height="7" viewBox="0 0 11 7">
-                  <path d="M1 1 L5.5 5.5 L10 1" />
-                </svg>
+                <DropArrow />
               </span>
               {/* Spec 0016 (1): no line under the dropdown, but the way to a deck stays. */}
               {!decksRead.value && decksRead.failed && (
@@ -1481,7 +1456,21 @@ function YourRoom({
             </li>
           </ol>
 
-          {guest && closing === guest.userId ? (
+          {guest && removing === guest.userId ? (
+            <Ask
+              ask={`Remove ${guest.displayName} from the room?`}
+              why="They go back to the lobby and their seat opens. You can invite them again."
+              no="Keep them"
+              yes="Remove"
+              busy={busy}
+              back={removeButton}
+              onNo={() => setRemoving(null)}
+              onYes={() => {
+                setRemoving(null);
+                onRemove(guest.userId);
+              }}
+            />
+          ) : guest && closing === guest.userId ? (
             <Ask
               ask={`Close ${room.name}?`}
               why={`${guest.displayName} is sent back to the lobby.`}
@@ -1504,9 +1493,10 @@ function YourRoom({
                   {guest && !preparing && !starting && (
                     <button
                       type="button"
+                      ref={removeButton}
                       className="pa-btn"
                       disabled={busy}
-                      onClick={() => onRemove(guest.userId)}
+                      onClick={() => setRemoving(guest.userId)}
                     >
                       Remove {guest.displayName}
                     </button>
@@ -1532,76 +1522,5 @@ function YourRoom({
         </>
       )}
     </article>
-  );
-}
-
-// --- the one dialog slot ------------------------------------------------------------
-
-function Dialog({
-  label,
-  title,
-  sub,
-  primary,
-  onPrimary,
-  secondary,
-  onSecondary,
-  onDismiss,
-  risky = false,
-}: {
-  label: string;
-  title: string;
-  /** A line under the title, when there is more to say. */
-  sub?: string;
-  primary: string;
-  onPrimary: () => void;
-  secondary?: string;
-  onSecondary?: () => void;
-  /** Present when closing it is "later", not an answer. */
-  onDismiss?: () => void;
-  /** Something is lost by "yes". */
-  risky?: boolean;
-}) {
-  const firstRef = useRef<HTMLButtonElement | null>(null);
-  const box = useRef<HTMLDivElement | null>(null);
-  const escape = onDismiss ?? onSecondary;
-  usePageWindow(box, escape, firstRef);
-  return (
-    <div className="pa-dialog-backdrop" onClick={escape}>
-      <div className="pa-dialog" ref={box} onClick={(event) => event.stopPropagation()}>
-        {onDismiss && (
-          <button
-            type="button"
-            className="pa-btn pa-btn-sm pa-btn-quiet pa-dialog-close"
-            onClick={onDismiss}
-          >
-            ×
-          </button>
-        )}
-        <div className="pa-dialog-label">{label}</div>
-        <h2 className="pa-dialog-title">{title}</h2>
-        {sub && <p className="pa-dialog-sub">{sub}</p>}
-        <div className="pa-dialog-buttons">
-          {/* Spec 0244: "no" first; a risky "yes" is red, and the keyboard starts on "no". */}
-          {secondary && onSecondary && (
-            <button
-              ref={risky ? firstRef : undefined}
-              type="button"
-              className="pa-btn"
-              onClick={onSecondary}
-            >
-              {secondary}
-            </button>
-          )}
-          <button
-            ref={risky ? undefined : firstRef}
-            type="button"
-            className={`pa-btn ${risky ? "pa-btn-danger" : "pa-btn-main"}`}
-            onClick={onPrimary}
-          >
-            {primary}
-          </button>
-        </div>
-      </div>
-    </div>
   );
 }

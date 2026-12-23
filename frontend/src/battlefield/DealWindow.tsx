@@ -40,7 +40,7 @@ export function DealWindow({
       actions={
         <>
           <WindowButton
-            look="quiet"
+            look="second"
             data-key="esc"
             disabled={busy || clicks.length === 0}
             onClick={onStartOver}

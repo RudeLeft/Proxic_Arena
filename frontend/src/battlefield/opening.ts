@@ -15,8 +15,8 @@
 // game deals, sweeps back and deals again in one update). Each card's
 // movement is a Web Animation (A-00: a click hurries it); with reduce motion
 // nothing moves -- the cards simply are where the game says.
-import { paced } from "./motion";
-import { T } from "./lookValues";
+import { curveOf, paced } from "./motion";
+import { EASE, T } from "./lookValues";
 
 /** One card dealt to the next (the canvas's 0.1 s); each glides 0.5 s. */
 export const DEAL_BEAT_MS = paced(T[100]);
@@ -61,7 +61,8 @@ export function sweptAt(i: number): number {
   return sweepAt(i) + SWEEP_MS;
 }
 
-const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeIO = curveOf(EASE.cubicInOut);
 
 /** A point on the A-00 Glide (a bow of 14% of the distance, lifting 8%) from a to b at p. */
 function glidePose(

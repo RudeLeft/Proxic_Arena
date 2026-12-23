@@ -46,9 +46,6 @@ class Hall(
         return minOf(seasonEnds, defendBy)
     }
 
-    /** Spec 0019 F1 — who holds the Belt now, for the mark beside their name. */
-    fun beltHolder(now: Instant): UUID? = belt(now).holder
-
     /** Spec 0048 -- the Belt as it stands: holder, since, defend-by. */
     fun belt(now: Instant): BeltState {
         val played = games.filter { !it.endedAt.isAfter(now) }

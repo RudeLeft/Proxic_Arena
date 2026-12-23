@@ -36,7 +36,7 @@ export interface Copies {
 }
 
 /** The yes/no questions (askYesNo in the worker: its options carry the roles "yes" and "no"). */
-export const CONFIRM_KINDS = new Set([
+const CONFIRM_KINDS = new Set([
   "confirmTrigger",
   "confirmAction",
   "confirmPayment",
@@ -242,7 +242,7 @@ export function stackWords(description: string, name: string): string {
 }
 
 /** W-05 — one card in the order tray: an ability, and its copies. */
-export interface OrderGroup {
+interface OrderGroup {
   key: string;
   options: DecisionOption[];
 }

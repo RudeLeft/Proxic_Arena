@@ -36,9 +36,9 @@ export type { Holds };
 export type SigilRim = "ice" | "orange" | "violet" | "bone" | "block" | "tapped";
 
 /** The column's groups, bottom up (group 1 is the counters, which are not sigils). */
-export type SigilGroup = 2 | 3 | 4 | 5 | 6;
+type SigilGroup = 2 | 3 | 4 | 5 | 6;
 
-export interface SigilKind {
+interface SigilKind {
   /** The group it stands in (the middle strip's three have none). */
   group: SigilGroup | null;
   rim: SigilRim;

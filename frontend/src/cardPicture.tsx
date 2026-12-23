@@ -14,7 +14,7 @@ import { useReducer } from "react";
 import { notePictureError, usePictureFailed } from "./battlefield/artFailures";
 import { RulesWords } from "./battlefield/RulesWords";
 
-export interface CardWordsProps {
+interface CardWordsProps {
   name: string;
   /** The printed type line ("Creature - Giant"); absent when not known (a token, an unfilled deck). */
   typeLine?: string | null | undefined;

@@ -5,6 +5,7 @@
 // (`.gs-dock-row`, `.gs-list-room`, `.gs-btn-corner`), at 1080 high; change
 // one, change both (e2e/match-next-label.spec.ts measures them on the page).
 
+import { uiScaleFor } from "./uiScale";
 import type { Geometry, Rect } from "./layout";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
@@ -17,6 +18,6 @@ const TOP = 60;
  * buttons never shrink), so the room kept for them does not either.
  */
 export function cornerButtons(g: Geometry): Rect {
-  const k = Math.max(1, g.height / 1080);
+  const k = uiScaleFor(g.height);
   return { x: g.play.x, y: g.height - TOP * k, w: RIGHT * k, h: TOP * k };
 }

@@ -6,7 +6,7 @@
 // error. Kept for the last 15 minutes and at most MAX_LINES lines, in
 // memory only; it leaves the browser only inside a report the player sends.
 
-export interface LogLine {
+interface LogLine {
   /** Milliseconds since the epoch. */
   t: number;
   kind: string;

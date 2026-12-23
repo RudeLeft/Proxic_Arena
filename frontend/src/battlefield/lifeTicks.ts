@@ -26,7 +26,7 @@ import type { LifeChange } from "../match";
 import { T } from "./lookValues";
 
 /** One change still to come on a plate: when (on its clock) and by how much (-3, +2). */
-export interface LifeStep {
+interface LifeStep {
   seat: number;
   at: number;
   amount: number;
@@ -53,7 +53,7 @@ export interface LifeStep {
 }
 
 /** Whether [step] is a blow (see LifeStep.blow). */
-export function isBlow(step: LifeStep): boolean {
+function isBlow(step: LifeStep): boolean {
   return step.blow ?? (step.poison === true || step.amount < 0);
 }
 
@@ -122,7 +122,7 @@ export const LIFE_CHANGE_MAX_MS = 900; // not paced: a limit (spec 0106)
 export const LIFE_BEAT_MS = T[450]; // not paced: a wait (spec 0106)
 
 /** Spec 0077 -- one change as it will play: when it lands, and how long its points take. */
-export interface PlayedChange {
+interface PlayedChange {
   change: LifeChange;
   /** When it lands, from its clock's start. */
   at: number;
@@ -131,7 +131,7 @@ export interface PlayedChange {
 }
 
 /** The ms between two points of an [amount]-point change. */
-export function pointMs(amount: number): number {
+function pointMs(amount: number): number {
   return amount <= 1 ? 0 : Math.min(LIFE_POINT_MS, LIFE_CHANGE_MAX_MS / amount);
 }
 
@@ -184,12 +184,7 @@ export function changeSteps(played: readonly PlayedChange[]): LifeStep[] {
 }
 
 /** How much of [seat]'s change is still to come at [t]: the board's life less this is what shows. */
-export function stillToCome(
-  steps: readonly LifeStep[],
-  seat: number,
-  t: number,
-  poison = false,
-): number {
+function stillToCome(steps: readonly LifeStep[], seat: number, t: number, poison = false): number {
   let sum = 0;
   for (const step of steps)
     if (step.seat === seat && step.at > t && (step.poison === true) === poison) sum += step.amount;
@@ -225,7 +220,7 @@ interface Run {
 }
 
 /** The fights' clock (spec 0067), and spec 0077's for every other change. */
-export type LifeClock = "fights" | "life";
+type LifeClock = "fights" | "life";
 
 const runs = new Map<LifeClock, Run>();
 const listeners = new Set<() => void>();

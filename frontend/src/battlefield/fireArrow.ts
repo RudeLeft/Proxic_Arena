@@ -87,7 +87,7 @@ function rayEdge(card: ArrowCard, to: Point, grow = 0): Port {
  * above or below; the side edge only when it is level -- so it never
  * crosses its own card.
  */
-export function leaveEdge(card: ArrowCard, to: Point): Port {
+function leaveEdge(card: ArrowCard, to: Point): Port {
   const f = frame(card);
   const l = f.local(to);
   const c = f.centre;

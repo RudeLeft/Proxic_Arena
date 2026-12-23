@@ -268,7 +268,11 @@ test("0264: a foretold counterspell, Brainstorm's put-back and order, the search
           }
           if ((await tiles.count()) > 0) await clickNow(tiles.first());
           else
-            await clickNow(tray.locator("button.gs-win-btn-main, button.gs-win-btn-quiet").first());
+            await clickNow(
+              tray
+                .locator("button.gs-win-btn-main, button.gs-win-btn-second:not(.gs-peek-btn)")
+                .first(),
+            );
           continue;
         }
 

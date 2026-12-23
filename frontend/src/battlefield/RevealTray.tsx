@@ -8,6 +8,7 @@
 // clears it at the next turn). Only what Forge revealed, to whom it revealed
 // it: the worker fills this from the reveal Forge makes to each player.
 
+import { UI_BASE_HEIGHT } from "./uiScale";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../match";
 import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "./reports";
@@ -137,7 +138,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
  * report no player made (the ante cards taken out): the game's shield, gold
  * on the medallion's ground, the canvas's ("a4-a5", Option A).
  */
-export function GameMedallion({ size = 44 }: { size?: number }) {
+function GameMedallion({ size = 44 }: { size?: number }) {
   return (
     <span
       className="gs-reveal-face gs-reveal-game"
@@ -162,7 +163,7 @@ export function GameMedallion({ size = 44 }: { size?: number }) {
  * style), and the sentence under it does not say them again; the game's own
  * (spec 0124): "Your deck · Contract from Below", under its shield.
  */
-export function reportWho(
+function reportWho(
   report: SnapshotReveal,
   who: { name: string; face: ReactNode } | null,
   size = 44,
@@ -229,7 +230,7 @@ function ReportRow({
  * whether it is offered now (only while the table is unchanged since it,
  * Decided 5) or playing.
  */
-export interface ReportReplay {
+interface ReportReplay {
   key: string;
   offered: boolean;
   playing: boolean;
@@ -369,7 +370,7 @@ export function RevealTray({
         easing: EASE.decelerate,
       });
   }, [full.key]);
-  const scale = geometry.height / 1080;
+  const scale = geometry.height / UI_BASE_HEIGHT;
   const earlier = reveal.earlierCards ?? [];
   return (
     // Amendment 18 -- Space or Peek fades this window too. Not a dialog: the
@@ -460,7 +461,7 @@ export function RevealTray({
 /** Spec 0172 -- the column's left edge, at 1080. */
 export const COLUMN_LEFT = 44;
 /** Spec 0172 -- the column's top, below the battlefield's top edge, at 1080. */
-export const COLUMN_TOP = 12;
+const COLUMN_TOP = 12;
 
 /** One report in full: who, the sentence, the cards as pictures, then Peek and Close. */
 function ReportBody({

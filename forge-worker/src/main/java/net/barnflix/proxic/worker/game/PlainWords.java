@@ -738,8 +738,8 @@ public final class PlainWords {
      * Spec 0113 (W1-224, W1-229, W1-230, W1-232, W1-234, W1-236, W1-241,
      * W1-243) -- [n] of a cost's kind ("creature", "Elf", "untapped
      * creature you control"; Forge's shorthand is said in words first, so
-     * "Creature.Elf" is an "Elf creature"): "a creature", "two creatures",
-     * "two untapped creatures you control", "an Elf", "two Elves". The head
+     * "Creature.Elf" is an "Elf creature"): "a creature", "2 creatures",
+     * "2 untapped creatures you control", "an Elf", "2 Elves". The head
      * noun takes the plural.
      */
     public static String counted(int n, String type) {
@@ -801,7 +801,7 @@ public final class PlainWords {
         return forgeName.replace('_', ' ').toLowerCase(Locale.ROOT).trim();
     }
 
-    /** "two charge counters", "a +1/+1 counter": [n] counters of a kind ([kind] blank: any kind). */
+    /** "2 charge counters", "a +1/+1 counter": [n] counters of a kind ([kind] blank: any kind). */
     public static String counters(int n, String kind) {
         String k = counterName(kind);
         return some(n, k.isEmpty() ? "counter" : k + " counter");
@@ -1249,7 +1249,7 @@ public final class PlainWords {
 
     /**
      * Spec 0107 (owner Q5c A) -- a kept trample split, to the defending
-     * player: "Bob put all five on your Grizzly Bears; none trampled over.",
+     * player: "Bob put all 5 on your Grizzly Bears; none trampled over.",
      * "Bob put three on your Grizzly Bears and two on your Llanowar Elves;
      * none trampled over.", "Bob put four on your Grizzly Bears; one
      * trampled over." ([whose] "your" for the defender; [over] what reached

@@ -53,7 +53,7 @@ interface Press {
   dragged: boolean;
 }
 
-export interface StackRoll {
+interface StackRoll {
   /** How many strips are rolled away under the front card. */
   roll: number;
   /** The last change was the player's: the strips glide quicker than the game's own moves. */

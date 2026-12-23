@@ -9,7 +9,7 @@ import { badgeInfo, badgeName, badgeTip, rowBadges, tierOf, TIER_WORDS } from ".
 import { Glyph } from "./hallSymbols";
 
 /** A badge's words for its tooltip: "Belt Holder, Legendary: Holds the Champion's Belt right now." */
-export function badgeWords(badge: HallRowBadge): string {
+function badgeWords(badge: HallRowBadge): string {
   return `${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}: ${badgeTip(badge)}`;
 }
 

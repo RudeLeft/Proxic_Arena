@@ -12,11 +12,11 @@
 // `by` the Aura -- Forge's own replacement record, never a card's name).
 
 import type { Box } from "./layout";
-import { paced } from "./motion";
-import { T } from "./lookValues";
+import { curveOf, paced } from "./motion";
+import { EASE, T } from "./lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
-export interface UmbraMark {
+interface UmbraMark {
   key: string;
   kind: "umbratab" | "umbrashield" | "shard";
   style: Record<string, string | number>;
@@ -45,14 +45,14 @@ export const CRACK_AT = paced(T[80]);
 export const GONE_AT = paced(T[250]);
 export const GONE_MS = paced(T[200]);
 /** Its pieces fly from 250 ms after the blow, for 0.6 s. */
-export const SHARDS = 18;
+const SHARDS = 18;
 export const SHARD_MS = paced(T[600]);
 /** A small ghost of the umbra leaves for the graveyard 400 ms after the blow, at 0.55 of a card. */
 export const GHOST_AT = paced(T[400]);
-export const GHOST_SCALE = 0.55;
+const GHOST_SCALE = 0.55;
 /** The shield's size over its creature (the canvas's 1.35 x 1.22 of the card). */
-export const SHIELD_W = 1.35;
-export const SHIELD_H = 1.22;
+const SHIELD_W = 1.35;
+const SHIELD_H = 1.22;
 
 /**
  * When the umbra's parts play, from the board's start: the shield is whole
@@ -64,8 +64,9 @@ export function umbraTimes(blow: number): { start: number; blow: number } {
   return { start, blow: Math.max(blow, start + SHIELD_LEAD_MS) };
 }
 
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
-const easeIO = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// Spec 0267 item 11 (B-05) -- the shared curves (lookValues.ts), as graves.ts reads them.
+const easeOut = curveOf(EASE.cubicOut);
+const easeIO = curveOf(EASE.cubicInOut);
 
 /**
  * The tab (`tab`: its box on the creature's right edge) swinging out, the

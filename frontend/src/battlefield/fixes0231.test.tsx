@@ -191,16 +191,17 @@ describe("F-0231-C · one button set", () => {
     const c = render(
       <>
         <WindowButton look="main">Use it</WindowButton>
-        <WindowButton look="quiet">Cancel</WindowButton>
-        <WindowButton look="decline">Don't attack</WindowButton>
+        <WindowButton look="second">Cancel</WindowButton>
+        <WindowButton decline>Don't attack</WindowButton>
         <WindowButton className="gs-reveal-close">Close</WindowButton>
       </>,
     ).container;
     expect([...c.querySelectorAll("button")].map((b) => [b.className, b.type])).toEqual([
       ["gs-win-btn gs-win-btn-main", "button"],
-      ["gs-win-btn gs-win-btn-quiet", "button"],
-      ["gs-win-btn gs-win-decline", "button"],
-      ["gs-win-btn gs-reveal-close", "button"],
+      // Spec 0267 item 15: two looks, two names; the decline is the second look, marked.
+      ["gs-win-btn gs-win-btn-second", "button"],
+      ["gs-win-btn gs-win-btn-second gs-win-decline", "button"],
+      ["gs-win-btn gs-win-btn-second gs-reveal-close", "button"],
     ]);
   });
 });

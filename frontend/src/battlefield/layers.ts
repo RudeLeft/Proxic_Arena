@@ -167,7 +167,7 @@ export const INSIDE = Object.freeze({
 });
 
 /** The game screen itself against the page (the site header is behind it). Not a layer of the list. */
-export const SCREEN_OVER_PAGE = 20;
+const SCREEN_OVER_PAGE = 20;
 
 /** One key, one owner (Decision 22): Escape goes to the first of these that is open. */
 export const ESCAPE_ORDER = Object.freeze({
@@ -207,7 +207,7 @@ export function layerStyleText(): string {
   return `:root {\n${lines.join("\n")}\n}\n`;
 }
 
-export const LAYER_STYLE_ID = "proxic-layers";
+const LAYER_STYLE_ID = "proxic-layers";
 
 /** Writes the block once per document. Called when the board's module loads. */
 export function ensureLayerStyles(

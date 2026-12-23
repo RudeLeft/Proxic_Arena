@@ -20,7 +20,7 @@
 //     that did it): group 3, violet; perpetual (each change, and its card):
 //     group 5, bone.
 
-import { andList } from "../words";
+import { andList, capital, signed } from "../words";
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
 import type { CardStates, PerpetualChange, StatePeople, StickerFacts } from "../cardStates";
@@ -34,8 +34,6 @@ const name = (people: StatePeople | undefined, seat: number): string =>
 /** "you" for the viewer, else the seat's name. */
 const who = (people: StatePeople | undefined, seat: number): string =>
   people && seat === people.viewer ? "you" : name(people, seat);
-
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const LURE: Record<string, string> = {
   all: "All creatures able to block it do so.",
@@ -97,14 +95,13 @@ export function mustBlockWords(
   return parts.join(" ");
 }
 
-const signed = (n: number) => (n >= 0 ? `+${n}` : `-${Math.abs(n)}`);
 const lowerList = (words: readonly string[]) => {
   const w = words.map((k) => k.toLowerCase());
   return andList(w);
 };
 
 /** Spec 0213 -- one perpetual change in words: "Perpetually -1/-2". */
-export function perpetualChange(p: PerpetualChange): string {
+function perpetualChange(p: PerpetualChange): string {
   switch (p.kind) {
     case "pt":
       return `Perpetually ${signed(p.power ?? 0)}/${signed(p.toughness ?? 0)}`;
@@ -151,7 +148,7 @@ export function perpetualWords(changes: readonly PerpetualChange[]): string {
  * Spec 0218 (Decision 92, Q5 A) -- one sticker in words, as the game sent
  * it: "Minotaur (name)", "5/4 (size)", "Flying (ability)", "an art sticker".
  */
-export function stickerWords(st: StickerFacts): string {
+function stickerWords(st: StickerFacts): string {
   switch (st.kind) {
     case "name":
       return `${st.word ?? "a word"} (name)`;

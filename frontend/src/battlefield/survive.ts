@@ -18,9 +18,9 @@
 
 import type { Box } from "./layout";
 import type { Point } from "./motion";
-import { paced } from "./motion";
+import { curveOf, paced } from "./motion";
 import { COLOUR, tint } from "./colours";
-import { O, SHADOW, T } from "./lookValues";
+import { EASE, O, SHADOW, T } from "./lookValues";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface SurviveMark {
@@ -48,8 +48,8 @@ export interface SurviveMark {
 /** The dome: up in 120 ms, flickering; held; gone by 1 s (the canvas's F1). */
 export const DOME_MS = paced(T[1000]);
 /** Its size round the card (the canvas's 1.7 x 1.32 of the card). */
-export const DOME_W = 1.7;
-export const DOME_H = 1.32;
+const DOME_W = 1.7;
+const DOME_H = 1.32;
 /** The prevention shield: up, the ripple at the blow, gone (the canvas's domeAt). */
 export const WARD_MS = paced(T[1200]);
 /** The shield mark breaking. */
@@ -72,7 +72,7 @@ export const SHIELD_UP_MS = paced(T[150]);
 /** ...and takes this long to come up. */
 export const SHAPE_IN_MS = paced(T[120]);
 /** When a shape starts coming up, for a blow at `delay` (never before now). */
-export const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_IN_MS);
+const shapeStart = (delay: number) => Math.max(0, delay - SHIELD_UP_MS - SHAPE_IN_MS);
 
 /**
  * Spec 0101 -- the grey number a save shows, rising off the card's top
@@ -152,7 +152,7 @@ export function regenShieldMarks(key: string, box: Box, delay: number, of: strin
 /** Spec 0101, row 3 -- the silver shield cracks at the blow and shatters this long after. */
 export const SILVER_SHATTER_AT = paced(T[550]);
 export const SILVER_GONE_MS = paced(T[120]);
-export const SILVER_SHARDS = 10;
+const SILVER_SHARDS = 10;
 export const SILVER_SHARD_MS = paced(T[600]);
 
 /**
@@ -195,7 +195,8 @@ export function silverShieldMarks(key: string, box: Box, delay: number, of: stri
       of,
     },
   ];
-  const ease = (q: number) => 1 - (1 - q) ** 3;
+  // Spec 0267 item 11 (B-05) -- the shared curve, read from the list.
+  const ease = curveOf(EASE.cubicOut);
   for (let i = 0; i < SILVER_SHARDS; i++) {
     const a = (i / SILVER_SHARDS) * Math.PI * 2 + 0.5;
     const r = 78 * k;

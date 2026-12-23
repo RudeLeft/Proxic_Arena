@@ -193,6 +193,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
     head buttons take the outlined second-button look, still round where they were round; 'Jump to
     latest' is a small outlined button; the opening-hand button moves onto the main button's rule."
     One soft tint means "this one is on" (`gs-btn-on`).
+    **Two looks, two names (2026-12-23, Decision 138 Q6, spec 0267 item 15):** a window button is `main` (gold) or
+    `second` (outlined, the default); the decline button (Escape's) is the second look with its `decline` flag, not
+    a third look. The pages' hover rule no longer reaches the game's window buttons and tiles: the gold button stays
+    gold when pointed at (Decision 138 Q1, spec 0267 item 2).
 14. **The plate's lines (Decision 105 S1 A, Canvas 44, spec 0242; the plate since Decisions 115 and
     117, spec 0250):** a name, and under it this turn's counts (a "This turn" button since Decision 120,
     spec 0254 item 8: one click opens the turn's list, which stays until the button, a click elsewhere or Esc); "Dropped" or "Away 12 min" takes
@@ -221,6 +225,10 @@ Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. B
       brighter faint words and one title lettering": `.pa-choice`, on every page.
     - **A waiting email change (S5 A)** has one line until it is confirmed or runs out. **The room's
       orange line (S7 A)** keeps the box's margin.
+    - **In place, one close, one arrow (2026-12-23, Decision 138 Q6, spec 0267 item 7):** Remove a player and
+      "You need a room" are asked in place with `Ask.tsx`, and Admin's Invite someone shows in place under its
+      title; no page has a floating box. Every page closes with the game's `CloseMark` and draws one drop-down
+      arrow (`DropArrow`).
 18. **The damage that kills (Decision 106 S8 D, Canvas 44 v2, spec 0243):** while Zilortha is out, a
     creature of yours whose power and toughness differ "shows its true size and the damage it takes:
     '7/3 7 to kill', then '4 to kill' after 3 damage": gold, orange once damaged. The card's details
@@ -324,6 +332,9 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    chosen yet", "2 chosen"; a window needing an exact number keeps "1 of 2" (item 6). "Cast with no target" is the
    second (outlined) button while nothing is picked, where the game allows no target; the gold button comes with the
    first pick. A modal spell's every target window is headed by its mode's words, whole.
+   **Whose, one per line, and the extra cost (2026-12-23, Decision 138 Q4 B, spec 0267 item 5):** "Chosen so far:"
+   lists each target on its own line with whose it is ("RudeLeft's Grizzly Bears"); a spell whose extra targets cost
+   more says so from the game's own cost rule: "Each target after the first costs 1 more mana."
 5. **Buttons, never tick boxes (Decision 32)** in windows for playing cards on the battlefield.
    Copies of one trigger: one window, clicking aims all, "Choose each one", "Don't ..." declines
    all; yes/no copies: "Yes to both", "Choose each one", "No to both".
@@ -332,6 +343,14 @@ spec 0172. Number words became digits since: Decision 102, spec 0232.
    *(2026-12-22, a documentation check: since Decision 102 S1 A (spec 0232) every number in our own words is a digit
    ("Draw 2 cards?"); a card's printed text stays as printed, and "a"/"an", "once"/"twice", "first" to "tenth" and
    "no cards" stay words; `ci/check-words.mjs` catches slips.)*
+   **The minus (2026-12-23, Decision 138 Q6, spec 0267 item 6):** a minus in our own words is the true minus "−"
+   ("Perpetually +1/−1"); a card's own words keep the game's hyphen.
+   **No count of what is left unsaid (2026-12-23, Decision 138 Q3 A, spec 0267 items 8 and 14):** a search too long
+   to name sends no "You are looking at" sentence, and the play log's overflow line is "Lots more happened this
+   round, too much to list here."
+   **Rows without reminders (2026-12-23, Decision 139, spec 0267 items 18 to 20):** a row of ways to play leaves out
+   a bracketed reminder (the close-up keeps it); a tray where every pick is made shows Done only; every row in a
+   card's pop-up starts at the left.
    - **Titles (Decision 95 S6 A, Canvas 40, spec 0221):** "label titles become a question or a
      command ('Heads or tails?', 'Keep this hand?')."
    - **Long questions (Decision 98 S7 B, Canvas 41, spec 0227):** "a card's question too long for a

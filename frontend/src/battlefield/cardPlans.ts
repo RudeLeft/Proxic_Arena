@@ -89,7 +89,7 @@ export function splitSteps(
 }
 
 /** The kinds a tray asks: the order of cards, and scry's and surveil's rows. */
-export const ROW_KINDS = new Set(["arrangeForScry", "arrangeForSurveil", "willPutCardOnTop"]);
+const ROW_KINDS = new Set(["arrangeForScry", "arrangeForSurveil", "willPutCardOnTop"]);
 
 /**
  * Which tray, if any, a question is: W-07 order, W-08 rows, W-09 a hidden
@@ -150,7 +150,7 @@ export function plainPrompt(prompt: string | null, asking: string | null): strin
 }
 
 /** Cards grouped by name, for W-09's "one picture per card, ×4". */
-export interface CardGroup {
+interface CardGroup {
   card: SnapshotCard;
   /** The copies' ids, each the object of an option. */
   ids: string[];

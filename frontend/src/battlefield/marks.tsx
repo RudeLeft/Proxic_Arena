@@ -235,7 +235,7 @@ const TYPE_PLURALS: Record<string, string> = {
  * it with black spells or with abilities from black sources." Null for no
  * "from" (plain hexproof keeps its own meaning).
  */
-export function hexproofFrom(title: string): string | null {
+function hexproofFrom(title: string): string | null {
   const m = /^hexproof from (.+?)\.?$/.exec(title.toLowerCase().trim());
   if (!m) return null;
   const what = m[1]!;

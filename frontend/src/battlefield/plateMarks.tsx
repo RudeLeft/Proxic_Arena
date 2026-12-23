@@ -64,7 +64,7 @@ const ORDER = [
   "extraTurn",
   "preventAll",
 ] as const;
-export type MarkKind = (typeof ORDER)[number];
+type MarkKind = (typeof ORDER)[number];
 
 /** The list's three parts; a kind's is where it stands in the order. */
 export type MarkGroup = "counts" | "titles" | "rules";
@@ -520,7 +520,7 @@ export const RING_WORDS = [
 ];
 
 /** "Prevent the next 3 damage to Bob this turn" ("to you" on your own plate). */
-export function preventWords(n: number, who: Who): string {
+function preventWords(n: number, who: Who): string {
   return `Prevent the next ${n} damage to ${who.you ? "you" : who.name} this turn.`;
 }
 

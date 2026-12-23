@@ -28,8 +28,8 @@ import {
   ownerLine,
   printedAbilities,
   ptRows,
-  signed,
 } from "./closeUpLines";
+import { signed } from "../words";
 import { Inspect } from "./GameScreen";
 
 function card(over: Partial<SnapshotCard>): SnapshotCard {
@@ -170,8 +170,9 @@ describe("F-0187-A · power and toughness, one line per source", () => {
   });
 
   it("signs with a true minus", () => {
-    expect(signed(2, 0)).toBe("+2/+0");
-    expect(signed(-1, -1)).toBe("−1/−1");
+    // Spec 0267 item 6: one signed() for the game's words (words.ts).
+    expect(`${signed(2)}/${signed(0)}`).toBe("+2/+0");
+    expect(`${signed(-1)}/${signed(-1)}`).toBe("−1/−1");
   });
 });
 

@@ -16,7 +16,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { createPortal } from "react-dom";
 import { screenZoom, unzoomRect } from "./uiScale";
 
-export type PopOutCorner = "top-right" | "bottom-right" | "top-left";
+type PopOutCorner = "top-right" | "bottom-right" | "top-left";
 
 /** The layer's holder in [from]'s game screen, else the page's, else none (a bare test). */
 export function popOutHolder(from: Element | null): HTMLElement | null {
@@ -57,7 +57,7 @@ export function popOutPlace(
 }
 
 /** How big the anchor is drawn against its own CSS size (the rail's scale). */
-export function drawnScale(anchor: HTMLElement, rect: DOMRect): number {
+function drawnScale(anchor: HTMLElement, rect: DOMRect): number {
   const own = anchor.offsetWidth;
   return own > 0 && rect.width > 0 ? rect.width / own : 1;
 }

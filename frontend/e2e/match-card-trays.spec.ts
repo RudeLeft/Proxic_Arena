@@ -211,7 +211,7 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
           if ((await pick.count()) > 0) await click(pick.first());
           else if ((await done.count()) > 0) await click(done.first());
           else if ((await inHand.count()) > 0) await click(inHand.first());
-          else await click(tray.locator("button.gs-win-btn-quiet"));
+          else await click(tray.locator("button.gs-win-btn-second:not(.gs-peek-btn)"));
           continue;
         }
 

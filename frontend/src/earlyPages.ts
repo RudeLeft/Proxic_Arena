@@ -13,7 +13,7 @@
 // writes each page's built files into index.html) and by the page itself
 // (early.ts). An address not listed here starts nothing early.
 
-export interface EarlyPage {
+interface EarlyPage {
   /** The address; `prefix` for one that carries a part of its own (`/watch/<room>`). */
   path: string;
   prefix?: boolean;
@@ -42,7 +42,7 @@ export interface EarlyPage {
  * AdminPage.tsx). Spec 0139: the sections are down the side, in four groups;
  * their addresses (`?tab=`) are unchanged.
  */
-export const ADMIN_LISTS = {
+const ADMIN_LISTS = {
   accounts: "/api/admin/accounts",
   invites: "/api/admin/invites",
   rooms: "/api/admin/rooms",
@@ -71,8 +71,8 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
  * (status.ts): the version and build, and the server's own checks. Once per
  * opening of that section, never on a timer.
  */
-export const ADMIN_STATUS_READS = ["/api/version", "/api/system/status"] as const;
-export const ADMIN_TAB_EXTRA: Record<string, readonly string[]> = {
+const ADMIN_STATUS_READS = ["/api/version", "/api/system/status"] as const;
+const ADMIN_TAB_EXTRA: Record<string, readonly string[]> = {
   server: ADMIN_STATUS_READS,
 };
 
@@ -88,7 +88,7 @@ export const adminOverviewAddress = (since = dayStart()) =>
   `/api/admin/overview?since=${encodeURIComponent(since)}`;
 
 /** The tab an Admin address opens: its `tab`, or Accounts. */
-export function adminTabOf(search: string): string {
+function adminTabOf(search: string): string {
   const asked = new URLSearchParams(search).get("tab");
   return asked !== null && asked in ADMIN_TAB_LISTS ? asked : "accounts";
 }

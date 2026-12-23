@@ -1016,7 +1016,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-tapped",
     name: "A tapped card",
-    what: "Turned sideways, its tapped sigil in the strip.",
+    what: "Turned sideways, the grey tap mark on its top-left corner.",
     file: "battlefield/Board.tsx",
     component: "<Board> (tapped)",
     example: "tapped",
@@ -3750,7 +3750,7 @@ const BUTTONS: EntryDef[] = [
   {
     id: "btn-window-quiet",
     name: "A window's second button",
-    what: 'The quiet button beside the gold one ("Pass", "Don\'t …").',
+    what: 'The second (outlined) button beside the gold one ("Pass", "Don\'t …").',
     file: "battlefield/QuestionWindows.tsx",
     component: "<PassButton>",
     example: "Pass",

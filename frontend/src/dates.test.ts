@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dayText as purgeDay } from "./admin";
 import { gameDate, gameDateTime, gameDay, gameTime } from "./dates";
-import { clockTime, shortDate as linkedDate } from "./devices";
-import { dayText as recordDay, shortDate as defendDay } from "./hall";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Spec 0232 (Phase 12 Decision 101 S3c, S3d) -- one date and time style, the
 // same on every computer: "Dec 17", "Sun, Dec 20", "4:07 PM".
@@ -37,12 +38,17 @@ describe("the game's one date style (spec 0232)", () => {
     expect(gameTime("not a date")).toBe("");
   });
 
-  it("is what every page uses: Hall, Belt, linked computers and the link code", () => {
-    const at = new Date(2026, 11, 17, 20, 21);
-    expect(recordDay(at.toISOString())).toBe(gameDate(at));
-    expect(defendDay(at.toISOString())).toBe(gameDay(at));
-    expect(linkedDate(at.toISOString(), now)).toBe(gameDate(at, { now }));
-    expect(clockTime(at.toISOString())).toBe("8:21 PM");
+  it("is what every page calls, with no page keeping its own name for it (spec 0267 B-17)", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const own = readdirSync(here)
+      .filter((n) => /\.tsx?$/.test(n) && !n.includes(".test.") && n !== "dates.ts")
+      .filter((n) =>
+        /\{\s*return game(Date|Day|Time|DateTime)\([^)]*\);\s*\}/.test(
+          readFileSync(join(here, n), "utf8"),
+        ),
+      );
+    expect(own).toEqual([]);
+    expect(gameTime(new Date(2026, 11, 17, 20, 21))).toBe("8:21 PM");
   });
 
   it("never asks the viewer's computer for its language", async () => {

@@ -256,7 +256,7 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
 
 /** What one synthetic change did: the board after it, and where the cards
  * that appeared came from and the ones that went went (rail zones). */
-export interface SyntheticChange {
+interface SyntheticChange {
   board: SyntheticBoard;
   /** A short description, for the dev page and test messages. */
   what: string;
@@ -436,7 +436,7 @@ export function applyChanges(start: SyntheticBoard, n: number, seed: number): Sy
 
 /** What the board is told about besides the cards: combat, the stack, an
  * attachment being chosen, and damage just dealt (§7.61 B2-B4, B13). */
-export interface SyntheticScene extends SyntheticChange {
+interface SyntheticScene extends SyntheticChange {
   combat: CombatView | null;
   stack: StackView[];
   pointedStack: string | null;

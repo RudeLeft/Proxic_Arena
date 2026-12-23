@@ -18,12 +18,12 @@
 import type { SnapshotCard } from "../match";
 
 /** The game screen's class while a report points at the table. */
-export const POINTING = "gs-report-pointing";
+const POINTING = "gs-report-pointing";
 /** On each card or pile tile kept bright. */
-export const LIT = "gs-lit";
+const LIT = "gs-lit";
 
 /** The pile tile a card that went to [to] now lies in, for [side]; null for none. */
-export function tileFor(to: string | null | undefined, side: "viewer" | "opponent"): string | null {
+function tileFor(to: string | null | undefined, side: "viewer" | "opponent"): string | null {
   switch (to) {
     case "graveyard":
       return `${side}:graveyard`;

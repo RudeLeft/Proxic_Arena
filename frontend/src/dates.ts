@@ -32,7 +32,7 @@ const MONTHS = [
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
-export interface DateStyle {
+interface DateStyle {
   /** Read the date's own day in UTC (a date-only value, "2026-11-01"). */
   utc?: boolean;
   /** "Now", for whether the year is shown. */
