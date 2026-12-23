@@ -161,6 +161,8 @@ test("0267 item 5: Fireball's chosen targets and what each extra one costs, by r
     expect(seen, "Fireball's target window with two targets chosen").toBe(true);
   } finally {
     await clearEverything(host).catch(() => undefined);
+    await host.context().close();
+    await guest.context().close();
   }
 });
 
@@ -469,5 +471,7 @@ test("0267: the stack strips, the gold button, one count, whole names and the ro
     clear();
   } finally {
     await clearEverything(host).catch(() => undefined);
+    await host.context().close();
+    await guest.context().close();
   }
 });

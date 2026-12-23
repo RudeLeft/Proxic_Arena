@@ -30,4 +30,4 @@ export {};
 
 // Spec 0267 -- jsdom lays nothing out and has no scrollIntoView: a page that
 // brings a box into sight scrolls nothing here.
-Object.assign(Element.prototype, { scrollIntoView: () => {} });
+if (typeof Element !== "undefined") Object.assign(Element.prototype, { scrollIntoView: () => {} });
