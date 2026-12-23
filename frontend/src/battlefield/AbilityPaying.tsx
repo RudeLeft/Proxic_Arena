@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { Embers, emberColour } from "./CastingCard";
 
-/** The ability being paid for: its card (the source) and what it does, as the payer is told. */
+/** The ability being paid for: its card (the source), drawn clean (spec 0265). */
 export interface PayingAbility {
   /** The source card, "card:N". */
   id: string;
