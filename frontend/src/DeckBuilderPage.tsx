@@ -8,7 +8,8 @@
 // next card list update); while it loads, the filter column says how much has
 // arrived. The live counts follow every change; the results change only on
 // Search. A click on a result opens its printings window; its magnifier opens
-// Deck Depot's own close-up.
+// Deck Depot's own close-up. Spec 0277: with a deck open, Deck stats beside
+// Pictures and List opens the deck stats window (BuilderStats).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -16,7 +17,9 @@ import { BuilderFilters } from "./BuilderFilters";
 import { BuilderFromList } from "./BuilderFromList";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { BuilderResults, type Held, type View } from "./BuilderResults";
-import { DeckColumn, DeckList, type Adder } from "./BuilderDeck";
+import { DeckColumn, DeckList, type Adder, type OpenMain } from "./BuilderDeck";
+import { BuilderStats, type StatLine } from "./BuilderStats";
+import { statCardOf } from "./deckStats";
 import { defaultPrinting, lineOf, pictureOf, printingsOf } from "./printingPick";
 import { CardZoom } from "./CardZoom";
 import type { DeckEntryView } from "./decks";
@@ -69,6 +72,9 @@ export default function DeckBuilderPage() {
   );
   const [fromList, setFromList] = useState(false);
   const [zoom, setZoom] = useState<{ rows: PagePrinting[]; index: number } | null>(null);
+  // Spec 0277 -- the open deck's main deck, and the deck stats window (the numbers as it opened).
+  const [openMain, setOpenMain] = useState<OpenMain | null>(null);
+  const [stats, setStats] = useState<{ name: string; lines: StatLine[] } | null>(null);
 
   useEffect(() => {
     const made = new SearchClient();
@@ -129,6 +135,19 @@ export default function DeckBuilderPage() {
     const printing = found && defaultPrinting(found.printings);
     if (found && printing) await add(lineOf(found.name, printing));
     else setPrintings({ row, wanted: null });
+  };
+
+  const showStats = async () => {
+    if (!client || !openMain) return;
+    const { name, main } = openMain;
+    const facts = await client.facts(main.map((s) => s.line.cardName));
+    setStats({
+      name,
+      lines: main.map((s, i) => ({
+        card: statCardOf(s.line.cardName, s.line.quantity, facts[i] ?? null, s.card),
+        printingId: s.card?.printingId ?? null,
+      })),
+    });
   };
 
   const loading = loadFailed ? (
@@ -197,6 +216,7 @@ export default function DeckBuilderPage() {
           onSort={setSort}
           onOpen={(row, wanted) => setPrintings({ row, wanted })}
           onAdd={(row) => void quickAdd(row)}
+          onStats={openId && openMain && ready ? () => void showStats() : null}
           onZoom={(row, around) =>
             setZoom({
               rows: around,
@@ -230,7 +250,13 @@ export default function DeckBuilderPage() {
             }}
           />
           {openId ? (
-            <DeckColumn key={openId} id={openId} onChanged={refresh} adder={adder} />
+            <DeckColumn
+              key={openId}
+              id={openId}
+              onChanged={refresh}
+              adder={adder}
+              onMain={setOpenMain}
+            />
           ) : (
             <p className="pa-builder-empty">Open a deck, or make a new one.</p>
           )}
@@ -255,6 +281,9 @@ export default function DeckBuilderPage() {
           onAdd={(line) => void add(line)}
           onClose={() => setPrintings(null)}
         />
+      )}
+      {stats && (
+        <BuilderStats name={stats.name} lines={stats.lines} onClose={() => setStats(null)} />
       )}
       {zoom && zoomCards.length > 0 && (
         <CardZoom

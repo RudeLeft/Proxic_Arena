@@ -676,6 +676,19 @@
       "spec": "spec 0171"
     },
     {
+      "id": "colour-palette-stats",
+      "family": "colours",
+      "meets": "yes",
+      "checked": "2026-12-24",
+      "tests": [
+        "frontend/src/battlefield/look.test.ts",
+        "ci/check-colours.mjs"
+      ],
+      "standard": "Standard 2 items 4-6",
+      "decisions": "Decisions 24-26, 153",
+      "spec": "spec 0277"
+    },
+    {
       "id": "layer-levels",
       "family": "layers",
       "meets": "yes",

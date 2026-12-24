@@ -6,7 +6,8 @@
 // A local stack holds no card list (PROXIC_CARD_LIST_HOURS=0), so this file
 // puts five printings in it for the run -- the five basic lands of the CI
 // deck, each wearing that deck's own picture, as the picture copy records a
-// copied one -- and some finished games for the record; psql in the stack's
+// copied one -- a made-up land with no picture, and some finished games for
+// the record (a stack with the full card list keeps it; these go beside it); psql in the stack's
 // database (PROXIC_E2E_CONTAINER), as pages-0259 does. All of it is taken out
 // afterwards. Screenshots go to PROXIC_SHOTS.
 
@@ -100,10 +101,19 @@ const shot = async (page: Page, name: string) => {
 };
 
 const builder = (page: Page) => page.locator(".pa-builder-deck");
-const plus = (page: Page, card: string) =>
-  builder(page).locator("li", { hasText: card }).getByRole("button", { name: "+" });
-const minus = (page: Page, card: string) =>
-  builder(page).locator("li", { hasText: card }).getByRole("button", { name: "−" });
+const line = (page: Page, card: string) =>
+  builder(page).locator(".pa-builder-line", {
+    has: page.locator(".pa-builder-card", { hasText: new RegExp(`^${card}$`) }),
+  });
+/** Spec 0275: pointing at a deck line shows its buttons; clicks the one whose tip says [tip]. */
+async function lineButton(page: Page, card: string, tip: string) {
+  await line(page, card).hover();
+  await line(page, card)
+    .locator(".pa-builder-line-btn", { has: page.locator(".pa-builder-tip", { hasText: tip }) })
+    .click();
+}
+const plus = (page: Page, card: string) => lineButton(page, card, "One more");
+const minus = (page: Page, card: string) => lineButton(page, card, "One fewer");
 
 let slotWasEmpty = false;
 let switchedAt = "";
@@ -230,9 +240,9 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   await page.locator(".pa-db-printing", { hasText: MARK }).click();
   await page.getByRole("button", { name: "Add 1 to the deck" }).click();
   await page.locator(".pa-db-window-close").click();
-  await expect(builder(page).getByText("Main deck (1)")).toBeVisible();
-  for (let i = 0; i < 40; i++) await plus(page, "Mountain").click();
-  await expect(builder(page).getByText("Main deck (41)")).toBeVisible();
+  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main deck1 of 60");
+  for (let i = 0; i < 40; i++) await plus(page, "Mountain");
+  await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main deck41 of 60");
   await expect(builder(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   expect(serverLines("Forty-one")).toBe("41 Mountain");
 
@@ -241,9 +251,11 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   const again = await context.newPage();
   await again.goto("/deck-builder");
   await again.getByRole("button", { name: /^Forty-one/ }).click();
-  await expect(builder(again).getByText("Main deck (41)")).toBeVisible();
+  await expect(builder(again).locator(".pa-builder-head")).toHaveText("Main deck41 of 60");
   await expect(builder(again).getByText("Saved", { exact: true })).toBeVisible();
-  await expect(builder(again).getByText("M10 230")).toBeVisible();
+  // Its printing: the picture shown when its line is pointed at.
+  await line(again, "Mountain").hover();
+  await expect(again.locator(".pa-builder-picture-cap")).toHaveText("M10 230 · Mountain");
   const library = await (await again.request.get("/api/decks")).text();
   expect(library).not.toContain("Forty-one");
 
@@ -261,7 +273,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
 
   // Check 2: the network cut mid-change, then back.
   await context.setOffline(true);
-  await plus(again, "Mountain").click();
+  await plus(again, "Mountain");
   await expect(again.getByText("Not saved: no connection, trying again")).toBeVisible({
     timeout: 10_000,
   });
@@ -271,7 +283,7 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
   expect(serverLines("Forty-one")).toBe("42 Mountain");
 
   // Grown to 60, it goes straight in, with its pictures from the picture copy.
-  for (let i = 0; i < 18; i++) await plus(again, "Mountain").click();
+  for (let i = 0; i < 18; i++) await plus(again, "Mountain");
   await again.getByRole("button", { name: "Put in Deck Depot" }).click();
   await expect(again.getByText("Open it in Deck Depot")).toBeVisible({ timeout: 120_000 });
   const added = sql(
@@ -302,10 +314,10 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   await expect(page.getByText("Working deck · from Deck Depot")).toBeVisible();
 
   // Check 3: two Mountains out, two Islands in; the tab closed.
-  await minus(page, "Mountain").click();
-  await minus(page, "Mountain").click();
-  await plus(page, "Island").click();
-  await plus(page, "Island").click();
+  await minus(page, "Mountain");
+  await minus(page, "Mountain");
+  await plus(page, "Island");
+  await plus(page, "Island");
   await expect(page.getByText("2 cards changed since it was put in Deck Depot")).toBeVisible({
     timeout: 10_000,
   });
@@ -385,7 +397,7 @@ test("checks 3 and 4: Edit, a swap kept apart from Deck Depot, Update restarts t
   expect(kept.mine.find((d) => d.deckId === redBurn)).toMatchObject({ wins: 2, losses: 1 });
 
   // Add as a new deck: two decks; the original's record unchanged.
-  await plus(tab, "Plains").click();
+  await plus(tab, "Plains");
   await expect(builder(tab).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   await tab.getByRole("button", { name: "Put in Deck Depot" }).click();
   await tab.getByText("Add as a new deck", { exact: true }).first().click();
@@ -411,19 +423,33 @@ test("check 6: a card with no picture on any printing greys the button and is na
   page,
 }) => {
   await signIn(page);
+  // A made-up card whose only printing has no picture, put in Red Burn 2 (a
+  // real card's other printings have pictures on a stack with the full card list).
+  const card = "Zzyzx Unpictured Land";
   sql(
-    `UPDATE card_printing SET image_status = 'missing' WHERE artist = '${MARK}' AND name = 'Plains'`,
+    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
+      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, set_code, collector_number, lang, ` +
+      `released_at, paper, games, promo, promo_types, frame_effects, finishes, artist, reserved, full_art, game_changer, ` +
+      `image_png, legalities, keywords, related_parts, card_faces, content_kind, colors_mask, identity_mask, produced_mask, ` +
+      `trait_flags, pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost) ` +
+      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${card}', lower('${card}'), '', 0, ` +
+      `'Land', 'Land', '', '', '', '', '', '', 'm10', '299', 'en', '2009-07-17', ` +
+      `true, 'paper', false, '[]', '[]', '[]', '${MARK}', false, false, false, NULL, ` +
+      `'{}', '[]', '[]', '[]', 'card', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ''`,
+  );
+  const working = `(SELECT working_deck_id FROM working_deck WHERE display_name = 'Red Burn 2' AND owner_user_id = '${userId(testUser)}')`;
+  sql(
+    `INSERT INTO working_deck_line (working_deck_id, position, quantity, card_name) ` +
+      `SELECT ${working}, max(position) + 1, 1, '${card}' FROM working_deck_line WHERE working_deck_id = ${working}`,
   );
   try {
     await page.goto("/deck-builder");
     await page.getByRole("button", { name: /^Red Burn 2/ }).click();
-    await expect(page.getByText("Waits for the picture of Plains")).toBeVisible();
+    await expect(page.getByText(`Waits for the picture of ${card}`)).toBeVisible();
     await expect(page.getByRole("button", { name: "Put in Deck Depot" })).toBeDisabled();
     await shot(page, "waiting-line");
   } finally {
-    sql(
-      `UPDATE card_printing SET image_status = NULL WHERE artist = '${MARK}' AND name = 'Plains'`,
-    );
+    sql(`DELETE FROM working_deck_line WHERE card_name = '${card}'`);
   }
 });
 
@@ -456,7 +482,7 @@ test("checks 7 and 8: Edit a copy of a shared deck; a player sees no Edit and no
   await expect(
     builder(me).getByRole("button", { name: "Lands of Pat", exact: true }),
   ).toBeVisible();
-  await minus(me, "Plains").click();
+  await minus(me, "Plains");
   await expect(builder(me).getByText("Saved", { exact: true })).toBeVisible({ timeout: 10_000 });
   expect(depotLines(lands)).toBe(before);
   expect(sql(`SELECT owner_user_id FROM working_deck WHERE display_name = 'Lands of Pat'`)).toBe(

@@ -147,5 +147,7 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
       for (let k = ask.offset; k < Math.min(held.results.length, ask.offset + ask.limit); k += 1)
         rows.push(index.printing(held.results[k]!));
     post({ type: "rows", id: ask.id, rows });
+  } else if (ask.type === "facts" && index !== null) {
+    post({ type: "facts", id: ask.id, facts: index.facts(ask.names) });
   }
 };

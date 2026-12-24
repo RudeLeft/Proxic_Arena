@@ -8171,3 +8171,307 @@ main.pa-main.pa-db {
   line-height: var(--lh-1-35);
   color: var(--c-slate-66);
 }
+
+/* Spec 0277 (Decision 153, Canvas 79) -- the deck stats window: 1600 x 900 in
+   the printings window's frame (Q1 B), a top line 44 high, then three columns
+   of about 496, 32 apart (Q2 A). */
+.pa-db-window.pa-db-stats {
+  width: min(1600px, calc(100vw - 48px));
+  padding: var(--space-20) var(--space-24) 0;
+}
+.pa-db-stats-hand-buttons {
+  display: flex;
+  gap: var(--space-8);
+  margin-left: auto;
+  align-self: center;
+}
+.pa-db-stats-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-12);
+}
+.pa-db-stats-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin-bottom: var(--space-14);
+}
+.pa-db-stats-big {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-26);
+}
+.pa-db-stats-big span {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+.pa-db-stats-big b {
+  margin-right: var(--space-6);
+  font: var(--weight-700) var(--pa-size-xl) / 1 var(--pa-display);
+  color: var(--pa-ink-hi);
+}
+.pa-db-stats-big-lands {
+  margin-bottom: var(--space-8);
+}
+.pa-db-stats-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-32);
+  padding-bottom: var(--space-20);
+}
+.pa-db-stats-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pa-db-stats-sec {
+  margin-bottom: var(--space-24);
+}
+.pa-db-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  height: 36px;
+  margin: 0 0 var(--space-12);
+  border-bottom: 1px solid var(--pa-line);
+  font: var(--weight-700) var(--pa-size-base) / 1 var(--pa-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-ink-hi);
+  white-space: nowrap;
+}
+.pa-db-stats-sub {
+  font: var(--weight-600) var(--pa-size-sm) var(--pa-text);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pa-muted);
+}
+.pa-db-stats-switch {
+  display: inline-flex;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  overflow: hidden;
+}
+.pa-db-stats-mode {
+  height: 28px;
+  margin: 0;
+  padding: 0 var(--space-11);
+  border: 0;
+  border-left: 1px solid var(--pa-line);
+  background: transparent;
+  font: var(--weight-700) var(--pa-size-md) / 1 var(--pa-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pa-label);
+  cursor: pointer;
+}
+.pa-db-stats-mode:first-child {
+  border-left: 0;
+}
+.pa-db-stats-mode.pa-db-on {
+  background: rgb(var(--c-gold-71-rgb) / 20%);
+  color: var(--pa-brass-hi);
+}
+.pa-db-stats-type {
+  display: grid;
+  grid-template-columns: 120px 40px 1fr 52px;
+  align-items: center;
+  gap: var(--space-10);
+  height: 30px;
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink);
+  white-space: nowrap;
+}
+.pa-db-stats-type b {
+  font: var(--weight-700) var(--pa-size-lg) / 1 var(--pa-display);
+  color: var(--pa-brass-hi);
+  text-align: right;
+}
+.pa-db-stats-type i {
+  font-size: var(--pa-size-sm);
+  font-style: normal;
+  color: var(--pa-muted);
+  text-align: right;
+}
+.pa-db-stats-bar {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-2);
+  background: var(--pa-line-soft);
+}
+.pa-db-stats-bar u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-2);
+  background: var(--c-gold-69c);
+}
+.pa-db-stats-note {
+  margin: var(--space-8) 0 0;
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-4);
+  color: var(--pa-muted);
+}
+.pa-db-stats-note b {
+  font-weight: var(--weight-600);
+  color: var(--pa-ink);
+}
+.pa-db-stats-light,
+.pa-db-stats-bad {
+  color: var(--pa-bad);
+}
+.pa-db-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink);
+}
+.pa-db-stats-table th {
+  padding: 0 var(--space-8) var(--space-8);
+  font: var(--weight-700) var(--pa-size-xs) / 1 var(--pa-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.pa-db-stats-table td {
+  height: 26px;
+  padding: 0 var(--space-8);
+  border-top: 1px solid var(--pa-line-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+.pa-db-stats-table th:first-child,
+.pa-db-stats-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.pa-db-stats-table th:last-child,
+.pa-db-stats-table td:last-child {
+  padding-right: 0;
+}
+.pa-db-stats-name {
+  font-weight: var(--weight-600);
+}
+.pa-db-stats-copies {
+  font: var(--weight-700) var(--pa-size-base) / 1 var(--pa-display);
+  color: var(--pa-brass-hi);
+}
+.pa-db-stats-color,
+.pa-db-stats-made {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  vertical-align: middle;
+}
+.pa-db-stats-color .bf-pip {
+  width: 20px;
+  height: 20px;
+}
+.pa-db-stats-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-16);
+  margin: var(--space-10) 0 0;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-sub);
+}
+.pa-db-stats-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  white-space: nowrap;
+}
+.pa-db-stats-legend u {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-2);
+}
+.pa-db-chart-plot {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--pa-line-strong);
+}
+.pa-db-chart-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.pa-db-chart-slot b {
+  margin-bottom: var(--space-4);
+  font: var(--weight-700) var(--pa-size-base) / 1 var(--pa-display);
+  color: var(--pa-ink-hi);
+  white-space: nowrap;
+}
+.pa-db-chart-slot b.pa-db-chart-dim {
+  color: var(--pa-muted);
+}
+.pa-db-chart-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 62%;
+  overflow: hidden;
+  border-radius: var(--radius-2) var(--radius-2) 0 0;
+}
+.pa-db-chart-bar u {
+  flex: none;
+  display: block;
+}
+.pa-db-chart-axis {
+  display: flex;
+  height: 22px;
+}
+.pa-db-chart-axis span {
+  flex: 1;
+  padding-top: var(--space-6);
+  font: var(--weight-700) var(--pa-size-md) / 1 var(--pa-display);
+  color: var(--pa-muted);
+  text-align: center;
+}
+/* Only the draw odds rows scroll, when they pass the column's foot. */
+.pa-db-stats-odds {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.pa-db-stats-odds-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* Q7 A: the sample hand in the stats' place, cards 200 wide, 16 apart; the row wraps. */
+.pa-db-hand {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-24) 0 var(--space-20);
+  scrollbar-width: thin;
+}
+.pa-db-hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.pa-db-hand-card {
+  flex: none;
+  width: 200px;
+  box-shadow: 0 8px 20px rgb(var(--c-black-rgb) / 55%);
+}
+.pa-db-hand .pa-db-stats-note {
+  margin-top: var(--space-14);
+}
