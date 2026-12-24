@@ -12,8 +12,12 @@
 // 0272's does): three printings of Zzyzx Goblin Chieftain (one with no picture)
 // and Zzyzx Goblin Tester, a card the engine does not know, so "Can't be
 // played yet" (made-up names: a real card's own printings would be another
-// card beside these). A stack with the full card list keeps it; these are
-// added beside it. All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
+// card beside these), and Zzyzx Spark, a red instant with no "goblin" in its
+// name, so the Instant choice is faded once "goblin" is typed. The filters'
+// Card type choices come from the card list's own list of card types, so
+// Creature and Instant are put in that list too when it lacks them (CI's is
+// empty). A stack with the full card list keeps it; these are added beside
+// it. All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
 
 import { test, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -25,6 +29,8 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const MARK = "e2e-0274";
 const DECK = "Goblins 0274";
+/** Where this file's card types go in the card list's list of them. */
+const CATALOG_AT = 2_740_000;
 
 test.describe.configure({ mode: "serial" });
 test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
@@ -47,7 +53,25 @@ function sql(statement: string): string {
 const userId = (name: string) =>
   sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(name)}'`);
 
-/** One printing of a red Goblin, in the live list, marked as this file's. */
+/** What the printings below are: a 2/2 red Goblin unless told otherwise. */
+const GOBLIN = {
+  cost: "{1}{R}{R}",
+  cmc: 3,
+  type: "Creature — Goblin",
+  text: "Haste",
+  stats: "'2', '2'",
+  redPips: 2,
+};
+const SPARK = {
+  cost: "{R}",
+  cmc: 1,
+  type: "Instant",
+  text: "Deals 1 damage",
+  stats: "NULL, NULL",
+  redPips: 1,
+};
+
+/** One printing of a red card, in the live list, marked as this file's. */
 function printing(
   name: string,
   set: string,
@@ -56,6 +80,7 @@ function printing(
   released: string,
   artist: string,
   picture: boolean,
+  card = GOBLIN,
 ) {
   sql(
     `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
@@ -65,10 +90,11 @@ function printing(
       `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
       `pips_g, pips_c, back_mana_cost) ` +
       `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${name}', lower('${name}'), ` +
-      `'{1}{R}{R}', 3, 'Creature — Goblin', 'Creature — Goblin', 'Haste', 'haste', 'R', 'R', '', '', '2', '2', 'rare', ` +
+      `'${card.cost}', ${card.cmc}, '${card.type}', '${card.type}', '${card.text}', lower('${card.text}'), 'R', 'R', '', '', ` +
+      `${card.stats}, 'rare', ` +
       `'${set}', '${setName}', 'expansion', '${number}', 'en', '${released}', true, 'paper', false, '[]', '[]', '[]', ` +
       `'${artist}', false, false, false, ${picture ? `'https://cards.invalid/${set}.png'` : "NULL"}, '{}', '[]', '[]', ` +
-      `'[]', 'normal', 'card', 8, 8, 0, 0, 0, 0, 0, 2, 0, 0, ''`,
+      `'[]', 'normal', 'card', 8, 8, 0, 0, 0, 0, 0, ${card.redPips}, 0, 0, ''`,
   );
 }
 
@@ -159,6 +185,16 @@ test.beforeAll(() => {
     false,
   );
   printing("Zzyzx Goblin Tester", "e74a", "Test Set A", "10", "2030-02-02", MARK, true);
+  printing("Zzyzx Spark", "e74a", "Test Set A", "11", "2030-02-02", MARK, true, SPARK);
+  // The card types the filters offer, in the live list's own list (positions past any real one's).
+  ["Creature", "Instant"].forEach((type, i) =>
+    sql(
+      `INSERT INTO card_catalog (slot, catalog, position, value) ` +
+        `SELECT live_slot, 'card-types', ${CATALOG_AT + i}, '${type}' FROM card_list_state WHERE id = 1 ` +
+        `AND NOT EXISTS (SELECT 1 FROM card_catalog WHERE catalog = 'card-types' AND value = '${type}' ` +
+        `AND slot = (SELECT live_slot FROM card_list_state WHERE id = 1))`,
+    ),
+  );
   // A new search file, with these printings in it (its address names the switch's time, so a new time each run).
   switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
   sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
@@ -173,6 +209,9 @@ test.afterAll(() => {
   );
   sql(`DELETE FROM card_printing WHERE artist LIKE '${MARK}%'`);
   sql(
+    `DELETE FROM card_catalog WHERE catalog = 'card-types' AND position BETWEEN ${CATALOG_AT} AND ${CATALOG_AT + 1}`,
+  );
+  sql(
     `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
   );
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
@@ -181,6 +220,15 @@ test.afterAll(() => {
 const filters = (page: Page) => page.locator(".pa-db-filters");
 const results = (page: Page) => page.locator(".pa-db-results");
 const deck = (page: Page) => page.locator(".pa-builder-deck");
+/** Spec 0275: a deck line's printing is on the picture shown when the line is pointed at. */
+async function printingOf(page: Page, name: string) {
+  await deck(page)
+    .locator(".pa-builder-line", {
+      has: page.locator(".pa-builder-card", { hasText: new RegExp(`^${name}$`) }),
+    })
+    .hover();
+  return page.locator(".pa-builder-picture-cap");
+}
 const chip = (page: Page, block: string, name: string) =>
   filters(page)
     .locator(".pa-db-block", {
@@ -273,8 +321,8 @@ for (const [width, height] of [
     if (big) await shot(page, "cant-be-played-yet-pointed-at");
     // The +: one copy of its default printing.
     await tester.getByRole("button", { name: "+" }).click();
-    await expect(deck(page).locator("li", { hasText: "Zzyzx Goblin Tester" })).toContainText(
-      "E74A 10",
+    await expect(await printingOf(page, "Zzyzx Goblin Tester")).toHaveText(
+      "E74A 10 · Zzyzx Goblin Tester",
     );
     // The magnifier: Deck Depot's close-up.
     await tester.hover();
@@ -310,8 +358,8 @@ for (const [width, height] of [
     await win.getByRole("button", { name: "Add 1 to the deck" }).click();
     await win.locator(".pa-db-window-close").click();
     await expect(win).toHaveCount(0);
-    await expect(deck(page).locator("li", { hasText: "Zzyzx Goblin Chieftain" })).toContainText(
-      "E74B 8",
+    await expect(await printingOf(page, "Zzyzx Goblin Chieftain")).toHaveText(
+      "E74B 8 · Zzyzx Goblin Chieftain",
     );
     await expect(deck(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 15_000 });
 
