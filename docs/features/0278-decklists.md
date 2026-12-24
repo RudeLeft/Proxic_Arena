@@ -1,6 +1,7 @@
 # 0278 — Decklists in and out (Phase 13, P13-08)
 
-**Status:** Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, not yet released (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going
+unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 8 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 8 — Decklists
 in and out") with **Decision 154** (the owner's picks on Canvas 80) for the look, and Decision 141 Q3 (picture-less
 printings swapped, every swap listed back). The canvas is `local/notes/canvases/canvas-80-decklists/index.html`; its
@@ -61,3 +62,30 @@ Only administrators until Gate A.
 ## Not in this step
 
 The .json export (step 14); reading a list into the open deck (Q2 B and C were not picked).
+
+## Departures (as built)
+
+- **The one reader is the server's** (`POST /api/cards/lines`, `cards/CardLookup.kt`), as the spec allows: it already
+  resolved lines from the live card list, so the page asks it 300 ms after typing stops (at once for a file) rather than
+  reading the card file in the browser. It now answers each line by its place in the list, the `// Name` first line,
+  every line that names no card, each skipped section with its line count, and each swap.
+- **A bare line that names nothing is named** ("Not A Card Either: no card by this name"), unless it reads as a heading:
+  it ends in a count in brackets or a colon ("Creatures (24)", "Lands:"). The Windows app took every such line for a
+  heading without a word; the spec says no line is dropped without a word. "0 Island" asks for no copies and is left
+  out, as in the Windows app.
+- **A picture-less printing named by `(SET) NUMBER` is found even when it is not a card** (an Art Series card such as
+  Lightning Bolt (ASTX) 76s), so it can be swapped and named; the Windows app passed such a line to the name lookup
+  without a word. The swap is that set's best card printing with a picture, else the newest English paper one (the
+  canvas's result, Lightning Bolt (PLST) CLB-187, on the full card list). A card with no picture on any printing keeps
+  its printing (Put in Deck Depot waits for the picture, as before).
+- **The name comes only from the first line**, and a format or count in brackets is left off ("// Burn (modern)" is
+  Burn); the Windows app read any `// Name (format)` line. The name box starts as "Pasted deck" (the spec; the canvas
+  drew it empty) and follows the list's name line until Pat types in it.
+- **A name already taken** is said in the window with the free one offered ("... Try "Rakdos Goblins 2"."), and the
+  deck made for it is removed; nothing is left behind.
+- **New deck is the small button now**, beside From a list (both 32 high, as the canvas draws them).
+- **The downloaded file** starts with the `// Name` line (the canvas's file), is UTF-8 without a byte-order mark, and
+  ends its lines Windows' way (CR LF), as the Windows app's Save Deck As does on Windows; the reader takes either.
+- **A dropped file that is not a .txt** says "That isn't a .txt decklist." in the window's bar (the canvas's words) and
+  changes nothing.
+- **Tokens and Stickers sections** are still not read, now named with their line counts like the other skipped ones.
