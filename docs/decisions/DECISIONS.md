@@ -470,3 +470,24 @@ placeholder until then.
   app; when closed, its picks still show as tags under it.
 - **Q7 tags, counts, crossed-out choices:** B. Grey round-ended tags with an x; each count in a small dark box after
   the choice's name; a choice that would leave nothing is faded and can't be picked.
+
+## Decision 151 — step 6, the deck column (Canvas 78)
+
+**Owner, 2026-12-24, by prompt, one question at a time.** The deck column is 380 wide (Decision 150).
+
+- **Q1 a deck line:** A. A text row: number, name and mana cost, like the Windows app's list. Pointing at a line puts
+  five small buttons where the cost was (−, +, Move to sideboard, Change printing, Remove), each named when pointed at,
+  and shows the card's picture (its picked printing) beside the column. Change printing opens the printings window
+  (Decision 150 Q5).
+- **Q2 grouping:** A. Deck Depot's groups, Creatures, Spells, Lands, each with its count, sorted by mana value then
+  name.
+- **Q3 sideboard and side decks:** C. The sideboard and any side deck (Attraction deck, Contraption deck) are folded
+  bars pinned at the bottom of the column with their counts; a click opens one over the lower part of the list.
+- **Q4 warnings:** A. Listed right under Put in Deck Depot (where Decision 149 put the refusal reasons, so pressing the
+  button only adds the "was not put" line), and each line a warning is about gets a mark beside its cost: a red X when
+  it stops the deck, a gold ! when it only warns; the Main deck count turns red ("58 of 60").
+- **Q5 the tokens list:** C. A "Brought with the deck" bar with its count, pinned at the bottom beside the sideboard's
+  bar; opened, one line per token, Role sheet, meld result or Specialize face with what brings it, and the Windows app's
+  note under them.
+- **Q6 a 100-card deck:** A. The top (name, Saved, changed-since line, Put in Deck Depot, warnings) never moves; the list
+  scrolls inside the column, and the heading of the group in view stays at the top of the list.
