@@ -30,6 +30,7 @@ issue. --self-test runs the whole check against a stand-in Scryfall and a
 pretend gh, on the fixture in scripts/fixtures/scryfall-weekly/.
 """
 
+import codecs
 import gzip
 import http.server
 import json
@@ -125,13 +126,16 @@ class Scryfall:
             yield from cards_in(stream)
 
 
-def cards_in(stream):
-    """Card objects from a JSON array or JSON lines, read a piece at a time, never whole."""
+def cards_in(stream, size=1 << 16):
+    """Card objects from a JSON array or JSON lines, read a piece at a time, never whole.
+    A piece can end inside a character (é is two bytes), so the bytes go through one
+    decoder that keeps the half until the rest arrives."""
     decoder = json.JSONDecoder()
+    utf8 = codecs.getincrementaldecoder("utf-8")()
     text = ""
     while True:
-        piece = stream.read(1 << 16)
-        text += piece.decode("utf-8") if isinstance(piece, bytes) else piece
+        piece = stream.read(size)
+        text += utf8.decode(piece, final=not piece) if isinstance(piece, bytes) else piece
         at = 0
         while True:
             while at < len(text) and text[at] in " \t\r\n,[]":
@@ -354,6 +358,9 @@ def self_test():
         except ValueError:
             pass
         array = b"[" + b",".join(cards.splitlines()) + b"]"
+        accented = b'{"name": "Lim-D\xc3\xbbl\'s Vault"}\n' * 3
+        expect("a character split between two pieces reads whole",
+               [c["name"] for c in cards_in(__import__("io").BytesIO(accented), size=6)] == ["Lim-D\u00fbl's Vault"] * 3)
         expect("a JSON array reads the same", len(list(cards_in(__import__("io").BytesIO(array)))) == len(cards.splitlines()))
 
         def pretend_gh(open_issues):
