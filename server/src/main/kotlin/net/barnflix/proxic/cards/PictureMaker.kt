@@ -4,12 +4,12 @@ import net.barnflix.proxic.deck.CwebpEncoder
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-// Spec 0269 (P13-02; AGENTS CARD-003, Decision 146) -- Arena's three pictures
+// Spec 0270 (P13-02; AGENTS CARD-003, Decision 147) -- Arena's three pictures
 // of a card face, from Scryfall's PNG and art crop.
 //
 // The close-up is the PNG as it is (745 wide) at WebP 90; the table picture
 // is the PNG 384 wide at WebP 80; both keep the PNG's see-through corners
-// (Decision 146 q1 E: no fill colour, the page's frames round to the card).
+// (Decision 147 q1 E: no fill colour, the page's frames round to the card).
 // The art crop is Scryfall's crop at WebP 80. Resizing and WebP only:
 // nothing is cropped, stretched, blurred, sharpened or recoloured.
 //
@@ -83,7 +83,7 @@ class CwebpPictureMaker(
     }
 
     companion object {
-        /** Decision 146 q2 A: the close-up at 90, the table picture and the art crop at 80. */
+        /** Decision 147 q2 A: the close-up at 90, the table picture and the art crop at 80. */
         const val CLOSE_UP_QUALITY = 90
         const val TABLE_QUALITY = 80
 

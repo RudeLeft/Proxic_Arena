@@ -1,4 +1,4 @@
-// Spec 0269 (Canvas 73 q3 A, Canvas 75 q4 A, Decision 146) -- the words of
+// Spec 0270 (Canvas 73 q3 A, Canvas 75 q4 A, Decision 147) -- the words of
 // the Admin page's Card pictures panel in each state, spelled out, and the
 // red dot's words when the copy stopped on the disk floor.
 
@@ -81,7 +81,7 @@ describe("the Card pictures panel", () => {
     expect(alertWords(null, null)).toBeNull();
   });
 
-  it("complete, with Decision 146's three lines in full words", () => {
+  it("complete, with Decision 147's three lines in full words", () => {
     const state = asPictureCopy({
       ...base,
       done: 118305,

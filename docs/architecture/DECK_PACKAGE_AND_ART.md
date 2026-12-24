@@ -18,7 +18,7 @@ Decision 145: Arena may fetch pictures and card data from Scryfall, within
 Scryfall's published rules, AGENTS CARD-002; Phase 13's Deck Builder page
 does.)
 
-**AMENDED (owner, Decision 137 Q4, Phase 13; spec 0269).** Arena's server
+**AMENDED (owner, Decision 137 Q4, Phase 13; spec 0270).** Arena's server
 keeps its own copy of every printing's picture, fetched from Scryfall once
 per printing by one background job that follows Scryfall's rules (AGENTS
 CARD-002, CARD-003), and topped up when new cards arrive

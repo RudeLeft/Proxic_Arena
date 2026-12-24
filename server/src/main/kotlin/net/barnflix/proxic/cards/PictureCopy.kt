@@ -16,7 +16,7 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-// Spec 0269 (P13-02; Decisions 140 Q3/Q4, 141 and 146) -- the picture copy.
+// Spec 0270 (P13-02; Decisions 140 Q3/Q4, 141 and 147) -- the picture copy.
 //
 // One background job copies every printing of the live card list that has a
 // picture and none in the copy, or whose Scryfall picture address (with its
@@ -326,7 +326,7 @@ class PictureCopy(
         const val ADMIN = "ADMIN"
         const val DISK_FLOOR = "DISK_FLOOR"
 
-        /** Measured on this PC (spec 0269 As built): 8 downloads at once kept up with 2 conversions. */
+        /** Measured on this PC (spec 0270 As built): 8 downloads at once kept up with 2 conversions. */
         const val DOWNLOADS = 8
         const val CONVERSIONS = 2
 

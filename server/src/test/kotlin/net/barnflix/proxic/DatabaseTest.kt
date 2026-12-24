@@ -169,7 +169,7 @@ class DatabaseTest {
                             // slots, card_printing_1 and _2), card_catalog and
                             // card_list_state, Scryfall's card list for search
                             // and deck building (CARD-001).
-                            // Spec 0269 (P13-02): card_picture and
+                            // Spec 0270 (P13-02): card_picture and
                             // picture_copy_state, the picture copy (CARD-003).
                             // Still no table for friends, ratings or
                             // spectators.

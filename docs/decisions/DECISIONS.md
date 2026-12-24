@@ -372,7 +372,7 @@ free on the Unraid share).
   check runs as the plan first said: a weekly GitHub job that reads Scryfall's lists and opens an issue for new words
   (Decision 140).
 
-## Decision 146 — step 2, the picture copy (Canvas 75)
+## Decision 147 — step 2, the picture copy (Canvas 75)
 
 **Owner, 2026-12-23, by prompt, one question at a time.**
 

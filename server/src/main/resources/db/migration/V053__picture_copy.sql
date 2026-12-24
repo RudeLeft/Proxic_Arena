@@ -1,4 +1,4 @@
--- Spec 0269 (Phase 13 P13-02; owner, Decisions 140, 141, 143 and 146) -- the
+-- Spec 0270 (Phase 13 P13-02; owner, Decisions 140, 141, 143 and 147) -- the
 -- picture copy: Arena's own copy of every printing's picture, made once from
 -- Scryfall's PNG and art crop (AGENTS CARD-002, CARD-003).
 --

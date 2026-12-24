@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Spec 0269, F-0269-K -- Deck Depot takes pictures from the copy: a line with
+ * Spec 0270, F-0270-K -- Deck Depot takes pictures from the copy: a line with
  * no picture of its own whose printing the card list knows wears the copy's
  * close-up when it is copied, else the first-look address (drawn with the
  * spinning ring); a deck's own pictures are never replaced.
@@ -44,7 +44,7 @@ class CopyPicturesTest {
         )
 
     @Test
-    fun `F-0269-K lines without a picture of their own wear the copy's`() {
+    fun `F-0270-K lines without a picture of their own wear the copy's`() {
         var asked: Set<Pair<String, String>> = emptySet()
         val out =
             copyPictures(detail) { places ->

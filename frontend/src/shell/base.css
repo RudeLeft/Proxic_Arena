@@ -15,7 +15,7 @@
   --pa-header: var(--c-slate-4);
   --pa-panel: var(--c-slate-7);
   --pa-field: var(--c-slate-7);
-  /* Spec 0269 (Decision 146 q1 E) -- a printed card's own corner curve,
+  /* Spec 0270 (Decision 147 q1 E) -- a printed card's own corner curve,
      measured on Scryfall's pictures (4.3% of its width, 3.1% of its height):
      every frame that holds a card picture on a page rounds by it. */
   --pa-card-curve: 4.3% / 3.1%;

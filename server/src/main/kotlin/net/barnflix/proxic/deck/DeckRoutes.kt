@@ -238,7 +238,7 @@ fun Route.deckRoutes(
     // Spec 0137 — the Hall's kept games, for each deck's record. Optional for
     // the same reason as [deckAccess]: tests of the Depot alone have no Hall.
     hall: HallCache? = null,
-    // Spec 0269 -- the picture copy: Deck Depot's lines without a picture of
+    // Spec 0270 -- the picture copy: Deck Depot's lines without a picture of
     // their own wear the copy's, and a printing's picture by its id.
     pictures: PictureCopy? = null,
 ) {

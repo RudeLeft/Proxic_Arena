@@ -1,4 +1,4 @@
-# Test pictures for spec 0269 (the picture copy)
+# Test pictures for spec 0270 (the picture copy)
 
 Drawn test cards, not card artwork (AGENTS GIT-001: no card artwork in git),
 for `cards/PictureMakerTest`. Each is drawn the way Scryfall's PNGs are made:
@@ -22,5 +22,5 @@ colour) and `crop_webp` (WebP 80), run with Pillow 12.3 on 2026-12-23.
 
 The same test was run once by hand on five real Scryfall pictures (Delver of
 Secrets, Fire // Ice, a borderless Lightning Bolt, a Goblin token and a
-white-bordered Lightning Bolt) and passed; those are not kept (spec 0269, As
+white-bordered Lightning Bolt) and passed; those are not kept (spec 0270, As
 built).

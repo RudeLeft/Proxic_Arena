@@ -1,4 +1,4 @@
-// Spec 0269 (P13-02; Canvas 73 q3 A, Canvas 75 q4 A, Decision 146) -- the
+// Spec 0270 (P13-02; Canvas 73 q3 A, Canvas 75 q4 A, Decision 147) -- the
 // Admin page's Card pictures panel: how far Arena's copy of Scryfall's
 // pictures has got, Stop / Resume, the 50 GB floor, and three extra lines in
 // full words (owner: "it needs to actually spell out what is talking about").
@@ -56,7 +56,7 @@ export interface PictureLines {
   notice: string | null;
   /** The quieter line under the bar. */
   quiet: string | null;
-  /** Decision 146 q4 A: the top-up, first-look and no-picture lines. */
+  /** Decision 147 q4 A: the top-up, first-look and no-picture lines. */
   extras: string[];
 }
 
@@ -155,7 +155,7 @@ function atWords(at: string, now: Date): string {
 
 const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
 
-/** Decision 146 q4 A, in full words. */
+/** Decision 147 q4 A, in full words. */
 export function extraLines(state: PictureCopyState, now: Date): string[] {
   const lines: string[] = [];
   if (state.fillDone && state.topUpListDate) {

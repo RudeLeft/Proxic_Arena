@@ -115,7 +115,7 @@ class Scryfall(
     }
 
     /**
-     * The bulk file (its [BulkFile.downloadUri]), or since spec 0269 one card
+     * The bulk file (its [BulkFile.downloadUri]), or since spec 0270 one card
      * picture (a PNG or an art crop from `cards.scryfall.io`), into [into],
      * whole: a body shorter than Scryfall said (Content-Length), or one that
      * breaks off, is a failure ("the download stopped at 61%"). [percent]

@@ -13,7 +13,7 @@ import net.barnflix.proxic.ErrorWords
 import net.barnflix.proxic.respondError
 import java.util.UUID
 
-// Spec 0269 (P13-02; Decision 140 Q4, Decision 146 q3 B) -- a printing's
+// Spec 0270 (P13-02; Decision 140 Q4, Decision 147 q3 B) -- a printing's
 // picture from the copy, for any signed-in player (behind the sign-in gate
 // every /api route has). A copied printing answers with a redirect to its
 // picture's own address (/api/pictures/<sha>, kept a year by the browser);

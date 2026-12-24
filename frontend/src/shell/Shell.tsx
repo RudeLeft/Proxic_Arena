@@ -153,7 +153,7 @@ function Header() {
   const admin = state.status === "authenticated" && state.user.role === "ADMIN";
   const { pathname } = useLocation();
   // Never in a game: the header is covered there, and nothing is read for it.
-  // Spec 0268 / 0269: the card list's check, or the picture copy's floor.
+  // Spec 0268 / 0270: the card list's check, or the picture copy's floor.
   const outsideGame = admin && !isGameRoute(pathname);
   const cardsAlert = alertWords(
     useCardListAlert(outsideGame, true),

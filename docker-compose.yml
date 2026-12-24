@@ -151,7 +151,7 @@ services:
       # Decision 145 — the daily check is at 04:00 in this zone (the owner's
       # Mountain Time), whatever the container's own clock says.
       PROXIC_CARD_LIST_ZONE: ${PROXIC_CARD_LIST_ZONE:-America/Denver}
-      # Spec 0269 — the server's own copy of every printing's picture, made
+      # Spec 0270 — the server's own copy of every printing's picture, made
       # once from Scryfall's and topped up after each new card list
       # ("false": no copy). It stops by itself below 50 GB free on /data.
       PROXIC_PICTURE_COPY: ${PROXIC_PICTURE_COPY:-true}

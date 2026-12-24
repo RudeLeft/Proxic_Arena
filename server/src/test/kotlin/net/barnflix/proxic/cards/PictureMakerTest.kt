@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0269, F-0269-H (AGENTS CARD-003, Decision 146) -- the real `cwebp`'s
+ * Spec 0270, F-0270-H (AGENTS CARD-003, Decision 147) -- the real `cwebp`'s
  * three pictures from a PNG and an art crop drawn like Scryfall's (no card
  * artwork in git, GIT-001; `resources/pictures/README.md`), for a two-faced
  * card, a split card, a borderless card, a token and a white-bordered card: the
@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
  * picture is 384 wide with them too, the crop keeps the crop's size; and
  * inside the card every picture matches what the Windows Deck Builder makes
  * from the same files (its corners are filled in one colour: the one
- * difference Decision 146 chose). Needs `cwebp` and `dwebp` (CI installs
+ * difference Decision 147 chose). Needs `cwebp` and `dwebp` (CI installs
  * them; the image carries them).
  */
 class PictureMakerTest {
@@ -44,7 +44,7 @@ class PictureMakerTest {
     private fun webp(file: File): BufferedImage = DwebpDecoder.shared.decode(file)
 
     @Test
-    fun `F-0269-H the three pictures keep the card's size and corners and match the Windows app's inside the card`() {
+    fun `F-0270-H the three pictures keep the card's size and corners and match the Windows app's inside the card`() {
         val maker = CwebpPictureMaker()
         assumeTrue(
             runCatching { ProcessBuilder("cwebp", "-version").start().waitFor() == 0 }.getOrDefault(false) &&
@@ -88,7 +88,7 @@ class PictureMakerTest {
             assertEquals(
                 255,
                 alpha(windows, 0, 0),
-                "$card: the Windows app fills its corners (what Decision 146 drops)",
+                "$card: the Windows app fills its corners (what Decision 147 drops)",
             )
 
             // Inside the card: as close to Scryfall's PNG as the Windows app's, and close to the Windows app's.

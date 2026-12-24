@@ -37,7 +37,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Spec 0269 -- the Admin page's Card pictures panel (state, Stop, Resume)
+ * Spec 0270 -- the Admin page's Card pictures panel (state, Stop, Resume)
  * and a printing's picture by its id, through the real server. Every admin
  * route refusing players and strangers is AdminApiTest's (its route list
  * names these three).
@@ -117,7 +117,7 @@ class AdminPicturesApiTest {
         return if (method == "GET") client.get(path, build) else client.post(path, build)
     }
 
-    /** Spec 0269, F-0269-J -- the Card pictures panel with the copy off (as in tests): off, and Stop says so. */
+    /** Spec 0270, F-0270-J -- the Card pictures panel with the copy off (as in tests): off, and Stop says so. */
     @Test
     fun `the picture copy's state says it is off, and Stop says why not`() =
         testApplication {
@@ -131,7 +131,7 @@ class AdminPicturesApiTest {
         }
 
     /**
-     * Spec 0269, F-0269-J and F-0269-G -- with the copy on: the panel, Stop
+     * Spec 0270, F-0270-J and F-0270-G -- with the copy on: the panel, Stop
      * and Resume (kept in the database); a copied printing's picture by its
      * id redirects to the picture's own address, one the list does not know
      * is 404, and nobody signed out may ask.

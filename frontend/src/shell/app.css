@@ -316,7 +316,7 @@
   aspect-ratio: 5 / 7;
   overflow: hidden;
   border: 1px solid var(--c-slate-23);
-  /* Spec 0269 (Decision 146 q1 E) -- the card's own curve, so the picture's
+  /* Spec 0270 (Decision 147 q1 E) -- the card's own curve, so the picture's
      see-through corners, the edge, the hover edge, the keyboard outline and
      the shadow all hug the card. */
   border-radius: var(--pa-card-curve);
@@ -351,7 +351,7 @@
   height: 100%;
   object-fit: cover;
 }
-/* Spec 0269 (Decision 146 q3 B) -- a printing being copied on first look:
+/* Spec 0270 (Decision 147 q3 B) -- a printing being copied on first look:
    the empty frame and a small spinning ring until its picture is in. */
 .pa-card-art img.pa-card-waiting {
   visibility: hidden;
@@ -6350,7 +6350,7 @@ main.pa-main.pa-account {
   color: var(--pa-muted);
   white-space: nowrap;
 }
-/* Spec 0269 (Canvas 73 q3 A) -- the picture copy's bar: gold while it
+/* Spec 0270 (Canvas 73 q3 A) -- the picture copy's bar: gold while it
    copies, grey when stopped, green when every printing is in. */
 .pa-picture-bar {
   height: 12px;

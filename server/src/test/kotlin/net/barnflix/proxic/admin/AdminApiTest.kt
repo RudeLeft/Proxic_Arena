@@ -775,7 +775,7 @@ private val everyRoute =
         "GET" to "/api/admin/server",
         "GET" to "/api/admin/card-list",
         "POST" to "/api/admin/card-list/check",
-        // Spec 0269 -- the picture copy's panel, Stop and Resume.
+        // Spec 0270 -- the picture copy's panel, Stop and Resume.
         "GET" to "/api/admin/pictures",
         "POST" to "/api/admin/pictures/stop",
         "POST" to "/api/admin/pictures/resume",

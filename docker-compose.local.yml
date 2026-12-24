@@ -87,7 +87,7 @@ services:
       #     bash ci/local-stack.sh d
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
-      # Spec 0269 — the picture copy is off unless the shell turns it on; with
+      # Spec 0270 — the picture copy is off unless the shell turns it on; with
       # it on, the live card list's picture addresses are fetched (point them
       # at a stand-in for a test). PROXIC_PICTURE_FLOOR_GB moves its 50 GB
       # free-space floor, to try the floor on a big disk.

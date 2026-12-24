@@ -1,7 +1,7 @@
 // Spec 0268 (Canvas 73, Decision 144) -- Admin's "Cards and Pictures": the
 // card list line in each state the canvas drew, on a 1920 x 1080 screen, and
-// the red dot on the Admin menu word after three failed days. Spec 0269
-// (Canvas 73 q3 A, Decision 146 q4 A): the Card pictures panel's lines in
+// the red dot on the Admin menu word after three failed days. Spec 0270
+// (Canvas 73 q3 A, Decision 147 q4 A): the Card pictures panel's lines in
 // each state, and the dot when the copy stopped on the disk floor.
 //
 // The owner: "make sure the lines dont awkwardly cut to a second line". Each
@@ -245,7 +245,7 @@ test("each Card pictures line fits on one line at 1920 x 1080", async ({ page })
     if (process.env.PROXIC_E2E_SHOTS)
       await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `pictures-${name}.png`) });
   }
-  // Decision 146 q4 A: the three lines, in full words.
+  // Decision 147 q4 A: the three lines, in full words.
   await pictures(page, PICTURES["complete"]!);
   await page.goto("/admin?tab=cards");
   const extras = page.locator(".pa-picture-extras .pa-admin-pictures-next");

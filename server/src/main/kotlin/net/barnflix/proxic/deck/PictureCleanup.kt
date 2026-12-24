@@ -27,7 +27,7 @@ import javax.sql.DataSource
 // is marked unused from that day; one used again loses the mark; one
 // unused for [keep] that no running game shows is deleted, row and files.
 // Files no picture row knows (a failed send) are deleted once they are
-// [keep] old. Spec 0269: a picture the picture copy holds counts as used, so
+// [keep] old. Spec 0270: a picture the picture copy holds counts as used, so
 // the copy is never deleted; one Scryfall replaced leaves the copy and, unused
 // by any deck, goes like any other. A picture is never deleted while a deck uses it: its row is
 // deleted first, by a statement that re-checks that, and its files only
@@ -205,7 +205,7 @@ class PictureCleanup(
 
         /**
          * Some deck uses picture `a`: as a card, a back face, a token or an art
-         * crop; or (spec 0269) the picture copy holds it, which is kept on purpose.
+         * crop; or (spec 0270) the picture copy holds it, which is kept on purpose.
          */
         private const val USED =
             "(EXISTS (SELECT 1 FROM deck_entry e WHERE e.art_sha256 = a.content_sha256)" +

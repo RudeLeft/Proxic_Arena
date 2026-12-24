@@ -169,13 +169,13 @@ data class ServerConfig(
      */
     val testScryfallUrl: String? = null,
     /**
-     * Spec 0269 -- PROXIC_PICTURE_COPY: the server keeps its own copy of every
+     * Spec 0270 -- PROXIC_PICTURE_COPY: the server keeps its own copy of every
      * printing's picture (cards/PictureCopy.kt). Off here, so a Kotlin test
      * starts no copy of its own; [fromEnvironment] makes it on. The CI and
      * local stacks set it off unless the shell turns it on.
      */
     val pictureCopy: Boolean = false,
-    /** Spec 0269 -- PROXIC_PICTURE_FLOOR_GB: the copy stops itself below this much free space (Decision 140 Q3). */
+    /** Spec 0270 -- PROXIC_PICTURE_FLOOR_GB: the copy stops itself below this much free space (Decision 140 Q3). */
     val pictureFloorGb: Long = net.barnflix.proxic.cards.PictureCopy.FLOOR_GB,
 ) {
     /** Where match game records live (§7.56). */
@@ -295,7 +295,7 @@ data class ServerConfig(
                 cardListZone =
                     getenv("PROXIC_CARD_LIST_ZONE")?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_CARD_LIST_ZONE,
                 testScryfallUrl = getenv("PROXIC_TEST_SCRYFALL_URL")?.takeIf { it.isNotBlank() }?.trimEnd('/'),
-                // Spec 0269 -- the picture copy, on unless switched off; its free-space floor.
+                // Spec 0270 -- the picture copy, on unless switched off; its free-space floor.
                 pictureCopy = getenv("PROXIC_PICTURE_COPY")?.trim()?.lowercase() != "false",
                 pictureFloorGb = minutes("PROXIC_PICTURE_FLOOR_GB", net.barnflix.proxic.cards.PictureCopy.FLOOR_GB),
             )

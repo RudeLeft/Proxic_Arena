@@ -790,7 +790,7 @@ private fun Route.databaseRoutes(
             importEnabled = config.deckImportEnabled,
             // Spec 0137 — each deck's record, from the Hall's kept games.
             hall = lobby.hall,
-            pictures = cardList.pictures, // Spec 0269 -- the picture copy.
+            pictures = cardList.pictures, // Spec 0270 -- the picture copy.
         )
 
         deckRulesRoutes(config, sessions, reach.devices) // spec 0021

@@ -1,12 +1,12 @@
-# 0269 — The picture copy (Phase 13, P13-02)
+# 0270 — The picture copy (Phase 13, P13-02)
 
-**Status:** **Built, not released** (branch `p0269`), under the locked Phase 13 paper (owner, 2026-12-23, "lock it. and start building", Decision
-143) and **Decision 146** (the owner's picks on Canvas 75). This spec is the paper's Step 2
+**Status:** **Built, not released** (branch `p0270`), under the locked Phase 13 paper (owner, 2026-12-23, "lock it. and start building", Decision
+143) and **Decision 147** (the owner's picks on Canvas 75). This spec is the paper's Step 2
 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 2 — The picture mirror and its first fill") made concrete, with Decision
-146's changes to it. The Admin look follows Canvas 73 (Decision 144 q3 A: a bar and the numbers with Stop / Resume, the
+147's changes to it. The Admin look follows Canvas 73 (Decision 144 q3 A: a bar and the numbers with Stop / Resume, the
 50 GB floor notice, the done notice; q4 B: the red dot) and Canvas 75 q4 A (three extra lines, spelled out).
 
-What Decision 146 changes from the paper: the pictures **keep Scryfall's see-through corners** (no fill colour), and
+What Decision 147 changes from the paper: the pictures **keep Scryfall's see-through corners** (no fill colour), and
 every frame that holds a card picture on a page rounds to the card's own curve (q1 E); WebP 90 / 80 stays (q2 A); a
 printing not copied yet shows an empty card frame with a small spinning ring until its picture arrives (q3 B); the
 Admin picture part shows all three extra lines, in full words (q4 A). Decision 145 lets Arena talk to Scryfall (its
@@ -28,11 +28,11 @@ word, a Stop or Resume button, one big line, a bar, a quieter line, and three ex
   pointing at it says "Card pictures stopped: the disk is nearly full (49.6 GB free). Open Admin to see and resume."
 - Top-up running (Stop): "Copying 212 of 415 after the Dec 21 card list update · 35.4 GB used · 196 GB free".
 - Complete: "All 118,305 printings · 35.4 GB used · 196 GB free", a green bar.
-- The extra lines (Decision 146 q4 A): "Copied after the Dec 21 card list update: 412 new printings, 3 pictures
+- The extra lines (Decision 147 q4 A): "Copied after the Dec 21 card list update: 412 new printings, 3 pictures
   Scryfall replaced" (once a top-up has run after the first fill), "Copied today because someone opened a card before
   it was copied: 6", "Printings Scryfall has no picture for: 162 (all Art Series cards)".
 
-**Deck Depot** (Decision 146 q1 E): the card tiles, the token tiles and the close-up round to the card's own curve,
+**Deck Depot** (Decision 147 q1 E): the card tiles, the token tiles and the close-up round to the card's own curve,
 `border-radius: 4.3% / 3.1%`, so the edge, the pointed-at edge, the keyboard outline and the shadow hug the card. The
 game's cards keep their own rounding. A deck line with no picture of its own whose printing the card list knows shows
 the copy's picture; one not copied yet shows an empty card frame with a small spinning ring until it arrives (q3 B).
@@ -85,7 +85,7 @@ In:
    "Put in Deck Depot" will use.
 10. **The weekly clean-up never deletes a copy picture** (`PictureCleanup`): a picture the copy holds counts as used,
     like a deck's. A picture Scryfall replaced leaves the copy and, once no deck uses it, goes after the usual 30 days.
-11. **The card's curve** (Decision 146 q1 E): one value, `--pa-card-curve: 4.3% / 3.1%`, on Deck Depot's card and token
+11. **The card's curve** (Decision 147 q1 E): one value, `--pa-card-curve: 4.3% / 3.1%`, on Deck Depot's card and token
     tiles and the close-up (edge, pointed-at edge, keyboard outline and shadow follow it). The Deck Builder's tiles and
     picked ring will use the same value (P13-05). The game is unchanged. Pictures made by the old fill keep working.
 12. **The Admin API** (administrators only): `GET /api/admin/pictures?since=<the viewer's midnight>` with the state,
@@ -125,25 +125,25 @@ so inside a card-shaped frame they look the same).
 
 | ID | Check | Evidence |
 |---|---|---|
-| F-0269-A | A printing is fetched once, never twice; the PNG and the crop are gone after; three pictures per face kept, each with its `art_asset` row | Postgres + stand-in, `PictureCopyTest` |
-| F-0269-B | A `429` pauses every request 30 s; a failed printing is skipped and tried again; ten in a row pause the run | `PictureCopyTest` |
-| F-0269-C | Stop holds after the printing in hand and survives a restart; Resume carries on at the next printing | `PictureCopyTest` |
-| F-0269-D | Free space under the floor stops the job, records it, and the view says so (the red dot's state) | `PictureCopyTest` |
-| F-0269-E | A changed picture address fetches again ("replaced"); new printings after a new list are a top-up with its counts and list date | `PictureCopyTest` |
-| F-0269-F | A "missing" or "placeholder" picture is never fetched and counts as no picture; when it becomes real, the next run copies it | `PictureCopyTest` |
-| F-0269-G | First look: a printing not copied is fetched at once and not again (two at once fetch once); a copied one redirects; no picture is 404; a player may ask, signed out may not | `PictureCopyTest`, `AdminPicturesApiTest` |
-| F-0269-H | The close-up is 745 wide with the PNG's see-through corners, the table picture 384 wide with them too, the crop the crop's size; inside the card, each matches the Windows app's from the same PNG (drawn test cards standing for two-faced, split, borderless, token, white-bordered: GIT-001 keeps card artwork out of git) | real `cwebp`, `PictureMakerTest` |
-| F-0269-I | The weekly clean-up keeps every copy picture; a replaced one, unused, goes after 30 days | `PictureCleanupTest` |
-| F-0269-J | `GET /api/admin/pictures`, Stop, Resume: an administrator gets the state; off says so; a player 403, signed out 401 | `AdminPicturesApiTest`, `AdminApiTest` (every admin route) |
-| F-0269-K | Deck Depot: a line with no picture of its own wears the copy's (sha when copied, first-look address when not) | `CopyPicturesTest` |
-| F-0269-L | The panel's words in each state (running, stopped, floor, top-up, complete, the three extra lines, singular and plural) and the dot's words | vitest, `pictureCopy0269.test.ts` |
-| F-0269-M | At 1920 x 1080 every line of the Card pictures panel is on one line and inside its panel, in each state; the floor puts the red dot on the Admin menu word | browser, `e2e/admin-cards.spec.ts` |
-| F-0269-N | Deck Depot's tiles and close-up round to the card's curve (computed style), and a copy picture not yet arrived shows the empty frame with the ring | vitest `pictureCurve0269.test.tsx`; browser, stack D (As built) |
-| F-0269-O | On stack D with data: the migration, a fill of a stand-in set with Stop/Resume and the floor, a top-up, a first look with the spinner, the Admin lines and the rounded tiles by eye, and the decks, admin and real-click game browser tests | stack D (As built) |
+| F-0270-A | A printing is fetched once, never twice; the PNG and the crop are gone after; three pictures per face kept, each with its `art_asset` row | Postgres + stand-in, `PictureCopyTest` |
+| F-0270-B | A `429` pauses every request 30 s; a failed printing is skipped and tried again; ten in a row pause the run | `PictureCopyTest` |
+| F-0270-C | Stop holds after the printing in hand and survives a restart; Resume carries on at the next printing | `PictureCopyTest` |
+| F-0270-D | Free space under the floor stops the job, records it, and the view says so (the red dot's state) | `PictureCopyTest` |
+| F-0270-E | A changed picture address fetches again ("replaced"); new printings after a new list are a top-up with its counts and list date | `PictureCopyTest` |
+| F-0270-F | A "missing" or "placeholder" picture is never fetched and counts as no picture; when it becomes real, the next run copies it | `PictureCopyTest` |
+| F-0270-G | First look: a printing not copied is fetched at once and not again (two at once fetch once); a copied one redirects; no picture is 404; a player may ask, signed out may not | `PictureCopyTest`, `AdminPicturesApiTest` |
+| F-0270-H | The close-up is 745 wide with the PNG's see-through corners, the table picture 384 wide with them too, the crop the crop's size; inside the card, each matches the Windows app's from the same PNG (drawn test cards standing for two-faced, split, borderless, token, white-bordered: GIT-001 keeps card artwork out of git) | real `cwebp`, `PictureMakerTest` |
+| F-0270-I | The weekly clean-up keeps every copy picture; a replaced one, unused, goes after 30 days | `PictureCleanupTest` |
+| F-0270-J | `GET /api/admin/pictures`, Stop, Resume: an administrator gets the state; off says so; a player 403, signed out 401 | `AdminPicturesApiTest`, `AdminApiTest` (every admin route) |
+| F-0270-K | Deck Depot: a line with no picture of its own wears the copy's (sha when copied, first-look address when not) | `CopyPicturesTest` |
+| F-0270-L | The panel's words in each state (running, stopped, floor, top-up, complete, the three extra lines, singular and plural) and the dot's words | vitest, `pictureCopy0270.test.ts` |
+| F-0270-M | At 1920 x 1080 every line of the Card pictures panel is on one line and inside its panel, in each state; the floor puts the red dot on the Admin menu word | browser, `e2e/admin-cards.spec.ts` |
+| F-0270-N | Deck Depot's tiles and close-up round to the card's curve (computed style), and a copy picture not yet arrived shows the empty frame with the ring | vitest `pictureCurve0270.test.tsx`; browser, stack D (As built) |
+| F-0270-O | On stack D with data: the migration, a fill of a stand-in set with Stop/Resume and the floor, a top-up, a first look with the spinner, the Admin lines and the rounded tiles by eye, and the decks, admin and real-click game browser tests | stack D (As built) |
 
 ## As built
 
-Built 2026-12-23 on branch `p0269` (not pushed, not released).
+Built 2026-12-23 on branch `p0270` (not pushed, not released).
 
 **Measured on this PC** (i5-13600KF, 20 threads; stack D's Alpine image, libwebp 1.6.0, `nice -n 19`):
 
@@ -182,7 +182,7 @@ picture addresses point at it, then switched back):
 - Afterwards: the stand-in pictures, their `art_asset` rows and files, the proof deck and slot 2 removed, the live list
   and its date restored, the copy's state cleared, and stack D restarted with the picture copy off.
 
-Screenshots (1920 x 1080, looked at) in `local/notes/p0269-shots/`. From stack D: `stack-4-two-failed`,
+Screenshots (1920 x 1080, looked at) in `local/notes/p0270-shots/`. From stack D: `stack-4-two-failed`,
 `stack-4-complete`, `stack-5-floor-stopped`, `stack-5-floor-dot-menu`, `stack-6-top-up-running` (before the list-date
 fix), `stack-7-complete-after-top-up`, `stack-8-second-top-up-running`, `stack-9-complete-after-second-top-up`,
 `stack-look-1-ring`, `stack-look-1-ring-zoom`, `stack-look-2-arrived`, `tile-1-normal`, `tile-2-pointed-at`,

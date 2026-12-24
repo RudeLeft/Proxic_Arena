@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0269 (Decision 146 q1 E, q3 B) -- every frame holding a card picture
+// Spec 0270 (Decision 147 q1 E, q3 B) -- every frame holding a card picture
 // on a page rounds to the card's own curve; a printing being copied on first
 // look shows its empty frame with a spinning ring until its picture is in.
 

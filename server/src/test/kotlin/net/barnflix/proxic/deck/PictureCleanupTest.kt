@@ -176,7 +176,7 @@ class PictureCleanupTest {
         Clock.fixed(start.plus(Duration.ofDays(day)), ZoneOffset.UTC),
     )
 
-    /** Spec 0269 -- the picture copy holds [full] (and [crop]) for a printing. */
+    /** Spec 0270 -- the picture copy holds [full] (and [crop]) for a printing. */
     private fun copyHolds(
         full: String,
         crop: String? = null,
@@ -197,12 +197,12 @@ class PictureCleanupTest {
     }
 
     /**
-     * Spec 0269, F-0269-I: the weekly clean-up never deletes a picture the
+     * Spec 0270, F-0270-I: the weekly clean-up never deletes a picture the
      * copy holds (close-up or art crop), however long no deck uses it; once
      * the copy lets one go (Scryfall replaced it), it goes like any other.
      */
     @Test
-    fun `F-0269-I the picture copy's pictures are kept, and one it lets go is cleaned up`() {
+    fun `F-0270-I the picture copy's pictures are kept, and one it lets go is cleaned up`() {
         val full = picture(21)
         val crop = picture(22)
         val loose = picture(23)

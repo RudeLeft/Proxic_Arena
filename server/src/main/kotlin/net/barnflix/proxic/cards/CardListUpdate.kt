@@ -46,7 +46,7 @@ class CardListUpdate(
     private val minimumPrintings: Int = MINIMUM_PRINTINGS,
     private val clock: () -> Instant = Instant::now,
     private val zone: ZoneId = ZoneId.systemDefault(),
-    /** Spec 0269 -- told after a new list is switched in (the picture copy's top-up). */
+    /** Spec 0270 -- told after a new list is switched in (the picture copy's top-up). */
     private val onNewList: () -> Unit = {},
 ) {
     private val log = LoggerFactory.getLogger(CardListUpdate::class.java)

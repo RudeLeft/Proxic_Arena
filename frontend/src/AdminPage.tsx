@@ -152,7 +152,7 @@ export default function AdminPage() {
   const me = state.status === "authenticated" ? state.user : null;
   const user = me?.role === "ADMIN" ? me.userId : null;
   const { lobby } = useLobbyConnection();
-  // Spec 0268 / 0269 -- the card list's check, or the picture copy's floor.
+  // Spec 0268 / 0270 -- the card list's check, or the picture copy's floor.
   const cardsAlert = alertWords(useCardListAlert(user !== null), usePictureAlert(user !== null));
   const [message, setMessage] = useState<Message>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -393,7 +393,7 @@ export default function AdminPage() {
                       {t.id === "server" && server && !serverHealthy(server) && (
                         <span className="pa-admin-tab-alert" />
                       )}
-                      {/* Spec 0268 / 0269 — the card list check failed three days running, or the picture copy stopped on the floor. */}
+                      {/* Spec 0268 / 0270 — the card list check failed three days running, or the picture copy stopped on the floor. */}
                       {t.id === "cards" && cardsAlert && (
                         <span className="pa-admin-tab-alert" title={cardsAlert} />
                       )}

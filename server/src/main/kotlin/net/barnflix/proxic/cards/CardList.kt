@@ -13,7 +13,7 @@ import javax.sql.DataSource
 
 /**
  * Spec 0268 -- the card list, and (when [ServerConfig.cardListHours] is above 0) its daily check;
- * spec 0269 -- and the picture copy, when [ServerConfig.pictureCopy] is on.
+ * spec 0270 -- and the picture copy, when [ServerConfig.pictureCopy] is on.
  */
 class CardList(
     val store: CardListStore,
@@ -43,7 +43,7 @@ fun checkZone(config: ServerConfig): ZoneId =
 
 /**
  * Spec 0268 -- the card list's store, and its daily check started unless it
- * is off; spec 0269 -- the picture copy started when on, topped up after each
+ * is off; spec 0270 -- the picture copy started when on, topped up after each
  * new list.
  */
 fun Route.startCardList(
@@ -73,7 +73,7 @@ fun Route.startCardList(
     return CardList(store, update, pictures)
 }
 
-/** Spec 0269 -- the picture copy, its first run a little after start. */
+/** Spec 0270 -- the picture copy, its first run a little after start. */
 private fun Route.startPictureCopy(
     config: ServerConfig,
     dataSource: DataSource,
