@@ -445,3 +445,28 @@ placeholder until then.
   happening in the deck builder". "2 cards changed since it was put in Deck Depot" shows in the Deck Builder only,
   under the deck's name; Deck Depot shows nothing of working decks. Counting: each card swapped, added or taken out
   counts once (two Searing Blazes out for two Fireblasts in is 2).
+
+## Decision 150 — step 5, the Deck Builder page (Canvas 77)
+
+**Owner, 2026-12-24, by prompt, one question at a time.**
+
+- **Q1 the columns:** A, after a redraw. First answer: "the filters need more space than the right side. show me some
+  sizes that give it more space". Then A: filters 480, deck 380, results the rest (965 at 1920 x 1080). Card Type's
+  choices fit in three lines; every step 3 deck line fits on one line.
+- **Q2 Pictures' starting size:** A, five a row, 171 wide at 965 (about 15 cards in view); the name and type line can
+  be read. The size slider stays a later extra.
+- **Q3 a card in the results:** A. Pointing at a card gives a gold edge with two round buttons at its top right, + (add
+  1 to the deck, the settled default printing) and a magnifier (the close-up); a plain click opens its printings. A
+  card Arena can't play has a dark band across the picture reading "Can't be played yet"; the name and art stay
+  visible.
+- **Q4 List's starting columns:** B, the Windows app's: Cost, Name, Type, Power, Toughness, Rarity. Choosing columns
+  stays a later extra.
+- **Q5 printings and the close-up:** B. A click on a card opens a window in the middle of the page: the picked printing
+  big on the left (flip and rotate as in the close-up) with Add 1 to the deck under it, every printing beside it, six
+  a row, scrolling, each with set, year, number and artist, newest first. A printing with no picture is greyed and
+  marked "No picture" (Decision 141). This replaces the paper's "strip". The magnifier on a result opens Deck Depot's
+  close-up.
+- **Q6 Advanced filters:** A. One Advanced filters button under the usual filters, closed at first as in the Windows
+  app; when closed, its picks still show as tags under it.
+- **Q7 tags, counts, crossed-out choices:** B. Grey round-ended tags with an x; each count in a small dark box after
+  the choice's name; a choice that would leave nothing is faded and can't be picked.
