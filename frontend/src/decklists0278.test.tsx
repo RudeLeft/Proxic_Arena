@@ -1,0 +1,404 @@
+// @vitest-environment jsdom
+
+// Spec 0278 (Phase 13 step 8, Decision 154, Canvas 80) -- decklists in and
+// out: a file's text read as the Windows app's read_deck_text reads it (its
+// _encodings_check, ported), the downloaded file written in one style
+// (Decision 154 Q4 A), and the From a list window against a stand-in server
+// with the canvas's Rakdos Goblins list: the live reading's words, the marks
+// on the box's lines, Upload, a dropped file, and Make the deck. The list
+// itself is read on the server (CardSearchTest holds the reader's ports).
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BuilderFromList } from "./BuilderFromList";
+import {
+  counts,
+  deckLines,
+  deckToText,
+  fileNameOf,
+  listFileText,
+  type FoundPrinting,
+  type ReadList,
+} from "./decklists";
+
+const encode = (text: string) => new TextEncoder().encode(text);
+const utf16 = (text: string, bigEnd: boolean) => {
+  const out = new Uint8Array(2 + text.length * 2);
+  out.set(bigEnd ? [0xfe, 0xff] : [0xff, 0xfe]);
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    out[2 + 2 * i + (bigEnd ? 1 : 0)] = code & 0xff;
+    out[2 + 2 * i + (bigEnd ? 0 : 1)] = code >> 8;
+  }
+  return out;
+};
+
+describe("spec 0278: a decklist file's text (Windows read_deck_text)", () => {
+  const body = "// Burn (modern)\n\n4 Lim-D\u00fbl's Vault\n";
+
+  it("reads UTF-8, a byte-order mark, UTF-16 either way round, and Windows-1252", () => {
+    expect(listFileText(encode(body))).toBe(body);
+    expect(listFileText(new Uint8Array([0xef, 0xbb, 0xbf, ...encode(body)]))).toBe(body);
+    expect(listFileText(utf16(body, false))).toBe(body);
+    expect(listFileText(utf16(body, true))).toBe(body);
+    // "û" is one byte, 0xFB, in Windows-1252: not UTF-8, so the fallback reads it.
+    const latin = [...body].map((c) => (c === "\u00fb" ? 0xfb : c.charCodeAt(0)));
+    expect(listFileText(new Uint8Array(latin))).toBe(body);
+  });
+
+  it("removes a mark written twice, so the name line is not hidden behind it", () => {
+    const doubled = new Uint8Array([0xef, 0xbb, 0xbf, 0xef, 0xbb, 0xbf, ...encode(body)]);
+    expect(listFileText(doubled)).toBe(body);
+    expect(listFileText(doubled).startsWith("//")).toBe(true);
+  });
+});
+
+describe("spec 0278: the downloaded file (Decision 154 Q4 A)", () => {
+  const line = (
+    quantity: number,
+    cardName: string,
+    setCode: string,
+    number: string,
+    side = false,
+  ) => ({
+    line: { quantity, cardName, setCode, collectorNumber: number, sideboard: side },
+    section: null as string | null,
+  });
+
+  it("is the name line, Deck and each line's printing, then Sideboard and the side decks", () => {
+    const coaster = { ...line(1, "Kiddie Coaster", "UNF", "219c"), section: "ATTRACTIONS" };
+    const text = deckToText("Rakdos Goblins", [
+      line(4, "Goblin Guide", "ZEN", "126"),
+      line(4, "Lightning Bolt", "PLST", "CLB-187"),
+      line(2, "Fell the Profane // Fell Mire", "MH3", "244"),
+      line(2, "Smash to Smithereens", "MM2", "124", true),
+      coaster,
+    ]);
+    expect(text.split("\r\n")).toEqual([
+      "// Rakdos Goblins",
+      "",
+      "Deck",
+      "4 Goblin Guide (ZEN) 126",
+      "4 Lightning Bolt (PLST) CLB-187",
+      "2 Fell the Profane // Fell Mire (MH3) 244",
+      "",
+      "Sideboard",
+      "2 Smash to Smithereens (MM2) 124",
+      "",
+      "Attractions",
+      "1 Kiddie Coaster (UNF) 219c",
+      "",
+    ]);
+  });
+
+  it("writes no empty heading but Deck, and a line with no printing by its name", () => {
+    const text = deckToText("Lands", [
+      { line: { quantity: 20, cardName: "Mountain" }, section: null },
+    ]);
+    expect(text).toBe("// Lands\r\n\r\nDeck\r\n20 Mountain\r\n");
+  });
+
+  it("is named after the deck, with the characters Windows refuses replaced", () => {
+    expect(fileNameOf("Rakdos Goblins")).toBe("Rakdos Goblins.txt");
+    expect(fileNameOf('Burn: "Fast" / Slow?')).toBe("Burn_ _Fast_ _ Slow_.txt");
+    expect(fileNameOf("  Dots... ")).toBe("Dots.txt");
+    expect(fileNameOf("???")).toBe("_.txt");
+  });
+});
+
+// -- the canvas's Rakdos Goblins list, and what the server reads it as ----------
+
+const LIST = [
+  "Deck",
+  "4 Goblin Bushwhacker (ZEN) 125",
+  "4 Goblin Guid",
+  "4 Mogg Fanatic (EMA) 138",
+  "4 Goblin Chieftain (DDT) 41",
+  "4 Goblin Warchief (DOM) 130",
+  "4 Goblin Ringleader (M20) 143",
+  "2 Krenko, Mob Boss (FDN) 204",
+  "4 Lightning Bolt (ASTX) 76s",
+  "4 Thoughtseize (TSR) 334",
+  "2 Terminate (MAR) 40",
+  "2 Kolaghan's Command (2X2) 381",
+  "2 Fell the Profane // Fell Mire (MH3) 244",
+  "4 Blood Crypt (RNA) 245",
+  "4 Dragonskull Summit (XLN) 252",
+  "10 Mountain (FDN) 279",
+  "2 Swamp (FDN) 277",
+  "",
+  "Sideboard",
+  "2 Smash to Smithereens (MM2) 124",
+  "1 Goblin Rabblemaster (M15) 145",
+  "",
+  "Maybeboard",
+  "1 Goblin Lackey (USG) 190",
+  "1 Goblin Piledriver (ONS) 205",
+].join("\n");
+
+const found = (name: string, set: string, number: string, hasPicture = true): FoundPrinting => ({
+  id: `${set}-${number}`,
+  name,
+  set,
+  number,
+  lang: "en",
+  released: null,
+  hasPicture,
+});
+
+/** What the reader answers for the list as typed: "Goblin Guid" names nothing until fixed. */
+function readOf(text: string): ReadList {
+  const rows = text.split("\n");
+  const lines: ReadList["lines"] = [];
+  const notFound: ReadList["notFound"] = [];
+  let board: "main" | "side" | null = "main";
+  rows.forEach((row, i) => {
+    const m = /^(\d+) (.+?)(?: \((\w+)\) (\S+))?$/.exec(row);
+    if (row === "Sideboard") board = "side";
+    if (row === "Maybeboard") board = null;
+    if (!m || !board) return;
+    const [, n, name, set, number] = m;
+    if (name === "Goblin Guid") notFound.push({ line: i, text: row, quantity: 4, board });
+    else if (set === "ASTX")
+      lines.push({
+        line: i,
+        quantity: 4,
+        board,
+        printing: found("Lightning Bolt", "plst", "CLB-187"),
+        swappedFrom: found("Lightning Bolt", "astx", "76s", false),
+      });
+    else
+      lines.push({
+        line: i,
+        quantity: Number(n),
+        board,
+        printing: found(name!, (set ?? "zen").toLowerCase(), number ?? "126"),
+      });
+  });
+  return {
+    name: null,
+    lines,
+    notFound,
+    skipped: text.includes("Maybeboard") ? [{ line: 22, heading: "Maybeboard", lines: 2 }] : [],
+  };
+}
+
+describe("spec 0278: what a read list makes", () => {
+  it("counts the cards found and asked for, and makes each printing one line", () => {
+    const list = readOf(LIST);
+    expect(counts(list)).toEqual({ main: 56, mainAsked: 60, side: 3, sideAsked: 3 });
+    const doubled = { ...list, lines: [...list.lines, { ...list.lines[0]!, line: 30 }] };
+    const made = deckLines(doubled);
+    expect(made).toHaveLength(list.lines.length);
+    expect(made[0]).toEqual({
+      quantity: 8,
+      cardName: "Goblin Bushwhacker",
+      setCode: "ZEN",
+      collectorNumber: "125",
+      sideboard: false,
+    });
+    expect(made.find((l) => l.cardName === "Lightning Bolt")?.setCode).toBe("PLST");
+    expect(made.filter((l) => l.sideboard).map((l) => l.cardName)).toEqual([
+      "Smash to Smithereens",
+      "Goblin Rabblemaster",
+    ]);
+  });
+});
+
+// -- the window ---------------------------------------------------------------------
+
+const reply = (body: unknown, status = 200) =>
+  Promise.resolve(
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
+  );
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  });
+const wait = async (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+  await settle();
+};
+
+let reads: string[];
+let calls: { url: string; method: string; body: unknown }[];
+let renameAnswer: () => Promise<Response>;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  reads = [];
+  calls = [];
+  renameAnswer = () => reply({ displayName: "Rakdos Goblins" });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      const body = init?.body ? (JSON.parse(init.body as string) as unknown) : null;
+      calls.push({ url, method, body });
+      if (url === "/api/cards/lines") {
+        const text = (body as { text: string }).text;
+        reads.push(text);
+        return reply(readOf(text));
+      }
+      if (url === "/api/working-decks" && method === "POST")
+        return reply({
+          workingDeckId: "w9",
+          displayName: "New deck",
+          revision: 0,
+          lines: [],
+          origin: null,
+          changed: 0,
+          waits: [],
+        });
+      if (url.endsWith("/name")) return renameAnswer();
+      if (url.endsWith("/lines")) return reply({ revision: 1, changed: 0, waits: [] });
+      if (method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
+      return reply({}, 404);
+    }),
+  );
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const box = () => screen.getByLabelText("The list");
+const markedRows = (kind: "red" | "gold") =>
+  [...document.querySelectorAll(`.pa-db-list-${kind}`)].map((row) => row.textContent);
+
+async function paste(text: string) {
+  fireEvent.change(box(), { target: { value: text } });
+  await wait(300);
+}
+
+describe("spec 0278: the From a list window", () => {
+  it("reads the list as Pat goes and names every slip, swap and skipped section", async () => {
+    render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the deck" }).disabled).toBe(
+      true,
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Deck name").value).toBe("Pasted deck");
+    fireEvent.change(box(), { target: { value: LIST } });
+    await wait(200);
+    expect(reads).toEqual([]);
+    await wait(100);
+    expect(reads).toEqual([LIST]);
+
+    const reading = document.querySelector(".pa-db-list-read")!;
+    expect(reading.querySelector(".pa-db-list-counts")?.textContent).toBe(
+      "56 of 60 main-deck cards found3 of 3 sideboard cards found",
+    );
+    expect(screen.getByText("No card found · 1 line")).toBeTruthy();
+    expect(reading.textContent).toContain("4 Goblin Guid: no card by this name");
+    expect(reading.textContent).toContain("Left as it is, these 4 cards stay out of the deck.");
+    expect(screen.getByText("Swapped for a printing with a picture · 1 line")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Lightning Bolt (ASTX) 76s has no picture: using Lightning Bolt (PLST) CLB-187",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Maybeboard: 2 lines not read")).toBeTruthy();
+    expect(screen.getByText("Every other line found its printing.")).toBeTruthy();
+    // Each line is marked on its own row in the box.
+    expect(markedRows("red")).toEqual(["4 Goblin Guid"]);
+    expect(markedRows("gold")).toEqual(["4 Lightning Bolt (ASTX) 76s"]);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Make the deck" }).disabled).toBe(
+      false,
+    );
+
+    // The typo fixed: read again, the count changes, the red mark goes.
+    await paste(LIST.replace("Goblin Guid", "Goblin Guide (ZEN) 126"));
+    expect(reading.querySelector(".pa-db-list-counts")?.textContent).toBe(
+      "60 of 60 main-deck cards found3 of 3 sideboard cards found",
+    );
+    expect(screen.queryByText("No card found · 1 line")).toBeNull();
+    expect(markedRows("red")).toEqual([]);
+  });
+
+  it("makes a new deck with the name typed and the lines read, then hands it to the page", async () => {
+    const made = vi.fn();
+    render(<BuilderFromList onMade={made} onClose={() => {}} />);
+    await paste(LIST);
+    fireEvent.change(screen.getByLabelText("Deck name"), { target: { value: "Rakdos Goblins" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make the deck" }));
+    await settle();
+    expect(
+      calls
+        .filter((c) => c.method !== "POST" || c.url !== "/api/cards/lines")
+        .map((c) => `${c.method} ${c.url}`),
+    ).toEqual([
+      "POST /api/working-decks",
+      "PUT /api/working-decks/w9/name",
+      "PUT /api/working-decks/w9/lines",
+    ]);
+    expect(calls[2]!.body).toEqual({ displayName: "Rakdos Goblins" });
+    const saved = calls[3]!.body as { revision: number; lines: { cardName: string }[] };
+    expect(saved.revision).toBe(0);
+    // Goblin Guid named nothing, so its line is left out; 17 lines found.
+    expect(saved.lines.map((l) => l.cardName)).not.toContain("Goblin Guid");
+    expect(saved.lines).toHaveLength(17);
+    expect(made).toHaveBeenCalledWith("w9");
+  });
+
+  it("says a taken name in the window and leaves no deck behind", async () => {
+    renameAnswer = () =>
+      reply(
+        { detail: "You already have a deck called Pasted deck.", suggestion: "Pasted deck 2" },
+        409,
+      );
+    const made = vi.fn();
+    render(<BuilderFromList onMade={made} onClose={() => {}} />);
+    await paste(LIST);
+    fireEvent.click(screen.getByRole("button", { name: "Make the deck" }));
+    await settle();
+    expect(
+      screen.getByText('You already have a deck called Pasted deck. Try "Pasted deck 2".'),
+    ).toBeTruthy();
+    expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/working-decks/w9" });
+    expect(made).not.toHaveBeenCalled();
+  });
+
+  it("reads an uploaded .txt file at once, and a file dropped on the box the same way", async () => {
+    render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
+    const file = new File(
+      [new Uint8Array([0xef, 0xbb, 0xbf, ...encode(LIST)])],
+      "Rakdos Goblins.txt",
+      {
+        type: "text/plain",
+      },
+    );
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [file] } });
+    await settle();
+    await wait(0);
+    expect((box() as HTMLInputElement).value).toBe(LIST);
+    expect(reads).toEqual([LIST]);
+
+    const area = document.querySelector(".pa-db-list-box")!;
+    const dropped = new File([encode("// Two Bolts\n2 Mountain (FDN) 279\n")], "two.txt");
+    fireEvent.dragOver(area, { dataTransfer: { types: ["Files"], files: [dropped] } });
+    expect(screen.getByText("Drop the .txt file here")).toBeTruthy();
+    fireEvent.drop(area, { dataTransfer: { types: ["Files"], files: [dropped] } });
+    await settle();
+    await wait(0);
+    expect((box() as HTMLInputElement).value).toBe("// Two Bolts\n2 Mountain (FDN) 279\n");
+    expect(screen.queryByText("Drop the .txt file here")).toBeNull();
+
+    const picture = new File([new Uint8Array([1, 2, 3])], "deck.png", { type: "image/png" });
+    fireEvent.drop(area, { dataTransfer: { types: ["Files"], files: [picture] } });
+    await settle();
+    expect(screen.getByText("That isn't a .txt decklist.")).toBeTruthy();
+    expect((box() as HTMLInputElement).value).toBe("// Two Bolts\n2 Mountain (FDN) 279\n");
+  });
+
+  it("takes the name from a // Name first line until Pat types one", async () => {
+    render(<BuilderFromList onMade={() => {}} onClose={() => {}} />);
+    const named = vi.mocked(fetch);
+    named.mockImplementationOnce(() => reply({ ...readOf(LIST), name: "Rakdos Goblins" }));
+    await paste(`// Rakdos Goblins\n${LIST}`);
+    expect(screen.getByLabelText<HTMLInputElement>("Deck name").value).toBe("Rakdos Goblins");
+  });
+});

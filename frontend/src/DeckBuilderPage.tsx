@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { BuilderFilters } from "./BuilderFilters";
+import { BuilderFromList } from "./BuilderFromList";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { BuilderResults, type Held, type View } from "./BuilderResults";
 import { DeckColumn, DeckList, type Adder } from "./BuilderDeck";
@@ -66,6 +67,7 @@ export default function DeckBuilderPage() {
   const [printings, setPrintings] = useState<{ row: PagePrinting; wanted: string | null } | null>(
     null,
   );
+  const [fromList, setFromList] = useState(false);
   const [zoom, setZoom] = useState<{ rows: PagePrinting[]; index: number } | null>(null);
 
   useEffect(() => {
@@ -213,6 +215,7 @@ export default function DeckBuilderPage() {
             folded={Boolean(openId)}
             onOpen={open}
             onRetry={refresh}
+            onFromList={() => setFromList(true)}
             onNew={async () => {
               const made = await newWorkingDeck();
               if (!made) return;
@@ -233,6 +236,16 @@ export default function DeckBuilderPage() {
           )}
         </section>
       </div>
+      {fromList && (
+        <BuilderFromList
+          onMade={async (id) => {
+            setFromList(false);
+            await refresh();
+            open(id);
+          }}
+          onClose={() => setFromList(false)}
+        />
+      )}
       {printings && (
         <BuilderPrintings
           name={printings.row.name}

@@ -216,6 +216,27 @@ printing a quick add takes is `printingPick.ts` (the server's own order,
 `BuilderCards.defaultPrinting`). The page's code and the card file load only
 on this page.
 
+**Decklists in and out (spec 0278, Decision 154).** A list comes in through
+**From a list** beside New deck (`BuilderFromList.tsx`): pasted or typed into
+its box, or a .txt file uploaded or dropped on the box (decoded in the browser
+as the Windows app's `read_deck_text` does: a byte-order mark says UTF-8 or
+UTF-16, else UTF-8, else Windows-1252; `decklists.ts listFileText`). The one
+reader is the server's `POST /api/cards/lines` (`cards/CardLookup.kt read`,
+ported from the Windows app's `deck_from_text`): every line style it reads, the
+exact printing, else that set's, else the whole line as a name. It answers each
+line by its place in the list (the window marks it in the box), the name from
+a `// Name` first line, every line that names no card, every section it skips
+(Maybeboard, Considering, Tokens, Stickers, About) with its line count, and,
+for a printing with no picture, the one it is swapped for (that set's with a
+picture, else the newest English paper one; Decision 141 Q3). Attractions and
+Contraptions headings are read into the deck (each card's type puts it in its
+side deck); a bare line that reads as a heading ("Creatures (24)", "Lands:") is
+not a card. Make the deck always makes a new working deck. **Download** on the
+open deck's Saved line writes "<deck name>.txt" in the browser (`deckToText`):
+a `// Name` line, `Deck`, each line as `4 Goblin Guide (ZEN) 126`, then
+`Sideboard`, `Attractions` and `Contraptions` when the deck has them; read back,
+it gives the same deck.
+
 ### Picture validation
 
 Magic bytes (a WebP only since spec 0165: `RIFF....WEBP`; PNG, JPEG

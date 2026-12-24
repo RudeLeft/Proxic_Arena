@@ -14,6 +14,7 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
@@ -414,9 +415,184 @@ class CardSearchTest {
             assertTrue(shown.none { it["backFace"]!!.jsonPrimitive.content == "true" })
 
             // An untagged name needs a paper printing (Azorius Charm is Arena-only here); a heading is not a card.
+            // Spec 0278: each named as it was typed, with its place in the list.
             assertEquals(
-                listOf("Azorius Charm", "Not A Card"),
-                list["notFound"]!!.jsonArray.map { it.jsonPrimitive.content },
+                listOf("7 1 Azorius Charm main", "11 1 Not A Card side"),
+                list["notFound"]!!.jsonArray.map {
+                    val o = it.jsonObject
+                    listOf("line", "text", "board").joinToString(" ") { k -> o[k]!!.jsonPrimitive.content }
+                },
             )
+            assertEquals("Mono blue", list["name"]!!.jsonPrimitive.content)
+            assertEquals(
+                listOf("12 Maybeboard 1"),
+                list["skipped"]!!.jsonArray.map {
+                    val o = it.jsonObject
+                    listOf("line", "heading", "lines").joinToString(" ") { k -> o[k]!!.jsonPrimitive.content }
+                },
+            )
+        }
+
+    /** A pasted list's lines as "quantity board set number", with "<- set number" for a swap. */
+    private fun readLines(list: JsonObject): List<String> =
+        list["lines"]!!.jsonArray.map {
+            val o = it.jsonObject
+            val printing = o["printing"]!!.jsonObject
+            val from = o["swappedFrom"]?.takeUnless { f -> f is JsonNull }?.jsonObject
+            listOfNotNull(
+                o["line"]!!.jsonPrimitive.content,
+                o["quantity"]!!.jsonPrimitive.content,
+                o["board"]!!.jsonPrimitive.content,
+                printing["name"]!!.jsonPrimitive.content,
+                printing["set"]!!.jsonPrimitive.content,
+                printing["number"]!!.jsonPrimitive.content,
+                from?.let { f ->
+                    "<- " + listOf("name", "set", "number").joinToString(" ") { k -> f[k]!!.jsonPrimitive.content }
+                },
+            ).joinToString(" ")
+        }
+
+    private fun missing(list: JsonObject): List<String> =
+        list["notFound"]!!.jsonArray.map { it.jsonObject["text"]!!.jsonPrimitive.content }
+
+    private fun skipped(list: JsonObject): List<String> =
+        list["skipped"]!!.jsonArray.map {
+            "${it.jsonObject["heading"]!!.jsonPrimitive.content} ${it.jsonObject["lines"]!!.jsonPrimitive.content}"
+        }
+
+    private suspend fun ApplicationTestBuilder.readList(
+        cookies: String,
+        text: String,
+    ): JsonObject {
+        val read = paste(cookies, text)
+        assertEquals(HttpStatusCode.OK, read.status, read.bodyAsText())
+        return Json.parseToJsonElement(read.bodyAsText()).jsonObject
+    }
+
+    /**
+     * Spec 0278 -- the Windows app's reader tests (tests/test_deck_architecture.py
+     * _encodings_check, _paren_printing_check, the domain check's sections,
+     * tolerant and bare lists; tests/test_open_deck_printings_shared.py's
+     * token check), ported over the test cards, and what Arena adds: the
+     * name line, every line that names nothing, skipped sections counted,
+     * Attractions and Contraptions read, and a picture-less printing swapped.
+     */
+    @Test
+    fun `a pasted list reads as the Windows app reads it, with every slip, swap and skipped section named`() =
+        withServer { database ->
+            loadList(database, "2026-10-02", Instant.parse("2026-12-24T04:00:00Z"))
+            val ada = signIn("Ada")
+
+            // _encodings_check: a byte-order mark (even twice) hides neither the name line nor a card.
+            for (marked in listOf("\uFEFF", "\uFEFF\uFEFF")) {
+                val list = readList(ada, "$marked// Burn (modern)\n\n4 Island\n")
+                assertEquals("Burn", list["name"]!!.jsonPrimitive.content)
+                assertEquals(listOf("2 4 main Island eld 255"), readLines(list))
+            }
+            // A count in brackets is not a format; the name is still the name. No name line: no name.
+            assertEquals("Lands", readList(ada, "// Lands (37)\n4 Island\n")["name"]!!.jsonPrimitive.content)
+            assertEquals(
+                "Rakdos Goblins",
+                readList(ada, "// Rakdos Goblins\nDeck\n4 Island")["name"]!!.jsonPrimitive.content,
+            )
+            assertTrue(readList(ada, "4 Island\n// Not a name")["name"] is JsonNull)
+
+            // _paren_printing_check: the printing named (foil and etched marks read), else the set's, else the name.
+            val paren =
+                readList(
+                    ada,
+                    """
+                    6 Island (PTK) 169
+                    5 Island (ptk) 171 *F*
+                    1 Island (CMA) 999 *E*
+                    1 Island (DAR) 254
+                    1 Akki Lavarunner
+                    """.trimIndent(),
+                )
+            assertEquals(
+                listOf(
+                    "0 6 main Island ptk 169",
+                    "1 5 main Island ptk 171",
+                    "2 1 main Island cma 293",
+                    "3 1 main Island eld 255",
+                    "4 1 main Akki Lavarunner // Tok-Tok, Volcano Born chk 153",
+                ),
+                readLines(paren),
+            )
+            assertEquals(emptyList(), missing(paren))
+
+            // The domain check's sections: Mainboard: / Sideboard: / Maybeboard: / Main:, tags authoritative.
+            val sectioned =
+                readList(
+                    ada,
+                    """
+                    Mainboard:
+                    1 Island [ELD:255]
+                    Sideboard:
+                    2 Island [CMA:293]
+                    Maybeboard:
+                    4 Island [NPH:168]
+                    1 Island
+
+                    Main:
+                    1 Missing Card [TST:999]
+                    """.trimIndent(),
+                )
+            assertEquals(listOf("1 1 main Island eld 255", "3 2 side Island cma 293"), readLines(sectioned))
+            assertEquals(listOf("1 Missing Card [TST:999]"), missing(sectioned))
+            assertEquals(listOf("Maybeboard 2"), skipped(sectioned))
+
+            // Tolerant: "0 Island" asks for none and stops nothing. Bare: a bare line is one copy; a bare
+            // line that reads as a heading is not a card; every other line that names nothing is named.
+            assertEquals(
+                listOf("0 4 main Island eld 255", "2 2 main Island cma 293"),
+                readLines(readList(ada, "4 Island\n0 Island [CMA:293]\n2 Island [CMA:293]\n")),
+            )
+            val bare =
+                readList(ada, "Creatures (2)\nIsland\nLands:\nAkki Lavarunner\n3 Not A Card\nNot A Card Either\n")
+            assertEquals(
+                listOf("1 1 main Island eld 255", "3 1 main Akki Lavarunner // Tok-Tok, Volcano Born chk 153"),
+                readLines(bare),
+            )
+            assertEquals(listOf("3 Not A Card", "Not A Card Either"), missing(bare))
+
+            // The token check: a tag may name a token's printing; an untagged name never does.
+            val tokens = readList(ada, "1 Vampire // Treasure [F17:10]\n1 Vampire // Treasure\n")
+            assertEquals(listOf("0 1 main Vampire // Treasure f17 10"), readLines(tokens))
+            assertEquals(listOf("1 Vampire // Treasure"), missing(tokens))
+
+            // Arena's: a printing with no picture (a signed Art Series card) is swapped for the newest English
+            // paper one with a picture, and named; Attractions and Contraptions are read; skipped sections counted.
+            val arena =
+                readList(
+                    ada,
+                    """
+                    Deck
+                    4 Island (ASTX) 49s
+                    4 Goblin Guid
+                    Attractions
+                    1 Kiddie Coaster (UNF) 219c
+                    Contraptions
+                    1 Division Table
+                    Tokens
+                    1 Vampire // Treasure
+                    Considering
+                    1 Island
+                    2 Island
+                    Sideboard
+                    1 Island (CMA) 293
+                    """.trimIndent(),
+                )
+            assertEquals(
+                listOf(
+                    "1 4 main Island sld 552 <- Island astx 49s",
+                    "4 1 main Kiddie Coaster unf 219c",
+                    "6 1 main Division Table ust 177",
+                    "13 1 side Island cma 293",
+                ),
+                readLines(arena),
+            )
+            assertEquals(listOf("4 Goblin Guid"), missing(arena))
+            assertEquals(listOf("Tokens 1", "Considering 2"), skipped(arena))
         }
 }

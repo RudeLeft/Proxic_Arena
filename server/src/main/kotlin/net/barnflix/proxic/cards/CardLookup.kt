@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.requireAdmin
+import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
 import net.barnflix.proxic.respondError
 import java.sql.Connection
 import java.sql.ResultSet
@@ -32,6 +33,8 @@ data class FoundPrinting(
     val number: String,
     val lang: String,
     val released: String?,
+    /** Scryfall gives it a picture (Decision 141: not "missing" or "placeholder"). */
+    val hasPicture: Boolean,
 )
 
 /** Spec 0274 -- one printing in the Deck Builder's printings window. */
@@ -59,19 +62,47 @@ data class CardPrintings(
     val printings: List<WindowPrinting>,
 )
 
+/** Spec 0278 -- what one card line of a pasted list read as. */
+sealed interface ReadLine
+
+/** A line of a pasted list that named a card. */
 @Serializable
 data class ListLine(
+    /** Its place in the list, counted from 0 (the page marks it in the box). */
+    val line: Int,
     val quantity: Int,
     /** "main" or "side". */
     val board: String,
     val printing: FoundPrinting,
+    /** Spec 0278 -- the printing the line named had no picture: that one (and [printing] is the swap). */
+    val swappedFrom: FoundPrinting? = null,
+) : ReadLine
+
+/** Spec 0278 -- a line that named no card, as it was typed. */
+@Serializable
+data class MissingLine(
+    val line: Int,
+    val text: String,
+    val quantity: Int,
+    val board: String,
+) : ReadLine
+
+/** Spec 0278 -- a section not read (Maybeboard and the like): its heading as typed and how many lines it had. */
+@Serializable
+data class SkippedSection(
+    val line: Int,
+    val heading: String,
+    val lines: Int,
 )
 
 @Serializable
 data class ReadList(
+    /** The deck's name from a "// Name" first line; null when there is none. */
+    val name: String?,
     val lines: List<ListLine>,
-    /** The lines no printing was found for, as the Windows app names them. */
-    val notFound: List<String>,
+    /** Every line that named no card (spec 0278: all of them, never only the first 30). */
+    val notFound: List<MissingLine>,
+    val skipped: List<SkippedSection>,
 )
 
 @Serializable
@@ -87,7 +118,7 @@ class CardLookup(
         dataSource.connection.use { c ->
             c
                 .prepareStatement(
-                    "SELECT $COLUMNS FROM card_printing WHERE $LIVE AND $NAME_IS AND $NOT_TOKEN ORDER BY $UNRANKED",
+                    "SELECT $COLUMNS FROM card_printing p WHERE $LIVE AND $NAME_IS AND $NOT_TOKEN ORDER BY $UNRANKED",
                 ).use { s ->
                     s.setString(1, name)
                     s.setString(2, name)
@@ -132,33 +163,92 @@ class CardLookup(
             }
         }
 
-    /** A pasted list, line by line (Windows deck_from_text, with its whole-library defaults). */
+    /**
+     * A pasted list, line by line (Windows deck_from_text, with its
+     * whole-library defaults). Spec 0278 adds: the deck's name from a
+     * "// Name" first line; every line that names nothing, by its place;
+     * each skipped section with its line count; Attractions and
+     * Contraptions read into the deck (the card's own type puts it in its
+     * side deck); and a printing with no picture swapped for one with a
+     * picture (Decision 141 Q3).
+     */
     fun read(text: String): ReadList =
         dataSource.connection.use { c ->
             val lines = mutableListOf<ListLine>()
-            val notFound = mutableListOf<String>()
+            val notFound = mutableListOf<MissingLine>()
+            val skipped = mutableListOf<SkippedSection>()
+            var name: String? = null
             var board: String? = "main"
-            for (raw in text.lines()) {
-                val line = raw.trim()
-                if (line.isEmpty() || line.startsWith("//") || line.startsWith("#")) continue
-                val section = section(line)
-                if (section != null) {
-                    board = section.board
-                    continue
-                }
-                val counted = LINE.matchEntire(line)
-                val quantity = counted?.groupValues?.get(1)?.toIntOrNull() ?: if (counted == null) 1 else 0
-                if (board == null || quantity <= 0) continue
-                val (printing, missing) = c.resolve(counted?.groupValues?.get(2)?.trim() ?: line)
+            val rows = text.trimStart(BOM).lines()
+            val first = rows.indexOfFirst { it.trim(BOM, ' ', '\t').isNotEmpty() }
+            rows.forEachIndexed { index, raw ->
+                val line = raw.trim().trim(BOM).trim()
                 when {
-                    printing != null -> lines += ListLine(quantity, board, printing)
+                    line.isEmpty() || line.startsWith("#") -> {}
 
-                    // A bare line nothing matches is a heading ("Creatures (24)"), not a card.
-                    counted != null -> notFound += missing
+                    line.startsWith("//") -> {
+                        if (index == first) name = deckName(line)
+                    }
+
+                    section(line) != null -> {
+                        board = section(line)!!.board
+                        if (board == null) skipped += SkippedSection(index, line.trimEnd(':').trim(), 0)
+                    }
+
+                    board == null -> {
+                        skipped[skipped.lastIndex] = skipped.last().let { it.copy(lines = it.lines + 1) }
+                    }
+
+                    else -> {
+                        when (val read = c.readLine(index, line, board!!)) {
+                            is ListLine -> {
+                                lines += read
+                            }
+
+                            is MissingLine -> {
+                                notFound += read
+                            }
+
+                            null -> {}
+                        }
+                    }
                 }
             }
-            ReadList(lines, notFound)
+            ReadList(name, lines, notFound, skipped)
         }
+
+    /** One card line: what it named, or the line itself when it named nothing; null for "0 Island" or a heading. */
+    private fun Connection.readLine(
+        index: Int,
+        line: String,
+        board: String,
+    ): ReadLine? {
+        val counted = LINE.matchEntire(line)
+        val quantity = counted?.groupValues?.get(1)?.toIntOrNull() ?: if (counted == null) 1 else 0
+        if (quantity <= 0) return null
+        val printing = resolve(counted?.groupValues?.get(2)?.trim() ?: line)
+        return when {
+            printing != null -> {
+                val pictured = if (printing.hasPicture) null else withPicture(printing)
+                ListLine(index, quantity, board, pictured ?: printing, pictured?.let { faceless(printing) })
+            }
+
+            // A bare line nothing matches that reads as a heading ("Creatures (24)", "Lands:") is not a card.
+            counted == null && HEADING.matches(line) -> {
+                null
+            }
+
+            else -> {
+                MissingLine(index, line, quantity, board)
+            }
+        }
+    }
+
+    /** "// Rakdos Goblins" or "// Burn (modern)": the name, without a format or count in brackets. */
+    private fun deckName(line: String): String? {
+        val body = line.removePrefix("//").trim()
+        return (NAMED.matchEntire(body)?.groupValues?.get(1) ?: body).trim().ifEmpty { null }
+    }
 
     /** A section heading: Deck / Sideboard start a board, Maybeboard and the like are skipped. */
     private class Section(
@@ -173,44 +263,83 @@ class CardLookup(
             else -> null
         }
 
-    /** One line's printing, and how the line is named when none is found. */
-    private fun Connection.resolve(spec: String): Pair<FoundPrinting?, String> {
+    /** One line's printing: the one it names, else that set's, else the whole line as a name. */
+    private fun Connection.resolve(spec: String): FoundPrinting? {
         val tagged = SET_TAG.matchEntire(spec)
         if (tagged != null) {
-            val name = tagged.groupValues[1].trim()
-            val set = tagged.groupValues[2].trim().lowercase()
-            val number = tagged.groupValues[3].trim().ifEmpty { null }
             // An explicit [SET] / [SET:NUMBER] is the printing asked for, and may be a token's.
-            val printing = byName(name, set, number, paperOnly = false, allowNonCard = true)
-            return printing to
-                (if (number != null) "$name [${set.uppercase()}:$number]" else "$name [${set.uppercase()}]")
+            return byName(
+                tagged.groupValues[1].trim(),
+                tagged.groupValues[2].trim().lowercase(),
+                tagged.groupValues[3].trim().ifEmpty { null },
+                Scope(paperOnly = false, allowNonCard = true),
+            )
         }
         // "Name (SET) 123": that printing, else that set's, else the whole line as a name.
         val paren = PAREN_SET.matchEntire(spec)
-        val printing =
-            paren?.let {
-                val name = it.groupValues[1].trim()
-                val set = it.groupValues[2].lowercase()
-                val number = it.groupValues[3].ifEmpty { null }
-                number?.let { n -> byName(name, set, n, paperOnly = false, allowNonCard = false) }
-                    ?: byName(name, set, null, paperOnly = false, allowNonCard = false)
-            } ?: byName(spec, null, null, paperOnly = true, allowNonCard = false)
-        return printing to spec
+        return paren?.let {
+            val name = it.groupValues[1].trim()
+            val set = it.groupValues[2].lowercase()
+            val number = it.groupValues[3].ifEmpty { null }
+            val any = Scope(paperOnly = false, allowNonCard = false)
+            number?.let { n ->
+                byName(name, set, n, any)
+                    // Spec 0278: a printing with no picture (an Art Series card) is found, to be swapped and named.
+                    ?: byName(name, set, n, any.copy(allowNonCard = true))?.takeUnless { p -> p.hasPicture }
+            } ?: byName(name, set, null, any)
+        } ?: byName(spec, null, null, Scope(paperOnly = true, allowNonCard = false))
     }
+
+    /**
+     * Decision 141 Q3 -- the printing a picture-less one is swapped for: that
+     * set's best with a picture, else the newest English paper one with a
+     * picture (Decision 141 Q2, as BuilderCards.defaultPrinting); null when no
+     * printing of the card has one yet (the deck then waits for it).
+     */
+    private fun Connection.withPicture(printing: FoundPrinting): FoundPrinting? {
+        val front = printing.name.split(" // ", limit = 2)[0]
+        byName(front, printing.set.lowercase(), null, Scope(false, false, pictured = true))?.let { return it }
+        return prepareStatement(
+            """
+            SELECT $COLUMNS FROM card_printing p
+             WHERE $LIVE AND lower(split_part(name, ' // ', 1)) = lower(?)
+               AND content_kind = 'card' AND paper AND ($HAS_PICTURE)
+             ORDER BY (lang = 'en') DESC, released_at DESC NULLS LAST, set_code, collector_number
+             LIMIT 1
+            """.trimIndent(),
+        ).use { s ->
+            s.setString(1, front)
+            s.executeQuery().use { r -> if (r.next()) r.found() else null }
+        }
+    }
+
+    /** An Art Series card is named "Lightning Bolt // Lightning Bolt": named back as one face. */
+    private fun faceless(printing: FoundPrinting): FoundPrinting {
+        val faces = printing.name.split(" // ")
+        return if (faces.size == 2 && faces[0] == faces[1]) printing.copy(name = faces[0]) else printing
+    }
+
+    /** Which printings a look-up may pick. */
+    private data class Scope(
+        val paperOnly: Boolean,
+        val allowNonCard: Boolean,
+        /** Spec 0278: only printings with a picture. */
+        val pictured: Boolean = false,
+    )
 
     /** The best printing for a list's name (Windows get_by_name): the name's spellings, then its front face. */
     private fun Connection.byName(
         name: String,
         set: String?,
         number: String?,
-        paperOnly: Boolean,
-        allowNonCard: Boolean,
+        within: Scope,
     ): FoundPrinting? {
         val scope =
             buildList {
                 add(LIVE)
-                if (!allowNonCard) add(NOT_TOKEN)
-                if (paperOnly) add("paper")
+                if (!within.allowNonCard) add(NOT_TOKEN)
+                if (within.paperOnly) add("paper")
+                if (within.pictured) add("($HAS_PICTURE)")
                 if (set != null) add("lower(set_code) = ?")
                 if (number != null) add("collector_number = ?")
             }.joinToString(" AND ")
@@ -220,7 +349,7 @@ class CardLookup(
             order: String,
             value: String,
         ): FoundPrinting? {
-            val sql = "SELECT $COLUMNS FROM card_printing WHERE $where AND $scope ORDER BY $order LIMIT 1"
+            val sql = "SELECT $COLUMNS FROM card_printing p WHERE $where AND $scope ORDER BY $order LIMIT 1"
             return prepareStatement(sql).use { s ->
                 var i = 0
                 repeat(if (where == NAME_IS) 2 else 1) { s.setString(++i, value) }
@@ -241,7 +370,9 @@ class CardLookup(
     }
 
     companion object {
-        private const val COLUMNS = "id, name, set_code, collector_number, lang, released_at"
+        private const val COLUMNS =
+            "id, name, set_code, collector_number, lang, released_at, ($HAS_PICTURE) AS has_picture"
+        private const val BOM = '\uFEFF'
         private const val LIVE = "slot = (SELECT live_slot FROM card_list_state WHERE id = 1)"
         private const val ASCII_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         private const val ASCII_LOWER = "abcdefghijklmnopqrstuvwxyz"
@@ -307,10 +438,17 @@ class CardLookup(
         private val ARENA_SUFFIX = Regex("""\s*\([A-Za-z0-9]{2,6}\)\s+[\w-]+(?:\s*\*[A-Za-z]+\*)?\s*$""")
         private val BRACKET_TAGS = Regex("""(?:\s*\[[^\]]*\])+\s*$""")
         private val SLASHES = Regex("""\s*/+\s*""")
-        private val MAIN_HEADERS = setOf("deck", "main", "maindeck", "mainboard", "commander", "companion")
         private val SIDE_HEADERS = setOf("sideboard", "side", "sb")
-        private val SKIP_HEADERS =
-            setOf("maybeboard", "maybe", "considering", "tokens", "attractions", "stickers", "about")
+
+        // Spec 0278 (Decision 151 Q3): Attractions and Contraptions are read into the deck, where each card's
+        // own type puts it in its side deck; the Windows app skipped Attractions.
+        private val MAIN_HEADERS =
+            setOf("deck", "main", "maindeck", "mainboard", "commander", "companion", "attractions", "contraptions")
+        private val SKIP_HEADERS = setOf("maybeboard", "maybe", "considering", "tokens", "stickers", "about")
+
+        /** A bare line that reads as a heading: ends in a count in brackets or a colon. */
+        private val HEADING = Regex("""^\D.*(\(\d+\)|:)$""")
+        private val NAMED = Regex("""^(.+?)\s*\(([^()]+)\)$""")
 
         /** The spellings to try, most exact first (Windows _name_candidates). */
         internal fun nameCandidates(name: String): List<String> {
@@ -339,6 +477,7 @@ class CardLookup(
                 number = getString("collector_number"),
                 lang = getString("lang"),
                 released = getString("released_at"),
+                hasPicture = getBoolean("has_picture"),
             )
     }
 }

@@ -6693,6 +6693,207 @@ main.pa-main.pa-db {
   cursor: pointer;
 }
 
+/* Spec 0278 (Decision 154, Canvas 80) -- From a list beside New deck, and
+   Download on the open deck's Saved line. */
+.pa-builder-list-buttons {
+  display: flex;
+  gap: var(--space-8);
+}
+.pa-builder-saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+/* The From a list window: 1280 x 800 in the printings window's frame; the
+   box 680 wide, the reading beside it, the buttons in a bar at its foot. */
+.pa-db-window.pa-db-list-window {
+  width: min(1280px, calc(100vw - 48px));
+  height: min(800px, calc(100dvh - 40px));
+}
+.pa-db-list-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--space-28);
+  padding: var(--space-16) 0;
+  border-top: 1px solid var(--pa-line);
+}
+.pa-db-list-left {
+  flex: none;
+  width: 680px;
+  display: flex;
+  flex-direction: column;
+}
+.pa-db-list-label {
+  display: block;
+  margin: 0 0 var(--space-6);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-sub);
+}
+.pa-db-list-label .pa-input {
+  margin: var(--space-6) 0 var(--space-14);
+  font-family: var(--pa-text);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pa-ink);
+}
+/* The box: the text over its marks, one row a line (no wrapping), scrolled together. */
+.pa-db-list-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-4);
+  background: var(--pa-field);
+  overflow: hidden;
+}
+.pa-db-list-marks,
+.pa-db-list-text {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--space-10) var(--space-10) var(--space-10) var(--space-12);
+  font-family: var(--pa-mono);
+  font-size: var(--pa-size-md);
+  line-height: 22px;
+  white-space: pre;
+}
+.pa-db-list-marks {
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+.pa-db-list-marks > div {
+  min-width: max-content;
+  margin: 0 calc(-1 * var(--space-10)) 0 calc(-1 * var(--space-12));
+  padding: 0 var(--space-10) 0 var(--space-9);
+  border-left: 3px solid transparent;
+}
+.pa-db-list-marks .pa-db-list-red {
+  border-left-color: var(--pa-bad);
+  background: rgb(var(--c-red-56-rgb) / 22%);
+}
+.pa-db-list-marks .pa-db-list-gold {
+  border-left-color: var(--pa-brass);
+  background: rgb(var(--c-gold-71-rgb) / 16%);
+}
+.pa-db-list-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--pa-ink);
+  resize: none;
+  outline: none;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.pa-db-list-box:focus-within {
+  border-color: var(--pa-brass-soft);
+}
+.pa-db-list-dragging {
+  border: 2px dashed var(--pa-brass);
+}
+.pa-db-list-drop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--space-40);
+  background: var(--pa-field);
+  font-size: var(--pa-size-lg);
+  color: var(--pa-ink-bright);
+  pointer-events: none;
+}
+.pa-db-list-read {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  line-height: var(--lh-1-35);
+  color: var(--pa-ink);
+}
+.pa-db-list-quiet {
+  margin: var(--space-12) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-db-list-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-22);
+  margin: var(--space-4) 0 var(--space-14);
+  font-size: var(--pa-size-md);
+  color: var(--pa-sub);
+}
+.pa-db-list-counts b {
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-xl);
+  color: var(--pa-ink-bright);
+}
+.pa-db-list-counts .pa-db-list-short {
+  color: var(--pa-bad);
+}
+.pa-db-list-part {
+  margin-bottom: var(--space-14);
+}
+.pa-db-list-part-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--pa-line-soft);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-sub);
+}
+.pa-db-list-part-red {
+  color: var(--pa-bad);
+}
+.pa-db-list-part-gold {
+  color: var(--pa-warn);
+}
+.pa-db-list-item {
+  padding: var(--space-8) 0 0 var(--space-26);
+}
+.pa-db-list-item p {
+  margin: 0;
+  font-size: var(--pa-size-md);
+  overflow-wrap: anywhere;
+}
+.pa-db-list-item code {
+  font-family: var(--pa-mono);
+  color: var(--pa-ink-bright);
+}
+.pa-db-list-item .pa-db-list-why {
+  margin-top: var(--space-2);
+  color: var(--pa-muted);
+}
+.pa-db-list-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-14) 0;
+  border-top: 1px solid var(--pa-line);
+}
+.pa-db-list-hint {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+
 /* The filters: they scroll; Search and Clear stay at the column's foot. */
 .pa-db-filters {
   display: flex;

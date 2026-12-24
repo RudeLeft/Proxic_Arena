@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ask } from "./Ask";
+import { deckToText, download, fileNameOf } from "./decklists";
 import { LoadFailed } from "./LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
 import {
@@ -60,6 +61,7 @@ export function DeckList({
   onOpen,
   onRetry,
   onNew,
+  onFromList,
   onDelete,
   folded = false,
 }: {
@@ -69,6 +71,8 @@ export function DeckList({
   onOpen: (id: string) => void;
   onRetry: () => Promise<void>;
   onNew: () => Promise<void>;
+  /** Spec 0278 -- From a list (Decision 154 Q1 C): the window that makes a deck from a pasted list or a .txt file. */
+  onFromList: () => void;
   onDelete: (id: string) => Promise<boolean>;
   /** Spec 0275 -- with a deck open, the list folds to one bar at the column's top; a click opens it. */
   folded?: boolean;
@@ -104,9 +108,18 @@ export function DeckList({
             "Your decks"
           )}
         </h2>
-        <button type="button" className="pa-btn pa-btn-main" onClick={() => void onNew()}>
-          New deck
-        </button>
+        <span className="pa-builder-list-buttons">
+          <button type="button" className="pa-btn pa-btn-sm" onClick={onFromList}>
+            From a list
+          </button>
+          <button
+            type="button"
+            className="pa-btn pa-btn-main pa-btn-sm"
+            onClick={() => void onNew()}
+          >
+            New deck
+          </button>
+        </span>
       </div>
       {failed && <LoadFailed text="Your decks could not be loaded." onRetry={onRetry} />}
       {deleteFailed && (
@@ -398,7 +411,24 @@ export function DeckColumn({
             void onChanged();
           }}
         />
-        <SavedLine state={save} />
+        <div className="pa-builder-saved-row">
+          <SavedLine state={save} />
+          <button
+            type="button"
+            className="pa-btn pa-btn-sm"
+            onClick={() =>
+              download(
+                fileNameOf(deck.displayName),
+                deckToText(
+                  deck.displayName,
+                  view.map((s) => ({ line: s.line, section: s.card?.section ?? null })),
+                ),
+              )
+            }
+          >
+            Download
+          </button>
+        </div>
         {changed && (
           <p className="pa-builder-changed">
             <span className="pa-builder-dot pa-builder-dot-gold" />
