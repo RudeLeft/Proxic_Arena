@@ -372,3 +372,24 @@ free on the Unraid share).
   check runs as the plan first said: a weekly GitHub job that reads Scryfall's lists and opens an issue for new words
   (Decision 140).
 
+## Decision 146 — step 2, the picture copy (Canvas 75)
+
+**Owner, 2026-12-23, by prompt, one question at a time.**
+
+- **Q1 the card's corners:** E. Arena's pictures keep Scryfall's see-through corners, and every frame that holds a card
+  picture on a page (Deck Depot tiles, the close-up, the Deck Builder's tiles) rounds to the card's own curve
+  (measured: 4.3% of the width by 3.1% of the height), so its edge, hover edge, keyboard outline, picked ring and shadow
+  hug the card. The game's cards stay as they are (already rounder than the card). The owner asked first whether
+  see-through would look most cohesive; on its own inside today's frames it leaves a dark gap, so the frames change with
+  it. Corners are no longer filled in one colour read from the left edge (that gave borderless cards wrong-coloured
+  corners); a print sheet that needs square corners fills them itself when it draws. About 0.2 GB more on the copy.
+- **Q2 quality:** A, keep WebP 90 for the close-up and 80 for the table picture and art crop (about 35 GB).
+- **Q3 a printing not copied yet:** B, an empty card frame with a small spinning ring until the picture arrives. Asked
+  again with the explanation: this happens only during the first fill, for printings it hasn't reached, or for printings
+  Scryfall adds during the day before the next 4 AM top-up; the first look fetches and keeps it.
+- **Q4 the Admin page's extra picture lines:** A, all three, with the words spelled out (owner: "the words being used are
+  weird ... this feels like slang and it needs to actually spell out what is talking about"):
+  "Copied after the Dec 21 card list update: 412 new printings, 3 pictures Scryfall replaced",
+  "Copied today because someone opened a card before it was copied: 6",
+  "Printings Scryfall has no picture for: 162 (all Art Series cards)". Each on one line at 1920 x 1080.
+
