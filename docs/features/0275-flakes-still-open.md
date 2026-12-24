@@ -64,3 +64,7 @@ note and on the flake row.
   groups driver answer the act buttons, whose "Resolves in" resolves a resting ability at once; the step now waits for
   the ring itself once the ability is on the stack. Bite 2 of 3 failed at CI speed; after, 5 of 5 passed. The flake
   row says how.
+- **Item 2, Angel's Grace** (`match-player-sigils`): the test, not the page. Cast with nothing left to play, the page
+  passed on its own once Grace resolved and the turn (and its lock) ended before the lock was drawn; the test now casts
+  it with the turn's land still in hand and holds until both pages show the lock. Bite 2 of 2 failed at CI speed;
+  after, 5 of 5 passed.

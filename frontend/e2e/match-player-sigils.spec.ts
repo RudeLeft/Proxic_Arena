@@ -252,17 +252,25 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         const empty = (await stackCount(page)) === 0;
         if (main && empty) {
           const land = lit(page, /^Plains/);
-          if ((await land.count()) > 0) {
-            await realClick(page, land.first());
-            continue;
-          }
+          // Spec 0275: Angel's Grace's lock lasts until end of turn, so it is cast with
+          // the turn's land still in hand, and the host then holds its move (no land, no
+          // pass) until both pages have shown the lock. Cast with nothing left to play
+          // (CI 51548192570: Main 2 of turn 2, its land already played), the page passed
+          // on its own the moment Grace resolved and the turn ended before the lock was
+          // ever drawn.
           if (
             isHost &&
             st.shield &&
             !st.graceClicked &&
+            (await land.count()) > 0 &&
             (await lit(page, /Angel's Grace/).count()) > 0
           ) {
             if (await realClick(page, lit(page, /Angel's Grace/).first())) st.graceClicked = true;
+            continue;
+          }
+          if (isHost && st.graceClicked && !st.lock) continue;
+          if ((await land.count()) > 0) {
+            await realClick(page, land.first());
             continue;
           }
           if (
