@@ -1,0 +1,52 @@
+# 0275 — The flakes still open
+
+**Status:** **Approved by the owner 2026-12-24 (Decision 152, by prompt on Canvas 74 section 8: "A: all nine").**
+Step 4 of the test deep dive's seven (Decision 146).
+
+The drawing and the list: `local/notes/canvases/canvas-74-test-deep-dive/index.html` section 8.
+
+## What the owner sees change
+
+Fewer CI runs where a test fails once and passes on the retry, or fails twice for no change of code. Steps 2 and 3
+removed the two biggest causes (a Lab check caught after the push; a game left to the shuffle). What is left is a
+list of single tests, each failing now and then for its own reason. **Example:** the steady-battlefield test wants to
+see an ability's countdown ring before the ability resolves; it looks every so often, and on a slow GitHub machine
+the ring can come and go between two looks (seen 23 and 24 December).
+
+Nothing a player sees changes, unless a look finds the page is at fault; then that page fix is named in the As built
+note and on the flake row.
+
+## Scope
+
+1. **A stuck game keeps a readable recording.** When a game test's own watch stops a stuck game, Playwright's trace
+   (about 500 MB for a long game) was still being written when the cleanup's 45 s ran out, so the file was cut off and
+   would not open: all five Victim-of-Night failures of 2026-12-23 lost theirs. A failed game test's trace is now
+   whole.
+2. **The four flakes seen more than once**, in this order: `match-battlefield-steady` step 7 (`ringKept`, the
+   countdown ring); `match-player-sigils` (Angel's Grace never cast, the game stops moving); `match-cast-at-stack`
+   (Victim of Night and Disfigure never resolve on a busy PC); `battlefield.spec.ts` step 1 (an attack line kept after
+   it should fade).
+3. **The five seen once:** `match-ability-pips` (Serra Angel's pips, a 5-minute wait); `ArtStoreTest` (8 senders of
+   one picture, one not stored); `match-reports-comfort` (the 20 December stall at the start of the retry);
+   `match-quiet-redraws-0225` (the guest's attack strip); `DiscordVoiceTest` (the 10 s wait for everyone to go back to
+   the Lobby). A look that cannot reproduce one adds the log line that would name its cause next time, and its row
+   stays Open.
+4. **The old rows:** each Open row not seen in three weeks or more (a refused Start, slow starts before turn 1, two
+   blockers' damage, a preflight full of blank pages, the early sign-in refusal, the Hall's Belt notice, the Safari
+   loading measure) gets one search of CI's history since its sighting; not seen again, it is closed with that search
+   named, and it reopens if seen. The pause-screen row is marked Fixed (spec 0260 C-38 already gave it its 30 s).
+
+## Rules
+
+- AGENTS TEST-013 as it stands: a flake is a defect; its row stays until it is fixed or quarantined with a reason.
+- Each fix finds its cause from the trace or the logs, makes it happen on purpose, fixes the test or the page
+  (whichever is wrong), and proves the fix bites (the old fault put back fails the check again). No check gets
+  weaker, and no time limit is raised only to hide a stall.
+- Each fix's row on ROADMAP's flake list says what was found and done, in the style of the rows above it.
+
+## Checks
+
+- Item 1: a game test stopped by its watch on purpose leaves a trace that opens (`npx playwright show-trace`), and its
+  last moments are in it.
+- Items 2-3: per flake, the bite and the repeat runs at CI speed, written on its row.
+- Item 4: the CI-history search per row, written on its row.
