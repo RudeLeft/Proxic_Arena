@@ -78,6 +78,8 @@ internal class AdminParts(
         ),
     /** Spec 0155 — Discord's tables: the Server and Checks line, and (Amendment 1) the Discord box. */
     val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
+    /** Spec 0268 — the card list and its daily check. */
+    val cardList: net.barnflix.proxic.cards.CardList? = null,
 )
 
 /**
@@ -236,6 +238,7 @@ internal fun adminServices(
         mailSettings = mail,
         // Spec 0155 Amendment 1 — the Discord box.
         discord = parts.discord,
+        cardList = parts.cardList,
         resetDesk = reach.resets,
         computers =
             net.barnflix.proxic.admin

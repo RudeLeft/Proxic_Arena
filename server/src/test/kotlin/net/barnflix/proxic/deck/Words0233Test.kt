@@ -42,8 +42,8 @@ import kotlin.test.assertTrue
 /**
  * Spec 0233 (owner 2026-12-18) -- the words the Deck Depot shows when a
  * card's picture fails to load: each deck line carries its card's type line
- * and rules text as Forge answered them (ARCH-001: the server owns no card
- * database), to the owner and to a player the deck is shared with; a deck
+ * and rules text as Forge answered them (ARCH-001: the engine decides what is
+ * playable; the card list is for search only, CARD-001), to the owner and to a player the deck is shared with; a deck
  * imported before V050 is asked once, in the background (DeckCategoryFill).
  */
 class Words0233Test {

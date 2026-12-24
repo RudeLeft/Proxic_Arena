@@ -21,9 +21,10 @@ import java.util.concurrent.TimeUnit
 
 // Card resolution through the Forge worker — PHASE_02 §2.46–§2.49.
 //
-// The server does not own a card database and never will: Forge is
-// the authority on what a card is (AGENTS ARCH-001). Resolution is a
-// question asked of a worker process, not a lookup done here.
+// The engine decides what is playable; the card list is for search only
+// (AGENTS CARD-001, spec 0268): Forge is the authority on what a card is
+// (ARCH-001). Resolution is a question asked of a worker process, never a
+// lookup in the card list.
 
 /** Spec 0012 — colour identity letters, in WUBRG order. */
 private val COLOR_LETTERS = Regex("^W?U?B?R?G?$")

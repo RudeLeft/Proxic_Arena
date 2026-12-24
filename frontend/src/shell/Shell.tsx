@@ -19,6 +19,7 @@ import type { ConnectionState } from "../lobby";
 import { useSettled } from "../useSettled";
 import { LobbyConnectionProvider, useLobbyConnection } from "./LobbyConnection";
 import { PageNoticesProvider, isGameRoute, usePageNotices } from "./PageNotices";
+import { useCardListAlert } from "../cardList";
 import logo from "../assets/logo-header.webp";
 import "./base.css";
 import "./app.css";
@@ -149,11 +150,13 @@ function Header() {
   const { state, signOut } = useAuth();
   const navigate = useNavigate();
   const admin = state.status === "authenticated" && state.user.role === "ADMIN";
+  const { pathname } = useLocation();
+  // Never in a game: the header is covered there, and nothing is read for it.
+  const cardsAlert = useCardListAlert(admin && !isGameRoute(pathname), true);
   const tab = ({ isActive }: { isActive: boolean }) => `pa-tab${isActive ? " pa-tab-active" : ""}`;
   // Spec 0006: on a phone the pages and Sign out fold behind a menu
   // button; following a link closes it.
   const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname } = useLocation();
   // Spec 0131 -- closed while the new page is drawn, not by an effect a
   // render later (the open menu was painted over the new page once).
   const [menuPage, setMenuPage] = useState(pathname);
@@ -226,8 +229,14 @@ function Header() {
           Account
         </NavLink>
         {admin && (
-          <NavLink to="/admin" className={tab} onClick={visit("/admin")}>
+          <NavLink
+            to={cardsAlert ? "/admin?tab=cards" : "/admin"}
+            className={tab}
+            onClick={visit("/admin")}
+          >
             Admin
+            {/* Spec 0268 (Canvas 73 q4 B) — the card list check failed three days running. */}
+            {cardsAlert && <span className="pa-tab-alert" title={cardsAlert} />}
           </NavLink>
         )}
       </nav>

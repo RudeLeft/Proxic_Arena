@@ -60,6 +60,8 @@ import {
   type SignInEvent,
 } from "./admin";
 import { ComputersPanel } from "./AdminComputers";
+import { CardsPanel } from "./AdminCards";
+import { useCardListAlert } from "./cardList";
 import { DiscordPanel } from "./AdminDiscord";
 import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
@@ -107,6 +109,9 @@ const GROUPS = [
     label: "Server",
     tabs: [
       { id: "server", label: "Server and Checks" },
+      // Spec 0268 (Canvas 73 q1 A) — Arena's card list (and, with Phase 13
+      // step 2, its picture copy).
+      { id: "cards", label: "Cards and Pictures" },
       // Spec 0014 amendment 1 — the account invitations are emailed from.
       { id: "email", label: "Email Account" },
     ],
@@ -146,6 +151,7 @@ export default function AdminPage() {
   const me = state.status === "authenticated" ? state.user : null;
   const user = me?.role === "ADMIN" ? me.userId : null;
   const { lobby } = useLobbyConnection();
+  const cardsAlert = useCardListAlert(user !== null);
   const [message, setMessage] = useState<Message>(null);
   const [now, setNow] = useState(() => Date.now());
   // The open section lives in the address, so a reload or a link lands there.
@@ -306,6 +312,7 @@ export default function AdminPage() {
     records: { text: "" },
     reports: { text: counted ? String(counted.reports) : "" },
     server: { text: "" },
+    cards: { text: "" },
     email: { text: "" },
   };
   const choose = (next: TabId) =>
@@ -384,6 +391,10 @@ export default function AdminPage() {
                       {t.id === "server" && server && !serverHealthy(server) && (
                         <span className="pa-admin-tab-alert" />
                       )}
+                      {/* Spec 0268 — the card list check failed three days running. */}
+                      {t.id === "cards" && cardsAlert && (
+                        <span className="pa-admin-tab-alert" title={cardsAlert} />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -445,6 +456,7 @@ export default function AdminPage() {
               />
             )}
             {tab === "email" && <EmailPanel />}
+            {tab === "cards" && <CardsPanel />}
             {tab === "records" && (
               <BeltRecordsPanel
                 accounts={accounts}

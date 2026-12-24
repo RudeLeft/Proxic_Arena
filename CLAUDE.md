@@ -50,7 +50,7 @@ This session is scoped to `Proxic_Arena` (this folder) only.
   `docs/history/`.
 - `../Proxic_Deck_Builder` is a separate sibling project handled in its
   own session. Its features are being rebuilt as Arena's own Deck Builder
-  page (Phase 13); no code is merged, and it is retired after Phase 13's
-  "nothing missing" check. Read and copy freely; never write. See AGENTS.md
-  ISO-002.
+  page (Phase 13), and it is retired after Phase 13's "nothing missing"
+  check. Arena may read and use its files freely; never write into its
+  folder. See AGENTS.md ISO-002.
 

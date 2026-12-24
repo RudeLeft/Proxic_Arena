@@ -82,11 +82,12 @@ ACTIVE** since 2026-12-23 (owner: "lock it. and start building"; Decisions
 136, 137 and 140-143): its paper is `PHASE_13_DECK_BUILDER_LOCKED.md`, with
 its plan and answered questions in `docs/phase-13/`. Its work runs one
 approved spec at a time in the paper's order (P13-00, the lock and ISO-002,
-is done; P13-01, card data on the server, is next). The rules the paper
-changes later (the "never fetches pictures" and "no card database"
-statements, the CARD rules, ARCH-006's note, Deck Depot's wording, FMT-001's
-note) are amended by the spec it names for each, with its gate; until then
-they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
+is done; P13-01, card data on the server, is built as spec 0268, which
+made the "no card database" statement, CARD-001, CARD-002 and ARCH-006's
+note true with their gates). The rules the paper changes later (the "never
+fetches pictures" statement, CARD-003 and CARD-004, Deck Depot's wording,
+FMT-001's note) are amended by the spec it names for each, with its gate;
+until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
@@ -245,12 +246,13 @@ you were asked to do, stop and say so.
   _REVIEW._
 - **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. **AMENDED
   (owner, Decisions 136 and 137, Phase 13 locked 2026-12-23; Decisions 140
-  and 143).** Its features are being rebuilt as Arena's own Deck Builder
-  page (Phase 13); no code is merged and nothing in Arena runs or imports
-  it. It is still a separate project, handled in its own session, until
-  the owner retires it after Phase 13's "nothing missing" check. Read and
-  copy freely (ISO-003 still applies to what is copied: a copied rule or
-  test is re-checked against Arena, not trusted because it worked there).
+  and 143; Decision 145).** Its features are being rebuilt as Arena's own
+  Deck Builder page (Phase 13). It is still a separate project, handled in
+  its own session, until the owner retires it after Phase 13's "nothing
+  missing" check. Arena may read and use its files (its code, data and
+  checks) as needed; the only limit is never writing into its folder
+  (ISO-003 still applies to what is copied: a copied rule or test is
+  re-checked against Arena, not trusted because it worked there).
   _REVIEW._
 - **ISO-003 — MUST NOT:** Treat copied code as correct because it worked
   before. Ask whether it still matches current Forge, still matches the
@@ -355,7 +357,10 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   state versions. It may not know whether a target is legal. _REVIEW._
 - **ARCH-006 — MUST NOT:** Parse Scryfall Oracle text into gameplay
   behaviour. Scryfall supplies identity and artwork; Forge supplies rules.
-  _REVIEW._
+  *(Phase 13, owner Decision 137; spec 0268.)* Showing and searching
+  Scryfall's words (Oracle text, type lines, keywords, legalities) on the
+  Deck Builder page is identity, not behaviour, and is allowed. Nothing a
+  game or a deck check decides reads them (CARD-001). _REVIEW._
 - **ARCH-007 — MUST:** Keep every battlefield change faithful to the
   official Magic rules, and record any place where Forge, the worker or
   the page differs (owner, Phase 12 master prompt §1A Rule 2; with
@@ -388,6 +393,47 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
   list (open, owner asked, accepted with its Decision, fixed with its
   spec, Forge patch proposed). The rule's substance (is the citation
   right?) stays _REVIEW._ _AUTO._ / _REVIEW._
+
+---
+
+## CARD — Card data and pictures on the server (Phase 13)
+
+*(Added by spec 0268, Phase 13 P13-01; owner, Decisions 137 and 143.
+CARD-003 comes with P13-02, CARD-004 with P13-09.)*
+
+- **CARD-001 — MUST:** Keep the server's card list (Scryfall's
+  `default_cards`, its catalogs, and the Comprehensive Rules supertypes)
+  for **search and deck building only**. Nothing in a game, a deck check
+  or a refusal reads it: the engine decides what is playable and what a
+  card does (ARCH-002, ARCH-006). A new card list replaces the old one in
+  one step only after it is complete and checked; a failed or partial
+  download leaves the old one in place, and a schema change upgrades the
+  list in place, never by emptying it. **Gate:** the card-update tests of
+  spec 0268 (`cards/CardListUpdateTest`: a new date downloads and
+  switches, the same date downloads nothing, a broken, short or cut-off
+  file or a missing catalog leaves the old list in place and says so,
+  readers see the old list whole until the switch; `cards/CardRowTest`:
+  every worked-out field equals the Windows Deck Builder's importer's on
+  the same cards). _AUTO._
+- **CARD-002 — MUST:** Talk to Scryfall only as its published rules
+  allow: an accurate `User-Agent` (Arena's name and version) and an
+  `Accept` header on every request; card data from the bulk files, never
+  card by card from the API; the bulk file fetched at most once a day and
+  only when Scryfall's date for it has changed; at most 2 search-type
+  requests a second and 10 others; a `429` answer stops every request for
+  at least 30 seconds; a failed check of Scryfall is "could not check",
+  never "nothing new". These are the only limits: the server, the GitHub
+  checks (the weekly check for new Scryfall words,
+  `.github/workflows/scryfall-weekly.yml`) and the local stacks may all
+  talk to Scryfall (owner, Decision 145). The unit tests use a fixed card
+  file and a stand-in Scryfall so they give the same answer every run (a
+  test-design choice, not a ban). **Gate:** `cards/ScryfallTest` (the
+  headers, the 100 ms spacing, the 30 seconds after a 429),
+  `cards/CardListUpdateTest` (once a day, "could not check", 04:00 in
+  `PROXIC_CARD_LIST_ZONE`), `scripts/scryfall-weekly.py --self-test` in CI
+  (the weekly check's spacing, headers and new-word report), and
+  `scripts/check-test-switch.py` (the stand-in's switch
+  `PROXIC_TEST_SCRYFALL_URL` is never set for production). _AUTO._
 
 ---
 

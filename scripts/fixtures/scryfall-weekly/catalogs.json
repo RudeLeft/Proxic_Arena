@@ -1,0 +1,41 @@
+{
+ "card-types": [
+  "Creature",
+  "Instant",
+  "Dungeon"
+ ],
+ "artifact-types": [
+  "artifact-types one"
+ ],
+ "battle-types": [
+  "battle-types one"
+ ],
+ "creature-types": [
+  "Goblin",
+  "Snail"
+ ],
+ "enchantment-types": [
+  "enchantment-types one"
+ ],
+ "land-types": [
+  "land-types one"
+ ],
+ "planeswalker-types": [
+  "planeswalker-types one"
+ ],
+ "spell-types": [
+  "spell-types one"
+ ],
+ "keyword-abilities": [
+  "keyword-abilities one"
+ ],
+ "keyword-actions": [
+  "keyword-actions one"
+ ],
+ "ability-words": [
+  "ability-words one"
+ ],
+ "dungeon-types": [
+  "Undercity"
+ ]
+}

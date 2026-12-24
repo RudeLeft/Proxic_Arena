@@ -1,0 +1,15 @@
+Magic: The Gathering Comprehensive Rules
+
+Hand-made stand-in for the rules' TXT (spec 0268 tests): only the lines the card list reads.
+
+These rules are effective as of September 25, 2026.
+
+205.3. Subtypes
+
+205.3a A card can have one or more subtypes printed on its type line.
+
+205.4. Supertypes
+
+205.4a An object can have one or more supertypes. A card's supertypes are typically printed directly before its card types. The supertypes are basic, legendary, ongoing, snow, and world.
+
+205.4b An object's supertype is independent of its card type and subtype.

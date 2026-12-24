@@ -177,7 +177,9 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 
 Workflows: `.github/workflows/ci.yml` (every push),
 `.github/workflows/release.yml` (a published release: moves `latest`, spec 0146),
-`.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?) and
+`.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?),
+`.github/workflows/scryfall-weekly.yml` (Mondays: does Scryfall use a word
+Arena doesn't know? Spec 0268) and
 `.github/workflows/version-watch.yml` (Mondays: has a pinned image been
 rebuilt or got a newer tag, or is there a newer Playwright? See "How to
 check each layer for updates").

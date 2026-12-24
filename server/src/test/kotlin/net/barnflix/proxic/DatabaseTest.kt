@@ -165,6 +165,10 @@ class DatabaseTest {
                             // Spec 0158: chat_message and chat_reaction, the
                             // kept chat (owner 2026-12-06): the lobby's last
                             // 100 lines, a game's while it exists.
+                            // Spec 0268 (P13-01): card_printing (with its two
+                            // slots, card_printing_1 and _2), card_catalog and
+                            // card_list_state, Scryfall's card list for search
+                            // and deck building (CARD-001).
                             // Still no table for friends, ratings or
                             // spectators.
                             assertEquals(
@@ -175,6 +179,11 @@ class DatabaseTest {
                                     "art_asset",
                                     "belt_reset",
                                     "bug_report",
+                                    "card_catalog",
+                                    "card_list_state",
+                                    "card_printing",
+                                    "card_printing_1",
+                                    "card_printing_2",
                                     "chat_message",
                                     "chat_reaction",
                                     "deck_crop_art",

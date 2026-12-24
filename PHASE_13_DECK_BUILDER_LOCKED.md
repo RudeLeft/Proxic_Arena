@@ -23,6 +23,15 @@ The research behind this paper is the owner's git-ignored pack `local/notes/deck
 docs), RUN (measured), THINK (an estimate that must be measured before a spec relies on it), USER (the
 owner's words).
 
+**Amendment, 2026-12-23 (owner, Decision 145).** The owner: "any rules that says arena cannot talk to
+scryfall or use deck builder files gets removed so that you can build what is needed". So, below:
+CARD-002's sentence "No test, CI run or preflight talks to Scryfall" (R3 and How work runs) is removed:
+the server, the GitHub checks and the local stacks may talk to Scryfall within its published rules, and
+the unit tests keep a fixed card file as a test-design choice; R2's "never fetches images from
+Scryfall" is gone; ISO-002 (R1) lets Arena read and use the Windows Deck Builder's files, and only
+writing into its folder stays forbidden. The daily card list check runs at 4 AM Mountain Time
+(America/Denver), and the weekly check for new Scryfall words is a weekly GitHub job (spec 0268).
+
 ---
 
 ## In plain English

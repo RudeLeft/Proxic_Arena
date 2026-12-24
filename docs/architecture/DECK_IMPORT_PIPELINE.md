@@ -123,8 +123,13 @@ discarded; legality is Arena's own determination.
 
 ### Forge resolution
 
-The server owns no card database and never will. Resolution is a
-question asked of a worker process:
+**Whether a card is playable, and what it does, is never answered from
+the server's own data.** Since Phase 13 (owner, Decision 137; spec 0268)
+the server keeps a copy of Scryfall's card list for searching and building
+decks (AGENTS CARD-001). That copy names cards, printings and pictures; it
+is never asked whether a card is playable, which printing the engine
+accepts, or what a card does. Resolution is still a question asked of a
+worker process:
 
 ```text
 server ──RESOLVE_CARDS──▶ forge-worker (child JVM)

@@ -1,0 +1,5 @@
+{"name": "Mogg Fanatic", "layout": "normal", "mana_cost": "{R}", "legalities": {"standard": "legal"}, "rarity": "common", "set_type": "expansion"}
+{"name": "Goblin", "layout": "token", "mana_cost": "", "legalities": {"standard": "not_legal"}, "rarity": "common", "set_type": "expansion"}
+{"name": "Art card", "layout": "art_series", "mana_cost": "{Z}", "legalities": {}, "rarity": "common", "set_type": "expansion"}
+{"name": "Joke", "layout": "normal", "mana_cost": "{HW}", "legalities": {}, "rarity": "common", "set_type": "funny"}
+{"name": "Station card", "layout": "station", "card_faces": [{"mana_cost": "{1}{TK}"}, {"mana_cost": ""}], "legalities": {"standard": "legal", "newformat": "suspended"}, "rarity": "common", "set_type": "expansion"}

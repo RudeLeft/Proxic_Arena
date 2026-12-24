@@ -6285,3 +6285,42 @@ main.pa-main.pa-account {
   gap: var(--space-18);
   padding: var(--space-28) var(--space-40);
 }
+
+/* Spec 0268 (Canvas 73, Decision 144) — Admin's "Cards and Pictures": the
+   card list line (q2 C), each line on one line at 1920 x 1080; and the red
+   dot on the Admin menu word (q4 B), administrators only, never in a game. */
+.pa-admin-cards .pa-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.pa-admin-cards-gap {
+  flex: 1;
+}
+.pa-admin-cards-body {
+  padding: var(--space-16) var(--space-20);
+}
+.pa-admin-cards-line {
+  margin: 0;
+  font-size: var(--pa-size-lg);
+  color: var(--pa-ink-hi);
+  white-space: nowrap;
+}
+.pa-admin-cards-body .pa-notice {
+  margin: var(--space-4) 0 var(--space-10);
+}
+.pa-admin-cards-next {
+  margin: var(--space-4) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+.pa-tab-alert {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  /* Up beside the word's top, as drawn (Canvas 73 q4 B). */
+  margin: 0 0 var(--space-16) var(--space-6);
+  border-radius: var(--radius-round);
+  background: var(--pa-bad-dot);
+}

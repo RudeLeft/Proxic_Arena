@@ -321,6 +321,8 @@ describe("spec 0139: the page", () => {
       "Belt and Records",
       "Reports",
       "Server and Checks",
+      // Spec 0268 (Canvas 73 q1 A): between Server and Checks and Email Account.
+      "Cards and Pictures",
       "Email Account",
     ]);
     expect(within(nav).getByRole("button", { name: /^Accounts/ }).textContent).toContain(

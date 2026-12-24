@@ -133,7 +133,8 @@ page's way to add someone is an invitation (spec 0014):
   `AdminOverview.kt`), under the same `requireAdmin`. The rest of
   `/api/admin/*` is the same gate too: invitations, linked computers,
   the email account, the Discord settings (spec 0155), the Belt reset and
-  purge, the update hold (spec 0146), and the reports
+  purge, the update hold (spec 0146), the card list's state
+  (`GET /api/admin/card-list`, spec 0268), and the reports
   (`report/ReportRoutes.kt`). Every admin action is written to the server log and to
   `admin_action` (who, what, to which account or room, when); never a
   password. Since spec 0158 an administrator may also delete anybody's

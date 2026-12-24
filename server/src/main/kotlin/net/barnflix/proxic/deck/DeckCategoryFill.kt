@@ -9,8 +9,8 @@ import kotlin.concurrent.thread
 // The one-time fill of card categories — PHASE_07 Amendment 10.
 //
 // Decks imported before V011 have no LAND / CREATURE / SPELL on their
-// entries. The server does not own a card database (ARCH-001), so the
-// answer is asked of Forge, the same way an import asks it: one worker
+// entries. The engine decides what is playable; the card list is for search
+// only (CARD-001, ARCH-001), so the answer is asked of Forge, the same way an import asks it: one worker
 // per deck, one deck at a time, in the background after startup. A
 // worker costs ~600 MB while it runs, so never two at once.
 //
