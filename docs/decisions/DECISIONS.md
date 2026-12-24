@@ -512,3 +512,22 @@ placeholder until then.
   (going first: 7, 9 and 12 cards). Nothing to pick.
 - **Q7 the sample hand:** A. Show a sample hand replaces the stats in the same window: seven random main-deck cards 200
   wide, with **Back to stats**, **New hand** and **Draw a card**.
+
+## Decision 154 — step 8, decklists in and out (Canvas 80)
+
+**Owner, 2026-12-24, by prompt, one question at a time.** All of it is on the Deck Builder page; Deck Depot does not
+change (owner asked; a list read in is a working deck, sent only by Put in Deck Depot).
+
+- **Q1 where the buttons live:** C. A **From a list** button beside New deck in Your decks (one window takes a paste or
+  a .txt file), and a **Download** button on the open deck's Saved line.
+- **Q2 what a paste does:** A. Always a new deck, from a window holding the deck's name, a big list box, the live
+  reading beside it, Upload a .txt file and Make the deck. Nothing already built is overwritten.
+- **Q3 lines that name nothing, and swaps:** A. Listed live beside the box while Pat types or pastes, each one marked on
+  its line in the box, so a typo can be fixed before the deck is made.
+- **Q4 the downloaded file:** A. One style, `4 Goblin Guide (ZEN) 126`, under Deck and Sideboard headings, named after
+  the deck ("Rakdos Goblins.txt"); a downloaded list pasted back gives the same deck.
+- **Q5 dragging a file:** B. Dropping a .txt file onto the From a list window's box reads it in, as Upload does.
+- **Settled by the rules, not asked:** sections the Windows app skips without a word (Maybeboard, Considering, Tokens,
+  Stickers, About) are named in the live reading with their line counts, never dropped silently; Attractions and
+  Contraptions headings fill the deck's side decks (Decision 151 Q3); every line that names nothing is named (the
+  Windows app showed only the first 30).
