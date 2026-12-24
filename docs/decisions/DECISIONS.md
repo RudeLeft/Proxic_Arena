@@ -491,3 +491,24 @@ placeholder until then.
   note under them.
 - **Q6 a 100-card deck:** A. The top (name, Saved, changed-since line, Put in Deck Depot, warnings) never moves; the list
   scrolls inside the column, and the heading of the group in view stays at the top of the list.
+
+## Decision 153 — step 7, deck stats (Canvas 79)
+
+**Owner, 2026-12-24, by prompt, one question at a time.** (Decision 152 is the test deep dive's, taken in parallel.)
+
+- **Q1 where the stats live:** B. A **Deck stats** button in the results header opens a window 1600 x 900 in the middle
+  of the page, over everything, framed like the printings window (Decision 150 Q5), closed with its X. The deck is
+  covered while it is open; the numbers are the deck's as it stands when opened.
+- **Q2 arrangement:** A. A top line with the deck's three main numbers (cards, average mana value, lands) and **Show a
+  sample hand**; under it three columns of 496, all in view at 1920 x 1080 with no scrolling or tabs: card types with
+  mana symbols and sources; the mana curve with opening-hand lands; the draw odds table.
+- **Q3 the mana curve:** A. One bar chart, 0 to 7+, lands left out, with a Total / By type / By color switch and the
+  number on every bar, as the Windows app does.
+- **Q4 symbols and sources:** A. A small table per color: symbols in costs, cards that make it; a gold ! on a light
+  color, by the Windows app's rule (fewer cards make it than half its symbols).
+- **Q5 opening-hand lands:** B. A bar for each land count 0 to 7 with its chance on top, 2 to 4 in gold, plus the
+  Windows app's two numbers (average lands in seven, chance of 2 to 4).
+- **Q6 draw odds:** A. One table of every main-deck card: copies, chance in the opening seven, by turn 3, by turn 6
+  (going first: 7, 9 and 12 cards). Nothing to pick.
+- **Q7 the sample hand:** A. Show a sample hand replaces the stats in the same window: seven random main-deck cards 200
+  wide, with **Back to stats**, **New hand** and **Draw a card**.

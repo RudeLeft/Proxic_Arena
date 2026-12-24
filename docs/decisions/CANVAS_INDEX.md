@@ -103,6 +103,7 @@ they are in `local/notes/canvases/`.
 | Canvas 76 | v1 | `canvas-76-working-decks/index.html` (`preview.png`, `shots/`) | Phase 13 step 3, working decks: Edit and Edit a copy in Deck Depot, the "Saved" line, Update or Add as a new deck, refusals and waiting for a picture, "changed since" | picked (Decision 149) |
 | Canvas 77 | v2 | `canvas-77-deck-builder-page/index.html` (`preview.png`, `shots/`) | Phase 13 step 5, the Deck Builder page: column widths (redrawn after the owner asked for wider filters), Pictures size, a card in the results, List columns, printings and the close-up, Advanced filters, tags and counts | picked (Decision 150) |
 | Canvas 78 | v1 | `canvas-78-deck-column/index.html` (`preview.png`, `shots/`) | Phase 13 step 6, the deck column: a deck line and its buttons, grouping, the sideboard and side decks, warnings, the tokens list, a 100-card deck | picked (Decision 151) |
+| Canvas 79 | v2 | `canvas-79-deck-stats/index.html` (`preview.png`, `shots/`) | Phase 13 step 7, deck stats: where they live (redrawn for the window after Q1), arrangement, the curve, symbols and sources, opening-hand lands, draw odds, the sample hand | picked (Decision 153) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*

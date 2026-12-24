@@ -157,6 +157,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0273 | Search and the live counts (Phase 13 P13-04): finding cards in the Deck Builder | Presentation only: finding cards; no game rule; whether a card is playable comes from the engine's deck rules | Faithful |
 | 0274 | The Deck Builder page (Phase 13 P13-05): layout, results, printings window, close-up | Presentation only: finding and looking at cards; no game rule | Faithful |
 | 0275 | The deck column, its checks and what a deck brings (Phase 13 P13-06, Decision 151) | 100.2a, 100.4a (deck and sideboard size, copies), Open Format unchanged: the page's warnings and Put in Deck Depot's refusal are one check (`WorkingDeckCheck`) over the engine's deck rules document; 704.5j (the legend rule) only warns (a deck may hold copies); tokens, Role sheets, meld results and Specialize faces are pictures only, never counted | Faithful |
+| 0277 | Deck stats (Phase 13 P13-07, Decision 153) | 103.1 and 103.4 read only as the odds' assumptions (a shuffled library, an opening hand of seven, the player going first draws nothing on turn 1); 202.3 (mana value) for the curve; nothing changes a game, the numbers only describe a deck | Faithful |
 
 ## Summary
 
