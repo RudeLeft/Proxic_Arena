@@ -65,12 +65,19 @@ object DeckNames {
         }
     }
 
-    /** Whether [ownerUserId] already has a deck called [name], other than [except]. */
+    /**
+     * Whether [ownerUserId] already has a deck called [name]: a Deck Depot
+     * deck other than [except], or (spec 0272, Decision 140 Q9) a working
+     * deck of the Deck Builder other than [exceptWorking]. A Depot deck and
+     * its own working deck are one deck to the player, so a caller names
+     * both when it renames either.
+     */
     fun taken(
         connection: Connection,
         ownerUserId: UUID,
         name: String,
         except: UUID? = null,
+        exceptWorking: UUID? = null,
     ): Boolean =
         connection
             .prepareStatement(
@@ -79,6 +86,11 @@ object DeckNames {
                  WHERE owner_user_id = ?
                    AND lower(btrim(display_name)) = lower(btrim(?))
                    AND (?::uuid IS NULL OR deck_id <> ?::uuid)
+                UNION ALL
+                SELECT 1 FROM working_deck
+                 WHERE owner_user_id = ?
+                   AND lower(btrim(display_name)) = lower(btrim(?))
+                   AND (?::uuid IS NULL OR working_deck_id <> ?::uuid)
                  LIMIT 1
                 """.trimIndent(),
             ).use { statement ->
@@ -86,8 +98,38 @@ object DeckNames {
                 statement.setString(2, name)
                 statement.setObject(3, except)
                 statement.setObject(4, except)
+                statement.setObject(5, ownerUserId)
+                statement.setString(6, name)
+                statement.setObject(7, exceptWorking)
+                statement.setObject(8, exceptWorking)
                 statement.executeQuery().use { it.next() }
             }
+
+    /**
+     * Spec 0272 (Decision 140 Q9) -- the name a page offers when [name] is
+     * taken: "Goblins 2", "Goblins 3"... the first one free ([name] itself
+     * when it is free). A name that already ends in a number counts on from it.
+     */
+    fun nextFree(
+        connection: Connection,
+        ownerUserId: UUID,
+        name: String,
+        except: UUID? = null,
+        exceptWorking: UUID? = null,
+    ): String {
+        if (!taken(connection, ownerUserId, name, except, exceptWorking)) return name
+        val numbered = NUMBERED.matchEntire(name.trim())
+        val base = numbered?.groupValues?.get(1) ?: name.trim()
+        var n = (numbered?.groupValues?.get(2)?.toIntOrNull() ?: 1) + 1
+        while (true) {
+            val suffix = " $n"
+            val candidate = base.take(MAX_LENGTH - suffix.length).trimEnd() + suffix
+            if (!taken(connection, ownerUserId, candidate, except, exceptWorking)) return candidate
+            n++
+        }
+    }
+
+    private val NUMBERED = Regex("^(.*\\S) (\\d{1,6})$")
 
     /** Whether [ownerUserId] already has a deck called [name] — its own connection. */
     fun taken(

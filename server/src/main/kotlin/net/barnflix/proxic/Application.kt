@@ -39,10 +39,12 @@ import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
+import net.barnflix.proxic.deck.WorkingDeckPut
 import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
+import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
@@ -552,6 +554,7 @@ private val GUARDED_API =
         "/api/hall",
         "/api/reports",
         "/api/voice", // spec 0155: the Voice Chat box's pictures; 0156: Link Discord and the move
+        "/api/working-decks", // spec 0272: the Deck Builder's working decks
     )
 
 /**
@@ -774,6 +777,7 @@ private fun Route.databaseRoutes(
         reportRoutes(reports, reportMail(config, database, reports)::reported)
 
         val importer = DeckImporter(config, database.dataSource(), CardResolver(config))
+        val deckAccess = deckAccessFor(database, lobby)
         deckRoutes(
             config = config,
             dataSource = database.dataSource(),
@@ -782,7 +786,7 @@ private fun Route.databaseRoutes(
             // selected. The §5.228 audit found RoomDeckWatch
             // written, tested and called by nothing; this is the
             // call it was missing.
-            deckAccess = deckAccessFor(database, lobby),
+            deckAccess = deckAccess,
             importer = importer,
             // PHASE 2 AMENDMENT 1: on by default, by owner
             // decision, with the switch kept because the
@@ -796,6 +800,9 @@ private fun Route.databaseRoutes(
         deckRulesRoutes(config, sessions, reach.devices) // spec 0021
         // Spec 0022 -- a linked computer sends its decks.
         deckBuilderRoutes(config, database.dataSource(), reach.devices, importer, config.deckImportEnabled)
+        // Spec 0272 -- the Deck Builder's working decks and Put in Deck Depot (administrators only until Gate A).
+        val put = WorkingDeckPut(database.dataSource(), CardResolver(config), cardList.pictures, deckAccess)
+        workingDeckRoutes(database.dataSource(), put, lobby.hall)
     }
 }
 

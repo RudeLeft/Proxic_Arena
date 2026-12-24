@@ -1,6 +1,27 @@
 # 0272 — Working decks, autosave and Put in Deck Depot (Phase 13, P13-03)
 
-**Status:** Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, not yet released (2026-12-24, branch p0272; migration V054). Departures and choices, each
+with its reason:
+
+- Built decks have no package checksum (`package_sha256` made nullable, source "Deck Builder") rather than a content
+  hash: the once-per-package rule is about packages, and a hash of the list would refuse Add as a new deck of an
+  unchanged list.
+- After a new deck is put in, its working deck is linked to the new Depot deck (so later changes show "changed since"
+  and offer Update); Add as a new deck relinks it to the new deck and takes that deck's name. Otherwise the next Put
+  would add the same deck again.
+- Update keeps the Depot deck's icon (icons are changed in Deck Depot) and its token pictures; it applies the working
+  deck's name. Renaming the Depot deck renames its working deck, so an Update never puts an old name back.
+- The Update window's name box for Add as a new deck suggests "Red Burn 2"; when taken the server's next free name is
+  put in the box. A refusal from the window closes it and shows the reasons under the button.
+- The printing refusal reads "Mogg Fanatic (PMEI 1) has no picture: pick a printing that has one" -- a colon where
+  Decision 141 drew a dash, because the wording gate (`check-wording.py`, no dash in a sentence of our own) refuses it.
+- A stale save (another tab saved later) is refused and the page reloads the newer list, as the spec says; no merge.
+- Browser checks: `frontend/e2e/deck-builder-0272.spec.ts` covers 1, 2, 3, 4 (window, Update, 0-0, same name and
+  icon, the friend's new list, rename keeps the record, Add as a new deck), 6, 7 and 8. Not run in the browser: check 4's
+  "a room that had it picked shows the new list" and check 5 (a running game keeps its list); both follow from the
+  list being read when a game starts (unchanged code), and no game was started for them.
+
+Was: Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 3 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 3 — Working
 decks, autosave, and Put in Deck Depot") with **Decision 149** (the owner's picks on Canvas 76) for how it looks.
 Decisions 140 (Q5-Q9, Q14), 141 (pictures) and 142 (no Undo, no changes view) settle the rest. Rule change: R7

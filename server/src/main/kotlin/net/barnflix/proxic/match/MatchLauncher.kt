@@ -211,8 +211,10 @@ class MatchLauncher(
                 """
                 INSERT INTO match_participant
                     (match_id, user_id, seat_number, team_id, deck_id,
-                     deck_name_snapshot, display_name_snapshot)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                     deck_name_snapshot, display_name_snapshot, deck_version)
+                VALUES (?, ?, ?, ?, ?, ?, ?,
+                        -- Spec 0272: the deck's version as the game starts, for its record.
+                        coalesce((SELECT version FROM imported_deck WHERE deck_id = ?), 1))
                 """.trimIndent(),
             ).use { statement ->
                 for (seat in setup.seats) {
@@ -223,6 +225,7 @@ class MatchLauncher(
                     statement.setObject(5, seat.deckId)
                     statement.setString(6, seat.deckName)
                     statement.setString(7, seat.displayName)
+                    statement.setObject(8, seat.deckId)
                     statement.addBatch()
                 }
                 statement.executeBatch()

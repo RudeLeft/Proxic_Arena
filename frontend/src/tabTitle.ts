@@ -16,6 +16,7 @@ const PAGES: Record<string, string> = {
   "/play": "Lobby",
   "/hall": "Hall of Champions",
   "/decks": "Deck Depot",
+  "/deck-builder": "Deck Builder",
   "/account": "Account",
   "/admin": "Admin",
   "/game": "Your Game",

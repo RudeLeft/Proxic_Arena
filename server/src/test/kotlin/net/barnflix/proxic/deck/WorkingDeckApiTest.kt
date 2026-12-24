@@ -1,0 +1,286 @@
+package net.barnflix.proxic.deck
+
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.testing.testApplication
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.Database
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.CSRF_COOKIE
+import net.barnflix.proxic.auth.CSRF_HEADER
+import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
+import net.barnflix.proxic.module
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.testcontainers.DockerClientFactory
+import java.util.UUID
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * Spec 0272 -- the working-deck routes through the real server: administrators
+ * only until Gate A, another player can neither read, save nor delete your
+ * working deck, a working deck is never in Deck Depot's lists, a room's pick
+ * or a share, two tabs' saves, a taken name's offer, and Edit.
+ */
+class WorkingDeckApiTest {
+    private var container: FreshDatabase? = null
+    private val password = "a perfectly fine passphrase"
+
+    @BeforeTest
+    fun start() {
+        assumeTrue(
+            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
+            "SKIPPED: Docker is not available (ADR 0001)",
+        )
+        container = TestPostgres.fresh()
+        database().use { db ->
+            val accounts = Accounts(db.dataSource())
+            accounts.createUser("RudeLeft", password, Role.ADMIN)
+            accounts.createUser("Sam", password, Role.ADMIN)
+            accounts.createUser("Pat", password, Role.PLAYER)
+        }
+    }
+
+    @AfterTest
+    fun stop() = container!!.stop()
+
+    private fun config() =
+        ServerConfig(
+            host = "0.0.0.0",
+            port = 0,
+            databaseUrl = container!!.jdbcUrl,
+            forgeWorkerJar = null,
+            dataRoot = "build/test-working-api",
+            secureCookies = false,
+            databasePasswordValue = container!!.password,
+            databaseUserValue = container!!.username,
+        )
+
+    private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
+
+    private fun userId(name: String): UUID = database().use { Accounts(it.dataSource()).findByName(name)!!.userId }
+
+    private fun sql(statement: String) =
+        database().use { db ->
+            db.dataSource().connection.use { c ->
+                c.createStatement().use {
+                    it.execute(statement)
+                }
+            }
+        }
+
+    private fun depotDeck(
+        name: String,
+        owner: String,
+    ): UUID {
+        val id = UUID.randomUUID()
+        sql(
+            """
+            INSERT INTO imported_deck (deck_id, display_name, source_filename, package_sha256, total_cards,
+                                       distinct_cards, import_schema_version, owner_user_id)
+            VALUES ('$id', '$name', 'x.zip', '${"%064x".format(
+                id.mostSignificantBits and Long.MAX_VALUE,
+            )}', 60, 1, 1, '${userId(owner)}');
+            INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, set_code, collector_number, source_text,
+                                    resolution_status)
+            VALUES ('$id', 1, 60, 'Mountain', 'M10', '242', '60 Mountain [M10:242]', 'RESOLVED');
+            """.trimIndent(),
+        )
+        return id
+    }
+
+    private class Session(
+        val token: String,
+        val csrf: String,
+    )
+
+    private suspend fun ApplicationTestBuilder.signIn(name: String): Session {
+        val response =
+            client.post("/api/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"email":"${emailOf(name)}","password":"$password"}""")
+            }
+
+        fun cookie(c: String) =
+            response.headers
+                .getAll(HttpHeaders.SetCookie)!!
+                .first { it.startsWith("$c=") }
+                .substringAfter("=")
+                .substringBefore(";")
+        return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
+    }
+
+    private suspend fun ApplicationTestBuilder.call(
+        s: Session,
+        method: String,
+        path: String,
+        body: String? = null,
+    ): HttpResponse {
+        val setup: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
+            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${s.token}; $CSRF_COOKIE=${s.csrf}")
+            header(CSRF_HEADER, s.csrf)
+            if (body != null) {
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+        }
+        return when (method) {
+            "GET" -> client.get(path, setup)
+            "POST" -> client.post(path, setup)
+            "PUT" -> client.put(path, setup)
+            "PATCH" -> client.patch(path, setup)
+            else -> client.delete(path, setup)
+        }
+    }
+
+    private fun field(
+        response: String,
+        name: String,
+    ) = Json
+        .parseToJsonElement(response)
+        .jsonObject[name]!!
+        .jsonPrimitive.content
+
+    @Test
+    fun `only an administrator reaches the Deck Builder, and Edit`() =
+        testApplication {
+            val deck = depotDeck("Red Burn", "Pat")
+            application { module(config()) }
+            val pat = signIn("Pat")
+            assertEquals(HttpStatusCode.Forbidden, call(pat, "GET", "/api/working-decks").status)
+            assertEquals(HttpStatusCode.Forbidden, call(pat, "POST", "/api/working-decks").status)
+            assertEquals(HttpStatusCode.Forbidden, call(pat, "POST", "/api/decks/$deck/edit").status)
+        }
+
+    @Test
+    fun `another player can neither read, save, rename nor delete your working deck`() =
+        testApplication {
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            val sam = signIn("Sam")
+            assertEquals(HttpStatusCode.NotFound, call(sam, "GET", "/api/working-decks/$id").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(sam, "PUT", "/api/working-decks/$id/lines", """{"revision":1,"lines":[]}""").status,
+            )
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(sam, "PUT", "/api/working-decks/$id/name", """{"displayName":"Mine"}""").status,
+            )
+            assertEquals(HttpStatusCode.NotFound, call(sam, "DELETE", "/api/working-decks/$id").status)
+            assertFalse(call(sam, "GET", "/api/working-decks").bodyAsText().contains(id))
+            assertEquals(HttpStatusCode.OK, call(me, "GET", "/api/working-decks/$id").status, "still there")
+        }
+
+    @Test
+    fun `a working deck is never in Deck Depot, a room's pick or a share`() =
+        testApplication {
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            call(me, "PUT", "/api/working-decks/$id/name", """{"displayName":"Hidden Goblins"}""")
+            assertFalse(call(me, "GET", "/api/decks").bodyAsText().contains("Hidden Goblins"))
+            assertEquals(HttpStatusCode.NotFound, call(me, "GET", "/api/decks/$id").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(me, "POST", "/api/decks/$id/shares", """{"userId":"${userId("Pat")}"}""").status,
+            )
+            val usable =
+                database().use {
+                    DeckAuthorization(
+                        it.dataSource(),
+                    ).canUseDeck(userId("RudeLeft"), UUID.fromString(id))
+                }
+            assertFalse(usable, "no room may pick it")
+        }
+
+    @Test
+    fun `two tabs - an older save is refused and the newer list stays`() =
+        testApplication {
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            val line = """{"quantity":4,"cardName":"Lightning Bolt","setCode":"M10","collectorNumber":"146"}"""
+            val first = call(me, "PUT", "/api/working-decks/$id/lines", """{"revision":1,"lines":[$line]}""")
+            assertEquals(HttpStatusCode.OK, first.status, first.bodyAsText())
+            assertEquals("2", field(first.bodyAsText(), "revision"))
+            val stale = call(me, "PUT", "/api/working-decks/$id/lines", """{"revision":1,"lines":[]}""")
+            assertEquals(HttpStatusCode.Conflict, stale.status)
+            assertEquals("DECK_CHANGED", field(stale.bodyAsText(), "errorCode"))
+            assertTrue(call(me, "GET", "/api/working-decks/$id").bodyAsText().contains("Lightning Bolt"))
+            val tooMany =
+                call(
+                    me,
+                    "PUT",
+                    "/api/working-decks/$id/lines",
+                    """{"revision":2,"lines":[${line.replace("4", "0")}]}""",
+                )
+            assertEquals(HttpStatusCode.BadRequest, tooMany.status)
+        }
+
+    @Test
+    fun `a taken name is refused with the next free one offered, and Edit reopens the same working deck`() =
+        testApplication {
+            val deck = depotDeck("Goblins", "RudeLeft")
+            application { module(config()) }
+            val me = signIn("RudeLeft")
+            val id = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            val taken = call(me, "PUT", "/api/working-decks/$id/name", """{"displayName":"Goblins"}""")
+            assertEquals(HttpStatusCode.Conflict, taken.status)
+            assertEquals("Goblins 2", field(taken.bodyAsText(), "suggestion"))
+            assertEquals(
+                "You already have a deck called \"Goblins\". Choose another name.",
+                field(taken.bodyAsText(), "detail"),
+            )
+
+            val edited = field(call(me, "POST", "/api/decks/$deck/edit").bodyAsText(), "workingDeckId")
+            assertEquals(edited, field(call(me, "POST", "/api/decks/$deck/edit").bodyAsText(), "workingDeckId"))
+            val opened = call(me, "GET", "/api/working-decks/$edited").bodyAsText()
+            assertTrue(opened.contains("\"displayName\":\"Goblins\""), opened)
+            assertTrue(
+                opened.contains("\"setCode\":\"M10\",\"collectorNumber\":\"242\""),
+                "its printings come with it: $opened",
+            )
+            assertTrue(opened.contains("\"changed\":0"), opened)
+            // Renaming the Depot deck renames its working deck too: they are one deck to the player.
+            val renamed = call(me, "PATCH", "/api/decks/$deck", """{"displayName":"Goblins Mk II"}""")
+            assertEquals(HttpStatusCode.OK, renamed.status, renamed.bodyAsText())
+            assertTrue(
+                call(
+                    me,
+                    "GET",
+                    "/api/working-decks/$edited",
+                ).bodyAsText().contains("\"displayName\":\"Goblins Mk II\""),
+            )
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(me, "GET", "/api/working-decks/printing?name=No+Such+Card").status,
+            )
+        }
+}

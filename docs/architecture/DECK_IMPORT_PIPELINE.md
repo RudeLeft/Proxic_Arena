@@ -66,6 +66,18 @@ cleanup ────────────────────────
 201 Created
 ```
 
+## The second way in: Put in Deck Depot (spec 0272)
+
+Since Phase 13 a deck also reaches Deck Depot from the Deck Builder page (`WorkingDeckPut`), with
+no package. Its list is the working deck's lines; its pictures come from the picture copy
+(`card_picture`, fetched then for a printing not copied yet) or, for a deck that came from Deck
+Depot, the pictures that deck already wears. The checks are the import's own, in the same order
+and with the same player words: `OpenFormat.certainViolations`, `DeckNames.taken`, `CardResolver`,
+`SideboardUse`, `legalityByForge`, `cardsRefused`; then a card with no picture (a printing with
+none is refused by name; a card no printing has one of yet waits for it). It writes the same rows
+through `saveDeck` / `saveDeckLines` (`DeckRows.kt`) in one transaction, or for an **Update**
+replaces the Depot deck's lines, back faces and crops in place (same id; tokens kept).
+
 ## Steps
 
 ### Upload

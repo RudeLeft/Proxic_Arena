@@ -150,6 +150,36 @@ delivered — and nothing prevents a screenshot.
 
 ## Workflows
 
+### Decks that change: the Deck Builder (spec 0272, R7)
+
+**Since Phase 13** (owner, Decisions 137 and 140) decks reach Deck Depot from the Deck Builder page's
+**Put in Deck Depot** button, as well as from the Windows Deck Builder until it is retired. **Deck
+Depot holds only playable decks**: a deck gets there only by passing the deck check, as an import
+does. Working decks, finished or not, live in the Deck Builder (saved automatically, changes tracked)
+and are never offered for a game, shared, or counted in the Hall. Sending a changed deck either
+**updates** the Depot deck it came from (it keeps its name, icon, shares and id; its record starts
+again at 0-0 after any card change, with a note first: owner, "it's not the same deck anymore") or
+**adds it as a new deck**. Until it is sent, the Depot deck stays exactly as it was. A room that has the
+deck picked takes the new list; a game already running keeps the list it started with (the frozen
+match setup).
+
+How (spec 0272, migration V054):
+
+- `working_deck` / `working_deck_line` hold each player's working decks, with the Depot deck and
+  its `version` each came from. `imported_deck.version` starts at 1 and goes up by one on an
+  Update that changes any card (main deck or sideboard); a rename or icon change leaves it.
+- `match_participant.deck_version` records the version each seat played; `DeckRecords` counts only
+  games at the deck's current version, so an Update that changes cards reads 0-0 without editing
+  the Hall's history.
+- **Edit** (your own deck) opens its one working deck, made from its lines the first time;
+  **Edit a copy** (a deck shared with you) makes a working deck of your own, not linked for Update.
+  Both are administrators' only until Gate A, like the page.
+- Names stay unique per player across Deck Depot **and** working decks (the Windows app's name
+  check included); a Depot deck and its own working deck share one, and renaming the Depot deck
+  renames its working deck. A taken name is refused with the next free one offered ("Goblins 2").
+- A deck put in from the builder has no package checksum (`package_sha256` NULL, source
+  "Deck Builder"): the once-per-package rule is the import's, and a builder deck is no package.
+
 ### Upload
 
 Since spec 0022 (1.11.0) decks come from the Proxic Deck Builder, not

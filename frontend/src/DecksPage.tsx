@@ -19,7 +19,7 @@ import { DropArrow } from "./DropArrow";
 import { gameDate } from "./dates";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Ask } from "./Ask";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   bandsOf,
   SIDEBOARD_BAND,
@@ -48,6 +48,7 @@ import { Avatar } from "./avatars";
 import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
+import { editDepotDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./kept";
 import { andList, colourWord } from "./words";
 // The board's own mana symbol files (P11-E6: one built file each). A row
@@ -407,6 +408,22 @@ function OpenDeck({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const renameButton = useRef<HTMLButtonElement | null>(null);
   const owned = detail.access !== "SHARED";
+  // Spec 0272 (Decision 149 Q1) -- Edit / Edit a copy, administrators only until Gate A.
+  const { state } = useAuth();
+  const admin = state.status === "authenticated" && state.user.role === "ADMIN";
+  const navigate = useNavigate();
+  const [editFailed, setEditFailed] = useState(false);
+  const edit = async () => {
+    setEditFailed(false);
+    const working = await editDepotDeck(detail.deckId);
+    if (working) void navigate(`/deck-builder?deck=${working}`);
+    else setEditFailed(true);
+  };
+  const editButton = admin && (
+    <button type="button" className="pa-btn pa-btn-main" onClick={() => void edit()}>
+      {owned ? "Edit" : "Edit a copy"}
+    </button>
+  );
 
   useEffect(() => {
     if (renaming) inputRef.current?.select();
@@ -513,6 +530,14 @@ function OpenDeck({
         </div>
         {/* Only for a deck you own: renaming one lent to you would rename
             it for its owner (§7.65), and deleting it is not yours to do. */}
+        {!owned && !renaming && editButton && (
+          <div className="pa-deck-head-actions">
+            {editButton}
+            {editFailed && (
+              <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
+            )}
+          </div>
+        )}
         {owned && !renaming && (
           <div className="pa-deck-head-actions">
             {confirming ? (
@@ -535,6 +560,7 @@ function OpenDeck({
               />
             ) : (
               <>
+                {editButton}
                 <button
                   ref={renameButton}
                   type="button"
@@ -565,6 +591,9 @@ function OpenDeck({
                   Delete deck
                 </button>
               </>
+            )}
+            {editFailed && (
+              <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
             )}
             {deleteFailed && !confirming && (
               <p className="pa-deck-delete-failed">That deck could not be deleted. Try again.</p>
