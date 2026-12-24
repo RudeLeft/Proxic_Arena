@@ -48,7 +48,11 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
 
   try {
     const deckName = await sharedDeck(host, guest, leylinePackage);
-    await startAMatch(host, guest, deckName, { settle: false });
+    // Spec 0271 -- a Leyline in each opening hand, every game.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: { host: { hand: ["Leyline of the Void"] }, guest: { hand: ["Leyline of Sanctity"] } },
+    });
 
     const opening = /Your opening hand/;
     const other = /Keep this hand|Play first or draw first|Put \w+ cards? back/;

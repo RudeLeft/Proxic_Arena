@@ -152,6 +152,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0268 | Card data on the server (Phase 13 P13-01, Decision 143): Scryfall's card list, catalogs and supertypes kept for search and deck building, switched in one step | Presentation only (no rule applied or changed; nothing in a game, a deck check or a refusal reads the list: the engine still decides what is playable, CARD-001, ARCH-002, ARCH-006) | Faithful: no question, answer or game state change; the Open Format policy (FMT-002) is unchanged |
 | 0269 | The Mechanics Lab runs on CI from a branch before a worker or Lab change reaches main (test tooling) | Presentation only: no game rule, no game code; CI and the preflight alone | Faithful |
 | 0270 | The picture copy (Phase 13 P13-02, Decisions 143 and 147): every printing's Scryfall picture made once into Arena's three WebP pictures, kept, topped up; Deck Depot's frames rounded to the card's curve | Presentation only (pictures and how a page frames them; no rule applied or changed; a game still uses its deck's own pictures) | Faithful: no question, answer or game state change; the Open Format policy (FMT-002) is unchanged |
+| 0271 | Test games dealt instead of shuffled, the Lab's seat 1 first, no Lab replays (test tooling); a test-only deal names a two-faced card by its front | Presentation only: no game rule, no game code a player reaches; the deal is test-only (PROXIC_TEST_DEALS / the Lab) | Faithful |
 
 ## Summary
 

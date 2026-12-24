@@ -16,8 +16,6 @@ import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
   answer,
   askedWords,
-  boardCards,
-  cardCount,
   choices,
   clearEverything,
   isAsked,
@@ -49,7 +47,10 @@ test("a face-down creature is named for its controller and hidden from the oppon
 
   try {
     const deckName = await sharedDeck(host, guest, morphPackage);
-    await startAMatch(host, guest, deckName);
+    // Spec 0271 -- the host opens with a morph and three untapped Islands.
+    await startAMatch(host, guest, deckName, {
+      deal: { host: { hand: ["Willbender"], battlefield: ["Island", "Island", "Island"] } },
+    });
 
     // PHASE_07 §7.18: a face-down permanent is a card back with its
     // public power/toughness; its name only for the controller.
@@ -75,14 +76,7 @@ test("a face-down creature is named for its controller and hidden from the oppon
       let pick = -1;
       if (/Your move/.test(heading)) {
         pick = find(/Play land/);
-        if (pick < 0 && live === host) {
-          const islands = await cardCount(
-            boardCards(host, "viewer")
-              .filter({ hasText: "Island" })
-              .filter({ hasNotText: "tapped" }),
-          );
-          if (islands >= 3) pick = find(/cast this card face down/);
-        }
+        if (pick < 0 && live === host) pick = find(/cast this card face down/);
       } else if ((/Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1) >= 0) {
         pick = /Pay the mana|^\s*Pay \{/.test(heading) ? 0 : -1;
       } else if (labels.length && (await passes(live).count()) === 0) {

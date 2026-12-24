@@ -54,13 +54,13 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    // NOT dealt (P11 test sweep, habit 2, tried): a deal naming "Delver of
-    // Secrets" is refused for an imported deck ("labDeal wants 1 Delver of
-    // Secrets, the deck has 0": the deck's entry is named with both faces,
-    // the card in the library with its front; by LabDeal's source, naming both
-    // faces would pass that count and then match no card). Left to the mulligans below until the
-    // test-only deal matches a two-faced card by either name.
-    await startAMatch(host, guest, deckName, { settle: false });
+    // Dealt (spec 0271): the host opens with Delver and an Island, and its
+    // next two draws are instants, so the upkeep look always finds one to
+    // reveal whichever seat plays first.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: { host: { hand: ["Delver of Secrets", "Island"], top: ["Opt", "Opt"] } },
+    });
 
     const mine = matchPanel(host).locator(
       '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
@@ -79,7 +79,6 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 ---
 guest: ${(await matchPanel(guest).innerText()).slice(0, 600)}`;
     let quietSince = Date.now();
-    let mulligans = 0;
     const watch = driveGame([host, guest], { budgetMs: 1_000_000, stepMs: 90_000 });
     while (watch.running()) {
       if ((await back.count()) > 0) break;
@@ -118,19 +117,7 @@ ${await screens()}`);
 
       let pick = -1;
       if (/Keep this hand/.test(heading)) {
-        const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
-        // At most two mulligans, then keep and draw into it: each
-        // mulligan shrinks the hand, an EMPTY hand can never hold the
-        // card, and "keep only with it" then mulligans for ever. CI
-        // hit exactly that (2026-10-20).
-        const keep =
-          live !== host ||
-          mulligans >= 2 ||
-          hand.some((name) => name.includes("Delver of Secrets"));
-        if (!keep) mulligans += 1;
-        pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put \w+ cards? back/.test(heading)) {
-        pick = find(/^Island/);
+        pick = find(/Keep/);
       } else if (live === host && /reveal cards to other players/i.test(heading)) {
         // The look reached the player before the question did: the card,
         // face up in the reveal tray (spec 0045; it was a fading line).

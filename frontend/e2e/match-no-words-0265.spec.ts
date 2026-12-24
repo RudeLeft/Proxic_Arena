@@ -85,6 +85,7 @@ test("0265: clean cards on the stack, the trigger popup, the Next label's modes,
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the boards are faked over the socket; a hand card only lends its picture
     await startAMatch(host, guest, deck);
     await expect.poll(() => g.seat > 0, { timeout: 120_000 }).toBe(true);
     g.holding = true;

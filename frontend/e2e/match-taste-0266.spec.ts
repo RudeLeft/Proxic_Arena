@@ -49,6 +49,7 @@ test("0266: the taste notes, seen on the game page", async ({ browser }) => {
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the boards are faked over the socket; a hand card only lends its picture
     await startAMatch(host, guest, deck);
     await expect.poll(() => g.seat > 0, { timeout: 120_000 }).toBe(true);
     g.holding = true;

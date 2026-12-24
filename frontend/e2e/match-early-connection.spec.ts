@@ -137,6 +137,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
     await clearEverything(viewer);
     watchDeltas(viewer, "spectator");
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; reloads and tabs are tested, not cards
     await startAMatch(host, guest, deck);
     await drive([host, guest], 6_000);
     const roomId = (

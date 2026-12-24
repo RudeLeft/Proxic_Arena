@@ -71,6 +71,7 @@ test("a card shows its art crop in its art window, to both players", async ({ br
 
   try {
     const deckName = await sharedDeck(host, guest, cropDeck);
+    // luck: an all-Mountain deck: any land played is a Mountain, by either seat
     await startAMatch(host, guest, deckName, { settle: false });
 
     const lands = (viewer: "viewer" | "opponent", page = host) => boardCards(page, viewer);

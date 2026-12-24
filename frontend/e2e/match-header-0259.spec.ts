@@ -29,6 +29,7 @@ test("item 3: in a game, Tab goes round the game screen and never into the heade
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deckName = await sharedDeck(host, guest, pkg);
+    // luck: keyboard Tab stops only; any hand, either seat first
     await startAMatch(host, guest, deckName);
     await expect(host.locator(".gs-rail")).toBeVisible();
 

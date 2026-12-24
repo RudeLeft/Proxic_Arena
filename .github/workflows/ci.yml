@@ -283,6 +283,9 @@ jobs:
       - run: node ci/preflight.mjs --self-test
       # Spec 0269: which changes run the Mechanics Lab on CI first, read from the Lab job below.
       - run: node ci/lab-first.mjs --self-test
+      # Spec 0271 (TEST-013 item 5): every browser game and Lab scenario sets its cards or says
+      # why any shuffle will do; no Lab scenario replays its own games.
+      - run: node ci/check-luck.mjs --self-test && node ci/check-luck.mjs
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py

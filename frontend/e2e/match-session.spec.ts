@@ -96,6 +96,7 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
 
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: refresh and reconnect at whichever opening question comes first
     await startAMatch(host, guest, deckName, { settle: false });
 
     // --- whoever is asked first ---------------------------------

@@ -50,6 +50,7 @@ test("spec 0128: End the game before the first turn ends it with no winner, in f
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
     // Stopped at the first pregame question: the game has not started.
+    // luck: the game never starts: any opening question, any hand
     await startAMatch(host, guest, deck, { settle: false });
     await expect.poll(() => awayMinutes, { timeout: 30_000 }).not.toBeNull();
     test.skip(awayMinutes !== 1, `the server's away time is ${awayMinutes} minutes, not 1`);

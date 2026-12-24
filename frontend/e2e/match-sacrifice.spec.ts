@@ -77,7 +77,20 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Spec 0271: each seat Typhoid Rats, Walking Corpse and Innocent Blood, so both are asked to sacrifice.
+    const seat = {
+      hand: [
+        "Swamp",
+        "Swamp",
+        "Swamp",
+        "Typhoid Rats",
+        "Walking Corpse",
+        "Innocent Blood",
+        "Swamp",
+      ],
+      top: ["Swamp", "Swamp"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
 
     let sacrificed = 0;
     // Bounded by the clock, as every match loop here is.

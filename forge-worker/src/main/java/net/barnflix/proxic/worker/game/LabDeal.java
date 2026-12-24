@@ -172,6 +172,20 @@ public final class LabDeal {
     }
 
     /**
+     * Spec 0271 -- adds a deck entry to {@code counts} by its name and, for a
+     * two-faced card ("Delver of Secrets // Insectile Aberration"), by its
+     * front face's name too: the card in the library answers to its front
+     * ("Delver of Secrets"), so a deal names it that way.
+     */
+    public static void count(Map<String, Integer> counts, String entryName, int quantity) {
+        counts.merge(entryName, quantity, Integer::sum);
+        int split = entryName.indexOf(" // ");
+        if (split > 0) {
+            counts.merge(entryName.substring(0, split), quantity, Integer::sum);
+        }
+    }
+
+    /**
      * Why this deal cannot be dealt from a deck holding these counts by
      * name, or null when it can.
      */

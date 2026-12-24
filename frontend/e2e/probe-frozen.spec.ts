@@ -78,6 +78,7 @@ test("probe: a really hidden, then frozen, game tab and the server", async ({ br
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; a frozen tab is probed, not cards
     await startAMatch(host, guest, deck);
     await drive([host, guest], 6_000);
 

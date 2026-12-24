@@ -56,7 +56,10 @@ test("0176: wrong click, take-back, Enter / Esc, the may once, Cancel's words, D
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    await startAMatch(host, guest, deck);
+    // Spec 0271 -- three land names in the guest's hand, every game.
+    await startAMatch(host, guest, deck, {
+      deal: { guest: { hand: ["Plains", "Island", "Swamp"] } },
+    });
     await expect
       .poll(() => g.lastAsk !== "" && g.seat > 0 && h.seat > 0, { timeout: 120_000 })
       .toBe(true);

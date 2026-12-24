@@ -413,3 +413,11 @@ getting flaky test after flaky test").
   "Copied today because someone opened a card before it was copied: 6",
   "Printings Scryfall has no picture for: 162 (all Art Series cards)". Each on one line at 1920 x 1080.
 
+## Decision 148 — test deep dive step 3: no scripted game left to luck (Canvas 74)
+
+**Owner, 2026-12-23, by prompt on Canvas 74 section 7.** Chose **A, all of it**: deal every browser game test that
+needs particular cards (22 found by the sweep), let a deal hand out a two-faced card by its front name, the Lab's seat
+1 plays first unless a game says otherwise, drop the Lab scripts' own replays, and a check that keeps it that way (a
+new game test relies on the shuffle only with a written reason). Spec 0271; AGENTS TEST-013 item 5. (Building it
+corrected one count on the canvas: the replays were set in 17 Lab scripts, not 21 games, and fired once in the last 25
+runs on main.)

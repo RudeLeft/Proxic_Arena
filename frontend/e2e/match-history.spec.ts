@@ -178,7 +178,21 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
       .toBe(true);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Spec 0271 -- lands and one- and two-drops in both hands, then more on
+    // top: each player pays for a creature from turn 1, every game.
+    const cheap = {
+      hand: [
+        "Forest",
+        "Forest",
+        "Forest",
+        "Llanowar Elves",
+        "Llanowar Elves",
+        "Grizzly Bears",
+        "Grizzly Bears",
+      ],
+      top: ["Forest", "Grizzly Bears", "Forest", "Centaur Courser", "Forest", "Llanowar Elves"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: cheap, guest: cheap } });
     thisGame(hostSockets);
     thisGame(guestSockets);
     // Play until the host's page has been sent payments it keeps.

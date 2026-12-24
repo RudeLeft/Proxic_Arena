@@ -47,6 +47,7 @@ test("each printing of a card wears its own picture", async ({ browser }) => {
 
   try {
     const deckName = await sharedDeck(host, guest, printingsDeck);
+    // luck: a deal names cards, not printings; a hand of one printing only is about 1 in 10,000
     await startAMatch(host, guest, deckName, { settle: false });
 
     // Keep, go first, play a land, until the host has a Mountain in play.

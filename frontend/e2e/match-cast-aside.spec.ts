@@ -100,7 +100,14 @@ test("paying for a spell, the card being cast stays at its stack spot and every 
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Dealt (spec 0271): each seat starts with both Elves and two Forests on the
+    // battlefield, and a Forest and Centaur Courser in hand, so whoever plays
+    // first pays for the Courser with Elves on turn 1.
+    const seat = {
+      battlefield: ["Forest", "Forest", "Llanowar Elves", "Elvish Mystic"],
+      hand: ["Forest", "Centaur Courser"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     let checked = 0;
     let withElves = 0;
     let shot = false;

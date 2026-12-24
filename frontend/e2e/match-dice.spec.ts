@@ -63,6 +63,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the rolls are faked; waits for the guest's first priority, either seat first
     await startAMatch(host, guest, deck);
     // A real question of the guest's own to say again (the host passes
     // until priority comes round).

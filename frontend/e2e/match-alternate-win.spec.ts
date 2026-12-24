@@ -83,11 +83,20 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
   try {
     const deckName = await sharedDeck(host, guest, maniacPackage);
     const decksBefore = deckStorage();
-    await startAMatch(host, guest, deckName, { settle: false });
+    // Dealt (spec 0271): the host starts with ten Islands on the battlefield and,
+    // in hand, the Maniac and enough mills to empty its library in a few turns.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: {
+        host: {
+          battlefield: Array.from({ length: 10 }, () => "Island"),
+          hand: [MANIAC, "Traumatize", "Traumatize", "Traumatize", "Tome Scour", "Thought Scour"],
+        },
+      },
+    });
 
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
-    let mulligans = 0;
     let answered = 0;
     const watch = driveGame([host, guest], {
       budgetMs: 1_000_000,
@@ -112,20 +121,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
 
       let pick = -1;
       if (/Keep this hand/.test(heading)) {
-        // The host keeps only a hand with the Maniac in it.
-        const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
-        // At most two mulligans, then keep and draw into it: each
-        // mulligan shrinks the hand, an EMPTY hand can never hold the
-        // card, and "keep only with it" then mulligans for ever. CI
-        // hit exactly that (2026-10-20).
-        const keep = live !== host || mulligans >= 2 || hand.some((name) => name.includes(MANIAC));
-        if (!keep) mulligans += 1;
-        pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put \w+ cards? back/.test(heading)) {
-        // Never the Maniac the hand was kept for. With too few Islands
-        // to put back, Forge's first option could have been it.
-        pick = find(/^Island/);
-        if (pick < 0) pick = labels.findIndex((label) => !label.startsWith(MANIAC));
+        pick = find(/Keep/);
       } else if (/Choose attackers/.test(prompt)) {
         // Nobody attacks: life must not move.
         pick = -1;

@@ -123,6 +123,7 @@ test("in a game, the game says nothing at the top right (spec 0124); a dropped c
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: notices and a dropped socket only; no card is played
     await startAMatch(host, guest, deck);
     await expect.poll(() => last !== "").toBe(true);
 

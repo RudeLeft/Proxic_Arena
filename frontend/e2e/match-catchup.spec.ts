@@ -184,6 +184,7 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; turnOf() waits for the host's turn either way
     await startAMatch(host, guest, deck);
     await drive([host, guest], 10_000);
     // The host's seat, from the guest's own boards.

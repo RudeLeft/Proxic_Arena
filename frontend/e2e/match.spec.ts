@@ -113,6 +113,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
       await expect.poll(guestCanSee, { timeout: 30_000 }).toBe(true);
     }
 
+    // luck: the loop plays whatever either seat is offered, any hand, either seat first
     await startAMatch(host, guest, deckName);
 
     // §6.152 — and the lobby can no longer touch the room.
@@ -322,6 +323,7 @@ test.fixme("a match can always be abandoned, and the room comes back", async ({ 
     test.skip(library.mine.length === 0, "the first test imports the deck; it did not get there");
     const deckName = library.mine[0]!.displayName;
 
+    // luck: abandoned at the first decision, whoever holds it; no card matters
     await startAMatch(host, guest, deckName);
 
     // WAIT FOR A REAL DECISION FIRST.

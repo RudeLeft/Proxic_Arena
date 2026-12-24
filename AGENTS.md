@@ -1230,6 +1230,15 @@ Release-blocking. Treat every rule here as security, not presentation.
      `ci/flaky-report.mjs` after every browser run in CI, and its
      `--self-test` in CI's checks; `retries` in
      `frontend/playwright.config.ts` is 1 only when `CI` is set.
+  5. **No scripted game left to luck:** a test game that needs a card or a
+     seat first gets it from a deal, never from the shuffle or the opening
+     roll. Every browser `startAMatch` names its cards (`deal`) or says in a
+     `// luck:` comment just above it why any shuffle will do; every Lab
+     scenario deals its games or says why in a `# luck:` comment; the Lab's
+     seat 1 plays first unless a game says otherwise (`lab.py` `Game.first`);
+     and no Lab scenario replays its own games (`tries=`). *(added
+     2026-12-23, owner, by prompt: spec 0271, Decision 148; gate:
+     `node ci/check-luck.mjs` and its `--self-test` in CI's checks job.)*
 
   **Gate (items 1-2, spec 0152):** in CI's checks job,
   `node ci/preflight.mjs --self-test` (its gate runs every script step of

@@ -152,6 +152,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await signInAs(viewer, watcher.name, watcher.password);
     await clearEverything(viewer);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; turnOf() waits for the host's turn either way
     await startAMatch(host, guest, deck);
     await drive([host, guest], 8_000);
     await viewer.goto("/play", { timeout: 60_000 });

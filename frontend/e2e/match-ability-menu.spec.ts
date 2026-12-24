@@ -78,7 +78,15 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
   let whyNot = false;
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Spec 0271: the host's Plains in hand, to play one and be told why not for the next.
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: ["Plains", "Plains", "Plains", "Plains", "Steel Wall", "Wall of Omens", "Plains"],
+          top: ["Plains", "Plains"],
+        },
+      },
+    });
     const end = Date.now() + 420_000;
     const watch = watchGame([host, guest], () => ({ greyed, whyNot }));
     while (Date.now() < end && !(greyed && whyNot)) {

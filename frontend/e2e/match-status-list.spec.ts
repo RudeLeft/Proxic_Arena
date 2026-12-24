@@ -139,6 +139,7 @@ test("a player's list says what things do, beside the plate; Space and Peek fade
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: player states are faked over the socket; any opening question, any hand
     await startAMatch(host, guest, deck, { settle: false });
 
     // The first pregame window (Play first or draw first, or the opening hand) fades.

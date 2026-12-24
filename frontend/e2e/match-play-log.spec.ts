@@ -180,6 +180,7 @@ test("each player's play log, the floating window and the window of its own", as
 
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: lands only, from an all-basics deck: any hand plays two, either seat first
     await startAMatch(host, guest, deckName, { settle: false });
     await playLands(host, guest, 2);
 

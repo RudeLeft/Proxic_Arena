@@ -45,6 +45,7 @@ test("a game's chat survives a refresh, and an edit and a delete reach the other
   await clearEverything(guest);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: chat only; no card is played
     await startAMatch(host, guest, deckName, { settle: false });
     const stamp = Date.now();
 

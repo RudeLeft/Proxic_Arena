@@ -91,6 +91,22 @@ class LabDealTest {
     }
 
     @Test
+    void aTwoFacedCardIsDealtByItsFrontName() {
+        // Spec 0271: the deck lists "Delver of Secrets // Insectile Aberration";
+        // the card in the library answers to "Delver of Secrets".
+        Map<String, Integer> counts = new java.util.HashMap<>();
+        LabDeal.count(counts, "Delver of Secrets // Insectile Aberration", 4);
+        LabDeal.count(counts, "Island", 20);
+        assertNull(new LabDeal(List.of("Delver of Secrets", "Island"), List.of("Delver of Secrets")).problem(counts, 7));
+        assertNotNull(new LabDeal(List.of("Insectile Aberration"), List.of()).problem(counts, 7));
+        assertNotNull(new LabDeal(List.of("Delver of Secrets"), List.of()).problem(Map.of("Island", 20), 7));
+        assertEquals(20, counts.get("Island"));
+        List<String> library = List.of("Island", "Delver of Secrets", "Island");
+        assertEquals("Delver of Secrets", new LabDeal(List.of("Delver of Secrets"), List.of())
+                .arrange(library, s -> s, 7).get(0));
+    }
+
+    @Test
     void aCardTheDeckDoesNotHoldIsRefusedBeforeTheGame() {
         LabDeal deal = new LabDeal(List.of("Sol Ring", "Sol Ring"), List.of("Island"));
         assertNull(deal.problem(Map.of("Sol Ring", 2, "Island", 30), 7));

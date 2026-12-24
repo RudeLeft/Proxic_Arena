@@ -1082,4 +1082,4 @@ SCENARIOS = {
 if __name__ == "__main__":
     # A game that never reached its moment is played once more, on a fresh shuffle;
     # a wrong answer or a stopped game is final (lab.py, spec 0237).
-    play_scenarios(SCENARIOS, ONLY, tries=2, show=4000)
+    play_scenarios(SCENARIOS, ONLY, show=4000)

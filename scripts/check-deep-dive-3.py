@@ -1179,7 +1179,7 @@ def judged(name, fn):
 
 def main():
     os.makedirs(TRACES, exist_ok=True)
-    lab.play_scenarios({n: judged(n, fn) for n, fn in OUT.items() if n in ONLY or n not in NOT_PLAYED}, ONLY, tries=2)
+    lab.play_scenarios({n: judged(n, fn) for n, fn in OUT.items() if n in ONLY or n not in NOT_PLAYED}, ONLY)
 
 
 if __name__ == "__main__":

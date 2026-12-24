@@ -9,6 +9,9 @@
 // window for the other seat; now none does, for anyone, and no grey line
 // says it either. Both plates, all game long: no priority dot.
 //
+// Each seat is dealt two untapped guildgates and two one-mana creatures
+// (spec 0271): the lands all enter tapped, so it casts both on its first turn.
+//
 // Uses protocol/fixtures/mana-colours-deck. CI builds it; locally:
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/mana-colours-deck.zip" protocol/fixtures/mana-colours-deck
@@ -93,7 +96,11 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    const seat = {
+      hand: ["Typhoid Rats", "Vampire Lacerator"],
+      battlefield: ["Dimir Guildgate", "Golgari Guildgate"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     await record(host);
     await record(guest);
     // Each seat's two-colour land taps that paid for a spell, by a real click.

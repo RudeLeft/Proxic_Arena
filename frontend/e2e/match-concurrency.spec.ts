@@ -198,6 +198,7 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     // game: by then Forge has booted, built both decks, constructed
     // the game and dealt.
     const started = Date.now();
+    // luck: startup and isolation only; whoever is asked first, any hand
     await Promise.all(
       all.map((pair, i) =>
         startAMatch(pair.host, pair.guest, decks[i]!, {
@@ -363,6 +364,7 @@ test("a server restart during a match follows the documented policy", async ({ b
   const all = [pair!];
   try {
     const deck = await sharedDeck(pair!.host, pair!.guest, anyPackage()!, pair!.guestName);
+    // luck: the server restarts before any card is played
     await startAMatch(pair!.host, pair!.guest, deck, {
       hostName: pair!.hostName,
       guestName: pair!.guestName,

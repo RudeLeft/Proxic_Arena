@@ -35,6 +35,7 @@ import uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import Frames, verdict  # noqa: E402
 
+# luck: each of seat 1's four printings is 15 of 60 cards, and by MAX_TURN all four are drawn (missing one is far below one in a million)
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 SEAT1 = [("Lightning Bolt", "M10", "146", 15), ("Lightning Bolt", "A25", "141", 15),

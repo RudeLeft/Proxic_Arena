@@ -58,7 +58,11 @@ test("a click with nothing asked selects and does not attack; a cancelled target
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Dealt (spec 0271): the host starts with Gray Ogre and two Mountains on the
+    // battlefield and Shock in hand.
+    await startAMatch(host, guest, deck, {
+      deal: { host: { battlefield: ["Mountain", "Mountain", "Gray Ogre"], hand: ["Shock"] } },
+    });
 
     let selected = false;
     let cancelled = false;

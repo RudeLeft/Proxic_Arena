@@ -54,6 +54,7 @@ test("a report from a real game reaches the administrator, with everything in it
     await clearEverything(guest);
 
     const deck = await sharedDeck(host, guest, pkg!);
+    // luck: a report sent from the board; no card is played
     await startAMatch(host, guest, deck);
     const matchId = (
       (await (await guest.request.get("/api/matches/current")).json()) as {

@@ -2,9 +2,10 @@
 // lifted clear). TEST-012: in a real game, the player really slides the
 // mouse along a 7-card hand and then casts by clicking a hand card.
 //
-// A real game with the landing test deck (Forests, one-mana elves). The
-// first player to have their move with seven cards in hand slides the real
-// mouse along the hand, card by card. At each card: the reading card shows
+// A real game with the landing test deck (Forests, one-mana elves); each seat
+// is dealt a Forest and Llanowar Elves in hand (spec 0271). The first player
+// to have their move with seven cards in hand slides the real mouse along the
+// hand, card by card. At each card: the reading card shows
 // that card's whole picture; the pointer is still on the hovered hand card
 // (elementFromPoint); the reading card covers no hand card. Then they play a
 // Forest and cast a one-mana creature by clicking it: the casting card rises
@@ -170,7 +171,8 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
   const report: Record<string, unknown> = {};
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    const seat = { hand: ["Forest", "Llanowar Elves"] };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     const watch = driveGame([host, guest], {
       budgetMs: 780_000,
       stepMs: 390_000,

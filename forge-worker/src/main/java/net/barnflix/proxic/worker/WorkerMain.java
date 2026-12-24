@@ -300,7 +300,7 @@ public final class WorkerMain {
                                 java.util.Map<String, Integer> counts = new java.util.HashMap<>();
                                 // Spec 0215: dealt from the deck, never the sideboard.
                                 entries.stream().filter(e -> !e.sideboard())
-                                        .forEach(e -> counts.merge(e.name, e.quantity, Integer::sum));
+                                        .forEach(e -> net.barnflix.proxic.worker.game.LabDeal.count(counts, e.name, e.quantity));
                                 String problem = deal.problem(counts, 7);
                                 if (problem != null) {
                                     dealRefused = problem;

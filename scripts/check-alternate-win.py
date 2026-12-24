@@ -38,6 +38,7 @@ import uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import Frames, verdict  # noqa: E402
 
+# luck: seat 1's deck is ten cards, so every order empties its library within a few turns
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 MANIAC = "Laboratory Maniac"

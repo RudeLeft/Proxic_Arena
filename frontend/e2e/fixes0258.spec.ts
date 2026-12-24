@@ -37,6 +37,7 @@ async function game(browser: Browser, size: { width: number; height: number }, s
   const h = await relay(host);
   const g = await relay(guest);
   const deck = await sharedDeck(host, guest, join(process.cwd(), "..", "Test Deck", "ci-deck.zip"));
+  // luck: the boards are faked over the socket; any basics in hand will do
   await startAMatch(host, guest, deck);
   await expect
     .poll(() => g.lastAsk !== "" && g.seat > 0 && h.seat > 0, { timeout: 120_000 })

@@ -585,6 +585,7 @@ test("force closing a room mid-game ends the game with no winner, for both playe
 
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: force closed mid-game; no card is played
     await startAMatch(host, guest, deckName);
     const matchId = (
       (await (await host.request.get("/api/matches/current")).json()) as {
@@ -654,6 +655,7 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
   const admin = await asAdmin(browser);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: conceded at the first decision, whoever holds it
     await startAMatch(host, guest, deckName);
     await whoseTurn(host, guest);
     const matchId = (

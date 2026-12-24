@@ -17,7 +17,9 @@
 // card rests on the stack; the creature appears only once the stack card has
 // left, and is never drawn in two places at once.
 //
-// Both players use the landing test deck (protocol/fixtures/landing-deck).
+// Both players use the landing test deck (protocol/fixtures/landing-deck),
+// each dealt two Forests on the battlefield and a Forest, Llanowar Elves and
+// Grizzly Bears in hand: two creatures on its first turn (spec 0271).
 // CI builds it; locally:
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/landing-deck.zip" protocol/fixtures/landing-deck
@@ -126,7 +128,11 @@ test("a creature nobody can answer goes by the stack, drawn once", async ({ brow
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    const seat = {
+      hand: ["Forest", "Llanowar Elves", "Grizzly Bears"],
+      battlefield: ["Forest", "Forest"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     let landed = 0;
     const game = driveGame([host, guest], {
       budgetMs: 780_000,

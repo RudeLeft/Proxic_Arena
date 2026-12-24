@@ -49,6 +49,7 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the boards are faked over the socket; hand cards only lend their pictures
     await startAMatch(host, guest, deck);
     await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
     g.holding = true;

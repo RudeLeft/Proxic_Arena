@@ -83,6 +83,7 @@ test("several modes are ticked then Done, and the page answers the rest; the wai
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the questions are faked over the socket; no card matters
     await startAMatch(host, guest, deck);
     await expect.poll(() => lastAsk !== "" && seat > 0, { timeout: 120_000 }).toBe(true);
     catching = true;

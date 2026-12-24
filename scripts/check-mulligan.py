@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import DEFAULT, Game, card_of, verdict  # noqa: E402
 
+# luck: seat 1 mulligans whatever it is dealt and puts back the last card offered: any hand works
 DECK = [("Island", 24), ("Grizzly Bears", 18), ("Lightning Bolt", 18)]
 g = Game(DECK, DECK)
 st = {"mulliganed": False, "tucks": [], "kept": False, "hand_after": None}

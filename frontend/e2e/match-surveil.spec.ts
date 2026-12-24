@@ -57,7 +57,13 @@ test("surveil and scry show their cards to the player looking, and are answered 
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Dealt (spec 0271): each seat starts with six lands and, in hand, two
+    // Notion Rains (surveil 2), Consider (surveil 1) and Opt (scry 1).
+    const seat = {
+      battlefield: ["Island", "Island", "Island", "Swamp", "Swamp", "Swamp"],
+      hand: ["Notion Rain", "Notion Rain", "Consider", "Opt"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
 
     /** Each look seen once: "<kind>-one", "-away" (one sent away), "-order" (all kept, reordered). */
     const seen = new Set<string>();

@@ -63,7 +63,16 @@ test("a stolen creature wears its owner's picture, and the graveyard shows pictu
   try {
     const treason = await sharedDeck(host, guest, treasonPackage);
     const goblins = await sharedDeck(host, guest, goblinPackage);
-    await startAMatch(host, guest, treason, { settle: false, guestDeck: goblins });
+    // Spec 0271 -- the guest opens with a Mountain and Raging Goblin, the host
+    // with Act of Treason and three Mountains to pay for it.
+    await startAMatch(host, guest, treason, {
+      settle: false,
+      guestDeck: goblins,
+      deal: {
+        host: { hand: ["Act of Treason"], battlefield: ["Mountain", "Mountain", "Mountain"] },
+        guest: { hand: ["Raging Goblin"], battlefield: ["Mountain"] },
+      },
+    });
 
     // The host's side of the board: the Treason deck has no creatures, so
     // a creature here is the guest's, taken.

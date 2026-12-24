@@ -66,6 +66,7 @@ test("an idle game screen runs no looping animation but the waiting glow", async
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: whoseTurn() works for either seat; looping animations, any hand
     await startAMatch(host, guest, deck);
     const { asked, waiting } = await whoseTurn(host, guest);
     await settle([asked, waiting]);

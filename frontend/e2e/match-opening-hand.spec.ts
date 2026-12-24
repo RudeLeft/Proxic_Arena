@@ -42,10 +42,17 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
   let putBack = false;
   let toldMulligan = false;
   try {
-    // A Leyline in an opening hand is a matter of the shuffle: a few games.
+    // Spec 0271: the guest (who keeps) is dealt a Leyline, so the first game offers one.
     for (let game = 0; game < 4 && !(ticked && putBack); game++) {
       const deck = await sharedDeck(host, guest, pkg);
-      await startAMatch(host, guest, deck, { settle: false });
+      await startAMatch(host, guest, deck, {
+        settle: false,
+        deal: {
+          guest: {
+            hand: ["Leyline of Sanctity", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp"],
+          },
+        },
+      });
       let mulliganed = false;
       const end = Date.now() + 120_000;
       while (Date.now() < end) {

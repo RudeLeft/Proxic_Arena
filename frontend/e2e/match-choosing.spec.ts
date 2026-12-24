@@ -57,7 +57,10 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    await startAMatch(host, guest, deck);
+    // Spec 0271 -- three land names in the guest's hand, every game.
+    await startAMatch(host, guest, deck, {
+      deal: { guest: { hand: ["Plains", "Island", "Swamp"] } },
+    });
     await expect
       .poll(() => g.lastAsk !== "" && g.seat > 0 && h.seat > 0, { timeout: 120_000 })
       .toBe(true);

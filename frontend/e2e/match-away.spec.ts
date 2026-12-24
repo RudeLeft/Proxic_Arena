@@ -55,6 +55,7 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the host leaves at once; no card is played
     await startAMatch(host, guest, deck);
     const panel = matchPanel(guest);
     const theirPlate = panel.locator(".gs-seat-opponent");

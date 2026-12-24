@@ -127,6 +127,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await viewer.goto("/play");
     // F-0067-G: no "Let people watch" when opening a room.
     await expect(host.getByRole("checkbox", { name: /watch/i })).toHaveCount(0);
+    // luck: a spectator watches whatever playOn() plays, any hand, either seat first
     await startAMatch(host, guest, deck, { settle: false });
 
     // F-0067-G: while they load and choose their hands, "Starting…", greyed.
@@ -346,7 +347,33 @@ test("life steps down at each hit, and a life below zero shows on the shield and
   }, SLOW);
   try {
     const deck = await sharedDeck(host, guest, goblins);
-    await startAMatch(host, guest, deck);
+    // Spec 0271 -- the host lands and casts a one-drop every turn, so by its
+    // second turn two or more goblins attack together: a fight of several blows.
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: [
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Goblin Guide",
+            "Raging Goblin",
+            "Monastery Swiftspear",
+            "Jackal Pup",
+          ],
+          top: [
+            "Mountain",
+            "Goblin Guide",
+            "Mountain",
+            "Raging Goblin",
+            "Mountain",
+            "Monastery Swiftspear",
+            "Mountain",
+            "Jackal Pup",
+          ],
+        },
+      },
+    });
     await viewer.goto("/play");
     const spectate = viewer.locator("article.pa-game-row").getByRole("link", { name: /Spectate/ });
     await expect(spectate).toBeVisible({ timeout: 60_000 });

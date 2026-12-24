@@ -36,6 +36,7 @@ test("a real match leaves a record of every question, answer and refusal, for th
     await clearEverything(guest);
 
     const deck = await sharedDeck(host, guest, pkg!);
+    // luck: one pass by whoever is asked; no card matters
     await startAMatch(host, guest, deck);
     const current = (await (await host.request.get("/api/matches/current")).json()) as {
       match: { matchId: string };

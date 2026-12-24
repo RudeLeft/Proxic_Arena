@@ -145,6 +145,7 @@ test("a slow link and a page that stops reading hold up nobody", async ({ browse
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; a slow link is tested, not cards
     await startAMatch(host, guest, deck);
     Object.assign(guestLink, POOR_LINK);
 

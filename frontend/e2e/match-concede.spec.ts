@@ -70,6 +70,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     const deckName = await sharedDeck(host, guest, pkg!);
     // Spec 0134 (F-0134-A in a real game): the Hall before the concession.
     const before = await hallOf(guest);
+    // luck: conceded at the first decision, whoever holds it
     await startAMatch(host, guest, deckName);
     // The game proper: someone holds priority (before then, Forge's
     // own client refuses a concession too -- check-concede.py).
@@ -175,6 +176,7 @@ test("abandoning still ends the match with no winner, after asking", async ({ br
   const { host, guest } = await twoPlayers(browser);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: abandoned at the first decision, whoever holds it
     await startAMatch(host, guest, deckName);
     await whoseTurn(host, guest);
 

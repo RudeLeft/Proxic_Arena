@@ -48,6 +48,7 @@ test("a printing Forge does not have plays, wearing the deck's own picture", asy
   try {
     // Refused at import before spec 0024; the room's check refused it too.
     const deckName = await sharedDeck(host, guest, ownPrinting);
+    // luck: an all-Mountain deck: any land played is a Mountain, by either seat
     await startAMatch(host, guest, deckName, { settle: false });
 
     const lands = (viewer: "viewer" | "opponent", page = host) =>

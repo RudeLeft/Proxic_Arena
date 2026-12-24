@@ -3,9 +3,10 @@
 // TEST-012: in a real game, the player really pays by clicking the same
 // spot again and again.
 //
-// A real game with the sacrifice test deck (28 Swamps, black creatures). When
-// a player has three or more untapped Swamps (one pile) and a creature of 3+
-// mana in hand, they cast it, and at each payment step click -- with the real
+// A real game with the sacrifice test deck (28 Swamps, black creatures). Each
+// seat is dealt three Swamps on the battlefield and Scathe Zombies in hand
+// (spec 0271). When a player has three or more untapped Swamps (one pile) and
+// a creature of 3+ mana in hand, they cast it, and at each payment step click -- with the real
 // mouse -- the very spot the Swamp pile stood at when payment began. Each click
 // must land on an untapped Swamp and tap it, and no untapped pile may move at
 // all. Then the game goes on to that player's next turn: at their untap step
@@ -128,7 +129,8 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
   let tidied = false;
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    const seat = { hand: ["Scathe Zombies"], battlefield: ["Swamp", "Swamp", "Swamp"] };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     let paying: { x: number; y: number } | null = null;
     let paidAt = 0;
     const watch = driveGame([host, guest], {

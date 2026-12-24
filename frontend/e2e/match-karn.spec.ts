@@ -122,15 +122,21 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
 
   try {
     const deckName = await sharedDeck(host, guest, karnPackage);
-    await startAMatch(host, guest, deckName, { settle: false });
+    // Dealt (spec 0271): the host starts with seven Plains on the battlefield
+    // and Karn in hand.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: {
+        host: { battlefield: Array.from({ length: 7 }, () => "Plains"), hand: ["Karn Liberated"] },
+      },
+    });
 
     // Spec 0250: "Game 2" on its own line under the turn bar.
     const restarted = /^Game 2$/;
     const asking = async (page: Page) => (await isAsked(page)) || (await passes(page).count()) > 0;
 
-    // Bounded by the clock: the host needs seven lands, then three
-    // of its own turns with Karn out.
-    let mulligans = 0;
+    // Bounded by the clock: the host casts Karn on its first turn, then
+    // needs three of its own turns with Karn out.
     let answered = 0;
     const watch = driveGame([host, guest], {
       budgetMs: 1_000_000,
@@ -163,18 +169,7 @@ test("Karn's ultimate restarts the game, and both players see game 2 begin", asy
 
       let pick = -1;
       if (/Keep this hand/.test(heading)) {
-        // The host keeps only a hand with Karn in it.
-        const hand = await panel.locator('[data-zone="viewer:hand"]').allTextContents();
-        // At most two mulligans, then keep and draw into it: each
-        // mulligan shrinks the hand, an EMPTY hand can never hold the
-        // card, and "keep only with it" then mulligans for ever. CI
-        // hit exactly that (2026-10-20).
-        const keep =
-          live !== host || mulligans >= 2 || hand.some((name) => name.includes("Karn Liberated"));
-        if (!keep) mulligans += 1;
-        pick = find(keep ? /Keep/ : /Mulligan/);
-      } else if (/Put \w+ cards? back/.test(heading)) {
-        pick = find(/^Plains/);
+        pick = find(/Keep/);
       } else if (live === host) {
         const mine = panel.locator(
           '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',

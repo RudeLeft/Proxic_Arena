@@ -72,6 +72,7 @@ test("F-0120-G: a hidden tab never pauses the game; a frozen tab comes back clea
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
+    // luck: drive() plays anything; a frozen tab is tested, not cards
     await startAMatch(host, guest, deck);
     await drive([host, guest], 6_000);
 

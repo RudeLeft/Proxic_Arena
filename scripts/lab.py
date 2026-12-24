@@ -98,6 +98,12 @@ class Game:
         # Spec 0195: "battlefield": [names] puts those cards onto the seat's
         # battlefield before turn 1 (untapped, no sickness, no enters triggers).
         self.deal = deal or {}
+        # Spec 0271 -- the seat that plays first, whoever wins the opening roll
+        # (the roll's winner is the one asked). Before it, the winner always
+        # played first, so a game that needed one seat first passed or failed
+        # on the roll (Jotun Grunt, Willbender). A scenario that wants seat 2
+        # first sets it, or answers chooseStartingPlayer itself.
+        self.first = 1
         # Spec 0215 -- {seat: [(name, quantity)]}: the seat's optional
         # sideboard, sent with section SIDEBOARD (the engine deals it to the
         # Sideboard zone and offers a companion from it).
@@ -243,7 +249,10 @@ class Game:
         # A target question is not "mandatory" (passing cancels the
         # spell), so it must be named here: a scenario that cast
         # something wants it to go ahead.
-        if kind in ("mulliganKeepHand", "chooseStartingPlayer", "applyManaToCost", "confirmPayment",
+        if kind == "chooseStartingPlayer":
+            want = "start:play" if frame.get("authorisedSeat") == self.first else "start:draw"
+            return next((o["actionId"] for o in options if o.get("actionId") == want), options[0]["actionId"] if options else None)
+        if kind in ("mulliganKeepHand", "applyManaToCost", "confirmPayment",
                     "chooseCardsToDiscardToMaximumHandSize", "chooseManaAbility", "chooseTargetsFor"):
             return options[0]["actionId"] if options else None
         # Spec 0180: a spell's first "Choose one" may be cancelled (not

@@ -367,6 +367,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
 
     // A game. Its room gets a channel of its own, under Proxic Tables.
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: voice channels only; whoseTurn() works for either seat
     await startAMatch(host, guest, deckName);
     await whoseTurn(host, guest);
     await expect

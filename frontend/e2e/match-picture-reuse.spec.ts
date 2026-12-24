@@ -97,6 +97,7 @@ test("a second game against the same deck downloads no picture again", async ({ 
     const deckName = await sharedDeck(host, guest, cropDeck);
 
     const first = await pictureTraffic(host);
+    // luck: an all-Mountain deck: any land played is a Mountain, by either seat
     await startAMatch(host, guest, deckName, { settle: false });
     await playUntilAMountain(host, guest);
     const firstGame = [...first.fromServer];
@@ -108,6 +109,7 @@ test("a second game against the same deck downloads no picture again", async ({ 
 
     await clearEverything(host);
     first.fromServer.length = 0;
+    // luck: the same all-Mountain deck: any hand, either seat first
     await startAMatch(host, guest, deckName, { settle: false });
     await playUntilAMountain(host, guest);
     expect(first.fromServer, "the second game finds every picture in the browser's cache").toEqual(

@@ -55,6 +55,7 @@ test("with the one stops rule, turns flow to the main phases and nobody is asked
     // F-0035-J: there are no stops to read or save.
     expect((await host.request.get("/api/matches/stops")).ok()).toBe(false);
     const deckName = await sharedDeck(host, guest, pkg!);
+    // luck: a Mountain if in hand, else a pass: any hand reaches turn 6, either seat first
     await startAMatch(host, guest, deckName);
 
     const askedAt: string[] = [];

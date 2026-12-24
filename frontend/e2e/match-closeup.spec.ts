@@ -49,7 +49,12 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
-    await startAMatch(host, guest, deck);
+    // Spec 0271: two different pictures in the guest's hand, for Turn over to show.
+    await startAMatch(host, guest, deck, {
+      deal: {
+        guest: { hand: ["Mountain", "Island", "Forest", "Swamp", "Plains", "Mountain", "Island"] },
+      },
+    });
     await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
     g.holding = true;
     h.holding = true;

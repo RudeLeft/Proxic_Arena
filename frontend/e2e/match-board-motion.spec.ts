@@ -73,7 +73,14 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Dealt (spec 0271): each seat starts with Birds of Paradise and a Forest on
+    // the battlefield, and a Forest and Grizzly Bears in hand, so whoever plays
+    // first casts the Bears on turn 1, paying with the Birds.
+    const seat = {
+      battlefield: ["Forest", "Birds of Paradise"],
+      hand: ["Forest", "Grizzly Bears"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     const seen = new Set<string>();
     /** Creatures seen with their z's, by id: they must lose them next turn. */
     const sickOn = new Map<string, { page: Page; turn: string }>();

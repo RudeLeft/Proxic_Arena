@@ -81,7 +81,13 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
   let optional = false;
   const landTurn = new Map<Page, string>();
   try {
-    await startAMatch(host, guest, deck);
+    // Dealt (spec 0271): each seat starts with three Plains and a Sliver on the
+    // battlefield and both spells in hand, so whoever plays first casts them on turn 1.
+    const seat = {
+      battlefield: ["Plains", "Plains", "Plains", "Sinew Sliver"],
+      hand: ["Swords to Plowshares", "Archon's Glory"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: seat, guest: seat } });
     const end = Date.now() + 420_000;
     const watch = watchGame([host, guest], () => ({ docked, optional }));
     while (Date.now() < end && !(docked && optional)) {

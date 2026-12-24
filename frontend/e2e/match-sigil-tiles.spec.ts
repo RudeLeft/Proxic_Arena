@@ -112,6 +112,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       guest,
       join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
     );
+    // luck: the boards are faked over the socket; hand cards only lend their pictures
     await startAMatch(host, guest, deck);
     await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
     g.holding = true;

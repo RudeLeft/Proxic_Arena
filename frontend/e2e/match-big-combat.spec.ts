@@ -61,7 +61,24 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
   await clearEverything(guest);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // Spec 0271 -- each seat's only spell is paid from its dealt Mountains on its
+    // first turn: the host's Goblin Rally makes four Goblins, the guest's
+    // Hordeling Outburst three. Every other card it sees is a Mountain.
+    const mountains = (n: number) => Array.from({ length: n }, () => "Mountain");
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: ["Goblin Rally", ...mountains(6)],
+          top: mountains(6),
+          battlefield: mountains(5),
+        },
+        guest: {
+          hand: ["Hordeling Outburst", ...mountains(6)],
+          top: mountains(6),
+          battlefield: mountains(3),
+        },
+      },
+    });
 
     let attacked = false;
     let blocked: number | null = null;

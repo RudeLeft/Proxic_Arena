@@ -45,6 +45,7 @@ from lab import Game, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
+# luck: 25 Brainstorms in 65 cards over up to 60 turns; the check counts draws, not one dealt card
 DECK = [("Island", 40), ("Brainstorm", 25)]
 WANT = 5
 

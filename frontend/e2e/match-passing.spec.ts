@@ -65,6 +65,7 @@ test("a turn with nothing to play: the act button says Passing and why, no notic
 
   try {
     const deckName = await sharedDeck(host, guest, karnPackage);
+    // luck: 56 Plains and 4 Karns: any hand reaches a turn with nothing to play
     await startAMatch(host, guest, deckName);
     const watch = driveGame([host, guest], { budgetMs: 600_000, stepMs: 300_000, allowEnd: true });
 
