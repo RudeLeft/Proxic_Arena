@@ -362,6 +362,15 @@ test("the card being cast waits big at its stack spot through target and payment
           continue;
         }
 
+        // Spec 0275: the host never passes with Victim of Night on the stack
+        // before Disfigure is cast. CI speed, 2026-12-24: the Disfigure check
+        // above read the stack (1) a moment before priority came back, so it
+        // said no; priority then arrived, and this pass fell through to the
+        // Pass below -- Victim resolved alone and the game ran to turn 109.
+        // Back to the top instead, where the Disfigure check now succeeds.
+        if (isHost && st.gryffAimed && !st.disfigureClicked && (await stackCount(host)) > 0)
+          continue;
+
         const main = /Main/.test(await stepOf(page));
         const empty = (await stackCount(page)) === 0;
         let pick = null as null | ReturnType<typeof lit>;

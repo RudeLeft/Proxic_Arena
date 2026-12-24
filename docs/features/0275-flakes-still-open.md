@@ -74,3 +74,7 @@ note and on the flake row.
 - **Item 3, ArtStoreTest**: not reproduced (400 rounds passed). The test's stand-in decoder added to a plain list from
   eight threads, the only thing on that path that can throw (the store reports it as a refused picture); it is now a
   thread-safe list, and the failure names what each sender got. The row stays Open.
+- **Item 2, the card being cast** (`match-cast-at-stack`): the test, not the page. Its Disfigure check ran a moment
+  before priority came back, and the same loop pass then pressed Pass with Victim of Night on the stack; the host now
+  never passes there before Disfigure is cast. Seen in a recording made whole by item 1. Bite 1 of 2 failed at CI speed;
+  after, 5 of 5 passed.
