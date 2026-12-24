@@ -1,6 +1,6 @@
 # 0273 — Search and the live counts (Phase 13, P13-04)
 
-**Status:** Built, not yet released (2026-12-24; measured below). Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built and released in 1.124.0 (2026-12-24; measured below). Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 4 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 4 — Search
 and the live counts") with Decision 140 Q2 (counts worked out in the player's browser), Q12 (cards Arena can't play are
 shown and marked; an "Only cards Arena can play" filter that starts off) and Q13 (each pick a removable tag). The

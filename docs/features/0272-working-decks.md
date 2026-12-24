@@ -1,6 +1,6 @@
 # 0272 — Working decks, autosave and Put in Deck Depot (Phase 13, P13-03)
 
-**Status:** Built, not yet released (2026-12-24, branch p0272; migration V054). Departures and choices, each
+**Status:** Built and released in 1.124.0 (2026-12-24; migration V054). Departures and choices, each
 with its reason:
 
 - Built decks have no package checksum (`package_sha256` made nullable, source "Deck Builder") rather than a content

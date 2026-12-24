@@ -4,6 +4,15 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.124.0 — 2026-12-24
+
+The next two building steps of the Deck Builder in Arena. Only the admin can see them while the page is built; players see no change.
+
+- **Working decks:** a deck being built is kept on the server and saved by itself a couple of seconds after each change, with a "Saved" line under its name. A deck opened from Deck Depot says how many cards changed since it was put there; Deck Depot itself stays as it was until the deck is sent.
+- **Put in Deck Depot** runs the same checks as an upload and lists any reasons under the button. For a deck that came from Deck Depot, a window offers Update or Add as a new deck; updating with different cards starts the deck's record again at 0-0, while a new name or icon keeps it.
+- **Deck Depot has a gold Edit button** on your own decks and **Edit a copy** on decks shared with you, which open them in the Deck Builder.
+- **Card search** for the coming page: every filter of the Windows Deck Builder except format and Game Changer, with counts beside each choice worked out in the browser in a fraction of a second.
+
 ## 1.123.0 — 2026-12-24
 
 The first two building steps of the Deck Builder in Arena. Players see nothing new yet except rounder corners in Deck Depot; the rest is for the server and its admin.
