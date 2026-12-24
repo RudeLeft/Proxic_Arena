@@ -1,0 +1,370 @@
+// Spec 0274 (Phase 13 step 5, Decision 150, Canvas 77) -- the Deck Builder
+// page by real clicks, at 1920 x 1080 and in a browser window (1920 x 947),
+// as the administrator RudeLeft (and Pat, who may not open it): type
+// "goblin", tick Red, read the count beside Creature, click it, Search, open
+// Zzyzx Goblin Chieftain's printings, pick one, see it big, Add 1 to the deck; the
+// result's +, the magnifier's close-up, List's six columns and a heading's
+// sort, a faded choice that can't be clicked, Advanced filters' tag, and
+// nothing cut, wrapped or overlapping.
+//
+// CI's stack holds no card list, so this file puts the cards it needs in it
+// for the run (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
+// 0272's does): three printings of Zzyzx Goblin Chieftain (one with no picture)
+// and Zzyzx Goblin Tester, a card the engine does not know, so "Can't be
+// played yet" (made-up names: a real card's own printings would be another
+// card beside these). A stack with the full card list keeps it; these are
+// added beside it. All of it is taken out afterwards. Screenshots to PROXIC_SHOTS.
+
+import { test, expect, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { emailOf, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+
+const container = process.env.PROXIC_E2E_CONTAINER;
+const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
+const MARK = "e2e-0274";
+const DECK = "Goblins 0274";
+
+test.describe.configure({ mode: "serial" });
+test.skip(!container, "needs PROXIC_E2E_CONTAINER (psql in the stack's database)");
+
+function sql(statement: string): string {
+  const db = container!.replace("arena-server", "postgres");
+  return execFileSync(
+    "docker",
+    [
+      "exec",
+      db,
+      "sh",
+      "-c",
+      `psql -U "$POSTGRES_USER" -d proxic -Atc "${statement.replace(/"/g, '\\"')}"`,
+    ],
+    { encoding: "utf-8" },
+  ).trim();
+}
+
+const userId = (name: string) =>
+  sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(name)}'`);
+
+/** One printing of a red Goblin, in the live list, marked as this file's. */
+function printing(
+  name: string,
+  set: string,
+  setName: string,
+  number: string,
+  released: string,
+  artist: string,
+  picture: boolean,
+) {
+  sql(
+    `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
+      `oracle_text_search, colors, color_identity, produced_mana, color_indicator, power, toughness, rarity, set_code, ` +
+      `set_name, set_type, collector_number, lang, released_at, paper, games, promo, promo_types, frame_effects, ` +
+      `finishes, artist, reserved, full_art, game_changer, image_png, legalities, keywords, related_parts, card_faces, ` +
+      `layout, content_kind, colors_mask, identity_mask, produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, ` +
+      `pips_g, pips_c, back_mana_cost) ` +
+      `SELECT (SELECT live_slot FROM card_list_state WHERE id = 1), gen_random_uuid(), '${name}', lower('${name}'), ` +
+      `'{1}{R}{R}', 3, 'Creature — Goblin', 'Creature — Goblin', 'Haste', 'haste', 'R', 'R', '', '', '2', '2', 'rare', ` +
+      `'${set}', '${setName}', 'expansion', '${number}', 'en', '${released}', true, 'paper', false, '[]', '[]', '[]', ` +
+      `'${artist}', false, false, false, ${picture ? `'https://cards.invalid/${set}.png'` : "NULL"}, '{}', '[]', '[]', ` +
+      `'[]', 'normal', 'card', 8, 8, 0, 0, 0, 0, 0, 2, 0, 0, ''`,
+  );
+}
+
+const shot = async (page: Page, name: string) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+};
+
+/** Every chosen piece of words on the page: none cut off, none on two lines where it should be one. */
+async function nothingCut(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bad: string[] = [];
+    const selectors = [
+      ".pa-db-chip",
+      ".pa-db-tag",
+      ".pa-db-label",
+      ".pa-db-mode-btn",
+      ".pa-db-view",
+      ".pa-db-results-count",
+      ".pa-db-heading",
+      ".pa-db-band",
+      ".pa-db-switch",
+      ".pa-db-advanced",
+      ".pa-db-window-title",
+      ".pa-db-window-count",
+      ".pa-db-window-said",
+      ".pa-db-picked-facts",
+      ".pa-db-picked-buttons .pa-btn",
+      ".pa-db-filters-foot .pa-btn",
+      ".pa-builder-saved",
+      ".pa-builder-changed",
+    ];
+    for (const el of document.querySelectorAll<HTMLElement>(selectors.join(","))) {
+      const box = el.getBoundingClientRect();
+      if (box.width === 0) continue;
+      const style = getComputedStyle(el);
+      const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+      if (el.scrollWidth > el.clientWidth + 1) bad.push(`cut: ${el.className} "${el.textContent}"`);
+      if (lines.size > 1 && box.height > line * 1.6 + 16)
+        bad.push(`wrapped: ${el.className} "${el.textContent}"`);
+    }
+    // The three columns side by side, inside the window; the page itself does not scroll.
+    const cols = [".pa-db-filters", ".pa-db-results", ".pa-db-deck"].map((s) =>
+      document.querySelector(s)!.getBoundingClientRect(),
+    );
+    for (let i = 1; i < cols.length; i++)
+      if (cols[i]!.left < cols[i - 1]!.right) bad.push(`columns ${i - 1} and ${i} overlap`);
+    if (cols.some((c) => c.bottom > innerHeight)) bad.push("a column runs below the window");
+    if (document.documentElement.scrollHeight > innerHeight + 1) bad.push("the page scrolls");
+    return bad;
+  });
+}
+
+let slotWasEmpty = false;
+let switchedAt = "";
+
+test.beforeAll(() => {
+  slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
+  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  printing(
+    "Zzyzx Goblin Chieftain",
+    "e74a",
+    "Test Set A",
+    "7",
+    "2030-02-02",
+    `${MARK} Artist A`,
+    true,
+  );
+  printing(
+    "Zzyzx Goblin Chieftain",
+    "e74b",
+    "Test Set B",
+    "8",
+    "2030-01-01",
+    `${MARK} Artist B`,
+    true,
+  );
+  printing(
+    "Zzyzx Goblin Chieftain",
+    "e74c",
+    "Test Set C",
+    "9",
+    "2030-03-03",
+    `${MARK} Artist C`,
+    false,
+  );
+  printing("Zzyzx Goblin Tester", "e74a", "Test Set A", "10", "2030-02-02", MARK, true);
+  // A new search file, with these printings in it (its address names the switch's time, so a new time each run).
+  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
+  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
+  sql(
+    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId(testUser)}'`,
+  );
+});
+
+test.afterAll(() => {
+  sql(
+    `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId(testUser)}'`,
+  );
+  sql(`DELETE FROM card_printing WHERE artist LIKE '${MARK}%'`);
+  sql(
+    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
+  );
+  if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
+});
+
+const filters = (page: Page) => page.locator(".pa-db-filters");
+const results = (page: Page) => page.locator(".pa-db-results");
+const deck = (page: Page) => page.locator(".pa-builder-deck");
+const chip = (page: Page, block: string, name: string) =>
+  filters(page)
+    .locator(".pa-db-block", {
+      has: page.locator(".pa-db-label", { hasText: new RegExp(`^${block}$`) }),
+    })
+    .locator(".pa-db-chip", { hasText: new RegExp(`^${name}[\\d,]*$`) });
+const tile = (page: Page, name: string) =>
+  results(page).locator(".pa-db-tile", {
+    has: page.locator(".pa-db-caption", { hasText: new RegExp(`^${name}$`) }),
+  });
+
+/** Scrolls the results until [name]'s card is drawn (only what is on screen is). */
+async function findTile(page: Page, name: string) {
+  const scroller = results(page).locator(".pa-db-results-scroll");
+  await scroller.hover();
+  // From the top: only the cards on screen are drawn.
+  await page.mouse.wheel(0, -1_000_000);
+  await page.waitForTimeout(200);
+  for (let i = 0; i < 200 && (await tile(page, name).count()) === 0; i++) {
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(60);
+  }
+  await expect(tile(page, name)).toBeVisible();
+  await tile(page, name).scrollIntoViewIfNeeded();
+  return tile(page, name);
+}
+
+for (const [width, height] of [
+  [1920, 1080],
+  [1920, 947],
+] as const) {
+  test(`the paper's check at ${width} x ${height}: goblin, Red, Creature, Search, Zzyzx Goblin Chieftain's printings, Add 1`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const big = height === 1080;
+    const name = `${DECK} at ${height}`;
+    await page.setViewportSize({ width, height });
+    await signIn(page);
+    await page.goto("/decks");
+    // The header's button, right of Deck Depot.
+    const nav = page.locator(".pa-nav a");
+    await expect(nav.filter({ hasText: "Deck Builder" })).toBeVisible();
+    const labels = (await nav.allTextContents()).map((t) => t.trim());
+    expect(labels.indexOf("Deck Builder")).toBe(labels.indexOf("Deck Depot") + 1);
+    await nav.filter({ hasText: "Deck Builder" }).click();
+    await expect(page).toHaveURL(/\/deck-builder/);
+    await page.getByRole("button", { name: "New deck" }).click();
+    await deck(page)
+      .getByRole("button", { name: /^New deck/ })
+      .click();
+    await deck(page).locator(".pa-builder-rename input").fill(name);
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect(deck(page).getByRole("button", { name })).toBeVisible();
+
+    await filters(page).getByPlaceholder("Part of a name").fill("goblin", { timeout: 120_000 });
+    await filters(page).locator(".pa-db-pip-r").click();
+    const creature = chip(page, "Card type", "Creature");
+    await expect(creature.locator(".pa-db-count")).toHaveText(/^[\d,]+$/);
+    // The count follows the picks: it settles, then is read.
+    await page.waitForTimeout(400);
+    const count = Number((await creature.locator(".pa-db-count").innerText()).replace(/,/g, ""));
+    expect(count).toBeGreaterThanOrEqual(4);
+    await creature.click();
+    await expect(creature).toHaveClass(/pa-db-on/);
+    // A choice that would leave nothing is faded and can't be clicked.
+    const faded = filters(page).locator(".pa-db-chip:disabled").first();
+    await expect(faded).toBeDisabled();
+    await expect(faded).toHaveCSS("opacity", "0.35");
+    if (big) await shot(page, "tags-and-faded-choices");
+
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(results(page).locator(".pa-db-results-count")).toHaveText(/^[\d,]+ cards?$/);
+    // List: one row per printing, as many as Creature's count said.
+    await results(page).getByRole("button", { name: "List" }).click();
+    await expect(results(page).locator(".pa-db-results-count")).toHaveText(
+      `${count.toLocaleString("en-US")} printings`,
+    );
+    await results(page).getByRole("button", { name: "Pictures" }).click();
+    await expect(results(page).locator(".pa-db-results-count")).toHaveText(/cards?$/);
+    // A picture that is not there settles as the card's words (CI and test stacks have none).
+    await expect(results(page).locator(".pa-card-wait")).toHaveCount(0, { timeout: 30_000 });
+    if (big) await shot(page, "whole-page-pictures");
+
+    // Zzyzx Goblin Tester: the dark band across its picture.
+    const tester = await findTile(page, "Zzyzx Goblin Tester");
+    await expect(tester.locator(".pa-db-band")).toHaveText("Can't be played yet");
+    await tester.hover();
+    await expect(tester.locator(".pa-db-round")).toHaveCount(2);
+    if (big) await shot(page, "cant-be-played-yet-pointed-at");
+    // The +: one copy of its default printing.
+    await tester.getByRole("button", { name: "+" }).click();
+    await expect(deck(page).locator("li", { hasText: "Zzyzx Goblin Tester" })).toContainText(
+      "E74A 10",
+    );
+    // The magnifier: Deck Depot's close-up.
+    await tester.hover();
+    await tester.locator(".pa-db-round").nth(1).click();
+    await expect(page.locator(".pa-zoom-name")).toHaveText("Zzyzx Goblin Tester");
+    await expect(page.locator(".pa-zoom-meta")).toHaveText("Test Set A · 2030 · No. 10");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".pa-zoom")).toHaveCount(0);
+
+    // Zzyzx Goblin Chieftain's printings window.
+    const chieftain = await findTile(page, "Zzyzx Goblin Chieftain");
+    await chieftain.hover();
+    if (big) await shot(page, "pointed-at-card");
+    await chieftain.locator(".pa-db-card").click();
+    const win = page.locator(".pa-db-window");
+    await expect(win.locator(".pa-db-window-title")).toHaveText("Zzyzx Goblin Chieftain");
+    await expect(win.locator(".pa-db-window-count")).toHaveText(/^\d+ printings · newest first$/);
+    // At first the quick add's: the newest English paper one with a picture (not Test Set C's, which has none).
+    await expect(win.locator(".pa-db-printing.pa-db-on")).toContainText(`${MARK} Artist A`);
+    await win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` }).click();
+    await expect(win.locator(".pa-db-window-said")).toHaveText("No picture: pick one that has one");
+    await expect(win.locator(".pa-db-printing", { hasText: `${MARK} Artist C` })).toContainText(
+      "No picture",
+    );
+    await win.locator(".pa-db-printing", { hasText: `${MARK} Artist B` }).click();
+    await expect(win.locator(".pa-db-printing.pa-db-on")).toContainText(`${MARK} Artist B`);
+    await expect(win.locator(".pa-db-picked-facts")).toHaveText(
+      `Test Set B · 2030 · No. 8 · ${MARK} Artist B`,
+    );
+    await expect(win.locator(".pa-db-picked-art")).toBeVisible();
+    expect(await nothingCut(page)).toEqual([]);
+    await shot(page, big ? "printings-window" : "printings-window-947");
+    await win.getByRole("button", { name: "Add 1 to the deck" }).click();
+    await win.locator(".pa-db-window-close").click();
+    await expect(win).toHaveCount(0);
+    await expect(deck(page).locator("li", { hasText: "Zzyzx Goblin Chieftain" })).toContainText(
+      "E74B 8",
+    );
+    await expect(deck(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 15_000 });
+
+    // List: the Windows app's six columns; a heading sorts.
+    await results(page).getByRole("button", { name: "List" }).click();
+    await expect(results(page).locator(".pa-db-heading")).toHaveText([
+      "Cost",
+      "Name",
+      "Type",
+      "Power",
+      "Toughness",
+      "Rarity",
+    ]);
+    const firstNames = async () =>
+      (await results(page).locator(".pa-db-row-name").allInnerTexts()).slice(0, 8);
+    await expect(results(page).locator(".pa-db-row").first()).toBeVisible();
+    const before = await firstNames();
+    const nameHeading = results(page).locator(".pa-db-heading", { hasText: /^Name/ });
+    await nameHeading.click();
+    await expect(nameHeading).toContainText("▲");
+    await nameHeading.click();
+    await expect(nameHeading).toContainText("▼");
+    await expect.poll(firstNames).not.toEqual(before);
+    const after = await firstNames();
+    expect(after.map((n) => n.toLowerCase())).toEqual(
+      [...after.map((n) => n.toLowerCase())].sort().reverse(),
+    );
+    if (big) await shot(page, "whole-page-list");
+
+    // Advanced filters: Rarity inside, then closed: its pick is a tag under the button.
+    const advanced = filters(page).getByRole("button", { name: /Advanced filters/ });
+    await advanced.click();
+    await chip(page, "Rarity", "Rare").click();
+    await advanced.scrollIntoViewIfNeeded();
+    if (big) await shot(page, "advanced-filters-open");
+    await advanced.click();
+    const tag = filters(page).locator(".pa-db-tag", { hasText: "Rarity: Rare" });
+    await expect(tag).toBeVisible();
+    expect(await nothingCut(page)).toEqual([]);
+    if (!big) await shot(page, "whole-page-947");
+    await tag.locator(".pa-db-tag-x").click();
+    await expect(tag).toHaveCount(0);
+  });
+}
+
+test("a player who is not an administrator has no Deck Builder button and can't open the page", async ({
+  page,
+}) => {
+  await signInAs(page, secondUser, secondPassword);
+  await page.goto("/decks");
+  await expect(page.locator(".pa-nav a", { hasText: "Deck Depot" })).toBeVisible();
+  await expect(page.locator(".pa-nav a", { hasText: "Deck Builder" })).toHaveCount(0);
+  await page.goto("/deck-builder");
+  await expect(page).toHaveURL(/\/play/);
+  await expect(page.locator(".pa-db-layout")).toHaveCount(0);
+});

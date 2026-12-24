@@ -16,6 +16,10 @@ with its reason:
 - The printing refusal reads "Mogg Fanatic (PMEI 1) has no picture: pick a printing that has one" -- a colon where
   Decision 141 drew a dash, because the wording gate (`check-wording.py`, no dash in a sentence of our own) refuses it.
 - A stale save (another tab saved later) is refused and the page reloads the newer list, as the spec says; no merge.
+- Spec 0274 replaced the placeholder page: the "Add a card by its exact name" box is gone (search adds cards), the
+  deck column moved to `BuilderDeck.tsx` in the page's right column, unchanged; this spec's browser test adds its
+  Mountain by searching. Its check 6 ("no picture on any printing") holds only on a stack without the full card
+  list, as CI's is: on one with it, the real Plains have pictures.
 - Browser checks: `frontend/e2e/deck-builder-0272.spec.ts` covers 1, 2, 3, 4 (window, Update, 0-0, same name and
   icon, the friend's new list, rename keeps the record, Add as a new deck), 6, 7 and 8. Not run in the browser: check 4's
   "a room that had it picked shows the new list" and check 5 (a running game keeps its list); both follow from the

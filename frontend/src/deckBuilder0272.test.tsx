@@ -10,6 +10,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeckBuilderPage from "./DeckBuilderPage";
+
+// Spec 0274 -- the page's search runs in a worker the test browser does not
+// have; these checks are about the deck column, so the card list stays loading.
+vi.mock("./search/client", () => ({
+  SearchClient: class {
+    onProgress = null;
+    opened = () => new Promise(() => {});
+    close() {}
+  },
+}));
 import { changedLine, type WorkingDeck } from "./workingDecks";
 
 const reply = (body: unknown, status = 200) =>

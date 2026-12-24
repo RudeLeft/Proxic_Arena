@@ -58,6 +58,18 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-zoom-step": "the card close-up's arrows",
   "pa-zoom-close": "the card close-up's close",
   "pa-card-art": "a card picture",
+  "pa-db-mode-btn": "one of a filter's Any / All / None (spec 0274)",
+  "pa-db-chip": "a filter's choice with its live count (spec 0274)",
+  "pa-db-pip": "a mana colour to choose, with its live count (spec 0274)",
+  "pa-db-tag-x": "a filter tag's x (spec 0274)",
+  "pa-db-advanced": "a fold: Advanced filters (spec 0274)",
+  "pa-db-picker-open": "opens a filter's long list (spec 0274)",
+  "pa-db-suggestion": "a Card Name suggestion (spec 0274)",
+  "pa-db-view": "Pictures or List (spec 0274)",
+  "pa-db-round": "a result card's round + and magnifier (spec 0274)",
+  "pa-db-heading": "a List heading that sorts (spec 0274)",
+  "pa-db-row": "a whole List row that opens the card's printings (spec 0274)",
+  "pa-db-printing": "a printing to pick (spec 0274)",
 };
 
 /** Each <button ...> opening tag in [source], whole (braces and strings respected). */

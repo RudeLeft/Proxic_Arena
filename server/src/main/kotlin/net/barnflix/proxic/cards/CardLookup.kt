@@ -34,6 +34,31 @@ data class FoundPrinting(
     val released: String?,
 )
 
+/** Spec 0274 -- one printing in the Deck Builder's printings window. */
+@Serializable
+data class WindowPrinting(
+    val id: String,
+    val set: String,
+    val setName: String?,
+    val number: String,
+    val released: String?,
+    val artist: String,
+    val lang: String,
+    val paper: Boolean,
+    /** Scryfall gives it a picture (Decision 141: not "missing" or "placeholder"). */
+    val hasPicture: Boolean,
+    /** Its second face has a picture of its own (a two-faced card): Flip shows it. */
+    val backFace: Boolean,
+    val layout: String?,
+)
+
+@Serializable
+data class CardPrintings(
+    val name: String,
+    /** Newest first. */
+    val printings: List<WindowPrinting>,
+)
+
 @Serializable
 data class ListLine(
     val quantity: Int,
@@ -68,6 +93,43 @@ class CardLookup(
                     s.setString(2, name)
                     s.executeQuery().use { r -> buildList { while (r.next()) add(r.found()) } }
                 }
+        }
+
+    /**
+     * Spec 0274 -- every printing of the card named exactly [name] (A-Z case
+     * ignored), newest first, for the printings window; null when there is none.
+     */
+    fun printings(name: String): CardPrintings? =
+        dataSource.connection.use { c ->
+            c.prepareStatement(WINDOW).use { s ->
+                s.setString(1, name)
+                s.setString(2, name)
+                s.executeQuery().use { r ->
+                    var named: String? = null
+                    val found =
+                        buildList {
+                            while (r.next()) {
+                                named = named ?: r.getString("name")
+                                add(
+                                    WindowPrinting(
+                                        id = r.getString("id"),
+                                        set = r.getString("set_code"),
+                                        setName = r.getString("set_name"),
+                                        number = r.getString("collector_number"),
+                                        released = r.getString("released_at"),
+                                        artist = r.getString("artist"),
+                                        lang = r.getString("lang"),
+                                        paper = r.getBoolean("paper"),
+                                        hasPicture = r.getBoolean("has_picture"),
+                                        backFace = r.getBoolean("back_face"),
+                                        layout = r.getString("layout"),
+                                    ),
+                                )
+                            }
+                        }
+                    named?.let { CardPrintings(it, found) }
+                }
+            }
         }
 
     /** A pasted list, line by line (Windows deck_from_text, with its whole-library defaults). */
@@ -227,6 +289,17 @@ class CardLookup(
             id
             """.trimIndent().replace('\n', ' ')
 
+        private val WINDOW =
+            """
+            SELECT p.id, p.name, p.set_code, p.set_name, p.collector_number, p.released_at, p.artist, p.lang,
+                   p.paper, p.layout, (${PictureCopyStore.HAS_PICTURE}) AS has_picture,
+                   (p.card_faces -> 1 -> 'image_uris') IS NOT NULL AS back_face
+              FROM card_printing p
+             WHERE $LIVE AND $NAME_IS
+             ORDER BY p.released_at DESC NULLS LAST, p.set_code,
+                      COALESCE(substring(p.collector_number from '^\s*\d{1,9}')::int, 0), p.collector_number, p.id
+            """.trimIndent()
+
         private val LINE = Regex("""^\s*(\d+)\s*[xX]?\s+(.+?)\s*$""")
         private val SET_TAG = Regex("""^(.*?)\s+\[([A-Za-z0-9]{2,12})(?::([^\]]+))?\]\s*$""")
         private val PAREN_SET =
@@ -285,6 +358,19 @@ fun Route.cardLookupRoutes(
                 .orEmpty()
         if (name.isEmpty()) return@get call.respondError(HttpStatusCode.BadRequest, "NO_NAME", "Type a card's name.")
         call.respond(withContext(Dispatchers.IO) { lookup.named(name) })
+    }
+    // Spec 0274 -- the printings window.
+    get("/cards/printings") {
+        call.requireAdmin(sessions) ?: return@get
+        val name =
+            call.request.queryParameters["name"]
+                ?.trim()
+                .orEmpty()
+        val found = if (name.isEmpty()) null else withContext(Dispatchers.IO) { lookup.printings(name) }
+        if (found == null) {
+            return@get call.respondError(HttpStatusCode.NotFound, "CARD_NOT_FOUND", "No card has that exact name.")
+        }
+        call.respond(found)
     }
     post("/cards/lines") {
         call.requireAdmin(sessions) ?: return@post

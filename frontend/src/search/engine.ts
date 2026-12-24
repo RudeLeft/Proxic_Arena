@@ -1417,23 +1417,98 @@ export class SearchIndex {
     return names;
   }
 
-  /** One printing for a result list. */
-  printing(p: number): {
-    id: string;
-    name: string;
-    set: string;
-    number: string;
-    playable: boolean;
-  } {
+  /** One printing for a result list (spec 0274: what Pictures and List show of it). */
+  printing(p: number): PagePrinting {
     const c = this.cardOf[p]!;
+    const cards = this.file.cards;
+    const set = this.setOf[p]!;
     return {
       id: this.file.printings.id[p]!,
-      name: this.file.cards.name[c]!,
-      set: this.file.sets.code[this.setOf[p]!]!,
+      name: cards.name[c]!,
+      set: this.file.sets.code[set]!,
+      setName: this.file.sets.name[set] ?? null,
       number: this.file.printings.number[p]!,
-      playable: this.file.cards.playable[c] === 1,
+      year: (this.file.printings.released[p] ?? "").slice(0, 4),
+      playable: cards.playable[c] === 1,
+      manaCost: combinedManaCost(cards.manaCost[c]!, cards.backManaCost[c]!),
+      typeLine: cards.typeLine[c]!,
+      foldedRules: cards.oracleText[c]!,
+      power: cards.power[c] ?? null,
+      toughness: cards.toughness[c] ?? null,
+      rarity: this.file.printings.rarity[p] ?? null,
     };
   }
+
+  /**
+   * Spec 0274 -- List sorted by a heading, as the Windows app's table sorts
+   * (mtgdb/search/results.py table_sort_key): by the column, then the name;
+   * equal rows keep the results' own order, either way round.
+   */
+  sorted(results: Int32Array, column: SortColumn, descending: boolean): Int32Array {
+    const cards = this.file.cards;
+    const keyOf = (p: number): (number | string)[] => {
+      const c = this.cardOf[p]!;
+      const name = caseFold(cards.name[c]!);
+      switch (column) {
+        case "cost":
+          return [cards.cmc[c] ?? 0, name];
+        case "power":
+        case "toughness": {
+          const raw = cards[column][c] ?? null;
+          return raw !== null && PY_FLOAT.test(raw)
+            ? [0, Number(raw), name]
+            : [1, caseFold(raw ?? ""), name];
+        }
+        case "type":
+          return [caseFold(cards.typeLine[c]!), name];
+        case "rarity":
+          return [caseFold(this.file.printings.rarity[p] ?? ""), name];
+        default:
+          return [name, name];
+      }
+    };
+    const keys = new Map<number, (number | string)[]>();
+    for (const p of results) keys.set(p, keyOf(p));
+    const compare = (a: number, b: number) => {
+      const x = keys.get(a)!;
+      const y = keys.get(b)!;
+      for (let i = 0; i < x.length; i += 1) {
+        const order =
+          typeof x[i] === "number" && typeof y[i] === "number"
+            ? (x[i] as number) - (y[i] as number)
+            : binary(String(x[i]), String(y[i]));
+        if (order !== 0) return order;
+      }
+      return 0;
+    };
+    return Int32Array.from(
+      [...results].sort((a, b) => (descending ? compare(b, a) : compare(a, b))),
+    );
+  }
+}
+
+/** The List's columns a heading click sorts by (Windows TABLE_DEFAULTS "results"). */
+export type SortColumn = "cost" | "name" | "type" | "power" | "toughness" | "rarity";
+
+/** What Python's float() reads as a number (a printed "*" or "1+*" is not one). */
+const PY_FLOAT = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
+
+/** One printing as Pictures and List show it. */
+export interface PagePrinting {
+  id: string;
+  name: string;
+  set: string;
+  setName: string | null;
+  number: string;
+  year: string;
+  playable: boolean;
+  manaCost: string;
+  typeLine: string;
+  /** The rules text as the file holds it: folded for searching, never shown. */
+  foldedRules: string;
+  power: string | null;
+  toughness: string | null;
+  rarity: string | null;
 }
 
 type Match = Criteria["textMode"];
