@@ -56,3 +56,12 @@ Nothing a player sees changes.
 - `node ci/preflight.mjs --self-test`, and `--plan` names the Lab-first run.
 - The real thing, once: this spec's own commit touches `ci/lab-first.mjs`, so its preflight runs the first Lab-first
   run on CI; its link and result go in the As built note.
+
+## As built (2026-12-23)
+
+- The first Lab-first runs, both started by the preflight because this spec's commit touches `ci/lab-first.mjs`:
+  run 51460381989 (before the rebase) and run 51466600984 (the commit pushed), each passed on the four Lab machines,
+  the checks job, server, browser and engine jobs skipped; the preflight waited about 14 minutes past its own work,
+  and the branch was deleted afterwards both times.
+- Found on the way: `e2e/pages-0259.spec.ts` item 5 failed on a local stack kept between preflights (Pat already owned
+  its deck, 409 "You already have this deck"); it now clicks that deck. CI's stacks are fresh, so CI never saw it.
