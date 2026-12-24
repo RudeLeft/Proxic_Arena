@@ -50,3 +50,15 @@ Nothing a player sees changes.
   replay, a part of a dealt script, the group recipes.
 - The dealt browser specs run on the local stacks (the preflight selects every changed spec); the whole Lab runs on CI
   from a branch first (spec 0269), since `scripts/lab.py` and the worker changed.
+
+## As built (2026-12-23)
+
+- The Lab on CI from a branch first (spec 0269): run 51504886620 passed on the four Lab machines with seat 1 playing
+  first and no script replaying its games.
+- The preflight on stacks B, C and E (stack D did not start: its database holds a draft of another builder's
+  database update, left alone): the gate passed, and 301 of 302 browser tests passed, every newly dealt spec among
+  them. The one failure, `e2e/match-cast-at-stack.spec.ts`, is not this spec's: it was already dealt, and nothing here
+  touches it, its deck or its helpers. On stack C alone it failed 5 of 15 runs, all while the PC was busy, whichever
+  seat went first (a temporary log, removed). It is an Open row in ROADMAP's flake list, for step 4.
+- The time limits the dealt specs had are kept as they were: shorter limits from a dealt game are for step 5 to
+  measure, not to guess.
