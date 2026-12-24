@@ -421,3 +421,27 @@ needs particular cards (22 found by the sweep), let a deal hand out a two-faced 
 new game test relies on the shuffle only with a written reason). Spec 0271; AGENTS TEST-013 item 5. (Building it
 corrected one count on the canvas: the replays were set in 17 Lab scripts, not 21 games, and fired once in the last 25
 runs on main.)
+
+## Decision 149 — step 3, working decks: how they look (Canvas 76)
+
+**Owner, 2026-12-24, by prompt, one question at a time.** The rest of step 3 was settled by Decisions 140-142 and the
+paper; these five are only how it looks. The Deck Builder page itself is step 5's; step 3's parts sit on a plain
+placeholder until then.
+
+- **Q1 Edit in Deck Depot:** A. A gold **Edit** button first in the deck header's buttons, before Rename, Change icon
+  and Delete deck; on a deck shared with you, a gold **Edit a copy** in the same place. Looking at a shared deck stays
+  what Deck Depot already does (no extra button).
+- **Q2 the "Saved" line:** A. Always shown, a small line right under the deck's name in the deck column: "Saved",
+  "Saving..." or "Not saved: no connection, trying again".
+- **Q3 Update or Add as a new deck:** A. Put in Deck Depot on a deck that came from Deck Depot opens a window in the
+  middle of the page: **Update "Red Burn"** and **Add as a new deck** side by side, the note that the record starts
+  again at 0-0 under them. A new deck has nothing to choose and is checked and sent at once.
+- **Q4 a refused deck, a deck waiting for a picture:** A. The reasons right under the button in the deck column, each
+  on its own line, in the words an import uses today ("Open Format requires at least 60 cards. This deck has 41.");
+  the deck stays in the builder. A deck waiting for a card's picture has the button greyed with "Waits for the picture
+  of X" under it.
+- **Q5 "changed since":** B, in the owner's words: "Deck depot doesnt need to say anything. What is in deck depot are
+  playable decks and other then sending decks to the builder the depot doesnt need to display anything that is
+  happening in the deck builder". "2 cards changed since it was put in Deck Depot" shows in the Deck Builder only,
+  under the deck's name; Deck Depot shows nothing of working decks. Counting: each card swapped, added or taken out
+  counts once (two Searing Blazes out for two Fireblasts in is 2).
