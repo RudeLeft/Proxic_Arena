@@ -1,6 +1,6 @@
 # 0278 — Decklists in and out (Phase 13, P13-08)
 
-**Status:** Built, not yet released (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going
+**Status:** Built, released in 1.125.0 (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going
 unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 8 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 8 — Decklists
 in and out") with **Decision 154** (the owner's picks on Canvas 80) for the look, and Decision 141 Q3 (picture-less

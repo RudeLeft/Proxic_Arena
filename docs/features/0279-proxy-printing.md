@@ -1,6 +1,6 @@
 # 0279 — Proxy printing (Phase 13, P13-09)
 
-**Status:** Built, not yet released (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, released in 1.125.0 (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 9 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 9 — Proxy
 printing") with **Decision 155** (the owner's picks on Canvas 81, and the record kept on a Deck Depot pick), and
 Decisions 140 Q10 (tokens and Role sheets printed) and 141 Q4/Q6 (never without a picture). The canvas is

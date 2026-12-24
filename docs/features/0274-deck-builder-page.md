@@ -1,6 +1,6 @@
 # 0274 — The Deck Builder page: layout, results, printings, close-up (Phase 13, P13-05)
 
-**Status:** Built, not yet released (2026-12-24, branch p0274; no migration). Departures and choices, each with its
+**Status:** Built, released in 1.125.0 (2026-12-24, branch p0274; no migration). Departures and choices, each with its
 reason:
 
 - A click on a "No picture" printing says "No picture: pick one that has one": a colon where Decision 141 drew a

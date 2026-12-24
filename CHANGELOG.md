@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.125.0 — 2026-12-24
+
+The Deck Builder page itself, the next five building steps. Only the admin can see it while it is built; players see no change.
+
+- **The Deck Builder page:** filters on the left, results in the middle as pictures or a list, and the deck on the right. Pointing at a card shows its picture; a card's printings open in a window to pick from.
+- **The deck column:** the main deck, sideboard and the tokens and other cards the deck brings, sorted by card type, with a count and mana cost on each line. Warnings sit under the deck name and on the line they are about, such as a legendary card with more than one copy or a card Arena cannot play yet.
+- **Deck stats:** a big window with the mana curve, colours, card types, an opening hand to try and a table of every card.
+- **Decklists:** From a list makes a new deck from pasted text or a dropped .txt file and shows beside the box what each line was read as. Download saves the deck as a list with printings.
+- **Print proxies:** from the Deck Builder or a deck in Deck Depot, makes a PDF of real-size cards, 9 to a page on US Letter, with ticks for the main deck, sideboard and tokens. A printing with no picture is shown in red with printings to pick from instead. The finished PDF can be downloaded or opened in a new tab.
+
 ## 1.124.0 — 2026-12-24
 
 The next two building steps of the Deck Builder in Arena. Only the admin can see them while the page is built; players see no change.
