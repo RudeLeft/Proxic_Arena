@@ -154,6 +154,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0270 | The picture copy (Phase 13 P13-02, Decisions 143 and 147): every printing's Scryfall picture made once into Arena's three WebP pictures, kept, topped up; Deck Depot's frames rounded to the card's curve | Presentation only (pictures and how a page frames them; no rule applied or changed; a game still uses its deck's own pictures) | Faithful: no question, answer or game state change; the Open Format policy (FMT-002) is unchanged |
 | 0271 | Test games dealt instead of shuffled, the Lab's seat 1 first, no Lab replays (test tooling); a test-only deal names a two-faced card by its front | Presentation only: no game rule, no game code a player reaches; the deal is test-only (PROXIC_TEST_DEALS / the Lab) | Faithful |
 | 0272 | Working decks, autosave and Put in Deck Depot (Phase 13 P13-03, Decisions 140 and 149): decks built in the Deck Builder reach Deck Depot only through the same checks as an import; Update or Add as a new deck | 100.2a, 100.4a (deck and sideboard size), Open Format unchanged: the import's own checks are reused, no new deck rule | Faithful |
+| 0273 | Search and the live counts (Phase 13 P13-04): finding cards in the Deck Builder | Presentation only: finding cards; no game rule; whether a card is playable comes from the engine's deck rules | Faithful |
 
 ## Summary
 
