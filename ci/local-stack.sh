@@ -32,6 +32,13 @@ export PROXIC_LOCAL_PORT=$((8080 + offset))
 # Spec 0155: Discord at a stand-in on the host, 1000 above the stack's port
 # (frontend/e2e/discord-stand-in.ts); down unless a test starts it.
 export PROXIC_TEST_DISCORD_URL="${PROXIC_TEST_DISCORD_URL:-http://host.docker.internal:$((PROXIC_LOCAL_PORT + 1000))}"
+# Spec 0279: Scryfall's pictures at a stand-in 2000 above the stack's port
+# (the print test's, e2e/deck-builder-0279.spec.ts), unless the shell names
+# one -- and only while the card list's check is off, so a stack checking
+# Scryfall itself keeps talking to Scryfall.
+if [ "${PROXIC_CARD_LIST_HOURS:-0}" = "0" ]; then
+  export PROXIC_TEST_SCRYFALL_URL="${PROXIC_TEST_SCRYFALL_URL:-http://host.docker.internal:$((PROXIC_LOCAL_PORT + 2000))}"
+fi
 project="proxic-arena-$letter"
 container="$project-arena-server-1"
 

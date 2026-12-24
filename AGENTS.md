@@ -86,9 +86,10 @@ is done; P13-01, card data on the server, is built as spec 0268, which
 made the "no card database" statement, CARD-001, CARD-002 and ARCH-006's
 note true with their gates; P13-02, the picture copy, is built as spec
 0270, which added CARD-003 and the picture copy's wording in
-`DECK_PACKAGE_AND_ART.md` with their gates). The rules the paper changes
-later (CARD-004, Deck Depot's wording, FMT-001's note) are amended by the
-spec it names for each, with its gate; until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
+`DECK_PACKAGE_AND_ART.md` with their gates; P13-09, proxy printing, is
+built as spec 0279, which added CARD-004 with its gate). The rules the
+paper changes later (Deck Depot's wording, FMT-001's note) are amended by
+the spec it names for each, with its gate; until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
@@ -400,7 +401,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
 ## CARD — Card data and pictures on the server (Phase 13)
 
 *(Added by spec 0268, Phase 13 P13-01; owner, Decisions 137 and 143.
-CARD-003 came with P13-02 (spec 0270), CARD-004 comes with P13-09.)*
+CARD-003 came with P13-02 (spec 0270), CARD-004 with P13-09 (spec 0279).)*
 
 - **CARD-001 — MUST:** Keep the server's card list (Scryfall's
   `default_cards`, its catalogs, and the Comprehensive Rules supertypes)
@@ -452,6 +453,17 @@ CARD-003 came with P13-02 (spec 0270), CARD-004 comes with P13-09.)*
   `cards/PictureCopyTest` (each printing fetched once, its downloads
   deleted). _AUTO._ / _REVIEW._ (the artist line by eye, spec 0270's As
   built).
+- **CARD-004 — MUST:** Make proxy print sheets only for a signed-in
+  player, from that player's own working deck or Depot deck, or a deck
+  shared with them, and delete the fetched PNGs and the finished PDF in
+  the daily clean-up. Proxy printing exists because the site is a
+  private, invitation-only family site (owner, Decisions 137 and 140).
+  **Gate:** `deck/WorkingDeckApiTest` (signed out is refused, a player
+  who is not an administrator is refused until Gate A, another
+  player's working deck or unshared Depot deck is not found, a deck
+  shared with them prints) and `deck/UploadCleanupTest` (the sheets'
+  pictures and PDFs a day old go, today's stay). _AUTO._ / _REVIEW._
+  (spec 0279).
 
 ---
 

@@ -15,6 +15,7 @@ import { Ask } from "./Ask";
 import { deckToText, download, fileNameOf } from "./decklists";
 import { LoadFailed } from "./LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
+import { PrintProxies } from "./PrintProxies";
 import {
   Folds,
   LinePicture,
@@ -361,6 +362,8 @@ export function DeckColumn({
   useEffect(() => () => onMain?.(null), [onMain]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const [changing, setChanging] = useState<Shown | null>(null);
+  // Spec 0279 -- the print window, over the page.
+  const [printing, setPrinting] = useState(false);
   const column = useRef<HTMLElement | null>(null);
 
   const send = async (update: boolean, name: string | null) => {
@@ -423,21 +426,26 @@ export function DeckColumn({
         />
         <div className="pa-builder-saved-row">
           <SavedLine state={save} />
-          <button
-            type="button"
-            className="pa-btn pa-btn-sm"
-            onClick={() =>
-              download(
-                fileNameOf(deck.displayName),
-                deckToText(
-                  deck.displayName,
-                  view.map((s) => ({ line: s.line, section: s.card?.section ?? null })),
-                ),
-              )
-            }
-          >
-            Download
-          </button>
+          <span className="pa-builder-saved-buttons">
+            <button type="button" className="pa-btn pa-btn-sm" onClick={() => setPrinting(true)}>
+              Print proxies
+            </button>
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm"
+              onClick={() =>
+                download(
+                  fileNameOf(deck.displayName),
+                  deckToText(
+                    deck.displayName,
+                    view.map((s) => ({ line: s.line, section: s.card?.section ?? null })),
+                  ),
+                )
+              }
+            >
+              Download
+            </button>
+          </span>
         </div>
         {changed && (
           <p className="pa-builder-changed">
@@ -540,6 +548,25 @@ export function DeckColumn({
             setChanging(null);
           }}
           onClose={() => setChanging(null)}
+        />
+      )}
+      {printing && (
+        <PrintProxies
+          source={{ workingDeckId: id, lines: deck.lines }}
+          deckName={deck.displayName}
+          onReprint={(card, picked) =>
+            // Every copy of it, in the main deck and the sideboard.
+            change(
+              merged(
+                lines.current.map((l) =>
+                  sameLine({ ...l, sideboard: false }, { ...card, quantity: 0, sideboard: false })
+                    ? { ...l, ...picked }
+                    : l,
+                ),
+              ),
+            )
+          }
+          onClose={() => setPrinting(false)}
         />
       )}
       {choosing && deck.origin && (

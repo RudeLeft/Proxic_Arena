@@ -283,4 +283,54 @@ class WorkingDeckApiTest {
                 call(me, "GET", "/api/working-decks/printing?name=No+Such+Card").status,
             )
         }
+
+    @Test
+    fun `spec 0279 (CARD-004) -- proxies only for a signed-in player, from their own deck or one shared with them`() =
+        testApplication {
+            val mine = depotDeck("Red Burn", "RudeLeft")
+            val lent = depotDeck("Lent Burn", "RudeLeft")
+            sql(
+                "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                    "VALUES ('${UUID.randomUUID()}', '$lent', '${userId("Sam")}', '${userId("RudeLeft")}')",
+            )
+            application { module(config()) }
+            val signedOut = client.post("/api/print/plan") { contentType(ContentType.Application.Json) }
+            assertEquals(HttpStatusCode.Unauthorized, signedOut.status)
+            val pat = signIn("Pat")
+            assertEquals(
+                HttpStatusCode.Forbidden,
+                call(pat, "POST", "/api/print/plan", """{"deckId":"$mine"}""").status,
+            )
+
+            val me = signIn("RudeLeft")
+            val working = field(call(me, "POST", "/api/working-decks").bodyAsText(), "workingDeckId")
+            val own = call(me, "POST", "/api/print/plan", """{"deckId":"$mine"}""")
+            assertEquals(HttpStatusCode.OK, own.status)
+            assertEquals("Red Burn", field(own.bodyAsText(), "deckName"))
+            assertEquals(
+                HttpStatusCode.OK,
+                call(me, "POST", "/api/print/plan", """{"workingDeckId":"$working"}""").status,
+            )
+
+            // Sam: the deck lent to them prints; RudeLeft's own deck and working deck do not.
+            val sam = signIn("Sam")
+            assertEquals(HttpStatusCode.OK, call(sam, "POST", "/api/print/plan", """{"deckId":"$lent"}""").status)
+            assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/print/plan", """{"deckId":"$mine"}""").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(sam, "POST", "/api/print/plan", """{"workingDeckId":"$working"}""").status,
+            )
+            assertEquals(HttpStatusCode.NotFound, call(sam, "POST", "/api/print/jobs", """{"deckId":"$mine"}""").status)
+            assertEquals(
+                HttpStatusCode.NotFound,
+                call(
+                    sam,
+                    "POST",
+                    "/api/decks/$mine/printing",
+                    """{"cardName":"Mountain","fromSet":"M10","fromNumber":"242",""" +
+                        """"setCode":"M11","collectorNumber":"242"}""",
+                ).status,
+            )
+            assertEquals(HttpStatusCode.NotFound, call(sam, "GET", "/api/print/jobs/${UUID.randomUUID()}").status)
+        }
 }

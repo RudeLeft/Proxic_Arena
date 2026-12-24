@@ -31,6 +31,8 @@ data class UploadCleanupReport(
     val uploads: Int,
     /** Pictures half written. */
     val pictures: Int,
+    /** Spec 0279 -- print proxies' fetched pictures and finished PDFs, a day old. */
+    val prints: Int = 0,
 )
 
 /**
@@ -72,7 +74,9 @@ class UploadCleanup(
                     old("art", kind, fan) { SweptFolder.isFile(it) && PART.matches("${it.fileName}") }
                 }
             }
-        return UploadCleanupReport(uploads, pictures)
+        // Spec 0279 (CARD-004) -- what Print proxies fetched and made: kept by its last write, deleted a day after.
+        val prints = old("temp", ProxyPrints.PICTURES) + old("temp", ProxyPrints.PDFS)
+        return UploadCleanupReport(uploads, pictures, prints)
     }
 
     /** The folders a kind's pictures are spread over: the first two letters of their hash. */
@@ -124,11 +128,12 @@ class UploadCleanupSchedule(
     fun runQuietly() {
         runCatching { cleanup.run(::failed) }
             .onSuccess { found ->
-                if (found.uploads + found.pictures > 0) {
+                if (found.uploads + found.pictures + found.prints > 0) {
                     log.info(
-                        "half-finished sends cleared: {} upload(s), {} half-written picture(s)",
+                        "half-finished sends cleared: {} upload(s), {} half-written picture(s); {} print file(s)",
                         found.uploads,
                         found.pictures,
+                        found.prints,
                     )
                 }
             }.onFailure(::failed)

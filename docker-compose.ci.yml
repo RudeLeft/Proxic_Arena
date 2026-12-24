@@ -52,6 +52,13 @@ services:
       # one test that wants Discord (e2e/match-voice.spec.ts); down
       # otherwise. NEVER in production (scripts/check-test-switch.py).
       PROXIC_TEST_DISCORD_URL: "http://host.docker.internal:9080"
+      # TEST ONLY -- spec 0279. Scryfall at a stand-in on the runner, port
+      # 10080 (8080 + 2000, as ci/local-stack.sh numbers it), started by the
+      # one test that prints proxies (e2e/deck-builder-0279.spec.ts), whose
+      # printings point there. The card list's check is off on CI
+      # (PROXIC_CARD_LIST_HOURS above), so nothing else asks it. NEVER in
+      # production (scripts/check-test-switch.py).
+      PROXIC_TEST_SCRYFALL_URL: "http://host.docker.internal:10080"
       # P11-D4 -- spectators' deltas, the server's default since spec 0246, so
       # the gate covers the spectators' view too (match-watching,
       # match-history). Off sends whole boards, which the server's tests hold

@@ -75,6 +75,8 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-builder-fold-title": "folds Your decks again (spec 0275)",
   "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing (spec 0275)",
   "pa-db-stats-mode": "the mana curve's Total / By type / By color (spec 0277)",
+  "pa-print-tick": "a print window's tick: Main deck, Sideboard, Brought with the deck (spec 0279)",
+  "pa-print-tile": "a pictured printing to pick for a card with no picture (spec 0279)",
 };
 
 /** Each <button ...> opening tag in [source], whole (braces and strings respected). */

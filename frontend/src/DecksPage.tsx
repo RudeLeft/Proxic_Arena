@@ -48,6 +48,7 @@ import { Avatar } from "./avatars";
 import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
+import { PrintProxies } from "./PrintProxies";
 import { editDepotDeck } from "./workingDecks";
 import { DECKS_KEY, useKept } from "./kept";
 import { andList, colourWord } from "./words";
@@ -424,6 +425,13 @@ function OpenDeck({
       {owned ? "Edit" : "Edit a copy"}
     </button>
   );
+  // Spec 0279 (Decision 155 Q1 A) -- Print proxies after Edit, administrators only until Gate A.
+  const [printing, setPrinting] = useState(false);
+  const printButton = admin && (
+    <button type="button" className="pa-btn" onClick={() => setPrinting(true)}>
+      Print proxies
+    </button>
+  );
 
   useEffect(() => {
     if (renaming) inputRef.current?.select();
@@ -533,6 +541,7 @@ function OpenDeck({
         {!owned && !renaming && editButton && (
           <div className="pa-deck-head-actions">
             {editButton}
+            {printButton}
             {editFailed && (
               <p className="pa-deck-delete-failed">That deck could not be opened. Try again.</p>
             )}
@@ -561,6 +570,7 @@ function OpenDeck({
             ) : (
               <>
                 {editButton}
+                {printButton}
                 <button
                   ref={renameButton}
                   type="button"
@@ -611,6 +621,13 @@ function OpenDeck({
           onUse={(name) => void saveIcon(name)}
           onCancel={closeIcons}
           cancelLabel="Cancel"
+        />
+      )}
+      {printing && (
+        <PrintProxies
+          source={{ deckId: detail.deckId, swaps: [] }}
+          deckName={detail.displayName}
+          onClose={() => setPrinting(false)}
         />
       )}
       <DeckStats detail={detail} bands={bands} summary={summary} />

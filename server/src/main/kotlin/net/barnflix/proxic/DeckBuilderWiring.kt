@@ -1,19 +1,24 @@
 package net.barnflix.proxic
 
+import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.application
 import net.barnflix.proxic.auth.Sessions
+import net.barnflix.proxic.cards.CardList
 import net.barnflix.proxic.cards.CardLookup
 import net.barnflix.proxic.cards.CardSearch
-import net.barnflix.proxic.cards.PictureCopy
 import net.barnflix.proxic.cards.cardLookupRoutes
 import net.barnflix.proxic.cards.cardSearchRoutes
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckRules
+import net.barnflix.proxic.deck.DepotReprint
+import net.barnflix.proxic.deck.ProxyPrints
 import net.barnflix.proxic.deck.TurnedPicture
 import net.barnflix.proxic.deck.WorkingDeckCheck
 import net.barnflix.proxic.deck.WorkingDeckPut
+import net.barnflix.proxic.deck.proxyRoutes
 import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache
 import java.io.File
@@ -27,7 +32,7 @@ internal fun Route.deckBuilderPageRoutes(
     database: Database,
     sessions: Sessions,
     deckRules: DeckRules,
-    pictures: PictureCopy?,
+    cardList: CardList,
     deckAccess: DeckAccessListener,
     hall: HallCache?,
 ) {
@@ -38,6 +43,12 @@ internal fun Route.deckBuilderPageRoutes(
     // Spec 0272 -- working decks and Put in Deck Depot; spec 0275 -- the deck column's check, which Put runs too.
     val check = WorkingDeckCheck(dataSource, deckRules::document)
     val turn = TurnedPicture(ArtStore(File(config.dataRoot)))
-    val depot = WorkingDeckPut(dataSource, CardResolver(config), pictures, deckAccess, check, turn)
+    val depot = WorkingDeckPut(dataSource, CardResolver(config), cardList.pictures, deckAccess, check, turn)
     workingDeckRoutes(dataSource, depot, hall, check)
+    // Spec 0279 -- Print proxies: the pictures through the server's own Scryfall client.
+    cardList.scryfall?.let { scryfall ->
+        val prints = ProxyPrints(File(config.dataRoot, "temp")) { url, into -> scryfall.download(url, into) }
+        application.monitor.subscribe(ApplicationStopped) { prints.close() }
+        proxyRoutes(dataSource, prints, DepotReprint(dataSource, CardResolver(config), cardList.pictures))
+    }
 }

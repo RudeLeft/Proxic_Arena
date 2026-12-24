@@ -180,6 +180,24 @@ How (spec 0272, migration V054):
 - A deck put in from the builder has no package checksum (`package_sha256` NULL, source
   "Deck Builder"): the once-per-package rule is the import's, and a builder deck is no package.
 
+### Print proxies (spec 0279, AGENTS CARD-004)
+
+**Print proxies**, on the Deck Builder's open deck and in a Depot deck's header, makes a US Letter
+PDF of the deck at real card size, by the Windows Deck Builder's print rules (nine a page, the
+0.04 in cutting gap, rounded hairline borders, pictures never stretched). Only for a signed-in
+player, from their own working deck or Depot deck or one shared with them (administrators only
+until Gate A). The server fetches each exact printing's Scryfall PNG through its own Scryfall
+client and pace, caches it in `<data>/temp/print-png` (fetched again when older than Scryfall's
+stamp), and writes the PDF with its own small writer (`deck/ProxyPdf.kt`, no library) into
+`<data>/temp/print-pdf`; the daily clean-up removes both after a day (`UploadCleanup`). One job per
+player; Cancel or closing the window removes its partial files. Routes: `POST /api/print/plan`,
+`POST /api/print/jobs`, `GET` / `DELETE /api/print/jobs/{id}`, `GET /api/print/jobs/{id}/pdf`.
+
+A printing with no picture is picked in the print window. From Deck Depot that pick changes the
+Depot deck's printing in place (`POST /api/decks/{id}/printing`, the deck's owner or an
+administrator): the cards are the same, so `version` stays and the record is kept (Decision 155
+narrows Decision 140 Q7); the working deck made from it follows.
+
 ### Upload
 
 Since spec 0022 (1.11.0) decks come from the Proxic Deck Builder, not

@@ -19,6 +19,8 @@ class CardList(
     val store: CardListStore,
     private val update: CardListUpdate?,
     val pictures: PictureCopy? = null,
+    /** Spec 0279 -- the one client every Scryfall request goes through (its pace): print proxies fetch with it too. */
+    val scryfall: Scryfall? = null,
 ) {
     fun view(): CardListView = update?.view() ?: store.record.view()
 
@@ -56,7 +58,7 @@ fun Route.startCardList(
     val pictures = if (config.pictureCopy) startPictureCopy(config, dataSource, scryfall) else null
     if (config.cardListHours <= 0) {
         application.log.info("card list: no check of Scryfall (PROXIC_CARD_LIST_HOURS=0)")
-        return CardList(store, null, pictures)
+        return CardList(store, null, pictures, scryfall)
     }
     val update =
         CardListUpdate(
@@ -70,7 +72,7 @@ fun Route.startCardList(
         )
     update.start(config.cardListHours)
     application.monitor.subscribe(ApplicationStopped) { update.stop() }
-    return CardList(store, update, pictures)
+    return CardList(store, update, pictures, scryfall)
 }
 
 /** Spec 0270 -- the picture copy, its first run a little after start. */

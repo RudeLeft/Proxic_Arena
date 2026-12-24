@@ -40,6 +40,45 @@ internal object BroughtCards {
         return tokens(parts, cards) + roles(parts, linked) + melds(parts, linked) + faces(parts, linked)
     }
 
+    /**
+     * Spec 0279 (Decision 155 Q3) -- what a deck brings to its proxy sheet:
+     * its tokens apart by look (a token another card makes in another
+     * printing is another proxy, even with the same name: Krenko's Goblin and
+     * Goblin Rabblemaster's), in the order the deck's cards first make them,
+     * then its Role sheets. Each one's why is the cards that make it.
+     */
+    fun printed(
+        rows: List<CheckRow>,
+        cards: CheckCards,
+    ): List<Brought> {
+        val parts = rows.filter { it.contentKind == "card" }.map { it to parts(it.relatedParts) }
+        val linked = cards.byIds(parts.flatMap { (_, p) -> p.mapNotNull { it.id } }.toSet())
+        val made =
+            parts.flatMap { (row, list) ->
+                list.filter { it.component == "token" && " // " !in it.name && it.name.isNotEmpty() }.map { row to it }
+            }
+        val named = cards.tokensNamed(made.map { (_, part) -> part.name.lowercase(Locale.ROOT) }.toSet())
+        val found = LinkedHashMap<String, Triple<String, CheckRow?, MutableList<String>>>()
+        for ((row, part) in made) {
+            val picture =
+                part.id?.let { linked[it] }?.takeIf { it.hasPicture } ?: named[part.name.lowercase(Locale.ROOT)]
+            val held =
+                found.getOrPut(picture?.id?.toString() ?: part.name.lowercase(Locale.ROOT)) {
+                    Triple(part.name, picture, mutableListOf())
+                }
+            front(row.name).let { if (it !in held.third) held.third += it }
+        }
+        val tokens =
+            found.values.map { (name, picture, makers) ->
+                Brought(BroughtKind.TOKEN, name, and(makers), picture)
+            }
+        return tokens + roles(parts, linked).map { it.copy(why = it.why.substringAfter("from ")) }
+    }
+
+    /** "A, B and C". */
+    private fun and(names: List<String>) =
+        if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " and " + names.last()
+
     private class Part(
         val id: UUID?,
         val component: String,

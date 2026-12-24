@@ -11,7 +11,8 @@ browser gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
 folder instead of sending it (spec 0154, the real-click run).
 PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
 Discord (spec 0155). PROXIC_TEST_SCRYFALL_URL=<a stand-in> points the card
-list's check at a stand-in Scryfall (spec 0268). Each belongs only in the
+list's check, and since spec 0279 the proxy sheet's pictures, at a stand-in
+Scryfall (spec 0268). Each belongs only in the
 test overrides. This fails if the production compose files or the
 Dockerfile (the image's defaults) mention any of them at all -- not just
 "=true": a line passing it through from .env would let a host's settings
@@ -119,9 +120,12 @@ SWITCHES = {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-\}"',
         "docker-compose.ci.yml": r'"http://host\.docker\.internal:9080"',
     },
-    # Spec 0268: the local stack only, empty unless the shell names a stand-in.
+    # Spec 0268: the local stack takes it from the shell (empty unless named;
+    # spec 0279: ci/local-stack.sh names the print test's stand-in while the
+    # card list's check is off); spec 0279: CI names the runner's port.
     "PROXIC_TEST_SCRYFALL_URL": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_SCRYFALL_URL:-\}"',
+        "docker-compose.ci.yml": r'"http://host\.docker\.internal:10080"',
     },
 }
 

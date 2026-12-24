@@ -97,6 +97,23 @@ class UploadCleanupTest {
     }
 
     @Test
+    fun `spec 0279 -- the proxy sheets' pictures and PDFs a day old go, today's stay`() {
+        val gone =
+            listOf(
+                file("temp/print-png/${UUID.randomUUID()}-0.png", 25),
+                file("temp/print-pdf/${UUID.randomUUID()}.pdf", 25),
+            )
+        val stays =
+            listOf(
+                file("temp/print-png/${UUID.randomUUID()}-1.png", 23),
+                file("temp/print-pdf/${UUID.randomUUID()}.pdf", 1),
+            )
+        assertEquals(UploadCleanupReport(uploads = 0, pictures = 0, prints = 2), cleanup().run())
+        assertEquals(emptyList(), gone.filter { it.exists() })
+        assertEquals(emptyList(), stays.filterNot { it.exists() })
+    }
+
+    @Test
     fun `an unpacking folder is as old as the newest thing in it`() {
         file("temp/deck-imports/one/deck/first.png", 30)
         val newest = file("temp/deck-imports/one/deck/last.png", 2)

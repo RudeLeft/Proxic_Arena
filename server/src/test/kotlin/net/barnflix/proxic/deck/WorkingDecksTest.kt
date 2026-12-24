@@ -164,6 +164,8 @@ class WorkingDecksTest {
     private fun put(script: String = List(10) { "words" }.joinToString(",")) =
         WorkingDeckPut(dataSource, checker(script), pictures = null)
 
+    private fun reprints() = DepotReprint(dataSource, checker(List(10) { "words" }.joinToString(",")), pictures = null)
+
     private fun working(
         lines: List<WorkingLine>,
         name: String? = null,
@@ -388,5 +390,134 @@ class WorkingDecksTest {
         assertEquals(1, WorkingDecks.changed(red, red + WorkingLine(1, "Lava Spike", "CHK", "178")))
         assertEquals(3, WorkingDecks.changed(red, listOf(WorkingLine(17, "Mountain", "M10", "242"), red[0])))
         assertEquals(0, WorkingDecks.changed(red, red))
+    }
+
+    @Test
+    fun `a printing picked to print from Deck Depot keeps the deck's version and its wins and losses`() {
+        // A card of the deck with another English printing that has a picture.
+        val (i, other) =
+            cards.indices
+                .take(15)
+                .firstNotNullOf { at ->
+                    val (name, set, number) = cards[at]
+                    query(
+                        "SELECT set_code, collector_number FROM card_printing WHERE name = '${name.replace(
+                            "'",
+                            "''",
+                        )}' " +
+                            "AND lang = 'en' AND image_png IS NOT NULL " +
+                            "AND NOT (set_code = '$set' AND collector_number = '$number') " +
+                            "ORDER BY set_code, collector_number LIMIT 1",
+                    ) { it.getString(1) to it.getString(2) }.firstOrNull()?.let { at to it }
+                }
+        copied(other.first, other.second)
+        val id = working(sixty())
+        val deck = (runBlocking { put().put(rude, id, update = false, name = null) } as PutResult.Put).deckId
+        sql(
+            "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                "VALUES ('${UUID.randomUUID()}', '$deck', '$pat', '$rude')",
+        )
+        HallSeed.games(
+            dataSource,
+            listOf(rude, pat),
+            listOf(deck) + HallSeed.decks(dataSource, listOf(pat), 1),
+            12,
+            numbers = false,
+        )
+        val before = record(deck)
+        assertTrue(before.first + before.second > 0, "the deck has a record: $before")
+        val was = line(i)
+
+        assertEquals(
+            ReprintResult.NotOwner,
+            reprints().reprint(pat, false, Reprint(deck, was, other.first.uppercase(), other.second)),
+        )
+        assertEquals(
+            ReprintResult.Saved,
+            reprints().reprint(rude, false, Reprint(deck, was, other.first.uppercase(), other.second)),
+        )
+
+        assertEquals(1, int("SELECT version FROM imported_deck WHERE deck_id = '$deck'"), "no new version")
+        assertEquals(before, record(deck), "the wins and losses stay")
+        assertEquals(
+            listOf("${other.first.uppercase()} ${other.second} 4"),
+            query(
+                "SELECT set_code, collector_number, quantity FROM deck_entry WHERE deck_id = '$deck' " +
+                    "AND card_name = '${was.cardName.replace("'", "''")}'",
+            ) { "${it.getString(1)} ${it.getString(2)} ${it.getInt(3)}" },
+        )
+        assertEquals(15, int("SELECT count(*) FROM deck_entry WHERE deck_id = '$deck' AND art_sha256 IS NOT NULL"))
+        assertEquals(
+            0,
+            WorkingDecks.changed(
+                dataSource.connection.use {
+                    WorkingDecks.depotLines(it, deck)
+                },
+                decks.get(rude, id)!!.lines,
+            ),
+            "its working deck follows",
+        )
+    }
+
+    @Test
+    fun `the print plan reads two faces, brought tokens, and printings with no picture`() {
+        val dfc =
+            query(
+                "SELECT set_code, collector_number FROM card_printing " +
+                    "WHERE name = 'Skyclave Cleric // Skyclave Basilica' AND lang = 'en'",
+            ) {
+                it.getString(1) to it.getString(2)
+            }.first()
+        val krenko = WorkingLine(2, "Krenko, Mob Boss", "PLST", "DDT-52")
+        // A printing of a card with another printing that has a picture: its picture taken away.
+        val (gone, goneSet, goneNumber) =
+            query(
+                """
+                SELECT p.name, p.set_code, p.collector_number FROM card_printing p
+                 WHERE p.content_kind = 'card' AND p.name NOT LIKE '%//%' AND p.lang = 'en' AND p.image_png IS NOT NULL
+                   AND (SELECT count(*) FROM card_printing o WHERE o.name = p.name AND o.image_png IS NOT NULL) > 1
+                 ORDER BY p.name, p.set_code LIMIT 1
+                """.trimIndent(),
+            ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }.single()
+        sql(
+            "UPDATE card_printing SET image_status = 'missing' " +
+                "WHERE set_code = '$goneSet' AND collector_number = '$goneNumber'",
+        )
+        val lonely = cards[3].first
+        sql("UPDATE card_printing SET image_status = 'missing' WHERE name = '${lonely.replace("'", "''")}'")
+        val lines =
+            listOf(
+                WorkingLine(2, "Skyclave Cleric // Skyclave Basilica", dfc.first.uppercase(), dfc.second),
+                krenko,
+                WorkingLine(3, gone, goneSet.uppercase(), goneNumber),
+                line(3, quantity = 1),
+                WorkingLine(1, "Zzyzx Not A Card"),
+                line(0, quantity = 2).copy(sideboard = true),
+            )
+        val plan = PrintCards(dataSource).plan(lines)
+        val view = plan.view("Test")
+        assertEquals(2 * 2 + 2 + 3, view.mainProxies, "two faces each, the picture-less printing one a copy")
+        assertEquals(listOf(PrintCount("Skyclave Cleric // Skyclave Basilica", 2)), view.twoFaced)
+        assertEquals(listOf(PrintCount(cards[0].first, 2)), view.sideCards)
+        assertEquals(listOf(PrintBroughtView("Goblin", "Krenko, Mob Boss", 1)), view.brought)
+        assertEquals(
+            listOf(
+                NoPictureView(gone, goneSet.uppercase(), goneNumber, 3, canPick = true),
+                NoPictureView(lonely, cards[3].second.uppercase(), cards[3].third, 1, canPick = false),
+            ),
+            view.noPicture,
+        )
+        assertTrue(plan.waitsForPick)
+        assertEquals(
+            listOf(
+                LeftOutView(lonely, "no printing of it has a picture yet"),
+                LeftOutView("Zzyzx Not A Card", "Arena's card list doesn't have it"),
+            ),
+            view.leftOut,
+        )
+        val faces = plan.main.first().faces
+        assertEquals(listOf(0, 1), faces.map { it.face })
+        assertEquals(listOf("Skyclave Cleric", "Skyclave Basilica"), faces.map { it.name })
+        assertEquals(8, view.layouts.size)
     }
 }
