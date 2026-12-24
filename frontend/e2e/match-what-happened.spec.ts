@@ -61,7 +61,6 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
   // Right-clicks tried on the trigger now on the stack: a few, then the game goes on.
   let tries = 0;
   let revealed = false;
-  let sawTray = false;
   const landTurn = new Map<Page, string>();
   try {
     // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Soul Warden,
@@ -189,34 +188,51 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
         // F-0045-C: the other player sees Ringleader's cards, each marked
         // where it went once the effect is done (the bottom order is asked
         // first, so the game goes on in between).
-        // ONE read of the tray, its words and its marks together: it can
+        // ONE read of the report, its words and its marks together: it can
         // go with the turn between two separate reads, and a count then
         // a wait for its text failed "element(s) not found" when it did
-        // (TEST-013.4, 2026-11-16). Gone before the read: the next pass.
-        // (Counted first only so a pass with no tray costs nothing.)
-        const seenTray =
-          revealed || (await page.locator(".gs-reveal").count()) === 0
-            ? null
-            : await page
-                .locator(".gs-reveal")
-                .first()
-                .evaluate(
-                  (t) => ({
-                    text: (t.textContent ?? "").replace(/\s+/g, " "),
-                    to: [...t.querySelectorAll("[data-revealed-id]")].map((c) =>
-                      c.getAttribute("data-to"),
-                    ),
-                  }),
-                  undefined,
-                  { timeout: 1_000 },
-                )
-                .catch(() => null);
-        if (seenTray) {
+        // (TEST-013.4, 2026-11-16; again CI run 43234673430). Gone before
+        // the read: the next pass.
+        // Ringleader's own report, found by its WHO line ("<name> · Goblin
+        // Ringleader"), never the column's first one: since specs 0074 and
+        // 0172 the reports column (`.gs-reveal`) gathers every report -- a
+        // mill, a counter, a return -- the newest in full, the older folded
+        // into rows. Folded, it is opened as a player opens it (a click on
+        // its row) and read on the next pass.
+        const seenTray = revealed
+          ? null
+          : await page
+              .evaluate(() => {
+                const ring = [
+                  ...document.querySelectorAll(
+                    ".gs-reveal .gs-report-full, .gs-reveal .gs-report-row",
+                  ),
+                ].find((r) =>
+                  /· Goblin Ringleader$/.test(
+                    r.querySelector(".gs-reveal-by")?.textContent?.trim() ?? "",
+                  ),
+                );
+                if (!ring) return null;
+                if (!ring.classList.contains("gs-report-full"))
+                  return { folded: true, text: "", to: [] };
+                return {
+                  folded: false,
+                  text: (ring.textContent ?? "").replace(/\s+/g, " "),
+                  to: [...ring.querySelectorAll("[data-revealed-id]")].map((c) =>
+                    c.getAttribute("data-to"),
+                  ),
+                };
+              })
+              .catch(() => null);
+        if (seenTray?.folded) {
+          await page
+            .locator(".gs-reveal .gs-report-row")
+            .filter({ has: page.locator(".gs-reveal-by", { hasText: /· Goblin Ringleader$/ }) })
+            .locator(".gs-report-row-open")
+            .click({ timeout: 2_000 })
+            .catch(() => undefined);
+        } else if (seenTray) {
           const to = seenTray.to;
-          if (!sawTray) {
-            expect(seenTray.text).toContain("Goblin Ringleader");
-            sawTray = true;
-          }
           if (to.length > 0 && to.every((t) => t === "hand" || t === "bottom")) {
             // Amendment 12 -- who did it, in this reader's words; Amendment
             // 13 -- the caster, who chose, has no tray for it.
@@ -224,7 +240,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             expect(seenTray.text).toMatch(/\S+ · Goblin Ringleader/);
             expect(seenTray.text).toContain("Revealed the top 4 cards of their library");
             await expect(
-              other.locator(".gs-reveal").filter({ hasText: "Goblin Ringleader" }),
+              other.locator(".gs-reveal .gs-reveal-by", { hasText: "Goblin Ringleader" }),
               "the player who cast it is not shown what they chose",
             ).toHaveCount(0);
             await page.screenshot({ path: "test-results/seen/0045-reveal.png" });
@@ -235,8 +251,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             // sending the reveal -- the tray goes by itself. Before, the two
             // screenshots took long enough on CI for that to happen mid-click,
             // and a click with no timeout then waited the whole 15 minutes
-            // for a Close button that was never coming back.
-            const close = page.locator(".gs-reveal-close");
+            // for a Close button that was never coming back. (Close closes
+            // the whole column, spec 0191.)
+            const close = page.locator(".gs-reveal .gs-reveal-close");
             const closed = await close
               .click({ timeout: 10_000 })
               .then(() => true)
