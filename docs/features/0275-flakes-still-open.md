@@ -50,3 +50,13 @@ note and on the flake row.
   last moments are in it.
 - Items 2-3: per flake, the bite and the repeat runs at CI speed, written on its row.
 - Item 4: the CI-history search per row, written on its row.
+
+## As built
+
+- **Item 1** (2026-12-24): Playwright writes a failed test's trace within the project's own `timeout` (its
+  `tracingSlot`, and the cleanup's `teardownSlot`, in `workerProcessEntry.js`), not the test's; the config's 45 s was
+  the bound for every game test. The `match` project now has `timeout: 300_000` (`frontend/playwright.config.ts`).
+  Every game test sets its own limit (`test.setTimeout` or `describe.configure`), so no game's bound changed. Proof
+  on stack C, `match-cast-at-stack` with its end check taken out (temporarily) so its step watch stops the game:
+  before, "Test timeout of 45000ms exceeded" and a 495 MB `trace.zip` with no zip directory (would not open); after,
+  a 285 MB trace that opens (8,368 entries), no cleanup timeout.
