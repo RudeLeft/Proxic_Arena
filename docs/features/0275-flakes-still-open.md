@@ -71,3 +71,6 @@ note and on the flake row.
 - **Item 3, DiscordVoiceTest**: not reproduced (a join placed between the stand-in's snapshot and its sending still
   passed 13 of 13). Per this spec's rule for a flake that won't come back, the wait now reports what the bot saw, and
   the row stays Open.
+- **Item 3, ArtStoreTest**: not reproduced (400 rounds passed). The test's stand-in decoder added to a plain list from
+  eight threads, the only thing on that path that can throw (the store reports it as a refused picture); it is now a
+  thread-safe list, and the failure names what each sender got. The row stays Open.
