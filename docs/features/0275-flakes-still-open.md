@@ -78,3 +78,7 @@ note and on the flake row.
   before priority came back, and the same loop pass then pressed Pass with Victim of Night on the stack; the host now
   never passes there before Disfigure is cast. Seen in a recording made whole by item 1. Bite 1 of 2 failed at CI speed;
   after, 5 of 5 passed.
+- **Item 2, the battlefield lines** (`battlefield.spec.ts`, step 1): the page's own redraw timer. The strike-then-fade
+  redraw's timer could fire a fraction of a millisecond early (browser timers run whole milliseconds), so the redraw
+  still saw the strike and no timer came again; it is rounded up now (Board.tsx). 1 of 9 failed on the old build; 18 of
+  18 passed on the fixed one. The only page change in this spec: an attack's line now always fades when it should.

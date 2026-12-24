@@ -3840,7 +3840,11 @@ export function Board({
   useEffect(() => {
     const left = lastStrike + ATTACK_SHOWN_MS - performance.now();
     if (!(left > 0)) return undefined;
-    const timer = window.setTimeout(() => setStruck((n) => n + 1), left);
+    // Spec 0275: a timer's delay is a whole number of ms (849.7 runs as 849), so
+    // it could fire a fraction early; the redraw then still saw the strike as
+    // showing, and with lastStrike unchanged no timer came again -- the attack
+    // line stayed drawn. Rounded up, plus a millisecond for the two clocks.
+    const timer = window.setTimeout(() => setStruck((n) => n + 1), Math.ceil(left) + 1);
     return () => window.clearTimeout(timer);
   }, [lastStrike]);
   // Spec 0111 -- the one of a soulbond pair pointed at (or keyboard-focused):
