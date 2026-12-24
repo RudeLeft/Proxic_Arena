@@ -1,6 +1,7 @@
 # 0276 — The flakes still open
 
-**Status:** **Approved by the owner 2026-12-24 (Decision 152, by prompt on Canvas 74 section 8: "A: all nine").**
+**Status:** **Built 2026-12-24, not yet released.** Approved by the owner 2026-12-24 (Decision 152, by prompt on
+Canvas 74 section 8: "A: all nine").
 Step 4 of the test deep dive's seven (Decision 146).
 
 The drawing and the list: `local/notes/canvases/canvas-74-test-deep-dive/index.html` section 8.
@@ -91,3 +92,14 @@ note and on the flake row.
   stack wait was between looks, and Serra resolved before the page drew it on the stack. The stack wait now holds the
   routine's passes (payments go on) until its card is seen. Not reproduced here, so the row stays Open; the fix passed
   at CI speed, with the 14 batch-4 stack-wait recipes.
+- **Item 4, the old rows** (2026-12-24): one search of CI's history -- the logs of every CI run on main from
+  2026-11-26 to 2026-12-24 (479 runs; each failed test line, and each test that passed only on a retry). None of the
+  eight Open rows' tests failed again after its sighting, so all eight are Closed with that search on their rows (a
+  refused Start, slow starts before turn 1, the moments test before its game, two blockers' damage, the early sign-in
+  refusal, a preflight full of blank pages, the Hall's Belt notice, the Safari loading measure). The pause-screen row
+  is Fixed (spec 0260 C-38), and the two older motion.test rows point at their 2026-12-23 fix. GitHub's per-hour
+  allowance is shared by every session: run logs cost almost none of it, so the search reads the logs, six at once.
+- **The preflight** (stacks B and C, 2026-12-24): the gate passed; browser 284 passed, 5 failed, all of them games
+  that never began or a sign-in page that never came, while other sessions rebuilt stacks D and E. All five passed
+  alone afterwards. `match-speed`'s 4x half missed once ("combat: the page's JavaScript 12.23 ms per update > 11"),
+  its known Open row (step 5's work); its 1x half passed.
