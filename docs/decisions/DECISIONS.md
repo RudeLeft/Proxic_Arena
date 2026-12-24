@@ -531,3 +531,24 @@ change (owner asked; a list read in is a working deck, sent only by Put in Deck 
   Stickers, About) are named in the live reading with their line counts, never dropped silently; Attractions and
   Contraptions headings fill the deck's side decks (Decision 151 Q3); every line that names nothing is named (the
   Windows app showed only the first 30).
+
+## Decision 155 — step 9, proxy printing (Canvas 81)
+
+**Owner, 2026-12-24, by prompt, one question at a time.**
+
+- **Q1 where the button sits:** A. **Print proxies** on the Deck Builder's open deck, on the Saved line beside Download;
+  on a deck's Deck Depot page, in its header after Edit.
+- **Q2 what pressing it does:** A. A print window: Main deck, Sideboard and Brought with the deck, each with its number
+  of proxies and all ticked at first, the pages it will make drawn beside them, and **Make the PDF**. Unticking leaves a
+  section out of the PDF only, never out of the deck.
+- **Q3 how many of each token:** B. One of each token and Role sheet, then the last page's empty places are filled with
+  more of them in turn; tokens never add a page. Tokens that look different (two different Goblins) print separately.
+- **Q4 a printing with no picture:** A. A red block at the top of the print window, "Mogg Fanatic (SET NUM) has no
+  picture: pick a printing that has one", with that card's pictured printings in rows; one click changes every copy in
+  the deck, and Make the PDF waits until no such block is left.
+- **Q5 progress and the finished PDF:** A. A gold bar with its percent and Cancel through two named steps (getting the
+  pictures, laying out the pages), then "is ready" with **Download PDF** and **Open in a new tab**. Nothing happens to
+  the file until Pat picks one.
+- **The pick from Deck Depot keeps the record** (owner, asked separately): a printing picked in the print window from a
+  deck's Deck Depot page changes the Depot deck's printing and keeps its wins and losses. Same cards, same deck. This
+  narrows Decision 140 Q7: a printing change made to print is not a card change.

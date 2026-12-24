@@ -159,6 +159,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0275 | The deck column, its checks and what a deck brings (Phase 13 P13-06, Decision 151) | 100.2a, 100.4a (deck and sideboard size, copies), Open Format unchanged: the page's warnings and Put in Deck Depot's refusal are one check (`WorkingDeckCheck`) over the engine's deck rules document; 704.5j (the legend rule) only warns (a deck may hold copies); tokens, Role sheets, meld results and Specialize faces are pictures only, never counted | Faithful |
 | 0277 | Deck stats (Phase 13 P13-07, Decision 153) | 103.1 and 103.4 read only as the odds' assumptions (a shuffled library, an opening hand of seven, the player going first draws nothing on turn 1); 202.3 (mana value) for the curve; nothing changes a game, the numbers only describe a deck | Faithful |
 | 0278 | Decklists in and out (Phase 13 P13-08, Decision 154) | 100.2a and 100.4a only through the deck column's existing check (a list read in is checked like any working deck); a list's text never changes a game | Faithful |
+| 0279 | Proxy printing (Phase 13 P13-09, Decision 155) | Presentation only: a PDF of the deck's pictures for printing at home; a printing picked to print keeps the deck's cards (and its record) | Faithful |
 
 ## Summary
 

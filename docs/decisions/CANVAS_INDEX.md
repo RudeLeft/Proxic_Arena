@@ -105,6 +105,7 @@ they are in `local/notes/canvases/`.
 | Canvas 78 | v1 | `canvas-78-deck-column/index.html` (`preview.png`, `shots/`) | Phase 13 step 6, the deck column: a deck line and its buttons, grouping, the sideboard and side decks, warnings, the tokens list, a 100-card deck | picked (Decision 151) |
 | Canvas 79 | v2 | `canvas-79-deck-stats/index.html` (`preview.png`, `shots/`) | Phase 13 step 7, deck stats: where they live (redrawn for the window after Q1), arrangement, the curve, symbols and sources, opening-hand lands, draw odds, the sample hand | picked (Decision 153) |
 | Canvas 80 | v1 | `canvas-80-decklists/index.html` (`preview.png`, `shots/`) | Phase 13 step 8, decklists in and out: where the buttons live, what a paste does, lines that name nothing and swaps, the downloaded file, dragging a file | picked (Decision 154) |
+| Canvas 81 | v1 | `canvas-81-proxy-printing/index.html` (`preview.png`, `shots/`) | Phase 13 step 9, proxy printing: where the button sits, the print window, tokens, a printing with no picture, progress and the finished PDF | picked (Decision 155) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
