@@ -5,7 +5,7 @@ Decision 143). This spec is the paper's Step 1 (`PHASE_13_DECK_BUILDER_LOCKED.md
 and its update") made concrete. **The Admin look** (item 10) was approved on Canvas 73 (owner, 2026-12-23, Decision
 144: q1 A, its own "Cards and Pictures" section; q2 C, one line plus Check now; q4 B, a red dot on the Admin menu word;
 "make sure the lines dont awkwardly cut to a second line"); this spec builds its card list part, the picture copy part
-comes with P13-02. Built on branch `p0268`; not released. **Decision 145** (owner, 2026-12-23, after the first build):
+comes with P13-02. Built and released in 1.123.0. **Decision 145** (owner, 2026-12-23, after the first build):
 no same-day retry after a broken download; the daily check at 4 AM Mountain Time (America/Denver); every rule that
 forbade Arena talking to Scryfall or using the Windows Deck Builder's files removed; the weekly check for new Scryfall
 words built now, as a weekly GitHub job (item 11).

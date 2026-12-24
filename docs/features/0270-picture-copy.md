@@ -1,6 +1,6 @@
 # 0270 — The picture copy (Phase 13, P13-02)
 
-**Status:** **Built, not released** (branch `p0270`), under the locked Phase 13 paper (owner, 2026-12-23, "lock it. and start building", Decision
+**Status:** **Built and released in 1.123.0**, under the locked Phase 13 paper (owner, 2026-12-23, "lock it. and start building", Decision
 143) and **Decision 147** (the owner's picks on Canvas 75). This spec is the paper's Step 2
 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 2 — The picture mirror and its first fill") made concrete, with Decision
 147's changes to it. The Admin look follows Canvas 73 (Decision 144 q3 A: a bar and the numbers with Stop / Resume, the
@@ -143,7 +143,7 @@ so inside a card-shaped frame they look the same).
 
 ## As built
 
-Built 2026-12-23 on branch `p0270` (not pushed, not released).
+Built 2026-12-23 on branch `p0270`; released in 1.123.0.
 
 **Measured on this PC** (i5-13600KF, 20 threads; stack D's Alpine image, libwebp 1.6.0, `nice -n 19`):
 

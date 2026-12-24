@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.123.0 — 2026-12-24
+
+The first two building steps of the Deck Builder in Arena. Players see nothing new yet except rounder corners in Deck Depot; the rest is for the server and its admin.
+
+- **The server keeps its own copy of Scryfall's card list** and checks for a new one every morning at 4 AM Mountain Time. The new list is switched in all at once, so searches never see half of one.
+- **The server copies every card picture once** (about 118,000 printings, about 42 GB), in the background at the lowest priority so games always come first. After that it copies only new printings and pictures Scryfall replaced. A card opened before its turn comes is copied on the spot; meanwhile its frame shows a small spinning ring.
+- **Admin has a new "Cards and Pictures" section:** the card list's date with Check now, and the picture copy's progress bar, counts, Stop and Resume. If the server's disk drops below 50 GB free, the copy stops by itself and a red dot appears on Admin.
+- **Deck Depot's cards have the card's own rounded corners,** with the card's see-through corners kept.
+- Behind the scenes: a weekly check opens one GitHub issue listing new Scryfall words Arena doesn't know yet, and a change to the game engine or the Mechanics Lab now runs the Lab on a branch before it reaches main.
+
 ## 1.122.0 — 2026-12-23
 
 Fixes from the eighth live check, each the way you picked it, and the start of the Deck Builder in Arena on paper.
