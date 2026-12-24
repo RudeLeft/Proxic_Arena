@@ -1196,7 +1196,14 @@ Release-blocking. Treat every rule here as security, not presentation.
      included), every deck CI builds, every page spec and the game specs
      its touch map selects for the change, over four local test stacks,
      the speed specs alone at the end, and a skip CI would not make fails
-     it. *(amended 2026-12-05, owner, by prompt: spec 0152)*
+     it. *(amended 2026-12-05, owner, by prompt: spec 0152)* A change the
+     Mechanics Lab can see (the worker, Forge's pin or patches, the Lab's
+     corpus or scripts) is committed first: the preflight then runs CI's
+     image build and Mechanics Lab on a branch (`ci/lab-first.mjs`) and
+     passes only when they do, so the Lab is never first seen failing on
+     main. *(amended 2026-12-23, owner, by prompt: spec 0269, Decision 146;
+     gate: `node ci/lab-first.mjs --self-test` and `node ci/preflight.mjs
+     --self-test`.)*
   2. **Full Lab and full browser suite:** CI runs them on every pushed
      commit, and CI's run of that commit is the current RUN for them
      (EVID-004). Locally, run the full browser suite once per release,

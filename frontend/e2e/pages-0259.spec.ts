@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import {
   deckRow,
-  importPackage,
+  uploadPackage,
   noticeCard,
   section,
   secondPassword,
@@ -154,13 +154,24 @@ test("item 5: signed out while Deck Depot is open, a click on a deck says so, an
 }) => {
   test.skip(!container, "PROXIC_E2E_CONTAINER not set: the session is ended in the database");
   await signInAs(page, secondUser, secondPassword);
-  // A deck of Pat's own to click: on CI's shards no earlier test may have left one.
-  const name = `Item 5 deck ${Date.now()}`;
-  await importPackage(
+  // A deck of Pat's own to click: on CI's shards no earlier test may have left one. On a
+  // reused local stack an earlier run already gave Pat this package: the server refuses it
+  // again (409, "You already have this deck"), and that deck, by its id, is the one to click.
+  let name = `Item 5 deck ${Date.now()}`;
+  const upload = await uploadPackage(
     page,
     join(process.cwd(), "..", "Test Deck", "menace-prevention-deck.zip"),
     name,
   );
+  if (upload.status() === 409) {
+    const existing = ((await upload.json()) as { problems: string[] }).problems[0];
+    const mine = (
+      (await (await page.request.get("/api/decks")).json()) as {
+        mine: { deckId: string; displayName: string }[];
+      }
+    ).mine;
+    name = mine.find((deck) => deck.deckId === existing)!.displayName;
+  } else expect(upload.status(), await upload.text()).toBe(201);
   await page.goto("/decks");
   const deck = deckRow(page, name);
   await expect(deck.first()).toBeVisible();

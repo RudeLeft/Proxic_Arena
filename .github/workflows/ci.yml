@@ -53,6 +53,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    # Spec 0269 (Decision 146): a push that changes the worker or the Lab's scripts runs the
+    # image and the Mechanics Lab on a branch first (ci/lab-first.mjs, started by the local
+    # preflight), and reaches main only once they pass. Every other job is skipped then.
+    inputs:
+      lab_only:
+        description: "Only the image and the Mechanics Lab (spec 0269: before a worker change reaches main)"
+        type: boolean
+        default: false
 
 # On main a newer push waits for the run in progress instead of killing
 # it (eight nearly finished runs were thrown away in two days, 2026-11-05);
@@ -145,6 +153,7 @@ jobs:
 
   checks:
     name: Static analysis and unit tests
+    if: ${{ !inputs.lab_only }}  # spec 0269: a Lab-only run skips it
     runs-on: ubuntu-26.04
     # Every push, documentation included: it runs the Mechanics Lab ledger
     # check, which reads docs/testing/, and the question record.
@@ -272,6 +281,8 @@ jobs:
       - run: node ci/ci-decks.mjs --self-test
       - run: node ci/check-browser-skips.mjs --self-test
       - run: node ci/preflight.mjs --self-test
+      # Spec 0269: which changes run the Mechanics Lab on CI first, read from the Lab job below.
+      - run: node ci/lab-first.mjs --self-test
       # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
       # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
       - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py
@@ -341,7 +352,7 @@ jobs:
     name: Server tests (${{ matrix.machine }}/2)
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
     # About twice a normal run (9-10 min), so a sick machine fails in 20
     # minutes, not 46 (run 42037203224).
     timeout-minutes: 20
@@ -766,7 +777,7 @@ jobs:
     name: ${{ matrix.server && format('Browser tests ({0}) and server tests (2/2)', matrix.part) || format('Browser tests ({0})', matrix.part) }}
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
     # 2026-11-29: each game machine is dealt ~14 min of games
     # (`node ci/browser-shard.mjs --check 8` then; `--check 11 --other 2`
     # since spec 0152) plus ~2 min of setup, so a
@@ -1080,7 +1091,7 @@ jobs:
     name: Other engines (${{ matrix.engine }})
     runs-on: ubuntu-26.04
     needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && !inputs.lab_only  # spec 0269
     continue-on-error: ${{ matrix.engine != 'firefox' }}
     timeout-minutes: 30
     strategy:

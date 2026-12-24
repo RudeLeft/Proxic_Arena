@@ -98,6 +98,7 @@ they are in `local/notes/canvases/`.
 | Canvas 71 | v1 | `canvas-71-no-picture-printings/index.html` (`preview.png`, `shots/`) | Printings with no picture in the Deck Builder: the printings strip, the default printing, pasted lists, a card with no picture yet, old Depot decks, the print warning | picked (Decision 141) |
 | Canvas 72 | v1 | `canvas-72-tabs-and-gallery/index.html` (`preview.png`, `shots/`) | Two Deck Builder extras rethought: deck tabs against browser tabs, the Results Gallery against a size switch on the Pictures view | picked (Decision 142) |
 | Canvas 73 | v1 | `canvas-73-admin-card-status/index.html` (`preview.png`, `shots/`) | Phase 13 on the Admin page: where the card list and picture copy live, the card list line, the fill's progress, notices outside Admin | picked (Decision 144) |
+| Canvas 74 | v1 | `canvas-74-test-deep-dive/index.html` (`preview.png`) | The test deep dive: how often CI fails, the three causes, the open flakes, how big; the sort of every red run (section 5); step 2, the Mechanics Lab before main (section 6) | picked (Decision 146; spec 0269) |
 | Canvas 75 | v2 | `canvas-75-picture-copy/index.html` (`preview.png`, `shots/`) | Phase 13 step 2, the picture copy: the card's corners, picture quality, a printing not copied yet, the Admin page's picture lines | picked (Decision 147) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had

@@ -39,6 +39,7 @@ import { dealFiles, fileFilter, matchSpecs, weightOf } from "./browser-shard.mjs
 import { buildDecks, ciDecks, missingDecks } from "./ci-decks.mjs";
 import { changedFiles, describe as describeSelection, loadMap, select, specFiles } from "./touch.mjs";
 import { check as checkSkips, readAllowed } from "./check-browser-skips.mjs";
+import { labFirst, labTouched } from "./lab-first.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const frontend = join(root, "frontend");
@@ -407,7 +408,10 @@ async function preflight(opts) {
   const selection = select(changed, map);
   const plan = browserPlan({ selection, all: opts.all, stacks, map });
   const browser = plan.runs.length > 0;
-  const checks = checksJobCommands(readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8"));
+  const ciText = readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
+  const checks = checksJobCommands(ciText);
+  // Spec 0269: a change the Mechanics Lab can see runs CI's Lab on a branch first (ci/lab-first.mjs).
+  const labFiles = labTouched(changed, ciText);
   const head = sh("git rev-parse --short HEAD");
   const dirty = sh("git status --porcelain --untracked-files=no") !== "";
   const buildId = `${head}${dirty ? "-dirty" : ""}`;
@@ -416,6 +420,7 @@ async function preflight(opts) {
   say(`${buildId}, against ${opts.base}: ${changed.length} files changed`);
   console.log(describeSelection(selection));
   if (opts.all) say("--all: every game spec");
+  say(labFiles.length ? `Mechanics Lab: on CI first, from a branch (spec 0269), for ${labFiles.join(", ")}` : "Mechanics Lab: no Lab file changed, so no Lab-first run");
   if (opts.planOnly) {
     printPlan(plan, stacks, checks);
     return 0;
@@ -429,6 +434,17 @@ async function preflight(opts) {
     console.error("[preflight] no .env in this checkout: the stacks need one (docs/operations/UPDATING.md)");
     return 2;
   }
+  if (labFiles.length && dirty) {
+    console.error("[preflight] this change needs the Mechanics Lab first, which runs on CI from a pushed commit: commit, then run the preflight again (spec 0269)");
+    return 2;
+  }
+  // Started first: CI's build and Lab take longer than everything below.
+  const labJob = labFiles.length
+    ? labFirst({ say: (m) => say(m) }).then((r) => {
+        say(`Mechanics Lab on CI: ${r.ok ? "pass" : "FAIL"}${r.note ? ` -- ${r.note}` : ""}${r.url ? ` ${r.url}` : ""}`);
+        return r;
+      })
+    : Promise.resolve(null);
   const outDir = resolve(opts.out ?? join(root, ".preflight", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)));
   mkdirSync(outDir, { recursive: true });
   say(`logs and reports: ${outDir}`);
@@ -514,6 +530,9 @@ async function preflight(opts) {
     say(`browser: NOT RUN (${!decks.ok ? "a deck is missing" : !stacksResult.ok ? "the stacks did not start" : "the gate failed; --keep-going runs it anyway"})`);
   }
 
+  if (labFiles.length) say("waiting for the Mechanics Lab on CI");
+  const lab = await labJob;
+
   // The summary.
   const browserOk =
     !browser ||
@@ -522,14 +541,14 @@ async function preflight(opts) {
       skipCheck &&
       skipCheck.unexpected.length === 0 &&
       skipCheck.reportsMissing === 0);
-  const ok = gateOk && decks.ok && stacksResult.imageOk && (!browser || (stacksResult.ok && browserOk));
-  const summary = summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir });
+  const ok = gateOk && decks.ok && stacksResult.imageOk && (!browser || (stacksResult.ok && browserOk)) && (!lab || lab.ok);
+  const summary = summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir, lab, labFiles });
   writeFileSync(join(outDir, "summary.md"), summary);
   console.log(`\n${summary}`);
   return ok ? 0 : 1;
 }
 
-function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir }) {
+function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResult, decks, gate, browserRuns, speedRuns, skipCheck, outDir, lab = null, labFiles = [] }) {
   const L = [];
   L.push(`# Preflight ${ok ? "PASSED" : "FAILED"}: ${buildId}, ${clock(t0)} (min:s)`, "");
   L.push(`Against ${opts.base}${opts.all ? ", --all" : ""}; stacks ${opts.stacks.join(", ")}. Logs and reports: ${outDir}`, "");
@@ -547,6 +566,8 @@ function summarize({ ok, t0, buildId, opts, changed, selection, plan, stacksResu
   L.push("## Image, stacks, decks", "");
   L.push(`- image: ${stacksResult.imageOk ? `built once, ${stacksResult.buildSeconds} s` : "FAILED"}; stacks: ${plan.runs.length ? (stacksResult.ok ? `up, ${stacksResult.seconds} s in all` : `NOT up ${stacksResult.note ?? ""}`) : "not needed"}`);
   L.push(`- decks: ${decks.results.length - decks.failed.length}/${decks.results.length} built from ci/decks.json${decks.failed.length ? `; FAILED ${decks.failed.join(", ")}` : ""}${decks.missing.length ? `; MISSING ${decks.missing.join(", ")}` : ""}`, "");
+  L.push("## Mechanics Lab", "");
+  L.push(labFiles.length ? `- on CI first, from a branch (spec 0269): ${lab ? `${lab.ok ? "pass" : "**FAIL**"}${lab.note ? ` -- ${lab.note}` : ""}${lab.url ? ` (${lab.url})` : ""}` : "**NOT RUN**"}; for ${labFiles.join(", ")}` : "- no Lab file changed: none needed", "");
   L.push("## Gate", "", "| step | result | s | at |", "|---|---|---|---|");
   for (const r of gate) L.push(`| ${r.name} | ${r.ok ? (r.note ? `pass (${r.note})` : "pass") : r.skipped ? r.note : "**FAIL**"} | ${r.seconds ?? ""} | ${r.at ?? ""} |`);
   L.push("");

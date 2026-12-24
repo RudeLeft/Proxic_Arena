@@ -82,7 +82,20 @@ everything ran and passed.
    `ci/expected-browser-skips.txt`, the list CI's own machines are held to).
    A deck that was not built, or a stack set up differently from CI's, shows
    up here instead of as a quiet green.
-6. **The summary**: what was selected and why, the gate step by step, each
+6. **The Mechanics Lab, on CI from a branch** (spec 0269, Decision 146),
+   only when the change touches a file the Lab can see: the worker,
+   `forge_patches/`, `forge-pin.properties`, `Test Deck/`, `scripts/lab*.py`,
+   any script CI's Lab job runs, or the Lab's own CI files (`ci/lab-first.mjs`
+   `labTouched`; `node ci/lab-first.mjs --touched` says whether a change
+   needs it). The change must be committed: the preflight then pushes HEAD
+   to `refs/heads/lab-first/<sha>`, starts `ci.yml` there with `lab_only`
+   (the image build, the four Lab machines and the two jobs that read their
+   games; nothing else), does everything above meanwhile, waits for the run
+   (about 25-35 minutes) and deletes the branch. It fails unless every Lab
+   machine, the build and both readers passed; a passed run of the same
+   commit is reused. Not played here: one Lab game needs about 1 GB, and
+   beside the stacks this PC had about 4 GB free (2026-12-23).
+7. **The summary**: what was selected and why, the gate step by step, each
    stack's files, times and counts, the skips, and the speed comparisons
    the change needs (`node ci/measure.mjs touched`).
 
