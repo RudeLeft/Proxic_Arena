@@ -70,6 +70,10 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-db-heading": "a List heading that sorts (spec 0274)",
   "pa-db-row": "a whole List row that opens the card's printings (spec 0274)",
   "pa-db-printing": "a printing to pick (spec 0274)",
+  "pa-builder-fold":
+    "a folded bar: Your decks, Sideboard, a side deck, Brought with the deck (spec 0275)",
+  "pa-builder-fold-title": "folds Your decks again (spec 0275)",
+  "pa-builder-line-btn": "a deck line's 28-pixel button, shown on pointing (spec 0275)",
 };
 
 /** Each <button ...> opening tag in [source], whole (braces and strings respected). */

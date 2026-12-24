@@ -4,7 +4,8 @@
 // page against a stand-in server: the "Saved" line through a change, a failed
 // save and its retry; "changed since"; the greyed button and its waiting
 // lines; a refusal's lines under the button; the Update window and its note.
-// Read as a player reads the page: its words.
+// Spec 0275 adds the deck column (its own block at the end). Read as a
+// player reads the page: its words.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -60,6 +61,7 @@ beforeEach(() => {
   shown = deck();
   saves = [];
   saveFails = 0;
+  checked = NOTHING;
   putAnswer = () =>
     reply({
       deckId: "d9",
@@ -85,6 +87,8 @@ beforeEach(() => {
         return reply({ revision: body.revision + 1, changed: shown.changed, waits: shown.waits });
       }
       if (url.endsWith("/put")) return putAnswer();
+      // Spec 0275: the deck column's check.
+      if (url.endsWith("/check")) return reply(checked);
       return reply(shown);
     }),
   );
@@ -94,6 +98,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
 });
+
+const NOTHING = { checked: true, reasons: [], cards: [], sideboardLeftOut: false, brought: [] };
+let checked: object = NOTHING;
+
+/** Spec 0275: a line's buttons show while it is pointed at. */
+const point = (name: string) =>
+  fireEvent.mouseEnter(screen.getByText(name).closest(".pa-builder-line")!);
 
 const open = async () => {
   render(
@@ -109,6 +120,7 @@ describe("spec 0272: the Saved line", () => {
   it("says Saving... after a change, Saved once the server has the list", async () => {
     await open();
     expect(text()).toContain("Saved");
+    point("Lightning Bolt");
     fireEvent.click(screen.getAllByText("+")[0]!);
     expect(text()).toContain("Saving...");
     expect(saves).toEqual([]);
@@ -127,6 +139,7 @@ describe("spec 0272: the Saved line", () => {
   it("says Not saved while the connection is gone, and saves when it is back", async () => {
     saveFails = 2;
     await open();
+    point("Lightning Bolt");
     fireEvent.click(screen.getAllByText("−")[0]!);
     act(() => void vi.advanceTimersByTime(2000));
     await settle();
@@ -224,5 +237,114 @@ describe("spec 0272: the Update window", () => {
     );
     fireEvent.click(screen.getByText("Cancel"));
     expect(text()).not.toContain("is already in Deck Depot");
+  });
+});
+
+// Spec 0275 (Decision 151, Canvas 78) -- the deck column: Deck Depot's groups
+// in the builder's order, each by mana value then name; the warnings under
+// Put in Deck Depot with their marks, and the same mark on the line; Main
+// count "N of 60"; a line moved to the sideboard joining the same printing there.
+describe("spec 0275: the deck column", () => {
+  const card = (category: string, cmc: number) => ({
+    printingId: `p-${cmc}`,
+    manaCost: "",
+    cmc,
+    category,
+    typeLine: "",
+    layout: "normal",
+    foldedRules: "",
+    section: null,
+  });
+  const line = (quantity: number, cardName: string, sideboard = false) => ({
+    quantity,
+    cardName,
+    setCode: "M10",
+    collectorNumber: "1",
+    sideboard,
+  });
+
+  it("groups Creatures, Spells, Lands, by mana value then name, and marks the warned lines", async () => {
+    shown = deck({
+      lines: [
+        line(20, "Mountain"),
+        line(5, "Lightning Bolt"),
+        line(4, "Fireball"),
+        line(2, "Krenko, Mob Boss"),
+        line(4, "Goblin Guide"),
+        line(4, "Ash Zealot"),
+      ],
+    });
+    checked = {
+      checked: true,
+      reasons: [
+        {
+          text: "Open Format requires at least 60 cards. This deck has 39.",
+          stops: true,
+          lines: [],
+        },
+        {
+          text: 'Open Format allows at most 4 copies of "Lightning Bolt". This deck has 5.',
+          stops: true,
+          lines: [1],
+        },
+        {
+          text: "Krenko, Mob Boss: 2 copies. Allowed, but it's legendary.",
+          stops: false,
+          lines: [3],
+        },
+      ],
+      cards: [
+        card("LAND", 0),
+        card("SPELL", 1),
+        card("SPELL", 1),
+        card("CREATURE", 4),
+        card("CREATURE", 1),
+        card("CREATURE", 2),
+      ],
+      sideboardLeftOut: false,
+      brought: [],
+    };
+    await open();
+    const all = (selector: string) =>
+      [...document.querySelectorAll(selector)].map((el) => el.textContent);
+    expect(all(".pa-builder-group-head")).toEqual(["Creatures10", "Spells9", "Lands20"]);
+    expect(all(".pa-builder-card")).toEqual([
+      "Goblin Guide",
+      "Ash Zealot",
+      "Krenko, Mob Boss",
+      "Fireball",
+      "Lightning Bolt",
+      "Mountain",
+    ]);
+    expect(all(".pa-builder-head")).toEqual(["Main deck39 of 60"]);
+    const marks = (name: string) =>
+      [
+        ...screen.getByText(name).closest(".pa-builder-line")!.querySelectorAll(".pa-builder-mark"),
+      ].map((m) => (m.className.includes("stop") ? "stop" : "warn"));
+    expect(marks("Lightning Bolt")).toEqual(["stop"]);
+    expect(marks("Krenko, Mob Boss")).toEqual(["warn"]);
+    expect(marks("Fireball")).toEqual([]);
+    expect(
+      [...document.querySelectorAll(".pa-builder-reasons li")].map((li) =>
+        li.className.includes("stop") ? "stop" : "warn",
+      ),
+    ).toEqual(["stop", "stop", "warn"]);
+  });
+
+  it("a line moved to the sideboard joins the same printing there, and the sideboard bar opens and closes", async () => {
+    shown = deck({ lines: [line(4, "Lightning Bolt"), line(2, "Lightning Bolt", true)] });
+    await open();
+    point("Lightning Bolt");
+    fireEvent.click(screen.getByText("Move to sideboard").closest("button")!);
+    act(() => void vi.advanceTimersByTime(2000));
+    await settle();
+    expect(saves.at(-1)?.lines).toEqual([
+      expect.objectContaining({ quantity: 6, sideboard: true }),
+    ]);
+    expect(text()).toContain("Main deck0");
+    fireEvent.click(screen.getByText(/Sideboard/).closest("button")!);
+    expect(document.querySelector(".pa-builder-drawer")?.textContent).toContain("Lightning Bolt");
+    fireEvent.click(screen.getByText(/Sideboard/).closest("button")!);
+    expect(document.querySelector(".pa-builder-drawer")).toBeNull();
   });
 });

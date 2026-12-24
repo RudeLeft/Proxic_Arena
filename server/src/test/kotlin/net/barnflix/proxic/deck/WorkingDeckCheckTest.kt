@@ -1,0 +1,342 @@
+package net.barnflix.proxic.deck
+
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.cards.CardFixtures
+import net.barnflix.proxic.cards.CardListStore
+import net.barnflix.proxic.cards.CardRow
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.postgresql.ds.PGSimpleDataSource
+import org.testcontainers.DockerClientFactory
+import java.io.File
+import java.util.UUID
+import javax.sql.DataSource
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/**
+ * Spec 0275 (Phase 13 step 6) -- the deck column's check against a real
+ * PostgreSQL, the test card file as the live card list and a fixed deck
+ * rules document as the engine's. The page's warnings and the server's
+ * refusals agree word for word on a fixed set of decks: each deck goes
+ * through the column's check, through Put in Deck Depot (which runs the same
+ * check), and through the import's own path with a stand-in card checker
+ * that answers as the document does (Put without the column's check).
+ */
+class WorkingDeckCheckTest {
+    private var database: FreshDatabase? = null
+    private lateinit var dataSource: DataSource
+    private val dir = File("build/test-working-check/" + UUID.randomUUID())
+    private lateinit var rude: UUID
+    private val decks by lazy { WorkingDecks(dataSource) }
+
+    /** Sixteen cards of the test list, each one English printing with a picture: (name, set, number). */
+    private lateinit var cards: List<Triple<String, String, String>>
+
+    @BeforeTest
+    fun start() {
+        assumeTrue(
+            runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
+            "SKIPPED: Docker is not available (ADR 0001)",
+        )
+        database = TestPostgres.fresh()
+        dataSource =
+            PGSimpleDataSource().apply {
+                setURL(database!!.jdbcUrl)
+                user = database!!.username
+                password = database!!.password
+            }
+        Accounts(dataSource).createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
+        rude = Accounts(dataSource).findByName("RudeLeft")!!.userId
+        CardListStore(dataSource).load(1, CardFixtures.cards.map(CardRow::from).asSequence())
+        sql("UPDATE card_list_state SET live_slot = 1")
+        cards =
+            query(
+                """
+                SELECT name, set_code, collector_number FROM (
+                  SELECT DISTINCT ON (name) name, set_code, collector_number FROM card_printing
+                   WHERE content_kind = 'card' AND lang = 'en' AND image_png IS NOT NULL
+                     AND coalesce(image_status, '') NOT IN ('missing', 'placeholder')
+                     AND name NOT LIKE '%//%' AND type_line NOT LIKE 'Basic%' AND name NOT LIKE '%"%'
+                     AND type_line NOT LIKE 'Legendary%'
+                   ORDER BY name, set_code, collector_number) n
+                 ORDER BY name LIMIT 16
+                """.trimIndent(),
+            ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }
+        cards.forEach { (_, set, number) -> copied(set, number) }
+    }
+
+    @AfterTest
+    fun stop() {
+        database?.stop()
+        dir.deleteRecursively()
+    }
+
+    private fun sql(statements: String) =
+        dataSource.connection.use { c ->
+            c.createStatement().use {
+                it.execute(statements)
+            }
+        }
+
+    private fun <T> query(
+        q: String,
+        row: (java.sql.ResultSet) -> T,
+    ): List<T> =
+        dataSource.connection.use { c ->
+            c.createStatement().use { s -> s.executeQuery(q).use { r -> buildList { while (r.next()) add(row(r)) } } }
+        }
+
+    private fun copied(
+        set: String,
+        number: String,
+    ) {
+        val sha =
+            "%064x".format(
+                java.math.BigInteger(
+                    1,
+                    java.security.MessageDigest
+                        .getInstance("SHA-256")
+                        .digest("$set/$number".toByteArray()),
+                ),
+            )
+        sql(
+            """
+            INSERT INTO art_asset (content_sha256, byte_size) VALUES ('$sha', 1000) ON CONFLICT DO NOTHING;
+            INSERT INTO card_picture (printing_id, face, full_sha256, source, byte_size, copied_at, copied_by)
+              SELECT id, 0, '$sha', image_png, 1000, now(), 'FILL' FROM card_printing
+               WHERE set_code = '$set' AND collector_number = '$number' AND lang = 'en'
+              ON CONFLICT DO NOTHING;
+            """.trimIndent(),
+        )
+    }
+
+    /** The engine's deck rules as the document carries them: these cards, [uses] marked as using a sideboard. */
+    private fun rules(
+        names: List<String>,
+        uses: String? = null,
+    ): DeckRules.Document {
+        val json =
+            buildJsonObject {
+                putJsonArray("cards") {
+                    names.distinct().forEach { name ->
+                        add(
+                            buildJsonObject {
+                                put("name", name)
+                                put("faces", buildJsonArray { add(name) })
+                                if (name == uses) put("sideboard", CardResolution.USES_SIDEBOARD)
+                                put("printings", buildJsonArray {})
+                            },
+                        )
+                    }
+                }
+                putJsonObject("setCodes") {}
+            }
+        return DeckRules.Document("test-${names.hashCode()}-$uses", json.toString().toByteArray(), ByteArray(0))
+    }
+
+    private fun checker(script: String) =
+        CardResolver(
+            ServerConfig(
+                "0.0.0.0",
+                0,
+                null,
+                File(dir, "checker.jar")
+                    .also {
+                        it.parentFile.mkdirs()
+                        it.writeText("stand-in")
+                    }.path,
+                dir.path,
+            ),
+            fakeChecker(File(dir, "checker-${UUID.randomUUID()}"), script),
+        )
+
+    private fun line(
+        i: Int,
+        quantity: Int = 4,
+        sideboard: Boolean = false,
+    ) = cards[i].let { (name, set, number) -> WorkingLine(quantity, name, set.uppercase(), number, sideboard) }
+
+    private fun working(lines: List<WorkingLine>): UUID {
+        val id = decks.create(rude)
+        assertIs<SaveResult.Saved>(decks.save(rude, id, 1, lines))
+        return id
+    }
+
+    /** What Put in Deck Depot refused the deck for, or nothing when it was put. */
+    private fun putProblems(
+        lines: List<WorkingLine>,
+        put: WorkingDeckPut,
+    ): List<String> =
+        when (val result = runBlocking { put.put(rude, working(lines), update = false, name = null) }) {
+            is PutResult.Refused -> result.problems
+            is PutResult.Put -> emptyList()
+            else -> error("unexpected $result")
+        }
+
+    @Test
+    fun `the page's warnings and the server's refusals agree on a fixed set of decks`() {
+        val pool = cards.drop(1).map { it.first }
+        val decks =
+            mapOf(
+                "a legal 60" to ((1 until 16).map { line(it) }),
+                "41 cards and five copies" to (listOf(line(1, quantity = 5)) + (2 until 11).map { line(it) }),
+                "101 cards" to ((1 until 16).map { line(it) } + WorkingLine(41, "Mountain")),
+                "a card the engine does not play" to ((0 until 15).map { line(it) }),
+                "a sideboard of 16 nothing uses, left out" to
+                    ((1 until 16).map { line(it) } + line(1, quantity = 16, sideboard = true)),
+            )
+        val rules = rules(pool + "Mountain")
+        val check = WorkingDeckCheck(dataSource) { rules }
+        for ((what, lines) in decks) {
+            val page =
+                check
+                    .check(lines)
+                    .reasons
+                    .filter { it.stops }
+                    .map { it.text }
+            val server = putProblems(lines, WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check))
+            assertEquals(page, server, "$what: the page and Put in Deck Depot")
+            // The import's own path, its card checker answering as the document does.
+            val script = if (what == "a card the engine does not play") "notfound" else "words"
+            val import = putProblems(lines, WorkingDeckPut(dataSource, checker(script), null))
+            assertEquals(page, import, "$what: the page and the import's own check")
+        }
+        val shown = check.check(decks.getValue("101 cards")).reasons.map { it.text }
+        assertEquals(listOf("Open Format allows at most 100 cards. This deck has 101."), shown)
+        val engine = check.check(decks.getValue("a card the engine does not play")).reasons.map { it.text }
+        assertEquals(listOf("Line 1, ${cards[0].first}: Arena doesn't know this card yet."), engine)
+    }
+
+    @Test
+    fun `a used sideboard is checked, and five copies mark every line of the card`() {
+        val lines =
+            (1 until 16).map { line(it) } + line(1, quantity = 1, sideboard = true) +
+                line(2, quantity = 15, sideboard = true)
+        val rules = rules(cards.map { it.first }, uses = cards[3].first)
+        val check = WorkingDeckCheck(dataSource) { rules }
+        val seen = check.check(lines)
+        assertEquals(
+            listOf(
+                CheckReason(
+                    "A sideboard can have at most 15 cards. This one has 16.",
+                    true,
+                ),
+                CheckReason(
+                    "Open Format allows at most 4 copies of \"${cards[1].first}\" in the deck and sideboard " +
+                        "together. This deck has 4 in the deck and one in the sideboard.",
+                    true,
+                    listOf(0, 15),
+                ),
+                CheckReason(
+                    "Open Format allows at most 4 copies of \"${cards[2].first}\" in the deck and sideboard " +
+                        "together. This deck has 4 in the deck and 15 in the sideboard.",
+                    true,
+                    listOf(1, 16),
+                ),
+            ),
+            seen.reasons,
+        )
+        assertEquals(false, seen.sideboardLeftOut)
+        val server = putProblems(lines, WorkingDeckPut(dataSource, checker("words"), null, deckCheck = check))
+        assertEquals(seen.reasons.map { it.text }, server)
+    }
+
+    @Test
+    fun `two copies of a legendary creature only warn, and meld, tokens, Roles and Specialize are brought`() {
+        val krenko = printingOf("Krenko, Mob Boss")
+        val bruna = printingOf("Bruna, the Fading Light", "emn")
+        val sheet = query("SELECT id FROM card_printing WHERE name = 'Monster // Sorcerer' LIMIT 1") { it.getString(1) }
+        val brisela = printingOf("Brisela, Voice of Nightmares")
+        // Made-up cards: a Role maker and a Specialize card (the test file holds neither), linking real rows.
+        val sheetPart = """[{"component":"token","name":"Monster // Sorcerer","id":"${sheet[0]}"}]"""
+        madeUp("Zzyzx Role Maker", "zz1", "[]", sheetPart)
+        madeUp(
+            "Zzyzx Specialist, the Test",
+            "zz2",
+            """["Specialize"]""",
+            """[{"component":"combo_piece","name":"Zzyzx Specialist, the Test","id":"${UUID.randomUUID()}"},""" +
+                """{"component":"combo_piece","name":"Brisela, Voice of Nightmares","id":"${brisela.third}"}]""",
+        )
+        val lines =
+            (1 until 13).map { line(it) } +
+                listOf(
+                    WorkingLine(2, krenko.first, krenko.second.uppercase(), numberOf(krenko)),
+                    WorkingLine(1, bruna.first, "EMN", "15"),
+                    WorkingLine(1, "Zzyzx Role Maker", "ZZ1", "1"),
+                    WorkingLine(1, "Zzyzx Specialist, the Test", "ZZ2", "1"),
+                )
+        val rules = rules(lines.map { it.cardName })
+        val seen = WorkingDeckCheck(dataSource) { rules }.check(lines)
+        assertEquals(
+            listOf(
+                CheckReason("Open Format requires at least 60 cards. This deck has 53.", true),
+                CheckReason(
+                    "Krenko, Mob Boss: 2 copies. Allowed, but it's legendary: you can control only one at a time, " +
+                        "so Arena asks you to discard the other.",
+                    false,
+                    listOf(12),
+                ),
+            ),
+            seen.reasons,
+        )
+        assertEquals(
+            listOf(
+                "Goblin" to "Token creature, from Krenko, Mob Boss",
+                "Monster // Sorcerer" to "Role sheet, from Zzyzx Role Maker",
+                "Brisela, Voice of Nightmares" to "Meld result of Bruna and Gisela",
+                "Brisela, Voice of Nightmares" to "Specialize face of Zzyzx Specialist",
+            ),
+            seen.brought.map { it.name to it.why },
+        )
+        assertTrue(seen.brought.all { it.printingId != null }, "each with a picture to bring: ${seen.brought}")
+        assertEquals("CREATURE", seen.cards[12]!!.category)
+    }
+
+    private fun printingOf(
+        name: String,
+        set: String? = null,
+    ): Triple<String, String, String> =
+        query(
+            "SELECT name, set_code, id FROM card_printing WHERE name = '${name.replace("'", "''")}' " +
+                (set?.let { "AND set_code = '$it' " } ?: "") + "AND lang = 'en' ORDER BY set_code LIMIT 1",
+        ) { Triple(it.getString(1), it.getString(2), it.getString(3)) }.single()
+
+    private fun numberOf(p: Triple<String, String, String>) =
+        query("SELECT collector_number FROM card_printing WHERE id = '${p.third}'") { it.getString(1) }.single()
+
+    private fun madeUp(
+        name: String,
+        set: String,
+        keywords: String,
+        parts: String,
+    ) = sql(
+        """
+        INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text,
+          oracle_text_search, colors, color_identity, produced_mana, color_indicator, rarity, set_code, collector_number,
+          lang, paper, games, promo, promo_types, frame_effects, finishes, artist, reserved, full_art, game_changer,
+          image_png, legalities, keywords, related_parts, card_faces, layout, content_kind, colors_mask, identity_mask,
+          produced_mask, trait_flags, pips_w, pips_u, pips_b, pips_r, pips_g, pips_c, back_mana_cost)
+        VALUES (1, gen_random_uuid(), '$name', lower('$name'), '{R}', 1, 'Sorcery', 'Sorcery', '', '', 'R', 'R', '', '',
+          'common', '$set', '1', 'en', true, 'paper', false, '[]', '[]', '[]', 'Test', false, false, false,
+          'https://cards.invalid/x.png', '{}', '$keywords', '$parts', '[]', 'normal', 'card', 8, 8, 0, 0, 0, 0, 0, 1, 0,
+          0, '')
+        """.trimIndent(),
+    )
+}

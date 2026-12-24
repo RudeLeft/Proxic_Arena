@@ -1,0 +1,203 @@
+package net.barnflix.proxic.deck
+
+import kotlinx.serialization.Serializable
+import java.util.Locale
+import javax.sql.DataSource
+
+// Spec 0275 (Phase 13 step 6; Decisions 140 Q14, 151 Q4 A) -- the deck
+// column's check, shown at once as the player builds and run again by Put in
+// Deck Depot (WorkingDeckPut), so the page's warnings and the server's
+// refusals are one list in one set of words.
+//
+// What stops a deck is read from the engine's deck rules document (spec
+// 0021, DeckPool) and worded by the import's own code: OpenFormat's size,
+// copies, sideboard and side deck rules, with each card's side deck as the
+// engine reads it; a card the engine does not play, or whose printing
+// matters and is not one it has (cardsRefused's words); a sideboard nothing
+// in the deck uses is left out first (SideboardUse), as import leaves it.
+// One thing only warns: a legendary permanent held more than once (the
+// Windows Deck Builder's ARN-009 words, from the card list's type line).
+
+/** One reason, as the column lists it: its words, whether it stops the deck, and the lines it is about. */
+@Serializable
+data class CheckReason(
+    val text: String,
+    val stops: Boolean,
+    /** Indexes into the deck's lines. */
+    val lines: List<Int> = emptyList(),
+)
+
+/** A line's card as the column shows it: its printing's picture, cost and group. */
+@Serializable
+data class LineCard(
+    val printingId: String,
+    val manaCost: String,
+    val cmc: Double,
+    /** LAND, CREATURE or SPELL: the engine's rule (land, else creature, else spell) on the front face. */
+    val category: String,
+    val typeLine: String,
+    val layout: String? = null,
+    val foldedRules: String = "",
+    /** CONTRAPTIONS or ATTRACTIONS when the engine sends it to a side deck. */
+    val section: String? = null,
+)
+
+@Serializable
+data class BroughtView(
+    val name: String,
+    val why: String,
+    val printingId: String? = null,
+)
+
+@Serializable
+data class DeckCheckView(
+    /** False when the engine's deck rules could not be read just now: nothing is said about the deck. */
+    val checked: Boolean,
+    val reasons: List<CheckReason>,
+    /** By line; null for a card the card list does not hold. */
+    val cards: List<LineCard?>,
+    val sideboardLeftOut: Boolean,
+    val brought: List<BroughtView>,
+)
+
+/** The stops of a deck, and whether its sideboard is left out. */
+data class DeckStops(
+    val reasons: List<CheckReason>,
+    val sideboardLeftOut: Boolean,
+    /** Some reason is a rule of Open Format (the rest are cards the engine does not play). */
+    val notLegal: Boolean,
+)
+
+class WorkingDeckCheck(
+    dataSource: DataSource,
+    private val rules: () -> DeckRules.Document?,
+) {
+    private val cards = CheckCards(dataSource)
+
+    fun check(lines: List<WorkingLine>): DeckCheckView {
+        val rows = cards.forLines(lines)
+        val pool = rules()?.let { DeckPool.of(it) }
+        val stops = pool?.let { stops(lines, it) }
+        val kept = lines.indices.filter { stops?.sideboardLeftOut != true || !lines[it].sideboard }
+        val brought = BroughtCards.of(kept.mapNotNull { rows[it] }, cards)
+        return DeckCheckView(
+            checked = stops != null,
+            reasons = stops?.reasons.orEmpty() + legendary(lines, rows),
+            cards = rows.mapIndexed { i, row -> row?.let { lineCard(it, pool?.card(lines[i].cardName)?.section) } },
+            sideboardLeftOut = stops?.sideboardLeftOut == true,
+            brought = brought.map { BroughtView(it.name, it.why, it.printing?.id?.toString()) },
+        )
+    }
+
+    /** The deck's stops from the engine's deck rules; null when they could not be read just now. */
+    fun stops(lines: List<WorkingLine>): DeckStops? = rules()?.let { stops(lines, DeckPool.of(it)) }
+
+    /** What the deck's cards bring, for Put in Deck Depot: [lines] as kept (a left-out sideboard taken off). */
+    fun brought(lines: List<WorkingLine>): List<Brought> = BroughtCards.of(cards.forLines(lines).filterNotNull(), cards)
+
+    companion object {
+        /** The reasons that stop the deck, in the import's words and order. */
+        fun stops(
+            lines: List<WorkingLine>,
+            pool: DeckPool,
+        ): DeckStops {
+            val sent = WorkingDeckPut.parsed(lines)
+            val leftOut =
+                sent.sideboard.isNotEmpty() &&
+                    sent.entries.none { pool.card(it.name)?.sideboard == CardResolution.USES_SIDEBOARD } &&
+                    sent.sideboard.none { pool.card(it.name)?.sideboard == CardResolution.COMPANION }
+            val deck = if (leftOut) sent.copy(sideboard = emptyList()) else sent
+            val sections = deck.allEntries.mapNotNull { e -> pool.card(e.name)?.section?.let { e.name to it } }.toMap()
+            val violations =
+                OpenFormat.validate(deck, sections).map { v ->
+                    val about =
+                        if (v.code == "TOO_MANY_COPIES" && v.line > 0) {
+                            val name = lines[v.line - 1].cardName.lowercase(Locale.ROOT)
+                            deck.allEntries.filter { it.name.lowercase(Locale.ROOT) == name }.map { it.lineNumber - 1 }
+                        } else {
+                            emptyList()
+                        }
+                    CheckReason(v.detail, true, about)
+                }
+            val refused =
+                deck.allEntries.mapNotNull { e ->
+                    val card = pool.card(e.name)
+                    val words =
+                        when {
+                            card == null -> CardResolution.wordsFor(CardResolution.Status.NOT_FOUND)
+                            !pool.hasPrinting(card, e.setCode, e.collectorNumber) -> PRINTING_MATTERS
+                            else -> return@mapNotNull null
+                        }
+                    CheckReason("Line ${e.lineNumber}, ${e.name}: $words", true, listOf(e.lineNumber - 1))
+                }
+            return DeckStops(violations + refused, leftOut, violations.isNotEmpty())
+        }
+
+        /** Spec 0024's words for a card whose printing changes what it does, in a printing the engine lacks. */
+        const val PRINTING_MATTERS = "This card works differently in each printing, and Arena doesn't have this one."
+
+        private val PERMANENT = setOf("artifact", "battle", "creature", "enchantment", "land", "planeswalker")
+
+        /** Any face Legendary and a permanent type (the Windows app's _is_legendary_permanent). */
+        internal fun legendaryPermanent(typeLine: String): Boolean =
+            typeLine.split("//").any { face ->
+                val words =
+                    face
+                        .trim()
+                        .split(Regex("\\s+[—–-]\\s+"), limit = 2)[0]
+                        .split(Regex("\\s+"))
+                        .map { it.lowercase(Locale.ROOT) }
+                        .toSet()
+                "legendary" in words && words.any { it in PERMANENT }
+            }
+
+        /** ARN-009 -- a legendary permanent held more than once in the main deck: a warning, never a stop. */
+        internal fun legendary(
+            lines: List<WorkingLine>,
+            rows: List<CheckRow?>,
+        ): List<CheckReason> =
+            lines.indices
+                .filter { !lines[it].sideboard && rows[it]?.let { r -> legendaryPermanent(r.typeLine) } == true }
+                .groupBy {
+                    lines[it]
+                        .cardName
+                        .substringBefore(" // ")
+                        .trim()
+                        .lowercase(Locale.ROOT)
+                }.mapNotNull { (_, at) ->
+                    val copies = at.sumOf { lines[it].quantity }
+                    if (copies < 2) return@mapNotNull null
+                    val name = lines[at.first()].cardName.substringBefore(" // ").trim()
+                    CheckReason(
+                        "$name: $copies copies. Allowed, but it's legendary: you can control only one at a time, " +
+                            "so Arena asks you to discard the other.",
+                        false,
+                        at,
+                    )
+                }
+
+        private fun lineCard(
+            row: CheckRow,
+            section: String?,
+        ): LineCard {
+            val front = row.typeLine.substringBefore(" // ")
+            val words = front.split(Regex("[\\s—–-]+")).toSet()
+            val category =
+                when {
+                    "Land" in words -> "LAND"
+                    "Creature" in words -> "CREATURE"
+                    else -> "SPELL"
+                }
+            return LineCard(
+                row.id.toString(),
+                row.manaCost.substringBefore(" // ").trim(),
+                row.cmc,
+                category,
+                row.typeLine,
+                row.layout,
+                row.foldedRules,
+                section,
+            )
+        }
+    }
+}

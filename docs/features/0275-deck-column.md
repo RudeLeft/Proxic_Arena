@@ -1,6 +1,7 @@
 # 0275 — Building the deck: the deck column, checks, tokens (Phase 13, P13-06)
 
-**Status:** Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, not yet released (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going
+unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 6 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 6 — Building
 the deck") with **Decision 151** (the owner's picks on Canvas 78) for the look, and Decisions 140 Q14 (checks at once,
 again on Put in Deck Depot), 141 and 142 (no Undo). The canvas is
@@ -63,3 +64,22 @@ Only administrators until Gate A.
 ## Not in this spec
 
 Stats (step 7), decklists in and out (step 8), proxy printing (step 9), the extras, format checks (step 14).
+
+## Departures (as built)
+
+- **One check, on the server.** The page's warnings come from `POST /api/working-decks/check` (`WorkingDeckCheck`),
+  the same code Put in Deck Depot runs first; the page holds no copy of the rules. Put in Deck Depot now refuses with
+  every stop the rules document finds (size, copies, sideboard, side decks, cards Arena can't play, printings that
+  matter) instead of only the "certain" ones; it still asks the engine when they pass, and falls back to the old
+  check when the rules document is not there.
+- **A line's group, mana cost and "legendary"** come from the card list's type line (deck building only); the stops
+  come only from the engine's document. A card the card list does not hold sits in Spells.
+- **Ordinary tokens are brought too** (the spec's "tokens"; the Windows app brought only Roles, meld results and
+  Specialize faces). "Meld result of" and "Specialize face of" name the cards by the part before the comma, as the
+  spec's examples do. An Update keeps the deck's own token cards and adds the brought ones it lacks.
+- **"Your decks" folds** to a 42-high bar at the top of the deck column while a deck is open (Canvas 78 has no deck
+  list; the list would otherwise push the top and the list down); a click opens it over the column. With no deck open
+  it is the open list, as before.
+- **The warnings list** scrolls inside the top past 220 pixels, so a deck with many reasons keeps its list on screen.
+- **A line's buttons are named** by a tip drawn above the button on pointing (no browser tooltip).
+

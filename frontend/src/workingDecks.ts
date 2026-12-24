@@ -248,3 +248,59 @@ export function changedLine(changed: number): string | null {
   if (changed <= 0) return null;
   return `${changed === 1 ? "1 card" : `${changed} cards`} changed since it was put in Deck Depot`;
 }
+
+// Spec 0275 (Phase 13 step 6) -- the deck column's check: its warnings (each
+// stopping the deck or only warning, and the lines it is about), each line's
+// card (cost, group, picture), and what the deck brings. The server runs the
+// same check again on Put in Deck Depot, so its words are the refusal's.
+
+export interface CheckReason {
+  text: string;
+  stops: boolean;
+  /** Indexes into the deck's lines. */
+  lines: number[];
+}
+
+export interface LineCard {
+  printingId: string;
+  manaCost: string;
+  cmc: number;
+  category: "LAND" | "CREATURE" | "SPELL";
+  typeLine: string;
+  layout: string | null;
+  foldedRules: string;
+  /** CONTRAPTIONS or ATTRACTIONS: the line goes to that side deck. */
+  section: string | null;
+}
+
+export interface BroughtCard {
+  name: string;
+  why: string;
+  printingId: string | null;
+}
+
+export interface DeckCheck {
+  checked: boolean;
+  reasons: CheckReason[];
+  /** By line; null for a card the card list does not hold. */
+  cards: (LineCard | null)[];
+  sideboardLeftOut: boolean;
+  brought: BroughtCard[];
+}
+
+/** The check of [lines] as they are now; null when the server did not answer. */
+export async function checkDeck(
+  lines: WorkingLine[],
+  fetchFn: typeof fetch = fetch,
+): Promise<DeckCheck | null> {
+  try {
+    const response = await apiFetch(
+      "/api/working-decks/check",
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ lines }) },
+      fetchFn,
+    );
+    return response.ok ? await body<DeckCheck>(response) : null;
+  } catch {
+    return null;
+  }
+}

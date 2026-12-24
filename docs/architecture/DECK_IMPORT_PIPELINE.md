@@ -78,6 +78,22 @@ none is refused by name; a card no printing has one of yet waits for it). It wri
 through `saveDeck` / `saveDeckLines` (`DeckRows.kt`) in one transaction, or for an **Update**
 replaces the Depot deck's lines, back faces and crops in place (same id; tokens kept).
 
+**The deck column's check (spec 0275, Decision 151).** Since spec 0275 the stop list comes from
+`WorkingDeckCheck` (`deck/WorkingDeckCheck.kt`): the engine's deck rules document (`DeckPool`, the
+same document as `/api/deck-rules`) for each card's section and whether its printing matters, then
+`OpenFormat.validate` and the import's own words (`CardResolution.wordsFor`, `SideboardUse`). The
+page asks it at once as the deck changes (`POST /api/working-decks/check`, administrators only):
+the reasons (each stops the deck or only warns, with the lines it is about), each line's card
+(`CheckCards`: cost, group, picture), "Sideboard left out", and what the deck brings. Put in Deck
+Depot runs the same `stops` first, so its refusal has the page's words; it falls back to
+`certainViolations` only when the rules document is not there, and still asks the engine
+(`legalityByForge`) when the stops pass. More than one copy of a legendary permanent only warns.
+**Brought with the deck** (`BroughtCards.kt`, ported from the Windows app's `arena_tokens.py` and
+`arena_check.py`): from the card list's related parts, the tokens and Role sheets the deck's cards
+make (sent as token cards, Role sheets with their second face turned, `TurnedPicture`), meld
+results and Specialize faces (filed as pictures by their own name, `deck_face_art`); never counted,
+never a reason to refuse. An Update keeps the deck's own token cards and adds brought ones it lacks.
+
 ## Steps
 
 ### Upload
@@ -193,7 +209,9 @@ anyone else to the lobby). Three columns: the filters (`BuilderFilters.tsx`,
 spec 0273's criteria and live counts), the results (`BuilderResults.tsx`:
 Pictures and List, drawing only what is on screen and asking the worker for
 60 rows at a time), and the deck (`BuilderDeck.tsx`, spec 0272's working
-decks). A card's printings window is `BuilderPrintings.tsx`; the default
+decks; since spec 0275 the deck column of `BuilderDeckLines.tsx`: a top that
+stays, Deck Depot's groups scrolling under it, folded bars for the sideboard,
+side decks and "Brought with the deck"). A card's printings window is `BuilderPrintings.tsx`; the default
 printing a quick add takes is `printingPick.ts` (the server's own order,
 `BuilderCards.defaultPrinting`). The page's code and the card file load only
 on this page.

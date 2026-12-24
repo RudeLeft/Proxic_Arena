@@ -3,14 +3,30 @@
 // player's working decks at its top, then the open deck with its "Saved"
 // line, its "changed since" line, its lines with + and -, and Put in Deck
 // Depot. Spec 0274 removed the "Add a card by its exact name" box: search
-// adds cards now. Step 6 brings the real deck column.
+// adds cards now. Spec 0275 (step 6, Decision 151, Canvas 78) made it the
+// real deck column: its top (name, Saved, changed since, Put in Deck Depot
+// and the warnings under it) never moves, the list scrolls under it
+// (BuilderDeckLines), and the warnings come from the server's own check, the
+// one Put in Deck Depot runs again.
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ask } from "./Ask";
 import { LoadFailed } from "./LoadState";
+import { BuilderPrintings } from "./BuilderPrintings";
+import {
+  Folds,
+  LinePicture,
+  MainList,
+  Mark,
+  type LineActions,
+  type Pointed,
+  type Shown,
+} from "./BuilderDeckLines";
 import {
   changedLine,
+  checkDeck,
+  type DeckCheck,
   putInDepot,
   renameWorkingDeck,
   saveLines,
@@ -45,6 +61,7 @@ export function DeckList({
   onRetry,
   onNew,
   onDelete,
+  folded = false,
 }: {
   decks: WorkingSummary[] | null;
   failed: boolean;
@@ -53,13 +70,40 @@ export function DeckList({
   onRetry: () => Promise<void>;
   onNew: () => Promise<void>;
   onDelete: (id: string) => Promise<boolean>;
+  /** Spec 0275 -- with a deck open, the list folds to one bar at the column's top; a click opens it. */
+  folded?: boolean;
 }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [unfolded, setUnfolded] = useState(false);
+  useEffect(() => setUnfolded(false), [openId]);
+  if (folded && !unfolded)
+    return (
+      <section className="pa-section pa-builder-list pa-builder-list-folded">
+        <button type="button" className="pa-builder-fold" onClick={() => setUnfolded(true)}>
+          <span>▸ Your decks</span>
+          <b>{decks?.length ?? ""}</b>
+        </button>
+      </section>
+    );
   return (
-    <section className="pa-section pa-panel pa-builder-list">
+    <section
+      className={`pa-section pa-panel pa-builder-list${folded ? " pa-builder-list-open" : ""}`}
+    >
       <div className="pa-panel-head">
-        <h2 className="pa-panel-title">Your decks</h2>
+        <h2 className="pa-panel-title">
+          {folded ? (
+            <button
+              type="button"
+              className="pa-builder-fold-title"
+              onClick={() => setUnfolded(false)}
+            >
+              ▾ Your decks
+            </button>
+          ) : (
+            "Your decks"
+          )}
+        </h2>
         <button type="button" className="pa-btn pa-btn-main" onClick={() => void onNew()}>
           New deck
         </button>
@@ -247,6 +291,55 @@ export function DeckColumn({
     };
   });
 
+  // Spec 0275 -- move a line to the other part of the deck, change its printing, take it out.
+  const merged = (next: WorkingLine[]) =>
+    next.reduce<WorkingLine[]>((out, l) => {
+      const same = out.find((o) => sameLine(o, l));
+      if (same) same.quantity += l.quantity;
+      else out.push({ ...l });
+      return out;
+    }, []);
+  const move = (line: WorkingLine) =>
+    change(
+      merged(lines.current.map((l) => (sameLine(l, line) ? { ...l, sideboard: !l.sideboard } : l))),
+    );
+  const remove = (line: WorkingLine) => change(lines.current.filter((l) => !sameLine(l, line)));
+  const reprint = (line: WorkingLine, picked: WorkingLine) =>
+    change(
+      merged(
+        lines.current.map((l) =>
+          sameLine(l, line)
+            ? {
+                ...l,
+                setCode: picked.setCode ?? null,
+                collectorNumber: picked.collectorNumber ?? null,
+              }
+            : l,
+        ),
+      ),
+    );
+  const actions: LineActions = {
+    step,
+    move,
+    change: (shown) => setChanging(shown),
+    remove,
+  };
+
+  // Spec 0275 -- the server's check of the lines as they are now, the newest answer winning.
+  const [check, setCheck] = useState<{ sent: WorkingLine[]; result: DeckCheck } | null>(null);
+  const asked = useRef(0);
+  const shownLines = deck?.lines;
+  useEffect(() => {
+    if (!shownLines) return;
+    const ask = ++asked.current;
+    void checkDeck(shownLines).then((result) => {
+      if (result && ask === asked.current) setCheck({ sent: shownLines, result });
+    });
+  }, [shownLines]);
+  const [pointed, setPointed] = useState<Pointed | null>(null);
+  const [changing, setChanging] = useState<Shown | null>(null);
+  const column = useRef<HTMLElement | null>(null);
+
   const send = async (update: boolean, name: string | null) => {
     await flush();
     setPut({ kind: "checking" });
@@ -277,66 +370,138 @@ export function DeckColumn({
     );
   if (!deck) return <section className="pa-section pa-panel pa-builder-deck" />;
 
-  const main = deck.lines.filter((l) => !l.sideboard);
-  const side = deck.lines.filter((l) => l.sideboard);
-  const count = (ls: WorkingLine[]) => ls.reduce((n, l) => n + l.quantity, 0);
   const changed = changedLine(deck.changed);
   const waiting = deck.waits.length > 0;
+  const view = shownOf(deck.lines, check);
+  const main = view.filter((s) => !s.line.sideboard && !s.card?.section);
+  const reasons = check?.result.reasons ?? [];
+  const said = new Set(reasons.map((r) => r.text));
+  // A refusal's reasons the column does not list already (a picture it waits for, the engine's own answer).
+  const others = put.kind === "refused" ? put.problems.filter((p) => !said.has(p)) : [];
+  const total = main.reduce((n, s) => n + s.line.quantity, 0);
+  const sizeStops = reasons.some(
+    (r) => r.stops && r.lines.length === 0 && /\bcards\. This deck has\b/.test(r.text),
+  );
+  const short = sizeStops ? `${total} of ${total < MIN_CARDS ? MIN_CARDS : MAX_CARDS}` : null;
+  const pointedShown = pointed ? view.find((s) => s.key === pointed.key) : undefined;
 
   return (
-    <section className="pa-section pa-panel pa-builder-deck">
-      <p className="pa-builder-kicker">Working deck · {deck.origin ? "from Deck Depot" : "new"}</p>
-      <DeckName
-        deck={deck}
-        onNamed={(displayName) => {
-          setDeck({ ...deck, displayName });
-          void onChanged();
-        }}
-      />
-      <SavedLine state={save} />
-      {changed && (
-        <p className="pa-builder-changed">
-          <span className="pa-builder-dot pa-builder-dot-gold" />
-          {changed}
+    <section className="pa-section pa-panel pa-builder-deck" ref={column}>
+      <div className="pa-builder-top">
+        <p className="pa-builder-kicker">
+          Working deck · {deck.origin ? "from Deck Depot" : "new"}
         </p>
-      )}
-      <Lines title={`Main deck (${count(main)})`} lines={main} onStep={step} />
-      {side.length > 0 && <Lines title={`Sideboard (${count(side)})`} lines={side} onStep={step} />}
-      <div className="pa-builder-put">
-        <button
-          type="button"
-          className="pa-btn pa-btn-main pa-btn-wide"
-          disabled={waiting || put.kind === "checking"}
-          onClick={() => {
-            if (deck.origin) setChoosing(true);
-            else void send(false, null);
+        <DeckName
+          deck={deck}
+          onNamed={(displayName) => {
+            setDeck({ ...deck, displayName });
+            void onChanged();
           }}
-        >
-          {put.kind === "checking" && !choosing ? "Checking..." : "Put in Deck Depot"}
-        </button>
-        {waiting &&
-          deck.waits.map((name) => (
-            <p key={name} className="pa-builder-wait">
-              Waits for the picture of {name}
-            </p>
-          ))}
-        {put.kind === "done" && !choosing && (
-          <p className="pa-builder-done">
-            In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open it in Deck Depot</Link>
+        />
+        <SavedLine state={save} />
+        {changed && (
+          <p className="pa-builder-changed">
+            <span className="pa-builder-dot pa-builder-dot-gold" />
+            {changed}
           </p>
         )}
-        {put.kind === "refused" && !choosing && (
-          <div className="pa-builder-refused">
-            <p>{put.name} was not put in Deck Depot. It stays here, saved.</p>
-            {put.problems.map((p) => (
-              <p key={p} className="pa-builder-reason">
-                {p}
+        <div className="pa-builder-put">
+          <button
+            type="button"
+            className="pa-btn pa-btn-main pa-btn-wide"
+            disabled={waiting || put.kind === "checking"}
+            onClick={() => {
+              if (deck.origin) setChoosing(true);
+              else void send(false, null);
+            }}
+          >
+            {put.kind === "checking" && !choosing ? "Checking..." : "Put in Deck Depot"}
+          </button>
+          {waiting &&
+            deck.waits.map((name) => (
+              <p key={name} className="pa-builder-wait">
+                Waits for the picture of {name}
               </p>
             ))}
-          </div>
-        )}
-        {put.kind === "failed" && !choosing && <p className="pa-builder-reason">{put.message}</p>}
+          {put.kind === "done" && !choosing && (
+            <p className="pa-builder-done">
+              In Deck Depot · <Link to={`/decks?deck=${put.deckId}`}>Open it in Deck Depot</Link>
+            </p>
+          )}
+          {put.kind === "refused" && !choosing && (
+            <p className="pa-builder-refused">
+              {put.name} was not put in Deck Depot. It stays here, saved.
+            </p>
+          )}
+          {put.kind === "failed" && !choosing && <p className="pa-builder-reason">{put.message}</p>}
+          {(reasons.length > 0 || others.length > 0) && (
+            <ul className="pa-builder-reasons">
+              {others.map((text) => (
+                <li key={text} className="pa-builder-stop">
+                  <Mark stops />
+                  <span>{text}</span>
+                </li>
+              ))}
+              {reasons.map((r) => (
+                <li key={r.text} className={r.stops ? "pa-builder-stop" : "pa-builder-warn"}>
+                  <Mark stops={r.stops} />
+                  <span>{r.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
+      <div className="pa-builder-lower">
+        <div className="pa-builder-scroll">
+          <MainList
+            shown={main}
+            short={short}
+            pointed={pointed?.key ?? null}
+            onPoint={setPointed}
+            actions={actions}
+          />
+        </div>
+        <Folds
+          parts={{
+            sideboard: view.filter((s) => s.line.sideboard),
+            sections: {
+              ATTRACTIONS: view.filter(
+                (s) => !s.line.sideboard && s.card?.section === "ATTRACTIONS",
+              ),
+              CONTRAPTIONS: view.filter(
+                (s) => !s.line.sideboard && s.card?.section === "CONTRAPTIONS",
+              ),
+            },
+            brought: check?.result.brought ?? [],
+            sideboardLeftOut: check?.result.sideboardLeftOut ?? false,
+          }}
+          pointed={pointed?.key ?? null}
+          onPoint={setPointed}
+          actions={actions}
+        />
+      </div>
+      {pointed && pointedShown && column.current && (
+        <LinePicture
+          shown={pointedShown}
+          top={pointed.top}
+          left={column.current.getBoundingClientRect().left}
+        />
+      )}
+      {changing && (
+        <BuilderPrintings
+          name={changing.line.cardName}
+          typeLine={changing.card?.typeLine ?? ""}
+          foldedRules={changing.card?.foldedRules ?? ""}
+          wanted={changing.card?.printingId ?? null}
+          action="Use this printing"
+          onAdd={(picked) => {
+            reprint(changing.line, picked);
+            setChanging(null);
+          }}
+          onClose={() => setChanging(null)}
+        />
+      )}
       {choosing && deck.origin && (
         <PutChoice
           deck={deck}
@@ -352,6 +517,48 @@ export function DeckColumn({
       )}
     </section>
   );
+}
+
+/** Open Format's size, as the column's count says it ("58 of 60"). */
+const MIN_CARDS = 60;
+const MAX_CARDS = 100;
+
+const keyOf = (l: WorkingLine) =>
+  [
+    l.cardName.toLowerCase(),
+    (l.setCode ?? "").toLowerCase(),
+    l.collectorNumber ?? "",
+    l.sideboard ? "s" : "m",
+  ].join("|");
+
+/**
+ * Each line with its card and mark, from the newest check: matched by the
+ * line itself, so a line added since keeps its place until the next answer.
+ */
+function shownOf(
+  lines: WorkingLine[],
+  check: { sent: WorkingLine[]; result: DeckCheck } | null,
+): Shown[] {
+  const cards = new Map<string, Shown["card"]>();
+  const marks = new Map<string, Shown["mark"]>();
+  if (check) {
+    check.sent.forEach((l, i) =>
+      cards.set(keyOf({ ...l, sideboard: false }), check.result.cards[i] ?? null),
+    );
+    for (const r of check.result.reasons)
+      for (const i of r.lines) {
+        const l = check.sent[i];
+        if (!l) continue;
+        const key = keyOf(l);
+        if (marks.get(key) !== "stop") marks.set(key, r.stops ? "stop" : "warn");
+      }
+  }
+  return lines.map((line) => ({
+    key: keyOf(line),
+    line,
+    card: cards.get(keyOf({ ...line, sideboard: false })) ?? null,
+    mark: marks.get(keyOf(line)) ?? null,
+  }));
 }
 
 function SavedLine({ state }: { state: SaveState }) {
@@ -442,39 +649,6 @@ function DeckName({ deck, onNamed }: { deck: WorkingDeck; onNamed: (name: string
         </p>
       )}
     </form>
-  );
-}
-
-function Lines({
-  title,
-  lines,
-  onStep,
-}: {
-  title: string;
-  lines: WorkingLine[];
-  onStep: (line: WorkingLine, by: number) => void;
-}) {
-  return (
-    <div className="pa-builder-lines">
-      <h3>{title}</h3>
-      <ul>
-        {lines.map((line) => (
-          <li key={`${line.cardName}|${line.setCode ?? ""}|${line.collectorNumber ?? ""}`}>
-            <span className="pa-builder-qty">{line.quantity}</span>
-            <span className="pa-builder-card">{line.cardName}</span>
-            <span className="pa-builder-set">
-              {[line.setCode, line.collectorNumber].filter(Boolean).join(" ")}
-            </span>
-            <button type="button" className="pa-btn pa-btn-sm" onClick={() => onStep(line, 1)}>
-              +
-            </button>
-            <button type="button" className="pa-btn pa-btn-sm" onClick={() => onStep(line, -1)}>
-              −
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

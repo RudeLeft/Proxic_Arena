@@ -32,6 +32,7 @@ export function BuilderPrintings({
   typeLine,
   foldedRules,
   wanted,
+  action = "Add 1 to the deck",
   onAdd,
   onClose,
 }: {
@@ -40,6 +41,8 @@ export function BuilderPrintings({
   foldedRules: string;
   /** The printing a List row named; null for the quick add's. */
   wanted: string | null;
+  /** Spec 0275 -- the button under the picked printing: Change printing's "Use this printing". */
+  action?: string;
   onAdd: (line: WorkingLine) => void;
   onClose: () => void;
 }) {
@@ -164,7 +167,7 @@ export function BuilderPrintings({
                   className="pa-btn pa-btn-main pa-db-picked-add"
                   onClick={() => onAdd(lineOf(card.name, picked))}
                 >
-                  Add 1 to the deck
+                  {action}
                 </button>
                 {canFlip && (
                   <button type="button" className="pa-btn" onClick={() => setFlipped(!flipped)}>

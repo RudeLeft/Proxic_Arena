@@ -58,6 +58,10 @@ class WorkingDeckPut(
     /** The picture copy, to fetch a printing's picture not copied yet (Decision 140 Q4); null when it is off. */
     private val pictures: PictureCopy?,
     private val deckAccess: DeckAccessListener = DeckAccessListener.NONE,
+    /** Spec 0275 -- the deck column's own check: its stops refuse here too, word for word. */
+    private val deckCheck: WorkingDeckCheck? = null,
+    /** Spec 0275 -- where a Role sheet's second Role is turned upright; null: it goes without a picture. */
+    private val turn: TurnedPicture? = null,
 ) {
     private val log = LoggerFactory.getLogger(WorkingDeckPut::class.java)
     private val cards = BuilderCards(dataSource)
@@ -117,8 +121,13 @@ class WorkingDeckPut(
         if (waiting.isNotEmpty()) {
             return PutResult.Refused("PICTURE_WAITING", "", waiting.map { "Waits for the picture of $it" }, waiting)
         }
-        val certain = OpenFormat.certainViolations(sent)
-        if (certain.isNotEmpty()) return refused(notLegal(certain))
+        val stops = deckCheck?.stops(working.lines)
+        if (stops != null) {
+            if (stops.reasons.isNotEmpty()) return refusedBy(stops)
+        } else {
+            val certain = OpenFormat.certainViolations(sent)
+            if (certain.isNotEmpty()) return refused(notLegal(certain))
+        }
         nameTaken(owner, displayName, target, workingId)?.let { return it }
 
         val resolutions = resolver.resolve(sent.allEntries).associateBy { it.key }
@@ -139,6 +148,13 @@ class WorkingDeckPut(
         if (problems.isNotEmpty()) {
             return PutResult.Refused("PICTURE_MISSING", "Some cards in this deck have no picture:", problems)
         }
+        // Spec 0275 -- what the deck's cards bring, with their pictures (never a reason to refuse).
+        val kept = working.lines.filter { !it.sideboard || deck.sideboard.isNotEmpty() }
+        val tokens =
+            deckCheck
+                ?.let {
+                    BroughtPictures(cards, pictures, turn).fill(it.brought(kept), art, working.lines.size)
+                }.orEmpty()
 
         val prepared =
             PreparedImport(
@@ -147,7 +163,7 @@ class WorkingDeckPut(
                 displayName = displayName,
                 sourceFilename = SOURCE,
                 checksum = null,
-                deck = deck,
+                deck = deck.copy(tokens = tokens),
                 resolutions = resolutions,
                 art = art,
                 crops = crops,
@@ -221,7 +237,14 @@ class WorkingDeckPut(
                     it.executeUpdate()
                 }
             }
-            saveDeckLines(c, prepared.copy(deck = prepared.deck.copy(tokens = emptyList())))
+            // Its own token cards stay; what the deck's cards bring is added beside them (spec 0275).
+            val held = heldTokens(c, deckId)
+            val last = held.values.maxOrNull() ?: 0
+            val brought =
+                prepared.deck.tokens
+                    .filter { it.name.lowercase(Locale.ROOT) !in held }
+                    .mapIndexed { i, token -> token.copy(lineNumber = last + i + 1) }
+            saveDeckLines(c, prepared.copy(deck = prepared.deck.copy(tokens = brought)))
             val next = if (cardChange) version + 1 else version
             c
                 .prepareStatement(
@@ -317,3 +340,23 @@ class WorkingDeckPut(
             )
     }
 }
+
+/** Spec 0275 -- the column's stops, as the import words a refusal of each kind. */
+private fun refusedBy(stops: DeckStops): PutResult.Refused {
+    val reasons = stops.reasons.map { it.text }
+    return if (stops.notLegal) {
+        PutResult.Refused("DECK_NOT_LEGAL", "The deck is not legal in Open Format.", reasons)
+    } else {
+        PutResult.Refused("CARDS_NOT_RESOLVED", "Some cards in this deck are not supported yet.", reasons)
+    }
+}
+
+/** The deck's own token cards: name (lowercase) to line. */
+private fun heldTokens(
+    c: Connection,
+    deckId: UUID,
+): Map<String, Int> =
+    c.prepareStatement("SELECT lower(token_name), line_number FROM deck_token WHERE deck_id = ?").use {
+        it.setObject(1, deckId)
+        it.executeQuery().use { r -> buildMap { while (r.next()) put(r.getString(1), r.getInt(2)) } }
+    }

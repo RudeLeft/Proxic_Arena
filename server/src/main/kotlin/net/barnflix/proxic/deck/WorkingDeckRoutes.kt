@@ -35,6 +35,7 @@ import javax.sql.DataSource
 //   PUT    /api/working-decks/{id}/name       rename; a taken name is refused with the next free one offered
 //   DELETE /api/working-decks/{id}
 //   POST   /api/working-decks/{id}/put        Put in Deck Depot: {update} or a new deck {displayName}
+//   POST   /api/working-decks/check           spec 0275: the deck column's check of {lines}, at once as they change
 //   POST   /api/decks/{deckId}/edit           Edit (own deck) or Edit a copy (shared): the working deck's id
 
 @Serializable
@@ -125,12 +126,22 @@ fun Route.workingDeckRoutes(
     dataSource: DataSource,
     depot: WorkingDeckPut,
     hall: HallCache?,
+    check: WorkingDeckCheck,
 ) {
     val desk = WorkingDesk(dataSource, depot, hall)
     route("/working-decks") {
         listRoutes(desk)
         saveRoutes(desk)
         putRoute(desk)
+        // Spec 0275 -- the deck column's warnings, groups and "Brought with the deck", for the lines as they are now.
+        post("/check") {
+            admin() ?: return@post
+            val lines = runCatching { call.receive<CheckRequest>() }.getOrNull()?.lines?.takeIf { valid(it) }
+            if (lines == null) {
+                return@post call.respondError(HttpStatusCode.BadRequest, "INVALID_REQUEST", UNCHECKED)
+            }
+            call.respond(withContext(Dispatchers.IO) { check.check(lines) })
+        }
     }
     editRoute(desk)
 }
@@ -323,6 +334,13 @@ private fun Route.putRoute(desk: WorkingDesk) {
         }
     }
 }
+
+private const val UNCHECKED = "That deck list can't be checked."
+
+@Serializable
+data class CheckRequest(
+    val lines: List<WorkingLine> = emptyList(),
+)
 
 /** Decision 149 Q1 -- Edit on your own deck, Edit a copy on a deck shared with you. */
 private fun Route.editRoute(desk: WorkingDesk) {

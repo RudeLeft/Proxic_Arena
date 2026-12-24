@@ -1,0 +1,330 @@
+// The deck column's list -- spec 0275 (Phase 13 step 6, Decision 151, Canvas
+// 78). The main deck in Deck Depot's own groups (Creatures, Spells, Lands,
+// each by mana value then name; Q2 A), scrolling under the column's fixed top
+// with the heading of the group in view staying at the top (Q6 A). A line is
+// a text row, 32 high: number, name and mana cost; pointing at it puts five
+// 28-pixel buttons where the cost was, each named when pointed at, and shows
+// the card's picture beside the column (Q1 A). A line a warning is about
+// carries its mark beside the cost (Q4 A). The sideboard, any side deck and
+// "Brought with the deck" are folded bars pinned at the bottom; a click opens
+// one over the lower part of the list (Q3 C, Q5 C).
+
+import { useState, type ReactNode } from "react";
+import { ManaCost } from "./battlefield/ManaCost";
+import { CloseMark } from "./battlefield/CloseMark";
+import { CardPicture } from "./cardPicture";
+import { bandsOf, type DeckEntryView } from "./decks";
+import { pictureOf } from "./printingPick";
+import type { BroughtCard, LineCard, WorkingLine } from "./workingDecks";
+
+/** One line as the column shows it. */
+export interface Shown {
+  /** The card, its printing and its part of the deck: the line's own name. */
+  key: string;
+  line: WorkingLine;
+  card: LineCard | null;
+  /** A warning is about it: "stop" stops the deck, "warn" only warns. */
+  mark: "stop" | "warn" | null;
+}
+
+export interface LineActions {
+  step: (line: WorkingLine, by: number) => void;
+  move: (line: WorkingLine) => void;
+  change: (shown: Shown) => void;
+  remove: (line: WorkingLine) => void;
+}
+
+/** Arena's words for the sideboard nobody uses (SideboardUse.kt), and the Windows app's for the tokens. */
+export const SIDEBOARD_LEFT_OUT = "Sideboard left out: nothing in this deck uses it.";
+export const BROUGHT_NOTE =
+  "Token cards go along for their pictures only. They don't count toward the deck's size.";
+
+const ORDER = ["CREATURE", "SPELL", "LAND"] as const;
+const count = (shown: Shown[]) => shown.reduce((n, s) => n + s.line.quantity, 0);
+const noCase = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+
+/** A red ✕ before a reason that stops the deck, a gold ! before one that only warns. */
+export function Mark({ stops, small = false }: { stops: boolean; small?: boolean }) {
+  return (
+    <span
+      className={`pa-builder-mark ${stops ? "pa-builder-mark-stop" : "pa-builder-mark-warn"}${small ? " pa-builder-mark-sm" : ""}`}
+    >
+      {stops ? <CloseMark /> : "!"}
+    </span>
+  );
+}
+
+/** Pointing at a line: its index in the deck and where it sits on the screen. */
+export interface Pointed {
+  key: string;
+  top: number;
+}
+
+/** The main deck in its groups, the group in view staying at the top. */
+export function MainList({
+  shown,
+  short,
+  pointed,
+  onPoint,
+  actions,
+}: {
+  shown: Shown[];
+  /** "58 of 60" in red while the size stops the deck. */
+  short: string | null;
+  pointed: string | null;
+  onPoint: (p: Pointed | null) => void;
+  actions: LineActions;
+}) {
+  const entries: DeckEntryView[] = shown
+    .map((s, i) => ({ s, i }))
+    .sort(
+      (a, b) =>
+        (a.s.card?.cmc ?? 0) - (b.s.card?.cmc ?? 0) || noCase(a.s.line.cardName, b.s.line.cardName),
+    )
+    .map(({ s, i }) => ({
+      lineNumber: i,
+      quantity: s.line.quantity,
+      cardName: s.line.cardName,
+      resolutionStatus: "RESOLVED",
+      ...(s.card ? { category: s.card.category } : {}),
+    }));
+  const bands = bandsOf(entries, ORDER);
+  return (
+    <>
+      <h3 className="pa-builder-head">
+        <span>Main deck</span>
+        <b className={short ? "pa-builder-bad" : undefined}>{short ?? count(shown)}</b>
+      </h3>
+      {bands.map((band) => (
+        <div key={band.label} className="pa-builder-group">
+          <h4 className="pa-builder-group-head">
+            <span>{band.label}</span>
+            <i>{band.count}</i>
+          </h4>
+          {band.entries.map((e) => (
+            <LineRow
+              key={shown[e.lineNumber]!.key}
+              shown={shown[e.lineNumber]!}
+              pointed={pointed === shown[e.lineNumber]!.key}
+              onPoint={onPoint}
+              actions={actions}
+            />
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** A deck line: number, name and cost; pointing shows its five buttons in the cost's place. */
+export function LineRow({
+  shown,
+  pointed,
+  onPoint,
+  actions,
+}: {
+  shown: Shown;
+  pointed: boolean;
+  onPoint: (p: Pointed | null) => void;
+  actions: LineActions;
+}) {
+  const { line, card, mark } = shown;
+  return (
+    <div
+      className={`pa-builder-line${pointed ? " pa-builder-pointed" : ""}${mark === "stop" ? " pa-builder-line-bad" : ""}`}
+      onMouseEnter={(e) =>
+        onPoint({ key: shown.key, top: e.currentTarget.getBoundingClientRect().top })
+      }
+      onMouseLeave={() => onPoint(null)}
+    >
+      <span className="pa-builder-qty">{line.quantity}</span>
+      <span className="pa-builder-card">{line.cardName}</span>
+      {pointed ? (
+        <span className="pa-builder-buttons">
+          <LineButton name="One fewer" onClick={() => actions.step(line, -1)}>
+            −
+          </LineButton>
+          <LineButton name="One more" onClick={() => actions.step(line, 1)}>
+            +
+          </LineButton>
+          <LineButton
+            name={line.sideboard ? "Move to main deck" : "Move to sideboard"}
+            onClick={() => actions.move(line)}
+          >
+            ⇄
+          </LineButton>
+          <LineButton name="Change printing" onClick={() => actions.change(shown)}>
+            <span className="pa-builder-printings-icon" />
+          </LineButton>
+          <LineButton name="Remove" remove onClick={() => actions.remove(line)}>
+            <CloseMark />
+          </LineButton>
+        </span>
+      ) : (
+        <span className="pa-builder-cost">
+          {mark && <Mark stops={mark === "stop"} small />}
+          {card?.manaCost && <ManaCost cost={card.manaCost} />}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function LineButton({
+  name,
+  remove = false,
+  onClick,
+  children,
+}: {
+  name: string;
+  remove?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`pa-builder-line-btn${remove ? " pa-builder-line-remove" : ""}`}
+      onClick={onClick}
+    >
+      {children}
+      <span className="pa-builder-tip">{name}</span>
+    </button>
+  );
+}
+
+/** The line's card picture (its printing) left of the column, top level with the line, kept inside the page. */
+export function LinePicture({ shown, top: at, left }: { shown: Shown; top: number; left: number }) {
+  const { line, card } = shown;
+  if (!card) return null;
+  const top = Math.max(8, Math.min(at, window.innerHeight - PICTURE_H - 36));
+  const where = [line.setCode, line.collectorNumber].filter(Boolean).join(" ");
+  return (
+    <div className="pa-builder-picture" style={{ left: left - PICTURE_W - 20, top }}>
+      <span className="pa-builder-picture-art">
+        <CardPicture
+          src={pictureOf(card.printingId, false)}
+          name={line.cardName}
+          typeLine={card.typeLine}
+        />
+      </span>
+      <span className="pa-builder-picture-cap">
+        {where ? `${where} · ` : ""}
+        {line.cardName}
+      </span>
+    </div>
+  );
+}
+
+const PICTURE_W = 250;
+const PICTURE_H = 349;
+
+/** A folded bar's contents: which one is open. */
+export type Fold = "sideboard" | "ATTRACTIONS" | "CONTRAPTIONS" | "brought";
+
+export interface FoldParts {
+  sideboard: Shown[];
+  sections: Record<"ATTRACTIONS" | "CONTRAPTIONS", Shown[]>;
+  brought: BroughtCard[];
+  sideboardLeftOut: boolean;
+}
+
+/** A folded bar's height (Canvas 78: 42). */
+const FOLD_H = 42;
+
+const FOLD_NAMES: Record<Fold, string> = {
+  sideboard: "Sideboard",
+  ATTRACTIONS: "Attraction deck",
+  CONTRAPTIONS: "Contraption deck",
+  brought: "Brought with the deck",
+};
+
+/** The folded bars pinned at the bottom, and the one opened over the lower part of the list. */
+export function Folds({
+  parts,
+  pointed,
+  onPoint,
+  actions,
+}: {
+  parts: FoldParts;
+  pointed: string | null;
+  onPoint: (p: Pointed | null) => void;
+  actions: LineActions;
+}) {
+  const [open, setOpen] = useState<Fold | null>(null);
+  const folds: [Fold, number][] = [["sideboard", count(parts.sideboard)]];
+  for (const section of ["ATTRACTIONS", "CONTRAPTIONS"] as const)
+    if (parts.sections[section].length > 0) folds.push([section, count(parts.sections[section])]);
+  if (parts.brought.length > 0) folds.push(["brought", parts.brought.length]);
+  const shownOpen = folds.some(([f]) => f === open) ? open : null;
+  const bar = (fold: Fold, n: number) => (
+    <button
+      key={fold}
+      type="button"
+      className="pa-builder-fold"
+      onClick={() => setOpen(shownOpen === fold ? null : fold)}
+    >
+      <span>
+        {shownOpen === fold ? "▾" : "▸"}
+        {"  "}
+        {FOLD_NAMES[fold]}
+      </span>
+      <b>{n}</b>
+    </button>
+  );
+  const lines = (of: Shown[]) =>
+    of.map((s) => (
+      <LineRow
+        key={s.key}
+        shown={s}
+        pointed={pointed === s.key}
+        onPoint={onPoint}
+        actions={actions}
+      />
+    ));
+  return (
+    <>
+      {shownOpen && (
+        <div className="pa-builder-drawer" style={{ bottom: (folds.length - 1) * FOLD_H }}>
+          {bar(shownOpen, folds.find(([f]) => f === shownOpen)![1])}
+          <div className="pa-builder-drawer-body">
+            {shownOpen === "sideboard" && (
+              <>
+                {parts.sideboardLeftOut && (
+                  <p className="pa-builder-fold-note">{SIDEBOARD_LEFT_OUT}</p>
+                )}
+                {parts.sideboard.length === 0 && (
+                  <p className="pa-builder-fold-note">The sideboard is empty.</p>
+                )}
+                {lines(parts.sideboard)}
+              </>
+            )}
+            {(shownOpen === "ATTRACTIONS" || shownOpen === "CONTRAPTIONS") &&
+              lines(parts.sections[shownOpen])}
+            {shownOpen === "brought" && (
+              <>
+                {parts.brought.map((b) => (
+                  <div key={`${b.name}|${b.why}`} className="pa-builder-brought">
+                    <span className="pa-builder-brought-art">
+                      {b.printingId && (
+                        <CardPicture src={pictureOf(b.printingId, false)} name={b.name} lazy />
+                      )}
+                    </span>
+                    <span className="pa-builder-brought-words">
+                      <b>{b.name}</b>
+                      <span>{b.why}</span>
+                    </span>
+                  </div>
+                ))}
+                <p className="pa-builder-fold-note">{BROUGHT_NOTE}</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="pa-builder-folds">
+        {folds.filter(([f]) => f !== shownOpen).map(([f, n]) => bar(f, n))}
+      </div>
+    </>
+  );
+}

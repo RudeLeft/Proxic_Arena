@@ -108,7 +108,17 @@ const BANDS: { category: CardCategory; label: string }[] = [
 /** Spec 0215 -- the deck page's band for the sideboard, shown last. */
 export const SIDEBOARD_BAND = "Sideboard";
 
-export function bandsOf(entries: DeckEntryView[]): CardBand[] {
+/** Deck Depot's own order of the bands. */
+const DEPOT_ORDER: CardCategory[] = ["LAND", "CREATURE", "SPELL"];
+
+/**
+ * Spec 0275 -- the Deck Builder's deck column uses these same bands, in its
+ * own order (Decision 151 Q2: Creatures, Spells, Lands).
+ */
+export function bandsOf(
+  entries: DeckEntryView[],
+  order: readonly CardCategory[] = DEPOT_ORDER,
+): CardBand[] {
   const band = (label: string, of: DeckEntryView[]): CardBand => ({
     label,
     count: of.reduce((sum, entry) => sum + entry.quantity, 0),
@@ -116,12 +126,14 @@ export function bandsOf(entries: DeckEntryView[]): CardBand[] {
   });
   // Spec 0215 -- the sideboard's cards are a band of their own, never the deck's.
   const deck = entries.filter((entry) => !entry.sideboard);
-  const bands = BANDS.map(({ category, label }) =>
-    band(
-      label,
-      deck.filter((entry) => entry.category === category),
-    ),
-  );
+  const bands = order
+    .map((category) => BANDS.find((b) => b.category === category)!)
+    .map(({ category, label }) =>
+      band(
+        label,
+        deck.filter((entry) => entry.category === category),
+      ),
+    );
   bands.push(
     band(
       "Not sorted yet",

@@ -1,0 +1,125 @@
+package net.barnflix.proxic.deck
+
+import net.barnflix.proxic.cards.PictureCopyStore.Companion.HAS_PICTURE
+import java.sql.Connection
+import java.sql.ResultSet
+import java.util.Locale
+import java.util.UUID
+import javax.sql.DataSource
+
+// Spec 0275 (Phase 13 step 6) -- what the deck column reads from the card
+// list (search and deck building only, AGENTS CARD-001): each line's
+// printing (its cost, type line and picture), and the cards and tokens its
+// cards link to, for "Brought with the deck". No refusal reads it: the
+// deck's stops come from the engine's deck rules (WorkingDeckCheck).
+
+/** A printing of the live card list, as the deck column reads it. */
+data class CheckRow(
+    val id: UUID,
+    val name: String,
+    val manaCost: String,
+    val cmc: Double,
+    val typeLine: String,
+    val layout: String?,
+    val foldedRules: String,
+    val keywords: String,
+    val relatedParts: String,
+    val contentKind: String,
+    val setCode: String,
+    val number: String,
+    val english: Boolean,
+    val paper: Boolean,
+    val released: String?,
+    val hasPicture: Boolean,
+)
+
+internal class CheckCards(
+    private val dataSource: DataSource,
+) {
+    /** Each line's printing (by its set and number, else the card's default), or null when the list has none. */
+    fun forLines(lines: List<WorkingLine>): List<CheckRow?> {
+        if (lines.isEmpty()) return emptyList()
+        val names = lines.map { it.cardName.lowercase(Locale.ROOT) }.toSet()
+        val rows = select("lower(p.name) = ANY (?)", names.toList()).groupBy { it.name.lowercase(Locale.ROOT) }
+        return lines.map { line ->
+            val of = rows[line.cardName.lowercase(Locale.ROOT)].orEmpty()
+            of.firstOrNull {
+                it.setCode.equals(line.setCode, ignoreCase = true) && it.number == line.collectorNumber
+            } ?: of.sortedWith(DEFAULT_FIRST).firstOrNull()
+        }
+    }
+
+    /** Printings by their Scryfall ids. */
+    fun byIds(ids: Collection<UUID>): Map<UUID, CheckRow> =
+        if (ids.isEmpty()) emptyMap() else select("p.id = ANY (?)", ids.toList()).associateBy { it.id }
+
+    /** The token printing to bring for each name (lowercase): English, newest, with a picture. */
+    fun tokensNamed(names: Collection<String>): Map<String, CheckRow> {
+        if (names.isEmpty()) return emptyMap()
+        return select(
+            "lower(p.name) = ANY (?) AND p.content_kind = 'token' AND ($HAS_PICTURE)",
+            names.map { it.lowercase(Locale.ROOT) },
+        ).sortedWith(DEFAULT_FIRST).groupBy { it.name.lowercase(Locale.ROOT) }.mapValues { it.value.first() }
+    }
+
+    private fun select(
+        where: String,
+        values: List<Any>,
+    ): List<CheckRow> =
+        dataSource.connection.use { c ->
+            c
+                .prepareStatement(
+                    """
+                    SELECT p.id, p.name, p.mana_cost, p.cmc, p.type_line, p.layout, p.oracle_text_search,
+                           p.keywords::text, p.related_parts::text, p.content_kind, p.set_code, p.collector_number,
+                           p.lang = 'en', p.paper, p.released_at, ($HAS_PICTURE)
+                      FROM card_printing p
+                     WHERE p.slot = (SELECT live_slot FROM card_list_state WHERE id = 1) AND $where
+                    """.trimIndent(),
+                ).use { s ->
+                    s.setArray(1, array(c, values))
+                    s.executeQuery().use { r -> buildList { while (r.next()) add(row(r)) } }
+                }
+        }
+
+    private fun array(
+        c: Connection,
+        values: List<Any>,
+    ) = if (values.firstOrNull() is UUID) {
+        c.createArrayOf("uuid", values.toTypedArray())
+    } else {
+        c.createArrayOf("text", values.map { it.toString() }.toTypedArray())
+    }
+
+    private fun row(r: ResultSet) =
+        CheckRow(
+            id = r.getObject(1) as UUID,
+            name = r.getString(2),
+            manaCost = r.getString(3),
+            cmc = r.getDouble(4),
+            typeLine = r.getString(5),
+            layout = r.getString(6),
+            foldedRules = r.getString(7),
+            keywords = r.getString(8),
+            relatedParts = r.getString(9),
+            contentKind = r.getString(10),
+            setCode = r.getString(11),
+            number = r.getString(12),
+            english = r.getBoolean(13),
+            paper = r.getBoolean(14),
+            released = r.getString(15),
+            hasPicture = r.getBoolean(16),
+        )
+
+    private companion object {
+        /** Decision 141 Q2's order: a card before a token, a picture, paper, English, newest. */
+        val DEFAULT_FIRST: Comparator<CheckRow> =
+            compareByDescending<CheckRow> { it.contentKind == "card" }
+                .thenByDescending { it.hasPicture }
+                .thenByDescending { it.paper }
+                .thenByDescending { it.english }
+                .thenByDescending { it.released.orEmpty() }
+                .thenBy { it.setCode }
+                .thenBy { it.number }
+    }
+}

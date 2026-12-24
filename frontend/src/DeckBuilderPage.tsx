@@ -210,6 +210,7 @@ export default function DeckBuilderPage() {
             decks={decks}
             failed={failed}
             openId={openId}
+            folded={Boolean(openId)}
             onOpen={open}
             onRetry={refresh}
             onNew={async () => {

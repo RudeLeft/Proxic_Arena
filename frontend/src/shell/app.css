@@ -6655,9 +6655,42 @@ main.pa-main.pa-db {
   background: var(--pa-panel);
   overflow: hidden;
 }
+/* Spec 0275 (Decision 151 Q6 A) -- the deck column does not scroll as a
+   whole: its top stays, its list scrolls inside it. With no deck open the
+   page's list of decks fills it and scrolls; with one open the list folds to
+   a bar at the top, opened over the column. */
 .pa-db-deck {
+  display: flex;
+  flex-direction: column;
+}
+.pa-db-deck > .pa-builder-list {
+  flex: none;
+  max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
+}
+.pa-db-deck > .pa-builder-list-folded {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+  border-radius: 0;
+  background: transparent;
+}
+.pa-db-deck > .pa-builder-list-open {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  max-height: 70%;
+  box-shadow: 0 14px 30px rgb(var(--c-black-rgb) / 60%);
+}
+.pa-builder-fold-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 /* The filters: they scroll; Search and Clear stay at the column's foot. */
@@ -7549,4 +7582,391 @@ main.pa-main.pa-db {
 .pa-db .bf-mana-inline .bf-cost {
   margin: 0 0.1em;
   vertical-align: -0.2em;
+}
+
+/* --- Spec 0275 (Phase 13 step 6, Decision 151, Canvas 78) -- the deck
+   column: its top never moves (Q6 A), the main deck scrolls under it in Deck
+   Depot's groups with the group in view staying at the top (Q2 A), lines 32
+   high with five 28-pixel buttons on pointing and the picture beside the
+   column (Q1 A), warnings under Put in Deck Depot with marks on their lines
+   (Q4 A), folded bars at the bottom (Q3 C, Q5 C, each 42 high). */
+.pa-db-deck > .pa-builder-deck {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pa-builder-top {
+  flex: none;
+  padding: var(--space-18) var(--space-22) var(--space-14);
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-builder-top .pa-builder-put {
+  margin-top: var(--space-12);
+  padding-top: 0;
+  border-top: 0;
+}
+.pa-builder-put .pa-builder-refused {
+  margin: var(--space-12) 0 0;
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+  line-height: var(--lh-1-35);
+  color: var(--pa-bad);
+}
+.pa-builder-reasons {
+  display: grid;
+  gap: var(--space-7);
+  max-height: 220px;
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.pa-builder-reasons li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-9);
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-35);
+  color: var(--pa-ink);
+}
+.pa-builder-reasons .pa-builder-warn {
+  color: var(--pa-warn);
+}
+.pa-builder-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-round);
+  font: var(--weight-700) var(--pa-size-xs) / 1 var(--pa-text);
+}
+.pa-builder-mark-stop {
+  background: var(--c-red-56);
+  color: var(--c-white);
+}
+.pa-builder-mark-warn {
+  background: var(--pa-brass);
+  color: var(--c-main-ink);
+}
+.pa-builder-mark-sm {
+  width: 18px;
+  height: 18px;
+  font-size: var(--pa-size-xs);
+}
+.pa-builder-lower {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pa-builder-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* No top padding: the group heading stays flush with the list's top, nothing showing above it. */
+  padding: 0 var(--space-22) var(--space-24);
+  scrollbar-width: thin;
+}
+.pa-builder-head,
+.pa-builder-group-head,
+.pa-builder-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: 0;
+  font-family: var(--pa-display);
+  font-weight: var(--weight-700);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pa-builder-head {
+  height: 30px;
+  border-bottom: 1px solid var(--pa-line);
+  font-size: var(--pa-size-base);
+  letter-spacing: 0.14em;
+  color: var(--pa-ink-bright);
+}
+.pa-builder-head b,
+.pa-builder-fold b {
+  letter-spacing: 0.04em;
+  font-size: var(--pa-size-lg);
+  color: var(--c-gold-80b);
+}
+.pa-builder-head .pa-builder-bad {
+  color: var(--pa-bad);
+}
+.pa-builder-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 36px;
+  padding-top: var(--space-6);
+  background: var(--pa-panel);
+  font-size: var(--pa-size-sm);
+  letter-spacing: 0.14em;
+  color: var(--c-gold-line);
+}
+.pa-builder-group-head i {
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: var(--pa-muted);
+}
+.pa-builder-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 32px;
+  margin: 0 calc(-1 * var(--space-6));
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-4);
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink);
+  white-space: nowrap;
+}
+.pa-builder-line .pa-builder-qty {
+  flex: none;
+  width: 24px;
+  font-family: var(--pa-display);
+  font-weight: var(--weight-700);
+  font-size: var(--pa-size-lg);
+  line-height: 1;
+  text-align: right;
+  color: var(--c-gold-80b);
+}
+.pa-builder-line-bad .pa-builder-qty {
+  color: var(--pa-bad);
+}
+.pa-builder-line .pa-builder-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--weight-600);
+}
+.pa-builder-pointed {
+  background: var(--pa-raised);
+  box-shadow: inset 2px 0 0 var(--pa-brass);
+}
+/* Q1 A: a long name fades at its end while the buttons show. */
+.pa-builder-pointed .pa-builder-card {
+  text-overflow: clip;
+  mask-image: linear-gradient(90deg, var(--c-black) 80%, transparent);
+}
+.pa-builder-cost {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.pa-builder-buttons {
+  flex: none;
+  display: flex;
+  gap: var(--space-4);
+}
+.pa-builder-line-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-slate-28);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-4);
+  font: var(--weight-700) var(--pa-size-base) / 1 var(--pa-text);
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-builder-line-btn:hover {
+  border-color: var(--pa-brass);
+  color: var(--pa-ink-bright);
+}
+.pa-builder-line-remove {
+  color: var(--pa-bad);
+}
+.pa-builder-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  display: none;
+  padding: var(--space-4) var(--space-9);
+  border: 1px solid var(--c-slate-28);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-15);
+  font: 400 var(--pa-size-sm) / 1.3 var(--pa-text);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 50%);
+  pointer-events: none;
+}
+.pa-builder-line-btn:hover .pa-builder-tip {
+  display: block;
+}
+/* Change printing: two cards, one behind the other. */
+.pa-builder-printings-icon {
+  position: relative;
+  width: 12px;
+  height: 14px;
+}
+.pa-builder-printings-icon::before,
+.pa-builder-printings-icon::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-2);
+}
+.pa-builder-printings-icon::before {
+  top: 0;
+  left: 0;
+  opacity: 0.55;
+}
+.pa-builder-printings-icon::after {
+  top: 2px;
+  left: 3px;
+  background: var(--c-slate-4);
+}
+.pa-builder-picture {
+  position: fixed;
+  z-index: 40;
+  width: 250px;
+  pointer-events: none;
+}
+.pa-builder-picture-art {
+  position: relative;
+  display: block;
+  width: 250px;
+  height: 349px;
+  border: 1px solid var(--c-slate-23);
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  background: var(--c-slate-4);
+  box-shadow: 0 16px 34px rgb(var(--c-black-rgb) / 70%);
+}
+.pa-builder-picture-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pa-builder-picture-cap {
+  display: block;
+  margin-top: var(--space-6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-sm);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--pa-sub);
+}
+.pa-builder-folds {
+  flex: none;
+  border-top: 1px solid var(--pa-line);
+  background: var(--c-slate-7);
+}
+.pa-builder-fold {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 var(--space-22);
+  border: 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.12em;
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-builder-fold > span {
+  white-space: pre;
+}
+.pa-builder-fold b {
+  font-size: var(--pa-size-base);
+}
+.pa-builder-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: 60%;
+  border-top: 1px solid var(--pa-line-strong);
+  background: var(--pa-panel);
+  box-shadow: 0 -12px 24px rgb(var(--c-black-rgb) / 45%);
+}
+.pa-builder-drawer > .pa-builder-fold {
+  flex: none;
+}
+.pa-builder-drawer-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-22) var(--space-12);
+  scrollbar-width: thin;
+}
+.pa-builder-fold-note {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-35);
+  color: var(--c-slate-66);
+}
+.pa-builder-brought {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-builder-brought-art {
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 30px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--c-slate-35);
+  border-radius: var(--radius-2);
+  overflow: hidden;
+  background: var(--c-slate-12);
+}
+.pa-builder-brought-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pa-builder-brought-art .pa-card-words {
+  display: none;
+}
+.pa-builder-brought-words {
+  min-width: 0;
+}
+.pa-builder-brought-words b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--weight-600);
+  font-size: var(--pa-size-md);
+  white-space: nowrap;
+  color: var(--pa-ink);
+}
+.pa-builder-brought-words span {
+  display: block;
+  font-size: var(--pa-size-sm);
+  line-height: var(--lh-1-35);
+  color: var(--c-slate-66);
 }
