@@ -75,7 +75,10 @@ export function CardPicture({
   // finish that waiting step first, so every card listens from then on.
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  if (failed) return <CardWords {...words} />;
+  // Spec 0274: a printing's picture from Arena's copy is no table copy, so
+  // the record above does not hold it; its own failure is words here.
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  if (failed || brokenSrc === src) return <CardWords {...words} />;
   const waiting = firstLook(src) && loadedSrc !== src;
   return (
     <>
@@ -87,6 +90,7 @@ export function CardPicture({
         onLoad={() => setLoadedSrc(src)}
         onError={(event) => {
           notePictureError(event.currentTarget);
+          if (firstLook(src)) setBrokenSrc(src);
           redraw();
         }}
       />

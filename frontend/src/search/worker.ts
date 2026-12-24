@@ -7,7 +7,7 @@
 
 import { SearchIndex } from "./engine";
 import { SEARCH_FILE_FORMAT, type SearchFile } from "./types";
-import type { WorkerAnswer, WorkerAsk } from "./protocol";
+import type { PagePrinting, WorkerAnswer, WorkerAsk } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -27,14 +27,25 @@ async function open(): Promise<void> {
       post({ type: "failed", status: where.status });
       return;
     }
-    const { file: address, bytes } = (await where.json()) as { file: string; bytes: number };
+    const {
+      file: address,
+      bytes,
+      unpacked,
+    } = (await where.json()) as { file: string; bytes: number; unpacked: number };
     const asked = performance.now();
     const response = await fetch(address, { credentials: "same-origin" });
-    if (!response.ok) {
+    if (!response.ok || !response.body) {
       post({ type: "failed", status: response.status });
       return;
     }
-    const text = await response.text();
+    const text = await readAll(response.body, (arrived) =>
+      // Spec 0274 -- how much has arrived, in the gzipped bytes the page names.
+      post({
+        type: "progress",
+        received: unpacked > 0 ? Math.round((arrived / unpacked) * bytes) : 0,
+        total: bytes,
+      }),
+    );
     const downloaded = performance.now();
     const file = JSON.parse(text) as SearchFile;
     if (file.format !== SEARCH_FILE_FORMAT) {
@@ -61,6 +72,34 @@ async function open(): Promise<void> {
   }
 }
 
+/** The file's text, telling [arrived] the bytes read so far (at most every 100 ms). */
+async function readAll(
+  body: ReadableStream<Uint8Array>,
+  arrived: (bytes: number) => void,
+): Promise<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  let read = 0;
+  let told = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    read += value.byteLength;
+    parts.push(decoder.decode(value, { stream: true }));
+    const now = performance.now();
+    if (now - told >= 100) {
+      told = now;
+      arrived(read);
+    }
+  }
+  parts.push(decoder.decode());
+  return parts.join("");
+}
+
+/** Spec 0274 -- the last Search's results, read a stretch at a time. */
+let held: { id: number; results: Int32Array } | null = null;
+
 function answerLatest(): void {
   scheduled = false;
   const ask = latest;
@@ -70,7 +109,7 @@ function answerLatest(): void {
   const context = index.context(ask.criteria);
   const vocabulary = index.vocabulary(ask.criteria);
   const results = index.results(ask.criteria, ask.cards);
-  const page: ReturnType<SearchIndex["printing"]>[] = [];
+  const page: PagePrinting[] = [];
   for (let k = ask.offset; k < Math.min(results.length, ask.offset + ask.limit); k += 1)
     page.push(index.printing(results[k]!));
   post({
@@ -97,5 +136,16 @@ self.onmessage = (event: MessageEvent<WorkerAsk>) => {
     }
   } else if (ask.type === "suggest" && index !== null) {
     post({ type: "suggestions", id: ask.id, names: index.suggestions(ask.text) });
+  } else if (ask.type === "results" && index !== null) {
+    const found = index.results(ask.criteria, ask.cards);
+    const results = ask.sort ? index.sorted(found, ask.sort.column, ask.sort.descending) : found;
+    held = { id: ask.id, results };
+    post({ type: "results", id: ask.id, total: results.length });
+  } else if (ask.type === "rows" && index !== null) {
+    const rows: PagePrinting[] = [];
+    if (held?.id === ask.results)
+      for (let k = ask.offset; k < Math.min(held.results.length, ask.offset + ask.limit); k += 1)
+        rows.push(index.printing(held.results[k]!));
+    post({ type: "rows", id: ask.id, rows });
   }
 };

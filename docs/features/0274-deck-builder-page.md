@@ -1,6 +1,31 @@
 # 0274 — The Deck Builder page: layout, results, printings, close-up (Phase 13, P13-05)
 
-**Status:** Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, not yet released (2026-12-24, branch p0274; no migration). Departures and choices, each with its
+reason:
+
+- A click on a "No picture" printing says "No picture: pick one that has one": a colon where Decision 141 drew a
+  dash. The owner's choice (2026-12-24, keep the colon); the wording gate refuses a dash in our own sentences.
+- The results stay empty until the first Search ("Choose filters, then press Search."), as in the Windows app;
+  the live counts work from the start.
+- The live counts are asked of the worker at once on every change (the newest answer wins) rather than after a
+  200 ms pause; spec 0273 measured each within 46 ms.
+- List rows are 34 px each, every row the same height (so only what is on screen is drawn); "Can't be played yet"
+  is a line of small red capitals under the name.
+- The printings window shows the full card always (no art crop beside it), and Flip only for a printing with a back
+  face or a Kamigawa flip card.
+- The magnifier's close-up steps through the 60 results loaded around the card, not every result.
+- A picture that is not there (a stack without the picture copy, as CI's) shows the card's name and type line in
+  its place, with no rules text: the card file holds rules text only folded for searching. Pictures from Arena's
+  copy that fail now show those words in Deck Depot too (`cardPicture.tsx`, `CardZoom.tsx`), where before they
+  spun or showed a broken picture.
+- The browser test uses made-up cards ("Zzyzx Goblin Chieftain", three printings with one "No picture", and "Zzyzx
+  Goblin Tester"): on a stack with the full card list a real Goblin Chieftain's own printings would be a second
+  card beside the test's. Each run gives the card list a new switch time so the search file is made again with
+  them (spec 0272's test does the same).
+- Measured on stack E (1920 x 1080, Chrome, local link): first visit usable in 0.85 s once the server has the file
+  (3.9 s on the first visit after the server started); revisits 0.82-0.86 s.
+
+Was: Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 5 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 5 — The page")
 with **Decision 150** (the owner's picks on Canvas 77) for the look, and Decisions 137 Q2/Q3, 140 Q1/Q12/Q13, 141 Q1/Q2
 and 142 for what was settled before. The canvas is

@@ -2,10 +2,10 @@
 // for searches. Each answer belongs to the newest search asked: an older one
 // still on its way is dropped, so the counts on screen are never a pick behind.
 
-import type { Answer, PagePrinting, Ready, WorkerAnswer, WorkerAsk } from "./protocol";
+import type { Answer, PagePrinting, Ready, Sort, WorkerAnswer, WorkerAsk } from "./protocol";
 import type { Criteria } from "./types";
 
-export type { Answer, PagePrinting, Ready };
+export type { Answer, PagePrinting, Ready, Sort };
 
 export class SearchClient {
   private readonly worker: Worker;
@@ -13,6 +13,9 @@ export class SearchClient {
   private newestSearch = 0;
   private ready: Promise<Ready>;
   private readonly waiting = new Map<number, (answer: WorkerAnswer) => void>();
+
+  /** Spec 0274 -- the card file arriving: bytes so far and in all. */
+  onProgress: ((received: number, total: number) => void) | null = null;
 
   constructor() {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
@@ -22,6 +25,7 @@ export class SearchClient {
         if (answer.type === "ready") resolve(answer);
         else if (answer.type === "failed")
           reject(new Error(`the card search could not be loaded (${answer.status})`));
+        else if (answer.type === "progress") this.onProgress?.(answer.received, answer.total);
         else {
           this.waiting.get(answer.id)?.(answer);
           this.waiting.delete(answer.id);
@@ -82,6 +86,37 @@ export class SearchClient {
       this.send({ type: "suggest", id, text });
     });
     return answer.type === "suggestions" ? answer.names : [];
+  }
+
+  /**
+   * Spec 0274 -- a Search: its results held in the worker, one per card or
+   * every printing, in a List heading's order when [sort] names one. Answers
+   * the id to read rows under, and how many there are.
+   */
+  async results(
+    criteria: Criteria,
+    cards: boolean,
+    sort: Sort | null,
+  ): Promise<{ id: number; total: number }> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "results", id, criteria, cards, sort });
+    return { id, total: answer.type === "results" ? answer.total : 0 };
+  }
+
+  /** Rows [offset] to [offset + limit] of the results held under [results]. */
+  async rows(results: number, offset: number, limit: number): Promise<PagePrinting[]> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "rows", id, results, offset, limit });
+    return answer.type === "rows" ? answer.rows : [];
+  }
+
+  private ask(id: number, ask: WorkerAsk): Promise<WorkerAnswer> {
+    return new Promise<WorkerAnswer>((resolve) => {
+      this.waiting.set(id, resolve);
+      this.send(ask);
+    });
   }
 
   close(): void {

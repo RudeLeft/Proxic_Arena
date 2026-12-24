@@ -1,0 +1,302 @@
+// The Deck Builder's results -- spec 0274 (Phase 13 step 5, Decision 150,
+// Canvas 77): the middle column. The count and the Pictures / List switch at
+// its top; under them every result of the last Search, reachable by
+// scrolling, with only the rows on screen drawn (no paging, no cap). The
+// results are held in the search worker; the rows are read from it a
+// stretch at a time as they come into view.
+//
+// Pictures (Q2 A, Q3 A): one result per card, five a row (171 wide at 965),
+// the name under each. Pointing at a card gives a gold edge and two round
+// buttons at its top right, + (add one copy of its default printing) and the
+// magnifier (the close-up); a plain click opens its printings. A card Arena
+// can't play has a dark band across its picture: "Can't be played yet".
+// List (Q4 B): one row per printing, the Windows app's columns (Cost, Name,
+// Type, Power, Toughness, Rarity); a heading sorts by it, again the other way.
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ManaCost } from "./battlefield/ManaCost";
+import { pictureOf } from "./printingPick";
+import { CardPicture } from "./cardPicture";
+import type { PagePrinting, SearchClient, Sort } from "./search/client";
+import type { SortColumn } from "./search/protocol";
+
+export type View = "pictures" | "list";
+
+/** The results held in the worker under [id]. */
+export interface Held {
+  id: number;
+  total: number;
+  view: View;
+}
+
+/** Rows are read from the worker this many at a time. */
+const STRETCH = 60;
+/** Pictures: five a row, 16 apart, 22 from the column's sides (Canvas 77 q2 A). */
+const PER_ROW = 5;
+const GAP = 16;
+const SIDE = 22;
+/** The space under a card for its name. */
+const CAPTION = 42;
+const TOP = 14;
+/** List rows (Canvas 77 q4). */
+const ROW = 34;
+const HEAD = 36;
+/** Drawn beyond the edge of the view, so a quick scroll shows no gap. */
+const BEYOND = 400;
+
+const COLUMNS: { key: SortColumn; label: string; width: number }[] = [
+  { key: "cost", label: "Cost", width: 84 },
+  { key: "name", label: "Name", width: 250 },
+  { key: "type", label: "Type", width: 300 },
+  { key: "power", label: "Power", width: 74 },
+  { key: "toughness", label: "Toughness", width: 100 },
+  { key: "rarity", label: "Rarity", width: 0 },
+];
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const cap = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+export function BuilderResults({
+  client,
+  held,
+  view,
+  sort,
+  onView,
+  onSort,
+  onOpen,
+  onAdd,
+  onZoom,
+}: {
+  client: SearchClient | null;
+  held: Held | null;
+  view: View;
+  sort: Sort | null;
+  onView: (view: View) => void;
+  onSort: (sort: Sort) => void;
+  /** A card's printings window, with [printing] picked when a List row named it. */
+  onOpen: (row: PagePrinting, printing: string | null) => void;
+  onAdd: (row: PagePrinting) => void;
+  /** The close-up of [row], among the [around] rows read with it. */
+  onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
+}) {
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ top: 0, height: 0, width: 0 });
+  const [stretches, setStretches] = useState<Map<number, PagePrinting[]>>(new Map());
+  const asked = useRef(new Set<number>());
+
+  // A new Search (or switch, or sort): new rows, from the top.
+  useLayoutEffect(() => {
+    asked.current = new Set();
+    setStretches(new Map());
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [held]);
+
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const measure = () =>
+      setBox({ top: el.scrollTop, height: el.clientHeight, width: el.offsetWidth });
+    measure();
+    // The column's size changes only with the window's.
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const pictures = held?.view === "pictures";
+  // The column's own width sets the cards' (the scroll bar sits in the right margin).
+  const tileW = Math.max(60, (box.width - 2 * SIDE - (PER_ROW - 1) * GAP) / PER_ROW);
+  const tileH = (tileW * 680) / 488;
+  const rowH = pictures ? tileH + CAPTION : ROW;
+  const perRow = pictures ? PER_ROW : 1;
+  const total = held?.total ?? 0;
+  const rows = Math.ceil(total / perRow);
+  const top = pictures ? TOP : HEAD;
+  const firstRow = Math.max(0, Math.floor((box.top - top - BEYOND) / rowH));
+  const lastRow = Math.min(rows - 1, Math.floor((box.top + box.height + BEYOND - top) / rowH));
+  const first = firstRow * perRow;
+  const last = Math.min(total - 1, (lastRow + 1) * perRow - 1);
+
+  const fetchStretch = useCallback(
+    (k: number) => {
+      if (!client || !held || asked.current.has(k)) return;
+      asked.current.add(k);
+      const id = held.id;
+      void client.rows(id, k * STRETCH, STRETCH).then((got) => {
+        setStretches((was) => (asked.current.has(k) ? new Map(was).set(k, got) : was));
+      });
+    },
+    [client, held],
+  );
+
+  useEffect(() => {
+    if (last < first) return;
+    for (let k = Math.floor(first / STRETCH); k <= Math.floor(last / STRETCH); k += 1)
+      fetchStretch(k);
+  }, [first, last, fetchStretch]);
+
+  const rowAt = (i: number) => stretches.get(Math.floor(i / STRETCH))?.[i % STRETCH];
+  const shown: number[] = [];
+  for (let i = first; i <= last; i += 1) shown.push(i);
+
+  return (
+    <section className="pa-db-results">
+      <div className="pa-db-results-head">
+        <h2 className="pa-db-results-title">Results</h2>
+        {held && (
+          <span className="pa-db-results-count">
+            {fmt(held.total)}{" "}
+            {held.view === "pictures"
+              ? held.total === 1
+                ? "card"
+                : "cards"
+              : held.total === 1
+                ? "printing"
+                : "printings"}
+          </span>
+        )}
+        <span className="pa-db-switch-views">
+          <button
+            type="button"
+            className={`pa-db-view${view === "pictures" ? " pa-db-on" : ""}`}
+            onClick={() => onView("pictures")}
+          >
+            Pictures
+          </button>
+          <button
+            type="button"
+            className={`pa-db-view${view === "list" ? " pa-db-on" : ""}`}
+            onClick={() => onView("list")}
+          >
+            List
+          </button>
+        </span>
+      </div>
+      <div
+        className="pa-db-results-scroll"
+        ref={scroller}
+        onScroll={(e) => {
+          const top = e.currentTarget.scrollTop;
+          setBox((b) => ({ ...b, top }));
+        }}
+      >
+        {!held && <p className="pa-db-results-empty">Choose filters, then press Search.</p>}
+        {held && held.total === 0 && (
+          <p className="pa-db-results-empty">No card fits these filters.</p>
+        )}
+        {held && pictures && (
+          <div className="pa-db-grid" style={{ height: TOP + rows * rowH }}>
+            {shown.map((i) => {
+              const row = rowAt(i);
+              const left = SIDE + (i % PER_ROW) * (tileW + GAP);
+              const y = TOP + Math.floor(i / PER_ROW) * rowH;
+              return (
+                <div
+                  key={row ? `${row.id}` : `wait-${i}`}
+                  className="pa-db-tile"
+                  style={{ left, top: y, width: tileW }}
+                >
+                  {row && (
+                    <>
+                      <button
+                        type="button"
+                        className="pa-card-art pa-db-card"
+                        style={{ height: tileH }}
+                        onClick={() => onOpen(row, null)}
+                      >
+                        <CardPicture
+                          src={pictureOf(row.id, false)}
+                          lazy
+                          name={row.name}
+                          typeLine={row.typeLine}
+                        />
+                        {!row.playable && (
+                          <span
+                            className="pa-db-band"
+                            style={{ top: tileH * 0.56, height: Math.max(30, tileH * 0.13) }}
+                          >
+                            Can&apos;t be played yet
+                          </span>
+                        )}
+                      </button>
+                      <span className="pa-db-rounds">
+                        <button
+                          type="button"
+                          className="pa-db-round pa-db-round-add"
+                          title="Add 1 to the deck"
+                          onClick={() => onAdd(row)}
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          className="pa-db-round"
+                          title="Close-up"
+                          onClick={() =>
+                            onZoom(row, stretches.get(Math.floor(i / STRETCH)) ?? [row])
+                          }
+                        >
+                          <svg width="20" height="20" viewBox="0 0 20 20">
+                            <circle cx="8.5" cy="8.5" r="5.5" />
+                            <path d="m13 13 4.5 4.5" />
+                          </svg>
+                        </button>
+                      </span>
+                      <span className="pa-db-caption">{row.name}</span>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {held && !pictures && held.total > 0 && (
+          <div className="pa-db-list" style={{ height: HEAD + rows * ROW }}>
+            <div className="pa-db-list-head">
+              {COLUMNS.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  className="pa-db-heading"
+                  style={c.width ? { width: c.width } : undefined}
+                  onClick={() =>
+                    onSort({
+                      column: c.key,
+                      descending: sort?.column === c.key ? !sort.descending : false,
+                    })
+                  }
+                >
+                  {c.label}
+                  {sort?.column === c.key && <span>{sort.descending ? " ▼" : " ▲"}</span>}
+                </button>
+              ))}
+            </div>
+            {shown.map((i) => {
+              const row = rowAt(i);
+              return row ? (
+                <button
+                  key={`${row.id}-${i}`}
+                  type="button"
+                  className="pa-db-row"
+                  style={{ top: HEAD + i * ROW }}
+                  onClick={() => onOpen(row, row.id)}
+                >
+                  <span style={{ width: 84 }}>
+                    {row.manaCost && <ManaCost cost={row.manaCost} />}
+                  </span>
+                  <span className="pa-db-row-name" style={{ width: 250 }}>
+                    {row.name}
+                    {!row.playable && <i className="pa-db-row-mark">Can&apos;t be played yet</i>}
+                  </span>
+                  <span style={{ width: 300 }}>{row.typeLine}</span>
+                  <span style={{ width: 74 }}>{row.power ?? ""}</span>
+                  <span style={{ width: 100 }}>{row.toughness ?? ""}</span>
+                  <span className="pa-db-row-last">{cap(row.rarity)}</span>
+                </button>
+              ) : null;
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

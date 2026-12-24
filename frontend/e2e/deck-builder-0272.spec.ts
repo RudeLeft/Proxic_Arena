@@ -106,6 +106,7 @@ const minus = (page: Page, card: string) =>
   builder(page).locator("li", { hasText: card }).getByRole("button", { name: "−" });
 
 let slotWasEmpty = false;
+let switchedAt = "";
 let redBurn = "";
 
 test.beforeAll(async ({ browser }) => {
@@ -127,6 +128,9 @@ test.beforeAll(async ({ browser }) => {
   // The card list: five printings, each with the CI deck's own picture of it.
   slotWasEmpty = sql("SELECT live_slot IS NULL FROM card_list_state WHERE id = 1") === "t";
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = 1 WHERE id = 1");
+  // Spec 0274: a new search file, with these printings in it (its address names the switch's time, so a new time each run).
+  switchedAt = sql("SELECT coalesce(switched_at::text, '') FROM card_list_state WHERE id = 1");
+  sql("UPDATE card_list_state SET switched_at = clock_timestamp() WHERE id = 1");
   LANDS.forEach((land, i) => {
     sql(
       `INSERT INTO card_printing (slot, id, name, name_search, mana_cost, cmc, type_line, raw_type_line, oracle_text, ` +
@@ -174,6 +178,9 @@ test.afterAll(async ({ browser }) => {
     `DELETE FROM card_picture WHERE printing_id IN (SELECT id FROM card_printing WHERE artist = '${MARK}')`,
   );
   sql(`DELETE FROM card_printing WHERE artist = '${MARK}'`);
+  sql(
+    `UPDATE card_list_state SET switched_at = ${switchedAt ? `'${switchedAt}'` : "NULL"} WHERE id = 1`,
+  );
   if (slotWasEmpty) sql("UPDATE card_list_state SET live_slot = NULL WHERE id = 1");
   const page = await browser.newPage();
   await signIn(page);
@@ -209,8 +216,20 @@ test("checks 1, 2 and 6: a new deck is kept, saved through a lost connection, re
     .click();
   await builder(page).locator(".pa-builder-rename input").fill("Forty-one");
   await page.getByRole("button", { name: "Save name" }).click();
-  await page.getByPlaceholder("Add a card by its exact name").fill("mountain");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  // Spec 0274: search adds cards now. Mountain by its suggestion, then this file's printing of it.
+  await page.getByPlaceholder("Part of a name").fill("mountain");
+  await page.locator(".pa-db-suggestion", { hasText: /^Mountain$/ }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  // (A stack with the full card list has its own Mountain beside this file's;
+  // either one's window lists every printing named Mountain.)
+  await page
+    .locator(".pa-db-tile", { has: page.locator(".pa-db-caption", { hasText: /^Mountain$/ }) })
+    .first()
+    .locator(".pa-db-card")
+    .click();
+  await page.locator(".pa-db-printing", { hasText: MARK }).click();
+  await page.getByRole("button", { name: "Add 1 to the deck" }).click();
+  await page.locator(".pa-db-window-close").click();
   await expect(builder(page).getByText("Main deck (1)")).toBeVisible();
   for (let i = 0; i < 40; i++) await plus(page, "Mountain").click();
   await expect(builder(page).getByText("Main deck (41)")).toBeVisible();

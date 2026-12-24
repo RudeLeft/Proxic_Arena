@@ -215,7 +215,23 @@ internal fun playableNames(document: JsonObject): Set<String> =
 data class SearchFileAddress(
     val file: String,
     val bytes: Int,
+    /** Spec 0274 -- its size unzipped, so the page can say how much has arrived. */
+    val unpacked: Long,
 )
+
+/** A gzip file's size unzipped, from its last four bytes (exact below 4 GB). */
+internal fun unpackedSize(gzip: ByteArray): Long =
+    if (gzip.size < GZIP_TRAILER) {
+        0
+    } else {
+        (0 until GZIP_TRAILER).fold(0L) { size, i ->
+            size or ((gzip[gzip.size - GZIP_TRAILER + i].toLong() and BYTE) shl (BITS * i))
+        }
+    }
+
+private const val GZIP_TRAILER = 4
+private const val BYTE = 0xFFL
+private const val BITS = 8
 
 fun Route.cardSearchRoutes(
     search: CardSearch,
@@ -225,7 +241,7 @@ fun Route.cardSearchRoutes(
         call.requireAdmin(sessions) ?: return@get
         val result = withContext(Dispatchers.IO) { search.current() }
         val file = result.file ?: return@get call.missing(result.missing)
-        call.respond(SearchFileAddress("/api/cards/search/${file.id}", file.gzip.size))
+        call.respond(SearchFileAddress("/api/cards/search/${file.id}", file.gzip.size, unpackedSize(file.gzip)))
     }
     get("/cards/search/{id}") {
         call.requireAdmin(sessions) ?: return@get

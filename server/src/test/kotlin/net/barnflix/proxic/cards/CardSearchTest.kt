@@ -14,6 +14,8 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -236,6 +238,15 @@ class CardSearchTest {
             header(HttpHeaders.Cookie, cookies)
         }
 
+    private suspend fun ApplicationTestBuilder.printings(
+        cookies: String,
+        name: String,
+    ): HttpResponse =
+        client.get("/api/cards/printings") {
+            url.parameters.append("name", name)
+            header(HttpHeaders.Cookie, cookies)
+        }
+
     private suspend fun ApplicationTestBuilder.paste(
         cookies: String,
         text: String,
@@ -274,6 +285,15 @@ class CardSearchTest {
             assertEquals(listOf("gzip"), served.headers.getAll(HttpHeaders.ContentEncoding))
             assertEquals("private, max-age=31536000, immutable", served.headers[HttpHeaders.CacheControl])
             val text = unzip(served.readRawBytes())
+            // Spec 0274: the address also says the file's size unzipped (the page's "how much has arrived").
+            assertEquals(
+                text.toByteArray().size.toLong(),
+                Json
+                    .parseToJsonElement(first.bodyAsText())
+                    .jsonObject["unpacked"]!!
+                    .jsonPrimitive.content
+                    .toLong(),
+            )
             val body = Json.parseToJsonElement(text).jsonObject
             assertEquals(
                 CardFixtures.cards.size,
@@ -372,6 +392,27 @@ class CardSearchTest {
                 ),
                 lines,
             )
+            // Spec 0274 -- the printings window: every printing of the exact name, newest first, with its facts.
+            assertEquals(HttpStatusCode.Forbidden, printings(pat, "Island").status)
+            assertEquals(HttpStatusCode.NotFound, printings(ada, "Not A Card").status)
+            val window = Json.parseToJsonElement(printings(ada, "island").bodyAsText()).jsonObject
+            assertEquals("Island", window["name"]!!.jsonPrimitive.content)
+            val shown = window["printings"]!!.jsonArray.map { it.jsonObject }
+            val ids = { list: List<JsonObject> -> list.map { it["id"]!!.jsonPrimitive.content }.sorted() }
+            assertEquals(ids(islands.map { it.jsonObject }), ids(shown), "the same printings")
+            val released = shown.mapNotNull { it["released"]?.jsonPrimitive?.contentOrNull }
+            assertEquals(released.sortedDescending(), released)
+            assertTrue(shown.all { it["artist"]!!.jsonPrimitive.content.isNotEmpty() && "hasPicture" in it })
+            // A two-faced card's second face has its own picture: Flip shows it.
+            val cleric =
+                Json.parseToJsonElement(printings(ada, "Skyclave Cleric // Skyclave Basilica").bodyAsText())
+            assertTrue(
+                cleric.jsonObject["printings"]!!.jsonArray.all {
+                    it.jsonObject["backFace"]!!.jsonPrimitive.content == "true"
+                },
+            )
+            assertTrue(shown.none { it["backFace"]!!.jsonPrimitive.content == "true" })
+
             // An untagged name needs a paper printing (Azorius Charm is Arena-only here); a heading is not a card.
             assertEquals(
                 listOf("Azorius Charm", "Not A Card"),

@@ -179,8 +179,24 @@ from the card list. The browser builds the Windows Deck Builder's bitset index
 from it in a Web Worker (`frontend/src/search/worker.ts`, `engine.ts`,
 `client.ts`). Exact look-ups stay on the server, from the same card list
 (`cards/CardLookup.kt`): `GET /api/cards/named?name=` (every printing of one
-exact name) and `POST /api/cards/lines` (a pasted list's lines). All of
+exact name), `POST /api/cards/lines` (a pasted list's lines) and, since spec
+0274, `GET /api/cards/printings?name=` (the printings window's list: every
+printing of one exact name, newest first, with its set name, artist and
+whether it has a picture). `GET /api/cards/search` also says the file's
+unpacked size (`unpacked`), so the page can say how much has arrived. All of
 `/api/cards` is for signed-in administrators only while the Deck Builder is.
+
+**The Deck Builder page (spec 0274, Decision 150).** `/deck-builder`
+(`frontend/src/DeckBuilderPage.tsx`), reached from the header's "Deck Builder"
+button, shown to administrators only (`shell/Shell.tsx`; `RequireAdmin` sends
+anyone else to the lobby). Three columns: the filters (`BuilderFilters.tsx`,
+spec 0273's criteria and live counts), the results (`BuilderResults.tsx`:
+Pictures and List, drawing only what is on screen and asking the worker for
+60 rows at a time), and the deck (`BuilderDeck.tsx`, spec 0272's working
+decks). A card's printings window is `BuilderPrintings.tsx`; the default
+printing a quick add takes is `printingPick.ts` (the server's own order,
+`BuilderCards.defaultPrinting`). The page's code and the card file load only
+on this page.
 
 ### Picture validation
 

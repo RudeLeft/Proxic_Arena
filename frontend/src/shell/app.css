@@ -6391,26 +6391,15 @@ main.pa-main.pa-account {
   background: var(--pa-bad-dot);
 }
 
-/* Spec 0272 (Phase 13 step 3, Canvas 76) -- the Deck Builder's placeholder
-   page: plain boxes in Arena's colours and fonts until step 5's layout. */
-.pa-builder-layout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-24);
-}
-.pa-builder .pa-panel {
-  border: 1px solid var(--pa-line);
-  border-radius: var(--radius-12);
-  background: var(--pa-panel);
-}
+/* Spec 0272 (Phase 13 step 3, Canvas 76) -- the deck column's parts; spec
+   0274 (Decision 150, Canvas 77) put them in the page's 380 right column. */
 .pa-builder-list {
-  flex: 0 1 360px;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--pa-line);
 }
 .pa-builder-deck {
   position: relative;
-  flex: 1 1 560px;
-  padding: var(--space-22) var(--space-26);
+  padding: var(--space-20) var(--space-22);
 }
 .pa-builder-decks {
   margin: 0;
@@ -6457,8 +6446,7 @@ main.pa-main.pa-account {
   color: var(--pa-ink-bright);
 }
 /* A row: every <form> is a flex column by default (base.css .pa-form). */
-.pa-builder-rename,
-.pa-builder-add {
+.pa-builder-rename {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -6466,15 +6454,13 @@ main.pa-main.pa-account {
   gap: var(--space-10);
   margin: var(--space-8) 0;
 }
-.pa-builder-rename .pa-input,
-.pa-builder-add .pa-input {
+.pa-builder-rename .pa-input {
   flex: 1 1 280px;
   width: auto;
   min-width: 0;
   margin: 0;
 }
-.pa-builder-rename .pa-builder-reason,
-.pa-builder-add .pa-builder-reason {
+.pa-builder-rename .pa-builder-reason {
   flex-basis: 100%;
 }
 .pa-builder-saved,
@@ -6637,4 +6623,930 @@ main.pa-main.pa-account {
 .pa-builder-choice .pa-btn-row {
   justify-content: flex-end;
   margin-top: var(--space-20);
+}
+
+/* --- Spec 0274 (Phase 13 step 5, Decision 150, Canvas 77) -- the Deck
+   Builder page. Three columns at 1920 x 1080: filters 480, results the rest
+   (965), deck 380 (Q1 A), 20 apart, as Deck Depot's page padding. The page
+   itself does not scroll: each column scrolls inside itself. */
+main.pa-main.pa-db {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: calc(100dvh - var(--pa-bar-height, 77px));
+  padding-bottom: var(--space-20);
+  overflow: hidden;
+}
+.pa-db-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr) 380px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-20);
+}
+.pa-db-filters,
+.pa-db-results,
+.pa-db-deck {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-12);
+  background: var(--pa-panel);
+  overflow: hidden;
+}
+.pa-db-deck {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* The filters: they scroll; Search and Clear stay at the column's foot. */
+.pa-db-filters {
+  display: flex;
+  flex-direction: column;
+}
+.pa-db-filters-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-16) var(--space-18) var(--space-30);
+  scrollbar-width: thin;
+}
+.pa-db-filters-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  height: 72px;
+  padding: 0 var(--space-18);
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-db-search {
+  flex: 1;
+}
+.pa-db-loading p {
+  margin: 0 0 var(--space-10);
+  font-size: var(--pa-size-base);
+  color: var(--pa-sub);
+}
+.pa-db-loading .pa-db-loading-size {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-lg);
+  color: var(--pa-ink-bright);
+}
+.pa-db-loading-bar {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-999);
+  background: var(--pa-line);
+  overflow: hidden;
+}
+.pa-db-loading-bar span {
+  display: block;
+  height: 100%;
+  background: var(--pa-brass);
+}
+.pa-db-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  margin: var(--space-2) 0 var(--space-16);
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-db-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pa-db-switch-track {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-999);
+  background: var(--c-slate-15);
+}
+.pa-db-switch-track::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-round);
+  background: var(--pa-muted);
+}
+.pa-db-switch input:checked + .pa-db-switch-track {
+  border-color: var(--pa-brass);
+  background: rgb(var(--c-gold-71-rgb) / 25%);
+}
+.pa-db-switch input:checked + .pa-db-switch-track::after {
+  left: 19px;
+  background: var(--pa-brass);
+}
+.pa-db-switch input:focus-visible + .pa-db-switch-track {
+  outline: var(--border-2) solid var(--c-focus);
+  outline-offset: 2px;
+}
+.pa-db-group {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-6) 0 var(--space-10);
+  border-top: 1px solid var(--pa-line-soft);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pa-brass);
+}
+.pa-db-block {
+  margin-bottom: var(--space-16);
+}
+.pa-db-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 22px;
+  margin-bottom: var(--space-8);
+}
+.pa-db-label {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-label);
+}
+.pa-db-mode {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-4);
+  overflow: hidden;
+}
+.pa-db-mode-btn {
+  margin: 0;
+  padding: 0 var(--space-8);
+  border: 0;
+  background: transparent;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+  cursor: pointer;
+}
+.pa-db-mode-btn.pa-db-on {
+  background: rgb(var(--c-gold-71-rgb) / 20%);
+  color: var(--pa-brass-hi);
+}
+.pa-db-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+}
+.pa-db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+/* Q7 B: each count in a small dark box after the choice's name; a choice
+   that would leave nothing is faded and can't be picked. */
+.pa-db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 30px;
+  margin: 0;
+  padding: 0 var(--space-6) 0 var(--space-10);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: transparent;
+  font-family: var(--pa-text);
+  font-weight: 600;
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-db-chip:hover:not(:disabled) {
+  border-color: var(--pa-button-line);
+}
+.pa-db-chip.pa-db-on {
+  border-color: var(--pa-brass);
+  background: rgb(var(--c-gold-71-rgb) / 18%);
+  color: var(--pa-ink-hi);
+}
+.pa-db-chip:disabled,
+.pa-db-pip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pa-db-count {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-15);
+  font-family: var(--pa-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--pa-sub);
+}
+.pa-db-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.pa-db-pip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 40px;
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pa-db-pip .bf-cost {
+  border-radius: var(--radius-round);
+}
+.pa-db .pa-db-pip .bf-pip {
+  width: 28px;
+  height: 28px;
+}
+.pa-db-pip.pa-db-on .bf-cost {
+  box-shadow:
+    0 0 0 2px var(--pa-panel),
+    0 0 0 4px var(--pa-brass);
+}
+.pa-db-pip .pa-db-count {
+  font-size: var(--pa-size-xs);
+}
+.pa-db-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+/* Q7 B: a grey round-ended tag with an x. */
+.pa-db-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-11);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-999);
+  font-weight: 600;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-ink);
+  white-space: nowrap;
+}
+.pa-db-tag-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--c-slate-18);
+  font-size: var(--pa-size-xs);
+  color: var(--pa-sub);
+  cursor: pointer;
+}
+.pa-db-tag-x:hover {
+  color: var(--pa-ink-bright);
+}
+.pa-db-picker {
+  position: relative;
+}
+.pa-db-picker + .pa-db-picker {
+  margin-top: var(--space-8);
+}
+.pa-db-picker-open,
+.pa-db-advanced {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: var(--pa-field);
+  cursor: pointer;
+}
+.pa-db-picker-open {
+  height: 38px;
+  padding: 0 var(--space-12);
+  font-size: var(--pa-size-base);
+  color: var(--pa-sub);
+}
+.pa-db-picker-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42px;
+  z-index: 5;
+  padding: var(--space-10);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: var(--pa-raised);
+  box-shadow: 0 14px 30px rgb(var(--c-black-rgb) / 55%);
+}
+.pa-db-picker-find {
+  width: 100%;
+  margin: 0 0 var(--space-8);
+}
+.pa-db-picker-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-advanced {
+  justify-content: flex-start;
+  gap: var(--space-8);
+  height: 40px;
+  padding: 0 var(--space-12);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pa-ink);
+}
+.pa-db-advanced span {
+  color: var(--pa-brass);
+}
+.pa-db-advanced-body {
+  margin-top: var(--space-14);
+}
+.pa-db-pair {
+  display: flex;
+  gap: var(--space-18);
+}
+.pa-db-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-db-nums .pa-db-num {
+  width: 64px;
+  margin: 0;
+  text-align: center;
+}
+.pa-db-minimum {
+  margin-top: var(--space-8);
+}
+.pa-db-languages {
+  margin: var(--space-8) 0;
+}
+.pa-db-name {
+  position: relative;
+}
+.pa-db-name .pa-input {
+  width: 100%;
+  margin: 0;
+}
+.pa-db-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) 0;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: var(--pa-raised);
+  box-shadow: 0 14px 30px rgb(var(--c-black-rgb) / 55%);
+}
+.pa-db-suggestion {
+  margin: 0;
+  padding: var(--space-6) var(--space-12);
+  border: 0;
+  background: transparent;
+  font-size: var(--pa-size-base);
+  text-align: left;
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-db-suggestion:hover {
+  background: var(--c-slate-15);
+}
+
+/* The results. */
+.pa-db-results {
+  display: flex;
+  flex-direction: column;
+}
+.pa-db-results-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: 60px;
+  padding: 0 var(--space-22);
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-db-results-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: var(--pa-size-panel);
+  color: var(--pa-ink-hi);
+}
+.pa-db-results-count {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.06em;
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+.pa-db-switch-views {
+  display: flex;
+  gap: var(--space-6);
+  margin-left: auto;
+}
+.pa-db-view {
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-8);
+  background: transparent;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-db-view.pa-db-on {
+  border-color: var(--pa-brass);
+  background: rgb(var(--c-gold-71-rgb) / 18%);
+  color: var(--pa-brass-hi);
+}
+.pa-db-results-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-results-empty {
+  margin: var(--space-22);
+  font-size: var(--pa-size-base);
+  color: var(--pa-muted);
+}
+.pa-db-grid,
+.pa-db-list {
+  position: relative;
+}
+.pa-db-tile {
+  position: absolute;
+}
+.pa-db-tile .pa-db-card {
+  aspect-ratio: auto;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(var(--c-black-rgb) / 50%);
+}
+/* Q3 A: pointing at a card, a gold edge and the two round buttons. */
+.pa-db-tile:hover .pa-db-card,
+.pa-db-tile:focus-within .pa-db-card {
+  border-color: var(--pa-brass);
+  box-shadow:
+    0 0 0 2px var(--pa-brass),
+    0 14px 28px rgb(var(--c-black-rgb) / 60%);
+}
+.pa-db-rounds {
+  position: absolute;
+  top: var(--space-10);
+  right: var(--space-10);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.pa-db-tile:hover .pa-db-rounds,
+.pa-db-tile:focus-within .pa-db-rounds {
+  display: flex;
+}
+.pa-db-round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-slate-42);
+  border-radius: var(--radius-round);
+  background: var(--c-slate-4);
+  font-weight: 700;
+  font-size: var(--pa-size-xl);
+  line-height: 1;
+  color: var(--pa-ink-bright);
+  box-shadow: 0 2px 8px rgb(var(--c-black-rgb) / 60%);
+  cursor: pointer;
+}
+.pa-db-round svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.pa-db-round-add {
+  border-color: var(--pa-brass-hi);
+  background: linear-gradient(180deg, var(--c-gold-77), var(--c-gold-60));
+  color: var(--c-gold-6);
+}
+/* Q3 A: a dark band across the picture; the name and art stay visible. */
+.pa-db-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--pa-bad-line);
+  border-bottom: 1px solid var(--pa-bad-line);
+  background: rgb(var(--c-black-rgb) / 82%);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pa-bad);
+  white-space: nowrap;
+}
+.pa-db-caption {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--pa-size-md);
+  line-height: 24px;
+  text-align: center;
+  color: var(--pa-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-db-list {
+  margin: 0 var(--space-22);
+}
+.pa-db-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  height: 36px;
+  border-bottom: 1px solid var(--pa-line);
+  background: var(--pa-panel);
+}
+.pa-db-heading {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--space-10);
+  border: 0;
+  background: transparent;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--pa-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pa-db-heading:last-child {
+  flex: 1;
+}
+.pa-db-heading:hover {
+  color: var(--pa-ink-bright);
+}
+.pa-db-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+  background: transparent;
+  font-size: var(--pa-size-md);
+  text-align: left;
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-db-row:hover {
+  background: var(--c-slate-10c);
+}
+.pa-db-row > span {
+  flex: none;
+  padding: 0 var(--space-10);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-db-row > .pa-db-row-last {
+  flex: 1;
+}
+.pa-db-row-name {
+  font-weight: 600;
+  line-height: 1.15;
+}
+.pa-db-row-mark {
+  display: block;
+  font-family: var(--pa-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pa-bad);
+}
+
+/* The printings window (Q5 B): in the middle of the page, over a veil. */
+.pa-db-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--c-black-rgb) / 72%);
+}
+.pa-db-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1500px, calc(100vw - 48px));
+  height: min(900px, calc(100dvh - 40px));
+  padding: var(--space-20) var(--space-28) 0;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-12);
+  background: var(--pa-panel);
+  box-shadow: 0 24px 60px rgb(var(--c-black-rgb) / 65%);
+  outline: none;
+}
+.pa-db-window-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  min-height: 40px;
+  padding-right: var(--space-56);
+}
+.pa-db-window-title {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: var(--pa-size-xl);
+  color: var(--pa-ink-hi);
+  white-space: nowrap;
+}
+.pa-db-window-count {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.06em;
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+.pa-db-window-said {
+  align-self: center;
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--pa-line);
+  border-left: 3px solid var(--pa-brass);
+  border-radius: var(--radius-8);
+  background: var(--pa-raised);
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink);
+  white-space: nowrap;
+}
+.pa-db-window .pa-db-window-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.pa-db-window-empty {
+  margin: var(--space-20) 0;
+  font-size: var(--pa-size-base);
+  color: var(--pa-muted);
+}
+.pa-db-window-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--space-40);
+  padding-top: var(--space-16);
+}
+.pa-db-picked {
+  flex: none;
+  width: 460px;
+}
+.pa-db-picked-card {
+  display: grid;
+  place-items: center;
+  width: 460px;
+  height: 644px;
+}
+.pa-db-picked-art {
+  width: 460px;
+}
+.pa-db-picked-facts {
+  margin: var(--space-14) 0 0;
+  font-weight: 600;
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-db-picked-buttons {
+  display: flex;
+  gap: var(--space-10);
+  margin-top: var(--space-12);
+}
+.pa-db-picked-add {
+  flex: 1;
+}
+.pa-db-printings {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 128px);
+  align-content: start;
+  gap: var(--space-24) var(--space-16);
+  padding: var(--space-12) var(--space-4) var(--space-20);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pa-db-printing {
+  display: flex;
+  flex-direction: column;
+  width: 128px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.pa-db-printing-art {
+  position: relative;
+  display: block;
+  width: 128px;
+  aspect-ratio: 488 / 680;
+  border: 1px solid var(--c-slate-23);
+  border-radius: var(--pa-card-curve);
+  background: var(--pa-field);
+}
+.pa-db-printing-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--pa-card-curve);
+  object-fit: cover;
+}
+.pa-db-printing:hover .pa-db-printing-art {
+  border-color: var(--pa-button-line);
+}
+.pa-db-printing.pa-db-on .pa-db-printing-art {
+  box-shadow:
+    0 0 0 2px var(--pa-panel),
+    0 0 0 4px var(--pa-brass);
+}
+.pa-db-no-picture .pa-db-printing-art {
+  border-color: var(--pa-line-strong);
+}
+.pa-db-printing-none {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--pa-sub);
+}
+.pa-db-picked-mark {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  transform: translateX(-50%);
+  padding: var(--space-4) var(--space-7);
+  border-radius: var(--radius-4);
+  background: var(--pa-brass);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-gold-6);
+  white-space: nowrap;
+}
+.pa-db-printing-facts {
+  margin-top: var(--space-8);
+  font-size: var(--pa-size-sm);
+  line-height: 1.3;
+  color: var(--pa-sub);
+}
+.pa-db-printing-facts b {
+  display: block;
+  font-weight: 600;
+  color: var(--pa-ink);
+}
+.pa-db-no-picture .pa-db-printing-facts,
+.pa-db-no-picture .pa-db-printing-facts b {
+  color: var(--pa-faint);
+}
+
+/* The page's own buttons keep their own look when pointed at (not the
+   old stylesheet's blue for every button). */
+.pa-db .pa-db-mode-btn:hover,
+.pa-db .pa-db-chip:hover,
+.pa-db .pa-db-pip:hover,
+.pa-db .pa-db-view:hover,
+.pa-db .pa-db-heading:hover,
+.pa-db .pa-db-printing:hover {
+  background: transparent;
+}
+.pa-db .pa-db-mode-btn.pa-db-on:hover,
+.pa-db .pa-db-chip.pa-db-on:hover,
+.pa-db .pa-db-view.pa-db-on:hover {
+  background: rgb(var(--c-gold-71-rgb) / 18%);
+}
+.pa-db .pa-db-row:hover,
+.pa-db .pa-db-suggestion:hover {
+  background: var(--c-slate-10c);
+}
+.pa-db .pa-db-tag-x:hover,
+.pa-db .pa-db-picker-open:hover,
+.pa-db .pa-db-advanced:hover {
+  background: var(--c-slate-15);
+}
+.pa-db .pa-db-round:hover {
+  background: var(--c-slate-12);
+}
+.pa-db .pa-db-round-add:hover {
+  background: linear-gradient(180deg, var(--c-gold-81e), var(--c-gold-65b));
+}
+
+/* Mana symbols on the page: the game's own drawing (battlefield/ManaCost),
+   sized here because the game's stylesheet loads only with the game. */
+.pa-db .bf-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  vertical-align: middle;
+}
+.pa-db .bf-pip {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-pip);
+}
+.pa-db .bf-pip-text {
+  display: grid;
+  place-items: center;
+  background: var(--c-sand-81);
+  color: var(--c-grey-11);
+  font-size: 0.6em;
+  font-weight: var(--weight-700);
+}
+.pa-db .bf-mana-inline .bf-cost {
+  margin: 0 0.1em;
+  vertical-align: -0.2em;
 }

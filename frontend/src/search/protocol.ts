@@ -1,6 +1,17 @@
 // Spec 0273 -- what the page and the search worker say to each other.
+// Spec 0274 adds the download's progress and the Deck Builder page's results:
+// held in the worker after Search, and read a stretch at a time as the page
+// scrolls (only what is on screen is drawn).
 
+import type { PagePrinting, SortColumn } from "./engine";
 import type { Context, Criteria, Vocabulary } from "./types";
+
+export type { PagePrinting, SortColumn };
+
+export interface Sort {
+  column: SortColumn;
+  descending: boolean;
+}
 
 export type WorkerAsk =
   | { type: "open" }
@@ -12,15 +23,9 @@ export type WorkerAsk =
       offset: number;
       limit: number;
     }
-  | { type: "suggest"; id: number; text: string };
-
-export interface PagePrinting {
-  id: string;
-  name: string;
-  set: string;
-  number: string;
-  playable: boolean;
-}
+  | { type: "suggest"; id: number; text: string }
+  | { type: "results"; id: number; criteria: Criteria; cards: boolean; sort: Sort | null }
+  | { type: "rows"; id: number; results: number; offset: number; limit: number };
 
 export interface Ready {
   type: "ready";
@@ -46,4 +51,9 @@ export type WorkerAnswer =
   | Ready
   | Answer
   | { type: "suggestions"; id: number; names: string[] }
-  | { type: "failed"; status: number };
+  | { type: "failed"; status: number }
+  /** The card file arriving: bytes so far, of [total] (the gzipped size, as the server sends it). */
+  | { type: "progress"; received: number; total: number }
+  /** A Search's results are held under its [id] (a newer Search replaces them). */
+  | { type: "results"; id: number; total: number }
+  | { type: "rows"; id: number; rows: PagePrinting[] };

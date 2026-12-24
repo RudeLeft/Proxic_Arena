@@ -19,11 +19,14 @@ export function CardZoom({
   index,
   onIndex,
   onClose,
+  meta,
 }: {
   cards: DeckEntryView[];
   index: number;
   onIndex: (index: number) => void;
   onClose: () => void;
+  /** Spec 0274 -- the Deck Builder's results say where a printing is from, not how many copies. */
+  meta?: (card: DeckEntryView, index: number) => string;
 }) {
   const card = cards[index]!;
   const [turned, setTurned] = useState(false);
@@ -59,7 +62,9 @@ export function CardZoom({
   const name = realName(back ? (card.backFaceName ?? card.cardName) : card.cardName);
   // Spec 0233 -- a picture that would not load: the card's words, all of them.
   // The back face's words are not kept, so a turned card says its name.
-  const failed = usePictureFailed(art);
+  // Spec 0274: a printing's picture from Arena's copy is not in the record.
+  const [brokenArt, setBrokenArt] = useState<string | null>(null);
+  const failed = usePictureFailed(art) || brokenArt === art;
 
   return (
     <div
@@ -124,7 +129,7 @@ export function CardZoom({
               // The grid's copy shows at once (it is cached); the close-up
               // takes its place once it is whole (spec 0015).
               <span className="pa-zoom-art">
-                <SharpCard low={art} high={closeUpOf(art)} />
+                <SharpCard low={art} high={closeUpOf(art)} onFailed={() => setBrokenArt(art)} />
               </span>
             ) : (
               <span className="pa-zoom-art pa-zoom-noart">{name}</span>
@@ -142,8 +147,9 @@ export function CardZoom({
             <span className="pa-zoom-rebalanced">{REBALANCED_LINE}</span>
           )}
           <span className="pa-zoom-meta">
-            {card.quantity} {card.quantity === 1 ? "copy" : "copies"} · {index + 1} of{" "}
-            {cards.length}
+            {meta
+              ? meta(card, index)
+              : `${card.quantity} ${card.quantity === 1 ? "copy" : "copies"} · ${index + 1} of ${cards.length}`}
           </span>
           {card.backArtUrl && (
             <button
