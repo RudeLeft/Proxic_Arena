@@ -4,8 +4,9 @@
 // Goblins 59, 60, 61, 62, fifteen of each), and its package carries the
 // name's picture plus a picture of its own for each other printing, each a
 // different colour. Before spec 0053 every Mountain wore the name's picture;
-// now each wears its printing's, so an opening hand of seven shows more than
-// one picture (all seven of one printing: about 1 in 10,000). A Mountain
+// now each wears its printing's, so the two players' opening hands show more
+// than one picture between them (one hand of seven all one printing: about 1
+// in 15,000; both hands the same one: about 1 in a billion). A Mountain
 // played shows the opponent the same picture its owner sees.
 //
 // The deck is protocol/fixtures/printings-deck. CI builds it; locally:
@@ -47,7 +48,7 @@ test("each printing of a card wears its own picture", async ({ browser }) => {
 
   try {
     const deckName = await sharedDeck(host, guest, printingsDeck);
-    // luck: a deal names cards, not printings; a hand of one printing only is about 1 in 10,000
+    // luck: a deal names cards, not printings; both hands one same printing is about 1 in a billion
     await startAMatch(host, guest, deckName, { settle: false });
 
     // Keep, go first, play a land, until the host has a Mountain in play.
@@ -72,17 +73,32 @@ test("each printing of a card wears its own picture", async ({ browser }) => {
       await live.waitForTimeout(40);
     }
 
-    // The host's hand: every Mountain has a picture, and not all the same one.
-    const pictures = handCards(host).locator("img.bf-art");
-    await expect(pictures.first(), "hand cards wear pictures").toBeVisible({ timeout: 60_000 });
-    const sources = await pictures.evaluateAll((imgs) =>
-      imgs.map((img) => (img as HTMLImageElement).getAttribute("src") ?? ""),
-    );
-    expect(sources.length, "a hand of Mountains, each with a picture").toBeGreaterThanOrEqual(5);
-    expect(sources.every(Boolean)).toBe(true);
+    // Each player's own hand, on their own screen: every Mountain has a
+    // picture, and the two hands together show more than one. One hand alone
+    // can be all one printing by luck (about 1 in 15,000 for seven cards; CI
+    // run 43134079830 dealt the host one, while the guest's hand showed all
+    // four); both hands the same single printing is about 1 in a billion. A
+    // game where every Mountain wears one picture still fails here every time.
+    const handSources = async (page: typeof host, who: string) => {
+      const pictures = handCards(page).locator("img.bf-art");
+      await expect(pictures.first(), `${who}'s hand cards wear pictures`).toBeVisible({
+        timeout: 60_000,
+      });
+      const sources = await pictures.evaluateAll((imgs) =>
+        imgs.map((img) => (img as HTMLImageElement).getAttribute("src") ?? ""),
+      );
+      expect(
+        sources.length,
+        `${who}: a hand of Mountains, each with a picture`,
+      ).toBeGreaterThanOrEqual(5);
+      expect(sources.every(Boolean), `${who}: every hand card has a picture`).toBe(true);
+      return sources;
+    };
+    const hostSources = await handSources(host, "host");
+    const guestSources = await handSources(guest, "guest");
     expect(
-      new Set(sources).size,
-      "four printings in the deck: the hand shows more than one picture",
+      new Set([...hostSources, ...guestSources]).size,
+      `four printings in the deck: the two hands show more than one picture (host ${new Set(hostSources).size}, guest ${new Set(guestSources).size})`,
     ).toBeGreaterThan(1);
 
     // The Mountain played: the same picture on both screens.
