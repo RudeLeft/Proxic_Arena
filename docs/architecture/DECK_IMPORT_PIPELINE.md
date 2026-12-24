@@ -167,6 +167,21 @@ Decision 92, built the sticker windows and removed it: such a card now
 resolves like any other, and the game gives its deck sticker sheets,
 `OPEN_FORMAT.md` §4.2b.)
 
+**The Deck Builder's card search (spec 0273).** The card list is searched in
+the player's browser, not on the server. Once per card list update (and per
+deck rules version) the server makes one compact search file
+(`cards/SearchFile.kt`, `cards/CardSearch.kt`; about 6 MB gzipped for the
+whole list): `GET /api/cards/search` names it, `GET /api/cards/search/{id}`
+serves it once gzipped with a year-long immutable cache, and an old id answers
+404. Its "Arena can play" mark per card is read from the engine's deck rules
+document (`/api/deck-rules`, the same source Deck Depot's checks use), never
+from the card list. The browser builds the Windows Deck Builder's bitset index
+from it in a Web Worker (`frontend/src/search/worker.ts`, `engine.ts`,
+`client.ts`). Exact look-ups stay on the server, from the same card list
+(`cards/CardLookup.kt`): `GET /api/cards/named?name=` (every printing of one
+exact name) and `POST /api/cards/lines` (a pasted list's lines). All of
+`/api/cards` is for signed-in administrators only while the Deck Builder is.
+
 ### Picture validation
 
 Magic bytes (a WebP only since spec 0165: `RIFF....WEBP`; PNG, JPEG

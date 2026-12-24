@@ -32,15 +32,8 @@ import java.io.File
 // Builder sends back what it holds and gets 304 until Forge or the format
 // changes. Never cached by Cloudflare (private), always revalidated.
 
-/** The route as the server mounts it: its document built from this server's data root and worker. */
-fun Route.deckRulesRoutes(
-    config: ServerConfig,
-    sessions: Sessions,
-    devices: DeviceLinks,
-) {
-    val rules = DeckRules(File(config.dataRoot), CardResolver(config)::cardPool)
-    deckRulesRoutes(rules, sessions, devices)
-}
+/** The document as the server builds it, from its data root and worker (shared with spec 0273's search file). */
+fun deckRulesOf(config: ServerConfig) = DeckRules(File(config.dataRoot), CardResolver(config)::cardPool)
 
 fun Route.deckRulesRoutes(
     rules: DeckRules,
