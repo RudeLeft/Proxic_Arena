@@ -34,6 +34,10 @@ import net.barnflix.proxic.auth.csrfOk
 import net.barnflix.proxic.auth.installSignedInGate
 import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.auth.userSocket
+import net.barnflix.proxic.cards.CardLookup
+import net.barnflix.proxic.cards.CardSearch
+import net.barnflix.proxic.cards.cardLookupRoutes
+import net.barnflix.proxic.cards.cardSearchRoutes
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
@@ -41,6 +45,7 @@ import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
 import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
+import net.barnflix.proxic.deck.deckRulesOf
 import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
 import net.barnflix.proxic.hall.HallCache
@@ -552,6 +557,7 @@ private val GUARDED_API =
         "/api/hall",
         "/api/reports",
         "/api/voice", // spec 0155: the Voice Chat box's pictures; 0156: Link Discord and the move
+        "/api/cards", // spec 0273: the search file and the exact look-ups (administrators only, in their routes)
     )
 
 /**
@@ -793,7 +799,11 @@ private fun Route.databaseRoutes(
             pictures = cardList.pictures, // Spec 0270 -- the picture copy.
         )
 
-        deckRulesRoutes(config, sessions, reach.devices) // spec 0021
+        val deckRules = deckRulesOf(config)
+        deckRulesRoutes(deckRules, sessions, reach.devices) // spec 0021
+        // Spec 0273 -- the Deck Builder's search file, playable from the same deck rules.
+        cardSearchRoutes(CardSearch(database.dataSource(), deckRules::document), sessions)
+        cardLookupRoutes(CardLookup(database.dataSource()), sessions)
         // Spec 0022 -- a linked computer sends its decks.
         deckBuilderRoutes(config, database.dataSource(), reach.devices, importer, config.deckImportEnabled)
     }

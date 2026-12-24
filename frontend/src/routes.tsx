@@ -40,6 +40,8 @@ const DevBoardPage = lazy(() => import("./battlefield/DevBoardPage"));
 const DevBenchPage = lazy(() => import("./battlefield/DevBenchPage"));
 // Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
 const DevCatalogPage = lazy(() => import("./battlefield/catalog/DevCatalogPage"));
+// Spec 0273 -- the card search, measured (administrators only, like the Deck Builder page until Gate A).
+const DevSearchPage = lazy(() => import("./search/DevSearchPage"));
 
 /**
  * The address everyone types (the canvas's note f1): the Lobby when
@@ -118,6 +120,19 @@ export function AppRoutes() {
             <Suspense fallback={null}>
               <DevCatalogPage />
             </Suspense>
+          </RequireAuth>
+        }
+      />
+      {/* Spec 0273 -- the card search's measuring page: unlinked, administrators only, labelled "not a game". */}
+      <Route
+        path="/dev/search"
+        element={
+          <RequireAuth>
+            <RequireAdmin>
+              <Suspense fallback={null}>
+                <DevSearchPage />
+              </Suspense>
+            </RequireAdmin>
           </RequireAuth>
         }
       />

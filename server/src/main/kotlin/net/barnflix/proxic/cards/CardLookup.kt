@@ -1,0 +1,301 @@
+package net.barnflix.proxic.cards
+
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.call
+import io.ktor.server.request.receive
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import net.barnflix.proxic.auth.Sessions
+import net.barnflix.proxic.auth.requireAdmin
+import net.barnflix.proxic.respondError
+import java.sql.Connection
+import java.sql.ResultSet
+import javax.sql.DataSource
+
+// Spec 0273 (P13-04) -- the exact look-ups stay on the server, from the live
+// card list: every printing under a card's exact name, and a pasted list's
+// lines. Both as the Windows Deck Builder answers them (its
+// mtgdb/database/queries.py printings_named / get_by_name and mtgdb/deck/io.py
+// deck_from_text; ported, ISO-002). Names match as SQLite's COLLATE NOCASE
+// does: A-Z case ignored, nothing else folded.
+
+@Serializable
+data class FoundPrinting(
+    val id: String,
+    val name: String,
+    val set: String,
+    val number: String,
+    val lang: String,
+    val released: String?,
+)
+
+@Serializable
+data class ListLine(
+    val quantity: Int,
+    /** "main" or "side". */
+    val board: String,
+    val printing: FoundPrinting,
+)
+
+@Serializable
+data class ReadList(
+    val lines: List<ListLine>,
+    /** The lines no printing was found for, as the Windows app names them. */
+    val notFound: List<String>,
+)
+
+@Serializable
+data class PastedList(
+    val text: String,
+)
+
+class CardLookup(
+    private val dataSource: DataSource,
+) {
+    /** Every printing under exactly [name] (A-Z case ignored), tokens and art cards left out. */
+    fun named(name: String): List<FoundPrinting> =
+        dataSource.connection.use { c ->
+            c
+                .prepareStatement(
+                    "SELECT $COLUMNS FROM card_printing WHERE $LIVE AND $NAME_IS AND $NOT_TOKEN ORDER BY $UNRANKED",
+                ).use { s ->
+                    s.setString(1, name)
+                    s.setString(2, name)
+                    s.executeQuery().use { r -> buildList { while (r.next()) add(r.found()) } }
+                }
+        }
+
+    /** A pasted list, line by line (Windows deck_from_text, with its whole-library defaults). */
+    fun read(text: String): ReadList =
+        dataSource.connection.use { c ->
+            val lines = mutableListOf<ListLine>()
+            val notFound = mutableListOf<String>()
+            var board: String? = "main"
+            for (raw in text.lines()) {
+                val line = raw.trim()
+                if (line.isEmpty() || line.startsWith("//") || line.startsWith("#")) continue
+                val section = section(line)
+                if (section != null) {
+                    board = section.board
+                    continue
+                }
+                val counted = LINE.matchEntire(line)
+                val quantity = counted?.groupValues?.get(1)?.toIntOrNull() ?: if (counted == null) 1 else 0
+                if (board == null || quantity <= 0) continue
+                val (printing, missing) = c.resolve(counted?.groupValues?.get(2)?.trim() ?: line)
+                when {
+                    printing != null -> lines += ListLine(quantity, board, printing)
+
+                    // A bare line nothing matches is a heading ("Creatures (24)"), not a card.
+                    counted != null -> notFound += missing
+                }
+            }
+            ReadList(lines, notFound)
+        }
+
+    /** A section heading: Deck / Sideboard start a board, Maybeboard and the like are skipped. */
+    private class Section(
+        val board: String?,
+    )
+
+    private fun section(line: String): Section? =
+        when (line.lowercase().trimEnd(':').trim()) {
+            in MAIN_HEADERS -> Section("main")
+            in SIDE_HEADERS -> Section("side")
+            in SKIP_HEADERS -> Section(null)
+            else -> null
+        }
+
+    /** One line's printing, and how the line is named when none is found. */
+    private fun Connection.resolve(spec: String): Pair<FoundPrinting?, String> {
+        val tagged = SET_TAG.matchEntire(spec)
+        if (tagged != null) {
+            val name = tagged.groupValues[1].trim()
+            val set = tagged.groupValues[2].trim().lowercase()
+            val number = tagged.groupValues[3].trim().ifEmpty { null }
+            // An explicit [SET] / [SET:NUMBER] is the printing asked for, and may be a token's.
+            val printing = byName(name, set, number, paperOnly = false, allowNonCard = true)
+            return printing to
+                (if (number != null) "$name [${set.uppercase()}:$number]" else "$name [${set.uppercase()}]")
+        }
+        // "Name (SET) 123": that printing, else that set's, else the whole line as a name.
+        val paren = PAREN_SET.matchEntire(spec)
+        val printing =
+            paren?.let {
+                val name = it.groupValues[1].trim()
+                val set = it.groupValues[2].lowercase()
+                val number = it.groupValues[3].ifEmpty { null }
+                number?.let { n -> byName(name, set, n, paperOnly = false, allowNonCard = false) }
+                    ?: byName(name, set, null, paperOnly = false, allowNonCard = false)
+            } ?: byName(spec, null, null, paperOnly = true, allowNonCard = false)
+        return printing to spec
+    }
+
+    /** The best printing for a list's name (Windows get_by_name): the name's spellings, then its front face. */
+    private fun Connection.byName(
+        name: String,
+        set: String?,
+        number: String?,
+        paperOnly: Boolean,
+        allowNonCard: Boolean,
+    ): FoundPrinting? {
+        val scope =
+            buildList {
+                add(LIVE)
+                if (!allowNonCard) add(NOT_TOKEN)
+                if (paperOnly) add("paper")
+                if (set != null) add("lower(set_code) = ?")
+                if (number != null) add("collector_number = ?")
+            }.joinToString(" AND ")
+
+        fun first(
+            where: String,
+            order: String,
+            value: String,
+        ): FoundPrinting? {
+            val sql = "SELECT $COLUMNS FROM card_printing WHERE $where AND $scope ORDER BY $order LIMIT 1"
+            return prepareStatement(sql).use { s ->
+                var i = 0
+                repeat(if (where == NAME_IS) 2 else 1) { s.setString(++i, value) }
+                set?.let { s.setString(++i, it) }
+                number?.let { s.setString(++i, it) }
+                s.executeQuery().use { r -> if (r.next()) r.found() else null }
+            }
+        }
+
+        val candidates = nameCandidates(name)
+        for (candidate in candidates) first(NAME_IS, RANKED, candidate)?.let { return it }
+        for (candidate in candidates) {
+            val front = candidate.split(SLASHES, limit = 2)[0].trim()
+            if (front.isEmpty()) continue
+            first(FRONT_FACE, "$RANKED, length(name)", likeEscaped(front) + " //%")?.let { return it }
+        }
+        return null
+    }
+
+    companion object {
+        private const val COLUMNS = "id, name, set_code, collector_number, lang, released_at"
+        private const val LIVE = "slot = (SELECT live_slot FROM card_list_state WHERE id = 1)"
+        private const val ASCII_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        private const val ASCII_LOWER = "abcdefghijklmnopqrstuvwxyz"
+        private const val FOLDED_NAME = "translate(name, '$ASCII_UPPER', '$ASCII_LOWER')"
+
+        /** SQLite's `name = ? COLLATE NOCASE`: the index finds the lower-case name; translate keeps it A-Z only. */
+        private const val NAME_IS =
+            "lower(name) = lower(?) AND $FOLDED_NAME = translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
+        private const val FRONT_FACE = "$FOLDED_NAME LIKE translate(?, '$ASCII_UPPER', '$ASCII_LOWER')"
+        private const val NOT_TOKEN =
+            "(layout IS NULL OR layout NOT IN ('art_series', 'front_card', 'token', 'double_faced_token', 'emblem'))"
+        private const val UNRANKED = "released_at DESC NULLS LAST, set_code, collector_number, id"
+
+        private const val PRIMARY = "'core', 'expansion', 'masters', 'draft_innovation'"
+        private const val SUPPLEMENTAL =
+            "'commander', 'starter', 'duel_deck', 'premium_deck', 'arsenal', 'from_the_vault', 'spellbook', 'box', " +
+                "'planechase', 'archenemy'"
+        private const val SPECIAL =
+            "'promo', 'masterpiece', 'funny', 'memorabilia', 'token', 'alchemy', 'treasure_chest', 'minigame', " +
+                "'vanguard'"
+
+        /** Another set's prefix on the number ("CLB-187"): a booster insert, ranked below the main release. */
+        private const val BOOSTER_INSERT = "collector_number ~ '[A-Z].*-'"
+
+        /**
+         * The Windows import ranking: main Magic releases, then supplemental
+         * products, other paper, special products, crossovers; newest first;
+         * the ordinary treatment before showcase and promo ones.
+         */
+        private val RANKED =
+            """
+            CASE WHEN universes_beyond THEN 4
+                 WHEN NOT promo AND set_type IN ($PRIMARY) AND $BOOSTER_INSERT THEN 1
+                 WHEN NOT promo AND set_type IN ($PRIMARY) THEN 0
+                 WHEN NOT promo AND set_type IN ($SUPPLEMENTAL) THEN 1
+                 WHEN set_type IN ($SPECIAL) OR promo THEN 3
+                 ELSE 2 END,
+            released_at DESC NULLS LAST,
+            CASE WHEN promo OR frame_effects::text LIKE '%showcase%' OR frame_effects::text LIKE '%extendedart%'
+                      OR frame_effects::text LIKE '%inverted%' OR frame_effects::text LIKE '%etched%'
+                      OR promo_types::text <> '[]' THEN 1 ELSE 0 END,
+            lower(set_code) DESC,
+            COALESCE(substring(collector_number from '^\s*[-+]?\d{1,9}')::int, 0),
+            collector_number COLLATE "C",
+            id
+            """.trimIndent().replace('\n', ' ')
+
+        private val LINE = Regex("""^\s*(\d+)\s*[xX]?\s+(.+?)\s*$""")
+        private val SET_TAG = Regex("""^(.*?)\s+\[([A-Za-z0-9]{2,12})(?::([^\]]+))?\]\s*$""")
+        private val PAREN_SET =
+            Regex("""^(.*?)\s+\(([A-Za-z0-9]{2,12})\)(?:\s+([^\s*()\[\]]+))?(?:\s*\*[A-Za-z]+\*)*\s*$""")
+        private val ARENA_SUFFIX = Regex("""\s*\([A-Za-z0-9]{2,6}\)\s+[\w-]+(?:\s*\*[A-Za-z]+\*)?\s*$""")
+        private val BRACKET_TAGS = Regex("""(?:\s*\[[^\]]*\])+\s*$""")
+        private val SLASHES = Regex("""\s*/+\s*""")
+        private val MAIN_HEADERS = setOf("deck", "main", "maindeck", "mainboard", "commander", "companion")
+        private val SIDE_HEADERS = setOf("sideboard", "side", "sb")
+        private val SKIP_HEADERS =
+            setOf("maybeboard", "maybe", "considering", "tokens", "attractions", "stickers", "about")
+
+        /** The spellings to try, most exact first (Windows _name_candidates). */
+        internal fun nameCandidates(name: String): List<String> {
+            val out = mutableListOf<String>()
+
+            fun add(value: String) {
+                val trimmed = value.trim()
+                if (trimmed.isNotEmpty() && trimmed !in out) out += trimmed
+            }
+            add(name)
+            add(ARENA_SUFFIX.replace(name, ""))
+            val bracketless = BRACKET_TAGS.replace(name, "")
+            add(bracketless)
+            add(ARENA_SUFFIX.replace(bracketless, ""))
+            for (base in out.toList()) if ("/" in base) add(SLASHES.replace(base, " // "))
+            return out
+        }
+
+        private fun likeEscaped(value: String) = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+        private fun ResultSet.found() =
+            FoundPrinting(
+                id = getString("id"),
+                name = getString("name"),
+                set = getString("set_code"),
+                number = getString("collector_number"),
+                lang = getString("lang"),
+                released = getString("released_at"),
+            )
+    }
+}
+
+/** Largest pasted list read at once (a 100-card deck with a sideboard is ~120 lines). */
+private const val MAX_LIST_CHARS = 20_000
+
+fun Route.cardLookupRoutes(
+    lookup: CardLookup,
+    sessions: Sessions,
+) {
+    get("/cards/named") {
+        call.requireAdmin(sessions) ?: return@get
+        val name =
+            call.request.queryParameters["name"]
+                ?.trim()
+                .orEmpty()
+        if (name.isEmpty()) return@get call.respondError(HttpStatusCode.BadRequest, "NO_NAME", "Type a card's name.")
+        call.respond(withContext(Dispatchers.IO) { lookup.named(name) })
+    }
+    post("/cards/lines") {
+        call.requireAdmin(sessions) ?: return@post
+        val pasted = call.receive<PastedList>()
+        if (pasted.text.length > MAX_LIST_CHARS) {
+            return@post call.respondError(
+                HttpStatusCode.PayloadTooLarge,
+                "LIST_TOO_LONG",
+                "That list is too long to read at once.",
+            )
+        }
+        call.respond(withContext(Dispatchers.IO) { lookup.read(pasted.text) })
+    }
+}
