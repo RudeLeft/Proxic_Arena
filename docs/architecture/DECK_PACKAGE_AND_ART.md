@@ -18,6 +18,16 @@ Decision 145: Arena may fetch pictures and card data from Scryfall, within
 Scryfall's published rules, AGENTS CARD-002; Phase 13's Deck Builder page
 does.)
 
+**AMENDED (owner, Decision 137 Q4, Phase 13; spec 0269).** Arena's server
+keeps its own copy of every printing's picture, fetched from Scryfall once
+per printing by one background job that follows Scryfall's rules (AGENTS
+CARD-002, CARD-003), and topped up when new cards arrive
+(`server/.../cards/PictureCopy.kt`). A player's browser still loads
+pictures only from Arena (`img-src 'self'`); nothing a game does waits on
+Scryfall; a game uses the deck's own pictures, as before. Decks still sent
+from the Windows app keep working, with their own pictures, until it is
+retired. Gate: `cards/PictureCopyTest`, `cards/PictureMakerTest`.
+
 ---
 
 ## 2. The package contract, read from the exporter

@@ -46,6 +46,8 @@ class CardListUpdate(
     private val minimumPrintings: Int = MINIMUM_PRINTINGS,
     private val clock: () -> Instant = Instant::now,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    /** Spec 0269 -- told after a new list is switched in (the picture copy's top-up). */
+    private val onNewList: () -> Unit = {},
 ) {
     private val log = LoggerFactory.getLogger(CardListUpdate::class.java)
     private val running = AtomicBoolean(false)
@@ -178,7 +180,7 @@ class CardListUpdate(
         folder.listFiles()?.forEach { it.delete() }
         store.record.recordDownload(now)
         progress = Progress(DOWNLOADING, 0, bulk.date)
-        scryfall.download(bulk, file) { progress = Progress(DOWNLOADING, it, bulk.date) }
+        scryfall.download(bulk.downloadUri, file) { progress = Progress(DOWNLOADING, it, bulk.date) }
         progress = Progress(LOADING, newDate = bulk.date)
         val catalogs = SCRYFALL_CATALOGS.associateWith { scryfall.catalog(it) }
         val supertypes =
@@ -207,6 +209,7 @@ class CardListUpdate(
         )
         store.record.recordCheck(clock(), NEW_LIST, problem)
         log.info("card list: switched to Scryfall's file of {} ({} printings)", bulk.date, printings)
+        onNewList()
         return NEW_LIST
     }
 

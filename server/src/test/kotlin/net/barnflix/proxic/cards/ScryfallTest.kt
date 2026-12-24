@@ -28,7 +28,7 @@ class ScryfallTest {
     fun `every request carries Arena's name and version and an Accept header`() {
         scryfall.bulkFile()
         scryfall.catalog("card-types")
-        scryfall.download(scryfall.bulkFile(), File("build/test-card-list/headers.json"))
+        scryfall.download(scryfall.bulkFile().downloadUri, File("build/test-card-list/headers.json"))
         scryfall.text("${standIn.url}/rules")
         assertEquals(5, standIn.seen.size)
         assertTrue(

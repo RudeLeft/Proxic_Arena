@@ -171,6 +171,7 @@ fun Route.adminRoutes(admin: AdminServices) {
 
         // Spec 0268 — the card list's state.
         adminCardListRoutes(admin)
+        adminPictureRoutes(admin)
 
         // P11-E7 — the tiles' and tabs' numbers in one small answer.
         adminOverviewRoute(admin)

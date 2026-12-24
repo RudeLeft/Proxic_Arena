@@ -169,6 +169,8 @@ class DatabaseTest {
                             // slots, card_printing_1 and _2), card_catalog and
                             // card_list_state, Scryfall's card list for search
                             // and deck building (CARD-001).
+                            // Spec 0269 (P13-02): card_picture and
+                            // picture_copy_state, the picture copy (CARD-003).
                             // Still no table for friends, ratings or
                             // spectators.
                             assertEquals(
@@ -181,6 +183,7 @@ class DatabaseTest {
                                     "bug_report",
                                     "card_catalog",
                                     "card_list_state",
+                                    "card_picture",
                                     "card_printing",
                                     "card_printing_1",
                                     "card_printing_2",
@@ -204,6 +207,7 @@ class DatabaseTest {
                                     "match_setup",
                                     "match_setup_player",
                                     "password_reset",
+                                    "picture_copy_state",
                                     "report_email_switch",
                                     "room",
                                     "room_member",

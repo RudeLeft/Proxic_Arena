@@ -19,3 +19,4 @@ net.barnflix.proxic.deck.DeckBuilderApiTest
 net.barnflix.proxic.deck.WebpFromDeckBuilderTest
 net.barnflix.proxic.deck.WebpOnlyTest
 net.barnflix.proxic.deck.WebpPicturesTest
+net.barnflix.proxic.cards.PictureMakerTest

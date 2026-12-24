@@ -10,7 +10,7 @@
 // the words. The words are the card's own, as Forge answered them at import
 // (`typeLine`, `rulesText` on the deck's lines), never rewritten (UI-011).
 
-import { useReducer } from "react";
+import { useReducer, useState } from "react";
 import { notePictureError, usePictureFailed } from "./battlefield/artFailures";
 import { RulesWords } from "./battlefield/RulesWords";
 
@@ -47,8 +47,16 @@ export function CardWords({
 }
 
 /**
+ * Spec 0269 (Decision 146 q3 B) -- a printing Arena has not copied yet is
+ * fetched from Scryfall the first time someone looks (a second or two):
+ * meanwhile its frame stays empty with a small spinning ring.
+ */
+const firstLook = (src: string) => src.startsWith("/api/card-pictures/");
+
+/**
  * A card picture that becomes the card's words when it fails to load.
- * [src] is the picture's table copy (`/api/pictures/<sha>`).
+ * [src] is the picture's table copy (`/api/pictures/<sha>`), or a printing's
+ * picture from Arena's copy (`/api/card-pictures/<printing>`).
  */
 export function CardPicture({
   src,
@@ -66,16 +74,27 @@ export function CardPicture({
   // stayed until React got round to it. This redraw also makes React
   // finish that waiting step first, so every card listens from then on.
   const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   if (failed) return <CardWords {...words} />;
+  const waiting = firstLook(src) && loadedSrc !== src;
   return (
-    <img
-      src={src}
-      alt=""
-      loading={lazy ? "lazy" : undefined}
-      onError={(event) => {
-        notePictureError(event.currentTarget);
-        redraw();
-      }}
-    />
+    <>
+      <img
+        src={src}
+        alt=""
+        loading={lazy ? "lazy" : undefined}
+        className={waiting ? "pa-card-waiting" : undefined}
+        onLoad={() => setLoadedSrc(src)}
+        onError={(event) => {
+          notePictureError(event.currentTarget);
+          redraw();
+        }}
+      />
+      {waiting && (
+        <span className="pa-card-wait" data-card-wait="">
+          <span className="pa-card-wait-ring" />
+        </span>
+      )}
+    </>
   );
 }

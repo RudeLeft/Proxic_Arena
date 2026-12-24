@@ -115,42 +115,47 @@ class Scryfall(
     }
 
     /**
-     * The bulk file into [file], whole: a body shorter than Scryfall said
-     * (Content-Length), or one that breaks off, is a failure ("the download
-     * stopped at 61%"). [percent] hears how much is in, as it comes. Kept as
-     * sent; gzip is read as gzip.
+     * The bulk file (its [BulkFile.downloadUri]), or since spec 0269 one card
+     * picture (a PNG or an art crop from `cards.scryfall.io`), into [into],
+     * whole: a body shorter than Scryfall said (Content-Length), or one that
+     * breaks off, is a failure ("the download stopped at 61%"). [percent]
+     * hears how much is in, as it comes. Kept as sent; gzip is read as gzip.
+     * Only an `https` address (or the stand-in's own) is fetched.
      */
     fun download(
-        file: BulkFile,
+        url: String,
         into: File,
         percent: (Int) -> Unit = {},
     ) {
+        if (!safeDownload(url)) throw SourceFailed("the download address is not https")
         into.parentFile.mkdirs()
-        val response = get(file.downloadUri, api = false, HttpResponse.BodyHandlers.ofInputStream())
+        val response = get(url, api = false, HttpResponse.BodyHandlers.ofInputStream())
         val promised = response.headers().firstValueAsLong("Content-Length").orElse(-1)
         var got = 0L
         var said = -1
 
         fun stopped() =
             SourceFailed("the download stopped" + if (promised > 0) " at ${got * PERCENT / promised}%" else "")
-        try {
-            response.body().use { body ->
-                into.outputStream().use { out ->
-                    val buffer = ByteArray(BUFFER)
-                    while (true) {
-                        val n = body.read(buffer)
-                        if (n < 0) break
-                        out.write(buffer, 0, n)
-                        got += n
-                        val now = if (promised > 0) (got * PERCENT / promised).toInt() else -1
-                        if (now != said) percent(now.also { said = it })
+        val broke =
+            try {
+                response.body().use { body ->
+                    into.outputStream().use { out ->
+                        val buffer = ByteArray(BUFFER)
+                        while (true) {
+                            val n = body.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                            got += n
+                            val now = if (promised > 0) (got * PERCENT / promised).toInt() else -1
+                            if (now != said) percent(now.also { said = it })
+                        }
                     }
                 }
+                null
+            } catch (e: IOException) {
+                e
             }
-        } catch (e: IOException) {
-            throw stopped().apply { initCause(e) }
-        }
-        if (promised >= 0 && promised != got) throw stopped()
+        if (broke != null || (promised >= 0 && promised != got)) throw stopped().apply { broke?.let(::initCause) }
     }
 
     /** A plain text page (the Comprehensive Rules and their page): the same headers and the same 429 rule. */

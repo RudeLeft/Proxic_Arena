@@ -773,12 +773,7 @@ private fun Route.databaseRoutes(
         val reports = Reports(database.dataSource(), config.dataRoot, config.gameRecords())
         reportRoutes(reports, reportMail(config, database, reports)::reported)
 
-        val importer =
-            DeckImporter(
-                config,
-                database.dataSource(),
-                CardResolver(config),
-            )
+        val importer = DeckImporter(config, database.dataSource(), CardResolver(config))
         deckRoutes(
             config = config,
             dataSource = database.dataSource(),
@@ -795,6 +790,7 @@ private fun Route.databaseRoutes(
             importEnabled = config.deckImportEnabled,
             // Spec 0137 — each deck's record, from the Hall's kept games.
             hall = lobby.hall,
+            pictures = cardList.pictures, // Spec 0269 -- the picture copy.
         )
 
         deckRulesRoutes(config, sessions, reach.devices) // spec 0021

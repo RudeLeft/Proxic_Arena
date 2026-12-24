@@ -27,7 +27,9 @@ import javax.sql.DataSource
 // is marked unused from that day; one used again loses the mark; one
 // unused for [keep] that no running game shows is deleted, row and files.
 // Files no picture row knows (a failed send) are deleted once they are
-// [keep] old. A picture is never deleted while a deck uses it: its row is
+// [keep] old. Spec 0269: a picture the picture copy holds counts as used, so
+// the copy is never deleted; one Scryfall replaced leaves the copy and, unused
+// by any deck, goes like any other. A picture is never deleted while a deck uses it: its row is
 // deleted first, by a statement that re-checks that, and its files only
 // after; and a picture stored again since (a send of it in flight) has a
 // fresh file time, which keeps it.
@@ -201,9 +203,14 @@ class PictureCleanup(
          */
         private val FILE_KINDS = listOf("png", "jpg", "webp", PictureCopies.NO_WEBP)
 
-        /** Some deck uses picture `a`: as a card, a back face, a token or an art crop. */
+        /**
+         * Some deck uses picture `a`: as a card, a back face, a token or an art
+         * crop; or (spec 0269) the picture copy holds it, which is kept on purpose.
+         */
         private const val USED =
             "(EXISTS (SELECT 1 FROM deck_entry e WHERE e.art_sha256 = a.content_sha256)" +
+                " OR EXISTS (SELECT 1 FROM card_picture p WHERE p.full_sha256 = a.content_sha256)" +
+                " OR EXISTS (SELECT 1 FROM card_picture p WHERE p.crop_sha256 = a.content_sha256)" +
                 " OR EXISTS (SELECT 1 FROM deck_face_art f WHERE f.art_sha256 = a.content_sha256)" +
                 " OR EXISTS (SELECT 1 FROM deck_token t WHERE t.art_sha256 = a.content_sha256)" +
                 " OR EXISTS (SELECT 1 FROM deck_crop_art c WHERE c.art_sha256 = a.content_sha256))"

@@ -1,6 +1,8 @@
 // Spec 0268 (Canvas 73, Decision 144) -- Admin's "Cards and Pictures": the
 // card list line in each state the canvas drew, on a 1920 x 1080 screen, and
-// the red dot on the Admin menu word after three failed days.
+// the red dot on the Admin menu word after three failed days. Spec 0269
+// (Canvas 73 q3 A, Decision 146 q4 A): the Card pictures panel's lines in
+// each state, and the dot when the copy stopped on the disk floor.
 //
 // The owner: "make sure the lines dont awkwardly cut to a second line". Each
 // line is measured in the browser: drawn on one line, and all of it inside
@@ -72,13 +74,13 @@ async function answer(page: Page, state: Record<string, unknown>) {
   );
 }
 
-/** Every line of the card list part: one line high, and wholly inside the panel. */
-async function linesFit(page: Page) {
-  return page.evaluate(() => {
-    const panel = document.querySelector(".pa-admin-cards")!.getBoundingClientRect();
+/** Every line of a panel ([part]: cards or pictures): one line high, and wholly inside the panel. */
+async function linesFit(page: Page, part = "cards") {
+  return page.evaluate((part) => {
+    const panel = document.querySelector(`.pa-admin-${part}`)!.getBoundingClientRect();
     const lines = [
       ...document.querySelectorAll(
-        ".pa-admin-cards .pa-panel-head > *, p.pa-admin-cards-line:not(.pa-notice), .pa-admin-cards-line .pa-notice-text, .pa-admin-cards-next",
+        `.pa-admin-${part} .pa-panel-head > *, p.pa-admin-${part}-line:not(.pa-notice), .pa-admin-${part}-line .pa-notice-text, .pa-admin-${part}-next`,
       ),
     ].filter((el) => (el.textContent ?? "").trim() !== "");
     return lines.map((el) => {
@@ -94,7 +96,7 @@ async function linesFit(page: Page) {
         clipped: (el as HTMLElement).scrollWidth > (el as HTMLElement).clientWidth + 1,
       };
     });
-  });
+  }, part);
 }
 
 test("each card list line fits on one line at 1920 x 1080", async ({ page }) => {
@@ -157,6 +159,135 @@ test("three failed days put a red dot on the Admin menu word; a good check takes
   await answer(page, STATES["in-use"]!);
   await page.reload();
   await expect(page.locator(".pa-admin-cards .pa-status-word")).toHaveText("In use");
+  await expect(dot).toHaveCount(0);
+  await expect(page.locator(".pa-admin-tab-alert")).toHaveCount(0);
+});
+
+const GB = 1e9;
+const PICTURES_BASE = {
+  on: true,
+  listReady: true,
+  done: 61204,
+  total: 118305,
+  usedBytes: 18.2 * GB,
+  freeBytes: 231 * GB,
+  floorBytes: 50 * GB,
+  copiedOnLook: 6,
+  noPicture: 162,
+  noPictureArtSeries: 162,
+};
+/** The picture copy's answer in each drawn state (Canvas 73 q3 A), the longest numbers each can show. */
+const PICTURES: Record<string, Record<string, unknown>> = {
+  "first-fill": { ...PICTURES_BASE, running: true, secondsLeft: 7400 },
+  stopped: { ...PICTURES_BASE, stoppedBy: "ADMIN", stoppedAt: on(0, 14) },
+  "disk-floor": {
+    ...PICTURES_BASE,
+    stoppedBy: "DISK_FLOOR",
+    stoppedAt: on(0, 2),
+    freeAtStop: 49.6 * GB,
+    freeBytes: 49.6 * GB,
+  },
+  "top-up": {
+    ...PICTURES_BASE,
+    running: true,
+    topUp: true,
+    done: 117890,
+    runDone: 212,
+    runTotal: 415,
+    runListDate: on(-2, 9),
+    usedBytes: 35.4 * GB,
+    freeBytes: 196 * GB,
+    fillDone: true,
+    topUpListDate: on(-3, 9),
+    topUpNew: 412,
+    topUpReplaced: 3,
+  },
+  complete: {
+    ...PICTURES_BASE,
+    done: 118305,
+    usedBytes: 35.4 * GB,
+    freeBytes: 196 * GB,
+    fillDone: true,
+    topUpListDate: on(-2, 9),
+    topUpNew: 412,
+    topUpReplaced: 3,
+  },
+  failures: {
+    ...PICTURES_BASE,
+    failed: 1234,
+    problem: "Scryfall answered with an error (HTTP 503)",
+    retryAt: on(0, 15),
+  },
+};
+
+async function pictures(page: Page, state: Record<string, unknown>) {
+  await page.unroute("**/api/admin/pictures*");
+  await page.route("**/api/admin/pictures*", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(state) }),
+  );
+}
+
+test("each Card pictures line fits on one line at 1920 x 1080", async ({ page }) => {
+  await answer(page, STATES["in-use"]!);
+  await signIn(page);
+  for (const [name, state] of Object.entries(PICTURES)) {
+    await pictures(page, state);
+    await page.goto("/admin?tab=cards");
+    await expect(page.locator(".pa-admin-pictures .pa-panel-title")).toHaveText("Card pictures");
+    await expect(page.locator(".pa-admin-pictures-line").last()).toBeVisible();
+    const measured = await linesFit(page, "pictures");
+    expect(measured.length).toBeGreaterThan(4);
+    for (const line of measured) {
+      expect(line.rows, `${name}: "${line.text}" is on ${line.rows} lines`).toBeLessThanOrEqual(1);
+      expect(line.inside, `${name}: "${line.text}" runs out of its panel`).toBe(true);
+      expect(line.clipped, `${name}: "${line.text}" is cut off`).toBe(false);
+    }
+    if (process.env.PROXIC_E2E_SHOTS)
+      await page.screenshot({ path: join(process.env.PROXIC_E2E_SHOTS, `pictures-${name}.png`) });
+  }
+  // Decision 146 q4 A: the three lines, in full words.
+  await pictures(page, PICTURES["complete"]!);
+  await page.goto("/admin?tab=cards");
+  const extras = page.locator(".pa-picture-extras .pa-admin-pictures-next");
+  await expect(extras).toHaveText([
+    /^Copied after the .+ card list update: 412 new printings, 3 pictures Scryfall replaced$/,
+    "Copied today because someone opened a card before it was copied: 6",
+    "Printings Scryfall has no picture for: 162 (all Art Series cards)",
+  ]);
+  await expect(page.locator(".pa-admin-pictures .pa-status-word")).toHaveText("Complete");
+  await expect(page.locator(".pa-admin-pictures button")).toHaveCount(0);
+});
+
+test("the picture copy stopped on the disk floor puts the red dot on Admin; Resume takes it away", async ({
+  page,
+}) => {
+  await answer(page, STATES["in-use"]!);
+  await pictures(page, PICTURES["disk-floor"]!);
+  await signIn(page);
+  await page.goto("/play");
+  const dot = page.locator(".pa-nav .pa-tab-alert");
+  await expect(dot).toBeVisible({ timeout: 15_000 });
+  await expect(dot).toHaveAttribute(
+    "title",
+    "Card pictures stopped: the disk is nearly full (49.6 GB free). Open Admin to see and resume.",
+  );
+  await page.getByRole("link", { name: "Admin" }).click();
+  await expect(page).toHaveURL(/\/admin\?tab=cards$/);
+  await expect(page.locator(".pa-admin-tab-on .pa-admin-tab-alert")).toBeVisible();
+  await expect(page.locator(".pa-admin-pictures .pa-notice-text")).toHaveText(
+    /^Stopped by itself at 2:00 AM: only 49\.6 GB free on the server's data disk \(it stops below 50 GB\)\. Free some space, then press Resume\.$/,
+  );
+  // Resume: the server answers the running copy (and says so when read again), and the dot goes.
+  await pictures(page, PICTURES["first-fill"]!);
+  await page.route("**/api/admin/pictures/resume", (route) =>
+    route.fulfill({
+      status: 202,
+      contentType: "application/json",
+      body: JSON.stringify(PICTURES["first-fill"]),
+    }),
+  );
+  await page.locator(".pa-admin-pictures").getByRole("button", { name: "Resume" }).click();
+  await expect(page.locator(".pa-admin-pictures .pa-status-word")).toHaveText("First fill running");
   await expect(dot).toHaveCount(0);
   await expect(page.locator(".pa-admin-tab-alert")).toHaveCount(0);
 });

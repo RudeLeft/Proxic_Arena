@@ -20,6 +20,7 @@ import { useSettled } from "../useSettled";
 import { LobbyConnectionProvider, useLobbyConnection } from "./LobbyConnection";
 import { PageNoticesProvider, isGameRoute, usePageNotices } from "./PageNotices";
 import { useCardListAlert } from "../cardList";
+import { alertWords, usePictureAlert } from "../pictureCopy";
 import logo from "../assets/logo-header.webp";
 import "./base.css";
 import "./app.css";
@@ -152,7 +153,12 @@ function Header() {
   const admin = state.status === "authenticated" && state.user.role === "ADMIN";
   const { pathname } = useLocation();
   // Never in a game: the header is covered there, and nothing is read for it.
-  const cardsAlert = useCardListAlert(admin && !isGameRoute(pathname), true);
+  // Spec 0268 / 0269: the card list's check, or the picture copy's floor.
+  const outsideGame = admin && !isGameRoute(pathname);
+  const cardsAlert = alertWords(
+    useCardListAlert(outsideGame, true),
+    usePictureAlert(outsideGame, true),
+  );
   const tab = ({ isActive }: { isActive: boolean }) => `pa-tab${isActive ? " pa-tab-active" : ""}`;
   // Spec 0006: on a phone the pages and Sign out fold behind a menu
   // button; following a link closes it.

@@ -87,6 +87,12 @@ services:
       #     bash ci/local-stack.sh d
       PROXIC_CARD_LIST_HOURS: "${PROXIC_CARD_LIST_HOURS:-0}"
       PROXIC_CARD_LIST_ZONE: "${PROXIC_CARD_LIST_ZONE:-America/Denver}"
+      # Spec 0269 — the picture copy is off unless the shell turns it on; with
+      # it on, the live card list's picture addresses are fetched (point them
+      # at a stand-in for a test). PROXIC_PICTURE_FLOOR_GB moves its 50 GB
+      # free-space floor, to try the floor on a big disk.
+      PROXIC_PICTURE_COPY: "${PROXIC_PICTURE_COPY:-false}"
+      PROXIC_PICTURE_FLOOR_GB: "${PROXIC_PICTURE_FLOOR_GB:-50}"
       # TEST ONLY -- spec 0268. Scryfall, and the Comprehensive Rules page (its
       # /rules), at a stand-in on the host. NEVER in docker-compose.yml,
       # docker-compose.unraid.yml or the Dockerfile (scripts/check-test-switch.py).

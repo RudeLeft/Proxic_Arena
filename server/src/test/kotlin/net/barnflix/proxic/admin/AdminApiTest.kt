@@ -775,6 +775,10 @@ private val everyRoute =
         "GET" to "/api/admin/server",
         "GET" to "/api/admin/card-list",
         "POST" to "/api/admin/card-list/check",
+        // Spec 0269 -- the picture copy's panel, Stop and Resume.
+        "GET" to "/api/admin/pictures",
+        "POST" to "/api/admin/pictures/stop",
+        "POST" to "/api/admin/pictures/resume",
         // P11-E7 — the tiles' and tabs' numbers.
         "GET" to "/api/admin/overview?since=2026-01-01T00:00:00Z",
         "GET" to "/api/admin/sign-ins",

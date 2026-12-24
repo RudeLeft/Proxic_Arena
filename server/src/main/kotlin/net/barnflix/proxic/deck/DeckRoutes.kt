@@ -23,6 +23,8 @@ import net.barnflix.proxic.Limits
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.cards.PictureCopy
+import net.barnflix.proxic.cards.cardPictureRoutes
 import net.barnflix.proxic.hall.DeckRecords
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.respondError
@@ -236,6 +238,9 @@ fun Route.deckRoutes(
     // Spec 0137 — the Hall's kept games, for each deck's record. Optional for
     // the same reason as [deckAccess]: tests of the Depot alone have no Hall.
     hall: HallCache? = null,
+    // Spec 0269 -- the picture copy: Deck Depot's lines without a picture of
+    // their own wear the copy's, and a printing's picture by its id.
+    pictures: PictureCopy? = null,
 ) {
     val artStore = ArtStore(File(config.dataRoot))
     val authorization = DeckAuthorization(dataSource)
@@ -244,6 +249,7 @@ fun Route.deckRoutes(
     // Spec 0052 -- the one address each picture has, which the deck pages
     // below hand out (artUrl) and the game pages use too.
     pictureRoutes(artStore)
+    pictures?.let { cardPictureRoutes(it) }
 
     route("/decks") {
         // §4.52, §4.6 -- the owner comes from the SESSION the Phase 3
@@ -280,6 +286,7 @@ fun Route.deckRoutes(
 
             val detail =
                 deckDetail(dataSource, deckId, access)
+                    ?.let { copyPictures(it, pictures?.let { copy -> copy.parts.store::printingsAt }) }
                     ?: return@get call.respondError(HttpStatusCode.NotFound, "DECK_NOT_FOUND", ErrorWords.NO_DECK)
             call.respond(detail)
         }

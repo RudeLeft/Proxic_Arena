@@ -32,6 +32,16 @@ Scryfall" is gone; ISO-002 (R1) lets Arena read and use the Windows Deck Builder
 writing into its folder stays forbidden. The daily card list check runs at 4 AM Mountain Time
 (America/Denver), and the weekly check for new Scryfall words is a weekly GitHub job (spec 0268).
 
+**Amendment, 2026-12-23 (owner, Decision 146, Canvas 75).** The picture mirror's pictures **keep
+Scryfall's see-through corners**; they are not filled in a border colour (q1 E). Instead every frame
+that holds a card picture on a page (Deck Depot's tiles, the close-up, the Deck Builder's tiles and its
+picked ring) rounds to the card's own curve, `4.3% / 3.1%`, so its edge, rings and shadow hug the card;
+the game's cards keep their own rounding. WebP 90 / 80 stays (q2 A). A printing not copied yet shows an
+empty card frame with a small spinning ring while it is fetched (q3 B). The Admin picture part shows
+its three extra lines in full words (q4 A). So, below, "with filled corners" and "filled in the border
+colour" in Step 2 and the mirror's list read "with its see-through corners kept", and Step 2's check
+compares with the Windows app's pictures inside the card, its corners apart (spec 0269).
+
 ---
 
 ## In plain English

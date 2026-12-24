@@ -176,6 +176,49 @@ class PictureCleanupTest {
         Clock.fixed(start.plus(Duration.ofDays(day)), ZoneOffset.UTC),
     )
 
+    /** Spec 0269 -- the picture copy holds [full] (and [crop]) for a printing. */
+    private fun copyHolds(
+        full: String,
+        crop: String? = null,
+    ) = db.dataSource().connection.use { connection ->
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO card_picture (printing_id, face, full_sha256, crop_sha256, source, byte_size,
+                                          copied_at, copied_by)
+                VALUES (?, 0, ?, ?, 'https://cards.scryfall.io/png/front/x.png?1', 3, now(), 'FILL')
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, UUID.randomUUID())
+                it.setString(2, full)
+                it.setString(3, crop)
+                it.executeUpdate()
+            }
+    }
+
+    /**
+     * Spec 0269, F-0269-I: the weekly clean-up never deletes a picture the
+     * copy holds (close-up or art crop), however long no deck uses it; once
+     * the copy lets one go (Scryfall replaced it), it goes like any other.
+     */
+    @Test
+    fun `F-0269-I the picture copy's pictures are kept, and one it lets go is cleaned up`() {
+        val full = picture(21)
+        val crop = picture(22)
+        val loose = picture(23)
+        copyHolds(full, crop)
+        assertEquals(1, cleanupAt(0).run().markedUnused, "only the picture nothing holds is marked")
+        cleanupAt(40).run()
+        assertTrue(stored(full) && rowExists(full), "the copy's close-up stays")
+        assertTrue(stored(crop) && rowExists(crop), "the copy's art crop stays")
+        assertFalse(stored(loose) || rowExists(loose), "a picture nothing holds goes after 30 days")
+        db.dataSource().connection.use { c -> c.createStatement().use { it.execute("DELETE FROM card_picture") } }
+        cleanupAt(41).run()
+        assertTrue(stored(full), "let go today: kept 30 days from now")
+        cleanupAt(72).run()
+        assertFalse(stored(full) || rowExists(full), "let go 31 days ago, used by no deck: deleted")
+    }
+
     /**
      * Spec 0161 ("Keep 30 days"): the files the WebP job retired are deleted
      * once they have been retired 30 days, the younger ones kept; a live

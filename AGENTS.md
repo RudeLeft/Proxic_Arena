@@ -84,10 +84,11 @@ its plan and answered questions in `docs/phase-13/`. Its work runs one
 approved spec at a time in the paper's order (P13-00, the lock and ISO-002,
 is done; P13-01, card data on the server, is built as spec 0268, which
 made the "no card database" statement, CARD-001, CARD-002 and ARCH-006's
-note true with their gates). The rules the paper changes later (the "never
-fetches pictures" statement, CARD-003 and CARD-004, Deck Depot's wording,
-FMT-001's note) are amended by the spec it names for each, with its gate;
-until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
+note true with their gates; P13-02, the picture copy, is built as spec
+0269, which added CARD-003 and the picture copy's wording in
+`DECK_PACKAGE_AND_ART.md` with their gates). The rules the paper changes
+later (CARD-004, Deck Depot's wording, FMT-001's note) are amended by the
+spec it names for each, with its gate; until then they stand. Then Phase 14 (sound effects) and Phase 15 (the full audit,
 refactor and security review), which also takes Gate 10, the owner's
 play-through, and the jump check by hand (Decisions 96, 97, 129 and 136);
 the automatic jump tests keep running on every change. Phase 12's
@@ -399,7 +400,7 @@ Inherited from `PHASE_00 §0.3–0.5`, and binding on every phase.
 ## CARD — Card data and pictures on the server (Phase 13)
 
 *(Added by spec 0268, Phase 13 P13-01; owner, Decisions 137 and 143.
-CARD-003 comes with P13-02, CARD-004 with P13-09.)*
+CARD-003 came with P13-02 (spec 0269), CARD-004 comes with P13-09.)*
 
 - **CARD-001 — MUST:** Keep the server's card list (Scryfall's
   `default_cards`, its catalogs, and the Comprehensive Rules supertypes)
@@ -434,6 +435,23 @@ CARD-003 comes with P13-02, CARD-004 with P13-09.)*
   (the weekly check's spacing, headers and new-word report), and
   `scripts/check-test-switch.py` (the stand-in's switch
   `PROXIC_TEST_SCRYFALL_URL` is never set for production). _AUTO._
+- **CARD-003 — MUST:** Keep card pictures as Scryfall's rules ask: never
+  cover, crop or cut off a card's artist and copyright line (art crops are
+  shown only beside the whole card); never stretch, blur, sharpen or
+  recolour; resizing and WebP are allowed. Each printing's PNG (and art
+  crop) is fetched once, turned into Arena's three WebP pictures (the
+  close-up at 90 and the 384-wide table picture at 80, both keeping the
+  card's see-through corners, Decision 146; the art crop at 80), and
+  deleted; nothing in the picture copy is committed to git (GIT-001).
+  **Gate:** `cards/PictureMakerTest` (the real `cwebp`: the close-up keeps
+  the PNG's size and every see-through and opaque pixel, the table picture
+  is 384 wide and not stretched, the crop keeps its size, and inside the
+  card each matches the Windows Deck Builder's from the same PNG: drawn
+  test cards standing for a two-faced, a split, a borderless, a token and a
+  white-bordered card, as GIT-001 keeps card artwork out of git) and
+  `cards/PictureCopyTest` (each printing fetched once, its downloads
+  deleted). _AUTO._ / _REVIEW._ (the artist line by eye, spec 0269's As
+  built).
 
 ---
 

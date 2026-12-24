@@ -60,7 +60,8 @@ import {
   type SignInEvent,
 } from "./admin";
 import { ComputersPanel } from "./AdminComputers";
-import { CardsPanel } from "./AdminCards";
+import { CardsPanel, PicturesPanel } from "./AdminCards";
+import { alertWords, usePictureAlert } from "./pictureCopy";
 import { useCardListAlert } from "./cardList";
 import { DiscordPanel } from "./AdminDiscord";
 import { EmailPanel } from "./AdminEmail";
@@ -151,7 +152,8 @@ export default function AdminPage() {
   const me = state.status === "authenticated" ? state.user : null;
   const user = me?.role === "ADMIN" ? me.userId : null;
   const { lobby } = useLobbyConnection();
-  const cardsAlert = useCardListAlert(user !== null);
+  // Spec 0268 / 0269 -- the card list's check, or the picture copy's floor.
+  const cardsAlert = alertWords(useCardListAlert(user !== null), usePictureAlert(user !== null));
   const [message, setMessage] = useState<Message>(null);
   const [now, setNow] = useState(() => Date.now());
   // The open section lives in the address, so a reload or a link lands there.
@@ -391,7 +393,7 @@ export default function AdminPage() {
                       {t.id === "server" && server && !serverHealthy(server) && (
                         <span className="pa-admin-tab-alert" />
                       )}
-                      {/* Spec 0268 — the card list check failed three days running. */}
+                      {/* Spec 0268 / 0269 — the card list check failed three days running, or the picture copy stopped on the floor. */}
                       {t.id === "cards" && cardsAlert && (
                         <span className="pa-admin-tab-alert" title={cardsAlert} />
                       )}
@@ -456,7 +458,12 @@ export default function AdminPage() {
               />
             )}
             {tab === "email" && <EmailPanel />}
-            {tab === "cards" && <CardsPanel />}
+            {tab === "cards" && (
+              <>
+                <CardsPanel />
+                <PicturesPanel />
+              </>
+            )}
             {tab === "records" && (
               <BeltRecordsPanel
                 accounts={accounts}

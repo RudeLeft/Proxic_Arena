@@ -6,14 +6,19 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
 import net.barnflix.proxic.BuildInfo
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.deck.ArtStore
 import java.io.File
 import java.time.ZoneId
 import javax.sql.DataSource
 
-/** Spec 0268 -- the card list, and (when [ServerConfig.cardListHours] is above 0) its daily check. */
+/**
+ * Spec 0268 -- the card list, and (when [ServerConfig.cardListHours] is above 0) its daily check;
+ * spec 0269 -- and the picture copy, when [ServerConfig.pictureCopy] is on.
+ */
 class CardList(
     val store: CardListStore,
     private val update: CardListUpdate?,
+    val pictures: PictureCopy? = null,
 ) {
     fun view(): CardListView = update?.view() ?: store.record.view()
 
@@ -36,27 +41,61 @@ class CardList(
 fun checkZone(config: ServerConfig): ZoneId =
     runCatching { ZoneId.of(config.cardListZone) }.getOrElse { ZoneId.of(ServerConfig.DEFAULT_CARD_LIST_ZONE) }
 
-/** Spec 0268 -- the card list's store, and its daily check started unless it is off. */
+/**
+ * Spec 0268 -- the card list's store, and its daily check started unless it
+ * is off; spec 0269 -- the picture copy started when on, topped up after each
+ * new list.
+ */
 fun Route.startCardList(
     config: ServerConfig,
     dataSource: DataSource,
 ): CardList {
     val store = CardListStore(dataSource)
+    val stand = config.testScryfallUrl
+    val scryfall = Scryfall(api = stand ?: SCRYFALL_API, userAgent = "ProxicArena/${BuildInfo.PROXIC_VERSION}")
+    val pictures = if (config.pictureCopy) startPictureCopy(config, dataSource, scryfall) else null
     if (config.cardListHours <= 0) {
         application.log.info("card list: no check of Scryfall (PROXIC_CARD_LIST_HOURS=0)")
-        return CardList(store, null)
+        return CardList(store, null, pictures)
     }
-    val stand = config.testScryfallUrl
     val update =
         CardListUpdate(
             store = store,
-            scryfall = Scryfall(api = stand ?: SCRYFALL_API, userAgent = "ProxicArena/${BuildInfo.PROXIC_VERSION}"),
+            scryfall = scryfall,
             folder = File(config.dataRoot, "temp/card-list"),
             rulesPage = stand?.let { "$it/rules" } ?: WIZARDS_RULES_PAGE,
             minimumPrintings = CardListUpdate.MINIMUM_PRINTINGS,
             zone = checkZone(config),
+            onNewList = { pictures?.start(0) },
         )
     update.start(config.cardListHours)
     application.monitor.subscribe(ApplicationStopped) { update.stop() }
-    return CardList(store, update)
+    return CardList(store, update, pictures)
 }
+
+/** Spec 0269 -- the picture copy, its first run a little after start. */
+private fun Route.startPictureCopy(
+    config: ServerConfig,
+    dataSource: DataSource,
+    scryfall: Scryfall,
+): PictureCopy {
+    val data = File(config.dataRoot)
+    val copy =
+        PictureCopy(
+            PictureParts(
+                store = PictureCopyStore(dataSource),
+                scryfall = scryfall,
+                maker = CwebpPictureMaker(),
+                artStore = ArtStore(data),
+                temp = File(data, "temp/picture-copy").apply { deleteRecursively() },
+            ),
+            floorBytes = config.pictureFloorGb * GB,
+            freeBytes = { data.usableSpace },
+        )
+    application.log.info("picture copy: on (stops below {} GB free)", config.pictureFloorGb)
+    copy.start()
+    application.monitor.subscribe(ApplicationStopped) { copy.close() }
+    return copy
+}
+
+private const val GB = 1_000_000_000L
