@@ -67,7 +67,9 @@ class PictureCopy(
         Executors.newFixedThreadPool(
             downloads,
         ) { thread(it, "proxic-picture-fetch") }
-    private val looks: ExecutorService = Executors.newCachedThreadPool { thread(it, "proxic-picture-look") }
+
+    // First looks share the fill's download count: a page of uncopied cards queues, never a thread per card.
+    private val looks: ExecutorService = Executors.newFixedThreadPool(downloads) { thread(it, "proxic-picture-look") }
 
     @Volatile private var cached: Pair<Instant, PictureCounts>? = null
 
