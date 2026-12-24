@@ -34,22 +34,16 @@ import net.barnflix.proxic.auth.csrfOk
 import net.barnflix.proxic.auth.installSignedInGate
 import net.barnflix.proxic.auth.requireAuth
 import net.barnflix.proxic.auth.userSocket
-import net.barnflix.proxic.cards.CardLookup
-import net.barnflix.proxic.cards.CardSearch
-import net.barnflix.proxic.cards.cardLookupRoutes
-import net.barnflix.proxic.cards.cardSearchRoutes
 import net.barnflix.proxic.deck.ArtStore
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
-import net.barnflix.proxic.deck.WorkingDeckPut
 import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesOf
 import net.barnflix.proxic.deck.deckRulesRoutes
 import net.barnflix.proxic.deck.startPictureCleanup
-import net.barnflix.proxic.deck.workingDeckRoutes
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
@@ -805,14 +799,9 @@ private fun Route.databaseRoutes(
 
         val deckRules = deckRulesOf(config)
         deckRulesRoutes(deckRules, sessions, reach.devices) // spec 0021
-        // Spec 0273 -- the Deck Builder's search file, playable from the same deck rules.
-        cardSearchRoutes(CardSearch(database.dataSource(), deckRules::document), sessions)
-        cardLookupRoutes(CardLookup(database.dataSource()), sessions)
         // Spec 0022 -- a linked computer sends its decks.
         deckBuilderRoutes(config, database.dataSource(), reach.devices, importer, config.deckImportEnabled)
-        // Spec 0272 -- the Deck Builder's working decks and Put in Deck Depot (administrators only until Gate A).
-        val put = WorkingDeckPut(database.dataSource(), CardResolver(config), cardList.pictures, deckAccess)
-        workingDeckRoutes(database.dataSource(), put, lobby.hall)
+        deckBuilderPageRoutes(config, database, sessions, deckRules, cardList.pictures, deckAccess, lobby.hall)
     }
 }
 
