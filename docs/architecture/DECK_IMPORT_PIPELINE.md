@@ -214,7 +214,13 @@ stays, Deck Depot's groups scrolling under it, folded bars for the sideboard,
 side decks and "Brought with the deck"). A card's printings window is `BuilderPrintings.tsx`; the default
 printing a quick add takes is `printingPick.ts` (the server's own order,
 `BuilderCards.defaultPrinting`). The page's code and the card file load only
-on this page.
+on this page. Since spec 0277 (Decision 153) a Deck stats button in the
+results header opens the deck stats window (`BuilderStats.tsx`): the numbers
+are the Windows app's `analysis.py`, ported to `deckStats.ts`, worked out in
+the browser over the open deck's main deck (the deck column's lines in its own
+order) with each card's type line, mana cost, mana value, color identity and
+mana made read from the card file by the search worker (`facts`); no server
+call. The sample hand shows the deck's picked printings.
 
 ### Picture validation
 

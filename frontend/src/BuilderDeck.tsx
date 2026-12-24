@@ -19,6 +19,7 @@ import {
   LinePicture,
   MainList,
   Mark,
+  mainOrder,
   type LineActions,
   type Pointed,
   type Shown,
@@ -174,11 +175,14 @@ export function DeckColumn({
   id,
   onChanged,
   adder,
+  onMain,
 }: {
   id: string;
   onChanged: () => Promise<void>;
   /** Spec 0274 -- the results' + and Add 1 to the deck add through it. */
   adder: Adder;
+  /** Spec 0277 -- the deck's name and main-deck lines in the column's order, for the deck stats. */
+  onMain?: (deck: OpenMain | null) => void;
 }) {
   const [deck, setDeck] = useState<WorkingDeck | null>(null);
   const [missing, setMissing] = useState(false);
@@ -336,6 +340,12 @@ export function DeckColumn({
       if (result && ask === asked.current) setCheck({ sent: shownLines, result });
     });
   }, [shownLines]);
+  useEffect(() => {
+    onMain?.(
+      deck ? { name: deck.displayName, main: mainOrder(mainOf(shownOf(deck.lines, check))) } : null,
+    );
+  }, [deck, check, onMain]);
+  useEffect(() => () => onMain?.(null), [onMain]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
   const [changing, setChanging] = useState<Shown | null>(null);
   const column = useRef<HTMLElement | null>(null);
@@ -373,7 +383,7 @@ export function DeckColumn({
   const changed = changedLine(deck.changed);
   const waiting = deck.waits.length > 0;
   const view = shownOf(deck.lines, check);
-  const main = view.filter((s) => !s.line.sideboard && !s.card?.section);
+  const main = mainOf(view);
   const reasons = check?.result.reasons ?? [];
   const said = new Set(reasons.map((r) => r.text));
   // A refusal's reasons the column does not list already (a picture it waits for, the engine's own answer).
@@ -530,6 +540,15 @@ const keyOf = (l: WorkingLine) =>
     l.collectorNumber ?? "",
     l.sideboard ? "s" : "m",
   ].join("|");
+
+/** The main deck: not the sideboard, not a side deck. */
+const mainOf = (view: Shown[]) => view.filter((s) => !s.line.sideboard && !s.card?.section);
+
+/** Spec 0277 -- the open deck as the deck stats read it. */
+export interface OpenMain {
+  name: string;
+  main: Shown[];
+}
 
 /**
  * Each line with its card and mark, from the newest check: matched by the

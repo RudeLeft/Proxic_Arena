@@ -1,6 +1,7 @@
 # 0277 — Deck stats (Phase 13, P13-07)
 
-**Status:** Approved to build (owner, 2026-12-24: "Keep going unless there is a question to ask me"), under the locked
+**Status:** Built, not yet released (2026-12-24; departures below). Approved to build (owner, 2026-12-24: "Keep going
+unless there is a question to ask me"), under the locked
 Phase 13 paper (Decision 143). This spec is the paper's Step 7 (`PHASE_13_DECK_BUILDER_LOCKED.md`, "Step 7 — Deck
 stats") with **Decision 153** (the owner's picks on Canvas 79) for the look. The canvas is
 `local/notes/canvases/canvas-79-deck-stats/index.html`; its "for the builder" lines give sizes, and its example deck
@@ -68,3 +69,44 @@ Only administrators until Gate A.
 
 Format legality (the deck column's warnings already do it, Decision 151 Q4); stats for the sideboard; picking a card
 for turn-by-turn odds (Q6 B and C were not picked).
+
+## Departures (as built)
+
+- **No card file change.** The card file already held every field the stats need (type line, mana cost, mana value,
+  color identity and mana made as masks), so it did not grow and was not bumped. The search worker answers each deck
+  name's facts (`facts`), matched by name, case aside, or a two-faced card's front name; a card the file does not hold
+  keeps the deck check's type line and mana value and counts no colors.
+- **"16 different" counts cards, not printings.** The Windows app counted deck entries, so two printings of one card
+  counted twice; the draw odds likewise give one row a card, all its printings counted together (as `card_draw_odds`
+  does by name).
+- **The draw odds name a two-faced card by its front** ("Fell the Profane"), as Canvas 79 does; the types note uses the
+  whole name.
+- **Colors in the Windows app's order** (White, Blue, Black, Red, Green, Multicolor, Colorless) in the symbols table and
+  the By color legend, so Rakdos Goblins lists Black before Red (Canvas 79 drew Red first).
+- **The title says "sample hand"** while the hand shows ("Rakdos Goblins: sample hand"), as Canvas 79 Q7 A's builder
+  line says; the spec named only the stats title.
+- **The hand row wraps** (the spec), where the canvas's builder line said the cards shrink to fit; Draw a card is greyed
+  once the deck is drawn out.
+- **"Double-faced", and 7 in digits.** The page's wording check (check-wording) wants numbers as digits, so the types
+  note says "a double-faced card counts by its front face" (the spec's "two-faced") and the notes say "the first 7
+  cards" and "7 cards from the main deck".
+- **Small words the spec left open:** an empty main deck shows "The main deck is empty: add cards to see its stats."; a
+  deck with no two-faced card shows "A double-faced card counts by its front face."; a note under the hand says how New
+  hand and Draw a card work.
+- **New colour names** for the curve's parts (`statCreatures` ... `statColorless` in `colours.ts`): the Windows app's
+  type colors and Arena's mana symbol colors, shown in the catalog as "Palette: the deck stats" with its compliance
+  matrix row.
+
+## As built
+
+- Code: `frontend/src/deckStats.ts` (the port), `BuilderStats.tsx` (the window), the Deck stats button in
+  `BuilderResults.tsx`, the open deck's main deck from `BuilderDeck.tsx` (`onMain`, `mainOrder` in
+  `BuilderDeckLines.tsx`), `facts` in the search worker (`search/engine.ts`, `worker.ts`, `client.ts`).
+- Tests: `deckStats0277.test.tsx` (the Windows tests ported, Rakdos Goblins' numbers, the window read as a player
+  reads it); `e2e/deck-builder-0277.spec.ts` (real clicks on seeded cards at 1920 x 1080 and 1920 x 947, a 36-row deck
+  whose draw odds scroll, ten hands of seven none holding the sideboard's Duress, Draw a card, New hand, Back to stats,
+  X and Escape).
+- Screenshots on stack E with real printings of Rakdos Goblins (the picture copy stopped by an admin, switched on for
+  stack E only while the hand showed, six printings copied on first look, then switched off and the stop record
+  cleared): `local/notes/p0277-shots/` stats-window, curve-by-type, curve-by-color, sample-hand,
+  sample-hand-eight-cards, stats-window-947. Every number on them equals Canvas 79's.

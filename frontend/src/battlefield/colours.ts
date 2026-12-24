@@ -403,6 +403,23 @@ export const COLOUR = Object.freeze({
   manaLightG: "#5ad26e",
   manaLightFlash: "#fff8e6",
   mutateLight: "#6edc96",
+  // Spec 0277: the Deck Builder's stats -- the curve split by type (the Windows app's colors, tokens.py)
+  // and by color (Arena's mana symbol colors, Canvas 79).
+  statCreatures: "#4e79a7",
+  statInstants: "#59a14f",
+  statSorceries: "#f28e2b",
+  statArtifacts: "#9c755f",
+  statEnchantments: "#b07aa1",
+  statPlaneswalkers: "#edc948",
+  statBattles: "#e15759",
+  statOther: "#bab0ac",
+  statW: "#f8f3c8",
+  statU: "#a9d5f2",
+  statB: "#c9bfb8",
+  statR: "#f3a48a",
+  statG: "#9bd3ae",
+  statMulti: "#c9a94e",
+  statColorless: "#cbc2bf",
   // The pages' own colours (spec 0260): the colours the page sheets drew that no name above holds.
   // Their near twins were merged into one name each (spec 0262, Decision 128), and the pages' main
   // button is the game's (mainTop, mainBottom, mainEdge).

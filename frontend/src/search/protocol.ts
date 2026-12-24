@@ -3,10 +3,10 @@
 // held in the worker after Search, and read a stretch at a time as the page
 // scrolls (only what is on screen is drawn).
 
-import type { PagePrinting, SortColumn } from "./engine";
+import type { CardFacts, PagePrinting, SortColumn } from "./engine";
 import type { Context, Criteria, Vocabulary } from "./types";
 
-export type { PagePrinting, SortColumn };
+export type { CardFacts, PagePrinting, SortColumn };
 
 export interface Sort {
   column: SortColumn;
@@ -25,7 +25,9 @@ export type WorkerAsk =
     }
   | { type: "suggest"; id: number; text: string }
   | { type: "results"; id: number; criteria: Criteria; cards: boolean; sort: Sort | null }
-  | { type: "rows"; id: number; results: number; offset: number; limit: number };
+  | { type: "rows"; id: number; results: number; offset: number; limit: number }
+  /** Spec 0277 -- the deck stats: each name's facts from the card file. */
+  | { type: "facts"; id: number; names: string[] };
 
 export interface Ready {
   type: "ready";
@@ -56,4 +58,5 @@ export type WorkerAnswer =
   | { type: "progress"; received: number; total: number }
   /** A Search's results are held under its [id] (a newer Search replaces them). */
   | { type: "results"; id: number; total: number }
-  | { type: "rows"; id: number; rows: PagePrinting[] };
+  | { type: "rows"; id: number; rows: PagePrinting[] }
+  | { type: "facts"; id: number; facts: (CardFacts | null)[] };

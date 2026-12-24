@@ -1417,6 +1417,43 @@ export class SearchIndex {
     return names;
   }
 
+  // -- Spec 0277: the deck stats' facts -------------------------------------------
+
+  private byName: Map<string, number> | null = null;
+
+  /**
+   * Each name's card file facts (null: not in the file), for the deck stats:
+   * the name as the deck holds it, case aside, or a two-faced card's front.
+   */
+  facts(names: string[]): (CardFacts | null)[] {
+    const cards = this.file.cards;
+    if (!this.byName) {
+      const byName = new Map<string, number>();
+      for (let c = 0; c < cards.name.length; c += 1) {
+        if (cards.kind[c] === "art") continue;
+        const name = cards.name[c]!.toLowerCase();
+        if (!byName.has(name)) byName.set(name, c);
+      }
+      for (let c = 0; c < cards.name.length; c += 1) {
+        const front = cards.name[c]!.split(" // ")[0]!.toLowerCase();
+        if (cards.kind[c] !== "art" && !byName.has(front)) byName.set(front, c);
+      }
+      this.byName = byName;
+    }
+    return names.map((name) => {
+      const c = this.byName!.get(name.toLowerCase());
+      if (c === undefined) return null;
+      return {
+        name: cards.name[c]!,
+        typeLine: cards.typeLine[c]!,
+        manaCost: cards.manaCost[c]!,
+        cmc: cards.cmc[c]!,
+        identity: cards.identity[c]!,
+        produced: cards.produced[c]!,
+      };
+    });
+  }
+
   /** One printing for a result list (spec 0274: what Pictures and List show of it). */
   printing(p: number): PagePrinting {
     const c = this.cardOf[p]!;
@@ -1494,6 +1531,16 @@ export type SortColumn = "cost" | "name" | "type" | "power" | "toughness" | "rar
 const PY_FLOAT = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
 
 /** One printing as Pictures and List show it. */
+/** Spec 0277 -- what the deck stats read of a card: masks are COLOR_BITS (W 1, U 2, B 4, R 8, G 16, C 32). */
+export interface CardFacts {
+  name: string;
+  typeLine: string;
+  manaCost: string;
+  cmc: number;
+  identity: number;
+  produced: number;
+}
+
 export interface PagePrinting {
   id: string;
   name: string;
