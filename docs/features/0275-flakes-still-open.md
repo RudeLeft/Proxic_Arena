@@ -85,3 +85,7 @@ note and on the flake row.
 - **Item 3, quiet-redraws and the report window's stall**: neither reproduced. The guest's strip watch now reports its
   frames and last read; every game test's step watch now prints each page's table when it gives up (the 20 December
   stall said only "0 s in"). Both rows stay Open.
+- **Item 3, ability-pips (SPELL-SERRA)**: cause seen in the CI recording -- the routine passed for the guest while the
+  stack wait was between looks, and Serra resolved before the page drew it on the stack. The stack wait now holds the
+  routine's passes (payments go on) until its card is seen. Not reproduced here, so the row stays Open; the fix passed
+  at CI speed, with the 14 batch-4 stack-wait recipes.

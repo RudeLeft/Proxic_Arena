@@ -54,12 +54,22 @@ async function waitFor(ok: () => Promise<boolean>, ms: number, page: Page): Prom
 const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[1];
-  if (s.zone === "stack" && s.on)
-    return waitFor(
+  if (s.zone === "stack" && s.on) {
+    const seen = await waitFor(
       async () => (await stackCard(page, s.on!, '[data-zone="stack"]').count()) > 0,
       8_000,
       page,
     );
+    // Spec 0275 -- "without acting" includes not passing: until the card is seen on the
+    // stack, the driver's routine may pay but never pass for either seat (its settle
+    // marks). CI 51325885694, SPELL-SERRA: the last mana paid put Serra Angel on the
+    // stack, the host's page passed by itself (nothing left to play), the routine passed
+    // for the guest 0.3 s later, and Serra resolved before this wait looked again.
+    const until = seen ? Date.now() : Date.now() + 60_000;
+    ctx.mark["settle1"] = until;
+    ctx.mark["settle2"] = until;
+    return seen;
+  }
   // A combat moment (the board's combat.blocks) is shot as it stands: waiting would let
   // the damage step go by.
   if ((s as Batch4Step & { board?: boolean }).board) return true;
