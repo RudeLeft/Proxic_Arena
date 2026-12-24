@@ -60,6 +60,27 @@ export interface Pointed {
   top: number;
 }
 
+/** The lines as band entries, each band by mana value then name. */
+function entriesOf(shown: Shown[]): DeckEntryView[] {
+  return shown
+    .map((s, i) => ({ s, i }))
+    .sort(
+      (a, b) =>
+        (a.s.card?.cmc ?? 0) - (b.s.card?.cmc ?? 0) || noCase(a.s.line.cardName, b.s.line.cardName),
+    )
+    .map(({ s, i }) => ({
+      lineNumber: i,
+      quantity: s.line.quantity,
+      cardName: s.line.cardName,
+      resolutionStatus: "RESOLVED",
+      ...(s.card ? { category: s.card.category } : {}),
+    }));
+}
+
+/** Spec 0277 -- the main deck's lines in the column's own order (groups, then mana value, then name). */
+export const mainOrder = (shown: Shown[]): Shown[] =>
+  bandsOf(entriesOf(shown), ORDER).flatMap((band) => band.entries.map((e) => shown[e.lineNumber]!));
+
 /** The main deck in its groups, the group in view staying at the top. */
 export function MainList({
   shown,
@@ -75,20 +96,7 @@ export function MainList({
   onPoint: (p: Pointed | null) => void;
   actions: LineActions;
 }) {
-  const entries: DeckEntryView[] = shown
-    .map((s, i) => ({ s, i }))
-    .sort(
-      (a, b) =>
-        (a.s.card?.cmc ?? 0) - (b.s.card?.cmc ?? 0) || noCase(a.s.line.cardName, b.s.line.cardName),
-    )
-    .map(({ s, i }) => ({
-      lineNumber: i,
-      quantity: s.line.quantity,
-      cardName: s.line.cardName,
-      resolutionStatus: "RESOLVED",
-      ...(s.card ? { category: s.card.category } : {}),
-    }));
-  const bands = bandsOf(entries, ORDER);
+  const bands = bandsOf(entriesOf(shown), ORDER);
   return (
     <>
       <h3 className="pa-builder-head">

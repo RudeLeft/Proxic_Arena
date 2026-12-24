@@ -376,6 +376,13 @@ const COLOURS: EntryDef[] = [
     (n) => /Light/.test(n),
     PALETTE_NAMES,
   ),
+  colourEntry(
+    "colour-palette-stats",
+    "Palette: the deck stats",
+    "The Deck Builder's mana curve split by card type and by color (spec 0277).",
+    starts("stat"),
+    PALETTE_NAMES,
+  ),
 ];
 // Written out for the matrix script (the ids above are built from these):
 // id: "colour-gold" id: "colour-main-button" id: "colour-attack" id: "colour-block"
@@ -388,6 +395,7 @@ const COLOURS: EntryDef[] = [
 // id: "colour-palette-red" id: "colour-palette-orange" id: "colour-palette-gold"
 // id: "colour-palette-green" id: "colour-palette-teal" id: "colour-palette-blue"
 // id: "colour-palette-violet" id: "colour-palette-frames" id: "colour-palette-lights"
+// id: "colour-palette-stats"
 
 /** Which colour names each colour entry shows (every name in exactly one: the unit test holds it). */
 export const COLOUR_ENTRY_NAMES: ReadonlyMap<string, readonly ColourName[]> = COLOUR_PICKS;

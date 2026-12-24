@@ -2,10 +2,18 @@
 // for searches. Each answer belongs to the newest search asked: an older one
 // still on its way is dropped, so the counts on screen are never a pick behind.
 
-import type { Answer, PagePrinting, Ready, Sort, WorkerAnswer, WorkerAsk } from "./protocol";
+import type {
+  Answer,
+  CardFacts,
+  PagePrinting,
+  Ready,
+  Sort,
+  WorkerAnswer,
+  WorkerAsk,
+} from "./protocol";
 import type { Criteria } from "./types";
 
-export type { Answer, PagePrinting, Ready, Sort };
+export type { Answer, CardFacts, PagePrinting, Ready, Sort };
 
 export class SearchClient {
   private readonly worker: Worker;
@@ -110,6 +118,14 @@ export class SearchClient {
     const id = ++this.nextId;
     const answer = await this.ask(id, { type: "rows", id, results, offset, limit });
     return answer.type === "rows" ? answer.rows : [];
+  }
+
+  /** Spec 0277 -- each name's card file facts, for the deck stats (null: not in the file). */
+  async facts(names: string[]): Promise<(CardFacts | null)[]> {
+    await this.ready;
+    const id = ++this.nextId;
+    const answer = await this.ask(id, { type: "facts", id, names });
+    return answer.type === "facts" ? answer.facts : names.map(() => null);
   }
 
   private ask(id: number, ask: WorkerAsk): Promise<WorkerAnswer> {

@@ -13,7 +13,7 @@
    "standard": "Standard 2 items 4-6",
    "decisions": "Decisions 24-26, 64",
    "spec": "spec 0171",
-   "note": "35 of 35 entries meet their standard."
+   "note": "36 of 36 entries meet their standard."
   },
   {
    "id": "layers",
@@ -683,6 +683,19 @@
    "standard": "Standard 2 items 4-6",
    "decisions": "Decisions 24-26, 64",
    "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-stats",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-24",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 153",
+   "spec": "spec 0277"
   },
   {
    "id": "layer-levels",

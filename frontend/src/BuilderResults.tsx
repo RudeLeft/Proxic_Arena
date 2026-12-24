@@ -66,6 +66,7 @@ export function BuilderResults({
   onOpen,
   onAdd,
   onZoom,
+  onStats,
 }: {
   client: SearchClient | null;
   held: Held | null;
@@ -78,6 +79,8 @@ export function BuilderResults({
   onAdd: (row: PagePrinting) => void;
   /** The close-up of [row], among the [around] rows read with it. */
   onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
+  /** Spec 0277 -- Deck stats, while a deck is open (null: no button). */
+  onStats: (() => void) | null;
 }) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ top: 0, height: 0, width: 0 });
@@ -169,6 +172,11 @@ export function BuilderResults({
           >
             List
           </button>
+          {onStats && (
+            <button type="button" className="pa-db-view pa-db-stats-open" onClick={onStats}>
+              Deck stats
+            </button>
+          )}
         </span>
       </div>
       <div
