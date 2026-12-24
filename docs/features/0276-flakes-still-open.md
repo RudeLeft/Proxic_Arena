@@ -68,9 +68,11 @@ note and on the flake row.
   passed on its own once Grace resolved and the turn (and its lock) ended before the lock was drawn; the test now casts
   it with the turn's land still in hand and holds until both pages show the lock. Bite 2 of 2 failed at CI speed;
   after, 5 of 5 passed.
-- **Item 3, DiscordVoiceTest**: not reproduced (a join placed between the stand-in's snapshot and its sending still
-  passed 13 of 13). Per this spec's rule for a flake that won't come back, the wait now reports what the bot saw, and
-  the row stays Open.
+- **Item 3, DiscordVoiceTest**: fixed outside this spec, in 74bea5f8 (branch `discord-order`, 2026-12-24): the
+  stand-in Discord could send a join before the snapshot the join was missing from; its ROADMAP row says how it was
+  bitten. This spec's own try had called that cause ruled out, wrongly: a join held in that gap here passed 13 of
+  13, so the gap was not enough on this PC. What this spec keeps is the wait's report of what the bot saw, for any
+  other way it can fail.
 - **Item 3, ArtStoreTest**: not reproduced (400 rounds passed). The test's stand-in decoder added to a plain list from
   eight threads, the only thing on that path that can throw (the store reports it as a refused picture); it is now a
   thread-safe list, and the failure names what each sender got. The row stays Open.
