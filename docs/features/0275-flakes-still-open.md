@@ -68,3 +68,6 @@ note and on the flake row.
   passed on its own once Grace resolved and the turn (and its lock) ended before the lock was drawn; the test now casts
   it with the turn's land still in hand and holds until both pages show the lock. Bite 2 of 2 failed at CI speed;
   after, 5 of 5 passed.
+- **Item 3, DiscordVoiceTest**: not reproduced (a join placed between the stand-in's snapshot and its sending still
+  passed 13 of 13). Per this spec's rule for a flake that won't come back, the wait now reports what the bot saw, and
+  the row stays Open.
