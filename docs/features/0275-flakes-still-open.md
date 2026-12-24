@@ -60,3 +60,7 @@ note and on the flake row.
   on stack C, `match-cast-at-stack` with its end check taken out (temporarily) so its step watch stops the game:
   before, "Test timeout of 45000ms exceeded" and a 495 MB `trace.zip` with no zip directory (would not open); after,
   a 285 MB trace that opens (8,368 entries), no cleanup timeout.
+- **Item 2, the countdown ring** (`match-battlefield-steady` step 7): the test, not the page. Its "not yet" let the
+  groups driver answer the act buttons, whose "Resolves in" resolves a resting ability at once; the step now waits for
+  the ring itself once the ability is on the stack. Bite 2 of 3 failed at CI speed; after, 5 of 5 passed. The flake
+  row says how.
