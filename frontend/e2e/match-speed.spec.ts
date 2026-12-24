@@ -1,8 +1,7 @@
 // A real game's speed, in the browser -- spec 0095 (owner 2026-11-16, item 3:
 // "the game needs to be very snappy").
 //
-// Two players play the mono-green deck (protocol/fixtures/green-deck), each
-// dealt Forests and creatures in turn (DEALT, spec 0271), until
+// Two players play the mono-green deck (protocol/fixtures/green-deck) until
 // the table holds 28 or more permanents, and the host's page is timed over
 // five moments of a real game: idle (the host's move, the guest waiting),
 // hovering over the hand, a cast, an all-out combat that leaves the guest
@@ -71,39 +70,6 @@ import { pageShare, type Share } from "./page-share";
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
 const pkg = join(process.cwd(), "..", "Test Deck", "green-deck.zip");
-/**
- * Spec 0271 -- each seat's opening hand and draws: a land and a creature
- * every turn, so the table reaches BIG the same way every game.
- */
-const DEALT = {
-  hand: [
-    "Forest",
-    "Forest",
-    "Forest",
-    "Llanowar Elves",
-    "Llanowar Elves",
-    "Grizzly Bears",
-    "Centaur Courser",
-  ],
-  top: [
-    "Forest",
-    "Steel Leaf Champion",
-    "Forest",
-    "Thornhide Wolves",
-    "Forest",
-    "Colossal Dreadmaw",
-    "Forest",
-    "Grizzly Bears",
-    "Forest",
-    "Centaur Courser",
-    "Forest",
-    "Steel Leaf Champion",
-    "Forest",
-    "Thornhide Wolves",
-    "Forest",
-    "Grizzly Bears",
-  ],
-};
 const OUT = process.env.PROXIC_SPEED_OUT ?? join("test-results", "speed");
 const PROFILE = process.env.PROXIC_SPEED_PROFILE === "1";
 const TRACE = process.env.PROXIC_SPEED_TRACE === "1";
@@ -656,7 +622,10 @@ async function playAndTime(
   let glow: Awaited<ReturnType<typeof plateGlowMatches>> | undefined;
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck, { deal: { host: DEALT, guest: DEALT } });
+    // luck: every shuffle of the all-green deck reaches the big table; the
+    // limits (CI_TIMINGS) were measured on shuffled games, and a dealt game
+    // times a cast moment with a third of the updates (spec 0271, As built)
+    await startAMatch(host, guest, deck);
     hostProbe = await probe(host, cpu);
     if (cpu === 4) await warmProfiler(hostProbe);
     guestProbe = await probe(guest, 1);

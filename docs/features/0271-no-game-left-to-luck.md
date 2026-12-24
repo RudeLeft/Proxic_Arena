@@ -62,3 +62,8 @@ Nothing a player sees changes.
   seat went first (a temporary log, removed). It is an Open row in ROADMAP's flake list, for step 4.
 - The time limits the dealt specs had are kept as they were: shorter limits from a dealt game are for step 5 to
   measure, not to guess.
+- `e2e/match-speed.spec.ts` keeps its shuffled game, with a `luck:` reason. Dealt, CI's 4x run failed both attempts
+  (run 51529566432: a cast's page JavaScript 48.36 and 47.61 ms per update against 41). The dealt cast moment
+  catches 13-14 game updates where the shuffled games caught about 37 (run 51512890601: 34.18 ms over 37), and a
+  moment with fewer updates reads higher per update (the spec's own note). Its limits were measured on shuffled games
+  (spec 0152), so a dealt speed game needs its limits re-measured first: step 5's work, not a guess here.
