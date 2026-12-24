@@ -672,14 +672,14 @@ function Advanced({
   return (
     <div className="pa-db-advanced-body">
       <p className="pa-db-group">Search scope</p>
-      <Block label="Search scope">
+      <div className="pa-db-block">
         <Chips
           values={CONTENT}
           picked={q.contentTypes}
           counts={context?.contentCounts}
           onToggle={(v) => set({ contentTypes: toggled(q.contentTypes, v) })}
         />
-      </Block>
+      </div>
       <p className="pa-db-group">Mana</p>
       <Block label="Mana value">
         <Range field="cmc" q={q} context={context} set={set} />
