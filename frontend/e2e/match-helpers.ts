@@ -1634,7 +1634,7 @@ export function watchGame(
   pages: Page[],
   seen: () => unknown = () => "",
   options: { allowEnd?: boolean; stuckMs?: number } = {},
-): { check: () => Promise<void> } {
+): { check: () => Promise<void>; table: () => string } {
   const stuckMs = options.stuckMs ?? 120_000;
   let last = "";
   let since = Date.now();
@@ -1644,6 +1644,8 @@ export function watchGame(
     return text ? `; seen so far: ${text}` : "";
   };
   return {
+    /** Spec 0276 -- each page's table as last read, for a step watch's failure. */
+    table: () => last,
     async check() {
       const states: string[] = [];
       const ends: string[] = [];

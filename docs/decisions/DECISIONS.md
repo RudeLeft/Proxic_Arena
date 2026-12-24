@@ -492,6 +492,13 @@ placeholder until then.
 - **Q6 a 100-card deck:** A. The top (name, Saved, changed-since line, Put in Deck Depot, warnings) never moves; the list
   scrolls inside the column, and the heading of the group in view stays at the top of the list.
 
+## Decision 152 — test deep dive step 4: the flakes still open (Canvas 74)
+
+**Owner, 2026-12-24, by prompt on Canvas 74 section 8.** Chose **A, all nine**: first a stuck game test keeps a
+readable recording, then the four flakes seen more than once (the countdown ring, Angel's Grace, Victim of Night,
+the battlefield lines), then the five seen once, then the old rows not seen in three weeks are checked against CI's
+history and closed. Spec 0276.
+
 ## Decision 153 — step 7, deck stats (Canvas 79)
 
 **Owner, 2026-12-24, by prompt, one question at a time.** (Decision 152 is the test deep dive's, taken in parallel.)

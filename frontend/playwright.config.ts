@@ -106,7 +106,13 @@ export default defineConfig({
   // that meet a cold stack (e2e/warm-up.setup.ts). Run with --project=other,
   // it runs first by itself.
   projects: [
-    { name: "match", testMatch: MATCH_SPEC, use: chromium },
+    // A game test's trace is large (a 20-minute game, about 500 MB of screen
+    // pictures), and Playwright writes it, after a failure, within the
+    // project's timeout: at 45 s it was cut off and would not open (spec 0276
+    // item 1). Every game test sets its own limit (test.setTimeout or
+    // describe.configure), so this 5 minutes bounds only the cleanup and the
+    // trace's writing, never a game.
+    { name: "match", testMatch: MATCH_SPEC, use: chromium, timeout: 300_000 },
     { name: "warm-up", testMatch: /(^|[\\/])warm-up\.setup\.ts$/, use: chromium },
     { name: "other", testIgnore: MATCH_SPEC, use: chromium, dependencies: ["warm-up"] },
     ...engines,

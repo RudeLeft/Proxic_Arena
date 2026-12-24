@@ -63,9 +63,17 @@ async function watchCard(page: Page, id: string) {
   await page.evaluate((id) => {
     const w = window as unknown as { __p0225: Record<string, unknown> };
     const seen = (w.__p0225 = w.__p0225 ?? {});
-    seen[id] = { turning: false, attackStrip: null as string | null };
+    // Spec 0276: frames and the last data-attacking read, so a strip never caught says
+    // whether this watch ran (CI 50494433528: guestStrip null, seen once, not reproduced).
+    seen[id] = { turning: false, attackStrip: null as string | null, frames: 0, attacking: null };
     const tick = () => {
-      const s = seen[id] as { turning: boolean; attackStrip: string | null };
+      const s = seen[id] as {
+        turning: boolean;
+        attackStrip: string | null;
+        frames: number;
+        attacking: string | null;
+      };
+      s.frames += 1;
       const card = document.querySelector<HTMLElement>(`button.bf-card[data-object-id="${id}"]`);
       const tap = card?.parentElement?.querySelector<HTMLElement>(":scope > .bf-tap");
       if (tap && !s.turning)
@@ -78,6 +86,7 @@ async function watchCard(page: Page, id: string) {
               a.effect.target instanceof Element &&
               a.effect.target.contains(tap),
           );
+      s.attacking = card ? (card.dataset["attacking"] ?? "unset") : "no card";
       if (card?.dataset["attacking"] === "true" && s.attackStrip === null)
         s.attackStrip = card.querySelector<HTMLElement>(".bf-strip")?.dataset["strip"] ?? "none";
       requestAnimationFrame(tick);
@@ -90,7 +99,15 @@ const seenOn = (page: Page, id: string) =>
     (id) =>
       (
         window as unknown as {
-          __p0225: Record<string, { turning: boolean; attackStrip: string | null }>;
+          __p0225: Record<
+            string,
+            {
+              turning: boolean;
+              attackStrip: string | null;
+              frames: number;
+              attacking: string | null;
+            }
+          >;
         }
       ).__p0225[id]!,
     id,
@@ -128,7 +145,12 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
       forest: "",
       tapped: null as null | { turning: boolean; guestSees: number },
       bears: "",
-      attacked: null as null | { strip: string | null; tap: number; guestStrip: string | null },
+      attacked: null as null | {
+        strip: string | null;
+        tap: number;
+        guestStrip: string | null;
+        guestSeen: string;
+      },
     };
     const watch = driveGame([host, guest], { budgetMs: 720_000, stepMs: 90_000, seen: () => st });
 
@@ -205,6 +227,7 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
               strip: (await seenOn(host, id)).attackStrip,
               tap: await tapOf(host, id).count(),
               guestStrip: (await seenOn(guest, id)).attackStrip,
+              guestSeen: JSON.stringify(await seenOn(guest, id)),
             };
             break;
           }
@@ -247,7 +270,9 @@ test("0225: the tap mark comes and turns with its land; the attack strip comes w
     expect(st.attacked!.strip, "the strip came with the attack, in the same drawing").toBe(
       "attacking",
     );
-    expect(st.attacked!.guestStrip).toBe("attacking");
+    expect(st.attacked!.guestStrip, `the guest's watch: ${st.attacked!.guestSeen}`).toBe(
+      "attacking",
+    );
     expect(st.attacked!.tap).toBe(1);
   } finally {
     await clearEverything(host).catch(() => undefined);

@@ -196,6 +196,26 @@ const STEPS: Record<string, StepHandler> = {
   },
 
   async ringKept({ pages, mark }) {
+    // Spec 0276: once the ability is on the stack, the ring is waited for here, frame by
+    // frame. Saying "not yet" handed the turn back to the driver, whose routine answers
+    // the act button -- and while the ability rests, that button's "Resolves in" is
+    // "choose it to resolve it now": on CI 51548192570 it was clicked 50 ms after the
+    // ring came, between two of this step's looks, and the ability resolved at once.
+    if ((await pages[1].locator('[data-zone="stack"]').count()) > 0) {
+      await pages[1]
+        .waitForFunction(
+          () =>
+            [...document.querySelectorAll(".gs-coin-ring")].some((ring) =>
+              ring.getAnimations().some((run) => {
+                const time = run.effect?.getComputedTiming();
+                return run.playState === "running" && 1 - (time?.progress ?? 1) >= 0.2;
+              }),
+            ),
+          null,
+          { polling: "raf", timeout: 5_000 },
+        )
+        .catch(() => undefined);
+    }
     for (const page of [pages[1], pages[2]]) {
       const before = await ringLeft(page);
       if (!before || before.left < 0.2) continue;

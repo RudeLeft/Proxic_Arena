@@ -62,11 +62,12 @@ class DiscordVoiceTest {
 
     private fun eventually(
         what: String,
+        seen: () -> String = { "" },
         test: () -> Boolean,
     ) {
         val until = System.nanoTime() + Duration.ofSeconds(10).toNanos()
         while (!test()) {
-            check(System.nanoTime() < until) { "never: $what" }
+            check(System.nanoTime() < until) { "never: $what${seen()}" }
             Thread.sleep(25)
         }
     }
@@ -119,7 +120,13 @@ class DiscordVoiceTest {
         val table = tableChannels().single()
         discord.join("300000000000000001", "cory_mtg", table.id)
         discord.join("300000000000000002", "Aerri", table.id)
-        eventually("the bot sees both in the table") {
+        // Spec 0276: seen once on CI (50321711551), not reproduced; the failure says what the
+        // bot saw, so the next sighting names its cause.
+        eventually("the bot sees both in the table", {
+            "; the bot sees ${voice.gateway.voice.inChannel(table.id)}, live ${voice.gateway.live}, " +
+                "connections ${discord.liveConnections}, identifies ${discord.identifies.get()}, " +
+                "Discord has ${discord.voice}"
+        }) {
             voice.gateway.voice
                 .inChannel(table.id)
                 .size == 2

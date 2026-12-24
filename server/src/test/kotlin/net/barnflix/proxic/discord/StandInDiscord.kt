@@ -74,6 +74,18 @@ class StandInDiscord : AutoCloseable {
     private val names = ConcurrentHashMap<String, String>()
     val calls: MutableList<Call> = CopyOnWriteArrayList()
     private val sockets = CopyOnWriteArrayList<DefaultWebSocketSession>()
+
+    /**
+     * One order for every connection, as Discord's gateway is one ordered
+     * stream: a change and its event, and a connection's READY and GUILD_CREATE
+     * (with the snapshot it is built from), happen under this lock. Before, a
+     * join on the test's thread could slip its VOICE_STATE_UPDATE in between
+     * the GUILD_CREATE snapshot being taken and sent; the bot then read the
+     * update, then a GUILD_CREATE without that user, which replaces its list,
+     * and never saw them (the DiscordVoiceTest flake, CI 50321711551 and
+     * 51641672111).
+     */
+    private val order = Any()
     val identifies = AtomicLong()
 
     /** Every REST call answers this status (500, 401...) while set. */
@@ -166,9 +178,11 @@ class StandInDiscord : AutoCloseable {
         name: String,
         channelId: String?,
     ) {
-        names[userId] = name
-        if (channelId == null) voice.remove(userId) else voice[userId] = channelId
-        broadcast("VOICE_STATE_UPDATE", voiceState(userId, channelId))
+        synchronized(order) {
+            names[userId] = name
+            if (channelId == null) voice.remove(userId) else voice[userId] = channelId
+            broadcast("VOICE_STATE_UPDATE", voiceState(userId, channelId))
+        }
     }
 
     /** Ends every live connection (a network blip, Discord restarting). */
@@ -361,19 +375,26 @@ class StandInDiscord : AutoCloseable {
             return
         }
         val made =
-            channel(
-                json?.str("name").orEmpty(),
-                (json?.get("type") as? JsonPrimitive)?.intOrNull ?: 0,
-                json?.str("parent_id"),
-            )
-        broadcast("CHANNEL_CREATE", made.json())
+            synchronized(order) {
+                channel(
+                    json?.str("name").orEmpty(),
+                    (json?.get("type") as? JsonPrimitive)?.intOrNull ?: 0,
+                    json?.str("parent_id"),
+                ).also { broadcast("CHANNEL_CREATE", it.json()) }
+            }
         ok(made.json().toString(), HttpStatusCode.Created)
     }
 
     private suspend fun io.ktor.server.routing.RoutingContext.delete(id: String) {
-        val gone = channels.remove(id) ?: return notFound()
-        for ((user, channel) in voice.entries.toList()) if (channel == gone.id) join(user, names[user] ?: "", null)
-        broadcast("CHANNEL_DELETE", gone.json())
+        val gone =
+            synchronized(order) {
+                channels.remove(id)?.also { gone ->
+                    for ((user, channel) in voice.entries.toList()) {
+                        if (channel == gone.id) join(user, names[user] ?: "", null)
+                    }
+                    broadcast("CHANNEL_DELETE", gone.json())
+                }
+            } ?: return notFound()
         ok(gone.json().toString())
     }
 
@@ -423,14 +444,16 @@ class StandInDiscord : AutoCloseable {
                         return
                     }
                     identifies.incrementAndGet()
-                    sockets += this
-                    send(
-                        Frame.Text(
-                            """{"op":0,"t":"READY","s":1,"d":{"session_id":"stand-in",""" +
-                                """"resume_gateway_url":"ws://127.0.0.1:$port/gateway"}}""",
-                        ),
-                    )
-                    send(Frame.Text(guildCreate()))
+                    synchronized(order) {
+                        sockets += this
+                        outgoing.trySend(
+                            Frame.Text(
+                                """{"op":0,"t":"READY","s":1,"d":{"session_id":"stand-in",""" +
+                                    """"resume_gateway_url":"ws://127.0.0.1:$port/gateway"}}""",
+                            ),
+                        )
+                        outgoing.trySend(Frame.Text(guildCreate()))
+                    }
                 }
             }
         }

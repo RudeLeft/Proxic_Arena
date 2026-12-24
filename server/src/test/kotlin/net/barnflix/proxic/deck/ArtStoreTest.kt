@@ -97,7 +97,9 @@ class ArtStoreTest {
                                 store.store(card, "Card.webp")
                             }
                         }.map { it.get(60, TimeUnit.SECONDS) }
-                results.forEach { assertIs<ArtResult.Ok>(it) }
+                // Spec 0276: seen failing once on CI (51278485028), not reproduced; the
+                // failure now names what every sender got.
+                results.forEach { assertIs<ArtResult.Ok>(it, "round $round: $results") }
                 val sha = (results.first() as ArtResult.Ok).art.sha256
                 val kept = store.originalPath(sha)
                 assertContentEquals(card.readBytes(), kept.readBytes())

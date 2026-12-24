@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Spec 0165 -- the tests' card pictures: a real lossless WebP (VP8L) of one
@@ -121,7 +122,10 @@ object TestWebp {
 class StandInWebpDecoder(
     private val rgb: Int = 0xa01414,
 ) : WebpDecoder {
-    val read = mutableListOf<File>()
+    // Spec 0276: ArtStoreTest decodes from eight threads at once, and a plain list
+    // added to at once can throw -- which the store reports as a picture that
+    // could not be opened.
+    val read: MutableList<File> = CopyOnWriteArrayList()
 
     override fun decode(source: File): BufferedImage {
         read += source
