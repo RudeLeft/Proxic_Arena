@@ -122,7 +122,7 @@ object TestWebp {
 class StandInWebpDecoder(
     private val rgb: Int = 0xa01414,
 ) : WebpDecoder {
-    // Spec 0275: ArtStoreTest decodes from eight threads at once, and a plain list
+    // Spec 0276: ArtStoreTest decodes from eight threads at once, and a plain list
     // added to at once can throw -- which the store reports as a picture that
     // could not be opened.
     val read: MutableList<File> = CopyOnWriteArrayList()

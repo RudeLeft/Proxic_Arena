@@ -362,7 +362,7 @@ test("the card being cast waits big at its stack spot through target and payment
           continue;
         }
 
-        // Spec 0275: the host never passes with Victim of Night on the stack
+        // Spec 0276: the host never passes with Victim of Night on the stack
         // before Disfigure is cast. CI speed, 2026-12-24: the Disfigure check
         // above read the stack (1) a moment before priority came back, so it
         // said no; priority then arrived, and this pass fell through to the

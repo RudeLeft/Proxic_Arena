@@ -3840,7 +3840,7 @@ export function Board({
   useEffect(() => {
     const left = lastStrike + ATTACK_SHOWN_MS - performance.now();
     if (!(left > 0)) return undefined;
-    // Spec 0275: a timer's delay is a whole number of ms (849.7 runs as 849), so
+    // Spec 0276: a timer's delay is a whole number of ms (849.7 runs as 849), so
     // it could fire a fraction early; the redraw then still saw the strike as
     // showing, and with lastStrike unchanged no timer came again -- the attack
     // line stayed drawn. Rounded up, plus a millisecond for the two clocks.

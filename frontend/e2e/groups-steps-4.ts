@@ -60,7 +60,7 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
       8_000,
       page,
     );
-    // Spec 0275 -- "without acting" includes not passing: until the card is seen on the
+    // Spec 0276 -- "without acting" includes not passing: until the card is seen on the
     // stack, the driver's routine may pay but never pass for either seat (its settle
     // marks). CI 51325885694, SPELL-SERRA: the last mana paid put Serra Angel on the
     // stack, the host's page passed by itself (nothing left to play), the routine passed

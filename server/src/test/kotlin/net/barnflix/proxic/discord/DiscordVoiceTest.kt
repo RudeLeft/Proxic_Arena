@@ -120,7 +120,7 @@ class DiscordVoiceTest {
         val table = tableChannels().single()
         discord.join("300000000000000001", "cory_mtg", table.id)
         discord.join("300000000000000002", "Aerri", table.id)
-        // Spec 0275: seen once on CI (50321711551), not reproduced; the failure says what the
+        // Spec 0276: seen once on CI (50321711551), not reproduced; the failure says what the
         // bot saw, so the next sighting names its cause.
         eventually("the bot sees both in the table", {
             "; the bot sees ${voice.gateway.voice.inChannel(table.id)}, live ${voice.gateway.live}, " +

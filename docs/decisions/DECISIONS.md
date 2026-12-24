@@ -497,7 +497,7 @@ placeholder until then.
 **Owner, 2026-12-24, by prompt on Canvas 74 section 8.** Chose **A, all nine**: first a stuck game test keeps a
 readable recording, then the four flakes seen more than once (the countdown ring, Angel's Grace, Victim of Night,
 the battlefield lines), then the five seen once, then the old rows not seen in three weeks are checked against CI's
-history and closed. Spec 0275.
+history and closed. Spec 0276.
 
 ## Decision 153 — step 7, deck stats (Canvas 79)
 

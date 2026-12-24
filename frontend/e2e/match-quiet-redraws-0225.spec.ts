@@ -63,7 +63,7 @@ async function watchCard(page: Page, id: string) {
   await page.evaluate((id) => {
     const w = window as unknown as { __p0225: Record<string, unknown> };
     const seen = (w.__p0225 = w.__p0225 ?? {});
-    // Spec 0275: frames and the last data-attacking read, so a strip never caught says
+    // Spec 0276: frames and the last data-attacking read, so a strip never caught says
     // whether this watch ran (CI 50494433528: guestStrip null, seen once, not reproduced).
     seen[id] = { turning: false, attackStrip: null as string | null, frames: 0, attacking: null };
     const tick = () => {

@@ -196,7 +196,7 @@ const STEPS: Record<string, StepHandler> = {
   },
 
   async ringKept({ pages, mark }) {
-    // Spec 0275: once the ability is on the stack, the ring is waited for here, frame by
+    // Spec 0276: once the ability is on the stack, the ring is waited for here, frame by
     // frame. Saying "not yet" handed the turn back to the driver, whose routine answers
     // the act button -- and while the ability rests, that button's "Resolves in" is
     // "choose it to resolve it now": on CI 51548192570 it was clicked 50 ms after the

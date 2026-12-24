@@ -1644,7 +1644,7 @@ export function watchGame(
     return text ? `; seen so far: ${text}` : "";
   };
   return {
-    /** Spec 0275 -- each page's table as last read, for a step watch's failure. */
+    /** Spec 0276 -- each page's table as last read, for a step watch's failure. */
     table: () => last,
     async check() {
       const states: string[] = [];
