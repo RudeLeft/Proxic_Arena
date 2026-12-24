@@ -108,7 +108,9 @@ export function driveGame(pages: Page[], options: DriveOptions): GameDriver {
       if (now - since > stepMs) {
         throw new Error(
           `the test's next moment did not come within ${Math.round(stepMs / 1000)} s ` +
-            `(it last moved ${Math.round((since - started) / 1000)} s into the game)${await sofar()}`,
+            `(it last moved ${Math.round((since - started) / 1000)} s into the game)${await sofar()}` +
+            // Spec 0275: what each page showed then (CI 50581552713's stall said only "0 s in").
+            `; the table: ${watch.table()}`,
         );
       }
     },

@@ -82,3 +82,6 @@ note and on the flake row.
   redraw's timer could fire a fraction of a millisecond early (browser timers run whole milliseconds), so the redraw
   still saw the strike and no timer came again; it is rounded up now (Board.tsx). 1 of 9 failed on the old build; 18 of
   18 passed on the fixed one. The only page change in this spec: an attack's line now always fades when it should.
+- **Item 3, quiet-redraws and the report window's stall**: neither reproduced. The guest's strip watch now reports its
+  frames and last read; every game test's step watch now prints each page's table when it gives up (the 20 December
+  stall said only "0 s in"). Both rows stay Open.
