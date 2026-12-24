@@ -272,8 +272,9 @@ test("a pasted list is read as it arrives, its slip fixed in the box, and made i
     "3 of 3 sideboard cards found",
   ]);
   await expect(reading(page).locator(".pa-db-list-part-head")).toHaveText([
-    "No card found · 1 line",
-    "Swapped for a printing with a picture · 1 line",
+    // Each after its mark: red for no card, gold for a swap.
+    /^No card found · 1 line$/,
+    /^!Swapped for a printing with a picture · 1 line$/,
     "Not read · 1 section",
   ]);
   await expect(reading(page).locator(".pa-db-list-item p").first()).toHaveText(
@@ -350,7 +351,7 @@ test("Download saves the open deck as a .txt file, and pasted back it makes the 
   await shot(page, "saved-line-download");
 
   // Pasted back: every line found, nothing marked, the name read from its first line.
-  await page.locator(".pa-builder-fold").click();
+  await page.getByRole("button", { name: /Your decks/ }).click();
   await page.getByRole("button", { name: "From a list" }).click();
   await paste(page, text);
   await expect(counts(page)).toHaveText([
