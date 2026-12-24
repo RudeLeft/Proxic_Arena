@@ -113,7 +113,11 @@ private fun rename(
 ): RenameResult =
     dataSource.inTransaction { connection ->
         DeckNames.lockOwner(connection, owner)
-        if (DeckNames.taken(connection, owner, name, except = deckId)) return@inTransaction RenameResult.Taken
+        // Spec 0272 -- its own working deck in the Deck Builder is the same deck, not a clash.
+        val working = WorkingDecks.workingOf(connection, deckId)
+        if (DeckNames.taken(connection, owner, name, except = deckId, exceptWorking = working)) {
+            return@inTransaction RenameResult.Taken
+        }
         val updated =
             connection
                 .prepareStatement(
@@ -124,5 +128,15 @@ private fun rename(
                     it.setObject(3, owner)
                     it.executeUpdate()
                 }
-        if (updated == 0) RenameResult.Gone else RenameResult.Renamed
+        if (updated == 0) return@inTransaction RenameResult.Gone
+        // Spec 0272 -- and its working deck in the Deck Builder, which is the same
+        // deck to the player: an Update later never puts the old name back.
+        if (working != null) {
+            connection.prepareStatement("UPDATE working_deck SET display_name = ? WHERE working_deck_id = ?").use {
+                it.setString(1, name)
+                it.setObject(2, working)
+                it.executeUpdate()
+            }
+        }
+        RenameResult.Renamed
     }

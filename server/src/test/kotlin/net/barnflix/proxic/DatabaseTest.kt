@@ -171,6 +171,8 @@ class DatabaseTest {
                             // and deck building (CARD-001).
                             // Spec 0270 (P13-02): card_picture and
                             // picture_copy_state, the picture copy (CARD-003).
+                            // Spec 0272 (P13-03): working_deck and
+                            // working_deck_line, the Deck Builder's decks.
                             // Still no table for friends, ratings or
                             // spectators.
                             assertEquals(
@@ -213,6 +215,8 @@ class DatabaseTest {
                                     "room_member",
                                     "sign_in_event",
                                     "user_session",
+                                    "working_deck",
+                                    "working_deck_line",
                                 ),
                                 tables.sorted(),
                                 "unexpected schema: $tables",

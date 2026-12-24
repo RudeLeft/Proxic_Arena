@@ -13,6 +13,10 @@ import java.util.UUID
 // its results). A draw is neither a win nor a loss. A game counts for the deck
 // the player brought to it, by its id (HallDeck.key), so a deck that was
 // renamed keeps its record and a deleted one's games match no deck.
+//
+// Spec 0272 (Decision 140 Q7) -- only games played with the deck's current
+// version count: an Update that changes its cards starts its record again at
+// 0-0 ("it's not the same deck anymore"); the Hall's own history is untouched.
 
 /** Wins and losses with one deck. */
 data class DeckRecord(
@@ -30,6 +34,7 @@ object DeckRecords {
         val losses = HashMap<String, Int>()
         for (game in games) {
             val seat = game.seatOf(userId) ?: continue
+            if (!seat.currentDeck) continue
             val winner = game.winnerSeat ?: continue
             val into = if (winner == seat.seat) wins else losses
             into.merge(seat.deck.key, 1, Int::plus)

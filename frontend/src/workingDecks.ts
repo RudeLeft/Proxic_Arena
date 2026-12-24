@@ -1,0 +1,250 @@
+// Working decks and Put in Deck Depot -- spec 0272 (Phase 13 step 3).
+//
+// UI-free, like decks.ts. A working deck is kept on the server and saved
+// whole; Put in Deck Depot runs the import's own checks there.
+
+import { apiFetch } from "./auth";
+
+export interface WorkingLine {
+  quantity: number;
+  cardName: string;
+  setCode?: string | null;
+  collectorNumber?: string | null;
+  sideboard?: boolean;
+}
+
+export interface WorkingSummary {
+  workingDeckId: string;
+  displayName: string;
+  cards: number;
+  updatedAt: string;
+}
+
+export interface WorkingOrigin {
+  deckId: string;
+  displayName: string;
+  wins: number;
+  losses: number;
+}
+
+export interface WorkingDeck {
+  workingDeckId: string;
+  displayName: string;
+  revision: number;
+  lines: WorkingLine[];
+  origin: WorkingOrigin | null;
+  changed: number;
+  waits: string[];
+}
+
+export type SaveOutcome =
+  | { kind: "saved"; revision: number; changed: number; waits: string[] }
+  | { kind: "stale" }
+  | { kind: "failed" };
+
+export type NameOutcome =
+  | { kind: "named"; displayName: string }
+  | { kind: "taken"; message: string; suggestion: string }
+  | { kind: "refused"; message: string };
+
+export type PutOutcome =
+  | {
+      kind: "put";
+      deckId: string;
+      displayName: string;
+      updated: boolean;
+      recordRestarted: boolean;
+      notes: string[];
+    }
+  | { kind: "refused"; problems: string[]; waits: string[] }
+  | { kind: "taken"; message: string; suggestion: string }
+  | { kind: "failed"; message: string };
+
+const JSON_HEADERS = { "Content-Type": "application/json" };
+
+async function body<T>(response: Response): Promise<T | null> {
+  return (await response.json().catch(() => null)) as T | null;
+}
+
+export async function listWorkingDecks(
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingSummary[] | null> {
+  try {
+    const response = await apiFetch("/api/working-decks", {}, fetchFn);
+    if (!response.ok) return null;
+    return (await body<{ decks: WorkingSummary[] }>(response))?.decks ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getWorkingDeck(
+  id: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingDeck | null> {
+  try {
+    const response = await apiFetch(`/api/working-decks/${id}`, {}, fetchFn);
+    return response.ok ? await body<WorkingDeck>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function newWorkingDeck(fetchFn: typeof fetch = fetch): Promise<WorkingDeck | null> {
+  try {
+    const response = await apiFetch("/api/working-decks", { method: "POST" }, fetchFn);
+    return response.ok ? await body<WorkingDeck>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteWorkingDeck(
+  id: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    return (await apiFetch(`/api/working-decks/${id}`, { method: "DELETE" }, fetchFn)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Save the whole list. [keepalive] for the save made as the page goes. */
+export async function saveLines(
+  id: string,
+  revision: number,
+  lines: WorkingLine[],
+  keepalive = false,
+  fetchFn: typeof fetch = fetch,
+): Promise<SaveOutcome> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/${id}/lines`,
+      {
+        method: "PUT",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ revision, lines }),
+        keepalive,
+      },
+      fetchFn,
+    );
+    if (response.status === 409) return { kind: "stale" };
+    const saved = response.ok
+      ? await body<{ revision: number; changed: number; waits: string[] }>(response)
+      : null;
+    return saved ? { kind: "saved", ...saved } : { kind: "failed" };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+export async function renameWorkingDeck(
+  id: string,
+  displayName: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<NameOutcome> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/${id}/name`,
+      { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ displayName }) },
+      fetchFn,
+    );
+    const answer = await body<{ displayName?: string; detail?: string; suggestion?: string }>(
+      response,
+    );
+    if (response.ok && answer?.displayName)
+      return { kind: "named", displayName: answer.displayName };
+    if (answer?.suggestion)
+      return { kind: "taken", message: answer.detail ?? "", suggestion: answer.suggestion };
+    return {
+      kind: "refused",
+      message: answer?.detail ?? "That name could not be saved. Try again.",
+    };
+  } catch {
+    return { kind: "refused", message: "That name could not be saved. Try again." };
+  }
+}
+
+/** The default printing of the card with exactly this name, as a line of one; null when there is none. */
+export async function printingOf(
+  name: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<WorkingLine | null> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/printing?name=${encodeURIComponent(name)}`,
+      {},
+      fetchFn,
+    );
+    return response.ok ? await body<WorkingLine>(response) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function putInDepot(
+  id: string,
+  update: boolean,
+  displayName: string | null,
+  fetchFn: typeof fetch = fetch,
+): Promise<PutOutcome> {
+  try {
+    const response = await apiFetch(
+      `/api/working-decks/${id}/put`,
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ update, displayName }) },
+      fetchFn,
+    );
+    const answer = await body<{
+      deckId?: string;
+      displayName?: string;
+      updated?: boolean;
+      recordRestarted?: boolean;
+      notes?: string[];
+      detail?: string;
+      problems?: string[];
+      waits?: string[];
+      suggestion?: string;
+    }>(response);
+    if (response.ok && answer?.deckId)
+      return {
+        kind: "put",
+        deckId: answer.deckId,
+        displayName: answer.displayName ?? "",
+        updated: answer.updated ?? false,
+        recordRestarted: answer.recordRestarted ?? false,
+        notes: answer.notes ?? [],
+      };
+    if (answer?.suggestion)
+      return { kind: "taken", message: answer.detail ?? "", suggestion: answer.suggestion };
+    if (response.status === 422 && answer?.problems?.length)
+      return { kind: "refused", problems: answer.problems, waits: answer.waits ?? [] };
+    return {
+      kind: "failed",
+      message: answer?.detail ?? "The deck could not be checked just now. Try again.",
+    };
+  } catch {
+    return { kind: "failed", message: "The deck could not be checked just now. Try again." };
+  }
+}
+
+/** Edit (your own deck) or Edit a copy (one shared with you): the working deck to open. */
+export async function editDepotDeck(
+  deckId: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<string | null> {
+  try {
+    const response = await apiFetch(`/api/decks/${deckId}/edit`, { method: "POST" }, fetchFn);
+    return response.ok
+      ? ((await body<{ workingDeckId: string }>(response))?.workingDeckId ?? null)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "2 cards changed since it was put in Deck Depot"; null when nothing differs. */
+export function changedLine(changed: number): string | null {
+  if (changed <= 0) return null;
+  return `${changed === 1 ? "1 card" : `${changed} cards`} changed since it was put in Deck Depot`;
+}

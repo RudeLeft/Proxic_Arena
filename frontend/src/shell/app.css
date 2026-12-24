@@ -6390,3 +6390,251 @@ main.pa-main.pa-account {
   border-radius: var(--radius-round);
   background: var(--pa-bad-dot);
 }
+
+/* Spec 0272 (Phase 13 step 3, Canvas 76) -- the Deck Builder's placeholder
+   page: plain boxes in Arena's colours and fonts until step 5's layout. */
+.pa-builder-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-24);
+}
+.pa-builder .pa-panel {
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-12);
+  background: var(--pa-panel);
+}
+.pa-builder-list {
+  flex: 0 1 360px;
+}
+.pa-builder-deck {
+  position: relative;
+  flex: 1 1 560px;
+  padding: var(--space-22) var(--space-26);
+}
+.pa-builder-decks {
+  margin: 0;
+  padding: var(--space-8) var(--space-14) var(--space-14);
+  list-style: none;
+}
+.pa-builder-decks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-builder-decks .pa-builder-open .pa-builder-deck-name {
+  color: var(--pa-brass);
+}
+.pa-builder-deck-name {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  gap: var(--space-10);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.pa-builder-deck-name span {
+  font-family: var(--pa-text);
+  font-weight: 400;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-builder-kicker {
+  margin: 0;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pa-brass);
+}
+.pa-builder-name {
+  padding: 0;
+  border: 0;
+  font-size: var(--pa-size-xl);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--pa-ink-bright);
+}
+/* A row: every <form> is a flex column by default (base.css .pa-form). */
+.pa-builder-rename,
+.pa-builder-add {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  margin: var(--space-8) 0;
+}
+.pa-builder-rename .pa-input,
+.pa-builder-add .pa-input {
+  flex: 1 1 280px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.pa-builder-rename .pa-builder-reason,
+.pa-builder-add .pa-builder-reason {
+  flex-basis: 100%;
+}
+.pa-builder-saved,
+.pa-builder-changed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-sub);
+}
+.pa-builder-not-saved::before,
+.pa-builder-reason::before {
+  content: "✕";
+  color: var(--pa-bad);
+}
+.pa-builder-not-saved {
+  color: var(--pa-bad);
+}
+.pa-builder-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+}
+.pa-builder-dot-green {
+  background: var(--pa-ok-dot);
+}
+.pa-builder-dot-gold {
+  background: var(--pa-brass);
+}
+.pa-builder-lines h3 {
+  margin: var(--space-20) 0 var(--space-6);
+  font-size: var(--pa-size-md);
+  color: var(--pa-label);
+}
+.pa-builder-lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-builder-lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-2) 0;
+  font-size: var(--pa-size-base);
+}
+.pa-builder-qty {
+  flex: 0 0 28px;
+  text-align: right;
+  color: var(--pa-brass);
+}
+.pa-builder-card {
+  flex: 1 1 auto;
+}
+.pa-builder-set {
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-builder-put {
+  margin-top: var(--space-20);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--pa-line-soft);
+}
+.pa-builder-put p,
+.pa-builder-refused p {
+  margin: var(--space-8) 0 0;
+  font-size: var(--pa-size-md);
+}
+.pa-builder-reason {
+  display: flex;
+  gap: var(--space-8);
+  margin: var(--space-6) 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-ink);
+}
+.pa-builder-wait {
+  display: flex;
+  gap: var(--space-8);
+  color: var(--pa-warn);
+}
+.pa-builder-wait::before {
+  content: "!";
+  font-weight: 700;
+}
+.pa-builder-done {
+  color: var(--pa-ok);
+}
+.pa-builder-done a {
+  color: var(--pa-brass);
+}
+.pa-builder-problem,
+.pa-builder-empty {
+  margin: var(--space-10) var(--space-14);
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+/* Decision 149 Q3 -- the Update window, in the middle of the page. */
+.pa-builder-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--c-black-rgb) / 60%);
+}
+.pa-builder-choice {
+  width: 680px;
+  max-width: calc(100vw - 48px);
+  padding: var(--space-26);
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-12);
+  background: var(--pa-panel);
+}
+.pa-builder-choice h2 {
+  margin: 0;
+  font-size: var(--pa-size-panel);
+  color: var(--pa-ink-bright);
+}
+.pa-builder-choice-sub,
+.pa-builder-note,
+.pa-builder-checking {
+  margin: var(--space-10) 0 0;
+  font-size: var(--pa-size-base);
+  color: var(--pa-sub);
+}
+.pa-builder-choices {
+  display: flex;
+  gap: var(--space-14);
+  margin-top: var(--space-18);
+}
+.pa-builder-pick {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-14);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--radius-8);
+  cursor: pointer;
+  font-size: var(--pa-size-md);
+  color: var(--pa-sub);
+}
+.pa-builder-pick input[type="radio"] {
+  align-self: flex-start;
+  margin: 0;
+}
+.pa-builder-pick strong {
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink-bright);
+}
+.pa-builder-picked {
+  border-color: var(--pa-brass);
+}
+.pa-builder-pick .pa-input {
+  margin: var(--space-4) 0 0;
+}
+.pa-builder-choice .pa-btn-row {
+  justify-content: flex-end;
+  margin-top: var(--space-20);
+}

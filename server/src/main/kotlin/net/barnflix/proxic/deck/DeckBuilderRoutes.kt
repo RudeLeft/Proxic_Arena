@@ -99,7 +99,10 @@ private suspend fun ImportContext.linked(devices: DeviceLinks): User? {
     return user
 }
 
-/** [ownerUserId]'s deck names, as the Deck Depot lists them. */
+/**
+ * [ownerUserId]'s deck names, as the Deck Depot lists them, and (spec 0272)
+ * their working decks' in the Deck Builder: an import may take none of them.
+ */
 internal fun deckNames(
     dataSource: DataSource,
     ownerUserId: UUID,
@@ -107,9 +110,12 @@ internal fun deckNames(
     dataSource.connection.use { connection ->
         connection
             .prepareStatement(
-                "SELECT display_name FROM imported_deck WHERE owner_user_id = ? ORDER BY lower(display_name)",
+                "SELECT display_name FROM (SELECT display_name FROM imported_deck WHERE owner_user_id = ? " +
+                    "UNION SELECT display_name FROM working_deck WHERE owner_user_id = ?) n " +
+                    "ORDER BY lower(display_name)",
             ).use { statement ->
                 statement.setObject(1, ownerUserId)
+                statement.setObject(2, ownerUserId)
                 statement.executeQuery().use { rows ->
                     buildList { while (rows.next()) add(rows.getString(1)) }
                 }

@@ -24,6 +24,7 @@ import { pageTitleOf, setTitlePage } from "./tabTitle";
 // 2026-10-24: a stranger gets the sign-in screen and nothing else).
 const AdminPage = lazy(() => import("./AdminPage"));
 const DecksPage = lazy(() => import("./DecksPage"));
+const DeckBuilderPage = lazy(() => import("./DeckBuilderPage"));
 const LobbyPage = lazy(() => import("./LobbyPage"));
 const HallPage = lazy(() => import("./HallPage"));
 const GamePage = lazy(() => import("./GamePage"));
@@ -85,6 +86,12 @@ export function AppRoutes() {
             lands in the Lobby, with nothing of Admin fetched or shown; the
             API refuses them whatever they do (PHASE_07 §7.67). */}
         <Route path="/admin" element={<RequireAdmin>{page(<AdminPage />)}</RequireAdmin>} />
+        {/* Spec 0272 (Phase 13, Decision 140 Q1) -- the Deck Builder,
+            administrators only until Gate A, like Admin. */}
+        <Route
+          path="/deck-builder"
+          element={<RequireAdmin>{page(<DeckBuilderPage />)}</RequireAdmin>}
+        />
       </Route>
       {/* Unlinked, signed-in only, and labelled synthetic on screen
           (BATTLEFIELD_RENDERING.md §6). Not a game: no match, no

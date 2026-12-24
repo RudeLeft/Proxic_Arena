@@ -28,6 +28,12 @@ data class HallSeat(
     val deck: HallDeck,
     /** Spec 0136 -- this player's numbers for the game; null for a game from before they were kept. */
     val numbers: HallNumbers? = null,
+    /**
+     * Spec 0272 -- the deck was played in the version it has now: no Update
+     * has changed its cards since (true when the deck has gone). A deck's
+     * record in Deck Depot counts only these games (DeckRecords).
+     */
+    val currentDeck: Boolean = true,
 )
 
 /** One finished two-player game. [winnerSeat] null is a draw. */
@@ -155,7 +161,8 @@ class HallGameSource(
                            concat_ws(',', n.damage_dealt, n.most_damage_in_turn, n.highest_life, n.lowest_life,
                                      n.life_lost, n.life_gained, n.most_spells_in_turn, n.tokens_created,
                                      n.mulligans, n.life_at_end, n.opponent_life_at_end),
-                           concat_ws(',', n.attack_turns, n.most_died_at_once, n.lands_at_end, n.most_basic_types)
+                           concat_ws(',', n.attack_turns, n.most_died_at_once, n.lands_at_end, n.most_basic_types),
+                           d.version IS NULL OR d.version = p.deck_version
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
@@ -190,6 +197,7 @@ class HallGameSource(
                                             colors = rows.getString(10),
                                         ),
                                     numbers = HallNumbers.parse(rows.getString(NUMBERS_AT), rows.getString(BOARD_AT)),
+                                    currentDeck = rows.getBoolean(CURRENT_DECK_AT),
                                 )
                         }
                         heads.mapNotNull { (matchId, head) ->
@@ -309,3 +317,6 @@ private const val NUMBERS_AT = 12
 
 /** Spec 0141 -- the packed board counts' column. */
 private const val BOARD_AT = 13
+
+/** Spec 0272 -- the column saying the seat played its deck's current version. */
+private const val CURRENT_DECK_AT = 14

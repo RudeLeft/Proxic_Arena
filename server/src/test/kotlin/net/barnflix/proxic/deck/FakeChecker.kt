@@ -19,6 +19,7 @@ import java.io.File
  * - `refuse`: answer DECK_BUILT naming the first card as not found (a real refusal).
  * - `words`: answer CARDS_RESOLVED for every card asked, each a creature with
  *   a type line and two lines of rules text (spec 0233).
+ * - `notfound`: as `words`, but the first card asked is NOT_FOUND (spec 0272).
  */
 object FakeChecker {
     @JvmStatic
@@ -70,6 +71,10 @@ object FakeChecker {
             "words" -> {
                 words()
             }
+
+            "notfound" -> {
+                words(firstNotFound = true)
+            }
         }
     }
 
@@ -83,13 +88,14 @@ object FakeChecker {
     }
 
     /** Spec 0233 -- every card asked resolves, with Forge's words for it. */
-    private fun words() {
+    private fun words(firstNotFound: Boolean = false) {
         say("""{"type":"WORKER_READY"}""")
         val request = readlnOrNull().orEmpty()
         val cards =
-            Regex("\"name\":\"([^\"]+)\"").findAll(request).joinToString(",") {
+            Regex("\"name\":\"([^\"]+)\"").findAll(request).withIndex().joinToString(",") { (i, it) ->
                 val name = it.groupValues[1]
-                """{"name":"$name","status":"RESOLVED","category":"CREATURE","colors":"R",""" +
+                val status = if (firstNotFound && i == 0) "NOT_FOUND" else "RESOLVED"
+                """{"name":"$name","status":"$status","category":"CREATURE","colors":"R",""" +
                     """"typeLine":"Creature - Giant","rulesText":"$name's first line.\nIts second line."}"""
             }
         say("""{"type":"CARDS_RESOLVED","cards":[$cards]}""")

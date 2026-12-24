@@ -130,6 +130,8 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     // administrator; the open tab's lists and the overview (P11-E7).
     adminData: adminOpening,
   },
+  // Spec 0272 -- the Deck Builder (administrators only); it reads its list itself.
+  { path: "/deck-builder", modules: [SHELL, "DeckBuilderPage.tsx"], shell: true, data: none },
   {
     path: "/game",
     modules: [SHELL, "GamePage.tsx"],
