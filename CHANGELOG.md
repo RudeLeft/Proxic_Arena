@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.133.0 — 2026-12-25
+
+- **Sharp pictures for every deck.** Admin, Cards and Pictures has a new Deck Pictures panel for decks sent from the Windows app. Check the Decks lists every deck and what would change, and changes nothing. Replace the Pictures then does one deck at a time; a deck in a game waits until the game ends.
+- **You can go back.** The old pictures are kept until you delete them, and one button puts them all back.
+- **Nothing else about a deck changes:** its cards, name, icon, wins and losses, and who it is shared with stay the same. If Scryfall has no picture for a card's printing, the card gets a printing that has one, and the report says which.
+
 ## 1.132.0 — 2026-12-25
 
 - **Two fonts everywhere.** Beleren, the letters on a Magic card, names things: titles, players, decks, the menu and the gold buttons. Inter is for everything you read, count or type. Every computer now shows the same letters.

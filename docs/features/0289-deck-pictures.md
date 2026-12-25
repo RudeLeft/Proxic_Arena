@@ -1,6 +1,6 @@
 # 0289 — Sharp pictures for every deck (Phase 13, P13-02a)
 
-**Status:** Built. Approved (Decision 167, 2026-12-25), under the locked Phase 13 paper (Decision 143), "Step 2a". The
+**Status:** Built, released in 1.133.0 (2026-12-25). Approved (Decision 167, 2026-12-25), under the locked Phase 13 paper (Decision 143), "Step 2a". The
 canvas is `local/notes/canvases/canvas-90-depot-rebuild/index.html`.
 
 ## What the administrator sees
