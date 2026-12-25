@@ -6,7 +6,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 // Spec 0268 -- the test files in src/test/resources/cards (their README says
 // where each came from).
@@ -24,6 +26,13 @@ object CardFixtures {
 
     /** The same printings, as plain JSON. */
     val sliceJson: ByteArray by lazy { GZIPInputStream(sliceGz.inputStream()).use { it.readBytes() } }
+
+    /** The same printings as Scryfall sends them since December 2026: one a line, gzip. */
+    val sliceJsonlGz: ByteArray by lazy {
+        val out = ByteArrayOutputStream()
+        GZIPOutputStream(out).use { gz -> cards.forEach { gz.write("$it\n".toByteArray()) } }
+        out.toByteArray()
+    }
 
     val cards: List<JsonObject> by lazy {
         Json.parseToJsonElement(String(sliceJson, Charsets.UTF_8)).jsonArray.map { it.jsonObject }

@@ -288,11 +288,11 @@ class CardListUpdate(
             return if (head == GZIP_MAGIC) GZIPInputStream(raw) else raw
         }
 
-        /** Scryfall's array of card objects, one at a time; a broken or cut-off file throws. */
+        /** Scryfall's card objects (one a line, or the old array), one at a time; a broken or cut-off file throws. */
         @OptIn(ExperimentalSerializationApi::class)
         internal fun cards(input: InputStream): Sequence<CardRow> =
             Json
-                .decodeToSequence(input, JsonObject.serializer(), DecodeSequenceMode.ARRAY_WRAPPED)
+                .decodeToSequence(input, JsonObject.serializer(), DecodeSequenceMode.AUTO_DETECT)
                 .map { card ->
                     try {
                         CardRow.from(card)

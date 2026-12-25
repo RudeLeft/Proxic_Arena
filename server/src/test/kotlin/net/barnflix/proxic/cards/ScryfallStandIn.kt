@@ -27,7 +27,10 @@ class ScryfallStandIn : AutoCloseable {
     /** Where the bulk file is said to be; null: here. */
     @Volatile var downloadUri: String? = null
 
-    @Volatile var file: ByteArray = CardFixtures.sliceGz
+    /** Today's answer names the file `jsonl_download_uri`; true: the old `download_uri`. */
+    @Volatile var oldKey = false
+
+    @Volatile var file: ByteArray = CardFixtures.sliceJsonlGz
 
     /** The card file breaks off after this many bytes, its full length promised (a dropped connection). */
     @Volatile var breakFileAt: Int? = null
@@ -62,7 +65,10 @@ class ScryfallStandIn : AutoCloseable {
                                 put("object", "bulk_data")
                                 put("type", "default_cards")
                                 put("updated_at", date)
-                                put("download_uri", downloadUri ?: "$url/file/default-cards.json")
+                                put(
+                                    if (oldKey) "download_uri" else "jsonl_download_uri",
+                                    downloadUri ?: "$url/file/default-cards.json",
+                                )
                             }.toString().toByteArray()
                     }
 

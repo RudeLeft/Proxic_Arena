@@ -96,7 +96,11 @@ class Scryfall(
     fun bulkFile(): BulkFile {
         val body = json(get("$api/bulk-data/default_cards", api = true, HttpResponse.BodyHandlers.ofString()))
         val date = (body["updated_at"] as? JsonPrimitive)?.content
-        val uri = (body["download_uri"] as? JsonPrimitive)?.content
+        // Scryfall's answer named the file `download_uri` (a JSON array) until
+        // December 2026; since then only `jsonl_download_uri` (one card a line, gzip).
+        val uri =
+            (body["jsonl_download_uri"] as? JsonPrimitive)?.content
+                ?: (body["download_uri"] as? JsonPrimitive)?.content
         if (date.isNullOrBlank() ||
             uri.isNullOrBlank()
         ) {

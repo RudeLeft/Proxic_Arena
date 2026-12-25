@@ -132,6 +132,14 @@ class CardListUpdateTest {
     }
 
     @Test
+    fun `Scryfall's old answer and its array file still load`() {
+        standIn.oldKey = true
+        standIn.file = CardFixtures.sliceGz
+        assertEquals(CardListUpdate.NEW_LIST, update().checkOnce())
+        assertEquals(slice, live())
+    }
+
+    @Test
     fun `the same date downloads nothing`() {
         val update = update()
         update.checkOnce()
