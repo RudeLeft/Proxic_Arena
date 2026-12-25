@@ -1,6 +1,6 @@
 # 0284 — Deck tabs (Phase 13, P13-11)
 
-**Status:** Built, not released. Approved (Decision 161, 2026-12-25), under the locked Phase 13 paper (Decision 143),
+**Status:** Built, released in 1.128.0 (2026-12-25). Approved (Decision 161, 2026-12-25), under the locked Phase 13 paper (Decision 143),
 "Steps 10-13 — The extras". The canvas is `local/notes/canvases/canvas-84-deck-tabs/index.html`.
 
 ## What players see

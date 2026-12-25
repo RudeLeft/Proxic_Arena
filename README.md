@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.127.0 (2026-12-25).** The main build was completed in 1.1.0,
+**Version 1.128.0 (2026-12-25).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -155,6 +155,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.126.0 opens the Deck Builder, and Deck Depot's Edit and Print proxies, to every player.
 1.126.1 moves the database, Node, Maven and Alpine images to their newest builds and removes the unused Cloudflare service.
 1.127.0 adds comparing to the Deck Builder: two to seven printings side by side, added to the deck from there.
+1.128.0 adds deck tabs to the Deck Builder: several decks open at once, the same ones on every computer.
 1.123.0 gives the server its own copy of Scryfall's card list, checked every morning, and its own copy of every card picture, filled in the background; Deck Depot's cards get the card's own rounded corners.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
@@ -183,7 +184,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.127.0.
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.128.0.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side

@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.128.0 — 2026-12-25
+
+- **Several decks open at once in the Deck Builder.** Each open deck is a tab beside the page's title. Click one to switch; the deck you leave stays as it was and keeps saving. The same tabs are there next time, on another computer too.
+- **A gold dot on a tab means Deck Depot doesn't have that deck as it is now.** Point at the tab to see why, such as "3 changes not in Deck Depot yet".
+- **The gold + has everything for opening a deck:** New deck, From a list, and your other decks, with Delete. The "Your decks" bar above the open deck is gone.
+- **Closing a tab only puts the deck away.** Press its ✕ or click it with the middle mouse button. The arrow on the open tab, or a right click on any tab, has Make a copy, Close deck and Close other decks.
+- **Pressing + twice quickly in the comparison with no deck open makes one new deck.** It could still make two.
+
 ## 1.127.0 — 2026-12-25
 
 - **Compare cards side by side in the Deck Builder.** Point at a card and press the new Compare button under the magnifier; a card in your deck, a List row and the printings window have it too. Picked cards wait in a bar under the results. With two to seven picked, Compare shows them large next to each other, and − and + under each one add it to your main deck or sideboard, or take it out.
