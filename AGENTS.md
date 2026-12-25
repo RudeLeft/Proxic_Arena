@@ -1211,12 +1211,16 @@ Release-blocking. Treat every rule here as security, not presentation.
      fails it. *(amended 2026-12-05, owner, by prompt: spec 0152; cut to
      the quick check 2026-12-24, owner, by prompt: spec 0280, Decision 156.)*
   2. **One path to main:** every change reaches main through
-     `node ci/test-first.mjs`: the commit (on top of origin/main) runs the
-     whole of CI's `ci.yml` on a test branch `test/<sha>`, and main is
-     fast-forwarded to that same commit only when every part passed. Main's
-     own run of it then only promotes the image that passed (`ci.yml`
-     "What changed": `ci/tested.py`), so nothing runs twice. Documentation
-     alone (ci/changes.py's rule) goes straight to main. GitHub and this PC
+     `node ci/test-first.mjs`: the commit waits its turn in the line for
+     main (one change tests at a time, whichever chat sent it; `--status`
+     shows the line, `--leave` gives up a place), is rebased on origin/main
+     if main moved, runs the whole of CI's `ci.yml` on a test branch
+     `test/<sha>`, and main is fast-forwarded to that same commit only when
+     every part passed. Never push to main around the line: it throws away
+     the run in progress. Main's own run then only promotes the image that
+     passed (`ci.yml` "What changed": `ci/tested.py`), so nothing runs
+     twice. Documentation alone (ci/changes.py's rule) needs no run, and
+     lands as soon as nobody is testing. GitHub and this PC
      start every test stack the same way (`ci/test-stack.sh`,
      `docker-compose.ci.yml`). The speed test (match-speed) runs on no
      push: `.github/workflows/speed-daily.yml` plays it on 5 machines once

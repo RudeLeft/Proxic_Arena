@@ -168,3 +168,22 @@ never block a push.
    stage 1 (T11).
 5. **T6** waits for stage 4's page-marker check. **T4** and **T11** are the existing `ci/check-luck.mjs` and
    `ci/browser-shard.mjs --check`.
+
+### Amendment 1: a line for main (2026-12-25)
+
+Canvas 74 section 12; the owner chose option A, one at a time. Why: a change that lands while another is still
+testing makes the second one's run worthless, passed or not. On 2026-12-25 that threw away the 50-minute green run
+of ed4fa10d (1.125.2) when c61ce683 landed. Documentation went straight to main and did the same to any run.
+Testing two at once gains nothing: they share about 20 machines (28 minutes alone, 32 and 50 together).
+
+`ci/test-first.mjs` now takes a turn before it tests. The line is refs on origin outside `refs/heads`, which start no
+workflow: `refs/proxic/turn` is the commit testing now (git creates it for one chat only), and
+`refs/proxic/line/<UTC time>-<sha>` each one waiting, documentation first. On its turn a change is rebased on
+origin/main if main moved; a conflict, uncommitted changes or a moved HEAD stops it before anything runs. Main moves
+only once main's own runs are done, so each release gets its own promoted build. A turn with no run going, or a first
+place that takes no free turn, is dropped after 10 minutes by the next one waiting. A chat still on the older script
+does not see the line, so it fully works once every chat has this version.
+
+The self-test plays the line on a made-up git origin with a clock that jumps: an empty line, two asking at once,
+waiting, documentation, a closed chat, a dropped place, a GitHub hiccup, a rebase and a conflict. Six deliberate
+breakages were each caught.

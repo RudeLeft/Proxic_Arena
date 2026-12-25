@@ -7,10 +7,18 @@ spec files the change itself edits, on one local test stack. Expect about
 15 minutes.
 
 Everything else runs on GitHub before main. `node ci/test-first.mjs`
-pushes the commit (on top of origin/main) to a test branch `test/<sha>`,
-runs the whole of `ci.yml` there, and fast-forwards main to that commit
-only when every part passed (TEST-013 item 2). Main's own run of it then
-only promotes the image that passed. This PC no longer replays GitHub's
+takes the commit's turn in the line for main (one change tests at a time,
+whichever chat sent it), rebases it on origin/main if main moved, pushes it
+to a test branch `test/<sha>`, runs the whole of `ci.yml` there, and
+fast-forwards main to that commit only when every part passed (TEST-013
+item 2). Main's own run of it then only promotes the image that passed.
+
+While it waits, it says who is testing and how many are ahead. Its turn
+needs a clean tree and the same HEAD as when it joined, so leave that
+checkout alone until it has started. A change that was rebased has a new
+commit id. If the script is stopped, run it again to pick up where it was,
+or run it with `--leave` to give up the place; a place left behind is
+dropped after 10 minutes. This PC no longer replays GitHub's
 tests: that took up to 2 hours, and 14 of 22 runs failed (2026-12-24).
 
 ```text
@@ -25,7 +33,9 @@ node ci/preflight.mjs --stacks c      another stack (quick: b; --full: b,c,d,e)
 node ci/preflight.mjs --keep-going    the browser specs even when the gate failed
 node ci/preflight.mjs --out <dir>     its files there instead of .preflight/<time>/
 node ci/test-first.mjs                then: GitHub's whole run on a test branch, main on green
-node ci/test-first.mjs --no-push      GitHub's run only; main is not moved
+node ci/test-first.mjs --status       who is testing and who waits
+node ci/test-first.mjs --leave        give up this commit's turn or place; its run is cancelled
+node ci/test-first.mjs --no-push      GitHub's run only: no line, main is not moved
 ```
 
 Run it from the project folder (or a worktree), in a shell with the
