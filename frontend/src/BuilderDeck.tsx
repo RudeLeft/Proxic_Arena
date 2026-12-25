@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Link } from "react-router";
 import { Ask } from "./Ask";
 import { deckToText, download, fileNameOf } from "./decklists";
+import type { Compared } from "./compare";
 import { LoadFailed } from "./LoadState";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { PrintProxies } from "./PrintProxies";
@@ -54,6 +55,8 @@ type SaveState = "saved" | "saving" | "offline";
 export interface Adder {
   current: ((line: WorkingLine) => void) | null;
   waiting: WorkingLine[];
+  /** Spec 0283 -- one copy more or fewer of a line the deck has. */
+  step: ((line: WorkingLine, by: number) => void) | null;
 }
 
 export function DeckList({
@@ -190,6 +193,8 @@ export function DeckColumn({
   onChanged,
   adder,
   onMain,
+  compared,
+  onCompare,
 }: {
   id: string;
   onChanged: () => Promise<void>;
@@ -197,6 +202,9 @@ export function DeckColumn({
   adder: Adder;
   /** Spec 0277 -- the deck's name and main-deck lines in the column's order, for the deck stats. */
   onMain?: (deck: OpenMain | null) => void;
+  /** Spec 0283 -- the printings picked for comparing, and picking a line's. */
+  compared: ReadonlySet<string>;
+  onCompare: (card: Compared) => void;
 }) {
   const [deck, setDeck] = useState<WorkingDeck | null>(null);
   const [missing, setMissing] = useState(false);
@@ -296,16 +304,18 @@ export function DeckColumn({
     change(
       lines.current.some((l) => sameLine(l, line))
         ? lines.current.map((l) => (sameLine(l, line) ? { ...l, quantity: l.quantity + 1 } : l))
-        : [...lines.current, { ...line, quantity: 1, sideboard: false }],
+        : [...lines.current, { ...line, quantity: 1, sideboard: Boolean(line.sideboard) }],
     );
 
   // Spec 0274 -- the results and the printings window add through this deck's own save.
   useEffect(() => {
     if (!deck) return;
     adder.current = add;
+    adder.step = step;
     for (const line of adder.waiting.splice(0)) add(line);
     return () => {
       adder.current = null;
+      adder.step = null;
     };
   });
 
@@ -341,6 +351,15 @@ export function DeckColumn({
     move,
     change: (shown) => setChanging(shown),
     remove,
+    compare: ({ line, card }) =>
+      card &&
+      onCompare({
+        id: card.printingId,
+        line: { ...line, quantity: 1, sideboard: false },
+        typeLine: card.typeLine ?? "",
+        foldedRules: card.foldedRules ?? "",
+      }),
+    compared,
   };
 
   // Spec 0275 -- the server's check of the lines as they are now, the newest answer winning.
@@ -355,9 +374,8 @@ export function DeckColumn({
     });
   }, [shownLines]);
   useEffect(() => {
-    onMain?.(
-      deck ? { name: deck.displayName, main: mainOrder(mainOf(shownOf(deck.lines, check))) } : null,
-    );
+    const all = deck && shownOf(deck.lines, check);
+    onMain?.(all && { name: deck.displayName, main: mainOrder(mainOf(all)), all });
   }, [deck, check, onMain]);
   useEffect(() => () => onMain?.(null), [onMain]);
   const [pointed, setPointed] = useState<Pointed | null>(null);
@@ -605,6 +623,8 @@ const mainOf = (view: Shown[]) => view.filter((s) => !s.line.sideboard && !s.car
 export interface OpenMain {
   name: string;
   main: Shown[];
+  /** Spec 0283 -- every line, the sideboard too: the copies the comparison shows. */
+  all: Shown[];
 }
 
 /**

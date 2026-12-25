@@ -623,3 +623,18 @@ setting, the setup script's step and its instructions. What stays is what the
 live tunnel needs: the published port 8765, and reading a player's address from
 `CF-Connecting-IP`. The same release carries the software updates the owner
 approved the same day (GitHub issues 8, 11, 14 and 15).
+
+## Decision 160 — comparing printings (Canvas 83, Phase 13 step 10)
+
+2026-12-25, the owner picked the recommended option on all four questions of Canvas 83:
+
+- **Q1 A:** a Compare button on the card, under + and the magnifier; a picked card keeps a gold mark. The printings
+  window and a deck line have the same button.
+- **Q2 A:** the picked cards wait in a bar along the bottom of Results, there only while something is picked: small
+  pictures with an ✕ each, the count, Compare and Clear.
+- **Q3 A:** in the window the cards are as big as fits: two to four in one row, five to seven in two, nothing scrolls.
+- **Q4 A:** under each card, Main and Side with − and + and the copies the deck has. This replaces the Windows app's
+  Add and Remove buttons (its CMP-013 and CMP-015).
+
+Kept from the Windows app: two at least and seven at most, exact printings in the order picked, no names or table of
+differences, an eighth refused in red with a pulse, and the card staying after an add. Spec 0283.

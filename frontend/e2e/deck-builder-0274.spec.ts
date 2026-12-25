@@ -5,7 +5,8 @@
 // Zzyzx Goblin Chieftain's printings, pick one, see it big, Add 1 to the deck; the
 // result's +, the magnifier's close-up, List's six columns and a heading's
 // sort, a faded choice that can't be clicked, Advanced filters' tag, and
-// nothing cut, wrapped or overlapping.
+// nothing cut, wrapped or overlapping. Spec 0283 adds comparing printings side
+// by side.
 //
 // CI's stack holds no card list, so this file puts the cards it needs in it
 // for the run (psql in the stack's database, PROXIC_E2E_CONTAINER, as spec
@@ -52,6 +53,9 @@ function sql(statement: string): string {
 
 const userId = (name: string) =>
   sql(`SELECT user_id FROM app_user WHERE email = '${emailOf(name)}'`);
+
+/** Zzyzx Goblin Scout 1 to this many, for the comparison. */
+const SCOUTS = 6;
 
 /** What the printings below are: a 2/2 red Goblin unless told otherwise. */
 const GOBLIN = {
@@ -151,6 +155,9 @@ async function nothingCut(page: Page): Promise<string[]> {
   });
 }
 
+/** Decks the comparison makes by adding to none. */
+const made: string[] = [];
+
 let slotWasEmpty = false;
 let switchedAt = "";
 
@@ -185,6 +192,17 @@ test.beforeAll(() => {
     false,
   );
   printing("Zzyzx Goblin Tester", "e74a", "Test Set A", "10", "2030-02-02", MARK, true);
+  // Spec 0283: enough different cards for a full comparison and one too many.
+  for (let i = 1; i <= SCOUTS; i++)
+    printing(
+      `Zzyzx Goblin Scout ${i}`,
+      "e74a",
+      "Test Set A",
+      `${20 + i}`,
+      "2030-02-02",
+      MARK,
+      true,
+    );
   printing("Zzyzx Spark", "e74a", "Test Set A", "11", "2030-02-02", MARK, true, SPARK);
   // The card types the filters offer, in the live list's own list (positions past any real one's).
   ["Creature", "Instant"].forEach((type, i) =>
@@ -207,6 +225,7 @@ test.afterAll(() => {
   sql(
     `DELETE FROM working_deck WHERE display_name LIKE '${DECK}%' AND owner_user_id = '${userId(testUser)}'`,
   );
+  for (const id of made) sql(`DELETE FROM working_deck WHERE working_deck_id = '${id}'`);
   sql(`DELETE FROM card_printing WHERE artist LIKE '${MARK}%'`);
   sql(
     `DELETE FROM card_catalog WHERE catalog = 'card-types' AND position BETWEEN ${CATALOG_AT} AND ${CATALOG_AT + 1}`,
@@ -317,7 +336,8 @@ for (const [width, height] of [
     const tester = await findTile(page, "Zzyzx Goblin Tester");
     await expect(tester.locator(".pa-db-band")).toHaveText("Can't be played yet");
     await tester.hover();
-    await expect(tester.locator(".pa-db-round")).toHaveCount(2);
+    // +, the magnifier and Compare (spec 0283).
+    await expect(tester.locator(".pa-db-round")).toHaveCount(3);
     if (big) await shot(page, "cant-be-played-yet-pointed-at");
     // The +: one copy of its default printing.
     await tester.getByRole("button", { name: "+" }).click();
@@ -402,6 +422,129 @@ for (const [width, height] of [
     if (!big) await shot(page, "whole-page-947");
     await tag.locator(".pa-db-tag-x").click();
     await expect(tag).toHaveCount(0);
+  });
+}
+
+for (const [width, height] of [
+  [1920, 1080],
+  [1920, 947],
+] as const) {
+  test(`comparing at ${width} x ${height}: picked in Results, the printings window and the deck, seven at most, copies added and taken out`, async ({
+    page,
+  }) => {
+    const seen = (name: string) => shot(page, height === 1080 ? name : `${name}-947`);
+    await page.setViewportSize({ width, height });
+    await signIn(page);
+    await page.goto("/deck-builder");
+    await filters(page).getByPlaceholder("Part of a name").fill("zzyzx goblin");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const bar = page.locator(".pa-db-compare-bar");
+    const pictures = bar.locator(".pa-db-compare-pick");
+    const count = bar.locator(".pa-db-compare-count");
+    const open = bar.getByRole("button", { name: "Compare" });
+    const pick = async (name: string) => {
+      await tile(page, name).hover();
+      await tile(page, name).getByTitle("Compare").click();
+    };
+
+    // One picked: the bar shows it and waits for a second.
+    await expect(tile(page, "Zzyzx Goblin Scout 1")).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await pick("Zzyzx Goblin Scout 1");
+    await expect(count).toHaveText("1 of 7: pick one more");
+    await expect(open).toBeDisabled();
+    // A picked card keeps its gold mark when the pointer leaves.
+    await count.hover();
+    await expect(tile(page, "Zzyzx Goblin Scout 1").locator(".pa-db-compared-mark")).toBeVisible();
+
+    // Two printings of one card, from its printings window.
+    await tile(page, "Zzyzx Goblin Chieftain").locator(".pa-db-card").click();
+    const win = page.locator(".pa-db-window");
+    for (const artist of ["A", "B"]) {
+      await win.locator(".pa-db-printing", { hasText: `${MARK} Artist ${artist}` }).click();
+      await win.getByRole("button", { name: "Compare" }).click();
+    }
+    await seen("compare-printings-window");
+    await win.locator(".pa-db-window-close").click();
+    await pick("Zzyzx Goblin Scout 2");
+    await expect(count).toHaveText("4 of 7");
+    await expect(page.locator(".pa-card-wait")).toHaveCount(0, { timeout: 30_000 });
+    await seen("compare-bar-four");
+
+    // The window: four in one row; + with no deck open makes one, − takes a copy out again.
+    await open.click();
+    await expect(win.locator(".pa-db-window-title")).toHaveText("Comparing 4 cards");
+    const cards = win.locator(".pa-db-compared");
+    await expect(cards).toHaveCount(4);
+    const rows = async () =>
+      new Set(await cards.evaluateAll((all) => all.map((c) => c.getBoundingClientRect().top))).size;
+    expect(await rows()).toBe(1);
+    const board = (card: number, name: "Main" | "Side") =>
+      cards.nth(card).locator(".pa-db-compared-board", { hasText: name });
+    await expect(board(0, "Main").getByRole("button", { name: "−" })).toBeDisabled();
+    await board(0, "Main").getByRole("button", { name: "+" }).click();
+    await board(0, "Main").getByRole("button", { name: "+" }).click();
+    await expect(board(0, "Main").locator("b")).toHaveText("2");
+    await board(2, "Side").getByRole("button", { name: "+" }).click();
+    await expect(board(2, "Side").locator("b")).toHaveText("1");
+    await expect(board(1, "Side").locator("b")).toHaveText("0");
+    await board(0, "Main").getByRole("button", { name: "−" }).click();
+    await expect(board(0, "Main").locator("b")).toHaveText("1");
+    await seen("compare-four");
+    await page.keyboard.press("Escape");
+    await expect(win).toHaveCount(0);
+    // The deck has them, and one deck was made, not two.
+    const madeId = new URL(page.url()).searchParams.get("deck");
+    expect(madeId).toBeTruthy();
+    made.push(madeId!);
+    await expect(deck(page).locator(".pa-builder-card")).toHaveText(["Zzyzx Goblin Scout 1"]);
+    await expect(deck(page).getByText("Saved", { exact: true })).toBeVisible({ timeout: 15_000 });
+
+    // From a deck line: the same printing is the same pick, so pressing Compare there takes it out.
+    const line = deck(page).locator(".pa-builder-line", { hasText: "Zzyzx Goblin Scout 1" });
+    await line.hover();
+    const compareLine = line.locator(".pa-builder-line-btn", { hasText: "Compare" });
+    await compareLine.hover();
+    await seen("compare-deck-line");
+    await compareLine.click();
+    await expect(count).toHaveText("3 of 7");
+    await compareLine.click();
+    await expect(count).toHaveText("4 of 7");
+
+    // Seven, from a List row too; an eighth is refused in words, and the picks stay.
+    await results(page).getByRole("button", { name: "List" }).click();
+    const row = results(page).locator(".pa-db-row-place", { hasText: "Zzyzx Goblin Scout 3" });
+    await row.hover();
+    await seen("compare-list-row");
+    await row.getByTitle("Compare").click();
+    await results(page).getByRole("button", { name: "Pictures" }).click();
+    for (const i of [4, 5]) await pick(`Zzyzx Goblin Scout ${i}`);
+    await expect(count).toHaveText("7 of 7");
+    await pick("Zzyzx Goblin Scout 6");
+    await expect(count).toHaveText("7 is the most. Take one out first.");
+    await expect(pictures).toHaveCount(7);
+    await seen("compare-bar-full");
+
+    // Seven in two rows, every card and button inside the window, nothing scrolled.
+    await open.click();
+    await expect(cards).toHaveCount(7);
+    expect(await rows()).toBe(2);
+    const outside = await win.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll(".pa-db-compared, .pa-db-stepper")].filter((c) => {
+        const b = c.getBoundingClientRect();
+        return b.left < box.left || b.right > box.right || b.top < box.top || b.bottom > box.bottom;
+      }).length;
+    });
+    expect(outside).toBe(0);
+    await seen("compare-seven");
+    await win.locator(".pa-db-window-close").click();
+
+    // One taken out makes room; Clear puts the bar away.
+    await pictures.first().getByTitle("Take out").click();
+    await expect(count).toHaveText("6 of 7");
+    await bar.getByRole("button", { name: "Clear" }).click();
+    await expect(bar).toHaveCount(0);
   });
 }
 

@@ -2,7 +2,7 @@
 // 78). The main deck in Deck Depot's own groups (Creatures, Spells, Lands,
 // each by mana value then name; Q2 A), scrolling under the column's fixed top
 // with the heading of the group in view staying at the top (Q6 A). A line is
-// a text row, 32 high: number, name and mana cost; pointing at it puts five
+// a text row, 32 high: number, name and mana cost; pointing at it puts six
 // 28-pixel buttons where the cost was, each named when pointed at, and shows
 // the card's picture beside the column (Q1 A). A line a warning is about
 // carries its mark beside the cost (Q4 A). The sideboard, any side deck and
@@ -12,6 +12,7 @@
 import { useState, type ReactNode } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
 import { CloseMark } from "./battlefield/CloseMark";
+import { CompareMark } from "./CompareMark";
 import { CardPicture } from "./cardPicture";
 import { bandsOf, type DeckEntryView } from "./decks";
 import { pictureOf } from "./printingPick";
@@ -32,6 +33,9 @@ export interface LineActions {
   move: (line: WorkingLine) => void;
   change: (shown: Shown) => void;
   remove: (line: WorkingLine) => void;
+  /** Spec 0283 -- pick the line's printing for comparing, or take it out; [compared] are the picked ones. */
+  compare: (shown: Shown) => void;
+  compared: ReadonlySet<string>;
 }
 
 /** Arena's words for the sideboard nobody uses (SideboardUse.kt), and the Windows app's for the tokens. */
@@ -124,7 +128,7 @@ export function MainList({
   );
 }
 
-/** A deck line: number, name and cost; pointing shows its five buttons in the cost's place. */
+/** A deck line: number, name and cost; pointing shows its six buttons in the cost's place. */
 export function LineRow({
   shown,
   pointed,
@@ -164,6 +168,15 @@ export function LineRow({
           <LineButton name="Change printing" onClick={() => actions.change(shown)}>
             <span className="pa-builder-printings-icon" />
           </LineButton>
+          {card && (
+            <LineButton
+              name="Compare"
+              on={actions.compared.has(card.printingId)}
+              onClick={() => actions.compare(shown)}
+            >
+              <CompareMark />
+            </LineButton>
+          )}
           <LineButton name="Remove" remove onClick={() => actions.remove(line)}>
             <CloseMark />
           </LineButton>
@@ -181,18 +194,20 @@ export function LineRow({
 function LineButton({
   name,
   remove = false,
+  on = false,
   onClick,
   children,
 }: {
   name: string;
   remove?: boolean;
+  on?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className={`pa-builder-line-btn${remove ? " pa-builder-line-remove" : ""}`}
+      className={`pa-builder-line-btn${remove ? " pa-builder-line-remove" : ""}${on ? " pa-builder-line-on" : ""}`}
       onClick={onClick}
     >
       {children}

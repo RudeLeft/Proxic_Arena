@@ -164,6 +164,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0280 | One test setup and a testing standard: every test on GitHub before main, a quick local check, one way to start a test stack, the speed test on its own daily run (test tooling, Decision 156) | Presentation only: no game rule, no game code; CI, the preflight and the tests alone (the speed limits unchanged) | Faithful |
 | 0281 | Card list and Card pictures wording on the Admin page (Decision 157) | Presentation only: words and a percentage on the Admin page; no rule, no game | Faithful |
 | 0282 | The Deck Builder for every player (Gate A, Decision 158) | Presentation only: who may open the Deck Builder page and print proxies; no rule, no game; the Open Format policy (FMT-002) unchanged | Faithful |
+| 0283 | Comparing printings side by side (Decision 160) | Presentation only: the Deck Builder page; copies go through the deck's own save and check, so the Open Format policy (FMT-002) is unchanged | Faithful |
 
 ## Summary
 

@@ -6,6 +6,7 @@
 // set, year, number and artist; a click picks it. A printing with no picture
 // is greyed and marked "No picture", and a click on it says so (Decision 141
 // Q1). At first the picked printing is the one a quick add would take.
+// Spec 0283 adds Compare.
 
 import { useEffect, useRef, useState } from "react";
 import { CloseMark } from "./battlefield/CloseMark";
@@ -15,13 +16,14 @@ import {
   pictureOf,
   printingFacts,
   printingsOf,
-  startTurn,
   type CardPrintings,
   type WindowPrinting,
 } from "./printingPick";
-import { CardPicture, CardWords } from "./cardPicture";
+import { CardPicture } from "./cardPicture";
+import { COMPARE_FULL, type Compared } from "./compare";
+import { CompareMark } from "./CompareMark";
 import { LoadFailed } from "./LoadState";
-import { SharpCard } from "./closeUp";
+import { canFlip, PrintingArt } from "./PrintingArt";
 import type { WorkingLine } from "./workingDecks";
 
 /** Decision 141 Q1's words; check-wording.py has a colon where the paper had a dash. */
@@ -34,6 +36,8 @@ export function BuilderPrintings({
   wanted,
   action = "Add 1 to the deck",
   onAdd,
+  compared,
+  onCompare,
   onClose,
 }: {
   name: string;
@@ -44,6 +48,9 @@ export function BuilderPrintings({
   /** Spec 0275 -- the button under the picked printing: Change printing's "Use this printing". */
   action?: string;
   onAdd: (line: WorkingLine) => void;
+  /** Spec 0283 -- the printings picked for comparing, and picking one (false: no room). No button without it. */
+  compared?: ReadonlySet<string>;
+  onCompare?: (card: Compared) => boolean;
   onClose: () => void;
 }) {
   const [card, setCard] = useState<CardPrintings | null>(null);
@@ -53,7 +60,6 @@ export function BuilderPrintings({
   const [flipped, setFlipped] = useState(false);
   const [turn, setTurn] = useState(0);
   const [attempt, setAttempt] = useState(0);
-  const [broken, setBroken] = useState<string | null>(null);
   const window = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -83,14 +89,7 @@ export function BuilderPrintings({
   };
 
   const count = card?.printings.length ?? 0;
-  const face = flipped && picked?.backFace ? 1 : 0;
-  // A Kamigawa flip card flips by turning upside down; a split card or a battle starts sideways.
-  const turned =
-    startTurn(picked?.layout ?? null, typeLine, foldedRules) +
-    turn +
-    (flipped && picked?.layout === "flip" ? 180 : 0);
-  const sideways = turned % 180 === 90;
-  const canFlip = Boolean(picked && (picked.backFace || picked.layout === "flip"));
+  const comparing = Boolean(picked && compared?.has(picked.id));
 
   return (
     <div
@@ -138,25 +137,16 @@ export function BuilderPrintings({
           <div className="pa-db-window-body">
             <div className="pa-db-picked">
               <div className="pa-db-picked-card">
-                <span
-                  className={`pa-zoom-art pa-db-picked-art${broken === `${picked.id}-${face}` ? " pa-zoom-words" : ""}`}
-                  style={{
-                    transform: turned
-                      ? `rotate(${turned}deg)${sideways ? " scale(0.7165)" : ""}`
-                      : undefined,
-                  }}
-                >
-                  {broken === `${picked.id}-${face}` ? (
-                    <CardWords name={name} typeLine={typeLine} fit={false} />
-                  ) : (
-                    <SharpCard
-                      key={`${picked.id}-${face}`}
-                      low={pictureOf(picked.id, false, face)}
-                      high={pictureOf(picked.id, true, face)}
-                      onFailed={() => setBroken(`${picked.id}-${face}`)}
-                    />
-                  )}
-                </span>
+                <PrintingArt
+                  id={picked.id}
+                  faces={picked}
+                  name={name}
+                  typeLine={typeLine}
+                  foldedRules={foldedRules}
+                  flipped={flipped}
+                  turn={turn}
+                  className="pa-db-picked-art"
+                />
               </div>
               <p className="pa-db-picked-facts">
                 {printingFacts(picked)} · No. {picked.number} · {picked.artist}
@@ -169,7 +159,21 @@ export function BuilderPrintings({
                 >
                   {action}
                 </button>
-                {canFlip && (
+                {onCompare && (
+                  <button
+                    type="button"
+                    className={`pa-btn pa-db-picked-compare${comparing ? " pa-db-on" : ""}`}
+                    onClick={() => {
+                      const line = lineOf(card.name, picked);
+                      const taken = onCompare({ id: picked.id, line, typeLine, foldedRules });
+                      setSaid(taken ? null : COMPARE_FULL);
+                    }}
+                  >
+                    <CompareMark />
+                    Compare
+                  </button>
+                )}
+                {canFlip(picked) && (
                   <button type="button" className="pa-btn" onClick={() => setFlipped(!flipped)}>
                     Flip
                   </button>

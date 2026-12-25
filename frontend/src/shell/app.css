@@ -7387,7 +7387,7 @@ main.pa-main.pa-db {
 }
 /* Q3 A: pointing at a card, a gold edge and the two round buttons. */
 .pa-db-tile:hover .pa-db-card,
-.pa-db-tile:focus-within .pa-db-card {
+.pa-db-tile:has(:focus-visible) .pa-db-card {
   border-color: var(--pa-brass);
   box-shadow:
     0 0 0 2px var(--pa-brass),
@@ -7402,7 +7402,7 @@ main.pa-main.pa-db {
   gap: var(--space-8);
 }
 .pa-db-tile:hover .pa-db-rounds,
-.pa-db-tile:focus-within .pa-db-rounds {
+.pa-db-tile:has(:focus-visible) .pa-db-rounds {
   display: flex;
 }
 .pa-db-round {
@@ -7427,6 +7427,29 @@ main.pa-main.pa-db {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+}
+.pa-db-compare-mark {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* Spec 0283: a card picked for comparing keeps a gold mark. */
+.pa-db-round.pa-db-round-on,
+.pa-db .pa-db-round-on:hover {
+  border-color: var(--pa-brass-hi);
+  background: linear-gradient(180deg, var(--c-gold-77), var(--c-gold-60));
+  color: var(--c-gold-6);
+}
+.pa-db-compared-mark {
+  position: absolute;
+  top: var(--space-10);
+  right: var(--space-10);
+  pointer-events: none;
+}
+.pa-db-tile:hover .pa-db-compared-mark,
+.pa-db-tile:has(:focus-visible) .pa-db-compared-mark {
+  display: none;
 }
 .pa-db-round-add {
   border-color: var(--pa-brass-hi);
@@ -7497,12 +7520,47 @@ main.pa-main.pa-db {
 .pa-db-heading:hover {
   color: var(--pa-ink-bright);
 }
-.pa-db-row {
+.pa-db-row-place {
   position: absolute;
   left: 0;
   right: 0;
+  height: 34px;
+}
+.pa-db-row-compare {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  display: none;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-slate-28);
+  border-radius: var(--radius-4);
+  background: var(--c-slate-4);
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-db-row-place:hover .pa-db-row-compare,
+.pa-db-row-place:has(:focus-visible) .pa-db-row-compare,
+.pa-db-row-compare.pa-db-on {
+  display: grid;
+}
+.pa-db-row-compare:hover {
+  border-color: var(--pa-brass);
+}
+.pa-db-row-compare.pa-db-on,
+.pa-db-picked-compare.pa-db-on,
+.pa-builder-line-btn.pa-builder-line-on {
+  border-color: var(--pa-brass);
+  background: rgb(var(--c-gold-71-rgb) / 18%);
+  color: var(--pa-brass-hi);
+}
+.pa-db-row {
   display: flex;
   align-items: center;
+  width: 100%;
   height: 34px;
   margin: 0;
   padding: 0;
@@ -7541,6 +7599,160 @@ main.pa-main.pa-db {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--pa-bad);
+}
+
+/* Spec 0283: the picked cards along the bottom of Results. */
+.pa-db-compare-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: 104px;
+  padding: 0 var(--space-20);
+  border-top: 1px solid var(--pa-brass);
+  background: var(--pa-raised);
+}
+.pa-db-compare-pick {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 81px;
+}
+.pa-db-compare-pick > :first-child {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-4);
+  overflow: hidden;
+}
+.pa-db-compare-out {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-slate-42);
+  border-radius: var(--radius-round);
+  background: var(--c-slate-4);
+  font-size: var(--pa-size-xs);
+  color: var(--pa-ink-bright);
+  cursor: pointer;
+}
+.pa-db-compare-count {
+  max-width: 130px;
+  margin-left: auto;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-lg);
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  color: var(--c-gold-80b);
+}
+.pa-db-compare-full {
+  border-top-color: var(--pa-bad-line);
+  animation: pa-db-compare-pulse 0.5s ease-out;
+}
+.pa-db-compare-full .pa-db-compare-count {
+  color: var(--pa-bad);
+}
+@keyframes pa-db-compare-pulse {
+  40% {
+    box-shadow: inset 0 0 0 3px var(--pa-bad);
+  }
+}
+
+/* Spec 0283: the comparison. Every card as big as fits: --card-h is what one
+   row, or each of two, leaves after the window's head, gaps and buttons. */
+.pa-db-window.pa-db-compare {
+  --card-h: min(599px, 100dvh - 260px);
+
+  width: min(1840px, calc(100vw - 80px));
+  height: min(1000px, calc(100dvh - 40px));
+}
+.pa-db-compare:has(.pa-db-compare-two-rows) {
+  --card-h: min(385px, 50dvh - 142px);
+}
+.pa-db-compare-cards {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--space-16) var(--space-20);
+}
+.pa-db-compare-two-rows {
+  width: calc(4 * var(--card-h) * 488 / 680 + 3 * var(--space-40));
+  align-self: center;
+  column-gap: var(--space-40);
+}
+.pa-db-compared {
+  width: calc(var(--card-h) * 488 / 680);
+}
+.pa-db-compared-card {
+  position: relative;
+  height: var(--card-h);
+}
+.pa-db-compared-art {
+  width: 100%;
+}
+.pa-db-compared-flip {
+  position: absolute;
+  top: 16%;
+  right: 8%;
+  background: var(--c-slate-4);
+}
+.pa-db-compared-boards {
+  display: flex;
+  gap: var(--space-10);
+  margin-top: var(--space-10);
+}
+.pa-db-compared-board {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-db-stepper {
+  display: flex;
+  border: 1px solid var(--pa-line-strong);
+  border-radius: var(--radius-4);
+  overflow: hidden;
+}
+.pa-db-stepper .pa-db-step {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--weight-700) var(--pa-size-base) / 1 var(--pa-text);
+  color: var(--pa-ink);
+  cursor: pointer;
+}
+.pa-db-stepper .pa-db-step:hover {
+  background: var(--c-slate-15);
+}
+.pa-db-stepper .pa-db-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pa-db-stepper b {
+  min-width: 26px;
+  border-left: 1px solid var(--pa-line-strong);
+  border-right: 1px solid var(--pa-line-strong);
+  font-size: var(--pa-size-lg);
+  line-height: 26px;
+  text-align: center;
+  color: var(--c-gold-80b);
 }
 
 /* The printings window (Q5 B): in the middle of the page, over a veil. */

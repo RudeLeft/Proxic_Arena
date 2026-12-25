@@ -12,9 +12,12 @@
 // can't play has a dark band across its picture: "Can't be played yet".
 // List (Q4 B): one row per printing, the Windows app's columns (Cost, Name,
 // Type, Power, Toughness, Rarity); a heading sorts by it, again the other way.
+// Spec 0283: a third round button, Compare (at a List row's end); a picked card
+// keeps a gold mark. The compare bar sits under the results.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
+import { CompareMark } from "./CompareMark";
 import { pictureOf } from "./printingPick";
 import { CardPicture } from "./cardPicture";
 import type { PagePrinting, SearchClient, Sort } from "./search/client";
@@ -67,6 +70,9 @@ export function BuilderResults({
   onAdd,
   onZoom,
   onStats,
+  compared,
+  onCompare,
+  bar,
 }: {
   client: SearchClient | null;
   held: Held | null;
@@ -81,6 +87,11 @@ export function BuilderResults({
   onZoom: (row: PagePrinting, around: PagePrinting[]) => void;
   /** Spec 0277 -- Deck stats, while a deck is open (null: no button). */
   onStats: (() => void) | null;
+  /** Spec 0283 -- the printings picked for comparing; a press picks one or takes it out. */
+  compared: ReadonlySet<string>;
+  onCompare: (row: PagePrinting) => void;
+  /** The compare bar, along the column's bottom. */
+  bar: ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ top: 0, height: 0, width: 0 });
@@ -248,7 +259,20 @@ export function BuilderResults({
                             <path d="m13 13 4.5 4.5" />
                           </svg>
                         </button>
+                        <button
+                          type="button"
+                          className={`pa-db-round${compared.has(row.id) ? " pa-db-round-on" : ""}`}
+                          title="Compare"
+                          onClick={() => onCompare(row)}
+                        >
+                          <CompareMark />
+                        </button>
                       </span>
+                      {compared.has(row.id) && (
+                        <span className="pa-db-round pa-db-round-on pa-db-compared-mark">
+                          <CompareMark />
+                        </span>
+                      )}
                       <span className="pa-db-caption">{row.name}</span>
                     </>
                   )}
@@ -281,30 +305,39 @@ export function BuilderResults({
             {shown.map((i) => {
               const row = rowAt(i);
               return row ? (
-                <button
+                <div
                   key={`${row.id}-${i}`}
-                  type="button"
-                  className="pa-db-row"
+                  className="pa-db-row-place"
                   style={{ top: HEAD + i * ROW }}
-                  onClick={() => onOpen(row, row.id)}
                 >
-                  <span style={{ width: 84 }}>
-                    {row.manaCost && <ManaCost cost={row.manaCost} />}
-                  </span>
-                  <span className="pa-db-row-name" style={{ width: 250 }}>
-                    {row.name}
-                    {!row.playable && <i className="pa-db-row-mark">Can&apos;t be played yet</i>}
-                  </span>
-                  <span style={{ width: 300 }}>{row.typeLine}</span>
-                  <span style={{ width: 74 }}>{row.power ?? ""}</span>
-                  <span style={{ width: 100 }}>{row.toughness ?? ""}</span>
-                  <span className="pa-db-row-last">{cap(row.rarity)}</span>
-                </button>
+                  <button type="button" className="pa-db-row" onClick={() => onOpen(row, row.id)}>
+                    <span style={{ width: 84 }}>
+                      {row.manaCost && <ManaCost cost={row.manaCost} />}
+                    </span>
+                    <span className="pa-db-row-name" style={{ width: 250 }}>
+                      {row.name}
+                      {!row.playable && <i className="pa-db-row-mark">Can&apos;t be played yet</i>}
+                    </span>
+                    <span style={{ width: 300 }}>{row.typeLine}</span>
+                    <span style={{ width: 74 }}>{row.power ?? ""}</span>
+                    <span style={{ width: 100 }}>{row.toughness ?? ""}</span>
+                    <span className="pa-db-row-last">{cap(row.rarity)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`pa-db-row-compare${compared.has(row.id) ? " pa-db-on" : ""}`}
+                    title="Compare"
+                    onClick={() => onCompare(row)}
+                  >
+                    <CompareMark />
+                  </button>
+                </div>
               ) : null;
             })}
           </div>
         )}
       </div>
+      {bar}
     </section>
   );
 }

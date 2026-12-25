@@ -9,16 +9,20 @@
 // arrived. The live counts follow every change; the results change only on
 // Search. A click on a result opens its printings window; its magnifier opens
 // Deck Depot's own close-up. Spec 0277: with a deck open, Deck stats beside
-// Pictures and List opens the deck stats window (BuilderStats).
+// Pictures and List opens the deck stats window (BuilderStats). Spec 0283: two
+// to seven printings picked anywhere on the page compare side by side
+// (BuilderCompare).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { BuilderCompare, CompareBar } from "./BuilderCompare";
 import { BuilderFilters } from "./BuilderFilters";
 import { BuilderFromList } from "./BuilderFromList";
 import { BuilderPrintings } from "./BuilderPrintings";
 import { BuilderResults, type Held, type View } from "./BuilderResults";
 import { DeckColumn, DeckList, type Adder, type OpenMain } from "./BuilderDeck";
 import { BuilderStats, type StatLine } from "./BuilderStats";
+import { linesOf, toggled, type Compared } from "./compare";
 import { statCardOf } from "./deckStats";
 import { defaultPrinting, lineOf, pictureOf, printingsOf } from "./printingPick";
 import { CardZoom } from "./CardZoom";
@@ -41,7 +45,7 @@ export default function DeckBuilderPage() {
   const openId = params.get("deck");
   const [decks, setDecks] = useState<WorkingSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const adder = useRef<Adder>({ current: null, waiting: [] }).current;
+  const adder = useRef<Adder>({ current: null, waiting: [], step: null }).current;
 
   const refresh = useCallback(async () => {
     const list = await listWorkingDecks();
@@ -115,6 +119,8 @@ export default function DeckBuilderPage() {
   }, [client, ready, searched, view, sort]);
 
   // -- adding to the open deck ---------------------------------------------------
+  /** A deck is being made for the first card: a second press waits for that one. */
+  const making = useRef(false);
   const add = async (line: WorkingLine) => {
     if (adder.current) {
       adder.current(line);
@@ -122,11 +128,14 @@ export default function DeckBuilderPage() {
     }
     // The deck is still opening, or none is open: it is added once one is.
     adder.waiting.push(line);
-    if (openId) return;
+    if (openId || making.current) return;
+    making.current = true;
     const made = await newWorkingDeck();
-    if (!made) return;
-    await refresh();
-    open(made.workingDeckId);
+    if (made) {
+      await refresh();
+      open(made.workingDeckId);
+    }
+    making.current = false;
   };
 
   /** The result's +: one copy of its default printing (Decision 141 Q2). */
@@ -135,6 +144,27 @@ export default function DeckBuilderPage() {
     const printing = found && defaultPrinting(found.printings);
     if (found && printing) await add(lineOf(found.name, printing));
     else setPrintings({ row, wanted: null });
+  };
+
+  // -- comparing (spec 0283): the picks last through new searches, until Clear -----
+  const [picked, setPicked] = useState<Compared[]>([]);
+  const [refused, setRefused] = useState(0);
+  const [comparing, setComparing] = useState(false);
+  const compared = new Set(picked.map((c) => c.id));
+  const take = (cards: Compared[]) => {
+    setPicked(cards);
+    setRefused(0);
+  };
+  const compare = (card: Compared): boolean => {
+    const next = toggled(picked, card);
+    if (next) take(next);
+    else setRefused((n) => n + 1);
+    return next !== null;
+  };
+  const stepCompared = (card: Compared, sideboard: boolean, by: 1 | -1) => {
+    const [has] = linesOf(openMain?.all ?? [], card, sideboard);
+    if (has) adder.step?.(has.line, by);
+    else if (by === 1) void add({ ...card.line, sideboard });
   };
 
   const showStats = async () => {
@@ -217,6 +247,29 @@ export default function DeckBuilderPage() {
           onOpen={(row, wanted) => setPrintings({ row, wanted })}
           onAdd={(row) => void quickAdd(row)}
           onStats={openId && openMain && ready ? () => void showStats() : null}
+          compared={compared}
+          onCompare={(row) =>
+            compare({
+              id: row.id,
+              line: {
+                quantity: 1,
+                cardName: row.name,
+                setCode: row.set.toUpperCase(),
+                collectorNumber: row.number,
+              },
+              typeLine: row.typeLine,
+              foldedRules: row.foldedRules,
+            })
+          }
+          bar={
+            <CompareBar
+              picked={picked}
+              refused={refused}
+              onTakeOut={(card) => compare(card)}
+              onCompare={() => setComparing(true)}
+              onClear={() => take([])}
+            />
+          }
           onZoom={(row, around) =>
             setZoom({
               rows: around,
@@ -256,6 +309,8 @@ export default function DeckBuilderPage() {
               onChanged={refresh}
               adder={adder}
               onMain={setOpenMain}
+              compared={compared}
+              onCompare={compare}
             />
           ) : (
             <p className="pa-builder-empty">Open a deck, or make a new one.</p>
@@ -279,7 +334,17 @@ export default function DeckBuilderPage() {
           foldedRules={printings.row.foldedRules}
           wanted={printings.wanted}
           onAdd={(line) => void add(line)}
+          compared={compared}
+          onCompare={compare}
           onClose={() => setPrintings(null)}
+        />
+      )}
+      {comparing && (
+        <BuilderCompare
+          cards={picked}
+          deck={openMain?.all ?? []}
+          onStep={stepCompared}
+          onClose={() => setComparing(false)}
         />
       )}
       {stats && (
