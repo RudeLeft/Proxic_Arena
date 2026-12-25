@@ -163,16 +163,20 @@ class ChatDesk(
         if (theirs && !io { store.isAdmin(user) }) {
             return reply(errorMessage("NOT_YOURS", "You can only delete your own messages."))
         }
-        if (!io { store.delete(lineId, now()) }) return reply(GONE)
+        // The delete and its record in one step, then the message: nobody hears of a delete that is not
+        // recorded yet, and a page that closes meanwhile cannot come between the two.
+        val deleted = io { store.delete(lineId, now()).also { if (it && theirs) record(user, line) } }
+        if (!deleted) return reply(GONE)
         audience.send(chatDeletedMessage(lineId))
-        if (theirs) {
-            runCatching {
-                adminDeleted(
-                    user,
-                    line,
-                )
-            }.onFailure { log.warnCoded("RECORD_NOT_WRITTEN", "a chat deletion was not recorded", it) }
-        }
+    }
+
+    /** An administrator's delete, for the Admin records; the delete stands when it cannot be written. */
+    private fun record(
+        admin: User,
+        line: StoredLine,
+    ) {
+        runCatching { adminDeleted(admin, line) }
+            .onFailure { log.warnCoded("RECORD_NOT_WRITTEN", "a chat deletion was not recorded", it) }
     }
 
     /**
