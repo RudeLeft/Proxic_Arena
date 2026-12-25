@@ -7664,6 +7664,80 @@ main.pa-main.pa-db {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Spec 0285: pointed at, a name too long for a small card shows in full, over
+   its neighbours and always inside the column. */
+.pa-db-tile {
+  transform-origin: 0 0;
+}
+.pa-db-tile:hover {
+  z-index: 1;
+}
+.pa-db-tile:hover .pa-db-caption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+  padding-right: var(--space-10);
+  background: var(--pa-panel);
+}
+.pa-db-tile-right:hover .pa-db-caption {
+  right: 0;
+  left: auto;
+  padding: 0 0 0 var(--space-10);
+}
+/* Small cards, small round buttons and band words: the card still shows. */
+.pa-db-grid-small .pa-db-band {
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0;
+}
+.pa-db-grid-small .pa-db-rounds,
+.pa-db-grid-small .pa-db-compared-mark {
+  top: var(--space-4);
+  right: var(--space-4);
+}
+.pa-db-grid-small .pa-db-rounds {
+  gap: var(--space-4);
+}
+.pa-db-grid-small .pa-db-round {
+  width: 28px;
+  height: 28px;
+  font-size: var(--pa-size-base);
+}
+.pa-db-grid-small .pa-db-round svg {
+  width: 16px;
+  height: 16px;
+}
+/* The card-size slider: a small card, the line, a big card. */
+.pa-db-size {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  margin-left: auto;
+}
+.pa-db-size + .pa-db-switch-views {
+  margin-left: 0;
+}
+.pa-db-size > i {
+  width: 9px;
+  height: 13px;
+  border: 2px solid var(--pa-sub);
+  border-radius: var(--radius-2);
+}
+.pa-db-size > i:last-child {
+  width: 15px;
+  height: 21px;
+}
+.pa-db-size input {
+  width: 150px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--pa-brass);
+  cursor: pointer;
+}
 .pa-db-list {
   margin: 0 var(--space-22);
 }

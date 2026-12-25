@@ -5,7 +5,7 @@
 // results are held in the search worker; the rows are read from it a
 // stretch at a time as they come into view.
 //
-// Pictures (Q2 A, Q3 A): one result per card, five a row (171 wide at 965),
+// Pictures (Q2 A, Q3 A): one result per card, five a row at first,
 // the name under each. Pointing at a card gives a gold edge and two round
 // buttons at its top right, + (add one copy of its default printing) and the
 // magnifier (the close-up); a plain click opens its printings. A card Arena
@@ -14,9 +14,21 @@
 // Type, Power, Toughness, Rarity); a heading sorts by it, again the other way.
 // Spec 0283: a third round button, Compare (at a List row's end); a picked card
 // keeps a gold mark. The compare bar sits under the results.
+// Spec 0285: the card-size slider, two to eight pictures a row. The cards
+// glide from their old places to the new ones, and the top left one stays.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ManaCost } from "./battlefield/ManaCost";
+import { reducedMotion } from "./battlefield/reducedMotion";
+import {
+  FEWEST,
+  firstInSight,
+  MOST,
+  placesOf,
+  savedPerRow,
+  savePerRow,
+  scrollTo,
+} from "./cardSize";
 import { CompareMark } from "./CompareMark";
 import { pictureOf } from "./printingPick";
 import { CardPicture } from "./cardPicture";
@@ -34,13 +46,10 @@ export interface Held {
 
 /** Rows are read from the worker this many at a time. */
 const STRETCH = 60;
-/** Pictures: five a row, 16 apart, 22 from the column's sides (Canvas 77 q2 A). */
-const PER_ROW = 5;
-const GAP = 16;
-const SIDE = 22;
-/** The space under a card for its name. */
-const CAPTION = 42;
-const TOP = 14;
+/** Narrower cards than this get the small round buttons. */
+const SMALL = 130;
+/** How long the cards take to their new places. */
+const GLIDE_MS = 220;
 /** List rows (Canvas 77 q4). */
 const ROW = 34;
 const HEAD = 36;
@@ -97,6 +106,14 @@ export function BuilderResults({
   const [box, setBox] = useState({ top: 0, height: 0, width: 0 });
   const [stretches, setStretches] = useState<Map<number, PagePrinting[]>>(new Map());
   const asked = useRef(new Set<number>());
+  const [perRowNow, setPerRowNow] = useState(savedPerRow);
+  /** The top left card while the slider moves, and the scroll that put it there. */
+  const kept = useRef<{ card: number; top: number } | null>(null);
+  /** Where each card drawn was in the view, for the glide from there. */
+  const before = useRef<Map<number, DOMRect> | null>(null);
+  /** The cards drawn before a change: they stay drawn until the glide is over. */
+  const [leaving, setLeaving] = useState<{ first: number; last: number } | null>(null);
+  const tiles = useRef(new Map<number, HTMLDivElement>());
 
   // A new Search (or switch, or sort): new rows, from the top.
   useLayoutEffect(() => {
@@ -118,17 +135,57 @@ export function BuilderResults({
 
   const pictures = held?.view === "pictures";
   // The column's own width sets the cards' (the scroll bar sits in the right margin).
-  const tileW = Math.max(60, (box.width - 2 * SIDE - (PER_ROW - 1) * GAP) / PER_ROW);
-  const tileH = (tileW * 680) / 488;
-  const rowH = pictures ? tileH + CAPTION : ROW;
-  const perRow = pictures ? PER_ROW : 1;
+  const places = placesOf(perRowNow, box.width);
+  const { tileW, tileH } = places;
+  const rowH = pictures ? places.rowH : ROW;
+  const perRow = pictures ? perRowNow : 1;
   const total = held?.total ?? 0;
   const rows = Math.ceil(total / perRow);
-  const top = pictures ? TOP : HEAD;
+  const top = pictures ? places.top(0) : HEAD;
   const firstRow = Math.max(0, Math.floor((box.top - top - BEYOND) / rowH));
   const lastRow = Math.min(rows - 1, Math.floor((box.top + box.height + BEYOND - top) / rowH));
-  const first = firstRow * perRow;
-  const last = Math.min(total - 1, (lastRow + 1) * perRow - 1);
+  const first = Math.min(firstRow * perRow, leaving?.first ?? Infinity);
+  const last = Math.min(total - 1, Math.max((lastRow + 1) * perRow - 1, leaving?.last ?? 0));
+
+  // -- the card-size slider (spec 0285) --------------------------------------------
+  const resize = (next: number) => {
+    savePerRow(next);
+    setPerRowNow(next);
+    const el = scroller.current;
+    if (!el || !pictures || next === perRowNow) return;
+    const card = kept.current?.card ?? firstInSight(places, el.scrollTop);
+    const to = scrollTo(placesOf(next, box.width), card, total, el.clientHeight);
+    kept.current = { card, top: to };
+    before.current = new Map([...tiles.current].map(([i, t]) => [i, t.getBoundingClientRect()]));
+    setLeaving({ first, last });
+    setBox((b) => ({ ...b, top: to }));
+  };
+  // Drawn in its new place, each card starts from where it was and glides there.
+  useLayoutEffect(() => {
+    const was = before.current;
+    const el = scroller.current;
+    if (!was || !el) return;
+    before.current = null;
+    if (kept.current) el.scrollTop = kept.current.top;
+    if (!reducedMotion())
+      for (const [i, tile] of tiles.current) {
+        for (const running of tile.getAnimations()) running.cancel();
+        const from = was.get(i);
+        const to = tile.getBoundingClientRect();
+        if (!from || !to.width) continue;
+        const x = from.left - to.left;
+        const y = from.top - to.top;
+        tile.animate(
+          [
+            { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` },
+            { transform: "none" },
+          ],
+          { duration: GLIDE_MS, easing: "ease-out" },
+        );
+      }
+    const over = window.setTimeout(() => setLeaving(null), GLIDE_MS);
+    return () => window.clearTimeout(over);
+  }, [perRowNow]);
 
   const fetchStretch = useCallback(
     (k: number) => {
@@ -168,6 +225,19 @@ export function BuilderResults({
                 : "printings"}
           </span>
         )}
+        {view === "pictures" && (
+          <span className="pa-db-size" title="Card size">
+            <i />
+            <input
+              type="range"
+              min={0}
+              max={MOST - FEWEST}
+              value={MOST - perRowNow}
+              onChange={(e) => resize(MOST - Number(e.target.value))}
+            />
+            <i />
+          </span>
+        )}
         <span className="pa-db-switch-views">
           <button
             type="button"
@@ -195,6 +265,8 @@ export function BuilderResults({
         ref={scroller}
         onScroll={(e) => {
           const top = e.currentTarget.scrollTop;
+          // The player scrolled: another card is the top left one now.
+          if (kept.current && Math.abs(kept.current.top - top) > 1) kept.current = null;
           setBox((b) => ({ ...b, top }));
         }}
       >
@@ -203,16 +275,21 @@ export function BuilderResults({
           <p className="pa-db-results-empty">No card fits these filters.</p>
         )}
         {held && pictures && (
-          <div className="pa-db-grid" style={{ height: TOP + rows * rowH }}>
+          <div
+            className={`pa-db-grid${tileW < SMALL ? " pa-db-grid-small" : ""}`}
+            style={{ height: places.height(total) }}
+          >
             {shown.map((i) => {
               const row = rowAt(i);
-              const left = SIDE + (i % PER_ROW) * (tileW + GAP);
-              const y = TOP + Math.floor(i / PER_ROW) * rowH;
               return (
                 <div
                   key={row ? `${row.id}` : `wait-${i}`}
-                  className="pa-db-tile"
-                  style={{ left, top: y, width: tileW }}
+                  ref={(el) => {
+                    if (el) tiles.current.set(i, el);
+                    else tiles.current.delete(i);
+                  }}
+                  className={`pa-db-tile${(i % perRow) * 2 >= perRow ? " pa-db-tile-right" : ""}`}
+                  style={{ left: places.left(i), top: places.top(i), width: tileW }}
                 >
                   {row && (
                     <>

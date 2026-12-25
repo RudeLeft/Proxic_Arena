@@ -653,3 +653,14 @@ differences, an eighth refused in red with a pulse, and the card staying after a
 
 Settled on the canvas: closing a tab only puts the deck away and asks nothing; one search and one set of picks for the
 page; the open tabs are kept with the account. Spec 0284.
+
+## Decision 162 — the card-size slider (Canvas 85, Phase 13 step 12)
+
+2026-12-25, the owner picked the recommended option on all three questions of Canvas 85:
+
+- **Q1 A:** the slider stands in the Results line, left of Pictures and List.
+- **Q2 A:** it moves in steps, one card more or fewer in each row; the row is always full and the cards glide.
+- **Q3 A:** from eight cards in a row to two.
+
+Settled on the canvas: Pictures view only; the filters and the deck keep their width; the top left card stays in sight;
+the choice is remembered on that computer. Spec 0285.

@@ -569,3 +569,119 @@ test("a player who is not an administrator has the Deck Builder button and its p
   await expect(page).toHaveURL(/\/deck-builder/);
   await expect(page.locator(".pa-db-layout")).toBeVisible();
 });
+
+for (const height of [1080, 947]) {
+  test(`the card-size slider at 1920 x ${height}: every stop from edge to edge, no card cut, squashed or jumping on the way`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height });
+    await signIn(page);
+    await page.goto("/deck-builder");
+    await filters(page).getByPlaceholder("Part of a name").fill("zzyzx");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const tiles = results(page).locator(".pa-db-tile");
+    await expect(tiles.first().locator(".pa-db-card")).toBeVisible();
+    const slider = results(page).locator(".pa-db-size input");
+
+    // Bigger to the end, smaller to the other end, back to five; at each stop the glide is held at
+    // its start, its middle and its end, so the result does not hang on how fast this machine is.
+    const seen = await slider.evaluate(async (input: HTMLInputElement) => {
+      const column = document.querySelector(".pa-db-results-scroll")!;
+      const box = column.getBoundingClientRect();
+      const shape = 680 / 488;
+      const drawn = () =>
+        new Map(
+          [...document.querySelectorAll<HTMLElement>(".pa-db-tile")]
+            .filter((t) => t.querySelector(".pa-db-card"))
+            .map((t) => [
+              t.querySelector(".pa-db-caption")!.textContent,
+              { card: t.querySelector(".pa-db-card")!.getBoundingClientRect(), node: t },
+            ]),
+        );
+      const faults: string[] = [];
+      const stops: number[] = [];
+      for (const value of [4, 5, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 6, 0, 3]) {
+        const was = drawn();
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+          input,
+          String(value),
+        );
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        await Promise.resolve();
+        const glides = document
+          .getAnimations()
+          .filter((a) => (a.effect as KeyframeEffect).target?.classList.contains("pa-db-tile"));
+        glides.forEach((a) => a.pause());
+        for (const at of [0, 110, 219]) {
+          glides.forEach((a) => (a.currentTime = at));
+          for (const [name, { card, node }] of drawn()) {
+            const where = `${name}, stop ${value}, ${at} ms`;
+            if (card.left < box.left - 0.5 || card.right > box.right + 0.5)
+              faults.push(`${where}: cut at the side`);
+            if (Math.abs(card.height / card.width - shape) > 0.02)
+              faults.push(`${where}: squashed`);
+            const old = was.get(name);
+            if (old && old.node !== node) faults.push(`${where}: drawn anew`);
+            if (
+              at === 0 &&
+              old &&
+              Math.hypot(card.left - old.card.left, card.top - old.card.top) > 1.5
+            )
+              faults.push(`${where}: jumped`);
+          }
+          for (const [name, { card }] of was)
+            if (card.bottom > box.top && card.top < box.bottom && !drawn().has(name))
+              faults.push(`${name}, stop ${value}, ${at} ms: gone from sight`);
+        }
+        glides.forEach((a) => a.finish());
+        const now = [...drawn().values()].map((d) => d.card);
+        const row = now.filter((c) => Math.abs(c.top - now[0]!.top) < 1);
+        stops.push(row.length);
+        if (
+          Math.abs(row[0]!.left - box.left - 22) > 1 ||
+          Math.abs(box.right - row.at(-1)!.right - 22) > 1
+        )
+          faults.push(`stop ${value}: the row does not reach the edges`);
+        if (glides.length === 0) faults.push(`stop ${value}: nothing glided`);
+        // The next stop once the cards that left are taken away.
+        await new Promise((done) => setTimeout(done, 260));
+      }
+      return { faults, stops };
+    });
+    expect(seen.faults).toEqual([]);
+    expect(seen.stops).toEqual([4, 3, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 2, 8, 5]);
+
+    // The biggest: a whole card fits in sight; the top left card stays after a scroll.
+    await slider.fill("6");
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    const view = (await results(page).locator(".pa-db-results-scroll").boundingBox())!;
+    const card = (await tiles.first().locator(".pa-db-card").boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(view.y + view.height);
+    await shot(page, `card-size-two-${height}`);
+
+    // The smallest; pointing at a card shows its whole name and the small buttons.
+    await slider.fill("0");
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    await tile(page, "Zzyzx Goblin Chieftain").hover();
+    const caption = tile(page, "Zzyzx Goblin Chieftain").locator(".pa-db-caption");
+    expect(await caption.evaluate((c) => c.scrollWidth <= c.clientWidth)).toBe(true);
+    // "Can't be played yet" stands whole on the small card.
+    const band = tile(page, "Zzyzx Goblin Chieftain").locator(".pa-db-band");
+    expect(
+      await band.evaluate((b) => {
+        const words = document.createRange();
+        words.selectNodeContents(b);
+        return words.getBoundingClientRect().width <= b.getBoundingClientRect().width;
+      }),
+    ).toBe(true);
+    await shot(page, `card-size-eight-${height}`);
+
+    // Remembered on this computer; List has no slider.
+    await page.reload();
+    await expect(slider).toHaveValue("0");
+    await results(page).getByRole("button", { name: "List" }).click();
+    await expect(slider).toHaveCount(0);
+    await results(page).getByRole("button", { name: "Pictures" }).click();
+    await slider.fill("3");
+  });
+}
