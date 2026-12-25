@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.132.0 — 2026-12-25
+
+- **Two fonts everywhere.** Beleren, the letters on a Magic card, names things: titles, players, decks, the menu and the gold buttons. Inter is for everything you read, count or type. Every computer now shows the same letters.
+- **Bigger life totals.** The number on each player's shield is much larger, on a larger shield.
+- **Easier to read.** Eight text sizes instead of ten, normal letters on buttons instead of capitals, and numbers that line up in columns.
+- **"Bigger text" in the game menu** now enlarges power, toughness and counters. Life totals are already larger than it made them.
+
 ## 1.131.0 — 2026-12-25
 
 - **Build a deck for Commander or another format, to play somewhere else.** Under the deck's name in the Deck Builder, "For any format" opens the list of formats. Every game in Arena is still Open Format.

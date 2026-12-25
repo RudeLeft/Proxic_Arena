@@ -1,6 +1,6 @@
 # 0288 — Two fonts, eight sizes
 
-**Status:** Approved (Decision 165, 2026-12-25). The canvas is `local/notes/canvases/canvas-88-fonts/index.html`.
+**Status:** Built, released in 1.132.0 (2026-12-25). Approved (Decision 165, 2026-12-25). The canvas is `local/notes/canvases/canvas-88-fonts/index.html`.
 The standard is `docs/standards/FONTS.md` (AGENTS UI-021).
 
 ## What players see
