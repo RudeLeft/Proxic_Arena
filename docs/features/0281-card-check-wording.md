@@ -1,6 +1,6 @@
 # 0281 — Card list and Card pictures wording (Decision 157)
 
-**Status:** Built 2026-12-25. Approved by the owner on Canvas 82 (Decision 157), under the locked Phase 13 paper
+**Status:** Built, released in 1.125.2 (2026-12-25). Approved by the owner on Canvas 82 (Decision 157), under the locked Phase 13 paper
 (Decision 143). Changes the words of specs 0268 (the card list panel) and 0270 (the picture copy panel); nothing
 else about either panel changes.
 

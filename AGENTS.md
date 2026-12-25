@@ -72,7 +72,7 @@ accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
 released 2026-11-29, and specs 0129-0266 since (and spec 0184's fix d), in
-1.78.0-1.125.1 (the latest, 2026-12-25). **Phase 12 (Battlefield Standardization: one design,
+1.78.0-1.125.2 (the latest, 2026-12-25). **Phase 12 (Battlefield Standardization: one design,
 layer, communication, language, interaction and inspection standard for
 the game screen, every card accounted for) is COMPLETE**: accepted by the
 owner 2026-12-22 (Decision 129 Q1), version 1.119.0, Gates 1-9 passed
